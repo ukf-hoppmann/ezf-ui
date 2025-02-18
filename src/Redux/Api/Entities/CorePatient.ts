@@ -1,6 +1,6 @@
 export interface Identifier {
-    id: string;
-    identifierType: string;
+    value: string;
+    type: string;
 }
 
 export interface PatientCore {

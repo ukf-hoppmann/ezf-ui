@@ -1,0 +1,66 @@
+import { useState } from 'react';
+import { useGetPatientListQuery } from '../../../Redux/Api/EzApi';
+import { AgGridReact } from 'ag-grid-react';
+import {
+  AllCommunityModule,
+  ColDef,
+  ModuleRegistry,
+  themeMaterial,
+} from 'ag-grid-community';
+import { PatientCore } from '../../../Redux/Api/Entities/CorePatient';
+import { IconButton } from '@mui/material';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+export function PatientTable() {
+  const { data: patientList } = useGetPatientListQuery();
+
+  function extractPiz(param: PatientCore | undefined) {
+    if (param == null) return undefined;
+
+    const val = param.identifiers.map((element) => {
+      if (element.type === 'piz') return element.value;
+    });
+    return val[0];
+  }
+
+  const [colDefs] = useState<ColDef<PatientCore, any>[]>([
+    { headerName: '', cellRenderer: createProcessTrackerButton(), width: 100 },
+    { headerName: 'First Name', field: 'first_name', filter: true },
+    { headerName: 'Last Name', field: 'last_name', filter: true },
+    { headerName: 'Last Name', field: 'sex', filter: true },
+    {
+      headerName: 'PIZ',
+      valueGetter: (param) => extractPiz(param.data),
+      filter: true,
+    },
+  ]);
+
+  return (
+    <div style={{ height: 500, width: 1200 }}>
+      <AgGridReact
+        embedFullWidthRows={true}
+        rowData={patientList}
+        columnDefs={colDefs}
+        theme={themeMaterial}
+      />
+    </div>
+  );
+}
+
+function createProcessTrackerButton() {
+  const buttonActionHandle = () => {
+    console.log('Jump to next');
+  };
+
+  const processTrackerButton = () => {
+    return (
+      <IconButton onClick={buttonActionHandle}>
+        <AccountTreeIcon />
+      </IconButton>
+    );
+  };
+
+  return processTrackerButton;
+}
