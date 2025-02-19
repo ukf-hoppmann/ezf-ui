@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useGetPatientListQuery, useGetTestQuery } from "../Redux/Api/EzApi";
 import { PatientCore } from "../Redux/Api/Entities/CorePatient";
 import { TextField } from "@mui/material";
@@ -8,17 +7,17 @@ function TestView() {
 
 
     const { data: testData } = useGetTestQuery();
-    useEffect(() => {
-        if(testData)
-        console.log(testData);
-    }, [testData])
+    // useEffect(() => {
+    //     if(testData)
+    //     console.log(testData);
+    // }, [testData])
 
 
     const{data: patientData} = useGetPatientListQuery();
-    useEffect(() => {
-        if(patientData)
-        console.log(patientData[0].first_name);
-    }, [patientData])
+    // useEffect(() => {
+    //     if(patientData)
+    //     console.log(patientData[0].first_name);
+    // }, [patientData])
 
 
 

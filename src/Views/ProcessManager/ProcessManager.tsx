@@ -1,60 +1,109 @@
-import { IconButton, List, ListItem, TextField } from "@mui/material"
-import { ColDef } from "ag-grid-community"
-import { AgGridReact } from "ag-grid-react"
-import { useState } from "react"
+import { Box, IconButton, List, ListItem, TextField } from "@mui/material"
 import VisibilityIcon from '@mui/icons-material/Visibility';
+
+
+
+
+interface HeaderElement {
+    headerName: string
+}
 
 
 export default function ProcessManager() {
 
 
-    const [colDefs] = useState<ColDef<String>[]>([
+    const colHeader: HeaderElement[] = [
         {headerName: 'Process'},
         {headerName: "Status"},
         {headerName: ""}
-    ])
+    ]
     
     return (
-        <>
+        <Box
+            sx={{background: "white"}}
+        >
             <List>
-                {[0,1,2,3].map((value) => (createListElement({value})))}
+                <ListHeader headerList={colHeader} />
+
+                {[0,1,2].map((value) => (createListElement({value})))}
 
             </List>
-            {/* <AgGridReact 
-                embedFullWidthRows={true}
-                columnDefs={colDefs}
-            /> */}
-        </>
+        </Box>
 
     )
 }
 
 
-interface ListElement {
+
+
+interface ListHeaderProps {
+    headerList: HeaderElement[]
+}
+
+
+function ListHeader (props: ListHeaderProps) {
+    
+    const {headerList} = props
+
+    return (
+        <ListItem>
+            {headerList.map((element) => (
+                <TextField
+                    value={element.headerName}
+                    key={element.headerName}
+                    variant="standard"
+                    slotProps={{
+                        input: {
+                            disableUnderline: true
+                        }
+                    }}    
+                />
+
+            ))}
+        </ListItem>
+    )
+
+
+}
+
+
+
+
+
+interface ListElementProps {
     value: Number
 }
 
-function createListElement(props: ListElement) {
+function createListElement(props: ListElementProps) {
     const { value } = props
 
+
+    function prepareTextField(value: string) {
+        return (
+            <TextField 
+                value={value}
+                variant="standard"
+                slotProps={{
+                    input: {
+                        readOnly: true
+                    }
+                }}
+            />
+        )
+    }
+
+
     return (
-        <>
-            <ListItem
-            key={value}
-            >
-                <TextField>
-                    Process Name
-                </TextField>
+        <ListItem
+        key={value.toString()}
+        >
+            {prepareTextField("Process " + value)}
+            {prepareTextField("Status " + value)}
 
-                <TextField>
-                    Status
-                </TextField>
+            <IconButton>
+                <VisibilityIcon />
+            </IconButton>
 
-                <IconButton>
-                    <VisibilityIcon />
-                </IconButton>
-
-            </ListItem>
-        </>
+        </ListItem>
     )
 }

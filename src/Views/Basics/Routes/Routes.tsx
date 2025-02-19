@@ -13,7 +13,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
     createRoutesFromElements(
       <Route>
         <Route path='/' element={<RootLayout />}>
-          <Route path='SeqManager' element={<SeqManager />} />
+          <Route index path='SeqManager' element={<SeqManager />} />
           <Route path='ProcessManager' element={<ProcessManager />} />
 
           <Route path='test' element={<TestView />} />

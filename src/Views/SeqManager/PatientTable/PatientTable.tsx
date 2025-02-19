@@ -8,7 +8,7 @@ import {
   themeMaterial,
 } from 'ag-grid-community';
 import { PatientCore } from '../../../Redux/Api/Entities/CorePatient';
-import { IconButton } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { useNavigate } from 'react-router';
 
@@ -28,25 +28,34 @@ export function PatientTable() {
 
   const [colDefs] = useState<ColDef<PatientCore, any>[]>([
     { headerName: '', cellRenderer: createProcessTrackerButton(), width: 100 },
-    { headerName: 'First Name', field: 'first_name', filter: true },
-    { headerName: 'Last Name', field: 'last_name', filter: true },
-    { headerName: 'Last Name', field: 'sex', filter: true },
     {
       headerName: 'PIZ',
       valueGetter: (param) => extractPiz(param.data),
       filter: true,
     },
+    { headerName: 'First Name', field: 'first_name', filter: true },
+    { headerName: 'Last Name', field: 'last_name', filter: true },
+    { headerName: 'Sex', field: 'sex', filter: true },
   ]);
 
+
+
   return (
-    <div style={{ height: 500, width: 1200 }}>
-      <AgGridReact
-        embedFullWidthRows={true}
-        rowData={patientList}
-        columnDefs={colDefs}
-        theme={themeMaterial}
-      />
-    </div>
+      <div style={{ height: "100vh", width: "100%" }}>
+        <AgGridReact
+          gridOptions={{
+            rowSelection: {
+              mode: 'singleRow',
+              enableClickSelection: true,
+              checkboxes: false,
+            }
+          }}
+          embedFullWidthRows={true}
+          rowData={patientList}
+          columnDefs={colDefs}
+          theme={themeMaterial}
+        />
+      </div>
   );
 }
 
