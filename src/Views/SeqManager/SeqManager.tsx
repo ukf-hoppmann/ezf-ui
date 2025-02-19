@@ -1,5 +1,5 @@
 import { Grid2 } from "@mui/material";
-import { PatientTable } from "./PatientTable/PatientTableMain";
+import { PatientTable } from "./PatientTable/PatientTable";
 
 
 

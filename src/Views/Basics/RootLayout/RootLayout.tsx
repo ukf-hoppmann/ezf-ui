@@ -5,6 +5,7 @@ export default function RootLayout() {
   const layout = (isActive: boolean) =>
     isActive ? styles.active : styles.navLinks;
 
+  
   return (
     <header className={styles.header}>
       <nav>

@@ -10,6 +10,7 @@ import {
 import { PatientCore } from '../../../Redux/Api/Entities/CorePatient';
 import { IconButton } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import { useNavigate } from 'react-router';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -50,8 +51,11 @@ export function PatientTable() {
 }
 
 function createProcessTrackerButton() {
+  const navigate = useNavigate()
+
   const buttonActionHandle = () => {
-    console.log('Jump to next');
+      navigate('/ProcessManager')
+    // console.log('Jump to next');
   };
 
   const processTrackerButton = () => {
