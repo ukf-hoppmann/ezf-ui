@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { Patient } from "../Entities/ProcessManagerEntities";
+import { Form, Patient, Process } from "../Entities/ProcessManagerEntities";
 import { ApiUrls } from "../ApiConstants";
 
 
@@ -11,14 +11,38 @@ export const processManagerApi = createApi({
         credentials: 'include',
     }),
     endpoints: (builder) => ({
-        getProcessList: builder.query<Patient, string> ({
+
+        
+        getProcessListByPiz: builder.query<Patient, string> ({
             query: (piz) => ({
                 url: ApiUrls.getProcessListById + "/" + piz,
             }),
         }),
+
+
+        getFormListByProcessId: builder.query<Process, string> ({
+            query: (processId) => ({
+                url: ApiUrls.getFormListByProcessId + "/" + processId,
+            }),
+        }),
+
+
+        getFieldListByFormId: builder.query<Form, string> ({
+            query: (formId) => ({
+                url: ApiUrls.getFormListByProcessId + "/" + formId,
+            }),
+        }),
+
+
+
+
     })
 })
 
-export const { useGetProcessListQuery } = processManagerApi;
+export const {
+    useGetProcessListByPizQuery,
+    useGetFormListByProcessIdQuery,
+    useGetFieldListByFormIdQuery,
+} = processManagerApi;
 
 

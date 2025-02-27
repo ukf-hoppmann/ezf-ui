@@ -1,27 +1,19 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Patient } from '../Entities/ProcessManagerEntities';
-
-
-interface ProcessManagerState {
-    patient: Patient | null;
-}
-
-// const initialState: ProcessManagerState = {
-//     patient: null,
-// };
-
-
-
+import { Form, Patient, Process } from '../Entities/ProcessManagerEntities';
 
 
 const processManagerSlice = createSlice({
     name: 'processManager',
+    
     initialState: {
         patient: null as Patient | null,
+        process: null as Process | null,
+        form: null as Form | null,
     },
+
     reducers: {
         
-        setFormValues(state, action: PayloadAction<Patient>) {
+        setPatient(state, action: PayloadAction<Patient>) {
             state.patient = action.payload;
         },
 
@@ -29,6 +21,6 @@ const processManagerSlice = createSlice({
 
 });
 
-export const { setFormValues } = processManagerSlice.actions;
+export const { setPatient } = processManagerSlice.actions;
 
 export default processManagerSlice.reducer;

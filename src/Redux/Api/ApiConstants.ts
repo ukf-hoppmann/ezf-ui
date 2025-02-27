@@ -4,10 +4,20 @@ export const ApiUrls = {
     baseUrl: "http://127.0.0.1",
     molgenDbBaseUrl: "",
 
-    // endpoints
+    ///////////////////////////
+    //////// endpoints ////////
+    ///////////////////////////
+
     getTestEndpoint: "test", // GET
+
+    // patient manager
     loadPatientList: "getPatientList", // GET
+
+
+    // process manager
     getProcessListById: "getProcessListByPiz", // GET
+    getFormListByProcessId: "getFormListByProcessId",
+    getFieldListByFormId: "getFieldListByFormId",
     
 }
 
