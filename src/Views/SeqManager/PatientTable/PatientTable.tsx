@@ -7,7 +7,7 @@ import {
   ModuleRegistry,
   themeMaterial,
 } from 'ag-grid-community';
-import { PatientCore } from '../../../Redux/Api/Entities/CorePatient';
+import { PatientCore } from '../../../Redux/Api/Entities/CorePatientEntities';
 import { Box, IconButton } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { useNavigate } from 'react-router';

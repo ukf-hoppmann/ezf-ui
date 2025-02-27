@@ -2,7 +2,8 @@
 
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { eazyApi } from './Api/EzApi';
-import processManagerSlice from './Data/ProcessManagerSlices';
+import processManagerSlice from './Api/ProcessManager/ProcessManagerSlices';
+import { processManagerApi } from './Api/ProcessManager/ProcessManagerApi';
 
 
 const rootReducer = combineReducers({
@@ -11,6 +12,7 @@ const rootReducer = combineReducers({
     
     // other reducers
     [eazyApi.reducerPath]: eazyApi.reducer,
+    [processManagerApi.reducerPath]: processManagerApi.reducer,
 
 
 });
@@ -22,6 +24,7 @@ const store = configureStore({
     middleware: (getDefaultMiddleware) => 
         getDefaultMiddleware()
         .concat(eazyApi.middleware)
+        .concat(processManagerApi.middleware)
 })
 
 

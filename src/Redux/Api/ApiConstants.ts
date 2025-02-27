@@ -7,6 +7,7 @@ export const ApiUrls = {
     // endpoints
     getTestEndpoint: "test", // GET
     loadPatientList: "getPatientList", // GET
+    getProcessListById: "getProcessListByPiz", // GET
     
 }
 

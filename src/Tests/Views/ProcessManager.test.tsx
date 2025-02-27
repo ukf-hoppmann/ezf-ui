@@ -1,13 +1,15 @@
 import * as path from 'path';
 import { readFileSync } from 'fs'
+import {renderHook} from '@testing-library/react'
 
-import processManagerReducer, { setFormValues } from '../../Redux/Data/ProcessManagerSlices'
-// '../../../Redux/Slices/ProcessManager/ProcessManager';
+import processManagerReducer, { setFormValues } from '../../Redux/Api/ProcessManager/ProcessManagerSlices'
 
 
 describe('processTrackerSlice - setPatient', () => {
     const testJsonPath = path.resolve(process.cwd(), "../EZF-Backend/TestData/ProcessTracker/ExampleForms1.json");
     const samplePatient = JSON.parse(readFileSync(testJsonPath, "utf8"))
+
+
 
 
     it('should update the patient', () => {
@@ -16,9 +18,12 @@ describe('processTrackerSlice - setPatient', () => {
       // Apply the action to the reducer
       const newState = processManagerReducer(initialState, setFormValues(samplePatient.patient));
 
-      console.log(newState.patient)
+      // console.log(newState.patient)
       // Assert the new state
       expect(newState.patient).toEqual(samplePatient.patient);
+
+
+      
 
 
     });

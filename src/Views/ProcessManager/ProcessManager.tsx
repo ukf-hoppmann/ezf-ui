@@ -1,5 +1,7 @@
 import { Box, IconButton, List, ListItem, TextField } from "@mui/material"
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import { useGetProcessListQuery } from "../../Redux/Api/ProcessManager/ProcessManagerApi";
+import { Process } from "../../Redux/Api/Entities/ProcessManagerEntities";
 
 
 
@@ -10,6 +12,15 @@ interface HeaderElement {
 
 
 export default function ProcessManager() {
+
+    const { data: processListData } = useGetProcessListQuery("12345678");
+
+
+    const openProcessButtonAction = (processId: string) => {
+        console.log("Load Process: " + processId)
+    }
+
+
 
 
     const colHeader: HeaderElement[] = [
@@ -24,8 +35,8 @@ export default function ProcessManager() {
         >
             <List>
                 <ListHeader headerList={colHeader} />
+                {processListData?.processes.map((element: Process) => (createListElement({element, openProcessButtonAction})) )}
 
-                {[0,1,2].map((value) => (createListElement({value})))}
 
             </List>
         </Box>
@@ -71,11 +82,12 @@ function ListHeader (props: ListHeaderProps) {
 
 
 interface ListElementProps {
-    value: Number
+    element: Process,
+    openProcessButtonAction: (processId: string) => void
 }
 
 function createListElement(props: ListElementProps) {
-    const { value } = props
+    const { element, openProcessButtonAction } = props
 
 
     function prepareTextField(value: string) {
@@ -95,12 +107,14 @@ function createListElement(props: ListElementProps) {
 
     return (
         <ListItem
-        key={value.toString()}
+        key={element.process_id}
         >
-            {prepareTextField("Process " + value)}
-            {prepareTextField("Status " + value)}
+            {prepareTextField(element.process_name)}
+            {prepareTextField(element.process_id)}
 
-            <IconButton>
+            <IconButton
+                onClick={() => openProcessButtonAction(element.process_id)}
+            >
                 <VisibilityIcon />
             </IconButton>
 

@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "./ApiConstants";
-import { PatientCore } from "./Entities/CorePatient";
+import { PatientCore } from "./Entities/CorePatientEntities";
 
 
 export const eazyApi = createApi({
