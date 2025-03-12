@@ -2,7 +2,7 @@ import * as path from 'path';
 import { readFileSync } from 'fs'
 import {renderHook} from '@testing-library/react'
 
-import processManagerReducer, { setFormValues } from '../../Redux/Api/ProcessManager/ProcessManagerSlices'
+import processManagerReducer, { setFormValues } from '../../Redux/ProcessManager/ProcessManagerSlices'
 
 
 describe('processTrackerSlice - setPatient', () => {

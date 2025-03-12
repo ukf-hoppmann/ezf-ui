@@ -4,7 +4,7 @@ import {
   Route,
 } from 'react-router';
 import RootLayout from '../RootLayout/RootLayout';
-import SeqManager from '../../SeqManager/PatientManager';
+import SeqManager from '../../PatientManager/PatientManager';
 import TestView from '../../../Tests/TestView';
 import ProcessManager from '../../ProcessManager/ProcessManager';
 

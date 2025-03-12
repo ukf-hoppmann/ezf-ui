@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGetPatientListQuery } from '../../../Redux/Api/EzApi';
+import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { AgGridReact } from 'ag-grid-react';
 import {
   AllCommunityModule,
@@ -7,15 +7,18 @@ import {
   ModuleRegistry,
   themeMaterial,
 } from 'ag-grid-community';
-import { PatientCore } from '../../../Redux/Api/Entities/CorePatientEntities';
+import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { Box, IconButton } from '@mui/material';
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { useNavigate } from 'react-router';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../Redux/ReduxStore';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 export function PatientTable() {
   const { data: patientList } = useGetPatientListQuery();
+  const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
 
   function extractPiz(param: PatientCore | undefined) {
     if (param == null) return undefined;
@@ -42,7 +45,7 @@ export function PatientTable() {
   return (
         <Box 
           sx={{ height: '100%', width: '100%'}}
-          data-ag-theme-mode="light"  
+          data-ag-theme-mode={colorTheme}  
         >
           <AgGridReact
             gridOptions={{

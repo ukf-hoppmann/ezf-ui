@@ -1,25 +1,18 @@
 import { NavLink, Outlet } from 'react-router';
 import styles from './RootLayout.module.css';
-import { Box, createTheme, ThemeProvider, useMediaQuery } from '@mui/material';
-import React from 'react';
+import { Box, ThemeProvider } from '@mui/material';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../Redux/ReduxStore';
+import { getTheme } from '../Theme/Theme';
 
 export default function RootLayout() {
   const layout = (isActive: boolean) =>
     isActive ? styles.active : styles.navLinks;
 
+  const colorScheme = useSelector((state: RootState) => state.theme.colorTheme)
+  const theme = getTheme(colorScheme)
+  
 
-
-  const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)') || false;
-
-  const theme = React.useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode: prefersDarkMode ? 'dark' : 'light',
-        },
-      }),
-    [prefersDarkMode],
-  );
 
 
 
@@ -34,7 +27,7 @@ export default function RootLayout() {
                 to={'SeqManager'}
                 className={({ isActive }) => layout(isActive)}
               >
-                SeqManager
+                Patient Manager
               </NavLink>
 
               <NavLink to={'test'} className={({ isActive }) => layout(isActive)}>

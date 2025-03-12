@@ -5,9 +5,6 @@ import store from './Redux/ReduxStore';
 
 import { RouterProvider } from 'react-router';
 import getRoutes from './Views/Basics/Routes/Routes';
-import { ThemeProvider } from '@emotion/react';
-import { createTheme, useMediaQuery } from '@mui/material';
-import React from 'react';
 
 function App() {
 

@@ -7,8 +7,8 @@ import {
   TextField,
 } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { useGetProcessListByPizQuery } from '../../Redux/Api/ProcessManager/ProcessManagerApi';
-import { Process } from '../../Redux/Api/Entities/ProcessManagerEntities';
+import { useGetProcessListByPizQuery } from '../../Redux/ProcessManager/ProcessManagerApi';
+import { Process } from '../../Redux/Entities/ProcessManagerEntities';
 import ProcessComponent from './ProcessComponent';
 import { useState } from 'react';
 

@@ -1,9 +1,9 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { ApiUrls } from "./ApiConstants";
-import { PatientCore } from "./Entities/CorePatientEntities";
+import { ApiUrls } from "../ApiConstants";
+import { PatientCore } from "../Entities/CorePatientEntities";
 
 
-export const eazyApi = createApi({
+export const patientManagerApi = createApi({
     reducerPath: 'eazyApi',
     baseQuery: fetchBaseQuery({ 
         baseUrl: ApiUrls.molgenDbBaseUrl,
@@ -46,4 +46,4 @@ export const eazyApi = createApi({
 export const { 
     useGetTestQuery,
     useGetPatientListQuery,
-} = eazyApi;
+} = patientManagerApi;

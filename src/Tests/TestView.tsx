@@ -1,5 +1,5 @@
-import { useGetPatientListQuery, useGetTestQuery } from "../Redux/Api/EzApi";
-import { PatientCore } from "../Redux/Api/Entities/CorePatientEntities";
+import { useGetPatientListQuery, useGetTestQuery } from "../Redux/PatientManager/PatientManagerApi";
+import { PatientCore } from "../Redux/Entities/CorePatientEntities";
 import { TextField } from "@mui/material";
 
 

@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { useGetFormListByProcessIdQuery } from "../../Redux/Api/ProcessManager/ProcessManagerApi";
+import { useGetFormListByProcessIdQuery } from "../../Redux/ProcessManager/ProcessManagerApi";
 
 interface ProcessComponentProps {
     processId: string;

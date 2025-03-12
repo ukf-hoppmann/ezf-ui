@@ -1,17 +1,19 @@
 // import processTrackerSlice from './Slices/ProcessTracker/ProcessTracker';
 
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
-import { eazyApi } from './Api/EzApi';
-import processManagerSlice from './Api/ProcessManager/ProcessManagerSlices';
-import { processManagerApi } from './Api/ProcessManager/ProcessManagerApi';
+import { patientManagerApi } from './PatientManager/PatientManagerApi';
 
+import processManagerSlice from './ProcessManager/ProcessManagerSlices';
+import { processManagerApi } from './ProcessManager/ProcessManagerApi';
+
+import theme from './General/ThemeSlice';
 
 const rootReducer = combineReducers({
-    // processTracker: processTrackerSlice,
     processManager: processManagerSlice,
+    theme: theme,
     
     // other reducers
-    [eazyApi.reducerPath]: eazyApi.reducer,
+    [patientManagerApi.reducerPath]: patientManagerApi.reducer,
     [processManagerApi.reducerPath]: processManagerApi.reducer,
 
 
@@ -23,7 +25,7 @@ const store = configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) => 
         getDefaultMiddleware()
-        .concat(eazyApi.middleware)
+        .concat(patientManagerApi.middleware)
         .concat(processManagerApi.middleware)
 })
 
