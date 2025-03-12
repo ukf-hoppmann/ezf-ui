@@ -5,7 +5,7 @@ import { PatientTable } from "./PatientTable/PatientTable";
 
 
 
-export default function SeqManager() {
+export default function PatientManager() {
 
     return (
         <Grid2 container >

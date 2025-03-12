@@ -9,11 +9,11 @@ import getRoutes from './Views/Basics/Routes/Routes';
 function App() {
 
 
+
+
   return (
     <Provider store={store}>
-      {/* <ThemeProvider theme={{theme}}> */}
-        <RouterProvider router={getRoutes()} />
-      {/* </ThemeProvider> */}
+      <RouterProvider router={getRoutes()} />
     </Provider>
   );
 }

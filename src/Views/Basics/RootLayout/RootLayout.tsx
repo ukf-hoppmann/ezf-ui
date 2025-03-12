@@ -1,3 +1,9 @@
+/**
+ * RootLayout component serves as the main layout for the application.
+ * It includes a header with navigation links, a main content area, and a footer.
+ * The theme is dynamically applied based on the current color scheme from the Redux store.
+ */
+
 import { NavLink, Outlet } from 'react-router';
 import styles from './RootLayout.module.css';
 import { Box, ThemeProvider } from '@mui/material';
@@ -24,7 +30,7 @@ export default function RootLayout() {
           <nav>
             <Box>
               <NavLink
-                to={'SeqManager'}
+                to={'PatientManager'}
                 className={({ isActive }) => layout(isActive)}
               >
                 Patient Manager

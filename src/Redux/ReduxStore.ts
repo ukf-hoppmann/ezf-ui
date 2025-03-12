@@ -1,4 +1,12 @@
-// import processTrackerSlice from './Slices/ProcessTracker/ProcessTracker';
+/**
+ * This file sets up the Redux store for the application.
+ * It combines multiple reducers including processManager, theme, 
+ * patientManagerApi, and processManagerApi into a rootReducer.
+ * The store is then configured with this rootReducer and middleware 
+ * from patientManagerApi and processManagerApi.
+ * The store, RootState, AppDispatch, and AppStore types are exported for use in the application.
+ */
+
 
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { patientManagerApi } from './PatientManager/PatientManagerApi';

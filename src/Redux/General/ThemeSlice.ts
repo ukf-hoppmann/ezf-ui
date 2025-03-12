@@ -1,3 +1,10 @@
+/**
+ * This slice manages the theme state of the application.
+ * It defines a `themeNames` enum with two possible values: 'light' and 'dark'.
+ * The initial state is determined based on the user's system preference for dark mode.
+ * The slice includes a reducer `setColorTheme` to update the theme state.
+ */
+
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 
@@ -29,10 +36,3 @@ const themeSlice = createSlice({
 export const { setColorTheme } = themeSlice.actions;
 
 export default themeSlice.reducer;
-
-// // Listen to browser color scheme changes
-// const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-// mediaQuery.addEventListener('change', (e) => {
-//     const colorScheme = e.matches ? 'dark' : 'light';
-//     store.dispatch(setColorScheme(colorScheme));
-// });
