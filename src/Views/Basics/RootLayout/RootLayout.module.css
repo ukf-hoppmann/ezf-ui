@@ -3,7 +3,7 @@
     display: inline-block;
     text-align: center;
     padding: 10px 20px;
-    color: black;
+    /* color: black; */
     margin: 10px;
     align-items: center;
     /* text-decoration: none; */
@@ -14,7 +14,7 @@
     display: inline-block;
     text-align: center;
     padding: 10px 20px;
-    color: black;
+    /* color: black; */
     margin: 10px;
     border-radius: 18px;
     background-color: rgb(231, 173, 73);
@@ -30,7 +30,7 @@
     /* align-items: flex-start; */
     /* align-content: flex-start; */
     /* border: 1px red dotted; */
-    background-color: white;
+    /* background-color: white; */
 }
 
 .main {

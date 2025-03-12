@@ -9,7 +9,9 @@ export default function SeqManager() {
 
     return (
         <Grid2 container >
-            <PatientTable />
+            <Grid2 size={12} sx={{height: '100vh'}}>
+                <PatientTable />
+            </Grid2>
         </Grid2>
     )
 }

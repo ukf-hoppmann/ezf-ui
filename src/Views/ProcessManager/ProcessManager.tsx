@@ -32,9 +32,9 @@ export default function ProcessManager() {
   ];
 
   return (
-    <Grid2 container spacing={2} sx={{ background: 'white', height: '100vh' }}>
+    <Grid2 container spacing={2}>
 
-      <Grid2 size={4} sx={{ border: '1px solid black' }}>
+      <Grid2 size={4} >
         <List>
           <ListHeader headerList={colHeader} />
           {processListData?.processes.map((element: Process) =>
@@ -43,7 +43,7 @@ export default function ProcessManager() {
         </List>
       </Grid2>
 
-      <Grid2 size={8} sx={{ border: '1px solid red' }}>
+      <Grid2 size={8}>
         <ProcessComponent processId={processId} />
 
       </Grid2>

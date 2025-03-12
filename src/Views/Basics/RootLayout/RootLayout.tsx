@@ -1,37 +1,57 @@
 import { NavLink, Outlet } from 'react-router';
 import styles from './RootLayout.module.css';
-import { Box } from '@mui/material';
+import { Box, createTheme, ThemeProvider, useMediaQuery } from '@mui/material';
+import React from 'react';
 
 export default function RootLayout() {
   const layout = (isActive: boolean) =>
     isActive ? styles.active : styles.navLinks;
 
+
+
+  const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)') || false;
+
+  const theme = React.useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: prefersDarkMode ? 'dark' : 'light',
+        },
+      }),
+    [prefersDarkMode],
+  );
+
+
+
   return (
-    <Box >
-      <header className={styles.header}>
-        <nav>
-          <Box>
-            <NavLink
-              to={'SeqManager'}
-              className={({ isActive }) => layout(isActive)}
-            >
-              SeqManager
-            </NavLink>
+    <ThemeProvider theme={theme}>
 
-            <NavLink to={'test'} className={({ isActive }) => layout(isActive)}>
-              TEST
-            </NavLink>
-          </Box>
-        </nav>
-      </header>
+      <Box >
+        <header className={styles.header}>
+          <nav>
+            <Box>
+              <NavLink
+                to={'SeqManager'}
+                className={({ isActive }) => layout(isActive)}
+              >
+                SeqManager
+              </NavLink>
 
-      <main className={styles.main}>
-        <Outlet />
-      </main>
+              <NavLink to={'test'} className={({ isActive }) => layout(isActive)}>
+                TEST
+              </NavLink>
+            </Box>
+          </nav>
+        </header>
 
-      <footer>
+        <main className={styles.main}>
+          <Outlet />
+        </main>
 
-      </footer>
-    </Box>
+        <footer>
+
+        </footer>
+      </Box>
+    </ThemeProvider>
   );
 }

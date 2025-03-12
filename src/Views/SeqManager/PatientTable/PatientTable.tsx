@@ -39,23 +39,26 @@ export function PatientTable() {
   ]);
 
 
-
   return (
-      <div style={{ height: "100vh", width: "100%" }}>
-        <AgGridReact
-          gridOptions={{
-            rowSelection: {
-              mode: 'singleRow',
-              enableClickSelection: true,
-              checkboxes: false,
-            }
-          }}
-          embedFullWidthRows={true}
-          rowData={patientList}
-          columnDefs={colDefs}
-          theme={themeMaterial}
-        />
-      </div>
+        <Box 
+          sx={{ height: '100%', width: '100%'}}
+          data-ag-theme-mode="light"  
+        >
+          <AgGridReact
+            gridOptions={{
+              rowSelection: {
+                mode: 'singleRow',
+                enableClickSelection: true,
+                checkboxes: false,
+              }
+            }}
+            embedFullWidthRows={true}
+            rowData={patientList}
+            columnDefs={colDefs}
+            theme={themeMaterial}
+          />
+
+        </Box>
   );
 }
 
