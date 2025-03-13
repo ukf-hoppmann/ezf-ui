@@ -5,8 +5,8 @@ import {
 } from 'react-router';
 import RootLayout from '../RootLayout/RootLayout';
 import TestView from '../../../Tests/TestView';
-import ProcessManager from '../../ProcessManager/ProcessManager';
 import PatientManager from '../../PatientManager/PatientManager';
+import ProcessManager from '../../PatientManager/ProcessManager/ProcessManager';
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
   return createBrowserRouter(
@@ -22,3 +22,4 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
     )
   );
 }
+

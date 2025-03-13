@@ -7,10 +7,10 @@ import {
   TextField,
 } from '@mui/material';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import { useGetProcessListByPizQuery } from '../../Redux/ProcessManager/ProcessManagerApi';
-import { Process } from '../../Redux/Entities/ProcessManagerEntities';
 import ProcessComponent from './ProcessComponent';
 import { useState } from 'react';
+import { useGetProcessListByPizQuery } from '../../../Redux/ProcessManager/ProcessManagerApi';
+import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
 
 interface HeaderElement {
   headerName: string;

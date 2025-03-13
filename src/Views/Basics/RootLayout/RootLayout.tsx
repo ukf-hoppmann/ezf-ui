@@ -24,7 +24,6 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider theme={theme}>
-
       <Box >
         <header className={styles.header}>
           <nav>
