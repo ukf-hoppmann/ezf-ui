@@ -1,7 +1,7 @@
 /**
- * RootLayout component serves as the main layout for the application.
- * It includes a header with navigation links, a main content area, and a footer.
- * The theme is dynamically applied based on the current color scheme from the Redux store.
+ * The RootLayout component provides the primary structure for the application.
+ * It features a header with navigation links, a main content area for rendering child routes, and a footer.
+ * The component dynamically applies the theme based on the current color scheme from the Redux store.
  */
 
 import { NavLink, Outlet } from 'react-router';
@@ -10,16 +10,18 @@ import { Box, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { getTheme } from '../Theme/Theme';
+import { routeInformations } from '../Routes/Routes';
+import { useEffect, useState } from 'react';
 
 export default function RootLayout() {
-  const layout = (isActive: boolean) =>
-    isActive ? styles.active : styles.navLinks;
+  const layout = (isActive: boolean) => isActive ? styles.active : styles.navLinks;
 
   const colorScheme = useSelector((state: RootState) => state.theme.colorTheme)
-  const theme = getTheme(colorScheme)
+  const [theme, setTheme] = useState(getTheme(colorScheme))
   
-
-
+  useEffect(() => {
+      setTheme(getTheme(colorScheme))
+  }, [colorScheme])
 
 
   return (
@@ -29,13 +31,17 @@ export default function RootLayout() {
           <nav>
             <Box>
               <NavLink
-                to={'PatientManager'}
+                to={routeInformations.patientTable.name}
+                // className={styles.navLinks}
                 className={({ isActive }) => layout(isActive)}
               >
-                Patient Manager
+                Patients
               </NavLink>
 
-              <NavLink to={'test'} className={({ isActive }) => layout(isActive)}>
+              <NavLink to={'test'} 
+              // className={styles.navLinks}
+              className={({ isActive }) => layout(isActive)}
+              >
                 TEST
               </NavLink>
             </Box>

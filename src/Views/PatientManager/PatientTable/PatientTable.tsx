@@ -19,6 +19,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 export function PatientTable() {
   const { data: patientList } = useGetPatientListQuery();
   const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
+  const navigate = useNavigate()
 
   function extractPiz(param: PatientCore | undefined) {
     if (param == null) return undefined;
@@ -43,6 +44,7 @@ export function PatientTable() {
 
 
   return (
+    <Box sx={{height: '100vh'}}>
         <Box 
           sx={{ height: '100%', width: '100%'}}
           data-ag-theme-mode={colorTheme}  
@@ -59,9 +61,11 @@ export function PatientTable() {
             rowData={patientList}
             columnDefs={colDefs}
             theme={themeMaterial}
+            onRowDoubleClicked={() => navigate('/ProcessManager')}
           />
 
         </Box>
+    </Box>
   );
 }
 
