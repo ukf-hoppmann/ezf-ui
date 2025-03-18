@@ -26,7 +26,7 @@ export default function RootLayout() {
 
   return (
     <ThemeProvider theme={theme}>
-      <Box >
+      {/* <Box > */}
         <header className={styles.header}>
           <nav>
             <Box>
@@ -55,7 +55,7 @@ export default function RootLayout() {
         <footer>
 
         </footer>
-      </Box>
+      {/* </Box> */}
     </ThemeProvider>
   );
 }

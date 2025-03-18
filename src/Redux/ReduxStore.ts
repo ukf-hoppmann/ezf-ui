@@ -14,11 +14,13 @@ import { patientManagerApi } from './PatientManager/PatientManagerApi';
 import processManagerSlice from './ProcessManager/ProcessManagerSlices';
 import { processManagerApi } from './ProcessManager/ProcessManagerApi';
 
-import theme from './General/ThemeSlice';
+import themeSlice from './General/ThemeSlice';
+import patientManagerSlice from './PatientManager/PatientManagerSlice'
 
 const rootReducer = combineReducers({
     processManager: processManagerSlice,
-    theme: theme,
+    patientManager: patientManagerSlice,
+    theme: themeSlice,
     
     // other reducers
     [patientManagerApi.reducerPath]: patientManagerApi.reducer,

@@ -5,8 +5,9 @@ import {
 } from 'react-router';
 import RootLayout from '../RootLayout/RootLayout';
 import TestView from '../../../Tests/TestView';
-import ProcessManager from '../../PatientManager/ProcessManager/ProcessManager';
+import ProcessManager from '../../PatientManager/ProcessManager/ProcessList';
 import { PatientTable } from '../../PatientManager/PatientTable/PatientTable';
+import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
@@ -15,8 +16,9 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
     createRoutesFromElements(
       <Route>
         <Route path='/' element={<RootLayout />}>
-          <Route index path={routeInformations.patientTable.name} element={<routeInformations.patientTable.class />} />
-          <Route path={routeInformations.processManager.name} element={<routeInformations.processManager.class />} />
+          <Route path={routeInformations.patientTable.name} element={<routeInformations.patientTable.class />} />
+          {/* <Route path={routeInformations.processManager.name} element={<routeInformations.processManager.class />} /> */}
+          <Route path={routeInformations.patientManager.name} element={<routeInformations.patientManager.class />} />
 
           <Route path='test' element={<TestView />} />
         </Route>
@@ -34,5 +36,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
 export const routeInformations = {
   patientTable: {name: "Patients", class: PatientTable},
-  processManager: {name: 'ProcessManager',class: ProcessManager,}
+  // singlePatient: {name: "PatInfo",}
+  processManager: {name: 'ProcessManager',class: ProcessManager},
+  patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
 } 
