@@ -44,6 +44,7 @@ function createListElement(props: ListElementProps) {
   return(
 
         <Button
+          key={element.process_id}
           size='small'
           variant='text'
           onClick={() => {
