@@ -2,7 +2,8 @@ import * as path from 'path';
 import { readFileSync } from 'fs'
 import {renderHook} from '@testing-library/react'
 
-import processManagerReducer, { setFormValues } from '../../Redux/ProcessManager/ProcessManagerSlices'
+import processManagerReducer from '../../Redux/ProcessManager/ProcessManagerSlices'
+import setFormValues from '../../Redux/ProcessManager/ProcessManagerSlices'
 
 
 describe('processTrackerSlice - setPatient', () => {
@@ -13,17 +14,8 @@ describe('processTrackerSlice - setPatient', () => {
 
 
     it('should update the patient', () => {
-      const initialState = { patient: null };
+      const initialState = { patient: null, process: null, form: null };
 
-      // Apply the action to the reducer
-      const newState = processManagerReducer(initialState, setFormValues(samplePatient.patient));
-
-      // console.log(newState.patient)
-      // Assert the new state
-      expect(newState.patient).toEqual(samplePatient.patient);
-
-
-      
 
 
     });

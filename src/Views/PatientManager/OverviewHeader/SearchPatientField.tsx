@@ -2,9 +2,11 @@ import { Autocomplete, IconButton, Stack, TextField } from "@mui/material";
 import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useEffect, useState } from "react";
-import { RefreshOutlined, Search } from "@mui/icons-material";
+import { RefreshOutlined } from "@mui/icons-material";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
 import { setCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../Redux/ReduxStore";
 
 
 
@@ -20,18 +22,23 @@ export default function SearchPatientField() {
     const [selectedPatient, setSelectedPatient] = useState<SelectionOption>({piz: "", label: ""})
     const dispatch = useAppDispatch()
 
-    useEffect(() => {
-        if (patientList)
-            setSelectionList(filterList({patientList: patientList, searchString: ""}))
-    }, [patientList])
 
+    useEffect(() => {
+        if (patientList){
+            setSelectionList(filterList({patientList: patientList, searchString: ""}))
+        }
+
+    }, [patientList])
 
 
 
     return (
         <Stack sx={{width: 300}} direction="row" spacing={1}>
             <IconButton
-                onClick={() => dispatch(setCurPiz(selectedPatient.piz))}
+                onClick={() => {
+                    dispatch(setCurPiz(selectedPatient.piz))
+                    
+                }}
                 sx={{width: "10%"}}
             >
                 <RefreshOutlined />
@@ -40,7 +47,6 @@ export default function SearchPatientField() {
             sx={{width: "80%"}}
             freeSolo
             filterOptions={x => x}
-            value={selectedPatient}
             options={selectionList}
 
             renderInput={(params) => 
@@ -49,6 +55,7 @@ export default function SearchPatientField() {
                     label="Search by id, first name or last name" 
                     size="small"
                     variant="standard"
+                    // value={selectedPatient ? selectedPatient : {piz: "asdfasdf", label: "BLUBBER"}}
                 /> }
 
             onChange={(_, value) => {

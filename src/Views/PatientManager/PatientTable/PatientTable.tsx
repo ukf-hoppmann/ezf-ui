@@ -88,7 +88,7 @@ export function PatientTable() {
             piz ? appDispatch(setCurPiz(piz)) : '';
           }}
           onRowDoubleClicked={() =>
-            navigate('/' + routeInformations.patientManager.name)
+            navigate('/' + routeInformations.singlePatient.name)
           }
         />
       </Box>

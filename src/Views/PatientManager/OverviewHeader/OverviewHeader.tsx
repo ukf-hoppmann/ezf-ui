@@ -1,4 +1,4 @@
-import { Stack, TextField } from "@mui/material";
+import { Grid2, TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
 import SearchPatientField from "./SearchPatientField";
 
@@ -7,13 +7,17 @@ import SearchPatientField from "./SearchPatientField";
 export default function OverviewHeader() {
 
     return (
-        <Stack
-            direction='row'
-            spacing={2}
-        >
-            <CurrentPatient />
-            <SearchPatientField />
-        </Stack>
+        <Grid2 container>
+            <Grid2 size={2} >
+                <CurrentPatient />
+            </Grid2>
+            <Grid2 size={7}>
+
+            </Grid2>
+            <Grid2 size={3}>
+                <SearchPatientField />
+            </Grid2>
+        </Grid2>
     )
 }
 
