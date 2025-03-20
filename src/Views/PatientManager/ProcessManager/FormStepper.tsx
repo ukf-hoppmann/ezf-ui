@@ -5,43 +5,61 @@ import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
+import { FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { useGetFieldListByFormIdQuery } from '../../../Redux/ProcessManager/ProcessManagerApi';
-import {Paper, Select, TextField } from '@mui/material';
+import {FormControlLabel, Paper, Select, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import Checkbox from '@mui/material/Checkbox';
 
-interface getDataTypeFieldProps {
-    field: FormField
+interface FormCheckboxProps {
+    fieldName: string
   }
 
-function getDataTypeField(props: getDataTypeFieldProps){
+function FormCheckbox(props: FormCheckboxProps){
+    const {fieldName} = props;
+
     const [checked, setChecked] = React.useState(true);
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       setChecked(event.target.checked);
     };
-  
+    return (
+        <FormControlLabel control={<Checkbox checked={checked} onChange={handleChange} defaultChecked />}
+         label={fieldName}
+         >
+            
+        </FormControlLabel>
+      )
+}
+
+interface FlexibleTypeFieldProps {
+    field: FormField
+  }
+
+function FlexibleTypeField(props: FlexibleTypeFieldProps){
 
     const {field} = props
-
-    var type: string
 
     switch(field.field_type){
         case "Date": {
         return(
-            <TextField type="date">
+            <TextField type="date" label={field.field_name}
+            slotProps={{
+                inputLabel: {
+                  shrink: true,
+                },
+              }}>
 
             </TextField>
             )
         }
         case "Bool":{
-            return (
-                <Checkbox
-                  checked={checked}
-                  onChange={handleChange}
-                /> 
-              )
+            return(
+                <FormCheckbox fieldName={field.field_name}>
+
+                </FormCheckbox>
+            )
+
         }
         case "number":{
             return(
@@ -189,7 +207,9 @@ export default function FormStepper(props: FormStepperProps) {
                                 <Paper>{field.field_name}</Paper>
                             </Grid>
                             <Grid size={4}>
-                                {getDataTypeField({field})}
+                                <FlexibleTypeField field={field}>
+
+                                </FlexibleTypeField>
                             </Grid>
                             <Grid size={4}>
                             </Grid>

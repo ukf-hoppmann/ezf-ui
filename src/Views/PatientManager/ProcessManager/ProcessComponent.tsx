@@ -1,6 +1,5 @@
 import { Box } from "@mui/material";
-import { useGetFieldListByFormIdQuery, useGetFormListByProcessIdQuery } from "../../../Redux/ProcessManager/ProcessManagerApi";
-import { FormField } from "../../../Redux/Entities/ProcessManagerEntities";
+import {useGetFormListByProcessIdQuery } from "../../../Redux/ProcessManager/ProcessManagerApi";
 import FormStepper from "./FormStepper";
 
 interface ProcessComponentProps {
@@ -10,10 +9,11 @@ interface ProcessComponentProps {
 export default function ProcessComponent(props: ProcessComponentProps) {
     const { processId } = props;
 
+    if (processId === ""){
+        return null
+    }
+
     const formList = useGetFormListByProcessIdQuery(processId);
-    
-    console.log("W")
-    console.log(formList.data && formList.data.forms && formList.data.forms.map((form) => form.form_name))
     
     return (
         <Box>
