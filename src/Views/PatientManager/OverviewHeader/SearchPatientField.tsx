@@ -37,7 +37,10 @@ export default function SearchPatientField() {
                     dispatch(setCurPiz(selectedPatient.piz))
                     
                 }}
-                sx={{width: "10%"}}
+                sx={{
+                    width: "10%",
+                    ":focus": {outline: 0}
+                }}
             >
                 <RefreshOutlined />
             </IconButton>
