@@ -29,7 +29,7 @@ export const processManagerApi = createApi({
 
         getFieldListByFormId: builder.query<Form, string> ({
             query: (formId) => ({
-                url: ApiUrls.getFormListByProcessId + "/" + formId,
+                url: ApiUrls.getFieldListByFormId + "/" + formId,
             }),
         }),
 
