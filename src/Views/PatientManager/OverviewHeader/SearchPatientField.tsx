@@ -5,8 +5,6 @@ import { useEffect, useState } from "react";
 import { RefreshOutlined } from "@mui/icons-material";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
 import { setCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../Redux/ReduxStore";
 
 
 
