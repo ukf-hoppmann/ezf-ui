@@ -1,10 +1,10 @@
 import { Autocomplete, IconButton, Stack, TextField } from "@mui/material";
 import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../Redux/ReduxStore";
 import { useEffect, useState } from "react";
-import { Search } from "@mui/icons-material";
+import { RefreshOutlined, Search } from "@mui/icons-material";
+import { useAppDispatch } from "../../../Redux/General/GetSelectors";
+import { setCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 
@@ -17,53 +17,30 @@ interface SelectionOption {
 export default function SearchPatientField() {
     const {data: patientList} = useGetPatientListQuery()
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
-    const [selectedPatient, setSelectedPatient] = useState<SelectionOption | null>(null)
-    const curPiz = useSelector((state: RootState) => state.patientManager.curPiz)
+    const [selectedPatient, setSelectedPatient] = useState<SelectionOption>({piz: "", label: ""})
+    const dispatch = useAppDispatch()
 
     useEffect(() => {
-        if (patientList != null){
-            const newList = filterList({patientList: patientList, searchString: ""})
-            console.log("HI")
-            console.log(newList)
-            setSelectionList(newList)
-
-            // setSelectionList(filterList({patientList: patientList, searchString: ""}))
-        }
-        console.log(selectionList)
-
+        if (patientList)
+            setSelectionList(filterList({patientList: patientList, searchString: ""}))
     }, [patientList])
 
-    
-    
-    useEffect(() => {
 
-        selectionList.forEach(element => console.log(element.piz))
-        if (curPiz != null) {
-            console.log(curPiz)
-            const curPat = selectionList.find(element => element.piz === curPiz)
-            if (curPat != undefined)
-                setSelectedPatient(curPat)
-        }
-    }, [curPiz])
-    
-    
-    // useEffect(() => {
-    //     console.log(selectedPatient)
-    // }, [selectedPatient])
+
 
     return (
         <Stack sx={{width: 300}} direction="row" spacing={1}>
             <IconButton
-                onClick={() => console.log(selectedPatient)}
+                onClick={() => dispatch(setCurPiz(selectedPatient.piz))}
                 sx={{width: "10%"}}
             >
-                <Search />
+                <RefreshOutlined />
             </IconButton>
             <Autocomplete
             sx={{width: "80%"}}
             freeSolo
             filterOptions={x => x}
-            // value={selectedPatient ? selectedPatient.label : ""}
+            value={selectedPatient}
             options={selectionList}
 
             renderInput={(params) => 
@@ -94,9 +71,6 @@ export default function SearchPatientField() {
         </Stack>
     )
 }
-
-
-
 
 
 
