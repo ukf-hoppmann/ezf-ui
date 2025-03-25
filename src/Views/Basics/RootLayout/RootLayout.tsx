@@ -26,17 +26,17 @@ export default function RootLayout() {
   return (
     <ThemeProvider theme={theme}>
         <header className={styles.header}>
-          <nav>
             <NavBar />
-          </nav>
         </header>
+
 
         <main className={styles.main}>
           <Outlet />
         </main>
 
-        <footer>
 
+
+        <footer>
         </footer>
     </ThemeProvider>
   );

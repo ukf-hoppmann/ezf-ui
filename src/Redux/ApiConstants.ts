@@ -18,6 +18,7 @@ export const ApiUrls = {
     getProcessListById: "getProcessListByPiz", // GET
     getFormListByProcessId: "getFormListByProcessId",
     getFieldListByFormId: "getFieldListByFormId",
+    getProcessTemplateList: "getProcessTemplateList",
     
 }
 

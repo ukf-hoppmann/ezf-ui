@@ -12,6 +12,13 @@ export const processManagerApi = createApi({
     }),
     endpoints: (builder) => ({
 
+
+        getProcessTemplateList: builder.query<Process[], void> ({
+            query: () => ({
+                url: ApiUrls.getProcessTemplateList,
+            }),
+        }),
+
         
         getProcessListByPiz: builder.query<Patient, string> ({
             query: (piz) => ({
@@ -43,6 +50,8 @@ export const {
     useGetProcessListByPizQuery,
     useGetFormListByProcessIdQuery,
     useGetFieldListByFormIdQuery,
+    useGetProcessTemplateListQuery,
+    useLazyGetProcessTemplateListQuery,
 } = processManagerApi;
 
 
