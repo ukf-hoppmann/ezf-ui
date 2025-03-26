@@ -9,7 +9,11 @@ import { FormField, Process } from '../../../Redux/Entities/ProcessManagerEntiti
 import {FormControlLabel, Paper, Select, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import Checkbox from '@mui/material/Checkbox';
-import { useGetFieldListByProcessIdAndFormIdQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetFieldListByProcessIdAndFormIdQuery, useGetFormListByProcessIdQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../Redux/ReduxStore';
+import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { setCurForm } from '../../../Redux/PatientManager/PatientManagerSlice';
 
 interface FormCheckboxProps {
     fieldName: string
@@ -100,16 +104,49 @@ export default function FormStepper(props: FormStepperProps) {
     
 
     const {process} = props
+
+    const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
+    const curForm =useSelector((state: RootState) => state.patientManager.curForm)
+    
+    // load form list
+    const {data: formList} = useGetFormListByProcessIdQuery(curProcess?.process_id ?? "", {skip: curProcess === null });
+    const dispatch = useAppDispatch()
+
+
+    React.useEffect(() => {
+        if (curProcess == null) {
+            return;
+        }
+    }, [curProcess])
+
+
+    
+    React.useEffect(() => {
+        if (formList != null && formList.forms != null && formList.forms.length > 0) {
+            const curForm = formList.forms[0]
+            dispatch(setCurForm(curForm))
+        }
+    }, [formList])
+
+
+    
+    React.useEffect(() => {
+        console.log(curForm)
+    }, [curForm])
+
+
     
     if (process === undefined){
         return <>
         </>
     }
 
+
+    return <h1>HI</h1>
     const steps = process?.forms?.map((form) => form.form_name)
 
         
-    const formData = useGetFieldListByProcessIdAndFormIdQuery(process.process_id)
+    const formData = useGetFieldListByProcessIdAndFormIdQuery({processId: "1", formId: "1"}, {skip: process === undefined})
 
     const formId = formData.data?.form_id
     const formName = formData.data?.form_name
