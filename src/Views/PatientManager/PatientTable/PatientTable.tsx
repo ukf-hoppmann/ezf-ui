@@ -34,6 +34,8 @@ import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { RootState } from '../../../Redux/ReduxStore';
 import { routeInformations } from '../../Basics/Routes/Routes';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { extractPizFromPatientCore } from '../../../Redux/General/Helper/HelperFunctions';
+import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -43,20 +45,11 @@ export function PatientTable() {
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
 
-  function extractPiz(param: PatientCore | undefined) {
-    if (param == null) return undefined;
-
-    const val = param.identifiers.map((element) => {
-      if (element.type === 'piz') return element.value;
-    });
-    return val[0];
-  }
-
   const [colDefs] = useState<ColDef<PatientCore, any>[]>([
     // { headerName: '', cellRenderer: createProcessTrackerButton(), width: 100 },
     {
       headerName: 'PIZ',
-      valueGetter: (param) => extractPiz(param.data),
+      valueGetter: (param) => extractPizFromPatientCore(param.data),
       filter: true,
     },
     { headerName: 'First Name', field: 'first_name', filter: true },
@@ -83,8 +76,8 @@ export function PatientTable() {
           columnDefs={colDefs}
           theme={themeMaterial}
           onRowClicked={(value) => {
-            let piz = extractPiz(value.data);
-            piz ? appDispatch(setCurPiz(piz)) : '';
+            let curPat = value.data;
+            curPat ? appDispatch(setCurPatient(curPat)) : '';
           }}
           onRowDoubleClicked={() =>
             navigate('/' + routeInformations.singlePatient.name)

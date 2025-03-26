@@ -4,9 +4,6 @@ import FormStepper from "./FormStepper";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
 
 
-// interface ProcessComponentProps {
-//     curProcess: Process | null
-// }
 
 export default function ProcessComponent() {
 

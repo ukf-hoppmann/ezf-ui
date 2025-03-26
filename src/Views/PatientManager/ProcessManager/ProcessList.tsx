@@ -10,19 +10,19 @@ import { RootState } from '../../../Redux/ReduxStore';
 import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { AddCircle } from '@mui/icons-material';
 import React, { useState } from 'react';
+import { selectCurPiz } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
+import { setCurProcess } from '../../../Redux/ProcessManager/ProcessManagerSlicess';
 
-
-// interface ProcessListPorps {
-//   setCurProcess: (curProcess: Process | null ) => void
-// }
 
 export default function ProcessList() {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
+  const curPiz = useSelector(selectCurPiz)
+  const dispatch = useAppDispatch()
+  const setCurrentProcess = (curProcess: Process) => dispatch(setCurProcess(curProcess))
 
-  const { data: processListData } = useGetProcessListByPizQuery(curPatient?.piz ?? "", {skip: curPatient === null});
+  const { data: processListData } = useGetProcessListByPizQuery(curPiz ?? "", {skip: curPatient === null});
   
   
   
@@ -76,12 +76,10 @@ interface TemplatePopoverProps {
   isOpen: boolean,
   setAnchorEl: (event: HTMLButtonElement | null) => void;
   anchorEl: HTMLButtonElement | null;
-  // setCurProcess: (curProcess: Process) => void
+  setCurrentProcess: (curProcess: Process) => void
 }
 
 function TemplatePopover(props: TemplatePopoverProps) {
-
-  const dispatch = useAppDispatch()
 
   return (
     <Popover
@@ -112,7 +110,7 @@ function TemplatePopover(props: TemplatePopoverProps) {
             onClick={() => {
               props.setAnchorEl(null)
               // props.setCurProcess(element)
-              dispatch(setCurProcess(element))
+              props.setCurrentProcess(element)
             }}
           >
             {element.process_name}
@@ -132,13 +130,11 @@ function TemplatePopover(props: TemplatePopoverProps) {
 
 interface ListElementProps {
   element: Process;
-  // setCurProcess: (curProcess: Process) => void
-  // setProcessId: ((id: string) => void)
+  setCurrentProcess: (curProcess: Process) => void
 }
 
 function createListElement(props: ListElementProps) {
-  const {element} = props
-  const dispatch = useAppDispatch()
+  const {element, setCurrentProcess} = props
 
   return(
 
@@ -146,7 +142,7 @@ function createListElement(props: ListElementProps) {
           key={element.process_id}
           size='small'
           variant='text'
-          onClick={() => dispatch(setCurProcess(element))}
+          onClick={() => setCurrentProcess(element)}
         >
           <Grid2 container>
             <Grid2 size={6}>

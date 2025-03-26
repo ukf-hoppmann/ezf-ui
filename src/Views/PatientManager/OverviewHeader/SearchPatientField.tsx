@@ -4,7 +4,6 @@ import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientMan
 import { useEffect, useState } from "react";
 import { RefreshOutlined } from "@mui/icons-material";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
-import { setCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 
@@ -34,7 +33,7 @@ export default function SearchPatientField() {
         <Stack sx={{width: 300}} direction="row" spacing={1}>
             <IconButton
                 onClick={() => {
-                    dispatch(setCurPiz(selectedPatient.piz))
+                    // dispatch(setCurPiz(selectedPatient.piz))
                     
                 }}
                 sx={{
@@ -79,6 +78,16 @@ export default function SearchPatientField() {
         </Stack>
     )
 }
+
+
+function getPatientBySelection(selectedPat: SelectionOption) {
+
+
+
+
+
+}
+
 
 
 

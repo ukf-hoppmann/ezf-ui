@@ -1,6 +1,7 @@
 import { Grid2, TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
 import SearchPatientField from "./SearchPatientField";
+import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 
@@ -28,7 +29,7 @@ export default function OverviewHeader() {
 
 
 function CurrentPatient() {
-    const curPiz = useAppSelector((state) => state.patientManager.curPiz)
+    const curPiz = useAppSelector(selectCurPiz)
 
     return (
         <TextField

@@ -1,6 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Form, Process } from '../Entities/ProcessManagerEntities';
-import { useAppDispatch } from '../General/GetSelectors';
 
 
 
@@ -8,20 +7,20 @@ const processManagerSlice = createSlice({
     name: 'processManager',
     
     initialState: {
-        process: null as Process | null,
-        form: null as Form | null,
+        curProcess: null as Process | null,
+        curForm: null as Form | null,
     },
 
     reducers: {
         
-        // setProcess(state, action: PayloadAction<Process|null>) {
-        //     state.form = null;
-        //     state.process = action.payload;
-        // },
+        setCurProcess(state, action: PayloadAction<Process|null>) {
+            state.curForm = null;
+            state.curProcess = action.payload;
+        },
 
-        // setForm(state, action: PayloadAction<Form | null>) {
-        //     state.form = action.payload;
-        // },
+        setCurForm(state, action: PayloadAction<Form | null>) {
+            state.curForm = action.payload;
+        },
 
     }
 
@@ -29,6 +28,9 @@ const processManagerSlice = createSlice({
 
 });
 
-export const { } = processManagerSlice.actions;
+export const { 
+    setCurProcess,
+    setCurForm,
+} = processManagerSlice.actions;
 
 export default processManagerSlice.reducer;
