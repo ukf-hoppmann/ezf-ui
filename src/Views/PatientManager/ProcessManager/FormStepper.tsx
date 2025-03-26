@@ -9,7 +9,7 @@ import { FormField, Process } from '../../../Redux/Entities/ProcessManagerEntiti
 import {FormControlLabel, Paper, Select, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import Checkbox from '@mui/material/Checkbox';
-import { useGetFieldListByFormIdQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetFieldListByProcessIdAndFormIdQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 
 interface FormCheckboxProps {
     fieldName: string
@@ -109,7 +109,7 @@ export default function FormStepper(props: FormStepperProps) {
     const steps = process?.forms?.map((form) => form.form_name)
 
         
-    const formData = useGetFieldListByFormIdQuery(process.process_id)
+    const formData = useGetFieldListByProcessIdAndFormIdQuery(process.process_id)
 
     const formId = formData.data?.form_id
     const formName = formData.data?.form_name
