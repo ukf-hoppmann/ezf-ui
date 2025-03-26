@@ -4,6 +4,8 @@ import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientMan
 import { useEffect, useState } from "react";
 import { RefreshOutlined } from "@mui/icons-material";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
+
 
 
 
@@ -11,12 +13,13 @@ import { useAppDispatch } from "../../../Redux/General/GetSelectors";
 interface SelectionOption {
     piz: string
     label: string
+    data: PatientCore
 }
 
 export default function SearchPatientField() {
     const {data: patientList} = useGetPatientListQuery()
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
-    const [selectedPatient, setSelectedPatient] = useState<SelectionOption>({piz: "", label: ""})
+    const [selectedPatient, setSelectedPatient] = useState<SelectionOption | null>(null)
     const dispatch = useAppDispatch()
 
 
@@ -33,8 +36,8 @@ export default function SearchPatientField() {
         <Stack sx={{width: 300}} direction="row" spacing={1}>
             <IconButton
                 onClick={() => {
-                    // dispatch(setCurPiz(selectedPatient.piz))
-                    
+                    if (selectedPatient && selectedPatient.data)
+                        dispatch(setCurPatient(selectedPatient.data))
                 }}
                 sx={{
                     width: "10%",
@@ -80,15 +83,6 @@ export default function SearchPatientField() {
 }
 
 
-function getPatientBySelection(selectedPat: SelectionOption) {
-
-
-
-
-
-}
-
-
 
 
 interface searchPatientProps {
@@ -118,7 +112,7 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
         const isIdentifyer = identifierHasEntry(element.identifiers, searchString)
 
         if (isFirstName || isLastName || isIdentifyer)
-            return ({piz: getPiz(element.identifiers), label: element.first_name + " " + element.last_name})
+            return ({piz: getPiz(element.identifiers), label: element.first_name + " " + element.last_name, data: element})
         return undefined
     }).filter((element): element is SelectionOption => element !== undefined)
 

@@ -29,7 +29,7 @@ export default function OverviewHeader() {
 
 
 function CurrentPatient() {
-    const curPiz = useAppSelector(selectCurPiz)
+    const curPiz = useAppSelector(selectCurPiz) || "No patient selected"
 
     return (
         <TextField

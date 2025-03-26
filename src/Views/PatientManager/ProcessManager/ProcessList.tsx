@@ -51,7 +51,7 @@ export default function ProcessList() {
 
 
       {processListData?.processes.map((element: Process) => 
-        createListElement({element})
+        createListElement({element, setCurrentProcess})
       )}
       
      
@@ -61,7 +61,7 @@ export default function ProcessList() {
         isOpen={isOpen}
         setAnchorEl={setAnchorEl}
         anchorEl={anchorEl}
-        // setCurProcess={props.setCurProcess}
+        setCurrentProcess={setCurrentProcess}
       />
 
     </Stack>
