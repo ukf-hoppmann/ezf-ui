@@ -11,20 +11,15 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { patientManagerApi } from './PatientManager/PatientManagerApi';
 
-// import processManagerSlice from './ProcessManager/ProcessManagerSlices';
-import { processManagerApi } from './ProcessManager/ProcessManagerApi';
-
 import themeSlice from './General/ThemeSlice';
 import patientManagerSlice from './PatientManager/PatientManagerSlice'
 
 const rootReducer = combineReducers({
-    // processManager: processManagerSlice,
     patientManager: patientManagerSlice,
     theme: themeSlice,
     
     // other reducers
     [patientManagerApi.reducerPath]: patientManagerApi.reducer,
-    [processManagerApi.reducerPath]: processManagerApi.reducer,
 
 
 });
@@ -36,7 +31,6 @@ const store = configureStore({
     middleware: (getDefaultMiddleware) => 
         getDefaultMiddleware()
         .concat(patientManagerApi.middleware)
-        .concat(processManagerApi.middleware)
 })
 
 

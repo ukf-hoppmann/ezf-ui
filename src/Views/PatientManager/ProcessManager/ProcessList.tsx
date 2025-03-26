@@ -4,15 +4,14 @@ import {
   Popover,
   Stack,
 } from '@mui/material';
-import { useGetProcessListByPizQuery, useLazyGetProcessTemplateListQuery } from '../../../Redux/ProcessManager/ProcessManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { AddCircle } from '@mui/icons-material';
-import React, { useState } from 'react';
-import { selectCurPiz } from '../../../Redux/PatientManager/PatientManagerSlice';
+import React, { useEffect, useState } from 'react';
+import { selectCurPiz, setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { setCurProcess } from '../../../Redux/ProcessManager/ProcessManagerSlicess';
+import { useGetProcessListByPizQuery, useLazyGetProcessTemplateListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 
 
 export default function ProcessList() {
@@ -23,16 +22,22 @@ export default function ProcessList() {
   const setCurrentProcess = (curProcess: Process) => dispatch(setCurProcess(curProcess))
 
   const { data: processListData } = useGetProcessListByPizQuery(curPiz ?? "", {skip: curPatient === null});
+
+
+  const curProcessss = useSelector((state: RootState) => state.patientManager.curProcess)
+  useEffect(() => {
+      console.log(curProcessss)
+  }, [curProcessss])
   
   
   
   // Popover hooks
-  const [ fetchtemplateList, { data: templateList } ] = useLazyGetProcessTemplateListQuery();
+  const [ fetchTemplateList, { data: templateList } ] = useLazyGetProcessTemplateListQuery();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const isOpen = Boolean(anchorEl);
   const handleNewProcessClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget)
-    fetchtemplateList()
+    fetchTemplateList()
   }
 
 
@@ -142,7 +147,8 @@ function createListElement(props: ListElementProps) {
           key={element.process_id}
           size='small'
           variant='text'
-          onClick={() => setCurrentProcess(element)}
+          onClick={() => {
+            setCurrentProcess(element)}}
         >
           <Grid2 container>
             <Grid2 size={6}>

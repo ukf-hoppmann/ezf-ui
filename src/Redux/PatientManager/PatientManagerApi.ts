@@ -1,6 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "../ApiConstants";
 import { PatientCore } from "../Entities/CorePatientEntities";
+import { Form, Patient, Process } from "../Entities/ProcessManagerEntities";
 
 
 export const patientManagerApi = createApi({
@@ -20,8 +21,8 @@ export const patientManagerApi = createApi({
         }),
 
 
-        /////////////////////////////
-        //////// SeqManager functions
+        //////////////////////////////////
+        //////// Patientmanager functions
             
 
         getPatientList: builder.query<PatientCore[], void> ({
@@ -29,6 +30,39 @@ export const patientManagerApi = createApi({
                 url: ApiUrls.loadPatientList,
             })
         }),
+
+
+
+        /////////////////////////////////
+        //////// Processmanager functions
+        getProcessTemplateList: builder.query<Process[], void> ({
+            query: () => ({
+                url: ApiUrls.getProcessTemplateList,
+            }),
+        }),
+
+        
+        getProcessListByPiz: builder.query<Patient, string> ({
+            query: (piz) => ({
+                url: ApiUrls.getProcessListById + "/" + piz,
+            }),
+        }),
+
+
+        getFormListByProcessId: builder.query<Process, string> ({
+            query: (processId) => ({
+                url: ApiUrls.getFormListByProcessId + "/" + processId,
+            }),
+        }),
+
+
+        getFieldListByFormId: builder.query<Form, string> ({
+            query: (formId) => ({
+                url: ApiUrls.getFieldListByFormId + "/" + formId,
+            }),
+        }),
+        
+
 
 
         // getWithParam: builder.query<PatientCore, string> ({
@@ -46,4 +80,9 @@ export const patientManagerApi = createApi({
 export const { 
     useGetTestQuery,
     useGetPatientListQuery,
+    useGetProcessListByPizQuery,
+    useGetFormListByProcessIdQuery,
+    useGetFieldListByFormIdQuery,
+    useGetProcessTemplateListQuery,
+    useLazyGetProcessTemplateListQuery,
 } = patientManagerApi;

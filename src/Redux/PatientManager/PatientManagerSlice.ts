@@ -28,7 +28,7 @@ const patientManagerSlice = createSlice({
         },
 
         setCurProcess(state, action: PayloadAction<Process|null>) {
-            state.curForm = null;
+            // state.curForm = null;
             state.curProcess = action.payload;
         },
 
@@ -52,6 +52,8 @@ export const selectCurPiz = (state: RootState) => {
 
 export const { 
     setCurPatient,
+    setCurProcess,
+    setCurForm,
 } = patientManagerSlice.actions;
 
 

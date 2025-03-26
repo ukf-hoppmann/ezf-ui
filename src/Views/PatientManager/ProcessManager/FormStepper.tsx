@@ -6,10 +6,10 @@ import StepLabel from '@mui/material/StepLabel';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
-import { useGetFieldListByFormIdQuery } from '../../../Redux/ProcessManager/ProcessManagerApi';
 import {FormControlLabel, Paper, Select, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import Checkbox from '@mui/material/Checkbox';
+import { useGetFieldListByFormIdQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 
 interface FormCheckboxProps {
     fieldName: string
@@ -236,7 +236,7 @@ export default function FormStepper(props: FormStepperProps) {
                 </Button>
                 )}
                 <Button onClick={handleNext}>
-                {activeStep === steps.length - 1 ? 'Finish' : 'Next'}
+                {activeStep === (steps?.length ?? 0) - 1 ? 'Finish' : 'Next'}
                 </Button>
             </Box>
             </React.Fragment>
