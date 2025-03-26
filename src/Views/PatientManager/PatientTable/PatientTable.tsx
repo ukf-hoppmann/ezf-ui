@@ -34,7 +34,6 @@ import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { RootState } from '../../../Redux/ReduxStore';
 import { routeInformations } from '../../Basics/Routes/Routes';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { setCurPiz } from '../../../Redux/PatientManager/PatientManagerSlice';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 

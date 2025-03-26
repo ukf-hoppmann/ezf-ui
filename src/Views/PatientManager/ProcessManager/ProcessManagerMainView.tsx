@@ -1,24 +1,23 @@
 import { Grid2 } from "@mui/material";
 import ProcessList from "./ProcessList";
-import { useState } from "react";
 import ProcessComponent from "./ProcessComponent";
+import { useState } from "react";
+import { Process } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
 export default function ProcessManagerMainView() {
 
-    const [processId, setProcessId] = useState('');
-
-
+    // const [curProcess, setCurProcess] = useState<Process | null>( null)
 
     return (
 
-        <Grid2 container>
+        <Grid2 container spacing={2}>
             <Grid2 size={3}>
-                <ProcessList setProcessId={setProcessId} />
+                <ProcessList />
             </Grid2>
 
             <Grid2 size={9}>
-                <ProcessComponent processId={processId} />
+                <ProcessComponent />
             </Grid2>
         </Grid2>
     )

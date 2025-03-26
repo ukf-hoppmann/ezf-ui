@@ -10,18 +10,19 @@ import { RootState } from '../../../Redux/ReduxStore';
 import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { AddCircle } from '@mui/icons-material';
 import React, { useState } from 'react';
+import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 
 
-interface ProcessListPorps {
-  setProcessId: (id: string) => void
-}
+// interface ProcessListPorps {
+//   setCurProcess: (curProcess: Process | null ) => void
+// }
 
-export default function ProcessList(props: ProcessListPorps) {
-  const {setProcessId} = props
+export default function ProcessList() {
 
-  const curPiz = useSelector((state: RootState) => state.patientManager.curPiz)
+  const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
 
-  const { data: processListData } = useGetProcessListByPizQuery(curPiz);
+  const { data: processListData } = useGetProcessListByPizQuery(curPatient?.piz ?? "", {skip: curPatient === null});
   
   
   
@@ -39,10 +40,7 @@ export default function ProcessList(props: ProcessListPorps) {
   return (
 
     <Stack spacing={2}>
-      {processListData?.processes.map((element: Process) => 
-        createListElement({element, setProcessId})
-      )}
-      
+
       <Button 
         variant='contained'
         onClick={handleNewProcessClick}
@@ -51,12 +49,19 @@ export default function ProcessList(props: ProcessListPorps) {
             New Process
       </Button>
 
+
+      {processListData?.processes.map((element: Process) => 
+        createListElement({element})
+      )}
+      
+     
+
       <TemplatePopover 
         templateList={templateList}
         isOpen={isOpen}
         setAnchorEl={setAnchorEl}
         anchorEl={anchorEl}
-        setProcessId={setProcessId}
+        // setCurProcess={props.setCurProcess}
       />
 
     </Stack>
@@ -71,10 +76,12 @@ interface TemplatePopoverProps {
   isOpen: boolean,
   setAnchorEl: (event: HTMLButtonElement | null) => void;
   anchorEl: HTMLButtonElement | null;
-  setProcessId: ((id: string) => void)
+  // setCurProcess: (curProcess: Process) => void
 }
 
 function TemplatePopover(props: TemplatePopoverProps) {
+
+  const dispatch = useAppDispatch()
 
   return (
     <Popover
@@ -104,7 +111,8 @@ function TemplatePopover(props: TemplatePopoverProps) {
             variant='text'
             onClick={() => {
               props.setAnchorEl(null)
-              props.setProcessId(element.process_id)
+              // props.setCurProcess(element)
+              dispatch(setCurProcess(element))
             }}
           >
             {element.process_name}
@@ -124,12 +132,13 @@ function TemplatePopover(props: TemplatePopoverProps) {
 
 interface ListElementProps {
   element: Process;
-  setProcessId: ((id: string) => void)
+  // setCurProcess: (curProcess: Process) => void
+  // setProcessId: ((id: string) => void)
 }
 
 function createListElement(props: ListElementProps) {
-  const {element, setProcessId} = props
-  console.log(element)
+  const {element} = props
+  const dispatch = useAppDispatch()
 
   return(
 
@@ -137,7 +146,7 @@ function createListElement(props: ListElementProps) {
           key={element.process_id}
           size='small'
           variant='text'
-          onClick={() => setProcessId(element.process_id)}
+          onClick={() => dispatch(setCurProcess(element))}
         >
           <Grid2 container>
             <Grid2 size={6}>

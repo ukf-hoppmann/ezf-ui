@@ -1,19 +1,22 @@
 import { Box } from "@mui/material";
 import {useGetFormListByProcessIdQuery } from "../../../Redux/ProcessManager/ProcessManagerApi";
 import FormStepper from "./FormStepper";
+import { useAppSelector } from "../../../Redux/General/GetSelectors";
 
-interface ProcessComponentProps {
-    processId: string;
-}
 
-export default function ProcessComponent(props: ProcessComponentProps) {
-    const { processId } = props;
+// interface ProcessComponentProps {
+//     curProcess: Process | null
+// }
 
-    if (processId === ""){
+export default function ProcessComponent() {
+
+    const curProcess = useAppSelector((state) => state.patientManager.curProcess)
+    const formList = useGetFormListByProcessIdQuery(curProcess?.process_id ?? "", {skip: curProcess === null});
+
+    if (curProcess === null){
         return null
     }
 
-    const formList = useGetFormListByProcessIdQuery(processId);
     
     return (
         <Box>
