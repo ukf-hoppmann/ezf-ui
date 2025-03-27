@@ -52,7 +52,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
             <TextField 
                 type="date" 
                 // label={field.field_name}
-                label="Date"
+                label={field.field_type}
                 sx={{width: width}}
                 slotProps={{
                     inputLabel: {
@@ -68,7 +68,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
             return(
                 <FormCheckbox 
                     // fieldName={field.field_name}
-                    fieldName='Bool'
+                    fieldName={field.field_type}
                 >
 
                 </FormCheckbox>
@@ -81,7 +81,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
                 <TextField
                     type="number"
                     // label={field.field_name}
-                    label="Number"
+                    label={field.field_type}
                     sx={{width: width}}
                 >
 
@@ -89,19 +89,23 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
             )
         }
         case "enum":{
+            const [value, setValue] = React.useState<string>("")
             return(
                 <FormControl>
-                    <InputLabel >Enum</InputLabel>
+                    <InputLabel >{field.field_type}</InputLabel>
                     <Select
                         // label={field.field_name}
-                        label="Enum"
+                        label={field.field_type}
                         sx={{width: width}}
-                        // value={"Enum"}
+                        value={value ?? ""}
+                        onChange={(event) => {
+                            console.log(event)
+                            setValue(event.target.value as string)
+                            }}
                     >
-                        {/* {field.enumValues?.map((element) => {
-                            console.log(element)
-                            return <MenuItem>{element}</MenuItem>
-                        })} */}
+                        {field.enum_values?.map((element) => (
+                            <MenuItem key={element}>{element}</MenuItem>
+                        ))}
 
                         
 
@@ -109,11 +113,12 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
                 </FormControl>
             )
         }
+        // case: ""
         default:
             return(
                 <TextField
                     // label={field.field_name}
-                    label="Plain Text"
+                    label={field.field_type}
                     sx={{width: width}}
                 >
 

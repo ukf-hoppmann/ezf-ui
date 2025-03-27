@@ -23,5 +23,5 @@ export interface FormField {
     field_value: string | number | boolean;
     field_mandatory: boolean;
     field_order: number;
-    enumValues?: string[];
+    enum_values?: string[];
 }
