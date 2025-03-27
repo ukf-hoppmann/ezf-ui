@@ -92,6 +92,7 @@ export const {
     useGetProcessListByPizQuery,
     useGetFormListByProcessIdQuery,
     useGetFieldListByProcessIdAndFormIdQuery,
+    useLazyGetFieldListByProcessIdAndFormIdQuery,
     useGetProcessTemplateListQuery,
     useLazyGetProcessTemplateListQuery,
     usePostProcessFormValuesMutation,

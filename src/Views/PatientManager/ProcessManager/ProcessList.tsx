@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { AddCircle } from '@mui/icons-material';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { selectCurPiz, setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { useGetProcessListByPizQuery, useLazyGetProcessTemplateListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
@@ -22,14 +22,6 @@ export default function ProcessList() {
   const setCurrentProcess = (curProcess: Process) => dispatch(setCurProcess(curProcess))
 
   const { data: processListData } = useGetProcessListByPizQuery(curPiz ?? "", {skip: curPatient === null});
-
-
-  const curProcessss = useSelector((state: RootState) => state.patientManager.curProcess)
-  useEffect(() => {
-      console.log(curProcessss)
-  }, [curProcessss])
-  
-  
   
   // Popover hooks
   const [ fetchTemplateList, { data: templateList } ] = useLazyGetProcessTemplateListQuery();
