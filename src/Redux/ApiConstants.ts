@@ -19,6 +19,7 @@ export const ApiUrls = {
     getFormListByProcessId: "getFormListByProcessId",
     getFieldListByFormId: "getFieldListByFormId",
     getProcessTemplateList: "getProcessTemplateList",
+    persistProcessForm: "persistProcessForm"
     
 }
 

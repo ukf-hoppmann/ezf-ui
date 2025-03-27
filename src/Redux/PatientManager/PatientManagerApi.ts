@@ -61,6 +61,15 @@ export const patientManagerApi = createApi({
                 url: ApiUrls.getFieldListByFormId + "/" + args.processId + "/" + args.formId,
             }),
         }),
+
+
+        postProcessFormValues: builder.mutation<boolean, {patId: string, procId: string, form: Form}>({
+            query: (args) => ({
+                url: ApiUrls.persistProcessForm + "/" + args.patId + "/" + args.procId,
+                method: 'POST',
+                body: args.form
+            }),
+        })
         
 
 
@@ -85,4 +94,5 @@ export const {
     useGetFieldListByProcessIdAndFormIdQuery,
     useGetProcessTemplateListQuery,
     useLazyGetProcessTemplateListQuery,
+    usePostProcessFormValuesMutation,
 } = patientManagerApi;

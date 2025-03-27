@@ -139,23 +139,24 @@ interface ListElementProps {
 }
 
 function createListElement(props: ListElementProps) {
-  const {element, setCurrentProcess} = props
 
   return(
 
         <Button
-          key={element.process_id}
+          key={props.element.process_id}
           size='small'
           variant='text'
           onClick={() => {
-            setCurrentProcess(element)}}
+            props.setCurrentProcess(props.element)
+          }}
+          
         >
           <Grid2 container>
             <Grid2 size={6}>
-              {element.process_name}
+              {props.element.process_name}
             </Grid2>
             <Grid2 size={6}>
-              {element.process_id}
+              {props.element.process_id}
             </Grid2>
           </Grid2>
         </Button>
