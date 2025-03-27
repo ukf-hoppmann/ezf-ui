@@ -6,7 +6,7 @@ import StepLabel from '@mui/material/StepLabel';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { FormField } from '../../../Redux/Entities/ProcessManagerEntities';
-import {FormControlLabel, Grid2, MenuItem, Paper, Select, Stack, TextField } from '@mui/material';
+import {FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Paper, Select, Stack, TextField } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 import Checkbox from '@mui/material/Checkbox';
 import { useGetFormListByProcessIdQuery, useLazyGetFieldListByProcessIdAndFormIdQuery } from '../../../Redux/PatientManager/PatientManagerApi';
@@ -90,20 +90,23 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
         }
         case "enum":{
             return(
-                <Select
-                    // label={field.field_name}
-                    label="Enum"
-                    sx={{width: width}}
-                    // value={"Enum"}
-                >
-                    {field.enumValues?.map((element) => {
-                        console.log(element)
-                        return <MenuItem>{element}</MenuItem>
-                    })}
+                <FormControl>
+                    <InputLabel >Enum</InputLabel>
+                    <Select
+                        // label={field.field_name}
+                        label="Enum"
+                        sx={{width: width}}
+                        // value={"Enum"}
+                    >
+                        {/* {field.enumValues?.map((element) => {
+                            console.log(element)
+                            return <MenuItem>{element}</MenuItem>
+                        })} */}
 
+                        
 
-
-                </Select>
+                    </Select>
+                </FormControl>
             )
         }
         default:
