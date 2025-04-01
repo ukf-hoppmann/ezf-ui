@@ -49,7 +49,7 @@ export const patientManagerApi = createApi({
         }),
 
 
-        getFormListByProcessId: builder.query<Process, string> ({
+        getProcessByProcessId: builder.query<Process, string> ({
             query: (processId) => ({
                 url: ApiUrls.getFormListByProcessId + "/" + processId,
             }),
@@ -63,9 +63,9 @@ export const patientManagerApi = createApi({
         }),
 
 
-        postProcessFormValues: builder.mutation<boolean, {patId: string, procId: string, form: Form}>({
+        postProcessFormValues: builder.mutation<boolean, {patientId: string, processId: string, form: Form}>({
             query: (args) => ({
-                url: ApiUrls.persistProcessForm + "/" + args.patId + "/" + args.procId,
+                url: ApiUrls.persistProcessForm + "/" + args.patientId + "/" + args.processId,
                 method: 'POST',
                 body: args.form
             }),
@@ -90,7 +90,7 @@ export const {
     useGetTestQuery,
     useGetPatientListQuery,
     useGetProcessListByPizQuery,
-    useGetFormListByProcessIdQuery,
+    useGetProcessByProcessIdQuery,
     useGetFieldListByProcessIdAndFormIdQuery,
     useLazyGetFieldListByProcessIdAndFormIdQuery,
     useGetProcessTemplateListQuery,

@@ -20,7 +20,7 @@ export interface FormField {
     field_id: string;
     field_name: string;
     field_type: string;
-    field_value: string | number | boolean;
+    field_value: string | number | boolean | Date;
     field_mandatory: boolean;
     field_order: number;
     enum_values?: string[];

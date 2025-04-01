@@ -2,7 +2,8 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { PatientCore } from '../Entities/CorePatientEntities';
 import { extractPizFromPatientCore } from '../General/Helper/HelperFunctions';
 import { RootState } from '../ReduxStore';
-import { Process, Form } from '../Entities/ProcessManagerEntities';
+import { Process, Form, FormField } from '../Entities/ProcessManagerEntities';
+import { act } from 'react';
 
 interface PatientManagerState {
     curPatient: PatientCore | null;
@@ -36,6 +37,14 @@ const patientManagerSlice = createSlice({
             state.curForm = action.payload;
         },
 
+        setFormField(state, action: PayloadAction<FormField>) {
+            const newList = state.curForm?.form_fields?.map(obj => 
+                obj.field_id == action.payload.field_id ? action.payload : obj
+            )
+            if (state.curForm != null && newList != null)
+                state.curForm.form_fields = newList
+        }
+
     },
 });
 
@@ -54,6 +63,7 @@ export const {
     setCurPatient,
     setCurProcess,
     setCurForm,
+    setFormField
 } = patientManagerSlice.actions;
 
 

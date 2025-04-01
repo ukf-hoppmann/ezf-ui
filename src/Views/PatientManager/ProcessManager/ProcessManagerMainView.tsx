@@ -8,6 +8,7 @@ export default function ProcessManagerMainView() {
     return (
 
         <Grid2 container spacing={2}>
+            
             <Grid2 size={3}>
                 <ProcessList />
             </Grid2>
@@ -15,6 +16,7 @@ export default function ProcessManagerMainView() {
             <Grid2 size={9}>
                 <ProcessComponent />
             </Grid2>
+
         </Grid2>
     )
 }

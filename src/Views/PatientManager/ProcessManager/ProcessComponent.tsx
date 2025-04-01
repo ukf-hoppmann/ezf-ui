@@ -1,5 +1,6 @@
 import FormStepper from "./FormStepper";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
+import FormStepper2 from "./FormStepper2";
 
 
 export default function ProcessComponent() {
@@ -8,8 +9,13 @@ export default function ProcessComponent() {
 
     
     return (
-
-        curProcess ? <FormStepper /> : <h4> No process selected</h4>
+        <>
+            {curProcess ? <FormStepper /> : <h4> No process selected</h4>}
             
-    )
+
+            {/* {curProcess ? <FormStepper2 /> : <h4> No process selected</h4>} */}
+        
+        </>
+
+    )   
 }
