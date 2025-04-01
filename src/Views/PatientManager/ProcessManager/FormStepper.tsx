@@ -6,13 +6,14 @@ import StepLabel from '@mui/material/StepLabel';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { FormField } from '../../../Redux/Entities/ProcessManagerEntities';
-import {FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, Switch, TextField } from '@mui/material';
+import {FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Paper, Select, Stack, Switch, TextField } from '@mui/material';
+import Grid from '@mui/material/Grid2';
 import Checkbox from '@mui/material/Checkbox';
 import { useGetProcessByProcessIdQuery, useLazyGetFieldListByProcessIdAndFormIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
+import { setCurForm, setCurProcess, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 
 // interface FormCheckboxProps {
 //     fieldName: string
@@ -20,13 +21,14 @@ import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientM
 
 // function FormCheckbox(props: FormCheckboxProps){
 //     const {fieldName} = props;
+
 //     const [checked, setChecked] = React.useState(true);
 
 //     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 //       setChecked(event.target.checked);
 //     };
 //     return (
-//         <FormControlLabel control={<Checkbox checked={checked} onChange={handleChange} defaultChecked />}
+//         <FormControlLabel control={<Checkbox checked={checked} onChange={handleChange} />}
 //          label={fieldName}
 //          >
             
@@ -38,7 +40,7 @@ interface FlexibleTypeFieldProps {
     field: FormField
   }
 
-function FlexibleTypeField(props: FlexibleTypeFieldProps){
+  function FlexibleTypeField(props: FlexibleTypeFieldProps){
 
     const {field} = props
     const width = "100%"
@@ -126,9 +128,6 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
                         {field.enum_values?.map((element) => (
                             <MenuItem key={element}>{element}</MenuItem>
                         ))}
-
-                        
-
                     </Select>
                 </FormControl>
             )
@@ -155,41 +154,64 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps){
 
 export default function FormStepper() {
     
-    const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
+    const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [postFormValues] = usePostProcessFormValuesMutation()
     const [fetchForm, {data: newForm}] = useLazyGetFieldListByProcessIdAndFormIdQuery()
     const [curFormId, setCurFormId] = React.useState("")
     
+    console.log("curProcess")
+    console.log(curProcess)
     // load form list
-    const {data: formList} = useGetProcessByProcessIdQuery(curProcess?.process_id ?? "", {skip: !curProcess});
+    const {data: newProcess} = useGetProcessByProcessIdQuery(curProcess?.process_id ?? "", {skip: !curProcess});
     const dispatch = useAppDispatch()
 
-    // if a new formlist is loaded (new process) load first form
+    // if a new process is loaded  load first form
     React.useEffect(() => {
-        if (formList != null && formList.forms != null && formList.forms.length > 0) {
-            setCurFormId(formList.forms[0].form_id)
+        if (newProcess != null && newProcess.forms != null && newProcess.forms.length > 0) {
+            dispatch(setCurProcess(newProcess))
+            setCurFormId(newProcess.forms[0].form_id)
             // const curForm = formList.forms[0]
             // dispatch(setCurForm(curForm))
         }
-    }, [formList])
+    }, [newProcess])
+
+
+
 
 
     React.useEffect(() => {
-        if (curProcess?.process_id) 
+        if (curProcess?.process_id) {
             fetchForm({processId: curProcess?.process_id, formId: curFormId})
+            console.log("cur form")
+            console.log(curFormId)
+        }
     }, [curFormId])
 
     React.useEffect(() => {
-        if (newForm)
+        if (newForm){
             dispatch(setCurForm(newForm))
+            console.log("new form")
+            console.log(newForm)
+        }
     }, [newForm])
 
-    const steps = formList?.forms?.map((form) => form.form_name) || []
+    // console.clear()
+    // console.log(curForm)
+
+
+
+
+
+
+    const steps = newProcess?.forms?.map((form) => form.form_name) || []
+
+    const stepsNumber = steps.length
 
     const [activeStep, setActiveStep] = React.useState(0);
     const [skipped, setSkipped] = React.useState(new Set<number>());
+    
 
 
 
@@ -202,6 +224,7 @@ export default function FormStepper() {
     };
 
     const handleNext = () => {
+
         // persists the current form
         if (curPatient != null && curProcess != null && curForm != null){
             postFormValues({
@@ -210,13 +233,12 @@ export default function FormStepper() {
                 form: curForm
             })
         }
-        
+
         let newSkipped = skipped;
         if (isStepSkipped(activeStep)) {
-            newSkipped = new Set(newSkipped.values());
-            newSkipped.delete(activeStep);
+        newSkipped = new Set(newSkipped.values());
+        newSkipped.delete(activeStep);
         }
-
 
         setActiveStep((prevActiveStep) => prevActiveStep + 1);
         setSkipped(newSkipped);
@@ -250,29 +272,26 @@ export default function FormStepper() {
 
     return (
         <Box sx={{ width: '70%', border: "5px solid yellow" }}>
+
         <Stepper activeStep={activeStep}>
             {steps?.map((label, index) => {
-                const stepProps: { completed?: boolean } = {};
-                const labelProps: {
-                    optional?: React.ReactNode;
-                } = {};
-
-                if (isStepOptional(index)) {
-                    labelProps.optional = (
-                    <Typography variant="caption">Optional</Typography>
-                    );
-                }
-
-                if (isStepSkipped(index)) {
-                    stepProps.completed = false;
-                }
-
-                return (
-                    <Step key={label} {...stepProps}>
-                        <StepLabel {...labelProps}>{label}</StepLabel>
-                    </Step>
+            const stepProps: { completed?: boolean } = {};
+            const labelProps: {
+                optional?: React.ReactNode;
+            } = {};
+            if (isStepOptional(index)) {
+                labelProps.optional = (
+                <Typography variant="caption">Optional</Typography>
                 );
-
+            }
+            if (isStepSkipped(index)) {
+                stepProps.completed = false;
+            }
+            return (
+                <Step key={label} {...stepProps}>
+                    <StepLabel {...labelProps}>{label}</StepLabel>
+                </Step>
+            );
             })}
         </Stepper>
 
@@ -289,79 +308,81 @@ export default function FormStepper() {
             </React.Fragment>
         ) : (
             <React.Fragment>
-                <Typography sx={{ mt: 2, mb: 1, ml: 2 }}>Step {activeStep + 1}</Typography>
-                <form>
-                    <Typography sx={{ mt: 2, mb: 1, ml: 2}}> Form {curForm?.form_name}</Typography>
-                    <Box sx={{ mt: 2, mb: 1, ml: 2}}>
-                        
-                        {/* 
-                        /////////////
-                        Stack Version 
-                        */}
-                        {/* <Stack spacing={2}>
-                            {curForm?.form_fields?.map((curField) => (
-                                <FlexibleTypeField field={curField} key={curField.field_id}/>
-                            ))}
-                        </Stack> */}
-                        
-                        
-                        {/* 
-                        /////////////////
-                        New Stack Version 
-                        */}
-                        
-                        <Grid2 container spacing={2}>
-                            {curForm?.form_fields?.map((curField) => (
-                                <Grid2 size={6} key={curField.field_id}>
-                                    <FlexibleTypeField field={curField} />
-                                </Grid2>
-                            ))}
-                        </Grid2>
-
-
-                        {/* 
-                        ////////////////
-                        Original Version
-                        */}
-                        {/* <Grid container spacing={2}>
-                            {curForm?.form_fields?.map((field) =>
-                                <div key={field.field_id}>
-                                <Grid size={4}>
-                                    <Paper>{field.field_name}</Paper>
-                                </Grid>
-                                <Grid size={4}>
-                                    <FlexibleTypeField field={field}>
-
-                                    </FlexibleTypeField>
-                                </Grid>
-                                <Grid size={4}>
-                                </Grid>
-                                </div>
-                                )
-                            }
-                        </Grid>      */}
-                    </Box>
+            <Typography sx={{ mt: 2, mb: 1, ml: 2 }}>Step {activeStep + 1}</Typography>
+            <form>
+               
+                <Typography sx={{ mt: 2, mb: 1, ml: 2}}> Form {curForm?.form_name}</Typography>
+                <Box sx={{ mt: 2, mb: 1, ml: 2}}>
                     
-                </form>
-                <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
-                    <Button
-                        color="inherit"
-                        disabled={activeStep === 0}
-                        onClick={handleBack}
-                        sx={{ mr: 1 }}
-                    >
-                    Back
-                    </Button>
-                    <Box sx={{ flex: '1 1 auto' }} />
-                        {isStepOptional(activeStep) && (
-                            <Button color="inherit" onClick={handleSkip} sx={{ mr: 1 }}>
-                                Skip
-                            </Button>
-                        )}
-                    <Button onClick={handleNext}>
-                        {activeStep === (steps?.length ?? 0) - 1 ? 'Finish' : 'Next'}
-                    </Button>
+                    {/* 
+                    /////////////
+                    Stack Version 
+                    */}
+                    {/* <Stack spacing={2}>
+                        {curForm?.form_fields?.map((curField) => (
+                            <FlexibleTypeField field={curField} key={curField.field_id}/>
+                        ))}
+                    </Stack> */}
+                    
+                    
+                    {/* 
+                    /////////////////
+                    New Stack Version 
+                    */}
+                    
+                    <Grid2 container spacing={2}>
+                        
+                        {curForm?.form_fields?.map((curField) => (
+                            <Grid2 size={6} key={curField.field_id}>
+                                <FlexibleTypeField field={curField} />
+                            </Grid2>
+                        ))}
+                    </Grid2>
+
+
+                    {/* 
+                    ////////////////
+                    Original Version
+                    */}
+                    {/* <Grid container spacing={2}>
+                        {curForm?.form_fields?.map((field) =>
+                            <div key={field.field_id}>
+                            <Grid size={4}>
+                                <Paper>{field.field_name}</Paper>
+                            </Grid>
+                            <Grid size={4}>
+                                <FlexibleTypeField field={field}>
+
+                                </FlexibleTypeField>
+                            </Grid>
+                            <Grid size={4}>
+                            </Grid>
+                            </div>
+                            )
+                        }
+                    </Grid>      */}
                 </Box>
+                
+            </form>
+            <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
+                <Button
+                color="inherit"
+                disabled={activeStep === 0}
+                onClick={handleBack}
+                sx={{ mr: 1 }}
+                >
+                Back
+                </Button>
+                <Box sx={{ flex: '1 1 auto' }} />
+                {isStepOptional(activeStep) && (
+                <Button color="inherit" onClick={handleSkip} sx={{ mr: 1 }}>
+                    Skip
+                </Button>
+                )}
+                <Button onClick={handleNext}>
+                {activeStep === (steps?.length ?? 0) - 1 ? 'Finish' : 'Next'}
+                </Button>
+            </Box>
             </React.Fragment>
         )}
         </Box>
