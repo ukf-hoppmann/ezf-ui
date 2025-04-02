@@ -5,7 +5,7 @@ import Step from '@mui/material/Step';
 import Button from '@mui/material/Button';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, StepButton, Switch, TextField } from '@mui/material';
-import { useGetProcessByProcessIdQuery, useLazyGetFieldListByProcessIdAndFormIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetTemplateProcessQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
@@ -13,17 +13,21 @@ import { setCurForm, setCurProcess, setFormField } from '../../../Redux/PatientM
 import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 
 
+interface FormStepperProps{
+    isNewProcess: boolean
+}
 
-export default function FormStepper() {
+
+export default function FormStepper(props: FormStepperProps) {
 
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
-    const [fetchForm, { data: newForm }] = useLazyGetFieldListByProcessIdAndFormIdQuery()
+    const [fetchForm, { data: newForm }] = useLazyGetTemplateFormQuery()
     const [curFormId, setCurFormId] = React.useState("")
 
     // load form list
-    const { data: newProcess } = useGetProcessByProcessIdQuery(curProcess?.process_id ?? "", { skip: !curProcess });
+    const { data: newProcess } = useGetTemplateProcessQuery(curProcess?.process_id ?? "", { skip: !curProcess });
     const dispatch = useAppDispatch()
 
     // if a new process is loaded  load first form
@@ -38,7 +42,10 @@ export default function FormStepper() {
 
     React.useEffect(() => {
         if (curProcess?.process_id && curFormId) {
-            fetchForm({ processId: curProcess?.process_id, formId: curFormId })
+            if (props.isNewProcess) 
+                fetchForm({ processId: curProcess?.process_id, formId: curFormId })
+            else    
+                fetchForm({ processId: curProcess?.process_id, formId: curFormId })
         }
     }, [curFormId])
 

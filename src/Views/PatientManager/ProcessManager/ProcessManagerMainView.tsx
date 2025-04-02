@@ -1,20 +1,23 @@
 import { Grid2 } from "@mui/material";
 import ProcessList from "./ProcessList";
-import ProcessComponent from "./ProcessComponent";
+import { useState } from "react";
+import FormStepper from "./FormStepper";
 
 
 export default function ProcessManagerMainView() {
 
+    const [isNewProcess, setIsNewProcess] = useState(false)
+
     return (
 
         <Grid2 container spacing={2}>
-            
+
             <Grid2 size={3}>
-                <ProcessList />
+                <ProcessList setIsNewProcess={setIsNewProcess}/>
             </Grid2>
 
             <Grid2 size={9}>
-                <ProcessComponent />
+                <FormStepper isNewProcess />
             </Grid2>
 
         </Grid2>

@@ -11,10 +11,14 @@ import { AddCircle } from '@mui/icons-material';
 import React, { useState } from 'react';
 import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { useGetProcessListByPatientIdQuery, useLazyGetProcessTemplateListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetProcessListByPatientIdQuery, useLazyGetTemplateProcessListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 
 
-export default function ProcessList() {
+interface ProcessListProps{
+  setIsNewProcess: (isNew: boolean) => void
+}
+
+export default function ProcessList(props: ProcessListProps) {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
   // const curPiz = useSelector(selectCurPiz)
@@ -24,7 +28,7 @@ export default function ProcessList() {
   const { data: processListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
   
   // Popover hooks
-  const [ fetchTemplateList, { data: templateList } ] = useLazyGetProcessTemplateListQuery();
+  const [ fetchTemplateList, { data: templateList } ] = useLazyGetTemplateProcessListQuery();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
   const isOpen = Boolean(anchorEl);
   const handleNewProcessClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -46,7 +50,7 @@ export default function ProcessList() {
 
 
       {processListData?.map((element: Process) => 
-        createListElement({element, setCurrentProcess})
+        createListElement({element, setCurrentProcess, setIsNewProcess: props.setIsNewProcess})
       )}
       
      
@@ -57,6 +61,7 @@ export default function ProcessList() {
         setAnchorEl={setAnchorEl}
         anchorEl={anchorEl}
         setCurrentProcess={setCurrentProcess}
+        setIsNewProcess={props.setIsNewProcess}
       />
 
     </Stack>
@@ -72,6 +77,7 @@ interface TemplatePopoverProps {
   setAnchorEl: (event: HTMLButtonElement | null) => void;
   anchorEl: HTMLButtonElement | null;
   setCurrentProcess: (curProcess: Process) => void
+  setIsNewProcess: (isNew: boolean) => void
 }
 
 function TemplatePopover(props: TemplatePopoverProps) {
@@ -104,6 +110,7 @@ function TemplatePopover(props: TemplatePopoverProps) {
             variant='text'
             onClick={() => {
               props.setAnchorEl(null)
+              props.setIsNewProcess(true)
               // props.setCurProcess(element)
               props.setCurrentProcess(element)
             }}
@@ -126,6 +133,7 @@ function TemplatePopover(props: TemplatePopoverProps) {
 interface ListElementProps {
   element: Process;
   setCurrentProcess: (curProcess: Process) => void
+  setIsNewProcess: (isNew: boolean) => void
 }
 
 function createListElement(props: ListElementProps) {
@@ -137,6 +145,7 @@ function createListElement(props: ListElementProps) {
           size='small'
           variant='text'
           onClick={() => {
+            props.setIsNewProcess(false)
             props.setCurrentProcess(props.element)
           }}
           

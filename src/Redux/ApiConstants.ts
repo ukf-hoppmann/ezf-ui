@@ -8,19 +8,27 @@ export const ApiUrls = {
     //////// endpoints ////////
     ///////////////////////////
 
-    getTestEndpoint: "test", // GET
+    ////////////////////
+    //// patient manager
+    loadPatientList: "getPatientList",
 
-    // patient manager
-    loadPatientList: "getPatientList", // GET
 
+    ////////////////////
+    //// process manager
 
-    // process manager
-    getProcessListByPatientId: "getProcessListByPatientId", // GET
-    getFormListByProcessId: "getFormListByProcessId",
-    getFieldListByFormId: "getFieldListByFormId",
-    getProcessTemplateList: "getProcessTemplateList",
-    persistProcessForm: "persistProcessForm"
+    // without patientId
+    getTemplateProcessList: "getTemplateProcessList",
+    getTemplateProcess: "getTemplateProcess",
+    getTemplateForm: "getTemplateForm",
+
+    // with patientId
+    getProcessListByPatientId: "getProcessListByPatientId",
+    getProcessByProcessId: "getProcessByProcessId",
+    getFormByPatientId: "getFormByPatientId",
+
     
+    // save data
+    persistProcessForm: "persistProcessForm"
 }
 
 ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}`;

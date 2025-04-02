@@ -3,18 +3,19 @@ import { PatientCore } from '../Entities/CorePatientEntities';
 import { extractPizFromPatientCore } from '../General/Helper/HelperFunctions';
 import { RootState } from '../ReduxStore';
 import { Process, Form, FormField } from '../Entities/ProcessManagerEntities';
-import { act } from 'react';
 
 interface PatientManagerState {
     curPatient: PatientCore | null;
     curProcess: Process | null;
     curForm: Form | null;
+    isNewProcess: boolean
 }
 
 const initialState: PatientManagerState = {
     curPatient: null,
     curProcess: null ,
     curForm: null ,
+    isNewProcess: false
 };
 
 

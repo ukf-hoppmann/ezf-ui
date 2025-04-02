@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "../ApiConstants";
 import { PatientCore } from "../Entities/CorePatientEntities";
-import { Form, Patient, Process } from "../Entities/ProcessManagerEntities";
+import { Form, Process } from "../Entities/ProcessManagerEntities";
 
 
 export const patientManagerApi = createApi({
@@ -13,14 +13,6 @@ export const patientManagerApi = createApi({
 
     endpoints: (builder) => ({
         
-        // simple test endpoint
-        getTest: builder.query<Boolean, void> ({
-            query: () => ({
-                url: ApiUrls.getTestEndpoint,
-            }),
-        }),
-
-
         //////////////////////////////////
         //////// Patientmanager functions
             
@@ -35,33 +27,46 @@ export const patientManagerApi = createApi({
 
         /////////////////////////////////
         //////// Processmanager functions
-        getProcessTemplateList: builder.query<Process[], void> ({
+
+        //// Template based
+        getTemplateProcessList: builder.query<Process[], void> ({
             query: () => ({
-                url: ApiUrls.getProcessTemplateList,
+                url: ApiUrls.getTemplateProcessList,
             }),
         }),
 
-        
+
+        getTemplateProcess: builder.query<Process, string> ({
+            query: (processId) => ({
+                url: ApiUrls.getTemplateProcess + "/" + processId,
+            }),
+        }),
+
+        getTemplateForm: builder.query<Form, {processId: string, formId: string}> ({
+            query: (args) => ({
+                url: ApiUrls.getTemplateForm + "/" + args.processId + "/" + args.formId,
+            }),
+        }),
+
+
+
+        //// patient based
         getProcessListByPatientId: builder.query<Process[], string> ({
             query: (patientId) => ({
                 url: ApiUrls.getProcessListByPatientId + "/" + patientId,
             }),
         }),
 
-
-        getProcessByProcessId: builder.query<Process, string> ({
-            query: (processId) => ({
-                url: ApiUrls.getFormListByProcessId + "/" + processId,
-            }),
-        }),
-
-
-        getFieldListByProcessIdAndFormId: builder.query<Form, {processId: string, formId: string}> ({
+        getProcessByPatientId: builder.query<Process, {patientId: string, processId: string}> ({
             query: (args) => ({
-                url: ApiUrls.getFieldListByFormId + "/" + args.processId + "/" + args.formId,
-            }),
+                url: ApiUrls.getProcessByProcessId + "/" + args.patientId + "/" + args.processId
+            })
         }),
 
+
+
+
+        //// persist data
 
         postProcessFormValues: builder.mutation<boolean, {patientId: string, processId: string, form: Form}>({
             query: (args) => ({
@@ -71,29 +76,24 @@ export const patientManagerApi = createApi({
             }),
         })
         
-
-
-
-        // getWithParam: builder.query<PatientCore, string> ({
-        //     query: (queryParam) => ({
-        //         url: ApiUrls.loadPatientList + "/" + queryParam,
-        //     })
-        // })
-
-
     }),
 });
 
 
 
 export const { 
-    useGetTestQuery,
+    // patient manager
     useGetPatientListQuery,
+
+    //// process manager
+    // template based
+    useLazyGetTemplateProcessListQuery,
+    useGetTemplateProcessQuery,
+    useLazyGetTemplateFormQuery,
+
+    // patient based
     useGetProcessListByPatientIdQuery,
-    useGetProcessByProcessIdQuery,
-    useGetFieldListByProcessIdAndFormIdQuery,
-    useLazyGetFieldListByProcessIdAndFormIdQuery,
-    useGetProcessTemplateListQuery,
-    useLazyGetProcessTemplateListQuery,
+
+    // persisting data
     usePostProcessFormValuesMutation,
 } = patientManagerApi;
