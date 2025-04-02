@@ -21,9 +21,14 @@ interface ProcessListProps{
 export default function ProcessList(props: ProcessListProps) {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
-  // const curPiz = useSelector(selectCurPiz)
+  const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
   const dispatch = useAppDispatch()
-  const setCurrentProcess = (curProcess: Process) => dispatch(setCurProcess(curProcess))
+  const setCurrentProcess = (selectedProcess: Process) => {
+    if (selectedProcess.process_id != curProcess?.process_id){
+      dispatch(setCurProcess(selectedProcess))
+    }
+    
+  }
 
   const { data: processListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
   

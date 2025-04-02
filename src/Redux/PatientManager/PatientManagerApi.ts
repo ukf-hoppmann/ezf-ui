@@ -89,6 +89,7 @@ export const {
     // template based
     useLazyGetTemplateProcessListQuery,
     useGetTemplateProcessQuery,
+    useLazyGetTemplateProcessQuery,
     useLazyGetTemplateFormQuery,
 
     // patient based

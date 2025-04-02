@@ -24,17 +24,16 @@ const patientManagerSlice = createSlice({
     initialState,
     reducers: {
         
-        setCurPatient(state, action: PayloadAction<PatientCore | null>) {
-            state.curProcess = null;
-            state.curPatient = action.payload;
+        setCurPatient(state, action: PayloadAction<PatientCore>) {
+                // state.curProcess = null;
+                state.curPatient = action.payload;
         },
 
-        setCurProcess(state, action: PayloadAction<Process|null>) {
-            // state.curForm = null;
-            state.curProcess = action.payload;
+        setCurProcess(state, action: PayloadAction<Process>) {
+                state.curProcess = action.payload;
         },
 
-        setCurForm(state, action: PayloadAction<Form | null>) {
+        setCurForm(state, action: PayloadAction<Form>) {
             state.curForm = action.payload;
         },
 

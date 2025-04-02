@@ -55,28 +55,29 @@ export default function FormStepper(props: FormStepperProps) {
         }
     }, [newForm])
 
-
     return (
-        <Box sx={{ width: '70%', border: "5px solid yellow" }}>
+        <Box sx={{ border: "5px solid yellow" }}>
 
-            <StepperComponent 
-                curForm={curForm}
-                curProcess={curProcess}
-                setCurFormId={setCurFormId}
-            />
-
-            <FormFields curForm={curForm}/>
-
-            <StepperButtons
-                setCurFormId={setCurFormId}
-                curPatient={curPatient}
-                curProcess={curProcess}
-                curForm={curForm}
-            />
-
-
-
-
+            {(!curProcess || !curForm) ? <> Choose a process!</> :
+                <>
+                    <StepperComponent 
+                    curForm={curForm}
+                    curProcess={curProcess}
+                    setCurFormId={setCurFormId}
+                    />
+                    
+                    <FormFields curForm={curForm}/>
+                    
+                    <StepperButtons
+                    setCurFormId={setCurFormId}
+                    curPatient={curPatient}
+                    curProcess={curProcess}
+                    curForm={curForm}
+                    />
+                
+                </>
+                
+            }
         </Box>
     );
 }
@@ -95,7 +96,8 @@ function StepperComponent(props: StepperElementProps) {
 
 
     return (
-        <Stepper nonLinear activeStep={props.curForm?.form_position}>
+        <Box>
+            <Stepper nonLinear activeStep={props.curForm?.form_position}>
                 {props.curProcess?.forms?.map((element) => {
                     return(
                         <Step key={element.form_id}>
@@ -110,6 +112,7 @@ function StepperComponent(props: StepperElementProps) {
                     )
                 })}
             </Stepper>
+        </Box>
     )
 
 
