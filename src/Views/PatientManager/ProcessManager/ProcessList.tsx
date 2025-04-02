@@ -9,19 +9,19 @@ import { RootState } from '../../../Redux/ReduxStore';
 import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { AddCircle } from '@mui/icons-material';
 import React, { useState } from 'react';
-import { selectCurPiz, setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
+import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { useGetProcessListByPizQuery, useLazyGetProcessTemplateListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetProcessListByPatientIdQuery, useLazyGetProcessTemplateListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 
 
 export default function ProcessList() {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
-  const curPiz = useSelector(selectCurPiz)
+  // const curPiz = useSelector(selectCurPiz)
   const dispatch = useAppDispatch()
   const setCurrentProcess = (curProcess: Process) => dispatch(setCurProcess(curProcess))
 
-  const { data: processListData } = useGetProcessListByPizQuery(curPiz ?? "", {skip: curPatient === null});
+  const { data: processListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
   
   // Popover hooks
   const [ fetchTemplateList, { data: templateList } ] = useLazyGetProcessTemplateListQuery();
@@ -31,8 +31,6 @@ export default function ProcessList() {
     setAnchorEl(event.currentTarget)
     fetchTemplateList()
   }
-
-
 
   return (
 
@@ -47,7 +45,7 @@ export default function ProcessList() {
       </Button>
 
 
-      {processListData?.processes.map((element: Process) => 
+      {processListData?.map((element: Process) => 
         createListElement({element, setCurrentProcess})
       )}
       

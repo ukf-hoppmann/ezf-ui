@@ -15,7 +15,7 @@ export const ApiUrls = {
 
 
     // process manager
-    getProcessListById: "getProcessListByPiz", // GET
+    getProcessListByPatientId: "getProcessListByPatientId", // GET
     getFormListByProcessId: "getFormListByProcessId",
     getFieldListByFormId: "getFieldListByFormId",
     getProcessTemplateList: "getProcessTemplateList",
