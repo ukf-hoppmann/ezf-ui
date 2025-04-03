@@ -6,22 +6,22 @@
 
 import { Outlet } from 'react-router';
 import styles from './RootLayout.module.css';
-import { ThemeProvider } from '@mui/material';
+import { createTheme, Theme, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { getTheme } from '../Theme/Theme';
 import { useEffect, useState } from 'react';
 import NavBar from '../Routes/NavigationBar';
+import { theme } from '../../../Redux/General/ThemeSlice';
 
 export default function RootLayout() {
 
-  const colorScheme = useSelector((state: RootState) => state.theme.colorTheme)
-  const [theme, setTheme] = useState(getTheme(colorScheme))
+  // const colorScheme = useSelector((state: RootState) => state.theme.colorTheme)
+  // const [theme, setTheme] = useState(getTheme(colorScheme))
   
-  useEffect(() => {
-      setTheme(getTheme(colorScheme))
-  }, [colorScheme])
-
+  // useEffect(() => {
+  //     setTheme(getTheme(colorScheme))
+  // }, [colorScheme])
 
   return (
     <ThemeProvider theme={theme}>

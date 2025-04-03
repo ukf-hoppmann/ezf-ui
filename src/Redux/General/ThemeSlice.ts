@@ -6,12 +6,13 @@
  */
 
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-
+import createTheme from "@mui/material/styles/createTheme";
+import { green, orange } from '@mui/material/colors';
 
 export const enum themeNames {
     Light = 'light',
     Dark = 'dark'
-} 
+}
 
 interface ThemeState {
     colorTheme: themeNames;
@@ -33,6 +34,30 @@ const themeSlice = createSlice({
     },
 });
 
-export const { setColorTheme } = themeSlice.actions;
 
 export default themeSlice.reducer;
+
+
+
+export const theme = createTheme({
+    colorSchemes: {
+        dark: true,
+      },
+    palette: {
+        primary: {
+            main: green[500],
+        }
+    },
+    components: {
+      // Name of the component
+
+      MuiButtonBase: {
+        defaultProps: {
+          // The props to change the default for.
+          disableRipple: true, // No more ripple, on the whole application 💣!
+        },
+      },
+    },
+  });
+
+

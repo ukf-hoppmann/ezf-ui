@@ -4,7 +4,7 @@ import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import Button from '@mui/material/Button';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
-import { FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, StepButton, Switch, TextField } from '@mui/material';
+import { FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, StepButton, Switch, TextField, useTheme } from '@mui/material';
 import { useGetTemplateProcessQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
@@ -19,6 +19,8 @@ interface FormStepperProps{
 
 
 export default function FormStepper(props: FormStepperProps) {
+
+    const theme = useTheme()
 
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
@@ -56,7 +58,7 @@ export default function FormStepper(props: FormStepperProps) {
     }, [newForm])
 
     return (
-        <Box sx={{ border: "5px solid yellow" }}>
+        <Box sx={{ border: "5px solid" }}>
 
             {(!curProcess || !curForm) ? <> Choose a process!</> :
                 <>
