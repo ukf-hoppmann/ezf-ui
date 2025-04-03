@@ -63,6 +63,12 @@ export const patientManagerApi = createApi({
             })
         }),
 
+        getFormByPatientid: builder.query<Form, {patientId: string, processId: string, formId: string}> ({
+            query: (args) => ({
+                url: ApiUrls.getFormByPatientId + "/" + args.patientId + "/" + args.processId + "/" + args.formId
+            })
+        }),
+
 
 
 
@@ -94,6 +100,7 @@ export const {
 
     // patient based
     useGetProcessListByPatientIdQuery,
+    useLazyGetFormByPatientidQuery,
 
     // persisting data
     usePostProcessFormValuesMutation,

@@ -5,7 +5,7 @@ import Step from '@mui/material/Step';
 import Button from '@mui/material/Button';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, StepButton, Switch, TextField } from '@mui/material';
-import { useGetTemplateProcessQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetTemplateProcessQuery, useLazyGetFormByPatientidQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
@@ -23,7 +23,8 @@ export default function FormStepper(props: FormStepperProps) {
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
-    const [fetchForm, { data: newForm }] = useLazyGetTemplateFormQuery()
+    const [fetchTemplateForm, { data: newTemplateForm }] = useLazyGetTemplateFormQuery()
+    const [fetchPatientForm, {data: newPatientForm}] = useLazyGetFormByPatientidQuery()
     const [curFormId, setCurFormId] = React.useState("")
 
     // load form list
@@ -41,22 +42,42 @@ export default function FormStepper(props: FormStepperProps) {
 
 
     React.useEffect(() => {
-        if (curProcess?.process_id && curFormId) {
-            if (props.isNewProcess) 
-                fetchForm({ processId: curProcess?.process_id, formId: curFormId })
-            else    
-                fetchForm({ processId: curProcess?.process_id, formId: curFormId })
+
+        if (props.isNewProcess) {
+            if (curProcess?.process_id && curFormId) {
+                fetchTemplateForm({ processId: curProcess?.process_id, formId: curFormId })
+            }
+        } else {
+            if (curPatient?.id && curProcess?.process_id && curFormId) {
+                console.log("HI THERE");
+                
+                fetchPatientForm({patientId: curPatient?.id, processId: curProcess?.process_id, formId: curFormId })
+            }
         }
     }, [curFormId])
 
     React.useEffect(() => {
-        if (newForm) {
-            dispatch(setCurForm(newForm))
+        if(props.isNewProcess) {
+            if (newTemplateForm) {
+                dispatch(setCurForm(newTemplateForm))
+            }
+        } else {
+            if (newPatientForm) {
+                dispatch(setCurForm(newPatientForm))
+            }
         }
-    }, [newForm])
+    }, [newTemplateForm, newPatientForm])
+
+
+    React.useEffect(() => {
+        console.log(curForm)
+    }, [curForm])
+
 
     return (
-        <Box sx={{ border: "5px solid yellow" }}>
+        <Box
+            // sx={{ border: "5px solid yellow" }}
+        >
 
             {(!curProcess || !curForm) ? <> Choose a process!</> :
                 <>
@@ -213,18 +234,13 @@ function FormFields(props: FormFieldsProps) {
     return (
         <Grid2 container spacing={2}>
             {props.curForm?.form_fields?.map((curField) => (
-                <Grid2 size={6} key={curField.field_id}>
+                <Grid2 size={8} key={curField.field_id}>
                     <FlexibleTypeField field={curField} />
                 </Grid2>
             ))}
         </Grid2>
     )
 }
-
-
-
-
-
 
 
 interface FlexibleTypeFieldProps {
@@ -234,7 +250,11 @@ interface FlexibleTypeFieldProps {
 function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field } = props
-    const width = "100%"
+    const presetSx = {
+        width: "90%",
+        ml: 3,
+        // mr: 3
+    }
     const dispatch = useAppDispatch()
     const handleChange = (field: FormField, newValue: string | boolean | number) => {
         const newField = { ...field }
@@ -251,7 +271,8 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     type="date"
                     // label={field.field_name}
                     label={field.field_type}
-                    sx={{ width: width }}
+                    sx={presetSx}
+                    value={field.field_value}
                     onChange={(e) => {
                         handleChange(field, e.target.value)
                     }}
@@ -266,7 +287,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         }
         case "bool": {
             return (
-                <Box>
+                <Box sx={presetSx}>
                     <FormControlLabel
                         control={<Switch
                             checked={field.field_value === true}
@@ -287,7 +308,8 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     type="number"
                     // label={field.field_name}
                     label={field.field_type}
-                    sx={{ width: width }}
+                    value={field.field_value}
+                    sx={presetSx}
                     onChange={(e) => {
                         handleChange(field, Number(e.target.value))
                     }}
@@ -295,14 +317,13 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "enum": {
-            const [value, setValue] = React.useState<string>("")
+            const [value, setValue] = React.useState<string>(String(field.field_value ?? ""))
             return (
-                <FormControl sx={{ width: '100%' }}>
+                <FormControl sx={presetSx}>
                     <InputLabel >{field.field_type}</InputLabel>
                     <Select
                         // label={field.field_name}
                         label={field.field_type}
-                        sx={{ width: width }}
                         value={value ?? ""}
                         onChange={(e) => {
                             setValue(e.target.value as string)
@@ -322,7 +343,8 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <TextField
                     // label={field.field_name}
                     label={field.field_type}
-                    sx={{ width: width }}
+                    sx={presetSx}
+                    value={field.field_value}
                     onChange={(e) => handleChange(field, e.target.value)}
                 >
 

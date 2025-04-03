@@ -1,4 +1,4 @@
-import { ListItem, ListItemButton, ListItemIcon, ListItemText, Stack } from "@mui/material";
+import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import React from "react";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
@@ -37,16 +37,19 @@ export default function SideBar(props: SideBarProps) {
 
 
     return (
-        
-        <Stack>
-            {getElmentsToRender().map((curEntry) => (
-                <SideBarItem
-                    key={curEntry.itemText}
-                    element={curEntry}
-                    setCurrentView={setCurrentView}
-                />
-            ))}
-        </Stack>
+        <Paper
+        sx={{height: '100vh'}}
+        >
+            <Stack>
+                {getElmentsToRender().map((curEntry) => (
+                    <SideBarItem
+                        key={curEntry.itemText}
+                        element={curEntry}
+                        setCurrentView={setCurrentView}
+                    />
+                ))}
+            </Stack>
+        </Paper>
     
     )
 

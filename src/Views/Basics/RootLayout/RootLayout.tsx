@@ -19,6 +19,7 @@ export default function RootLayout() {
   const [theme, setTheme] = useState(getTheme(colorScheme))
   
   useEffect(() => {
+      // setTheme()
       setTheme(getTheme(colorScheme))
   }, [colorScheme])
 
