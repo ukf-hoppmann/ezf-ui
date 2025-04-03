@@ -73,14 +73,19 @@ function SideBarItem (props: SideBarItemProps) {
 
     return (
         <ListItem>
-            <ListItemButton
-               onClick={() => setCurrentView(React.createElement(element.component))}
+            <Paper 
+                variant='outlined'
+                // elevation={10}
             >
-                <ListItemIcon>
-                    {React.createElement(element.icon)}
-                </ListItemIcon>
-                <ListItemText primary={element.itemText}/>
-            </ListItemButton>
+                <ListItemButton
+                onClick={() => setCurrentView(React.createElement(element.component))}
+                >
+                    <ListItemIcon>
+                        {React.createElement(element.icon)}
+                    </ListItemIcon>
+                    <ListItemText primary={element.itemText}/>
+                </ListItemButton>
+            </Paper>
         </ListItem>
     )
 

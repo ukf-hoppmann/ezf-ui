@@ -1,6 +1,7 @@
 import {
   Button,
   Grid2,
+  Paper,
   Popover,
   Stack,
 } from '@mui/material';
@@ -116,7 +117,6 @@ function TemplatePopover(props: TemplatePopoverProps) {
             onClick={() => {
               props.setAnchorEl(null)
               props.setIsNewProcess(true)
-              // props.setCurProcess(element)
               props.setCurrentProcess(element)
             }}
           >
@@ -144,26 +144,31 @@ interface ListElementProps {
 function createListElement(props: ListElementProps) {
 
   return(
-
-        <Button
+        <Paper 
+          elevation={5}
           key={props.element.process_id}
-          size='small'
-          variant='text'
-          onClick={() => {
-            props.setIsNewProcess(false)
-            props.setCurrentProcess(props.element)
-          }}
-          
         >
-          <Grid2 container>
-            <Grid2 size={6}>
-              {props.element.process_name}
+          <Button
+          fullWidth
+            size='small'
+            // variant='contained'
+            // color='warning'
+            onClick={() => {
+              props.setIsNewProcess(false)
+              props.setCurrentProcess(props.element)
+            }}
+            
+          >
+            <Grid2 container>
+              <Grid2 size={12}>
+                {props.element.process_name}
+              </Grid2>
+              {/* <Grid2 size={6}>
+                {props.element.process_id}
+              </Grid2> */}
             </Grid2>
-            <Grid2 size={6}>
-              {props.element.process_id}
-            </Grid2>
-          </Grid2>
-        </Button>
+          </Button>
+        </Paper>
   )
 
 }

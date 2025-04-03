@@ -6,20 +6,27 @@
 
 import { Outlet } from 'react-router';
 import styles from './RootLayout.module.css';
-import { ThemeProvider } from '@mui/material';
+import { Switch, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
-import { RootState } from '../../../Redux/ReduxStore';
+import store, { RootState } from '../../../Redux/ReduxStore';
 import { getTheme } from '../Theme/Theme';
 import { useEffect, useState } from 'react';
 import NavBar from '../Routes/NavigationBar';
+import { setColorTheme, themeNames } from '../../../Redux/General/ThemeSlice';
+import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 
 export default function RootLayout() {
 
+  const dispatch = useAppDispatch()
   const colorScheme = useSelector((state: RootState) => state.theme.colorTheme)
   const [theme, setTheme] = useState(getTheme(colorScheme))
   
+  const changeTheme = () => {
+    (colorScheme == themeNames.Dark) ? dispatch(setColorTheme(themeNames.Light)) : dispatch(setColorTheme(themeNames.Dark))
+
+  }
+
   useEffect(() => {
-      // setTheme()
       setTheme(getTheme(colorScheme))
   }, [colorScheme])
 
@@ -28,6 +35,9 @@ export default function RootLayout() {
     <ThemeProvider theme={theme}>
         <header className={styles.header}>
             <NavBar />
+            <Switch 
+              onChange={changeTheme}
+            />
         </header>
 
 

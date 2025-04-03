@@ -18,7 +18,8 @@ interface ThemeState {
 }
 
 const initialState: ThemeState = {
-    colorTheme: window.matchMedia('(prefers-color-scheme: dark)').matches ? themeNames.Dark : themeNames.Light,
+    // colorTheme: window.matchMedia('(prefers-color-scheme: dark)').matches ? themeNames.Dark : themeNames.Light,
+    colorTheme: themeNames.Light
 };
 
 const themeSlice = createSlice({

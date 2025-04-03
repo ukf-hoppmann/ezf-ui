@@ -81,7 +81,7 @@ export default function FormStepper(props: FormStepperProps) {
                     />
                     
                     
-                    <Divider sx={{margin: 3}}/>
+                    <Divider sx={{my: 3, width: "100%"}}/>
                     
                     <FormFields curForm={curForm}/>
                     
@@ -114,7 +114,11 @@ function StepperComponent(props: StepperElementProps) {
 
     return (
         <Box>
-            <Stepper nonLinear activeStep={props.curForm?.form_position}>
+            <Stepper 
+                nonLinear 
+                activeStep={props.curForm?.form_position}
+                alternativeLabel    
+            >
                 {props.curProcess?.forms?.map((element) => {
                     return(
                         <Step key={element.form_id}>
