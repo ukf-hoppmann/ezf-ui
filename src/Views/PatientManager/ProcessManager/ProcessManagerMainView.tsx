@@ -16,7 +16,7 @@ export default function ProcessManagerMainView() {
                 <ProcessList setIsNewProcess={setIsNewProcess}/>
             </Grid2>
 
-            <Grid2 size={9}>
+            <Grid2 size={6}>
                 <FormStepper isNewProcess={isNewProcess} />
             </Grid2>
 

@@ -87,22 +87,3 @@ export function PatientTable() {
     </Box>
   );
 }
-
-// function createProcessTrackerButton() {
-//   const navigate = useNavigate()
-
-//   const buttonActionHandle = () => {
-//       navigate('/ProcessManager')
-//     // console.log('Jump to next');
-//   };
-
-//   const processTrackerButton = () => {
-//     return (
-//       <IconButton onClick={buttonActionHandle}>
-//         <AccountTreeIcon />
-//       </IconButton>
-//     );
-//   };
-
-//   return processTrackerButton;
-// }

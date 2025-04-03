@@ -6,20 +6,29 @@ import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice"
 
 
 export default function OverviewHeader() {
+    const sxParams = {
+        padding: 2
+    }
+
 
     return (
         <Paper 
         >
             <Grid2 container>
-                <Grid2 size={2} >
+                <Grid2 size={2} sx={sxParams}>
                     <CurrentPatient />
                 </Grid2>
-                <Grid2 size={7}>
 
-                </Grid2>
-                <Grid2 size={3}>
+
+                <Grid2 size={7} />
+
+
+
+                <Grid2 size={3} sx={sxParams}>
                     <SearchPatientField />
                 </Grid2>
+
+                
             </Grid2>
         </Paper>
     )
@@ -41,6 +50,9 @@ function CurrentPatient() {
                 value={curPiz}
                 disabled
                 label="current patient"
+                slotProps={{input: {disableUnderline: true}}}
+                // inputProps={{ disableUnderline: true }}
+                // slots={{disableUnderlin: true}}
             />
     )
 }

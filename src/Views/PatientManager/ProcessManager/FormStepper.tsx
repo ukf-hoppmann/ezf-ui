@@ -4,7 +4,7 @@ import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import Button from '@mui/material/Button';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
-import { FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, StepButton, Switch, TextField } from '@mui/material';
+import { Divider, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, Stack, StepButton, Switch, TextField } from '@mui/material';
 import { useGetTemplateProcessQuery, useLazyGetFormByPatientidQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
@@ -16,7 +16,6 @@ import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 interface FormStepperProps{
     isNewProcess: boolean
 }
-
 
 export default function FormStepper(props: FormStepperProps) {
 
@@ -49,8 +48,6 @@ export default function FormStepper(props: FormStepperProps) {
             }
         } else {
             if (curPatient?.id && curProcess?.process_id && curFormId) {
-                console.log("HI THERE");
-                
                 fetchPatientForm({patientId: curPatient?.id, processId: curProcess?.process_id, formId: curFormId })
             }
         }
@@ -69,10 +66,6 @@ export default function FormStepper(props: FormStepperProps) {
     }, [newTemplateForm, newPatientForm])
 
 
-    React.useEffect(() => {
-        console.log(curForm)
-    }, [curForm])
-
 
     return (
         <Box
@@ -86,6 +79,9 @@ export default function FormStepper(props: FormStepperProps) {
                     curProcess={curProcess}
                     setCurFormId={setCurFormId}
                     />
+                    
+                    
+                    <Divider sx={{margin: 3}}/>
                     
                     <FormFields curForm={curForm}/>
                     
@@ -234,7 +230,7 @@ function FormFields(props: FormFieldsProps) {
     return (
         <Grid2 container spacing={2}>
             {props.curForm?.form_fields?.map((curField) => (
-                <Grid2 size={8} key={curField.field_id}>
+                <Grid2 size={12} key={curField.field_id}>
                     <FlexibleTypeField field={curField} />
                 </Grid2>
             ))}
@@ -251,9 +247,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field } = props
     const presetSx = {
-        width: "90%",
-        ml: 3,
-        // mr: 3
+        width: "100%",
     }
     const dispatch = useAppDispatch()
     const handleChange = (field: FormField, newValue: string | boolean | number) => {
@@ -267,22 +261,24 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "datetime":
         case "date": {
             return (
-                <TextField
-                    type="date"
-                    // label={field.field_name}
-                    label={field.field_type}
-                    sx={presetSx}
-                    value={field.field_value}
-                    onChange={(e) => {
-                        handleChange(field, e.target.value)
-                    }}
-                    slotProps={{
-                        inputLabel: {
-                            shrink: true,
-                        },
-                    }}>
+                <Box sx={presetSx}>
+                    <TextField
+                        type="date"
+                        // label={field.field_name}
+                        label={field.field_type}
+                        sx={{width: "100%"}}
+                        value={field.field_value ?? ""}
+                        onChange={(e) => {
+                            handleChange(field, e.target.value)
+                        }}
+                        slotProps={{
+                            inputLabel: {
+                                shrink: true,
+                            },
+                        }}>
 
-                </TextField>
+                    </TextField>
+                </Box>
             )
         }
         case "bool": {
@@ -291,6 +287,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     <FormControlLabel
                         control={<Switch
                             checked={field.field_value === true}
+                            sx={{width: "100%"}}
                             onChange={(event) => {
                                 handleChange(field, event.target.checked)
                             }}
@@ -304,51 +301,58 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "integer":
         case "float": {
             return (
-                <TextField
-                    type="number"
-                    // label={field.field_name}
-                    label={field.field_type}
-                    value={field.field_value}
-                    sx={presetSx}
-                    onChange={(e) => {
-                        handleChange(field, Number(e.target.value))
-                    }}
-                />
+                <Box sx={presetSx}>
+                    <TextField
+                        type="number"
+                        // label={field.field_name}
+                        label={field.field_type}
+                        value={field.field_value ?? ""}
+                        sx={{width: "100%"}}
+                        onChange={(e) => {
+                            handleChange(field, Number(e.target.value))
+                        }}
+                    />
+                </Box>
             )
         }
         case "enum": {
             const [value, setValue] = React.useState<string>(String(field.field_value ?? ""))
             return (
-                <FormControl sx={presetSx}>
-                    <InputLabel >{field.field_type}</InputLabel>
-                    <Select
-                        // label={field.field_name}
-                        label={field.field_type}
-                        value={value ?? ""}
-                        onChange={(e) => {
-                            setValue(e.target.value as string)
-                            handleChange(field, e.target.value)
-                        }}
-                    >
-                        {field.enum_values?.map((element) => (
-                            <MenuItem key={element} value={element}>{element}</MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
+                <Box sx={presetSx}>
+                    <FormControl sx={{width: "100%"}}>
+                        <InputLabel >{field.field_type}</InputLabel>
+                        <Select
+                            // label={field.field_name}
+                            label={field.field_type}
+                            value={value ?? ""}
+                            onChange={(e) => {
+                                setValue(e.target.value as string)
+                                handleChange(field, e.target.value)
+                            }}
+                        >
+                            {field.enum_values?.map((element) => (
+                                <MenuItem key={element} value={element}>{element}</MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                </Box>
             )
         }
-        // case: ""
-        default:
-            return (
+        case "str":
+            return(
                 <TextField
                     // label={field.field_name}
                     label={field.field_type}
                     sx={presetSx}
-                    value={field.field_value}
+                    value={field.field_value ?? ""}
                     onChange={(e) => handleChange(field, e.target.value)}
                 >
 
                 </TextField>
+            )
+        default:
+            return (
+                <h3>The field {field.field_type} could not be mapped.</h3>
             )
     }
 }
