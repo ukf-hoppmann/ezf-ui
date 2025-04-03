@@ -6,14 +6,15 @@
 
 import { Outlet } from 'react-router';
 import styles from './RootLayout.module.css';
-import { Switch, ThemeProvider } from '@mui/material';
+import { Box, Switch, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
-import store, { RootState } from '../../../Redux/ReduxStore';
+import { RootState } from '../../../Redux/ReduxStore';
 import { getTheme } from '../Theme/Theme';
 import { useEffect, useState } from 'react';
 import NavBar from '../Routes/NavigationBar';
 import { setColorTheme, themeNames } from '../../../Redux/General/ThemeSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { DarkMode, LightMode } from '@mui/icons-material';
 
 export default function RootLayout() {
 
@@ -28,16 +29,25 @@ export default function RootLayout() {
 
   useEffect(() => {
       setTheme(getTheme(colorScheme))
+      console.log(colorScheme)
   }, [colorScheme])
 
+  const bgColor = colorScheme == themeNames.Dark ? 'black' : 'white'
 
   return (
     <ThemeProvider theme={theme}>
+      <Box
+        sx={{background: bgColor}}
+      >
         <header className={styles.header}>
             <NavBar />
+
+            <LightMode />
             <Switch 
               onChange={changeTheme}
             />
+            <DarkMode />
+            
         </header>
 
 
@@ -49,6 +59,8 @@ export default function RootLayout() {
 
         <footer>
         </footer>
+
+      </Box>
     </ThemeProvider>
   );
 }

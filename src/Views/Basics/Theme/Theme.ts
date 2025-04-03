@@ -16,12 +16,12 @@ import { themeNames } from "../../../Redux/General/ThemeSlice";
 export let getTheme = (choice: themeNames) => {
 
     switch (choice) {
-        case 'light':
+        case themeNames.Light:
             return getLightScheme();
-        case 'dark':
+        case themeNames.Dark:
             return getDarkTheme();
         default:
-            return getDarkTheme();
+            return getLightScheme()
     }   
 }
 
