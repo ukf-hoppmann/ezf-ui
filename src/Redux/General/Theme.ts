@@ -65,7 +65,7 @@ const getLightScheme = () => {
 
 
 
-export const getAgGridTheme = (theme: themeNames) => {
+export const getAgGridTheme = () => {
     const defaultTheme = themeMaterial
     const customTheme = defaultTheme
     // .withParams({

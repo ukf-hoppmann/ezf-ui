@@ -12,7 +12,7 @@ export default function NavBar() {
             {
                 Object.entries(routeInformations).map(
                     ([key, value]) => 
-                    <NavLink 
+                    <NavLink
                         to={value.name}
                         className={({isActive}) => layout(isActive)}
                         key={key}

@@ -11,15 +11,16 @@
 
 .active {
     gap: 20px;
-    display: inline-block;
-    text-align: center;
+    /* display: inline-block; */
+    /* text-align: center; */
     padding: 10px 20px;
     /* color: black; */
-    margin: 10px;
+    /* margin: 10px; */
     border-radius: 18px;
-    background-color: rgb(231, 173, 73);
+    /* background-color: rgb(117, 216, 233); */
     text-decoration: none;
     align-items: center;
+    font-size: large;
     font-weight: bold;
 }
 
