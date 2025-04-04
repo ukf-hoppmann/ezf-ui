@@ -33,7 +33,7 @@ export default function SearchPatientField() {
 
 
     return (
-        <Stack sx={{width: 300}} direction="row" spacing={1}>
+        <Stack sx={{width: 300}} direction="row" spacing={1} >
             <IconButton
                 onClick={() => {
                     if (selectedPatient && selectedPatient.data)
@@ -46,6 +46,7 @@ export default function SearchPatientField() {
             >
                 <RefreshOutlined />
             </IconButton>
+            
             <Autocomplete
             sx={{width: "80%"}}
             freeSolo
@@ -55,10 +56,9 @@ export default function SearchPatientField() {
             renderInput={(params) => 
                 <TextField 
                     {...params} 
-                    label="Search by id, first name or last name" 
+                    label="Search by first, or last name or identifier" 
                     size="small"
                     variant="standard"
-                    // value={selectedPatient ? selectedPatient : {piz: "asdfasdf", label: "BLUBBER"}}
                 /> }
 
             onChange={(_, value) => {

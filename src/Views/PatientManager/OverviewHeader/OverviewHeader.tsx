@@ -1,4 +1,4 @@
-import { Grid2, Paper, TextField } from "@mui/material";
+import { Box, Grid2, Paper, TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
 import SearchPatientField from "./SearchPatientField";
 import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
@@ -30,7 +30,7 @@ export default function OverviewHeader() {
 
 
                 <Grid2 size={3} sx={sxParams}>
-                    <SearchPatientField />
+                        <SearchPatientField />
                 </Grid2>
 
                 
