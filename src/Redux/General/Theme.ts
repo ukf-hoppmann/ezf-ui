@@ -10,7 +10,7 @@
  */
 
 import { createTheme as createMuiTheme } from "@mui/material"
-import { createTheme as createGridTheme, themeAlpine, themeBalham, themeMaterial } from "ag-grid-community";
+import { themeMaterial } from "ag-grid-community";
 import { themeNames } from "./ThemeSlice";
 
 

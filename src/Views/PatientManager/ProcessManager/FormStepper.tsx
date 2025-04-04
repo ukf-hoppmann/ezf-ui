@@ -4,7 +4,7 @@ import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import Button from '@mui/material/Button';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
-import { Divider, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, Stack, StepButton, Switch, TextField } from '@mui/material';
+import { Divider, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Paper, Select, Stack, StepButton, Switch, TextField } from '@mui/material';
 import { useGetTemplateProcessQuery, useLazyGetFormByPatientidQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
@@ -68,34 +68,26 @@ export default function FormStepper(props: FormStepperProps) {
 
 
     return (
-        <Box
-            // sx={{ border: "5px solid yellow" }}
-        >
+        (!curProcess || !curForm) ? <></> :
 
-            {(!curProcess || !curForm) ? <> Choose a process!</> :
-                <>
-                    <StepperComponent 
+            <Paper sx={{ padding: 1, height: "100%", width: "100%" }}>
+                <StepperComponent 
                     curForm={curForm}
                     curProcess={curProcess}
                     setCurFormId={setCurFormId}
-                    />
-                    
-                    
-                    <Divider sx={{my: 3, width: "100%"}}/>
-                    
-                    <FormFields curForm={curForm}/>
-                    
-                    <StepperButtons
+                />
+                <Divider sx={{my: 3, width: "100%"}}/>
+                
+                <FormFields curForm={curForm}/>
+                
+                <StepperButtons
                     setCurFormId={setCurFormId}
                     curPatient={curPatient}
                     curProcess={curProcess}
                     curForm={curForm}
-                    />
-                
-                </>
-                
-            }
-        </Box>
+                />
+            
+            </Paper>
     );
 }
 
