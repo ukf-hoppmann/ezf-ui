@@ -36,7 +36,7 @@ import { routeInformations } from '../../Basics/Routes/Routes';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { extractPizFromPatientCore } from '../../../Redux/General/Helper/HelperFunctions';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { getAgGridTheme } from '../../../Redux/General/Theme';
+import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 

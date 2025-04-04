@@ -9,10 +9,10 @@ import styles from './RootLayout.module.css';
 import { Box, Stack, Switch, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
-import { getTheme } from '../../../Redux/General/Theme';
+import { getTheme } from '../../../Redux/Styling/Theme';
 import { useEffect, useState } from 'react';
 import NavBar from '../Routes/NavigationBar';
-import { setColorTheme, themeNames } from '../../../Redux/General/ThemeSlice';
+import { setColorTheme, themeNames } from '../../../Redux/Styling/ThemeSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { DarkMode, LightMode } from '@mui/icons-material';
 
