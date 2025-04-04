@@ -41,6 +41,7 @@ export default function ProcessList(props: ProcessListProps) {
     setAnchorEl(event.currentTarget)
     fetchTemplateList()
   }
+  const [activeButtonId, setActiveButtonId] = useState("")
 
   return (
 
@@ -56,7 +57,15 @@ export default function ProcessList(props: ProcessListProps) {
 
 
       {processListData?.map((element: Process) => 
-        createListElement({element, setCurrentProcess, setIsNewProcess: props.setIsNewProcess})
+          <ListElement
+            key={element.process_id}
+            element={element}
+            setCurrentProcess={setCurrentProcess}
+            setIsNewProcess={props.setIsNewProcess}
+            setActiveButtonId={setActiveButtonId}
+            activeButtonId={activeButtonId}
+          />
+        // createListElement({element, setCurrentProcess, setIsNewProcess: props.setIsNewProcess, setActiveButtonId, activeButtonId})
       )}
       
      
@@ -139,9 +148,14 @@ interface ListElementProps {
   element: Process;
   setCurrentProcess: (curProcess: Process) => void
   setIsNewProcess: (isNew: boolean) => void
+  setActiveButtonId: (id: string) => void
+  activeButtonId: string
 }
 
-function createListElement(props: ListElementProps) {
+function ListElement(props: ListElementProps) {
+
+  const [buttonId, setButtonId] = useState<string | null>(null)
+  const isActive = buttonId != props.activeButtonId
 
   return(
         <Paper 
@@ -152,10 +166,17 @@ function createListElement(props: ListElementProps) {
           fullWidth
             size='small'
             // variant='contained'
-            // color='warning'
-            onClick={() => {
+            color={isActive ? "primary" : "secondary"}
+            // color='secondary'
+            // sx={{
+            //   backgroundColor: 'secondary.',}}
+
+            onClick={(e) => {
               props.setIsNewProcess(false)
               props.setCurrentProcess(props.element)
+              setButtonId(e.currentTarget.id)
+              props.setActiveButtonId(e.currentTarget.id)
+              
             }}
             
           >
