@@ -7,12 +7,17 @@ import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice"
 
 export default function OverviewHeader() {
     const sxParams = {
-        padding: 2
+        px: 2
     }
 
 
     return (
         <Paper 
+            elevation={3}
+            sx={{
+                alignItems: 'center',
+                width: '100%',
+            }}
         >
             <Grid2 container>
                 <Grid2 size={2} sx={sxParams}>

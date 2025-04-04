@@ -13,7 +13,7 @@ export default function ProcessManagerMainView() {
         <Grid2 container spacing={2}>
 
             <Grid2 size={3}>
-                <ProcessList setIsNewProcess={setIsNewProcess}/>
+                <ProcessList setIsNewProcess={setIsNewProcess} />
             </Grid2>
 
             <Grid2 size={6}>

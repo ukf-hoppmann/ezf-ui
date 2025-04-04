@@ -6,7 +6,7 @@
 
 import { Outlet } from 'react-router';
 import styles from './RootLayout.module.css';
-import { Box, Switch, ThemeProvider } from '@mui/material';
+import { Box, Stack, Switch, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { getTheme } from '../../../Redux/General/Theme';
@@ -33,19 +33,26 @@ export default function RootLayout() {
 
   const bgColor = colorScheme == themeNames.Dark ? 'black' : 'white'
 
+
+  const prepareSwitch = () => (
+    <Stack spacing={0.5} direction='row' sx={{alignItems: 'center'}}>
+      <LightMode />
+        <Switch onChange={changeTheme} />
+      <DarkMode />
+    </Stack>
+  )
+
   return (
     <ThemeProvider theme={theme}>
       <Box
         sx={{background: bgColor}}
       >
         <header className={styles.header}>
-            <NavBar />
-
-            <LightMode />
-            <Switch 
-              onChange={changeTheme}
+            <NavBar 
+              colorThemeSwitch={prepareSwitch()}
             />
-            <DarkMode />
+
+            
             
         </header>
 
