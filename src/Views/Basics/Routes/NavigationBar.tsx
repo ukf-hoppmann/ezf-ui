@@ -5,7 +5,7 @@ import styles from './NavigationBar.module.css';
 
 
 export default function NavBar() {
-    const layout = (isActive: boolean) => isActive ? styles.active : styles.navLinks;
+    const layout = (isActive: boolean) => isActive ? styles.navLinks : styles.navLinks;
   
     return (
         <Stack spacing={2} direction='row'>
