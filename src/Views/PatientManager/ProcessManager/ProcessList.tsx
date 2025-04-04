@@ -77,6 +77,7 @@ export default function ProcessList(props: ProcessListProps) {
         anchorEl={anchorEl}
         setCurrentProcess={setCurrentProcess}
         setIsNewProcess={props.setIsNewProcess}
+        setActiveButtonId={setActiveButtonId}
       />
 
     </Stack>
@@ -93,6 +94,7 @@ interface TemplatePopoverProps {
   anchorEl: HTMLButtonElement | null;
   setCurrentProcess: (curProcess: Process) => void
   setIsNewProcess: (isNew: boolean) => void
+  setActiveButtonId: (id: string) => void
 }
 
 function TemplatePopover(props: TemplatePopoverProps) {
@@ -123,10 +125,11 @@ function TemplatePopover(props: TemplatePopoverProps) {
             key={element.process_id}
             size='small'
             variant='text'
-            onClick={() => {
+            onClick={(event) => {
               props.setAnchorEl(null)
               props.setIsNewProcess(true)
               props.setCurrentProcess(element)
+              props.setActiveButtonId(event.currentTarget.id)
             }}
           >
             {element.process_name}
