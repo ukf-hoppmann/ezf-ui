@@ -36,6 +36,7 @@ import { routeInformations } from '../../Basics/Routes/Routes';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { extractPizFromPatientCore } from '../../../Redux/General/Helper/HelperFunctions';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
+import { getAgGridTheme } from '../../../Redux/General/Theme';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -74,7 +75,7 @@ export function PatientTable() {
           embedFullWidthRows={true}
           rowData={patientList}
           columnDefs={colDefs}
-          theme={themeMaterial}
+          theme={getAgGridTheme()}
           onRowClicked={(value) => {
             let curPat = value.data;
             curPat ? appDispatch(setCurPatient(curPat)) : '';

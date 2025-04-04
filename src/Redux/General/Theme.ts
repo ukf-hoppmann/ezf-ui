@@ -9,8 +9,9 @@
  * - `getLightScheme()`: Creates and returns a light theme.
  */
 
-import { createTheme } from "@mui/material"
-import { themeNames } from "../../../Redux/General/ThemeSlice";
+import { createTheme as createMuiTheme } from "@mui/material"
+import { createTheme as createGridTheme, themeAlpine, themeBalham, themeMaterial } from "ag-grid-community";
+import { themeNames } from "./ThemeSlice";
 
 
 export let getTheme = (choice: themeNames) => {
@@ -32,7 +33,7 @@ export let getTheme = (choice: themeNames) => {
 
 const getDarkTheme = () => {
     return (
-        createTheme({
+        createMuiTheme({
             palette: {
                 mode: 'dark',
             }
@@ -49,10 +50,28 @@ const getDarkTheme = () => {
 
 const getLightScheme = () => {
     return (
-        createTheme({
+        createMuiTheme({
             palette: {
                 mode: 'light',
             }
         })
     )
+}
+
+
+
+
+
+
+
+
+export const getAgGridTheme = (theme: themeNames) => {
+    const defaultTheme = themeMaterial
+    const customTheme = defaultTheme
+    // .withParams({
+    //     backgroundColor: var(--ag-odd-row-background-color),
+    // })
+
+    return customTheme
+
 }

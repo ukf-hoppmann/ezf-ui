@@ -9,7 +9,7 @@ import styles from './RootLayout.module.css';
 import { Box, Switch, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
-import { getTheme } from '../Theme/Theme';
+import { getTheme } from '../../../Redux/General/Theme';
 import { useEffect, useState } from 'react';
 import NavBar from '../Routes/NavigationBar';
 import { setColorTheme, themeNames } from '../../../Redux/General/ThemeSlice';
@@ -29,7 +29,6 @@ export default function RootLayout() {
 
   useEffect(() => {
       setTheme(getTheme(colorScheme))
-      console.log(colorScheme)
   }, [colorScheme])
 
   const bgColor = colorScheme == themeNames.Dark ? 'black' : 'white'
