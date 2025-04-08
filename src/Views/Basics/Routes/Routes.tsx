@@ -35,7 +35,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
 export const routeInformations = {
   patientTable: {name: "Overview", class: PatientTable},
-  singlePatient: {name: "Detail", class: PatientManagerRootLayout},
+  singlePatient: {name: "Patient Detail", class: PatientManagerRootLayout},
   // processManager: {name: 'ProcessManager',class: ProcessManager},
   // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
 } 

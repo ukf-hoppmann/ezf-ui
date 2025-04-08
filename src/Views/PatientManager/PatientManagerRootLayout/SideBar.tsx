@@ -77,7 +77,7 @@ function SideBarItem (props: SideBarItemProps) {
             <Paper 
                 sx={{width: '100%'}}
                 // variant='outlined'
-                // elevation={10}
+                // elevation={2}
             >
                 <ListItemButton
                     onClick={() => setCurrentView(React.createElement(element.component))}
