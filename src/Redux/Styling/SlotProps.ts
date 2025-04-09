@@ -71,8 +71,14 @@ export const builderChoices = {
 
 
 
-export function slotPropsBuilder(probsList: (() => object)[]){
-    return mergeObjects(...probsList.map((func) => func()))
+export function slotPropsBuilder(probsList: ((() => object) | object)[]){
+    let mergeObjectsList: object[] = probsList.map((element) => {
+        if (typeof element === 'object') {
+            return element
+        }
+        return element()
+    })
+    return mergeObjects(...mergeObjectsList)
 }
 
 
