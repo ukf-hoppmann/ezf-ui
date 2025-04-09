@@ -72,7 +72,7 @@ import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { setCurForm, setCurProcess, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { slotChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
+import { builderChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
 
 
 interface FormStepperProps{
@@ -180,7 +180,7 @@ function StepperComponent(props: StepperElementProps) {
                         <Step key={element.form_id}>
                             <StepButton 
                                 onClick={() => handelStepSelect(element)}
-                                sx={sxBuilder([slotChoices.disableOutline])}
+                                sx={sxBuilder([builderChoices.disableOutline])}
                             >
                                 {element.form_name}
                             </StepButton>

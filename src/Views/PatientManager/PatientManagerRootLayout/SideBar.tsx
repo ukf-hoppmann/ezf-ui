@@ -2,7 +2,7 @@ import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } fr
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import React from "react";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
-import { slotChoices, slotPropsBuilder } from "../../../Redux/Styling/SlotProps";
+import { builderChoices, slotPropsBuilder } from "../../../Redux/Styling/SlotProps";
 
 
 
@@ -85,7 +85,7 @@ function SideBarItem (props: SideBarItemProps) {
                     </ListItemIcon>
                     <ListItemText 
                         primary={element.itemText}
-                        slotProps={slotPropsBuilder([slotChoices.getHiddenOverflow])}
+                        slotProps={slotPropsBuilder([builderChoices.getHiddenOverflow])}
                     />
                 </ListItemButton>
             </Paper>

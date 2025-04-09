@@ -1,17 +1,19 @@
 /**
  * This module provides utility functions and objects for managing and merging
- * styling-related properties in a Redux-based UI application. It includes:
+ * styling-related properties in a UI application. It includes:
  * 
  * - A `mergeObjects` function to deeply merge multiple objects, handling nested
- *   properties and avoiding overwriting arrays.
- * - Predefined styling configurations such as `getHiddenOverflow` and `removeUnderline`
- *   that return specific styling objects.
+ *   properties and ensuring proper merging of non-array objects.
+ * - Predefined styling configurations such as `getHiddenOverflow`, `removeUnderline`,
+ *   and `disableOutline` that return specific styling objects.
  * - A `slotChoices` object that organizes these styling configurations for easy access.
  * - A `slotPropsBuilder` function that takes a list of styling configuration functions,
  *   executes them, and merges their results into a single object.
+ * - An `sxBuilder` function that modifies the keys of styling objects to include a colon
+ *   prefix and merges the results into a single object.
  * 
- * The main purpose of this module is to streamline the process of defining and combining
- * reusable styling configurations for UI components.
+ * The main purpose of this module is to streamline the process of defining, modifying,
+ * and combining reusable styling configurations for UI components.
  */
 
 
@@ -50,7 +52,7 @@ const removeUnderline: () => object = () => {
 
 const disableOutline: () => object = () => {
     return {
-        "focus": {
+        focus: {
             outline: 'none',
             border: 'none'
         }
@@ -60,11 +62,14 @@ const disableOutline: () => object = () => {
 
 
 
-export const slotChoices = {
+export const builderChoices = {
     getHiddenOverflow,
     removeUnderline,
     disableOutline
 }
+
+
+
 
 export function slotPropsBuilder(probsList: (() => object)[]){
     return mergeObjects(...probsList.map((func) => func()))
@@ -73,11 +78,16 @@ export function slotPropsBuilder(probsList: (() => object)[]){
 
 
 
-export function sxBuilder(probsList: (() => object)[]) {
 
-    const modifiedPropsList = probsList.map((func) => {
 
-        const originalObject = func();
+export function sxBuilder(probsList: ((() => object) | object)[]) {
+
+    const modifiedPropsList = probsList.map((element) => {
+        if (typeof element === 'object') {
+            return element
+        }
+        
+        let originalObject: object = element();
         const modObject = Object.entries(originalObject).map(([key, value]: [string, any]) => {
             let newKey = ":" + String(key)
             return {

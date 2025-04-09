@@ -1,4 +1,4 @@
-import { slotChoices, slotPropsBuilder, sxBuilder } from "../Redux/Styling/SlotProps";
+import { builderChoices, sxBuilder } from "../Redux/Styling/SlotProps";
 
 
 test("first", () => {
@@ -16,7 +16,7 @@ test("first", () => {
     // console.log(slotPropsBuilder([slotChoices.getHiddenOverflow, slotChoices.removeUnderline]));
     
 
-    sxBuilder([slotChoices.removeUnderline])
+    sxBuilder([builderChoices.removeUnderline])
         
 
 })

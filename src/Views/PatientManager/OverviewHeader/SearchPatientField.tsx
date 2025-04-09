@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { RefreshOutlined } from "@mui/icons-material";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { builderChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 
 
 
@@ -30,8 +31,6 @@ export default function SearchPatientField() {
 
     }, [patientList])
 
-
-
     return (
         <Stack sx={{width: 300}} direction="row" spacing={1} >
             <IconButton
@@ -39,10 +38,8 @@ export default function SearchPatientField() {
                     if (selectedPatient && selectedPatient.data)
                         dispatch(setCurPatient(selectedPatient.data))
                 }}
-                sx={{
-                    width: "10%",
-                    ":focus": {outline: 0}
-                }}
+
+                sx={sxBuilder([builderChoices.disableOutline, {width: "10%"}])}
             >
                 <RefreshOutlined />
             </IconButton>

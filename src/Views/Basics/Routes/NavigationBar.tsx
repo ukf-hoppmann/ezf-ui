@@ -32,6 +32,7 @@ import { useLocation, useNavigate } from "react-router";
 import React from "react";
 import { DarkMode, LightMode } from "@mui/icons-material";
 import { getRouteList, routeInformations } from "./Routes";
+import { builderChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 
 
 interface INavBarProps {
@@ -85,6 +86,7 @@ export default function NavigationBar(props: INavBarProps) {
                                 label={element.name}
                                 key={element.path}
                                 value={"/" + element.path}
+                                sx={sxBuilder([builderChoices.disableOutline])}
                             />
                         )
                     }

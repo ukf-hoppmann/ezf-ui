@@ -2,7 +2,7 @@ import { Grid2, Paper, TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
 import SearchPatientField from "./SearchPatientField";
 import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
-import { slotChoices, slotPropsBuilder } from "../../../Redux/Styling/SlotProps";
+import { builderChoices, slotPropsBuilder } from "../../../Redux/Styling/SlotProps";
 
 
 
@@ -56,7 +56,7 @@ function CurrentPatient() {
                 value={curPiz}
                 disabled
                 label="current patient"
-                slotProps={slotPropsBuilder([slotChoices.removeUnderline])}
+                slotProps={slotPropsBuilder([builderChoices.removeUnderline])}
                 // inputProps={{ disableUnderline: true }}
                 // slots={{disableUnderlin: true}}
             />
