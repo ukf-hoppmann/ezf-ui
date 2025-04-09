@@ -36,12 +36,10 @@ export default function RootLayout() {
   return (
     <ThemeProvider theme={theme}>
       <Stack
-        // sx={{bacgrouknd: bgColor}}
         sx={{width: '100%', backgroundColor: theme.palette.background.default, height: '100%'}}
       >
         <NavigationBar 
             changeTheme={changeTheme}
-            // ColorSwitch={<ColorSwitch />}
         />
 
         <Box sx={{width: '100%', height: '100%', mt: 1}}>

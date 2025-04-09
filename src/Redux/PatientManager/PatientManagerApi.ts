@@ -11,6 +11,12 @@ export const patientManagerApi = createApi({
         credentials: 'include',
     }),
 
+    tagTypes: [
+        'PatientList',
+        'ProcessList',
+        'Process',
+        'Form',
+    ],
     endpoints: (builder) => ({
         
         //////////////////////////////////
@@ -55,6 +61,7 @@ export const patientManagerApi = createApi({
             query: (patientId) => ({
                 url: ApiUrls.getProcessListByPatientId + "/" + patientId,
             }),
+            providesTags: ['ProcessList'],
         }),
 
         getProcessByPatientId: builder.query<Process, {patientId: string, processId: string}> ({
@@ -80,6 +87,7 @@ export const patientManagerApi = createApi({
                 method: 'POST',
                 body: args.form
             }),
+            invalidatesTags: ['ProcessList']
         })
         
     }),
