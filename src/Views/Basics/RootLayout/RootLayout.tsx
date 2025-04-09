@@ -4,17 +4,17 @@
  * The component dynamically applies the theme based on the current color scheme from the Redux store.
  */
 
-import { Outlet } from 'react-router';
-import styles from './RootLayout.module.css';
+import { useRoutes } from 'react-router';
 import { Box, Stack, Switch, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { getTheme } from '../../../Redux/Styling/Theme';
 import { useEffect, useState } from 'react';
-import NavBar from '../Routes/NavigationBar';
 import { setColorTheme, themeNames } from '../../../Redux/Styling/ThemeSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { DarkMode, LightMode } from '@mui/icons-material';
+import NavigationBar from '../Routes/NavigationBar';
+import { getRouteList } from '../Routes/Routes';
 
 export default function RootLayout() {
 
@@ -31,24 +31,33 @@ export default function RootLayout() {
       setTheme(getTheme(colorScheme))
   }, [colorScheme])
 
-  const bgColor = colorScheme == themeNames.Dark ? 'black' : 'white'
+  const content = useRoutes(getRouteList())
 
-
-  const prepareSwitch = () => (
+  const ColorSwitch = () => (
     <Stack spacing={0.5} direction='row' sx={{alignItems: 'center'}}>
-      <LightMode />
+      <LightMode sx={{ color: theme.palette.text.primary }}/>
         <Switch onChange={changeTheme} />
-      <DarkMode />
+      <DarkMode sx={{ color: theme.palette.text.primary }}/>
     </Stack>
   )
 
   return (
     <ThemeProvider theme={theme}>
-      <Box
-        sx={{background: bgColor}}
+      <Stack
+        // sx={{bacgrouknd: bgColor}}
+        sx={{width: '100%', backgroundColor: theme.palette.background.default, height: '100vh'}}
       >
-        <header className={styles.header}>
-            <NavBar 
+        <NavigationBar 
+            changeTheme={changeTheme}
+            ColorSwitch={<ColorSwitch />}
+        />
+
+        <Box sx={{width: '100%', height: '100%', mt: 1}}>
+          {content}
+        </Box>
+
+        {/* <header className={styles.header}>
+            <NavigationBar 
               colorThemeSwitch={prepareSwitch()}
             />
 
@@ -57,16 +66,16 @@ export default function RootLayout() {
         </header>
 
 
-        <main className={styles.main}>
+        <main className={styles.main}>⁄
           <Outlet />
         </main>
 
 
 
         <footer>
-        </footer>
+        </footer> */}
 
-      </Box>
+      </Stack>
     </ThemeProvider>
   );
 }
