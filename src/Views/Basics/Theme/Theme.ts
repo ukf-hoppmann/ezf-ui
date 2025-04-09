@@ -9,50 +9,72 @@
  * - `getLightScheme()`: Creates and returns a light theme.
  */
 
-import { createTheme } from "@mui/material"
-import { themeNames } from "../../../Redux/General/ThemeSlice";
+import createTheme from "@mui/material/styles/createTheme";
 
-
-export let getTheme = (choice: themeNames) => {
-
-    switch (choice) {
-        case 'light':
-            return getLightScheme();
-        case 'dark':
-            return getDarkTheme();
-        default:
-            return getDarkTheme();
-    }   
+export const enum UKFColors {
+    PrimaryRed = "#be0028",
+    PrimaryBlue = "#004b96",
+    PrimaryGrey = "#c8c8c8",
+    SecondaryYellow = "#f5af32",
+    SecondaryBlue = "#28b4e6",
+    SecondaryBlueGreen = "#00aaaa",
+    SecondaryLightPurple = "#8782a5",
+    SecondaryGrey = "#aabec8",
+    SecondaryRed = "#aa4b5a",
+    SecondaryGreen = "#73af55",
+    SecondaryWarmRed = "#e64641",
 }
 
-
-
-
-
-
-const getDarkTheme = () => {
-    return (
-        createTheme({
+export const theme = createTheme({
+    colorSchemes: {
+        dark: {
             palette: {
-                mode: 'dark',
+                primary: {
+                    main: UKFColors.SecondaryBlue,
+                },
+                secondary: {
+                    main: UKFColors.PrimaryRed,
+                },
+                error: {
+                    main: UKFColors.SecondaryWarmRed
+                },
+                success:{
+                    main: UKFColors.SecondaryGreen
+                }
+
             }
-        })
-    )
-
-}
-
-
-
-
-
-
-
-const getLightScheme = () => {
-    return (
-        createTheme({
+        },
+        light: {
             palette: {
-                mode: 'light',
+                primary: {
+                    main: UKFColors.PrimaryBlue,
+                },
+                secondary: {
+                    main: UKFColors.PrimaryRed,
+                },
+                error: {
+                    main: UKFColors.SecondaryWarmRed
+                },
+                success:{
+                    main: UKFColors.SecondaryGreen
+                }
             }
-        })
-    )
-}
+        },
+
+    },
+    components: {
+        // Name of the component
+
+        MuiStepper: {
+            defaultProps: {
+            },
+            styleOverrides: {
+                root: {
+                    border: `5px solid ${UKFColors.PrimaryRed}`
+                }
+            }
+        },
+
+
+    },
+});
