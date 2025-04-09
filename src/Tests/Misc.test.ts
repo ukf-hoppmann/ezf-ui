@@ -1,36 +1,22 @@
+import { slotChoices, slotPropsBuilder, sxBuilder } from "../Redux/Styling/SlotProps";
 
 
 test("first", () => {
 
     
     
-    
-    const routeInformations = {
-        patientTable: {name: "Overview", path: "Overview"},
-        singlePatient: {name: "Patient Detail", path: "PatientDetail"},
-        // processManager: {name: 'ProcessManager',class: ProcessManager},
-        // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
-    } 
+    // const hidden = getHiddenOverflow()
+    // const remove = removeUnderline()
+    // const blubb = blubber()
+
+    // const merged = mergeObjects(hidden, remove)
+    // const merged2 = mergeObjects(hidden, remove, blubb)
+    // console.log(merged);
+    // console.log(merged2);
+    // console.log(slotPropsBuilder([slotChoices.getHiddenOverflow, slotChoices.removeUnderline]));
     
 
-    interface IRouteInformations{
-        key: string
-        name: string,
-        path: string,
-        // class: any
-    }
-    const routeList = () => {
-        let routeList: IRouteInformations[] = []
-        Object.entries(routeInformations).map(([key, value])=> {
-            routeList.push(
-                // {name: value.name, path: value.path, class: value.class}
-                {key: key, name: value.name, path: value.path}
-            )
-        })
-        return routeList
-    }
-    
-    console.log(routeInformations)
-    console.log(routeList())
+    sxBuilder([slotChoices.removeUnderline])
+        
 
 })
