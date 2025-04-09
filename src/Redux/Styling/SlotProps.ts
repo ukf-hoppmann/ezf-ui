@@ -71,6 +71,13 @@ export const builderChoices = {
 
 
 
+/**
+ * Takes either a list of objects or a list of functions that return objects
+ * and merges them into a single object.
+ * @param probsList 
+ * @returns 
+ */
+
 export function slotPropsBuilder(probsList: ((() => object) | object)[]){
     let mergeObjectsList: object[] = probsList.map((element) => {
         if (typeof element === 'object') {
@@ -85,7 +92,13 @@ export function slotPropsBuilder(probsList: ((() => object) | object)[]){
 
 
 
-
+/**
+ * Takes either a list of objects or a list of functions that return objects
+ * and merges them into a single object. The keys of the function objects are modified
+ * to include a colon prefix.
+ * @param probsList 
+ * @returns 
+ */
 export function sxBuilder(probsList: ((() => object) | object)[]) {
 
     const modifiedPropsList = probsList.map((element) => {
