@@ -4,7 +4,7 @@ import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import Button from '@mui/material/Button';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
-import { Divider, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Paper, Select, Stack, StepButton, Switch, TextField } from '@mui/material';
+import { Divider, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Paper, Select, StepButton, Switch, TextField } from '@mui/material';
 import { useGetTemplateProcessQuery, useLazyGetFormByPatientidQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
@@ -305,7 +305,18 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         value={field.field_value ?? ""}
                         sx={{width: "100%"}}
                         onChange={(e) => {
-                            handleChange(field, Number(e.target.value))
+                            if (field.field_type === "float") {
+                                let parsVal = parseFloat(e.target.value)
+                                if (!isNaN(parsVal)) {
+                                    handleChange(field, parsVal)
+                                }
+                            }
+                            else if (field.field_type === "integer") {
+                                let parsVal = parseInt(e.target.value)
+                                if (!isNaN(parsVal)) {
+                                    handleChange(field, parsVal)
+                                }
+                            }
                         }}
                     />
                 </Box>
