@@ -25,7 +25,7 @@ const patientManagerSlice = createSlice({
     reducers: {
         
         setCurPatient(state, action: PayloadAction<PatientCore>) {
-                // state.curProcess = null;
+                state.curProcess = null;
                 state.curPatient = action.payload;
         },
 

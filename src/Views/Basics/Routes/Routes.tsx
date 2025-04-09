@@ -1,11 +1,13 @@
 import {
   createBrowserRouter,
   createRoutesFromElements,
+  Navigate,
   Route,
 } from 'react-router';
 import RootLayout from '../RootLayout/RootLayout';
 import { PatientTable } from '../../PatientManager/PatientTable/PatientTable';
 import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
+import { JSX } from '@emotion/react/jsx-runtime';
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
@@ -13,13 +15,10 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
   return createBrowserRouter(
     createRoutesFromElements(
       <Route>
-        <Route path='/' element={<RootLayout />}>
-          <Route path={routeInformations.patientTable.name} element={<routeInformations.patientTable.class />} />
-          <Route path={routeInformations.singlePatient.name} element={<routeInformations.singlePatient.class />}>
-            {/* <Route path={routeInformations.patientManager.name} element={<routeInformations.patientManager.class />} /> */}
-          
-          </Route>
-
+        <Route path='/' element={<Navigate to="/Overview" replace />} />
+        <Route path='/*' element={<RootLayout />}>
+          <Route path={routeInformations.patientTable.path} element={<routeInformations.patientTable.class />} />
+          <Route path={routeInformations.singlePatient.path} element={<routeInformations.singlePatient.class />} />
         </Route>
       </Route>
     )
@@ -28,14 +27,28 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
 
 
+interface IRouteInformations{
+  key: string
+  name: string,
+  path: string,
+  element: JSX.Element,
+  isNavlink: boolean
+}
 
-
+export function getRouteList() {
+  let routeList: IRouteInformations[] = []
+  Object.entries(routeInformations).map(([key, value])=> {
+    routeList.push(
+      {key: key, name: value.name, path: value.path, element: <value.class />, isNavlink: value.isNavLink}
+    )
+  })
+  return routeList
+}
 
 
 
 export const routeInformations = {
-  patientTable: {name: "Overview", class: PatientTable},
-  singlePatient: {name: "Detail", class: PatientManagerRootLayout},
-  // processManager: {name: 'ProcessManager',class: ProcessManager},
+  patientTable: {name: "Overview", path: "Overview", class: PatientTable, isNavLink: true},
+  singlePatient: {name: "Patient Detail", path: "PatientDetail", class: PatientManagerRootLayout, isNavLink: true},
   // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
 } 

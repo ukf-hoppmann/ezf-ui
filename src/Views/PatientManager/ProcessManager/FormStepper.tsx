@@ -4,8 +4,8 @@ import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import Button from '@mui/material/Button';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
-import { FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Select, StepButton, Switch, TextField, useTheme } from '@mui/material';
-import { useGetTemplateProcessQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
+import { Divider, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Paper, Select, StepButton, Switch, TextField, useTheme } from '@mui/material';
+import { useGetTemplateProcessQuery, useLazyGetFormByPatientidQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
@@ -17,7 +17,6 @@ interface FormStepperProps{
     isNewProcess: boolean
 }
 
-
 export default function FormStepper(props: FormStepperProps) {
 
     const theme = useTheme()
@@ -25,7 +24,8 @@ export default function FormStepper(props: FormStepperProps) {
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
-    const [fetchForm, { data: newForm }] = useLazyGetTemplateFormQuery()
+    const [fetchTemplateForm, { data: newTemplateForm }] = useLazyGetTemplateFormQuery()
+    const [fetchPatientForm, {data: newPatientForm}] = useLazyGetFormByPatientidQuery()
     const [curFormId, setCurFormId] = React.useState("")
 
     // load form list
@@ -43,44 +43,53 @@ export default function FormStepper(props: FormStepperProps) {
 
 
     React.useEffect(() => {
-        if (curProcess?.process_id && curFormId) {
-            if (props.isNewProcess) 
-                fetchForm({ processId: curProcess?.process_id, formId: curFormId })
-            else    
-                fetchForm({ processId: curProcess?.process_id, formId: curFormId })
+
+        if (props.isNewProcess) {
+            if (curProcess?.process_id && curFormId) {
+                fetchTemplateForm({ processId: curProcess?.process_id, formId: curFormId })
+            }
+        } else {
+            if (curPatient?.id && curProcess?.process_id && curFormId) {
+                fetchPatientForm({patientId: curPatient?.id, processId: curProcess?.process_id, formId: curFormId })
+            }
         }
     }, [curFormId])
 
     React.useEffect(() => {
-        if (newForm) {
-            dispatch(setCurForm(newForm))
+        if(props.isNewProcess) {
+            if (newTemplateForm) {
+                dispatch(setCurForm(newTemplateForm))
+            }
+        } else {
+            if (newPatientForm) {
+                dispatch(setCurForm(newPatientForm))
+            }
         }
-    }, [newForm])
+    }, [newTemplateForm, newPatientForm])
+
+
 
     return (
-        <Box sx={{ border: "5px solid" }}>
+        (!curProcess || !curForm) ? <></> :
 
-            {(!curProcess || !curForm) ? <> Choose a process!</> :
-                <>
-                    <StepperComponent 
+            <Paper sx={{ padding: 1, height: "100%", width: "100%" }}>
+                <StepperComponent 
                     curForm={curForm}
                     curProcess={curProcess}
                     setCurFormId={setCurFormId}
-                    />
-                    
-                    <FormFields curForm={curForm}/>
-                    
-                    <StepperButtons
+                />
+                <Divider sx={{my: 3, width: "100%"}}/>
+                
+                <FormFields curForm={curForm}/>
+                
+                <StepperButtons
                     setCurFormId={setCurFormId}
                     curPatient={curPatient}
                     curProcess={curProcess}
                     curForm={curForm}
-                    />
-                
-                </>
-                
-            }
-        </Box>
+                />
+            
+            </Paper>
     );
 }
 
@@ -99,7 +108,11 @@ function StepperComponent(props: StepperElementProps) {
 
     return (
         <Box>
-            <Stepper nonLinear activeStep={props.curForm?.form_position}>
+            <Stepper 
+                nonLinear 
+                activeStep={props.curForm?.form_position}
+                alternativeLabel    
+            >
                 {props.curProcess?.forms?.map((element) => {
                     return(
                         <Step key={element.form_id}>
@@ -215,18 +228,13 @@ function FormFields(props: FormFieldsProps) {
     return (
         <Grid2 container spacing={2}>
             {props.curForm?.form_fields?.map((curField) => (
-                <Grid2 size={6} key={curField.field_id}>
+                <Grid2 size={12} key={curField.field_id}>
                     <FlexibleTypeField field={curField} />
                 </Grid2>
             ))}
         </Grid2>
     )
 }
-
-
-
-
-
 
 
 interface FlexibleTypeFieldProps {
@@ -236,7 +244,9 @@ interface FlexibleTypeFieldProps {
 function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field } = props
-    const width = "100%"
+    const presetSx = {
+        width: "100%",
+    }
     const dispatch = useAppDispatch()
     const handleChange = (field: FormField, newValue: string | boolean | number) => {
         const newField = { ...field }
@@ -249,29 +259,33 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "datetime":
         case "date": {
             return (
-                <TextField
-                    type="date"
-                    // label={field.field_name}
-                    label={field.field_type}
-                    sx={{ width: width }}
-                    onChange={(e) => {
-                        handleChange(field, e.target.value)
-                    }}
-                    slotProps={{
-                        inputLabel: {
-                            shrink: true,
-                        },
-                    }}>
+                <Box sx={presetSx}>
+                    <TextField
+                        type="date"
+                        // label={field.field_name}
+                        label={field.field_type}
+                        sx={{width: "100%"}}
+                        value={field.field_value ?? ""}
+                        onChange={(e) => {
+                            handleChange(field, e.target.value)
+                        }}
+                        slotProps={{
+                            inputLabel: {
+                                shrink: true,
+                            },
+                        }}>
 
-                </TextField>
+                    </TextField>
+                </Box>
             )
         }
         case "bool": {
             return (
-                <Box>
+                <Box sx={presetSx}>
                     <FormControlLabel
                         control={<Switch
                             checked={field.field_value === true}
+                            sx={{width: "100%"}}
                             onChange={(event) => {
                                 handleChange(field, event.target.checked)
                             }}
@@ -285,50 +299,69 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "integer":
         case "float": {
             return (
-                <TextField
-                    type="number"
-                    // label={field.field_name}
-                    label={field.field_type}
-                    sx={{ width: width }}
-                    onChange={(e) => {
-                        handleChange(field, Number(e.target.value))
-                    }}
-                />
+                <Box sx={presetSx}>
+                    <TextField
+                        type="number"
+                        // label={field.field_name}
+                        label={field.field_type}
+                        value={field.field_value ?? ""}
+                        sx={{width: "100%"}}
+                        onChange={(e) => {
+                            if (field.field_type === "float") {
+                                let parsVal = parseFloat(e.target.value)
+                                if (!isNaN(parsVal)) {
+                                    handleChange(field, parsVal)
+                                }
+                            }
+                            else if (field.field_type === "integer") {
+                                let parsVal = parseInt(e.target.value)
+                                if (!isNaN(parsVal)) {
+                                    handleChange(field, parsVal)
+                                }
+                            }
+                        }}
+                    />
+                </Box>
             )
         }
         case "enum": {
-            const [value, setValue] = React.useState<string>("")
+            const [value, setValue] = React.useState<string>(String(field.field_value ?? ""))
             return (
-                <FormControl sx={{ width: '100%' }}>
-                    <InputLabel >{field.field_type}</InputLabel>
-                    <Select
-                        // label={field.field_name}
-                        label={field.field_type}
-                        sx={{ width: width }}
-                        value={value ?? ""}
-                        onChange={(e) => {
-                            setValue(e.target.value as string)
-                            handleChange(field, e.target.value)
-                        }}
-                    >
-                        {field.enum_values?.map((element) => (
-                            <MenuItem key={element} value={element}>{element}</MenuItem>
-                        ))}
-                    </Select>
-                </FormControl>
+                <Box sx={presetSx}>
+                    <FormControl sx={{width: "100%"}}>
+                        <InputLabel >{field.field_type}</InputLabel>
+                        <Select
+                            // label={field.field_name}
+                            label={field.field_type}
+                            value={value ?? ""}
+                            onChange={(e) => {
+                                setValue(e.target.value as string)
+                                handleChange(field, e.target.value)
+                            }}
+                        >
+                            {field.enum_values?.map((element) => (
+                                <MenuItem key={element} value={element}>{element}</MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                </Box>
             )
         }
-        // case: ""
-        default:
-            return (
+        case "str":
+            return(
                 <TextField
                     // label={field.field_name}
                     label={field.field_type}
-                    sx={{ width: width }}
+                    sx={presetSx}
+                    value={field.field_value ?? ""}
                     onChange={(e) => handleChange(field, e.target.value)}
                 >
 
                 </TextField>
+            )
+        default:
+            return (
+                <h3>The field {field.field_type} could not be mapped.</h3>
             )
     }
 }

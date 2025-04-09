@@ -20,6 +20,7 @@ interface ThemeState {
 
 const initialState: ThemeState = {
     colorTheme: window.matchMedia('(prefers-color-scheme: dark)').matches ? themeNames.Dark : themeNames.Light,
+    // colorTheme: themeNames.Light
 };
 
 const themeSlice = createSlice({
@@ -36,28 +37,4 @@ const themeSlice = createSlice({
 
 
 export default themeSlice.reducer;
-
-
-
-export const theme = createTheme({
-    colorSchemes: {
-        dark: true,
-      },
-    palette: {
-        primary: {
-            main: green[500],
-        }
-    },
-    components: {
-      // Name of the component
-
-      MuiButtonBase: {
-        defaultProps: {
-          // The props to change the default for.
-          disableRipple: true, // No more ripple, on the whole application 💣!
-        },
-      },
-    },
-  });
-
 

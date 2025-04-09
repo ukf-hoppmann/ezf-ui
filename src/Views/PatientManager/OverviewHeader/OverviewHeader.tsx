@@ -1,4 +1,4 @@
-import { Grid2, TextField } from "@mui/material";
+import { Box, Grid2, Paper, TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
 import SearchPatientField from "./SearchPatientField";
 import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
@@ -6,19 +6,36 @@ import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice"
 
 
 export default function OverviewHeader() {
+    const sxParams = {
+        px: 2
+    }
+
 
     return (
-        <Grid2 container>
-            <Grid2 size={2} >
-                <CurrentPatient />
-            </Grid2>
-            <Grid2 size={7}>
+        <Paper 
+            elevation={3}
+            sx={{
+                alignItems: 'center',
+                width: '100%',
+            }}
+        >
+            <Grid2 container>
+                <Grid2 size={2} sx={sxParams}>
+                    <CurrentPatient />
+                </Grid2>
 
+
+                <Grid2 size={7} />
+
+
+
+                <Grid2 size={3} sx={sxParams}>
+                        <SearchPatientField />
+                </Grid2>
+
+                
             </Grid2>
-            <Grid2 size={3}>
-                <SearchPatientField />
-            </Grid2>
-        </Grid2>
+        </Paper>
     )
 }
 
@@ -38,6 +55,9 @@ function CurrentPatient() {
                 value={curPiz}
                 disabled
                 label="current patient"
+                slotProps={{input: {disableUnderline: true}}}
+                // inputProps={{ disableUnderline: true }}
+                // slots={{disableUnderlin: true}}
             />
     )
 }

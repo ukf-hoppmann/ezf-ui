@@ -11,6 +11,12 @@ export const patientManagerApi = createApi({
         credentials: 'include',
     }),
 
+    tagTypes: [
+        'PatientList',
+        'ProcessList',
+        'Process',
+        'Form',
+    ],
     endpoints: (builder) => ({
         
         //////////////////////////////////
@@ -55,11 +61,18 @@ export const patientManagerApi = createApi({
             query: (patientId) => ({
                 url: ApiUrls.getProcessListByPatientId + "/" + patientId,
             }),
+            providesTags: ['ProcessList'],
         }),
 
         getProcessByPatientId: builder.query<Process, {patientId: string, processId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getProcessByProcessId + "/" + args.patientId + "/" + args.processId
+            })
+        }),
+
+        getFormByPatientid: builder.query<Form, {patientId: string, processId: string, formId: string}> ({
+            query: (args) => ({
+                url: ApiUrls.getFormByPatientId + "/" + args.patientId + "/" + args.processId + "/" + args.formId
             })
         }),
 
@@ -74,6 +87,7 @@ export const patientManagerApi = createApi({
                 method: 'POST',
                 body: args.form
             }),
+            invalidatesTags: ['ProcessList']
         })
         
     }),
@@ -94,6 +108,7 @@ export const {
 
     // patient based
     useGetProcessListByPatientIdQuery,
+    useLazyGetFormByPatientidQuery,
 
     // persisting data
     usePostProcessFormValuesMutation,

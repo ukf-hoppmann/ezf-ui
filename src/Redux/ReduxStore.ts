@@ -11,7 +11,7 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { patientManagerApi } from './PatientManager/PatientManagerApi';
 
-import themeSlice from './General/ThemeSlice';
+import themeSlice from './Styling/ThemeSlice';
 import patientManagerSlice from './PatientManager/PatientManagerSlice'
 
 const rootReducer = combineReducers({

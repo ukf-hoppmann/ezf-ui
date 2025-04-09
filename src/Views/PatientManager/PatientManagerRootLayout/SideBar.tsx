@@ -1,7 +1,8 @@
-import { ListItem, ListItemButton, ListItemIcon, ListItemText, Stack } from "@mui/material";
+import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import React from "react";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
+import { getHiddenOverflow } from "../../../Redux/Styling/SlotProps";
 
 
 
@@ -37,16 +38,19 @@ export default function SideBar(props: SideBarProps) {
 
 
     return (
-        
-        <Stack>
-            {getElmentsToRender().map((curEntry) => (
-                <SideBarItem
-                    key={curEntry.itemText}
-                    element={curEntry}
-                    setCurrentView={setCurrentView}
-                />
-            ))}
-        </Stack>
+        <Paper
+        sx={{height: '100vh'}}
+        >
+            <Stack>
+                {getElmentsToRender().map((curEntry) => (
+                    <SideBarItem
+                        key={curEntry.itemText}
+                        element={curEntry}
+                        setCurrentView={setCurrentView}
+                    />
+                ))}
+            </Stack>
+        </Paper>
     
     )
 
@@ -70,14 +74,23 @@ function SideBarItem (props: SideBarItemProps) {
 
     return (
         <ListItem>
-            <ListItemButton
-               onClick={() => setCurrentView(React.createElement(element.component))}
+            <Paper 
+                sx={{width: '100%'}}
+                // variant='outlined'
+                // elevation={2}
             >
-                <ListItemIcon>
-                    {React.createElement(element.icon)}
-                </ListItemIcon>
-                <ListItemText primary={element.itemText}/>
-            </ListItemButton>
+                <ListItemButton
+                    onClick={() => setCurrentView(React.createElement(element.component))}
+                >
+                    <ListItemIcon>
+                        {React.createElement(element.icon)}
+                    </ListItemIcon>
+                    <ListItemText 
+                        primary={element.itemText} 
+                        slotProps={getHiddenOverflow()}
+                    />
+                </ListItemButton>
+            </Paper>
         </ListItem>
     )
 

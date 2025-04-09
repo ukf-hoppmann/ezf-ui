@@ -1,6 +1,7 @@
 import {
   Button,
   Grid2,
+  Paper,
   Popover,
   Stack,
 } from '@mui/material';
@@ -40,6 +41,7 @@ export default function ProcessList(props: ProcessListProps) {
     setAnchorEl(event.currentTarget)
     fetchTemplateList()
   }
+  const [activeButtonId, setActiveButtonId] = useState("")
 
   return (
 
@@ -55,7 +57,15 @@ export default function ProcessList(props: ProcessListProps) {
 
 
       {processListData?.map((element: Process) => 
-        createListElement({element, setCurrentProcess, setIsNewProcess: props.setIsNewProcess})
+          <ListElement
+            key={element.process_id}
+            element={element}
+            setCurrentProcess={setCurrentProcess}
+            setIsNewProcess={props.setIsNewProcess}
+            setActiveButtonId={setActiveButtonId}
+            activeButtonId={activeButtonId}
+          />
+        // createListElement({element, setCurrentProcess, setIsNewProcess: props.setIsNewProcess, setActiveButtonId, activeButtonId})
       )}
       
      
@@ -67,6 +77,7 @@ export default function ProcessList(props: ProcessListProps) {
         anchorEl={anchorEl}
         setCurrentProcess={setCurrentProcess}
         setIsNewProcess={props.setIsNewProcess}
+        setActiveButtonId={setActiveButtonId}
       />
 
     </Stack>
@@ -83,6 +94,7 @@ interface TemplatePopoverProps {
   anchorEl: HTMLButtonElement | null;
   setCurrentProcess: (curProcess: Process) => void
   setIsNewProcess: (isNew: boolean) => void
+  setActiveButtonId: (id: string) => void
 }
 
 function TemplatePopover(props: TemplatePopoverProps) {
@@ -113,11 +125,11 @@ function TemplatePopover(props: TemplatePopoverProps) {
             key={element.process_id}
             size='small'
             variant='text'
-            onClick={() => {
+            onClick={(event) => {
               props.setAnchorEl(null)
               props.setIsNewProcess(true)
-              // props.setCurProcess(element)
               props.setCurrentProcess(element)
+              props.setActiveButtonId(event.currentTarget.id)
             }}
           >
             {element.process_name}
@@ -139,31 +151,48 @@ interface ListElementProps {
   element: Process;
   setCurrentProcess: (curProcess: Process) => void
   setIsNewProcess: (isNew: boolean) => void
+  setActiveButtonId: (id: string) => void
+  activeButtonId: string
 }
 
-function createListElement(props: ListElementProps) {
+function ListElement(props: ListElementProps) {
+
+  const [buttonId, setButtonId] = useState<string | null>(null)
+  const isActive = buttonId != props.activeButtonId
 
   return(
-
-        <Button
+        <Paper 
+          elevation={5}
           key={props.element.process_id}
-          size='small'
-          variant='text'
-          onClick={() => {
-            props.setIsNewProcess(false)
-            props.setCurrentProcess(props.element)
-          }}
-          
         >
-          <Grid2 container>
-            <Grid2 size={6}>
-              {props.element.process_name}
+          <Button
+          fullWidth
+            size='small'
+            // variant='contained'
+            color={isActive ? "primary" : "secondary"}
+            // color='secondary'
+            // sx={{
+            //   backgroundColor: 'secondary.',}}
+
+            onClick={(e) => {
+              props.setIsNewProcess(false)
+              props.setCurrentProcess(props.element)
+              setButtonId(e.currentTarget.id)
+              props.setActiveButtonId(e.currentTarget.id)
+              
+            }}
+            
+          >
+            <Grid2 container>
+              <Grid2 size={12}>
+                {props.element.process_name}
+              </Grid2>
+              {/* <Grid2 size={6}>
+                {props.element.process_id}
+              </Grid2> */}
             </Grid2>
-            <Grid2 size={6}>
-              {props.element.process_id}
-            </Grid2>
-          </Grid2>
-        </Button>
+          </Button>
+        </Paper>
   )
 
 }
