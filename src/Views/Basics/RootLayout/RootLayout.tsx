@@ -5,14 +5,13 @@
  */
 
 import { useRoutes } from 'react-router';
-import { Box, Stack, Switch, ThemeProvider } from '@mui/material';
+import { Box, Stack, ThemeProvider } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
 import { getTheme } from '../../../Redux/Styling/Theme';
 import { useEffect, useState } from 'react';
 import { setColorTheme, themeNames } from '../../../Redux/Styling/ThemeSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { DarkMode, LightMode } from '@mui/icons-material';
 import NavigationBar from '../Routes/NavigationBar';
 import { getRouteList } from '../Routes/Routes';
 
@@ -33,47 +32,25 @@ export default function RootLayout() {
 
   const content = useRoutes(getRouteList())
 
-  const ColorSwitch = () => (
-    <Stack spacing={0.5} direction='row' sx={{alignItems: 'center'}}>
-      <LightMode sx={{ color: theme.palette.text.primary }}/>
-        <Switch onChange={changeTheme} />
-      <DarkMode sx={{ color: theme.palette.text.primary }}/>
-    </Stack>
-  )
 
   return (
     <ThemeProvider theme={theme}>
       <Stack
         // sx={{bacgrouknd: bgColor}}
-        sx={{width: '100%', backgroundColor: theme.palette.background.default, height: '100vh'}}
+        sx={{width: '100%', backgroundColor: theme.palette.background.default, height: '100%'}}
       >
         <NavigationBar 
             changeTheme={changeTheme}
-            ColorSwitch={<ColorSwitch />}
+            // ColorSwitch={<ColorSwitch />}
         />
 
         <Box sx={{width: '100%', height: '100%', mt: 1}}>
           {content}
         </Box>
 
-        {/* <header className={styles.header}>
-            <NavigationBar 
-              colorThemeSwitch={prepareSwitch()}
-            />
-
-            
-            
-        </header>
-
-
-        <main className={styles.main}>⁄
-          <Outlet />
-        </main>
-
-
-
-        <footer>
-        </footer> */}
+        <Box>
+          {/* <Footer /> */}
+        </Box>
 
       </Stack>
     </ThemeProvider>
