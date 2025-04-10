@@ -68,6 +68,15 @@ const shrinkLable: () => object = () => {
     }
 }
 
+const addBorder: () => object = () => {
+    return {border: '1px solid red'}
+}
+
+const fullWidth: () => object = () => {
+    return {
+        fullWidth: true
+    }
+}
 
 
 
@@ -79,6 +88,14 @@ export const builderChoices = {
     shrinkLable
 }
 
+export const slotChoices = {
+
+}
+
+export const sxChoices = {
+    addBorder,
+    fullWidth
+}
 
 
 

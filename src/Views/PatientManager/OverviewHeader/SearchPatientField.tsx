@@ -1,11 +1,9 @@
-import { Autocomplete, IconButton, Stack, TextField } from "@mui/material";
+import { Autocomplete, Stack, TextField } from "@mui/material";
 import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useEffect, useState } from "react";
-import { RefreshOutlined } from "@mui/icons-material";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
-import { builderChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 
 
 
@@ -20,7 +18,6 @@ interface SelectionOption {
 export default function SearchPatientField() {
     const {data: patientList} = useGetPatientListQuery()
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
-    const [selectedPatient, setSelectedPatient] = useState<SelectionOption | null>(null)
     const dispatch = useAppDispatch()
 
 
@@ -31,19 +28,17 @@ export default function SearchPatientField() {
 
     }, [patientList])
 
+
+    const handleSelctionAction = (selectedPatient: SelectionOption) => {
+        if (selectedPatient && selectedPatient.data){
+            dispatch(setCurPatient(selectedPatient.data))
+        }
+    }
+
+
+
     return (
         <Stack sx={{width: 300}} direction="row" spacing={1} >
-            <IconButton
-                onClick={() => {
-                    if (selectedPatient && selectedPatient.data)
-                        dispatch(setCurPatient(selectedPatient.data))
-                }}
-
-                sx={sxBuilder([builderChoices.disableOutline, {width: "10%"}])}
-            >
-                <RefreshOutlined />
-            </IconButton>
-            
             <Autocomplete
             sx={{width: "80%"}}
             freeSolo
@@ -59,9 +54,10 @@ export default function SearchPatientField() {
                 /> }
 
             onChange={(_, value) => {
+                
                 if (value) {
                     if (typeof value === 'object' && value !== null) {
-                        setSelectedPatient(value)
+                        handleSelctionAction(value)
                     }
                 }
             }}
