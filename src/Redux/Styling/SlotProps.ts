@@ -60,12 +60,23 @@ const disableOutline: () => object = () => {
 }
 
 
+const shrinkLable: () => object = () => {
+    return {
+        inputLabel: {
+            shrink: true,
+        },
+    }
+}
+
+
+
 
 
 export const builderChoices = {
     getHiddenOverflow,
     removeUnderline,
-    disableOutline
+    disableOutline,
+    shrinkLable
 }
 
 

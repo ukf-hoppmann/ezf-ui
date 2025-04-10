@@ -61,7 +61,7 @@ export const patientManagerApi = createApi({
             query: (patientId) => ({
                 url: ApiUrls.getProcessListByPatientId + "/" + patientId,
             }),
-            providesTags: ['ProcessList'],
+            providesTags: ['Process'],
         }),
 
         getProcessByPatientId: builder.query<Process, {patientId: string, processId: string}> ({
@@ -73,7 +73,8 @@ export const patientManagerApi = createApi({
         getFormByPatientid: builder.query<Form, {patientId: string, processId: string, formId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getFormByPatientId + "/" + args.patientId + "/" + args.processId + "/" + args.formId
-            })
+            }),
+            providesTags: ['Process'],
         }),
 
 
@@ -87,7 +88,7 @@ export const patientManagerApi = createApi({
                 method: 'POST',
                 body: args.form
             }),
-            invalidatesTags: ['ProcessList']
+            invalidatesTags: ['Process'],
         })
         
     }),

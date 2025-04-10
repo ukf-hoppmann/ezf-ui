@@ -72,7 +72,7 @@ import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { setCurForm, setCurProcess, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { builderChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
+import { builderChoices, slotPropsBuilder, sxBuilder } from '../../../Redux/Styling/SlotProps';
 
 
 interface FormStepperProps{
@@ -312,20 +312,35 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     const handleChange = (field: FormField, newValue: string | boolean | number) => {
         const newField = { ...field }
         newField.field_value = newValue
+        console.log(newField);
+        
         dispatch(setFormField(newField))
     }
 
 
     switch (field.field_type) {
-        case "datetime":
+        case "datetime": {
+            return (
+                <TextField
+                    type="datetime-local"
+                    // label={field.field_name}
+                    label={field.field_type}
+                    sx={presetSx}
+                    value={field.field_value ?? ""}
+                    onChange={(e) => {
+                        handleChange(field, e.target.value)
+                    }}
+                    slotProps={slotPropsBuilder([builderChoices.shrinkLable])} 
+                    />
+            )
+        }
         case "date": {
             return (
-                <Box sx={presetSx}>
                     <TextField
                         type="date"
                         // label={field.field_name}
                         label={field.field_type}
-                        sx={{width: "100%"}}
+                        sx={presetSx}
                         value={field.field_value ?? ""}
                         onChange={(e) => {
                             handleChange(field, e.target.value)
@@ -337,59 +352,61 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         }}>
 
                     </TextField>
-                </Box>
             )
         }
         case "bool": {
             return (
-                <Box sx={presetSx}>
                     <FormControlLabel
                         control={<Switch
                             checked={field.field_value === true}
-                            sx={{width: "100%"}}
+                            sx={presetSx}
                             onChange={(event) => {
                                 handleChange(field, event.target.checked)
                             }}
                         />}
                         label={field.field_type}
                     />
-                </Box>
             )
 
         }
-        case "integer":
-        case "float": {
+        case "integer": {
             return (
-                <Box sx={presetSx}>
                     <TextField
                         type="number"
                         // label={field.field_name}
                         label={field.field_type}
                         value={field.field_value ?? ""}
-                        sx={{width: "100%"}}
+                        sx={presetSx}
                         onChange={(e) => {
-                            if (field.field_type === "float") {
-                                let parsVal = parseFloat(e.target.value)
-                                if (!isNaN(parsVal)) {
-                                    handleChange(field, parsVal)
-                                }
-                            }
-                            else if (field.field_type === "integer") {
-                                let parsVal = parseInt(e.target.value)
-                                if (!isNaN(parsVal)) {
-                                    handleChange(field, parsVal)
-                                }
+                            let parsVal = parseInt(e.target.value)
+                            if (!isNaN(parsVal)) {
+                                handleChange(field, parsVal)
                             }
                         }}
                     />
-                </Box>
+            )
+        }
+        case "float": {
+            return (
+                    <TextField
+                        type="number"
+                        // label={field.field_name}
+                        label={field.field_type}
+                        value={field.field_value ?? ""}
+                        sx={presetSx}
+                        onChange={(e) => {
+                            let parsVal = parseFloat(e.target.value)
+                            if (!isNaN(parsVal)) {
+                                handleChange(field, parsVal)
+                            }
+                        }}
+                    />
             )
         }
         case "enum": {
             const [value, setValue] = React.useState<string>(String(field.field_value ?? ""))
             return (
-                <Box sx={presetSx}>
-                    <FormControl sx={{width: "100%"}}>
+                    <FormControl sx={presetSx}>
                         <InputLabel >{field.field_type}</InputLabel>
                         <Select
                             // label={field.field_name}
@@ -405,7 +422,6 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                             ))}
                         </Select>
                     </FormControl>
-                </Box>
             )
         }
         case "str":
