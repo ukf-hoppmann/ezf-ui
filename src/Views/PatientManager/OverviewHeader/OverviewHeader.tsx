@@ -22,18 +22,18 @@ export default function OverviewHeader() {
             }}
         >
             <Grid2 container>
-                <Grid2 size={2} sx={sxParams}>
-                        <SearchPatientField />
-                </Grid2>
 
                 <Grid2 size={2} sx={sxParams}>
                     <CurrentPatient />
                 </Grid2>
 
 
-                <Grid2 size={7} />
+                <Grid2 size={8} />
 
 
+                <Grid2 size={2} sx={sxParams}>
+                        <SearchPatientField />
+                </Grid2>
 
 
                 
