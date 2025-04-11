@@ -3,7 +3,7 @@ import SideBar from "./SideBar";
 import OverviewHeader from "../OverviewHeader/OverviewHeader";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 
@@ -24,7 +24,7 @@ export default function PatientManagerRootLayout() {
 
     const [currentView, setCurrentView] = useState<React.ReactNode>()
 
-    const curPiz = useSelector(selectCurPiz)
+    const curPiz = useSelector(getCurPiz)
 
     return (
         <Grid2 

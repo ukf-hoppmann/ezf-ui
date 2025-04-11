@@ -84,7 +84,7 @@ export const patientManagerApi = createApi({
 
         postProcessFormValues: builder.mutation<boolean, {patientId: string, processId: string, form: Form}>({
             query: (args) => ({
-                url: ApiUrls.persistProcessForm + "/" + args.patientId + "/" + args.processId,
+                url: ApiUrls.persistProcessForm + "/" + "none" + "/" + args.patientId + "/" + args.processId,
                 method: 'POST',
                 body: args.form
             }),

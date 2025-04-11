@@ -49,7 +49,7 @@ const patientManagerSlice = createSlice({
 });
 
 
-export const selectCurPiz = (state: RootState) => {
+export const getCurPiz = (state: RootState) => {
     let returnValue: string | undefined;
     if (state.patientManager.curPatient !== null){
         returnValue = extractPizFromPatientCore(state.patientManager.curPatient)

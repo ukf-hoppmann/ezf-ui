@@ -1,7 +1,7 @@
 import { Grid2, Paper, TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
 import SearchPatientField from "./SearchPatientField";
-import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { builderChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps";
 
 
@@ -47,9 +47,11 @@ export default function OverviewHeader() {
 
 
 function CurrentPatient() {
-    const curPiz = useAppSelector(selectCurPiz) || "No patient selected"
+    const curPiz = useAppSelector(getCurPiz) || "No patient selected"
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
-    const patValue = curPatient?.first_name + " " + curPatient?.last_name + " (" + curPiz + ")"
+    let patValue = "";
+    if (curPatient)
+        patValue = curPatient?.first_name + " " + curPatient?.last_name + " (" + curPiz + ")"
     return (
         <TextField
                 size="small"

@@ -74,7 +74,7 @@ const addBorder: () => object = () => {
 
 const fullWidth: () => object = () => {
     return {
-        fullWidth: true
+        with: '100%'
     }
 }
 

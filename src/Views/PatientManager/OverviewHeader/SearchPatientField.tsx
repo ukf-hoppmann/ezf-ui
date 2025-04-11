@@ -2,8 +2,10 @@ import { Autocomplete, Stack, TextField } from "@mui/material";
 import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useEffect, useState } from "react";
-import { useAppDispatch } from "../../../Redux/General/GetSelectors";
-import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch, useAppSelector } from "../../../Redux/General/GetSelectors";
+import { getCurPiz, setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { extractPizFromPatientCore } from "../../../Redux/General/Helper/HelperFunctions";
+import { useSelector } from "react-redux";
 
 
 
@@ -17,6 +19,7 @@ interface SelectionOption {
 
 export default function SearchPatientField() {
     const {data: patientList} = useGetPatientListQuery()
+    const curPiz = useSelector(getCurPiz)
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
     const dispatch = useAppDispatch()
 
@@ -45,6 +48,8 @@ export default function SearchPatientField() {
             filterOptions={x => x}
             options={selectionList}
 
+            value={selectionList.find(element => element.piz == curPiz)}
+
             renderInput={(params) => 
                 <TextField 
                     {...params} 
@@ -68,8 +73,7 @@ export default function SearchPatientField() {
                     setSelectionList(filterList({patientList: patientList, searchString: value}))
                 }
             }}
-            >
-            </Autocomplete>
+            />
 
         </Stack>
     )
@@ -105,10 +109,12 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
         const isIdentifyer = identifierHasEntry(element.identifiers, searchString)
 
         if (isFirstName || isLastName || isIdentifyer)
-            return ({piz: getPiz(element.identifiers), label: element.first_name + " " + element.last_name, data: element})
+            return ({piz: extractPizFromPatientCore(element), label: element.first_name + " " + element.last_name, data: element})
         return undefined
     }).filter((element): element is SelectionOption => element !== undefined)
-
+    
+    console.log(filteredList);
+    
     return filteredList
 }
 
@@ -116,10 +122,3 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
 
 
 
-function getPiz(identifier: Identifier[]): string {
-    const piz = identifier.find(element => {
-        if (element.type == "piz")
-            return element.value
-    })
-    return piz? piz.value : ""
-}
