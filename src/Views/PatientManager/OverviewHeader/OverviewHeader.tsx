@@ -18,9 +18,14 @@ export default function OverviewHeader() {
             sx={{
                 alignItems: 'center',
                 width: '100%',
+                p: 1
             }}
         >
             <Grid2 container>
+                <Grid2 size={2} sx={sxParams}>
+                        <SearchPatientField />
+                </Grid2>
+
                 <Grid2 size={2} sx={sxParams}>
                     <CurrentPatient />
                 </Grid2>
@@ -30,9 +35,6 @@ export default function OverviewHeader() {
 
 
 
-                <Grid2 size={3} sx={sxParams}>
-                        <SearchPatientField />
-                </Grid2>
 
                 
             </Grid2>

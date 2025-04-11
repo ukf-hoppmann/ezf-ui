@@ -1,11 +1,10 @@
-import { Autocomplete, Stack, TextField } from "@mui/material";
+import { Autocomplete, TextField } from "@mui/material";
 import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useEffect, useState } from "react";
-import { useAppDispatch, useAppSelector } from "../../../Redux/General/GetSelectors";
-import { getCurPiz, setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch } from "../../../Redux/General/GetSelectors";
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { extractPizFromPatientCore } from "../../../Redux/General/Helper/HelperFunctions";
-import { useSelector } from "react-redux";
 
 
 
@@ -19,7 +18,6 @@ interface SelectionOption {
 
 export default function SearchPatientField() {
     const {data: patientList} = useGetPatientListQuery()
-    const curPiz = useSelector(getCurPiz)
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
     const dispatch = useAppDispatch()
 
@@ -41,14 +39,14 @@ export default function SearchPatientField() {
 
 
     return (
-        <Stack sx={{width: 300}} direction="row" spacing={1} >
             <Autocomplete
-            sx={{width: "80%"}}
+            // sx={{width: "100%"}}
+            fullWidth
             freeSolo
             filterOptions={x => x}
             options={selectionList}
-
-            value={selectionList.find(element => element.piz == curPiz)}
+            isOptionEqualToValue={(option, value) => option.piz === value.piz}
+            getOptionKey={(option: string | SelectionOption) => typeof option === 'object' && option !== null ? option.piz : option}
 
             renderInput={(params) => 
                 <TextField 
@@ -74,8 +72,6 @@ export default function SearchPatientField() {
                 }
             }}
             />
-
-        </Stack>
     )
 }
 
@@ -112,8 +108,6 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
             return ({piz: extractPizFromPatientCore(element), label: element.first_name + " " + element.last_name, data: element})
         return undefined
     }).filter((element): element is SelectionOption => element !== undefined)
-    
-    console.log(filteredList);
     
     return filteredList
 }
