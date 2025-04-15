@@ -1,12 +1,20 @@
-import config from "../General/Config/config"
-import logger from "../General/Logging/logger"
+import  getConfig, { loadConfig } from "../General/Config/config";
 
 
-test("first", () => {
+beforeAll(async () => {
+    await loadConfig();
+
+});
+test("misc", () => {
+
+    const config = getConfig()
+
+    console.log(config);
+    
 
 
-    logger.info("HI THERE")
-    logger.info(config.apiPort)
-    logger.debug("Hubble is great")
-    logger.info(config.logLevel)
+    // logger.info("HI THERE")
+    // logger.info(config.apiPort)
+    // logger.debug("Hubble is great")
+    // logger.info(config.logLevel)
 })

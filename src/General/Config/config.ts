@@ -1,15 +1,43 @@
-import dotenv from 'dotenv'
+import path from "path";
 
-
-dotenv.config()
-
-
-const config = {
-    env: process.env.NODE_ENV || "development",
-    apiPort: parseInt(process.env.PORT || "8000"),
-    debug: process.env.APP_DEBUG === "true",
-    logLevel: process.env.LOG_LEVEL || "info",
-    appSecret: process.env.APP_SECRET || "",
+type AppConfig = {
+    apiBaseUrl: string;
+    apiPort: number;
+    logLevel: string;
+    debug: boolean;
+    env: string;
   };
   
-  export default config;
+let appConfig: AppConfig = {
+    apiBaseUrl: "http://127.0.0.1",
+    apiPort: 8000,
+    logLevel: "info",
+    debug: true,
+    env: "development"
+  };
+  
+
+export async function loadConfig(): Promise<void> {
+    try {
+        if (typeof window === 'undefined' ) {
+            const { promises: fs } = await import("fs"); 
+            const jsonPath = path.resolve(process.cwd(), "config.json");
+            const file = await fs.readFile(jsonPath, "utf-8");
+            const json = JSON.parse(file);
+            appConfig = { ...appConfig, ...json };
+        } else {
+            const response = await fetch("/config.json");
+            const json = await response.json();
+            appConfig = { ...appConfig, ...json };
+        }
+    } catch (e) {
+        console.error("Failed to load config.json from root directory:", e);
+    }
+}
+
+
+
+export default function getConfig(): AppConfig {
+    return appConfig;
+}
+

@@ -46,7 +46,6 @@ export default function RootLayout() {
 
   const content = useRoutes(getRouteList())
 
-
   return (
     <ThemeProvider theme={theme}>
       <Stack
