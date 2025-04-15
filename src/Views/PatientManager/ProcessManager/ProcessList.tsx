@@ -104,19 +104,10 @@ function TemplatePopover(props: TemplatePopoverProps) {
     open={props.isOpen}
     onClose={() => props.setAnchorEl(null)}
     anchorEl={props.anchorEl}
-    // anchorReference="none"
-
-    // sx={{
-    //     display: 'flex',
-    //     justifyContent: 'center',
-    //     alignItems: 'center',
-    // }}
-
     anchorOrigin={{
         vertical: 'bottom',
         horizontal: 'left',
     }}
-
     >
       <Stack spacing={2}>
       {(props.templateList ?? []).map((element: Process) => {
@@ -162,7 +153,7 @@ function ListElement(props: ListElementProps) {
 
   return(
         <Paper 
-          elevation={5}
+          elevation={1}
           key={props.element.process_id}
         >
           <Button
@@ -170,10 +161,6 @@ function ListElement(props: ListElementProps) {
             size='small'
             // variant='contained'
             color={isActive ? "primary" : "secondary"}
-            // color='secondary'
-            // sx={{
-            //   backgroundColor: 'secondary.',}}
-
             onClick={(e) => {
               props.setIsNewProcess(false)
               props.setCurrentProcess(props.element)
@@ -187,9 +174,6 @@ function ListElement(props: ListElementProps) {
               <Grid2 size={12}>
                 {props.element.process_name}
               </Grid2>
-              {/* <Grid2 size={6}>
-                {props.element.process_id}
-              </Grid2> */}
             </Grid2>
           </Button>
         </Paper>

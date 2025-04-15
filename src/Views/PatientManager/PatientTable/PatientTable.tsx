@@ -32,7 +32,7 @@ import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientMan
 import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { extractPizFromPatientCore } from '../../../Redux/General/Helper/HelperFunctions';
+import { extractPizFromPatientCore } from '../../../General/Helper/HelperFunctions';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { routeInformations } from '../../Basics/Routes/Routes';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';

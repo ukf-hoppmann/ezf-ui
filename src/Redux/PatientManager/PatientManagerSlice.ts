@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { PatientCore } from '../Entities/CorePatientEntities';
-import { extractPizFromPatientCore } from '../General/Helper/HelperFunctions';
+import { extractPizFromPatientCore } from '../../General/Helper/HelperFunctions';
 import { RootState } from '../ReduxStore';
 import { Process, Form, FormField } from '../Entities/ProcessManagerEntities';
 
@@ -49,7 +49,7 @@ const patientManagerSlice = createSlice({
 });
 
 
-export const selectCurPiz = (state: RootState) => {
+export const getCurPiz = (state: RootState) => {
     let returnValue: string | undefined;
     if (state.patientManager.curPatient !== null){
         returnValue = extractPizFromPatientCore(state.patientManager.curPatient)

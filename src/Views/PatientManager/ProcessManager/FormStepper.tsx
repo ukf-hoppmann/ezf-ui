@@ -1,3 +1,64 @@
+/**
+ * FormStepper Component
+ * 
+ * This component renders a stepper-based form navigation system for managing processes and forms.
+ * It supports both new processes and existing processes for a patient. The component fetches and 
+ * displays forms dynamically based on the current process and patient data.
+ * 
+ * @param props - The properties for the FormStepper component.
+ * @param props.isNewProcess - A boolean indicating whether the process is new or existing.
+ * 
+ * @returns A React component that renders the form stepper, form fields, and navigation buttons.
+ */
+
+/**
+ * StepperComponent
+ * 
+ * This sub-component renders the stepper navigation for the forms in the current process.
+ * 
+ * @param props - The properties for the StepperComponent.
+ * @param props.curProcess - The current process object containing form details.
+ * @param props.curForm - The current form object being displayed.
+ * @param props.setCurFormId - A function to update the current form ID.
+ * 
+ * @returns A React component that renders the stepper navigation.
+ */
+
+/**
+ * StepperButtons
+ * 
+ * This sub-component renders the navigation buttons (Back, Save, Next) for the form stepper.
+ * 
+ * @param props - The properties for the StepperButtons component.
+ * @param props.setCurFormId - A function to update the current form ID.
+ * @param props.curPatient - The current patient object.
+ * @param props.curProcess - The current process object.
+ * @param props.curForm - The current form object being displayed.
+ * 
+ * @returns A React component that renders the navigation buttons for the stepper.
+ */
+
+/**
+ * FormFields
+ * 
+ * This sub-component renders the fields of the current form dynamically based on the form's structure.
+ * 
+ * @param props - The properties for the FormFields component.
+ * @param props.curForm - The current form object containing the fields to be displayed.
+ * 
+ * @returns A React component that renders the form fields.
+ */
+
+/**
+ * FlexibleTypeField
+ * 
+ * This sub-component dynamically renders a form field based on its type (e.g., date, boolean, integer, etc.).
+ * 
+ * @param props - The properties for the FlexibleTypeField component.
+ * @param props.field - The form field object containing metadata about the field (type, value, etc.).
+ * 
+ * @returns A React component that renders the appropriate input field for the given form field type.
+ */
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import Stepper from '@mui/material/Stepper';
@@ -11,11 +72,14 @@ import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { setCurForm, setCurProcess, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
+import { builderChoices, slotPropsBuilder, sxBuilder } from '../../../Redux/Styling/SlotProps';
 
 
 interface FormStepperProps {
     isNewProcess: boolean
 }
+
+
 
 export default function FormStepper(props: FormStepperProps) {
 
@@ -43,6 +107,7 @@ export default function FormStepper(props: FormStepperProps) {
 
 
     React.useEffect(() => {
+        console.log(curProcess);
 
         if (props.isNewProcess) {
             if (curProcess?.process_id && curFormId) {
@@ -56,7 +121,8 @@ export default function FormStepper(props: FormStepperProps) {
     }, [curFormId])
 
     React.useEffect(() => {
-        if (props.isNewProcess) {
+        
+        if(props.isNewProcess) {
             if (newTemplateForm) {
                 dispatch(setCurForm(newTemplateForm))
             }
@@ -118,8 +184,7 @@ function StepperComponent(props: StepperElementProps) {
                         <Step key={element.form_id}>
                             <StepButton
                                 onClick={() => handelStepSelect(element)}
-                                disableRipple
-                                sx={{ ":focus": { outline: 0 } }}
+                                sx={sxBuilder([builderChoices.disableOutline])}
                             >
                                 {element.form_name}
                             </StepButton>
@@ -150,11 +215,14 @@ function StepperButtons(props: StepperButtonsProps) {
     const handleSave = () => {
         // persists the current form
         if (curPatient != null && curProcess != null && curForm != null) {
-            postFormValues({
-                patientId: curPatient.id,
-                processId: curProcess.process_id,
-                form: curForm
-            })
+            console.log(curProcess)
+            console.log("Posting form values is commented out.")
+            // postFormValues({
+            //     processValueId: curProcess.process_value_id ?? null,
+            //     patientId: curPatient.id,
+            //     processId: curProcess.process_id,
+            //     form: curForm
+            // })
         }
     }
 
@@ -256,15 +324,28 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
 
     switch (field.field_type) {
-        case "datetime":
+        case "datetime": {
+            return (
+                <TextField
+                    type="datetime-local"
+                    // label={field.field_name}
+                    label={field.field_type}
+                    sx={presetSx}
+                    value={field.field_value ?? ""}
+                    onChange={(e) => {
+                        handleChange(field, e.target.value)
+                    }}
+                    slotProps={slotPropsBuilder([builderChoices.shrinkLable])} 
+                    />
+            )
+        }
         case "date": {
             return (
-                <Box sx={presetSx}>
                     <TextField
                         type="date"
                         // label={field.field_name}
                         label={field.field_type}
-                        sx={{ width: "100%" }}
+                        sx={presetSx}
                         value={field.field_value ?? ""}
                         onChange={(e) => {
                             handleChange(field, e.target.value)
@@ -276,59 +357,61 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         }}>
 
                     </TextField>
-                </Box>
             )
         }
         case "bool": {
             return (
-                <Box sx={presetSx}>
                     <FormControlLabel
                         control={<Switch
                             checked={field.field_value === true}
-                            sx={{ width: "100%" }}
+                            sx={presetSx}
                             onChange={(event) => {
                                 handleChange(field, event.target.checked)
                             }}
                         />}
                         label={field.field_type}
                     />
-                </Box>
             )
 
         }
-        case "integer":
-        case "float": {
+        case "integer": {
             return (
-                <Box sx={presetSx}>
                     <TextField
                         type="number"
                         // label={field.field_name}
                         label={field.field_type}
                         value={field.field_value ?? ""}
-                        sx={{ width: "100%" }}
+                        sx={presetSx}
                         onChange={(e) => {
-                            if (field.field_type === "float") {
-                                let parsVal = parseFloat(e.target.value)
-                                if (!isNaN(parsVal)) {
-                                    handleChange(field, parsVal)
-                                }
-                            }
-                            else if (field.field_type === "integer") {
-                                let parsVal = parseInt(e.target.value)
-                                if (!isNaN(parsVal)) {
-                                    handleChange(field, parsVal)
-                                }
+                            let parsVal = parseInt(e.target.value)
+                            if (!isNaN(parsVal)) {
+                                handleChange(field, parsVal)
                             }
                         }}
                     />
-                </Box>
+            )
+        }
+        case "float": {
+            return (
+                    <TextField
+                        type="number"
+                        // label={field.field_name}
+                        label={field.field_type}
+                        value={field.field_value ?? ""}
+                        sx={presetSx}
+                        onChange={(e) => {
+                            let parsVal = parseFloat(e.target.value)
+                            if (!isNaN(parsVal)) {
+                                handleChange(field, parsVal)
+                            }
+                        }}
+                    />
             )
         }
         case "enum": {
             const [value, setValue] = React.useState<string>(String(field.field_value ?? ""))
             return (
-                <Box sx={presetSx}>
-                    <FormControl sx={{ width: "100%" }}>
+                    <FormControl sx={presetSx}>
                         <InputLabel >{field.field_type}</InputLabel>
                         <Select
                             // label={field.field_name}
@@ -344,7 +427,6 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                             ))}
                         </Select>
                     </FormControl>
-                </Box>
             )
         }
         case "str":

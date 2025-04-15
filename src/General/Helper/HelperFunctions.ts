@@ -1,4 +1,4 @@
-import { PatientCore } from "../../Entities/CorePatientEntities";
+import { PatientCore } from "../../Redux/Entities/CorePatientEntities";
 
 export function extractPizFromPatientCore(param: PatientCore | undefined) {
     if (param == null) return undefined;

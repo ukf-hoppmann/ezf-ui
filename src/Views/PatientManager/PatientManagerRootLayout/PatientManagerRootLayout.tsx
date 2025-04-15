@@ -1,9 +1,9 @@
-import { Divider, Grid2 } from "@mui/material";
+import { Divider, Grid2, Stack } from "@mui/material";
 import SideBar from "./SideBar";
 import OverviewHeader from "../OverviewHeader/OverviewHeader";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { selectCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 
@@ -24,44 +24,42 @@ export default function PatientManagerRootLayout() {
 
     const [currentView, setCurrentView] = useState<React.ReactNode>()
 
-    const curPiz = useSelector(selectCurPiz)
+    const curPiz = useSelector(getCurPiz)
 
     return (
-        <Grid2 
-            container 
-            spacing={1}
-        >
-            <Grid2 size={12}
-                // sx={{border: '2px white solid'}}
-            >
-                <OverviewHeader />
-                <Divider />
-                
-            </Grid2>
+        <Stack sx={{height: '100%'}} spacing={1}>
 
+            <OverviewHeader />
 
-            <Grid2 size={2}
+            <Grid2 
+                container 
+                spacing={1}
                 sx={{height: '100%'}}
-                // sx={{border: "2px red solid"}}
             >
+                <Grid2 size={2}
+                    sx={{height: '100%'}}
+                    // sx={{border: "2px red solid"}}
+                >
                     <SideBar 
                         setCurrentView={setCurrentView}
                     />
 
+                </Grid2>
+                <Grid2 size={0.01}>
+                    <Divider orientation="vertical"/>
+                </Grid2>
+
+
+                <Grid2 size={9} 
+                    // sx={{border: "2px blue solid"}}
+                >
+                    { curPiz ? currentView : null }
+                </Grid2>
+
             </Grid2>
-            <Grid2 size={0.01}>
-                <Divider orientation="vertical"/>
-            </Grid2>
 
+        </Stack>
 
-            <Grid2 size={9} 
-                // sx={{border: "2px blue solid"}}
-            >
-                { curPiz ? currentView : null }
-            </Grid2>
-
-
-        </Grid2>
     )
 
 

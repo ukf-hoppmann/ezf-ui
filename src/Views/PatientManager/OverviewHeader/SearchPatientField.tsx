@@ -1,10 +1,10 @@
-import { Autocomplete, IconButton, Stack, TextField } from "@mui/material";
+import { Autocomplete, TextField } from "@mui/material";
 import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useEffect, useState } from "react";
-import { RefreshOutlined } from "@mui/icons-material";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { extractPizFromPatientCore } from "../../../General/Helper/HelperFunctions";
 
 
 
@@ -19,7 +19,6 @@ interface SelectionOption {
 export default function SearchPatientField() {
     const {data: patientList} = useGetPatientListQuery()
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
-    const [selectedPatient, setSelectedPatient] = useState<SelectionOption | null>(null)
     const dispatch = useAppDispatch()
 
 
@@ -31,27 +30,23 @@ export default function SearchPatientField() {
     }, [patientList])
 
 
+    const handleSelctionAction = (selectedPatient: SelectionOption) => {
+        if (selectedPatient && selectedPatient.data){
+            dispatch(setCurPatient(selectedPatient.data))
+        }
+    }
+
+
 
     return (
-        <Stack sx={{width: 300}} direction="row" spacing={1} >
-            <IconButton
-                onClick={() => {
-                    if (selectedPatient && selectedPatient.data)
-                        dispatch(setCurPatient(selectedPatient.data))
-                }}
-                sx={{
-                    width: "10%",
-                    ":focus": {outline: 0}
-                }}
-            >
-                <RefreshOutlined />
-            </IconButton>
-            
             <Autocomplete
-            sx={{width: "80%"}}
+            // sx={{width: "100%"}}
+            fullWidth
             freeSolo
             filterOptions={x => x}
             options={selectionList}
+            isOptionEqualToValue={(option, value) => option.piz === value.piz}
+            getOptionKey={(option: string | SelectionOption) => typeof option === 'object' && option !== null ? option.piz : option}
 
             renderInput={(params) => 
                 <TextField 
@@ -62,9 +57,10 @@ export default function SearchPatientField() {
                 /> }
 
             onChange={(_, value) => {
+                
                 if (value) {
                     if (typeof value === 'object' && value !== null) {
-                        setSelectedPatient(value)
+                        handleSelctionAction(value)
                     }
                 }
             }}
@@ -75,10 +71,7 @@ export default function SearchPatientField() {
                     setSelectionList(filterList({patientList: patientList, searchString: value}))
                 }
             }}
-            >
-            </Autocomplete>
-
-        </Stack>
+            />
     )
 }
 
@@ -112,10 +105,10 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
         const isIdentifyer = identifierHasEntry(element.identifiers, searchString)
 
         if (isFirstName || isLastName || isIdentifyer)
-            return ({piz: getPiz(element.identifiers), label: element.first_name + " " + element.last_name, data: element})
+            return ({piz: extractPizFromPatientCore(element), label: element.first_name + " " + element.last_name, data: element})
         return undefined
     }).filter((element): element is SelectionOption => element !== undefined)
-
+    
     return filteredList
 }
 
@@ -123,10 +116,3 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
 
 
 
-function getPiz(identifier: Identifier[]): string {
-    const piz = identifier.find(element => {
-        if (element.type == "piz")
-            return element.value
-    })
-    return piz? piz.value : ""
-}

@@ -9,8 +9,6 @@ import getRoutes from './Views/Basics/Routes/Routes';
 function App() {
 
 
-
-
   return (
     
     <Provider store={store}>
