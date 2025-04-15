@@ -5,15 +5,12 @@ import { DarkMode, LightMode } from "@mui/icons-material";
 import { getRouteList, routeInformations } from "./Routes";
 
 
-interface INavBarProps {
-    changeTheme: () => void,
-}
 
-export default function NavigationBar(props: INavBarProps) {
+export default function NavigationBar() {
     const navigate = useNavigate()
     const location = useLocation()
     const theme = useTheme()
-    const [isChecked, setIsChecked] = React.useState(theme.palette.mode === "dark" ? true : false);
+    // const [isChecked, setIsChecked] = React.useState(theme.palette.mode === "dark" ? true : false);
 
 
     const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
@@ -23,13 +20,12 @@ export default function NavigationBar(props: INavBarProps) {
     const ColorSwitch = () => (
     <Stack spacing={0.5} direction='row' sx={{alignItems: 'center'}}>
         <LightMode sx={{ color: theme.palette.text.primary }}/>
-        <Switch 
+        {/* <Switch 
             onChange={ () => {
-                props.changeTheme()
                 setIsChecked(!isChecked) 
             }}
             checked={isChecked} 
-        />
+        /> */}
         <DarkMode sx={{ color: theme.palette.text.primary }}/>
     </Stack>
     )

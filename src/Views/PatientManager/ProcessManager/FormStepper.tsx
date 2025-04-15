@@ -13,7 +13,7 @@ import { setCurForm, setCurProcess, setFormField } from '../../../Redux/PatientM
 import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 
 
-interface FormStepperProps{
+interface FormStepperProps {
     isNewProcess: boolean
 }
 
@@ -25,7 +25,7 @@ export default function FormStepper(props: FormStepperProps) {
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [fetchTemplateForm, { data: newTemplateForm }] = useLazyGetTemplateFormQuery()
-    const [fetchPatientForm, {data: newPatientForm}] = useLazyGetFormByPatientidQuery()
+    const [fetchPatientForm, { data: newPatientForm }] = useLazyGetFormByPatientidQuery()
     const [curFormId, setCurFormId] = React.useState("")
 
     // load form list
@@ -50,13 +50,13 @@ export default function FormStepper(props: FormStepperProps) {
             }
         } else {
             if (curPatient?.id && curProcess?.process_id && curFormId) {
-                fetchPatientForm({patientId: curPatient?.id, processId: curProcess?.process_id, formId: curFormId })
+                fetchPatientForm({ patientId: curPatient?.id, processId: curProcess?.process_id, formId: curFormId })
             }
         }
     }, [curFormId])
 
     React.useEffect(() => {
-        if(props.isNewProcess) {
+        if (props.isNewProcess) {
             if (newTemplateForm) {
                 dispatch(setCurForm(newTemplateForm))
             }
@@ -73,28 +73,28 @@ export default function FormStepper(props: FormStepperProps) {
         (!curProcess || !curForm) ? <></> :
 
             <Paper sx={{ padding: 1, height: "100%", width: "100%" }}>
-                <StepperComponent 
+                <StepperComponent
                     curForm={curForm}
                     curProcess={curProcess}
                     setCurFormId={setCurFormId}
                 />
-                <Divider sx={{my: 3, width: "100%"}}/>
-                
-                <FormFields curForm={curForm}/>
-                
+                <Divider sx={{ my: 3, width: "100%" }} />
+
+                <FormFields curForm={curForm} />
+
                 <StepperButtons
                     setCurFormId={setCurFormId}
                     curPatient={curPatient}
                     curProcess={curProcess}
                     curForm={curForm}
                 />
-            
+
             </Paper>
     );
 }
 
 
-interface StepperElementProps{
+interface StepperElementProps {
     curProcess: Process | null
     curForm: Form | null
     setCurFormId: (formId: string) => void
@@ -102,24 +102,24 @@ interface StepperElementProps{
 function StepperComponent(props: StepperElementProps) {
 
     const handelStepSelect = (step: Form) => {
-            props.setCurFormId(step.form_id)
+        props.setCurFormId(step.form_id)
     }
 
 
     return (
         <Box>
-            <Stepper 
-                nonLinear 
+            <Stepper
+                nonLinear
                 activeStep={props.curForm?.form_position}
-                alternativeLabel    
+                alternativeLabel
             >
                 {props.curProcess?.forms?.map((element) => {
-                    return(
+                    return (
                         <Step key={element.form_id}>
-                            <StepButton 
+                            <StepButton
                                 onClick={() => handelStepSelect(element)}
                                 disableRipple
-                                sx={{":focus": {outline: 0}}}
+                                sx={{ ":focus": { outline: 0 } }}
                             >
                                 {element.form_name}
                             </StepButton>
@@ -135,7 +135,7 @@ function StepperComponent(props: StepperElementProps) {
 
 
 
-interface StepperButtonsProps{
+interface StepperButtonsProps {
     setCurFormId: (formId: string) => void
     curPatient: PatientCore | null
     curProcess: Process | null
@@ -143,7 +143,7 @@ interface StepperButtonsProps{
 }
 
 function StepperButtons(props: StepperButtonsProps) {
-    const {curPatient, curProcess, curForm} = props
+    const { curPatient, curProcess, curForm } = props
     const [postFormValues] = usePostProcessFormValuesMutation()
 
 
@@ -179,7 +179,7 @@ function StepperButtons(props: StepperButtonsProps) {
                 let lastForm = curProcess.forms.find((element) => element.form_position === curForm.form_position - 1)
                 if (lastForm != null) {
                     props.setCurFormId(lastForm.form_id)
-                } 
+                }
             }
         }
     }
@@ -207,7 +207,7 @@ function StepperButtons(props: StepperButtonsProps) {
 
             <Box sx={{ flex: '1 1 auto' }} />
 
-            <Button 
+            <Button
                 onClick={handleNext}
                 disabled={props.curForm?.form_position === (curProcess?.forms?.length ?? 0) - 1}
             >
@@ -264,7 +264,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         type="date"
                         // label={field.field_name}
                         label={field.field_type}
-                        sx={{width: "100%"}}
+                        sx={{ width: "100%" }}
                         value={field.field_value ?? ""}
                         onChange={(e) => {
                             handleChange(field, e.target.value)
@@ -285,7 +285,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     <FormControlLabel
                         control={<Switch
                             checked={field.field_value === true}
-                            sx={{width: "100%"}}
+                            sx={{ width: "100%" }}
                             onChange={(event) => {
                                 handleChange(field, event.target.checked)
                             }}
@@ -305,7 +305,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         // label={field.field_name}
                         label={field.field_type}
                         value={field.field_value ?? ""}
-                        sx={{width: "100%"}}
+                        sx={{ width: "100%" }}
                         onChange={(e) => {
                             if (field.field_type === "float") {
                                 let parsVal = parseFloat(e.target.value)
@@ -328,7 +328,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             const [value, setValue] = React.useState<string>(String(field.field_value ?? ""))
             return (
                 <Box sx={presetSx}>
-                    <FormControl sx={{width: "100%"}}>
+                    <FormControl sx={{ width: "100%" }}>
                         <InputLabel >{field.field_type}</InputLabel>
                         <Select
                             // label={field.field_name}
@@ -348,7 +348,7 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "str":
-            return(
+            return (
                 <TextField
                     // label={field.field_name}
                     label={field.field_type}

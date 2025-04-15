@@ -9,6 +9,7 @@
  * - `getLightScheme()`: Creates and returns a light theme.
  */
 
+import { themeMaterial } from "ag-grid-community";
 import createTheme from "@mui/material/styles/createTheme";
 
 export const enum UKFColors {
@@ -62,19 +63,30 @@ export const theme = createTheme({
         },
 
     },
-    components: {
-        // Name of the component
+    // components: {
+    //     // Name of the component
 
-        MuiStepper: {
-            defaultProps: {
-            },
-            styleOverrides: {
-                root: {
-                    border: `5px solid ${UKFColors.PrimaryRed}`
-                }
-            }
-        },
+    //     MuiStepper: {
+    //         defaultProps: {
+    //         },
+    //         styleOverrides: {
+    //             root: {
+    //                 border: `5px solid ${UKFColors.PrimaryRed}`
+    //             }
+    //         }
+    //     },
 
 
-    },
+    // },
 });
+
+export const getAgGridTheme = () => {
+    const defaultTheme = themeMaterial
+    const customTheme = defaultTheme
+    // .withParams({
+    //     backgroundColor: var(--ag-odd-row-background-color),
+    // })
+
+    return customTheme
+
+}

@@ -25,7 +25,7 @@ import {
   ColDef,
   ModuleRegistry,
 } from 'ag-grid-community';
-import { Box } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { useSelector } from 'react-redux';
 import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
@@ -34,8 +34,8 @@ import { RootState } from '../../../Redux/ReduxStore';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { extractPizFromPatientCore } from '../../../Redux/General/Helper/HelperFunctions';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 import { routeInformations } from '../../Basics/Routes/Routes';
+import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 

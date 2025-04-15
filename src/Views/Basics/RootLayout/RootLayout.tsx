@@ -8,28 +8,13 @@ import { useRoutes } from 'react-router';
 import { Box, Stack, createTheme, CssBaseline, Theme, ThemeProvider, useColorScheme, useMediaQuery } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
-import { getTheme } from '../../../Redux/Styling/Theme';
 import { useEffect, useState } from 'react';
-import { setColorTheme, themeNames } from '../../../Redux/Styling/ThemeSlice';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import NavigationBar from '../Routes/NavigationBar';
 import { getRouteList } from '../Routes/Routes';
-import {theme} from '../Theme/Theme';
+import {theme} from '../../../Redux/Styling/Theme';
 
 export default function RootLayout() {
-
-  const dispatch = useAppDispatch()
-  const colorScheme = useSelector((state: RootState) => state.theme.colorTheme)
-  const [theme, setTheme] = useState(getTheme(colorScheme))
-  
-  const changeTheme = () => {
-    (colorScheme == themeNames.Dark) ? dispatch(setColorTheme(themeNames.Light)) : dispatch(setColorTheme(themeNames.Dark))
-
-  }
-
-  useEffect(() => {
-      setTheme(getTheme(colorScheme))
-  }, [colorScheme])
 
   const content = useRoutes(getRouteList())
 
@@ -38,11 +23,9 @@ export default function RootLayout() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Stack
-        sx={{width: '100%', backgroundColor: theme.palette.background.default, height: '100%'}}
+        sx={{width: '100%', height: '100%'}}
       >
-        <NavigationBar 
-            changeTheme={changeTheme}
-        />
+        <NavigationBar />
 
         <Box sx={{width: '100%', height: '100%', mt: 1}}>
           {content}
