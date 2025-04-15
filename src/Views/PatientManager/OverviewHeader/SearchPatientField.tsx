@@ -4,7 +4,7 @@ import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientMan
 import { useEffect, useState } from "react";
 import { useAppDispatch } from "../../../Redux/General/GetSelectors";
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
-import { extractPizFromPatientCore } from "../../../Redux/General/Helper/HelperFunctions";
+import { extractPizFromPatientCore } from "../../../General/Helper/HelperFunctions";
 
 
 

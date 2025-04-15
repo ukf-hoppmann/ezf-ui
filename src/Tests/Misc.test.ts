@@ -1,22 +1,12 @@
-import { builderChoices, sxBuilder } from "../Redux/Styling/SlotProps";
+import config from "../General/Config/config"
+import logger from "../General/Logging/logger"
 
 
 test("first", () => {
 
-    
-    
-    // const hidden = getHiddenOverflow()
-    // const remove = removeUnderline()
-    // const blubb = blubber()
 
-    // const merged = mergeObjects(hidden, remove)
-    // const merged2 = mergeObjects(hidden, remove, blubb)
-    // console.log(merged);
-    // console.log(merged2);
-    // console.log(slotPropsBuilder([slotChoices.getHiddenOverflow, slotChoices.removeUnderline]));
-    
-
-    sxBuilder([builderChoices.removeUnderline])
-        
-
+    logger.info("HI THERE")
+    logger.info(config.apiPort)
+    logger.debug("Hubble is great")
+    logger.info(config.logLevel)
 })

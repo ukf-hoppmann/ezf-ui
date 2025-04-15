@@ -108,7 +108,6 @@ function TemplatePopover(props: TemplatePopoverProps) {
         vertical: 'bottom',
         horizontal: 'left',
     }}
-
     >
       <Stack spacing={2}>
       {(props.templateList ?? []).map((element: Process) => {

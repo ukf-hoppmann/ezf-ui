@@ -9,17 +9,17 @@ export default function ProcessManagerMainView() {
     const [isNewProcess, setIsNewProcess] = useState(false)
 
     return (
+            <Grid2 container spacing={2}>
 
-        <Grid2 container spacing={2}>
+                <Grid2 size={3}>
+                    <ProcessList setIsNewProcess={setIsNewProcess} />
+                </Grid2>
 
-            <Grid2 size={3}>
-                <ProcessList setIsNewProcess={setIsNewProcess} />
+                <Grid2 size={6}>
+                    <FormStepper isNewProcess={isNewProcess} />
+                </Grid2>
+
             </Grid2>
 
-            <Grid2 size={6}>
-                <FormStepper isNewProcess={isNewProcess} />
-            </Grid2>
-
-        </Grid2>
     )
 }

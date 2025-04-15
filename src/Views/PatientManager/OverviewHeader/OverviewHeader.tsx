@@ -18,7 +18,7 @@ export default function OverviewHeader() {
             sx={{
                 alignItems: 'center',
                 width: '100%',
-                p: 1
+                p: 1,
             }}
         >
             <Grid2 container>

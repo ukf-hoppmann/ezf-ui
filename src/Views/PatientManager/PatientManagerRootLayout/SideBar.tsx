@@ -39,7 +39,7 @@ export default function SideBar(props: SideBarProps) {
 
     return (
         <Paper
-        sx={{height: '100vh'}}
+        sx={{height: '100%'}}
         >
             <Stack>
                 {getElmentsToRender().map((curEntry) => (

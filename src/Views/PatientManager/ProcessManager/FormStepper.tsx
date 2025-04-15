@@ -105,6 +105,7 @@ export default function FormStepper(props: FormStepperProps) {
 
 
     React.useEffect(() => {
+        console.log(curProcess);
 
         if (props.isNewProcess) {
             if (curProcess?.process_id && curFormId) {
@@ -118,6 +119,7 @@ export default function FormStepper(props: FormStepperProps) {
     }, [curFormId])
 
     React.useEffect(() => {
+        
         if(props.isNewProcess) {
             if (newTemplateForm) {
                 dispatch(setCurForm(newTemplateForm))
@@ -211,11 +213,14 @@ function StepperButtons(props: StepperButtonsProps) {
     const handleSave = () => {
         // persists the current form
         if (curPatient != null && curProcess != null && curForm != null) {
-            postFormValues({
-                patientId: curPatient.id,
-                processId: curProcess.process_id,
-                form: curForm
-            })
+            console.log(curProcess)
+            console.log("Posting form values is commented out.")
+            // postFormValues({
+            //     processValueId: curProcess.process_value_id ?? null,
+            //     patientId: curPatient.id,
+            //     processId: curProcess.process_id,
+            //     form: curForm
+            // })
         }
     }
 
@@ -312,8 +317,6 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     const handleChange = (field: FormField, newValue: string | boolean | number) => {
         const newField = { ...field }
         newField.field_value = newValue
-        console.log(newField);
-        
         dispatch(setFormField(newField))
     }
 

@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { PatientCore } from '../Entities/CorePatientEntities';
-import { extractPizFromPatientCore } from '../General/Helper/HelperFunctions';
+import { extractPizFromPatientCore } from '../../General/Helper/HelperFunctions';
 import { RootState } from '../ReduxStore';
 import { Process, Form, FormField } from '../Entities/ProcessManagerEntities';
 

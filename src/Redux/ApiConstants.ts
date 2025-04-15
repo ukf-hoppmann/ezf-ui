@@ -1,3 +1,5 @@
+import config from "../General/Config/config";
+
 export const ApiUrls = {
     port: "8000",
     apiKey: "1234",

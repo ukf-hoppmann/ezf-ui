@@ -50,7 +50,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider theme={theme}>
       <Stack
-        sx={{width: '100%', backgroundColor: theme.palette.background.default, height: '100%'}}
+        sx={{width: '100%', backgroundColor: theme.palette.background.default, height: '100vh'}}
       >
         <NavigationBar 
             changeTheme={changeTheme}

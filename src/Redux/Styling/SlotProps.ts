@@ -78,6 +78,17 @@ const fullWidth: () => object = () => {
     }
 }
 
+const fullHeight: () => object = () => {
+    return {
+        height: '100%'
+    }
+}
+
+const fullSize: () => object = () => {
+    return mergeObjects(fullWidth, fullHeight)
+
+}
+
 
 
 
@@ -89,12 +100,14 @@ export const builderChoices = {
 }
 
 export const slotChoices = {
-
+    
 }
 
 export const sxChoices = {
     addBorder,
-    fullWidth
+    fullWidth,
+    fullHeight,
+    fullSize
 }
 
 
