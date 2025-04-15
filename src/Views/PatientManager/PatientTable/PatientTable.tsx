@@ -47,6 +47,8 @@ export function PatientTable() {
 
   const [colDefs] = useState<ColDef<PatientCore, any>[]>([
     // { headerName: '', cellRenderer: createProcessTrackerButton(), width: 100 },
+    // { headerName: 'New', cellRenderer: createSaveNewPatientButton, width: 100 },
+    // { headerName: '', cellRenderer: withoutVisible, filter: false },
     {
       headerName: 'PIZ',
       valueGetter: (param) => extractPizFromPatientCore(param.data),
