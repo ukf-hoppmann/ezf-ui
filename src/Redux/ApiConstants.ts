@@ -3,6 +3,7 @@ import getConfig from "../General/Config/config";
 
 const config =  getConfig()
 
+
 export const ApiUrls = {
     baseUrl: config.apiBaseUrl,
     port: config.apiPort,
@@ -28,8 +29,8 @@ export const ApiUrls = {
 
     // with patientId
     getProcessListByPatientId: "getProcessListByPatientId",
-    getProcessByProcessId: "getProcessByProcessId",
-    getFormByPatientId: "getFormByPatientId",
+    getProcessByProcessValueId: "getProcessByProcessValueId",
+    getFormByProcessValueId: "getFormByProcessValueId",
 
     
     // save data
