@@ -32,6 +32,10 @@ export const ApiUrls = {
     getProcessByProcessValueId: "getProcessByProcessValueId",
     getFormByProcessValueId: "getFormByProcessValueId",
 
+    // combined
+    getProcessById: "getProcessById",
+    getFormById: "getFormById",
+
     
     // save data
     persistProcessForm: "persistProcessForm"

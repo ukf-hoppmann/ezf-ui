@@ -23,7 +23,7 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { useGetProcessListByPatientIdQuery, useLazyGetProcessByProcessValueIdQuery, useLazyGetTemplateProcessListQuery, useLazyGetTemplateProcessQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
 
@@ -38,10 +38,8 @@ export default function ProcessList() {
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
   const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
   const dispatch = useAppDispatch()
-  const [fetchPatientProcess, {data: patientProcess, reset: resetPatient}] = useLazyGetProcessByProcessValueIdQuery()
-  const [fetchTemplateProcess, {data: templateProcess, reset: resetTemplate}] = useLazyGetTemplateProcessQuery()
+  const [fetchProcess, {data: fetchedProcessData}] = useLazyGetProcessByIdQuery()
   const { data: processListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
-  // const [processHasChanged, setProcessHasChanged] = useState<'template' | 'patient' | null>(null)
 
   /* 
     When a new process is chosen check if it is new or an existing (has processValueId)
@@ -53,17 +51,16 @@ export default function ProcessList() {
     if (!selectedProcess)
       return
 
-    const isNewProcess = selectedProcess.process_value_id == null
+    const isNewProcess = selectedProcess. process_value_id == null
+    console.log(selectedProcess.process_value_id);
+    
     // This is a new process -> loads template data
     if (isNewProcess) {
       console.log("Load Template");
-      fetchTemplateProcess(selectedProcess.process_id)
-      resetPatient()
-    // this is an existing process -> loads process value based data
+      fetchProcess({isTemplate: true, fetchId: selectedProcess.process_id})
     } else if (selectedProcess.process_value_id) {
       console.log("Load PatBased");
-      fetchPatientProcess({processValueId: selectedProcess.process_value_id})
-      resetTemplate
+      fetchProcess({isTemplate: false, fetchId: selectedProcess.process_value_id})
     }
   }
 
@@ -73,21 +70,12 @@ export default function ProcessList() {
       
   }, [curProcess])
 
-
   useEffect(() => {
-    console.log("Template process has changed");
-    if (templateProcess != null) {
-      dispatch(setCurProcess({process: templateProcess}))
+    console.log("Process has been fetched");
+    if (fetchedProcessData != null) {
+      dispatch(setCurProcess({process: fetchedProcessData}))
     }
-  }, [templateProcess])
-
-  useEffect(() => {
-    console.log("Patient process has changed");
-    if (patientProcess != null) {
-      dispatch(setCurProcess({process: patientProcess}))
-    }
-  }, [patientProcess])
-
+  }, [fetchedProcessData])
 
 
 

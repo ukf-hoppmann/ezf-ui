@@ -33,7 +33,7 @@ const patientManagerSlice = createSlice({
             state.curProcess = action.payload.process;
         },
 
-        setCurForm(state, action: PayloadAction<Form>) {
+        setCurForm(state, action: PayloadAction<Form | null>) {
             state.curForm = action.payload;
         },
 

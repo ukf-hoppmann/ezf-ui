@@ -69,7 +69,7 @@ import { useSelector } from 'react-redux';
 import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { Form, FormField, Process } from '../../../Redux/Entities/ProcessManagerEntities';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
-import { useLazyGetFormByPatientidQuery, useLazyGetTemplateFormQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
 import { builderChoices, slotPropsBuilder, sxBuilder } from '../../../Redux/Styling/SlotProps';
@@ -81,9 +81,7 @@ export default function FormStepper() {
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
-    const [fetchTemplateForm, { data: newTemplateForm }] = useLazyGetTemplateFormQuery()
-    const [fetchPatientForm, {data: newPatientForm}] = useLazyGetFormByPatientidQuery()
-    // const [curFormId, setCurFormId] = React.useState("")
+    const [fetchForm, {data: fetchedFormData}] = useLazyGetFormByIdQuery()
 
 
 
@@ -100,36 +98,22 @@ export default function FormStepper() {
         console.log(newFormId);
         
         if (curProcess?.process_value_id) {
-            fetchPatientForm({processValueId: curProcess.process_value_id, formId: newFormId})
+            fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
+            // fetchPatientForm({processValueId: curProcess.process_value_id, formId: newFormId})
         } else if (curProcess) {
-            fetchTemplateForm({processId: curProcess?.process_id, formId: newFormId})
+            fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
+            // fetchTemplateForm({processId: curProcess?.process_id, formId: newFormId})
         }
     }
 
-    // if formId changes load corresponding form
-    // React.useEffect(() => {
-    //     console.log(curFormId)
-    //     if (curFormId) {
-    //         if (curProcess?.process_value_id) {
-    //             fetchPatientForm({processValueId: curProcess.process_value_id, formId: curFormId})
-    //         } else if (curProcess) {
-    //             fetchTemplateForm({processId: curProcess?.process_id, formId: curFormId})
-    //         }
-    //     }
-    // }, [curFormId])
-
-    // If a new form is loaded store in curForm
-    React.useEffect(() => {
-        if (newTemplateForm)
-            dispatch(setCurForm(newTemplateForm))
-    }, [newTemplateForm])
 
     React.useEffect(() => {
-        if (newPatientForm)
-            dispatch(setCurForm(newPatientForm))
-    }, [newPatientForm])
-
-
+        console.log("New form fetched")
+        console.log(fetchedFormData)
+        // if (fetchedFormData != null) {
+            dispatch(setCurForm(fetchedFormData ?? null))
+        // }
+    }, [fetchedFormData])
 
 
     return (
@@ -139,6 +123,7 @@ export default function FormStepper() {
                 <StepperComponent 
                     curForm={curForm}
                     curProcess={curProcess}
+                    handleFormChange={handleFormChange}
                     // setCurFormId={setCurFormId}
                 />
                 <Divider sx={{my: 3, width: "100%"}}/>
@@ -146,7 +131,7 @@ export default function FormStepper() {
                 <FormFields curForm={curForm}/>
                 
                 <StepperButtons
-                    // setCurFormId={setCurFormId}
+                    handleFormChange={handleFormChange}
                     curPatient={curPatient}
                     curProcess={curProcess}
                     curForm={curForm}
@@ -160,14 +145,9 @@ export default function FormStepper() {
 interface StepperElementProps{
     curProcess: Process | null
     curForm: Form | null
-    // setCurFormId: (formId: string) => void
+    handleFormChange: (formId: string) => void
 }
 function StepperComponent(props: StepperElementProps) {
-
-    const handelStepSelect = (step: Form) => {
-            // props.setCurFormId(step.form_id)
-    }
-
 
     return (
         <Box>
@@ -180,7 +160,7 @@ function StepperComponent(props: StepperElementProps) {
                     return(
                         <Step key={element.form_id}>
                             <StepButton 
-                                onClick={() => handelStepSelect(element)}
+                                onClick={() => props.handleFormChange(element.form_id)}
                                 sx={sxBuilder([builderChoices.disableOutline])}
                             >
                                 {element.form_name}
@@ -203,7 +183,7 @@ function StepperComponent(props: StepperElementProps) {
 
 
 interface StepperButtonsProps{
-    // setCurFormId: (formId: string) => void
+    handleFormChange: (formId: string) => void
     curPatient: PatientCore | null
     curProcess: Process | null
     curForm: Form | null
@@ -235,7 +215,7 @@ function StepperButtons(props: StepperButtonsProps) {
             if (curForm.form_position + 1 < curProcess.forms.length) {
                 let nextForm = curProcess.forms.find((element) => element.form_position == curForm.form_position + 1)
                 if (nextForm != null) {
-                    // props.setCurFormId(nextForm.form_id)
+                    props.handleFormChange(nextForm.form_id)
                 }
             }
         }
@@ -248,7 +228,7 @@ function StepperButtons(props: StepperButtonsProps) {
             if (curForm.form_position !== 0) {
                 let lastForm = curProcess.forms.find((element) => element.form_position === curForm.form_position - 1)
                 if (lastForm != null) {
-                    // props.setCurFormId(lastForm.form_id)
+                    props.handleFormChange(lastForm.form_id)
                 } 
             }
         }
