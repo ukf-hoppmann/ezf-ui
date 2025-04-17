@@ -47,31 +47,31 @@ export default function ProcessList() {
     if !isNew -> fetch patientProcess and set curProcess to pateintProcess
   */
   const setCurrentProcess = (selectedProcess: Process) => {
-    console.log("SetProcess")
+    // console.log("SetProcess")
     if (!selectedProcess)
       return
 
     const isNewProcess = selectedProcess. process_value_id == null
-    console.log(selectedProcess.process_value_id);
+    // console.log(selectedProcess.process_value_id);
     
     // This is a new process -> loads template data
     if (isNewProcess) {
-      console.log("Load Template");
+      // console.log("Load Template");
       fetchProcess({isTemplate: true, fetchId: selectedProcess.process_id})
     } else if (selectedProcess.process_value_id) {
-      console.log("Load PatBased");
+      // console.log("Load PatBased");
       fetchProcess({isTemplate: false, fetchId: selectedProcess.process_value_id})
     }
   }
 
-  useEffect(() => {
-      console.log("Process has changed");
-      console.log(curProcess);
+  // useEffect(() => {
+  //     // console.log("Process has changed");
+  //     console.log(curProcess);
       
-  }, [curProcess])
+  // }, [curProcess])
 
   useEffect(() => {
-    console.log("Process has been fetched");
+    // console.log("Process has been fetched");
     if (fetchedProcessData != null) {
       dispatch(setCurProcess({process: fetchedProcessData}))
     }
@@ -110,7 +110,7 @@ export default function ProcessList() {
 
       {processListData?.map((element: Process) => 
           <ListElement
-            key={element.process_id}
+            key={element.process_value_id}
             element={element}
             setCurrentProcess={setCurrentProcess}
             setActiveButtonId={setActiveButtonId}
@@ -197,6 +197,8 @@ function ListElement(props: ListElementProps) {
   const [buttonId, setButtonId] = useState<string | null>(null)
   const isActive = buttonId != props.activeButtonId
 
+
+
   return(
         <Paper 
           elevation={1}
@@ -216,8 +218,11 @@ function ListElement(props: ListElementProps) {
             
           >
             <Grid2 container>
-              <Grid2 size={12}>
+              <Grid2 size={6}>
                 {props.element.process_name}
+              </Grid2>
+              <Grid2 size={6}>
+                {new Date(props.element.created_at).toLocaleDateString()}
               </Grid2>
             </Grid2>
           </Button>
