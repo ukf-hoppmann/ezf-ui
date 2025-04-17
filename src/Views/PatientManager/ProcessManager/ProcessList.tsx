@@ -21,7 +21,7 @@ import {
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Process } from '../../../Redux/Entities/ProcessManagerEntities';
+import { IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
@@ -46,7 +46,7 @@ export default function ProcessList() {
     if isNew -> fetch template process and set curProcess to templateProcess
     if !isNew -> fetch patientProcess and set curProcess to pateintProcess
   */
-  const setCurrentProcess = (selectedProcess: Process) => {
+  const setCurrentProcess = (selectedProcess: IProcess) => {
     // console.log("SetProcess")
     if (!selectedProcess)
       return
@@ -108,7 +108,7 @@ export default function ProcessList() {
       </Button>
 
 
-      {processListData?.map((element: Process) => 
+      {processListData?.map((element: IProcess) => 
           <ListElement
             key={element.process_value_id}
             element={element}
@@ -137,11 +137,11 @@ export default function ProcessList() {
 
 
 interface TemplatePopoverProps {
-  templateList: Process[] | undefined
+  templateList: IProcess[] | undefined
   isOpen: boolean,
   setAnchorEl: (event: HTMLButtonElement | null) => void;
   anchorEl: HTMLButtonElement | null;
-  setCurrentProcess: (curProcess: Process) => void
+  setCurrentProcess: (curProcess: IProcess) => void
   setActiveButtonId: (id: string) => void
 }
 
@@ -158,7 +158,7 @@ function TemplatePopover(props: TemplatePopoverProps) {
     }}
     >
       <Stack spacing={2}>
-      {(props.templateList ?? []).map((element: Process) => {
+      {(props.templateList ?? []).map((element: IProcess) => {
         return(
           <Button
             key={element.process_id}
@@ -186,8 +186,8 @@ function TemplatePopover(props: TemplatePopoverProps) {
 
 
 interface ListElementProps {
-  element: Process;
-  setCurrentProcess: (curProcess: Process) => void
+  element: IProcess;
+  setCurrentProcess: (curProcess: IProcess) => void
   setActiveButtonId: (id: string) => void
   activeButtonId: string
 }

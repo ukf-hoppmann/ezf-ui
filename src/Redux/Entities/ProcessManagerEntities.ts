@@ -1,29 +1,30 @@
-export interface Patient {
+export interface IPatient {
     piz: string;
-    processes: Process[];
+    processes: IProcess[];
 }
 
-export interface Process {
+export interface IProcess {
     process_id: string;
     process_name: string;
     process_value_id?: string
     created_at: Date;
-    forms?: Form[];
+    forms?: IForm[];
 }
 
-export interface Form {
+export interface IForm {
     form_id: string;
     form_name: string;
     form_position: number;
-    form_fields?: FormField[];
+    form_fields?: IFormField[];
 }
 
-export interface FormField {
+export interface IFormField {
     field_id: string;
     field_name: string;
     field_type: string;
     field_value: string | number | boolean | Date;
-    field_mandatory: boolean;
-    field_order: number;
+    field_mandatory?: boolean;
+    field_order?: number;
     enum_values?: string[];
+    field_regex_restriction?: RegExp;
 }

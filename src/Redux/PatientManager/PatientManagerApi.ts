@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "../ApiConstants";
-import { PatientCore } from "../Entities/CorePatientEntities";
-import { Form, Process } from "../Entities/ProcessManagerEntities";
+import { IPatientCore } from "../Entities/CorePatientEntities";
+import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 
 
 export const patientManagerApi = createApi({
@@ -26,7 +26,7 @@ export const patientManagerApi = createApi({
         //////// Patientmanager functions
             
 
-        getPatientList: builder.query<PatientCore[], void> ({
+        getPatientList: builder.query<IPatientCore[], void> ({
             query: () => ({
                 url: ApiUrls.loadPatientList,
             })
@@ -38,7 +38,7 @@ export const patientManagerApi = createApi({
         //////// Processmanager functions
 
         //// Template based
-        getTemplateProcessList: builder.query<Process[], void> ({
+        getTemplateProcessList: builder.query<IProcess[], void> ({
             query: () => ({
                 url: ApiUrls.getTemplateProcessList,
             }),
@@ -46,14 +46,14 @@ export const patientManagerApi = createApi({
         }),
 
 
-        getTemplateProcess: builder.query<Process, string> ({
+        getTemplateProcess: builder.query<IProcess, string> ({
             query: (processId) => ({
                 url: ApiUrls.getTemplateProcess + "/" + processId,
             }),
             providesTags: ['Process'],
         }),
 
-        getTemplateForm: builder.query<Form, {processId: string, formId: string}> ({
+        getTemplateForm: builder.query<IForm, {processId: string, formId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getTemplateForm + "/" + args.processId + "/" + args.formId,
             }),
@@ -63,21 +63,21 @@ export const patientManagerApi = createApi({
 
 
         //// patient based
-        getProcessListByPatientId: builder.query<Process[], string> ({
+        getProcessListByPatientId: builder.query<IProcess[], string> ({
             query: (patientId) => ({
                 url: ApiUrls.getProcessListByPatientId + "/" + patientId,
             }),
             providesTags: ['ProcessList'],
         }),
 
-        getProcessByProcessValueId: builder.query<Process, {processValueId: string}> ({
+        getProcessByProcessValueId: builder.query<IProcess, {processValueId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getProcessByProcessValueId + "/" + args.processValueId + "/"
             }),
             providesTags: ['Process'],
         }),
 
-        getFormByPatientid: builder.query<Form, {processValueId: string, formId: string}> ({
+        getFormByPatientid: builder.query<IForm, {processValueId: string, formId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getFormByProcessValueId + "/" + args.processValueId + "/" + args.formId
             }),
@@ -88,14 +88,14 @@ export const patientManagerApi = createApi({
 
 
         // combined
-        getProcessById: builder.query<Process, {fetchId: string, isTemplate: boolean}> ({
+        getProcessById: builder.query<IProcess, {fetchId: string, isTemplate: boolean}> ({
             query: (args) => ({
                 url: ApiUrls.getProcessById + "/" + args.isTemplate + "/" + args.fetchId 
             }),
             providesTags: ['Process'],
         }),
 
-        getFormById: builder.query<Form, {isTemplate: boolean, fetchId: string, formId: string}> ({
+        getFormById: builder.query<IForm, {isTemplate: boolean, fetchId: string, formId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getFormById + "/" + args.isTemplate + "/" + args.fetchId + "/" + args.formId
             }),
@@ -106,7 +106,7 @@ export const patientManagerApi = createApi({
 
         //// persist data
 
-        postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: Form}>({
+        postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm}>({
             query: (args) => ({
                 url: ApiUrls.persistProcessForm + "/" + args.processValueId + "/" + args.patientId + "/" + args.processId,
                 method: 'POST',

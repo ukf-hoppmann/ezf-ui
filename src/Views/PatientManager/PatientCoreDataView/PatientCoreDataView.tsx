@@ -1,26 +1,28 @@
-import { Box, Button, FormControl, Grid2, InputLabel, MenuItem, Paper, Select, Stack, TextField } from "@mui/material"
+import { Box, Button, Grid2, Paper, Stack } from "@mui/material"
+import { useEffect, useState } from "react"
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
-import React from "react"
+import FlexibleTypeField from "../../Basics/General/FlexibleTypeFields"
 
 
-interface IEntryFiled {
-    lable: string,
-    valueType: string,
-    corField: string,
-    enumValues?: string[]
-}
-
-const fieldList: IEntryFiled[] = [
-    { lable: 'First Name', valueType: 'string', corField: 'first_name' },
-    { lable: 'Last Name', valueType: 'string', corField: 'last_name' },
-    { lable: 'PIZ', valueType: 'integer', corField: 'piz' },
-    { lable: 'Sex', valueType: 'enum', corField: 'sex', enumValues: ['m', 'f', 'unknown']}
+let initialFieldList: IFormField[] = [
+    {field_id: '1', field_name: 'First Name', field_type: 'str', field_value: '', field_mandatory: true},
+    {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
+    {field_id: '3', field_name: 'PIZ', field_type: 'integer', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
+    {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
+    {field_id: '5', field_name: 'Identifyer', field_type: 'list', field_value: '', },
+    // {field_id: '5', field_name: '', field_type: '', field_value: '', }
 ]
 
 
 export default function PatientCoreDataView() {
+    const [errorEntryList, setErrorEntryList] = useState<string[]>([])
 
 
+    // useEffect(() => {
+    //     console.log(errorEntryList);
+        
+    // }, [errorEntryList])
 
     return(
         <Paper 
@@ -29,9 +31,10 @@ export default function PatientCoreDataView() {
         >
             <Stack>
                 
-                <EntryFields fieldList={fieldList}/>
-
-
+                <EntryFields 
+                    errorEntryList={errorEntryList}
+                    setErrorEntryList={setErrorEntryList}
+                />
                 <NewPatientButtons />
             </Stack>
 
@@ -42,25 +45,38 @@ export default function PatientCoreDataView() {
 
 
 
-
-interface IEntryFieldsProps {
-    fieldList: IEntryFiled[]
+interface IEntryFields {
+    errorEntryList: string[];
+    setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
-function EntryFields(props: IEntryFieldsProps) {
+function EntryFields(props: IEntryFields) {
+
+    
+
+    
+    const [fieldList, setFieldList] = useState(initialFieldList)
+    const handleChange = (field: IFormField, newValue: string | boolean | number) => {
+        const updatedFieldList = fieldList.map((f) =>
+            f.field_id === field.field_id ? { ...f, field_value: newValue } : f
+        );
+        setFieldList(updatedFieldList);
+    }
     
     
     return (
         <Grid2 container>
 
-            {props.fieldList.map((element) => {
-                console.log(element);
+            {fieldList.map((element) => {
+                // console.log(element);
                 
                 return (
-                    <Grid2 size= {6} sx={{p:1}}>
-                        <EntryField
-                            key={element.corField}
+                    <Grid2 size= {6} sx={{p:1}} key={element.field_id}>
+                        <FlexibleTypeField
                             field={element}
+                            handleChange={handleChange}
+                            errorEntryList={props.errorEntryList}
+                            setErrorEntryList={props.setErrorEntryList}
                         />
                     </Grid2>
                 )
@@ -71,77 +87,6 @@ function EntryFields(props: IEntryFieldsProps) {
 
 
 }
-
-
-interface IEntryFieldProps {
-    field: IEntryFiled
-}
-
-function EntryField(props: IEntryFieldProps) {
-    const {field} = props
-
-    const presetSx = {
-        width: '100%',
-        height: '100%',
-    }
-
-    switch (field.valueType) {
-        case 'string': {
-            console.log(field.lable)
-            return(
-                <TextField
-                    sx={presetSx}
-                    label={field.lable}
-                />
-            )
-        }
-
-        case 'integer': {
-            return (
-                <TextField
-                sx={presetSx}
-                    label={field.lable}
-                    type='number'
-                />
-            )
-        }
-
-        case "enum": {
-            const [value, setValue] = React.useState<string>("")
-            return (
-                    <FormControl sx={presetSx}>
-                        <InputLabel >{field.lable}</InputLabel>
-                        <Select
-                            // label={field.field_name}
-                            label={field.lable}
-                            value={value ?? ""}
-                            onChange={(e) => {
-                                setValue(e.target.value as string)
-                                // handleChange(field, e.target.value)
-                            }}
-                        >
-                            {field.enumValues?.map((element) => (
-                                <MenuItem key={element} value={element}>{element}</MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-            )
-        }
-
-
-
-        default: {
-            return(
-                <h1>HI</h1>
-            )
-        }
-
-
-    }
-}
-
-
-
 
 
 

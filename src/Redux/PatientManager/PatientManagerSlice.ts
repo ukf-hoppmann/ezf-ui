@@ -1,13 +1,13 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { PatientCore } from '../Entities/CorePatientEntities';
+import { IPatientCore } from '../Entities/CorePatientEntities';
 import { extractPizFromPatientCore } from '../../General/Helper/HelperFunctions';
 import { RootState } from '../ReduxStore';
-import { Process, Form, FormField } from '../Entities/ProcessManagerEntities';
+import { IForm, IFormField, IProcess } from '../Entities/ProcessManagerEntities';
 
 interface PatientManagerState {
-    curPatient: PatientCore | null;
-    curProcess: Process | null;
-    curForm: Form | null;
+    curPatient: IPatientCore | null;
+    curProcess: IProcess | null;
+    curForm: IForm | null;
     isNewProcess: boolean
 }
 
@@ -24,20 +24,20 @@ const patientManagerSlice = createSlice({
     initialState,
     reducers: {
         
-        setCurPatient(state, action: PayloadAction<PatientCore>) {
+        setCurPatient(state, action: PayloadAction<IPatientCore>) {
                 state.curProcess = null;
                 state.curPatient = action.payload;
         },
 
-        setCurProcess(state, action: PayloadAction<{process: Process, origin?: string}>) {
+        setCurProcess(state, action: PayloadAction<{process: IProcess, origin?: string}>) {
             state.curProcess = action.payload.process;
         },
 
-        setCurForm(state, action: PayloadAction<Form | null>) {
+        setCurForm(state, action: PayloadAction<IForm | null>) {
             state.curForm = action.payload;
         },
 
-        setFormField(state, action: PayloadAction<FormField>) {
+        setFormField(state, action: PayloadAction<IFormField>) {
             const newList = state.curForm?.form_fields?.map(obj => 
                 obj.field_id == action.payload.field_id ? action.payload : obj
             )

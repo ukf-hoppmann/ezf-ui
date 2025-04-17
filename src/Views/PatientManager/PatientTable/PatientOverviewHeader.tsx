@@ -3,7 +3,6 @@ import { Box, Button, Grid2, Modal, Paper, Stack } from "@mui/material";
 import { useState } from "react";
 import CurrentPatient from "../GeneralComponents/CurrentPatientField";
 import PatientCoreDataView from "../PatientCoreDataView/PatientCoreDataView";
-import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps";
 
 
 
@@ -73,13 +72,7 @@ interface INewPatientPopoerProps {
 }
 
 function NewPatientPopover(props: INewPatientPopoerProps) {
-
-    console.log(props.isOpen);
-    
-
     const positioning = {
-        // width: '50vh',
-        // height: '40vh',
         position: 'absolute',
         top: '50%',
         left: '50%',
@@ -87,6 +80,7 @@ function NewPatientPopover(props: INewPatientPopoerProps) {
     }
 
     return (
+        <>
         <Modal
             open={props.isOpen}
             onClose={() => props.setOpen(false)}
@@ -99,22 +93,23 @@ function NewPatientPopover(props: INewPatientPopoerProps) {
         </Modal>
 
 
-        // <Popover
-        // open={props.isOpen}
-        // onClose={() => props.setOpen(false)}
-        // transformOrigin={{vertical: 'center', horizontal: 'center'}}
-        // anchorPosition={{ top: window.innerHeight / 2, left: window.innerWidth / 2 }}
-        // anchorReference="anchorPosition"
+        {/* <Popover
+        open={props.isOpen}
+        onClose={() => props.setOpen(false)}
+        transformOrigin={{vertical: 'center', horizontal: 'center'}}
+        anchorPosition={{ top: window.innerHeight / 2, left: window.innerWidth / 2 }}
+        anchorReference="anchorPosition"
 
-        // // onClose={() => props.setAnchorEl(null)}
-        // // anchorEl={props.anchorEl}
-        // // anchorOrigin={null}
-        // >
-        //     <Paper sx={{width: '300px', height: '400px'}} >
+        // onClose={() => props.setAnchorEl(null)}
+        // anchorEl={props.anchorEl}
+        // anchorOrigin={null}
+        >
+            <Paper sx={{width: '300px', height: '400px'}} >
 
-        //     </Paper>
+            </Paper>
 
-        // </Popover>
+        </Popover> */}
+        </>
     )
 
     
