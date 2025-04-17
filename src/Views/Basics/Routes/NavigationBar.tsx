@@ -47,18 +47,18 @@ export default function NavigationBar() {
         navigate(newValue)
     };
 
-    const ColorSwitch = () => (
-    <Stack spacing={0.5} direction='row' sx={{alignItems: 'center'}}>
-        <LightMode sx={{ color: theme.palette.text.primary }}/>
-        {/* <Switch 
-            onChange={ () => {
-                setIsChecked(!isChecked) 
-            }}
-            checked={isChecked} 
-        /> */}
-        <DarkMode sx={{ color: theme.palette.text.primary }}/>
-    </Stack>
-    )
+    // const ColorSwitch = () => (
+    // <Stack spacing={0.5} direction='row' sx={{alignItems: 'center'}}>
+    //     <LightMode sx={{ color: theme.palette.text.primary }}/>
+    //     <Switch 
+    //         onChange={ () => {
+    //             setIsChecked(!isChecked) 
+    //         }}
+    //         checked={isChecked} 
+    //     />
+    //     <DarkMode sx={{ color: theme.palette.text.primary }}/>
+    // </Stack>
+    // )
 
     const routePaths = getRouteList().map(route => "/" + route.path);
     const selectedTab = routePaths.includes(location.pathname) ? location.pathname : "/" + routeInformations.patientTable.path;
@@ -66,7 +66,7 @@ export default function NavigationBar() {
     return (
         <Stack spacing={2} direction='row' >
             
-            <ColorSwitch />
+            {/* <ColorSwitch /> */}
             
             <Tabs
                 value={selectedTab}
