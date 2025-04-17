@@ -1,5 +1,5 @@
 import { Box, Button, Grid2, Paper, Stack } from "@mui/material"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
 import FlexibleTypeField from "../../Basics/General/FlexibleTypeFields"
@@ -10,7 +10,9 @@ let initialFieldList: IFormField[] = [
     {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
     {field_id: '3', field_name: 'PIZ', field_type: 'integer', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
-    {field_id: '5', field_name: 'Identifyer', field_type: 'list', field_value: '', },
+    {field_id: '5', field_name: 'Identifyer', field_type: 'fieldList', field_value: '', field_list_values: [
+        {field_id: '1', field_name: 'PIZ', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},        
+    ] },
     // {field_id: '5', field_name: '', field_type: '', field_value: '', }
 ]
 
@@ -18,6 +20,7 @@ let initialFieldList: IFormField[] = [
 export default function PatientCoreDataView() {
     const [errorEntryList, setErrorEntryList] = useState<string[]>([])
 
+    
 
     // useEffect(() => {
     //     console.log(errorEntryList);
@@ -56,7 +59,7 @@ function EntryFields(props: IEntryFields) {
 
     
     const [fieldList, setFieldList] = useState(initialFieldList)
-    const handleChange = (field: IFormField, newValue: string | boolean | number) => {
+    const handleChange = (field: IFormField, newValue: string | boolean | number | IFormField[]) => {
         const updatedFieldList = fieldList.map((f) =>
             f.field_id === field.field_id ? { ...f, field_value: newValue } : f
         );

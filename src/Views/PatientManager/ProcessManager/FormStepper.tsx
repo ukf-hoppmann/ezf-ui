@@ -85,6 +85,9 @@ export default function FormStepper() {
     const [fetchForm, {data: fetchedFormData}] = useLazyGetFormByIdQuery()
 
 
+    console.log(curPatient);
+    
+
 
     // if the process changes, set first formId
     React.useEffect(() => {
@@ -276,8 +279,9 @@ interface FormFieldsProps {
 
 
 function FormFields(props: FormFieldsProps) {
+    const [errorEntryList, setErrorEntryList] = React.useState<string[]>([])
     const dispatch = useAppDispatch()
-    const handleChange = (field: IFormField, newValue: string | boolean | number) => {
+    const handleChange = (field: IFormField, newValue: string | boolean | number | Date | IFormField[]) => {
         const newField = { ...field }
         newField.field_value = newValue
         dispatch(setFormField(newField))
@@ -286,7 +290,7 @@ function FormFields(props: FormFieldsProps) {
         <Grid2 container spacing={2}>
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
-                    <FlexibleTypeField field={curField} handleChange={handleChange} />
+                    <FlexibleTypeField field={curField} handleChange={handleChange} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/>
                 </Grid2>
             ))}
         </Grid2>

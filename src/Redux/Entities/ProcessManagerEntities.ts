@@ -22,9 +22,10 @@ export interface IFormField {
     field_id: string;
     field_name: string;
     field_type: string;
-    field_value: string | number | boolean | Date;
+    field_value: string | number | boolean | Date | IFormField[];
     field_mandatory?: boolean;
     field_order?: number;
     enum_values?: string[];
     field_regex_restriction?: RegExp;
+    field_list_values?: IFormField[]
 }
