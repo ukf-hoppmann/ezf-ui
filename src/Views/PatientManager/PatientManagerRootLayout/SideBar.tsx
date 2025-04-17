@@ -14,13 +14,13 @@ interface SideBarProps {
 interface ElementToRender {
     itemText: string,
     icon: React.ElementType,
-    routePath: string,
     component: React.ComponentType
 }
 
 function getElmentsToRender(): ElementToRender[] {
     const elementList: ElementToRender[] = [
-        { itemText: "ProcessManager", icon: AccountTreeIcon, routePath: "/ProcessManager", component: ProcessManagerMainView}
+        // { itemText: "Patient Info", icon: Person, component: PatientCoreDataView},
+        { itemText: "Process Manager", icon: AccountTreeIcon, component: ProcessManagerMainView},
     ];
     return elementList;
 }

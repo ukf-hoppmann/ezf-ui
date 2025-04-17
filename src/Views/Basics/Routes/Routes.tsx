@@ -5,9 +5,9 @@ import {
   Route,
 } from 'react-router';
 import RootLayout from '../RootLayout/RootLayout';
-import { PatientTable } from '../../PatientManager/PatientTable/PatientTable';
 import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
 import { JSX } from '@emotion/react/jsx-runtime';
+import PatientOverviewMainView from '../../PatientManager/PatientTable/PatientOverviewMainView';
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
@@ -48,7 +48,7 @@ export function getRouteList() {
 
 
 export const routeInformations = {
-  patientTable: {name: "Overview", path: "Overview", class: PatientTable, isNavLink: true},
+  patientTable: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
   singlePatient: {name: "Patient Detail", path: "PatientDetail", class: PatientManagerRootLayout, isNavLink: true},
   // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
 } 
