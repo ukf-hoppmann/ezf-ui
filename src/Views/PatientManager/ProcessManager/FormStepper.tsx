@@ -94,8 +94,8 @@ export default function FormStepper() {
 
 
     const handleFormChange = (newFormId: string) => {
-        console.log("Changing form")
-        console.log(newFormId);
+        // console.log("Changing form")
+        // console.log(newFormId);
         
         if (curProcess?.process_value_id) {
             fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
@@ -108,8 +108,8 @@ export default function FormStepper() {
 
 
     React.useEffect(() => {
-        console.log("New form fetched")
-        console.log(fetchedFormData)
+        // console.log("New form fetched")
+        // console.log(fetchedFormData)
         // if (fetchedFormData != null) {
             dispatch(setCurForm(fetchedFormData ?? null))
         // }
@@ -197,8 +197,8 @@ function StepperButtons(props: StepperButtonsProps) {
     const handleSave = () => {
         // persists the current form
         if (curPatient != null && curProcess != null && curForm != null) {
-            console.log(curProcess)
-            console.log("Posting form values is commented out.")
+            // console.log(curProcess)
+            // console.log("Posting form values is commented out.")
             postFormValues({
                 processValueId: curProcess.process_value_id ?? null,
                 patientId: curPatient.id,
@@ -391,18 +391,14 @@ function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "enum": {
-            const [value, setValue] = React.useState<string>(String(field.field_value ?? ""))
             return (
                     <FormControl sx={presetSx}>
                         <InputLabel >{field.field_type}</InputLabel>
                         <Select
                             // label={field.field_name}
                             label={field.field_type}
-                            value={value ?? ""}
-                            onChange={(e) => {
-                                setValue(e.target.value as string)
-                                handleChange(field, e.target.value)
-                            }}
+                            value={String(field.field_value ?? "")}
+                            onChange={(e) => handleChange(field, e.target.value)}
                         >
                             {field.enum_values?.map((element) => (
                                 <MenuItem key={element} value={element}>{element}</MenuItem>
