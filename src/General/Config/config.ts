@@ -1,4 +1,26 @@
-import path from "path";
+
+/**
+ * Represents the configuration settings for the application.
+ * 
+ * @typedef AppConfig
+ * @property {string} apiBaseUrl - The base URL for the API. Defaults to "http://localhost" if not provided.
+ * @property {number} apiPort - The port number for the API. Defaults to 8080 if not provided.
+ * @property {string} logLevel - The logging level for the application. Defaults to "info" if not provided.
+ * @property {boolean} debug - Indicates whether debug mode is enabled. Derived from the environment variable `VITE_DEBUG`.
+ * @property {string} env - The current environment of the application (e.g., "development", "production"). Defaults to "development" if not provided.
+ */
+
+/**
+ * Retrieves the application configuration settings.
+ * 
+ * @function getConfig
+ * @param {string} origin - The origin from which the configuration is being requested.
+ * @returns {AppConfig} The application configuration object.
+ * 
+ * @remarks
+ * This function logs the origin and the configuration settings to the console for debugging purposes.
+ */
+
 
 type AppConfig = {
     apiBaseUrl: string;
@@ -6,38 +28,16 @@ type AppConfig = {
     logLevel: string;
     debug: boolean;
     env: string;
-  };
-  
-let appConfig: AppConfig = {
-    apiBaseUrl: "http://127.0.0.1",
-    apiPort: 8000,
-    logLevel: "info",
-    debug: true,
-    env: "development"
-  };
-  
+};
 
-export async function loadConfig(): Promise<void> {
-    try {
-        if (typeof window === 'undefined' ) {
-            const { promises: fs } = await import("fs"); 
-            const jsonPath = path.resolve(process.cwd(), "config.json");
-            const file = await fs.readFile(jsonPath, "utf-8");
-            const json = JSON.parse(file);
-            appConfig = { ...appConfig, ...json };
-        } else {
-            const response = await fetch("/config.json");
-            const json = await response.json();
-            appConfig = { ...appConfig, ...json };
-        }
-    } catch (e) {
-        console.error("Failed to load config.json from root directory:", e);
-    }
-}
-
-
+const appConfig: AppConfig = {
+    apiBaseUrl: import.meta.env.VITE_API_BASE_URL || "http://localhost",
+    apiPort: parseInt(import.meta.env.VITE_API_PORT || "8080", 10),
+    logLevel: import.meta.env.VITE_LOG_LEVEL || "info",
+    debug: import.meta.env.VITE_DEBUG === "true",
+    env: import.meta.env.VITE_ENV || "development",
+};
 
 export default function getConfig(): AppConfig {
     return appConfig;
 }
-

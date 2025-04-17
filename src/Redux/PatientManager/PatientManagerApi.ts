@@ -17,6 +17,9 @@ export const patientManagerApi = createApi({
         'Process',
         'Form',
     ],
+
+    refetchOnMountOrArgChange: true,
+
     endpoints: (builder) => ({
         
         //////////////////////////////////
@@ -39,6 +42,7 @@ export const patientManagerApi = createApi({
             query: () => ({
                 url: ApiUrls.getTemplateProcessList,
             }),
+            providesTags: ['ProcessList'],
         }),
 
 
@@ -46,12 +50,14 @@ export const patientManagerApi = createApi({
             query: (processId) => ({
                 url: ApiUrls.getTemplateProcess + "/" + processId,
             }),
+            providesTags: ['Process'],
         }),
 
         getTemplateForm: builder.query<Form, {processId: string, formId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getTemplateForm + "/" + args.processId + "/" + args.formId,
             }),
+            providesTags: ['Form'],
         }),
 
 
@@ -61,22 +67,40 @@ export const patientManagerApi = createApi({
             query: (patientId) => ({
                 url: ApiUrls.getProcessListByPatientId + "/" + patientId,
             }),
-            providesTags: ['Process'],
+            providesTags: ['ProcessList'],
         }),
 
-        getProcessByPatientId: builder.query<Process, {patientId: string, processId: string}> ({
+        getProcessByProcessValueId: builder.query<Process, {processValueId: string}> ({
             query: (args) => ({
-                url: ApiUrls.getProcessByProcessId + "/" + args.patientId + "/" + args.processId
-            })
-        }),
-
-        getFormByPatientid: builder.query<Form, {patientId: string, processId: string, formId: string}> ({
-            query: (args) => ({
-                url: ApiUrls.getFormByPatientId + "/" + args.patientId + "/" + args.processId + "/" + args.formId
+                url: ApiUrls.getProcessByProcessValueId + "/" + args.processValueId + "/"
             }),
             providesTags: ['Process'],
         }),
 
+        getFormByPatientid: builder.query<Form, {processValueId: string, formId: string}> ({
+            query: (args) => ({
+                url: ApiUrls.getFormByProcessValueId + "/" + args.processValueId + "/" + args.formId
+            }),
+            providesTags: ['Form'],
+        }),
+
+
+
+
+        // combined
+        getProcessById: builder.query<Process, {fetchId: string, isTemplate: boolean}> ({
+            query: (args) => ({
+                url: ApiUrls.getProcessById + "/" + args.isTemplate + "/" + args.fetchId 
+            }),
+            providesTags: ['Process'],
+        }),
+
+        getFormById: builder.query<Form, {isTemplate: boolean, fetchId: string, formId: string}> ({
+            query: (args) => ({
+                url: ApiUrls.getFormById + "/" + args.isTemplate + "/" + args.fetchId + "/" + args.formId
+            }),
+            providesTags: ['Form'],
+        }),
 
 
 
@@ -88,7 +112,7 @@ export const patientManagerApi = createApi({
                 method: 'POST',
                 body: args.form
             }),
-            invalidatesTags: ['Process'],
+            invalidatesTags: ['ProcessList', 'Process', 'Form'],
         })
         
     }),
@@ -109,7 +133,12 @@ export const {
 
     // patient based
     useGetProcessListByPatientIdQuery,
+    useLazyGetProcessByProcessValueIdQuery,
     useLazyGetFormByPatientidQuery,
+
+    //combined
+    useLazyGetProcessByIdQuery,
+    useLazyGetFormByIdQuery,
 
     // persisting data
     usePostProcessFormValuesMutation,

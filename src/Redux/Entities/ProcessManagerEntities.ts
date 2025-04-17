@@ -7,6 +7,7 @@ export interface Process {
     process_id: string;
     process_name: string;
     process_value_id?: string
+    created_at: Date;
     forms?: Form[];
 }
 

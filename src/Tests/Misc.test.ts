@@ -1,15 +1,7 @@
-import  getConfig, { loadConfig } from "../General/Config/config";
-
-
-beforeAll(async () => {
-    await loadConfig();
-
-});
 test("misc", () => {
 
-    const config = getConfig()
 
-    console.log(config);
+    console.log("BLUTTEFFD");
     
 
 
