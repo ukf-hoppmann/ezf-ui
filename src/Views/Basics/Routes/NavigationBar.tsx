@@ -27,12 +27,11 @@
  */
 
 
-import { Stack, Switch, Tab, Tabs, useTheme } from "@mui/material";
-import { useLocation, useNavigate } from "react-router";
+import { Stack, Tab, Tabs, useTheme } from "@mui/material";
 import React from "react";
-import { DarkMode, LightMode } from "@mui/icons-material";
-import { getRouteList, routeInformations } from "./Routes";
+import { useLocation, useNavigate } from "react-router";
 import { builderChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
+import { getRouteList, routeInformations } from "./Routes";
 
 
 

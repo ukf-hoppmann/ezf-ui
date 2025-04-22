@@ -59,10 +59,12 @@ export function PatientTable() {
     { headerName: 'Sex', field: 'sex', filter: true },
   ]);
 
+
+
+  
   return (
     <Box 
       sx={{ height: '100vh', width: '100%' }}
-      justifyContent='center'
       data-ag-theme-mode={colorTheme}
     >
         <AgGridReact

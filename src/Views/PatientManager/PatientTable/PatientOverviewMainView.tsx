@@ -1,22 +1,14 @@
-import { Box, Grid2, Stack } from "@mui/material";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../Redux/ReduxStore";
-import PatientCoreDataView from "../PatientCoreDataView/PatientCoreDataView";
+import { Grid2, Stack } from "@mui/material";
+import { ReactNode, useState } from "react";
 import PatientOverviewHeader from "./PatientOverviewHeader";
 import { PatientTable } from "./PatientTable";
-import { ReactNode, useState } from "react";
 
 
 
 
 export default function PatientOverviewMainView () {
 
-    // const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
-
     const [rightSideView, setRightSideView] = useState<ReactNode | null>(null)
-
-
-
 
     return (
         <Stack
@@ -26,37 +18,15 @@ export default function PatientOverviewMainView () {
 
             <PatientOverviewHeader setRightSideView={setRightSideView}/>
 
-            <Grid2 container spacing={2}>
+            <Grid2 container spacing={2} sx={{height: '100%'}}>
                 
                 {rightSideView
                 ? <LeftSideTable sideElement={rightSideView}/>
                 : <CenterTable />
-                
                 }
-
-
-
-                {/* <Grid2 size={3}/>
-                <Grid2 size={5}>
-                    <PatientTable />
-                </Grid2>
-                <Grid2 size={3}/>
-
-                {rightSideView} */}
-
-                {/* {curPatient ? 
-                    <Grid2 size={7}>
-                        <PatientCoreDataView />
-                    </Grid2>
-                    :
-                    null
-                } */}
-
             </Grid2>
         </Stack>
     )
-
-
 }
 
 
@@ -68,7 +38,7 @@ interface ILeftSideTableProps {
 function LeftSideTable(props: ILeftSideTableProps) {
     return (
         <>
-            <Grid2 size={5}>
+            <Grid2 size={5} sx={{height: '100%'}}>
                 <PatientTable />
             </Grid2>
             <Grid2>
@@ -83,7 +53,7 @@ function CenterTable() {
     return (
         <>
             <Grid2 size={3}/>
-            <Grid2 size={5}>
+            <Grid2 size={5} sx={{height: '100%'}}>
                 <PatientTable />
             </Grid2>
             <Grid2 size={3}/>

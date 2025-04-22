@@ -18,15 +18,11 @@
  * @returns The primary layout structure of the application.
  */
 
+import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
 import { useRoutes } from 'react-router';
-import { Box, Stack, createTheme, CssBaseline, Theme, ThemeProvider, useColorScheme, useMediaQuery } from '@mui/material';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../../Redux/ReduxStore';
-import { useEffect, useState } from 'react';
-import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { theme } from '../../../Redux/Styling/Theme';
 import NavigationBar from '../Routes/NavigationBar';
 import { getRouteList } from '../Routes/Routes';
-import {theme} from '../../../Redux/Styling/Theme';
 
 export default function RootLayout() {
 
