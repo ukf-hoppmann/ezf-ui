@@ -25,7 +25,7 @@ import {
   ColDef,
   ModuleRegistry,
 } from 'ag-grid-community';
-import { Box, useTheme } from '@mui/material';
+import { Box, useColorScheme, useTheme } from '@mui/material';
 import { useNavigate } from 'react-router';
 import { useSelector } from 'react-redux';
 import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
@@ -44,6 +44,7 @@ export function PatientTable() {
   const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
+  const { mode, setMode } = useColorScheme();
 
   const [colDefs] = useState<ColDef<PatientCore, any>[]>([
     // { headerName: '', cellRenderer: createProcessTrackerButton(), width: 100 },
@@ -63,7 +64,7 @@ export function PatientTable() {
     <Box sx={{ height: '100vh' }}>
       <Box
         sx={{ height: '100%', width: '100%' }}
-        data-ag-theme-mode={colorTheme}
+        data-ag-theme-mode={mode}
       >
         <AgGridReact
           gridOptions={{

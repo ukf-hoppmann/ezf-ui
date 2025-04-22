@@ -19,11 +19,7 @@
  */
 
 import { useRoutes } from 'react-router';
-import { Box, Stack, createTheme, CssBaseline, Theme, ThemeProvider, useColorScheme, useMediaQuery } from '@mui/material';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../../Redux/ReduxStore';
-import { useEffect, useState } from 'react';
-import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { Box, Stack, CssBaseline, ThemeProvider} from '@mui/material';
 import NavigationBar from '../Routes/NavigationBar';
 import { getRouteList } from '../Routes/Routes';
 import {theme} from '../../../Redux/Styling/Theme';
@@ -36,7 +32,7 @@ export default function RootLayout() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Stack
-        sx={{width: '100%', height: '100%'}}
+        sx={{width: '100%', height: '100vh'}}
       >
         <NavigationBar />
 

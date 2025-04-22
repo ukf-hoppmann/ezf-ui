@@ -27,7 +27,7 @@
  */
 
 
-import { Stack, Switch, Tab, Tabs, useTheme } from "@mui/material";
+import { Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery, useTheme } from "@mui/material";
 import { useLocation, useNavigate } from "react-router";
 import React from "react";
 import { DarkMode, LightMode } from "@mui/icons-material";
@@ -40,34 +40,35 @@ export default function NavigationBar() {
     const navigate = useNavigate()
     const location = useLocation()
     const theme = useTheme()
-    // const [isChecked, setIsChecked] = React.useState(theme.palette.mode === "dark" ? true : false);
+    const { mode, setMode } = useColorScheme();
+    const [isChecked, setIsChecked] = React.useState(useMediaQuery('(prefers-color-scheme: dark)') ? true : false);
 
 
     const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
         navigate(newValue)
     };
 
-    // const ColorSwitch = () => (
-    // <Stack spacing={0.5} direction='row' sx={{alignItems: 'center'}}>
-    //     <LightMode sx={{ color: theme.palette.text.primary }}/>
-    //     <Switch 
-    //         onChange={ () => {
-    //             setIsChecked(!isChecked) 
-    //         }}
-    //         checked={isChecked} 
-    //     />
-    //     <DarkMode sx={{ color: theme.palette.text.primary }}/>
-    // </Stack>
-    // )
+
+    const ColorSwitch = () => (
+        <Stack spacing={0.5} direction='row' sx={{ alignItems: 'center' }}>
+            <LightMode />
+            <Switch
+                checked={isChecked}
+                onChange={() => {
+                    setIsChecked(!isChecked)
+                    isChecked ? setMode("light") : setMode("dark")
+                }}
+            />
+            <DarkMode />
+        </Stack>
+    )
 
     const routePaths = getRouteList().map(route => "/" + route.path);
     const selectedTab = routePaths.includes(location.pathname) ? location.pathname : "/" + routeInformations.patientTable.path;
 
     return (
         <Stack spacing={2} direction='row' >
-            
-            {/* <ColorSwitch /> */}
-            
+            <ColorSwitch />
             <Tabs
                 value={selectedTab}
                 variant="scrollable"
@@ -90,4 +91,4 @@ export default function NavigationBar() {
             </Tabs>
         </Stack>
     )
-  }
+}
