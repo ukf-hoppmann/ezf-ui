@@ -1,13 +1,16 @@
 import { PersonAdd } from "@mui/icons-material";
-import { Box, Button, Grid2, Modal, Paper, Stack } from "@mui/material";
-import { useState } from "react";
+import { Button, Grid2, Paper, Stack } from "@mui/material";
+import { ReactNode } from "react";
 import CurrentPatient from "../GeneralComponents/CurrentPatientField";
 import PatientCoreDataView from "../PatientCoreDataView/PatientCoreDataView";
 
 
 
 
-export default function PatientOverviewHeader() {
+interface IPatientOverViewHeaderProps {
+    setRightSideView: (SideView: ReactNode) => void
+}
+export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
 
 
 
@@ -15,7 +18,7 @@ export default function PatientOverviewHeader() {
         <Paper>
             <Grid2 container spacing={1}>
                 <Grid2>
-                    <NewPatientButton />
+                    <NewPatientButton setRightSideView={props.setRightSideView}/>
                 </Grid2>
 
                 <Grid2 size={2} >
@@ -33,85 +36,21 @@ export default function PatientOverviewHeader() {
 
 
 
+interface INewPatientProps {
+    setRightSideView: (SideView: ReactNode) => void
+}
 
-function NewPatientButton() {
-    //   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-    //   const isOpen = Boolean(anchorEl);
-      const [isOpen, setOpen] = useState<boolean>(false)
-    
+function NewPatientButton(props: INewPatientProps) {
     return (
-        <>
-            <Button 
-                variant="outlined"
-                startIcon={<PersonAdd />}
-                sx={{m: 1}}
-                onClick={(e) => setOpen(true)}
-            >
-                New Patient
-            </Button>
-
-            <NewPatientPopover 
-                // anchorEl={anchorEl}
-                // setAnchorEl={setAnchorEl}
-                isOpen={isOpen}
-                setOpen={setOpen}
-            />
-        </>
+        <Button 
+            variant="outlined"
+            startIcon={<PersonAdd />}
+            sx={{m: 1}}
+            onClick={() => props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView}/>)}
+        >
+            New Patient
+        </Button>
     )
 }
 
 
-
-
-
-interface INewPatientPopoerProps {
-    isOpen: boolean,
-    setOpen: (event: boolean) => void
-    // setAnchorEl: (event: HTMLButtonElement | null) => void
-    // anchorEl: HTMLButtonElement | null
-}
-
-function NewPatientPopover(props: INewPatientPopoerProps) {
-    const positioning = {
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-    }
-
-    return (
-        <>
-        <Modal
-            open={props.isOpen}
-            onClose={() => props.setOpen(false)}
-            
-        >
-            <Box sx={positioning} >
-                <PatientCoreDataView />
-            </Box>
-
-        </Modal>
-
-
-        {/* <Popover
-        open={props.isOpen}
-        onClose={() => props.setOpen(false)}
-        transformOrigin={{vertical: 'center', horizontal: 'center'}}
-        anchorPosition={{ top: window.innerHeight / 2, left: window.innerWidth / 2 }}
-        anchorReference="anchorPosition"
-
-        // onClose={() => props.setAnchorEl(null)}
-        // anchorEl={props.anchorEl}
-        // anchorOrigin={null}
-        >
-            <Paper sx={{width: '300px', height: '400px'}} >
-
-            </Paper>
-
-        </Popover> */}
-        </>
-    )
-
-    
-
-}
