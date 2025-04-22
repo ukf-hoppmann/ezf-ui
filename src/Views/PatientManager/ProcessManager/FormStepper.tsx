@@ -85,10 +85,6 @@ export default function FormStepper() {
     const [fetchForm, {data: fetchedFormData}] = useLazyGetFormByIdQuery()
 
 
-    console.log(curPatient);
-    
-
-
     // if the process changes, set first formId
     React.useEffect(() => {
         if (curProcess && curProcess.forms && curProcess.forms.length > 0) {
@@ -98,25 +94,16 @@ export default function FormStepper() {
 
 
     const handleFormChange = (newFormId: string) => {
-        // console.log("Changing form")
-        // console.log(newFormId);
-        
         if (curProcess?.process_value_id) {
             fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
-            // fetchPatientForm({processValueId: curProcess.process_value_id, formId: newFormId})
         } else if (curProcess) {
             fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
-            // fetchTemplateForm({processId: curProcess?.process_id, formId: newFormId})
         }
     }
 
 
     React.useEffect(() => {
-        // console.log("New form fetched")
-        // console.log(fetchedFormData)
-        // if (fetchedFormData != null) {
-            dispatch(setCurForm(fetchedFormData ?? null))
-        // }
+        dispatch(setCurForm(fetchedFormData ?? null))
     }, [fetchedFormData])
 
 
@@ -128,7 +115,6 @@ export default function FormStepper() {
                     curForm={curForm}
                     curProcess={curProcess}
                     handleFormChange={handleFormChange}
-                    // setCurFormId={setCurFormId}
                 />
                 <Divider sx={{ my: 3, width: "100%" }} />
 
@@ -201,8 +187,6 @@ function StepperButtons(props: StepperButtonsProps) {
     const handleSave = () => {
         // persists the current form
         if (curPatient != null && curProcess != null && curForm != null) {
-            // console.log(curProcess)
-            // console.log("Posting form values is commented out.")
             postFormValues({
                 processValueId: curProcess.process_value_id ?? null,
                 patientId: curPatient.id,
@@ -281,154 +265,18 @@ interface FormFieldsProps {
 function FormFields(props: FormFieldsProps) {
     const [errorEntryList, setErrorEntryList] = React.useState<string[]>([])
     const dispatch = useAppDispatch()
-    const handleChange = (field: IFormField, newValue: string | boolean | number | Date | IFormField[]) => {
-        const newField = { ...field }
-        newField.field_value = newValue
+    const persistField = (newField: IFormField, ) => {
         dispatch(setFormField(newField))
     }
+
+
     return (
         <Grid2 container spacing={2}>
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
-                    <FlexibleTypeField field={curField} handleChange={handleChange} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/>
+                    <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/>
                 </Grid2>
             ))}
         </Grid2>
     )
 }
-
-
-// interface FlexibleTypeFieldProps {
-//     field: FormField
-//     handleChange: (field: FormField, newValue: string | boolean | number) => void
-// }
-
-// function FlexibleTypeField(props: FlexibleTypeFieldProps) {
-
-//     const { field, handleChange } = props
-//     const presetSx = {
-//         width: "100%",
-//     }
-    
-
-
-//     switch (field.field_type) {
-//         case "datetime": {
-//             return (
-//                 <TextField
-//                     type="datetime-local"
-//                     // label={field.field_name}
-//                     label={field.field_type}
-//                     sx={presetSx}
-//                     value={field.field_value ?? ""}
-//                     onChange={(e) => {
-//                         handleChange(field, e.target.value)
-//                     }}
-//                     slotProps={slotPropsBuilder([builderChoices.shrinkLable])} 
-//                     />
-//             )
-//         }
-//         case "date": {
-//             return (
-//                     <TextField
-//                         type="date"
-//                         // label={field.field_name}
-//                         label={field.field_type}
-//                         sx={presetSx}
-//                         value={field.field_value ?? ""}
-//                         onChange={(e) => {
-//                             handleChange(field, e.target.value)
-//                         }}
-//                         slotProps={{
-//                             inputLabel: {
-//                                 shrink: true,
-//                             },
-//                         }}>
-
-//                     </TextField>
-//             )
-//         }
-//         case "bool": {
-//             return (
-//                     <FormControlLabel
-//                         control={<Switch
-//                             checked={field.field_value === true}
-//                             sx={presetSx}
-//                             onChange={(event) => {
-//                                 handleChange(field, event.target.checked)
-//                             }}
-//                         />}
-//                         label={field.field_type}
-//                     />
-//             )
-
-//         }
-//         case "integer": {
-//             return (
-//                     <TextField
-//                         type="number"
-//                         // label={field.field_name}
-//                         label={field.field_type}
-//                         value={field.field_value ?? ""}
-//                         sx={presetSx}
-//                         onChange={(e) => {
-//                             let parsVal = parseInt(e.target.value)
-//                             if (!isNaN(parsVal)) {
-//                                 handleChange(field, parsVal)
-//                             }
-//                         }}
-//                     />
-//             )
-//         }
-//         case "float": {
-//             return (
-//                     <TextField
-//                         type="number"
-//                         // label={field.field_name}
-//                         label={field.field_type}
-//                         value={field.field_value ?? ""}
-//                         sx={presetSx}
-//                         onChange={(e) => {
-//                             let parsVal = parseFloat(e.target.value)
-//                             if (!isNaN(parsVal)) {
-//                                 handleChange(field, parsVal)
-//                             }
-//                         }}
-//                     />
-//             )
-//         }
-//         case "enum": {
-//             return (
-//                     <FormControl sx={presetSx}>
-//                         <InputLabel >{field.field_type}</InputLabel>
-//                         <Select
-//                             // label={field.field_name}
-//                             label={field.field_type}
-//                             value={String(field.field_value ?? "")}
-//                             onChange={(e) => handleChange(field, e.target.value)}
-//                         >
-//                             {field.enum_values?.map((element) => (
-//                                 <MenuItem key={element} value={element}>{element}</MenuItem>
-//                             ))}
-//                         </Select>
-//                     </FormControl>
-//             )
-//         }
-//         case "str":
-//             return (
-//                 <TextField
-//                     // label={field.field_name}
-//                     label={field.field_type}
-//                     sx={presetSx}
-//                     value={field.field_value ?? ""}
-//                     onChange={(e) => handleChange(field, e.target.value)}
-//                 >
-
-//                 </TextField>
-//             )
-//         default:
-//             return (
-//                 <h3>The field {field.field_type} could not be mapped.</h3>
-//             )
-//     }
-// }

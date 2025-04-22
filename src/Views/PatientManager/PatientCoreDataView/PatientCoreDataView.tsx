@@ -10,8 +10,8 @@ let initialFieldList: IFormField[] = [
     {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
     {field_id: '3', field_name: 'PIZ', field_type: 'integer', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
-    {field_id: '5', field_name: 'Identifyer', field_type: 'fieldList', field_value: '', field_list_values: [
-        {field_id: '1', field_name: 'PIZ', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},        
+    {field_id: '5', field_name: 'Identifyer', field_type: 'fieldList', field_value: '', add_new_field_button: true, field_list_values: [
+        {field_id: '1', field_name: 'MTBID', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     ] },
     // {field_id: '5', field_name: '', field_type: '', field_value: '', }
 ]
@@ -55,13 +55,21 @@ interface IEntryFields {
 
 function EntryFields(props: IEntryFields) {
 
-    
-
-    
     const [fieldList, setFieldList] = useState(initialFieldList)
+
     const handleChange = (field: IFormField, newValue: string | boolean | number | IFormField[]) => {
+
+        
         const updatedFieldList = fieldList.map((f) =>
             f.field_id === field.field_id ? { ...f, field_value: newValue } : f
+        );
+        setFieldList(updatedFieldList);
+    }
+
+
+    const persistField =  (newField: IFormField) => {
+        const updatedFieldList = fieldList.map((origField) =>
+            origField.field_id === newField.field_id ? newField : origField
         );
         setFieldList(updatedFieldList);
     }
@@ -77,7 +85,8 @@ function EntryFields(props: IEntryFields) {
                     <Grid2 size= {6} sx={{p:1}} key={element.field_id}>
                         <FlexibleTypeField
                             field={element}
-                            handleChange={handleChange}
+                            // handleChange={handleChange}
+                            persistField={persistField}
                             errorEntryList={props.errorEntryList}
                             setErrorEntryList={props.setErrorEntryList}
                         />

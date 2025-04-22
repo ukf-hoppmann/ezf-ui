@@ -27,5 +27,6 @@ export interface IFormField {
     field_order?: number;
     enum_values?: string[];
     field_regex_restriction?: RegExp;
-    field_list_values?: IFormField[]
+    field_list_values?: IFormField[];
+    add_new_field_button?: boolean;
 }
