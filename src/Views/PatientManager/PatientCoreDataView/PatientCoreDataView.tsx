@@ -1,17 +1,19 @@
 import { Box, Button, Grid2, Paper, Stack } from "@mui/material"
 import { ReactNode, useState } from "react"
+import { patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
 import FlexibleTypeField from "../../Basics/General/FlexibleTypeFields"
+import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 
 
 let initialFieldList: IFormField[] = [
     {field_id: '1', field_name: 'First Name', field_type: 'str', field_value: '', field_mandatory: true},
     {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
-    {field_id: '3', field_name: 'PIZ', field_type: 'integer', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
+    // {field_id: '3', field_name: 'PIZ', field_type: 'integer', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
-    {field_id: '5', field_name: 'Identifyer', field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
-        {field_id: '1', field_name: 'MTBID', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
+    {field_id: '5', field_name: 'Identifier', field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
+        {field_id: '1', field_name: 'PIZ', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     ] },
     // {field_id: '5', field_name: '', field_type: '', field_value: '', }
 ]
@@ -22,6 +24,7 @@ interface IPatientCoreDataViewProps {
 
 export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [errorEntryList, setErrorEntryList] = useState<string[]>([])
+    const [fieldList, setFieldList] = useState(initialFieldList)
 
     return(
         <Paper 
@@ -33,8 +36,10 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
                 <EntryFields 
                     errorEntryList={errorEntryList}
                     setErrorEntryList={setErrorEntryList}
+                    fieldList={fieldList}
+                    setFieldList={setFieldList}
                 />
-                <NewPatientButtons setView={props.setView} />
+                <NewPatientButtons setView={props.setView} fieldList={fieldList}/>
             </Stack>
 
 
@@ -47,27 +52,29 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
 interface IEntryFields {
     errorEntryList: string[];
     setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
+    fieldList: IFormField[];
+    setFieldList: React.Dispatch<React.SetStateAction<IFormField[]>>;
 }
 
 function EntryFields(props: IEntryFields) {
 
-    const [fieldList, setFieldList] = useState(initialFieldList)
+    
 
     const persistField =  (newField: IFormField) => {
-        const updatedFieldList = fieldList.map((origField) =>
+        const updatedFieldList = props.fieldList.map((origField) =>
             origField.field_id === newField.field_id ? newField : origField
         );
-        setFieldList(updatedFieldList);
+        props.setFieldList(updatedFieldList);
     }
     
     
     return (
         <Grid2 container>
 
-            {fieldList.map((element) => {
+            {props.fieldList.map((element) => {
                 
                 return (
-                    <Grid2 size= {6} sx={{p:1}} key={element.field_id}>
+                    <Grid2 size= {12} sx={{p:1}} key={element.field_id}>
                         <FlexibleTypeField
                             field={element}
                             persistField={persistField}
@@ -90,9 +97,23 @@ function EntryFields(props: IEntryFields) {
 
 interface INewPatientButtonsProps {
     setView: (view: ReactNode) => void
+    fieldList: IFormField[]
 }
 
 function NewPatientButtons(props: INewPatientButtonsProps) {
+    const [openDialog, setOpenDialog] = useState(false)
+
+    const transformData = () => {
+        
+        // let errornousFields = props.fieldList.filter((field) => !validateField(field))
+        // console.log('errornousFields', errornousFields);
+        // setOpenDialog(errornousFields.length > 0)
+        // let transformedFields = props.fieldList.map((field) => patientFormToPatientCore(field))
+        
+        
+        let newPatientCore = props.fieldList.map((field) => patientFormToPatientCore(props.fieldList))
+    }
+
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
             <Button
@@ -109,11 +130,17 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             <Button
                 variant="outlined"
                 onClick={() => {
-                    props.setView(null)
+                    transformData()
+                    // props.setView(null)
                 }}
             >
                 Save
             </Button>
+            <WarnMessage
+                text={'Not all values set. Fill out the missing values'}
+                openDialog={openDialog}
+                setOpenDialog={setOpenDialog}
+            />
         </Box>
     )
 }

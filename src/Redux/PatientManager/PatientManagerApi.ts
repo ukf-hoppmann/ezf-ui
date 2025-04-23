@@ -29,7 +29,8 @@ export const patientManagerApi = createApi({
         getPatientList: builder.query<IPatientCore[], void> ({
             query: () => ({
                 url: ApiUrls.loadPatientList,
-            })
+            }),
+            providesTags: ['PatientList']
         }),
 
 
@@ -113,7 +114,18 @@ export const patientManagerApi = createApi({
                 body: args.form
             }),
             invalidatesTags: ['ProcessList', 'Process', 'Form'],
+        }),
+
+
+        postPatientData: builder.mutation<boolean, {patientData: IPatientCore}>({
+            query: (args) => ({
+                url: ApiUrls.persistProcessForm,
+                method: 'POST',
+                body: args.patientData
+            }),
+            invalidatesTags: ['PatientList']
         })
+
         
     }),
 });

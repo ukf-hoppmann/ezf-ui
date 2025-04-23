@@ -1,6 +1,6 @@
 import { AddCircleOutline } from "@mui/icons-material"
 import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { builderChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
 import { v4 as uuidv4 } from "uuid"
@@ -31,6 +31,10 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     switch (field.field_type) {
         case "datetime": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(validateField(field))
+            }, [field.field_value])
             return (
                 <TextField
                     type="datetime-local"
@@ -38,6 +42,8 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     label={field.field_type}
                     sx={presetSx}
                     value={field.field_value ?? ""}
+                    required={field.field_mandatory}
+                    error={!validField}
                     onChange={(e) => {
                         updateFieldValue(field, e.target.value)
                     }}
@@ -46,6 +52,10 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "date": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(validateField(field))
+            }, [field.field_value])
             return (
                     <TextField
                         type="date"
@@ -53,6 +63,8 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         label={field.field_type}
                         sx={presetSx}
                         value={field.field_value ?? ""}
+                        required={field.field_mandatory}
+                        error={!validField}
                         onChange={(e) => {
                             updateFieldValue(field, e.target.value)
                         }}
@@ -80,25 +92,22 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
         }
         case "integer": {
-            const [fieldError, setFieldError] = useState(false)
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(validateField(field))
+            }, [field.field_value])
+
             return (
                     <TextField
                         type="number"
                         label={field.field_type}
                         value={field.field_value ?? ""}
                         sx={presetSx}
-                        error={fieldError}
+                        error={!validField}
                         required={field.field_mandatory}
                         onChange={(e) => {
                             let parsVal = parseInt(e.target.value)
                             if (!isNaN(parsVal)) {
-                                validateField({
-                                    field: field,
-                                    value: e.target.value,
-                                    setFieldError: setFieldError,
-                                    errorEntryList: errorEntryList,
-                                    setErrorEntryList: setErrorEntryList
-                                })
                                 updateFieldValue(field, e.target.value)
                             }
                         }}
@@ -106,7 +115,10 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "float": {
-            const [fieldError, setFieldError] = useState(false)
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(validateField(field))
+            }, [field.field_value])
             return (
                     <TextField
                         type="number"
@@ -114,25 +126,22 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         label={field.field_type}
                         value={field.field_value ?? ""}
                         sx={presetSx}
-                        error={fieldError}
+                        required={field.field_mandatory}
+                        error={!validField}
                         onChange={(e) => {
                             let parsVal = parseFloat(e.target.value)
                             if (!isNaN(parsVal)) {
-                                // handleChange(field, parsVal)
                                 updateFieldValue(field, e.target.value)
-                                validateField({
-                                    field: field,
-                                    value: e.target.value,
-                                    setFieldError: setFieldError,
-                                    errorEntryList: errorEntryList,
-                                    setErrorEntryList: setErrorEntryList
-                                })
                             }
                         }}
                     />
             )
         }
         case "enum": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(validateField(field))
+            }, [field.field_value])
             return (
                     <FormControl sx={presetSx}>
                         <InputLabel >{field.field_type}</InputLabel>
@@ -140,9 +149,10 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                             // label={field.field_name}
                             label={field.field_type}
                             value={String(field.field_value ?? "")}
+                            required={field.field_mandatory}
+                            error={!validField}
                             onChange={(e) => {
                                 updateFieldValue(field, e.target.value)
-                                // handleChange(field, e.target.value)
                             }}
                         >
                             {field.enum_values?.map((element) => (
@@ -153,24 +163,20 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "str": {
-            const [fieldError, setFieldError] = useState(false)
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(validateField(field))
+            }, [field.field_value])
             return (
                 <TextField
                     // label={field.field_name}
                     label={field.field_type}
                     sx={presetSx}
                     value={field.field_value ?? ""}
-                    error={fieldError}
+                    required={field.field_mandatory}
+                    error={!validField}
                     onChange={(e) => {
                         updateFieldValue(field, e.target.value)
-                        // handleChange(field, e.target.value)
-                        validateField({
-                            field: field,
-                            value: e.target.value,
-                            setFieldError: setFieldError,
-                            errorEntryList: errorEntryList,
-                            setErrorEntryList: setErrorEntryList
-                        })
                     }}
                 >
 
@@ -240,37 +246,20 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     }
 }
 
-
-interface IValidateFieldProps {
-    errorEntryList: string[]
-    setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>
-    field: IFormField, value: string, setFieldError: (b: boolean) => void
-
-}
-function validateField(props: IValidateFieldProps) {
-    let validRegex = true
-    // validate by regex
-    if ( props.field.field_regex_restriction && !props.value.match(props.field.field_regex_restriction)) {
-        validRegex = false
-    } else {
-        validRegex = true
+export function validateField(field: IFormField): boolean {
+    let isValid = true
+    // check for mandatory fields
+    if (field.field_mandatory && field.field_value === '') {
+        isValid = false
     }
-
-
-    // check for all validations
-    if (!validRegex) {
-        props.setFieldError(true)
-        if (!props.errorEntryList.includes(props.field.field_id)) {
-            props.setErrorEntryList([...props.errorEntryList, props.field.field_id]);
-        }
-    } else {
-        props.setFieldError(false)
-        if (props.errorEntryList.includes(props.field.field_id)) {
-            props.setErrorEntryList(props.errorEntryList.filter(id => id !== props.field.field_id));
-        }
+    // check for regex restrictions
+    if (field.field_regex_restriction && !field.field_regex_restriction.test(field.field_value as string)) {
+        isValid = false
     }
-
+    return isValid
 }
+
+
 
 
 

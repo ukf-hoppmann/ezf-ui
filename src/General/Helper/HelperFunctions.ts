@@ -1,6 +1,6 @@
-import { PatientCore } from "../../Redux/Entities/CorePatientEntities";
+import { IPatientCore } from "../../Redux/Entities/CorePatientEntities";
 
-export function extractPizFromPatientCore(param: PatientCore | undefined) {
+export function extractPizFromPatientCore(param: IPatientCore | undefined) {
     if (param == null) return undefined;
 
     const val = param.identifiers.map((element) => {
