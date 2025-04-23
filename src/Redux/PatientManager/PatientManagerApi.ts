@@ -71,19 +71,19 @@ export const patientManagerApi = createApi({
             providesTags: ['ProcessList'],
         }),
 
-        getProcessByProcessValueId: builder.query<IProcess, {processValueId: string}> ({
-            query: (args) => ({
-                url: ApiUrls.getProcessByProcessValueId + "/" + args.processValueId + "/"
-            }),
-            providesTags: ['Process'],
-        }),
+        // getProcessByProcessValueId: builder.query<IProcess, {processValueId: string}> ({
+        //     query: (args) => ({
+        //         url: ApiUrls.getProcessByProcessValueId + "/" + args.processValueId + "/"
+        //     }),
+        //     providesTags: ['Process'],
+        // }),
 
-        getFormByPatientid: builder.query<IForm, {processValueId: string, formId: string}> ({
-            query: (args) => ({
-                url: ApiUrls.getFormByProcessValueId + "/" + args.processValueId + "/" + args.formId
-            }),
-            providesTags: ['Form'],
-        }),
+        // getFormByPatientid: builder.query<IForm, {processValueId: string, formId: string}> ({
+        //     query: (args) => ({
+        //         url: ApiUrls.getFormByProcessValueId + "/" + args.processValueId + "/" + args.formId
+        //     }),
+        //     providesTags: ['Form'],
+        // }),
 
 
 
@@ -106,7 +106,6 @@ export const patientManagerApi = createApi({
 
 
         //// persist data
-
         postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm}>({
             query: (args) => ({
                 url: ApiUrls.persistProcessForm + "/" + args.processValueId + "/" + args.patientId + "/" + args.processId,
@@ -119,12 +118,14 @@ export const patientManagerApi = createApi({
 
         postPatientData: builder.mutation<boolean, {patientData: IPatientCore}>({
             query: (args) => ({
-                url: ApiUrls.persistProcessForm,
+                url: ApiUrls.persistPatient,
                 method: 'POST',
                 body: args.patientData
             }),
             invalidatesTags: ['PatientList']
-        })
+        }),
+
+
 
         
     }),
@@ -143,10 +144,10 @@ export const {
     useLazyGetTemplateProcessQuery,
     useLazyGetTemplateFormQuery,
 
-    // patient based
+    // // patient based
     useGetProcessListByPatientIdQuery,
-    useLazyGetProcessByProcessValueIdQuery,
-    useLazyGetFormByPatientidQuery,
+    // useLazyGetProcessByProcessValueIdQuery,
+    // useLazyGetFormByPatientidQuery,
 
     //combined
     useLazyGetProcessByIdQuery,
@@ -154,4 +155,5 @@ export const {
 
     // persisting data
     usePostProcessFormValuesMutation,
+    usePostPatientDataMutation,
 } = patientManagerApi;

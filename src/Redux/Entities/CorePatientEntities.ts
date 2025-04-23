@@ -7,7 +7,7 @@ export interface IPatientCore {
     id: string;
     first_name: string;
     last_name: string;
-    sex: "Male" | "Female" | "Other" | "Unknown";
+    sex: "m" | "m" | "u";
     identifiers: IIdentifier[];
 }
 
