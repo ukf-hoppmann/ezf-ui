@@ -110,9 +110,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         required={field.field_mandatory}
                         onChange={(e) => {
                             let parsVal = parseInt(e.target.value)
-                            if (!isNaN(parsVal)) {
-                                updateFieldValue(field, e.target.value)
-                            }
+                            updateFieldValue(field, isNaN(parsVal) ? "" : parsVal)
                         }}
                     />
             )
@@ -133,9 +131,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         error={!validField}
                         onChange={(e) => {
                             let parsVal = parseFloat(e.target.value)
-                            if (!isNaN(parsVal)) {
-                                updateFieldValue(field, e.target.value)
-                            }
+                            updateFieldValue(field, isNaN(parsVal) ? "" : parsVal)
                         }}
                     />
             )
