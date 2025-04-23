@@ -35,7 +35,7 @@ let initialFieldList: IFormField[] = [
 */
 
 interface IPatientCoreDataViewProps {
-    setView: (view: ReactNode) => void
+    setView?: (view: ReactNode) => void
 }
 export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [errorEntryList, setErrorEntryList] = useState<string[]>([])
@@ -107,7 +107,7 @@ function EntryFields(props: IEntryFields) {
 
 
 interface INewPatientButtonsProps {
-    setView: (view: ReactNode) => void
+    setView?: (view: ReactNode) => void
     fieldList: IFormField[]
 }
 
@@ -138,11 +138,8 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
         } else {
             const newPatientCore = patientFormToPatientCore(props.fieldList)
             postPatientData({ patientData: newPatientCore })
-            console.log('newPatientCore', newPatientCore);
-            
-            // usePostPatientDataMutation(newPatientCore)
-            // const newPatientCore = props.fieldList.map((field) => patientFormToPatientCore(props.fieldList))
-            // console.log('newPatientCore', newPatientCore);    
+            if (props.setView)
+                props.setView(null)
         }
         
     }
@@ -152,7 +149,8 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             <Button
                 variant="outlined"
                 onClick={() => {
-                    props.setView(null)
+                    if (props.setView)
+                        props.setView(null)
                 }}
             >
                 Cancel
