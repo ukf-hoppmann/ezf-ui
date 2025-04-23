@@ -2,7 +2,7 @@ import { Box, Button, Grid2, Paper, Stack } from "@mui/material"
 import { ReactNode, useState } from "react"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
-import FlexibleTypeField from "../../Basics/General/FlexibleTypeFields"
+// import FlexibleTypeField from "../../Basics/General/FlexibleTypeFields"
 
 
 let initialFieldList: IFormField[] = [
@@ -68,12 +68,12 @@ function EntryFields(props: IEntryFields) {
                 
                 return (
                     <Grid2 size= {6} sx={{p:1}} key={element.field_id}>
-                        <FlexibleTypeField
+                        {/* <FlexibleTypeField
                             field={element}
                             persistField={persistField}
                             errorEntryList={props.errorEntryList}
                             setErrorEntryList={props.setErrorEntryList}
-                        />
+                        /> */}
                     </Grid2>
                 )
             })}
