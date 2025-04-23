@@ -3,14 +3,13 @@ import { ReactNode, useState } from "react"
 import { patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
-import FlexibleTypeField from "../../Basics/General/FlexibleTypeFields"
+import FlexibleTypeField, { validateField } from "../../Basics/General/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 
 
 let initialFieldList: IFormField[] = [
     {field_id: '1', field_name: 'First Name', field_type: 'str', field_value: '', field_mandatory: true},
     {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
-    // {field_id: '3', field_name: 'PIZ', field_type: 'integer', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
     {field_id: '5', field_name: 'Identifier', field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
         {field_id: '1', field_name: 'PIZ', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
@@ -101,17 +100,32 @@ interface INewPatientButtonsProps {
 }
 
 function NewPatientButtons(props: INewPatientButtonsProps) {
-    const [openDialog, setOpenDialog] = useState(false)
+    // const [openDialog, setOpenDialog] = useState(null)
+    const [dialogText, setDialogText] = useState<string | null>(null)
 
     const transformData = () => {
         
-        // let errornousFields = props.fieldList.filter((field) => !validateField(field))
-        // console.log('errornousFields', errornousFields);
-        // setOpenDialog(errornousFields.length > 0)
-        // let transformedFields = props.fieldList.map((field) => patientFormToPatientCore(field))
+        let errors = new Set<string>()
+        props.fieldList.forEach((field) => {
+            const hasError = validateField(field)
+            if (hasError) {
+                errors.add(hasError)
+            }
+        })
+
+        console.log('errornousFields', [...errors].join(", "));
+
+        const errorFields = [...errors].join(", ")
+        if (Boolean(errorFields)) {
+            let errorText = "Some fields are not valid. Please correct them before saving: \n"
+            errorText += errorFields
+            setDialogText(errorText)
+        } else {
+            const newPatientCore = patientFormToPatientCore(props.fieldList)
+            // const newPatientCore = props.fieldList.map((field) => patientFormToPatientCore(props.fieldList))
+            console.log('newPatientCore', newPatientCore);    
+        }
         
-        
-        let newPatientCore = props.fieldList.map((field) => patientFormToPatientCore(props.fieldList))
     }
 
     return (
@@ -137,9 +151,9 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
                 Save
             </Button>
             <WarnMessage
-                text={'Not all values set. Fill out the missing values'}
-                openDialog={openDialog}
-                setOpenDialog={setOpenDialog}
+                text={dialogText ?? ''}
+                openDialog={Boolean(dialogText)}
+                setOpenDialog={setDialogText}
             />
         </Box>
     )

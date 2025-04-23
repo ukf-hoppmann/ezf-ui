@@ -33,13 +33,13 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "datetime": {
             const [validField, setValidField] = useState(true)
             useEffect(() => {
-                setValidField(validateField(field))
+                setValidField(!Boolean(validateField(field)))
             }, [field.field_value])
             return (
                 <TextField
                     type="datetime-local"
-                    // label={field.field_name}
-                    label={field.field_type}
+                    label={field.field_name}
+                    // label={field.field_type}
                     sx={presetSx}
                     value={field.field_value ?? ""}
                     required={field.field_mandatory}
@@ -54,13 +54,13 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "date": {
             const [validField, setValidField] = useState(true)
             useEffect(() => {
-                setValidField(validateField(field))
+                setValidField(!Boolean(validateField(field)))
             }, [field.field_value])
             return (
                     <TextField
                         type="date"
-                        // label={field.field_name}
-                        label={field.field_type}
+                        label={field.field_name}
+                        // label={field.field_type}
                         sx={presetSx}
                         value={field.field_value ?? ""}
                         required={field.field_mandatory}
@@ -80,13 +80,15 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "bool": {
             return (
                     <FormControlLabel
+                        // label={field.field_type}
+                        label={field.field_name}
                         control={<Switch
                             checked={field.field_value === true}
                             onChange={(e) => {
                                 updateFieldValue(field, e.target.checked)
                             }}
                         />}
-                        label={field.field_type}
+                        
                     />
             )
 
@@ -94,13 +96,14 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "integer": {
             const [validField, setValidField] = useState(true)
             useEffect(() => {
-                setValidField(validateField(field))
+                setValidField(!Boolean(validateField(field)))
             }, [field.field_value])
 
             return (
                     <TextField
                         type="number"
-                        label={field.field_type}
+                        // label={field.field_type}
+                        label={field.field_name}
                         value={field.field_value ?? ""}
                         sx={presetSx}
                         error={!validField}
@@ -117,13 +120,13 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "float": {
             const [validField, setValidField] = useState(true)
             useEffect(() => {
-                setValidField(validateField(field))
+                setValidField(!Boolean(validateField(field)))
             }, [field.field_value])
             return (
                     <TextField
                         type="number"
-                        // label={field.field_name}
-                        label={field.field_type}
+                        label={field.field_name}
+                        // label={field.field_type}
                         value={field.field_value ?? ""}
                         sx={presetSx}
                         required={field.field_mandatory}
@@ -140,14 +143,14 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "enum": {
             const [validField, setValidField] = useState(true)
             useEffect(() => {
-                setValidField(validateField(field))
+                setValidField(!Boolean(validateField(field)))
             }, [field.field_value])
             return (
                     <FormControl sx={presetSx}>
-                        <InputLabel >{field.field_type}</InputLabel>
+                        <InputLabel >{field.field_name}</InputLabel>
                         <Select
                             // label={field.field_name}
-                            label={field.field_type}
+                            // label={field.field_type}
                             value={String(field.field_value ?? "")}
                             required={field.field_mandatory}
                             error={!validField}
@@ -165,12 +168,12 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "str": {
             const [validField, setValidField] = useState(true)
             useEffect(() => {
-                setValidField(validateField(field))
+                setValidField(!Boolean(validateField(field)))
             }, [field.field_value])
             return (
                 <TextField
-                    // label={field.field_name}
-                    label={field.field_type}
+                    label={field.field_name}
+                    // label={field.field_type}
                     sx={presetSx}
                     value={field.field_value ?? ""}
                     required={field.field_mandatory}
@@ -246,17 +249,32 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     }
 }
 
-export function validateField(field: IFormField): boolean {
-    let isValid = true
-    // check for mandatory fields
-    if (field.field_mandatory && field.field_value === '') {
-        isValid = false
+
+
+// This function checks if the field is valid or not. It returns a string with the name of the field that is invalid.
+export function validateField(field: IFormField): string {
+    let errors = new Set<string>()
+
+    // validate the field recursively if it is a fieldList
+    if (field.field_type === 'fieldList' && field.field_list_values) {
+        field.field_list_values.forEach((listField) => {
+            const innerErrorField = validateField(listField)
+            if (Boolean(innerErrorField)) {
+                errors.add(innerErrorField)
+            }
+        })
+
+    } else{
+        // check for mandatory fields
+        if (field.field_mandatory && field.field_value === '') {
+            errors.add(field.field_name)
+        }
+        // check for regex restrictions
+        if (field.field_regex_restriction && !field.field_regex_restriction.test(field.field_value as string)) {
+            errors.add(field.field_name)
+        }
     }
-    // check for regex restrictions
-    if (field.field_regex_restriction && !field.field_regex_restriction.test(field.field_value as string)) {
-        isValid = false
-    }
-    return isValid
+    return Array.from(errors).join(', ')
 }
 
 
