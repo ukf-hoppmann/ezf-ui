@@ -1,26 +1,27 @@
-import { Box, Button, FormControl, Grid2, InputLabel, MenuItem, Paper, Select, Stack, TextField } from "@mui/material"
+import { Box, Button, Grid2, Paper, Stack } from "@mui/material"
+import { ReactNode, useState } from "react"
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
-import React from "react"
+import FlexibleTypeField from "../../Basics/General/FlexibleTypeFields"
 
 
-interface IEntryFiled {
-    lable: string,
-    valueType: string,
-    corField: string,
-    enumValues?: string[]
-}
-
-const fieldList: IEntryFiled[] = [
-    { lable: 'First Name', valueType: 'string', corField: 'first_name' },
-    { lable: 'Last Name', valueType: 'string', corField: 'last_name' },
-    { lable: 'PIZ', valueType: 'integer', corField: 'piz' },
-    { lable: 'Sex', valueType: 'enum', corField: 'sex', enumValues: ['m', 'f', 'unknown']}
+let initialFieldList: IFormField[] = [
+    {field_id: '1', field_name: 'First Name', field_type: 'str', field_value: '', field_mandatory: true},
+    {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
+    {field_id: '3', field_name: 'PIZ', field_type: 'integer', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
+    {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
+    {field_id: '5', field_name: 'Identifyer', field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
+        {field_id: '1', field_name: 'MTBID', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
+    ] },
+    // {field_id: '5', field_name: '', field_type: '', field_value: '', }
 ]
 
+interface IPatientCoreDataViewProps {
+    setView: (view: ReactNode) => void
+}
 
-export default function PatientCoreDataView() {
-
-
+export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
+    const [errorEntryList, setErrorEntryList] = useState<string[]>([])
 
     return(
         <Paper 
@@ -29,10 +30,11 @@ export default function PatientCoreDataView() {
         >
             <Stack>
                 
-                <EntryFields fieldList={fieldList}/>
-
-
-                <NewPatientButtons />
+                <EntryFields 
+                    errorEntryList={errorEntryList}
+                    setErrorEntryList={setErrorEntryList}
+                />
+                <NewPatientButtons setView={props.setView} />
             </Stack>
 
 
@@ -42,25 +44,35 @@ export default function PatientCoreDataView() {
 
 
 
-
-interface IEntryFieldsProps {
-    fieldList: IEntryFiled[]
+interface IEntryFields {
+    errorEntryList: string[];
+    setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
 }
 
-function EntryFields(props: IEntryFieldsProps) {
+function EntryFields(props: IEntryFields) {
+
+    const [fieldList, setFieldList] = useState(initialFieldList)
+
+    const persistField =  (newField: IFormField) => {
+        const updatedFieldList = fieldList.map((origField) =>
+            origField.field_id === newField.field_id ? newField : origField
+        );
+        setFieldList(updatedFieldList);
+    }
     
     
     return (
         <Grid2 container>
 
-            {props.fieldList.map((element) => {
-                console.log(element);
+            {fieldList.map((element) => {
                 
                 return (
-                    <Grid2 size= {6} sx={{p:1}}>
-                        <EntryField
-                            key={element.corField}
+                    <Grid2 size= {6} sx={{p:1}} key={element.field_id}>
+                        <FlexibleTypeField
                             field={element}
+                            persistField={persistField}
+                            errorEntryList={props.errorEntryList}
+                            setErrorEntryList={props.setErrorEntryList}
                         />
                     </Grid2>
                 )
@@ -73,87 +85,21 @@ function EntryFields(props: IEntryFieldsProps) {
 }
 
 
-interface IEntryFieldProps {
-    field: IEntryFiled
+
+
+
+interface INewPatientButtonsProps {
+    setView: (view: ReactNode) => void
 }
 
-function EntryField(props: IEntryFieldProps) {
-    const {field} = props
-
-    const presetSx = {
-        width: '100%',
-        height: '100%',
-    }
-
-    switch (field.valueType) {
-        case 'string': {
-            console.log(field.lable)
-            return(
-                <TextField
-                    sx={presetSx}
-                    label={field.lable}
-                />
-            )
-        }
-
-        case 'integer': {
-            return (
-                <TextField
-                sx={presetSx}
-                    label={field.lable}
-                    type='number'
-                />
-            )
-        }
-
-        case "enum": {
-            const [value, setValue] = React.useState<string>("")
-            return (
-                    <FormControl sx={presetSx}>
-                        <InputLabel >{field.lable}</InputLabel>
-                        <Select
-                            // label={field.field_name}
-                            label={field.lable}
-                            value={value ?? ""}
-                            onChange={(e) => {
-                                setValue(e.target.value as string)
-                                // handleChange(field, e.target.value)
-                            }}
-                        >
-                            {field.enumValues?.map((element) => (
-                                <MenuItem key={element} value={element}>{element}</MenuItem>
-                            ))}
-                        </Select>
-                    </FormControl>
-            )
-        }
-
-
-
-        default: {
-            return(
-                <h1>HI</h1>
-            )
-        }
-
-
-    }
-}
-
-
-
-
-
-
-
-
-
-
-function NewPatientButtons() {
+function NewPatientButtons(props: INewPatientButtonsProps) {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
             <Button
                 variant="outlined"
+                onClick={() => {
+                    props.setView(null)
+                }}
             >
                 Cancel
             </Button>
@@ -162,6 +108,9 @@ function NewPatientButtons() {
             
             <Button
                 variant="outlined"
+                onClick={() => {
+                    props.setView(null)
+                }}
             >
                 Save
             </Button>

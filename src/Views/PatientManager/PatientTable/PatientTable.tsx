@@ -18,24 +18,24 @@
  * @returns {JSX.Element} The rendered patient table component.
  */
 
-import { useState } from 'react';
-import { AgGridReact } from 'ag-grid-react';
 import {
   AllCommunityModule,
   ColDef,
   ModuleRegistry,
 } from 'ag-grid-community';
 import { Box, useColorScheme, useTheme } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { AgGridReact } from 'ag-grid-react';
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
-import { PatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { RootState } from '../../../Redux/ReduxStore';
-import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { useNavigate } from 'react-router';
 import { extractPizFromPatientCore } from '../../../General/Helper/HelperFunctions';
+import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
+import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { routeInformations } from '../../Basics/Routes/Routes';
+import { RootState } from '../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
+import { routeInformations } from '../../Basics/Routes/Routes';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -46,7 +46,7 @@ export function PatientTable() {
   const appDispatch = useAppDispatch();
   const { mode, setMode } = useColorScheme();
 
-  const [colDefs] = useState<ColDef<PatientCore, any>[]>([
+  const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
     // { headerName: '', cellRenderer: createProcessTrackerButton(), width: 100 },
     // { headerName: 'New', cellRenderer: createSaveNewPatientButton, width: 100 },
     // { headerName: '', cellRenderer: withoutVisible, filter: false },
@@ -61,11 +61,11 @@ export function PatientTable() {
   ]);
 
   return (
-    <Box sx={{ height: '100vh' }}>
-      <Box
-        sx={{ height: '100%', width: '100%' }}
-        data-ag-theme-mode={mode}
-      >
+    <Box 
+      sx={{ height: '100vh', width: '100%' }}
+      justifyContent='center'
+      data-ag-theme-mode={mode}
+    >
         <AgGridReact
           gridOptions={{
             rowSelection: {
@@ -88,7 +88,6 @@ export function PatientTable() {
           }
           }
         />
-      </Box>
     </Box>
   );
 }

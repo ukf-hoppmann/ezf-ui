@@ -1,13 +1,13 @@
-export interface Identifier {
+export interface IIdentifier {
     value: string;
     type: string;
 }
 
-export interface PatientCore {
+export interface IPatientCore {
     id: string;
     first_name: string;
     last_name: string;
     sex: "Male" | "Female";
-    identifiers: Identifier[];
+    identifiers: IIdentifier[];
 }
 

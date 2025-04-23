@@ -90,6 +90,13 @@ const fullSize: () => object = () => {
 }
 
 
+const centricPositioning = {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+}
+
 
 
 export const builderChoices = {
@@ -107,7 +114,8 @@ export const sxChoices = {
     addBorder,
     fullWidth,
     fullHeight,
-    fullSize
+    fullSize,
+    centricPositioning,
 }
 
 
