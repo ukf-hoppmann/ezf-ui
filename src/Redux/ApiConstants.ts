@@ -27,10 +27,10 @@ export const ApiUrls = {
     getTemplateProcess: "getTemplateProcess",
     getTemplateForm: "getTemplateForm",
 
-    // with patientId
+    // // with patientId
     getProcessListByPatientId: "getProcessListByPatientId",
-    getProcessByProcessValueId: "getProcessByProcessValueId",
-    getFormByProcessValueId: "getFormByProcessValueId",
+    // getProcessByProcessValueId: "getProcessByProcessValueId",
+    // getFormByProcessValueId: "getFormByProcessValueId",
 
     // combined
     getProcessById: "getProcessById",
@@ -38,7 +38,8 @@ export const ApiUrls = {
 
     
     // save data
-    persistProcessForm: "persistProcessForm"
+    persistProcessForm: "persistProcessForm",
+    persistPatient: "persistPatient",
 }
 
 ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}`;

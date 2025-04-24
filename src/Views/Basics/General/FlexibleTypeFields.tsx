@@ -1,0 +1,377 @@
+import { AddCircleOutline } from "@mui/icons-material"
+import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
+import { useEffect, useState } from "react"
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
+import { builderChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
+import { v4 as uuidv4 } from "uuid"
+
+
+interface FlexibleTypeFieldProps {
+    field: IFormField
+    persistField: (field: IFormField) => void
+    errorEntryList: string[]
+    setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>
+}
+
+export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
+
+    const { field, persistField, errorEntryList, setErrorEntryList} = props
+    const presetSx = {
+        width: "100%",
+    }
+
+
+    const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[]) => {
+        const newField = { ...field }
+        newField.field_value = newValue
+        persistField(newField)
+    }
+
+
+
+    switch (field.field_type) {
+        case "datetime": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(!Boolean(validateField(field)))
+            }, [field.field_value])
+            return (
+                <TextField
+                    type="datetime-local"
+                    label={field.field_name}
+                    // label={field.field_type}
+                    sx={presetSx}
+                    value={field.field_value ?? ""}
+                    required={field.field_mandatory}
+                    error={!validField}
+                    onChange={(e) => {
+                        updateFieldValue(field, e.target.value)
+                    }}
+                    slotProps={slotPropsBuilder([builderChoices.shrinkLable])} 
+                    />
+            )
+        }
+        case "date": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(!Boolean(validateField(field)))
+            }, [field.field_value])
+            return (
+                    <TextField
+                        type="date"
+                        label={field.field_name}
+                        // label={field.field_type}
+                        sx={presetSx}
+                        value={field.field_value ?? ""}
+                        required={field.field_mandatory}
+                        error={!validField}
+                        onChange={(e) => {
+                            updateFieldValue(field, e.target.value)
+                        }}
+                        slotProps={{
+                            inputLabel: {
+                                shrink: true,
+                            },
+                        }}>
+
+                    </TextField>
+            )
+        }
+        case "bool": {
+            return (
+                    <FormControlLabel
+                        // label={field.field_type}
+                        label={field.field_name}
+                        control={<Switch
+                            checked={field.field_value === true}
+                            onChange={(e) => {
+                                updateFieldValue(field, e.target.checked)
+                            }}
+                        />}
+                        
+                    />
+            )
+
+        }
+        case "integer": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(!Boolean(validateField(field)))
+            }, [field.field_value])
+
+            return (
+                    <TextField
+                        type="number"
+                        // label={field.field_type}
+                        label={field.field_name}
+                        value={field.field_value ?? ""}
+                        sx={presetSx}
+                        error={!validField}
+                        required={field.field_mandatory}
+                        onChange={(e) => {
+                            let parsVal = parseInt(e.target.value)
+                            updateFieldValue(field, isNaN(parsVal) ? "" : parsVal)
+                        }}
+                    />
+            )
+        }
+        case "float": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(!Boolean(validateField(field)))
+            }, [field.field_value])
+            return (
+                    <TextField
+                        type="number"
+                        label={field.field_name}
+                        // label={field.field_type}
+                        value={field.field_value ?? ""}
+                        sx={presetSx}
+                        required={field.field_mandatory}
+                        error={!validField}
+                        onChange={(e) => {
+                            let parsVal = parseFloat(e.target.value)
+                            updateFieldValue(field, isNaN(parsVal) ? "" : parsVal)
+                        }}
+                    />
+            )
+        }
+        case "enum": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(!Boolean(validateField(field)))
+            }, [field.field_value])
+            return (
+                    <FormControl sx={presetSx}>
+                        <InputLabel >{field.field_name}</InputLabel>
+                        <Select
+                            // label={field.field_name}
+                            // label={field.field_type}
+                            value={String(field.field_value ?? "")}
+                            required={field.field_mandatory}
+                            error={!validField}
+                            onChange={(e) => {
+                                updateFieldValue(field, e.target.value)
+                            }}
+                        >
+                            {field.enum_values?.map((element) => (
+                                <MenuItem key={element} value={element}>{element}</MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+            )
+        }
+        case "str": {
+            const [validField, setValidField] = useState(true)
+            useEffect(() => {
+                setValidField(!Boolean(validateField(field)))
+            }, [field.field_value])
+            return (
+                <TextField
+                    label={field.field_name}
+                    // label={field.field_type}
+                    sx={presetSx}
+                    value={field.field_value ?? ""}
+                    required={field.field_mandatory}
+                    error={!validField}
+                    onChange={(e) => {
+                        updateFieldValue(field, e.target.value)
+                    }}
+                >
+
+                </TextField>
+            )
+        }
+
+
+        case "fieldList": {
+
+            const [isOpen, setOpen] = useState(false)
+            const handleInnerChange = (innerField: IFormField) => {
+                const updatedFieldList = field.field_list_values?.map((listField) => {
+                    return listField.field_id === innerField.field_id ? innerField : listField;
+                })
+                field.field_list_values = updatedFieldList;
+                persistField(field);
+            }
+
+
+            // This section handles adding a new field to the list of fields
+            const handleAddNewField = (newField: IFormField) => {
+                field.field_list_values?.push(newField)
+                persistField(field)
+            }
+
+
+            return (
+                <Stack spacing={0.5}>
+                   {field.field_list_values?.map(listField => (
+                       <FlexibleTypeField 
+                            key={listField.field_id}
+                            errorEntryList={errorEntryList} 
+                            field={listField} 
+                            persistField={handleInnerChange}
+                            setErrorEntryList={setErrorEntryList} 
+                       />
+                   ))}
+                   
+                   {
+                    field.add_new_field_button 
+                    ? 
+                    <Button 
+                        variant="outlined"
+                        startIcon={<AddCircleOutline />}
+                        onClick={() => setOpen(true)}
+                    >
+                        {field.add_new_field_button}
+                    </Button>
+                    : null
+                   }
+
+                   <AddNewField 
+                        isOpen={isOpen}
+                        setOpen={setOpen}
+                        handleAddNewField={handleAddNewField}
+                   />
+                   
+                </Stack>
+            )
+        }
+
+        default:
+            return (
+                <h3>The field {field.field_type} could not be mapped.</h3>
+            )
+    }
+}
+
+
+
+// This function checks if the field is valid or not. It returns a string with the name of the field that is invalid.
+export function validateField(field: IFormField): string {
+    let errors = new Set<string>()
+
+    // validate the field recursively if it is a fieldList
+    if (field.field_type === 'fieldList' && field.field_list_values) {
+        field.field_list_values.forEach((listField) => {
+            const innerErrorField = validateField(listField)
+            if (Boolean(innerErrorField)) {
+                errors.add(innerErrorField)
+            }
+        })
+
+    } else{
+        // check for mandatory fields
+        if (field.field_mandatory && field.field_value === '') {
+            errors.add(field.field_name)
+        }
+        // check for regex restrictions
+        if (field.field_regex_restriction && !field.field_regex_restriction.test(field.field_value as string)) {
+            errors.add(field.field_name)
+        }
+    }
+    return Array.from(errors).join(', ')
+}
+
+
+
+
+
+
+interface IAddNewFieldProps {
+    isOpen: boolean
+    setOpen: (event: boolean) => void
+    handleAddNewField: (newField: IFormField) => void
+}
+function AddNewField(props: IAddNewFieldProps) {
+    const [fieldType, setFieldType] = useState('')
+    const fieldChoices = ['str', 'integer', 'float', 'bool', 'date', 'datetime']
+    const [fieldName, setFieldName] = useState('')
+    const [openDialog, setOpenDialog] = useState(false)
+
+
+    const createNewFieldElement = () => {
+        console.log(fieldName);
+        console.log(fieldType);
+        
+        const hasName = (fieldName != null && fieldName != "")
+        const hasType = (fieldType != null && fieldName != "")
+        
+        if (hasName && hasType) {
+            const newField: IFormField = {
+                field_id: uuidv4(),
+                field_name: fieldName,
+                field_type: fieldType,
+                field_value: "",
+            }
+            props.handleAddNewField(newField)
+            props.setOpen(false)
+        } else {
+            setOpenDialog(true)
+        }
+
+
+    }
+
+    return (
+        <Modal
+            open={props.isOpen}
+            onClose={(_, reason) => {
+                if (reason === "backdropClick") return;
+                props.setOpen(false)}
+            }
+        >
+            <Paper elevation={5} sx={sxBuilder([sxChoices.centricPositioning])}>
+                <Stack spacing={1} sx={{p: 1}}>
+
+                    {/* choice field for choosing the field type*/}
+                    <FormControl >
+                        <InputLabel>Field Type</InputLabel>
+                        <Select
+                            value={fieldType}
+                            onChange={(e) => {
+                                setFieldType(e.target.value)
+                            }}
+                        >
+                            {fieldChoices.map((element) => (
+                                <MenuItem key={element} value={element}>{element}</MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                    
+
+                    {/* add the name of the new field */}
+                    <TextField 
+                        label='Field Name'
+                        value={fieldName}
+                        onChange={(e) => setFieldName(e.target.value)}
+                    />
+
+                    {/* Prepare the buttons for generating a new field */}
+                    <Grid2 container>
+                        <Grid2 size={6}>
+                            <Button fullWidth onClick={() => props.setOpen(false)}>
+                                Cancel
+                            </Button>
+                        </Grid2>
+                        <Grid2 size={6}>
+                            <Button fullWidth onClick={createNewFieldElement}>
+                                Ok
+                            </Button>
+                        </Grid2>
+                    </Grid2>
+
+                </Stack>
+
+
+
+                {/* Show missing value dialog. */}
+                <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
+                    <Alert severity="warning" color="warning">
+                        Not all values set. Fill out the missing values
+                    </Alert>
+                </Dialog>
+            </Paper>
+        </Modal>
+    )
+}

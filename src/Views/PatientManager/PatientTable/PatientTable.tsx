@@ -47,9 +47,6 @@ export function PatientTable() {
   const { mode, setMode } = useColorScheme();
 
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
-    // { headerName: '', cellRenderer: createProcessTrackerButton(), width: 100 },
-    // { headerName: 'New', cellRenderer: createSaveNewPatientButton, width: 100 },
-    // { headerName: '', cellRenderer: withoutVisible, filter: false },
     {
       headerName: 'PIZ',
       valueGetter: (param) => extractPizFromPatientCore(param.data),
@@ -60,10 +57,12 @@ export function PatientTable() {
     { headerName: 'Sex', field: 'sex', filter: true },
   ]);
 
+
+
+
   return (
     <Box 
       sx={{ height: '100vh', width: '100%' }}
-      justifyContent='center'
       data-ag-theme-mode={mode}
     >
         <AgGridReact
