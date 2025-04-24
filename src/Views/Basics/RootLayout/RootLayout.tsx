@@ -22,6 +22,7 @@ import { useRoutes } from 'react-router';
 import { Box, Stack, CssBaseline, ThemeProvider} from '@mui/material';
 import NavigationBar from '../Routes/NavigationBar';
 import { getRouteList } from '../Routes/Routes';
+import { theme } from '../../../Redux/Styling/Theme';
 
 export default function RootLayout() {
 
