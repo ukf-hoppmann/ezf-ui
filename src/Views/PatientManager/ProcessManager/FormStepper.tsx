@@ -72,8 +72,8 @@ import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
-import { builderChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
-// import FlexibleTypeField from '../../Basics/General/FlexibleTypeFields';
+import { slotPropsChoices, sxBuilder, sxChoices } from '../../../Redux/Styling/SlotProps';
+import FlexibleTypeField from '../../Basics/General/FlexibleTypeFields';
 
 
 export default function FormStepper() {
@@ -140,18 +140,22 @@ interface StepperElementProps {
 function StepperComponent(props: StepperElementProps) {
 
     return (
-        <Box>
+        <Box
+        sx={sxBuilder([sxChoices.overFlowScroll()])}
+        >
             <Stepper
                 nonLinear
                 activeStep={props.curForm?.form_position}
-                alternativeLabel
+                // alternativeLabel
+                sx={sxBuilder([sxChoices.addBorder(),slotPropsChoices.getHiddenOverflow()])}
+                // overflow="hidden"
             >
                 {props.curProcess?.forms?.map((element) => {
                     return (
                         <Step key={element.form_id}>
                             <StepButton 
                                 onClick={() => props.handleFormChange(element.form_id)}
-                                sx={sxBuilder([builderChoices.disableOutline])}
+                                sx={sxBuilder([slotPropsChoices.disableOutline])}
                             >
                                 {element.form_name}
                             </StepButton>
@@ -274,7 +278,7 @@ function FormFields(props: FormFieldsProps) {
         <Grid2 container spacing={2}>
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
-                    {/* <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/> */}
+                    <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/>
                 </Grid2>
             ))}
         </Grid2>

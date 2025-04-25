@@ -27,11 +27,11 @@
  */
 
 
-import { Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery, useTheme } from "@mui/material";
 import { DarkMode, LightMode } from "@mui/icons-material";
+import { Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/material";
 import React from "react";
 import { useLocation, useNavigate } from "react-router";
-import { builderChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
+import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import { getRouteList, routeInformations } from "./Routes";
 
 
@@ -39,7 +39,6 @@ import { getRouteList, routeInformations } from "./Routes";
 export default function NavigationBar() {
     const navigate = useNavigate()
     const location = useLocation()
-    const theme = useTheme()
     const { mode, setMode } = useColorScheme();
     const [isChecked, setIsChecked] = React.useState(useMediaQuery('(prefers-color-scheme: dark)') ? true : false);
 
@@ -83,7 +82,7 @@ export default function NavigationBar() {
                                 label={element.name}
                                 key={element.path}
                                 value={"/" + element.path}
-                                sx={sxBuilder([builderChoices.disableOutline])}
+                                sx={sxBuilder([slotPropsChoices.disableOutline])}
                             />
                         )
                     }

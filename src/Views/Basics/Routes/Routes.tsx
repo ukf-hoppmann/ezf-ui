@@ -1,3 +1,4 @@
+import { JSX } from '@emotion/react/jsx-runtime';
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -5,20 +6,19 @@ import {
   Outlet,
   Route,
 } from 'react-router';
-import RootLayout from '../RootLayout/RootLayout';
 import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
-import { JSX } from '@emotion/react/jsx-runtime';
 import PatientOverviewMainView from '../../PatientManager/PatientTable/PatientOverviewMainView';
-import React from 'react';
+import loginView from '../LogIn/LoginMainView';
+import RootLayout from '../RootLayout/RootLayout';
 
-export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
-
-  const [isLoggedIn, setIsLoggedIn] = React.useState(true);
+export default function getRoutes(isLoggedIn: boolean): ReturnType<typeof createBrowserRouter> {
 
   return createBrowserRouter(
     createRoutesFromElements(
       <Route>
-        <Route element={isLoggedIn ? <Outlet /> : <Navigate to="/login" />}>
+        <Route path={routeInformations.loginView.path} element={<routeInformations.loginView.class />} />
+
+        <Route element={isLoggedIn ? <Outlet /> : <Navigate to={routeInformations.loginView.path} />}>
           <Route path='/' element={<Navigate to="/Overview" replace />} />
             <Route path='/*' element={<RootLayout />}>
               <Route path={routeInformations.patientTable.path} element={<routeInformations.patientTable.class />} />
@@ -26,6 +26,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
             </Route>
         </Route>
       </Route>
+
     )
   );
 }
@@ -56,5 +57,11 @@ export const routeInformations = {
   patientTable: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
   singlePatient: {name: "Patient Detail", path: "PatientDetail", class: PatientManagerRootLayout, isNavLink: true},
 
+
+  loginView: {name: "Login", path: "login", class: loginView, isNavLink: false},
   // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
-} 
+}
+
+
+
+

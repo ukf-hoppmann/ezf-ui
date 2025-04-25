@@ -1,19 +1,16 @@
 import './App.css';
 
-import { Provider } from 'react-redux';
-import store from './Redux/ReduxStore';
+import { RootState } from './Redux/ReduxStore';
 
+import { useSelector } from 'react-redux';
 import { RouterProvider } from 'react-router';
 import getRoutes from './Views/Basics/Routes/Routes';
 
 function App() {
-
+  const isLoggedIn = useSelector((state: RootState) => state.login.isLoggedIn)
 
   return (
-    
-    <Provider store={store}>
-      <RouterProvider router={getRoutes()} />
-    </Provider>
+      <RouterProvider router={getRoutes(isLoggedIn)} />
   );
 }
 

@@ -18,22 +18,20 @@
  * @returns {JSX.Element} The rendered patient table component.
  */
 
+import { Box, useColorScheme } from '@mui/material';
 import {
   AllCommunityModule,
   ColDef,
   ModuleRegistry,
 } from 'ag-grid-community';
-import { Box, useColorScheme, useTheme } from '@mui/material';
 import { AgGridReact } from 'ag-grid-react';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 import { extractPizFromPatientCore } from '../../../General/Helper/HelperFunctions';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { RootState } from '../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 import { routeInformations } from '../../Basics/Routes/Routes';
 
@@ -41,7 +39,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 export function PatientTable() {
   const { data: patientList } = useGetPatientListQuery();
-  const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
+  // const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode, setMode } = useColorScheme();

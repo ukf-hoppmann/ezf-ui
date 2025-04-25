@@ -5,7 +5,7 @@ import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 
 
 export const patientManagerApi = createApi({
-    reducerPath: 'eazyApi',
+    reducerPath: 'patientManagerApi',
     baseQuery: fetchBaseQuery({ 
         baseUrl: ApiUrls.molgenDbBaseUrl,
         credentials: 'include',
@@ -32,7 +32,6 @@ export const patientManagerApi = createApi({
             }),
             providesTags: ['PatientList']
         }),
-
 
 
         /////////////////////////////////
@@ -156,4 +155,5 @@ export const {
     // persisting data
     usePostProcessFormValuesMutation,
     usePostPatientDataMutation,
+
 } = patientManagerApi;

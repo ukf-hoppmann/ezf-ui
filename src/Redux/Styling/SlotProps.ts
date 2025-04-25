@@ -31,21 +31,34 @@ export const mergeObjects = (...objects: Record<string, any>[]) => {
 };
 
 
-const getHiddenOverflow: () => object = () =>  {
-    return {
-        primary: {
+const getHiddenOverflow: (sx?: boolean) => object = (sx?: boolean) =>  {
+    if (sx) {
+        return {
             overflow: 'hidden',
             textOverflow: 'ellipsis'
-        }    
-    }    
+        }
+    } else {
+        return {
+            primary: {
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+            }    
+        }
+    }
 }    
 
 
-const removeUnderline: () => object = () => {
-    return {
-        input: {
+const removeUnderline: (sx?: boolean) => object = (sx?: boolean) => {
+    if (sx) {
+        return{
             disableUnderline: true
-        }    
+        }
+    } else {
+        return {
+            input: {
+                disableUnderline: true
+            }    
+        }
     }
 }
 
@@ -89,17 +102,29 @@ const fullSize: () => object = () => {
 
 }
 
+const overFlowScroll: () => object = () => {
+    return {
+        overflow: 'scroll'
+    }
+}
 
-const centricPositioning = {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
+
+const centricPositioning: () => object = () => {
+    return {
+        position: 'absolute',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+    }
+    // position: 'absolute',
+    // top: '50%',
+    // left: '50%',
+    // transform: 'translate(-50%, -50%)',
 }
 
 
 
-export const builderChoices = {
+export const slotPropsChoices = {
     getHiddenOverflow,
     removeUnderline,
     disableOutline,
@@ -116,6 +141,7 @@ export const sxChoices = {
     fullHeight,
     fullSize,
     centricPositioning,
+    overFlowScroll
 }
 
 
@@ -158,7 +184,11 @@ export function sxBuilder(probsList: ((() => object) | object)[]) {
         let originalObject: object = element();
         const modObject = Object.entries(originalObject).map(([key, value]: [string, any]) => {
             let newKey = ":" + String(key)
+            console.log(`newKey: ${newKey}`)
+            console.log(`value: ${value}`);
+            
             return {
+                
                 [newKey]: value
             }
         })

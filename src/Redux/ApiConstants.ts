@@ -14,6 +14,13 @@ export const ApiUrls = {
     //////// endpoints ////////
     ///////////////////////////
 
+    //////////
+    //// Login
+    getLoginUrl: "getLoginUrl",
+    getLogoutUrl: "getLogoutUrl",
+    getLogout: "getlogout",
+
+
     ////////////////////
     //// patient manager
     loadPatientList: "getPatientList",

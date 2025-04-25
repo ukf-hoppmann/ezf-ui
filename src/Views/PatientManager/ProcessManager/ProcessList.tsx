@@ -26,6 +26,7 @@ import { useAppDispatch } from '../../../Redux/General/GetSelectors';
 import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
+import { slotPropsChoices, sxBuilder, sxChoices } from '../../../Redux/Styling/SlotProps';
 
 
 
@@ -36,7 +37,6 @@ import { RootState } from '../../../Redux/ReduxStore';
 export default function ProcessList() {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
-  const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
   const dispatch = useAppDispatch()
   const [fetchProcess, {data: fetchedProcessData}] = useLazyGetProcessByIdQuery()
   const { data: processListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
@@ -47,31 +47,20 @@ export default function ProcessList() {
     if !isNew -> fetch patientProcess and set curProcess to pateintProcess
   */
   const setCurrentProcess = (selectedProcess: IProcess) => {
-    // console.log("SetProcess")
     if (!selectedProcess)
       return
 
     const isNewProcess = selectedProcess. process_value_id == null
-    // console.log(selectedProcess.process_value_id);
     
     // This is a new process -> loads template data
     if (isNewProcess) {
-      // console.log("Load Template");
       fetchProcess({isTemplate: true, fetchId: selectedProcess.process_id})
     } else if (selectedProcess.process_value_id) {
-      // console.log("Load PatBased");
       fetchProcess({isTemplate: false, fetchId: selectedProcess.process_value_id})
     }
   }
 
-  // useEffect(() => {
-  //     // console.log("Process has changed");
-  //     console.log(curProcess);
-      
-  // }, [curProcess])
-
   useEffect(() => {
-    // console.log("Process has been fetched");
     if (fetchedProcessData != null) {
       dispatch(setCurProcess({process: fetchedProcessData}))
     }
@@ -205,7 +194,9 @@ function ListElement(props: ListElementProps) {
           key={props.element.process_id}
         >
           <Button
-          fullWidth
+            fullWidth
+            sx={sxBuilder([slotPropsChoices.getHiddenOverflow(true)])}
+            // sx={sxBuilder([sxChoices.overFlowScroll()])}
             size='small'
             variant='outlined'
             color={isActive ? "primary" : "secondary"}

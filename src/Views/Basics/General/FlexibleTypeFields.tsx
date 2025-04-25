@@ -18,7 +18,7 @@ import { AddCircleOutline } from "@mui/icons-material"
 import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
 import { useEffect, useState } from "react"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
-import { builderChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
+import { slotPropsChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
 import { v4 as uuidv4 } from "uuid"
 
 
@@ -63,7 +63,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     onChange={(e) => {
                         updateFieldValue(field, e.target.value)
                     }}
-                    slotProps={slotPropsBuilder([builderChoices.shrinkLable])} 
+                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])} 
                     />
             )
         }

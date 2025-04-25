@@ -14,12 +14,18 @@ import { patientManagerApi } from './PatientManager/PatientManagerApi';
 import themeSlice from './Styling/ThemeSlice';
 import patientManagerSlice from './PatientManager/PatientManagerSlice'
 
+import loginSlice from './Login/LoginSlice';
+import { loginApi } from './Login/LoginApi';
+
 const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
     theme: themeSlice,
+    login: loginSlice,
     
     // other reducers
     [patientManagerApi.reducerPath]: patientManagerApi.reducer,
+    [loginApi.reducerPath]: loginApi.reducer,
+
 
 
 });
@@ -31,6 +37,7 @@ const store = configureStore({
     middleware: (getDefaultMiddleware) => 
         getDefaultMiddleware()
         .concat(patientManagerApi.middleware)
+        .concat(loginApi.middleware)
 })
 
 

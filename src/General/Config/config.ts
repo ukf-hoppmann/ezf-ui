@@ -25,6 +25,7 @@
 type AppConfig = {
     apiBaseUrl: string;
     apiPort: number;
+    apiKey: string;
     logLevel: string;
     debug: boolean;
     env: string;
@@ -33,6 +34,7 @@ type AppConfig = {
 const appConfig: AppConfig = {
     apiBaseUrl: import.meta.env.VITE_API_BASE_URL || "http://localhost",
     apiPort: parseInt(import.meta.env.VITE_API_PORT || "8080", 10),
+    apiKey: import.meta.env.VITE_API_KEY || "",
     logLevel: import.meta.env.VITE_LOG_LEVEL || "info",
     debug: import.meta.env.VITE_DEBUG === "true",
     env: import.meta.env.VITE_ENV || "development",

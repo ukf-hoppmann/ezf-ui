@@ -1,6 +1,6 @@
 import { TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/General/GetSelectors";
-import { builderChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps";
+import { slotPropsChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps";
 import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
@@ -17,7 +17,7 @@ export default function CurrentPatient() {
                 value={patValue}
                 disabled
                 label="current patient / piz"
-                slotProps={slotPropsBuilder([builderChoices.removeUnderline])}
+                slotProps={slotPropsBuilder([slotPropsChoices.removeUnderline])}
                 fullWidth
                 sx={sxBuilder([sxChoices.fullWidth])}
             />
