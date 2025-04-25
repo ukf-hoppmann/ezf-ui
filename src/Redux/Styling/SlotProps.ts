@@ -184,9 +184,6 @@ export function sxBuilder(probsList: ((() => object) | object)[]) {
         let originalObject: object = element();
         const modObject = Object.entries(originalObject).map(([key, value]: [string, any]) => {
             let newKey = ":" + String(key)
-            console.log(`newKey: ${newKey}`)
-            console.log(`value: ${value}`);
-            
             return {
                 
                 [newKey]: value

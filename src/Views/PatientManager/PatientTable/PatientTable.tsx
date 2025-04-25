@@ -29,7 +29,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { extractPizFromPatientCore } from '../../../General/Helper/HelperFunctions';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { useAppDispatch } from '../../../Redux/GetSelectors';
 import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';

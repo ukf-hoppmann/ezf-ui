@@ -135,6 +135,7 @@ export const patientManagerApi = createApi({
 export const { 
     // patient manager
     useGetPatientListQuery,
+    useLazyGetPatientListQuery,
 
     //// process manager
     // template based

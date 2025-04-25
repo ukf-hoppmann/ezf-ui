@@ -1,5 +1,5 @@
 import { TextField } from "@mui/material";
-import { useAppSelector } from "../../../Redux/General/GetSelectors";
+import { useAppSelector } from "../../../Redux/GetSelectors";
 import { slotPropsChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps";
 import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 

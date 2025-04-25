@@ -68,7 +68,7 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
-import { useAppDispatch } from '../../../Redux/General/GetSelectors';
+import { useAppDispatch } from '../../../Redux/GetSelectors';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';

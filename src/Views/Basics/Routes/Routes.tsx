@@ -17,8 +17,9 @@ export default function getRoutes(isLoggedIn: boolean): ReturnType<typeof create
     createRoutesFromElements(
       <Route>
         <Route path={routeInformations.loginView.path} element={<routeInformations.loginView.class />} />
-
+        // This route checks if the user is logged in. If not, it redirects to the login page.
         <Route element={isLoggedIn ? <Outlet /> : <Navigate to={routeInformations.loginView.path} />}>
+        
           <Route path='/' element={<Navigate to="/Overview" replace />} />
             <Route path='/*' element={<RootLayout />}>
               <Route path={routeInformations.patientTable.path} element={<routeInformations.patientTable.class />} />

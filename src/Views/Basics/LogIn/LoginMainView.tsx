@@ -1,31 +1,90 @@
-// import { useSelector } from "react-redux";
-// import { useGetLoginUrlQuery } from "../../../Redux/Login/LoginApi";
-// import { RootState } from "../../../Redux/ReduxStore";
-import { useAppDispatch } from "../../../Redux/General/GetSelectors";
+import { Box, Button } from "@mui/material";
 import { useEffect } from "react";
-import { useGetLoginUrlQuery } from "../../../Redux/Login/LoginApi";
-import { setLoginUrl } from "../../../Redux/Login/LoginSlice";
+import { useSelector } from "react-redux";
+import { useLazyGetLoginUrlQuery, useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Login/LoginApi";
+import { RootState } from "../../../Redux/ReduxStore";
+import { useLazyGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
+import { useAppDispatch } from "../../../Redux/GetSelectors";
+import { setIsLoggedIn } from "../../../Redux/Login/LoginSlice";
 
 
 export default function loginView() {
+    // const [getLoginUrl, { data: fetchedLoginUrl, isSuccess }] = useLazyGetLoginUrlQuery();
+    const [getLoginUrl, {data: fetchedLoginUrl, isSuccess: isLoginUrlSuccess}] = useLazyGetLoginUrlQuery()
+    const [getLogoutUrl, {data: logoutUrl, isSuccess: isLogoutUrlSuccess}] = useLazyGetLogoutUrlQuery()
+    const [getLogout] = useLazyGetLogoutQuery()
+    const loginUrl = useSelector((state: RootState) => state.login.loginUrl)
+    const [getPatientList, {status, isError, error}] = useLazyGetPatientListQuery()
+
     const dispatch = useAppDispatch()
-    const { data: loginUrl } = useGetLoginUrlQuery();
 
     useEffect(() => {
-        console.log("Login URL set in Redux store: ", loginUrl);
-        if (loginUrl) {
-            dispatch(setLoginUrl(loginUrl));
+        console.log("******");
+        
+        console.log(fetchedLoginUrl);
+        if (fetchedLoginUrl) {
+            dispatch(setIsLoggedIn(true));
+            window.location.replace(fetchedLoginUrl);
         }
-    }, [loginUrl]);
-    console.log("Login URL: ", loginUrl);
+    }, [isLoginUrlSuccess]);
 
-    // dispatch(setIsLoggedIn(false));
+    useEffect(() => {
+        console.log(logoutUrl);
+        if (logoutUrl) {
+            window.location.replace(logoutUrl);
+            getLogout()
+        }
+    }, [isLogoutUrlSuccess]);
+
+    useEffect(() => {
+        console.log("status");
+        console.log(status);
+    }, [status]);
+    useEffect(() => {
+        console.log("isError");
+        console.log(isError);
+        // if (typeof(error) == 'FETCH_ERROR') {
+
+        // }
+        if (error && 'status' in error) {
+            console.log(error.status);
+        }
+        
+    }, [isError]);
+
+
+    // console.log(loginUrl);
+    
+
+    // useEffect(() => {console.log(isSuccess);}, [isSuccess]);
+    // useEffect(() => {console.log(status);}, [status]);
+    // useEffect(() => {console.log();}, [])
+    // useEffect(() => {}, []);
 
     return (
-        <div>
-        <h1>Login</h1>
-        <p>Login to the application</p>
-        </div>
+        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%" }}>
+            <h1>Login</h1>
+            <Button
+                variant="contained"
+                onClick={() => getLoginUrl()}
+            > LDAP Login </Button>
+
+            <Button
+                variant="contained"
+                onClick={() => getLogoutUrl()}
+
+            >
+                LogOut
+            </Button>
+
+            <Button
+                variant="contained"
+                onClick={() => getPatientList()}
+            > Patient List</Button>
+
+            {/* <Button variant="contained" onClick={() => getLoginUrl()}>Get Login URL</Button> */}
+            <h3>{loginUrl != "" ? loginUrl : "NOPE"}</h3>
+        </Box>
     )
 
 }

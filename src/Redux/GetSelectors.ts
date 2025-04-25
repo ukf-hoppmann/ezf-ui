@@ -1,5 +1,5 @@
 import { useSelector } from "react-redux";
-import { AppDispatch, AppStore, RootState } from "../ReduxStore";
+import { AppDispatch, AppStore, RootState } from "./ReduxStore";
 import { useDispatch } from "react-redux";
 import { useStore } from "react-redux";
 

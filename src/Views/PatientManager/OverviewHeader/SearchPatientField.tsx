@@ -2,7 +2,7 @@ import { Autocomplete, TextField } from "@mui/material";
 import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useEffect, useState } from "react";
-import { useAppDispatch } from "../../../Redux/General/GetSelectors";
+import { useAppDispatch } from "../../../Redux/GetSelectors";
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { extractPizFromPatientCore } from "../../../General/Helper/HelperFunctions";
 
