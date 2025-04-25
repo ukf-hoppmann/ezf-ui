@@ -19,7 +19,7 @@ export const patientManagerApi = createApi({
     ],
 
     refetchOnMountOrArgChange: true,
-
+    
     endpoints: (builder) => ({
         
         //////////////////////////////////

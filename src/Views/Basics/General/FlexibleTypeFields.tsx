@@ -1,3 +1,19 @@
+/**
+ * FlexibleTypeField component dynamically renders different types of form fields
+ * based on the `field_type` property of the provided `field` object. It supports
+ * various field types such as "datetime", "date", "bool", "integer", "float", "enum",
+ * "str", and "fieldList". The component also handles validation and updates the field
+ * value using the `persistField` callback.
+ *
+ * @param props - The properties for the FlexibleTypeField component.
+ * @param props.field - The field object containing metadata and value for rendering.
+ * @param props.persistField - Callback function to persist the updated field value.
+ * @param props.errorEntryList - List of error entries for validation purposes.
+ * @param props.setErrorEntryList - Function to update the error entry list.
+ *
+ * @returns A JSX element representing the appropriate form field based on the field type.
+ */
+
 import { AddCircleOutline } from "@mui/icons-material"
 import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
 import { useEffect, useState } from "react"
