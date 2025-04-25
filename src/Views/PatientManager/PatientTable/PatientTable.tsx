@@ -18,12 +18,12 @@
  * @returns {JSX.Element} The rendered patient table component.
  */
 
-import { Box } from '@mui/material';
 import {
   AllCommunityModule,
   ColDef,
   ModuleRegistry,
 } from 'ag-grid-community';
+import { Box, useColorScheme, useTheme } from '@mui/material';
 import { AgGridReact } from 'ag-grid-react';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -44,6 +44,7 @@ export function PatientTable() {
   const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
+  const { mode, setMode } = useColorScheme();
 
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
     {
@@ -62,7 +63,7 @@ export function PatientTable() {
   return (
     <Box 
       sx={{ height: '100vh', width: '100%' }}
-      data-ag-theme-mode={colorTheme}
+      data-ag-theme-mode={mode}
     >
         <AgGridReact
           gridOptions={{

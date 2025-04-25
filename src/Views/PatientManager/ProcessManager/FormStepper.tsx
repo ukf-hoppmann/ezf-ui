@@ -73,7 +73,7 @@ import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../..
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
 import { builderChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
-import FlexibleTypeField from '../../Basics/General/FlexibleTypeFields';
+// import FlexibleTypeField from '../../Basics/General/FlexibleTypeFields';
 
 
 export default function FormStepper() {
@@ -274,7 +274,7 @@ function FormFields(props: FormFieldsProps) {
         <Grid2 container spacing={2}>
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
-                    <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/>
+                    {/* <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/> */}
                 </Grid2>
             ))}
         </Grid2>
