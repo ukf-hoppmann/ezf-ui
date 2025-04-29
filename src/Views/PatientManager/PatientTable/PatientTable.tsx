@@ -42,7 +42,7 @@ export function PatientTable() {
   // const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
-  const { mode, setMode } = useColorScheme();
+  const { mode } = useColorScheme();
 
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
     {
@@ -60,7 +60,7 @@ export function PatientTable() {
 
   return (
     <Box 
-      sx={{ height: '100vh', width: '100%' }}
+      sx={{ height: '100%', width: '100%' }}
       data-ag-theme-mode={mode}
     >
         <AgGridReact

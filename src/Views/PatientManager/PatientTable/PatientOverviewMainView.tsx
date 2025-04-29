@@ -14,6 +14,7 @@ export default function PatientOverviewMainView () {
         <Stack
             spacing={1}
             justifyContent='center'
+            sx={{height: '100%', p: 1}}
         >
 
             <PatientOverviewHeader setRightSideView={setRightSideView}/>
@@ -37,14 +38,14 @@ interface ILeftSideTableProps {
 
 function LeftSideTable(props: ILeftSideTableProps) {
     return (
-        <>
+        <div style={{height: '100%'}}>
             <Grid2 size={5} sx={{height: '100%'}}>
                 <PatientTable />
             </Grid2>
             <Grid2>
                 {props.sideElement}
             </Grid2>
-        </>
+        </div>
     )
 }
 
