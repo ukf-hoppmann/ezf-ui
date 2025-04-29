@@ -146,9 +146,8 @@ function StepperComponent(props: StepperElementProps) {
             <Stepper
                 nonLinear
                 activeStep={props.curForm?.form_position}
-                // alternativeLabel
+                alternativeLabel
                 sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
-                // overflow="hidden"
             >
                 {props.curProcess?.forms?.map((element) => {
                     return (
