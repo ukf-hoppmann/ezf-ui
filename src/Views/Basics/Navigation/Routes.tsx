@@ -1,0 +1,97 @@
+import { JSX } from '@emotion/react/jsx-runtime';
+import {
+  createBrowserRouter,
+  Navigate,
+  RouteObject
+} from 'react-router';
+import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
+import PatientOverviewMainView from '../../PatientManager/PatientTable/PatientOverviewMainView';
+import loginView from '../LogIn/LoginMainView';
+import RequireAuth from '../LogIn/RequireAuth';
+import RootLayout from '../RootLayout/RootLayout';
+import LoginCallback from '../LogIn/LoginCallback';
+
+
+export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
+    const routes: RouteObject[] = [
+      // Login route
+      {
+        path: routeInformations.loginView.path,
+        element: <routeInformations.loginView.class />,
+      },
+      // Login callback route
+      {
+        path: routeInformations.loginCallback.path,
+        element: <routeInformations.loginCallback.class />,
+      },
+      // Redirects empty route to overview
+      {
+        path: "/",
+        element: <Navigate to={"/" + routeInformations.patientTable.path} replace />,
+      },
+
+      // Main route
+      {
+        path: "/*",
+        element: <RootLayout />,
+        children: [
+          // patient table/overview
+          {
+            path: routeInformations.patientTable.path,
+            element: (
+              <RequireAuth child={routeInformations.patientTable.class}/>
+            ),
+          },
+
+          // single patient
+          {
+            path: routeInformations.singlePatient.path,
+            element: (
+              <RequireAuth child={routeInformations.singlePatient.class}/>
+              // <RequireAuth><routeInformations.singlePatient.class/></RequireAuth>
+            ),
+          },
+        ],
+      },
+    ];
+
+    return createBrowserRouter(routes)
+}
+
+
+
+
+interface IRouteInformations{
+  key: string
+  name: string,
+  path: string,
+  element: JSX.Element,
+  isNavlink: boolean
+}
+
+export function getRouteList() {
+  let routeList: IRouteInformations[] = []
+  Object.entries(routeInformations).map(([key, value])=> {
+    routeList.push(
+      {key: key, name: value.name, path: value.path, element: <value.class />, isNavlink: value.isNavLink}
+    )
+  })
+  return routeList
+}
+
+
+
+
+export const routeInformations = {
+  patientTable: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
+  singlePatient: {name: "Patient Detail", path: "PatientDetail", class: PatientManagerRootLayout, isNavLink: true},
+
+
+  loginView: {name: "Login", path: "login", class: loginView, isNavLink: false},
+  loginCallback: {name: "Login Callback", path: "loginCallback", class: LoginCallback, isNavLink: false},
+  // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
+}
+
+
+
+
