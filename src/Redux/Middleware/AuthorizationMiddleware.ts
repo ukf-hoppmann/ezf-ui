@@ -2,7 +2,7 @@ import { Middleware } from "redux";
 import { setIsLoggedIn } from "../Login/AuthSlice";
 import { middlewareBuilder } from "./middlewareBuilder";
 
-export const authorizationMiddleware: Middleware = middlewareBuilder({
+export const checkAuthMiddleware: Middleware = middlewareBuilder({
     excludeEndpoints: ['getLoginUrl', 'getLogoutUrl', 'validateToken'],
     onAction(action, storeApi) {
 

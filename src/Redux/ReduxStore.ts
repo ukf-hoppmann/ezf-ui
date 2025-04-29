@@ -16,7 +16,7 @@ import patientManagerSlice from './PatientManager/PatientManagerSlice'
 
 import authSlice from './Login/AuthSlice';
 import { authApi } from './Login/AuthApi';
-import { authorizationMiddleware } from './Middleware/AuthorizationMiddleware';
+import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
 
 const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
@@ -39,7 +39,7 @@ const store = configureStore({
         getDefaultMiddleware()
         .concat(patientManagerApi.middleware)
         .concat(authApi.middleware)
-        .concat(authorizationMiddleware)
+        .concat(checkAuthMiddleware)
 })
 
 

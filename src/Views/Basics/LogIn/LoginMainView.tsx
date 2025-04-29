@@ -121,6 +121,7 @@ export function LdapLogoutButton() {
         if (logoutUrl) {
             window.open(logoutUrl)
             getLogout()
+            window.location.reload()
             // if (logoutWindwo) {
             //     logoutWindwo.close()
             // }
@@ -130,7 +131,6 @@ export function LdapLogoutButton() {
         <Button
             variant="contained"
             onClick={() => getLogoutUrl()}
-
         >
             LDAP LogOut
         </Button>
