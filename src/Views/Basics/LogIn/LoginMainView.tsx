@@ -64,18 +64,20 @@ export default function loginView() {
     return (
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%" }}>
             <h1>Login</h1>
-            <Button
+            <LdapLoginButton />
+            <LdapLogoutButton />
+            {/* <Button
                 variant="contained"
                 onClick={() => getLoginUrl()}
-            > LDAP Login </Button>
+            > LDAP Login </Button> */}
 
-            <Button
+            {/* <Button
                 variant="contained"
                 onClick={() => getLogoutUrl()}
 
             >
                 LogOut
-            </Button>
+            </Button> */}
 
             <Button
                 variant="contained"
@@ -87,4 +89,50 @@ export default function loginView() {
         </Box>
     )
 
+}
+
+
+
+
+export function LdapLoginButton() {
+    const [getLoginUrl, {data: fetchedLoginUrl, isSuccess: isLoginUrlSuccess}] = useLazyGetLoginUrlQuery()
+    const dispatch = useAppDispatch()
+    useEffect(() => {
+        if (fetchedLoginUrl) {
+            dispatch(setIsLoggedIn(true));
+            window.location.replace(fetchedLoginUrl);
+        }
+    }, [isLoginUrlSuccess]);
+
+    return (
+        <Button
+            variant="contained"
+            onClick={() => getLoginUrl()}
+        > LDAP Login </Button>
+    )
+}
+    
+
+
+export function LdapLogoutButton() {
+    const [getLogoutUrl, {data: logoutUrl, isSuccess: isLogoutUrlSuccess}] = useLazyGetLogoutUrlQuery()
+    const [getLogout] = useLazyGetLogoutQuery()
+    useEffect(() => {
+        if (logoutUrl) {
+            window.open(logoutUrl)
+            getLogout()
+            // if (logoutWindwo) {
+            //     logoutWindwo.close()
+            // }
+        }
+    }, [isLogoutUrlSuccess]);
+    return (
+        <Button
+            variant="contained"
+            onClick={() => getLogoutUrl()}
+
+        >
+            LDAP LogOut
+        </Button>
+    )
 }

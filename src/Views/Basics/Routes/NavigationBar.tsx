@@ -28,11 +28,13 @@
 
 
 import { DarkMode, LightMode } from "@mui/icons-material";
-import { Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/material";
-import React from "react";
+import { Button, Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/material";
+import React, { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import { getRouteList, routeInformations } from "./Routes";
+import { useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Login/AuthApi";
+import { LdapLogoutButton } from "../LogIn/LoginMainView";
 
 
 
@@ -88,6 +90,9 @@ export default function NavigationBar() {
                     }
                 })}
             </Tabs>
+            <LdapLogoutButton />
         </Stack>
     )
 }
+
+

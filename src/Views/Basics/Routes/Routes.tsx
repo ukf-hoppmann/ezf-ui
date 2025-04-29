@@ -9,6 +9,7 @@ import PatientOverviewMainView from '../../PatientManager/PatientTable/PatientOv
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
+import LoginCallback from '../LogIn/Logincallback';
 
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
@@ -17,6 +18,11 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
       {
         path: routeInformations.loginView.path,
         element: <routeInformations.loginView.class />,
+      },
+      // Login callback route
+      {
+        path: routeInformations.loginCallback.path,
+        element: <routeInformations.loginCallback.class />,
       },
       // Redirects empty route to overview
       {
@@ -37,7 +43,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
               // <RequireAuth><routeInformations.patientTable.class/></RequireAuth>
             ),
           },
-          
+
           // single patient
           {
             path: routeInformations.singlePatient.path,
@@ -113,6 +119,7 @@ export const routeInformations = {
 
 
   loginView: {name: "Login", path: "login", class: loginView, isNavLink: false},
+  loginCallback: {name: "Login Callback", path: "loginCallback", class: LoginCallback, isNavLink: false},
   // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
 }
 
