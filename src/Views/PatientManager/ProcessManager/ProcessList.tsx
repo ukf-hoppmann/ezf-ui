@@ -13,11 +13,11 @@
 
 import { AddCircle } from '@mui/icons-material';
 import {
+  Box,
   Button,
-  Grid2,
   Paper,
   Popover,
-  Stack,
+  Stack
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
@@ -26,7 +26,6 @@ import { useAppDispatch } from '../../../Redux/GetSelectors';
 import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
-import { slotPropsChoices, sxBuilder, sxChoices } from '../../../Redux/Styling/SlotProps';
 
 
 
@@ -194,10 +193,7 @@ function ListElement(props: ListElementProps) {
           key={props.element.process_id}
         >
           <Button
-            fullWidth
-            sx={sxBuilder([slotPropsChoices.getHiddenOverflow(true)])}
-            // sx={sxBuilder([sxChoices.overFlowScroll()])}
-            size='small'
+          sx={{width: '100%'}}
             variant='outlined'
             color={isActive ? "primary" : "secondary"}
             onClick={(e) => {
@@ -208,17 +204,17 @@ function ListElement(props: ListElementProps) {
             }}
             
           >
-            <Grid2 container>
-              <Grid2 size={6}>
+            <Stack spacing={0}>
+              <Box>
                 {props.element.process_name}
-              </Grid2>
-              <Grid2 size={6}>
+              </Box>
+              <Box>
                 {new Date(props.element.created_at).toLocaleDateString()}
-              </Grid2>
-            </Grid2>
+              </Box>
+
+            </Stack>
           </Button>
         </Paper>
   )
 
 }
-

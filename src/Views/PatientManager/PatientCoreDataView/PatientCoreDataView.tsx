@@ -3,7 +3,7 @@ import { ReactNode, useState } from "react"
 import { patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
-import FlexibleTypeField, { validateField } from "../../Basics/General/FlexibleTypeFields"
+import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
 

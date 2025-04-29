@@ -73,7 +73,7 @@ import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../..
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder, sxChoices } from '../../../Redux/Styling/SlotProps';
-import FlexibleTypeField from '../../Basics/General/FlexibleTypeFields';
+import FlexibleTypeField from '../../Basics/FieldComponents/FlexibleTypeFields';
 
 
 export default function FormStepper() {
@@ -147,7 +147,7 @@ function StepperComponent(props: StepperElementProps) {
                 nonLinear
                 activeStep={props.curForm?.form_position}
                 // alternativeLabel
-                sx={sxBuilder([sxChoices.addBorder(),slotPropsChoices.getHiddenOverflow()])}
+                sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
                 // overflow="hidden"
             >
                 {props.curProcess?.forms?.map((element) => {

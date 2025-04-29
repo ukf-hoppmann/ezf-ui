@@ -1,9 +1,9 @@
 import { Divider, Grid2, Stack } from "@mui/material";
-import SideBar from "./SideBar";
-import OverviewHeader from "../OverviewHeader/OverviewHeader";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
+import OverviewHeader from "../OverviewHeader/OverviewHeader";
+import SideBar from "./SideBar";
 
 
 
@@ -38,7 +38,6 @@ export default function PatientManagerRootLayout() {
             >
                 <Grid2 size={2}
                     sx={{height: '100%'}}
-                    // sx={{border: "2px red solid"}}
                 >
                     <SideBar 
                         setCurrentView={setCurrentView}
@@ -51,7 +50,6 @@ export default function PatientManagerRootLayout() {
 
 
                 <Grid2 size={9} 
-                    // sx={{border: "2px blue solid"}}
                 >
                     { curPiz ? currentView : null }
                 </Grid2>
