@@ -21,7 +21,7 @@
 import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
 import { Outlet } from 'react-router';
 import { theme } from '../../../Redux/Styling/Theme';
-import NavigationBar from '../Routes/NavigationBar';
+import NavigationBar from '../Navigation/NavigationBar';
 
 export default function RootLayout() {
   return (

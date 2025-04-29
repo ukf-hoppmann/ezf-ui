@@ -33,7 +33,7 @@ import { useAppDispatch } from '../../../Redux/GetSelectors';
 import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
-import { routeInformations } from '../../Basics/Routes/Routes';
+import { routeInformations } from '../../Basics/Navigation/Routes';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 

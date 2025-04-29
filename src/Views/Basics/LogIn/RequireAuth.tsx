@@ -2,7 +2,7 @@ import { JSX } from "@emotion/react/jsx-runtime"
 import { useSelector } from "react-redux"
 import { Navigate } from "react-router"
 import { RootState } from "../../../Redux/ReduxStore"
-import { routeInformations } from "../Routes/Routes"
+import { routeInformations } from "../Navigation/Routes"
 
 
 interface IRequireAuthProps {
