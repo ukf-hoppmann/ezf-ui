@@ -10,7 +10,7 @@ interface LoginState {
 
 const initialState: LoginState = {
     loginUrl: "",
-    isLoggedIn: false,
+    isLoggedIn: true,
 };
 
 const loginSlice = createSlice({

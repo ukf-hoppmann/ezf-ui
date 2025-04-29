@@ -18,27 +18,23 @@
  * @returns The primary layout structure of the application.
  */
 
-import { useRoutes } from 'react-router';
-import { Box, Stack, CssBaseline, ThemeProvider} from '@mui/material';
-import NavigationBar from '../Routes/NavigationBar';
-import { getRouteList } from '../Routes/Routes';
+import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
+import { Outlet } from 'react-router';
 import { theme } from '../../../Redux/Styling/Theme';
+import NavigationBar from '../Routes/NavigationBar';
 
 export default function RootLayout() {
-
-  const content = useRoutes(getRouteList())
-
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Stack
-        sx={{width: '100%', height: '100vh'}}
+        sx={{width: '100%', height: '100%'}}
       >
         <NavigationBar />
-
-        <Box sx={{width: '100%', height: '100%', mt: 1}}>
+        <Outlet />
+        {/* <Box sx={{width: '100%', height: '100%', mt: 1, border: '1px solid red'}}>
           {content}
-        </Box>
+        </Box> */}
 
         <Box>
           {/* <Footer /> */}

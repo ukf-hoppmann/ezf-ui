@@ -10,8 +10,12 @@ import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLay
 import PatientOverviewMainView from '../../PatientManager/PatientTable/PatientOverviewMainView';
 import loginView from '../LogIn/LoginMainView';
 import RootLayout from '../RootLayout/RootLayout';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../Redux/ReduxStore';
 
-export default function getRoutes(isLoggedIn: boolean): ReturnType<typeof createBrowserRouter> {
+export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
+
+  const isLoggedIn = useSelector((state: RootState) => state.login.isLoggedIn)
 
   return createBrowserRouter(
     createRoutesFromElements(
