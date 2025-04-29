@@ -32,9 +32,8 @@ import { Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/ma
 import React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
-import { LdapLogoutButton } from "../LogIn/LoginMainView";
-import { getRouteList, routeInformations } from "./Routes";
 import NavigationMenu from "./NavigationMenu";
+import { getRouteList, routeInformations } from "./Routes";
 
 
 
