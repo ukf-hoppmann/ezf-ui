@@ -34,6 +34,7 @@ import { useLocation, useNavigate } from "react-router";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import { LdapLogoutButton } from "../LogIn/LoginMainView";
 import { getRouteList, routeInformations } from "./Routes";
+import NavigationMenu from "./NavigationMenu";
 
 
 
@@ -68,6 +69,7 @@ export default function NavigationBar() {
 
     return (
         <Stack spacing={2} direction='row' >
+            <NavigationMenu />
             <ColorSwitch />
             <Tabs
                 value={selectedTab}
@@ -89,7 +91,7 @@ export default function NavigationBar() {
                     }
                 })}
             </Tabs>
-            <LdapLogoutButton />
+            
         </Stack>
     )
 }

@@ -63,11 +63,18 @@ const removeUnderline: (sx?: boolean) => object = (sx?: boolean) => {
 }
 
 
-const disableOutline: () => object = () => {
-    return {
-        focus: {
+const disableOutline: (sx?: boolean) => object = (sx?: boolean) => {
+    if (sx) {
+        return {
             outline: 'none',
             border: 'none'
+        }
+    } else {
+        return {
+            focus: {
+                outline: 'none',
+                border: 'none'
+            }
         }
     }
 }

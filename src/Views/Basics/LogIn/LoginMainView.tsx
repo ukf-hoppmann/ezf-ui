@@ -1,3 +1,4 @@
+import { LoginOutlined, LogoutOutlined } from "@mui/icons-material";
 import { Box, Button } from "@mui/material";
 import { useEffect } from "react";
 import { useAppDispatch } from "../../../Redux/GetSelectors";
@@ -9,8 +10,7 @@ export default function loginView() {
     return (
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%" }}>
             <h1>Login with LDAP</h1>
-            <LdapLoginButton />
-            {/* <LdapLogoutButton /> */}
+            <LdapLoginButton small/>
         </Box>
     )
 
@@ -19,7 +19,7 @@ export default function loginView() {
 
 
 
-export function LdapLoginButton() {
+export function LdapLoginButton({small} : {small?: boolean}) {
     const [getLoginUrl, {data: fetchedLoginUrl, isSuccess: isLoginUrlSuccess}] = useLazyGetLoginUrlQuery()
     const dispatch = useAppDispatch()
     useEffect(() => {
@@ -31,13 +31,15 @@ export function LdapLoginButton() {
 
     return (
         <Button
+            {...small ? {} : {fullWidth: true}}
+            // fullWidth
+            startIcon={<LoginOutlined />}
             variant="contained"
             onClick={() => getLoginUrl()}
         > LDAP Login </Button>
     )
 }
     
-
 
 export function LdapLogoutButton() {
     const [getLogoutUrl, {data: logoutUrl, isSuccess: isLogoutUrlSuccess}] = useLazyGetLogoutUrlQuery()
@@ -49,8 +51,11 @@ export function LdapLogoutButton() {
             window.location.reload()
         }
     }, [isLogoutUrlSuccess]);
+
     return (
         <Button
+            fullWidth
+            startIcon={<LogoutOutlined />}
             variant="contained"
             onClick={() => getLogoutUrl()}
         >
