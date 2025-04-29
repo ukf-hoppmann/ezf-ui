@@ -3,43 +3,81 @@ import {
   createBrowserRouter,
   createRoutesFromElements,
   Navigate,
-  Outlet,
   Route,
+  RouteObject
 } from 'react-router';
 import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
 import PatientOverviewMainView from '../../PatientManager/PatientTable/PatientOverviewMainView';
 import loginView from '../LogIn/LoginMainView';
-import RootLayout from '../RootLayout/RootLayout';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../../Redux/ReduxStore';
 import RequireAuth from '../LogIn/RequireAuth';
+import RootLayout from '../RootLayout/RootLayout';
+
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
+    const routes: RouteObject[] = [
+      {
+        path: routeInformations.loginView.path,
+        element: <routeInformations.loginView.class />,
+      },
+      {
+        path: "/",
+        element: <Navigate to={"/" + routeInformations.patientTable.path} replace />,
+      },
+      {
+        path: "/*",
+        element: <RootLayout />,
+        children: [
+          {
+            path: routeInformations.patientTable.path,
+            element: (
+              <RequireAuth child={routeInformations.patientTable.class}/>
+              // <RequireAuth><routeInformations.patientTable.class/></RequireAuth>
+            ),
+          },
+          {
+            path: routeInformations.singlePatient.path,
+            element: (
+              <RequireAuth child={routeInformations.singlePatient.class}/>
+              // <RequireAuth><routeInformations.singlePatient.class/></RequireAuth>
+            ),
+          },
+        ],
+      },
+    ];
 
-  const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn)
-
-  return createBrowserRouter(
-    createRoutesFromElements(
-      <Route>
-        <Route path={routeInformations.loginView.path} element={<routeInformations.loginView.class />} />
-        // This route checks if the user is logged in. If not, it redirects to the login page.
-        <Route element={isLoggedIn ? <Outlet /> : <Navigate to={routeInformations.loginView.path} />}>
-        
-          <Route path='/' element={<Navigate to="/Overview" replace />} />
-            <Route path='/*' element={<RootLayout />}>
-              <Route path={routeInformations.patientTable.path} element={
-                <RequireAuth>
-                  <routeInformations.patientTable.class />
-                </RequireAuth>
-                } />
-              <Route path={routeInformations.singlePatient.path} element={<routeInformations.singlePatient.class />} />
-            </Route>
-        </Route>
-      </Route>
-
-    )
-  );
+    return createBrowserRouter(routes)
 }
+
+
+
+
+// original version
+
+// export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
+
+//   return createBrowserRouter(
+//     createRoutesFromElements(
+//       <Route>
+        
+//         // Login route
+//         <Route path={routeInformations.loginView.path} element={<routeInformations.loginView.class />} />
+          
+//           {/* Main route redirects to overview */}
+//           <Route path='/' element={<Navigate to={"/" + routeInformations.patientTable.path} replace />} />
+//             <Route path='/*' element={<RootLayout />}>
+//               {/* sub routes */}
+//               {/* => RequireAuth is used to protect the routes and redirects to login if not logged in */}
+//               <Route path={routeInformations.patientTable.path} element={<RequireAuth children={<routeInformations.patientTable.class />} />} />
+//               <Route path={routeInformations.singlePatient.path} element={<RequireAuth children={<routeInformations.singlePatient.class />} />} />
+//             </Route>
+//       </Route>
+
+//     )
+//   );
+// }
+
+
+
 
 
 
@@ -60,6 +98,7 @@ export function getRouteList() {
   })
   return routeList
 }
+
 
 
 

@@ -1,12 +1,10 @@
 import { JSX } from "@emotion/react/jsx-runtime"
 import { useSelector } from "react-redux"
+import { Navigate } from "react-router"
 import { RootState } from "../../../Redux/ReduxStore"
-import React from "react"
 import { routeInformations } from "../Routes/Routes"
-import { Navigate, useLocation, useNavigate } from "react-router"
-import { Box } from "@mui/material"
 
-// export default function RequireAuth({children}: {children: JSX.Element}) {
+// export  function RequireAuthsss({children}: {children: JSX.Element}) {
 //     const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn)
 //     const navigate = useNavigate()
 //     const location = useLocation()
@@ -28,16 +26,16 @@ import { Box } from "@mui/material"
 // }
 
 interface IRequireAuthProps {
-    children: JSX.Element
+    child: () => JSX.Element
 }
 
-export default function RequireAuth({children}: IRequireAuthProps) {
+export default function RequireAuth(prop: IRequireAuthProps) {
     const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn)
 
     console.log("RequireAuth: " + isLoggedIn);
     
 
-    return isLoggedIn ? children : <Navigate to={"/" + routeInformations.loginView.path} replace />
+    return isLoggedIn ? <prop.child/> : <Navigate to={"/" + routeInformations.loginView.path} replace />
 }
 
 
