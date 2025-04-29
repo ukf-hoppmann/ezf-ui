@@ -12,10 +12,11 @@ import loginView from '../LogIn/LoginMainView';
 import RootLayout from '../RootLayout/RootLayout';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../../Redux/ReduxStore';
+import RequireAuth from '../LogIn/RequireAuth';
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
-  const isLoggedIn = useSelector((state: RootState) => state.login.isLoggedIn)
+  const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn)
 
   return createBrowserRouter(
     createRoutesFromElements(
@@ -26,7 +27,11 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
         
           <Route path='/' element={<Navigate to="/Overview" replace />} />
             <Route path='/*' element={<RootLayout />}>
-              <Route path={routeInformations.patientTable.path} element={<routeInformations.patientTable.class />} />
+              <Route path={routeInformations.patientTable.path} element={
+                <RequireAuth>
+                  <routeInformations.patientTable.class />
+                </RequireAuth>
+                } />
               <Route path={routeInformations.singlePatient.path} element={<routeInformations.singlePatient.class />} />
             </Route>
         </Route>

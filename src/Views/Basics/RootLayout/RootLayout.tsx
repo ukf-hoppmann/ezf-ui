@@ -32,9 +32,6 @@ export default function RootLayout() {
       >
         <NavigationBar />
         <Outlet />
-        {/* <Box sx={{width: '100%', height: '100%', mt: 1, border: '1px solid red'}}>
-          {content}
-        </Box> */}
 
         <Box>
           {/* <Footer /> */}

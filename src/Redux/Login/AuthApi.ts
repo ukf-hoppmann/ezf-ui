@@ -2,8 +2,8 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "../ApiConstants";
 import getConfig from "../../General/Config/config";
 
-export const loginApi = createApi ({
-    reducerPath: 'loginApi',
+export const authApi = createApi ({
+    reducerPath: 'authApi',
     baseQuery: fetchBaseQuery({
         baseUrl: ApiUrls.molgenDbBaseUrl,
         credentials: 'include',
@@ -48,4 +48,4 @@ export const {
     useLazyGetLoginUrlQuery,
     useLazyGetLogoutUrlQuery,
     useLazyGetLogoutQuery,
-} = loginApi
+} = authApi

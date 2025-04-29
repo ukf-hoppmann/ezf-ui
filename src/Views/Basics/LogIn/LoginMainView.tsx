@@ -1,11 +1,11 @@
 import { Box, Button } from "@mui/material";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { useLazyGetLoginUrlQuery, useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Login/LoginApi";
+import { useLazyGetLoginUrlQuery, useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Login/AuthApi";
 import { RootState } from "../../../Redux/ReduxStore";
 import { useLazyGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useAppDispatch } from "../../../Redux/GetSelectors";
-import { setIsLoggedIn } from "../../../Redux/Login/LoginSlice";
+import { setIsLoggedIn } from "../../../Redux/Login/AuthSlice";
 
 
 export default function loginView() {
@@ -13,15 +13,15 @@ export default function loginView() {
     const [getLoginUrl, {data: fetchedLoginUrl, isSuccess: isLoginUrlSuccess}] = useLazyGetLoginUrlQuery()
     const [getLogoutUrl, {data: logoutUrl, isSuccess: isLogoutUrlSuccess}] = useLazyGetLogoutUrlQuery()
     const [getLogout] = useLazyGetLogoutQuery()
-    const loginUrl = useSelector((state: RootState) => state.login.loginUrl)
+    const loginUrl = useSelector((state: RootState) => state.auth.loginUrl)
     const [getPatientList, {status, isError, error}] = useLazyGetPatientListQuery()
 
     const dispatch = useAppDispatch()
 
     useEffect(() => {
-        console.log("******");
+        // console.log("******");
         
-        console.log(fetchedLoginUrl);
+        // console.log(fetchedLoginUrl);
         if (fetchedLoginUrl) {
             dispatch(setIsLoggedIn(true));
             window.location.replace(fetchedLoginUrl);
@@ -29,7 +29,7 @@ export default function loginView() {
     }, [isLoginUrlSuccess]);
 
     useEffect(() => {
-        console.log(logoutUrl);
+        // console.log(logoutUrl);
         if (logoutUrl) {
             window.location.replace(logoutUrl);
             getLogout()
@@ -37,12 +37,12 @@ export default function loginView() {
     }, [isLogoutUrlSuccess]);
 
     useEffect(() => {
-        console.log("status");
-        console.log(status);
+        // console.log("status");
+        // console.log(status);
     }, [status]);
     useEffect(() => {
-        console.log("isError");
-        console.log(isError);
+        // console.log("isError");
+        // console.log(isError);
         // if (typeof(error) == 'FETCH_ERROR') {
 
         // }

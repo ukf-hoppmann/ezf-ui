@@ -13,8 +13,8 @@ const initialState: LoginState = {
     isLoggedIn: true,
 };
 
-const loginSlice = createSlice({
-    name: 'login',
+const authSlice = createSlice({
+    name: 'auth',
     initialState,
     reducers: {
 
@@ -30,6 +30,6 @@ const loginSlice = createSlice({
 export const { 
     setLoginUrl,
     setIsLoggedIn
-} = loginSlice.actions;
+} = authSlice.actions;
 
-export default loginSlice.reducer;
+export default authSlice.reducer;
