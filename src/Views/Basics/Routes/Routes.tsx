@@ -1,9 +1,7 @@
 import { JSX } from '@emotion/react/jsx-runtime';
 import {
   createBrowserRouter,
-  createRoutesFromElements,
   Navigate,
-  Route,
   RouteObject
 } from 'react-router';
 import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
@@ -15,18 +13,23 @@ import RootLayout from '../RootLayout/RootLayout';
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
     const routes: RouteObject[] = [
+      // Login route
       {
         path: routeInformations.loginView.path,
         element: <routeInformations.loginView.class />,
       },
+      // Redirects empty route to overview
       {
         path: "/",
         element: <Navigate to={"/" + routeInformations.patientTable.path} replace />,
       },
+
+      // Main route
       {
         path: "/*",
         element: <RootLayout />,
         children: [
+          // patient table/overview
           {
             path: routeInformations.patientTable.path,
             element: (
@@ -34,6 +37,8 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
               // <RequireAuth><routeInformations.patientTable.class/></RequireAuth>
             ),
           },
+          
+          // single patient
           {
             path: routeInformations.singlePatient.path,
             element: (
