@@ -1,4 +1,4 @@
-import { Grid2, Stack } from "@mui/material";
+import { Divider, Grid2, Stack } from "@mui/material";
 import { ReactNode, useState } from "react";
 import PatientOverviewHeader from "./PatientOverviewHeader";
 import { PatientTable } from "./PatientTable";
@@ -40,6 +40,9 @@ function LeftSideTable(props: ILeftSideTableProps) {
         <>
             <Grid2 size={6}>
                 <PatientTable />
+            </Grid2>
+            <Grid2>
+                <Divider orientation="vertical"/>
             </Grid2>
             <Grid2 size='grow'>
                 {props.sideElement}
