@@ -11,7 +11,8 @@ export default function OverviewHeader() {
 
 
     return (
-        <Paper 
+        <Paper
+            aria-label="Overview Header"
             elevation={3}
             sx={{
                 alignItems: 'center',

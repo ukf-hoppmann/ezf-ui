@@ -28,7 +28,7 @@ export default function RootLayout() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Stack
-        sx={{width: '100%', height: '100%'}}
+        aria-label="Root Layout stack"
       >
         <NavigationBar />
         <Outlet />

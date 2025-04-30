@@ -27,7 +27,7 @@ export default function PatientManagerRootLayout() {
     const curPiz = useSelector(getCurPiz)
 
     return (
-        <Stack sx={{height: '100%'}} spacing={1}>
+        <Stack sx={{height: '100%'}} spacing={1} arial-label="Patient Manager Root Layout">
 
             <OverviewHeader />
 
@@ -45,11 +45,11 @@ export default function PatientManagerRootLayout() {
 
                 </Grid2>
                 <Grid2 size={0.01}>
-                    <Divider orientation="vertical"/>
+                    <Divider orientation="vertical" />
                 </Grid2>
 
 
-                <Grid2 size={9} 
+                <Grid2 size='grow' 
                 >
                     { curPiz ? currentView : null }
                 </Grid2>

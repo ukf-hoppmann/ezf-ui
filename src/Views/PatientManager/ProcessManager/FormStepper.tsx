@@ -59,7 +59,7 @@
  * 
  * @returns A React component that renders the appropriate input field for the given form field type.
  */
-import { Divider, Grid2, Paper, StepButton } from '@mui/material';
+import { Divider, Grid2, Paper, Stack, StepButton, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Step from '@mui/material/Step';
@@ -72,7 +72,7 @@ import { useAppDispatch } from '../../../Redux/GetSelectors';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
-import { slotPropsChoices, sxBuilder, sxChoices } from '../../../Redux/Styling/SlotProps';
+import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from '../../Basics/FieldComponents/FlexibleTypeFields';
 
 
@@ -110,16 +110,15 @@ export default function FormStepper() {
     return (
         (!curProcess || !curForm) ? <></> :
 
-            <Paper sx={{ padding: 1, height: "100%", width: "100%" }}>
+            <Stack spacing={2}>
                 <StepperComponent
                     curForm={curForm}
                     curProcess={curProcess}
                     handleFormChange={handleFormChange}
                 />
-                <Divider sx={{ my: 3, width: "100%" }} />
-
+    
                 <FormFields curForm={curForm} />
-
+    
                 <StepperButtons
                     handleFormChange={handleFormChange}
                     curPatient={curPatient}
@@ -127,11 +126,20 @@ export default function FormStepper() {
                     curForm={curForm}
                 />
 
-            </Paper>
+            </Stack>
+            // <Paper
+            //     aria-label="Form Stepper"
+            //  >
+
+            // </Paper>
     );
 }
 
 
+
+// the stepper component is the header of the form
+// it contains the stepper and the buttons
+// it is used to navigate between the forms
 interface StepperElementProps {
     curProcess: IProcess | null
     curForm: IForm | null
@@ -140,9 +148,7 @@ interface StepperElementProps {
 function StepperComponent(props: StepperElementProps) {
 
     return (
-        <Box
-        sx={sxBuilder([sxChoices.overFlowScroll()])}
-        >
+        <Box>
             <Stepper
                 nonLinear
                 activeStep={props.curForm?.form_position}
@@ -274,7 +280,7 @@ function FormFields(props: FormFieldsProps) {
 
 
     return (
-        <Grid2 container spacing={2}>
+        <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
                     <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/>

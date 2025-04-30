@@ -60,7 +60,7 @@ export function PatientTable() {
 
   return (
     <Box 
-      sx={{ height: '100%', width: '100%' }}
+      sx={{ height: '87vh', width: '100%' }}
       data-ag-theme-mode={mode}
     >
         <AgGridReact

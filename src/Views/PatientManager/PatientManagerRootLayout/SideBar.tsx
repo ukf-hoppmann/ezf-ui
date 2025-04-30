@@ -38,19 +38,18 @@ export default function SideBar(props: SideBarProps) {
 
 
     return (
-        <Paper
-        sx={{height: '100%'}}
+        <Stack
+            arial-label="Side Bar Stack"
+            sx={{height: 'inherit'}}
         >
-            <Stack>
-                {getElmentsToRender().map((curEntry) => (
-                    <SideBarItem
-                        key={curEntry.itemText}
-                        element={curEntry}
-                        setCurrentView={setCurrentView}
-                    />
-                ))}
-            </Stack>
-        </Paper>
+            {getElmentsToRender().map((curEntry) => (
+                <SideBarItem
+                    key={curEntry.itemText}
+                    element={curEntry}
+                    setCurrentView={setCurrentView}
+                />
+            ))}
+        </Stack>
     
     )
 

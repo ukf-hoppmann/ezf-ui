@@ -7,13 +7,13 @@ export default function ProcessManagerMainView() {
 
 
     return (
-            <Grid2 container spacing={2}>
+            <Grid2 container spacing={2} aria-label="Process Manager Main View" >
 
-                <Grid2 size={3}>
+                <Grid2 size={3} aria-label="Process List" >
                     <ProcessList />
                 </Grid2>
 
-                <Grid2 size={6}>
+                <Grid2 size={6} aria-label="Process Forms" >
                     <FormStepper />
                 </Grid2>
 

@@ -158,23 +158,21 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 setValidField(!Boolean(validateField(field)))
             }, [field.field_value])
             return (
-                    <FormControl sx={presetSx}>
-                        <InputLabel >{field.field_name}</InputLabel>
-                        <Select
-                            // label={field.field_name}
-                            // label={field.field_type}
-                            value={String(field.field_value ?? "")}
-                            required={field.field_mandatory}
-                            error={!validField}
-                            onChange={(e) => {
-                                updateFieldValue(field, e.target.value)
-                            }}
-                        >
-                            {field.enum_values?.map((element) => (
+                <TextField
+                    select
+                    sx={{...presetSx,}}
+                    label={field.field_name}
+                    value={String(field.field_value ?? "")}
+                    required={field.field_mandatory}
+                    error={!validField}
+                    onChange={(e) => {
+                        updateFieldValue(field, e.target.value)
+                    }}
+                >
+                    {field.enum_values?.map((element) => (
                                 <MenuItem key={element} value={element}>{element}</MenuItem>
                             ))}
-                        </Select>
-                    </FormControl>
+                </TextField>
             )
         }
         case "str": {
