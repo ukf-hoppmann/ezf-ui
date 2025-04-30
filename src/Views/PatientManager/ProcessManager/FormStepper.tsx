@@ -59,7 +59,7 @@
  * 
  * @returns A React component that renders the appropriate input field for the given form field type.
  */
-import { Divider, Grid2, Paper, Stack, StepButton, Typography } from '@mui/material';
+import { Grid2, Stack, StepButton } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Step from '@mui/material/Step';
@@ -280,6 +280,13 @@ function FormFields(props: FormFieldsProps) {
 
 
     return (
+        // <Stack spacing={2}>
+        //     {props.curForm?.form_fields?.map((curField) => (
+        //         // <Grid2 size={6} key={curField.field_id}>
+        //             <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList} key={curField.field_id}/>
+        //         // </Grid2>
+        //     ))}
+        // </Stack>
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>

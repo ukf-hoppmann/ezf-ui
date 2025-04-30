@@ -1,5 +1,5 @@
 import { PersonAdd } from "@mui/icons-material";
-import { Button, Grid2, Paper, Stack } from "@mui/material";
+import { Button, Grid2, Paper } from "@mui/material";
 import { ReactNode } from "react";
 import CurrentPatient from "../GeneralComponents/CurrentPatientField";
 import PatientCoreDataView from "../PatientCoreDataView/PatientCoreDataView";
@@ -15,19 +15,17 @@ export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps
 
 
     return (
-        <Paper>
+        <Paper aria-label="Patient Overview Header">
             <Grid2 container spacing={1}>
-                <Grid2>
+                <Grid2 >
                     <NewPatientButton setRightSideView={props.setRightSideView}/>
                 </Grid2>
 
-                <Grid2 size={2} >
+                <Grid2 size={2}>
                     <CurrentPatient />
                 </Grid2>
 
             </Grid2>
-            <Stack direction="row" spacing={2}>
-            </Stack>
         </Paper>
     )
 }

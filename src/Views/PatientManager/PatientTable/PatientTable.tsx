@@ -60,7 +60,7 @@ export function PatientTable() {
 
   return (
     <Box 
-      sx={{ height: '87vh', width: '100%' }}
+      sx={{ height: '87vh'}}
       data-ag-theme-mode={mode}
     >
         <AgGridReact
@@ -75,13 +75,14 @@ export function PatientTable() {
           rowData={patientList}
           columnDefs={colDefs}
           theme={getAgGridTheme()}
+          
           onRowClicked={(value) => {
             let curPat = value.data;
             curPat ? appDispatch(setCurPatient(curPat)) : '';
           }}
+
           onRowDoubleClicked={() => {
             navigate('/' + routeInformations.singlePatient.path);
-
           }
           }
         />

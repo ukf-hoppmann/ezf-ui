@@ -193,7 +193,7 @@ function ListElement(props: ListElementProps) {
           key={props.element.process_id}
         >
           <Button
-          sx={{width: '100%'}}
+            fullWidth
             variant='outlined'
             color={isActive ? "primary" : "secondary"}
             onClick={(e) => {

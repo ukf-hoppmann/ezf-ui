@@ -14,18 +14,17 @@ export default function PatientOverviewMainView () {
         <Stack
             spacing={1}
             justifyContent='center'
-            sx={{height: '100%', p: 1}}
+            aria-label="Patient Overview Main View Stack"
         >
-
             <PatientOverviewHeader setRightSideView={setRightSideView}/>
 
-            <Grid2 container spacing={2} sx={{height: '100%'}}>
-                
+            <Grid2 aria-label="Patient Overview Grid Container" container spacing={2}>
                 {rightSideView
                 ? <LeftSideTable sideElement={rightSideView}/>
                 : <CenterTable />
                 }
             </Grid2>
+        
         </Stack>
     )
 }
@@ -38,14 +37,14 @@ interface ILeftSideTableProps {
 
 function LeftSideTable(props: ILeftSideTableProps) {
     return (
-        <div style={{height: '100%'}}>
-            <Grid2 size={5} sx={{height: '100%'}}>
+        <>
+            <Grid2 size={6}>
                 <PatientTable />
             </Grid2>
-            <Grid2>
+            <Grid2 size='grow'>
                 {props.sideElement}
             </Grid2>
-        </div>
+        </>
     )
 }
 
@@ -53,11 +52,11 @@ function LeftSideTable(props: ILeftSideTableProps) {
 function CenterTable() {
     return (
         <>
-            <Grid2 size={3}/>
-            <Grid2 size={5} sx={{height: '100%'}}>
+            <Grid2 size='grow'/>
+            <Grid2 size={5}>
                 <PatientTable />
             </Grid2>
-            <Grid2 size={3}/>
+            <Grid2 size='grow'/>
         </>
     )
 }

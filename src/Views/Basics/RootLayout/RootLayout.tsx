@@ -31,10 +31,11 @@ export default function RootLayout() {
         aria-label="Root Layout stack"
       >
         <NavigationBar />
+        
         <Outlet />
 
         <Box>
-          {/* <Footer /> */}
+          {/* <footer /> */}
         </Box>
 
       </Stack>

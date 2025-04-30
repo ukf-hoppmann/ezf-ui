@@ -42,10 +42,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [fieldList, setFieldList] = useState(initialFieldList)
 
     return(
-        <Paper 
-            sx={sxBuilder([sxChoices.fullSize()])}
-            elevation={10}
-        >
             <Stack>
                 
                 <EntryFields 
@@ -56,9 +52,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
                 />
                 <NewPatientButtons setView={props.setView} fieldList={fieldList}/>
             </Stack>
-
-
-        </Paper>
     )
 }
 
