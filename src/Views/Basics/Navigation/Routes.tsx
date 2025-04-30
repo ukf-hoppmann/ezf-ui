@@ -14,16 +14,7 @@ import LoginCallback from '../LogIn/LoginCallback';
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
     const routes: RouteObject[] = [
-      // Login route
-      {
-        path: routeInformations.loginView.path,
-        element: <routeInformations.loginView.class />,
-      },
-      // Login callback route
-      {
-        path: routeInformations.loginCallback.path,
-        element: <routeInformations.loginCallback.class />,
-      },
+      
       // Redirects empty route to overview
       {
         path: "/",
@@ -35,6 +26,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
         path: "/*",
         element: <RootLayout />,
         children: [
+
           // patient table/overview
           {
             path: routeInformations.patientTable.path,
@@ -51,6 +43,21 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
               // <RequireAuth><routeInformations.singlePatient.class/></RequireAuth>
             ),
           },
+
+
+          
+          // Login route
+          {
+            path: routeInformations.loginView.path,
+            element: <routeInformations.loginView.class />,
+          },
+          // Login callback route
+          {
+            path: routeInformations.loginCallback.path,
+            element: <routeInformations.loginCallback.class />,
+          },
+
+
         ],
       },
     ];
@@ -87,9 +94,9 @@ export const routeInformations = {
   singlePatient: {name: "Patient Detail", path: "PatientDetail", class: PatientManagerRootLayout, isNavLink: true},
 
 
+  // login based routes
   loginView: {name: "Login", path: "login", class: loginView, isNavLink: false},
   loginCallback: {name: "Login Callback", path: "loginCallback", class: LoginCallback, isNavLink: false},
-  // patientManager: {name: "PatientManager", class: PatientManagerRootLayout},
 }
 
 

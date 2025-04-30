@@ -40,7 +40,6 @@ export default function SearchPatientField() {
 
     return (
             <Autocomplete
-            // sx={{width: "100%"}}
             fullWidth
             freeSolo
             filterOptions={x => x}

@@ -8,8 +8,14 @@ import { setIsLoggedIn } from "../../../Redux/Login/AuthSlice";
 
 export default function loginView() {
     return (
-        <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%" }}>
-            <h1>Login with LDAP</h1>
+        <Box 
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+            height="100vh"
+            // margin='auto'
+        >
+            {/* <h1>Login with LDAP</h1> */}
             <LdapLoginButton small/>
         </Box>
     )
@@ -32,11 +38,10 @@ export function LdapLoginButton({small} : {small?: boolean}) {
     return (
         <Button
             {...small ? {} : {fullWidth: true}}
-            // fullWidth
             startIcon={<LoginOutlined />}
             variant="contained"
             onClick={() => getLoginUrl()}
-        > LDAP Login </Button>
+        > Login with LDAP </Button>
     )
 }
     

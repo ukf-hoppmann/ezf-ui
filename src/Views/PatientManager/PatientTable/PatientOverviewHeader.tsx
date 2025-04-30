@@ -15,7 +15,14 @@ export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps
 
 
     return (
-        <Paper aria-label="Patient Overview Header">
+        <Paper 
+            aria-label="Patient Overview Header" 
+            elevation={1}
+            sx={{
+                alignItems: 'center',
+                py: 0.5,
+            }}
+        >
             <Grid2 container spacing={1}>
                 <Grid2 >
                     <NewPatientButton setRightSideView={props.setRightSideView}/>

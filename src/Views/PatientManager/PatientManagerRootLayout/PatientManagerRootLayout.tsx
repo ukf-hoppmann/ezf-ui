@@ -27,17 +27,15 @@ export default function PatientManagerRootLayout() {
     const curPiz = useSelector(getCurPiz)
 
     return (
-        <Stack sx={{height: '100%'}} spacing={1} arial-label="Patient Manager Root Layout">
+        <Stack spacing={1} arial-label="Patient Manager Root Layout">
 
             <OverviewHeader />
 
             <Grid2 
                 container 
                 spacing={1}
-                sx={{height: '100%'}}
             >
                 <Grid2 size={2}
-                    sx={{height: '100%'}}
                 >
                     <SideBar 
                         setCurrentView={setCurrentView}

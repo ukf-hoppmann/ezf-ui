@@ -1,4 +1,4 @@
-import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
+import { Chip, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import React from "react";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
@@ -72,23 +72,35 @@ function SideBarItem (props: SideBarItemProps) {
     } = props
 
     return (
-        <ListItem>
-            <Paper 
-                sx={{width: '100%'}}
-            >
-                <ListItemButton
+        <>
+            <Stack>
+                <Chip
+                    variant="outlined"
+                    icon={<element.icon />}
                     onClick={() => setCurrentView(React.createElement(element.component))}
-                >
-                    <ListItemIcon>
-                        {React.createElement(element.icon)}
-                    </ListItemIcon>
-                    <ListItemText 
-                        primary={element.itemText}
-                        slotProps={slotPropsBuilder([slotPropsChoices.getHiddenOverflow])}
-                    />
-                </ListItemButton>
-            </Paper>
-        </ListItem>
+                    label={element.itemText}
+                    size="medium"
+                />
+
+                <ListItem>
+                    <Paper 
+                        sx={{width: '100%'}}
+                    >
+                    <ListItemButton
+                        onClick={() => setCurrentView(React.createElement(element.component))}
+                    >
+                        <ListItemIcon>
+                            {React.createElement(element.icon)}
+                        </ListItemIcon>
+                        <ListItemText 
+                            primary={element.itemText}
+                            slotProps={slotPropsBuilder([slotPropsChoices.getHiddenOverflow])}
+                        />
+                    </ListItemButton>
+                    </Paper>
+                </ListItem>
+            </Stack>
+        </>
     )
 
 }

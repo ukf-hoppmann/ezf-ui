@@ -11,7 +11,7 @@ import { Box } from '@mui/material';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>
-      <Box sx={{width: '100%', minHeight: '100vh'}} aria-label="Main App Box">
+      <Box aria-label="Main App Box">
         <App />
       </Box>
     </Provider>

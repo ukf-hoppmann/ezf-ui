@@ -13,11 +13,10 @@ export default function OverviewHeader() {
     return (
         <Paper
             aria-label="Overview Header"
-            elevation={3}
+            elevation={1}
             sx={{
                 alignItems: 'center',
-                width: '100%',
-                p: 1,
+                py: 0.5,
             }}
         >
             <Grid2 container>

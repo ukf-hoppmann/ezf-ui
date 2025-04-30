@@ -32,10 +32,6 @@ interface FlexibleTypeFieldProps {
 export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field, persistField, errorEntryList, setErrorEntryList} = props
-    const presetSx = {
-        width: "100%",
-    }
-
 
     const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[]) => {
         const newField = { ...field }
@@ -55,8 +51,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <TextField
                     type="datetime-local"
                     label={field.field_name}
-                    // label={field.field_type}
-                    sx={presetSx}
+                    fullWidth
                     value={field.field_value ?? ""}
                     required={field.field_mandatory}
                     error={!validField}
@@ -76,8 +71,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     <TextField
                         type="date"
                         label={field.field_name}
-                        // label={field.field_type}
-                        sx={presetSx}
+                        fullWidth
                         value={field.field_value ?? ""}
                         required={field.field_mandatory}
                         error={!validField}
@@ -92,7 +86,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "bool": {
             return (
                     <FormControlLabel
-                        // label={field.field_type}
                         label={field.field_name}
                         control={<Switch
                             checked={field.field_value === true}
@@ -114,10 +107,9 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return (
                     <TextField
                         type="number"
-                        // label={field.field_type}
                         label={field.field_name}
                         value={field.field_value ?? ""}
-                        sx={presetSx}
+                        fullWidth
                         error={!validField}
                         required={field.field_mandatory}
                         onChange={(e) => {
@@ -136,9 +128,8 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     <TextField
                         type="number"
                         label={field.field_name}
-                        // label={field.field_type}
                         value={field.field_value ?? ""}
-                        sx={presetSx}
+                        fullWidth
                         required={field.field_mandatory}
                         error={!validField}
                         onChange={(e) => {
@@ -156,7 +147,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return (
                 <TextField
                     select
-                    sx={{...presetSx,}}
+                    fullWidth
                     label={field.field_name}
                     value={String(field.field_value ?? "")}
                     required={field.field_mandatory}
@@ -179,8 +170,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return (
                 <TextField
                     label={field.field_name}
-                    // label={field.field_type}
-                    sx={presetSx}
+                    fullWidth
                     value={field.field_value ?? ""}
                     required={field.field_mandatory}
                     error={!validField}
