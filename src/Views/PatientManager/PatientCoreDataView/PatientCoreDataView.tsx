@@ -1,11 +1,10 @@
-import { Box, Button, Grid2, Paper, Stack } from "@mui/material"
+import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useState } from "react"
 import { patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
-import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
+import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
 import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
-import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
 
 
 let initialFieldList: IFormField[] = [

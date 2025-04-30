@@ -84,11 +84,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         onChange={(e) => {
                             updateFieldValue(field, e.target.value)
                         }}
-                        slotProps={{
-                            inputLabel: {
-                                shrink: true,
-                            },
-                        }}>
+                        slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}>
 
                     </TextField>
             )
@@ -329,13 +325,16 @@ function AddNewField(props: IAddNewFieldProps) {
 
     return (
         <Modal
+            aria-label="New flexible field modal"
+            // slotProps={slotPropsBuilder([slotPropsChoices.])}
+
             open={props.isOpen}
             onClose={(_, reason) => {
                 if (reason === "backdropClick") return;
                 props.setOpen(false)}
             }
         >
-            <Paper elevation={5} sx={sxBuilder([sxChoices.centricPositioning])}>
+            <Paper elevation={5} sx={sxBuilder([sxChoices.centricPositioning()])}>
                 <Stack spacing={1} sx={{p: 1}}>
 
                     {/* choice field for choosing the field type*/}
