@@ -12,7 +12,7 @@ export default function loginView() {
             display="flex"
             justifyContent="center"
             alignItems="center"
-            height="100vh"
+            height="50vh"
             // margin='auto'
         >
             {/* <h1>Login with LDAP</h1> */}

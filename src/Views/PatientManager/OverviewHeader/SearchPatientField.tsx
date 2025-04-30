@@ -1,10 +1,10 @@
 import { Autocomplete, TextField } from "@mui/material";
-import { Identifier, PatientCore } from "../../../Redux/Entities/CorePatientEntities";
-import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { useEffect, useState } from "react";
-import { useAppDispatch } from "../../../Redux/GetSelectors";
-import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { extractPizFromPatientCore } from "../../../General/Helper/HelperFunctions";
+import { IIdentifier, IPatientCore } from "../../../Redux/Entities/CorePatientEntities";
+import { useAppDispatch } from "../../../Redux/GetSelectors";
+import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 
@@ -13,7 +13,7 @@ import { extractPizFromPatientCore } from "../../../General/Helper/HelperFunctio
 interface SelectionOption {
     piz: string
     label: string
-    data: PatientCore
+    data: IPatientCore
 }
 
 export default function SearchPatientField() {
@@ -78,7 +78,7 @@ export default function SearchPatientField() {
 
 
 interface searchPatientProps {
-    patientList: PatientCore[]
+    patientList: IPatientCore[]
     searchString: string
 }
 
@@ -88,7 +88,7 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
         searchString
     } = props
 
-    function identifierHasEntry(identifyerList: Identifier[], searchString: string) {
+    function identifierHasEntry(identifyerList: IIdentifier[], searchString: string) {
         let hasEntry = false
         identifyerList.map(entry => {
             if (entry.value.includes(searchString)) 
