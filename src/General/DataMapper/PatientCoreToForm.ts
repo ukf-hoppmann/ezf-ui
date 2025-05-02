@@ -6,6 +6,7 @@ export function patientFormToPatientCore(patientFormList: IFormField[]): IPatien
 
     let first_name = '';
     let last_name = '';
+    let birth_date = '';
     let sex: 'm' | 'f' | 'u' = 'u';
     let identifiers: IIdentifier[] = [];
 
@@ -15,13 +16,16 @@ export function patientFormToPatientCore(patientFormList: IFormField[]): IPatien
             case 'First Name':
                 first_name = patientForm.field_value.toString();
                 break;
+            
             case 'Last Name':
                 last_name = patientForm.field_value.toString();
-                
                 break;
+            
+            case 'Date of Birth':
+                birth_date = patientForm.field_value.toString()
+                 break;
+
             case 'Sex':
-                console.log(patientForm.field_value);
-                
                 switch (patientForm.field_value) {
                     case 'male':
                         sex = "m"
@@ -37,6 +41,7 @@ export function patientFormToPatientCore(patientFormList: IFormField[]): IPatien
                         break
                 }
                 break;
+            
             case 'Identifier':
                 patientForm.field_list_values?.forEach((identifierForm) => {
                     identifiers.push({
@@ -45,15 +50,16 @@ export function patientFormToPatientCore(patientFormList: IFormField[]): IPatien
                     })
                 })
                 break;
+
             default:
                 break;
         }
     });
 
     return {
-        id: '',
         first_name,
         last_name,
+        birth_date,
         sex,
         identifiers: identifiers,
     }

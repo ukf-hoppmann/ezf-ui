@@ -128,6 +128,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     <TextField
                         type="number"
                         label={field.field_name}
+                        slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
                         value={field.field_value ?? ""}
                         fullWidth
                         required={field.field_mandatory}
@@ -149,6 +150,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     select
                     fullWidth
                     label={field.field_name}
+                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
                     value={String(field.field_value ?? "")}
                     required={field.field_mandatory}
                     error={!validField}
@@ -170,6 +172,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return (
                 <TextField
                     label={field.field_name}
+                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
                     fullWidth
                     value={field.field_value ?? ""}
                     required={field.field_mandatory}
@@ -204,7 +207,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
 
             return (
-                <Stack spacing={0.5}>
+                <Stack spacing={1}>
                    {field.field_list_values?.map(listField => (
                        <FlexibleTypeField 
                             key={listField.field_id}

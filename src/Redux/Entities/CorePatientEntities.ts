@@ -4,9 +4,10 @@ export interface IIdentifier {
 }
 
 export interface IPatientCore {
-    id: string;
+    id?: string;
     first_name: string;
     last_name: string;
+    birth_date: string;
     sex: "m" | "m" | "u";
     identifiers: IIdentifier[];
 }

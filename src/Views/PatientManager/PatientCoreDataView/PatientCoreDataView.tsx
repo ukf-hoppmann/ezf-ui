@@ -10,10 +10,11 @@ import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 let initialFieldList: IFormField[] = [
     {field_id: '1', field_name: 'First Name', field_type: 'str', field_value: '', field_mandatory: false},
     {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
+    {field_id: '3', field_name: 'Date of Birth', field_type: 'date', field_value: ''},
     {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
     {field_id: '5', field_name: 'Identifier', field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
         // {field_id: '1', field_name: 'PIZ', field_type: 'int', field_value: ''}
-        {field_id: '1', field_name: 'PIZ', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
+        {field_id: '1', field_name: 'piz', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     ] },
     // {field_id: '5', field_name: '', field_type: '', field_value: '', }
 ]
@@ -122,6 +123,8 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             }
         })
 
+        console.log(props.fieldList);
+        
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving: \n"
@@ -129,9 +132,11 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             setDialogText(errorText)
         } else {
             const newPatientCore = patientFormToPatientCore(props.fieldList)
+            console.log(newPatientCore);
+            
             postPatientData({ patientData: newPatientCore })
-            if (props.setView)
-                props.setView(null)
+            // if (props.setView)
+            //     props.setView(null)
         }
         
     }

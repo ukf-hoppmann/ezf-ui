@@ -44,6 +44,7 @@ export function PatientTable() {
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
+
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
     {
       headerName: 'PIZ',
@@ -52,6 +53,7 @@ export function PatientTable() {
     },
     { headerName: 'First Name', field: 'first_name', filter: true },
     { headerName: 'Last Name', field: 'last_name', filter: true },
+    {headerName: 'Date of Birth', field: 'birth_date', filter: true},
     { headerName: 'Sex', field: 'sex', filter: true },
   ]);
 

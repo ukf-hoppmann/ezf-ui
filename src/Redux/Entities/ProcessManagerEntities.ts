@@ -19,10 +19,13 @@ export interface IForm {
 }
 
 export interface IFormField {
+    // main definition
     field_id: string;
     field_name: string;
     field_type: string;
     field_value: string | number | boolean | Date | IFormField[];
+
+    // additional optional values
     field_mandatory?: boolean;
     field_order?: number;
     enum_values?: string[];
