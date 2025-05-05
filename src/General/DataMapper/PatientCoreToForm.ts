@@ -2,47 +2,50 @@ import { IIdentifier, IPatientCore } from "../../Redux/Entities/CorePatientEntit
 import { IFormField } from "../../Redux/Entities/ProcessManagerEntities";
 
 
-export function patientFormToPatientCore(patientFormList: IFormField[]): IPatientCore {
+export function patientFormToPatientCore(patientFormList: IFormField[], curPatient?: IPatientCore): IPatientCore {
+    if (!curPatient)
+        curPatient = {} as IPatientCore
+        
 
-    let first_name = '';
-    let last_name = '';
-    let birth_date = '';
-    let sex: 'm' | 'f' | 'u' = 'u';
-    let identifiers: IIdentifier[] = [];
+    // let first_name = '';
+    // let last_name = '';
+    // let birth_date = '';
+    // let sex: 'm' | 'f' | 'u' = 'u';
+    // let identifiers: IIdentifier[] = [];
 
 
     patientFormList.map((patientForm) => {
         switch (patientForm.field_name) {
             case 'First Name':
-                first_name = patientForm.field_value.toString();
+                curPatient.first_name = patientForm.field_value.toString();
                 break;
             
             case 'Last Name':
-                last_name = patientForm.field_value.toString();
+                curPatient.last_name = patientForm.field_value.toString();
                 break;
             
             case 'Date of Birth':
-                birth_date = patientForm.field_value.toString()
-                 break;
+                curPatient.birth_date = patientForm.field_value.toString()
+                break;
 
             case 'Sex':
                 switch (patientForm.field_value) {
                     case 'male':
-                        sex = "m"
+                        curPatient.sex = "m"
                         break
                     case 'female':
-                        sex = "f"
+                        curPatient.sex = "f"
                         break
                     case 'unknown':
                     default:
-                        sex = "u"
+                        curPatient.sex = "u"
                         break
                 }
                 break;
             
             case 'Identifier':
                 patientForm.field_list_values?.forEach((identifierForm) => {
-                    identifiers.push({
+                    curPatient.identifiers.push({
                         value: identifierForm.field_value.toString(),
                         type: identifierForm.field_name.toString(),
                     })
@@ -54,14 +57,21 @@ export function patientFormToPatientCore(patientFormList: IFormField[]): IPatien
         }
     });
 
-    return {
-        first_name,
-        last_name,
-        birth_date,
-        sex,
-        identifiers: identifiers,
-    }
+    return (curPatient)
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -94,7 +104,7 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                     default:
                         newField.field_value = 'unknown';
                         break;
-                }
+                }        
                 break;
 
             case 'Identifier':
@@ -106,13 +116,13 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                         return template
                     } else {
                         return ({
-                        field_id: `${index}`, // or another unique value
+                        field_id: `${index}`, // or another unique value    
                         field_name: identifier.type,
                         field_type: 'str', // or infer based on identifier type
                         field_value: identifier.value,
                         })
-                    }
-                }
+                    }    
+                }    
                     
                 );
                 break;
@@ -120,8 +130,18 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
             default:
                 // leave other fields untouched
                 break;
-        }
+        }        
 
         return newField;
-    });
-}
+    });    
+}    
+
+
+
+
+
+
+
+
+
+

@@ -1,12 +1,13 @@
 import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
-import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
+import { useSelector } from "react-redux"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
+import { RootState } from "../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
-import { useSelector } from "react-redux"
-import { RootState } from "../../../Redux/ReduxStore"
+import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
+import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
 
 
 let initialFieldList: IFormField[] = [
@@ -15,10 +16,8 @@ let initialFieldList: IFormField[] = [
     {field_id: '3', field_name: 'Date of Birth', field_type: 'date', field_value: ''},
     {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
     {field_id: '5', field_name: 'Identifier', field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
-        // {field_id: '1', field_name: 'PIZ', field_type: 'int', field_value: ''}
         {field_id: '1', field_name: 'piz', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     ] },
-    // {field_id: '5', field_name: '', field_type: '', field_value: '', }
 ]
 
 
@@ -53,16 +52,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
         }
     }, [patientData])
 
-    // if (!props.isNewPatient) {
-    //     console.log(patientData)
-    //     if (patientData) {
-    //         const filledFields = patientCoreToPatientForm(patientData, initialFieldList)
-    //         setFieldList(filledFields)
-    //         console.log(filledFields);
-    //     }
-        
-        
-    // }
 
     return(
             <Stack>
@@ -73,7 +62,11 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
                     fieldList={fieldList}
                     setFieldList={setFieldList}
                 />
-                <NewPatientButtons setView={props.setView} fieldList={fieldList}/>
+                {props.isNewPatient
+                ? <NewPatientButtons setView={props.setView} fieldList={fieldList} />
+                : <NewPatientButtons setView={props.setView} fieldList={fieldList} curPatient={patientData} />
+                }
+                {/* <NewPatientButtons setView={props.setView} fieldList={fieldList} isNewPatient={props.isNewPatient}/> */}
             </Stack>
     )
 }
@@ -125,6 +118,7 @@ function EntryFields(props: IEntryFields) {
 interface INewPatientButtonsProps {
     setView?: (view: ReactNode) => void
     fieldList: IFormField[]
+    curPatient?: IPatientCore
 }
 
 function NewPatientButtons(props: INewPatientButtonsProps) {
@@ -154,10 +148,16 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             errorText += errorFields
             setDialogText(errorText)
         } else {
-            const newPatientCore = patientFormToPatientCore(props.fieldList)
-            console.log(newPatientCore);
+            let patientCore
+            if (props.curPatient){
+                patientCore = patientFormToPatientCore(props.fieldList, props.curPatient)
+            } else (
+                patientCore = patientFormToPatientCore(props.fieldList, )
+            )
+            // const newPatientCore = patientFormToPatientCore(props.fieldList)
+            console.log(patientCore);
             
-            postPatientData({ patientData: newPatientCore })
+            // postPatientData({ patientData: newPatientCore })
             // if (props.setView)
             //     props.setView(null)
         }
