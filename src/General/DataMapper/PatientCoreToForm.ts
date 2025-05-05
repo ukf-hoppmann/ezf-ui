@@ -39,16 +39,14 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
             
             case 'Identifier':
 
-                console.clear()
-                console.log(patientForm);
-                
-
-                // patientForm.field_list_values?.forEach((identifierForm) => {
-                //     curPatient.identifiers.push({
-                //         value: identifierForm.field_value.toString(),
-                //         type: identifierForm.field_name.toString(),
-                //     })
-                // })
+                let newIdentifierList: IIdentifier[] = []
+                patientForm.field_list_values?.forEach((identifierForm) => {
+                    newIdentifierList.push({
+                        value: identifierForm.field_value.toString(),
+                        type: identifierForm.field_name.toString(),
+                    })
+                })
+                curPatient.identifiers = newIdentifierList
                 break;
 
             default:
