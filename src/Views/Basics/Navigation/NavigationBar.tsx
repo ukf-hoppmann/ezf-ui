@@ -33,7 +33,7 @@ import React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import NavigationMenu from "./NavigationMenu";
-import { getRouteList, routeInformations } from "./Routes";
+import { getRouteList } from "./Routes";
 
 
 
@@ -63,15 +63,19 @@ export default function NavigationBar() {
         </Stack>
     )
 
-    const routePaths = getRouteList().map(route => "/" + route.path);
-    const selectedTab = routePaths.includes(location.pathname) ? location.pathname : "/" + routeInformations.patientTable.path;
+    // extract route paths that will create a tab for navigation
+    const routePaths = getRouteList().map(route => {
+        if (route.isNavlink)
+            return "/" + route.path
+    }).filter(route => route != null);
+
 
     return (
         <Stack spacing={2} direction='row' >
             <NavigationMenu />
             <ColorSwitch />
             <Tabs
-                value={selectedTab}
+                value={routePaths.includes(location.pathname) ? location.pathname : false}
                 variant="scrollable"
                 scrollButtons="auto"
                 onChange={handleTabChange}

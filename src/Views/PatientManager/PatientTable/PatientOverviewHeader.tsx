@@ -51,7 +51,7 @@ function NewPatientButton(props: INewPatientProps) {
             variant="outlined"
             startIcon={<PersonAdd />}
             sx={{m: 1}}
-            onClick={() => props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView}/>)}
+            onClick={() => props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} isNewPatient={true} />)}
         >
             New Patient
         </Button>

@@ -34,8 +34,6 @@ export function patientFormToPatientCore(patientFormList: IFormField[]): IPatien
                         sex = "f"
                         break
                     case 'unknown':
-                        sex = "u"
-                        break
                     default:
                         sex = "u"
                         break
@@ -67,5 +65,63 @@ export function patientFormToPatientCore(patientFormList: IFormField[]): IPatien
 
 
 
+export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList: IFormField[]): IFormField[] {
+    return initialFieldList.map((field) => {
+        const newField = { ...field }; // shallow copy to avoid mutation
 
+        switch (field.field_name) {
+            case 'First Name':
+                newField.field_value = patient.first_name;
+                break;
 
+            case 'Last Name':
+                newField.field_value = patient.last_name;
+                break;
+
+            case 'Date of Birth':
+                newField.field_value = patient.birth_date;
+                break;
+
+            case 'Sex':
+                switch (patient.sex) {
+                    case 'm':
+                        newField.field_value = 'male';
+                        break;
+                    case 'f':
+                        newField.field_value = 'female';
+                        break;
+                    case 'u':
+                    default:
+                        newField.field_value = 'unknown';
+                        break;
+                }
+                break;
+
+            case 'Identifier':
+                newField.field_list_values = patient.identifiers.map((identifier: IIdentifier, index) => {
+                    let template = newField.field_list_values?.find((field) => field.field_name == identifier.type)
+
+                    if (template) {
+                        template.field_value = identifier.value
+                        return template
+                    } else {
+                        return ({
+                        field_id: `${index}`, // or another unique value
+                        field_name: identifier.type,
+                        field_type: 'str', // or infer based on identifier type
+                        field_value: identifier.value,
+                        })
+                    }
+                }
+                    
+                );
+                break;
+
+            default:
+                // leave other fields untouched
+                break;
+        }
+
+        return newField;
+    });
+}

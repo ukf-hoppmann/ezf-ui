@@ -17,14 +17,11 @@ export default function PatientOverviewMainView () {
             aria-label="Patient Overview Main View Stack"
         >
             <PatientOverviewHeader setRightSideView={setRightSideView}/>
-
-            <Grid2 aria-label="Patient Overview Grid Container" container spacing={2}>
-                {rightSideView
-                ? <LeftSideTable sideElement={rightSideView}/>
-                : <CenterTable />
-                }
-            </Grid2>
-        
+            
+            {rightSideView
+            ? <LeftSideTable sideElement={rightSideView} setRightSideView={setRightSideView}/>
+            : <PatientTable setView={setRightSideView}/>
+            }
         </Stack>
     )
 }
@@ -33,13 +30,14 @@ export default function PatientOverviewMainView () {
 
 interface ILeftSideTableProps {
     sideElement: React.ReactNode
+    setRightSideView: (view: ReactNode) => void
 }
 
 function LeftSideTable(props: ILeftSideTableProps) {
     return (
-        <>
+        <Grid2 aria-label="Patient Overview Grid Container" container spacing={2}>
             <Grid2 size={6}>
-                <PatientTable />
+                <PatientTable setView={props.setRightSideView}/>
             </Grid2>
             <Grid2>
                 <Divider orientation="vertical"/>
@@ -47,19 +45,6 @@ function LeftSideTable(props: ILeftSideTableProps) {
             <Grid2 size='grow'>
                 {props.sideElement}
             </Grid2>
-        </>
-    )
-}
-
-
-function CenterTable() {
-    return (
-        <>
-            <Grid2 size='grow'/>
-            <Grid2 size={5}>
-                <PatientTable />
-            </Grid2>
-            <Grid2 size='grow'/>
-        </>
+        </Grid2>
     )
 }

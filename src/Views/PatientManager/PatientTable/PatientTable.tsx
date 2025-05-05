@@ -18,14 +18,15 @@
  * @returns {JSX.Element} The rendered patient table component.
  */
 
-import { Box, useColorScheme } from '@mui/material';
+import { Edit } from '@mui/icons-material';
+import { Box, IconButton, useColorScheme } from '@mui/material';
 import {
   AllCommunityModule,
   ColDef,
   ModuleRegistry,
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { extractPizFromPatientCore } from '../../../General/Helper/HelperFunctions';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
@@ -34,18 +35,27 @@ import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientMan
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 import { routeInformations } from '../../Basics/Navigation/Routes';
+import PatientCoreDataView from '../PatientCoreDataView/PatientCoreDataView';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-export function PatientTable() {
+interface IPatientTableProps{
+  setView: (view: React.ReactNode) => void
+}
+export function PatientTable(props: IPatientTableProps) {
   const { data: patientList } = useGetPatientListQuery();
-  // const colorTheme = useSelector((state: RootState) => state.theme.colorTheme);
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
 
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
+    {
+      headerName: '',
+      cellRenderer: () => <EditButton setView={props.setView} />,
+      resizable: true
+
+    },
     {
       headerName: 'PIZ',
       valueGetter: (param) => extractPizFromPatientCore(param.data),
@@ -72,6 +82,9 @@ export function PatientTable() {
               enableClickSelection: true,
               checkboxes: false,
             },
+            autoSizeStrategy: {
+              type: 'fitGridWidth'
+            }
           }}
           embedFullWidthRows={true}
           rowData={patientList}
@@ -90,4 +103,20 @@ export function PatientTable() {
         />
     </Box>
   );
+}
+
+
+interface IEditButtonProps{
+  setView: ((view: React.ReactNode) => void)
+}
+const EditButton = (props: IEditButtonProps) => {
+ 
+  return(
+    <IconButton
+      onClick={() => props.setView(<PatientCoreDataView />)}
+    >
+      <Edit />
+    </IconButton>
+  )
+
 }

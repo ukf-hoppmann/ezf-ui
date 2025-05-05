@@ -1,10 +1,12 @@
 import { Box, Button, Grid2, Stack } from "@mui/material"
-import { ReactNode, useState } from "react"
-import { patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
+import { ReactNode, useEffect, useState } from "react"
+import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
 import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
+import { useSelector } from "react-redux"
+import { RootState } from "../../../Redux/ReduxStore"
 
 
 let initialFieldList: IFormField[] = [
@@ -36,10 +38,31 @@ let initialFieldList: IFormField[] = [
 
 interface IPatientCoreDataViewProps {
     setView?: (view: ReactNode) => void
+    isNewPatient?: boolean
 }
 export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [errorEntryList, setErrorEntryList] = useState<string[]>([])
     const [fieldList, setFieldList] = useState(initialFieldList)
+    const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
+
+    useEffect(() => {
+        if (!props.isNewPatient && patientData) {
+            const filledFields = patientCoreToPatientForm(patientData, initialFieldList)
+            setFieldList(filledFields)
+            console.log(filledFields);
+        }
+    }, [patientData])
+
+    // if (!props.isNewPatient) {
+    //     console.log(patientData)
+    //     if (patientData) {
+    //         const filledFields = patientCoreToPatientForm(patientData, initialFieldList)
+    //         setFieldList(filledFields)
+    //         console.log(filledFields);
+    //     }
+        
+        
+    // }
 
     return(
             <Stack>
