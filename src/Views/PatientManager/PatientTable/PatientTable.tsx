@@ -113,7 +113,7 @@ const EditButton = (props: IEditButtonProps) => {
  
   return(
     <IconButton
-      onClick={() => props.setView(<PatientCoreDataView />)}
+      onClick={() => props.setView(<PatientCoreDataView setView={props.setView}/>)}
     >
       <Edit />
     </IconButton>

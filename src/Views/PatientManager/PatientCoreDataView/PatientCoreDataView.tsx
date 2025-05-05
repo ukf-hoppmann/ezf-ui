@@ -8,14 +8,25 @@ import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/F
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
+import { useAppDispatch } from "../../../Redux/GetSelectors"
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 
+
+
+export let fieldNames = {
+    firstName: 'First Name',
+    lastName: 'Last Name',
+    dob: 'Date of Birth',
+    sex: 'Sex',
+    identifier: 'Identifier',
+}
 
 let initialFieldList: IFormField[] = [
-    {field_id: '1', field_name: 'First Name', field_type: 'str', field_value: '', field_mandatory: false},
-    {field_id: '2', field_name: 'Last Name', field_type: 'str', field_value: '', },
-    {field_id: '3', field_name: 'Date of Birth', field_type: 'date', field_value: ''},
-    {field_id: '4', field_name: 'Sex', field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
-    {field_id: '5', field_name: 'Identifier', field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
+    {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_mandatory: false},
+    {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', },
+    {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: ''},
+    {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
+    {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
         {field_id: '1', field_name: 'piz', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     ] },
 ]
@@ -44,6 +55,7 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
 
+
     useEffect(() => {
         if (!props.isNewPatient && patientData) {
             const filledFields = patientCoreToPatientForm(patientData, initialFieldList)
@@ -64,9 +76,8 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
                 />
                 {props.isNewPatient
                 ? <NewPatientButtons setView={props.setView} fieldList={fieldList} />
-                : <NewPatientButtons setView={props.setView} fieldList={fieldList} curPatient={patientData} />
+                : <NewPatientButtons setView={props.setView} fieldList={fieldList} curPatient={patientData ?? undefined} />
                 }
-                {/* <NewPatientButtons setView={props.setView} fieldList={fieldList} isNewPatient={props.isNewPatient}/> */}
             </Stack>
     )
 }
@@ -125,6 +136,7 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
     // const [openDialog, setOpenDialog] = useState(null)
     const [dialogText, setDialogText] = useState<string | null>(null)
     const [postPatientData] = usePostPatientDataMutation()
+    const dispatch = useAppDispatch()
 
 
     // transforms the data from the form to the patient core data
@@ -140,8 +152,6 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             }
         })
 
-        console.log(props.fieldList);
-        
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving: \n"
@@ -150,14 +160,14 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
         } else {
             let patientCore
             if (props.curPatient){
-                patientCore = patientFormToPatientCore(props.fieldList, props.curPatient)
+                patientCore = patientFormToPatientCore(props.fieldList, structuredClone(props.curPatient))
             } else (
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
             // const newPatientCore = patientFormToPatientCore(props.fieldList)
-            console.log(patientCore);
-            
-            // postPatientData({ patientData: newPatientCore })
+            // console.log(patientCore);
+            // dispatch(setCurPatient(patientCore))
+            // postPatientData({ patientData: patientCore })
             // if (props.setView)
             //     props.setView(null)
         }

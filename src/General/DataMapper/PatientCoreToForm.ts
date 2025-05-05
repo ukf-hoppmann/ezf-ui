@@ -1,20 +1,14 @@
 import { IIdentifier, IPatientCore } from "../../Redux/Entities/CorePatientEntities";
 import { IFormField } from "../../Redux/Entities/ProcessManagerEntities";
+import { fieldNames } from "../../Views/PatientManager/PatientCoreDataView/PatientCoreDataView";
 
 
 export function patientFormToPatientCore(patientFormList: IFormField[], curPatient?: IPatientCore): IPatientCore {
+    
     if (!curPatient)
-        curPatient = {} as IPatientCore
-        
+        curPatient = new IPatientCore()
 
-    // let first_name = '';
-    // let last_name = '';
-    // let birth_date = '';
-    // let sex: 'm' | 'f' | 'u' = 'u';
-    // let identifiers: IIdentifier[] = [];
-
-
-    patientFormList.map((patientForm) => {
+    patientFormList.forEach((patientForm) => {
         switch (patientForm.field_name) {
             case 'First Name':
                 curPatient.first_name = patientForm.field_value.toString();
@@ -44,12 +38,17 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
                 break;
             
             case 'Identifier':
-                patientForm.field_list_values?.forEach((identifierForm) => {
-                    curPatient.identifiers.push({
-                        value: identifierForm.field_value.toString(),
-                        type: identifierForm.field_name.toString(),
-                    })
-                })
+
+                console.clear()
+                console.log(patientForm);
+                
+
+                // patientForm.field_list_values?.forEach((identifierForm) => {
+                //     curPatient.identifiers.push({
+                //         value: identifierForm.field_value.toString(),
+                //         type: identifierForm.field_name.toString(),
+                //     })
+                // })
                 break;
 
             default:
@@ -76,64 +75,74 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
 
 
 export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList: IFormField[]): IFormField[] {
-    return initialFieldList.map((field) => {
-        const newField = { ...field }; // shallow copy to avoid mutation
+    let newFieldList: IFormField[] = []
+
+    initialFieldList.forEach((field) => {
+        field = structuredClone(field)  // copy to avoid mutation
 
         switch (field.field_name) {
-            case 'First Name':
-                newField.field_value = patient.first_name;
-                break;
+            case fieldNames.firstName:
+                field.field_value = patient.first_name
+                newFieldList.push(field)
+                break
 
-            case 'Last Name':
-                newField.field_value = patient.last_name;
-                break;
+            case fieldNames.lastName:
+                field.field_value = patient.last_name
+                newFieldList.push(field)
+                break
 
-            case 'Date of Birth':
-                newField.field_value = patient.birth_date;
-                break;
+            case fieldNames.dob:
+                field.field_value = patient.birth_date
+                newFieldList.push(field)
+                break
 
-            case 'Sex':
+            case fieldNames.sex:
                 switch (patient.sex) {
                     case 'm':
-                        newField.field_value = 'male';
+                        field.field_value = 'male';
                         break;
                     case 'f':
-                        newField.field_value = 'female';
+                        field.field_value = 'female';
                         break;
                     case 'u':
                     default:
-                        newField.field_value = 'unknown';
+                        field.field_value = 'unknown';
                         break;
                 }        
-                break;
+                newFieldList.push(field)
+                break
 
-            case 'Identifier':
-                newField.field_list_values = patient.identifiers.map((identifier: IIdentifier, index) => {
-                    let template = newField.field_list_values?.find((field) => field.field_name == identifier.type)
+            case fieldNames.identifier:
+                let newIdentifierList: IFormField[] = []
+                patient.identifiers.map((identifier: IIdentifier, index) => {
+                    let template = field.field_list_values?.find((curField) => curField.field_name == identifier.type)
 
                     if (template) {
+                        template.field_id = index.toString()
                         template.field_value = identifier.value
-                        return template
+                        newIdentifierList.push(template)
                     } else {
-                        return ({
-                        field_id: `${index}`, // or another unique value    
-                        field_name: identifier.type,
-                        field_type: 'str', // or infer based on identifier type
-                        field_value: identifier.value,
-                        })
-                    }    
-                }    
-                    
-                );
-                break;
+                        const newIdentifierField: IFormField = {
+                            field_id: index.toString(),
+                            field_name: identifier.type,
+                            field_type: 'str',
+                            field_value: identifier.value
+                        }
+                        newIdentifierList.push(newIdentifierField)
+                        
+                    }
+                })
+                field.field_list_values = newIdentifierList
+                newFieldList.push(field)
+        }
 
-            default:
-                // leave other fields untouched
-                break;
-        }        
 
-        return newField;
-    });    
+
+
+    })
+
+
+    return newFieldList
 }    
 
 
