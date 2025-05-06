@@ -14,7 +14,7 @@
  * @returns A JSX element representing the appropriate form field based on the field type.
  */
 
-import { AddCircleOutline } from "@mui/icons-material"
+import { AddCircleOutline, Label } from "@mui/icons-material"
 import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
 import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
@@ -246,35 +246,36 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     />
 
                     <Stack spacing={1}>
-                    {field.field_list_values?.map(listField => (
-                        <FlexibleTypeField 
-                                key={listField.field_id}
-                                errorEntryList={errorEntryList} 
-                                field={listField} 
-                                persistField={handleInnerChange}
-                                setErrorEntryList={setErrorEntryList} 
-                        />
-                    ))}
+                        <TextField variant="standard" label={field.field_name} disabled />
+                        {field.field_list_values?.map(listField => (
+                            <FlexibleTypeField 
+                                    key={listField.field_id}
+                                    errorEntryList={errorEntryList} 
+                                    field={listField} 
+                                    persistField={handleInnerChange}
+                                    setErrorEntryList={setErrorEntryList} 
+                            />
+                        ))}
                     
-                    {
-                        field.add_new_field_button 
-                        ? 
-                        <Button 
-                            variant="outlined"
-                            startIcon={<AddCircleOutline />}
-                            onClick={() => setOpen(true)}
-                        >
-                            {field.add_new_field_button}
-                        </Button>
-                        : null
-                    }
+                        {
+                            field.add_new_field_button 
+                            ? 
+                            <Button 
+                                variant="outlined"
+                                startIcon={<AddCircleOutline />}
+                                onClick={() => setOpen(true)}
+                            >
+                                {field.add_new_field_button}
+                            </Button>
+                            : null
+                        }
 
-                    <AddNewField 
-                            isOpen={isOpen}
-                            setOpen={setOpen}
-                            handleAddNewField={handleAddNewField}
-                            choiceList={field.enum_values ?? []}
-                    />
+                        <AddNewField 
+                                isOpen={isOpen}
+                                setOpen={setOpen}
+                                handleAddNewField={handleAddNewField}
+                                choiceList={field.enum_values ?? []}
+                        />
                     
                     </Stack>
                 </>

@@ -165,14 +165,10 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
 
-            console.log("PatientCoreDataView is modified");
-            
-            console.log(patientCore);
-            
             dispatch(setCurPatient(patientCore))
             postPatientData({ patientData: patientCore })
-            // if (props.setView)
-            //     props.setView(null)
+            if (props.setView)
+                props.setView(null)
         }
         
     }
