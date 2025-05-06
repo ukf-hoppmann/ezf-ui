@@ -1,5 +1,4 @@
-import { Alert, Dialog } from "@mui/material"
-import { useState } from "react"
+import { Alert, Dialog, Stack } from "@mui/material"
 
 
 
@@ -7,18 +6,18 @@ import { useState } from "react"
 
 
 interface IWarnMessageProps {
-    text: string
-    isOpens: boolean
-    setCloseDialoge: React.Dispatch<React.SetStateAction<any | null>>
+    text: string | null
+    isOpen: boolean
+    setOpen: React.Dispatch<React.SetStateAction<any | null>>
 }
 export function WarnMessage(props: IWarnMessageProps) {
-    // const [dialogText, setDialogText] = useState<string | null>(props.text)
+    
+    
     return (
         //  Show missing value dialog.
-        <Dialog open={props.isOpen} onClose={() => props.setCloseDialoge(null)}>
+        <Dialog open={props.isOpen} onClose={() => props.setOpen(null)}>
             <Alert severity="warning" color="warning">
-                {props.text}
-                {/* <button onClick={() => props.setOpenDialog(false)}>Close</button> */}
+                    {props.text}
             </Alert>
         </Dialog>
     )

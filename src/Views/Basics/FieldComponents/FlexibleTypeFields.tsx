@@ -190,6 +190,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         case "fieldList": {
 
             const [isOpen, setOpen] = useState(false)
+            const [warnMessage, setWarnMessage] = useState<string | null>(null)
             const handleInnerChange = (innerField: IFormField) => {
                 const updatedFieldList = field.field_list_values?.map((listField) => {
                     return listField.field_id === innerField.field_id ? innerField : listField;
@@ -201,22 +202,38 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
             // This section handles adding a new field to the list of fields
             const handleAddNewField = (newField: IFormField) => {
+
+                let persist = true
+                // check if type and name is set
+                if (!newField.field_type ) {
+                    setWarnMessage("Choose a field type.")
+                    persist = false
+                }
+
+                if (!newField.field_name) {
+                    setWarnMessage("Field name must be set")
+                    persist = false
+                }
                 const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
-                if (!fieldExists){
+                if (fieldExists){
+                    setWarnMessage(newField.field_name + " already exists. Choose a different name")
+                    persist = false
+                }
+
+                if (persist) {
                     field.field_list_values?.push(newField)
                     persistField(field)
-                } else {
-                    console.log("WOOPER");
-                    
-                    return <WarnMessage text='HI Du LUDERNDES LUDER' setCloseDialoge={setDialogText} isOpen={Boolean(dialogText)} /> 
                 }
             }
 
-            const [dialogText, setDialogText] = useState<string | null>("HI DU Luder")
-
             return (
                 <>
-                    
+                    <WarnMessage
+                        isOpen={Boolean(warnMessage)}
+                        setOpen={setWarnMessage}
+                        text={warnMessage}
+                    />
+
                     <Stack spacing={1}>
                     {field.field_list_values?.map(listField => (
                         <FlexibleTypeField 

@@ -197,7 +197,7 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             <WarnMessage
                 text={dialogText ?? ''}
                 isOpen={Boolean(dialogText)}
-                setCloseDialoge={setDialogText}
+                setOpen={setDialogText}
             />
         </Box>
     )
