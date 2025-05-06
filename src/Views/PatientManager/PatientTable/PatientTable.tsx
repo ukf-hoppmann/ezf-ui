@@ -53,8 +53,9 @@ export function PatientTable(props: IPatientTableProps) {
     {
       headerName: '',
       cellRenderer: () => <EditButton setView={props.setView} />,
-      resizable: true
-
+      resizable: true,
+      flex: 100,
+      width: 2
     },
     {
       headerName: 'PIZ',
