@@ -14,7 +14,7 @@
  * @returns A JSX element representing the appropriate form field based on the field type.
  */
 
-import { AddCircleOutline, Iso } from "@mui/icons-material"
+import { AddCircleOutline } from "@mui/icons-material"
 import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
 import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
