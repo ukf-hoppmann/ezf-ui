@@ -14,7 +14,7 @@
  * @returns A JSX element representing the appropriate form field based on the field type.
  */
 
-import { AddCircleOutline } from "@mui/icons-material"
+import { AddCircleOutline, Iso } from "@mui/icons-material"
 import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
 import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
@@ -297,8 +297,13 @@ interface IAddNewFieldProps {
 
 function AddNewField(props: IAddNewFieldProps) {
     const [fieldType, setFieldType] = useState('')
-    console.log("New field");
-    console.log(props.choiceList);
+    const [fieldName, setFieldName] = useState('')
+    const [openDialog, setOpenDialog] = useState(false)
+    
+    useEffect(() => {
+        setFieldName('')
+        setFieldType('')
+    }, [props.isOpen])
     
     
     let fieldChoices
@@ -308,8 +313,6 @@ function AddNewField(props: IAddNewFieldProps) {
         fieldChoices = ['str', 'integer', 'float', 'bool', 'date', 'datetime']
     }
 
-    const [fieldName, setFieldName] = useState('')
-    const [openDialog, setOpenDialog] = useState(false)
 
 
     const createNewFieldElement = () => {
