@@ -206,12 +206,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 persistField(field)
             }
 
-            console.log("Enum values are following:");
-            console.log(field.enum_values);
-            console.log(field);
-            
-            
-
             return (
                 <Stack spacing={1}>
                    {field.field_list_values?.map(listField => (

@@ -59,7 +59,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
         if (!props.isNewPatient && patientData) {
             const filledFields = patientCoreToPatientForm(patientData, initialFieldList)
             setFieldList(filledFields)
-            console.log(filledFields);
         }
     }, [patientData])
 
