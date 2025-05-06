@@ -187,6 +187,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         }
 
 
+        // The fieldlist generates a list of FlexibleTypeFields 
         case "fieldList": {
 
             const [isOpen, setOpen] = useState(false)
@@ -205,6 +206,11 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 persistField(field)
             }
 
+            console.log("Enum values are following:");
+            console.log(field.enum_values);
+            console.log(field);
+            
+            
 
             return (
                 <Stack spacing={1}>
@@ -235,6 +241,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                         isOpen={isOpen}
                         setOpen={setOpen}
                         handleAddNewField={handleAddNewField}
+                        choiceList={field.enum_values ?? []}
                    />
                    
                 </Stack>
@@ -285,18 +292,27 @@ interface IAddNewFieldProps {
     isOpen: boolean
     setOpen: (event: boolean) => void
     handleAddNewField: (newField: IFormField) => void
+    choiceList: string[]
 }
+
 function AddNewField(props: IAddNewFieldProps) {
     const [fieldType, setFieldType] = useState('')
-    const fieldChoices = ['str', 'integer', 'float', 'bool', 'date', 'datetime']
+    console.log("New field");
+    console.log(props.choiceList);
+    
+    
+    let fieldChoices
+    if (props.choiceList && props.choiceList.length > 0) {
+        fieldChoices = props.choiceList
+    } else {
+        fieldChoices = ['str', 'integer', 'float', 'bool', 'date', 'datetime']
+    }
+
     const [fieldName, setFieldName] = useState('')
     const [openDialog, setOpenDialog] = useState(false)
 
 
     const createNewFieldElement = () => {
-        console.log(fieldName);
-        console.log(fieldType);
-        
         const hasName = (fieldName != null && fieldName != "")
         const hasType = (fieldType != null && fieldName != "")
         

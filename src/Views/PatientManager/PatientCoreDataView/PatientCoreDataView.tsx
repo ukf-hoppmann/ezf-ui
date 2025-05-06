@@ -1,15 +1,14 @@
 import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
+import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
+import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
+import { useAppDispatch } from "../../../Redux/GetSelectors"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
 import { RootState } from "../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
-import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
-import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
-import { useAppDispatch } from "../../../Redux/GetSelectors"
-import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 
 
 
@@ -26,7 +25,7 @@ let initialFieldList: IFormField[] = [
     {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', },
     {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: ''},
     {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
-    {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,field_list_values: [
+    {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,enum_values: ['str'], field_list_values: [
         {field_id: '1', field_name: 'piz', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
     ] },
 ]
