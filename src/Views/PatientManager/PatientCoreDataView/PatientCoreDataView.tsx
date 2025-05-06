@@ -9,6 +9,7 @@ import { usePostPatientDataMutation } from "../../../Redux/PatientManager/Patien
 import { RootState } from "../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 
 
 
@@ -162,8 +163,6 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             } else (
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
-            // const newPatientCore = patientFormToPatientCore(props.fieldList)
-            console.log(patientCore);
             // dispatch(setCurPatient(patientCore))
             // postPatientData({ patientData: patientCore })
             // if (props.setView)
@@ -197,8 +196,8 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             </Button>
             <WarnMessage
                 text={dialogText ?? ''}
-                openDialog={Boolean(dialogText)}
-                setOpenDialog={setDialogText}
+                isOpen={Boolean(dialogText)}
+                setCloseDialoge={setDialogText}
             />
         </Box>
     )

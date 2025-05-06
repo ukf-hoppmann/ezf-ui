@@ -20,6 +20,7 @@ import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsBuilder, slotPropsChoices, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
+import { WarnMessage } from "../WarnAndErrors/Noninteractive"
 
 
 interface FlexibleTypeFieldProps {
@@ -180,9 +181,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     onChange={(e) => {
                         updateFieldValue(field, e.target.value)
                     }}
-                >
-
-                </TextField>
+                />
             )
         }
 
@@ -202,43 +201,55 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
             // This section handles adding a new field to the list of fields
             const handleAddNewField = (newField: IFormField) => {
-                field.field_list_values?.push(newField)
-                persistField(field)
+                const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
+                if (!fieldExists){
+                    field.field_list_values?.push(newField)
+                    persistField(field)
+                } else {
+                    console.log("WOOPER");
+                    
+                    return <WarnMessage text='HI Du LUDERNDES LUDER' setCloseDialoge={setDialogText} isOpen={Boolean(dialogText)} /> 
+                }
             }
 
-            return (
-                <Stack spacing={1}>
-                   {field.field_list_values?.map(listField => (
-                       <FlexibleTypeField 
-                            key={listField.field_id}
-                            errorEntryList={errorEntryList} 
-                            field={listField} 
-                            persistField={handleInnerChange}
-                            setErrorEntryList={setErrorEntryList} 
-                       />
-                   ))}
-                   
-                   {
-                    field.add_new_field_button 
-                    ? 
-                    <Button 
-                        variant="outlined"
-                        startIcon={<AddCircleOutline />}
-                        onClick={() => setOpen(true)}
-                    >
-                        {field.add_new_field_button}
-                    </Button>
-                    : null
-                   }
+            const [dialogText, setDialogText] = useState<string | null>("HI DU Luder")
 
-                   <AddNewField 
-                        isOpen={isOpen}
-                        setOpen={setOpen}
-                        handleAddNewField={handleAddNewField}
-                        choiceList={field.enum_values ?? []}
-                   />
-                   
-                </Stack>
+            return (
+                <>
+                    
+                    <Stack spacing={1}>
+                    {field.field_list_values?.map(listField => (
+                        <FlexibleTypeField 
+                                key={listField.field_id}
+                                errorEntryList={errorEntryList} 
+                                field={listField} 
+                                persistField={handleInnerChange}
+                                setErrorEntryList={setErrorEntryList} 
+                        />
+                    ))}
+                    
+                    {
+                        field.add_new_field_button 
+                        ? 
+                        <Button 
+                            variant="outlined"
+                            startIcon={<AddCircleOutline />}
+                            onClick={() => setOpen(true)}
+                        >
+                            {field.add_new_field_button}
+                        </Button>
+                        : null
+                    }
+
+                    <AddNewField 
+                            isOpen={isOpen}
+                            setOpen={setOpen}
+                            handleAddNewField={handleAddNewField}
+                            choiceList={field.enum_values ?? []}
+                    />
+                    
+                    </Stack>
+                </>
             )
         }
 
@@ -332,8 +343,6 @@ function AddNewField(props: IAddNewFieldProps) {
     return (
         <Modal
             aria-label="New flexible field modal"
-            // slotProps={slotPropsBuilder([slotPropsChoices.])}
-
             open={props.isOpen}
             onClose={(_, reason) => {
                 if (reason === "backdropClick") return;
