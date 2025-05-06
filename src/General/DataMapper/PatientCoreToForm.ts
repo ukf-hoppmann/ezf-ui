@@ -1,4 +1,4 @@
-import { IIdentifier, IPatientCore } from "../../Redux/Entities/CorePatientEntities";
+import { IIdentifier, IPatientCore, newPatientCore } from "../../Redux/Entities/CorePatientEntities";
 import { IFormField } from "../../Redux/Entities/ProcessManagerEntities";
 import { fieldNames } from "../../Views/PatientManager/PatientCoreDataView/PatientCoreDataView";
 
@@ -6,7 +6,7 @@ import { fieldNames } from "../../Views/PatientManager/PatientCoreDataView/Patie
 export function patientFormToPatientCore(patientFormList: IFormField[], curPatient?: IPatientCore): IPatientCore {
     
     if (!curPatient)
-        curPatient = new IPatientCore()
+        curPatient = newPatientCore()
 
     patientFormList.forEach((patientForm) => {
         switch (patientForm.field_name) {

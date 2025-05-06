@@ -36,7 +36,18 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[]) => {
         const newField = { ...field }
-        newField.field_value = newValue
+
+        // check if there are input restrictions as regex
+        // if so do not take value upon violation
+        // without restrictions store all data
+        if (field.field_regex_restriction) {
+            const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
+            if (isValidInput){
+                newField.field_value = newValue
+            }
+        } else {
+            newField.field_value = newValue
+        }
         persistField(newField)
     }
 
@@ -295,10 +306,12 @@ export function validateField(field: IFormField): string {
     } else{
         // check for mandatory fields
         if (field.field_mandatory && field.field_value === '') {
+            
             errors.add(field.field_name)
         }
+        
         // check for regex restrictions
-        if (field.field_regex_restriction && !field.field_regex_restriction.test(field.field_value as string)) {
+        if (field.field_regex_validation && !field.field_regex_validation.test(field.field_value as string)) {
             errors.add(field.field_name)
         }
     }

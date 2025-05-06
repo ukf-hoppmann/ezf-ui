@@ -19,6 +19,7 @@ export let fieldNames = {
     dob: 'Date of Birth',
     sex: 'Sex',
     identifier: 'Identifier',
+    piz: 'piz'
 }
 
 let initialFieldList: IFormField[] = [
@@ -27,7 +28,7 @@ let initialFieldList: IFormField[] = [
     {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: ''},
     {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
     {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,enum_values: ['str'], field_list_values: [
-        {field_id: '1', field_name: 'piz', field_type: 'float', field_value: '', field_regex_restriction: new RegExp('^\\d{8}$'), field_mandatory: true},
+        {field_id: '1', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$')},
     ] },
 ]
 
@@ -163,10 +164,15 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             } else (
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
+
+            console.log("PatientCoreDataView is modified");
+            
+            console.log(patientCore);
+            
             dispatch(setCurPatient(patientCore))
             postPatientData({ patientData: patientCore })
-            if (props.setView)
-                props.setView(null)
+            // if (props.setView)
+            //     props.setView(null)
         }
         
     }
@@ -189,7 +195,6 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
                 variant="outlined"
                 onClick={() => {
                     transformData()
-                    // props.setView(null)
                 }}
             >
                 Save
