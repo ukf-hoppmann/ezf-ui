@@ -6,10 +6,10 @@ import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch } from "../../../Redux/GetSelectors"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState } from "../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
-import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 
 
 
