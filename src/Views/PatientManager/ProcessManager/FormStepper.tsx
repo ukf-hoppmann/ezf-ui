@@ -195,7 +195,7 @@ function StepperButtons(props: StepperButtonsProps) {
 
     const handleSave = () => {
         // persists the current form
-        if (curPatient != null && curProcess != null && curForm != null) {
+        if (curPatient != null && curPatient.id && curProcess != null && curForm != null ) {
             postFormValues({
                 processValueId: curProcess.process_value_id ?? null,
                 patientId: curPatient.id,

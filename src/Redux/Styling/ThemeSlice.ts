@@ -6,8 +6,6 @@
  */
 
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import createTheme from "@mui/material/styles/createTheme";
-import { green, orange } from '@mui/material/colors';
 
 export const enum themeNames {
     Light = 'light',

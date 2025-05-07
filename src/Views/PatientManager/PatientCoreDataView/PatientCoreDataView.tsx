@@ -25,7 +25,7 @@ export let fieldNames = {
 let initialFieldList: IFormField[] = [
     {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_mandatory: false},
     {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', },
-    {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: ''},
+    {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: '', field_mandatory: true},
     {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown']},
     {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', add_new_field_button: 'Add Identifyer' ,enum_values: ['str'], field_list_values: [
         {field_id: '1', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$')},

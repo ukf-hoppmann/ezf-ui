@@ -1,7 +1,8 @@
 import { Divider, Grid2, Stack } from "@mui/material";
-import { ReactNode, useState } from "react";
+import React, { ReactNode, useState } from "react";
 import PatientOverviewHeader from "./PatientOverviewHeader";
-import { PatientTable } from "./PatientTable";
+// import { PatientTable } from "./PatientTable";
+const PatientTable = React.lazy(() => import('./PatientTable'))
 
 
 

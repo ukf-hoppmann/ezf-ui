@@ -23,7 +23,7 @@ import { Box, IconButton, useColorScheme } from '@mui/material';
 import {
   AllCommunityModule,
   ColDef,
-  ModuleRegistry,
+  ModuleRegistry
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import React, { useState } from 'react';
@@ -42,7 +42,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 interface IPatientTableProps{
   setView: (view: React.ReactNode) => void
 }
-export function PatientTable(props: IPatientTableProps) {
+export default function PatientTable(props: IPatientTableProps) {
   const { data: patientList } = useGetPatientListQuery();
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();

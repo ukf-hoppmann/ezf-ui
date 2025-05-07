@@ -8,7 +8,7 @@ export const checkAuthMiddleware: Middleware = middlewareBuilder({
 
 
         if (action.payload && action.payload.status && action.payload.status === 401) {
-            console.log("Authorization Middleware: 401");
+            console.log("Authorization Middleware: 401. Logout.");
             storeApi.dispatch(setIsLoggedIn(false));
         }
         
