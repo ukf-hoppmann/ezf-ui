@@ -37,6 +37,9 @@ import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 import { routeInformations } from '../../Basics/Navigation/Routes';
 import PatientCoreDataView from '../PatientCoreDataView/PatientCoreDataView';
 
+
+
+
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 interface IPatientTableProps{
