@@ -50,4 +50,4 @@ export const ApiUrls = {
     persistPatient: "persistPatient",
 }
 
-ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}/${ApiUrls.baseUrlExtention}:${ApiUrls.port}`;
+ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}/${ApiUrls.baseUrlExtention}`;
