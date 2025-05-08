@@ -6,6 +6,7 @@ const config =  getConfig()
 
 export const ApiUrls = {
     baseUrl: config.apiBaseUrl,
+    baseUrlExtention: config.apiBaseUrlExtention,
     port: config.apiPort,
     // apiKey: "1234",
     molgenDbBaseUrl: "",
@@ -49,4 +50,4 @@ export const ApiUrls = {
     persistPatient: "persistPatient",
 }
 
-ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}`;
+ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}/${ApiUrls.baseUrlExtention}:${ApiUrls.port}`;
