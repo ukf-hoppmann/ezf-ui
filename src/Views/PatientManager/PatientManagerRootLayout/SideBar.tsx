@@ -1,5 +1,5 @@
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
-import { Chip, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
+import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
 import React from "react";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
