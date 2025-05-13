@@ -8,4 +8,13 @@ export default defineConfig({
     react(),
     visualizer() as PluginOption
   ],
+  server: {
+  	allowedHosts: ["localhost", "bwhc-etl.uniklinik-freiburg.de"],
+        //allowedHosts: true,
+	hmr: {
+		protocol: 'wss',
+      		host: 'bwhc-etl.uniklinik-freiburg.de',
+      		//port: '443' 
+    	}
+  }
 })

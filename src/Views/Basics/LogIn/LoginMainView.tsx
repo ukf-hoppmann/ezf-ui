@@ -51,9 +51,11 @@ export function LdapLogoutButton() {
     const [getLogout] = useLazyGetLogoutQuery()
     useEffect(() => {
         if (logoutUrl) {
-            window.open(logoutUrl)
             getLogout()
-            window.location.reload()
+	    window.location.replace(logoutUrl);
+	    //window.open(logoutUrl)
+            //getLogout()
+            //window.location.reload()
         }
     }, [isLogoutUrlSuccess]);
 

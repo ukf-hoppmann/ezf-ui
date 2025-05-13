@@ -72,8 +72,6 @@ export default function PatientTable(props: IPatientTableProps) {
   ]);
 
 
-
-
   return (
     <Box 
       sx={{ height: '87vh'}}
