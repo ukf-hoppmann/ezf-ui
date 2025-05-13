@@ -74,13 +74,13 @@ function SideBarItem (props: SideBarItemProps) {
     return (
         <>
             <Stack>
-                <Chip
+                {/* <Chip
                     variant="outlined"
                     icon={<element.icon />}
                     onClick={() => setCurrentView(React.createElement(element.component))}
                     label={element.itemText}
                     size="medium"
-                />
+                /> */}
 
                 <ListItem>
                     <Paper 

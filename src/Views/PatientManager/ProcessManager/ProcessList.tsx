@@ -152,6 +152,7 @@ function TemplatePopover(props: TemplatePopoverProps) {
             key={element.process_id}
             size='small'
             variant='text'
+            fullWidth
             onClick={(event) => {
               props.setAnchorEl(null)
               props.setCurrentProcess(element)
