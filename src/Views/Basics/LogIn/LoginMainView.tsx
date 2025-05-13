@@ -53,9 +53,6 @@ export function LdapLogoutButton() {
         if (logoutUrl) {
             getLogout()
 	    window.location.replace(logoutUrl);
-	    //window.open(logoutUrl)
-            //getLogout()
-            //window.location.reload()
         }
     }, [isLogoutUrlSuccess]);
 
