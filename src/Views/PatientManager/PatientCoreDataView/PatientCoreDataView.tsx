@@ -1,4 +1,4 @@
-import { Box, Button, Grid2, Stack } from "@mui/material"
+import { Box, Button, Grid2, Stack, TextField } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
@@ -29,7 +29,7 @@ let initialFieldList: IFormField[] = [
     {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown'], field_mandatory: true},
     {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', enum_values: ['str'], field_list_values: [
         {field_id: '1', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$')},
-    ] },
+    ], add_new_field_button: 'HI'},
 ]
 
 

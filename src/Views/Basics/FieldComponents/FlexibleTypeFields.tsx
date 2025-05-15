@@ -21,6 +21,7 @@ import { v4 as uuidv4 } from "uuid"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsBuilder, slotPropsChoices, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
 import { WarnMessage } from "../WarnAndErrors/Noninteractive"
+import DateField from "./DateField"
 
 
 interface FlexibleTypeFieldProps {
@@ -75,25 +76,51 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "date": {
-            const [validField, setValidField] = useState(true)
-            useEffect(() => {
-                setValidField(!Boolean(validateField(field)))
-            }, [field.field_value])
             return (
-                    <TextField
-                        type="date"
-                        label={field.field_name}
-                        fullWidth
-                        value={field.field_value ?? ""}
-                        required={field.field_mandatory}
-                        error={!validField}
-                        onChange={(e) => {
-                            updateFieldValue(field, e.target.value)
-                        }}
-                        slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}>
-
-                    </TextField>
+                <DateField 
+                    field={field}
+                    updateFieldValue={updateFieldValue}
+                />
             )
+            // const [validField, setValidField] = useState(true)
+            // useEffect(() => {
+            //     setValidField(!Boolean(validateField(field)))
+            // }, [field.field_value])
+
+            // // prepare the input props depending on the options
+            // const inputProps = () => {
+            //     const minDate = {input: {inputProps: {min: new Date().toLocaleDateString('en-CA')}}}
+            //     return slotPropsBuilder([slotPropsChoices.shrinkLable, minDate])
+            // }
+            // console.log(inputProps());
+            
+            
+            // return (
+            //     <>
+            //         <TextField
+            //             type="date"
+            //             label={field.field_name}
+            //             fullWidth
+            //             value={field.field_value ?? ""}
+            //             required={field.field_mandatory}
+            //             error={!validField}
+            //             onChange={(e) => {
+            //                 updateFieldValue(field, e.target.value)
+            //             }}
+            //             slotProps={{
+            //                 inputLabel: {
+            //                     shrink: true
+            //                 },
+            //                 input: {
+            //                     inputProps: {
+            //                         min: new Date().toLocaleDateString('en-CA')
+            //                     }
+            //                 }
+                            
+            //             }}
+            //             />
+            //     </>
+            // )
         }
         case "bool": {
             return (
