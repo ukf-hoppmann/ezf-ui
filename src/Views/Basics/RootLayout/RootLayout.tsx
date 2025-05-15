@@ -24,6 +24,7 @@ import { theme } from '../../../Redux/Styling/Theme';
 import NavigationBar from '../Navigation/NavigationBar';
 
 export default function RootLayout() {
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />

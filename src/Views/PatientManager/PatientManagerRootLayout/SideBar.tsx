@@ -1,14 +1,11 @@
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
-import React from "react";
+import React, { useEffect } from "react";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
 
 
 
-interface SideBarProps {
-    setCurrentView: (view: React.ReactNode) => void,
-}
 
 
 interface ElementToRender {
@@ -28,10 +25,15 @@ function getElmentsToRender(): ElementToRender[] {
 
 
 
+interface SideBarProps {
+    setCurrentView: (view: React.ReactNode) => void,
+    currentView: React.ReactNode
+}
 export default function SideBar(props: SideBarProps) {
 
     const {
-        setCurrentView
+        setCurrentView,
+        currentView
     } = props
 
 
@@ -42,11 +44,13 @@ export default function SideBar(props: SideBarProps) {
             arial-label="Side Bar Stack"
             sx={{height: 'inherit'}}
         >
-            {getElmentsToRender().map((curEntry) => (
+            {getElmentsToRender().map((curEntry, index) => (
                 <SideBarItem
                     key={curEntry.itemText}
                     element={curEntry}
                     setCurrentView={setCurrentView}
+                    currentView={currentView}
+                    index={index}
                 />
             ))}
         </Stack>
@@ -63,25 +67,30 @@ export default function SideBar(props: SideBarProps) {
 interface SideBarItemProps {
     element: ElementToRender
     setCurrentView: (view: React.ReactNode) => void,
+    currentView: React.ReactNode
+    index: Number
 }
 
 function SideBarItem (props: SideBarItemProps) {
     const {
         element,
-        setCurrentView
+        setCurrentView,
+        currentView,
+        index
     } = props
+
+    
+
+    useEffect(() => {
+        if (!currentView && index === 0){
+            setCurrentView(React.createElement(element.component))
+        }
+    })
+
 
     return (
         <>
             <Stack>
-                {/* <Chip
-                    variant="outlined"
-                    icon={<element.icon />}
-                    onClick={() => setCurrentView(React.createElement(element.component))}
-                    label={element.itemText}
-                    size="medium"
-                /> */}
-
                 <ListItem>
                     <Paper 
                         sx={{width: '100%'}}

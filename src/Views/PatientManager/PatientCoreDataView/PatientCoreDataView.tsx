@@ -64,6 +64,8 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
         }
     }, [patientData])
 
+    console.log("HEY HO lets go");
+    
 
     return(
             <Stack>
