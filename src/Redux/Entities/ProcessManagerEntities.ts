@@ -31,6 +31,8 @@ export interface IFormField {
     enum_values?: string[];
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
+    restriction_dateField_min_date?: String
     field_list_values?: IFormField[];
     add_new_field_button?: string;
+    
 }

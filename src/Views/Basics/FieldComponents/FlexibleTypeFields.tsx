@@ -15,13 +15,19 @@
  */
 
 import { AddCircleOutline } from "@mui/icons-material"
-import { Alert, Button, Dialog, FormControl, FormControlLabel, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, Switch, TextField } from "@mui/material"
+import { Alert, Button, Dialog, FormControl, Grid2, InputLabel, MenuItem, Modal, Paper, Select, Stack, TextField } from "@mui/material"
 import { useEffect, useState } from "react"
 import { v4 as uuidv4 } from "uuid"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
-import { slotPropsBuilder, slotPropsChoices, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
+import { sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps"
 import { WarnMessage } from "../WarnAndErrors/Noninteractive"
+import BoolField from "./BoolField"
 import DateField from "./DateField"
+import DateTimeField from "./DateTimeField"
+import EnumField from "./EnumField"
+import FloatField from "./FloatField"
+import IntegerField from "./IntegerField"
+import StringField from "./TextField"
 
 
 interface FlexibleTypeFieldProps {
@@ -56,23 +62,11 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     switch (field.field_type) {
         case "datetime": {
-            const [validField, setValidField] = useState(true)
-            useEffect(() => {
-                setValidField(!Boolean(validateField(field)))
-            }, [field.field_value])
-            return (
-                <TextField
-                    type="datetime-local"
-                    label={field.field_name}
-                    fullWidth
-                    value={field.field_value ?? ""}
-                    required={field.field_mandatory}
-                    error={!validField}
-                    onChange={(e) => {
-                        updateFieldValue(field, e.target.value)
-                    }}
-                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])} 
-                    />
+            return(
+                <DateTimeField 
+                    field={field}
+                    updateFieldValue={updateFieldValue}
+                />
             )
         }
         case "date": {
@@ -82,143 +76,45 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     updateFieldValue={updateFieldValue}
                 />
             )
-            // const [validField, setValidField] = useState(true)
-            // useEffect(() => {
-            //     setValidField(!Boolean(validateField(field)))
-            // }, [field.field_value])
-
-            // // prepare the input props depending on the options
-            // const inputProps = () => {
-            //     const minDate = {input: {inputProps: {min: new Date().toLocaleDateString('en-CA')}}}
-            //     return slotPropsBuilder([slotPropsChoices.shrinkLable, minDate])
-            // }
-            // console.log(inputProps());
-            
-            
-            // return (
-            //     <>
-            //         <TextField
-            //             type="date"
-            //             label={field.field_name}
-            //             fullWidth
-            //             value={field.field_value ?? ""}
-            //             required={field.field_mandatory}
-            //             error={!validField}
-            //             onChange={(e) => {
-            //                 updateFieldValue(field, e.target.value)
-            //             }}
-            //             slotProps={{
-            //                 inputLabel: {
-            //                     shrink: true
-            //                 },
-            //                 input: {
-            //                     inputProps: {
-            //                         min: new Date().toLocaleDateString('en-CA')
-            //                     }
-            //                 }
-                            
-            //             }}
-            //             />
-            //     </>
-            // )
         }
         case "bool": {
             return (
-                    <FormControlLabel
-                        label={field.field_name}
-                        control={<Switch
-                            checked={field.field_value === true}
-                            onChange={(e) => {
-                                updateFieldValue(field, e.target.checked)
-                            }}
-                        />}
-                        
-                    />
+                <BoolField 
+                    field={field}
+                    updateFieldValue={updateFieldValue}
+                />
             )
 
         }
         case "integer": {
-            const [validField, setValidField] = useState(true)
-            useEffect(() => {
-                setValidField(!Boolean(validateField(field)))
-            }, [field.field_value])
-
             return (
-                    <TextField
-                        type="number"
-                        label={field.field_name}
-                        value={field.field_value ?? ""}
-                        fullWidth
-                        error={!validField}
-                        required={field.field_mandatory}
-                        onChange={(e) => {
-                            let parsVal = parseInt(e.target.value)
-                            updateFieldValue(field, isNaN(parsVal) ? "" : parsVal)
-                        }}
-                    />
+                <IntegerField 
+                    field={field}
+                    updateFieldValue={updateFieldValue}
+                />
             )
         }
         case "float": {
-            const [validField, setValidField] = useState(true)
-            useEffect(() => {
-                setValidField(!Boolean(validateField(field)))
-            }, [field.field_value])
-            return (
-                    <TextField
-                        type="number"
-                        label={field.field_name}
-                        slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
-                        value={field.field_value ?? ""}
-                        fullWidth
-                        required={field.field_mandatory}
-                        error={!validField}
-                        onChange={(e) => {
-                            let parsVal = parseFloat(e.target.value)
-                            updateFieldValue(field, isNaN(parsVal) ? "" : parsVal)
-                        }}
-                    />
+            return(
+                <FloatField 
+                    field={field}
+                    updateFieldValue={updateFieldValue}
+                />
             )
         }
         case "enum": {
-            const [validField, setValidField] = useState(true)
-            useEffect(() => {
-                setValidField(!Boolean(validateField(field)))
-            }, [field.field_value])
-            return (
-                <TextField
-                    select
-                    fullWidth
-                    label={field.field_name}
-                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
-                    value={String(field.field_value ?? "")}
-                    required={field.field_mandatory}
-                    error={!validField}
-                    onChange={(e) => {
-                        updateFieldValue(field, e.target.value)
-                    }}
-                >
-                    {field.enum_values?.map((element) => (
-                                <MenuItem key={element} value={element}>{element}</MenuItem>
-                            ))}
-                </TextField>
+            return(
+                <EnumField 
+                    field={field}
+                    updateFieldValue={updateFieldValue}
+                />
             )
         }
         case "str": {
-            const [validField, setValidField] = useState(true)
-            useEffect(() => {
-                setValidField(!Boolean(validateField(field)))
-            }, [field.field_value])
-            return (
-                <TextField
-                    label={field.field_name}
-                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
-                    fullWidth
-                    value={field.field_value ?? ""}
-                    required={field.field_mandatory}
-                    error={!validField}
-                    onChange={(e) => {
-                        updateFieldValue(field, e.target.value)
-                    }}
+            return(
+                <StringField 
+                    field={field}
+                    updateFieldValue={updateFieldValue}
                 />
             )
         }
