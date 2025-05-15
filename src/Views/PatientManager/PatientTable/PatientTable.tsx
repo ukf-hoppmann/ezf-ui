@@ -92,7 +92,7 @@ export default function PatientTable(props: IPatientTableProps) {
           rowData={patientList}
           columnDefs={colDefs}
           theme={getAgGridTheme()}
-          
+          pagination={true}
           onRowClicked={(value) => {
             let curPat = value.data;
             curPat ? appDispatch(setCurPatient(curPat)) : '';
