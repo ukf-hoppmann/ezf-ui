@@ -39,6 +39,7 @@ export default function PatientManagerRootLayout() {
                 >
                     <SideBar 
                         setCurrentView={setCurrentView}
+                        currentView={currentView}
                     />
 
                 </Grid2>
