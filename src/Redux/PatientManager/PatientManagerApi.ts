@@ -105,14 +105,32 @@ export const patientManagerApi = createApi({
 
 
         //// persist data
+        // postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm}>({
+        //     query: (args) => ({
+                
+        //         url: ApiUrls.persistProcessForm + "/" + args.processValueId + "/" + args.patientId + "/" + args.processId,
+        //         method: 'POST',
+        //         body: args.form
+        //     }),
+        //     invalidatesTags: ['ProcessList', 'Process', 'Form'],
+        // }),
+
         postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm}>({
             query: (args) => ({
+                
                 url: ApiUrls.persistProcessForm + "/" + args.processValueId + "/" + args.patientId + "/" + args.processId,
                 method: 'POST',
-                body: args.form
+                body: {
+                    process_value_id: args.processValueId,
+                    patient_id: args.patientId,
+                    process_id: args.processId,
+                    process_form: args.form
+                }
             }),
             invalidatesTags: ['ProcessList', 'Process', 'Form'],
         }),
+
+        
 
 
         postPatientData: builder.mutation<boolean, {patientData: IPatientCore}>({

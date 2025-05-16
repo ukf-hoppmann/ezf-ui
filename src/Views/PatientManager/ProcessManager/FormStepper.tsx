@@ -81,6 +81,7 @@ export default function FormStepper() {
 
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
+    const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [fetchForm, {data: fetchedFormData}] = useLazyGetFormByIdQuery()
 
@@ -94,10 +95,11 @@ export default function FormStepper() {
 
 
     const handleFormChange = (newFormId: string) => {
-        if (curProcess?.process_value_id) {
-            fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
-        } else if (curProcess) {
+        // if process is new fetch template else fetch by processValueId
+        if (isNewProcess && curProcess){
             fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
+        } else if (curProcess?.process_value_id) {
+            fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
         }
     }
 
@@ -127,11 +129,6 @@ export default function FormStepper() {
                 />
 
             </Stack>
-            // <Paper
-            //     aria-label="Form Stepper"
-            //  >
-
-            // </Paper>
     );
 }
 
@@ -235,7 +232,6 @@ function StepperButtons(props: StepperButtonsProps) {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
             <Button
-                // color="inherit"
                 disabled={props.curForm?.form_position === 0}
                 onClick={handleBack}
                 sx={{ mr: 1 }}
@@ -246,7 +242,6 @@ function StepperButtons(props: StepperButtonsProps) {
             <Box sx={{ flex: '1 1 auto' }} />
 
             <Button
-                // color="inherit"
                 onClick={handleSave}
             >
                 Save
@@ -280,13 +275,6 @@ function FormFields(props: FormFieldsProps) {
 
 
     return (
-        // <Stack spacing={2}>
-        //     {props.curForm?.form_fields?.map((curField) => (
-        //         // <Grid2 size={6} key={curField.field_id}>
-        //             <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList} key={curField.field_id}/>
-        //         // </Grid2>
-        //     ))}
-        // </Stack>
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
