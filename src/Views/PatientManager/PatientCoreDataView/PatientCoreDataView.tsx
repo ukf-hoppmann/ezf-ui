@@ -8,7 +8,7 @@ import { useAppDispatch } from "../../../Redux/GetSelectors"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState } from "../../../Redux/ReduxStore"
-import FlexibleTypeField, { validateField } from "../../Basics/FieldComponents/FlexibleTypeFields"
+import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 
 
