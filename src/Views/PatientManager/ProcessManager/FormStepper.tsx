@@ -73,7 +73,7 @@ import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../..
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
-import FlexibleTypeField from '../../Basics/FieldComponents/FlexibleTypeFields';
+import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 
 
 export default function FormStepper() {

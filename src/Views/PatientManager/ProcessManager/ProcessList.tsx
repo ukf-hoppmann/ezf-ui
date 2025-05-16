@@ -49,7 +49,7 @@ export default function ProcessList() {
     if (!selectedProcess)
       return
 
-    const isNewProcess = selectedProcess. process_value_id == null
+    const isNewProcess = selectedProcess.process_value_id == null
     
     // This is a new process -> loads template data
     if (isNewProcess) {
