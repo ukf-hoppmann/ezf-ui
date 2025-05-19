@@ -7,9 +7,9 @@ import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch } from "../../../Redux/GetSelectors"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
 import { RootState } from "../../../Redux/ReduxStore"
-import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
+import { setWarnMessage } from "../../../Redux/WarningsAndErrors/WarnAndErrorSlices"
 
 
 
@@ -134,7 +134,6 @@ interface ICoreDataViewButtonsProps {
 }
 
 function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
-    const [dialogText, setDialogText] = useState<string | null>(null)
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
 
@@ -144,7 +143,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     // if not, it shows a warning message
     // if valid, it sends the data to the backend
     const saveButtonAction = () => {
-        
+
         let errors = new Set<string>()
         props.fieldList.forEach((field) => {
             const hasError = validateField(field)
@@ -159,7 +158,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving: \n"
             errorText += errorFields
-            setDialogText(errorText)
+            dispatch(setWarnMessage(errorText))
         } else {
             let patientCore
             if (props.curPatient){
@@ -197,11 +196,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             >
                 Save
             </Button>
-            <WarnMessage
-                text={dialogText ?? ''}
-                isOpen={Boolean(dialogText)}
-                setOpen={setDialogText}
-            />
         </Box>
     )
 }

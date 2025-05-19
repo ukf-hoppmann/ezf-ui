@@ -18,7 +18,6 @@ import { AddCircleOutline } from "@mui/icons-material"
 import { Button, Stack, TextField } from "@mui/material"
 import { useState } from "react"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
-import { WarnMessage } from "../../../Basics/WarnAndErrors/Noninteractive"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -26,6 +25,8 @@ import EnumField from "./EnumField"
 import FloatField from "./FloatField"
 import IntegerField from "./IntegerField"
 import StringField from "./TextField"
+import { useAppDispatch } from "../../../../Redux/GetSelectors"
+import { setWarnMessage } from "../../../../Redux/WarningsAndErrors/WarnAndErrorSlices"
 
 
 interface FlexibleTypeFieldProps {
@@ -38,6 +39,7 @@ interface FlexibleTypeFieldProps {
 export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field, persistField, errorEntryList, setErrorEntryList} = props
+    const dispatch = useAppDispatch()
 
     const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[]) => {
         const newField = { ...field }
@@ -120,9 +122,9 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
         // The fieldlist generates a list of FlexibleTypeFields 
         case "fieldList": {
-
+            
             const [isOpen, setOpen] = useState(false)
-            const [warnMessage, setWarnMessage] = useState<string | null>(null)
+
             const handleInnerChange = (innerField: IFormField) => {
                 const updatedFieldList = field.field_list_values?.map((listField) => {
                     return listField.field_id === innerField.field_id ? innerField : listField;
@@ -138,17 +140,17 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 let persist = true
                 // check if type and name is set
                 if (!newField.field_type ) {
-                    setWarnMessage("Choose a field type.")
+                    dispatch(setWarnMessage("Choose a field type."))
                     persist = false
                 }
 
                 if (!newField.field_name) {
-                    setWarnMessage("Field name must be set")
+                    dispatch(setWarnMessage("Field name must be set"))
                     persist = false
                 }
                 const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
                 if (fieldExists){
-                    setWarnMessage(newField.field_name + " already exists. Choose a different name")
+                    dispatch(setWarnMessage(newField.field_name + " already exists. Choose a different name"))
                     persist = false
                 }
 
@@ -160,12 +162,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
             return (
                 <>
-                    <WarnMessage
-                        isOpen={Boolean(warnMessage)}
-                        setOpen={setWarnMessage}
-                        text={warnMessage}
-                    />
-
                     <Stack spacing={1}>
                         <TextField variant="standard" label={field.field_name} disabled />
                         {field.field_list_values?.map(listField => (

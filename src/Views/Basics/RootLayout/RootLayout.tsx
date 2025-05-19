@@ -22,6 +22,7 @@ import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
 import { Outlet } from 'react-router';
 import { theme } from '../../../Redux/Styling/Theme';
 import NavigationBar from '../Navigation/NavigationBar';
+import { WarnMessageRoot } from '../WarnAndErrors/Noninteractive';
 
 export default function RootLayout() {
 
@@ -41,7 +42,7 @@ export default function RootLayout() {
 
       </Stack>
 
-      
+      <WarnMessageRoot />
     </ThemeProvider>
   );
 }
