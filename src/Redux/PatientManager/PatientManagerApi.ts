@@ -139,8 +139,8 @@ export const patientManagerApi = createApi({
                 url: ApiUrls.persistPatient,
                 method: 'POST',
                 body: {
-                    isNew: args.isNew,
-                    patientCore: args.patientData
+                    is_new: args.isNew,
+                    patient_core: args.patientData
                 }
             }),
             invalidatesTags: ['PatientList']
