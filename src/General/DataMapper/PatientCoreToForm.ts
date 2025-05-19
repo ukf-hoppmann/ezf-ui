@@ -37,6 +37,10 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
                 }
                 break;
             
+            case 'PIZ':
+                curPatient.primary_hospital_id = patientForm.field_value.toString()
+                break;
+            
             case 'Identifier':
 
                 let newIdentifierList: IIdentifier[] = []
@@ -137,6 +141,7 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                 })
                 field.field_list_values = newIdentifierList
                 newFieldList.push(field)
+                break
         }
 
 

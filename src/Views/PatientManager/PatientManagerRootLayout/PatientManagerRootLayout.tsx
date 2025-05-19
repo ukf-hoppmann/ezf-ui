@@ -49,7 +49,7 @@ export default function PatientManagerRootLayout() {
 
                 <Grid2 size='grow' 
                 >
-                    { curPatient?.primary_hospital_identifier ? currentView : null }
+                    { curPatient?.primary_hospital_id ? currentView : null }
                 </Grid2>
 
             </Grid2>

@@ -9,6 +9,7 @@ import { usePostPatientDataMutation } from "../../../Redux/PatientManager/Patien
 import { RootState } from "../../../Redux/ReduxStore"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
 import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 
 
 
@@ -18,7 +19,7 @@ export let fieldNames = {
     dob: 'Date of Birth',
     sex: 'Sex',
     identifier: 'Identifier',
-    piz: 'piz'
+    piz: 'PIZ'
 }
 
 let initialFieldList: IFormField[] = [
@@ -59,8 +60,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     
 
     useEffect(() => {
-        console.log('PATIENT DATA HAS CHANGED');
-        
         if (isNewPatient) {
             setFieldList(initialFieldList)
         } else if (patientData) {
@@ -154,6 +153,8 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             }
         })
 
+        
+
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving: \n"
@@ -166,8 +167,11 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             } else (
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
-
+            console.log(patientCore);
+            
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
+            dispatch(setCurPatient(patientCore))
+            props.setView(null)
         }
         
     }

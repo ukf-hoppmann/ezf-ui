@@ -31,8 +31,6 @@ import { RootState } from '../../../Redux/ReduxStore';
 
 
 
-
-
 export default function ProcessList() {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)

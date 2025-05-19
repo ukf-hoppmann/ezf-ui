@@ -16,12 +16,16 @@ import patientManagerSlice from './PatientManager/PatientManagerSlice'
 
 import authSlice from './Login/AuthSlice';
 import { authApi } from './Login/AuthApi';
+
+import warnAnderrorMessageSlice from './WarningsAndErrors/WarnAndErrorSlices'
+
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
 
 const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
     theme: themeSlice,
     auth: authSlice,
+    warnAndErrorMessage: warnAnderrorMessageSlice,
     
     // other reducers
     [patientManagerApi.reducerPath]: patientManagerApi.reducer,

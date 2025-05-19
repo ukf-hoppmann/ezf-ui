@@ -5,7 +5,6 @@ import ProcessList from "./ProcessList";
 
 export default function ProcessManagerMainView() {
 
-
     return (
             <Grid2 container spacing={2} aria-label="Process Manager Main View" >
 
