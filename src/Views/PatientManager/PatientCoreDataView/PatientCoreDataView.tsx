@@ -29,7 +29,7 @@ let initialFieldList: IFormField[] = [
     {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown'], field_mandatory: true},
     {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', enum_values: ['str'], field_list_values: [
         {field_id: '1', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$')},
-    ], add_new_field_button: 'HI'},
+    ]},
 ]
 
 
@@ -48,36 +48,37 @@ let initialFieldList: IFormField[] = [
 */
 
 interface IPatientCoreDataViewProps {
-    setView?: (view: ReactNode) => void
-    isNewPatient?: boolean
+    setView: (view: ReactNode) => void
 }
 export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [errorEntryList, setErrorEntryList] = useState<string[]>([])
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
+    const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
 
+    
 
     useEffect(() => {
-        if (!props.isNewPatient && patientData) {
-            const filledFields = patientCoreToPatientForm(patientData, initialFieldList)
-            setFieldList(filledFields)
+        console.log('PATIENT DATA HAS CHANGED');
+        
+        if (isNewPatient) {
+            setFieldList(initialFieldList)
+        } else if (patientData) {
+            const filledFieldList = patientCoreToPatientForm(patientData, initialFieldList)
+            setFieldList(filledFieldList)
         }
     }, [patientData])
     
 
     return(
             <Stack>
-                
                 <EntryFields 
                     errorEntryList={errorEntryList}
                     setErrorEntryList={setErrorEntryList}
                     fieldList={fieldList}
                     setFieldList={setFieldList}
                 />
-                {props.isNewPatient
-                ? <NewPatientButtons setView={props.setView} fieldList={fieldList} />
-                : <NewPatientButtons setView={props.setView} fieldList={fieldList} curPatient={patientData ?? undefined} />
-                }
+                <CoreDataViewButtons setView={props.setView} fieldList={fieldList} curPatient={patientData ?? undefined} isNewPatient={isNewPatient} />
             </Stack>
     )
 }
@@ -126,24 +127,25 @@ function EntryFields(props: IEntryFields) {
 
 
 
-interface INewPatientButtonsProps {
-    setView?: (view: ReactNode) => void
+interface ICoreDataViewButtonsProps {
+    setView: (view: ReactNode) => void
     fieldList: IFormField[]
     curPatient?: IPatientCore
+    isNewPatient: boolean
 }
 
-function NewPatientButtons(props: INewPatientButtonsProps) {
-    // const [openDialog, setOpenDialog] = useState(null)
+function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [dialogText, setDialogText] = useState<string | null>(null)
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
 
-
+    
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
     // if not, it shows a warning message
     // if valid, it sends the data to the backend
-    const transformData = () => {
+    const saveButtonAction = () => {
+        
         let errors = new Set<string>()
         props.fieldList.forEach((field) => {
             const hasError = validateField(field)
@@ -166,9 +168,8 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             )
 
             dispatch(setCurPatient(patientCore))
-            postPatientData({ patientData: patientCore })
-            if (props.setView)
-                props.setView(null)
+            postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
+            props.setView(null)
         }
         
     }
@@ -178,7 +179,6 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             <Button
                 variant="outlined"
                 onClick={() => {
-                    if (props.setView)
                         props.setView(null)
                 }}
             >
@@ -190,7 +190,7 @@ function NewPatientButtons(props: INewPatientButtonsProps) {
             <Button
                 variant="outlined"
                 onClick={() => {
-                    transformData()
+                    saveButtonAction()
                 }}
             >
                 Save

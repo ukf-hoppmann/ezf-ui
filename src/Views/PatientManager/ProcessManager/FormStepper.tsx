@@ -122,6 +122,7 @@ export default function FormStepper() {
                 <FormFields curForm={curForm} />
     
                 <StepperButtons
+                    isNewProcess={isNewProcess}
                     handleFormChange={handleFormChange}
                     curPatient={curPatient}
                     curProcess={curProcess}
@@ -183,6 +184,7 @@ interface StepperButtonsProps{
     curPatient: IPatientCore | null
     curProcess: IProcess | null
     curForm: IForm | null
+    isNewProcess: boolean
 }
 
 function StepperButtons(props: StepperButtonsProps) {
@@ -194,6 +196,7 @@ function StepperButtons(props: StepperButtonsProps) {
         // persists the current form
         if (curPatient != null && curPatient.id && curProcess != null && curForm != null ) {
             postFormValues({
+                isNew: props.isNewProcess,
                 processValueId: curProcess.process_value_id ?? null,
                 patientId: curPatient.id,
                 processId: curProcess.process_id,

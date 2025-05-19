@@ -1,22 +1,24 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { IPatientCore } from '../Entities/CorePatientEntities';
+import { v4 as uuidv4 } from "uuid";
 import { extractPizFromPatientCore } from '../../General/Helper/HelperFunctions';
-import { RootState } from '../ReduxStore';
+import { IPatientCore } from '../Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../Entities/ProcessManagerEntities';
-import { v4 as uuidv4} from "uuid"
+import { RootState } from '../ReduxStore';
 
 interface PatientManagerState {
     curPatient: IPatientCore | null;
+    isNewPatient: boolean;
     curProcess: IProcess | null;
+    isNewProcess: boolean;
     curForm: IForm | null;
-    isNewProcess: boolean
 }
 
 const initialState: PatientManagerState = {
     curPatient: null,
     curProcess: null ,
     curForm: null ,
-    isNewProcess: false
+    isNewPatient: false,
+    isNewProcess: false,
 };
 
 
@@ -26,8 +28,20 @@ const patientManagerSlice = createSlice({
     reducers: {
         
         setCurPatient(state, action: PayloadAction<IPatientCore>) {
-                state.curProcess = null;
+            
+            console.log(action.payload);
+
+            state.curProcess = null;
+            if  (!action.payload.id){
+                state.isNewPatient = true
+                state.curPatient = {...action.payload, id: uuidv4()}
+            } else {
+                state.isNewPatient = false;
                 state.curPatient = action.payload;
+            }
+            console.log(state.isNewPatient);
+            console.log(state.curPatient);
+            
         },
 
         setCurProcess(state, action: PayloadAction<{process: IProcess, origin?: string}>) {

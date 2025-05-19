@@ -3,6 +3,9 @@ import { Button, Grid2, Paper } from "@mui/material";
 import { ReactNode } from "react";
 import CurrentPatient from "../GeneralComponents/CurrentPatientField";
 import PatientCoreDataView from "../PatientCoreDataView/PatientCoreDataView";
+import { useAppDispatch } from "../../../Redux/GetSelectors";
+import { newPatientCore } from "../../../Redux/Entities/CorePatientEntities";
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 
@@ -11,9 +14,6 @@ interface IPatientOverViewHeaderProps {
     setRightSideView: (SideView: ReactNode) => void
 }
 export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
-
-
-
     return (
         <Paper 
             aria-label="Patient Overview Header" 
@@ -46,12 +46,18 @@ interface INewPatientProps {
 }
 
 function NewPatientButton(props: INewPatientProps) {
+    const dispatch = useAppDispatch()
+    const handleNewPatientButtonClick = () => {
+        dispatch(setCurPatient(newPatientCore()))
+        props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} />)
+    }
+
     return (
         <Button 
             variant="outlined"
             startIcon={<PersonAdd />}
             sx={{m: 1}}
-            onClick={() => props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} isNewPatient={true} />)}
+            onClick={handleNewPatientButtonClick}
         >
             New Patient
         </Button>
