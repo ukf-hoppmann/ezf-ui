@@ -1,15 +1,13 @@
 import { TextField } from "@mui/material";
 import { useAppSelector } from "../../../Redux/GetSelectors";
 import { slotPropsChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../Redux/Styling/SlotProps";
-import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 export default function CurrentPatient() {
-    const curPiz = useAppSelector(getCurPiz) || "No patient selected"
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
     let patValue = "";
     if (curPatient)
-        patValue = curPatient?.first_name + " " + curPatient?.last_name + " (" + curPiz + ")"
+        patValue = curPatient?.first_name + " " + curPatient?.last_name + " (" + curPatient.primary_hospital_identifier + ")"
     return (
         <TextField
                 size="small"

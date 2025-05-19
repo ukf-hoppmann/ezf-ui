@@ -110,6 +110,11 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                 newFieldList.push(field)
                 break
 
+            case fieldNames.piz:
+                field.field_value = patient.primary_hospital_id
+                newFieldList.push(field)
+                break
+
             case fieldNames.identifier:
                 let newIdentifierList: IFormField[] = []
                 patient.identifiers.map((identifier: IIdentifier, index) => {

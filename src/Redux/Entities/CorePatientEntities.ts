@@ -18,7 +18,7 @@ export interface IPatientCore {
     last_name: string;
     birth_date: string;
     sex: "m" | "f" | "u";
-    hospital_identifier: string;
+    primary_hospital_id: string;
     identifiers: IIdentifier[];
 }
 
@@ -29,7 +29,7 @@ export function newPatientCore(): IPatientCore {
         last_name: '',
         birth_date: '',
         sex: 'u',
-        hospital_identifier: '',
+        primary_hospital_id: '',
         identifiers: [],
     };
 }

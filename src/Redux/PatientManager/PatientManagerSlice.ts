@@ -1,9 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { v4 as uuidv4 } from "uuid";
-import { extractPizFromPatientCore } from '../../General/Helper/HelperFunctions';
 import { IPatientCore } from '../Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../Entities/ProcessManagerEntities';
-import { RootState } from '../ReduxStore';
 
 interface PatientManagerState {
     curPatient: IPatientCore | null;
@@ -73,13 +71,13 @@ const patientManagerSlice = createSlice({
 });
 
 
-export const getCurPiz = (state: RootState) => {
-    let returnValue: string | undefined;
-    if (state.patientManager.curPatient !== null){
-        returnValue = extractPizFromPatientCore(state.patientManager.curPatient)
-    }
-    return returnValue
-}
+// export const getCurPiz = (state: RootState) => {
+//     let returnValue: string | undefined;
+//     if (state.patientManager.curPatient !== null){
+//         returnValue = extractPizFromPatientCore(state.patientManager.curPatient)
+//     }
+//     return returnValue
+// }
 
 
 

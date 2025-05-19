@@ -21,21 +21,21 @@ export default function DateField(props: IFieldProps) {
 
   // prepare the input props depending on the options
   const slotProps = () => {
-    let minDate = {};
+    let maxDate = {};
     if (field.restriction_dateField_min_date) {
       if (field.restriction_dateField_min_date === 'today') {
-        minDate = {
+        maxDate = {
           input: {
-            inputProps: { min: new Date().toLocaleDateString('en-CA') },
+            inputProps: { max: new Date().toLocaleDateString('en-CA') },
           },
         };
       } else {
-        minDate = {
-          input: { inputProps: { min: field.restriction_dateField_min_date } },
+        maxDate = {
+          input: { inputProps: { max: field.restriction_dateField_min_date } },
         };
       }
     }
-    return slotPropsBuilder([slotPropsChoices.shrinkLable, minDate]);
+    return slotPropsBuilder([slotPropsChoices.shrinkLable, maxDate]);
   };
 
   return (

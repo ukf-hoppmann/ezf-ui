@@ -1,9 +1,9 @@
 import { Divider, Grid2, Stack } from "@mui/material";
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
-import { getCurPiz } from "../../../Redux/PatientManager/PatientManagerSlice";
 import OverviewHeader from "../OverviewHeader/OverviewHeader";
 import SideBar from "./SideBar";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../Redux/ReduxStore";
 
 
 
@@ -23,8 +23,7 @@ import SideBar from "./SideBar";
 export default function PatientManagerRootLayout() {
 
     const [currentView, setCurrentView] = useState<React.ReactNode>()
-
-    const curPiz = useSelector(getCurPiz)
+    const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
 
     return (
         <Stack spacing={1} arial-label="Patient Manager Root Layout">
@@ -50,7 +49,7 @@ export default function PatientManagerRootLayout() {
 
                 <Grid2 size='grow' 
                 >
-                    { curPiz ? currentView : null }
+                    { curPatient?.primary_hospital_identifier ? currentView : null }
                 </Grid2>
 
             </Grid2>

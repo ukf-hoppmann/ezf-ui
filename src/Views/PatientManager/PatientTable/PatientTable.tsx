@@ -28,7 +28,6 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { extractPizFromPatientCore } from '../../../General/Helper/HelperFunctions';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { useAppDispatch } from '../../../Redux/GetSelectors';
 import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
@@ -61,10 +60,7 @@ export default function PatientTable(props: IPatientTableProps) {
       width: 2
     },
     {
-      headerName: 'PIZ',
-      valueGetter: (param) => extractPizFromPatientCore(param.data),
-      filter: true,
-    },
+      headerName: 'PIZ', field: 'primary_hospital_id', filter: true},
     { headerName: 'First Name', field: 'first_name', filter: true },
     { headerName: 'Last Name', field: 'last_name', filter: true },
     {headerName: 'Date of Birth', field: 'birth_date', filter: true},

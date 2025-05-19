@@ -1,6 +1,5 @@
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
-import { extractPizFromPatientCore } from "../../../General/Helper/HelperFunctions";
 import { IIdentifier, IPatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { useAppDispatch } from "../../../Redux/GetSelectors";
 import { useGetPatientListQuery } from "../../../Redux/PatientManager/PatientManagerApi";
@@ -104,7 +103,7 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
         const isIdentifyer = identifierHasEntry(element.identifiers, searchString)
 
         if (isFirstName || isLastName || isIdentifyer)
-            return ({piz: extractPizFromPatientCore(element), label: element.first_name + " " + element.last_name, data: element})
+            return ({piz: element.primary_hospital_id, label: element.first_name + " " + element.last_name, data: element})
         return undefined
     }).filter((element): element is SelectionOption => element !== undefined)
     

@@ -47,20 +47,22 @@ import { visualizer } from "rollup-plugin-visualizer";
 // })
 
 
+// export default defineConfig(({command}) => {})
+
 // original 
   export default defineConfig({
   plugins: [
     react(),
     visualizer() as PluginOption
   ],
-  server: {
-  	allowedHosts: ["localhost", "bwhc-etl.uniklinik-freiburg.de"],
-        //allowedHosts: true,
-	hmr: {
-		protocol: 'wss',
-      		host: 'bwhc-etl.uniklinik-freiburg.de',
-      		//port: '443' 
-    	}
-  }
+  // server: {
+  // 	allowedHosts: ["localhost", "bwhc-etl.uniklinik-freiburg.de"],
+  //       //allowedHosts: true,
+	// hmr: {
+	// 	protocol: 'wss',
+  //     		host: 'bwhc-etl.uniklinik-freiburg.de',
+  //     		//port: '443' 
+  //   	}
+  // }
 }
 )
