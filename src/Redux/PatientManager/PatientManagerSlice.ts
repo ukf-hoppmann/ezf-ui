@@ -26,9 +26,6 @@ const patientManagerSlice = createSlice({
     reducers: {
         
         setCurPatient(state, action: PayloadAction<IPatientCore>) {
-            
-            console.log(action.payload);
-
             state.curProcess = null;
             if  (!action.payload.id){
                 state.isNewPatient = true
@@ -37,9 +34,6 @@ const patientManagerSlice = createSlice({
                 state.isNewPatient = false;
                 state.curPatient = action.payload;
             }
-            console.log(state.isNewPatient);
-            console.log(state.curPatient);
-            
         },
 
         setCurProcess(state, action: PayloadAction<{process: IProcess, origin?: string}>) {
@@ -69,17 +63,6 @@ const patientManagerSlice = createSlice({
 
     },
 });
-
-
-// export const getCurPiz = (state: RootState) => {
-//     let returnValue: string | undefined;
-//     if (state.patientManager.curPatient !== null){
-//         returnValue = extractPizFromPatientCore(state.patientManager.curPatient)
-//     }
-//     return returnValue
-// }
-
-
 
 export const { 
     setCurPatient,

@@ -6,10 +6,9 @@ import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch } from "../../../Redux/GetSelectors"
 import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
-import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState } from "../../../Redux/ReduxStore"
-import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
 import { WarnMessage } from "../../Basics/WarnAndErrors/Noninteractive"
+import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
 
 
 
@@ -168,9 +167,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
 
-            dispatch(setCurPatient(patientCore))
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
-            props.setView(null)
         }
         
     }
