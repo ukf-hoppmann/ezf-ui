@@ -9,7 +9,7 @@ import { usePostPatientDataMutation } from "../../../Redux/PatientManager/Patien
 import { RootState } from "../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
-import { setAlertMessage } from "../../../Redux/WarningsAndErrors/WarnAndErrorSlices"
+import { setAlertMessage } from "../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
 
 
 

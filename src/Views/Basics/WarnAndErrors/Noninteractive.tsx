@@ -1,6 +1,6 @@
 import { Alert, AlertTitle, Dialog } from "@mui/material"
 import { useAppDispatch, useAppSelector } from "../../../Redux/GetSelectors"
-import { closeAlert } from "../../../Redux/WarningsAndErrors/WarnAndErrorSlices"
+import { closeAlert } from "../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
 
 
 

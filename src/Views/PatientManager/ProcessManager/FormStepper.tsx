@@ -73,7 +73,7 @@ import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../..
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
-import { setAlertMessage } from '../../../Redux/WarningsAndErrors/WarnAndErrorSlices';
+import { setAlertMessage } from '../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 
 
@@ -193,15 +193,16 @@ function StepperButtons(props: StepperButtonsProps) {
     const [postFormValues, {isSuccess, isError, error}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
 
+    // give Error if data is not stored
     React.useEffect(() => {
         if (isError){
             const alertText = "An error occured while saving the data."
             dispatch(setAlertMessage({alertText, alertType: 'error'}))
             console.log(error);
-            
         }
     }, [isError])
 
+    // give info if data was stored
     React.useEffect(() => {
         if (isSuccess){
             const alertText = "Data saved."

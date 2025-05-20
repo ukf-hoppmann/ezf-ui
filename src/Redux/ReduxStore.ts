@@ -17,7 +17,7 @@ import patientManagerSlice from './PatientManager/PatientManagerSlice'
 import authSlice from './Login/AuthSlice';
 import { authApi } from './Login/AuthApi';
 
-import warnAnderrorMessageSlice from './WarningsAndErrors/WarnAndErrorSlices'
+import warnAnderrorMessageSlice from './LoggingAndUserinteractions/UserAlertSlice'
 
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
 
