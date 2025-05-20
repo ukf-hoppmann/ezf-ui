@@ -14,8 +14,8 @@ const initialState: IAlertState = {
 }
 
 
-const warnAnderrorMessageSlice = createSlice({
-    name: 'warnAndErrorMessage',
+const UserAlertSlice = createSlice({
+    name: 'userAlertSlice',
     initialState,
     reducers: {
 
@@ -35,6 +35,6 @@ const warnAnderrorMessageSlice = createSlice({
 export const {
     setAlertMessage,
     closeAlert,
-} = warnAnderrorMessageSlice.actions
+} = UserAlertSlice.actions
 
-export default warnAnderrorMessageSlice.reducer
+export default UserAlertSlice.reducer
