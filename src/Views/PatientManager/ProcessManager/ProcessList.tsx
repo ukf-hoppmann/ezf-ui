@@ -22,7 +22,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
-import { useAppDispatch } from '../../../Redux/GetSelectors';
+import { useAppDispatch } from '../../../Redux/ReduxStore';
 import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';

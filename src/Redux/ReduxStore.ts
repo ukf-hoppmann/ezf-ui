@@ -20,6 +20,9 @@ import userAlertSlice from './LoggingAndUserinteractions/UserAlertSlice'
 
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
 import { baseMolgenApi } from './BaseApis';
+import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { useStore } from 'react-redux';
 
 const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
@@ -52,3 +55,10 @@ export default store;
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 export type AppStore = typeof store;
+
+
+
+// Selectors
+export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
+export const useAppSelector = useSelector.withTypes<RootState>()
+export const useAppStore = useStore.withTypes<AppStore>()

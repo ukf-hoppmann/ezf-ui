@@ -1,7 +1,7 @@
 import { LoginOutlined, LogoutOutlined } from "@mui/icons-material";
 import { Box, Button } from "@mui/material";
 import { useEffect } from "react";
-import { useAppDispatch } from "../../../Redux/GetSelectors";
+import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { useLazyGetLoginUrlQuery, useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Login/AuthApi";
 import { setIsLoggedIn } from "../../../Redux/Login/AuthSlice";
 

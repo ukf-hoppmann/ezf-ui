@@ -3,7 +3,7 @@ import { Button, Grid2, Paper } from "@mui/material";
 import { ReactNode } from "react";
 import CurrentPatient from "../GeneralComponents/CurrentPatientField";
 import PatientCoreDataView from "../PatientCoreDataView/PatientCoreDataView";
-import { useAppDispatch } from "../../../Redux/GetSelectors";
+import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { newPatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
 

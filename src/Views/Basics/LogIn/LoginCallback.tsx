@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router";
-import { useAppDispatch } from "../../../Redux/GetSelectors";
 import { setIsLoggedIn } from "../../../Redux/Login/AuthSlice";
-import { RootState } from "../../../Redux/ReduxStore";
+import { RootState, useAppDispatch } from "../../../Redux/ReduxStore";
 
 
 export default function LoginCallback() {
