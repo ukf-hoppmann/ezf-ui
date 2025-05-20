@@ -163,7 +163,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             } else (
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
-            console.log(patientCore);
             
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             dispatch(setCurPatient(patientCore))
