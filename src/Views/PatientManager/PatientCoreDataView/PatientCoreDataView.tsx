@@ -60,7 +60,7 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
 
     useEffect(() => {
 
-        logger({logLevel: 'debug', logText: "BLUBBER"})
+        logger({logLevel: 'info', logInfo: {action: 'Entry', aria_label: "What the hell", message: "Yup it went once again wrong."}})
     })
 
     useEffect(() => {

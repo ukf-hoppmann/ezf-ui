@@ -10,6 +10,8 @@
  * @property {string} env - The current environment of the application (e.g., "development", "production"). Defaults to "development" if not provided.
  */
 
+import { LogLevels } from "../Logging/logger";
+
 /**
  * Retrieves the application configuration settings.
  * 
@@ -27,7 +29,7 @@ type AppConfig = {
     apiBaseUrlExtention: string;
     apiPort: number;
     apiKey: string;
-    logLevel: string;
+    logLevel: LogLevels;
     debug: boolean;
     env: string;
 };

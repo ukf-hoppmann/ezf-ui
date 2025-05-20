@@ -1,3 +1,4 @@
+import { ILogInfo } from "../../General/Logging/logger";
 import { ApiUrls } from "../ApiConstants";
 import { baseMolgenApi } from "../BaseApis";
 
@@ -9,16 +10,16 @@ export const loggerApi = baseMolgenApi
 .injectEndpoints({
     endpoints: (builder) => ({
 
-        postLog: builder.mutation<boolean, {logLevel: string, logText: string}>({
+        postLog: builder.mutation<boolean, {logLevel: string, logMessage: string}>({
             query: (args) => ({
                 url: ApiUrls.postUiLog + "/" + args.logLevel,
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: "\"" + args.logText + "\"",
+                body: "\"" + args.logMessage + "\"",
+                // body: JSON.stringify("\"" + args.logMessage + "\"")
                 
             }),
         })
-
     })
 })
 
