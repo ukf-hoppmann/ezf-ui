@@ -22,7 +22,7 @@ import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
 import { Outlet } from 'react-router';
 import { theme } from '../../../Redux/Styling/Theme';
 import NavigationBar from '../Navigation/NavigationBar';
-import { AlertModal } from '../WarnAndErrors/Noninteractive';
+import { AlertModal } from './AlertModal';
 
 export default function RootLayout() {
 
