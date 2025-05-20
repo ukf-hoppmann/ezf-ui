@@ -1,17 +1,23 @@
+import { AlertColor } from "@mui/material"
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
 
 
 interface IWarnState{
     isOpen: boolean
-    warnText: string
+    alertText: string
 }
 
-interface IWarnAndErrorMessageState{
-    warnState: IWarnState
+interface IAlertState {
+    isOpen: boolean
+    alertText: string
+    alertType: AlertColor
+    // alertColor: AlertColor
 }
 
-const initialState: IWarnAndErrorMessageState = {
-   warnState: {} as IWarnState
+const initialState: IAlertState = {
+    isOpen: false,
+    alertText: '',
+    alertType: 'info',
 }
 
 
@@ -20,21 +26,22 @@ const warnAnderrorMessageSlice = createSlice({
     initialState,
     reducers: {
 
-        setWarnMessage(state, action: PayloadAction<string>) {
-            state.warnState.warnText = action.payload
-            state.warnState.isOpen = true
+        setWarnMessage(state, action: PayloadAction<{alertText: string, alertType: AlertColor}>) {
+            state.alertText = action.payload.alertText
+            state.alertType = action.payload.alertType
+            state.isOpen = true
         },
 
-        setWarnIsOpen(state, action: PayloadAction<boolean>) {
-            state.warnState.isOpen = action.payload
-            state.warnState.warnText = ''
+        closeAlert(state) {
+            state.isOpen = false
+            state.alertText = ''
         }
     }
 })
 
 export const {
     setWarnMessage,
-    setWarnIsOpen,
+    closeAlert,
 } = warnAnderrorMessageSlice.actions
 
 export default warnAnderrorMessageSlice.reducer

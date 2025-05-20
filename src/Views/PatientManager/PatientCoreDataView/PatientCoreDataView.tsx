@@ -158,7 +158,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving: \n"
             errorText += errorFields
-            dispatch(setWarnMessage(errorText))
+            dispatch(setWarnMessage({alertText: errorText, alertType: "error"}))
         } else {
             let patientCore
             if (props.curPatient){

@@ -140,17 +140,20 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 let persist = true
                 // check if type and name is set
                 if (!newField.field_type ) {
-                    dispatch(setWarnMessage("Choose a field type."))
+                    const errorText = "Choose a field type."
+                    dispatch(setWarnMessage({alertText: errorText, alertType: "error"}))
                     persist = false
                 }
 
                 if (!newField.field_name) {
-                    dispatch(setWarnMessage("Field name must be set"))
+                    const errorText = "Field name must be set"
+                    dispatch(setWarnMessage({alertText: errorText, alertType: "error"}))
                     persist = false
                 }
                 const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
                 if (fieldExists){
-                    dispatch(setWarnMessage(newField.field_name + " already exists. Choose a different name"))
+                    const errorText = newField.field_name + " already exists. Choose a different name"
+                    dispatch(setWarnMessage({alertText: errorText, alertType: "error"}))
                     persist = false
                 }
 
