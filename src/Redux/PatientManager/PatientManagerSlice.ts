@@ -76,7 +76,8 @@ export const {
     setCurPatient,
     setCurProcess,
     setCurForm,
-    setFormField
+    setFormField,
+    setIsFormPersisted,
 } = patientManagerSlice.actions;
 
 
