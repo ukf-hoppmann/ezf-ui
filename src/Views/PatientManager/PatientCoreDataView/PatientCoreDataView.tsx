@@ -4,13 +4,11 @@ import { useSelector } from "react-redux"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
-import { useAppDispatch } from "../../../Redux/ReduxStore"
-import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
-import { RootState } from "../../../Redux/ReduxStore"
-import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
-import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 import { setAlertMessage } from "../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
-import logger from "../../../General/Logging/logger"
+import { usePostPatientDataMutation } from "../../../Redux/PatientManager/PatientManagerApi"
+import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
+import { RootState, useAppDispatch } from "../../../Redux/ReduxStore"
+import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
 
 
 
