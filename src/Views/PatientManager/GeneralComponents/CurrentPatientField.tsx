@@ -7,7 +7,7 @@ export default function CurrentPatient() {
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
     let patValue = "";
     if (curPatient)
-        patValue = curPatient?.first_name + " " + curPatient?.last_name + " (" + curPatient.primary_hospital_identifier + ")"
+        patValue = curPatient?.first_name + " " + curPatient?.last_name + " (" + curPatient.primary_hospital_id + ")"
     return (
         <TextField
                 size="small"
