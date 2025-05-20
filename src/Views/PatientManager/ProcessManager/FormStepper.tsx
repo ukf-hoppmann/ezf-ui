@@ -190,13 +190,15 @@ interface StepperButtonsProps{
 
 function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm } = props
-    const [postFormValues, {isSuccess, isError}] = usePostProcessFormValuesMutation()
+    const [postFormValues, {isSuccess, isError, error}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
 
     React.useEffect(() => {
         if (isError){
             const alertText = "An error occured while saving the data."
             dispatch(setWarnMessage({alertText, alertType: 'error'}))
+            console.log(error);
+            
         }
     }, [isError])
 

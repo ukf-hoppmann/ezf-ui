@@ -13,7 +13,7 @@ export function AlertModal() {
 
 
     return (
-        <Dialog open={isOpen} onClose={() => dispatch(closeAlert())} >
+        <Dialog open={isOpen} onClose={() => dispatch(closeAlert())}>
             <Alert severity={alertType} variant='outlined' >
                 <AlertTitle>{alertType.toUpperCase()}</AlertTitle>
                     {warnText}
