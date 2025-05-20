@@ -59,11 +59,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
 
     useEffect(() => {
-
-        logger({logLevel: 'info', logInfo: {action: 'Entry', aria_label: "What the hell", message: "Yup it went once again wrong."}})
-    })
-
-    useEffect(() => {
         if (isNewPatient) {
             setFieldList(initialFieldList)
         } else if (patientData) {
