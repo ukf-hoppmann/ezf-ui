@@ -18,6 +18,8 @@ import { AddCircleOutline } from "@mui/icons-material"
 import { Button, Stack, TextField } from "@mui/material"
 import { useState } from "react"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { useAppDispatch } from "../../../../Redux/GetSelectors"
+import { setAlertMessage } from "../../../../Redux/WarningsAndErrors/WarnAndErrorSlices"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -25,8 +27,6 @@ import EnumField from "./EnumField"
 import FloatField from "./FloatField"
 import IntegerField from "./IntegerField"
 import StringField from "./TextField"
-import { useAppDispatch } from "../../../../Redux/GetSelectors"
-import { setWarnMessage } from "../../../../Redux/WarningsAndErrors/WarnAndErrorSlices"
 
 
 interface FlexibleTypeFieldProps {
@@ -141,19 +141,19 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 // check if type and name is set
                 if (!newField.field_type ) {
                     const errorText = "Choose a field type."
-                    dispatch(setWarnMessage({alertText: errorText, alertType: "error"}))
+                    dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
                     persist = false
                 }
 
                 if (!newField.field_name) {
                     const errorText = "Field name must be set"
-                    dispatch(setWarnMessage({alertText: errorText, alertType: "error"}))
+                    dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
                     persist = false
                 }
                 const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
                 if (fieldExists){
                     const errorText = newField.field_name + " already exists. Choose a different name"
-                    dispatch(setWarnMessage({alertText: errorText, alertType: "error"}))
+                    dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
                     persist = false
                 }
 

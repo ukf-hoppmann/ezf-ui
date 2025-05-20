@@ -19,7 +19,7 @@ const warnAnderrorMessageSlice = createSlice({
     initialState,
     reducers: {
 
-        setWarnMessage(state, action: PayloadAction<{alertText: string, alertType: AlertColor}>) {
+        setAlertMessage(state, action: PayloadAction<{alertText: string, alertType: AlertColor}>) {
             state.alertText = action.payload.alertText
             state.alertType = action.payload.alertType
             state.isOpen = true
@@ -33,7 +33,7 @@ const warnAnderrorMessageSlice = createSlice({
 })
 
 export const {
-    setWarnMessage,
+    setAlertMessage,
     closeAlert,
 } = warnAnderrorMessageSlice.actions
 

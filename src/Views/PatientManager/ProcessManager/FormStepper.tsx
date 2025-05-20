@@ -68,13 +68,13 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
-import { useAppDispatch, useAppSelector } from '../../../Redux/GetSelectors';
+import { useAppDispatch } from '../../../Redux/GetSelectors';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState } from '../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
+import { setAlertMessage } from '../../../Redux/WarningsAndErrors/WarnAndErrorSlices';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
-import { setWarnMessage } from '../../../Redux/WarningsAndErrors/WarnAndErrorSlices';
 
 
 export default function FormStepper() {
@@ -196,7 +196,7 @@ function StepperButtons(props: StepperButtonsProps) {
     React.useEffect(() => {
         if (isError){
             const alertText = "An error occured while saving the data."
-            dispatch(setWarnMessage({alertText, alertType: 'error'}))
+            dispatch(setAlertMessage({alertText, alertType: 'error'}))
             console.log(error);
             
         }
@@ -205,7 +205,7 @@ function StepperButtons(props: StepperButtonsProps) {
     React.useEffect(() => {
         if (isSuccess){
             const alertText = "Data saved."
-            dispatch(setWarnMessage({alertText, alertType: "success"}))
+            dispatch(setAlertMessage({alertText, alertType: "success"}))
         }
     }, [isSuccess])
 
