@@ -9,14 +9,16 @@ interface PatientManagerState {
     curProcess: IProcess | null;
     isNewProcess: boolean;
     curForm: IForm | null;
+    isFormPersisted: boolean
 }
 
 const initialState: PatientManagerState = {
     curPatient: null,
-    curProcess: null ,
-    curForm: null ,
     isNewPatient: false,
+    curProcess: null ,
     isNewProcess: false,
+    curForm: null ,
+    isFormPersisted: true,
 };
 
 
@@ -53,12 +55,18 @@ const patientManagerSlice = createSlice({
             state.curForm = action.payload;
         },
 
+        setIsFormPersisted(state, action: PayloadAction<boolean>){
+            state.isFormPersisted = action.payload
+        },
+
         setFormField(state, action: PayloadAction<IFormField>) {
             const newList = state.curForm?.form_fields?.map(obj => 
                 obj.field_id == action.payload.field_id ? action.payload : obj
             )
-            if (state.curForm != null && newList != null)
+            if (state.curForm != null && newList != null){
                 state.curForm.form_fields = newList
+                state.isFormPersisted = false
+            }
         }
 
     },

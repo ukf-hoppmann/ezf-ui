@@ -1,17 +1,10 @@
 import { AlertColor } from "@mui/material"
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
 
-
-interface IWarnState{
-    isOpen: boolean
-    alertText: string
-}
-
 interface IAlertState {
     isOpen: boolean
     alertText: string
     alertType: AlertColor
-    // alertColor: AlertColor
 }
 
 const initialState: IAlertState = {
