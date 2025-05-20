@@ -13,8 +13,10 @@ export const loggerApi = baseMolgenApi
             query: (args) => ({
                 url: ApiUrls.postUiLog + "/" + args.logLevel,
                 method: 'POST',
-                body: args.logText
-            })
+                headers: {'Content-Type': 'application/json'},
+                body: "\"" + args.logText + "\"",
+                
+            }),
         })
 
     })
