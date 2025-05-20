@@ -21,6 +21,9 @@ export const ApiUrls = {
     getLogoutUrl: "getLogoutUrl",
     getLogout: "getlogout",
 
+    ////////////
+    //// Logging
+    postUiLog: "uilog",
 
     ////////////////////
     //// patient manager

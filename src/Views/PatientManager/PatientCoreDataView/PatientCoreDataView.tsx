@@ -10,6 +10,7 @@ import { RootState } from "../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 import { setAlertMessage } from "../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
+import logger from "../../../General/Logging/logger"
 
 
 
@@ -57,7 +58,10 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
     const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
 
-    
+    useEffect(() => {
+
+        logger({logLevel: 'debug', logText: "BLUBBER"})
+    })
 
     useEffect(() => {
         if (isNewPatient) {

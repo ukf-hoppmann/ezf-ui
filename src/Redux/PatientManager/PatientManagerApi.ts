@@ -1,25 +1,21 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "../ApiConstants";
 import { IPatientCore } from "../Entities/CorePatientEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
+import { baseMolgenApi } from "../BaseApis";
 
 
-export const patientManagerApi = createApi({
-    reducerPath: 'patientManagerApi',
-    baseQuery: fetchBaseQuery({ 
-        baseUrl: ApiUrls.molgenDbBaseUrl,
-        credentials: 'include',
-    }),
 
-    tagTypes: [
+
+export const patientManagerApi = baseMolgenApi
+    .enhanceEndpoints({
+        addTagTypes: [
         'PatientList',
         'ProcessList',
         'Process',
         'Form',
     ],
-
-    refetchOnMountOrArgChange: true,
-    
+    })
+    .injectEndpoints({
     endpoints: (builder) => ({
         
         //////////////////////////////////
@@ -70,22 +66,6 @@ export const patientManagerApi = createApi({
             providesTags: ['ProcessList'],
         }),
 
-        // getProcessByProcessValueId: builder.query<IProcess, {processValueId: string}> ({
-        //     query: (args) => ({
-        //         url: ApiUrls.getProcessByProcessValueId + "/" + args.processValueId + "/"
-        //     }),
-        //     providesTags: ['Process'],
-        // }),
-
-        // getFormByPatientid: builder.query<IForm, {processValueId: string, formId: string}> ({
-        //     query: (args) => ({
-        //         url: ApiUrls.getFormByProcessValueId + "/" + args.processValueId + "/" + args.formId
-        //     }),
-        //     providesTags: ['Form'],
-        // }),
-
-
-
 
         // combined
         getProcessById: builder.query<IProcess, {fetchId: string, isTemplate: boolean}> ({
@@ -103,17 +83,6 @@ export const patientManagerApi = createApi({
         }),
 
 
-
-        //// persist data
-        // postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm}>({
-        //     query: (args) => ({
-                
-        //         url: ApiUrls.persistProcessForm + "/" + args.processValueId + "/" + args.patientId + "/" + args.processId,
-        //         method: 'POST',
-        //         body: args.form
-        //     }),
-        //     invalidatesTags: ['ProcessList', 'Process', 'Form'],
-        // }),
 
         postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
@@ -146,13 +115,10 @@ export const patientManagerApi = createApi({
             invalidatesTags: ['PatientList']
         }),
 
-
-
         
     }),
-});
-
-
+    overrideExisting: false
+})
 
 export const { 
     // patient manager
@@ -168,8 +134,6 @@ export const {
 
     // // patient based
     useGetProcessListByPatientIdQuery,
-    // useLazyGetProcessByProcessValueIdQuery,
-    // useLazyGetFormByPatientidQuery,
 
     //combined
     useLazyGetProcessByIdQuery,

@@ -9,7 +9,6 @@
 
 
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
-import { patientManagerApi } from './PatientManager/PatientManagerApi';
 
 import themeSlice from './Styling/ThemeSlice';
 import patientManagerSlice from './PatientManager/PatientManagerSlice'
@@ -20,6 +19,7 @@ import { authApi } from './Login/AuthApi';
 import userAlertSlice from './LoggingAndUserinteractions/UserAlertSlice'
 
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
+import { baseMolgenApi } from './BaseApis';
 
 const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
@@ -28,7 +28,7 @@ const rootReducer = combineReducers({
     warnAndErrorMessage: userAlertSlice,
     
     // other reducers
-    [patientManagerApi.reducerPath]: patientManagerApi.reducer,
+    [baseMolgenApi.reducerPath]: baseMolgenApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
 
 
@@ -41,7 +41,7 @@ const store = configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) => 
         getDefaultMiddleware()
-        .concat(patientManagerApi.middleware)
+        .concat(baseMolgenApi.middleware)
         .concat(authApi.middleware)
         .concat(checkAuthMiddleware)
 })
