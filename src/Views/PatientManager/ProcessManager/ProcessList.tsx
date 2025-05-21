@@ -19,7 +19,7 @@ import {
   Popover,
   Stack
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
 import { useAppDispatch } from '../../../Redux/ReduxStore';
@@ -70,7 +70,6 @@ export default function ProcessList() {
   //// Popover hooks & functions
   const [ fetchTemplateList, { data: templateList } ] = useLazyGetTemplateProcessListQuery();
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const isOpen = Boolean(anchorEl);
   const handleNewProcessClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget)
     fetchTemplateList()
@@ -108,7 +107,6 @@ export default function ProcessList() {
 
       <TemplatePopover 
         templateList={templateList}
-        isOpen={isOpen}
         setAnchorEl={setAnchorEl}
         anchorEl={anchorEl}
         setCurrentProcess={setCurrentProcess}
@@ -124,7 +122,6 @@ export default function ProcessList() {
 
 interface TemplatePopoverProps {
   templateList: IProcess[] | undefined
-  isOpen: boolean,
   setAnchorEl: (event: HTMLButtonElement | null) => void;
   anchorEl: HTMLButtonElement | null;
   setCurrentProcess: (curProcess: IProcess) => void
@@ -133,9 +130,17 @@ interface TemplatePopoverProps {
 
 function TemplatePopover(props: TemplatePopoverProps) {
 
+  // these hooks are needed in order to make a smooth size. Without the stack will shrink to it's default size before it will stop beein rendered
+  const [width, setWidth] = useState(props.anchorEl?.clientWidth)
+  useEffect(() => {
+    if (props.anchorEl)
+      setWidth(props.anchorEl.clientWidth)
+  }, [props.anchorEl])
+  
+
   return (
     <Popover
-    open={props.isOpen}
+    open={Boolean(props.anchorEl)}
     onClose={() => props.setAnchorEl(null)}
     anchorEl={props.anchorEl}
     anchorOrigin={{
@@ -143,7 +148,7 @@ function TemplatePopover(props: TemplatePopoverProps) {
         horizontal: 'left',
     }}
     >
-      <Stack spacing={2}>
+      <Stack spacing={2} width={width}>
       {(props.templateList ?? []).map((element: IProcess) => {
         return(
           <Button
