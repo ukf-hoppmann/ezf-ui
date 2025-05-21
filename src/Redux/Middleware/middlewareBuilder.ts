@@ -8,8 +8,9 @@ export function middlewareBuilder(options: middlewareBuilderOptions){
     const { excludeEndpoints = [], onAction } = options;
 
     return function middleware(storeApi: any) {
-        return function nextHandler(next: any) {
-            return function actionHandler(action: any) {
+        return function warpDispatch(next: any) {
+            return function handelAction(action: any) {
+
                 const endpointName = action.meta?.arg?.endpointName;
 
                 // Check if the endpoint is excluded
