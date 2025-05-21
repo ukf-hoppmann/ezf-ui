@@ -6,6 +6,8 @@ export const checkAuthMiddleware: Middleware = middlewareBuilder({
     excludeEndpoints: ['getLoginUrl', 'getLogoutUrl', 'validateToken'],
     onAction(action, storeApi) {
 
+        console.log(action);
+        
 
         if (action.payload && action.payload.status && action.payload.status === 401) {
             console.log("Authorization Middleware: 401. Logout.");
