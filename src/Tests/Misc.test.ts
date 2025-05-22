@@ -4,10 +4,12 @@ import { IFormField } from "../Redux/Entities/ProcessManagerEntities";
 
 test("misc", () => {
     const patient: IPatientCore = {
+        id: "2",
         first_name: 'Alice',
         last_name: 'Smith',
         birth_date: '1990-01-01',
         sex: 'f',
+        primary_hospital_id: "1",
         identifiers: [
             { type: 'piz', value: '12345678' },
             { type: 'insurance', value: 'AOK123' },

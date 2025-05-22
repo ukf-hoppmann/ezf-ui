@@ -14,12 +14,8 @@
  * @returns A JSX element representing the appropriate form field based on the field type.
  */
 
-import { AddCircleOutline } from "@mui/icons-material"
-import { Button, Stack, TextField } from "@mui/material"
-import { useState } from "react"
+import { Stack, TextField } from "@mui/material"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
-import { useAppDispatch } from "../../../../Redux/ReduxStore"
-import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -39,7 +35,6 @@ interface FlexibleTypeFieldProps {
 export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field, persistField, errorEntryList, setErrorEntryList} = props
-    const dispatch = useAppDispatch()
 
     const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[]) => {
         const newField = { ...field }
@@ -123,8 +118,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         // The fieldlist generates a list of FlexibleTypeFields 
         case "fieldList": {
 
-            const [isOpen, setOpen] = useState(false)
-
             const handleInnerChange = (innerField: IFormField) => {
                 const updatedFieldList = field.field_list_values?.map((listField) => {
                     return listField.field_id === innerField.field_id ? innerField : listField;
@@ -134,34 +127,34 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             }
 
 
-            // This section handles adding a new field to the list of fields
-            const handleAddNewField = (newField: IFormField) => {
+            // // This section handles adding a new field to the list of fields
+            // const handleAddNewField = (newField: IFormField) => {
 
-                let persist = true
-                // check if type and name is set
-                if (!newField.field_type ) {
-                    const errorText = "Choose a field type."
-                    dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-                    persist = false
-                }
+            //     let persist = true
+            //     // check if type and name is set
+            //     if (!newField.field_type ) {
+            //         const errorText = "Choose a field type."
+            //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
+            //         persist = false
+            //     }
 
-                if (!newField.field_name) {
-                    const errorText = "Field name must be set"
-                    dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-                    persist = false
-                }
-                const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
-                if (fieldExists){
-                    const errorText = newField.field_name + " already exists. Choose a different name"
-                    dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-                    persist = false
-                }
+            //     if (!newField.field_name) {
+            //         const errorText = "Field name must be set"
+            //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
+            //         persist = false
+            //     }
+            //     const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
+            //     if (fieldExists){
+            //         const errorText = newField.field_name + " already exists. Choose a different name"
+            //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
+            //         persist = false
+            //     }
 
-                if (persist) {
-                    field.field_list_values?.push(newField)
-                    persistField(field)
-                }
-            }
+            //     if (persist) {
+            //         field.field_list_values?.push(newField)
+            //         persistField(field)
+            //     }
+            // }
 
             return (
                 <>
@@ -177,18 +170,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                             />
                         ))}
                     
-                        {
-                            field.add_new_field_button 
-                            ? 
-                            <Button 
-                                variant="outlined"
-                                startIcon={<AddCircleOutline />}
-                                onClick={() => setOpen(true)}
-                            >
-                                {field.add_new_field_button}
-                            </Button>
-                            : null
-                        }
 
                         {/* <AddNewField 
                                 isOpen={isOpen}

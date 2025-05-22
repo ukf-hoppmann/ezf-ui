@@ -1,4 +1,3 @@
-import { ILogInfo } from "../../General/Logging/logger";
 import { ApiUrls } from "../ApiConstants";
 import { baseMolgenApi } from "../BaseApis";
 

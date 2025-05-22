@@ -11,7 +11,7 @@
  */
 
 
-import { AddCircle, Remove } from '@mui/icons-material';
+import { AddCircle } from '@mui/icons-material';
 import {
   Box,
   Button,
