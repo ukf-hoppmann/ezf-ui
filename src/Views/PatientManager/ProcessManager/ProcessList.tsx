@@ -11,7 +11,7 @@
  */
 
 
-import { AddCircle } from '@mui/icons-material';
+import { AddCircle, Remove } from '@mui/icons-material';
 import {
   Box,
   Button,
@@ -209,7 +209,7 @@ function ListElement(props: ListElementProps) {
                 {props.element.process_name}
               </Box>
               <Box>
-                {new Date(props.element.created_at).toLocaleDateString()}
+                {new Date(props.element.created_at).toLocaleDateString()} - {new Date(props.element.created_at).toLocaleTimeString()}
               </Box>
 
             </Stack>
