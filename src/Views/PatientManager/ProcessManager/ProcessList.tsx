@@ -75,10 +75,6 @@ export default function ProcessList() {
   }
   const [activeButtonId, setActiveButtonId] = useState("")
 
-
-
-
-
   return (
 
     <Stack spacing={2}>
@@ -92,7 +88,9 @@ export default function ProcessList() {
       </Button>
 
 
-      {processListData?.map((element: IProcess) => 
+      {(processListData ? [...processListData] : [])
+        .sort((a, b) => (a.created_at > b.created_at) ? -1 : 1)
+        .map((element: IProcess) => 
           <ListElement
             key={element.process_value_id}
             element={element}
@@ -187,7 +185,6 @@ function ListElement(props: ListElementProps) {
 
   const [buttonId, setButtonId] = useState<string | null>(null)
   const isActive = buttonId != props.activeButtonId
-
 
 
   return(
