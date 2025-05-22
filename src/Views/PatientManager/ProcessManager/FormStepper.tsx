@@ -189,7 +189,7 @@ interface StepperButtonsProps{
 
 function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm } = props
-    const [postFormValues, {isSuccess, isError}] = usePostProcessFormValuesMutation()
+    const [postFormValues, {isError}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
     
