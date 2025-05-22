@@ -192,13 +192,17 @@ function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm } = props
     const [postFormValues, {isSuccess, isError, error}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
+    const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
+    
+    React.useEffect(() => {
+        setIsLastForm(props.curForm?.form_position === (props.curProcess?.forms?.length ?? 0) - 1)
+    }, [props.curForm])
 
     // give Error if data is not stored
     React.useEffect(() => {
         if (isError){
             const alertText = "An error occured while saving the data."
             dispatch(setAlertMessage({alertText, alertType: 'error'}))
-            console.log(error);
         }
     }, [isError])
 
@@ -262,21 +266,28 @@ function StepperButtons(props: StepperButtonsProps) {
                 Back
             </Button>
 
-            <Box sx={{ flex: '1 1 auto' }} />
+            {/* <Box sx={{ flex: '1 1 auto' }} />
 
             <Button
                 onClick={handleSave}
             >
                 Save
-            </Button>
+            </Button> */}
 
             <Box sx={{ flex: '1 1 auto' }} />
 
             <Button
-                onClick={handleNext}
-                disabled={props.curForm?.form_position === (curProcess?.forms?.length ?? 0) - 1}
+                onClick={() => {
+                    if (isLastForm){
+                        handleSave()
+                    } else {
+                        handleSave()
+                        handleNext()
+                    }
+                }}
+                // disabled={props.curForm?.form_position === (curProcess?.forms?.length ?? 0) - 1}
             >
-                {props.curForm?.form_position === (props.curProcess?.forms?.length ?? 0) - 1 ? 'Finished' : 'Next'}
+                {isLastForm ? 'Save' : 'Save & Next'}
             </Button>
         </Box>
     )
