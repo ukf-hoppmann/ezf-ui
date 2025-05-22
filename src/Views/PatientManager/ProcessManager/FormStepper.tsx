@@ -68,12 +68,11 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
-import { useAppDispatch } from '../../../Redux/ReduxStore';
+import { setAlertMessage } from '../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { RootState } from '../../../Redux/ReduxStore';
+import { RootState, useAppDispatch } from '../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
-import { setAlertMessage } from '../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 
 
@@ -206,13 +205,13 @@ function StepperButtons(props: StepperButtonsProps) {
         }
     }, [isError])
 
-    // give info if data was stored
-    React.useEffect(() => {
-        if (isSuccess){
-            const alertText = "Data saved."
-            dispatch(setAlertMessage({alertText, alertType: "success"}))
-        }
-    }, [isSuccess])
+    // // give info if data was stored
+    // React.useEffect(() => {
+    //     if (isSuccess){
+    //         const alertText = "Data saved."
+    //         dispatch(setAlertMessage({alertText, alertType: "success"}))
+    //     }
+    // }, [isSuccess])
 
 
 
