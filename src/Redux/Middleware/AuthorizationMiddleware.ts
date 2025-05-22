@@ -22,9 +22,6 @@ export const checkAuthMiddleware: Middleware = storeApi => next => (action: any)
         return next(action);
     }
 
-    console.log(action);
-
-
     // Check response status for authorization errors.
     const status = action?.meta?.baseQueryMeta?.response?.status;
     if ([401, 407].includes(status)) {
