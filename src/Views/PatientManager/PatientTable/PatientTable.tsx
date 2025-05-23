@@ -54,7 +54,7 @@ export default function PatientTable(props: IPatientTableProps) {
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
     {
       headerName: '',
-      cellRenderer: () => <EditButton setView={props.setView} />,
+      cellRenderer: (row: any) => <EditButton setView={props.setView} row={row} setNextPatient={setNextPatient} />,
       resizable: false,
       minWidth: 65,
       maxWidth: 65,
@@ -67,6 +67,9 @@ export default function PatientTable(props: IPatientTableProps) {
     { headerName: 'Sex', field: 'sex', filter: true },
   ]);
 
+  const setNextPatient = (nextPat: IPatientCore | undefined) => {
+    nextPat ? appDispatch(setCurPatient(nextPat)) : '';
+  }
 
   return (
     <Box
@@ -89,15 +92,15 @@ export default function PatientTable(props: IPatientTableProps) {
           columnDefs={colDefs}
           theme={getAgGridTheme()}
           pagination={true}
+
           onRowClicked={(value) => {
-            let curPat = value.data;
-            curPat ? appDispatch(setCurPatient(curPat)) : '';
+            setNextPatient(value.data);
+            props.setView(null)
           }}
 
           onRowDoubleClicked={() => {
             navigate('/' + routeInformations.singlePatient.path);
-          }
-          }
+          }}
         />
     </Box>
   );
@@ -106,12 +109,20 @@ export default function PatientTable(props: IPatientTableProps) {
 
 interface IEditButtonProps{
   setView: ((view: React.ReactNode) => void)
+  row: any
+  setNextPatient: (nextPat: IPatientCore | undefined) => void
 }
 const EditButton = (props: IEditButtonProps) => {
  
+  
+  
+
   return(
     <IconButton
-      onClick={() => props.setView(<PatientCoreDataView setView={props.setView}/>)}
+      onClick={(element) => {
+        props.setNextPatient(props.row.data);
+        props.setView(<PatientCoreDataView setView={props.setView} />)
+      }}
     >
       <Edit />
     </IconButton>
