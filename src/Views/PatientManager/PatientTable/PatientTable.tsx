@@ -55,22 +55,22 @@ export default function PatientTable(props: IPatientTableProps) {
     {
       headerName: '',
       cellRenderer: () => <EditButton setView={props.setView} />,
-      resizable: true,
-      flex: 100,
-      width: 2
+      resizable: false,
+      minWidth: 65,
+      maxWidth: 65,
     },
     {
       headerName: 'PIZ', field: 'primary_hospital_id', filter: true},
     { headerName: 'First Name', field: 'first_name', filter: true },
     { headerName: 'Last Name', field: 'last_name', filter: true },
-    {headerName: 'Date of Birth', field: 'birth_date', filter: true},
+    { headerName: 'Date of Birth', field: 'birth_date', filter: true },
     { headerName: 'Sex', field: 'sex', filter: true },
   ]);
 
 
   return (
-    <Box 
-      sx={{ height: '87vh'}}
+    <Box
+      sx={{ height: '87vh' }}
       data-ag-theme-mode={mode}
     >
         <AgGridReact

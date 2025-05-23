@@ -26,6 +26,7 @@ export default function StringField(props: IFieldProps) {
       value={field.field_value ?? ''}
       required={field.field_mandatory}
       error={!validField}
+      multiline
       onChange={(e) => {
         updateFieldValue(field, e.target.value);
       }}
