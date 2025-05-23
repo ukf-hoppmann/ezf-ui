@@ -59,7 +59,7 @@
  * 
  * @returns A React component that renders the appropriate input field for the given form field type.
  */
-import { Grid2, Stack, StepButton } from '@mui/material';
+import { Grid2, Stack, StepButton, StepIcon, StepLabel } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Step from '@mui/material/Step';
@@ -70,10 +70,11 @@ import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
 import { setAlertMessage } from '../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
-import { setCurForm, setFormField } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { RootState, useAppDispatch } from '../../../Redux/ReduxStore';
+import { setCurForm, setFormField, setIsFormPersisted } from '../../../Redux/PatientManager/PatientManagerSlice';
+import { RootState, useAppDispatch, useAppSelector, useAppStore } from '../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
+import { Cancel, Check, CheckCircle } from '@mui/icons-material';
 
 
 export default function FormStepper() {
@@ -144,7 +145,7 @@ interface StepperElementProps {
     handleFormChange: (formId: string) => void
 }
 function StepperComponent(props: StepperElementProps) {
-
+    
     return (
         <Box>
             <Stepper
@@ -152,26 +153,61 @@ function StepperComponent(props: StepperElementProps) {
                 activeStep={props.curForm?.form_position}
                 alternativeLabel
                 sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
+                
             >
-                {props.curProcess?.forms?.map((element) => {
-                    return (
-                        <Step key={element.form_id}>
-                            <StepButton 
-                                onClick={() => props.handleFormChange(element.form_id)}
-                                sx={sxBuilder([slotPropsChoices.disableOutline])}
-                            >
-                                {element.form_name}
-                            </StepButton>
-                        </Step>
-                    )
-                })}
+                {props.curProcess?.forms?.map((element) => (
+                    // <Step key={element.form_id}>
+                        <StepElements
+                            key={element.form_id}
+                            element={element}
+                            handleFormChange={props.handleFormChange}
+                        />
+                    // </Step>
+                ))}
             </Stepper>
         </Box>
     )
-
-
 }
 
+
+interface StepElementProps {
+    element: IForm
+    handleFormChange: (formId: string) => void
+
+}
+function StepElements(props: StepElementProps) {
+    const { element, handleFormChange } = props
+    const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
+    const curForm = useSelector((state: RootState) => state.patientManager.curForm)
+    const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(<CheckCircle color='disabled'/>)
+
+    React.useEffect(() => {
+        if (curForm && curForm.form_id === element.form_id) {
+            if (isFormPersisted) {
+                setStepIcon(<CheckCircle color='success'/>)
+            } else {
+                setStepIcon(<Cancel color='error'/>)
+            }
+        } else {
+            setStepIcon(<CheckCircle color='disabled'/>)
+        }
+
+    }, [isFormPersisted, curForm])
+
+    
+    
+    return (
+        // <Step>
+            <StepButton
+                icon={stepIcon}
+                onClick={() => props.handleFormChange(element.form_id)}
+                sx={sxBuilder([slotPropsChoices.disableOutline])}
+            >
+                {element.form_name}
+            </StepButton>
+        // </Step>
+    )
+}
 
 
 
@@ -189,7 +225,7 @@ interface StepperButtonsProps{
 
 function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm } = props
-    const [postFormValues, {isError}] = usePostProcessFormValuesMutation()
+    const [postFormValues, {isError, isSuccess}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
     
@@ -204,6 +240,13 @@ function StepperButtons(props: StepperButtonsProps) {
             dispatch(setAlertMessage({alertText, alertType: 'error'}))
         }
     }, [isError])
+
+    // if form is successfully persisted set it to be persisted
+    React.useEffect(() => {
+        if (isSuccess) {
+            dispatch(setIsFormPersisted(true))
+        }
+    }, [isSuccess])
 
 
     const handleSave = () => {
@@ -256,13 +299,13 @@ function StepperButtons(props: StepperButtonsProps) {
                 Back
             </Button>
 
-            {/* <Box sx={{ flex: '1 1 auto' }} />
+            <Box sx={{ flex: '1 1 auto' }} />
 
             <Button
                 onClick={handleSave}
             >
                 Save
-            </Button> */}
+            </Button>
 
             <Box sx={{ flex: '1 1 auto' }} />
 
@@ -275,7 +318,6 @@ function StepperButtons(props: StepperButtonsProps) {
                         handleNext()
                     }
                 }}
-                // disabled={props.curForm?.form_position === (curProcess?.forms?.length ?? 0) - 1}
             >
                 {isLastForm ? 'Save' : 'Save & Next'}
             </Button>
