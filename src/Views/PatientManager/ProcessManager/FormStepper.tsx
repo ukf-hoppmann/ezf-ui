@@ -59,7 +59,7 @@
  * 
  * @returns A React component that renders the appropriate input field for the given form field type.
  */
-import { CheckCircle, Circle, SaveRounded } from '@mui/icons-material';
+import { CheckCircle, Circle, Error, ErrorOutline, SaveRounded } from '@mui/icons-material';
 import { Grid2, Stack, StepButton } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -184,7 +184,7 @@ function StepElements(props: StepElementProps) {
             if (isFormPersisted) {
                 setStepIcon(<CheckCircle color='success'/>)
             } else {
-                setStepIcon(<SaveRounded color='warning'/>)
+                setStepIcon(<ErrorOutline color='primary'/>)
             }
         } else {
             setStepIcon(<Circle color='action'/>)
