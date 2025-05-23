@@ -53,6 +53,7 @@ const patientManagerSlice = createSlice({
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
             state.curForm = action.payload;
+            state.isFormPersisted = true
         },
 
         setIsFormPersisted(state, action: PayloadAction<boolean>){

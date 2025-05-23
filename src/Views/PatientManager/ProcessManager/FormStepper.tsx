@@ -59,10 +59,10 @@
  * 
  * @returns A React component that renders the appropriate input field for the given form field type.
  */
-import { Grid2, Stack, StepButton, StepIcon, StepLabel } from '@mui/material';
+import { CheckCircle, Circle, SaveRounded } from '@mui/icons-material';
+import { Grid2, Stack, StepButton } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Step from '@mui/material/Step';
 import Stepper from '@mui/material/Stepper';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
@@ -71,11 +71,9 @@ import { IForm, IFormField, IProcess } from '../../../Redux/Entities/ProcessMana
 import { setAlertMessage } from '../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField, setIsFormPersisted } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { RootState, useAppDispatch, useAppSelector, useAppStore } from '../../../Redux/ReduxStore';
+import { RootState, useAppDispatch } from '../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
-import { Cancel, Check, CheckCircle } from '@mui/icons-material';
-
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -179,17 +177,17 @@ function StepElements(props: StepElementProps) {
     const { element, handleFormChange } = props
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
-    const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(<CheckCircle color='disabled'/>)
+    const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
 
     React.useEffect(() => {
         if (curForm && curForm.form_id === element.form_id) {
             if (isFormPersisted) {
                 setStepIcon(<CheckCircle color='success'/>)
             } else {
-                setStepIcon(<Cancel color='error'/>)
+                setStepIcon(<SaveRounded color='warning'/>)
             }
         } else {
-            setStepIcon(<CheckCircle color='disabled'/>)
+            setStepIcon(<Circle color='action'/>)
         }
 
     }, [isFormPersisted, curForm])
@@ -197,15 +195,13 @@ function StepElements(props: StepElementProps) {
     
     
     return (
-        // <Step>
-            <StepButton
-                icon={stepIcon}
-                onClick={() => props.handleFormChange(element.form_id)}
-                sx={sxBuilder([slotPropsChoices.disableOutline])}
-            >
-                {element.form_name}
-            </StepButton>
-        // </Step>
+        <StepButton
+            icon={stepIcon}
+            onClick={() => handleFormChange(element.form_id)}
+            sx={sxBuilder([slotPropsChoices.disableOutline])}
+        >
+            {element.form_name}
+        </StepButton>
     )
 }
 
