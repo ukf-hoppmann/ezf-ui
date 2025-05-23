@@ -35,20 +35,23 @@ export default function ProcessList() {
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
   const dispatch = useAppDispatch()
   const [fetchProcess, {data: fetchedProcessData}] = useLazyGetProcessByIdQuery()
-  const { data: processListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
+  const { data: fetchedProcessListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
+  const [processList, setProcessList] = useState<IProcess[]>([])
+
 
   /* 
     When a new process is chosen check if it is new or an existing (has processValueId)
     if isNew -> fetch template process and set curProcess to templateProcess
     if !isNew -> fetch patientProcess and set curProcess to pateintProcess
   */
-  const setCurrentProcess = (selectedProcess: IProcess) => {
+  const fetchAndSetProcess = (selectedProcess: IProcess) => {
+    
     if (!selectedProcess)
       return
-
-    const isNewProcess = selectedProcess.process_value_id == null
     
-    // This is a new process -> loads template data
+    // If this is a new process, fetch the template process
+    // If this is an existing process, fetch the patient process
+    const isNewProcess = selectedProcess.process_value_id == null
     if (isNewProcess) {
       fetchProcess({isTemplate: true, fetchId: selectedProcess.process_id})
     } else if (selectedProcess.process_value_id) {
@@ -56,6 +59,8 @@ export default function ProcessList() {
     }
   }
 
+  // Wait for the fetched process data to be available
+  // and then set the current process in the Redux store
   useEffect(() => {
     if (fetchedProcessData != null) {
       dispatch(setCurProcess({process: fetchedProcessData}))
@@ -63,8 +68,21 @@ export default function ProcessList() {
   }, [fetchedProcessData])
 
 
+  // wait for the fetched process list data to be available
+  // and then set the process list in the component state
+  useEffect(() => {
+    if (fetchedProcessListData != null) {
+      const sortedProcessList = (fetchedProcessListData ? [...fetchedProcessListData] : []).sort((a, b) => (a.created_at > b.created_at) ? -1 : 1)
+      setProcessList(sortedProcessList)
+      fetchAndSetProcess(sortedProcessList[0])
+    } else {
+      setProcessList([])
+    }
+  }, [fetchedProcessListData])
 
-  
+
+
+
   //////////////////////////////
   //// Popover hooks & functions
   const [ fetchTemplateList, { data: templateList } ] = useLazyGetTemplateProcessListQuery();
@@ -73,8 +91,6 @@ export default function ProcessList() {
     setAnchorEl(event.currentTarget)
     fetchTemplateList()
   }
-  const [activeButtonId, setActiveButtonId] = useState("")
-
   return (
 
     <Stack spacing={2}>
@@ -88,26 +104,21 @@ export default function ProcessList() {
       </Button>
 
 
-      {(processListData ? [...processListData] : [])
-        .sort((a, b) => (a.created_at > b.created_at) ? -1 : 1)
-        .map((element: IProcess) => 
-          <ListElement
-            key={element.process_value_id}
-            element={element}
-            setCurrentProcess={setCurrentProcess}
-            setActiveButtonId={setActiveButtonId}
-            activeButtonId={activeButtonId}
-          />
+      {processList
+      .map((element: IProcess) => 
+        <ListElement
+          key={element.process_value_id}
+          element={element}
+          setCurrentProcess={fetchAndSetProcess}
+        />
       )}
-      
-     
 
-      <TemplatePopover 
+
+      <TemplatePopover
         templateList={templateList}
         setAnchorEl={setAnchorEl}
         anchorEl={anchorEl}
-        setCurrentProcess={setCurrentProcess}
-        setActiveButtonId={setActiveButtonId}
+        setCurrentProcess={fetchAndSetProcess}
       />
 
     </Stack>
@@ -122,7 +133,6 @@ interface TemplatePopoverProps {
   setAnchorEl: (event: HTMLButtonElement | null) => void;
   anchorEl: HTMLButtonElement | null;
   setCurrentProcess: (curProcess: IProcess) => void
-  setActiveButtonId: (id: string) => void
 }
 
 function TemplatePopover(props: TemplatePopoverProps) {
@@ -153,10 +163,9 @@ function TemplatePopover(props: TemplatePopoverProps) {
             size='small'
             variant='text'
             fullWidth
-            onClick={(event) => {
+            onClick={() => {
               props.setAnchorEl(null)
               props.setCurrentProcess(element)
-              props.setActiveButtonId(event.currentTarget.id)
             }}
           >
             {element.process_name}
@@ -177,15 +186,11 @@ function TemplatePopover(props: TemplatePopoverProps) {
 interface ListElementProps {
   element: IProcess;
   setCurrentProcess: (curProcess: IProcess) => void
-  setActiveButtonId: (id: string) => void
-  activeButtonId: string
 }
 
 function ListElement(props: ListElementProps) {
 
-  const [buttonId, setButtonId] = useState<string | null>(null)
-  const isActive = buttonId != props.activeButtonId
-
+  const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
 
   return(
         <Paper 
@@ -195,12 +200,13 @@ function ListElement(props: ListElementProps) {
           <Button
             fullWidth
             variant='outlined'
-            color={isActive ? "primary" : "secondary"}
+            color={
+              props.element.process_value_id == curProcess?.process_value_id
+                ? "secondary"
+                : "primary"
+            }
             onClick={(e) => {
               props.setCurrentProcess(props.element)
-              setButtonId(e.currentTarget.id)
-              props.setActiveButtonId(e.currentTarget.id)
-              
             }}
             
           >

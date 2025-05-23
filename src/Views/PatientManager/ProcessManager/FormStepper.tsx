@@ -205,15 +205,6 @@ function StepperButtons(props: StepperButtonsProps) {
         }
     }, [isError])
 
-    // // give info if data was stored
-    // React.useEffect(() => {
-    //     if (isSuccess){
-    //         const alertText = "Data saved."
-    //         dispatch(setAlertMessage({alertText, alertType: "success"}))
-    //     }
-    // }, [isSuccess])
-
-
 
     const handleSave = () => {
         // persists the current form
