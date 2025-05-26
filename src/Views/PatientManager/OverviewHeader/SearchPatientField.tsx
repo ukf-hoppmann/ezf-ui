@@ -101,8 +101,9 @@ export function filterList(props: searchPatientProps): SelectionOption[] {
         const isFirstName = element.first_name.toLowerCase().includes(searchString.toLowerCase())
         const isLastName = element.last_name.toLowerCase().includes(searchString.toLowerCase())
         const isIdentifyer = identifierHasEntry(element.identifiers, searchString)
+        const isPrimHospId = element.primary_hospital_id.includes(searchString)
 
-        if (isFirstName || isLastName || isIdentifyer)
+        if (isFirstName || isLastName || isIdentifyer || isPrimHospId)
             return ({piz: element.primary_hospital_id, label: element.first_name + " " + element.last_name, data: element})
         return undefined
     }).filter((element): element is SelectionOption => element !== undefined)
