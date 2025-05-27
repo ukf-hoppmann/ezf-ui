@@ -16,10 +16,14 @@ export default function NavigationMenu() {
     return (
         <>
             <IconButton
+                size="large"
                 sx={sxBuilder([slotPropsChoices.disableOutline])}
                 onClick={(event) => setAnchorEl(event.currentTarget)}
             >
-                <Avatar />
+                <Avatar
+                    src="/favicon/DNA_Ball_UKL.png"
+                    // src="/favicon/android-chrome-512x512.png"
+                />
             </IconButton>
             <Menu
                 open={Boolean(anchorEl)}
