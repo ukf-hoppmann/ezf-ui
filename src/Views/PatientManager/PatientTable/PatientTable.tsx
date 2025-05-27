@@ -74,7 +74,7 @@ export default function PatientTable(props: IPatientTableProps) {
     screen: true,
     logInfo: {
       aria_label: "patient_table",
-      message: "Switching user.",
+      message: "Switching patient.",
     }
 
   })

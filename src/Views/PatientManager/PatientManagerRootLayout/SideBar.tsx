@@ -3,6 +3,7 @@ import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } fr
 import React, { useEffect } from "react";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
+import postLog from '../../../General/Logging/logger';
 
 
 
@@ -35,8 +36,6 @@ export default function SideBar(props: SideBarProps) {
         setCurrentView,
         currentView
     } = props
-
-
 
 
     return (
@@ -83,33 +82,40 @@ function SideBarItem (props: SideBarItemProps) {
 
     useEffect(() => {
         if (!currentView && index === 0){
+        postLog({
+            logLevel: 'debug',
+            screen: true,
+            logInfo: {
+                aria_label: "Sidebar list item",
+                action: "Setting view to " + props.element.itemText 
+            }
+        })
+
             setCurrentView(React.createElement(element.component))
         }
     })
 
 
     return (
-        <>
-            <Stack>
-                <ListItem>
-                    <Paper 
-                        sx={{width: '100%'}}
-                    >
-                    <ListItemButton
-                        onClick={() => setCurrentView(React.createElement(element.component))}
-                    >
-                        <ListItemIcon>
-                            {React.createElement(element.icon)}
-                        </ListItemIcon>
-                        <ListItemText 
-                            primary={element.itemText}
-                            slotProps={slotPropsBuilder([slotPropsChoices.getHiddenOverflow])}
-                        />
-                    </ListItemButton>
-                    </Paper>
-                </ListItem>
-            </Stack>
-        </>
+        <ListItem
+            aria-label='Sidebar list item'
+        >
+            <Paper
+                sx={{width: '100%'}}
+            >
+            <ListItemButton
+                onClick={() => setCurrentView(React.createElement(element.component))}
+            >
+                <ListItemIcon>
+                    {React.createElement(element.icon)}
+                </ListItemIcon>
+                <ListItemText 
+                    primary={element.itemText}
+                    slotProps={slotPropsBuilder([slotPropsChoices.getHiddenOverflow])}
+                />
+            </ListItemButton>
+            </Paper>
+        </ListItem>
     )
 
 }
