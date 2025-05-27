@@ -28,10 +28,11 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router';
+import postLog from '../../../General/Logging/logger';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { useAppDispatch } from '../../../Redux/ReduxStore';
 import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
+import { useAppDispatch } from '../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 import { routeInformations } from '../../Basics/Navigation/Routes';
 import PatientCoreDataView from '../PatientCoreDataView/PatientCoreDataView';
@@ -50,7 +51,7 @@ export default function PatientTable(props: IPatientTableProps) {
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
-
+  
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
     {
       headerName: '',
@@ -68,11 +69,21 @@ export default function PatientTable(props: IPatientTableProps) {
   ]);
 
   const setNextPatient = (nextPat: IPatientCore | undefined) => {
+    postLog({
+    logLevel: "debug",
+    screen: true,
+    logInfo: {
+      aria_label: "patient_table",
+      message: "Switching user.",
+    }
+
+  })
     nextPat ? appDispatch(setCurPatient(nextPat)) : '';
   }
 
   return (
     <Box
+      aria-label='patient_table'
       sx={{ height: '87vh' }}
       data-ag-theme-mode={mode}
     >
@@ -115,14 +126,15 @@ interface IEditButtonProps{
 const EditButton = (props: IEditButtonProps) => {
  
   
-  
+  const editButtonAction = () => {
+    props.setNextPatient(props.row.data);
+    props.setView(<PatientCoreDataView setView={props.setView} />)
+  }
 
   return(
     <IconButton
-      onClick={() => {
-        props.setNextPatient(props.row.data);
-        props.setView(<PatientCoreDataView setView={props.setView} />)
-      }}
+      aria-label='edit button'
+      onClick={editButtonAction}
     >
       <Edit />
     </IconButton>

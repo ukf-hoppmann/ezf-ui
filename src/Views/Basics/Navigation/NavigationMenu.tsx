@@ -7,11 +7,6 @@ import { LdapLoginButton, LdapLogoutButton } from "../LogIn/LoginMainView";
 
 export default function NavigationMenu() {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
-    // const [open, setOpen] = React.useState<HTMLElement | null>(null);
-    
-    
-    
-    
     
     return (
         <>
@@ -21,7 +16,7 @@ export default function NavigationMenu() {
                 onClick={(event) => setAnchorEl(event.currentTarget)}
             >
                 <Avatar
-                    src="/favicon/DNA_Ball_UKL.png"
+                    src="/favicon/DNA_Ball_no_BG.png"
                     // src="/favicon/android-chrome-512x512.png"
                 />
             </IconButton>

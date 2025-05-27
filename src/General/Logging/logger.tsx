@@ -31,9 +31,9 @@ import getConfig from '../Config/config';
 export type LogLevels = 'error' | 'warn' | 'info' | 'debug';
 
 export interface ILogInfo {
-  aria_label: string;
-  action: string;
-  message: string;
+  aria_label?: string;
+  action?: string;
+  message?: string;
 }
 
 interface ILogger {
@@ -43,7 +43,7 @@ interface ILogger {
   screenOnly?: boolean
 }
 
-export default function logger(props: ILogger) {
+export default function postLog(props: ILogger) {
   const { logLevel, logInfo, screen, screenOnly} = props;
   const confLogLevel: LogLevels = getConfig().logLevel;
   const dispatch = store.dispatch;
@@ -88,9 +88,6 @@ export default function logger(props: ILogger) {
   switch (confLogLevel) {
     case 'debug':
         postLog()
-        if (screen) {
-
-        }
       break;
 
     case 'info':
