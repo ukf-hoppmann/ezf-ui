@@ -205,7 +205,7 @@ function ListElement(props: ListElementProps) {
                 ? "secondary"
                 : "primary"
             }
-            onClick={(e) => {
+            onClick={() => {
               props.setCurrentProcess(props.element)
             }}
             
