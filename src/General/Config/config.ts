@@ -11,6 +11,7 @@
  */
 
 import { LogLevels } from "../Logging/logger";
+import packageJson from "../../../package.json" with {type: 'json'}
 
 /**
  * Retrieves the application configuration settings.
@@ -32,6 +33,7 @@ type AppConfig = {
     logLevel: LogLevels;
     debug: boolean;
     env: string;
+    curVersion: string
 };
 
 const appConfig: AppConfig = {
@@ -42,8 +44,15 @@ const appConfig: AppConfig = {
     logLevel: import.meta.env.VITE_LOG_LEVEL || "info",
     debug: import.meta.env.VITE_DEBUG === "true",
     env: import.meta.env.VITE_ENV || "development",
+    curVersion: packageJson.version
 };
 
 export default function getConfig(): AppConfig {
     return appConfig;
 }
+
+
+
+
+
+
