@@ -1,0 +1,40 @@
+classDiagram
+%% direction LR
+
+class Redux {
+  +ApiConstants.ts
+  +BaseApis.ts
+  +ReduxStore.ts
+}
+
+class Entities {
+  +CorePatientEntities.ts
+  +ProcessManagerEntities.ts
+}
+class LoggingAndUserinteractions {
+  +LoggingApi.ts
+  +UserAlertSlice.ts
+}
+class Login {
+  +AuthApi.ts
+  +AuthSlice.ts
+}
+class Middleware {
+  +AuthorizationMiddleware.ts
+}
+class PatientManager {
+  +PatientManagerApi.ts
+  +PatientManagerSlice.ts
+}
+class Styling {
+  +SlotProps.ts
+  +Theme.ts
+  +ThemeSlice.ts
+}
+
+Redux --> Entities
+Redux --> LoggingAndUserinteractions
+Redux --> Login
+Redux --> Middleware
+Redux --> PatientManager
+Redux --> Styling
