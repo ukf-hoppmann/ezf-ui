@@ -25,6 +25,10 @@ export const ApiUrls = {
     //// Logging
     postUiLog: "uilog",
 
+
+    //// Misc 
+    getBackendVersion: "version",
+
     ////////////////////
     //// patient manager
     loadPatientList: "getPatientList",

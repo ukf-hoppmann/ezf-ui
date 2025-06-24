@@ -1,5 +1,5 @@
 import { Grid2, Paper } from "@mui/material";
-import CurrentPatient from "../GeneralComponents/CurrentPatientField";
+import CurrentPatient from "./CurrentPatientField";
 import SearchPatientField from "./SearchPatientField";
 
 

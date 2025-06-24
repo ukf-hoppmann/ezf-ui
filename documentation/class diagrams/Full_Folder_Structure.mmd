@@ -1,0 +1,150 @@
+classDiagram
+%% direction LR
+
+class RootDir { 
+  App.tsx 
+  App.css 
+  main.tsx 
+  vite-env.d.ts
+}
+
+
+class General {
+  
+}
+class Config {
+  config.ts
+}
+class DataMapper {
+  PatientCoreToForm.ts
+}
+class Logging {
+  logger.tsx
+}
+
+class Redux {
+  ReduxStore.ts
+  ApiConstants.ts
+  BaseApis.ts
+}
+class Entities {
+  CorePatientEntities.ts
+  ProcessManagerEntities.ts
+}
+class LoggingAndUserinteractions {
+  LoggingApi.ts
+  UserAlertSlice.ts
+}
+class Login {
+  AuthApi.ts
+  AuthSlice.ts
+}
+class Middleware {
+  AuthorizationMiddleware.ts
+}
+class PatientManager {
+  PatientManagerApi.ts
+  PatientManagerSlice.ts
+}
+class Styling {
+  SlotProps.ts
+  Theme.ts
+  ThemeSlice.ts
+}
+
+class Tests {
+  Misc.test.ts
+}
+class ViewsTest {
+  ProcessManager.test.tsx
+}
+
+class Views {
+  
+}
+class Basics {
+  
+}
+class LogIn {
+  LoginCallback.tsx
+  LoginMainView.tsx
+  RequireAuth.tsx
+}
+class Navigation {
+  NavigationBar.tsx
+  NavigationMenu.tsx
+  Routes.tsx
+}
+class RootLayout {
+  AlertModal.tsx
+  RootLayout.tsx
+}
+class PatientManagerView {
+  
+}
+class OverviewHeader {
+  CurrentPatientField.tsx
+  OverviewHeader.tsx
+  SearchPatientField.tsx
+}
+class PatientCoreDataView {
+  PatientCoreDataView.tsx
+}
+class PatientManagerRootLayout {
+  PatientManagerRootLayout.tsx
+  SideBar.tsx
+}
+class PatientTable {
+  PatientOverviewHeader.tsx
+  PatientOverviewMainView.tsx
+  PatientTable.tsx
+}
+class ProcessManagerView {
+  FieldComponents
+  FormStepper.tsx
+  ProcessList.tsx
+  ProcessManagerMainView.tsx
+}
+class FieldComponents {
+  BoolField.tsx
+  DateField.tsx
+  DateTimeField.tsx
+  EnumField.tsx
+  FlexibleTypeFields.tsx
+  FloatField.tsx
+  IntegerField.tsx
+  TextField.tsx
+}
+
+RootDir --> General
+RootDir --> Redux
+RootDir --> Tests
+RootDir --> Views
+
+General --> Config
+General --> DataMapper
+General --> Logging
+
+Redux --> Entities
+Redux --> LoggingAndUserinteractions
+Redux --> Login
+Redux --> Middleware
+Redux --> PatientManager
+Redux --> Styling
+
+Tests --> ViewsTest
+
+Views --> Basics
+Views --> PatientManagerView
+
+Basics --> LogIn
+Basics --> Navigation
+Basics --> RootLayout
+
+PatientManagerView --> OverviewHeader
+PatientManagerView --> PatientCoreDataView
+PatientManagerView --> PatientManagerRootLayout
+PatientManagerView --> PatientTable
+PatientManagerView --> ProcessManagerView
+
+ProcessManagerView --> FieldComponents

@@ -3,11 +3,16 @@ import React from "react";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import { LdapLoginButton, LdapLogoutButton } from "../LogIn/LoginMainView";
 import getConfig from "../../../General/Config/config";
+import { useGetBackendVersionQuery } from "../../../Redux/MiscAccess/MiscApi";
 
 
 
 export default function NavigationMenu() {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
+    const {data: backendVersion} = useGetBackendVersionQuery()
+
+    console.log(backendVersion);
+    
 
     
     return (
@@ -18,8 +23,7 @@ export default function NavigationMenu() {
                 onClick={(event) => setAnchorEl(event.currentTarget)}
             >
                 <Avatar
-                    src="/favicon/DNA_ball_no_BG_mod.png"
-                    // src="/favicon/android-chrome-512x512.png"
+                    src="/favicon/DNA_ball_no_BG.png"
                 />
             </IconButton>
             <Menu
@@ -27,7 +31,7 @@ export default function NavigationMenu() {
                 onClose={() => setAnchorEl(null)}
                 anchorEl={anchorEl}
             >  
-                <MenuItem>Version {getConfig().curVersion}</MenuItem>
+                <MenuItem>Version {getConfig().curVersion +" / " + backendVersion}</MenuItem>
                 <MenuItem><LdapLogoutButton/></MenuItem>
                 <MenuItem><LdapLoginButton/></MenuItem>
                 

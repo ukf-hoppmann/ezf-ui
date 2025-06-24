@@ -1,6 +1,6 @@
-import { IIdentifier, IPatientCore, newPatientCore } from "../../Redux/Entities/CorePatientEntities";
-import { IFormField } from "../../Redux/Entities/ProcessManagerEntities";
-import { fieldNames } from "../../Views/PatientManager/PatientCoreDataView/PatientCoreDataView";
+import { fieldNames } from "./PatientCoreDataView";
+import { IIdentifier, IPatientCore, newPatientCore } from "../../../Redux/Entities/CorePatientEntities";
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
 export function patientFormToPatientCore(patientFormList: IFormField[], curPatient?: IPatientCore): IPatientCore {

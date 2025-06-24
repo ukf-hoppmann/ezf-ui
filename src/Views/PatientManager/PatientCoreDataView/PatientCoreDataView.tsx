@@ -1,7 +1,6 @@
 import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-import { patientCoreToPatientForm, patientFormToPatientCore } from "../../../General/DataMapper/PatientCoreToForm"
 import { IPatientCore } from "../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
@@ -9,6 +8,7 @@ import { usePostPatientDataMutation } from "../../../Redux/PatientManager/Patien
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../ProcessManager/FieldComponents/FlexibleTypeFields"
+import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
 
 
 
