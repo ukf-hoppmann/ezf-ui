@@ -1,5 +1,5 @@
 import { Middleware } from "redux";
-import { setIsLoggedIn } from "../Login/AuthSlice";
+import { setIsLoggedIn } from "../Auth/AuthSlice";
 
 
 /**

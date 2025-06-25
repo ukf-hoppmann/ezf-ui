@@ -1,31 +1,11 @@
 classDiagram
 %% direction LR
 
-class RootDir { 
-  App.tsx 
-  App.css 
-  main.tsx 
-  vite-env.d.ts
-}
-
-
-class General {
-  
-}
 class Config {
   config.ts
 }
-class DataMapper {
-  PatientCoreToForm.ts
-}
 class Logging {
   logger.tsx
-}
-
-class Redux {
-  ReduxStore.ts
-  ApiConstants.ts
-  BaseApis.ts
 }
 class Entities {
   CorePatientEntities.ts
@@ -35,12 +15,15 @@ class LoggingAndUserinteractions {
   LoggingApi.ts
   UserAlertSlice.ts
 }
-class Login {
+class Auth {
   AuthApi.ts
   AuthSlice.ts
 }
 class Middleware {
   AuthorizationMiddleware.ts
+}
+class MiscAccess {
+  MiscApi.ts
 }
 class PatientManager {
   PatientManagerApi.ts
@@ -51,19 +34,13 @@ class Styling {
   Theme.ts
   ThemeSlice.ts
 }
-
-class Tests {
-  Misc.test.ts
+class Redux {
+  ApiConstants.ts
+  BaseApis.ts
+  ReduxStore.ts
 }
-class ViewsTest {
-  ProcessManager.test.tsx
-}
-
 class Views {
-  
-}
-class Basics {
-  
+  ProcessManager.test.tsx
 }
 class LogIn {
   LoginCallback.tsx
@@ -79,31 +56,23 @@ class RootLayout {
   AlertModal.tsx
   RootLayout.tsx
 }
-class PatientManagerView {
-  
-}
-class OverviewHeader {
+class PatManagerOverviewHeader {
   CurrentPatientField.tsx
   OverviewHeader.tsx
   SearchPatientField.tsx
-}
-class PatientCoreDataView {
-  PatientCoreDataView.tsx
 }
 class PatientManagerRootLayout {
   PatientManagerRootLayout.tsx
   SideBar.tsx
 }
+class PatientCoreDataView {
+  PatientCoreDataView.tsx
+  PatientCoreToForm.ts
+}
 class PatientTable {
   PatientOverviewHeader.tsx
   PatientOverviewMainView.tsx
   PatientTable.tsx
-}
-class ProcessManagerView {
-  FieldComponents
-  FormStepper.tsx
-  ProcessList.tsx
-  ProcessManagerMainView.tsx
 }
 class FieldComponents {
   BoolField.tsx
@@ -115,36 +84,40 @@ class FieldComponents {
   IntegerField.tsx
   TextField.tsx
 }
+class ProcessManager {
+  FormStepper.tsx
+  ProcessList.tsx
+  ProcessManagerMainView.tsx
+}
+class RootDir {
+  App.css
+  App.tsx
+  main.tsx
+  vite-env.d.ts
+}
 
 RootDir --> General
-RootDir --> Redux
-RootDir --> Tests
-RootDir --> Views
-
 General --> Config
-General --> DataMapper
 General --> Logging
 
+RootDir --> Redux
 Redux --> Entities
 Redux --> LoggingAndUserinteractions
-Redux --> Login
+Redux --> Auth
 Redux --> Middleware
-Redux --> PatientManager
+Redux --> MiscAccess
 Redux --> Styling
 
-Tests --> ViewsTest
-
+RootDir --> Views
 Views --> Basics
-Views --> PatientManagerView
-
 Basics --> LogIn
 Basics --> Navigation
 Basics --> RootLayout
 
-PatientManagerView --> OverviewHeader
-PatientManagerView --> PatientCoreDataView
-PatientManagerView --> PatientManagerRootLayout
-PatientManagerView --> PatientTable
-PatientManagerView --> ProcessManagerView
-
-ProcessManagerView --> FieldComponents
+Views --> PatientManager
+PatientManager --> PatientManagerRootLayout
+PatientManagerRootLayout --> PatManagerOverviewHeader
+PatientManager --> PatientTable
+PatientTable --> PatientCoreDataView
+PatientManager --> ProcessManager
+ProcessManager --> FieldComponents

@@ -13,8 +13,8 @@ import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import themeSlice from './Styling/ThemeSlice';
 import patientManagerSlice from './PatientManager/PatientManagerSlice'
 
-import authSlice from './Login/AuthSlice';
-import { authApi } from './Login/AuthApi';
+import authSlice from './Auth/AuthSlice';
+import { authApi } from './Auth/AuthApi';
 
 import userAlertSlice from './LoggingAndUserinteractions/UserAlertSlice'
 

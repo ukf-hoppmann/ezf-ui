@@ -1,70 +1,62 @@
 classDiagram
 %% direction LR
 
-class Views
-class Basics
 class LogIn {
-  +LoginCallback.tsx
-  +LoginMainView.tsx
-  +RequireAuth.tsx
+  LoginCallback.tsx
+  LoginMainView.tsx
+  RequireAuth.tsx
 }
 class Navigation {
-  +NavigationBar.tsx
-  +NavigationMenu.tsx
-  +Routes.tsx
+  NavigationBar.tsx
+  NavigationMenu.tsx
+  Routes.tsx
 }
 class RootLayout {
-  +AlertModal.tsx
-  +RootLayout.tsx
+  AlertModal.tsx
+  RootLayout.tsx
 }
-
-class PatientManager
-class GeneralComponents {
-  +CurrentPatientField.tsx
-}
-class OverviewHeader {
-  +OverviewHeader.tsx
-  +SearchPatientField.tsx
-}
-class PatientCoreDataView {
-  +PatientCoreDataView.tsx
+class PatManagerOverviewHeader {
+  CurrentPatientField.tsx
+  OverviewHeader.tsx
+  SearchPatientField.tsx
 }
 class PatientManagerRootLayout {
-  +PatientManagerRootLayout.tsx
-  +SideBar.tsx
+  PatientManagerRootLayout.tsx
+  SideBar.tsx
+}
+class PatientCoreDataView {
+  PatientCoreDataView.tsx
+  PatientCoreToForm.ts
 }
 class PatientTable {
-  +PatientOverviewHeader.tsx
-  +PatientOverviewMainView.tsx
-  +PatientTable.tsx
+  PatientOverviewHeader.tsx
+  PatientOverviewMainView.tsx
+  PatientTable.tsx
 }
-class ProcessManager
 class FieldComponents {
-  +BoolField.tsx
-  +DateField.tsx
-  +DateTimeField.tsx
-  +EnumField.tsx
-  +FlexibleTypeFields.tsx
-  +FloatField.tsx
-  +IntegerField.tsx
-  +TextField.tsx
+  BoolField.tsx
+  DateField.tsx
+  DateTimeField.tsx
+  EnumField.tsx
+  FlexibleTypeFields.tsx
+  FloatField.tsx
+  IntegerField.tsx
+  TextField.tsx
 }
-ProcessManager : +FormStepper.tsx
-ProcessManager : +ProcessList.tsx
-ProcessManager : +ProcessManagerMainView.tsx
+class ProcessManager {
+  FormStepper.tsx
+  ProcessList.tsx
+  ProcessManagerMainView.tsx
+}
 
 Views --> Basics
-Views --> PatientManager
-
 Basics --> LogIn
 Basics --> Navigation
 Basics --> RootLayout
-
-PatientManager --> GeneralComponents
-PatientManager --> OverviewHeader
-PatientManager --> PatientCoreDataView
+Views --> PatientManager
 PatientManager --> PatientManagerRootLayout
+PatientManagerRootLayout --> PatManagerOverviewHeader
 PatientManager --> PatientTable
+PatientTable --> PatientCoreDataView
 PatientManager --> ProcessManager
-
 ProcessManager --> FieldComponents
