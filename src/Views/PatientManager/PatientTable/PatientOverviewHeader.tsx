@@ -1,11 +1,11 @@
 import { PersonAdd } from "@mui/icons-material";
 import { Button, Grid2, Paper } from "@mui/material";
 import { ReactNode } from "react";
-import CurrentPatient from "../OverviewHeader/CurrentPatientField";
-import PatientCoreDataView from "../PatientCoreDataView/PatientCoreDataView";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { newPatientCore } from "../../../Redux/Entities/CorePatientEntities";
 import { setCurPatient } from "../../../Redux/PatientManager/PatientManagerSlice";
+import CurrentPatient from "../PatientManagerRootLayout/PatManagerOverviewHeader/CurrentPatientField";
+import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 
 
 

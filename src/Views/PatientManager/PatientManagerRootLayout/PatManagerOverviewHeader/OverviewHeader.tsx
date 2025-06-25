@@ -15,6 +15,7 @@ export default function OverviewHeader() {
             aria-label="Overview Header"
             elevation={1}
             sx={{
+                border: '5px red solid',
                 alignItems: 'center',
                 py: 0.5,
             }}

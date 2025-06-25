@@ -35,7 +35,7 @@ import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice
 import { useAppDispatch } from '../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 import { routeInformations } from '../../Basics/Navigation/Routes';
-import PatientCoreDataView from '../PatientCoreDataView/PatientCoreDataView';
+import PatientCoreDataView from './PatientCoreDataView/PatientCoreDataView';
 
 
 
