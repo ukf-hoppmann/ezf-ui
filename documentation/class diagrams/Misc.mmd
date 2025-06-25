@@ -1,0 +1,53 @@
+graph TD
+    %% Root folder
+    PatientManager
+
+    %% RootLayout
+    PatientManager --> PatientManagerRootLayout
+    PatientManagerRootLayout --> SideBar
+    PatientManagerRootLayout --> OverviewHeader
+
+    %% OverviewHeader
+    OverviewHeader --> CurrentPatientField
+    OverviewHeader --> SearchPatientField
+
+    %% SideBar
+    SideBar --> ProcessManagerMainView
+
+    %% ProcessManagerMainView
+    ProcessManagerMainView --> ProcessList
+    ProcessManagerMainView --> FormStepper
+
+    %% ProcessList
+    ProcessList --> TemplatePopover
+    ProcessList --> ListElement
+
+    %% FormStepper
+    FormStepper --> StepperComponent
+    FormStepper --> FormFields
+    FormStepper --> StepperButtons
+
+    %% PatientTable
+    PatientManager --> PatientTable
+    PatientTable --> PatientOverviewHeader
+    PatientTable --> PatientOverviewMainView
+    PatientTable --> PatientCoreDataView
+
+    %% PatientOverviewHeader
+    PatientOverviewHeader --> CurrentPatient
+    PatientOverviewHeader --> NewPatientButton
+
+    %% PatientCoreDataView
+    PatientCoreDataView --> EntryFields
+    PatientCoreDataView --> CoreDataViewButtons
+    PatientCoreDataView --> FlexibleTypeField
+
+    %% PatientCoreDataView uses PatientCoreToForm for data transformation (not a component)
+    %% PatientCoreDataView -.-> PatientCoreToForm
+
+    %% PatientOverviewMainView
+    PatientOverviewMainView --> LeftSideTable
+    LeftSideTable --> PatientTable
+
+    %% FieldComponents (used by FormStepper/FormFields)
+    FormFields --> FlexibleTypeField

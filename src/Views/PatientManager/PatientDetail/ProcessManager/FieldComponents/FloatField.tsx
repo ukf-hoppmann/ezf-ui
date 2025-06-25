@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { validateField } from "./FlexibleTypeFields"
 import { TextField } from "@mui/material"
-import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps"
+import { slotPropsBuilder, slotPropsChoices } from "../../../../../Redux/Styling/SlotProps"
 
 interface IFieldProps{
     field: IFormField

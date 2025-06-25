@@ -1,9 +1,9 @@
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
 import React, { useEffect } from "react";
-import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
+import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
-import postLog from '../../../General/Logging/logger';
+import postLog from '../../../../General/Logging/logger';
 
 
 

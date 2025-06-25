@@ -66,13 +66,13 @@ import Button from '@mui/material/Button';
 import Stepper from '@mui/material/Stepper';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
-import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { IForm, IFormField, IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
-import { setAlertMessage } from '../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
-import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../Redux/PatientManager/PatientManagerApi';
-import { setCurForm, setFormField, setIsFormPersisted } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { RootState, useAppDispatch } from '../../../Redux/ReduxStore';
-import { slotPropsChoices, sxBuilder } from '../../../Redux/Styling/SlotProps';
+import { IPatientCore } from '../../../../Redux/Entities/CorePatientEntities';
+import { IForm, IFormField, IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { setAlertMessage } from '../../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
+import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { setCurForm, setFormField, setIsFormPersisted } from '../../../../Redux/PatientManager/PatientManagerSlice';
+import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
+import { slotPropsChoices, sxBuilder } from '../../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 
 export default function FormStepper() {

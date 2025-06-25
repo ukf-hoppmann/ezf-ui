@@ -4,8 +4,8 @@ import {
   Navigate,
   RouteObject
 } from 'react-router';
-import PatientManagerRootLayout from '../../PatientManager/PatientManagerRootLayout/PatientManagerRootLayout';
-import PatientOverviewMainView from '../../PatientManager/PatientTable/PatientOverviewMainView';
+import PatientManagerRootLayout from '../../PatientManager/PatientDetail/PatientDetailRootLayout/PatientManagerRootLayout';
+import PatientOverviewMainView from '../../PatientManager/PatientOverview/PatientOverviewMainView';
 import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';

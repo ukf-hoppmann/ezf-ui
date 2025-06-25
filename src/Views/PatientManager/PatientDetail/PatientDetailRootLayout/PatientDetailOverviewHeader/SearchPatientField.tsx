@@ -1,9 +1,9 @@
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
-import { IIdentifier, IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
-import { useGetPatientListQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { IIdentifier, IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
+import { useAppDispatch } from "../../../../../Redux/ReduxStore";
+import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice";
+import { useGetPatientListQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
 
 
 

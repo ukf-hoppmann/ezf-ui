@@ -1,9 +1,9 @@
 import { Divider, Grid2, Stack } from "@mui/material";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import { RootState } from "../../../Redux/ReduxStore";
+import { RootState } from "../../../../Redux/ReduxStore";
 import SideBar from "./SideBar";
-import OverviewHeader from "./PatManagerOverviewHeader/OverviewHeader";
+import OverviewHeader from "./PatientDetailOverviewHeader/OverviewHeader";
 
 
 

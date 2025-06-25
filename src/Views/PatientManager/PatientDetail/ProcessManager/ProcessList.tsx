@@ -21,10 +21,10 @@ import {
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { IProcess } from '../../../Redux/Entities/ProcessManagerEntities';
-import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
-import { setCurProcess } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { RootState, useAppDispatch } from '../../../Redux/ReduxStore';
+import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
+import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 
 
 

@@ -1,10 +1,10 @@
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { IFormField } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import {
     slotPropsBuilder,
     slotPropsChoices,
-} from '../../../../Redux/Styling/SlotProps';
+} from '../../../../../Redux/Styling/SlotProps';
 import { validateField } from './FlexibleTypeFields';
 
 interface IFieldProps {

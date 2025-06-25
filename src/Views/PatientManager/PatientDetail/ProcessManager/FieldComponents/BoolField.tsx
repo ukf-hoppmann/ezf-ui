@@ -1,5 +1,5 @@
 import { FormControlLabel, Switch } from "@mui/material"
-import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 
 
 interface IFieldProps{

@@ -15,7 +15,7 @@
  */
 
 import { Stack, TextField } from "@mui/material"
-import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
