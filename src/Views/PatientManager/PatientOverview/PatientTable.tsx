@@ -60,8 +60,7 @@ export default function PatientTable(props: IPatientTableProps) {
       minWidth: 65,
       maxWidth: 65,
     },
-    {
-      headerName: 'PIZ', field: 'primary_hospital_id', filter: true},
+    { headerName: 'PIZ', field: 'primary_hospital_id', filter: true},
     { headerName: 'First Name', field: 'first_name', filter: true },
     { headerName: 'Last Name', field: 'last_name', filter: true },
     { headerName: 'Date of Birth', field: 'birth_date', filter: true },

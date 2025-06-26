@@ -15,23 +15,14 @@ class RootLayout {
   AlertModal.tsx
   RootLayout.tsx
 }
-class PatManagerOverviewHeader {
+class PatientDetailOverviewHeader {
   CurrentPatientField.tsx
   OverviewHeader.tsx
   SearchPatientField.tsx
 }
-class PatientManagerRootLayout {
+class PatientDetailRootLayout {
   PatientManagerRootLayout.tsx
   SideBar.tsx
-}
-class PatientCoreDataView {
-  PatientCoreDataView.tsx
-  PatientCoreToForm.ts
-}
-class PatientTable {
-  PatientOverviewHeader.tsx
-  PatientOverviewMainView.tsx
-  PatientTable.tsx
 }
 class FieldComponents {
   BoolField.tsx
@@ -48,15 +39,27 @@ class ProcessManager {
   ProcessList.tsx
   ProcessManagerMainView.tsx
 }
+class PatientCoreDataView {
+  PatientCoreDataView.tsx
+  PatientCoreToForm.ts
+}
+class PatientOverview {
+  PatientOverviewHeader.tsx
+  PatientOverviewMainView.tsx
+  PatientTable.tsx
+}
 
 Views --> Basics
 Basics --> LogIn
 Basics --> Navigation
 Basics --> RootLayout
+
 Views --> PatientManager
-PatientManager --> PatientManagerRootLayout
-PatientManagerRootLayout --> PatManagerOverviewHeader
-PatientManager --> PatientTable
-PatientTable --> PatientCoreDataView
-PatientManager --> ProcessManager
+PatientManager --> PatientDetail
+PatientDetail --> PatientDetailRootLayout
+PatientDetailRootLayout --> PatientDetailOverviewHeader
+PatientDetail --> ProcessManager
 ProcessManager --> FieldComponents
+
+PatientManager --> PatientOverview
+PatientOverview --> PatientCoreDataView

@@ -1,53 +1,64 @@
-graph TD
-    %% Root folder
-    PatientManager
+classDiagram
+    direction TB
 
-    %% RootLayout
-    PatientManager --> PatientManagerRootLayout
-    PatientManagerRootLayout --> SideBar
-    PatientManagerRootLayout --> OverviewHeader
+    class src {
+    }
 
-    %% OverviewHeader
-    OverviewHeader --> CurrentPatientField
-    OverviewHeader --> SearchPatientField
+    src <|-- General
+    src <|-- Redux
+    src <|-- Views
 
-    %% SideBar
-    SideBar --> ProcessManagerMainView
+    class General {
+    }
+    class Redux {
+    }
+    class Views {
+    }
 
-    %% ProcessManagerMainView
-    ProcessManagerMainView --> ProcessList
-    ProcessManagerMainView --> FormStepper
+    %% General
+    General <|-- Config
+    General <|-- Logging
 
-    %% ProcessList
-    ProcessList --> TemplatePopover
-    ProcessList --> ListElement
+    %% Redux
+    Redux <|-- ApiConstants
+    Redux <|-- Entities
+    Redux <|-- BaseApis
+    Redux <|-- PatientManager
 
-    %% FormStepper
-    FormStepper --> StepperComponent
-    FormStepper --> FormFields
-    FormStepper --> StepperButtons
+    Entities <|-- CorePatientEntities
+    Entities <|-- ProcessManagerEntities
 
-    %% PatientTable
-    PatientManager --> PatientTable
-    PatientTable --> PatientOverviewHeader
-    PatientTable --> PatientOverviewMainView
-    PatientTable --> PatientCoreDataView
+    PatientManager <|-- PatientManagerApi
 
-    %% PatientOverviewHeader
-    PatientOverviewHeader --> CurrentPatient
-    PatientOverviewHeader --> NewPatientButton
+    %% Views
+    Views <|-- PatientManager
 
-    %% PatientCoreDataView
-    PatientCoreDataView --> EntryFields
-    PatientCoreDataView --> CoreDataViewButtons
-    PatientCoreDataView --> FlexibleTypeField
+    PatientManager <|-- PatientCoreDataView
 
-    %% PatientCoreDataView uses PatientCoreToForm for data transformation (not a component)
-    %% PatientCoreDataView -.-> PatientCoreToForm
+    PatientCoreDataView <|-- PatientCoreToForm
 
-    %% PatientOverviewMainView
-    PatientOverviewMainView --> LeftSideTable
-    LeftSideTable --> PatientTable
-
-    %% FieldComponents (used by FormStepper/FormFields)
-    FormFields --> FlexibleTypeField
+    %% Klassen aus den Dateien
+    class Config {
+        +getConfig(): AppConfig
+        +AppConfig
+    }
+    class PatientManagerApi {
+        +patientManagerApi
+        +useGetPatientListQuery
+        +usePostPatientDataMutation
+        ...
+    }
+    class PatientCoreToForm {
+        +patientFormToPatientCore(patientFormList, curPatient)
+        +patientCoreToPatientForm(patient, initialFieldList)
+    }
+    class CorePatientEntities {
+        +IPatientCore
+        +IIdentifier
+        +newPatientCore()
+    }
+    class ProcessManagerEntities {
+        +IForm
+        +IFormField
+        +IProcess
+    }

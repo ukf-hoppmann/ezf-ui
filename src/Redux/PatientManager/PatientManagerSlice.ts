@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { v4 as uuidv4 } from "uuid";
 import { IPatientCore } from '../Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../Entities/ProcessManagerEntities';
+import postLog from '../../General/Logging/logger';
 
 interface PatientManagerState {
     curPatient: IPatientCore | null;
@@ -29,6 +30,7 @@ const patientManagerSlice = createSlice({
         
         setCurPatient(state, action: PayloadAction<IPatientCore>) {
             state.curProcess = null;
+
             if  (!action.payload.id){
                 state.isNewPatient = true
                 state.curPatient = {...action.payload, id: uuidv4()}
@@ -40,6 +42,7 @@ const patientManagerSlice = createSlice({
 
         setCurProcess(state, action: PayloadAction<{process: IProcess, origin?: string}>) {
             // check if process is a new process. If so set a new uuid and change state to mark it a new process
+            
             if (!action.payload.process.process_value_id) {
                 state.isNewProcess = true
                 state.curProcess = {...action.payload.process, process_value_id: uuidv4()}
@@ -52,6 +55,8 @@ const patientManagerSlice = createSlice({
         },
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
+            console.log("setting form")
+            
             state.curForm = action.payload;
             state.isFormPersisted = true
         },

@@ -87,9 +87,13 @@ export default function FormStepper() {
 
     // if the process changes, set first formId
     React.useEffect(() => {
-        if (curProcess && curProcess.forms && curProcess.forms.length > 0) {
-            handleFormChange(curProcess.forms[0].form_id)
+        if (curProcess?.forms && curProcess?.current_step){
+            handleFormChange(curProcess.forms[curProcess.current_step -1].form_id)
         }
+        
+        // if (curProcess && curProcess.forms && curProcess.forms.length > 0) {
+        //     handleFormChange(curProcess.forms[0].form_id)
+        // }
     }, [curProcess])
 
 
@@ -104,7 +108,8 @@ export default function FormStepper() {
 
 
     React.useEffect(() => {
-        dispatch(setCurForm(fetchedFormData ?? null))
+        if (fetchedFormData != null)
+            dispatch(setCurForm(fetchedFormData ?? null))
     }, [fetchedFormData])
 
 

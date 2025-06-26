@@ -7,6 +7,7 @@ export interface IProcess {
     process_id: string;
     process_name: string;
     process_value_id?: string
+    current_step: number;
     created_at: Date;
     forms?: IForm[];
 }

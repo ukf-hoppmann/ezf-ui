@@ -1,123 +1,162 @@
-classDiagram
-%% direction LR
+graph TD
+  %% classDef folder fill:#e0e0ff,stroke:#333,stroke-width:1px;
+  %% classDef file fill:#fff,stroke:#666,stroke-width:1px;
+  %% classDef component fill:#f0fff0,stroke:#2b7a2b,stroke-width:1.5px;
 
-class Config {
-  config.ts
-}
-class Logging {
-  logger.tsx
-}
-class Entities {
-  CorePatientEntities.ts
-  ProcessManagerEntities.ts
-}
-class LoggingAndUserinteractions {
-  LoggingApi.ts
-  UserAlertSlice.ts
-}
-class Auth {
-  AuthApi.ts
-  AuthSlice.ts
-}
-class Middleware {
-  AuthorizationMiddleware.ts
-}
-class MiscAccess {
-  MiscApi.ts
-}
-class PatientManager {
-  PatientManagerApi.ts
-  PatientManagerSlice.ts
-}
-class Styling {
-  SlotProps.ts
-  Theme.ts
-  ThemeSlice.ts
-}
-class Redux {
-  ApiConstants.ts
-  BaseApis.ts
-  ReduxStore.ts
-}
-class Views {
-  ProcessManager.test.tsx
-}
-class LogIn {
-  LoginCallback.tsx
-  LoginMainView.tsx
-  RequireAuth.tsx
-}
-class Navigation {
-  NavigationBar.tsx
-  NavigationMenu.tsx
-  Routes.tsx
-}
-class RootLayout {
-  AlertModal.tsx
-  RootLayout.tsx
-}
-class PatManagerOverviewHeader {
-  CurrentPatientField.tsx
-  OverviewHeader.tsx
-  SearchPatientField.tsx
-}
-class PatientManagerRootLayout {
-  PatientManagerRootLayout.tsx
-  SideBar.tsx
-}
-class PatientCoreDataView {
-  PatientCoreDataView.tsx
-  PatientCoreToForm.ts
-}
-class PatientTable {
-  PatientOverviewHeader.tsx
-  PatientOverviewMainView.tsx
-  PatientTable.tsx
-}
-class FieldComponents {
-  BoolField.tsx
-  DateField.tsx
-  DateTimeField.tsx
-  EnumField.tsx
-  FlexibleTypeFields.tsx
-  FloatField.tsx
-  IntegerField.tsx
-  TextField.tsx
-}
-class ProcessManager {
-  FormStepper.tsx
-  ProcessList.tsx
-  ProcessManagerMainView.tsx
-}
-class RootDir {
-  App.css
-  App.tsx
-  main.tsx
-  vite-env.d.ts
-}
+  root["📦 ./"]
+  class root folder
 
-RootDir --> General
-General --> Config
-General --> Logging
+  root --> AppCss["📄 App.css"]
+  class AppCss file
+  root --> AppTsx["📄 <App />"]
+  class AppTsx component
+  root --> MainTsx["📄 <main.tsx />"]
+  class MainTsx component
+  root --> ViteEnv["📄 vite-env.d.ts"]
+  class ViteEnv file
 
-RootDir --> Redux
-Redux --> Entities
-Redux --> LoggingAndUserinteractions
-Redux --> Auth
-Redux --> Middleware
-Redux --> MiscAccess
-Redux --> Styling
+  root --> General["📁 General"]
+  class General folder
+  General --> Config["📁 Config"]
+  class Config folder
+  Config --> ConfigTs["📄 config.ts"]
+  class ConfigTs file
 
-RootDir --> Views
-Views --> Basics
-Basics --> LogIn
-Basics --> Navigation
-Basics --> RootLayout
+  General --> Logging["📁 Logging"]
+  class Logging folder
+  Logging --> LoggerTsx["📄 <logger.tsx />"]
+  class LoggerTsx component
 
-Views --> PatientManager
-PatientManager --> PatientManagerRootLayout
-PatientManagerRootLayout --> PatManagerOverviewHeader
-PatientManager --> PatientTable
-PatientTable --> PatientCoreDataView
-PatientManager --> ProcessManager
-ProcessManager --> FieldComponents
+  root --> Redux["📁 Redux"]
+  class Redux folder
+  Redux --> ApiConstants["📄 ApiConstants.ts"]
+  class ApiConstants file
+  Redux --> BaseApis["📄 BaseApis.ts"]
+  class BaseApis file
+  Redux --> ReduxStore["📄 ReduxStore.ts"]
+  class ReduxStore file
+
+  Redux --> Auth["📁 Auth"]
+  class Auth folder
+  Auth --> AuthApi["📄 AuthApi.ts"]
+  class AuthApi file
+  Auth --> AuthSlice["📄 AuthSlice.ts"]
+  class AuthSlice file
+
+  Redux --> Entities["📁 Entities"]
+  class Entities folder
+  Entities --> CoreEntities["📄 CorePatientEntities.ts"]
+  class CoreEntities file
+  Entities --> ProcessEntities["📄 ProcessManagerEntities.ts"]
+  class ProcessEntities file
+
+  Redux --> LoggingAndUI["📁 LoggingAndUserinteractions"]
+  class LoggingAndUI folder
+  LoggingAndUI --> LoggingApi["📄 LoggingApi.ts"]
+  class LoggingApi file
+  LoggingAndUI --> UserAlertSlice["📄 UserAlertSlice.ts"]
+  class UserAlertSlice file
+
+  Redux --> Middleware["📁 Middleware"]
+  class Middleware folder
+  Middleware --> Authorization["📄 AuthorizationMiddleware.ts"]
+  class Authorization file
+
+  Redux --> MiscAccess["📁 MiscAccess"]
+  class MiscAccess folder
+  MiscAccess --> MiscApi["📄 MiscApi.ts"]
+  class MiscApi file
+
+  Redux --> PatientManager["📁 PatientManager"]
+  class PatientManager folder
+  PatientManager --> PMApi["📄 PatientManagerApi.ts"]
+  class PMApi file
+  PatientManager --> PMSlice["📄 PatientManagerSlice.ts"]
+  class PMSlice file
+
+  Redux --> Styling["📁 Styling"]
+  class Styling folder
+  Styling --> SlotProps["📄 SlotProps.ts"]
+  class SlotProps file
+  Styling --> Theme["📄 Theme.ts"]
+  class Theme file
+  Styling --> ThemeSlice["📄 ThemeSlice.ts"]
+  class ThemeSlice file
+
+  root --> Views["📁 Views"]
+  class Views folder
+
+  Views --> Basics["📁 Basics"]
+  class Basics folder
+
+  Basics --> LogIn["📁 LogIn"]
+  class LogIn folder
+  LogIn --> LoginCallback["📄 <LoginCallback />"]
+  LogIn --> LoginMain["📄 <LoginMainView />"]
+  LogIn --> RequireAuth["📄 <RequireAuth />"]
+  class LoginCallback,LoginMain,RequireAuth component
+
+  Basics --> Navigation["📁 Navigation"]
+  class Navigation folder
+  Navigation --> NavigationBar["📄 <NavigationBar />"]
+  Navigation --> NavigationMenu["📄 <NavigationMenu />"]
+  Navigation --> Routes["📄 <Routes />"]
+  class NavigationBar,NavigationMenu,Routes component
+
+  Basics --> RootLayout["📁 RootLayout"]
+  class RootLayout folder
+  RootLayout --> AlertModal["📄 <AlertModal />"]
+  RootLayout --> RootLayoutFile["📄 <RootLayout />"]
+  class AlertModal,RootLayoutFile component
+
+  Views --> PMView["📁 PatientManagerView"]
+  class PMView folder
+
+  PMView --> PatientDetail["📁 PatientDetail"]
+  class PatientDetail folder
+  PatientDetail --> PatientDetailRoot["📁 PatientDetailRootLayout"]
+  class PatientDetailRoot folder
+
+  PatientDetailRoot --> PatientHeader["📁 PatientDetailOverviewHeader"]
+  class PatientHeader folder
+  PatientHeader --> CurrentPatient["📄 <CurrentPatientField />"]
+  PatientHeader --> OverviewHeader["📄 <OverviewHeader />"]
+  PatientHeader --> SearchPatient["📄 <SearchPatientField />"]
+  class CurrentPatient,OverviewHeader,SearchPatient component
+
+  PatientDetailRoot --> PMRootLayout["📄 <PatientManagerRootLayout />"]
+  PatientDetailRoot --> SideBar["📄 <SideBar />"]
+  class PMRootLayout,SideBar component
+
+  PatientDetail --> ProcessManager["📁 ProcessManager"]
+  class ProcessManager folder
+  ProcessManager --> FieldComponents["📁 FieldComponents"]
+  class FieldComponents folder
+  FieldComponents --> BoolField["📄 <BoolField />"]
+  FieldComponents --> DateField["📄 <DateField />"]
+  FieldComponents --> DateTimeField["📄 <DateTimeField />"]
+  FieldComponents --> EnumField["📄 <EnumField />"]
+  FieldComponents --> FlexibleType["📄 <FlexibleTypeFields />"]
+  FieldComponents --> FloatField["📄 <FloatField />"]
+  FieldComponents --> IntegerField["📄 <IntegerField />"]
+  FieldComponents --> TextField["📄 <TextField />"]
+  class BoolField,DateField,DateTimeField,EnumField,FlexibleType,FloatField,IntegerField,TextField component
+
+  ProcessManager --> FormStepper["📄 <FormStepper />"]
+  ProcessManager --> ProcessList["📄 <ProcessList />"]
+  ProcessManager --> ProcessMain["📄 <ProcessManagerMainView />"]
+  class FormStepper,ProcessList,ProcessMain component
+
+  PMView --> PatientOverview["📁 PatientOverview"]
+  class PatientOverview folder
+  PatientOverview --> CoreDataView["📁 PatientCoreDataView"]
+  class CoreDataView folder
+  CoreDataView --> CoreData["📄 <PatientCoreDataView />"]
+  CoreDataView --> CoreToForm["📄 PatientCoreToForm.ts"]
+  class CoreData component
+  class CoreToForm file
+
+  PatientOverview --> OverviewHeaderFile["📄 <PatientOverviewHeader />"]
+  PatientOverview --> OverviewMain["📄 <PatientOverviewMainView />"]
+  PatientOverview --> PatientTable["📄 <PatientTable />"]
+  class OverviewHeaderFile,OverviewMain,PatientTable component
