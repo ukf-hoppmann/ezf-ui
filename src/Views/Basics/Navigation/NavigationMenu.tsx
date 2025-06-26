@@ -9,10 +9,7 @@ import { useGetBackendVersionQuery } from "../../../Redux/MiscAccess/MiscApi";
 
 export default function NavigationMenu() {
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
-    const {data: backendVersion} = useGetBackendVersionQuery()
-
-    console.log(backendVersion);
-    
+    const { data: backendVersion} = useGetBackendVersionQuery()
 
     
     return (

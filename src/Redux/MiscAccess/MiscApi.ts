@@ -1,8 +1,8 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "../ApiConstants";
 
-export const authApi = createApi ({
-    reducerPath: 'authApi',
+export const miscApi = createApi ({
+    reducerPath: 'miscApi',
     baseQuery: fetchBaseQuery({
         baseUrl: ApiUrls.molgenDbBaseUrl,
         credentials: 'include',
@@ -10,10 +10,12 @@ export const authApi = createApi ({
 
     endpoints: (builder) => ({
 
+        
         // get url to redirect to LDAP
         getBackendVersion: builder.query<string, void>({
             query: () => ({
                 url: ApiUrls.getBackendVersion,
+                responseHandler: 'text'
             }),
         }),
     })
@@ -22,4 +24,4 @@ export const authApi = createApi ({
 
 export const {
     useGetBackendVersionQuery
-} = authApi
+} = miscApi

@@ -23,6 +23,7 @@ import { baseMolgenApi } from './BaseApis';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useStore } from 'react-redux';
+import { miscApi } from './MiscAccess/MiscApi';
 
 const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
@@ -33,6 +34,7 @@ const rootReducer = combineReducers({
     // other reducers
     [baseMolgenApi.reducerPath]: baseMolgenApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
+    [miscApi.reducerPath]: miscApi.reducer,
 
 
 
@@ -46,6 +48,7 @@ const store = configureStore({
         getDefaultMiddleware()
         .concat(baseMolgenApi.middleware)
         .concat(authApi.middleware)
+        .concat(miscApi.middleware)
         .concat(checkAuthMiddleware)
 })
 
