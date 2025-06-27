@@ -138,14 +138,14 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             //         persist = false
             //     }
 
-            //     if (!newField.field_name) {
+            //     if (!newField.field_label) {
             //         const errorText = "Field name must be set"
             //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
             //         persist = false
             //     }
-            //     const fieldExists = field.field_list_values?.find((curField) => curField.field_name === newField.field_name)
+            //     const fieldExists = field.field_list_values?.find((curField) => curField.field_label === newField.field_label)
             //     if (fieldExists){
-            //         const errorText = newField.field_name + " already exists. Choose a different name"
+            //         const errorText = newField.field_label + " already exists. Choose a different name"
             //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
             //         persist = false
             //     }
@@ -159,7 +159,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return (
                 <>
                     <Stack spacing={1}>
-                        <TextField variant="standard" label={field.field_name} disabled />
+                        <TextField variant="standard" label={field.field_label} disabled />
                         {field.field_list_values?.map(listField => (
                             <FlexibleTypeField 
                                     key={listField.field_id}
@@ -209,12 +209,12 @@ export function validateField(field: IFormField): string {
         // check for mandatory fields
         if (field.field_mandatory && field.field_value === '') {
             
-            errors.add(field.field_name)
+            errors.add(field.field_label)
         }
         
         // check for regex restrictions
         if (field.field_regex_validation && !field.field_regex_validation.test(field.field_value as string)) {
-            errors.add(field.field_name)
+            errors.add(field.field_label)
         }
     }
     return Array.from(errors).join(', ')

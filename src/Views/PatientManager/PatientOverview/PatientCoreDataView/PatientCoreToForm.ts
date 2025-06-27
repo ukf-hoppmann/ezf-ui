@@ -9,7 +9,7 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
         curPatient = newPatientCore()
 
     patientFormList.forEach((patientForm) => {
-        switch (patientForm.field_name) {
+        switch (patientForm.field_label) {
             case 'First Name':
                 curPatient.first_name = patientForm.field_value.toString();
                 break;
@@ -132,6 +132,7 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                         const newIdentifierField: IFormField = {
                             field_id: index.toString(),
                             field_name: identifier.type,
+                            field_label: identifier.type,
                             field_type: 'str',
                             field_value: identifier.value
                         }

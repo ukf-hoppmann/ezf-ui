@@ -8,6 +8,7 @@ export interface IProcess {
     process_name: string;
     process_value_id?: string
     current_step: number;
+    changed_at: Date;
     created_at: Date;
     forms?: IForm[];
 }
@@ -15,6 +16,7 @@ export interface IProcess {
 export interface IForm {
     form_id: string;
     form_name: string;
+    form_label: string;
     form_position: number;
     form_fields?: IFormField[];
 }
@@ -23,6 +25,7 @@ export interface IFormField {
     // main definition
     field_id: string;
     field_name: string;
+    field_label: string;
     field_type: string;
     field_value: string | number | boolean | Date | IFormField[];
 
