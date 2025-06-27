@@ -47,7 +47,7 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
                 patientForm.field_list_values?.forEach((identifierForm) => {
                     newIdentifierList.push({
                         value: identifierForm.field_value.toString(),
-                        type: identifierForm.field_name.toString(),
+                        type: identifierForm.field_label.toString(),
                     })
                 })
                 curPatient.identifiers = newIdentifierList
@@ -82,7 +82,7 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
     initialFieldList.forEach((field) => {
         field = structuredClone(field)  // copy to avoid mutation
 
-        switch (field.field_name) {
+        switch (field.field_label) {
             case fieldNames.firstName:
                 field.field_value = patient.first_name
                 newFieldList.push(field)
@@ -122,7 +122,7 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
             case fieldNames.identifier:
                 let newIdentifierList: IFormField[] = []
                 patient.identifiers.map((identifier: IIdentifier, index) => {
-                    let template = field.field_list_values?.find((curField) => curField.field_name == identifier.type)
+                    let template = field.field_list_values?.find((curField) => curField.field_label == identifier.type)
 
                     if (template) {
                         template.field_id = index.toString()
