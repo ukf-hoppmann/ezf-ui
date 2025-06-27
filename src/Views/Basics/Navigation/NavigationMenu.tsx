@@ -20,7 +20,7 @@ export default function NavigationMenu() {
                 onClick={(event) => setAnchorEl(event.currentTarget)}
             >
                 <Avatar
-                    src="/public/favicon/DNA_ball_no_BG.png"
+                    src="/favicon/DNA_ball_no_BG.png"
                 />
             </IconButton>
             <Menu
