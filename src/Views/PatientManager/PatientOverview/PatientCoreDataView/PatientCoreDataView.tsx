@@ -2,6 +2,7 @@ import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 // import { IPatientCore } from "../../../../../../Redux/Entities/CorePatientEntities"
+import postLog from "../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
@@ -10,8 +11,6 @@ import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSl
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
-import { data } from "react-router"
-import postLog from "../../../../General/Logging/logger"
 
 
 
@@ -189,12 +188,10 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
 
-            let isSuccess = true
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
             .then((response) => {
                 if (response != "") {
-                    isSuccess = false
                     postLog({
                         logLevel: 'debug',
                         logInfo: {
