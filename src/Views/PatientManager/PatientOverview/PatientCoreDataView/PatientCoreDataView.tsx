@@ -2,14 +2,16 @@ import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 // import { IPatientCore } from "../../../../../../Redux/Entities/CorePatientEntities"
+import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
 import { usePostPatientDataMutation } from "../../../../Redux/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore"
-import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
-import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities"
 import FlexibleTypeField, { validateField } from "../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
+import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
+import { data } from "react-router"
+import postLog from "../../../../General/Logging/logger"
 
 
 
@@ -122,8 +124,6 @@ function EntryFields(props: IEntryFields) {
 
 
 
-
-
 interface ICoreDataViewButtonsProps {
     setView: (view: ReactNode) => void
     fieldList: IFormField[]
@@ -135,7 +135,33 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
 
+
+    // useEffect(() => {
+    //     console.log(returnData);
+    // }, [returnData])
+    // // console.log("HERE");
     
+    // // useEffect(() => {
+    // //     console.log("Data has changed");
+    // //     console.log(error);
+    // // }, [error])
+
+    // // useEffect(() => {
+    // //     console.log("IsSuccess");
+    // //     console.log(isSuccess);
+    // // }, [isSuccess])
+
+    // // useEffect(() => {
+    // //     console.log("status");
+    // //     console.log(status);
+    // // }, [status])
+
+    // useEffect(() => {
+    //     if (returnData != null)
+    //         console.log(returnData);
+        
+    // }, [returnData])
+
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
     // if not, it shows a warning message
@@ -150,8 +176,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             }
         })
 
-        
-
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving: \n"
@@ -164,10 +188,27 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             } else (
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
-            
+
+            let isSuccess = true
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
-            dispatch(setCurPatient(patientCore))
-            props.setView(null)
+            .unwrap()
+            .then((response) => {
+                if (response != "") {
+                    isSuccess = false
+                    postLog({
+                        logLevel: 'debug',
+                        logInfo: {
+                            action: "Persist patient: " + patientCore.id,
+                            message: response
+                        }
+                    })
+                    dispatch(setAlertMessage({alertText: response, alertType: 'error'}))
+                } else {
+                dispatch(setCurPatient(patientCore))
+                props.setView(null)
+
+                }
+            })
         }
         
     }
@@ -177,7 +218,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             <Button
                 variant="outlined"
                 onClick={() => {
-                        props.setView(null)
+                    props.setView(null)
                 }}
             >
                 Cancel

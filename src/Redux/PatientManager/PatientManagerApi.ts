@@ -103,16 +103,15 @@ export const patientManagerApi = baseMolgenApi
         
 
 
-        postPatientData: builder.mutation<boolean, {patientData: IPatientCore, isNew: boolean}>({
+        postPatientData: builder.mutation<string, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
                 method: 'POST',
                 body: {
                     is_new: args.isNew,
                     patient_core: args.patientData
-                }
+                },
             }),
-            invalidatesTags: ['PatientList']
         }),
 
         
