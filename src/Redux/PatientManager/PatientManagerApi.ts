@@ -84,7 +84,7 @@ export const patientManagerApi = baseMolgenApi
 
 
 
-        postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
+        postProcessFormValues: builder.mutation<string, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
                 
                 url: ApiUrls.persistProcessForm + "/",
