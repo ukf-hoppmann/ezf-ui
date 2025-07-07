@@ -84,9 +84,8 @@ export const patientManagerApi = baseMolgenApi
 
 
 
-        postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
+        postProcessFormValues: builder.mutation<string, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
-                
                 url: ApiUrls.persistProcessForm + "/",
                 method: 'POST',
                 body: {
@@ -97,22 +96,33 @@ export const patientManagerApi = baseMolgenApi
                     process_form: args.form
                 }
             }),
-            invalidatesTags: ['ProcessList', 'Process', 'Form'],
+            // invalidatesTags: ['ProcessList', 'Process', 'Form'],
+            invalidatesTags (result, error, arg, meta) {
+                 // if 
+                // console.log(arg);
+                // console.log(meta);
+                // console.log(result);
+                // console.log(error);
+                
+                
+                return []
+                
+                // return ['ProcessList', 'Process', 'Form']
+            },
         }),
 
         
 
 
-        postPatientData: builder.mutation<boolean, {patientData: IPatientCore, isNew: boolean}>({
+        postPatientData: builder.mutation<string, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
                 method: 'POST',
                 body: {
                     is_new: args.isNew,
                     patient_core: args.patientData
-                }
+                },
             }),
-            invalidatesTags: ['PatientList']
         }),
 
         
