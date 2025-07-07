@@ -100,17 +100,28 @@ export default function FormStepper() {
 
     const handleFormChange = (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
+
         if (isNewProcess && curProcess){
+            console.log("Is new");
+            
             fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
         } else if (curProcess?.process_value_id) {
+            console.log("Is Old");
+            
             fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
         }
     }
 
 
     React.useEffect(() => {
-        if (fetchedFormData != null)
+        console.log("Fetches Form");
+        console.log(fetchedFormData);
+        
+        
+        if (fetchedFormData != null) {
+            console.log("Form is not null");
             dispatch(setCurForm(fetchedFormData ?? null))
+        }
     }, [fetchedFormData])
 
 
@@ -227,7 +238,7 @@ interface StepperButtonsProps{
 
 function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm } = props
-    const [postFormValues, {isError, isSuccess}] = usePostProcessFormValuesMutation()
+    const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
     // const [postFormValues] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
