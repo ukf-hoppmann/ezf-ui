@@ -193,7 +193,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             .then((response) => {
                 if (response != "") {
                     postLog({
-                        logLevel: 'debug',
+                        logLevel: 'info',
                         logInfo: {
                             action: "Persist patient: " + patientCore.id,
                             message: response
