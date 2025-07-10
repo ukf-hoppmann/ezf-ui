@@ -1,9 +1,10 @@
 import { LoginOutlined, LogoutOutlined } from "@mui/icons-material";
 import { Box, Button } from "@mui/material";
 import { useEffect } from "react";
-import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { useLazyGetLoginUrlQuery, useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Auth/AuthApi";
 import { setIsLoggedIn } from "../../../Redux/Auth/AuthSlice";
+import { patientManagerApi } from "../../../Redux/PatientManager/PatientManagerApi";
+import { useAppDispatch } from "../../../Redux/ReduxStore";
 
 
 export default function loginView() {
@@ -40,7 +41,10 @@ export function LdapLoginButton({small} : {small?: boolean}) {
             {...small ? {} : {fullWidth: true}}
             startIcon={<LoginOutlined />}
             variant="contained"
-            onClick={() => getLoginUrl()}
+            onClick={() => {
+                patientManagerApi.util.invalidateTags(['CleanCache'])
+                getLoginUrl()
+            }}
         > Login with LDAP </Button>
     )
 }

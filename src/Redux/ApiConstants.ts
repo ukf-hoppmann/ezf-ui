@@ -44,8 +44,6 @@ export const ApiUrls = {
 
     // // with patientId
     getProcessListByPatientId: "getProcessListByPatientId",
-    // getProcessByProcessValueId: "getProcessByProcessValueId",
-    // getFormByProcessValueId: "getFormByProcessValueId",
 
     // combined
     getProcessById: "getProcessById",

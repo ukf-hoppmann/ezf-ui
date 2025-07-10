@@ -74,6 +74,7 @@ import { setCurForm, setFormField, setIsFormPersisted } from '../../../../Redux/
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
+import postLog from '../../../../General/Logging/logger';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -99,6 +100,7 @@ export default function FormStepper() {
 
     const handleFormChange = (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
+
         if (isNewProcess && curProcess){
             fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
         } else if (curProcess?.process_value_id) {
@@ -108,8 +110,9 @@ export default function FormStepper() {
 
 
     React.useEffect(() => {
-        if (fetchedFormData != null)
+        if (fetchedFormData != null) {
             dispatch(setCurForm(fetchedFormData ?? null))
+        }
     }, [fetchedFormData])
 
 
@@ -205,7 +208,7 @@ function StepElements(props: StepElementProps) {
             onClick={() => handleFormChange(element.form_id)}
             sx={sxBuilder([slotPropsChoices.disableOutline])}
         >
-            {element.form_name}
+            {element.form_label}
         </StepButton>
     )
 }
@@ -226,7 +229,8 @@ interface StepperButtonsProps{
 
 function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm } = props
-    const [postFormValues, {isError, isSuccess}] = usePostProcessFormValuesMutation()
+    const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
+    // const [postFormValues] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
     
@@ -234,13 +238,13 @@ function StepperButtons(props: StepperButtonsProps) {
         setIsLastForm(props.curForm?.form_position === (props.curProcess?.forms?.length ?? 0) - 1)
     }, [props.curForm])
 
-    // give Error if data is not stored
-    React.useEffect(() => {
-        if (isError){
-            const alertText = "An error occured while saving the data."
-            dispatch(setAlertMessage({alertText, alertType: 'error'}))
-        }
-    }, [isError])
+    // // give Error if data is not stored
+    // React.useEffect(() => {
+    //     if (isError){
+    //         const alertText = "An error occured while saving the data."
+    //         dispatch(setAlertMessage({alertText, alertType: 'error'}))
+    //     }
+    // }, [isError])
 
     // if form is successfully persisted set it to be persisted
     React.useEffect(() => {
@@ -253,12 +257,25 @@ function StepperButtons(props: StepperButtonsProps) {
     const handleSave = () => {
         // persists the current form
         if (curPatient != null && curPatient.id && curProcess != null && curForm != null ) {
-            postFormValues({
+            const postArgs = {
                 isNew: props.isNewProcess,
                 processValueId: curProcess.process_value_id ?? null,
                 patientId: curPatient.id,
                 processId: curProcess.process_id,
                 form: curForm
+            }
+            postFormValues(postArgs).unwrap()
+            .then((response) => {
+                if (response != "") {
+                    postLog({
+                        logLevel: 'info',
+                        logInfo: {
+                            action: "Persisting Form: " + postArgs.processValueId,
+                            message: response
+                        }
+                    })
+                    dispatch(setAlertMessage({alertText: response, alertType: 'error'}))
+                }
             })
         }
     }

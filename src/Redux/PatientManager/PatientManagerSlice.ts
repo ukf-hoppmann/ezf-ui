@@ -29,6 +29,10 @@ const patientManagerSlice = createSlice({
         
         setCurPatient(state, action: PayloadAction<IPatientCore>) {
             state.curProcess = null;
+            // console.log("Patient updated");
+            // console.log(state.curPatient);
+            
+            
 
             if  (!action.payload.id){
                 state.isNewPatient = true
@@ -50,14 +54,19 @@ const patientManagerSlice = createSlice({
                 state.curProcess = action.payload.process;
             }
             
+            // console.log("Process updated");
+            // console.log(state.curProcess);
+            
             
         },
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
-            console.log("setting form")
-            
             state.curForm = action.payload;
             state.isFormPersisted = true
+            
+            // console.log("Form Updated");
+            // console.log(state.curForm);
+            
         },
 
         setIsFormPersisted(state, action: PayloadAction<boolean>){

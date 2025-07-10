@@ -9,10 +9,11 @@ import { baseMolgenApi } from "../BaseApis";
 export const patientManagerApi = baseMolgenApi
     .enhanceEndpoints({
         addTagTypes: [
-        'PatientList',
-        'ProcessList',
-        'Process',
-        'Form',
+            'CleanCache',
+            'PatientList',
+            'ProcessList',
+            'Process',
+            'Form',
     ],
     })
     .injectEndpoints({
@@ -26,7 +27,7 @@ export const patientManagerApi = baseMolgenApi
             query: () => ({
                 url: ApiUrls.loadPatientList,
             }),
-            providesTags: ['PatientList']
+            providesTags: ['PatientList', 'CleanCache']
         }),
 
 
@@ -38,7 +39,7 @@ export const patientManagerApi = baseMolgenApi
             query: () => ({
                 url: ApiUrls.getTemplateProcessList,
             }),
-            providesTags: ['ProcessList'],
+            providesTags: ['ProcessList', 'CleanCache'],
         }),
 
 
@@ -46,14 +47,14 @@ export const patientManagerApi = baseMolgenApi
             query: (processId) => ({
                 url: ApiUrls.getTemplateProcess + "/" + processId,
             }),
-            providesTags: ['Process'],
+            providesTags: ['Process', 'CleanCache'],
         }),
 
         getTemplateForm: builder.query<IForm, {processId: string, formId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getTemplateForm + "/" + args.processId + "/" + args.formId,
             }),
-            providesTags: ['Form'],
+            providesTags: ['Form', 'CleanCache'],
         }),
 
 
@@ -63,7 +64,7 @@ export const patientManagerApi = baseMolgenApi
             query: (patientId) => ({
                 url: ApiUrls.getProcessListByPatientId + "/" + patientId,
             }),
-            providesTags: ['ProcessList'],
+            providesTags: ['ProcessList', 'CleanCache'],
         }),
 
 
@@ -72,21 +73,20 @@ export const patientManagerApi = baseMolgenApi
             query: (args) => ({
                 url: ApiUrls.getProcessById + "/" + args.isTemplate + "/" + args.fetchId 
             }),
-            providesTags: ['Process'],
+            providesTags: ['Process', 'CleanCache'],
         }),
 
         getFormById: builder.query<IForm, {isTemplate: boolean, fetchId: string, formId: string}> ({
             query: (args) => ({
                 url: ApiUrls.getFormById + "/" + args.isTemplate + "/" + args.fetchId + "/" + args.formId
             }),
-            providesTags: ['Form'],
+            providesTags: ['Form', 'CleanCache'],
         }),
 
 
 
-        postProcessFormValues: builder.mutation<boolean, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
+        postProcessFormValues: builder.mutation<string, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
-                
                 url: ApiUrls.persistProcessForm + "/",
                 method: 'POST',
                 body: {
@@ -97,22 +97,28 @@ export const patientManagerApi = baseMolgenApi
                     process_form: args.form
                 }
             }),
-            invalidatesTags: ['ProcessList', 'Process', 'Form'],
+            // invalidatesTags: ['ProcessList', 'Process', 'Form'],
+            invalidatesTags (_, __, args) {
+                if (args.isNew) {
+                    return ['ProcessList']
+                } else {
+                    return ['Form']
+                }
+            },
         }),
 
         
 
 
-        postPatientData: builder.mutation<boolean, {patientData: IPatientCore, isNew: boolean}>({
+        postPatientData: builder.mutation<string, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
                 method: 'POST',
                 body: {
                     is_new: args.isNew,
                     patient_core: args.patientData
-                }
+                },
             }),
-            invalidatesTags: ['PatientList']
         }),
 
         
