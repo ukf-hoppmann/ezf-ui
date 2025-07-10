@@ -102,24 +102,15 @@ export default function FormStepper() {
         // if process is new fetch template else fetch by processValueId
 
         if (isNewProcess && curProcess){
-            console.log("Is new");
-            
             fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
         } else if (curProcess?.process_value_id) {
-            console.log("Is Old");
-            
             fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
         }
     }
 
 
     React.useEffect(() => {
-        console.log("Fetches Form");
-        console.log(fetchedFormData);
-        
-        
         if (fetchedFormData != null) {
-            console.log("Form is not null");
             dispatch(setCurForm(fetchedFormData ?? null))
         }
     }, [fetchedFormData])
@@ -217,7 +208,7 @@ function StepElements(props: StepElementProps) {
             onClick={() => handleFormChange(element.form_id)}
             sx={sxBuilder([slotPropsChoices.disableOutline])}
         >
-            {element.form_name}
+            {element.form_label}
         </StepButton>
     )
 }
