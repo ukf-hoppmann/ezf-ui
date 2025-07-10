@@ -1,7 +1,7 @@
 #!/bin/bash
 
 #### checkcing if option is set
-options=('major' 'minor' 'patch' 'orig')
+options=('major' 'minor' 'patch' 'deploy')
 valid=false
 for opt in "${options[@]}"
 do
@@ -11,20 +11,26 @@ do
     fi
 done
 
+## enter an empty line
+echo ""
+
+
 if ! $valid
 then
-    echo -e "WARING:"
+    echo -e "ERROR:"
     echo "No valid option chosen"
-    echo "Valid options are \"major\", \"minor\", \"patch\" and \"orig\""
+    echo "Valid options are \"major\", \"minor\", \"patch\", \"deploy\" and \"version\""
     exit 1
 fi
 
-#### pulling from git
-if $valid
-then
-    echo "#### Pulling newest version from github"
-    git pull || valid=false
-fi
+# #### pulling from git
+# if $valid
+# then
+#     echo "#### Pulling newest version from github"
+#     git pull || valid=false
+# fi
+
+
 
 #### run build
 if $valid
@@ -60,13 +66,12 @@ then
 fi
 
 
-
-
 #### give feedback if build was successful
 if $valid
 then
     echo -e "\n#### Build complete"
 else
-    echo "######################"
-    echo -e "\n#### ERROR: An error occured during building"
+    echo -e "\n"
+    echo -e "#####################################"
+    echo -e "#### Tool not build. Check for errors"
 fi
