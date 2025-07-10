@@ -135,32 +135,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const dispatch = useAppDispatch()
 
 
-    // useEffect(() => {
-    //     console.log(returnData);
-    // }, [returnData])
-    // // console.log("HERE");
-    
-    // // useEffect(() => {
-    // //     console.log("Data has changed");
-    // //     console.log(error);
-    // // }, [error])
-
-    // // useEffect(() => {
-    // //     console.log("IsSuccess");
-    // //     console.log(isSuccess);
-    // // }, [isSuccess])
-
-    // // useEffect(() => {
-    // //     console.log("status");
-    // //     console.log(status);
-    // // }, [status])
-
-    // useEffect(() => {
-    //     if (returnData != null)
-    //         console.log(returnData);
-        
-    // }, [returnData])
-
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
     // if not, it shows a warning message
