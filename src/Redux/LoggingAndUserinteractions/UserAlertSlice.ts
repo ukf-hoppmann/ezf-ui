@@ -1,16 +1,14 @@
-import { AlertColor } from "@mui/material"
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
+import { IAlert, IAlertInfo } from "../Entities/ErrorEntities"
 
-interface IAlertState {
+interface IAlertState<T extends IAlertInfo> {
     isOpen: boolean
-    alertText: string
-    alertType: AlertColor
+    alertObject: T
 }
 
-const initialState: IAlertState = {
+const initialState: IAlertState<IAlertInfo> = {
     isOpen: false,
-    alertText: '',
-    alertType: 'info',
+    alertObject: {} as IAlert,
 }
 
 
@@ -19,15 +17,17 @@ const UserAlertSlice = createSlice({
     initialState,
     reducers: {
 
-        setAlertMessage(state, action: PayloadAction<{alertText: string, alertType: AlertColor}>) {
-            state.alertText = action.payload.alertText
-            state.alertType = action.payload.alertType
+        setAlertMessage<T extends IAlertInfo>(
+            state: IAlertState<T>,
+            action: PayloadAction<{ alertObject: T }>
+        ) {
+            state.alertObject = action.payload.alertObject
             state.isOpen = true
         },
 
         closeAlert(state) {
             state.isOpen = false
-            state.alertText = ''
+            // state.alertObject = {} as IAlert
         }
     }
 })

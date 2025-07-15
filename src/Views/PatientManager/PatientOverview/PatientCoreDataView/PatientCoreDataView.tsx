@@ -11,6 +11,7 @@ import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSl
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
+import { IAlert } from "../../../../Redux/Entities/ErrorEntities"
 
 
 
@@ -135,6 +136,32 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const dispatch = useAppDispatch()
 
 
+    // useEffect(() => {
+    //     console.log(returnData);
+    // }, [returnData])
+    // // console.log("HERE");
+    
+    // // useEffect(() => {
+    // //     console.log("Data has changed");
+    // //     console.log(error);
+    // // }, [error])
+
+    // // useEffect(() => {
+    // //     console.log("IsSuccess");
+    // //     console.log(isSuccess);
+    // // }, [isSuccess])
+
+    // // useEffect(() => {
+    // //     console.log("status");
+    // //     console.log(status);
+    // // }, [status])
+
+    // useEffect(() => {
+    //     if (returnData != null)
+    //         console.log(returnData);
+        
+    // }, [returnData])
+
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
     // if not, it shows a warning message
@@ -151,9 +178,14 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
 
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
-            let errorText = "Some fields are not valid. Please correct them before saving: \n"
-            errorText += errorFields
-            dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
+            let errorText = "Some fields are not valid. Please correct them before saving."
+            // errorText += errorFields
+            const alertObject: IAlert = {
+                alertType: "error",
+                userMessage: errorText,
+                detailedMessage: "Please check the fields: " + errorFields
+            }
+            dispatch(setAlertMessage({alertObject}))
         } else {
             let patientCore
             if (props.curPatient){
@@ -173,7 +205,12 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                             message: response
                         }
                     })
-                    dispatch(setAlertMessage({alertText: response, alertType: 'error'}))
+                    const alertObject: IAlert = {
+                        alertType: "error",
+                        userMessage: "An error occurred while saving the patient data.",
+                        detailedMessage: response
+                    }
+                    dispatch(setAlertMessage({alertObject}))
                 } else {
                 dispatch(setCurPatient(patientCore))
                 props.setView(null)
