@@ -75,6 +75,7 @@ import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 import postLog from '../../../../General/Logging/logger';
+import { IAlert } from '../../../../Redux/Entities/ErrorEntities';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -274,7 +275,13 @@ function StepperButtons(props: StepperButtonsProps) {
                             message: response
                         }
                     })
-                    dispatch(setAlertMessage({alertText: response, alertType: 'error'}))
+                    const alertObject: IAlert = {
+                        alertType: "error",
+                        userMessage: response,
+                        detailedMessage: response
+                    }
+                    
+                    dispatch(setAlertMessage({alertObject}))
                 }
             })
         }

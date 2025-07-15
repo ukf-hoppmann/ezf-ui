@@ -11,6 +11,7 @@ import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSl
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
+import { IAlert } from "../../../../Redux/Entities/ErrorEntities"
 
 
 
@@ -134,7 +135,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
 
-
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
     // if not, it shows a warning message
@@ -151,9 +151,14 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
 
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
-            let errorText = "Some fields are not valid. Please correct them before saving: \n"
-            errorText += errorFields
-            dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
+            let errorText = "Some fields are not valid. Please correct them before saving."
+            // errorText += errorFields
+            const alertObject: IAlert = {
+                alertType: "error",
+                userMessage: errorText,
+                detailedMessage: "Please check the fields: " + errorFields
+            }
+            dispatch(setAlertMessage({alertObject}))
         } else {
             let patientCore
             if (props.curPatient){
@@ -165,19 +170,35 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
             .then((response) => {
-                if (response != "") {
+                
+                if (response) {
+
                     postLog({
                         logLevel: 'info',
                         logInfo: {
                             action: "Persist patient: " + patientCore.id,
-                            message: response
+                            message: response.userMessage
                         }
                     })
-                    dispatch(setAlertMessage({alertText: response, alertType: 'error'}))
-                } else {
-                dispatch(setCurPatient(patientCore))
-                props.setView(null)
 
+                    let alertObject: IAlert = structuredClone(response)
+                    alertObject.alertType = 'error'
+                    
+                    // {
+                    //     alertType: 'error',
+                    //     userMessage: response.userMessage,
+                    //     detailedMessage: response.detailedMessage
+                    // }
+                    // response.alertType = 'error'
+                    // const alertObject: IAlert = {
+                    //     alertType: "error",
+                    //     userMessage: response.userMessage,
+                    //     detailedMessage: response.detailedMessage
+                    // }
+                    dispatch(setAlertMessage({ alertObject: alertObject }))
+                } else {
+                    dispatch(setCurPatient(patientCore))
+                    props.setView(null)
                 }
             })
         }
