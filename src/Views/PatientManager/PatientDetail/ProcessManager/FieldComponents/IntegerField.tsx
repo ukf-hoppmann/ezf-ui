@@ -28,7 +28,7 @@ export default function IntegerField(props: IFieldProps) {
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
       onChange={(e) => {
         let parsVal = parseInt(e.target.value);
-        updateFieldValue(field, isNaN(parsVal) ? '' : parsVal);
+        updateFieldValue(field, isNaN(parsVal) ? NaN : parsVal);
       }}
     />
   );

@@ -1,8 +1,8 @@
 import { ApiUrls } from "../ApiConstants";
-import { IPatientCore } from "../Entities/CorePatientEntities";
-import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 import { baseMolgenApi } from "../BaseApis";
-import { IAlertInfo, IError } from "../Entities/ErrorEntities";
+import { IPatientCore } from "../Entities/CorePatientEntities";
+import { IError } from "../Entities/ErrorEntities";
+import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 
 
 
@@ -86,7 +86,7 @@ export const patientManagerApi = baseMolgenApi
 
 
 
-        postProcessFormValues: builder.mutation<string, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
+        postProcessFormValues: builder.mutation<IError, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistProcessForm + "/",
                 method: 'POST',
