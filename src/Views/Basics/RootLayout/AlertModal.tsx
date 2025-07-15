@@ -11,16 +11,12 @@ export function AlertModal() {
     const alertObject = useAppSelector(state => state.warnAndErrorMessage.alertObject)
     const dispatch = useAppDispatch()
 
-// 
-    console.log("Alert Object: ", alertObject.alertType, alertObject.userMessage, alertObject.detailedMessage);
-    
-
 
     return (
         <Dialog open={isOpen} onClose={() => dispatch(closeAlert())}>
             <Alert severity={alertObject?.alertType} variant='outlined' >
                     <AlertTitle>{alertObject?.alertType?.toUpperCase()}</AlertTitle>
-                        {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}
+                    {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}
 
                     <Box marginY={2} />
 

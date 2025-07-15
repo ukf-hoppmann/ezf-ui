@@ -27,7 +27,6 @@ const UserAlertSlice = createSlice({
 
         closeAlert(state) {
             state.isOpen = false
-            // state.alertObject = {} as IAlert
         }
     }
 })

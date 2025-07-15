@@ -135,33 +135,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
 
-
-    // useEffect(() => {
-    //     console.log(returnData);
-    // }, [returnData])
-    // // console.log("HERE");
-    
-    // // useEffect(() => {
-    // //     console.log("Data has changed");
-    // //     console.log(error);
-    // // }, [error])
-
-    // // useEffect(() => {
-    // //     console.log("IsSuccess");
-    // //     console.log(isSuccess);
-    // // }, [isSuccess])
-
-    // // useEffect(() => {
-    // //     console.log("status");
-    // //     console.log(status);
-    // // }, [status])
-
-    // useEffect(() => {
-    //     if (returnData != null)
-    //         console.log(returnData);
-        
-    // }, [returnData])
-
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
     // if not, it shows a warning message
@@ -197,24 +170,35 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
             .then((response) => {
-                if (response != "") {
+                
+                if (response) {
+
                     postLog({
                         logLevel: 'info',
                         logInfo: {
                             action: "Persist patient: " + patientCore.id,
-                            message: response
+                            message: response.userMessage
                         }
                     })
-                    const alertObject: IAlert = {
-                        alertType: "error",
-                        userMessage: "An error occurred while saving the patient data.",
-                        detailedMessage: response
-                    }
-                    dispatch(setAlertMessage({alertObject}))
-                } else {
-                dispatch(setCurPatient(patientCore))
-                props.setView(null)
 
+                    let alertObject: IAlert = structuredClone(response)
+                    alertObject.alertType = 'error'
+                    
+                    // {
+                    //     alertType: 'error',
+                    //     userMessage: response.userMessage,
+                    //     detailedMessage: response.detailedMessage
+                    // }
+                    // response.alertType = 'error'
+                    // const alertObject: IAlert = {
+                    //     alertType: "error",
+                    //     userMessage: response.userMessage,
+                    //     detailedMessage: response.detailedMessage
+                    // }
+                    dispatch(setAlertMessage({ alertObject: alertObject }))
+                } else {
+                    dispatch(setCurPatient(patientCore))
+                    props.setView(null)
                 }
             })
         }

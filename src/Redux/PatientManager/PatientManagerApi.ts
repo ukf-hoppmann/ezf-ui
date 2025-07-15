@@ -2,6 +2,7 @@ import { ApiUrls } from "../ApiConstants";
 import { IPatientCore } from "../Entities/CorePatientEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 import { baseMolgenApi } from "../BaseApis";
+import { IAlertInfo, IError } from "../Entities/ErrorEntities";
 
 
 
@@ -110,7 +111,7 @@ export const patientManagerApi = baseMolgenApi
         
 
 
-        postPatientData: builder.mutation<string, {patientData: IPatientCore, isNew: boolean}>({
+        postPatientData: builder.mutation<IError, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
                 method: 'POST',
@@ -119,6 +120,14 @@ export const patientManagerApi = baseMolgenApi
                     patient_core: args.patientData
                 },
             }),
+            invalidatesTags(_, __, args) {
+                
+                if (args.isNew) {
+                    return ['PatientList']
+                } else {
+                    return []
+                }
+            },
         }),
 
         
