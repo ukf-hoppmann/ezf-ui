@@ -6,6 +6,7 @@ import {
   slotPropsBuilder,
   slotPropsChoices,
 } from '../../../../../Redux/Styling/SlotProps';
+import { JSX } from '@emotion/react/jsx-runtime';
 
 interface IFieldProps {
   field: IFormField;
@@ -32,11 +33,39 @@ export default function EnumField(props: IFieldProps) {
         updateFieldValue(field, e.target.value);
       }}
     >
-      {field.enum_values?.map((element) => (
-        <MenuItem key={element} value={element}>
-          {element}
-        </MenuItem>
-      ))}
+      {prepareMenuItems(field.enum_values)}
     </TextField>
   );
+}
+
+
+function prepareMenuItems(
+  enumValues: string[] | undefined ,
+) {
+    
+    // If no enum values are provided, return an empty array
+  if (!enumValues || enumValues.length === 0) {
+    return [];
+  }
+
+  // Create a list of MenuItem components from the enum values
+  // Start with a "None" option
+  // This is useful for cases where the user might want to clear the selection
+
+  let menuItemList: JSX.Element[] = [];
+  menuItemList.push(
+    <MenuItem key='none' value="">
+      No Selection
+    </MenuItem>
+  )
+
+  enumValues.forEach((element) => (
+    menuItemList.push(
+      <MenuItem key={element} value={element}>
+        {element}
+      </MenuItem>
+    )
+  ));
+  return menuItemList;
+
 }

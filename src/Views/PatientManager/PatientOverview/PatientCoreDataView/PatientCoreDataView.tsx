@@ -167,10 +167,14 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                 patientCore = patientFormToPatientCore(props.fieldList, )
             )
 
+            // post patient data to the backend
+            // if the patient is new, it will create a new patient
+            // if the patient already exists, it will update the patient data
+            // if the post request is successful, it will set the current patient in the redux store
+            // if the post request fails, it will show an error message
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
             .then((response) => {
-                
                 if (response) {
 
                     postLog({
@@ -183,19 +187,8 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
 
                     let alertObject: IAlert = structuredClone(response)
                     alertObject.alertType = 'error'
-                    
-                    // {
-                    //     alertType: 'error',
-                    //     userMessage: response.userMessage,
-                    //     detailedMessage: response.detailedMessage
-                    // }
-                    // response.alertType = 'error'
-                    // const alertObject: IAlert = {
-                    //     alertType: "error",
-                    //     userMessage: response.userMessage,
-                    //     detailedMessage: response.detailedMessage
-                    // }
                     dispatch(setAlertMessage({ alertObject: alertObject }))
+
                 } else {
                     dispatch(setCurPatient(patientCore))
                     props.setView(null)

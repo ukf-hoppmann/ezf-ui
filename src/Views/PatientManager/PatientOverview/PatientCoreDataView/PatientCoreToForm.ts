@@ -11,15 +11,15 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
     patientFormList.forEach((patientForm) => {
         switch (patientForm.field_label) {
             case 'First Name':
-                curPatient.first_name = patientForm.field_value.toString();
+                curPatient.first_name = patientForm.field_value ? patientForm.field_value.toString() : '';
                 break;
             
             case 'Last Name':
-                curPatient.last_name = patientForm.field_value.toString();
+                curPatient.last_name = patientForm.field_value ? patientForm.field_value.toString() : '';
                 break;
             
             case 'Date of Birth':
-                curPatient.birth_date = patientForm.field_value.toString()
+                curPatient.birth_date = patientForm.field_value ? patientForm.field_value.toString() : '';
                 break;
 
             case 'Sex':
@@ -38,7 +38,7 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
                 break;
             
             case 'PIZ':
-                curPatient.primary_hospital_id = patientForm.field_value.toString()
+                curPatient.primary_hospital_id = patientForm.field_value ? patientForm.field_value.toString() : '';
                 break;
             
             case 'Identifier':
@@ -46,7 +46,7 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
                 let newIdentifierList: IIdentifier[] = []
                 patientForm.field_list_values?.forEach((identifierForm) => {
                     newIdentifierList.push({
-                        value: identifierForm.field_value.toString(),
+                        value: identifierForm.field_value ? identifierForm.field_value.toString() : '',
                         type: identifierForm.field_label.toString(),
                     })
                 })

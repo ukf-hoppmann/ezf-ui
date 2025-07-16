@@ -239,14 +239,6 @@ function StepperButtons(props: StepperButtonsProps) {
         setIsLastForm(props.curForm?.form_position === (props.curProcess?.forms?.length ?? 0) - 1)
     }, [props.curForm])
 
-    // // give Error if data is not stored
-    // React.useEffect(() => {
-    //     if (isError){
-    //         const alertText = "An error occured while saving the data."
-    //         dispatch(setAlertMessage({alertText, alertType: 'error'}))
-    //     }
-    // }, [isError])
-
     // if form is successfully persisted set it to be persisted
     React.useEffect(() => {
         if (isSuccess) {
@@ -265,22 +257,22 @@ function StepperButtons(props: StepperButtonsProps) {
                 processId: curProcess.process_id,
                 form: curForm
             }
+
+            console.log(postArgs);
+            
             postFormValues(postArgs).unwrap()
             .then((response) => {
-                if (response != "") {
+                if (response) {
                     postLog({
                         logLevel: 'info',
                         logInfo: {
                             action: "Persisting Form: " + postArgs.processValueId,
-                            message: response
+                            message: response.userMessage
                         }
                     })
-                    const alertObject: IAlert = {
-                        alertType: "error",
-                        userMessage: response,
-                        detailedMessage: response
-                    }
-                    
+
+                    let alertObject: IAlert = structuredClone(response)
+                    alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
                 }
             })
