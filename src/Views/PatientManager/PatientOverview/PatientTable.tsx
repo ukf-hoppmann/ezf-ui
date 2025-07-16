@@ -50,43 +50,43 @@ interface IPatientTableProps{
 }
 export default function PatientTable(props: IPatientTableProps) {
   const { data: patientList } = useGetPatientListQuery();
-  // console.log(patientList)
+  console.log(patientList)
 
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
-//   const dataSource: IDatasource = {
-//   getRows: (param: IGetRowsParams) => {
-//     console.log("Humene " + param.startRow + " ich check nix hier" + " " + param.endRow + " hä warum geht des??")
+  const dataSource: IDatasource = {
+  getRows: (param: IGetRowsParams) => {
+    console.log("Humene " + param.startRow + " ich check nix hier" + " " + param.endRow + " hä warum geht des??")
     
     
-//     console.log("param.filterModel")
-//     console.log(param.filterModel)
+    console.log("param.filterModel")
+    console.log(param.filterModel)
     
-//     var patients = patientList;
-//     console.log(patientList)
-//     console.log(patients)
+    var patients = patientList;
+    console.log(patientList)
+    console.log(patients)
 
 
-//     setTimeout(() => {
-//       const patientSlice = patients?.slice(param.startRow, param.endRow)
-//       console.log(patientSlice)
+    setTimeout(() => {
+      const patientSlice = patients?.slice(param.startRow, param.endRow)
+      console.log(patientSlice)
 
-//       if (patientSlice){
-//         let lastRow = -1;
-//         if (patients?.length && patients?.length <= param.endRow) {
-//           lastRow = patients?.length
-//         }
-//         param.successCallback(patientSlice, lastRow)
-//       }
-//       else{
-//         console.log("Fails")
-//       }
-//     }
-//     )
-//   }
-// }
+      if (patientSlice){
+        let lastRow = -1;
+        if (patients?.length && patients?.length <= param.endRow) {
+          lastRow = patients?.length
+        }
+        param.successCallback(patientSlice, lastRow)
+      }
+      else{
+        console.log("Fails")
+      }
+    }
+    )
+  }
+}
 
   
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
@@ -134,11 +134,13 @@ export default function PatientTable(props: IPatientTableProps) {
               type: 'fitGridWidth'
             }
           }}
+          //rowModelType='infinite'
+          rowData={patientList}
           embedFullWidthRows={true}
           columnDefs={colDefs}
           theme={getAgGridTheme()}
           pagination={true}
-
+          //datasource={dataSource}
           onRowClicked={(value) => {
             setNextPatient(value.data);
             props.setView(null)
