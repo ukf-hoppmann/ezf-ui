@@ -28,11 +28,11 @@ import {
   IGetRowsParams
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import postLog from '../../../General/Logging/logger';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { useGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetPatientListQuery, useLazyGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
@@ -48,45 +48,65 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 interface IPatientTableProps{
   setView: (view: React.ReactNode) => void
 }
+
 export default function PatientTable(props: IPatientTableProps) {
-  const { data: patientList } = useGetPatientListQuery();
-  console.log(patientList)
+  
+  // const { data: patientList } = useGetPatientListQuery();
+  const [fetchPatientList, {data: lazyPatientList}] = useLazyGetPatientListQuery()
+  
+
+
+  console.log("patientList")
+  // console.log(patientList)
 
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
+
   const dataSource: IDatasource = {
   getRows: (param: IGetRowsParams) => {
-    console.log("Humene " + param.startRow + " ich check nix hier" + " " + param.endRow + " hä warum geht des??")
-    
-    
+    console.log("Humene " + param.startRow + " ich check hier ein biscshen mehr" + " " + param.endRow + " hä warum geht des??")
+
     console.log("param.filterModel")
     console.log(param.filterModel)
     
-    var patients = patientList;
-    console.log(patientList)
-    console.log(patients)
+    fetchPatientList().unwrap().then((response) => {
+      console.log("Hi Im here")
+      console.log(response)
 
-
-    setTimeout(() => {
-      const patientSlice = patients?.slice(param.startRow, param.endRow)
+      const patientSlice = response?.slice(param.startRow, param.endRow)
+      console.log("patientSlice")
       console.log(patientSlice)
 
       if (patientSlice){
         let lastRow = -1;
-        if (patients?.length && patients?.length <= param.endRow) {
-          lastRow = patients?.length
+        console.log("patientSlice?.length")
+        console.log(response?.length)
+        console.log("param.endRow")
+        console.log(param.endRow)
+        
+        if (response?.length && response?.length <= param.endRow) {
+          lastRow = response?.length
         }
-        param.successCallback(patientSlice, lastRow)
+        //param.successCallback(patientSlice, lastRow) 
       }
-      else{
+      else{ 
         console.log("Fails")
       }
     }
-    )
+    );
   }
 }
+
+
+  // useEffect(() => {
+  //   if(lazyPatientList != null){
+  //     console.log("lazyPatientList")
+  //     console.log(lazyPatientList)
+      
+  //   }
+  // },[lazyPatientList])
 
   
   const [colDefs] = useState<ColDef<IPatientCore, any>[]>([
@@ -134,13 +154,15 @@ export default function PatientTable(props: IPatientTableProps) {
               type: 'fitGridWidth'
             }
           }}
-          //rowModelType='infinite'
-          rowData={patientList}
+          rowModelType='infinite'
+          infiniteInitialRowCount={20}
+          cacheBlockSize={20}
+          // rowData={patientList}
           embedFullWidthRows={true}
           columnDefs={colDefs}
           theme={getAgGridTheme()}
-          pagination={true}
-          //datasource={dataSource}
+          // pagination={true}
+          datasource={dataSource}
           onRowClicked={(value) => {
             setNextPatient(value.data);
             props.setView(null)
