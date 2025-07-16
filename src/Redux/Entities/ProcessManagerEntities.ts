@@ -27,7 +27,7 @@ export interface IFormField {
     field_name: string;
     field_label: string;
     field_type: string;
-    field_value: string | number | boolean | Date | IFormField[];
+    field_value: string | number | boolean | Date | IFormField[] | null;
 
     // additional optional values
     field_mandatory?: boolean;

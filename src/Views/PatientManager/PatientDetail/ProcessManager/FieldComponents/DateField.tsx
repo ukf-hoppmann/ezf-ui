@@ -47,6 +47,8 @@ export default function DateField(props: IFieldProps) {
       required={field.field_mandatory}
       error={!validField}
       onChange={(e) => {
+        console.log(`DateField: ${e.target.value}`);
+        
         updateFieldValue(field, e.target.value);
       }}
       slotProps={slotProps()}

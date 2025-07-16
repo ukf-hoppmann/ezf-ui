@@ -257,6 +257,9 @@ function StepperButtons(props: StepperButtonsProps) {
                 processId: curProcess.process_id,
                 form: curForm
             }
+
+            console.log(postArgs);
+            
             postFormValues(postArgs).unwrap()
             .then((response) => {
                 if (response) {

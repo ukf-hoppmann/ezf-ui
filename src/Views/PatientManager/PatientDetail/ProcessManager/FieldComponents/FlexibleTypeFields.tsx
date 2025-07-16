@@ -42,7 +42,9 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         // check if there are input restrictions as regex
         // if so do not take value upon violation
         // without restrictions store all data
-        if (field.field_regex_restriction) {
+        if (newValue === null || newValue === undefined) {
+            newField.field_value = null
+        } else if (field.field_regex_restriction) {
             const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
             if (isValidInput){
                 newField.field_value = newValue
