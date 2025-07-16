@@ -9,7 +9,7 @@ import { validateField } from './FlexibleTypeFields';
 
 interface IFieldProps {
   field: IFormField;
-  updateFieldValue: (field: IFormField, value: number | string) => void;
+  updateFieldValue: (field: IFormField, value: string | null) => void;
 }
 
 export default function DateTimeField(props: IFieldProps) {
@@ -27,7 +27,11 @@ export default function DateTimeField(props: IFieldProps) {
       required={field.field_mandatory}
       error={!validField}
       onChange={(e) => {
-        updateFieldValue(field, e.target.value);
+        if (e.target.value === '') {
+          updateFieldValue(field, null);
+        } else {
+          updateFieldValue(field, e.target.value);
+        }
       }}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
     />

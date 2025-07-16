@@ -9,7 +9,7 @@ import { validateField } from './FlexibleTypeFields';
 
 interface IFieldProps {
   field: IFormField;
-  updateFieldValue: (field: IFormField, value: string) => void;
+  updateFieldValue: (field: IFormField, value: string | null) => void;
 }
 
 export default function DateField(props: IFieldProps) {
@@ -48,8 +48,12 @@ export default function DateField(props: IFieldProps) {
       error={!validField}
       onChange={(e) => {
         console.log(`DateField: ${e.target.value}`);
-        
-        updateFieldValue(field, e.target.value);
+        console.log(e.target.value === '');
+        if (e.target.value === '') {
+          updateFieldValue(field, null);
+        } else {
+          updateFieldValue(field, e.target.value);
+        }
       }}
       slotProps={slotProps()}
     />
