@@ -30,7 +30,7 @@ export default function ConfirmationModal() {
 
 
     return (
-        <Dialog open={isOpen} onClose={() => dispatch(closeConfirmation())}>
+        <Dialog open={isOpen} >
             <Alert severity={confirmationObject?.alertType || "info"} variant='outlined'>
                 <Box marginY={2} />
                 <AlertTitle>{confirmationObject?.alertType || "Confirmation Required"}</AlertTitle>
