@@ -68,14 +68,15 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { IPatientCore } from '../../../../Redux/Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
-import { setAlertMessage } from '../../../../Redux/LoggingAndUserinteractions/UserAlertSlice';
+import { setAlertMessage } from '../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField, setIsFormPersisted } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 import postLog from '../../../../General/Logging/logger';
-import { IAlert } from '../../../../Redux/Entities/ErrorEntities';
+import { IAlert, IConfirmationModalInfo } from '../../../../Redux/Entities/ErrorEntities';
+import { setConfirmationMessage } from '../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -84,6 +85,7 @@ export default function FormStepper() {
     const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
+    const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
     const [fetchForm, {data: fetchedFormData}] = useLazyGetFormByIdQuery()
 
 
@@ -92,15 +94,25 @@ export default function FormStepper() {
         if (curProcess?.forms && curProcess?.current_step){
             handleFormChange(curProcess.forms[curProcess.current_step -1].form_id)
         }
-        
-        // if (curProcess && curProcess.forms && curProcess.forms.length > 0) {
-        //     handleFormChange(curProcess.forms[0].form_id)
-        // }
     }, [curProcess])
 
 
     const handleFormChange = (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
+
+        console.log(isFormPersisted);
+        
+        if (!isFormPersisted) {
+            // if form is persisted, do not fetch new form
+            const confirmationObject: IConfirmationModalInfo = {
+                alertType: "error",
+                userMessage: "You have unsaved changes. Do you want to continue?",
+                detailedMessage: "If you continue, your unsaved changes will be lost.",
+            }
+            const d = dispatch(setConfirmationMessage({ confirmationObject }))
+            console.log(d);
+            
+        }
 
         if (isNewProcess && curProcess){
             fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
@@ -125,6 +137,7 @@ export default function FormStepper() {
                     curForm={curForm}
                     curProcess={curProcess}
                     handleFormChange={handleFormChange}
+                    isFormPersisted={isFormPersisted}
                 />
     
                 <FormFields curForm={curForm} />
@@ -150,6 +163,7 @@ interface StepperElementProps {
     curProcess: IProcess | null
     curForm: IForm | null
     handleFormChange: (formId: string) => void
+    isFormPersisted: boolean
 }
 function StepperComponent(props: StepperElementProps) {
     
@@ -168,6 +182,7 @@ function StepperComponent(props: StepperElementProps) {
                             key={element.form_id}
                             element={element}
                             handleFormChange={props.handleFormChange}
+                            isFormPersisted={props.isFormPersisted}
                         />
                     // </Step>
                 ))}
@@ -177,20 +192,24 @@ function StepperComponent(props: StepperElementProps) {
 }
 
 
+
+
+//
+
 interface StepElementProps {
     element: IForm
     handleFormChange: (formId: string) => void
-
+    isFormPersisted: boolean
 }
 function StepElements(props: StepElementProps) {
     const { element, handleFormChange } = props
-    const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
+    
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
 
     React.useEffect(() => {
         if (curForm && curForm.form_id === element.form_id) {
-            if (isFormPersisted) {
+            if (props.isFormPersisted) {
                 setStepIcon(<CheckCircle color='success'/>)
             } else {
                 setStepIcon(<ErrorOutline color='primary'/>)
@@ -199,7 +218,7 @@ function StepElements(props: StepElementProps) {
             setStepIcon(<Circle color='action'/>)
         }
 
-    }, [isFormPersisted, curForm])
+    }, [props.isFormPersisted, curForm])
 
     
     
