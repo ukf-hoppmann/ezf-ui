@@ -15,7 +15,7 @@ export interface IConfirmationModalInfo extends IAlertInfo {
   confirmationButton?: boolean; // Indicates if a confirmation button is needed
   confirmationButtonText?: string; // Text for the confirmation button
   cancelButtonText?: string; // Text for the cancel button
-
+  // responseFn?: (value: boolean) => void; // Optional callback for confirmation response
 }
 
 

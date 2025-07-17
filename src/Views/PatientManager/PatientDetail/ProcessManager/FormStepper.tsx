@@ -77,6 +77,7 @@ import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 import postLog from '../../../../General/Logging/logger';
 import { IAlert, IConfirmationModalInfo } from '../../../../Redux/Entities/ErrorEntities';
 import { setConfirmationMessage } from '../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice';
+import { showConfirmationModal } from '../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -97,7 +98,7 @@ export default function FormStepper() {
     }, [curProcess])
 
 
-    const handleFormChange = (newFormId: string) => {
+    const handleFormChange = async (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
 
         console.log(isFormPersisted);
@@ -105,20 +106,29 @@ export default function FormStepper() {
         if (!isFormPersisted) {
             // if form is persisted, do not fetch new form
             const confirmationObject: IConfirmationModalInfo = {
-                alertType: "error",
+                alertType: 'info',
                 userMessage: "You have unsaved changes. Do you want to continue?",
-                detailedMessage: "If you continue, your unsaved changes will be lost.",
+                // detailedMessage: "If you continue, your unsaved changes will be lost.",
             }
-            const d = dispatch(setConfirmationMessage({ confirmationObject }))
-            console.log(d);
+
+            const result = await dispatch(showConfirmationModal(confirmationObject))
+            console.log(result);
+            if (result) {
+                if (isNewProcess && curProcess){
+                    fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
+                } else if (curProcess?.process_value_id) {
+                    fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
+                }
+            }
             
+        } else {
+            if (isNewProcess && curProcess){
+                fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
+            } else if (curProcess?.process_value_id) {
+                fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
+            }
         }
 
-        if (isNewProcess && curProcess){
-            fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
-        } else if (curProcess?.process_value_id) {
-            fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
-        }
     }
 
 
