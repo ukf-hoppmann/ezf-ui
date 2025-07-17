@@ -13,7 +13,10 @@ export function AlertModal() {
 
 
     return (
-        <Dialog open={isOpen} onClose={() => dispatch(closeAlert())}>
+        <Dialog 
+            open={isOpen} 
+            onClose={() => dispatch(closeAlert())}
+        >
             <Alert severity={alertObject?.alertType} variant='outlined' >
                     <AlertTitle>{alertObject?.alertType?.toUpperCase()}</AlertTitle>
                     {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}
