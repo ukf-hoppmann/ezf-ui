@@ -1,7 +1,7 @@
 import { ArrowDownwardOutlined } from "@mui/icons-material"
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Dialog } from "@mui/material"
-import { closeAlert } from "../../../Redux/LoggingAndUserinteractions/UserAlertSlice"
-import { useAppDispatch, useAppSelector } from "../../../Redux/ReduxStore"
+import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore"
+import { closeAlert } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 
 
 

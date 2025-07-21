@@ -8,7 +8,7 @@
  */
 
 
-import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import { Action, combineReducers, configureStore, ThunkAction } from '@reduxjs/toolkit';
 
 import themeSlice from './Styling/ThemeSlice';
 import patientManagerSlice from './PatientManager/PatientManagerSlice'
@@ -16,7 +16,8 @@ import patientManagerSlice from './PatientManager/PatientManagerSlice'
 import authSlice from './Auth/AuthSlice';
 import { authApi } from './Auth/AuthApi';
 
-import userAlertSlice from './LoggingAndUserinteractions/UserAlertSlice'
+import userAlertSlice from './LoggingAndUserinteractions/UserAlertModalSlice'
+import confirmationModalSlice from './LoggingAndUserinteractions/UserConfirmationModalSlice'
 
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
 import { baseMolgenApi } from './BaseApis';
@@ -30,6 +31,7 @@ const rootReducer = combineReducers({
     theme: themeSlice,
     auth: authSlice,
     warnAndErrorMessage: userAlertSlice,
+    confirmationMessage: confirmationModalSlice,
     
     // other reducers
     [baseMolgenApi.reducerPath]: baseMolgenApi.reducer,
@@ -58,6 +60,7 @@ export default store;
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 export type AppStore = typeof store;
+export type AppThunk<ReturnType = void> = ThunkAction<ReturnType, RootState, unknown, Action<string>>;
 
 
 
@@ -65,3 +68,7 @@ export type AppStore = typeof store;
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
 export const useAppSelector = useSelector.withTypes<RootState>()
 export const useAppStore = useStore.withTypes<AppStore>()
+export const useAppThunk = () => {
+    const dispatch = useAppDispatch();
+    return (thunk: AppThunk) => dispatch(thunk);
+}

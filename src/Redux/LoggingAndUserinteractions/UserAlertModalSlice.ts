@@ -12,8 +12,8 @@ const initialState: IAlertState<IAlertInfo> = {
 }
 
 
-const UserAlertSlice = createSlice({
-    name: 'userAlertSlice',
+const UserAlertModalSlice = createSlice({
+    name: 'userAlertModalSlice',
     initialState,
     reducers: {
 
@@ -34,6 +34,6 @@ const UserAlertSlice = createSlice({
 export const {
     setAlertMessage,
     closeAlert,
-} = UserAlertSlice.actions
+} = UserAlertModalSlice.actions
 
-export default UserAlertSlice.reducer
+export default UserAlertModalSlice.reducer

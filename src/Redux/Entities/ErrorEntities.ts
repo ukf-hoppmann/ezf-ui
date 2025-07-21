@@ -8,6 +8,18 @@ export interface IAlertInfo {
   detailedMessage?: string;
 }
 
+
+export interface IConfirmationModalInfo extends IAlertInfo {
+
+  // Optional properties for more detailed information
+  confirmationButton?: boolean; // Indicates if a confirmation button is needed
+  confirmationButtonText?: string; // Text for the confirmation button
+  cancelButtonText?: string; // Text for the cancel button
+  // responseFn?: (value: boolean) => void; // Optional callback for confirmation response
+}
+
+
+
 export interface IError extends IAlertInfo {
   // Additional properties can be added here if needed
   status?: number; // HTTP status code or other relevant status

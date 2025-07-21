@@ -40,7 +40,6 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
             path: routeInformations.singlePatient.path,
             element: (
               <RequireAuth child={routeInformations.singlePatient.class}/>
-              // <RequireAuth><routeInformations.singlePatient.class/></RequireAuth>
             ),
           },
 
