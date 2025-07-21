@@ -4,13 +4,13 @@ import { IConfirmationModalInfo } from '../../Redux/Entities/ErrorEntities';
 
 
 /**
- * Thunk to show a confirmation modal with the provided confirmation object.
+ * This thunk is used to return the button event from the confirmation modal.
  * This function dispatches the setConfirmationMessage action with the confirmation object.
  * 
  * @param confirmationObject - The object containing the details for the confirmation modal.
  * @returns A thunk that dispatches the setConfirmationMessage action.
  */
-export const showConfirmationModal = (
+export const confirmationModalThunk = (
   confirmationObject: IConfirmationModalInfo
 ): AppThunk<Promise<boolean>> => (dispatch) => {
   return new Promise((resolve) => {

@@ -76,8 +76,7 @@ import { slotPropsChoices, sxBuilder } from '../../../../Redux/Styling/SlotProps
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
 import postLog from '../../../../General/Logging/logger';
 import { IAlert, IConfirmationModalInfo } from '../../../../Redux/Entities/ErrorEntities';
-import { setConfirmationMessage } from '../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice';
-import { showConfirmationModal } from '../../../../Redux/LoggingAndUserinteractions/ModalThunk';
+import { confirmationModalThunk } from '../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -111,7 +110,7 @@ export default function FormStepper() {
                 // detailedMessage: "If you continue, your unsaved changes will be lost.",
             }
 
-            const result = await dispatch(showConfirmationModal(confirmationObject))
+            const result = await dispatch(confirmationModalThunk (confirmationObject))
             console.log(result);
             if (result) {
                 if (isNewProcess && curProcess){

@@ -1,6 +1,7 @@
-import { Alert, AlertTitle, Box, Button, Dialog, DialogActions } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
 import { closeConfirmation, respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
+import { IConfirmationModalInfo } from "../../../../Redux/Entities/ErrorEntities";
 
 /**
  * ConfirmationModal is a reusable modal dialog component that displays a confirmation message to the user.
@@ -34,17 +35,35 @@ export default function ConfirmationModal() {
             <Alert severity={confirmationObject?.alertType || "info"} variant='outlined'>
                 <Box marginY={2} />
                 <AlertTitle>{confirmationObject?.alertType || "Confirmation Required"}</AlertTitle>
-                {confirmationObject?.userMessage || "Are you sure you want to proceed?"}                
+
+                {confirmationObject.userMessage || "Are you sure you want to proceed?"}
+                {confirmationObject.detailedMessage ??  prepareDetailAccordion(confirmationObject)}
 
                 <DialogActions>
                     <Button onClick={() => dispatch(respondToConfirmation(false))}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
                     <Button onClick={() => dispatch(respondToConfirmation(true))}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
                 </DialogActions>
 
-                {/* Confirmation content goes here */}
             </Alert>
         </Dialog>
     )
 }
 
 
+
+
+function prepareDetailAccordion(confirmationObject: IConfirmationModalInfo) {
+    if (confirmationObject.detailedMessage) {
+        return (
+            <Accordion>
+                <AccordionSummary>
+                    Click for more details
+                </AccordionSummary>
+                <AccordionDetails>
+                    {confirmationObject.detailedMessage}
+                </AccordionDetails>
+            </Accordion>
+        );
+    }
+    return null;
+}
