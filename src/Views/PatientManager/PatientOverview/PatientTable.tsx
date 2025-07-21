@@ -25,10 +25,11 @@ import {
   ColDef,
   ModuleRegistry,
   IDatasource,
-  IGetRowsParams
+  IGetRowsParams,
+  GridReadyEvent
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import postLog from '../../../General/Logging/logger';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
@@ -93,11 +94,40 @@ export default function PatientTable(props: IPatientTableProps) {
       }
       else{ 
         console.log("Fails")
+        
       }
     }
     );
   }
 }
+  const onGridReady = useCallback((params: GridReadyEvent) => {
+    fetchPatientList().unwrap().then((response) => {
+        const dataSource: IDatasource = {
+          rowCount: undefined,
+          getRows: (params) => {
+            console.log(
+              "asking for " + params.startRow + " to " + params.endRow,
+            );
+            console.log(params)
+            console.log(params)
+            // At this point in your code, you would call the server.
+            // To make the demo look real, wait for 500ms before returning
+            setTimeout(function () {
+              // take a slice of the total rows
+              const rowsThisPage = response.slice(params.startRow, params.endRow);
+              // if on or after the last page, work out the last row.
+              let lastRow = -1;
+              if (response.length <= params.endRow) {
+                lastRow = response.length;
+              }
+              // call the success callback
+              params.successCallback(rowsThisPage, lastRow);
+            }, 500);
+          },
+        };
+        params.api.setGridOption("datasource", dataSource);
+ });
+  }, []);
 
 
   // useEffect(() => {
@@ -161,8 +191,8 @@ export default function PatientTable(props: IPatientTableProps) {
           embedFullWidthRows={true}
           columnDefs={colDefs}
           theme={getAgGridTheme()}
-          // pagination={true}
-          datasource={dataSource}
+          pagination={true}
+          onGridReady={onGridReady}
           onRowClicked={(value) => {
             setNextPatient(value.data);
             props.setView(null)
