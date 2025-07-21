@@ -18,11 +18,11 @@
  * @returns The primary layout structure of the application.
  */
 
-import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
+import { Box, CssBaseline, Modal, Stack, ThemeProvider } from '@mui/material';
 import { Outlet } from 'react-router';
 import { theme } from '../../../Redux/Styling/Theme';
 import NavigationBar from '../Navigation/NavigationBar';
-import { AlertModal } from './AlertModal';
+import ModalBaseView from './Modals/ModalBaseView';
 
 export default function RootLayout() {
 
@@ -42,7 +42,8 @@ export default function RootLayout() {
 
       </Stack>
 
-      <AlertModal />
+      {/* ModalBaseView is used to render modals like alerts and confirmations */}
+      <ModalBaseView />
     </ThemeProvider>
   );
 }
