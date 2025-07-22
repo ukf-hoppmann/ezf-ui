@@ -1,7 +1,8 @@
-import { Button, Stack } from "@mui/material";
+import { Button, Grid2, Stack } from "@mui/material";
 import { createNewForm, createNewProcess, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { useEffect } from "react";
-import TemplateLoader from "./ElementChooser/TemplateLoader";
+import TemplateLoader from "./TemplateLoader";
+import AddForm from "./ElementChooser/AddForm";
 
 
 interface ElementChooserProps {
@@ -23,16 +24,50 @@ export default function ElementChooser(props: ElementChooserProps) {
 
     return (
 
-        <Stack spacing={2}>
-            <TemplateLoader setProcessTemplate={setProcessTemplate}/>
-            <ResetButton setProcessTemplate={setProcessTemplate} />
-            <AddForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            <StringField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            <DateField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            <NumberField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            <BooleanField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            <SelectField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-        </Stack>
+        <Grid2 container spacing={1}>
+            <Grid2 size={6}>
+                <TemplateLoader setProcessTemplate={setProcessTemplate}/>
+            </Grid2>
+            <Grid2 size={6}>
+                <ResetButton setProcessTemplate={setProcessTemplate} />
+            </Grid2>
+
+            <Grid2 size={6}>
+                <AddForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
+            </Grid2>
+            <Grid2 size={6}>
+            </Grid2>
+
+            <Grid2 size={6}>
+                <StringField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
+            </Grid2>
+            <Grid2 size={6}>
+            </Grid2>
+
+            <Grid2 size={6}>
+                <DateField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
+            </Grid2>
+            <Grid2 size={6}>
+            </Grid2>
+
+            <Grid2 size={6}>
+                <NumberField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
+            </Grid2>
+            <Grid2 size={6}>
+            </Grid2>
+
+            <Grid2 size={6}>
+                <BooleanField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
+            </Grid2>
+            <Grid2 size={6}>
+            </Grid2>
+
+            <Grid2 size={6}>
+                <SelectField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
+            </Grid2>
+            <Grid2 size={6}>
+            </Grid2>
+        </Grid2>
 
     );
 }
@@ -54,7 +89,11 @@ function ResetButton(props: ResetButtonProps) {
     };
 
     return (
-        <Button variant="outlined" onClick={handleReset}>
+        <Button 
+            variant="outlined" 
+            onClick={handleReset}
+            fullWidth
+        >
             Reset Process
         </Button>
     );
@@ -64,51 +103,18 @@ function ResetButton(props: ResetButtonProps) {
 
 
 
-interface AddFormProps {
-    setProcessTemplate: (template: IProcess) => void;
-    curProcess: IProcess;
-}
 
-function AddForm(props: AddFormProps) {
-    const { curProcess, setProcessTemplate } = props;
-
-    const handleButtonClick = () => {
-        let newFormTemplate = createNewForm();
-        let curProcessCopy = { ...curProcess };
-        newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
-        console.log("Adding new form to process:", newFormTemplate);
-
-        curProcessCopy.forms?.push(newFormTemplate);
-        console.log("New form added to process:", curProcessCopy);
-        setProcessTemplate(curProcessCopy);
-
-    };
-
-    return (
-            <Button 
-                variant="outlined"
-                onClick={handleButtonClick}
-            >Add Form</Button>
-    );
-}
-
-
-interface IFormFieldProps { 
-    setProcessTemplate: (template: IProcess) => void; 
-    curProcess: IProcess;
-
-
-}
 
 function StringField(props: IFormFieldProps) {
     const { setProcessTemplate, curProcess } = props;
 
 
-
-
     return (
         <>
-            <Button variant="outlined">Add String Field</Button>
+            <Button
+                variant="outlined"
+                fullWidth
+            >Add String Field</Button>
         </>
     );
 }
@@ -118,7 +124,10 @@ function DateField(props: IFormFieldProps) {
 
     return (
         <>
-            <Button variant="outlined">Add Date Field</Button>
+            <Button
+                variant="outlined"
+                fullWidth
+            >Add Date Field</Button>
         </>
     );
 }
@@ -128,7 +137,10 @@ function NumberField(props: IFormFieldProps) {
 
     return (
         <>
-            <Button variant="outlined">Add Number Field</Button>
+            <Button
+                variant="outlined"
+                fullWidth
+            >Add Number Field</Button>
         </>
     );
 }
@@ -137,7 +149,10 @@ function BooleanField(props: IFormFieldProps) {
 
     return (
         <>
-            <Button variant="outlined">Add Boolean Field</Button>
+            <Button
+                variant="outlined"
+                fullWidth
+            >Add Boolean Field</Button>
         </>
     );
 }
@@ -146,7 +161,10 @@ function SelectField(props: IFormFieldProps) {
 
     return (
         <>
-            <Button variant="outlined">Add Select Field</Button>
+            <Button
+                variant="outlined"
+                fullWidth
+            >Add Select Field</Button>
         </>
     );
 }

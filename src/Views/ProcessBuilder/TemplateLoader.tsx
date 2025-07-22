@@ -1,7 +1,8 @@
-import { Box, Button, Popover, Stack } from "@mui/material";
-import { useEffect, useState } from "react";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery } from "../../../Redux/PatientManager/PatientManagerApi";
+import { Button } from "@mui/material";
+import { useState } from "react";
+import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery } from "../../Redux/PatientManager/PatientManagerApi";
+import TemplateChooserPopover from "../PatientManager/PatientDetail/ProcessManager/ProcessTemplateChooser";
 
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void
@@ -9,91 +10,37 @@ interface ITemplateLoaderProps {
 
 export default function TemplateLoader(props: ITemplateLoaderProps) {
     const {setProcessTemplate} = props
-
-
-    // const [ fetchTemplateList ] = useLazyGetTemplateProcessListQuery();
     const { data: templateList } = useGetTemplateProcessListQuery();
+    const [ fetchProcess ] = useLazyGetProcessByIdQuery();
+    const [ fetchForm ] = useLazyGetFormByIdQuery();
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+
+    const chooseTemplateButtonClick= async (process: IProcess) => {
+        const fullTemplate = await buildFullProcess({process, fetchForm, fetchProcess})
+        setProcessTemplate(fullTemplate)
+    }
 
     return (
         <>
             <Button
                 variant="contained"
+                fullWidth
                 onClick={(event) => {
                     setAnchorEl(event.currentTarget);
-                    // fetchTemplateList();
                 }}
             > Choose template </Button>
 
             {/* Popover for template selection */}
-            <TemplatePopover
+            <TemplateChooserPopover
                 templateList={templateList}
                 setAnchorEl={setAnchorEl}
                 anchorEl={anchorEl}
-                setProcessTemplate={setProcessTemplate}
+                onProcessSelection={chooseTemplateButtonClick}
             />
         </>
     );
 }
 
-
-
-
-interface TemplatePopoverProps {
-  templateList: IProcess[] | undefined
-  setAnchorEl: (event: HTMLButtonElement | null) => void;
-  anchorEl: HTMLButtonElement | null;
-  setProcessTemplate: (curProcess: IProcess) => void
-}
-
-function TemplatePopover(props: TemplatePopoverProps) {
-    const [ fetchProcess ] = useLazyGetProcessByIdQuery();
-    const [ fetchForm ] = useLazyGetFormByIdQuery();
-
-  // these hooks are needed in order to make a smooth size. Without the stack will shrink to it's default size before it will stop beein rendered
-  const [width, setWidth] = useState(props.anchorEl?.clientWidth)
-  useEffect(() => {
-    if (props.anchorEl)
-      setWidth(props.anchorEl.clientWidth)
-  }, [props.anchorEl])
-
-
-  const chooseTemplateButtonClick = async (curProcess: IProcess) => {
-      const fullProcess = await buildFullProcess({fetchForm, fetchProcess, process: curProcess})
-      props.setProcessTemplate(fullProcess)
-      props.setAnchorEl(null)
-    }
-  
-
-  return (
-    <Popover
-    open={Boolean(props.anchorEl)}
-    onClose={() => props.setAnchorEl(null)}
-    anchorEl={props.anchorEl}
-    anchorOrigin={{
-        vertical: 'bottom',
-        horizontal: 'left',
-    }}
-    >
-      <Stack spacing={2} width={width}>
-      {(props.templateList ?? []).map((element: IProcess) => {
-        return(
-          <Button
-            key={element.process_id}
-            size='small'
-            variant='text'
-            fullWidth
-            onClick={() => chooseTemplateButtonClick(element)}
-          >
-            {element.process_name}
-          </Button>
-        )
-      })}
-      </Stack>
-    </Popover>
-  )
-
-}
 
 
 /* * Function to build a full process object by fetching the process and its forms.
