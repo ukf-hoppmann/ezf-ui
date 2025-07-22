@@ -1,34 +1,36 @@
-import { Grid2 } from "@mui/material"
-import ProcessBuilderHeader from "./ProcessBuilderHeader"
-import ElementChooser from "./ElementChooser";
-import ProcessPreview from "./ProcessPreview";
+import { Grid2 } from "@mui/material";
 import { useState } from "react";
-import { IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createNewForm, createNewProcess, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import ElementChooser from "./ElementChooser";
+import ProcessBuilderHeader from "./ProcessBuilderHeader";
+import ProcessPreview from "./ProcessPreview";
+
 
 
 
 export default function ProcessBuilderMainView() {
 
 
-    const [processTemplate, setProcessTemplate] = useState({} as IProcess);
+    const [processTemplate, setProcessTemplate] = useState<IProcess>(createNewProcess()); // Initialize with a new process template
+    const [curForm, setCurForm] = useState(processTemplate.forms?.[0] || createNewForm());
 
     return (
 
         <Grid2 container spacing={2}>
 
             <Grid2 size={12}>
-                <ProcessBuilderHeader setProcessTemplate={setProcessTemplate} />
+                {/* <ProcessBuilderHeader setProcessTemplate={setProcessTemplate} /> */}
             </Grid2>
 
+            <Grid2 size={4} border={'1px red solid'}>
+                <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} />
+            </Grid2>
 
-            <Grid2 size={8}>
+            <Grid2 size={8} border={'1px white solid'}>
                 <ProcessPreview processTemplate={processTemplate} />
             </Grid2>
 
 
-            <Grid2 size={4}>
-                <ElementChooser setProcessTemplate={setProcessTemplate} />
-            </Grid2>
 
 
         </Grid2>

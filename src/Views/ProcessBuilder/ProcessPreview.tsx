@@ -1,4 +1,7 @@
-import { IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { Box, Stack } from "@mui/material";
+import { useState } from "react";
+import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { FormFields, StepperComponent } from "../PatientManager/PatientDetail/ProcessManager/FormStepper";
 
 
 interface IProcessPreviewProps {
@@ -9,10 +12,61 @@ interface IProcessPreviewProps {
     const { processTemplate } = props;
 
     return (
+        <Box>
+            {/* <h1>Process Preview</h1> */}
+            {/* <pre>{JSON.stringify(processTemplate, null, 2)}</pre> */}
+            <FormPreviewer processTemplate={processTemplate} />
+        </Box>
+    );
+}
+
+
+
+
+
+
+
+
+
+
+
+
+interface FormPreviewerProps {
+    processTemplate: IProcess;
+}
+
+function FormPreviewer(props: FormPreviewerProps) {
+    const { processTemplate } = props;
+
+    const [curForm, setCurForm] = useState<IForm> (processTemplate.forms?.[0] || {} as IForm);
+
+    function handleFormChange(formId: string) {
+        console.log(formId);
         
-        <div>
-            <h2>Process Preview</h2>
-            <pre>{JSON.stringify(processTemplate, null, 2)}</pre>
-        </div>
+        const newForm = processTemplate.forms?.find(form => form.form_id === formId);
+        setCurForm(newForm || {} as IForm);
+    }
+
+
+    return (
+        <Stack spacing={2}>
+            <StepperComponent
+                curForm={curForm}
+                curProcess={processTemplate}
+                handleFormChange={handleFormChange}
+                isFormPersisted={true} // Assuming the form is always persisted in this context
+            />
+
+            <FormFields curForm={curForm} />
+
+            {/* <StepperButtons
+                isNewProcess={isNewProcess}
+                handleFormChange={handleFormChange}
+                curPatient={curPatient}
+                curProcess={curProcess}
+                curForm={curForm}
+            /> */}
+
+        </Stack>
     );
 }

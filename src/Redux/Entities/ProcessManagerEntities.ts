@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from "uuid";
+
 export interface IPatient {
     piz: string;
     processes: IProcess[];
@@ -13,6 +15,25 @@ export interface IProcess {
     forms?: IForm[];
 }
 
+// Helper function to get current date as Date type with only yyyy/mm/dd (time set to 00:00:00)
+function getCurrentDateOnly(): Date {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+export function createNewProcess(): IProcess {
+    return {
+        process_id: uuidv4(),
+        process_name: 'New Process',
+        process_value_id: undefined,
+        current_step: 0,
+        changed_at: getCurrentDateOnly(),
+        created_at: getCurrentDateOnly(),
+        forms: [] as IForm[],
+    };
+}
+
+
 export interface IForm {
     form_id: string;
     form_name: string;
@@ -21,12 +42,24 @@ export interface IForm {
     form_fields?: IFormField[];
 }
 
+export function createNewForm(): IForm {
+    return {
+        form_id: uuidv4(),
+        form_name: 'New Form',
+        form_label: 'New Form',
+        form_position: -1, // Assuming -1 means no specific position yet
+        form_fields: [] as IFormField[],
+    };
+}
+
+export type IFieldTypes = 'str' | 'integer' | 'float' | 'date' | 'datetime' | 'enum' | 'bool' | 'fieldList';
+
 export interface IFormField {
     // main definition
     field_id: string;
     field_name: string;
     field_label: string;
-    field_type: string;
+    field_type: IFieldTypes;
     field_value: string | number | boolean | Date | IFormField[] | null;
 
     // additional optional values
@@ -38,5 +71,16 @@ export interface IFormField {
     restriction_dateField_min_date?: String
     field_list_values?: IFormField[];
     add_new_field_button?: string;
-    
+}
+
+function createNewField(type: IFieldTypes): IFormField {
+    return {
+        field_id: uuidv4(),
+        field_name: 'New Field',
+        field_label: 'New Field',
+        field_type: type,
+        field_value: null,
+        field_mandatory: false,
+        field_order: -1, // Assuming -1 means no specific order yet
+    };
 }

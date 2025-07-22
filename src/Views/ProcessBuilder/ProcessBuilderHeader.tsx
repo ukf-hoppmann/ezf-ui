@@ -1,8 +1,7 @@
 import { Box, Button, Popover, Stack } from "@mui/material";
 import { useEffect, useState } from "react";
-import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from "../../Redux/PatientManager/PatientManagerApi";
-import { sxBuilder, sxChoices } from "../../Redux/Styling/SlotProps";
 
 
 interface ProcessBuilderHeaderProps {    
@@ -12,39 +11,39 @@ interface ProcessBuilderHeaderProps {
 export default function ProcessBuilderHeader(props: ProcessBuilderHeaderProps) {
         const { setProcessTemplate } = props;
         const [ fetchTemplateList, { data: fetchedTemplateList } ] = useLazyGetTemplateProcessListQuery();
-        const [ fetchProcess] = useLazyGetProcessByIdQuery();
-        const [ fetchForm] = useLazyGetFormByIdQuery();
+        const [ fetchProcess ] = useLazyGetProcessByIdQuery();
+        const [ fetchForm ] = useLazyGetFormByIdQuery();
         const [templateList, setTemplateList] = useState<IProcess[]>([])
         const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-        const [chosenProcess, setChosenProcess] = useState<IProcess>({} as IProcess);
+        const [chosenProcess, setChosenProcess] = useState<IProcess>(createNewProcess());
 
         useEffect(() => {
+            console.log("Chosen process updated:", chosenProcess);
+            
             if (chosenProcess.process_id) {
                 buildFullProcess({ process: chosenProcess, fetchProcess, fetchForm }).then((fullProcess) => {
                     setProcessTemplate(fullProcess);
                 });
             } else {
-                setProcessTemplate({} as IProcess);
+                setProcessTemplate(createNewProcess());
             }
         }, [chosenProcess]);
 
-        useEffect(() => {
-            if (fetchedTemplateList != null && fetchedTemplateList.length > 0) {
-                const tmpList = [
-                    newProcess,
-                    ...fetchedTemplateList
-                ];
-                setTemplateList(tmpList);
-            }
-        }, [fetchedTemplateList])
+        // useEffect(() => {
+        //     if (fetchedTemplateList != null && fetchedTemplateList.length > 0) {
+        //         const tmpList = [
+        //             newProcess,
+        //             ...fetchedTemplateList
+        //         ];
+        //         setTemplateList(tmpList);
+        //     }
+        // }, [fetchedTemplateList])
 
         
 
 
     return (
-        <Box
-            sx={sxBuilder([sxChoices.addBorder()])}
-        >
+        <Box>
             <Button
                 variant="contained"
                 onClick={(event) => {
