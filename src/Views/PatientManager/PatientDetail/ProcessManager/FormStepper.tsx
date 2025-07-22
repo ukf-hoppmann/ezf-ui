@@ -100,8 +100,6 @@ export default function FormStepper() {
     const handleFormChange = async (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
 
-        console.log(isFormPersisted);
-        
         if (!isFormPersisted) {
             // if form is persisted, do not fetch new form
             const confirmationObject: IConfirmationModalInfo = {

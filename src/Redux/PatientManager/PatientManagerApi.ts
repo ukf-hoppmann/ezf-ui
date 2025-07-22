@@ -44,19 +44,19 @@ export const patientManagerApi = baseMolgenApi
         }),
 
 
-        getTemplateProcess: builder.query<IProcess, string> ({
-            query: (processId) => ({
-                url: ApiUrls.getTemplateProcess + "/" + processId,
-            }),
-            providesTags: ['Process', 'CleanCache'],
-        }),
+        // getTemplateProcess: builder.query<IProcess, string> ({
+        //     query: (processId) => ({
+        //         url: ApiUrls.getTemplateProcess + "/" + processId,
+        //     }),
+        //     providesTags: ['Process', 'CleanCache'],
+        // }),
 
-        getTemplateForm: builder.query<IForm, {processId: string, formId: string}> ({
-            query: (args) => ({
-                url: ApiUrls.getTemplateForm + "/" + args.processId + "/" + args.formId,
-            }),
-            providesTags: ['Form', 'CleanCache'],
-        }),
+        // getTemplateForm: builder.query<IForm, {processId: string, formId: string}> ({
+        //     query: (args) => ({
+        //         url: ApiUrls.getTemplateForm + "/" + args.processId + "/" + args.formId,
+        //     }),
+        //     providesTags: ['Form', 'CleanCache'],
+        // }),
 
 
 
@@ -143,16 +143,14 @@ export const {
     //// process manager
     // template based
     useLazyGetTemplateProcessListQuery,
-    useGetTemplateProcessQuery,
-    useLazyGetTemplateProcessQuery,
-    useLazyGetTemplateFormQuery,
+    // useGetTemplateProcessQuery,
+    useLazyGetProcessByIdQuery,
+    useLazyGetFormByIdQuery,
 
     // // patient based
     useGetProcessListByPatientIdQuery,
 
     //combined
-    useLazyGetProcessByIdQuery,
-    useLazyGetFormByIdQuery,
 
     // persisting data
     usePostProcessFormValuesMutation,

@@ -10,7 +10,7 @@ import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
-import FormularBuilderMainView from '../../FormularBuilder/FormularBuilderMainView';
+import FormularBuilderMainView from '../../ProcessBuilder/ProcessBuilderMainView';
 
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
@@ -44,11 +44,11 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
             ),
           },
 
-          // Formular builder
+          // Process builder
           {
-            path: "FormularBuilder",
+            path: routeInformations.processBuilder.path,
             element: (
-              <RequireAuth child={routeInformations.formularBuilder.class}/>
+              <RequireAuth child={routeInformations.processBuilder.class}/>
             ),
           },
 
@@ -100,7 +100,7 @@ export function getRouteList() {
 export const routeInformations = {
   patientTable: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
   singlePatient: {name: "Patient Detail", path: "PatientDetail", class: PatientManagerRootLayout, isNavLink: true},
-  formularBuilder: {name: "Builder", path: "FormularBuilder", class: FormularBuilderMainView, isNavLink: true},
+  processBuilder: {name: "Builder", path: "ProcessBuilder", class: FormularBuilderMainView, isNavLink: true},
 
 
   // login based routes
