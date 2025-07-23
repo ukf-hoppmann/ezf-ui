@@ -73,7 +73,7 @@ export interface IFormField {
     add_new_field_button?: string;
 }
 
-function createNewField(type: IFieldTypes): IFormField {
+export function createNewField(type: IFieldTypes): IFormField {
     return {
         field_id: uuidv4(),
         field_name: 'New Field',

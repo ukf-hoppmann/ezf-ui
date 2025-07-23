@@ -1,9 +1,13 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { Button, Grid2, TextField } from "@mui/material";
-import { createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createNewField, createNewProcess, IFieldTypes, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { AddForm, RemoveForm } from "./ElementChooser/FormElements";
 import TemplateLoader from "./TemplateLoader";
+import { data } from "react-router";
+import { useMemo } from "react";
+import { create } from "@mui/material/styles/createTransitions";
+import { initProcess } from "./ProcessBuilderMainView";
 
 
 interface ElementChooserProps {
@@ -88,7 +92,7 @@ function ResetButton(props: ResetButtonProps) {
     const { setProcessTemplate } = props;
 
     const handleReset = () => {
-        const newProcessTemplate = createNewProcess(); // Create a new process template
+        const newProcessTemplate = initProcess(); // Create a new process template
         setProcessTemplate(newProcessTemplate);
     };
 
@@ -106,16 +110,18 @@ function ResetButton(props: ResetButtonProps) {
 
 
 
-function StringField(props: IFormFieldProps) {
-    const { setProcessTemplate, curProcess } = props;
+function StringField() {
+    // Use useMemo to only create the field once per mount
+    // const fieldData: IFormField = useMemo(() => createNewField('str'), []);
+
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: 'string-field',
+        id: "string-field",
+        data: createNewField('str'),
     })
 
     const style = {
         transform: CSS.Translate.toString(transform),
     };
-
 
 
     return (
