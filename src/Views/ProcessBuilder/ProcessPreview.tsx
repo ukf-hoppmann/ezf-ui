@@ -2,6 +2,7 @@ import { Box, Stack } from "@mui/material";
 import { useState } from "react";
 import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { FormFields, StepperComponent } from "../PatientManager/PatientDetail/ProcessManager/FormStepper";
+import { useDroppable } from "@dnd-kit/core";
 
 
 interface IProcessPreviewProps {
@@ -39,6 +40,9 @@ function FormPreviewer(props: FormPreviewerProps) {
     const { processTemplate } = props;
 
     const [curForm, setCurForm] = useState<IForm> (processTemplate.forms?.[0] || {} as IForm);
+    const {setNodeRef} = useDroppable({
+        id: 'preview-droppable',
+    })
 
     function handleFormChange(formId: string) {
         console.log(formId);
@@ -49,24 +53,27 @@ function FormPreviewer(props: FormPreviewerProps) {
 
 
     return (
-        <Stack spacing={2}>
-            <StepperComponent
-                curForm={curForm}
-                curProcess={processTemplate}
-                handleFormChange={handleFormChange}
-                isFormPersisted={true} // Assuming the form is always persisted in this context
-            />
+        <div ref={setNodeRef}>
+            <Stack spacing={2}>
+                <h2>Process Preview</h2>
+                <StepperComponent
+                    curForm={curForm}
+                    curProcess={processTemplate}
+                    handleFormChange={handleFormChange}
+                    isFormPersisted={true} // Assuming the form is always persisted in this context
+                />
 
-            <FormFields curForm={curForm} />
+                <FormFields curForm={curForm} />
 
-            {/* <StepperButtons
-                isNewProcess={isNewProcess}
-                handleFormChange={handleFormChange}
-                curPatient={curPatient}
-                curProcess={curProcess}
-                curForm={curForm}
-            /> */}
+                {/* <StepperButtons
+                    isNewProcess={isNewProcess}
+                    handleFormChange={handleFormChange}
+                    curPatient={curPatient}
+                    curProcess={curProcess}
+                    curForm={curForm}
+                /> */}
 
-        </Stack>
+            </Stack>
+        </div>
     );
 }
