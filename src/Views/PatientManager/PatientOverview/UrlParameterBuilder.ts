@@ -1,0 +1,75 @@
+import {
+  AllCommunityModule,
+  ColDef,
+  ModuleRegistry,
+  IDatasource,
+  IGetRowsParams,
+  GridReadyEvent,
+  SortModelItem,
+  FilterModel
+} from 'ag-grid-community';
+
+
+export function createUrlWithParas(params: IGetRowsParams) {
+
+    let filterModel = params.filterModel
+    let sortModel = params.sortModel
+    let startRow = params.startRow
+    let endRow = params.endRow
+
+    // build url string
+    let urlParameterQuery: string = "?"
+    let urlParameters: string[] = []
+
+    // name and sort type of sorted column
+    console.log("Name and sort type of sorted column");
+    console.log(sortModel);
+
+    // sortModel -> url parameters
+    let sortParameters: string = ""
+    // sortModel usually will have only 1 element since there cannot be more than 1 column sorted
+    if (sortModel.length > 0) {
+      var sortColumn0 = sortModel[0].colId
+      var sortType0 = sortModel[0].sort
+
+      if (sortColumn0) {
+        sortParameters = "sort=".concat(sortColumn0).concat("+").concat(sortType0 as string)
+        urlParameters.push(sortParameters)
+      }
+    }
+
+    // filterModel -> urlParameters
+    let columnFilters = filterModel
+    let columnName: keyof FilterModel;
+    for (columnName in columnFilters) {
+      let parameterString = columnName.concat("=")
+
+      // operator exists => more than one filter
+      if (columnFilters[columnName].operator) {
+        
+        // compose a string from the column's filter 
+        // example: contains+test+AND+contains+west
+        let conditions: any[] = columnFilters[columnName].conditions
+        let condition = conditions.flatMap(con => con.filter ? [con.type, con.filter].join("+") : [con.type])
+        let operator: string = columnFilters[columnName].operator
+
+        urlParameters.push(parameterString.concat(condition.join("+" + operator + "+")))
+      }
+      // no operator -> only one type and possibly one filter
+      else {
+        let type: string = columnFilters[columnName].type
+        let filter: string = columnFilters[columnName].filter
+        urlParameters.push(filter ? parameterString.concat(type).concat("+").concat(filter) : parameterString.concat(type))
+      }
+
+    }
+
+    let rowInfo = "start_row=" + startRow as string + "&" + "end_row=" + endRow as string
+    urlParameters.push(rowInfo)
+
+    urlParameterQuery = urlParameterQuery.concat(urlParameters.join("&"))
+
+    console.log("FINALS");
+    console.log(urlParameterQuery);
+
+  }
