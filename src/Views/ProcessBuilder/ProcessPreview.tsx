@@ -1,22 +1,23 @@
+import { useDroppable } from "@dnd-kit/core";
 import { Box, Stack } from "@mui/material";
-import { useState } from "react";
 import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { FormFields, StepperComponent } from "../PatientManager/PatientDetail/ProcessManager/FormStepper";
-import { useDroppable } from "@dnd-kit/core";
 
 
 interface IProcessPreviewProps {
     processTemplate: IProcess;
+    curForm: IForm
+    setCurForm: (form: IForm) => void;
 }
 
     export default function ProcessPreview(props: IProcessPreviewProps) {
-    const { processTemplate } = props;
+    const { processTemplate, curForm, setCurForm } = props;
 
     return (
         <Box>
             {/* <h1>Process Preview</h1> */}
             {/* <pre>{JSON.stringify(processTemplate, null, 2)}</pre> */}
-            <FormPreviewer processTemplate={processTemplate} />
+            <FormPreviewer processTemplate={processTemplate} curForm={curForm} setCurForm={setCurForm} />
         </Box>
     );
 }
@@ -34,12 +35,14 @@ interface IProcessPreviewProps {
 
 interface FormPreviewerProps {
     processTemplate: IProcess;
+    curForm: IForm;
+    setCurForm: (form: IForm) => void;
 }
 
 function FormPreviewer(props: FormPreviewerProps) {
-    const { processTemplate } = props;
+    const { processTemplate, curForm, setCurForm } = props;
 
-    const [curForm, setCurForm] = useState<IForm> (processTemplate.forms?.[0] || {} as IForm);
+    // const [curForm, setCurForm] = useState<IForm> (processTemplate.forms?.[0] || {} as IForm);
     const {setNodeRef} = useDroppable({
         id: 'preview-droppable',
     })

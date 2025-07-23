@@ -1,27 +1,28 @@
 import { useDraggable } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
 import { Button, Grid2, TextField } from "@mui/material";
-import { useEffect } from "react";
-import { createNewProcess, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import AddForm from "./ElementChooser/AddForm";
+import { createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { AddForm, RemoveForm } from "./ElementChooser/FormElements";
 import TemplateLoader from "./TemplateLoader";
 
 
 interface ElementChooserProps {
     curProcess: IProcess;
     setProcessTemplate: (template: IProcess) => void;
+    curForm: IForm;
 }
 
 
 
 export default function ElementChooser(props: ElementChooserProps) {
 
-    const { setProcessTemplate, curProcess } = props;
+    const { setProcessTemplate, curProcess, curForm } = props;
 
-    useEffect(() => {
-        // This effect runs when curProcess changes
-        console.log("Current process updated:", curProcess);
+    // useEffect(() => {
+    //     // This effect runs when curProcess changes
+    //     console.log("Current process updated:", curProcess);
         
-    }, [curProcess]);
+    // }, [curProcess]);
 
     return (
 
@@ -38,7 +39,7 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <AddForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
             </Grid2>
             <Grid2 size={6}>
-                <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess}/>
+                <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} />
             </Grid2>
 
             <Grid2 size={6}>
@@ -105,25 +106,6 @@ function ResetButton(props: ResetButtonProps) {
 
 
 
-function RemoveForm(props: IFormFieldProps) {
-    const { setProcessTemplate, curProcess } = props;
-
-
-    return (
-        <>
-            <Button
-                variant="outlined"
-                fullWidth
-            >Remove Form</Button>
-        </>
-    );
-}
-
-
-
-
-
-
 function StringField(props: IFormFieldProps) {
     const { setProcessTemplate, curProcess } = props;
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
@@ -131,7 +113,7 @@ function StringField(props: IFormFieldProps) {
     })
 
     const style = {
-        transform: CSS,
+        transform: CSS.Translate.toString(transform),
     };
 
 
@@ -140,8 +122,10 @@ function StringField(props: IFormFieldProps) {
         <>
             <TextField
                 ref={setNodeRef}
+                {...listeners}
+                {...attributes}
                 label="String field"
-                variant="outlined"
+                variant="filled"
                 fullWidth
                 disabled
                 style={style}
