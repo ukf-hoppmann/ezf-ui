@@ -1,17 +1,16 @@
 import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-// import { IPatientCore } from "../../../../../../Redux/Entities/CorePatientEntities"
 import postLog from "../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
-import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { usePostPatientDataMutation } from "../../../../Redux/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
 import { IAlert } from "../../../../Redux/Entities/ErrorEntities"
+import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 
 
 
@@ -54,7 +53,7 @@ interface IPatientCoreDataViewProps {
     setView: (view: ReactNode) => void
 }
 export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
-    const [errorEntryList, setErrorEntryList] = useState<string[]>([])
+    // const [errorEntryList, setErrorEntryList] = useState<string[]>([])
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
     const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
@@ -72,8 +71,8 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     return(
             <Stack>
                 <EntryFields 
-                    errorEntryList={errorEntryList}
-                    setErrorEntryList={setErrorEntryList}
+                    // errorEntryList={errorEntryList}
+                    // setErrorEntryList={setErrorEntryList}
                     fieldList={fieldList}
                     setFieldList={setFieldList}
                 />
@@ -85,8 +84,8 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
 
 
 interface IEntryFields {
-    errorEntryList: string[];
-    setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
+    // errorEntryList: string[];
+    // setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
     fieldList: IFormField[];
     setFieldList: React.Dispatch<React.SetStateAction<IFormField[]>>;
 }
@@ -112,8 +111,8 @@ function EntryFields(props: IEntryFields) {
                         <FlexibleTypeField
                             field={element}
                             persistField={persistField}
-                            errorEntryList={props.errorEntryList}
-                            setErrorEntryList={props.setErrorEntryList}
+                            // errorEntryList={props.errorEntryList}
+                            // setErrorEntryList={props.setErrorEntryList}
                         />
                     </Grid2>
                 )

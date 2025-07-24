@@ -375,7 +375,7 @@ interface FormFieldsProps {
 
 
 function FormFields(props: FormFieldsProps) {
-    const [errorEntryList, setErrorEntryList] = React.useState<string[]>([])
+    // const [errorEntryList, setErrorEntryList] = React.useState<string[]>([])
     const dispatch = useAppDispatch()
     const persistField = (newField: IFormField, ) => {
         dispatch(setFormField(newField))
@@ -385,7 +385,7 @@ function FormFields(props: FormFieldsProps) {
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
-                    <FlexibleTypeField field={curField} persistField={persistField} errorEntryList={errorEntryList} setErrorEntryList={setErrorEntryList}/>
+                    <FlexibleTypeField field={curField} persistField={persistField} />
                 </Grid2>
             ))}
         </Grid2>

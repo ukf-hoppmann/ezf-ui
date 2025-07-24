@@ -2,7 +2,7 @@ import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are us
 import { Grid2 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import ElementChooser from "./ElementChooser";
+import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview";
 
 
@@ -11,6 +11,9 @@ export function initProcess(): IProcess {
     // Create a new process template with an empty form
     let process = createNewProcess();
     process.forms = [createNewForm()];
+    process.forms.forEach((form, idx) => {
+        form.form_position = idx;
+    });
     return process;
 }
 
@@ -18,11 +21,11 @@ export function initProcess(): IProcess {
 export default function ProcessBuilderMainView() {
 
 
-    const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess()); // Initialize with a new process template
+    const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
 
     useEffect(() => {
-        if (processTemplate) {
+        if (processTemplate && !!!curForm) {
             setCurForm(processTemplate.forms[0]);
         }
     }, [processTemplate]);
@@ -67,7 +70,7 @@ export default function ProcessBuilderMainView() {
                 </Grid2>
 
                 <Grid2 size={8} border={'1px blue solid'}>
-                    <ProcessPreview processTemplate={processTemplate} curForm={curForm} setCurForm={changeForm} />
+                    <ProcessPreview processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} />
                 </Grid2>
 
 

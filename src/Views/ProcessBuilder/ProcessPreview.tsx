@@ -8,11 +8,11 @@ import { StepperComponent } from "../PatientManager/PatientDetail/ProcessManager
 interface IProcessPreviewProps {
     processTemplate: IProcess;
     curForm: IForm
-    setCurForm: (form: IForm) => void;
+    changeForm: (form: IForm) => void;
 }
 
     export default function ProcessPreview(props: IProcessPreviewProps) {
-    const { processTemplate, curForm, setCurForm } = props;
+    const { processTemplate, curForm, changeForm } = props;
 
     console.log("Current Form:", curForm);
 
@@ -20,7 +20,7 @@ interface IProcessPreviewProps {
         <Box>
             {/* <h1>Process Preview</h1> */}
             {/* <pre>{JSON.stringify(processTemplate, null, 2)}</pre> */}
-            <FormPreviewer processTemplate={processTemplate} curForm={curForm} setCurForm={setCurForm} />
+            <FormPreviewer processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} />
         </Box>
     );
 }
@@ -39,11 +39,11 @@ interface IProcessPreviewProps {
 interface FormPreviewerProps {
     processTemplate: IProcess;
     curForm: IForm;
-    setCurForm: (form: IForm) => void;
+    changeForm: (form: IForm) => void;
 }
 
 function FormPreviewer(props: FormPreviewerProps) {
-    const { processTemplate, curForm, setCurForm } = props;
+    const { processTemplate, curForm, changeForm } = props;
 
     // const [curForm, setCurForm] = useState<IForm> (processTemplate.forms?.[0] || {} as IForm);
     const {setNodeRef} = useDroppable({
@@ -54,7 +54,7 @@ function FormPreviewer(props: FormPreviewerProps) {
         console.log(formId);
         
         const newForm = processTemplate.forms?.find(form => form.form_id === formId);
-        setCurForm(newForm || {} as IForm);
+        changeForm(newForm || {} as IForm);
     }
 
 
@@ -69,7 +69,7 @@ function FormPreviewer(props: FormPreviewerProps) {
                         isFormPersisted={true} // Assuming the form is always persisted in this context
                     />
 
-                    <FormFields curForm={curForm} setCurForm={setCurForm} />
+                    <FormFields curForm={curForm} setCurForm={changeForm} />
                 </Stack>
             {/* </Paper> */}
         </div>

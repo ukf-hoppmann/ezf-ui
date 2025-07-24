@@ -1,9 +1,9 @@
 import { Button, Grid2 } from "@mui/material";
-import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { AddForm, RemoveForm } from "./ElementChooser/FormElements";
-import { initProcess } from "./ProcessBuilderMainView";
-import StringField from "./StringField";
-import TemplateLoader from "./TemplateLoader";
+import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { AddForm, RemoveForm } from "./FormElements";
+import { initProcess } from "../ProcessBuilderMainView";
+import StringField from "../StringField";
+import TemplateLoader from "../TemplateLoader";
 
 
 interface ElementChooserProps {
