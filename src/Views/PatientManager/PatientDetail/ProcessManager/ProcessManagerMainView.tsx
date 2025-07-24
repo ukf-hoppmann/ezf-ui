@@ -1,5 +1,5 @@
 import { Divider, Grid2 } from "@mui/material";
-import FormStepper from "./FormStepper";
+import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
 
 

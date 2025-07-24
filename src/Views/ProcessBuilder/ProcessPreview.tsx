@@ -2,7 +2,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { Box, Grid2, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import FlexibleTypeField from "../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { StepperComponent } from "../PatientManager/PatientDetail/ProcessManager/FormStepper";
+import StepperComponent from "../PatientManager/PatientDetail/ProcessManager/FormComponents/StepperComponents";
 
 
 interface IProcessPreviewProps {
