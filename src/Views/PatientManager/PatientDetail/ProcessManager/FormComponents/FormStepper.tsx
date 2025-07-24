@@ -59,24 +59,17 @@
  * 
  * @returns A React component that renders the appropriate input field for the given form field type.
  */
-import { Grid2, Stack } from '@mui/material';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
+import { Stack } from '@mui/material';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
-import postLog from '../../../../../General/Logging/logger';
-import { IPatientCore } from '../../../../../Redux/Entities/CorePatientEntities';
-import { IAlert, IConfirmationModalInfo } from '../../../../../Redux/Entities/ErrorEntities';
-import { IForm, IFormField, IProcess } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ErrorEntities';
 import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
-import { setAlertMessage } from '../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice';
-import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../../../Redux/PatientManager/PatientManagerApi';
-import { setCurForm, setFormField, setIsFormPersisted } from '../../../../../Redux/PatientManager/PatientManagerSlice';
+import { useLazyGetFormByIdQuery } from '../../../../../Redux/PatientManager/PatientManagerApi';
+import { setCurForm } from '../../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
-import FlexibleTypeField from '../FieldComponents/FlexibleTypeFields';
-import StepperComponent from './StepperComponents';
 import FormFields from './FormFields';
 import StepperButtons from './StepperButtons';
+import StepperComponent from './StepperComponents';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
