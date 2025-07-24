@@ -75,6 +75,8 @@ import { setCurForm, setFormField, setIsFormPersisted } from '../../../../../Red
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import FlexibleTypeField from '../FieldComponents/FlexibleTypeFields';
 import StepperComponent from './StepperComponents';
+import FormFields from './FormFields';
+import StepperButtons from './StepperButtons';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -145,7 +147,8 @@ export default function FormStepper() {
                     isFormPersisted={isFormPersisted}
                 />
     
-                <FormFields curForm={curForm} />
+                <FormFields
+                 curForm={curForm} />
     
                 <StepperButtons
                     isNewProcess={isNewProcess}
@@ -167,152 +170,4 @@ export default function FormStepper() {
 
 
 
-
-
-interface StepperButtonsProps{
-    handleFormChange: (formId: string) => void
-    curPatient: IPatientCore | null
-    curProcess: IProcess | null
-    curForm: IForm | null
-    isNewProcess: boolean
-}
-
-export function StepperButtons(props: StepperButtonsProps) {
-    const { curPatient, curProcess, curForm } = props
-    const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
-    // const [postFormValues] = usePostProcessFormValuesMutation()
-    const dispatch = useAppDispatch()
-    const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
-    
-    React.useEffect(() => {
-        setIsLastForm(props.curForm?.form_position === (props.curProcess?.forms?.length ?? 0) - 1)
-    }, [props.curForm])
-
-    // if form is successfully persisted set it to be persisted
-    React.useEffect(() => {
-        if (isSuccess) {
-            dispatch(setIsFormPersisted(true))
-        }
-    }, [isSuccess])
-
-
-    const handleSave = () => {
-        // persists the current form
-        if (curPatient != null && curPatient.id && curProcess != null && curForm != null ) {
-            const postArgs = {
-                isNew: props.isNewProcess,
-                processValueId: curProcess.process_value_id ?? null,
-                patientId: curPatient.id,
-                processId: curProcess.process_id,
-                form: curForm
-            }
-
-            // console.log(postArgs);
-            
-            postFormValues(postArgs).unwrap()
-            .then((response) => {
-                if (response) {
-                    postLog({
-                        logLevel: 'info',
-                        logInfo: {
-                            action: "Persisting Form: " + postArgs.processValueId,
-                            message: response.userMessage
-                        }
-                    })
-
-                    let alertObject: IAlert = structuredClone(response)
-                    alertObject.alertType = "error"
-                    dispatch(setAlertMessage({alertObject}))
-                }
-            })
-        }
-    }
-
-
-    const handleNext = () => {
-        // load next form field
-        if (curProcess && curProcess.forms && curForm) {
-            if (curForm.form_position + 1 < curProcess.forms.length) {
-                let nextForm = curProcess.forms.find((element) => element.form_position == curForm.form_position + 1)
-                if (nextForm != null) {
-                    props.handleFormChange(nextForm.form_id)
-                }
-            }
-        }
-    };
-
-
-
-    const handleBack = () => {
-        if (curProcess && curProcess.forms && curForm) {
-            if (curForm.form_position !== 0) {
-                let lastForm = curProcess.forms.find((element) => element.form_position === curForm.form_position - 1)
-                if (lastForm != null) {
-                    props.handleFormChange(lastForm.form_id)
-                } 
-            }
-        }
-    }
-
-
-    return (
-        <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
-            <Button
-                disabled={props.curForm?.form_position === 0}
-                onClick={handleBack}
-                sx={{ mr: 1 }}
-            >
-                Back
-            </Button>
-
-            <Box sx={{ flex: '1 1 auto' }} />
-
-            <Button
-                onClick={handleSave}
-            >
-                Save
-            </Button>
-
-            <Box sx={{ flex: '1 1 auto' }} />
-
-            <Button
-                onClick={() => {
-                    if (isLastForm){
-                        handleSave()
-                    } else {
-                        handleSave()
-                        handleNext()
-                    }
-                }}
-            >
-                {isLastForm ? 'Save' : 'Save & Next'}
-            </Button>
-        </Box>
-    )
-}
-
-
-
-interface FormFieldsProps {
-    curForm: IForm | null
-}
-
-
-function FormFields(props: FormFieldsProps) {
-    // const [errorEntryList, setErrorEntryList] = React.useState<string[]>([])
-    const dispatch = useAppDispatch()
-    const persistField = (newField: IFormField, ) => {
-        dispatch(setFormField(newField))
-    }
-
-    return (
-        <Grid2 container spacing={2} aria-label="Form Fields">
-            {props.curForm?.form_fields?.map((curField) => (
-                <Grid2 size={12} key={curField.field_id}>
-                    <FlexibleTypeField field={curField} persistField={persistField} />
-                </Grid2>
-            ))}
-        </Grid2>
-    )
-}
 
