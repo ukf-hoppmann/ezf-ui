@@ -64,7 +64,6 @@ export interface IFormField {
 
     // additional optional values
     field_mandatory?: boolean;
-    field_order?: number;
     enum_values?: string[];
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
@@ -81,6 +80,5 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_type: type,
         field_value: null,
         field_mandatory: false,
-        field_order: -1, // Assuming -1 means no specific order yet
     };
 }

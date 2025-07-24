@@ -12,12 +12,13 @@
  */
 
 
-import { useDroppable } from "@dnd-kit/core";
+import { DndContext, DragEndEvent, useDroppable } from "@dnd-kit/core";
 import { Box, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
 import FormFields from "../../PatientManager/PatientDetail/ProcessManager/FormComponents/FormFields";
 import StepperComponent from "../../PatientManager/PatientDetail/ProcessManager/FormComponents/StepperComponents";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 
 
 interface IProcessPreviewProps {
@@ -29,41 +30,45 @@ interface IProcessPreviewProps {
     export default function ProcessPreview(props: IProcessPreviewProps) {
     const { processTemplate, curForm, changeForm } = props;
 
-    return (
-        <Box>
-            {/* <h1>Process Preview</h1> */}
-            {/* <pre>{JSON.stringify(processTemplate, null, 2)}</pre> */}
-            <FormPreviewer processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} />
-        </Box>
-    );
-}
-
-
-
-
-
-
-interface FormPreviewerProps {
-    processTemplate: IProcess;
-    curForm: IForm;
-    changeForm: (form: IForm) => void;
-}
-
-function FormPreviewer(props: FormPreviewerProps) {
-    const { processTemplate, curForm, changeForm } = props;
-
-    // const [curForm, setCurForm] = useState<IForm> (processTemplate.forms?.[0] || {} as IForm);
-    const {setNodeRef} = useDroppable({
-        id: 'newFieldDropZone',
-    })
-
-
+    
     function handleFormChange(formId: string) {
         const newForm = processTemplate.forms?.find(form => form.form_id === formId);
         changeForm(newForm || {} as IForm);
     }
 
     
+    
+
+    return (
+        <Stack spacing={2} minHeight={'500px'}>
+            <StepperComponent
+                curForm={curForm}
+                curProcess={processTemplate}
+                handleFormChange={handleFormChange}
+                isFormPersisted={true} // Assuming the form is always persisted in this context
+            />
+            <Fields 
+                curForm={curForm} 
+                changeForm={changeForm}
+            />
+        </Stack>
+    );
+}
+
+
+interface FieldProps {
+    curForm: IForm
+    changeForm: (newForm: IForm) => void;
+}
+
+function Fields (props: FieldProps) {
+    const { curForm, changeForm } = props;
+
+    const {setNodeRef} = useDroppable({
+        id: 'newFieldDropZone',
+    })
+
+
     const persistField =(newField: IFormField) => {
         const newForm = { ...curForm }
         newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
@@ -77,20 +82,32 @@ function FormPreviewer(props: FormPreviewerProps) {
         persistField(updatedField);
     }
 
-    return (
-        <Stack spacing={2} minHeight={'500px'}>
-            <StepperComponent
-                curForm={curForm}
-                curProcess={processTemplate}
-                handleFormChange={handleFormChange}
-                isFormPersisted={true} // Assuming the form is always persisted in this context
-            />
-            <div ref={setNodeRef} style={{ border: '1px solid white' }}>
-                    <Box minHeight={'400px'}>
-                        <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} draggable={true} />
-                    </Box>
+    const onDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
 
-            </div>
-        </Stack>
+        if (!over || active.id === over.id) return;
+        const oldIndex = curForm.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
+        const newIndex = curForm.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;
+
+        if (oldIndex < 0 || newIndex < 0) return;
+        const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
+        changeForm({ ...curForm, form_fields: newFields });
+    }
+
+    return (
+        <DndContext onDragEnd={onDragEnd}>
+            <div ref={setNodeRef} style={{ border: '1px solid white' }}>
+                    <SortableContext 
+                        items={curForm.form_fields?.map(field => field.field_id) || []} 
+                        strategy={verticalListSortingStrategy}
+                        
+                    >
+                        <Box minHeight={'400px'}>
+                            <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} draggable={true} />
+                        </Box>
+                    </SortableContext>
+
+                </div>
+        </DndContext>
     );
 }

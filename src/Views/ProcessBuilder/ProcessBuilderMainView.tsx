@@ -1,4 +1,4 @@
-import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
+import { DndContext, DragEndEvent, DragStartEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
 import { Grid2 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
@@ -41,13 +41,16 @@ export default function ProcessBuilderMainView() {
     }
 
 
+    // const onDragStart = (event: DragStartEvent) => {
+    //     event.
+    // }
 
     // Handle drag and drop events
     // This function will be called when a drag ends
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
-        if (!curForm || !over) {
+        if (!curForm || !over || active.id !== "newField") {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
@@ -62,9 +65,9 @@ export default function ProcessBuilderMainView() {
         // }
 
         console.log("Found field:", curFormCopy.form_fields?.find(field => field.field_id === active.id));
-        if (active.id === "string-field") {
+        // if (active.id === "string-field") {
             curFormCopy.form_fields?.push(active.data.current as IFormField);
-        }
+        // }
 
         changeForm(curFormCopy);
     }
@@ -78,7 +81,7 @@ export default function ProcessBuilderMainView() {
                 
 
                 <Grid2 size={4} border={'1px red solid'}>
-                    <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} />
+                    <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
                 </Grid2>
 
                 <Grid2 size={8} border={'1px blue solid'}>

@@ -4,20 +4,20 @@ import { AddForm, RemoveForm } from "./FormElements";
 import { initProcess } from "../ProcessBuilderMainView";
 import StringField from "./StringField";
 import TemplateLoader from "../TemplateLoader";
-import { setCurForm } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 interface ElementChooserProps {
     curProcess: IProcess;
     setProcessTemplate: (template: IProcess) => void;
     curForm: IForm;
+    setCurForm: (form: IForm) => void;
 }
 
 
 
 export default function ElementChooser(props: ElementChooserProps) {
 
-    const { setProcessTemplate, curProcess, curForm } = props;
+    const { setProcessTemplate, curProcess, curForm, setCurForm } = props;
 
 
     return (
@@ -28,7 +28,7 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <TemplateLoader setProcessTemplate={setProcessTemplate}/>
             </Grid2>
             <Grid2 size={6}>
-                <ResetButton setProcessTemplate={setProcessTemplate} />
+                <ResetButton setProcessTemplate={setProcessTemplate} setCurForm={setCurForm} />
             </Grid2>
 
             <Grid2 size={6}>
@@ -76,10 +76,11 @@ export default function ElementChooser(props: ElementChooserProps) {
 
 interface ResetButtonProps {
     setProcessTemplate: (template: IProcess) => void;
+    setCurForm: (form: IForm) => void;
 }
 
 function ResetButton(props: ResetButtonProps) {
-    const { setProcessTemplate } = props;
+    const { setProcessTemplate, setCurForm } = props;
 
     const handleReset = () => {
         const newProcessTemplate = initProcess(); // Create a new process template
