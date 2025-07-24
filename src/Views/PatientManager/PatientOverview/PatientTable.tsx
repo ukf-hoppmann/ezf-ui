@@ -25,10 +25,7 @@ import {
   ColDef,
   ModuleRegistry,
   IDatasource,
-  IGetRowsParams,
   GridReadyEvent,
-  SortModelItem,
-  FilterModel
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -67,7 +64,6 @@ export default function PatientTable(props: IPatientTableProps) {
       const dataSource: IDatasource = {
         rowCount: undefined,
         getRows: (params) => {
-
 
           createUrlWithParas(params);
           // At this point in your code, you would call the server.

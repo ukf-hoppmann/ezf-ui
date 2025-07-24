@@ -1,11 +1,5 @@
 import {
-  AllCommunityModule,
-  ColDef,
-  ModuleRegistry,
-  IDatasource,
   IGetRowsParams,
-  GridReadyEvent,
-  SortModelItem,
   FilterModel
 } from 'ag-grid-community';
 
@@ -20,10 +14,6 @@ export function createUrlWithParas(params: IGetRowsParams) {
     // build url string
     let urlParameterQuery: string = "?"
     let urlParameters: string[] = []
-
-    // name and sort type of sorted column
-    console.log("Name and sort type of sorted column");
-    console.log(sortModel);
 
     // sortModel -> url parameters
     let sortParameters: string = ""
@@ -69,7 +59,7 @@ export function createUrlWithParas(params: IGetRowsParams) {
 
     urlParameterQuery = urlParameterQuery.concat(urlParameters.join("&"))
 
-    console.log("FINALS");
+    console.log("urlParameterQuery");
     console.log(urlParameterQuery);
 
   }
