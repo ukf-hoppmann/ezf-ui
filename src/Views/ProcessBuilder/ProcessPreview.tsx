@@ -1,7 +1,8 @@
 import { useDroppable } from "@dnd-kit/core";
-import { Box, Stack } from "@mui/material";
-import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { FormFields, StepperComponent } from "../PatientManager/PatientDetail/ProcessManager/FormStepper";
+import { Box, Grid2, Stack } from "@mui/material";
+import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import FlexibleTypeField from "../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { StepperComponent } from "../PatientManager/PatientDetail/ProcessManager/FormStepper";
 
 
 interface IProcessPreviewProps {
@@ -68,9 +69,44 @@ function FormPreviewer(props: FormPreviewerProps) {
                         isFormPersisted={true} // Assuming the form is always persisted in this context
                     />
 
-                    <FormFields curForm={curForm} />
+                    <FormFields curForm={curForm} setCurForm={setCurForm} />
                 </Stack>
             {/* </Paper> */}
         </div>
     );
 }
+
+
+
+
+
+
+
+
+interface FormFieldsProps {
+    curForm: IForm;
+    setCurForm: (form: IForm) => void
+}
+
+
+function FormFields(props: FormFieldsProps) {
+    
+    const { curForm, setCurForm } = props;
+    const persistField = (newField: IFormField ) => {
+        const newForm = { ...curForm }
+        newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
+        setCurForm(newForm);
+    }
+
+
+    return (
+        <Grid2 container spacing={2} aria-label="Form Fields">
+            {props.curForm?.form_fields?.map((curField) => (
+                <Grid2 size={12} key={curField.field_id}>
+                    <FlexibleTypeField field={curField} persistField={persistField} />
+                </Grid2>
+            ))}
+        </Grid2>
+    )
+}
+

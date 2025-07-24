@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
-import { validateField } from './FlexibleTypeFields';
+import { UpdateFieldValueProps, validateField } from './FlexibleTypeFields';
 import { MenuItem, TextField } from '@mui/material';
 import {
   slotPropsBuilder,
@@ -10,11 +10,13 @@ import { JSX } from '@emotion/react/jsx-runtime';
 
 interface IFieldProps {
   field: IFormField;
-  updateFieldValue: (field: IFormField, value: number | string) => void;
+  updateFieldValue: (props: UpdateFieldValueProps) => void;
+  persistField: (field: IFormField) => void;
 }
 
+
 export default function EnumField(props: IFieldProps) {
-  const { field, updateFieldValue } = props;
+  const { field, updateFieldValue, persistField } = props;
 
   const [validField, setValidField] = useState(true);
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function EnumField(props: IFieldProps) {
       required={field.field_mandatory}
       error={!validField}
       onChange={(e) => {
-        updateFieldValue(field, e.target.value);
+        updateFieldValue({ field, newValue: e.target.value, persistField });
       }}
     >
       {prepareMenuItems(field.enum_values)}

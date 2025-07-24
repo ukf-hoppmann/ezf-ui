@@ -28,32 +28,32 @@ import StringField from "./TextField"
 interface FlexibleTypeFieldProps {
     field: IFormField
     persistField: (field: IFormField) => void
-    errorEntryList: string[]
-    setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>
+    errorEntryList?: string[]
+    setErrorEntryList?: React.Dispatch<React.SetStateAction<string[]>>
 }
 
 export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field, persistField, errorEntryList, setErrorEntryList} = props
 
-    const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[] | null) => {
-        const newField = { ...field }
+    // const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[] | null) => {
+    //     const newField = { ...field }
 
-        // check if there are input restrictions as regex
-        // if so do not take value upon violation
-        // without restrictions store all data
-        if (newValue == '' || newValue === null || newValue === undefined) {
-            newField.field_value = null
-        } else if (field.field_regex_restriction) {
-            const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
-            if (isValidInput){
-                newField.field_value = newValue
-            }
-        } else {
-            newField.field_value = newValue
-        }
-        persistField(newField)
-    }
+    //     // check if there are input restrictions as regex
+    //     // if so do not take value upon violation
+    //     // without restrictions store all data
+    //     if (newValue == '' || newValue === null || newValue === undefined) {
+    //         newField.field_value = null
+    //     } else if (field.field_regex_restriction) {
+    //         const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
+    //         if (isValidInput){
+    //             newField.field_value = newValue
+    //         }
+    //     } else {
+    //         newField.field_value = newValue
+    //     }
+    //     persistField(newField)
+    // }
 
 
 
@@ -63,6 +63,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <DateTimeField 
                     field={field}
                     updateFieldValue={updateFieldValue}
+                    persistField={persistField}
                 />
             )
         }
@@ -71,6 +72,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <DateField 
                     field={field}
                     updateFieldValue={updateFieldValue}
+                    persistField={persistField}
                 />
             )
         }
@@ -79,6 +81,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <BoolField 
                     field={field}
                     updateFieldValue={updateFieldValue}
+                    persistField={persistField}
                 />
             )
 
@@ -88,6 +91,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <IntegerField 
                     field={field}
                     updateFieldValue={updateFieldValue}
+                    persistField={persistField}
                 />
             )
         }
@@ -96,6 +100,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <FloatField 
                     field={field}
                     updateFieldValue={updateFieldValue}
+                    persistField={persistField}
                 />
             )
         }
@@ -104,6 +109,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <EnumField 
                     field={field}
                     updateFieldValue={updateFieldValue}
+                    persistField={persistField}
                 />
             )
         }
@@ -112,6 +118,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 <StringField 
                     field={field}
                     updateFieldValue={updateFieldValue}
+                    persistField={persistField}
                 />
             )
         }
@@ -224,3 +231,28 @@ export function validateField(field: IFormField): string {
 
 
 
+
+export interface UpdateFieldValueProps {
+    field: IFormField
+    newValue: string | boolean | number | Date | IFormField[] | null
+    persistField: (field: IFormField) => void
+}
+
+function updateFieldValue(props: UpdateFieldValueProps) {
+    const { field, newValue, persistField } = props;
+    let newField = { ...field }
+        // check if there are input restrictions as regex
+        // if so do not take value upon violation
+        // without restrictions store all data
+        if (newValue == '' || newValue === null || newValue === undefined) {
+            newField.field_value = null
+        } else if (field.field_regex_restriction) {
+            const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
+            if (isValidInput){
+                newField.field_value = newValue
+            }
+        } else {
+            newField.field_value = newValue
+        }
+        persistField(newField)
+    }

@@ -374,7 +374,7 @@ interface FormFieldsProps {
 }
 
 
-export function FormFields(props: FormFieldsProps) {
+function FormFields(props: FormFieldsProps) {
     const [errorEntryList, setErrorEntryList] = React.useState<string[]>([])
     const dispatch = useAppDispatch()
     const persistField = (newField: IFormField, ) => {
