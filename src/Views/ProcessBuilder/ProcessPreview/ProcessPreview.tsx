@@ -1,3 +1,17 @@
+/**
+ * Renders a preview of a process form, including a stepper for navigating between forms
+ * and the form fields for the currently selected form. Allows updating and persisting field values.
+ *
+ * @component
+ * @param {IProcessPreviewProps} props - The props for the ProcessPreview component.
+ * @param {IProcess} props.processTemplate - The process template containing forms and metadata.
+ * @param {IForm} props.curForm - The currently selected form to preview and edit.
+ * @param {(form: IForm) => void} props.changeForm - Callback to update the currently selected form.
+ *
+ * @returns {JSX.Element} The rendered process preview component.
+ */
+
+
 import { useDroppable } from "@dnd-kit/core";
 import { Box, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
@@ -72,8 +86,9 @@ function FormPreviewer(props: FormPreviewerProps) {
                         handleFormChange={handleFormChange}
                         isFormPersisted={true} // Assuming the form is always persisted in this context
                     />
-
-                    <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} />
+                    <div>
+                        <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} />
+                    </div>
                 </Stack>
             {/* </Paper> */}
         </div>

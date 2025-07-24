@@ -9,7 +9,7 @@ import FlexibleTypeField, { UpdateFieldValueProps } from "../FieldComponents/Fle
 interface FormFieldsProps {
     curForm: IForm | null
     persistField?: (newField: IFormField) => void;
-    updateFieldValue?: (props: UpdateFieldValueProps) => void;   
+    updateFieldValue?: (props: UpdateFieldValueProps) => void;
 }
 
 
@@ -20,10 +20,6 @@ export default function FormFields(props: FormFieldsProps) {
         dispatch(setFormField(newField))
     }
     const persistField = props.persistField || defaultPersistField
-
-
-    console.log("Update Field Value Props:", props.updateFieldValue);
-    console.log(Boolean(props.updateFieldValue));
 
 
     return (
