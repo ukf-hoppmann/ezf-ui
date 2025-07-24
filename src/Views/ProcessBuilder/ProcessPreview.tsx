@@ -1,7 +1,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import { Box, Grid2, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import FlexibleTypeField from "../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
+import FlexibleTypeField, { UpdateFieldValueProps } from "../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
 import StepperComponent from "../PatientManager/PatientDetail/ProcessManager/FormComponents/StepperComponents";
 
 
@@ -103,10 +103,18 @@ function FormFields(props: FormFieldsProps) {
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
                 <Grid2 size={12} key={curField.field_id}>
-                    <FlexibleTypeField field={curField} persistField={persistField} />
+                    <FlexibleTypeField field={curField} persistField={persistField} updateFieldValue={updateFieldValue} />
                 </Grid2>
             ))}
         </Grid2>
     )
 }
 
+
+function updateFieldValue(props: UpdateFieldValueProps) {
+    const { field, newValue, persistField } = props;
+
+
+    const updatedField = { ...field, field_label: newValue?.toString() || "", field_value: newValue };
+    persistField(updatedField);
+}

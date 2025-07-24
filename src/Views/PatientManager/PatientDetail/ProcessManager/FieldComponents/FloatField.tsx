@@ -22,7 +22,7 @@ export default function FloatField(props: IFieldProps) {
     return (
             <TextField
                 type="number"
-                label={field.field_name}
+                label={field.field_label}
                 slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
                 value={field.field_value ?? ""}
                 fullWidth

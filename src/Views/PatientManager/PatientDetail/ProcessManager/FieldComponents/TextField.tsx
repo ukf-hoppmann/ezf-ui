@@ -23,7 +23,7 @@ export default function StringField(props: IFieldProps) {
   }, [field.field_value]);
   return (
     <TextField
-      label={field.field_name}
+      label={field.field_label}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
       fullWidth
       value={field.field_value ?? ''}

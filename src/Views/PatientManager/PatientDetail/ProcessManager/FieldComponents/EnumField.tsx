@@ -26,7 +26,7 @@ export default function EnumField(props: IFieldProps) {
     <TextField
       select
       fullWidth
-      label={field.field_name}
+      label={field.field_label}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
       value={String(field.field_value ?? '')}
       required={field.field_mandatory}

@@ -23,7 +23,7 @@ export default function IntegerField(props: IFieldProps) {
   return (
     <TextField
       type='number'
-      label={field.field_name}
+      label={field.field_label}
       value={field.field_value ?? ''}
       fullWidth
       error={!validField}

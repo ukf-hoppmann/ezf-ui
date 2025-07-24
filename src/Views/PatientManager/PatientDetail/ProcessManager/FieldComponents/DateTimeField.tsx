@@ -22,7 +22,7 @@ export default function DateTimeField(props: IFieldProps) {
   return (
     <TextField
       type='datetime-local'
-      label={field.field_name}
+      label={field.field_label}
       fullWidth
       value={field.field_value ?? ''}
       required={field.field_mandatory}
