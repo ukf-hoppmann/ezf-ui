@@ -3,7 +3,7 @@ import { Grid2 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import ElementChooser from "./ElementChooser/ElementChooser";
-import ProcessPreview from "./ProcessPreview";
+import ProcessPreview from "./ProcessPreview/ProcessPreview";
 
 
 
@@ -49,7 +49,6 @@ export default function ProcessBuilderMainView() {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
-        console.log("Drag ended:", active, over?.id);
 
         let curFormCopy = { ...curForm };
         curFormCopy.form_fields?.push(active.data.current as IFormField);

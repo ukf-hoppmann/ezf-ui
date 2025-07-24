@@ -59,8 +59,8 @@ function StepElements(props: StepElementProps) {
     // const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
     
-    console.log("StepElements props:", props);
-    console.log("Current Form:", curForm);
+    // console.log("StepElements props:", props);
+    // console.log("Current Form:", curForm);
     
 
     React.useEffect(() => {

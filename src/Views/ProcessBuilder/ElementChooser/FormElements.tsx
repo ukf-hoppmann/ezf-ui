@@ -15,10 +15,8 @@ export function AddForm(props: FormElementsProps) {
         let newFormTemplate = createNewForm();
         let curProcessCopy = { ...curProcess };
         newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
-        // console.log("Adding new form to process:", newFormTemplate);
 
         curProcessCopy.forms?.push(newFormTemplate);
-        // console.log("New form added to process:", curProcessCopy);
         setProcessTemplate(curProcessCopy);
 
     };

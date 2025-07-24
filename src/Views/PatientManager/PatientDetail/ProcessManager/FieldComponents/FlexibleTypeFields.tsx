@@ -38,6 +38,8 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     const { field, persistField } = props
     const fieldValueUpdater = props.updateFieldValue || updateFieldValue
 
+
+
     // this switch statement checks the field type and renders the appropriate field component
     // it also passes the field and persistField function to the component
     // if the field type is not recognized, it returns a message indicating that the field type

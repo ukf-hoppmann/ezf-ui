@@ -47,8 +47,6 @@ export default function StepperButtons(props: StepperButtonsProps) {
                 form: curForm
             }
 
-            // console.log(postArgs);
-            
             postFormValues(postArgs).unwrap()
             .then((response) => {
                 if (response) {

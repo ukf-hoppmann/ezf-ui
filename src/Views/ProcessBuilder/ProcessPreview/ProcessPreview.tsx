@@ -1,8 +1,9 @@
 import { useDroppable } from "@dnd-kit/core";
-import { Box, Grid2, Stack } from "@mui/material";
-import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import FlexibleTypeField, { UpdateFieldValueProps } from "../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import StepperComponent from "../PatientManager/PatientDetail/ProcessManager/FormComponents/StepperComponents";
+import { Box, Stack } from "@mui/material";
+import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
+import FormFields from "../../PatientManager/PatientDetail/ProcessManager/FormComponents/FormFields";
+import StepperComponent from "../../PatientManager/PatientDetail/ProcessManager/FormComponents/StepperComponents";
 
 
 interface IProcessPreviewProps {
@@ -13,8 +14,6 @@ interface IProcessPreviewProps {
 
     export default function ProcessPreview(props: IProcessPreviewProps) {
     const { processTemplate, curForm, changeForm } = props;
-
-    console.log("Current Form:", curForm);
 
     return (
         <Box>
@@ -51,11 +50,18 @@ function FormPreviewer(props: FormPreviewerProps) {
     })
 
     function handleFormChange(formId: string) {
-        console.log(formId);
-        
         const newForm = processTemplate.forms?.find(form => form.form_id === formId);
         changeForm(newForm || {} as IForm);
     }
+
+    
+    const persistField =(newField: IFormField) => {
+        const newForm = { ...curForm }
+        newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
+        changeForm(newForm);
+    }
+
+
 
 
     return (
@@ -69,7 +75,7 @@ function FormPreviewer(props: FormPreviewerProps) {
                         isFormPersisted={true} // Assuming the form is always persisted in this context
                     />
 
-                    <FormFields curForm={curForm} setCurForm={changeForm} />
+                    <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} />
                 </Stack>
             {/* </Paper> */}
         </div>
@@ -78,37 +84,6 @@ function FormPreviewer(props: FormPreviewerProps) {
 
 
 
-
-
-
-
-
-interface FormFieldsProps {
-    curForm: IForm;
-    setCurForm: (form: IForm) => void
-}
-
-
-function FormFields(props: FormFieldsProps) {
-    
-    const { curForm, setCurForm } = props;
-    const persistField = (newField: IFormField ) => {
-        const newForm = { ...curForm }
-        newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-        setCurForm(newForm);
-    }
-
-
-    return (
-        <Grid2 container spacing={2} aria-label="Form Fields">
-            {props.curForm?.form_fields?.map((curField) => (
-                <Grid2 size={12} key={curField.field_id}>
-                    <FlexibleTypeField field={curField} persistField={persistField} updateFieldValue={updateFieldValue} />
-                </Grid2>
-            ))}
-        </Grid2>
-    )
-}
 
 
 function updateFieldValue(props: UpdateFieldValueProps) {

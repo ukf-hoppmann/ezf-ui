@@ -61,9 +61,7 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     let fullProcess = {} as IProcess;
 
     if (process.process_id) {
-        // console.log("Fetching process data for ID:", process.process_id);
         const fetchedProcessData = await fetchProcess({ fetchId: process.process_id, isTemplate: true }).unwrap();
-        // console.log("Fetched process data:", fetchedProcessData);
         fullProcess = structuredClone(fetchedProcessData);
     }
 
