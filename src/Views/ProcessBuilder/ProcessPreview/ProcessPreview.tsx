@@ -29,12 +29,6 @@ interface IProcessPreviewProps {
 
 
 
-
-
-
-
-
-
 interface FormPreviewerProps {
     processTemplate: IProcess;
     curForm: IForm;
@@ -62,7 +56,11 @@ function FormPreviewer(props: FormPreviewerProps) {
     }
 
 
-
+    const updateFieldValue = (props: UpdateFieldValueProps) => {
+        const { field, newValue, persistField } = props;
+        const updatedField = { ...field, field_label: newValue?.toString() || "", field_value: newValue };
+        persistField(updatedField);
+    }
 
     return (
         <div ref={setNodeRef}>
@@ -80,16 +78,4 @@ function FormPreviewer(props: FormPreviewerProps) {
             {/* </Paper> */}
         </div>
     );
-}
-
-
-
-
-
-function updateFieldValue(props: UpdateFieldValueProps) {
-    const { field, newValue, persistField } = props;
-
-
-    const updatedField = { ...field, field_label: newValue?.toString() || "", field_value: newValue };
-    persistField(updatedField);
 }

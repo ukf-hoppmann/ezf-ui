@@ -22,11 +22,11 @@ export function AddForm(props: FormElementsProps) {
     };
 
     return (
-            <Button
-                variant="outlined"
-                onClick={handleButtonClick}
-                fullWidth
-            >Add Form</Button>
+        <Button
+            variant="outlined"
+            onClick={handleButtonClick}
+            fullWidth
+        >Add Form</Button>
     );
 }
 
