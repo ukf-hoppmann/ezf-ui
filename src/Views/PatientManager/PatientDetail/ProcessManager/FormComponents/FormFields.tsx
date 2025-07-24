@@ -1,12 +1,11 @@
-import { Box, Grid2, Stack } from "@mui/material"
+import { useSortable } from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { DragIndicator } from "@mui/icons-material"
+import { Grid2, Stack } from "@mui/material"
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setFormField } from "../../../../../Redux/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import FlexibleTypeField, { UpdateFieldValueProps } from "../FieldComponents/FlexibleTypeFields"
-import { useDraggable } from "@dnd-kit/core"
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities"
-import { DragIndicator } from "@mui/icons-material"
 
 
 
