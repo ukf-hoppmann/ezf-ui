@@ -2,7 +2,6 @@ import { Button } from "@mui/material";
 import { createNewForm, IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
-
 interface FormElementsProps {
     setProcessTemplate: (template: IProcess) => void;
     curProcess: IProcess

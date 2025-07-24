@@ -47,7 +47,8 @@ interface IProcessPreviewProps {
                 handleFormChange={handleFormChange}
                 isFormPersisted={true} // Assuming the form is always persisted in this context
             />
-            <Fields 
+            <Fields
+                curProcess={processTemplate}
                 curForm={curForm} 
                 changeForm={changeForm}
             />
@@ -57,12 +58,13 @@ interface IProcessPreviewProps {
 
 
 interface FieldProps {
+    curProcess: IProcess
     curForm: IForm
     changeForm: (newForm: IForm) => void;
 }
 
 function Fields (props: FieldProps) {
-    const { curForm, changeForm } = props;
+    const { curForm, changeForm, curProcess } = props;
 
     const {setNodeRef} = useDroppable({
         id: 'newFieldDropZone',
@@ -78,7 +80,10 @@ function Fields (props: FieldProps) {
 
     const updateFieldValue = (props: UpdateFieldValueProps) => {
         const { field, newValue, persistField } = props;
-        const updatedField = { ...field, field_label: newValue?.toString() || "", field_value: newValue };
+        const field_name = curProcess.process_name + "_" + curForm.form_name + "_" + newValue?.toString();
+        const updatedField = { ...field, field_label: newValue?.toString() || "", field_value: newValue, field_name: field_name };
+        console.log("Updating field value:", updatedField);
+        
         persistField(updatedField);
     }
 

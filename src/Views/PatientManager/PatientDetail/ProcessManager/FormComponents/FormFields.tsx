@@ -57,27 +57,10 @@ function FlexField(props: FlexFieldProps) {
 
     const { curField, persistField } = props
 
-    // const {attributes, listeners, setNodeRef, transform} = useDraggable({
-    //     id: curField.field_id,
-    //     data: curField,
-    // })
-
     const {attributes, listeners, setNodeRef, transform, transition} = useSortable({
         id: curField.field_id,
         data: curField,
     })
-
-
-    const field = () => {
-        return (
-            <FlexibleTypeField
-                field={curField}
-                persistField={persistField}
-                {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
-          />
-        )
-    }
-
 
     return (
         props.draggable ? (
