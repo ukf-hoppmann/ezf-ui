@@ -4,6 +4,7 @@ import { AddForm, RemoveForm } from "./FormElements";
 import { initProcess } from "../ProcessBuilderMainView";
 import StringField from "./StringField";
 import TemplateLoader from "../TemplateLoader";
+import { setCurForm } from "../../../Redux/PatientManager/PatientManagerSlice";
 
 
 interface ElementChooserProps {
@@ -83,6 +84,7 @@ function ResetButton(props: ResetButtonProps) {
     const handleReset = () => {
         const newProcessTemplate = initProcess(); // Create a new process template
         setProcessTemplate(newProcessTemplate);
+        setCurForm(newProcessTemplate.forms[0]); // Set the current form to the first form in the new template
     };
 
     return (

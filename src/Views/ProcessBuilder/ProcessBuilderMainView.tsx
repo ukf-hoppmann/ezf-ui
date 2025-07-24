@@ -24,6 +24,8 @@ export default function ProcessBuilderMainView() {
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
 
+
+
     useEffect(() => {
         if (processTemplate && !!!curForm) {
             setCurForm(processTemplate.forms[0]);
@@ -49,9 +51,20 @@ export default function ProcessBuilderMainView() {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
+        console.log("Drag ended:", active.id, "over:", over.id, "active data:", active.data);
+        
+        let curFormCopy: IForm = { ...curForm };
+        // const fieldExists = curFormCopy.form_fields?.find(field => field.field_id === active.id)
+        // if (fieldExists){
+            
+        // } else {
+        //     curFormCopy.form_fields?.push(active.data.current as IFormField)
+        // }
 
-        let curFormCopy = { ...curForm };
-        curFormCopy.form_fields?.push(active.data.current as IFormField);
+        console.log("Found field:", curFormCopy.form_fields?.find(field => field.field_id === active.id));
+        if (active.id === "string-field") {
+            curFormCopy.form_fields?.push(active.data.current as IFormField);
+        }
 
         changeForm(curFormCopy);
     }

@@ -54,8 +54,9 @@ function FormPreviewer(props: FormPreviewerProps) {
 
     // const [curForm, setCurForm] = useState<IForm> (processTemplate.forms?.[0] || {} as IForm);
     const {setNodeRef} = useDroppable({
-        id: 'preview-droppable',
+        id: 'newFieldDropZone',
     })
+
 
     function handleFormChange(formId: string) {
         const newForm = processTemplate.forms?.find(form => form.form_id === formId);
@@ -77,20 +78,19 @@ function FormPreviewer(props: FormPreviewerProps) {
     }
 
     return (
-        <div ref={setNodeRef}>
-            {/* <Paper elevation={3} sx={{ padding: 2, minHeight: '500px'}}> */}
-                <Stack spacing={2} minHeight={'500px'}>
-                    <StepperComponent
-                        curForm={curForm}
-                        curProcess={processTemplate}
-                        handleFormChange={handleFormChange}
-                        isFormPersisted={true} // Assuming the form is always persisted in this context
-                    />
-                    <div>
-                        <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} />
-                    </div>
-                </Stack>
-            {/* </Paper> */}
-        </div>
+        <Stack spacing={2} minHeight={'500px'}>
+            <StepperComponent
+                curForm={curForm}
+                curProcess={processTemplate}
+                handleFormChange={handleFormChange}
+                isFormPersisted={true} // Assuming the form is always persisted in this context
+            />
+            <div ref={setNodeRef} style={{ border: '1px solid white' }}>
+                    <Box minHeight={'400px'}>
+                        <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} draggable={true} />
+                    </Box>
+
+            </div>
+        </Stack>
     );
 }
