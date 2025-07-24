@@ -1,7 +1,7 @@
 import { Box } from "@mui/material";
 import { useAppSelector } from "../../../../Redux/ReduxStore";
 import ConfirmationModal from "./ConfirmationModal";
-import { AlertModal } from "./AlertModal";
+import AlertModal from "./AlertModal";
 
 
 export default function ModalBaseView() {

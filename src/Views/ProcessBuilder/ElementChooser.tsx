@@ -1,13 +1,9 @@
-import { useDraggable } from "@dnd-kit/core";
-import { CSS } from "@dnd-kit/utilities";
-import { Button, Grid2, TextField } from "@mui/material";
-import { createNewField, createNewProcess, IFieldTypes, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { Button, Grid2 } from "@mui/material";
+import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { AddForm, RemoveForm } from "./ElementChooser/FormElements";
-import TemplateLoader from "./TemplateLoader";
-import { data } from "react-router";
-import { useMemo } from "react";
-import { create } from "@mui/material/styles/createTransitions";
 import { initProcess } from "./ProcessBuilderMainView";
+import StringField from "./StringField";
+import TemplateLoader from "./TemplateLoader";
 
 
 interface ElementChooserProps {
@@ -22,11 +18,6 @@ export default function ElementChooser(props: ElementChooserProps) {
 
     const { setProcessTemplate, curProcess, curForm } = props;
 
-    // useEffect(() => {
-    //     // This effect runs when curProcess changes
-    //     console.log("Current process updated:", curProcess);
-        
-    // }, [curProcess]);
 
     return (
 
@@ -46,10 +37,8 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} />
             </Grid2>
 
-            <Grid2 size={6}>
-                <StringField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            </Grid2>
-            <Grid2 size={6}>
+            <Grid2 size={12}>
+                <StringField />
             </Grid2>
 
             {/*<Grid2 size={6}>
@@ -110,88 +99,53 @@ function ResetButton(props: ResetButtonProps) {
 
 
 
-function StringField() {
-    // Use useMemo to only create the field once per mount
-    // const fieldData: IFormField = useMemo(() => createNewField('str'), []);
 
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "string-field",
-        data: createNewField('str'),
-    })
+// function DateField(props: IFormFieldProps) {
+//     const { setProcessTemplate, curProcess } = props;
 
-    const style = {
-        transform: CSS.Translate.toString(transform),
-    };
+//     return (
+//         <>
+//             <Button
+//                 variant="outlined"
+//                 fullWidth
+//             >Add Date Field</Button>
+//         </>
+//     );
+// }
 
+// function NumberField(props: IFormFieldProps) {
+//     const { setProcessTemplate, curProcess } = props;
 
-    return (
-        <>
-            <TextField
-                ref={setNodeRef}
-                {...listeners}
-                {...attributes}
-                label="String field"
-                variant="filled"
-                fullWidth
-                disabled
-                style={style}
-                // onChange={handleInputChange} // Add your input change handler here
-            />
-            
-            {/* <Button
-                variant="outlined"
-                fullWidth
-            >Add String Field</Button> */}
-        </>
-    );
-}
+//     return (
+//         <>
+//             <Button
+//                 variant="outlined"
+//                 fullWidth
+//             >Add Number Field</Button>
+//         </>
+//     );
+// }
+// function BooleanField(props: IFormFieldProps) {
+//     const { setProcessTemplate, curProcess } = props;
 
-function DateField(props: IFormFieldProps) {
-    const { setProcessTemplate, curProcess } = props;
+//     return (
+//         <>
+//             <Button
+//                 variant="outlined"
+//                 fullWidth
+//             >Add Boolean Field</Button>
+//         </>
+//     );
+// }
+// function SelectField(props: IFormFieldProps) {
+//     const { setProcessTemplate, curProcess } = props;
 
-    return (
-        <>
-            <Button
-                variant="outlined"
-                fullWidth
-            >Add Date Field</Button>
-        </>
-    );
-}
-
-function NumberField(props: IFormFieldProps) {
-    const { setProcessTemplate, curProcess } = props;
-
-    return (
-        <>
-            <Button
-                variant="outlined"
-                fullWidth
-            >Add Number Field</Button>
-        </>
-    );
-}
-function BooleanField(props: IFormFieldProps) {
-    const { setProcessTemplate, curProcess } = props;
-
-    return (
-        <>
-            <Button
-                variant="outlined"
-                fullWidth
-            >Add Boolean Field</Button>
-        </>
-    );
-}
-function SelectField(props: IFormFieldProps) {
-    const { setProcessTemplate, curProcess } = props;
-
-    return (
-        <>
-            <Button
-                variant="outlined"
-                fullWidth
-            >Add Select Field</Button>
-        </>
-    );
-}
+//     return (
+//         <>
+//             <Button
+//                 variant="outlined"
+//                 fullWidth
+//             >Add Select Field</Button>
+//         </>
+//     );
+// }

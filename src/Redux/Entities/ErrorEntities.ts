@@ -28,3 +28,9 @@ export interface IError extends IAlertInfo {
 export interface IAlert extends IAlertInfo {
   // Additional properties can be added here if needed
 }
+
+
+export interface IConfirmation extends IConfirmationModalInfo {
+
+
+}

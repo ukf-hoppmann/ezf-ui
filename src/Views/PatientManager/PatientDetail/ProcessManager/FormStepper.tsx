@@ -381,7 +381,6 @@ export function FormFields(props: FormFieldsProps) {
         dispatch(setFormField(newField))
     }
 
-
     return (
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
@@ -392,3 +391,4 @@ export function FormFields(props: FormFieldsProps) {
         </Grid2>
     )
 }
+

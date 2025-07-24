@@ -1,6 +1,6 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
 import { Grid2 } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import ElementChooser from "./ElementChooser";
 import ProcessPreview from "./ProcessPreview";
@@ -19,19 +19,26 @@ export default function ProcessBuilderMainView() {
 
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess()); // Initialize with a new process template
-    const [curForm, setCurForm] = useState<IForm | null>(processTemplate.forms?.[0] || null);
+    const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
 
-    const changeForm = (form: IForm) => {
+    useEffect(() => {
+        if (processTemplate) {
+            setCurForm(processTemplate.forms[0]);
+        }
+    }, [processTemplate]);
+
+    // Change the current form and update the process template prior to setting it
+    const changeForm = (newForm: IForm) => {
         let curProcessCopy = { ...processTemplate };
-
-        // Update the current form in the process template
-        curProcessCopy.forms = curProcessCopy.forms?.map(f => f.form_id === form.form_id ? form : f) || [form];
+        curProcessCopy.forms = curProcessCopy.forms?.map(f => f.form_id === newForm.form_id ? newForm : f) || [newForm];
         setProcessTemplate(curProcessCopy);
-        setCurForm(form);
+        setCurForm(newForm);
     }
 
 
 
+    // Handle drag and drop events
+    // This function will be called when a drag ends
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
@@ -48,9 +55,10 @@ export default function ProcessBuilderMainView() {
     }
 
 
-
     return (
-        <DndContext onDragEnd={onDragEnd}>
+        <DndContext 
+            onDragEnd={onDragEnd}
+        >
             <Grid2 container spacing={2} sx={{ my: 5 }}>
                 
 
@@ -58,7 +66,7 @@ export default function ProcessBuilderMainView() {
                     <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} />
                 </Grid2>
 
-                <Grid2 size={8} border={'1px white solid'}>
+                <Grid2 size={8} border={'1px blue solid'}>
                     <ProcessPreview processTemplate={processTemplate} curForm={curForm} setCurForm={changeForm} />
                 </Grid2>
 

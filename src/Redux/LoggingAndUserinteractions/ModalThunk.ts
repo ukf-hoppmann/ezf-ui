@@ -13,7 +13,9 @@ import { IConfirmationModalInfo } from '../../Redux/Entities/ErrorEntities';
 export const confirmationModalThunk = (
   confirmationObject: IConfirmationModalInfo
 ): AppThunk<Promise<boolean>> => (dispatch) => {
+
   return new Promise((resolve) => {
     dispatch(setConfirmationMessage({ confirmationObject, responseFn: resolve }));
   });
+  
 };

@@ -12,7 +12,7 @@ export interface IProcess {
     current_step: number;
     changed_at: Date;
     created_at: Date;
-    forms?: IForm[];
+    forms: IForm[];
 }
 
 // Helper function to get current date as Date type with only yyyy/mm/dd (time set to 00:00:00)

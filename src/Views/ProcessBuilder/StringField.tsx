@@ -1,0 +1,42 @@
+import { useDraggable } from "@dnd-kit/core";
+import { createNewField } from "../../Redux/Entities/ProcessManagerEntities";
+import { CSS } from "@dnd-kit/utilities";
+import { TextField } from "@mui/material";
+
+
+
+export default function StringField() {
+    // Use useMemo to only create the field once per mount
+    // const fieldData: IFormField = useMemo(() => createNewField('str'), []);
+
+    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+        id: "string-field",
+        data: createNewField('str'),
+    })
+
+    const style = {
+        transform: CSS.Translate.toString(transform),
+    };
+
+
+    return (
+        <>
+            <TextField
+                ref={setNodeRef}
+                {...listeners}
+                {...attributes}
+                label="String field"
+                variant="filled"
+                fullWidth
+                disabled
+                style={style}
+                // onChange={handleInputChange} // Add your input change handler here
+            />
+            
+            {/* <Button
+                variant="outlined"
+                fullWidth
+            >Add String Field</Button> */}
+        </>
+    );
+}

@@ -13,6 +13,8 @@ interface IProcessPreviewProps {
     export default function ProcessPreview(props: IProcessPreviewProps) {
     const { processTemplate, curForm, setCurForm } = props;
 
+    console.log("Current Form:", curForm);
+
     return (
         <Box>
             {/* <h1>Process Preview</h1> */}
@@ -57,26 +59,18 @@ function FormPreviewer(props: FormPreviewerProps) {
 
     return (
         <div ref={setNodeRef}>
-            <Stack spacing={2}>
-                <h2>Process Preview</h2>
-                <StepperComponent
-                    curForm={curForm}
-                    curProcess={processTemplate}
-                    handleFormChange={handleFormChange}
-                    isFormPersisted={true} // Assuming the form is always persisted in this context
-                />
+            {/* <Paper elevation={3} sx={{ padding: 2, minHeight: '500px'}}> */}
+                <Stack spacing={2} minHeight={'500px'}>
+                    <StepperComponent
+                        curForm={curForm}
+                        curProcess={processTemplate}
+                        handleFormChange={handleFormChange}
+                        isFormPersisted={true} // Assuming the form is always persisted in this context
+                    />
 
-                <FormFields curForm={curForm} />
-
-                {/* <StepperButtons
-                    isNewProcess={isNewProcess}
-                    handleFormChange={handleFormChange}
-                    curPatient={curPatient}
-                    curProcess={curProcess}
-                    curForm={curForm}
-                /> */}
-
-            </Stack>
+                    <FormFields curForm={curForm} />
+                </Stack>
+            {/* </Paper> */}
         </div>
     );
 }

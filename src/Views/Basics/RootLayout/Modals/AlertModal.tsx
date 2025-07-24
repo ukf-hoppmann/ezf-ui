@@ -6,7 +6,7 @@ import { closeAlert } from "../../../../Redux/LoggingAndUserinteractions/UserAle
 
 
 
-export function AlertModal() {
+export default function AlertModal() {
     const isOpen = useAppSelector(state => state.warnAndErrorMessage.isOpen)
     const alertObject = useAppSelector(state => state.warnAndErrorMessage.alertObject)
     const dispatch = useAppDispatch()
