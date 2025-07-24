@@ -38,27 +38,9 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     const { field, persistField } = props
     const fieldValueUpdater = props.updateFieldValue || updateFieldValue
 
-    // const updateFieldValue = (field: IFormField, newValue: string | boolean | number | Date | IFormField[] | null) => {
-    //     const newField = { ...field }
-
-    //     // check if there are input restrictions as regex
-    //     // if so do not take value upon violation
-    //     // without restrictions store all data
-    //     if (newValue == '' || newValue === null || newValue === undefined) {
-    //         newField.field_value = null
-    //     } else if (field.field_regex_restriction) {
-    //         const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
-    //         if (isValidInput){
-    //             newField.field_value = newValue
-    //         }
-    //     } else {
-    //         newField.field_value = newValue
-    //     }
-    //     persistField(newField)
-    // }
-
-
-
+    // this switch statement checks the field type and renders the appropriate field component
+    // it also passes the field and persistField function to the component
+    // if the field type is not recognized, it returns a message indicating that the field type
     switch (field.field_type) {
         case "datetime": {
             return(

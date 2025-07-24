@@ -4,13 +4,11 @@
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 
+import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
 import { Box, StepButton, Stepper } from "@mui/material"
+import React from "react"
 import { IForm, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../../../Redux/Styling/SlotProps"
-import { useSelector } from "react-redux"
-import { RootState } from "../../../../../Redux/ReduxStore"
-import React from "react"
-import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
 
 // it is used to navigate between the forms
 interface StepperComponentProps {
@@ -37,6 +35,7 @@ export default function StepperComponent(props: StepperComponentProps) {
                             element={element}
                             handleFormChange={props.handleFormChange}
                             isFormPersisted={props.isFormPersisted}
+                            curForm={props.curForm}
                         />
                     // </Step>
                 ))}
@@ -53,16 +52,20 @@ interface StepElementProps {
     element: IForm
     handleFormChange: (formId: string) => void
     isFormPersisted: boolean
+    curForm: IForm | null
 }
 function StepElements(props: StepElementProps) {
-    const { element, handleFormChange } = props
-    
-    const curForm = useSelector((state: RootState) => state.patientManager.curForm)
+    const { element, handleFormChange, isFormPersisted, curForm} = props
+    // const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
+    
+    console.log("StepElements props:", props);
+    console.log("Current Form:", curForm);
+    
 
     React.useEffect(() => {
         if (curForm && curForm.form_id === element.form_id) {
-            if (props.isFormPersisted) {
+            if (isFormPersisted) {
                 setStepIcon(<CheckCircle color='success'/>)
             } else {
                 setStepIcon(<ErrorOutline color='primary'/>)
