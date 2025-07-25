@@ -50,24 +50,13 @@ export default function ProcessBuilderMainView() {
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
-        if (!curForm || !over || active.id !== "newField") {
+        if (!curForm || !over || active.id.toString().includes("NewField")) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
-        console.log("Drag ended:", active.id, "over:", over.id, "active data:", active.data);
         
         let curFormCopy: IForm = { ...curForm };
-        // const fieldExists = curFormCopy.form_fields?.find(field => field.field_id === active.id)
-        // if (fieldExists){
-            
-        // } else {
-        //     curFormCopy.form_fields?.push(active.data.current as IFormField)
-        // }
-
-        console.log("Found field:", curFormCopy.form_fields?.find(field => field.field_id === active.id));
-        // if (active.id === "string-field") {
-            curFormCopy.form_fields?.push(active.data.current as IFormField);
-        // }
+        curFormCopy.form_fields?.push(active.data.current as IFormField);
 
         changeForm(curFormCopy);
     }

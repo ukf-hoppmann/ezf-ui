@@ -4,6 +4,7 @@ import { AddForm, RemoveForm } from "./FormElements";
 import { initProcess } from "../ProcessBuilderMainView";
 import StringField from "./StringField";
 import TemplateLoader from "../TemplateLoader";
+import BooleanField from "./Boolean";
 
 
 interface ElementChooserProps {
@@ -40,6 +41,9 @@ export default function ElementChooser(props: ElementChooserProps) {
 
             <Grid2 size={12}>
                 <StringField />
+            </Grid2>
+            <Grid2 size={12}>
+                <BooleanField />
             </Grid2>
 
             {/*<Grid2 size={6}>

@@ -10,7 +10,7 @@ export default function StringField() {
     // const fieldData: IFormField = useMemo(() => createNewField('str'), []);
 
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "newField",
+        id: "NewStringField",
         data: createNewField('str'),
     })
 

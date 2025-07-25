@@ -19,6 +19,8 @@ import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/Proces
 import FormFields from "../../PatientManager/PatientDetail/ProcessManager/FormComponents/FormFields";
 import StepperComponent from "../../PatientManager/PatientDetail/ProcessManager/FormComponents/StepperComponents";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import ProcessPreviewFlexFields from "./PreviewFields/PreviewFlexFields";
+import PreviewFormFields from "./PreviewFields/PreviewFormFields";
 
 
 interface IProcessPreviewProps {
@@ -107,7 +109,9 @@ function Fields (props: FieldProps) {
                         
                     >
                         <Box minHeight={'400px'}>
-                            <FormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} draggable={true} />
+                            
+
+                            <PreviewFormFields curForm={curForm} persistField={persistField} updateFieldValue={updateFieldValue} />
                         </Box>
                     </SortableContext>
 
