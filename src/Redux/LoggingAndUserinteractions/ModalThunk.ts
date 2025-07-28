@@ -15,7 +15,29 @@ export const confirmationModalThunk = (
 ): AppThunk<Promise<boolean>> => (dispatch) => {
 
   return new Promise((resolve) => {
+
+    console.log((resolve));
+    
+
     dispatch(setConfirmationMessage({ confirmationObject, responseFn: resolve }));
   });
   
+};
+
+
+
+
+
+
+
+const confirmationModalThunkAlt = ({ dispatch, getState }) => next => action => {
+
+  if (typeof action === 'function') {
+    return action(dispatch, getState);
+  }
+
+
+
+
+
 };

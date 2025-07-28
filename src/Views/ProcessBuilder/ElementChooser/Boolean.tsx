@@ -1,7 +1,7 @@
 import { useDraggable } from "@dnd-kit/core";
-import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
 import { CSS } from "@dnd-kit/utilities";
-import { FormControlLabel, Switch, TextField } from "@mui/material";
+import { FormControlLabel, Switch } from "@mui/material";
+import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
 
