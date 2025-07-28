@@ -1,11 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { IConfirmationModalInfo } from "../Entities/ErrorEntities";
+import { resolveConfirmationCallback } from "./ConfirmationCallbackregistry";
 
 
 interface IUserConfirmationModalState< T extends IConfirmationModalInfo > {
   isOpen: boolean;
   confirmationObject: T;
-  responseFn?: (value: boolean) => void; // Optional callback for confirmation response
+  // responseFn?: (value: boolean) => void; // Optional callback for confirmation response
+  responseId?: string; // Optional ID for the confirmation response
 }
 
 const initialState: IUserConfirmationModalState<IConfirmationModalInfo> = {
@@ -19,11 +21,11 @@ const UserConfirmationModalSlice = createSlice({
   reducers: {
     setConfirmationMessage<T extends IConfirmationModalInfo>(
         state: IUserConfirmationModalState<T>,
-        action: PayloadAction<{ confirmationObject: T, responseFn?: (value: boolean) => void }>
+        action: PayloadAction<{ confirmationObject: T, responseId?: string }>
     ) {
         state.confirmationObject = action.payload.confirmationObject;
         state.isOpen = true;
-        state.responseFn = action.payload.responseFn; // Store the response function if provided
+        state.responseId = action.payload.responseId;
     },
 
     /**
@@ -35,9 +37,12 @@ const UserConfirmationModalSlice = createSlice({
      */
 
     respondToConfirmation(state, action: PayloadAction<boolean>) {
-        state.responseFn?.(action.payload);
+        // state.responseId?.(action.payload);
+        if (state.responseId) {
+          resolveConfirmationCallback(state.responseId, action.payload);
+        }
         state.isOpen = false;
-        state.responseFn = undefined; // Clear the response function after use
+        state.responseId = undefined; // Clear the response function after use
         // state.confirmationObject = {} as IConfirmationModalInfo; // Clear the confirmation object
     },
 
@@ -46,7 +51,7 @@ const UserConfirmationModalSlice = createSlice({
     
     closeConfirmation(state) {
         state.isOpen = false;
-        state.responseFn = undefined;
+        state.responseId = undefined;
     }
   },
 });
