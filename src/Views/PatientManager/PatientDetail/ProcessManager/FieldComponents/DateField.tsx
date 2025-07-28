@@ -42,7 +42,7 @@ export default function DateField(props: IFieldProps) {
   return (
     <TextField
       type='date'
-      label={field.field_name}
+      label={field.field_label}
       fullWidth
       value={field.field_value ?? ''}
       required={field.field_mandatory}

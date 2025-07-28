@@ -9,11 +9,17 @@ interface IFieldProps {
   persistField: (field: IFormField) => void;
 }
 
+
+
 export default function BoolField(props: IFieldProps) {
     const {field, updateFieldValue, persistField} = props
+
+    console.log("Field", field);
+    
+
     return (
         <FormControlLabel
-            label={field.field_name}
+            label={field.field_label}
             control={<Switch
                 checked={field.field_value === true}
                 onChange={(e) => {

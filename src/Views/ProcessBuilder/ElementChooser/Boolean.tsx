@@ -1,7 +1,7 @@
 import { useDraggable } from "@dnd-kit/core";
 import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
 import { CSS } from "@dnd-kit/utilities";
-import { TextField } from "@mui/material";
+import { FormControlLabel, Switch, TextField } from "@mui/material";
 
 
 
@@ -18,20 +18,33 @@ export default function BooleanField() {
         transform: CSS.Translate.toString(transform),
     };
 
-
+    
     return (
         <>
-            <TextField
+            <FormControlLabel
+                control={<Switch />}
                 ref={setNodeRef}
                 {...listeners}
                 {...attributes}
+                style={style}
+                label={'Boolean field'}                
+                // label={<TextField 
+                //     variant="outlined"
+                //     size="small"
+                //     placeholder="Boolean field"
+                // />}
+            />
+            {/* <TextField
+                ref={setNodeRef}
+                {...listeners}
+                {...attributes}
+                style={style}
                 label="Boolean field"
                 variant="filled"
                 fullWidth
                 disabled
-                style={style}
                 // onChange={handleInputChange} // Add your input change handler here
-            />
+            /> */}
             
             {/* <Button
                 variant="outlined"

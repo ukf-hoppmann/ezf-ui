@@ -31,6 +31,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
                     <PreviewFields
                         curField={curField}
                         persistField={persistField}
+                        // updateFieldValue={updateFieldValue}
                         {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                     />
                </Grid2>
@@ -53,6 +54,12 @@ function PreviewFields(props: PreviewFieldProps) {
         data: curField
     })
 
+    const handleLableChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newField = {...curField, field_label: e.target.value};
+        persistField(newField);
+    }
+
+
     return (
         <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes}>
             <Grid2 container>
@@ -70,7 +77,10 @@ function PreviewFields(props: PreviewFieldProps) {
                 <Grid2 size={0.5} />
  
                 <Grid2>
-                    <TextField />
+                    <TextField
+                        size="small"
+                        onChange={handleLableChange}
+                    />
                 </Grid2>
             </Grid2>
         </div>
