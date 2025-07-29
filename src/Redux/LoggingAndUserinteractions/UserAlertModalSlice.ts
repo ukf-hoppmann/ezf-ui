@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
-import { IAlert, IAlertInfo } from "../Entities/ErrorEntities"
+import { IAlertInfo } from "../Entities/ModalEntities"
 
 interface IAlertState<T extends IAlertInfo> {
     isOpen: boolean
@@ -8,7 +8,7 @@ interface IAlertState<T extends IAlertInfo> {
 
 const initialState: IAlertState<IAlertInfo> = {
     isOpen: false,
-    alertObject: {} as IAlert,
+    alertObject: {} as IAlertInfo,
 }
 
 

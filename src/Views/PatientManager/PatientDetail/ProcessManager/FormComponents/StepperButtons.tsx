@@ -1,13 +1,13 @@
-import React from "react"
-import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
-import { IForm, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { usePostProcessFormValuesMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
-import { useAppDispatch } from "../../../../../Redux/ReduxStore"
-import { setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
-import postLog from "../../../../../General/Logging/logger"
-import { IAlert } from "../../../../../Redux/Entities/ErrorEntities"
-import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { Box, Button } from "@mui/material"
+import React from "react"
+import postLog from "../../../../../General/Logging/logger"
+import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
+import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
+import { IForm, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { usePostProcessFormValuesMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
+import { setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
+import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 
 interface StepperButtonsProps{
     handleFormChange: (formId: string) => void
@@ -58,7 +58,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
                         }
                     })
 
-                    let alertObject: IAlert = structuredClone(response)
+                    let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
                 }

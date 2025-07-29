@@ -1,17 +1,18 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { FormControlLabel, Switch } from "@mui/material";
+import { FormControlLabel, Switch, TextField } from "@mui/material";
 import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
 
 export default function BooleanField() {
-    // Use useMemo to only create the field once per mount
-    // const fieldData: IFormField = useMemo(() => createNewField('str'), []);
-
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
         id: "NewBoolField",
-        data: createNewField('bool'),
+        data: {
+            newFieldCallback: createNewField('bool'),
+            modalBodyCallback: NewBoolFieldInfos(),
+            retunData: 
+        } ,
     })
 
     const style = {
@@ -28,28 +29,22 @@ export default function BooleanField() {
                 {...attributes}
                 style={style}
                 label={'Boolean field'}                
-                // label={<TextField 
-                //     variant="outlined"
-                //     size="small"
-                //     placeholder="Boolean field"
-                // />}
             />
-            {/* <TextField
-                ref={setNodeRef}
-                {...listeners}
-                {...attributes}
-                style={style}
-                label="Boolean field"
-                variant="filled"
-                fullWidth
-                disabled
-                // onChange={handleInputChange} // Add your input change handler here
-            /> */}
-            
-            {/* <Button
-                variant="outlined"
-                fullWidth
-            >Add String Field</Button> */}
         </>
+    );
+}
+
+
+
+
+function NewBoolFieldInfos() {
+    return (
+        <div>
+            <TextField
+                label="Lable Name"
+                onChange={(newValue) => console.log(newValue.currentTarget.value)
+                }
+            />
+        </div>
     );
 }

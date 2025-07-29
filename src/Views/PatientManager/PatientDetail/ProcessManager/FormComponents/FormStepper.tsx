@@ -62,14 +62,14 @@
 import { Stack } from '@mui/material';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
-import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ErrorEntities';
+import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
+import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { useLazyGetFormByIdQuery } from '../../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm } from '../../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import FormFields from './FormFields';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponents';
-import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -98,10 +98,11 @@ export default function FormStepper() {
             const confirmationObject: IConfirmationModalInfo = {
                 alertType: 'info',
                 userMessage: "You have unsaved changes. Do you want to continue?",
-                // detailedMessage: "If you continue, your unsaved changes will be lost.",
+                detailedMessage: "If you continue, your unsaved changes will be lost.",
             }
 
             const result = await dispatch(confirmationModalThunk(confirmationObject))
+
             // console.log(result);
             if (result) {
                 if (isNewProcess && curProcess){

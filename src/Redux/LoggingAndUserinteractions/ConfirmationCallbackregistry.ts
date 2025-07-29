@@ -1,9 +1,6 @@
+const confirmationCallbacks = new Map<string, (...args: any[]) => any>();
 
-
-
-const confirmationCallbacks = new Map<string, (...args: any[]) => void>();
-
-export function storeConfirmationCallback(id: string, callback: (...args: any[]) => void): void {
+export function storeConfirmationCallback(id: string, callback: (...args: any[]) => any): void {
     confirmationCallbacks.set(id, callback);
 }
 
@@ -13,6 +10,12 @@ export function resolveConfirmationCallback(id: string, ...args: any[]): void {
         callback(...args);
         confirmationCallbacks.delete(id); // Optionally remove the callback after resolving
     } else {
+
         console.warn(`No callback found for id: ${id}`);
     }
+}
+
+
+export function getCallback(id: string): ((...args: any[]) => any) | undefined {
+    return confirmationCallbacks.get(id);
 }

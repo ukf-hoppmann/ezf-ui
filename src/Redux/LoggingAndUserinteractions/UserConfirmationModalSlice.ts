@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { IConfirmationModalInfo } from "../Entities/ErrorEntities";
+import { IConfirmationModalInfo } from "../Entities/ModalEntities";
 import { resolveConfirmationCallback } from "./ConfirmationCallbackregistry";
 
 
@@ -8,6 +8,7 @@ interface IUserConfirmationModalState< T extends IConfirmationModalInfo > {
   confirmationObject: T;
   // responseFn?: (value: boolean) => void; // Optional callback for confirmation response
   responseId?: string; // Optional ID for the confirmation response
+  bodyId?: string; // Optional ID for the body element
 }
 
 const initialState: IUserConfirmationModalState<IConfirmationModalInfo> = {
@@ -21,11 +22,14 @@ const UserConfirmationModalSlice = createSlice({
   reducers: {
     setConfirmationMessage<T extends IConfirmationModalInfo>(
         state: IUserConfirmationModalState<T>,
-        action: PayloadAction<{ confirmationObject: T, responseId?: string }>
+        action: PayloadAction<{ confirmationObject: T, responseId?: string, bodyId?: string }>
     ) {
         state.confirmationObject = action.payload.confirmationObject;
         state.isOpen = true;
         state.responseId = action.payload.responseId;
+        if (action.payload.bodyId) {
+          state.bodyId = action.payload.bodyId;
+        }
     },
 
     /**

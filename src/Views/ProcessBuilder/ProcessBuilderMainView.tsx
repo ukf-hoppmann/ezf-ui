@@ -1,9 +1,12 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
 import { Grid2 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { JSX, useEffect, useState } from "react";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
+import { useAppDispatch } from "../../Redux/ReduxStore";
+import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 
 
 
@@ -23,6 +26,7 @@ export default function ProcessBuilderMainView() {
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
+    const dispatch = useAppDispatch()
 
 
 
@@ -41,24 +45,30 @@ export default function ProcessBuilderMainView() {
     }
 
 
-    // const onDragStart = (event: DragStartEvent) => {
-    //     event.
-    // }
-
     // Handle drag and drop events
-    // This function will be called when a drag ends
-    const onDragEnd = (event: DragEndEvent) => {
+    // On drag release the createFiledRelease will be executed in order to generate a new field
+    // further the ConfirmationModal is used in order to gather the missing informations
+
+    const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
 
         if (!curForm || !over || active.id.toString().includes("NewField")) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
+
+        const activeData = active.data.current as IActiveData;
+        
+        const confirmationObject: IConfirmationModalInfo = {
+            userMessage: "Please enter specifications",
+            alertType: "info"
+        }
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback))
+        
         
         let curFormCopy: IForm = { ...curForm };
-        curFormCopy.form_fields?.push(active.data.current as IFormField);
-
-        changeForm(curFormCopy);
+        // curFormCopy.form_fields?.push(active.data.current as IFormField);
+        // changeForm(curFormCopy);
     }
 
 
@@ -77,10 +87,14 @@ export default function ProcessBuilderMainView() {
                     <ProcessPreview processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} />
                 </Grid2>
 
-
-
-
             </Grid2>
         </DndContext>
     );
+}
+
+
+
+interface IActiveData {
+    newFieldCallback: IFormField,
+    modalBodyCallback: () => JSX.Element
 }

@@ -1,5 +1,6 @@
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions } from "@mui/material";
-import { IConfirmationModalInfo } from "../../../../Redux/Entities/ErrorEntities";
+import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
+import { getCallback } from "../../../../Redux/LoggingAndUserinteractions/ConfirmationCallbackregistry";
 import { respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
 
@@ -28,7 +29,13 @@ export default function ConfirmationModal() {
     const dispatch = useAppDispatch();
     const isOpen = useAppSelector(state => state.confirmationMessage.isOpen);
     const confirmationObject = useAppSelector(state => state.confirmationMessage.confirmationObject);
+    const bodyId = useAppSelector(state => state.confirmationMessage.bodyId);
 
+
+    // Retrieve the body elements callback if it exists
+    // This allows for dynamic rendering of additional content in the modal body
+    // If no bodyId is provided, it will return undefined
+    let bodyElementsCallback = bodyId ? getCallback(bodyId) : undefined;
 
     return (
         <Dialog open={isOpen} >
@@ -37,7 +44,8 @@ export default function ConfirmationModal() {
                 <Box marginY={2} />
 
                 {confirmationObject.userMessage || "Are you sure you want to proceed?"}
-                {confirmationObject.detailedMessage ??  prepareDetailAccordion(confirmationObject)}
+                {bodyElementsCallback ? bodyElementsCallback() : null}
+                {confirmationObject.detailedMessage ? prepareDetailAccordion(confirmationObject) : null}
 
                 <DialogActions>
                     <Button onClick={() => dispatch(respondToConfirmation(false))}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>

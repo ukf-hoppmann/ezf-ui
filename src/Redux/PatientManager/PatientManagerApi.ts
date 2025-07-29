@@ -1,7 +1,7 @@
 import { ApiUrls } from "../ApiConstants";
 import { baseMolgenApi } from "../BaseApis";
 import { IPatientCore } from "../Entities/CorePatientEntities";
-import { IError } from "../Entities/ErrorEntities";
+import { IError } from "../Entities/ModalEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 
 

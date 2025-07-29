@@ -13,10 +13,6 @@ interface IFieldProps {
 
 export default function BoolField(props: IFieldProps) {
     const {field, updateFieldValue, persistField} = props
-
-    console.log("Field", field);
-    
-
     return (
         <FormControlLabel
             label={field.field_label}
@@ -30,3 +26,4 @@ export default function BoolField(props: IFieldProps) {
         />
     )
 }
+

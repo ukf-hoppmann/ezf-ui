@@ -3,14 +3,14 @@ import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 import postLog from "../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities"
+import { IAlertInfo } from "../../../../Redux/Entities/ModalEntities"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { usePostPatientDataMutation } from "../../../../Redux/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
-import { IAlert } from "../../../../Redux/Entities/ErrorEntities"
-import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 
 
 
@@ -152,7 +152,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving."
             // errorText += errorFields
-            const alertObject: IAlert = {
+            const alertObject: IAlertInfo = {
                 alertType: "error",
                 userMessage: errorText,
                 detailedMessage: "Please check the fields: " + errorFields
@@ -184,7 +184,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         }
                     })
 
-                    let alertObject: IAlert = structuredClone(response)
+                    let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = 'error'
                     dispatch(setAlertMessage({ alertObject: alertObject }))
 
