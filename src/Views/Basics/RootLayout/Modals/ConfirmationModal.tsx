@@ -1,8 +1,9 @@
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
-import { getCallback } from "../../../../Redux/LoggingAndUserinteractions/ConfirmationCallbackregistry";
+// import { getCallback } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
 import { respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
+import { getConfirmationBodyElement } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
 
 /**
  * ConfirmationModal is a reusable modal dialog component that displays a confirmation message to the user.
@@ -35,7 +36,16 @@ export default function ConfirmationModal() {
     // Retrieve the body elements callback if it exists
     // This allows for dynamic rendering of additional content in the modal body
     // If no bodyId is provided, it will return undefined
-    let bodyElementsCallback = bodyId ? getCallback(bodyId) : undefined;
+    const bodyElement = bodyId ? getConfirmationBodyElement(bodyId) : undefined;
+
+    console.log("BodyElement ", bodyElement);
+    
+
+    
+    I Break at this point:
+        The issue is that the jsxElement doesn't get rendered.
+
+
 
     return (
         <Dialog open={isOpen} >
@@ -43,8 +53,14 @@ export default function ConfirmationModal() {
                 <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation Required"}</AlertTitle>
                 <Box marginY={2} />
 
+                {/* Show if a user message is given else show default message */}
                 {confirmationObject.userMessage || "Are you sure you want to proceed?"}
-                {bodyElementsCallback ? bodyElementsCallback() : null}
+                
+                {/* // if an confirmation body is given show it  */}
+                {bodyElement ? bodyElement.jsxElement : null}
+                {/* {bodyElementsCallback ? bodyElementsCallback() : null} */}
+
+                {/* If a detailed message is given show it in an accordeon */}
                 {confirmationObject.detailedMessage ? prepareDetailAccordion(confirmationObject) : null}
 
                 <DialogActions>

@@ -63,7 +63,7 @@ export default function ProcessBuilderMainView() {
             userMessage: "Please enter specifications",
             alertType: "info"
         }
-        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback))
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
         
         
         let curFormCopy: IForm = { ...curForm };
@@ -94,7 +94,7 @@ export default function ProcessBuilderMainView() {
 
 
 
-interface IActiveData {
-    newFieldCallback: IFormField,
-    modalBodyCallback: () => JSX.Element
+export interface IActiveData {
+    modalBodyData: IFormField,
+    modalBodyCallback: (data: IFormField) => JSX.Element
 }

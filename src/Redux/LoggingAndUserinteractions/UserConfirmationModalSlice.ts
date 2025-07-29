@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { IConfirmationModalInfo } from "../Entities/ModalEntities";
-import { resolveConfirmationCallback } from "./ConfirmationCallbackregistry";
+import { resolveConfirmationCallback } from "./ModalRegistry";
 
 
 interface IUserConfirmationModalState< T extends IConfirmationModalInfo > {

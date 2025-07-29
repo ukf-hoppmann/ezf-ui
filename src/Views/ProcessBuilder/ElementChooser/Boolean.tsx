@@ -1,18 +1,21 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { FormControlLabel, Switch, TextField } from "@mui/material";
-import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
+import { createNewField, IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
+import { IActiveData } from "../ProcessBuilderMainView";
 
 
 
 export default function BooleanField() {
+
+
+
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
         id: "NewBoolField",
         data: {
-            newFieldCallback: createNewField('bool'),
-            modalBodyCallback: NewBoolFieldInfos(),
-            retunData: 
-        } ,
+            modalBodyData: createNewField('bool'),
+            modalBodyCallback: NewBoolFieldInfos,
+        } as IActiveData ,
     })
 
     const style = {
@@ -37,13 +40,16 @@ export default function BooleanField() {
 
 
 
-function NewBoolFieldInfos() {
+function NewBoolFieldInfos(fieldData: IFormField) {
+
+
+
+
     return (
         <div>
             <TextField
                 label="Lable Name"
-                onChange={(newValue) => console.log(newValue.currentTarget.value)
-                }
+                onChange={(newValue) => fieldData.field_label = newValue.currentTarget.value}
             />
         </div>
     );
