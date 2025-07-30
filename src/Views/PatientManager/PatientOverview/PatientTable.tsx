@@ -95,11 +95,16 @@ export default function PatientTable(props: IPatientTableProps) {
       minWidth: 65,
       maxWidth: 65,
     },
-    { headerName: 'PIZ', field: 'primary_hospital_id', filter: true },
-    { headerName: 'First Name', field: 'first_name', filter: true },
-    { headerName: 'Last Name', field: 'last_name', filter: true },
-    { headerName: 'Date of Birth', field: 'birth_date', filter: true },
-    { headerName: 'Sex', field: 'sex', filter: true },
+    { headerName: 'PIZ', field: 'primary_hospital_id', 
+      filter: true, filterParams: { buttons: ['apply'] } },
+    { headerName: 'First Name', field: 'first_name',
+      filter: true, filterParams: { buttons: ['apply'] } },
+    { headerName: 'Last Name', field: 'last_name',
+      filter: true, filterParams: { buttons: ['apply'] } },
+    { headerName: 'Date of Birth', field: 'birth_date', 
+      filter: true, filterParams: { buttons: ['apply'] } },
+    { headerName: 'Sex', field: 'sex',
+      filter: true, filterParams: { buttons: ['apply'] } },
   ]);
 
   const setNextPatient = (nextPat: IPatientCore | undefined) => {
@@ -138,7 +143,7 @@ export default function PatientTable(props: IPatientTableProps) {
         // rowData={patientList}
         embedFullWidthRows={true}
         columnDefs={colDefs}
-        theme={getAgGridTheme()}
+        theme={getAgGridTheme(mode)}
         pagination={true}
         onGridReady={onGridReady}
         onRowClicked={(value) => {
