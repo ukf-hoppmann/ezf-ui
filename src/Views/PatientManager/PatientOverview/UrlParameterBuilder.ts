@@ -12,7 +12,7 @@ export function createUrlWithParas(params: IGetRowsParams) {
     let endRow = params.endRow
 
     // build url string
-    let urlParameterQuery: string = "search="
+    let urlParameterQuery: string = "?search="
     let urlParameters: string[] = []
 
     // sortModel -> url parameters
@@ -77,7 +77,10 @@ export function createUrlWithParas(params: IGetRowsParams) {
 
     console.log("urlParameterQuery");
     console.log(urlParameterQuery);
-    console.log("encodeURI(urlParameterQuery)");
+    
+    console.log("-----------------");
+
+    console.log("encoded urlParameterQuery");
     console.log(encodeURI(urlParameterQuery));
     
     return urlParameterQuery

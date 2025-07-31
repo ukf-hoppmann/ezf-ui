@@ -35,7 +35,7 @@ export const patientManagerApi = baseMolgenApi
         getPatientListWithParameters: builder.query<IPatientCore[], string>(
             {
                 query: (urlParameters) => ({
-                    url: ApiUrls.loadPatientList + urlParameters
+                    url: ApiUrls.loadPatientListByParam + urlParameters
                 }),
                 providesTags: ['PatientList', 'CleanCache']
             }
