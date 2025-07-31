@@ -33,12 +33,14 @@ import { useNavigate } from 'react-router';
 import postLog from '../../../General/Logging/logger';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { useGetPatientListQuery, useLazyGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetPatientListWithParametersQuery, useLazyGetPatientListWithParametersQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
 import { routeInformations } from '../../Basics/Navigation/Routes';
 import PatientCoreDataView from './PatientCoreDataView/PatientCoreDataView';
 import { createUrlWithParas } from './UrlParameterBuilder'
+import { respondToConfirmation } from '../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice';
 
 // const param: IGetRowsParams = {startRow: 0, endRow: 10}
 
@@ -54,35 +56,30 @@ export default function PatientTable(props: IPatientTableProps) {
 
   // const { data: patientList } = useGetPatientListQuery();
   const [fetchPatientList, { data: lazyPatientList }] = useLazyGetPatientListQuery()
+  const [fetchPatientListWithQuery, { data: lazyPatientListWithQuery }] = useLazyGetPatientListWithParametersQuery()
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
 
   const onGridReady = useCallback((params: GridReadyEvent) => {
-    fetchPatientList().unwrap().then((response) => {
       const dataSource: IDatasource = {
         rowCount: undefined,
-        getRows: (params) => {
-
-          createUrlWithParas(params);
-          // At this point in your code, you would call the server.
-          // To make the demo look real, wait for 500ms before returning
-          setTimeout(function () {
-            // take a slice of the total rows
-            const rowsThisPage = response.slice(params.startRow, params.endRow);
-            // if on or after the last page, work out the last row.
+        getRows: (params) => {   
+          let urlWithParas = createUrlWithParas(params);
+            // At this point in your code, you would call the server.
+            // To make the demo look real, wait for 500ms before returning
+          
+          fetchPatientListWithQuery(urlWithParas).unwrap().then((response) => {
             let lastRow = -1;
             if (response.length <= params.endRow) {
               lastRow = response.length;
             }
-            // call the success callback
-            params.successCallback(rowsThisPage, lastRow);
-          }, 500);
+            params.successCallback(response, lastRow);
+          });
         },
       };
       params.api.setGridOption("datasource", dataSource);
-    });
   }, []);
 
 

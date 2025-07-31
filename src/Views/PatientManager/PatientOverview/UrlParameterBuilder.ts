@@ -12,7 +12,7 @@ export function createUrlWithParas(params: IGetRowsParams) {
     let endRow = params.endRow
 
     // build url string
-    let urlParameterQuery: string = "?"
+    let urlParameterQuery: string = "search="
     let urlParameters: string[] = []
 
     // sortModel -> url parameters
@@ -23,16 +23,24 @@ export function createUrlWithParas(params: IGetRowsParams) {
       var sortType0 = sortModel[0].sort
 
       if (sortColumn0) {
-        sortParameters = "sort=".concat(sortColumn0).concat("+").concat(sortType0 as string)
+        sortParameters = "sortcols=".concat(sortColumn0).concat("+").concat(sortType0 as string)
         urlParameters.push(sortParameters)
       }
     }
 
+
+
+
     // filterModel -> urlParameters
     let columnFilters = filterModel
     let columnName: keyof FilterModel;
+    let filterParameters: string[] = []
+    var filterCols: string[] = []
+
     for (columnName in columnFilters) {
       let parameterString = columnName.concat("=")
+      filterCols.push(columnName)
+
 
       // operator exists => more than one filter
       if (columnFilters[columnName].operator) {
@@ -43,23 +51,34 @@ export function createUrlWithParas(params: IGetRowsParams) {
         let condition = conditions.flatMap(con => con.filter ? [con.type, con.filter].join("+") : [con.type])
         let operator: string = columnFilters[columnName].operator
 
-        urlParameters.push(parameterString.concat(condition.join("+" + operator + "+")))
+        filterParameters.push(parameterString.concat(condition.join("+" + operator + "+")))
       }
       // no operator -> only one type and possibly one filter
       else {
         let type: string = columnFilters[columnName].type
         let filter: string = columnFilters[columnName].filter
-        urlParameters.push(filter ? parameterString.concat(type).concat("+").concat(filter) : parameterString.concat(type))
+        filterParameters.push(filter ? parameterString.concat(type).concat("+").concat(filter) : parameterString.concat(type))
       }
 
     }
 
-    let rowInfo = "start_row=" + startRow as string + "&" + "end_row=" + endRow as string
+    // filtercols
+    if (filterCols.length > 0){
+      urlParameters.push("filtercols=[".concat(filterCols.join(",")).concat("]"))
+    }  
+
+    urlParameters = urlParameters.concat(filterParameters)
+    
+
+    let rowInfo = "startrow=" + startRow as string + "&" + "endrow=" + endRow as string
     urlParameters.push(rowInfo)
 
     urlParameterQuery = urlParameterQuery.concat(urlParameters.join("&"))
 
     console.log("urlParameterQuery");
     console.log(urlParameterQuery);
-
+    console.log("encodeURI(urlParameterQuery)");
+    console.log(encodeURI(urlParameterQuery));
+    
+    return urlParameterQuery
   }
