@@ -32,6 +32,15 @@ export const patientManagerApi = baseMolgenApi
         }),
 
 
+        getPatientListWithParameters: builder.query<IPatientCore[], string>(
+            {
+                query: (urlParameters) => ({
+                    url: ApiUrls.loadPatientListByParam + urlParameters
+                }),
+                providesTags: ['PatientList', 'CleanCache']
+            }
+        ),
+
         /////////////////////////////////
         //////// Processmanager functions
 
@@ -136,9 +145,13 @@ export const patientManagerApi = baseMolgenApi
 })
 
 export const { 
-    // patient manager
+    //// patient manager
     useGetPatientListQuery,
     useLazyGetPatientListQuery,
+    
+    // patients list with parameters (sort, filter, number of entries)
+    useGetPatientListWithParametersQuery,
+    useLazyGetPatientListWithParametersQuery,
 
     //// process manager
     // template based
