@@ -6,7 +6,7 @@ import { slotPropsBuilder, slotPropsChoices } from '../../../../../Redux/Styling
 
 interface IFieldProps {
   field: IFormField;
-  updateFieldValue: (field: IFormField, value: number | string) => void;
+  updateFieldValue: (field: IFormField, value: number | null) => void;
 }
 
 export default function IntegerField(props: IFieldProps) {
@@ -28,7 +28,7 @@ export default function IntegerField(props: IFieldProps) {
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
       onChange={(e) => {
         let parsVal = parseInt(e.target.value);
-        updateFieldValue(field, isNaN(parsVal) ? '' : parsVal);
+        updateFieldValue(field, isNaN(parsVal) ? null : parsVal);
       }}
     />
   );

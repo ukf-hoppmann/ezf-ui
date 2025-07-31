@@ -9,7 +9,7 @@ import { validateField } from './FlexibleTypeFields';
 
 interface IFieldProps {
   field: IFormField;
-  updateFieldValue: (field: IFormField, value: number | string) => void;
+  updateFieldValue: (field: IFormField, value: string | null) => void;
 }
 
 export default function StringField(props: IFieldProps) {
@@ -28,7 +28,11 @@ export default function StringField(props: IFieldProps) {
       error={!validField}
       multiline
       onChange={(e) => {
-        updateFieldValue(field, e.target.value);
+        if (e.target.value === '') {
+          updateFieldValue(field, null);
+        } else {
+          updateFieldValue(field, e.target.value);
+        }
       }}
     />
   );
