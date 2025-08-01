@@ -23,7 +23,12 @@ export default function ElementChooser(props: ElementChooserProps) {
 
     return (
 
-        <Grid2 container spacing={1} >
+        <Grid2 
+            container 
+            spacing={1} 
+            justifyContent='center'
+            alignItems='center'
+        >
 
             <Grid2 size={6}>
                 <TemplateLoader setProcessTemplate={setProcessTemplate}/>
@@ -42,6 +47,7 @@ export default function ElementChooser(props: ElementChooserProps) {
             <Grid2 size={8} >
                 <StringField curProcess={curProcess} curForm={curForm}/>
             </Grid2>
+            
             <Grid2 size={8}>
                 <BooleanField curProcess={curProcess} curForm={curForm}/>
             </Grid2>

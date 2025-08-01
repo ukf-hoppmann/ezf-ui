@@ -1,10 +1,10 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Box, FormControlLabel, Grid2, Stack, Switch, TextField } from "@mui/material";
+import { FormControlLabel, Grid2, Switch, TextField } from "@mui/material";
+import { v4 as uuidv4 } from 'uuid';
 import { createNewField, IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { IActiveData } from "../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./BaseChoices";
-import { v4 as uuidv4 } from 'uuid';
 
 
 interface IBooleanFieldProps {

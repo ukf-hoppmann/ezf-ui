@@ -20,7 +20,7 @@ export default function StringField({curProcess, curForm}: IStringFieldProps) {
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
         id: "NewStringField",
         data: {
-            modalBodyData: {...createNewField('bool'), field_name: curProcess.process_name + "_" + curForm.form_name + "_bool_" + uuidv4()},
+            modalBodyData: {...createNewField('str'), field_name: curProcess.process_name + "_" + curForm.form_name + "_bool_" + uuidv4()},
             modalBodyCallback: NewStringFieldInfos,
         } as IActiveData ,
     })
