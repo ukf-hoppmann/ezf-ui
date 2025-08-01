@@ -43,7 +43,7 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <StringField />
             </Grid2>
             <Grid2 size={12}>
-                <BooleanField />
+                <BooleanField curProcess={curProcess} curForm={curForm}/>
             </Grid2>
 
             {/*<Grid2 size={6}>
