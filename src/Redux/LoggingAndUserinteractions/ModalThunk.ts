@@ -4,7 +4,7 @@ import { IConfirmationModalInfo } from '../Entities/ModalEntities';
 import { IFormField } from '../Entities/ProcessManagerEntities';
 import { AppThunk } from '../ReduxStore';
 import { IBodyElement, storeConfirmationBodyElement, storeConfirmationCallback } from './ModalRegistry';
-import { setConfirmationMessage } from './UserConfirmationModalSlice';
+import { IConfirmationResponse, setConfirmationMessage } from './UserConfirmationModalSlice';
 
 
 /**
@@ -14,7 +14,7 @@ import { setConfirmationMessage } from './UserConfirmationModalSlice';
  * @param confirmationObject - The object containing the details for the confirmation modal.
  * @returns A thunk that dispatches the setConfirmationMessage action.
  */
-export const confirmationModalThunk = (confirmationObject: IConfirmationModalInfo): AppThunk<Promise<boolean>> => (dispatch) => {
+export const confirmationModalThunk = (confirmationObject: IConfirmationModalInfo): AppThunk<Promise<IConfirmationResponse>> => (dispatch) => {
   return new Promise((resolve) => {
     const id = uuidv4();
     storeConfirmationCallback(id, resolve);
@@ -30,7 +30,7 @@ export const confirmationModalThunk = (confirmationObject: IConfirmationModalInf
  * The resposne includes the response form the body, if it contains any.
 */
 
-export const confirmationModalThunkWithBody = (confirmationObject: IConfirmationModalInfo, bodyElementCallback: (data: IFormField) => JSX.Element, bodyElementData: IFormField): AppThunk<Promise<boolean>> => (dispatch) => {
+export const confirmationModalThunkWithBody = (confirmationObject: IConfirmationModalInfo, bodyElementCallback: (data: IFormField) => JSX.Element, bodyElementData: IFormField): AppThunk<Promise<IConfirmationResponse>> => (dispatch) => {
 
   return new Promise((resolve) => {
     // store the resolve function in the callback registry

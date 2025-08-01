@@ -74,7 +74,7 @@ export default function ConfirmationModal() {
                 {confirmationObject.detailedMessage ? prepareDetailAccordion(confirmationObject) : null}
 
                 <DialogActions>
-                    <Button onClick={() => onClickEventHandler(true)}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
+                    <Button onClick={() => onClickEventHandler(false)}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
                     <Button onClick={() => onClickEventHandler(true)}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
                 </DialogActions>
 

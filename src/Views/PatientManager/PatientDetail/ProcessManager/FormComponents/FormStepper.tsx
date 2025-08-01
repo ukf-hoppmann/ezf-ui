@@ -97,14 +97,15 @@ export default function FormStepper() {
             // if form is persisted, do not fetch new form
             const confirmationObject: IConfirmationModalInfo = {
                 alertType: 'info',
-                userMessage: "You have unsaved changes. Do you want to continue?",
-                detailedMessage: "If you continue, your unsaved changes will be lost.",
+                userMessage: 'You have unsaved changes. If you continue, your unsaved changes will be lost. Do you want to continue?',
+                cancelButtonText: "Stay",
+                confirmationButtonText: 'Continue'
             }
 
             const result = await dispatch(confirmationModalThunk(confirmationObject))
 
             // console.log(result);
-            if (result) {
+            if (result.buttonSelection) {
                 if (isNewProcess && curProcess){
                     fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
                 } else if (curProcess?.process_value_id) {

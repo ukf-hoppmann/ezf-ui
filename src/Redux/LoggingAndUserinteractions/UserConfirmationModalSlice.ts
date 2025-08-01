@@ -1,7 +1,28 @@
+/**
+ * The aim of this slice is to generate a modal that has button to confirm or decline
+ * The body of the modal is modular and can contian different elements like additional information 
+ * or a custom JSX body
+ * 
+ * Redux slice for managing the state of a user confirmation modal dialog.
+ * 
+ * This slice handles opening and closing the confirmation modal, setting the confirmation message,
+ * and processing the user's response (confirm or cancel). It also manages optional identifiers for
+ * response callbacks and modal body elements, enabling advanced modal management and cleanup.
+ * 
+ * @template T - The type of the confirmation modal information object.
+ * 
+ * @see IConfirmationModalInfo
+ * @see IConfirmationResponse
+ * @see resolveConfirmationCallback
+ * @see removeConfirmationBodyElementFromMap
+ */
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { IConfirmationModalInfo } from "../Entities/ModalEntities";
 import { removeConfirmationBodyElementFromMap, resolveConfirmationCallback } from "./ModalRegistry";
 
+/**
+ * 
+ */
 
 
 export interface IConfirmationResponse {
