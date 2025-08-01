@@ -1,7 +1,7 @@
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
 // import { getCallback } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
-import { respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
+import { IConfirmationResponse, respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
 import { getConfirmationBodyElement } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
 
@@ -38,13 +38,23 @@ export default function ConfirmationModal() {
     // If no bodyId is provided, it will return undefined
     const bodyElement = bodyId ? getConfirmationBodyElement(bodyId) : undefined;
 
-    console.log("BodyElement ", bodyElement);
-    
 
-    
-    I Break at this point:
-        The issue is that the jsxElement doesn't get rendered.
+    // Removed unused generic parameter T to fix compile error
+    const onClickEventHandler = (buttenEvent: boolean) => {
+        let responseValue = {} as IConfirmationResponse
+        if (buttenEvent) {
+            responseValue.buttonSelection = true
+            responseValue.data = bodyElement?.elementValue
+        } else {
+            responseValue.buttonSelection = false
+        }
+        dispatch(respondToConfirmation(responseValue))
 
+
+
+
+
+    }
 
 
     return (
@@ -64,8 +74,8 @@ export default function ConfirmationModal() {
                 {confirmationObject.detailedMessage ? prepareDetailAccordion(confirmationObject) : null}
 
                 <DialogActions>
-                    <Button onClick={() => dispatch(respondToConfirmation(false))}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
-                    <Button onClick={() => dispatch(respondToConfirmation(true))}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
+                    <Button onClick={() => onClickEventHandler(true)}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
+                    <Button onClick={() => onClickEventHandler(true)}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
                 </DialogActions>
 
             </Alert>

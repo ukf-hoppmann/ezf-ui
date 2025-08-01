@@ -65,6 +65,8 @@ export default function ProcessBuilderMainView() {
         }
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
         
+        console.log(response);
+        
         
         let curFormCopy: IForm = { ...curForm };
         // curFormCopy.form_fields?.push(active.data.current as IFormField);

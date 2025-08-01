@@ -17,7 +17,7 @@ export function resolveConfirmationCallback(id: string, ...args: any[]): void {
             logLevel: 'warn',
             screen: true,
             logInfo: {
-                action: 'Storing confirmationCallback',
+                action: 'Resolving confirmationCallback',
                 message: `No callback found for id: ${id}`
             },
         })
@@ -52,10 +52,12 @@ export function getConfirmationBodyElement<T>(id: string): IBodyElement<T> | und
     const bodyElement = bodyElementMap.get(id)
 
     if (bodyElement) {
-        bodyElementMap.delete(id)
         return bodyElement
     } else {
         return undefined
     }
-    
+}
+
+export function removeConfirmationBodyElementFromMap(id: string) {
+    bodyElementMap.delete(id)
 }

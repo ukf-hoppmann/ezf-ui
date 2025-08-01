@@ -1,7 +1,13 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { IConfirmationModalInfo } from "../Entities/ModalEntities";
-import { resolveConfirmationCallback } from "./ModalRegistry";
+import { removeConfirmationBodyElementFromMap, resolveConfirmationCallback } from "./ModalRegistry";
 
+
+
+export interface IConfirmationResponse {
+  buttonSelection: boolean
+  data?: any
+}
 
 interface IUserConfirmationModalState< T extends IConfirmationModalInfo > {
   isOpen: boolean;
@@ -40,11 +46,17 @@ const UserConfirmationModalSlice = createSlice({
      * @param action - The action containing the user's response (true for confirm, false for cancel).
      */
 
-    respondToConfirmation(state, action: PayloadAction<boolean>) {
+    respondToConfirmation(state, action: PayloadAction<IConfirmationResponse>) {
         // state.responseId?.(action.payload);
         if (state.responseId) {
           resolveConfirmationCallback(state.responseId, action.payload);
         }
+
+        if (state.bodyId) {
+          removeConfirmationBodyElementFromMap(state.bodyId)
+          state.bodyId = undefined
+        }
+        
         state.isOpen = false;
         state.responseId = undefined; // Clear the response function after use
         // state.confirmationObject = {} as IConfirmationModalInfo; // Clear the confirmation object
