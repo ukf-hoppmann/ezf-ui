@@ -10,7 +10,7 @@ export default function ModalBaseView() {
     const showConfirm = useAppSelector(state => state.confirmationMessage.isOpen);
 
     return (
-        <Box aria-label="Modal Base View Box">
+        <Box aria-label="Modal Base View Box" >
             {showAlert && <AlertModal />}
             {showConfirm && <ConfirmationModal />}
         </Box>

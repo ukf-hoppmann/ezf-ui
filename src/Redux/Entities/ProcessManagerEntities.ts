@@ -45,8 +45,8 @@ export interface IForm {
 export function createNewForm(): IForm {
     return {
         form_id: uuidv4(),
-        form_name: 'New Form',
-        form_label: 'New Form',
+        form_name: '',
+        form_label: '',
         form_position: -1, // Assuming -1 means no specific position yet
         form_fields: [] as IFormField[],
     };
@@ -75,8 +75,8 @@ export interface IFormField {
 export function createNewField(type: IFieldTypes): IFormField {
     return {
         field_id: uuidv4(),
-        field_name: 'New Field',
-        field_label: 'New Field',
+        field_name: '',
+        field_label: '',
         field_type: type,
         field_value: null,
         field_mandatory: false,

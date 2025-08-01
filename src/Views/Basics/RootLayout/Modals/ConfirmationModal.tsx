@@ -59,7 +59,7 @@ export default function ConfirmationModal() {
 
     return (
         <Dialog open={isOpen} >
-            <Alert severity={confirmationObject?.alertType || "info"} variant='outlined'>
+            <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
                 <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation Required"}</AlertTitle>
                 <Box marginY={2} />
 

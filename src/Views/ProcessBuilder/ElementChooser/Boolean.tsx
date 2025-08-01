@@ -1,6 +1,6 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { FormControlLabel, Stack, Switch, TextField } from "@mui/material";
+import { Box, FormControlLabel, Grid2, Stack, Switch, TextField } from "@mui/material";
 import { createNewField, IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { IActiveData } from "../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./BaseChoices";
@@ -19,7 +19,6 @@ export default function BooleanField({curProcess, curForm}: IBooleanFieldProps) 
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
         id: "NewBoolField",
         data: {
-            // modalBodyData: createNewField('bool'),
             modalBodyData: {...createNewField('bool'), field_name: curProcess.process_name + "_" + curForm.form_name + "_bool_" + uuidv4()},
             modalBodyCallback: NewBoolFieldInfos,
         } as IActiveData ,
@@ -51,7 +50,7 @@ function NewBoolFieldInfos(fieldData: IFormField) {
 
 
     return (
-        <Stack spacing={2}>
+        <Grid2 container >
             <NewFieldBaseChoices fieldData={fieldData} />
 
             <TextField 
@@ -61,6 +60,6 @@ function NewBoolFieldInfos(fieldData: IFormField) {
             <TextField 
             
             />
-        </Stack>
+        </Grid2>
     );
 }
