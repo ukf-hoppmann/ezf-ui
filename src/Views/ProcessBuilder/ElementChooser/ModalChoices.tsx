@@ -2,13 +2,7 @@ import { FormControlLabel, Grid2, Switch, TextField } from "@mui/material";
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
-interface NewFieldBaseChoicesProps {
-    fieldData: IFormField;
-}
-
-export function NewFieldBaseChoices({fieldData}: NewFieldBaseChoicesProps) {
-
-
+export function NewFieldBaseChoices(fieldData: IFormField) {
     return (
         <>
             <Grid2 size={12}>

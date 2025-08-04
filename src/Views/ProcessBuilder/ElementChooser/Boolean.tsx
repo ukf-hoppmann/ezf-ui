@@ -1,10 +1,10 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { FormControlLabel, Grid2, Switch, TextField } from "@mui/material";
+import { FormControlLabel, Switch } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
-import { createNewField, IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { createNewField, IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { IActiveData } from "../ProcessBuilderMainView";
-import { NewFieldBaseChoices } from "./BaseChoices";
+import { NewFieldBaseChoices } from "./ModalChoices";
 
 
 interface IBooleanFieldProps {
@@ -20,7 +20,7 @@ export default function BooleanField({curProcess, curForm}: IBooleanFieldProps) 
         id: "NewBoolField",
         data: {
             modalBodyData: {...createNewField('bool'), field_name: curProcess.process_name + "_" + curForm.form_name + "_bool_" + uuidv4()},
-            modalBodyCallback: NewBoolFieldInfos,
+            modalBodyCallback: NewFieldBaseChoices,
         } as IActiveData ,
     })
 
@@ -40,26 +40,5 @@ export default function BooleanField({curProcess, curForm}: IBooleanFieldProps) 
                 label={'Boolean field'}                
             />
         </>
-    );
-}
-
-
-
-
-function NewBoolFieldInfos(fieldData: IFormField) {
-
-
-    return (
-        <Grid2 container >
-            <NewFieldBaseChoices fieldData={fieldData} />
-
-            <TextField 
-            
-            />
-
-            <TextField 
-            
-            />
-        </Grid2>
     );
 }

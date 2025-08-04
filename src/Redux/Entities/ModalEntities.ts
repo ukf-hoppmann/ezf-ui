@@ -1,9 +1,10 @@
 import { AlertColor } from "@mui/material";
 
-export type AlertType = AlertColor
+export type AlertType = AlertColor | undefined
 
 export interface IAlertInfo {
   alertType?: AlertType; // Type of alert (e.g., "error", "warning", "info", "success")
+  modalHeader?: string
   userMessage: string;
   detailedMessage?: string;
 }

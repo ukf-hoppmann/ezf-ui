@@ -61,7 +61,8 @@ export default function ProcessBuilderMainView() {
         
         const confirmationObject: IConfirmationModalInfo = {
             userMessage: "Please enter specifications",
-            alertType: "info"
+            alertType: undefined,
+            modalHeader: "Please enter missing information"
         }
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
         
