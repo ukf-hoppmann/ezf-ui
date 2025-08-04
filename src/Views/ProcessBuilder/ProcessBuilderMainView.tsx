@@ -7,15 +7,18 @@ import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserintera
 import { useAppDispatch } from "../../Redux/ReduxStore";
 import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
+import {v4 as uuidv4} from 'uuid'
 
 
 
 export function initProcess(): IProcess {
     // Create a new process template with an empty form
     let process = createNewProcess();
+    process.process_name = uuidv4()
     process.forms = [createNewForm()];
     process.forms.forEach((form, idx) => {
         form.form_position = idx;
+        form.form_name = uuidv4()
     });
     return process;
 }

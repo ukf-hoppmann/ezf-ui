@@ -57,7 +57,6 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
                     <PreviewFields
                         curField={curField}
                         persistField={persistField}
-                        // updateFieldValue={updateFieldValue}
                         {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                     />
                </Grid2>

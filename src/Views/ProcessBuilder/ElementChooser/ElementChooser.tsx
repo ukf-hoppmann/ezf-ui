@@ -1,6 +1,6 @@
 import { Button, Grid2 } from "@mui/material";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { AddForm, RemoveForm } from "./FormElements";
+import { AddForm, EditForm, RemoveForm } from "./FormElements";
 import { initProcess } from "../ProcessBuilderMainView";
 import StringField from "./StringField";
 import TemplateLoader from "../TemplateLoader";
@@ -30,9 +30,10 @@ export default function ElementChooser(props: ElementChooserProps) {
             alignItems='center'
         >
 
-            <Grid2 size={6}>
+            <Grid2 size={12}>
                 <TemplateLoader setProcessTemplate={setProcessTemplate}/>
             </Grid2>
+
             <Grid2 size={6}>
                 <ResetButton setProcessTemplate={setProcessTemplate} setCurForm={setCurForm} />
             </Grid2>
@@ -40,6 +41,11 @@ export default function ElementChooser(props: ElementChooserProps) {
             <Grid2 size={6}>
                 <AddForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
             </Grid2>
+
+            <Grid2 size={6}>
+                <EditForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} />
+            </Grid2>
+
             <Grid2 size={6}>
                 <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} />
             </Grid2>
