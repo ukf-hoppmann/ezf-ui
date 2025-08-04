@@ -12,7 +12,7 @@ export function createUrlWithParas(params: IGetRowsParams) {
     let endRow = params.endRow
 
     // build url string
-    let urlParameterQuery: string = "?search="
+    let urlParameterQuery: string = "?query="
     let urlParameters: string[] = []
 
     // sortModel -> url parameters
@@ -73,7 +73,9 @@ export function createUrlWithParas(params: IGetRowsParams) {
     let rowInfo = "startrow=" + startRow as string + "&" + "endrow=" + endRow as string
     urlParameters.push(rowInfo)
 
-    urlParameterQuery = urlParameterQuery.concat(urlParameters.join("&"))
+    let urlencoding = encodeURIComponent(urlParameters.join("&"));  // added from GKO
+  
+    urlParameterQuery = urlParameterQuery.concat(urlencoding)
 
     console.log("urlParameterQuery");
     console.log(urlParameterQuery);
