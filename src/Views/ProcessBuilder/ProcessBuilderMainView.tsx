@@ -90,7 +90,7 @@ export default function ProcessBuilderMainView() {
                 </Grid2>
 
                 <Grid2 size={8} border={'1px blue solid'}>
-                    <ProcessPreview processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} />
+                    <ProcessPreview processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} setProcess={setProcessTemplate}/>
                 </Grid2>
 
             </Grid2>

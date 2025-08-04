@@ -4,43 +4,84 @@
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 
-import { CheckCircle, Circle, Edit, ErrorOutline } from "@mui/icons-material"
-import { Box, IconButton, StepButton, Stepper } from "@mui/material"
+import { DndContext, DragEndEvent, useDroppable } from "@dnd-kit/core"
+import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable"
+import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
+import { Box, StepButton, Stepper } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../../Redux/Styling/SlotProps"
+import { CSS } from "@dnd-kit/utilities"
 
 // it is used to navigate between the forms
-interface StepperComponentProps {
+interface IPreviewStepperComponentProps {
     curProcess: IProcess | null
     curForm: IForm | null
     handleFormChange: (formId: string) => void
     isFormPersisted: boolean
+    setProcess: (process: IProcess) => void
 }
-export default function PreviewStepperComponent(props: StepperComponentProps) {
+
+
+export default function PreviewStepperComponent(props: IPreviewStepperComponentProps) {
+    const {curForm, curProcess, handleFormChange, isFormPersisted, setProcess} = props
+
+    const {setNodeRef} = useDroppable({
+            id: 'PreviewStepperDropZone',
+        })
+
+    const onDragEnd = (event: DragEndEvent) => {
+        const {active, over} = event
+
+
+        if (!!!over || active.id === over.id || !!!curProcess) return
+        const oldIndex = curProcess?.forms?.findIndex(f => f.form_id === active.id) ?? -1
+        const newIndex = curProcess?.forms?.findIndex(f => f.form_id === active.id) ?? -1
+
+        if (oldIndex < 0 || newIndex < 0) return
+        const newForms = arrayMove(curProcess?.forms!, oldIndex, newIndex)
+
+        setProcess({...curProcess, forms: newForms })        
+
+
+    }
+
+
+
+    I Break:
+        Here we need to pull the Step elements apart and introuce the resorting
+        It was started but not yet finished
+
+
 
     return (
-        <Box>
-            <Stepper
-                nonLinear
-                activeStep={props.curForm?.form_position}
-                alternativeLabel
-                sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
-                
-            >
-                {props.curProcess?.forms?.map((element) => (
-                    // <Step key={element.form_id}>
-                        <StepElements
-                            key={element.form_id}
-                            element={element}
-                            handleFormChange={props.handleFormChange}
-                            isFormPersisted={props.isFormPersisted}
-                            curForm={props.curForm}
-                        />
-                    // </Step>
-                ))}
-            </Stepper>
-        </Box>
+        <DndContext onDragEnd={onDragEnd}>
+            <div sx={{border: '1px solid yellow'}} ref={setNodeRef}>
+                <Stepper
+                    nonLinear
+                    activeStep={curForm?.form_position}
+                    alternativeLabel
+                    sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
+                    
+                >
+                    <SortableContext
+                        items={curProcess?.forms.map(form => form.form_id) || []}
+                        strategy={horizontalListSortingStrategy}
+                    >
+                        {props.curProcess?.forms?.map((element) => (
+                                <StepElements
+                                    key={element.form_id}
+                                    element={element}
+                                    handleFormChange={handleFormChange}
+                                    isFormPersisted={isFormPersisted}
+                                    curForm={curForm}
+                                />
+                        ))}
+
+                    </SortableContext>
+                </Stepper>
+            </div>
+        </DndContext>
     )
 }
 
@@ -58,6 +99,11 @@ export function StepElements(props: StepElementProps) {
     const { element, handleFormChange, isFormPersisted, curForm} = props
     // const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
+
+    const {attributes, listeners, setNodeRef, transform, transition} = useSortable({
+        id: element.form_id,
+        data: curForm || undefined
+    })
     
     // console.log("StepElements props:", props);
     // console.log("Current Form:", curForm);
@@ -79,18 +125,17 @@ export function StepElements(props: StepElementProps) {
     
     
     return (
-        <>
-            <Box alignItems='center' display={"flex"} width={'100%'} gap={1} border={'1px white solid'}>
-                <IconButton children={<Edit />} />
-                <StepButton
-                    icon={stepIcon}
-                    onClick={() => handleFormChange(element.form_id)}
-                    sx={sxBuilder([slotPropsChoices.disableOutline])}
-                >
-                    {element.form_label}
-                </StepButton>
-            </Box>
-        </>
+        <Box alignItems='center' display={"flex"} width={'100%'} gap={1} border={'1px white solid'}
+        ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes}
+        >
+            <StepButton
+                icon={stepIcon}
+                onClick={() => handleFormChange(element.form_id)}
+                sx={sxBuilder([slotPropsChoices.disableOutline])}
+            >
+                {element.form_label}
+            </StepButton>
+        </Box>
     )
 }
 

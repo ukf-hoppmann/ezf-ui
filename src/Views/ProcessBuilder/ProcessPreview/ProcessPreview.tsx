@@ -17,18 +17,19 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-ki
 import { Box, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import StepperComponent from "../../PatientManager/PatientDetail/ProcessManager/FormComponents/StepperComponents";
 import PreviewFormFields from "./PreviewFields/PreviewFormFields";
+import PreviewStepperComponent from "./PreviewFields/PreviewStepper";
 
 
 interface IProcessPreviewProps {
     processTemplate: IProcess;
+    setProcess: (process: IProcess) => void
     curForm: IForm
     changeForm: (form: IForm) => void;
 }
 
     export default function ProcessPreview(props: IProcessPreviewProps) {
-    const { processTemplate, curForm, changeForm } = props;
+    const { processTemplate, curForm, changeForm, setProcess } = props;
 
     
     function handleFormChange(formId: string) {
@@ -41,7 +42,8 @@ interface IProcessPreviewProps {
 
     return (
         <Stack spacing={2} minHeight={'500px'}>
-            <StepperComponent
+            <PreviewStepperComponent
+                setProcess={setProcess}
                 curForm={curForm}
                 curProcess={processTemplate}
                 handleFormChange={handleFormChange}
