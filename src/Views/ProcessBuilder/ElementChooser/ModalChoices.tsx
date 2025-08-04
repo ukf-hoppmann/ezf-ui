@@ -2,13 +2,21 @@ import { FormControlLabel, Grid2, Switch, TextField } from "@mui/material";
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
-export function NewFieldBaseChoices(fieldData: IFormField) {
+export interface INewFieldBaseChoiscesProps{
+    fieldData: IFormField
+}
+
+export function NewFieldBaseChoices({fieldData}: INewFieldBaseChoiscesProps) {
+
+    // const [test, setTest] = useState("Hi")
+
     return (
         <>
             <Grid2 size={12}>
                 <TextField
                     fullWidth
                     label="Lable name"
+                    defaultValue={fieldData.field_label}
                     onChange={(event) => fieldData.field_label = event.currentTarget.value}
                 />
             </Grid2>

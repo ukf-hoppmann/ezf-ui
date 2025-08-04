@@ -7,6 +7,7 @@ import ProcessPreview from "./ProcessPreview/ProcessPreview";
 import { useAppDispatch } from "../../Redux/ReduxStore";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
+import { INewFieldBaseChoiscesProps } from "./ElementChooser/ModalChoices";
 
 
 
@@ -99,5 +100,5 @@ export default function ProcessBuilderMainView() {
 
 export interface IActiveData {
     modalBodyData: IFormField,
-    modalBodyCallback: (data: IFormField) => JSX.Element
+    modalBodyCallback: (props: INewFieldBaseChoiscesProps) => JSX.Element
 }

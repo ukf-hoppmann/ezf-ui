@@ -1,5 +1,8 @@
 import { Button } from "@mui/material";
 import { createNewForm, IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
+import { useAppDispatch } from "../../../Redux/ReduxStore";
+import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
 
 
 interface FormElementsProps {
@@ -9,11 +12,21 @@ interface FormElementsProps {
 
 export function AddForm(props: FormElementsProps) {
     const { curProcess, setProcessTemplate } = props;
+    const dispatch = useAppDispatch()
 
-    const handleButtonClick = () => {
+    const handleButtonClick = async () => {
         let newFormTemplate = createNewForm();
         let curProcessCopy = { ...curProcess };
         newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
+
+        const confirmationObject = {
+            alertType: undefined,
+            modalHeader: 'Add informations for new Form',
+            userMessage: 'Please enter specifications'
+        } as IConfirmationModalInfo
+
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, ))
+
 
         curProcessCopy.forms?.push(newFormTemplate);
         setProcessTemplate(curProcessCopy);
@@ -28,6 +41,25 @@ export function AddForm(props: FormElementsProps) {
         >Add Form</Button>
     );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 interface RemoveFormProps extends FormElementsProps {

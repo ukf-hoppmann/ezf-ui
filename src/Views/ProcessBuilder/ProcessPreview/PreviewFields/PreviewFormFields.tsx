@@ -90,7 +90,7 @@ function PreviewFields(props: PreviewFieldProps) {
         } as IConfirmationModalInfo
 
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, NewFieldBaseChoices, curField))
-        console.log(curField);
+        console.log(response);
     }
 
 
