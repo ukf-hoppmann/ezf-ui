@@ -5,7 +5,6 @@ import { IFormField } from '../Entities/ProcessManagerEntities';
 import { AppThunk } from '../ReduxStore';
 import { IBodyElement, storeConfirmationBodyElement, storeConfirmationCallback } from './ModalRegistry';
 import { IConfirmationResponse, setConfirmationMessage } from './UserConfirmationModalSlice';
-import { INewFieldBaseChoiscesProps } from '../../Views/ProcessBuilder/ElementChooser/ModalChoices';
 
 
 /**
@@ -31,7 +30,11 @@ export const confirmationModalThunk = (confirmationObject: IConfirmationModalInf
  * The resposne includes the response form the body, if it contains any.
 */
 
-export const confirmationModalThunkWithBody = (confirmationObject: IConfirmationModalInfo, bodyElementCallback: (props: INewFieldBaseChoiscesProps) => JSX.Element, bodyElementData: IFormField): AppThunk<Promise<IConfirmationResponse>> => (dispatch) => {
+export const confirmationModalThunkWithBody = <T>(
+  confirmationObject: IConfirmationModalInfo, 
+  bodyElementCallback: (bodyData: T) => JSX.Element, 
+  bodyElementData: T
+): AppThunk<Promise<IConfirmationResponse>> => (dispatch) => {
 
   return new Promise((resolve) => {
     // store the resolve function in the callback registry
@@ -42,7 +45,7 @@ export const confirmationModalThunkWithBody = (confirmationObject: IConfirmation
     // store the body elements callback
     const bodyId = uuidv4();
     const bodyElement = {
-      jsxElement: bodyElementCallback({fieldData: bodyElementData}),
+      jsxElement: bodyElementCallback(bodyElementData),
       elementValue: bodyElementData
     } as IBodyElement<IFormField>
     storeConfirmationBodyElement(bodyId, bodyElement)
@@ -52,3 +55,4 @@ export const confirmationModalThunkWithBody = (confirmationObject: IConfirmation
     dispatch(setConfirmationMessage({ confirmationObject, responseId, bodyId }));
   });
 };
+

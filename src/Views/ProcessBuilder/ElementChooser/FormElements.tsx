@@ -1,8 +1,8 @@
-import { Button } from "@mui/material";
+import { Button, TextField } from "@mui/material";
 import { createNewForm, IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
-import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { confirmationModalThunkWithBody,  } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
 
 
 interface FormElementsProps {
@@ -16,17 +16,20 @@ export function AddForm(props: FormElementsProps) {
 
     const handleButtonClick = async () => {
         let newFormTemplate = createNewForm();
-        let curProcessCopy = { ...curProcess };
-        newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
-
+        
         const confirmationObject = {
             alertType: undefined,
             modalHeader: 'Add informations for new Form',
             userMessage: 'Please enter specifications'
         } as IConfirmationModalInfo
+        
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, AddFormModalBody, newFormTemplate))
+        
+        console.log(response);
+        
 
-        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, ))
-
+        let curProcessCopy = { ...curProcess };
+        newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
 
         curProcessCopy.forms?.push(newFormTemplate);
         setProcessTemplate(curProcessCopy);
@@ -43,6 +46,16 @@ export function AddForm(props: FormElementsProps) {
 }
 
 
+function AddFormModalBody(bodyData: IForm) {
+
+    return(
+        <>
+            <TextField 
+                label='This is a test Field'
+            />
+        </>
+    )
+}
 
 
 

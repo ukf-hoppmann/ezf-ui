@@ -100,5 +100,5 @@ export default function ProcessBuilderMainView() {
 
 export interface IActiveData {
     modalBodyData: IFormField,
-    modalBodyCallback: (props: INewFieldBaseChoiscesProps) => JSX.Element
+    modalBodyCallback: (bodyData: IFormField) => JSX.Element
 }

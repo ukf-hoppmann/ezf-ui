@@ -6,7 +6,7 @@ export interface INewFieldBaseChoiscesProps{
     fieldData: IFormField
 }
 
-export function NewFieldBaseChoices({fieldData}: INewFieldBaseChoiscesProps) {
+export function NewFieldBaseChoices(fieldData: IFormField) {
 
     // const [test, setTest] = useState("Hi")
 
