@@ -20,19 +20,18 @@ export function AddForm(props: FormElementsProps) {
         const confirmationObject = {
             alertType: undefined,
             modalHeader: 'Add informations for new Form',
-            userMessage: 'Please enter specifications'
         } as IConfirmationModalInfo
         
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, AddFormModalBody, newFormTemplate))
         
-        console.log(response);
+        if (response.buttonSelection) {
+            newFormTemplate = response.data
+            let curProcessCopy = { ...curProcess };
+            newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
+            curProcessCopy.forms?.push(newFormTemplate);
+            setProcessTemplate(curProcessCopy);
+        }
         
-
-        let curProcessCopy = { ...curProcess };
-        newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
-
-        curProcessCopy.forms?.push(newFormTemplate);
-        setProcessTemplate(curProcessCopy);
 
     };
 
@@ -51,7 +50,8 @@ function AddFormModalBody(bodyData: IForm) {
     return(
         <>
             <TextField 
-                label='This is a test Field'
+                label='Add form name here'
+                onChange={(e) => bodyData.form_label = e.currentTarget.value}
             />
         </>
     )

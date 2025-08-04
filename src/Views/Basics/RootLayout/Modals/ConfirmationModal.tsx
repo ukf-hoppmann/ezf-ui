@@ -62,11 +62,15 @@ export default function ConfirmationModal() {
         <Dialog open={isOpen}>
             <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
                 <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation required"}</AlertTitle>
+                
+                <Box marginY={1} />
+                
                 <PrepareModalBody 
                     bodyElement={bodyElement}
                     confirmationObject={confirmationObject}
                     onClickEventHandler={onClickEventHandler}
                 />
+
             </Alert>
         </Dialog>
         )
@@ -78,6 +82,7 @@ export default function ConfirmationModal() {
                     <DialogTitle>{confirmationObject.modalHeader ?? "Confirmation required"}</DialogTitle>
 
                     <DialogContent>
+                        <Box marginY={1} />
                         <PrepareModalBody 
                             bodyElement={bodyElement}
                             confirmationObject={confirmationObject}
@@ -105,10 +110,10 @@ function PrepareModalBody(props: IPrepareModalBody) {
 
     return (
         <>
-            <Box marginY={2} />
-
             {/* Show if a user message is given else show default message */}
-            {confirmationObject.userMessage || "Are you sure you want to proceed?"}
+            {confirmationObject.userMessage}
+            
+            <Box marginY={1} />
             
             {/* // if an confirmation body is given show it  */}
             {bodyElement ? bodyElement.jsxElement : null}

@@ -24,13 +24,13 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DragIndicator } from "@mui/icons-material";
 import EditIcon from '@mui/icons-material/Edit';
-import { Grid2, Icon, IconButton, Stack } from "@mui/material";
+import { Grid2, IconButton } from "@mui/material";
+import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { setFormField } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import FlexibleTypeField, { UpdateFieldValueProps } from "../../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
-import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
 import { NewFieldBaseChoices } from "../../ElementChooser/ModalChoices";
 
 
@@ -84,9 +84,8 @@ function PreviewFields(props: PreviewFieldProps) {
 
     const onEditButtonClick = async (e: React.MouseEvent): Promise<void> => {
         const confirmationObject = {
-            userMessage: "Please enter specifications",
+            modalHeader: "Edit field",
             alertType: undefined,
-            modalHeader: "Edit field"
         } as IConfirmationModalInfo
 
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, NewFieldBaseChoices, curField))

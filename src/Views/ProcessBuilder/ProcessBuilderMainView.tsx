@@ -1,13 +1,12 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
 import { Grid2 } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
+import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { useAppDispatch } from "../../Redux/ReduxStore";
 import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
-import { useAppDispatch } from "../../Redux/ReduxStore";
-import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
-import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
-import { INewFieldBaseChoiscesProps } from "./ElementChooser/ModalChoices";
 
 
 
@@ -61,9 +60,9 @@ export default function ProcessBuilderMainView() {
         const activeData = active.data.current as IActiveData;
         
         const confirmationObject: IConfirmationModalInfo = {
-            userMessage: "Please enter specifications",
+            modalHeader: "Please enter missing information",
+            userMessage: "",
             alertType: undefined,
-            modalHeader: "Please enter missing information"
         }
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
         
