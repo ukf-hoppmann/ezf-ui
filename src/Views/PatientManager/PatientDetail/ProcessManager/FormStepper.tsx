@@ -100,7 +100,6 @@ export default function FormStepper() {
     const handleFormChange = async (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
 
-        console.log(isFormPersisted);
         
         if (!isFormPersisted) {
             // if form is persisted, do not fetch new form
@@ -111,7 +110,6 @@ export default function FormStepper() {
             }
 
             const result = await dispatch(confirmationModalThunk (confirmationObject))
-            console.log(result);
             if (result) {
                 if (isNewProcess && curProcess){
                     fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
@@ -286,7 +284,6 @@ function StepperButtons(props: StepperButtonsProps) {
                 form: curForm
             }
 
-            console.log(postArgs);
             
             postFormValues(postArgs).unwrap()
             .then((response) => {
@@ -299,7 +296,7 @@ function StepperButtons(props: StepperButtonsProps) {
                         }
                     })
 
-                    let alertObject: IAlert = structuredClone(response)
+                    let alertObject = structuredClone(response)
                     alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
                 }
