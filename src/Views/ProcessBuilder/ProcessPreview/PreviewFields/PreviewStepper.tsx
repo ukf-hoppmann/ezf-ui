@@ -4,7 +4,7 @@
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 
-import { DndContext, DragEndEvent, useDroppable } from "@dnd-kit/core"
+import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
 import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable"
 import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
 import { Box, StepButton, Stepper } from "@mui/material"
@@ -27,36 +27,38 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
     const {curForm, curProcess, handleFormChange, isFormPersisted, setProcess} = props
 
     const {setNodeRef} = useDroppable({
-            id: 'PreviewStepperDropZone',
-        })
+        id: 'PreviewStepperDropZone',
+    })
+
+
+    // set an delay on the drag. This way you can click the switch between from or click and drag
+    const mouseSensor = useSensor(MouseSensor, {
+        activationConstraint: {
+            delay: 250,
+            tolerance: 5
+        }
+    })
+
+    const sensors = useSensors(mouseSensor)
+
 
     const onDragEnd = (event: DragEndEvent) => {
         const {active, over} = event
 
-
         if (!!!over || active.id === over.id || !!!curProcess) return
-        const oldIndex = curProcess?.forms?.findIndex(f => f.form_id === active.id) ?? -1
-        const newIndex = curProcess?.forms?.findIndex(f => f.form_id === active.id) ?? -1
 
+        const oldIndex = curProcess?.forms?.findIndex(f => f.form_id === active.id) ?? -1
+        const newIndex = curProcess?.forms?.findIndex(f => f.form_id === over.id) ?? -1
         if (oldIndex < 0 || newIndex < 0) return
         const newForms = arrayMove(curProcess?.forms!, oldIndex, newIndex)
 
         setProcess({...curProcess, forms: newForms })        
-
-
     }
 
 
-
-    I Break:
-        Here we need to pull the Step elements apart and introuce the resorting
-        It was started but not yet finished
-
-
-
     return (
-        <DndContext onDragEnd={onDragEnd}>
-            <div sx={{border: '1px solid yellow'}} ref={setNodeRef}>
+        <DndContext onDragEnd={onDragEnd} sensors={sensors}>
+            <Box sx={{border: '1px solid yellow'}} ref={setNodeRef}>
                 <Stepper
                     nonLinear
                     activeStep={curForm?.form_position}
@@ -80,7 +82,7 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
 
                     </SortableContext>
                 </Stepper>
-            </div>
+            </Box>
         </DndContext>
     )
 }
@@ -126,7 +128,7 @@ export function StepElements(props: StepElementProps) {
     
     return (
         <Box alignItems='center' display={"flex"} width={'100%'} gap={1} border={'1px white solid'}
-        ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes}
+            ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes} {...listeners}
         >
             <StepButton
                 icon={stepIcon}

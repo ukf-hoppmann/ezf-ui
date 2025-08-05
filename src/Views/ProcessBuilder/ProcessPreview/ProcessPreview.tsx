@@ -106,11 +106,8 @@ function Fields (props: FieldProps) {
                     <SortableContext 
                         items={curForm.form_fields?.map(field => field.field_id) || []} 
                         strategy={verticalListSortingStrategy}
-                        
                     >
                         <Box minHeight={'400px'}>
-                            
-
                             <PreviewFormFields curForm={curForm} persistField={persistField} 
                                 updateFieldValue={updateFieldValue} 
                             />
