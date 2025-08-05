@@ -66,17 +66,17 @@ import Button from '@mui/material/Button';
 import Stepper from '@mui/material/Stepper';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
+import postLog from '../../../../General/Logging/logger';
 import { IPatientCore } from '../../../../Redux/Entities/CorePatientEntities';
+import { IConfirmationModalInfo } from '../../../../Redux/Entities/ErrorEntities';
 import { IForm, IFormField, IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { confirmationModalThunk } from '../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { setAlertMessage } from '../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField, setIsFormPersisted } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
-import postLog from '../../../../General/Logging/logger';
-import { IAlert, IConfirmationModalInfo } from '../../../../Redux/Entities/ErrorEntities';
-import { confirmationModalThunk } from '../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
