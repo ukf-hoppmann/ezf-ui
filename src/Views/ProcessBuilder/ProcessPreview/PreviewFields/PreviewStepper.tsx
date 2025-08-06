@@ -5,7 +5,7 @@
 // it contains the stepper and the buttons
 
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
-import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable"
+import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
 import { Box, StepButton, Stepper } from "@mui/material"
 import React from "react"
@@ -41,7 +41,6 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
 
     const sensors = useSensors(mouseSensor)
 
-
     const onDragEnd = (event: DragEndEvent) => {
         const {active, over} = event
 
@@ -64,11 +63,10 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
                     activeStep={curForm?.form_position}
                     alternativeLabel
                     sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
-                    
                 >
                     <SortableContext
                         items={curProcess?.forms.map(form => form.form_id) || []}
-                        strategy={horizontalListSortingStrategy}
+                        strategy={verticalListSortingStrategy}
                     >
                         {props.curProcess?.forms?.map((element) => (
                                 <StepElements

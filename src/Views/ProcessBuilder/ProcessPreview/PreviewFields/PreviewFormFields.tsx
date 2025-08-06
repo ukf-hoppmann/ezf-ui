@@ -53,7 +53,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
     return (
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
-               <Grid2 size={11} key={curField.field_id}>
+               <Grid2 size={12} key={curField.field_id}>
                     <PreviewFields
                         curField={curField}
                         persistField={persistField}
@@ -64,6 +64,13 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
         </Grid2>
     )
 }
+
+
+
+
+
+
+
 
 
 interface PreviewFieldProps {

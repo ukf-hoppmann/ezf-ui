@@ -13,7 +13,7 @@
 
 
 import { DndContext, DragEndEvent, useDroppable } from "@dnd-kit/core";
-import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { arrayMove, horizontalListSortingStrategy, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Box, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
@@ -91,6 +91,8 @@ function Fields (props: FieldProps) {
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
+        console.log(over);
+        
         if (!over || active.id === over.id) return;
         const oldIndex = curForm.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
         const newIndex = curForm.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;
@@ -102,19 +104,21 @@ function Fields (props: FieldProps) {
 
     return (
         <DndContext onDragEnd={onDragEnd}>
-            <div ref={setNodeRef} >
-                    <SortableContext 
-                        items={curForm.form_fields?.map(field => field.field_id) || []} 
-                        strategy={verticalListSortingStrategy}
-                    >
-                        <Box minHeight={'400px'}>
-                            <PreviewFormFields curForm={curForm} persistField={persistField} 
-                                updateFieldValue={updateFieldValue} 
-                            />
-                        </Box>
-                    </SortableContext>
-
-                </div>
+            <SortableContext 
+                items={curForm.form_fields?.map(field => field.field_id) || []} 
+                strategy={verticalListSortingStrategy}
+            >
+                <Box ref={setNodeRef} 
+                    minHeight={'400px'} 
+                    sx={{border: 'solid white 1px'}} 
+                >
+                    <PreviewFormFields 
+                        curForm={curForm}
+                        persistField={persistField} 
+                        updateFieldValue={updateFieldValue} 
+                    />
+                </Box>
+            </SortableContext>
         </DndContext>
     );
 }

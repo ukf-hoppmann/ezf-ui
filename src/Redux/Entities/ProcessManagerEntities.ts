@@ -46,7 +46,7 @@ export function createNewForm(): IForm {
     return {
         form_id: uuidv4(),
         form_name: '',
-        form_label: '',
+        form_label: 'New Form',
         form_position: -1, // Assuming -1 means no specific position yet
         form_fields: [] as IFormField[],
     };
