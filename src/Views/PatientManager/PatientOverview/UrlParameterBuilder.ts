@@ -4,7 +4,7 @@ import {
 } from 'ag-grid-community';
 
 
-export function createUrlWithParas(params: IGetRowsParams) {
+export function createUrlWithParas(tablename: string, params: IGetRowsParams) {
 
     let filterModel = params.filterModel
     let sortModel = params.sortModel
@@ -15,6 +15,8 @@ export function createUrlWithParas(params: IGetRowsParams) {
     let urlParameterQuery: string = "?query="
     let urlParameters: string[] = []
 
+    urlParameters.push("table=".concat(tablename)) // table name is mandatory !!(added from GKO)
+  
     // sortModel -> url parameters
     let sortParameters: string = ""
     // sortModel usually will have only 1 element since there cannot be more than 1 column sorted
@@ -73,7 +75,7 @@ export function createUrlWithParas(params: IGetRowsParams) {
     let rowInfo = "startrow=" + startRow as string + "&" + "endrow=" + endRow as string
     urlParameters.push(rowInfo)
 
-    let urlencoding = encodeURIComponent(urlParameters.join("&"));  // added from GKO
+    let urlencoding = encodeURIComponent(urlParameters.join("&"));  // important for running correctly !!(added from GKO)
   
     urlParameterQuery = urlParameterQuery.concat(urlencoding)
 

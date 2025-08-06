@@ -66,8 +66,8 @@ export default function PatientTable(props: IPatientTableProps) {
       const dataSource: IDatasource = {
         rowCount: undefined,
         getRows: (params) => {   
-          let urlWithParas = createUrlWithParas(params);
-            // At this point in your code, you would call the server.
+          let urlWithParas = createUrlWithParas("patients", params);    // enrich function with table name <patients> !!(added from GKO)
+             // At this point in your code, you would call the server.
             // To make the demo look real, wait for 500ms before returning
           
           fetchPatientListWithQuery(urlWithParas).unwrap().then((response) => {
