@@ -1,4 +1,4 @@
-import { Button, Divider, Grid2 } from "@mui/material";
+import { Button, Divider, FormControlLabel, Grid2, Stack, TextField, Typography } from "@mui/material";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { AddForm, EditForm, RemoveForm } from "./FormElements";
 import { initProcess } from "../ProcessBuilderMainView";
@@ -10,6 +10,7 @@ import BuilderFloatField from "./BuilderFloatField";
 import BuidlerDateTimeField from "./BuilderDateTimeField";
 import BuilderDateField from "./BuilderDateField";
 import BuilderEnumField from "./BuilderEnumField";
+import { Label, LabelImportant } from "@mui/icons-material";
 
 
 interface ElementChooserProps {
@@ -44,6 +45,17 @@ export default function ElementChooser(props: ElementChooserProps) {
             </Grid2>
 
             <Grid2 size={12}>
+                <Stack direction={'column'} spacing={1}>
+                    <Divider />
+                    <FormControlLabel 
+                        label={'Forms'}
+                        control={<LabelImportant />}
+                    />
+
+                </Stack>
+            </Grid2>
+
+            <Grid2 size={12}>
                 <AddForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
             </Grid2>
 
@@ -55,9 +67,17 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} />
             </Grid2>
 
-            <Grid2 size={12} >
-                <Divider />
+            <Grid2 size={12}>
+                <Stack direction={'column'} spacing={1}>
+                    <Divider />
+                    <FormControlLabel 
+                        label={'Fields'}
+                        control={<LabelImportant />}
+                    />
+
+                </Stack>
             </Grid2>
+
 
             <Grid2 size={8} >
                 <BuilderStringField />
