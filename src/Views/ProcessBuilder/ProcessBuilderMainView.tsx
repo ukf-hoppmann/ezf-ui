@@ -1,5 +1,5 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
-import { Grid2 } from "@mui/material";
+import { Divider, Grid2 } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
 import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
@@ -85,10 +85,9 @@ export default function ProcessBuilderMainView() {
             <Grid2 container spacing={2} sx={{ my: 5 }}>
                 
 
-                <Grid2 size={4} border={'1px red solid'}>
+                <Grid2 size={2} border={'1px red solid'}>
                     <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
                 </Grid2>
-
                 <Grid2 size={8} border={'1px blue solid'}>
                     <ProcessPreview processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} setProcess={setProcessTemplate}/>
                 </Grid2>

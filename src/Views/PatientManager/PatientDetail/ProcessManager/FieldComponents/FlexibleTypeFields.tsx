@@ -31,6 +31,7 @@ interface FlexibleTypeFieldProps {
     // errorEntryList?: string[]
     // setErrorEntryList?: React.Dispatch<React.SetStateAction<string[]>>
     updateFieldValue?: (props: UpdateFieldValueProps) => void
+    // disable?: boolean
 }
 
 export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {

@@ -5,13 +5,13 @@
 // it contains the stepper and the buttons
 
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
-import { arrayMove, horizontalListSortingStrategy, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
 import { Box, StepButton, Stepper } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../../Redux/Styling/SlotProps"
-import { CSS } from "@dnd-kit/utilities"
 
 // it is used to navigate between the forms
 interface IPreviewStepperComponentProps {

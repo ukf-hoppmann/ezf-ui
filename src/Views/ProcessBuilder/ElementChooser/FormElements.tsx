@@ -1,9 +1,10 @@
-import { Button, Stack, TextField } from "@mui/material";
+import { Button, FormControlLabel, Stack, TextField, Typography } from "@mui/material";
 import { createNewForm, IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { confirmationModalThunkWithBody,  } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import {v4 as uuidv4} from 'uuid'
+import { Delete, DeleteRounded, Edit, EightK, Remove, RemoveCircle } from "@mui/icons-material";
 
 
 interface IFormElementsProps {
@@ -90,9 +91,8 @@ export function EditForm(props: IEditFormProps) {
             variant="outlined"
             fullWidth
             onClick={handleEditButtonClick}
-        >
-            Edit Form
-        </Button>
+            children={<Edit fontSize="medium" />}
+        />
     )
 }
 
@@ -171,7 +171,8 @@ export function RemoveForm(props: RemoveFormProps) {
             variant="outlined"
             onClick={handleButtonClick}
             fullWidth
-        >Remove Form</Button>
+            children={<RemoveCircle />}
+        />
     );
 }
 

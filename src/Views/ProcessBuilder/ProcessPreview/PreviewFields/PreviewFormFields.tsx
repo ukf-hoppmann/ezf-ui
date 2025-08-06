@@ -22,7 +22,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { DragIndicator } from "@mui/icons-material";
+import { RemoveCircle } from "@mui/icons-material";
 import EditIcon from '@mui/icons-material/Edit';
 import { Grid2, IconButton } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
@@ -88,6 +88,7 @@ function PreviewFields(props: PreviewFieldProps) {
     })
 
 
+
     const onEditButtonClick = async (e: React.MouseEvent): Promise<void> => {
         const confirmationObject = {
             modalHeader: "Edit field",
@@ -95,37 +96,38 @@ function PreviewFields(props: PreviewFieldProps) {
         } as IConfirmationModalInfo
 
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, NewFieldBaseChoices, curField))
-        console.log(response);
+        if (response.buttonSelection) {
+            persistField(response.data)
+        }
     }
 
 
 
     return (
         <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes}>
-            <Grid2 container spacing={2} alignItems={'center'}>
+            <Grid2 container spacing={0.1} alignItems={'center'}>
                 <Grid2>
-                    <DragIndicator 
-                        sx={{height: '100%'}}
-                        fontSize="large"
-                        {...listeners}
+                    <IconButton
+                        children={<RemoveCircle fontSize="large"/>}
                     />
                 </Grid2>
-                
+
                 <Grid2>
                     <IconButton
                         onClick={onEditButtonClick}
-                        size="large"
-                    >
-                        <EditIcon />
-                    </IconButton>
+                        children={<EditIcon fontSize="large"/>}
+                        // size="large"
+                    />
                 </Grid2>
 
                 <Grid2 flexGrow={1}>
-                    <FlexibleTypeField
-                        field={curField}
-                        persistField={persistField}
-                        {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
-                    />
+                    <div {...listeners}>
+                        <FlexibleTypeField
+                            field={curField}
+                            persistField={persistField}
+                            {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
+                        />
+                    </div>
                 </Grid2>
  
                 <Grid2 size={0.5} />

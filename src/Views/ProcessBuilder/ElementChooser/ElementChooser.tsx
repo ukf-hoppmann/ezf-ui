@@ -1,10 +1,15 @@
-import { Button, Grid2 } from "@mui/material";
+import { Button, Divider, Grid2 } from "@mui/material";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { AddForm, EditForm, RemoveForm } from "./FormElements";
 import { initProcess } from "../ProcessBuilderMainView";
-import StringField from "./StringField";
 import TemplateLoader from "../TemplateLoader";
-import BooleanField from "./Boolean";
+import BuilderStringField from "./BuilderStringField";
+import BuilderBooleanField from "./BuilderBooleanField";
+import BuilderIntegerField from "./BuilderIntegerField";
+import BuilderFloatField from "./BuilderFloatField";
+import BuidlerDateTimeField from "./BuilderDateTimeField";
+import BuilderDateField from "./BuilderDateField";
+import BuilderEnumField from "./BuilderEnumField";
 
 
 interface ElementChooserProps {
@@ -34,11 +39,11 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <TemplateLoader setProcessTemplate={setProcessTemplate}/>
             </Grid2>
 
-            <Grid2 size={6}>
+            <Grid2 size={12}>
                 <ResetButton setProcessTemplate={setProcessTemplate} setCurForm={setCurForm} />
             </Grid2>
 
-            <Grid2 size={6}>
+            <Grid2 size={12}>
                 <AddForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
             </Grid2>
 
@@ -50,12 +55,36 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} />
             </Grid2>
 
+            <Grid2 size={12} >
+                <Divider />
+            </Grid2>
+
             <Grid2 size={8} >
-                <StringField curProcess={curProcess} curForm={curForm}/>
+                <BuilderStringField />
             </Grid2>
             
             <Grid2 size={8}>
-                <BooleanField curProcess={curProcess} curForm={curForm}/>
+                <BuilderBooleanField />
+            </Grid2>
+
+            <Grid2 size={8}>
+                <BuilderIntegerField />
+            </Grid2>
+
+            <Grid2 size={8}>
+                <BuilderFloatField />
+            </Grid2>
+
+            <Grid2 size={8}>
+                <BuidlerDateTimeField />
+            </Grid2>
+
+            <Grid2 size={8}>
+                <BuilderDateField />
+            </Grid2>
+
+            <Grid2 size={8}>
+                <BuilderEnumField />
             </Grid2>
 
             {/*<Grid2 size={6}>

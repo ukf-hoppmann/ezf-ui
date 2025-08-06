@@ -12,7 +12,7 @@
  */
 
 
-import { DndContext, DragEndEvent, useDroppable } from "@dnd-kit/core";
+import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, horizontalListSortingStrategy, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Box, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
@@ -102,15 +102,25 @@ function Fields (props: FieldProps) {
         changeForm({ ...curForm, form_fields: newFields });
     }
 
+    // causes a delay of selecting for a movent
+    const mouseSensor = useSensor(MouseSensor, {
+        activationConstraint: {
+            delay: 250,
+            tolerance: 5
+        }
+    })
+    const sensors = useSensors(mouseSensor)
+    
+
+
     return (
-        <DndContext onDragEnd={onDragEnd}>
+        <DndContext onDragEnd={onDragEnd} sensors={sensors}>
             <SortableContext 
                 items={curForm.form_fields?.map(field => field.field_id) || []} 
                 strategy={verticalListSortingStrategy}
             >
                 <Box ref={setNodeRef} 
                     minHeight={'400px'} 
-                    sx={{border: 'solid white 1px'}} 
                 >
                     <PreviewFormFields 
                         curForm={curForm}
