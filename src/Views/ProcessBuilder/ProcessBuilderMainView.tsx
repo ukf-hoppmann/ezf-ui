@@ -3,11 +3,12 @@ import { Grid2 } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
-import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createNewField, createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
-import { useAppDispatch } from "../../Redux/ReduxStore";
+import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
+import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 
 
 
@@ -29,6 +30,9 @@ export default function ProcessBuilderMainView() {
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
+    const [removedFieldList, setRemovedFiledList] = useState<IFormField[]>(
+        curForm.form_fields?.filter(f => f.active == false) || [] as IFormField[]
+    )
     const dispatch = useAppDispatch()
 
 
@@ -55,26 +59,31 @@ export default function ProcessBuilderMainView() {
     const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
 
-        if (!curForm || !over || active.id.toString().includes("NewField")) {
+        if (!curForm || !over ) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
 
-        const activeData = active.data.current as IActiveData;
-        
-        const confirmationObject: IConfirmationModalInfo = {
-            modalHeader: "Please enter missing information",
-            userMessage: "",
-            alertType: undefined,
-        }
-        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
-        
-        let curFormCopy: IForm = { ...curForm };
-        if (response.buttonSelection) {
-            curFormCopy.form_fields?.push(response.data as IFormField);
+
+        if (active.id.toString().startsWith("NewField_")){
+            await addNewField({
+                active,
+                curForm,
+                over,
+                updateForm,
+                dispatch
+            })
+        } else if (active.id.toString().startsWith("RemovedField_")) {
+            await reactivateField({
+                active,
+                dispatch,
+                over,
+                updateForm,
+                curForm
+            })
+            
         }
 
-        updateForm(curFormCopy);
     }
 
 
@@ -92,6 +101,10 @@ export default function ProcessBuilderMainView() {
                     <ProcessPreview processTemplate={processTemplate} curForm={curForm} updateForm={updateForm} setProcess={setProcessTemplate} />
                 </Grid2>
 
+                <Grid2 size={2}>
+                    <RemovedElementsView removedFieldList={removedFieldList}/>
+                </Grid2>
+
             </Grid2>
         </DndContext>
     );
@@ -100,4 +113,69 @@ export default function ProcessBuilderMainView() {
 export interface IActiveData {
     modalBodyData: IFormField,
     modalBodyCallback: (bodyData: IFormField) => JSX.Element
+}
+
+
+
+
+
+
+
+interface IReactiveField{
+    curForm: IForm
+    over: DragEndEvent['over']
+    active: DragEndEvent['active']
+    updateForm: (form: IForm) => void
+    dispatch: AppDispatch
+}
+
+async function reactivateField(props:IReactiveField) {
+    const {curForm, over, active, updateForm, dispatch} = props
+
+    const activeData = active.data.current as IFormField
+
+    let curFormCopy: IForm = {...curForm}
+    curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
+
+    console.log(curFormCopy);
+    
+
+}
+
+
+
+
+interface IAddNewField {
+    curForm: IForm
+    over: DragEndEvent['over']
+    active: DragEndEvent['active']
+    updateForm: (form: IForm) => void
+    dispatch: AppDispatch
+}
+
+async function addNewField(props: IAddNewField) {
+
+    const {curForm, over, active, updateForm, dispatch} = props
+
+    I BREAK:
+        Needs to be continued
+        For testing needs an deactivated field
+        
+
+
+    const activeData = active.data.current as IActiveData;
+    
+    const confirmationObject: IConfirmationModalInfo = {
+        modalHeader: "Please enter missing information",
+        userMessage: "",
+        alertType: undefined,
+    }
+    const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
+    
+    let curFormCopy: IForm = { ...curForm };
+    if (response.buttonSelection) {
+        curFormCopy.form_fields?.push(response.data as IFormField);
+    }
+
+    updateForm(curFormCopy);
 }

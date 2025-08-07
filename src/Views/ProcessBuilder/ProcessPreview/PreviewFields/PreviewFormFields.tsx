@@ -92,14 +92,13 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
-    const onEditButtonClick = async (e: React.MouseEvent): Promise<void> => {
+    const onEditButtonClick = async (): Promise<void> => {
         const confirmationObject = {
             modalHeader: "Edit field",
             alertType: undefined,
         } as IConfirmationModalInfo
 
 
-        console.log(curField.field_type);
         
         let modalBody
         switch (curField.field_type){

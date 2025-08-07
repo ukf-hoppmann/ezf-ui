@@ -17,7 +17,7 @@ import { NewFieldBaseChoices } from "./ModalChoices";
 export default function BuilderBooleanField() {
     
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "NewBoolField",
+        id: "NewField_Boolean",
         data: {
             modalBodyData: {...createNewField('bool'), field_name: uuidv4()},
             modalBodyCallback: NewFieldBaseChoices,

@@ -11,7 +11,7 @@ import { NewFieldBaseChoices } from "./ModalChoices";
 
 export default function BuilderIntegerField() {
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "NewIntegerField",
+        id: "NewField_Integer",
         data: {
             modalBodyData: {...createNewField('integer'), field_name: uuidv4()},
             modalBodyCallback: NewFieldBaseChoices,

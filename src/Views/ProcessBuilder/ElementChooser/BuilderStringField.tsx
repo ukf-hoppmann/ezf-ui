@@ -11,7 +11,7 @@ import { NewFieldBaseChoices } from "./ModalChoices";
 
 export default function BuilderStringField() {
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "NewStringField",
+        id: "NewField_String",
         data: {
             modalBodyData: {...createNewField('str'), field_name: uuidv4()},
             modalBodyCallback: NewFieldBaseChoices,

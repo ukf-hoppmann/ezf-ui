@@ -11,7 +11,7 @@ import { NewFieldBaseChoices } from "./ModalChoices";
 export default function BuilderDateField() {
     
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "NewDateField",
+        id: "NewField_Date",
         data: {
             modalBodyData: {...createNewField('date'), field_name: uuidv4()},
             modalBodyCallback: NewFieldBaseChoices,

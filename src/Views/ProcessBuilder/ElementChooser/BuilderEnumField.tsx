@@ -11,7 +11,7 @@ import { NewEnumFieldChoice } from "./ModalChoices";
 export default function BuilderEnumField() {
     
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "NewEnumField",
+        id: "NewField_Enum",
         data: {
             modalBodyData: {...createNewField('enum'), field_name: uuidv4()},
             modalBodyCallback: NewEnumFieldChoice,

@@ -11,7 +11,7 @@ import { Numbers } from "@mui/icons-material";
 export default function BuilderFloatField() {
     
     const {attributes, listeners, setNodeRef, transform} = useDraggable({
-        id: "NewFloatField",
+        id: "NewField_Float",
         data: {
             modalBodyData: {...createNewField('float'), field_name: uuidv4()},
             modalBodyCallback: NewFieldBaseChoices,
