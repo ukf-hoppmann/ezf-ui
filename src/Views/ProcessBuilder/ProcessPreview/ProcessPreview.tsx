@@ -13,7 +13,7 @@
 
 
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
-import { arrayMove, horizontalListSortingStrategy, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Box, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
@@ -25,16 +25,16 @@ interface IProcessPreviewProps {
     processTemplate: IProcess;
     setProcess: (process: IProcess) => void
     curForm: IForm
-    changeForm: (form: IForm) => void;
+    updateForm: (form: IForm) => void;
 }
 
     export default function ProcessPreview(props: IProcessPreviewProps) {
-    const { processTemplate, curForm, changeForm, setProcess } = props;
+    const { processTemplate, curForm, updateForm, setProcess } = props;
 
     
     function handleFormChange(formId: string) {
         const newForm = processTemplate.forms?.find(form => form.form_id === formId);
-        changeForm(newForm || {} as IForm);
+        updateForm(newForm || {} as IForm);
     }
 
     
@@ -52,7 +52,7 @@ interface IProcessPreviewProps {
             <Fields
                 curProcess={processTemplate}
                 curForm={curForm} 
-                changeForm={changeForm}
+                updateForm={updateForm}
             />
         </Stack>
     );
@@ -62,11 +62,11 @@ interface IProcessPreviewProps {
 interface FieldProps {
     curProcess: IProcess
     curForm: IForm
-    changeForm: (newForm: IForm) => void;
+    updateForm: (newForm: IForm) => void;
 }
 
 function Fields (props: FieldProps) {
-    const { curForm, changeForm, curProcess } = props;
+    const { curForm, updateForm, curProcess } = props;
 
     const {setNodeRef} = useDroppable({
         id: 'newFieldDropZone',
@@ -76,7 +76,13 @@ function Fields (props: FieldProps) {
     const persistField =(newField: IFormField) => {
         const newForm = { ...curForm }
         newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-        changeForm(newForm);
+        updateForm(newForm);
+    }
+
+    const removeField = (removeField: IFormField) => {
+        const newForm = { ...curForm }
+        newForm.form_fields = newForm.form_fields?.filter(field => field.field_id != removeField.field_id)
+        updateForm(newForm)
     }
 
 
@@ -99,7 +105,7 @@ function Fields (props: FieldProps) {
 
         if (oldIndex < 0 || newIndex < 0) return;
         const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
-        changeForm({ ...curForm, form_fields: newFields });
+        updateForm({ ...curForm, form_fields: newFields });
     }
 
     // causes a delay of selecting for a movent
@@ -126,6 +132,7 @@ function Fields (props: FieldProps) {
                         curForm={curForm}
                         persistField={persistField} 
                         updateFieldValue={updateFieldValue} 
+                        removeField={removeField}
                     />
                 </Box>
             </SortableContext>

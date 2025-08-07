@@ -1,16 +1,16 @@
-import { Button, Divider, FormControlLabel, Grid2, Stack, TextField, Typography } from "@mui/material";
+import { LabelImportant } from "@mui/icons-material";
+import { Button, Divider, FormControlLabel, Grid2, Stack } from "@mui/material";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { AddForm, EditForm, RemoveForm } from "./FormElements";
 import { initProcess } from "../ProcessBuilderMainView";
 import TemplateLoader from "../TemplateLoader";
-import BuilderStringField from "./BuilderStringField";
 import BuilderBooleanField from "./BuilderBooleanField";
-import BuilderIntegerField from "./BuilderIntegerField";
-import BuilderFloatField from "./BuilderFloatField";
-import BuidlerDateTimeField from "./BuilderDateTimeField";
 import BuilderDateField from "./BuilderDateField";
+import BuidlerDateTimeField from "./BuilderDateTimeField";
 import BuilderEnumField from "./BuilderEnumField";
-import { Label, LabelImportant } from "@mui/icons-material";
+import BuilderFloatField from "./BuilderFloatField";
+import BuilderIntegerField from "./BuilderIntegerField";
+import BuilderStringField from "./BuilderStringField";
+import { AddForm, EditForm, RemoveForm } from "./FormElements";
 
 
 interface ElementChooserProps {
@@ -107,29 +107,6 @@ export default function ElementChooser(props: ElementChooserProps) {
                 <BuilderEnumField />
             </Grid2>
 
-            {/*<Grid2 size={6}>
-                <DateField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            </Grid2>
-            <Grid2 size={6}>
-            </Grid2>
-
-            <Grid2 size={6}>
-                <NumberField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            </Grid2>
-            <Grid2 size={6}>
-            </Grid2>
-
-            <Grid2 size={6}>
-                <BooleanField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            </Grid2>
-            <Grid2 size={6}>
-            </Grid2>
-
-            <Grid2 size={6}>
-                <SelectField setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
-            </Grid2>
-            <Grid2 size={6}>
-            </Grid2> */}
         </Grid2>
 
     );

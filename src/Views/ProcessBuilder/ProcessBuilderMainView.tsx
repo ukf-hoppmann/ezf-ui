@@ -1,13 +1,13 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
-import { Divider, Grid2 } from "@mui/material";
+import { Grid2 } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
+import { v4 as uuidv4 } from 'uuid';
 import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { useAppDispatch } from "../../Redux/ReduxStore";
 import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
-import {v4 as uuidv4} from 'uuid'
 
 
 
@@ -40,7 +40,7 @@ export default function ProcessBuilderMainView() {
     }, [processTemplate]);
 
     // Change the current form and update the process template prior to setting it
-    const changeForm = (newForm: IForm) => {
+    const updateForm = (newForm: IForm) => {
         let curProcessCopy = { ...processTemplate };
         curProcessCopy.forms = curProcessCopy.forms?.map(f => f.form_id === newForm.form_id ? newForm : f) || [newForm];
         setProcessTemplate(curProcessCopy);
@@ -74,7 +74,7 @@ export default function ProcessBuilderMainView() {
             curFormCopy.form_fields?.push(response.data as IFormField);
         }
 
-        changeForm(curFormCopy);
+        updateForm(curFormCopy);
     }
 
 
@@ -89,15 +89,13 @@ export default function ProcessBuilderMainView() {
                     <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
                 </Grid2>
                 <Grid2 size={8} border={'1px blue solid'}>
-                    <ProcessPreview processTemplate={processTemplate} curForm={curForm} changeForm={changeForm} setProcess={setProcessTemplate}/>
+                    <ProcessPreview processTemplate={processTemplate} curForm={curForm} updateForm={updateForm} setProcess={setProcessTemplate} />
                 </Grid2>
 
             </Grid2>
         </DndContext>
     );
 }
-
-
 
 export interface IActiveData {
     modalBodyData: IFormField,

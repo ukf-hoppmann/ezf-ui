@@ -32,18 +32,5 @@ export default function BuilderIntegerField() {
             style={style}
             label={'Integer field'}                
         />
-        // <>
-        //     <TextField
-        //         type="number"
-        //         ref={setNodeRef}
-        //         {...listeners}
-        //         {...attributes}
-        //         label="Integer field"
-        //         variant="filled"
-        //         fullWidth
-        //         disabled
-        //         style={style}
-        //     />
-        // </>
     );
 }

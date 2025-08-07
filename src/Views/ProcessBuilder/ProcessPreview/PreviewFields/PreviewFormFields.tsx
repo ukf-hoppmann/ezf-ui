@@ -31,13 +31,14 @@ import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUser
 import { setFormField } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import FlexibleTypeField, { UpdateFieldValueProps } from "../../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { NewFieldBaseChoices } from "../../ElementChooser/ModalChoices";
+import { NewEnumFieldChoice, NewFieldBaseChoices } from "../../ElementChooser/ModalChoices";
 
 
 interface PreviewFormFieldsProps {
     curForm: IForm | null
     persistField?: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
+    removeField: (removeField: IFormField) => void
 }
 
 
@@ -57,6 +58,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
                     <PreviewFields
                         curField={curField}
                         persistField={persistField}
+                        removeField={props.removeField}
                         {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                     />
                </Grid2>
@@ -77,9 +79,10 @@ interface PreviewFieldProps {
     curField: IFormField
     persistField: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
+    removeField: (removeField: IFormField) => void
 }
 function PreviewFields(props: PreviewFieldProps) {
-    const { curField, persistField } = props
+    const { curField, persistField, removeField } = props
     const dispatch = useAppDispatch()
 
     const {attributes, listeners, setNodeRef, transform, transition} = useSortable({
@@ -95,7 +98,21 @@ function PreviewFields(props: PreviewFieldProps) {
             alertType: undefined,
         } as IConfirmationModalInfo
 
-        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, NewFieldBaseChoices, curField))
+
+        console.log(curField.field_type);
+        
+        let modalBody
+        switch (curField.field_type){
+            case "enum":
+                modalBody = NewEnumFieldChoice
+                break
+                
+            default:
+                modalBody = NewFieldBaseChoices
+        }
+
+
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField))
         if (response.buttonSelection) {
             persistField(response.data)
         }
@@ -109,6 +126,7 @@ function PreviewFields(props: PreviewFieldProps) {
                 <Grid2>
                     <IconButton
                         children={<RemoveCircle fontSize="large"/>}
+                        onClick={() => removeField(curField)}
                     />
                 </Grid2>
 

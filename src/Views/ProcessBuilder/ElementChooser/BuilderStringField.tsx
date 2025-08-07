@@ -32,17 +32,5 @@ export default function BuilderStringField() {
             style={style}
             label={'Text field'}                
         />
-        // <>
-        //     <TextField
-        //         ref={setNodeRef}
-        //         {...listeners}
-        //         {...attributes}
-        //         label="String field"
-        //         variant="filled"
-        //         fullWidth
-        //         disabled
-        //         style={style}
-        //     />
-        // </>
     );
 }

@@ -32,18 +32,5 @@ export default function BuilderFloatField() {
             style={style}
             label={'Float field'}                
         />
-        // <>
-        //     <TextField
-        //         type="number"
-        //         ref={setNodeRef}
-        //         {...listeners}
-        //         {...attributes}
-        //         label="Floate field"
-        //         variant="filled"
-        //         fullWidth
-        //         disabled
-        //         style={style}
-        //     />
-        // </>
     );
 }
