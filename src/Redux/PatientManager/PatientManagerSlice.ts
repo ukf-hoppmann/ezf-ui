@@ -35,7 +35,7 @@ const patientManagerSlice = createSlice({
             // console.log("Patient updated");
             // console.log(state.curPatient);
             
-                        
+            
 
             if  (!action.payload.id){
                 state.isNewPatient = true
@@ -50,7 +50,7 @@ const patientManagerSlice = createSlice({
             // check if process is a new process. If so set a new uuid and change state to mark it a new process
             state.curForm = null
             state.isFormPersisted = true
-
+            
             if (!action.payload.process.process_value_id) {
                 state.isNewProcess = true
                 state.curProcess = {...action.payload.process, process_value_id: uuidv4()}
