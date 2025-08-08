@@ -61,7 +61,7 @@ export interface IFormField {
     field_label: string;
     field_type: IFieldTypes;
     field_value: string | number | boolean | Date | IFormField[] | null;
-    active: boolean
+    active: boolean | null
 
     // additional optional values
     field_mandatory?: boolean;
@@ -74,6 +74,10 @@ export interface IFormField {
 }
 
 export function createNewField(type: IFieldTypes): IFormField {
+
+    console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");
+    
+
     return {
         field_id: uuidv4(),
         field_name: '',

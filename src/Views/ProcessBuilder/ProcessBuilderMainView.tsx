@@ -3,7 +3,7 @@ import { Grid2 } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
-import { createNewField, createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ElementChooser from "./ElementChooser/ElementChooser";
@@ -30,11 +30,29 @@ export default function ProcessBuilderMainView() {
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
-    const [removedFieldList, setRemovedFiledList] = useState<IFormField[]>(
+    const [removedFieldList, setRemovedFieldList] = useState<IFormField>(
         curForm.form_fields?.filter(f => f.active == false) || [] as IFormField[]
     )
     const dispatch = useAppDispatch()
 
+
+    // function for easily remove a field
+    // it needs to be discriminated between fields with an active flag (already existing in DB)
+    // and fields with avtive = null -> those are newly added and can be thrown away savely
+    const removeField = (fieldToRemove: IFormField) => {
+
+        let curFormCopy = structuredClone(curForm)
+        if (fieldToRemove.active == null) {
+            curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
+        } else {
+            curFormCopy.form_fields?.forEach(field => {
+                if (field.field_id === fieldToRemove.field_id){
+                    field.active = false
+                    setRemovedFieldList(prev => (prev ? [...prev, field] : [field]));
+                }
+            })
+        }
+    }
 
 
     useEffect(() => {
@@ -98,7 +116,13 @@ export default function ProcessBuilderMainView() {
                     <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
                 </Grid2>
                 <Grid2 size={8} border={'1px blue solid'}>
-                    <ProcessPreview processTemplate={processTemplate} curForm={curForm} updateForm={updateForm} setProcess={setProcessTemplate} />
+                    <ProcessPreview 
+                        processTemplate={processTemplate} 
+                        curForm={curForm} 
+                        updateForm={updateForm}
+                        setProcess={setProcessTemplate} 
+                        removeField={removeField}
+                    />
                 </Grid2>
 
                 <Grid2 size={2}>
@@ -160,8 +184,8 @@ async function addNewField(props: IAddNewField) {
     I BREAK:
         Needs to be continued
         For testing needs an deactivated field
-        
 
+    
 
     const activeData = active.data.current as IActiveData;
     

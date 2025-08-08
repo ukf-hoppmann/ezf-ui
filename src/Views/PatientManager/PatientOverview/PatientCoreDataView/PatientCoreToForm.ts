@@ -134,7 +134,8 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                             field_name: identifier.type,
                             field_label: identifier.type,
                             field_type: 'str',
-                            field_value: identifier.value
+                            field_value: identifier.value,
+                            active: true
                         }
                         newIdentifierList.push(newIdentifierField)
                         

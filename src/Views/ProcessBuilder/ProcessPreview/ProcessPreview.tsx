@@ -26,10 +26,11 @@ interface IProcessPreviewProps {
     setProcess: (process: IProcess) => void
     curForm: IForm
     updateForm: (form: IForm) => void;
+    removeField: (fieldToRemove: IFormField) =>void
 }
 
     export default function ProcessPreview(props: IProcessPreviewProps) {
-    const { processTemplate, curForm, updateForm, setProcess } = props;
+    const { processTemplate, curForm, updateForm, setProcess, removeField } = props;
 
     
     function handleFormChange(formId: string) {
@@ -53,6 +54,7 @@ interface IProcessPreviewProps {
                 curProcess={processTemplate}
                 curForm={curForm} 
                 updateForm={updateForm}
+                removeField={removeField}
             />
         </Stack>
     );
@@ -63,14 +65,16 @@ interface FieldProps {
     curProcess: IProcess
     curForm: IForm
     updateForm: (newForm: IForm) => void;
+    removeField: (fieldToRemove: IFormField) => void
 }
 
 function Fields (props: FieldProps) {
-    const { curForm, updateForm, curProcess } = props;
+    const { curForm, updateForm, curProcess, removeField } = props;
 
     const {setNodeRef} = useDroppable({
         id: 'newFieldDropZone',
     })
+
 
 
     const persistField =(newField: IFormField) => {
@@ -79,11 +83,19 @@ function Fields (props: FieldProps) {
         updateForm(newForm);
     }
 
-    const removeField = (removeField: IFormField) => {
-        const newForm = { ...curForm }
-        newForm.form_fields = newForm.form_fields?.filter(field => field.field_id != removeField.field_id)
-        updateForm(newForm)
-    }
+    // const removeField = (removeField: IFormField) => {
+    //     const newForm = { ...curForm }
+
+    //     console.log("Removing field");
+
+    //     if (removeField.active == null) {
+
+    //     }
+        
+
+    //     newForm.form_fields = newForm.form_fields?.filter(field => field.field_id != removeField.field_id)
+    //     updateForm(newForm)
+    // }
 
 
     const updateFieldValue = (props: UpdateFieldValueProps) => {
