@@ -8,9 +8,16 @@ import { NewFieldBaseChoices } from "./ModalChoices";
 import { Numbers } from "@mui/icons-material";
 
 
-export default function BuilderFloatField() {
+interface IBuilderFieldProps {
+    dragFunction?: ReturnType<typeof useDraggable>
+    lableText?: string
+}
+
+
+export default function BuilderFloatField(props: IBuilderFieldProps) {
     
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+    const {attributes, listeners, setNodeRef, transform} = props.dragFunction ??
+    useDraggable({
         id: "NewField_Float",
         data: {
             modalBodyData: {...createNewField('float'), field_name: uuidv4()},
@@ -30,7 +37,7 @@ export default function BuilderFloatField() {
             {...listeners}
             {...attributes}
             style={style}
-            label={'Float field'}                
+            label={props.lableText ?? 'Float field'}                
         />
     );
 }

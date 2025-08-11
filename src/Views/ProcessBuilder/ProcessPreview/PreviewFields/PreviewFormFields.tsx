@@ -42,6 +42,9 @@ interface PreviewFormFieldsProps {
 }
 
 
+// Preview of the entire form field
+// if a field has active state of false skip that field
+
 export default function PreviewFormFields(props: PreviewFormFieldsProps) {
 
     const dispatch = useAppDispatch()
@@ -49,20 +52,22 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
         dispatch(setFormField(newField))
     }
     const persistField = props.persistField || defaultPersistField
-
-
+    
+    
     return (
         <Grid2 container spacing={2} aria-label="Form Fields">
-            {props.curForm?.form_fields?.map((curField) => (
-               <Grid2 size={12} key={curField.field_id}>
-                    <PreviewFields
-                        curField={curField}
-                        persistField={persistField}
-                        removeField={props.removeField}
-                        {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
-                    />
-               </Grid2>
-            ))}
+            {props.curForm?.form_fields?.map((curField) => 
+                curField.active ? 
+                    <Grid2 size={12} key={curField.field_id}>
+                            <PreviewFields
+                            curField={curField}
+                            persistField={persistField}
+                            removeField={props.removeField}
+                            {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
+                        />
+                    </Grid2>
+                    : null
+            )}
         </Grid2>
     )
 }
@@ -74,6 +79,9 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
 
 
 
+
+// Preview of the single form fields
+// enhance fields with buttons for deleting and editing these fields
 
 interface PreviewFieldProps {
     curField: IFormField

@@ -9,8 +9,16 @@ import { NewFieldBaseChoices } from "./ModalChoices";
 
 
 
-export default function BuidlerDateTimeField() {
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+interface IBuilderFieldProps {
+    dragFunction?: ReturnType<typeof useDraggable>
+    lableText?: string
+}
+
+
+export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
+    
+    const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? 
+    useDraggable({
         id: "NewField_DateTime",
         data: {
             modalBodyData: {...createNewField('datetime'), field_name: uuidv4()},
@@ -31,20 +39,7 @@ export default function BuidlerDateTimeField() {
             {...listeners}
             {...attributes}
             style={style}
-            label={'Date time field'}                
+            label={props.lableText ?? 'Date time field'}                
         />
-        // <>
-        //     <TextField
-        //         type="datetime-local"
-        //         ref={setNodeRef}
-        //         {...listeners}
-        //         {...attributes}
-        //         label="Date time field"
-        //         variant="filled"
-        //         fullWidth
-        //         disabled
-        //         style={style}
-        //     />
-        // </>
     );
 }

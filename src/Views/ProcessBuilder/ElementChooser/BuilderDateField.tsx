@@ -8,9 +8,14 @@ import { IActiveData } from "../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./ModalChoices";
 
 
-export default function BuilderDateField() {
+interface IBuilderFieldProps {
+    dragFunction?: ReturnType<typeof useDraggable>
+    lableText?: string
+}
+
+export default function BuilderDateField(props: IBuilderFieldProps) {
     
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+    const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Date",
         data: {
             modalBodyData: {...createNewField('date'), field_name: uuidv4()},
@@ -30,20 +35,7 @@ export default function BuilderDateField() {
             {...listeners}
             {...attributes}
             style={style}
-            label={'Date field'}                
+            label={props.lableText ?? 'Date field'}                
         />
-        // <>
-        //     <TextField
-        //         type="date"
-        //         ref={setNodeRef}
-        //         {...listeners}
-        //         {...attributes}
-        //         label="Date field"
-        //         variant="filled"
-        //         fullWidth
-        //         disabled
-        //         style={style}
-        //     />
-        // </>
     );
 }

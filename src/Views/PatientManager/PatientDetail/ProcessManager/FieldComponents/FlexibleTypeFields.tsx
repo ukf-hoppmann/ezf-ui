@@ -40,6 +40,9 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     const fieldValueUpdater = props.updateFieldValue || updateFieldValue
 
 
+    // Don't show deactivated fields if they are returned
+    if (field.active === false) return
+    
 
     // this switch statement checks the field type and renders the appropriate field component
     // it also passes the field and persistField function to the component

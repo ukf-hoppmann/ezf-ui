@@ -30,9 +30,9 @@ export default function ProcessBuilderMainView() {
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
-    const [removedFieldList, setRemovedFieldList] = useState<IFormField>(
-        curForm.form_fields?.filter(f => f.active == false) || [] as IFormField[]
-    )
+    // const [removedFieldList, setRemovedFieldList] = useState<IFormField[]>(
+    //     curForm.form_fields?.filter(f => f.active == false) || [] as IFormField[]
+    // )
     const dispatch = useAppDispatch()
 
 
@@ -45,13 +45,17 @@ export default function ProcessBuilderMainView() {
         if (fieldToRemove.active == null) {
             curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
         } else {
+
             curFormCopy.form_fields?.forEach(field => {
                 if (field.field_id === fieldToRemove.field_id){
                     field.active = false
-                    setRemovedFieldList(prev => (prev ? [...prev, field] : [field]));
+                    // setRemovedFieldList(prev => (prev ? [...prev, field] : [field]));
                 }
             })
         }
+
+        setCurForm(curFormCopy)
+
     }
 
 
@@ -82,7 +86,6 @@ export default function ProcessBuilderMainView() {
             return;
         }
 
-
         if (active.id.toString().startsWith("NewField_")){
             await addNewField({
                 active,
@@ -94,8 +97,6 @@ export default function ProcessBuilderMainView() {
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
                 active,
-                dispatch,
-                over,
                 updateForm,
                 curForm
             })
@@ -126,7 +127,7 @@ export default function ProcessBuilderMainView() {
                 </Grid2>
 
                 <Grid2 size={2}>
-                    <RemovedElementsView removedFieldList={removedFieldList}/>
+                    <RemovedElementsView curForm={curForm} />
                 </Grid2>
 
             </Grid2>
@@ -147,23 +148,19 @@ export interface IActiveData {
 
 interface IReactiveField{
     curForm: IForm
-    over: DragEndEvent['over']
     active: DragEndEvent['active']
     updateForm: (form: IForm) => void
-    dispatch: AppDispatch
 }
 
 async function reactivateField(props:IReactiveField) {
-    const {curForm, over, active, updateForm, dispatch} = props
+    const {curForm, active, updateForm} = props
 
     const activeData = active.data.current as IFormField
 
     let curFormCopy: IForm = {...curForm}
     curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
 
-    console.log(curFormCopy);
-    
-
+    updateForm(curFormCopy)
 }
 
 
@@ -179,14 +176,7 @@ interface IAddNewField {
 
 async function addNewField(props: IAddNewField) {
 
-    const {curForm, over, active, updateForm, dispatch} = props
-
-    I BREAK:
-        Needs to be continued
-        For testing needs an deactivated field
-
-    
-
+    const {curForm, active, updateForm, dispatch} = props
     const activeData = active.data.current as IActiveData;
     
     const confirmationObject: IConfirmationModalInfo = {

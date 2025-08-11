@@ -8,9 +8,15 @@ import { IActiveData } from "../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./ModalChoices";
 
 
+interface IBuilderFieldProps {
+    dragFunction?: ReturnType<typeof useDraggable>
+    lableText?: string
+}
 
-export default function BuilderStringField() {
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+export default function BuilderStringField(props: IBuilderFieldProps) {
+
+
+    const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_String",
         data: {
             modalBodyData: {...createNewField('str'), field_name: uuidv4()},
@@ -30,7 +36,7 @@ export default function BuilderStringField() {
             {...listeners}
             {...attributes}
             style={style}
-            label={'Text field'}                
+            label={props.lableText ?? 'Text field'}                
         />
     );
 }

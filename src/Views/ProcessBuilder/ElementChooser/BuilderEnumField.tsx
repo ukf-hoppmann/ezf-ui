@@ -8,9 +8,17 @@ import { IActiveData } from "../ProcessBuilderMainView";
 import { NewEnumFieldChoice } from "./ModalChoices";
 
 
-export default function BuilderEnumField() {
+interface IBuilderFieldProps {
+    dragFunction?: ReturnType<typeof useDraggable>
+    lableText?: string
+}
+
+
+
+export default function BuilderEnumField(props: IBuilderFieldProps) {
     
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+    const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? 
+    useDraggable({
         id: "NewField_Enum",
         data: {
             modalBodyData: {...createNewField('enum'), field_name: uuidv4()},
@@ -30,7 +38,7 @@ export default function BuilderEnumField() {
             {...listeners}
             {...attributes}
             style={style}
-            label={'Enum field'}                
+            label={props.lableText ?? 'Enum field'}                
         />
     );
 }

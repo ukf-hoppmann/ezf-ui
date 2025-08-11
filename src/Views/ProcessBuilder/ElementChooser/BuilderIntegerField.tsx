@@ -9,8 +9,15 @@ import { NewFieldBaseChoices } from "./ModalChoices";
 
 
 
-export default function BuilderIntegerField() {
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+interface IBuilderFieldProps {
+    dragFunction?: ReturnType<typeof useDraggable>
+    lableText?: string
+}
+
+
+export default function BuilderIntegerField(props: IBuilderFieldProps) {
+
+    const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Integer",
         data: {
             modalBodyData: {...createNewField('integer'), field_name: uuidv4()},
@@ -30,7 +37,7 @@ export default function BuilderIntegerField() {
             {...listeners}
             {...attributes}
             style={style}
-            label={'Integer field'}                
+            label={props.lableText ?? 'Integer field'}                
         />
     );
 }

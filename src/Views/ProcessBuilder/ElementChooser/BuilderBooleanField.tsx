@@ -7,16 +7,14 @@ import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
 import { IActiveData } from "../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./ModalChoices";
 
+interface IBuilderFieldProps {
+    dragFunction?: ReturnType<typeof useDraggable>
+    lableText?: string
+}
 
-// interface IBooleanFieldProps {
-//     curProcess: IProcess
-//     curForm: IForm
-// }
-
-// export default function BooleanField({curProcess, curForm}: IBooleanFieldProps) {
-export default function BuilderBooleanField() {
+export default function BuilderBooleanField(props: IBuilderFieldProps) {
     
-    const {attributes, listeners, setNodeRef, transform} = useDraggable({
+    const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Boolean",
         data: {
             modalBodyData: {...createNewField('bool'), field_name: uuidv4()},
@@ -36,7 +34,7 @@ export default function BuilderBooleanField() {
             {...listeners}
             {...attributes}
             style={style}
-            label={'Boolean field'}                
+            label={props.lableText ?? 'Boolean field'}                
         />
     );
 }
