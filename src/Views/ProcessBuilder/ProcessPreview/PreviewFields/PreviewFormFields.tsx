@@ -157,6 +157,7 @@ function PreviewFields(props: PreviewFieldProps) {
                     label={"Choose the target form."}
                     slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
                     // value={returnValues.selectedForm}
+                    defaultValue={''}
                     onChange={(e) => returnValues.selectedForm = e.target.value as string}
                     children={
                         curProcess.forms.map(form => {
