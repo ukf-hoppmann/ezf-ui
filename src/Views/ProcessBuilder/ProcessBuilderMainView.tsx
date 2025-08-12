@@ -30,9 +30,6 @@ export default function ProcessBuilderMainView() {
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
-    // const [removedFieldList, setRemovedFieldList] = useState<IFormField[]>(
-    //     curForm.form_fields?.filter(f => f.active == false) || [] as IFormField[]
-    // )
     const dispatch = useAppDispatch()
 
 
@@ -49,7 +46,6 @@ export default function ProcessBuilderMainView() {
             curFormCopy.form_fields?.forEach(field => {
                 if (field.field_id === fieldToRemove.field_id){
                     field.active = false
-                    // setRemovedFieldList(prev => (prev ? [...prev, field] : [field]));
                 }
             })
         }
@@ -80,6 +76,9 @@ export default function ProcessBuilderMainView() {
 
     const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
+
+        console.log(over);
+        
 
         if (!curForm || !over ) {
             console.warn("Drag ended without a valid form or over element.");

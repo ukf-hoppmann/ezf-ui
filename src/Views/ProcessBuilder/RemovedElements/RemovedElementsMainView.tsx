@@ -1,5 +1,6 @@
 import { useDraggable } from "@dnd-kit/core";
-import { Box, Divider, FormControlLabel, Icon, Stack } from "@mui/material";
+import { Delete } from "@mui/icons-material";
+import { Divider, FormControlLabel, Stack } from "@mui/material";
 import { IForm, IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
 import BuilderBooleanField from "../ElementChooser/BuilderBooleanField";
 import BuilderDateField from "../ElementChooser/BuilderDateField";
@@ -8,7 +9,6 @@ import BuilderEnumField from "../ElementChooser/BuilderEnumField";
 import BuilderFloatField from "../ElementChooser/BuilderFloatField";
 import BuilderIntegerField from "../ElementChooser/BuilderIntegerField";
 import BuilderStringField from "../ElementChooser/BuilderStringField";
-import { Delete } from "@mui/icons-material";
 
 
 

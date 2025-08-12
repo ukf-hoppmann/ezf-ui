@@ -32,6 +32,7 @@ import { setFormField } from "../../../../Redux/PatientManager/PatientManagerSli
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import FlexibleTypeField, { UpdateFieldValueProps } from "../../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { NewEnumFieldChoice, NewFieldBaseChoices } from "../../ElementChooser/ModalChoices";
+import { useDraggable } from "@dnd-kit/core";
 
 
 interface PreviewFormFieldsProps {
@@ -93,10 +94,32 @@ function PreviewFields(props: PreviewFieldProps) {
     const { curField, persistField, removeField } = props
     const dispatch = useAppDispatch()
 
-    const {attributes, listeners, setNodeRef, transform, transition} = useSortable({
+
+    const {attributes: draggableAttributes, listeners: draggableListeners, setNodeRef: setDraggableNodeRef, transform: draggableTransform} = useDraggable({
+        id: 'SortFieldToFormDraggable' + curField.field_id,
+        data: curField
+    })
+
+
+    const {attributes: sortableAttributes, listeners: sortableListeners, setNodeRef: setSortableNodeRef, transform: sortableTransform, transition: sortableTransition} = useSortable({
         id: curField.field_id,
         data: curField
     })
+
+    
+
+    const setCombinedRef = (node: HTMLElement | null) => {
+        setDraggableNodeRef(node);
+        setSortableNodeRef(node);
+    };
+
+    // Merge attributes & listeners
+    const attributes = { ...draggableAttributes, ...sortableAttributes };
+    const listeners = { ...draggableListeners, ...sortableListeners };
+
+    // Prefer the sortable transform when sorting; fall back to draggable
+    const transform = sortableTransform ?? draggableTransform;
+
 
 
 
@@ -105,8 +128,6 @@ function PreviewFields(props: PreviewFieldProps) {
             modalHeader: "Edit field",
             alertType: undefined,
         } as IConfirmationModalInfo
-
-
         
         let modalBody
         switch (curField.field_type){
@@ -118,7 +139,6 @@ function PreviewFields(props: PreviewFieldProps) {
                 modalBody = NewFieldBaseChoices
         }
 
-
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField))
         if (response.buttonSelection) {
             persistField(response.data)
@@ -128,7 +148,7 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
     return (
-        <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes}>
+        <div ref={setCombinedRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
             <Grid2 container spacing={0.1} alignItems={'center'}>
                 <Grid2>
                     <IconButton

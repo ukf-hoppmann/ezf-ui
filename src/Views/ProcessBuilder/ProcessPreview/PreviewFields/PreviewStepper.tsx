@@ -89,6 +89,12 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
 
 
 
+
+
+// This is one stepper element
+// it can be sorted via useSortabel
+// it also holds as dropable for moving fields between forms
+
 export interface StepElementProps {
     element: IForm
     handleFormChange: (formId: string) => void
@@ -100,11 +106,21 @@ export function StepElements(props: StepElementProps) {
     // const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
 
-    const {attributes, listeners, setNodeRef, transform, transition} = useSortable({
+    const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,
         data: curForm || undefined
     })
     
+    const {setNodeRef: setDroppableNodeRef} = useDroppable({
+        id: 'FormDropZone' + element?.form_id,
+    })
+
+    const setCombinedRef = (node: HTMLElement | null) => {
+        setSortableNodeRef(node);
+        setDroppableNodeRef(node);
+    };
+    
+
     // console.log("StepElements props:", props);
     // console.log("Current Form:", curForm);
     
@@ -126,7 +142,7 @@ export function StepElements(props: StepElementProps) {
     
     return (
         <Box alignItems='center' display={"flex"} width={'100%'} gap={1} border={'1px white solid'}
-            ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes} {...listeners}
+            ref={setCombinedRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes} {...listeners}
         >
             <StepButton
                 icon={stepIcon}

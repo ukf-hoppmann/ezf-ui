@@ -54,6 +54,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                     field={field}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
+                    
                 />
             )
         }

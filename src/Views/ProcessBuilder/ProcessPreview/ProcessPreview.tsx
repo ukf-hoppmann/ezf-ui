@@ -83,22 +83,10 @@ function Fields (props: FieldProps) {
         updateForm(newForm);
     }
 
-    // const removeField = (removeField: IFormField) => {
-    //     const newForm = { ...curForm }
-
-    //     console.log("Removing field");
-
-    //     if (removeField.active == null) {
-
-    //     }
-        
-
-    //     newForm.form_fields = newForm.form_fields?.filter(field => field.field_id != removeField.field_id)
-    //     updateForm(newForm)
-    // }
 
 
     const updateFieldValue = (props: UpdateFieldValueProps) => {
+
         const { field, newValue, persistField } = props;
         const field_name = curProcess.process_name + "_" + curForm.form_name + "_" + newValue?.toString();
         const updatedField = { ...field, field_value: newValue, field_name: field_name };
@@ -106,11 +94,12 @@ function Fields (props: FieldProps) {
         persistField(updatedField);
     }
 
+
+    // upon releasing the draggable element 
+    // resort the elements
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
-        console.log(over);
-        
         if (!over || active.id === over.id) return;
         const oldIndex = curForm.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
         const newIndex = curForm.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;

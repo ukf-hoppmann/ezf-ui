@@ -119,12 +119,6 @@ function AddOrEditFormModalBody(bodyData: IForm) {
                 defaultValue={bodyData.form_label}
                 onChange={(e) => bodyData.form_label = e.currentTarget.value}
             />
-
-            <TextField
-                label='Add a uniqu form name'
-                defaultValue={bodyData.form_name}
-                onChange={(e) => bodyData.form_name = e.currentTarget.value}
-            />
         </Stack>
     )
 }
