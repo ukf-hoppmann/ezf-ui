@@ -33,7 +33,7 @@ import { useNavigate } from 'react-router';
 import postLog from '../../../General/Logging/logger';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
 import { useGetPatientListQuery, useLazyGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
-import { useGetPatientListWithParametersQuery, useLazyGetPatientListWithParametersQuery } from '../../../Redux/PatientManager/PatientManagerApi';
+import { useGetPatientListWithParametersQuery, useLazyGetPatientListWithParametersQuery, useLazyGetPatientCountWithParametersQuery } from '../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../Redux/Styling/Theme';
@@ -41,6 +41,7 @@ import { routeInformations } from '../../Basics/Navigation/Routes';
 import PatientCoreDataView from './PatientCoreDataView/PatientCoreDataView';
 import { createUrlWithParas } from './UrlParameterBuilder'
 import { respondToConfirmation } from '../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice';
+import { create } from '@mui/material/styles/createTransitions';
 
 // const param: IGetRowsParams = {startRow: 0, endRow: 10}
 
@@ -57,29 +58,55 @@ export default function PatientTable(props: IPatientTableProps) {
   // const { data: patientList } = useGetPatientListQuery();
   const [fetchPatientList, { data: lazyPatientList }] = useLazyGetPatientListQuery()
   const [fetchPatientListWithQuery, { data: lazyPatientListWithQuery }] = useLazyGetPatientListWithParametersQuery()
+  const [fetchPatientCountWithQuery, { data: lazyPatientCount }] = useLazyGetPatientCountWithParametersQuery()
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
 
   const onGridReady = useCallback((params: GridReadyEvent) => {
-      const dataSource: IDatasource = {
-        rowCount: undefined,
-        getRows: (params) => {   
-          let urlWithParas = createUrlWithParas("patients", params);    // enrich function with table name <patients> !!(added from GKO)
-             // At this point in your code, you would call the server.
-            // To make the demo look real, wait for 500ms before returning
-          
-          fetchPatientListWithQuery(urlWithParas).unwrap().then((response) => {
-            let lastRow = -1;
-            if (response.length <= params.endRow) {
-              lastRow = response.length;
-            }
-            params.successCallback(response, lastRow);
-          });
-        },
-      };
-      params.api.setGridOption("datasource", dataSource);
+    const dataSource: IDatasource = {
+      rowCount: undefined,
+      getRows: (params) => {
+        let urlWithParas = createUrlWithParas("patients", params, true);    // enrich function with table name <patients> !!(added from GKO)
+
+        let urlWithParasWithoutRowInfo = createUrlWithParas("patients", params, false)
+
+        console.log("urlWithParasWithoutRowInfo");
+        console.log(urlWithParasWithoutRowInfo);
+        
+
+        let totalNumberOfPatients: number
+
+        fetchPatientCountWithQuery(urlWithParasWithoutRowInfo).unwrap().then((response) => {
+          totalNumberOfPatients = response
+          console.log("HOW MUCH?")
+          console.log(totalNumberOfPatients)
+          totalNumberOfPatients = 101;
+        });
+
+        
+        fetchPatientListWithQuery(urlWithParas).unwrap().then((response) => {
+          let lastRow = -1;
+          if (params.endRow <= totalNumberOfPatients) {
+            lastRow = totalNumberOfPatients;
+          }
+          console.log("lastRow");
+          console.log(lastRow);
+
+          console.log("response.length");
+          console.log(response.length);
+
+          console.log("params.endRow");
+          console.log(params.endRow);
+
+
+
+          params.successCallback(response, lastRow);
+        });
+      },
+    };
+    params.api.setGridOption("datasource", dataSource);
   }, []);
 
 
@@ -92,16 +119,26 @@ export default function PatientTable(props: IPatientTableProps) {
       minWidth: 65,
       maxWidth: 65,
     },
-    { headerName: 'PIZ', field: 'primary_hospital_id', 
-      filter: true, filterParams: { buttons: ['apply'] } },
-    { headerName: 'First Name', field: 'first_name',
-      filter: true, filterParams: { buttons: ['apply'] } },
-    { headerName: 'Last Name', field: 'last_name',
-      filter: true, filterParams: { buttons: ['apply'] } },
-    { headerName: 'Date of Birth', field: 'birth_date', 
-      filter: true, filterParams: { buttons: ['apply'] } },
-    { headerName: 'Sex', field: 'sex',
-      filter: true, filterParams: { buttons: ['apply'] } },
+    {
+      headerName: 'PIZ', field: 'primary_hospital_id',
+      filter: true, filterParams: { buttons: ['apply'] }
+    },
+    {
+      headerName: 'First Name', field: 'first_name',
+      filter: true, filterParams: { buttons: ['apply'] }
+    },
+    {
+      headerName: 'Last Name', field: 'last_name',
+      filter: true, filterParams: { buttons: ['apply'] }
+    },
+    {
+      headerName: 'Date of Birth', field: 'birth_date',
+      filter: true, filterParams: { buttons: ['apply'] }
+    },
+    {
+      headerName: 'Sex', field: 'sex',
+      filter: true, filterParams: { buttons: ['apply'] }
+    },
   ]);
 
   const setNextPatient = (nextPat: IPatientCore | undefined) => {
