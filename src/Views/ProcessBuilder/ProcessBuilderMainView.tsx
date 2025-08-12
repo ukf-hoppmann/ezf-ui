@@ -33,6 +33,45 @@ export default function ProcessBuilderMainView() {
     const dispatch = useAppDispatch()
 
 
+    useEffect(() => {
+        if (processTemplate && !!!curForm) {
+            setCurForm(processTemplate.forms[0]);
+        }
+    }, [processTemplate]);
+
+
+
+    /// function for moving fields between forms
+    const moveFieldToForm = (newFormId: string, curField: IFormField) => {
+        // Updated newForm
+        const updatedProcessTemplate = {
+            ...processTemplate,
+            forms: processTemplate.forms.map(form => {
+
+                // add field to target form
+                if (form.form_id === newFormId) {
+                    return {
+                        ...form,
+                        form_fields: [...(form.form_fields || []), {... curField}]
+                    }
+                }
+                return form
+            })
+        }
+        setProcessTemplate(updatedProcessTemplate)
+
+        // remove field from current form
+        const updatedForm = {
+            ...curForm,
+            form_fields: (curForm.form_fields || []).filter(field => field.field_id !== curField.field_id)
+        }
+        setCurForm(updatedForm)
+
+    }
+
+
+
+
     // function for easily remove a field
     // it needs to be discriminated between fields with an active flag (already existing in DB)
     // and fields with avtive = null -> those are newly added and can be thrown away savely
@@ -49,17 +88,11 @@ export default function ProcessBuilderMainView() {
                 }
             })
         }
-
         setCurForm(curFormCopy)
-
     }
 
 
-    useEffect(() => {
-        if (processTemplate && !!!curForm) {
-            setCurForm(processTemplate.forms[0]);
-        }
-    }, [processTemplate]);
+
 
     // Change the current form and update the process template prior to setting it
     const updateForm = (newForm: IForm) => {
@@ -76,10 +109,6 @@ export default function ProcessBuilderMainView() {
 
     const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
-
-        console.log(over);
-        
-
         if (!curForm || !over ) {
             console.warn("Drag ended without a valid form or over element.");
             return;
@@ -99,10 +128,10 @@ export default function ProcessBuilderMainView() {
                 updateForm,
                 curForm
             })
-            
         }
-
     }
+
+
 
 
     return (
@@ -122,6 +151,7 @@ export default function ProcessBuilderMainView() {
                         updateForm={updateForm}
                         setProcess={setProcessTemplate} 
                         removeField={removeField}
+                        moveFieldToForm={moveFieldToForm}
                     />
                 </Grid2>
 
@@ -133,6 +163,9 @@ export default function ProcessBuilderMainView() {
         </DndContext>
     );
 }
+
+
+
 
 export interface IActiveData {
     modalBodyData: IFormField,

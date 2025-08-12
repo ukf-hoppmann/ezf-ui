@@ -27,10 +27,11 @@ interface IProcessPreviewProps {
     curForm: IForm
     updateForm: (form: IForm) => void;
     removeField: (fieldToRemove: IFormField) =>void
+    moveFieldToForm: (newFormId: string, curField: IFormField) => void
 }
 
     export default function ProcessPreview(props: IProcessPreviewProps) {
-    const { processTemplate, curForm, updateForm, setProcess, removeField } = props;
+    const { processTemplate, curForm, updateForm, setProcess, removeField, moveFieldToForm } = props;
 
     
     function handleFormChange(formId: string) {
@@ -39,8 +40,6 @@ interface IProcessPreviewProps {
     }
 
     
-    
-
     return (
         <Stack spacing={2} minHeight={'500px'}>
             <PreviewStepperComponent
@@ -55,6 +54,7 @@ interface IProcessPreviewProps {
                 curForm={curForm} 
                 updateForm={updateForm}
                 removeField={removeField}
+                moveFieldToForm={moveFieldToForm}
             />
         </Stack>
     );
@@ -64,12 +64,13 @@ interface IProcessPreviewProps {
 interface FieldProps {
     curProcess: IProcess
     curForm: IForm
+    moveFieldToForm: (newFormId: string, curField: IFormField) => void
     updateForm: (newForm: IForm) => void;
     removeField: (fieldToRemove: IFormField) => void
 }
 
 function Fields (props: FieldProps) {
-    const { curForm, updateForm, curProcess, removeField } = props;
+    const { curForm, updateForm, curProcess, removeField, moveFieldToForm} = props;
 
     const {setNodeRef} = useDroppable({
         id: 'newFieldDropZone',
@@ -109,6 +110,7 @@ function Fields (props: FieldProps) {
         updateForm({ ...curForm, form_fields: newFields });
     }
 
+
     // causes a delay of selecting for a movent
     const mouseSensor = useSensor(MouseSensor, {
         activationConstraint: {
@@ -129,11 +131,13 @@ function Fields (props: FieldProps) {
                 <Box ref={setNodeRef} 
                     minHeight={'400px'} 
                 >
-                    <PreviewFormFields 
+                    <PreviewFormFields
+                        curProcess={curProcess}
                         curForm={curForm}
                         persistField={persistField} 
                         updateFieldValue={updateFieldValue} 
                         removeField={removeField}
+                        moveFieldToForm={moveFieldToForm}
                     />
                 </Box>
             </SortableContext>

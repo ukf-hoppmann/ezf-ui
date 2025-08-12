@@ -22,24 +22,26 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { RemoveCircle } from "@mui/icons-material";
+import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
 import EditIcon from '@mui/icons-material/Edit';
-import { Grid2, IconButton } from "@mui/material";
+import { Grid2, IconButton, MenuItem, Select, TextField } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
-import { IForm, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { setFormField } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import FlexibleTypeField, { UpdateFieldValueProps } from "../../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { NewEnumFieldChoice, NewFieldBaseChoices } from "../../ElementChooser/ModalChoices";
-import { useDraggable } from "@dnd-kit/core";
+import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps";
 
 
 interface PreviewFormFieldsProps {
-    curForm: IForm | null
+    curProcess: IProcess
+    curForm: IForm 
     persistField?: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
     removeField: (removeField: IFormField) => void
+    moveFieldToForm: (newFormId: string, curField: IFormField) => void
 }
 
 
@@ -47,6 +49,7 @@ interface PreviewFormFieldsProps {
 // if a field has active state of false skip that field
 
 export default function PreviewFormFields(props: PreviewFormFieldsProps) {
+
 
     const dispatch = useAppDispatch()
     const defaultPersistField = (newField: IFormField, ) => {
@@ -61,9 +64,12 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
                 curField.active ? 
                     <Grid2 size={12} key={curField.field_id}>
                             <PreviewFields
+                            curProcess={props.curProcess}
                             curField={curField}
+                            curForm={props.curForm}
                             persistField={persistField}
                             removeField={props.removeField}
+                            moveFieldToForm={props.moveFieldToForm}
                             {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         />
                     </Grid2>
@@ -85,41 +91,23 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
 // enhance fields with buttons for deleting and editing these fields
 
 interface PreviewFieldProps {
+    curProcess: IProcess
+    curForm: IForm
     curField: IFormField
     persistField: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
     removeField: (removeField: IFormField) => void
+    moveFieldToForm: (newFormId: string, curField: IFormField) => void
 }
 function PreviewFields(props: PreviewFieldProps) {
-    const { curField, persistField, removeField } = props
+    const { curField, persistField, removeField, curProcess, curForm, moveFieldToForm } = props
     const dispatch = useAppDispatch()
 
 
-    const {attributes: draggableAttributes, listeners: draggableListeners, setNodeRef: setDraggableNodeRef, transform: draggableTransform} = useDraggable({
-        id: 'SortFieldToFormDraggable' + curField.field_id,
-        data: curField
-    })
-
-
-    const {attributes: sortableAttributes, listeners: sortableListeners, setNodeRef: setSortableNodeRef, transform: sortableTransform, transition: sortableTransition} = useSortable({
+    const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
         id: curField.field_id,
         data: curField
     })
-
-    
-
-    const setCombinedRef = (node: HTMLElement | null) => {
-        setDraggableNodeRef(node);
-        setSortableNodeRef(node);
-    };
-
-    // Merge attributes & listeners
-    const attributes = { ...draggableAttributes, ...sortableAttributes };
-    const listeners = { ...draggableListeners, ...sortableListeners };
-
-    // Prefer the sortable transform when sorting; fall back to draggable
-    const transform = sortableTransform ?? draggableTransform;
-
 
 
 
@@ -147,12 +135,63 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
+
+
+    const onMoveToOtherFormButtonClick = async (): Promise<void> => {
+
+        const confirmationObject = {
+            modalHeader: "Move field to another form.",
+            alertType: undefined
+        } as IConfirmationModalInfo
+
+
+        interface IReturnData {
+            selectedForm: string
+        }
+        const modalBody = (returnValues: IReturnData) => {
+
+            return (
+                <TextField 
+                    select
+                    fullWidth
+                    label={"Choose the target form."}
+                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
+                    // value={returnValues.selectedForm}
+                    onChange={(e) => returnValues.selectedForm = e.target.value as string}
+                    children={
+                        curProcess.forms.map(form => {
+                            return(
+                                <MenuItem
+                                    value={form.form_id}
+                                    key={form.form_id}
+                                    children={form.form_label}
+                                />
+                            )
+                        })
+                    }   
+                />
+            )
+        }
+
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, {selectedForm: ''} as IReturnData))
+        
+        if (response.buttonSelection) {
+            const responseData = response.data as IReturnData
+            const targetFormId = responseData.selectedForm
+            if (!!!targetFormId || targetFormId === curForm.form_id) return // nothing to do
+            moveFieldToForm(targetFormId, curField)
+        }
+    }
+
+
+
+
     return (
-        <div ref={setCombinedRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
+        <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
             <Grid2 container spacing={0.1} alignItems={'center'}>
                 <Grid2>
                     <IconButton
-                        children={<RemoveCircle fontSize="large"/>}
+                        children={<RemoveCircle fontSize="large" />}
                         onClick={() => removeField(curField)}
                     />
                 </Grid2>
@@ -160,8 +199,14 @@ function PreviewFields(props: PreviewFieldProps) {
                 <Grid2>
                     <IconButton
                         onClick={onEditButtonClick}
-                        children={<EditIcon fontSize="large"/>}
-                        // size="large"
+                        children={<EditIcon fontSize="large" />}
+                    />
+                </Grid2>
+                
+                <Grid2>
+                    <IconButton 
+                        children={<DriveFileMove fontSize="large" />}
+                        onClick={onMoveToOtherFormButtonClick}
                     />
                 </Grid2>
 
