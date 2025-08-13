@@ -2,11 +2,6 @@ import { FormControlLabel, Grid2, Switch, TextField } from "@mui/material";
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
-// export interface INewFieldBaseChoiscesProps{
-//     fieldData: IFormField
-// }
-
-
 export function NewFieldBaseChoices(fieldData: IFormField ) {
 
     return (
@@ -33,16 +28,6 @@ export function NewFieldBaseChoices(fieldData: IFormField ) {
                     />}
                 />
             </Grid2>
-
-            {/* <Grid2 size={12}> */}
-                {/* Choose unique field name */}
-                {/* <TextField
-                    fullWidth
-                    label="Unique field name."
-                    defaultValue={fieldData.field_name}
-                    onChange={(event) => fieldData.field_name = event.currentTarget.value }
-                /> */}
-            {/* </Grid2> */}
         </>
     )
 

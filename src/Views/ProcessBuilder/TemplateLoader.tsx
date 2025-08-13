@@ -18,8 +18,6 @@ export default function TemplateLoader(props: ITemplateLoaderProps) {
     const chooseTemplateButtonClick= async (process: IProcess) => {
         const fullTemplate = await buildFullProcess({process, fetchForm, fetchProcess})
         setProcessTemplate(fullTemplate)
-        console.log(fullTemplate);
-        
     }
 
     return (

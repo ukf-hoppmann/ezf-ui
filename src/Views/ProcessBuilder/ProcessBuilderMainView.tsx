@@ -9,7 +9,6 @@ import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
-import FormFields from "../PatientManager/PatientDetail/ProcessManager/FormComponents/FormFields";
 
 
 
@@ -37,7 +36,9 @@ export default function ProcessBuilderMainView() {
 
 
     useEffect(() => {
-        if (processTemplate && !!!curForm) {
+        const formIsInTemplate = processTemplate.forms.includes(curForm)
+
+        if (processTemplate && (!!!curForm || !!!formIsInTemplate)) {
             setCurForm(processTemplate.forms[0]);
         }
     }, [processTemplate]);
@@ -77,17 +78,6 @@ export default function ProcessBuilderMainView() {
         }
         updateForm({updatedForm: curFormCopy, switchToNewForm: false} )
     }
-
-
-    // changes current form to the next form. Prior switching it persists the current form
-    // const changeToNewForm = (nextForm: IForm) => {
-    //     // let processTemplateCopy = structuredClone(processTemplate)
-    //     // processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === nextForm.form_id ? nextForm : f) || [nextForm];
-    //     // setProcessTemplate(processTemplateCopy)
-    //     updateForm(nextForm)
-    //     setCurForm(nextForm)
-    // }
-
 
 
     // Updates the current form and persists it in the process
@@ -147,6 +137,7 @@ export default function ProcessBuilderMainView() {
                 <Grid2 size={2} border={'1px red solid'}>
                     <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
                 </Grid2>
+                
                 <Grid2 size={8} border={'1px blue solid'}>
                     <ProcessPreview 
                         processTemplate={processTemplate} 
