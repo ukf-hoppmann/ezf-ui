@@ -1,8 +1,5 @@
 import { LabelImportant } from "@mui/icons-material";
 import { Button, Divider, FormControlLabel, Grid2, Stack } from "@mui/material";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { initProcess } from "../ProcessBuilderMainView";
-import TemplateLoader from "../TemplateLoader";
 import BuilderBooleanField from "./BuilderBooleanField";
 import BuilderDateField from "./BuilderDateField";
 import BuidlerDateTimeField from "./BuilderDateTimeField";
@@ -11,6 +8,9 @@ import BuilderFloatField from "./BuilderFloatField";
 import BuilderIntegerField from "./BuilderIntegerField";
 import BuilderStringField from "./BuilderStringField";
 import { AddForm, EditForm, RemoveForm } from "./FormElements";
+import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import TemplateLoader from "../../TemplateLoader";
+import { initProcess } from "../../ProcessBuilderMainView";
 
 
 interface ElementChooserProps {

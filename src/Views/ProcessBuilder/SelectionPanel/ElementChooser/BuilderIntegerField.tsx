@@ -3,8 +3,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { Numbers } from "@mui/icons-material";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
-import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
-import { IActiveData } from "../ProcessBuilderMainView";
+import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { IActiveData } from "../../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./ModalChoices";
 
 

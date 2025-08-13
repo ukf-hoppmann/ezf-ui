@@ -58,7 +58,7 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
 
     return (
         <DndContext onDragEnd={onDragEnd} sensors={sensors}>
-            <Box sx={{border: '1px solid yellow'}} ref={setNodeRef}>
+            <Box ref={setNodeRef}>
                 <Stepper
                     nonLinear
                     activeStep={curForm?.form_position}
@@ -142,7 +142,7 @@ export function StepElements(props: StepElementProps) {
     
     
     return (
-        <Box alignItems='center' display={"flex"} width={'100%'} gap={1} border={'1px white solid'}
+        <Box alignItems='center' display={"flex"} width={'100%'}
             ref={setCombinedRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes} {...listeners}
         >
             <StepButton

@@ -1,14 +1,14 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
-import { Grid2 } from "@mui/material";
+import { Grid2, Paper } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
-import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
+import ElementChooser from "./SelectionPanel/ElementChooser/ElementChooser";
 
 
 
@@ -131,26 +131,32 @@ export default function ProcessBuilderMainView() {
         <DndContext 
             onDragEnd={onDragEnd}
         >
+            
             <Grid2 container spacing={2} sx={{ my: 5 }}>
-                
 
-                <Grid2 size={2} border={'1px red solid'}>
-                    <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
+                <Grid2 size={2} >
+                    <Paper sx={{p: 2, height: "100%"}}>
+                        <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
+                    </Paper>
                 </Grid2>
-                
-                <Grid2 size={8} border={'1px blue solid'}>
-                    <ProcessPreview 
-                        processTemplate={processTemplate} 
-                        curForm={curForm} 
-                        updateForm={updateForm}
-                        setProcess={setProcessTemplate} 
-                        removeField={removeField}
-                        moveFieldToForm={moveFieldToForm}
-                    />
+
+                <Grid2 size={8} >
+                    <Paper sx={{p: 2, height: "100%"}}>
+                        <ProcessPreview 
+                            processTemplate={processTemplate} 
+                            curForm={curForm} 
+                            updateForm={updateForm}
+                            setProcess={setProcessTemplate} 
+                            removeField={removeField}
+                            moveFieldToForm={moveFieldToForm}
+                        />
+                    </Paper>
                 </Grid2>
 
                 <Grid2 size={2}>
-                    <RemovedElementsView curForm={curForm} />
+                    <Paper sx={{p: 2, height: "100%"}}>
+                        <RemovedElementsView curForm={curForm} />
+                    </Paper>
                 </Grid2>
 
             </Grid2>

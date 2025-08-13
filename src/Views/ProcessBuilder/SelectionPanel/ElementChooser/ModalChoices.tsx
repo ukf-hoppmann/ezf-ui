@@ -1,5 +1,5 @@
 import { FormControlLabel, Grid2, Switch, TextField } from "@mui/material";
-import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
+import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 
 
 export function NewFieldBaseChoices(fieldData: IFormField ) {

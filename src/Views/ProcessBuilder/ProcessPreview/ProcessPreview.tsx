@@ -14,7 +14,7 @@
 
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Box, Stack } from "@mui/material";
+import { Box, Divider, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
 import PreviewFormFields from "./PreviewFormFields";
@@ -49,6 +49,9 @@ interface IProcessPreviewProps {
                 handleFormChange={handleFormChange}
                 isFormPersisted={true} // Assuming the form is always persisted in this context
             />
+            
+            <Divider />
+            
             <Fields
                 processTemplate={processTemplate}
                 curForm={curForm} 

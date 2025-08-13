@@ -2,13 +2,13 @@ import { useDraggable } from "@dnd-kit/core";
 import { Delete } from "@mui/icons-material";
 import { Divider, FormControlLabel, Stack } from "@mui/material";
 import { IForm, IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
-import BuilderBooleanField from "../ElementChooser/BuilderBooleanField";
-import BuilderDateField from "../ElementChooser/BuilderDateField";
-import BuidlerDateTimeField from "../ElementChooser/BuilderDateTimeField";
-import BuilderEnumField from "../ElementChooser/BuilderEnumField";
-import BuilderFloatField from "../ElementChooser/BuilderFloatField";
-import BuilderIntegerField from "../ElementChooser/BuilderIntegerField";
-import BuilderStringField from "../ElementChooser/BuilderStringField";
+import BuilderStringField from "../SelectionPanel/ElementChooser/BuilderStringField";
+import BuilderIntegerField from "../SelectionPanel/ElementChooser/BuilderIntegerField";
+import BuilderFloatField from "../SelectionPanel/ElementChooser/BuilderFloatField";
+import BuilderDateField from "../SelectionPanel/ElementChooser/BuilderDateField";
+import BuidlerDateTimeField from "../SelectionPanel/ElementChooser/BuilderDateTimeField";
+import BuilderEnumField from "../SelectionPanel/ElementChooser/BuilderEnumField";
+import BuilderBooleanField from "../SelectionPanel/ElementChooser/BuilderBooleanField";
 
 
 

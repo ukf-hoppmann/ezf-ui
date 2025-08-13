@@ -32,7 +32,7 @@ import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { NewEnumFieldChoice, NewFieldBaseChoices } from "../ElementChooser/ModalChoices";
+import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/ElementChooser/ModalChoices";
 
 
 interface PreviewFormFieldsProps {

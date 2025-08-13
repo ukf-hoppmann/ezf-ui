@@ -75,7 +75,7 @@ export interface IFormField {
 
 export function createNewField(type: IFieldTypes): IFormField {
 
-    // console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");
+    console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");
     
 
     return {

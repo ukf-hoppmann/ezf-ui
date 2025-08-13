@@ -1,10 +1,10 @@
 import { Edit, RemoveCircle } from "@mui/icons-material";
 import { Button, Stack, TextField } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
-import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
-import { createNewForm, IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { confirmationModalThunkWithBody, } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
-import { useAppDispatch } from "../../../Redux/ReduxStore";
+import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
+import { createNewForm, IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { confirmationModalThunkWithBody, } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { useAppDispatch } from "../../../../Redux/ReduxStore";
 
 
 interface IFormElementsProps {

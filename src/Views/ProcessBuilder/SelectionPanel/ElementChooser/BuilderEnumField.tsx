@@ -1,12 +1,11 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Schedule } from "@mui/icons-material";
+import { Rule } from "@mui/icons-material";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
-import { createNewField } from "../../../Redux/Entities/ProcessManagerEntities";
-import { IActiveData } from "../ProcessBuilderMainView";
-import { NewFieldBaseChoices } from "./ModalChoices";
-
+import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { IActiveData } from "../../ProcessBuilderMainView";
+import { NewEnumFieldChoice } from "./ModalChoices";
 
 
 interface IBuilderFieldProps {
@@ -15,14 +14,15 @@ interface IBuilderFieldProps {
 }
 
 
-export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
+
+export default function BuilderEnumField(props: IBuilderFieldProps) {
     
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? 
     useDraggable({
-        id: "NewField_DateTime",
+        id: "NewField_Enum",
         data: {
-            modalBodyData: {...createNewField('datetime'), field_name: uuidv4()},
-            modalBodyCallback: NewFieldBaseChoices,
+            modalBodyData: {...createNewField('enum'), field_name: uuidv4()},
+            modalBodyCallback: NewEnumFieldChoice,
         } as IActiveData ,
     })
 
@@ -30,16 +30,15 @@ export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
         transform: CSS.Translate.toString(transform),
     };
 
-
+    
     return (
-
         <FormControlLabel
-            control={<Schedule fontSize="large"/>}
+            control={<Rule fontSize="large"/>}
             ref={setNodeRef}
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Date time field'}                
+            label={props.lableText ?? 'Enum field'}                
         />
     );
 }
