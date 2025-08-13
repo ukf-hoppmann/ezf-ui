@@ -3,7 +3,7 @@ import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntiti
 import ResetButton from "./ResetProcessButton";
 import TemplateLoader from "./TemplateLoader";
 import FormSelections from "../FormSelections/FormSelections";
-import FieldChooser from "../ElementChooser/FieldChooser";
+import FieldChooser from "../FieldSelections/FieldChooser";
 
 
 interface IProcessSelectionsProps {
