@@ -1,8 +1,8 @@
 import { Button } from "@mui/material";
 import { useState } from "react";
-import { IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery } from "../../Redux/PatientManager/PatientManagerApi";
-import TemplateChooserPopover from "../PatientManager/PatientDetail/ProcessManager/ProcessTemplateChooser";
+import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import TemplateChooserPopover from "../../../PatientManager/PatientDetail/ProcessManager/ProcessTemplateChooser";
 
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void

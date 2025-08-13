@@ -8,7 +8,7 @@ import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserintera
 import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
-import ElementChooser from "./SelectionPanel/ElementChooser/ElementChooser";
+import SelectionPanel from "./SelectionPanel/SelectionPanel";
 
 
 
@@ -35,9 +35,9 @@ export default function ProcessBuilderMainView() {
     const dispatch = useAppDispatch()
 
 
+    // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
     useEffect(() => {
         const formIsInTemplate = processTemplate.forms.includes(curForm)
-
         if (processTemplate && (!!!curForm || !!!formIsInTemplate)) {
             setCurForm(processTemplate.forms[0]);
         }
@@ -64,7 +64,6 @@ export default function ProcessBuilderMainView() {
     // it needs to be discriminated between fields with an active flag (already existing in DB)
     // and fields with avtive = null -> those are newly added and can be thrown away savely
     const removeField = (fieldToRemove: IFormField) => {
-
         let curFormCopy = structuredClone(curForm)
         if (fieldToRemove.active == null) {
             curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
@@ -80,17 +79,14 @@ export default function ProcessBuilderMainView() {
     }
 
 
-    // Updates the current form and persists it in the process
-    // if the switchToNewForm option is chaosen it
+    // Updates a form and persists it in the process
+    // if the switchToNewForm option is chosen or it is the current form curForm is updated too
     const updateForm = ({updatedForm, switchToNewForm}: {updatedForm: IForm, switchToNewForm: boolean}) => {
-
         let processTemplateCopy = structuredClone(processTemplate);
         processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
         setProcessTemplate(processTemplateCopy);
 
-        if (updatedForm.form_id === curForm.form_id) {
-            setCurForm(updatedForm)
-        } else if (switchToNewForm) {
+        if (updatedForm.form_id === curForm.form_id || switchToNewForm) {
             setCurForm(updatedForm)
         }
     }
@@ -136,7 +132,13 @@ export default function ProcessBuilderMainView() {
 
                 <Grid2 size={2} >
                     <Paper sx={{p: 2, height: "100%"}}>
-                        <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} />
+                        <SelectionPanel
+                            setProcessTemplate={setProcessTemplate}
+                            curProcess={processTemplate}
+                            curForm={curForm}
+                            setCurForm={setCurForm}
+                        />
+                        {/* <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} /> */}
                     </Paper>
                 </Grid2>
 
