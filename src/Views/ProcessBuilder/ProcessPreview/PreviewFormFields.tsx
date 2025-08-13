@@ -24,15 +24,15 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
 import EditIcon from '@mui/icons-material/Edit';
-import { Grid2, IconButton, MenuItem, Select, TextField } from "@mui/material";
+import { Grid2, IconButton, MenuItem, TextField } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
+import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { NewEnumFieldChoice, NewFieldBaseChoices } from "../ElementChooser/ModalChoices";
-import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 
 
 interface PreviewFormFieldsProps {

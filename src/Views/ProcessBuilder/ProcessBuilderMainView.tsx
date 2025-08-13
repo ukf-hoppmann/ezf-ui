@@ -9,6 +9,7 @@ import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ElementChooser from "./ElementChooser/ElementChooser";
 import ProcessPreview from "./ProcessPreview/ProcessPreview";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
+import FormFields from "../PatientManager/PatientDetail/ProcessManager/FormComponents/FormFields";
 
 
 
@@ -45,54 +46,17 @@ export default function ProcessBuilderMainView() {
 
     /// function for moving fields between forms
     const moveFieldToForm = (newFormId: string, curField: IFormField) => {
-
-
-        console.log("NEEDS UPDATE");
+        let updatedCurForm = structuredClone(curForm)
+        updatedCurForm.form_fields = curForm.form_fields?.filter(field => field.field_id !== curField.field_id)
         
-
-        // Updated newForm
-        const updatedProcessTemplate = {
-            ...processTemplate,
-            forms: processTemplate.forms.map(form => {
-                
-                // // remove from source
-                // if (form.form_id === curForm.form_id) {
-                //     return {
-                //         ...form,
-                //         form_fields: (form.form_fields || []).filter(formField => formField.field_id !== curField.field_id)
-                //     };
-                // }
-
-                // add field to target form
-                if (form.form_id === newFormId) {
-                    return {
-                        ...form,
-                        form_fields: [...(form.form_fields || []), {... curField}]
-                    }
-                }
-                return form
-            })
+        let newForm = processTemplate.forms.find(form => form.form_id === newFormId)
+        if (newForm) {
+            newForm?.form_fields?.push(curField)
+            updateForm({updatedForm: newForm, switchToNewForm: false})
+            updateForm({updatedForm: updatedCurForm, switchToNewForm: false})
         }
-        setProcessTemplate(updatedProcessTemplate)
-        // const updatedForm = updatedProcessTemplate.forms.find(form => form.form_id === curForm.form_id)
-        // if (updatedForm) {
-        //     updateForm(updatedForm)
-        // }
-        // remove field from current form
-        const updatedForm = {
-            ...curForm,
-            form_fields: (curForm.form_fields || []).filter(field => field.field_id !== curField.field_id)
-        }
-        updateForm({updatedForm: updatedForm, switchToNewForm: false})
-
     }
 
-
-
-    // I BREAK:
-
-    //     1. The updateForm should realy update the form and another function should be used for switching between functions
-    //     2. the moveFieldToForm does not work correctly. Either duplicates are produced or the field is getting lost
 
 
     // function for easily remove a field
