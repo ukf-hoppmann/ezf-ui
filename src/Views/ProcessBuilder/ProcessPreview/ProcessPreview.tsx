@@ -17,15 +17,15 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-ki
 import { Box, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import PreviewFormFields from "./PreviewFields/PreviewFormFields";
-import PreviewStepperComponent from "./PreviewFields/PreviewStepper";
+import PreviewFormFields from "./PreviewFormFields";
+import PreviewStepperComponent from "./PreviewStepper";
 
 
 interface IProcessPreviewProps {
     processTemplate: IProcess;
     setProcess: (process: IProcess) => void
     curForm: IForm
-    updateForm: (form: IForm) => void;
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
     removeField: (fieldToRemove: IFormField) =>void
     moveFieldToForm: (newFormId: string, curField: IFormField) => void
 }
@@ -36,7 +36,7 @@ interface IProcessPreviewProps {
     
     function handleFormChange(formId: string) {
         const newForm = processTemplate.forms?.find(form => form.form_id === formId);
-        updateForm(newForm || {} as IForm);
+        updateForm({updatedForm: newForm || {} as IForm, switchToNewForm: true});
     }
 
     
@@ -45,12 +45,12 @@ interface IProcessPreviewProps {
             <PreviewStepperComponent
                 setProcess={setProcess}
                 curForm={curForm}
-                curProcess={processTemplate}
+                processTemplate={processTemplate}
                 handleFormChange={handleFormChange}
                 isFormPersisted={true} // Assuming the form is always persisted in this context
             />
             <Fields
-                curProcess={processTemplate}
+                processTemplate={processTemplate}
                 curForm={curForm} 
                 updateForm={updateForm}
                 removeField={removeField}
@@ -62,15 +62,15 @@ interface IProcessPreviewProps {
 
 
 interface FieldProps {
-    curProcess: IProcess
+    processTemplate: IProcess
     curForm: IForm
     moveFieldToForm: (newFormId: string, curField: IFormField) => void
-    updateForm: (newForm: IForm) => void;
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
     removeField: (fieldToRemove: IFormField) => void
 }
 
 function Fields (props: FieldProps) {
-    const { curForm, updateForm, curProcess, removeField, moveFieldToForm} = props;
+    const { curForm, updateForm, processTemplate, removeField, moveFieldToForm} = props;
 
     const {setNodeRef} = useDroppable({
         id: 'newFieldDropZone',
@@ -81,7 +81,7 @@ function Fields (props: FieldProps) {
     const persistField =(newField: IFormField) => {
         const newForm = { ...curForm }
         newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-        updateForm(newForm);
+        updateForm({updatedForm: newForm, switchToNewForm: false})
     }
 
 
@@ -89,7 +89,7 @@ function Fields (props: FieldProps) {
     const updateFieldValue = (props: UpdateFieldValueProps) => {
 
         const { field, newValue, persistField } = props;
-        const field_name = curProcess.process_name + "_" + curForm.form_name + "_" + newValue?.toString();
+        const field_name = processTemplate.process_name + "_" + curForm.form_name + "_" + newValue?.toString();
         const updatedField = { ...field, field_value: newValue, field_name: field_name };
         
         persistField(updatedField);
@@ -107,7 +107,8 @@ function Fields (props: FieldProps) {
 
         if (oldIndex < 0 || newIndex < 0) return;
         const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
-        updateForm({ ...curForm, form_fields: newFields });
+        const curFormCopy = { ...curForm, form_fields: newFields }
+        updateForm({updatedForm: curFormCopy, switchToNewForm: false})
     }
 
 
@@ -132,7 +133,7 @@ function Fields (props: FieldProps) {
                     minHeight={'400px'} 
                 >
                     <PreviewFormFields
-                        curProcess={curProcess}
+                        processTemplate={processTemplate}
                         curForm={curForm}
                         persistField={persistField} 
                         updateFieldValue={updateFieldValue} 

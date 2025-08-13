@@ -25,18 +25,18 @@ import { CSS } from "@dnd-kit/utilities";
 import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
 import EditIcon from '@mui/icons-material/Edit';
 import { Grid2, IconButton, MenuItem, Select, TextField } from "@mui/material";
-import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
-import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
-import { setFormField } from "../../../../Redux/PatientManager/PatientManagerSlice";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import FlexibleTypeField, { UpdateFieldValueProps } from "../../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { NewEnumFieldChoice, NewFieldBaseChoices } from "../../ElementChooser/ModalChoices";
-import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps";
+import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
+import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch } from "../../../Redux/ReduxStore";
+import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { NewEnumFieldChoice, NewFieldBaseChoices } from "../ElementChooser/ModalChoices";
+import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 
 
 interface PreviewFormFieldsProps {
-    curProcess: IProcess
+    processTemplate: IProcess
     curForm: IForm 
     persistField?: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
@@ -64,7 +64,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
                 curField.active ? 
                     <Grid2 size={12} key={curField.field_id}>
                             <PreviewFields
-                            curProcess={props.curProcess}
+                            processTemplate={props.processTemplate}
                             curField={curField}
                             curForm={props.curForm}
                             persistField={persistField}
@@ -91,7 +91,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
 // enhance fields with buttons for deleting and editing these fields
 
 interface PreviewFieldProps {
-    curProcess: IProcess
+    processTemplate: IProcess
     curForm: IForm
     curField: IFormField
     persistField: (newField: IFormField) => void;
@@ -100,7 +100,7 @@ interface PreviewFieldProps {
     moveFieldToForm: (newFormId: string, curField: IFormField) => void
 }
 function PreviewFields(props: PreviewFieldProps) {
-    const { curField, persistField, removeField, curProcess, curForm, moveFieldToForm } = props
+    const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm } = props
     const dispatch = useAppDispatch()
 
 
@@ -159,7 +159,7 @@ function PreviewFields(props: PreviewFieldProps) {
                     defaultValue={''}
                     onChange={(e) => returnValues.selectedForm = e.target.value as string}
                     children={
-                        curProcess.forms.map(form => {
+                        processTemplate.forms.map(form => {
                             return(
                                 <MenuItem
                                     value={form.form_id}

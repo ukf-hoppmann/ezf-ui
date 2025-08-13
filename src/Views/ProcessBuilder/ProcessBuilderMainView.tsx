@@ -83,7 +83,7 @@ export default function ProcessBuilderMainView() {
             ...curForm,
             form_fields: (curForm.form_fields || []).filter(field => field.field_id !== curField.field_id)
         }
-        changeForm(updatedForm)
+        updateForm({updatedForm: updatedForm, switchToNewForm: false})
 
     }
 
@@ -111,26 +111,35 @@ export default function ProcessBuilderMainView() {
                 }
             })
         }
-        changeForm(curFormCopy)
+        updateForm({updatedForm: curFormCopy, switchToNewForm: false} )
     }
 
 
-    const changeForm = (nextForm: IForm) => {
-        let processTemplateCopy = structuredClone(processTemplate)
-        processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === nextForm.form_id ? nextForm : f) || [nextForm];
-        setProcessTemplate(processTemplateCopy)
-        setCurForm(nextForm)
-    }
-
-
-
-    // // Change the current form and update the process template prior to setting it
-    // const updateForm = (newForm: IForm) => {
-    //     let curProcessCopy = { ...processTemplate };
-    //     curProcessCopy.forms = curProcessCopy.forms?.map(f => f.form_id === newForm.form_id ? newForm : f) || [newForm];
-    //     setProcessTemplate(curProcessCopy);
-    //     setCurForm(newForm);
+    // changes current form to the next form. Prior switching it persists the current form
+    // const changeToNewForm = (nextForm: IForm) => {
+    //     // let processTemplateCopy = structuredClone(processTemplate)
+    //     // processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === nextForm.form_id ? nextForm : f) || [nextForm];
+    //     // setProcessTemplate(processTemplateCopy)
+    //     updateForm(nextForm)
+    //     setCurForm(nextForm)
     // }
+
+
+
+    // Updates the current form and persists it in the process
+    // if the switchToNewForm option is chaosen it
+    const updateForm = ({updatedForm, switchToNewForm}: {updatedForm: IForm, switchToNewForm: boolean}) => {
+
+        let processTemplateCopy = structuredClone(processTemplate);
+        processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
+        setProcessTemplate(processTemplateCopy);
+
+        if (updatedForm.form_id === curForm.form_id) {
+            setCurForm(updatedForm)
+        } else if (switchToNewForm) {
+            setCurForm(updatedForm)
+        }
+    }
 
 
     // Handle drag and drop events
@@ -149,13 +158,13 @@ export default function ProcessBuilderMainView() {
                 active,
                 curForm,
                 over,
-                changeForm,
+                updateForm,
                 dispatch
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
                 active,
-                changeForm,
+                updateForm,
                 curForm
             })
         }
@@ -178,7 +187,7 @@ export default function ProcessBuilderMainView() {
                     <ProcessPreview 
                         processTemplate={processTemplate} 
                         curForm={curForm} 
-                        updateForm={changeForm}
+                        updateForm={updateForm}
                         setProcess={setProcessTemplate} 
                         removeField={removeField}
                         moveFieldToForm={moveFieldToForm}
@@ -211,18 +220,18 @@ export interface IActiveData {
 interface IReactiveField{
     curForm: IForm
     active: DragEndEvent['active']
-    changeForm: (form: IForm) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
 }
 
 async function reactivateField(props:IReactiveField) {
-    const {curForm, active, changeForm} = props
+    const {curForm, active, updateForm} = props
 
     const activeData = active.data.current as IFormField
 
     let curFormCopy: IForm = {...curForm}
     curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
 
-    changeForm(curFormCopy)
+    updateForm({updatedForm: curFormCopy, switchToNewForm: false})
 }
 
 
@@ -232,13 +241,13 @@ interface IAddNewField {
     curForm: IForm
     over: DragEndEvent['over']
     active: DragEndEvent['active']
-    changeForm: (form: IForm) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
     dispatch: AppDispatch
 }
 
 async function addNewField(props: IAddNewField) {
 
-    const {curForm, active, changeForm, dispatch} = props
+    const {curForm, active, updateForm, dispatch} = props
     const activeData = active.data.current as IActiveData;
     
     const confirmationObject: IConfirmationModalInfo = {
@@ -253,5 +262,5 @@ async function addNewField(props: IAddNewField) {
         curFormCopy.form_fields?.push(response.data as IFormField);
     }
 
-    changeForm(curFormCopy);
+    updateForm({updatedForm: curFormCopy, switchToNewForm: false});
 }

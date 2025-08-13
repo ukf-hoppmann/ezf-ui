@@ -10,12 +10,12 @@ import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
 import { Box, StepButton, Stepper } from "@mui/material"
 import React from "react"
-import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities"
-import { slotPropsChoices, sxBuilder } from "../../../../Redux/Styling/SlotProps"
+import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
+import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 
 // it is used to navigate between the forms
 interface IPreviewStepperComponentProps {
-    curProcess: IProcess | null
+    processTemplate: IProcess | null
     curForm: IForm | null
     handleFormChange: (formId: string) => void
     isFormPersisted: boolean
@@ -24,12 +24,27 @@ interface IPreviewStepperComponentProps {
 
 
 export default function PreviewStepperComponent(props: IPreviewStepperComponentProps) {
-    const {curForm, curProcess, handleFormChange, isFormPersisted, setProcess} = props
+    const {curForm, processTemplate, isFormPersisted, setProcess, handleFormChange} = props
+
+    
+    // Prepare Drag And Drop via DnD-kit
+    const onDragEnd = (event: DragEndEvent) => {
+        const {active, over} = event
+
+        if (!!!over || active.id === over.id || !!!processTemplate) return
+
+        const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
+        const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
+        if (oldIndex < 0 || newIndex < 0) return
+        const newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
+
+        setProcess({...processTemplate, forms: newForms })        
+    }
+
 
     const {setNodeRef} = useDroppable({
         id: 'PreviewStepperDropZone',
     })
-
 
     // set an delay on the drag. This way you can click the switch between from or click and drag
     const mouseSensor = useSensor(MouseSensor, {
@@ -38,21 +53,7 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
             tolerance: 5
         }
     })
-
     const sensors = useSensors(mouseSensor)
-
-    const onDragEnd = (event: DragEndEvent) => {
-        const {active, over} = event
-
-        if (!!!over || active.id === over.id || !!!curProcess) return
-
-        const oldIndex = curProcess?.forms?.findIndex(f => f.form_id === active.id) ?? -1
-        const newIndex = curProcess?.forms?.findIndex(f => f.form_id === over.id) ?? -1
-        if (oldIndex < 0 || newIndex < 0) return
-        const newForms = arrayMove(curProcess?.forms!, oldIndex, newIndex)
-
-        setProcess({...curProcess, forms: newForms })        
-    }
 
 
     return (
@@ -65,10 +66,10 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
                     sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
                 >
                     <SortableContext
-                        items={curProcess?.forms.map(form => form.form_id) || []}
+                        items={processTemplate?.forms.map(form => form.form_id) || []}
                         strategy={verticalListSortingStrategy}
                     >
-                        {props.curProcess?.forms?.map((element) => (
+                        {props.processTemplate?.forms?.map((element) => (
                                 <StepElements
                                     key={element.form_id}
                                     element={element}
