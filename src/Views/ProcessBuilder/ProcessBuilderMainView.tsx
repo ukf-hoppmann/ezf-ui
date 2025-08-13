@@ -29,6 +29,8 @@ export default function ProcessBuilderMainView() {
 
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
+    // setCurForm should not be used in this context. Rather the function updateForm should be applied
+    // Just setting the curForm does not update the template. updateForm does update the template
     const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const dispatch = useAppDispatch()
 
@@ -43,10 +45,23 @@ export default function ProcessBuilderMainView() {
 
     /// function for moving fields between forms
     const moveFieldToForm = (newFormId: string, curField: IFormField) => {
+
+
+        console.log("NEEDS UPDATE");
+        
+
         // Updated newForm
         const updatedProcessTemplate = {
             ...processTemplate,
             forms: processTemplate.forms.map(form => {
+                
+                // // remove from source
+                // if (form.form_id === curForm.form_id) {
+                //     return {
+                //         ...form,
+                //         form_fields: (form.form_fields || []).filter(formField => formField.field_id !== curField.field_id)
+                //     };
+                // }
 
                 // add field to target form
                 if (form.form_id === newFormId) {
@@ -59,17 +74,25 @@ export default function ProcessBuilderMainView() {
             })
         }
         setProcessTemplate(updatedProcessTemplate)
-
+        // const updatedForm = updatedProcessTemplate.forms.find(form => form.form_id === curForm.form_id)
+        // if (updatedForm) {
+        //     updateForm(updatedForm)
+        // }
         // remove field from current form
         const updatedForm = {
             ...curForm,
             form_fields: (curForm.form_fields || []).filter(field => field.field_id !== curField.field_id)
         }
-        setCurForm(updatedForm)
+        changeForm(updatedForm)
 
     }
 
 
+
+    // I BREAK:
+
+    //     1. The updateForm should realy update the form and another function should be used for switching between functions
+    //     2. the moveFieldToForm does not work correctly. Either duplicates are produced or the field is getting lost
 
 
     // function for easily remove a field
@@ -88,19 +111,26 @@ export default function ProcessBuilderMainView() {
                 }
             })
         }
-        setCurForm(curFormCopy)
+        changeForm(curFormCopy)
+    }
+
+
+    const changeForm = (nextForm: IForm) => {
+        let processTemplateCopy = structuredClone(processTemplate)
+        processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === nextForm.form_id ? nextForm : f) || [nextForm];
+        setProcessTemplate(processTemplateCopy)
+        setCurForm(nextForm)
     }
 
 
 
-
-    // Change the current form and update the process template prior to setting it
-    const updateForm = (newForm: IForm) => {
-        let curProcessCopy = { ...processTemplate };
-        curProcessCopy.forms = curProcessCopy.forms?.map(f => f.form_id === newForm.form_id ? newForm : f) || [newForm];
-        setProcessTemplate(curProcessCopy);
-        setCurForm(newForm);
-    }
+    // // Change the current form and update the process template prior to setting it
+    // const updateForm = (newForm: IForm) => {
+    //     let curProcessCopy = { ...processTemplate };
+    //     curProcessCopy.forms = curProcessCopy.forms?.map(f => f.form_id === newForm.form_id ? newForm : f) || [newForm];
+    //     setProcessTemplate(curProcessCopy);
+    //     setCurForm(newForm);
+    // }
 
 
     // Handle drag and drop events
@@ -119,13 +149,13 @@ export default function ProcessBuilderMainView() {
                 active,
                 curForm,
                 over,
-                updateForm,
+                changeForm,
                 dispatch
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
                 active,
-                updateForm,
+                changeForm,
                 curForm
             })
         }
@@ -148,7 +178,7 @@ export default function ProcessBuilderMainView() {
                     <ProcessPreview 
                         processTemplate={processTemplate} 
                         curForm={curForm} 
-                        updateForm={updateForm}
+                        updateForm={changeForm}
                         setProcess={setProcessTemplate} 
                         removeField={removeField}
                         moveFieldToForm={moveFieldToForm}
@@ -181,18 +211,18 @@ export interface IActiveData {
 interface IReactiveField{
     curForm: IForm
     active: DragEndEvent['active']
-    updateForm: (form: IForm) => void
+    changeForm: (form: IForm) => void
 }
 
 async function reactivateField(props:IReactiveField) {
-    const {curForm, active, updateForm} = props
+    const {curForm, active, changeForm} = props
 
     const activeData = active.data.current as IFormField
 
     let curFormCopy: IForm = {...curForm}
     curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
 
-    updateForm(curFormCopy)
+    changeForm(curFormCopy)
 }
 
 
@@ -202,13 +232,13 @@ interface IAddNewField {
     curForm: IForm
     over: DragEndEvent['over']
     active: DragEndEvent['active']
-    updateForm: (form: IForm) => void
+    changeForm: (form: IForm) => void
     dispatch: AppDispatch
 }
 
 async function addNewField(props: IAddNewField) {
 
-    const {curForm, active, updateForm, dispatch} = props
+    const {curForm, active, changeForm, dispatch} = props
     const activeData = active.data.current as IActiveData;
     
     const confirmationObject: IConfirmationModalInfo = {
@@ -223,5 +253,5 @@ async function addNewField(props: IAddNewField) {
         curFormCopy.form_fields?.push(response.data as IFormField);
     }
 
-    updateForm(curFormCopy);
+    changeForm(curFormCopy);
 }
