@@ -1,9 +1,9 @@
 import { LabelImportant } from "@mui/icons-material";
-import { FormControlLabel, Grid2, Stack } from "@mui/material";
+import { FormControlLabel, Grid2 } from "@mui/material";
 import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { AddForm } from "./AddFormButton";
-import { RemoveForm } from "./RemoveFormButton";
 import { EditForm } from "./EditFormButton";
+import { RemoveForm } from "./RemoveFormButton";
 
 
 
@@ -20,14 +20,11 @@ export default function FormSelections (props: IFormSelectionProps) {
     return (
         <>
             <Grid2 size={12}>
-                <Stack direction={'column'} spacing={1}>
-                    {/* <Divider /> */}
                     <FormControlLabel 
                         label={'Forms'}
                         control={<LabelImportant />}
                     />
 
-                </Stack>
             </Grid2>
 
             <Grid2 size={12}>

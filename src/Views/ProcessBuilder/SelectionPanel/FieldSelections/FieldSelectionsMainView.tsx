@@ -1,12 +1,12 @@
 import { LabelImportant } from "@mui/icons-material"
-import { Divider, FormControlLabel, Grid2, Stack } from "@mui/material"
-import BuilderStringField from "./BuilderStringField"
+import { FormControlLabel, Grid2 } from "@mui/material"
 import BuilderBooleanField from "./BuilderBooleanField"
-import BuilderIntegerField from "./BuilderIntegerField"
-import BuilderFloatField from "./BuilderFloatField"
-import BuidlerDateTimeField from "./BuilderDateTimeField"
 import BuilderDateField from "./BuilderDateField"
+import BuidlerDateTimeField from "./BuilderDateTimeField"
 import BuilderEnumField from "./BuilderEnumField"
+import BuilderFloatField from "./BuilderFloatField"
+import BuilderIntegerField from "./BuilderIntegerField"
+import BuilderStringField from "./BuilderStringField"
 
 
 
@@ -14,46 +14,47 @@ export default function FieldChooser() {
 
     return (
         <>
-            <Grid2 size={12}>
-                <Stack direction={'column'} spacing={1}>
-                    <Divider />
-                    <FormControlLabel 
-                        label={'Fields'}
-                        control={<LabelImportant />}
-                    />
+            <Grid2 size={11}
+                children={<FormControlLabel 
+                    label={'Fields'}
+                    control={<LabelImportant />}
+                />}
+            />
 
-                </Stack>
-            </Grid2>
+            <Grid2 
+                size={8} 
+                children={<BuilderStringField />}
+            />
 
-
-            <Grid2 size={8} >
-                <BuilderStringField />
-            </Grid2>
+            <Grid2 
+                size={8} 
+                children={<BuilderBooleanField />}
+            />
             
-            <Grid2 size={8}>
-                <BuilderBooleanField />
-            </Grid2>
+            <Grid2 
+                size={8} 
+                children={<BuilderIntegerField />}
+            />
 
-            <Grid2 size={8}>
-                <BuilderIntegerField />
-            </Grid2>
+            <Grid2 
+                size={8} 
+                children={<BuilderFloatField />}
+            />
 
-            <Grid2 size={8}>
-                <BuilderFloatField />
-            </Grid2>
+            <Grid2 
+                size={8} 
+                children={<BuidlerDateTimeField />}
+            />
 
-            <Grid2 size={8}>
-                <BuidlerDateTimeField />
-            </Grid2>
+            <Grid2 
+                size={8} 
+                children={<BuilderDateField />}
+            />
 
-            <Grid2 size={8}>
-                <BuilderDateField />
-            </Grid2>
-
-            <Grid2 size={8}>
-                <BuilderEnumField />
-            </Grid2>
-
+            <Grid2 
+                size={8} 
+                children={<BuilderEnumField />}
+            />
         </>
     )
 }

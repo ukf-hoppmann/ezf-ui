@@ -1,5 +1,7 @@
-import { Grid2 } from "@mui/material";
+import { Divider, Grid2 } from "@mui/material";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
+import FormSelections from "./FormSelections/FormSelections";
 import ProcessSelections from "./ProcessSelections/ProcessSelctions";
 
 
@@ -26,13 +28,22 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
             justifyContent={'center'}
             alignItems={'center'}
         >
-                <ProcessSelections 
-                    curProcess={curProcess}
-                    curForm={curForm}
-                    setProcessTemplate={setProcessTemplate}
-                    setCurForm={setCurForm}
-                />
-                {/* <TemplateLoader setProcessTemplate={setProcessTemplate}/> */}
+            <ProcessSelections 
+                setProcessTemplate={setProcessTemplate}
+                setCurForm={setCurForm}
+            />
+
+            <Grid2 size={12} children={<Divider />} />
+            
+            <FormSelections 
+                setProcessTemplate={setProcessTemplate}
+                curForm={curForm}
+                curProcess={curProcess}
+            />
+
+            <Grid2 size={12} children={<Divider />} />
+
+            <FieldChooser />
 
         </Grid2>
     )
