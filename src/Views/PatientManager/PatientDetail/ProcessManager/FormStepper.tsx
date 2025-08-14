@@ -66,17 +66,17 @@ import Button from '@mui/material/Button';
 import Stepper from '@mui/material/Stepper';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
+import postLog from '../../../../General/Logging/logger';
 import { IPatientCore } from '../../../../Redux/Entities/CorePatientEntities';
+import { IConfirmationModalInfo } from '../../../../Redux/Entities/ErrorEntities';
 import { IForm, IFormField, IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { confirmationModalThunk } from '../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { setAlertMessage } from '../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice';
 import { useLazyGetFormByIdQuery, usePostProcessFormValuesMutation } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm, setFormField, setIsFormPersisted } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { slotPropsChoices, sxBuilder } from '../../../../Redux/Styling/SlotProps';
 import FlexibleTypeField from './FieldComponents/FlexibleTypeFields';
-import postLog from '../../../../General/Logging/logger';
-import { IAlert, IConfirmationModalInfo } from '../../../../Redux/Entities/ErrorEntities';
-import { confirmationModalThunk } from '../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -100,7 +100,6 @@ export default function FormStepper() {
     const handleFormChange = async (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
 
-        console.log(isFormPersisted);
         
         if (!isFormPersisted) {
             // if form is persisted, do not fetch new form
@@ -111,7 +110,6 @@ export default function FormStepper() {
             }
 
             const result = await dispatch(confirmationModalThunk (confirmationObject))
-            console.log(result);
             if (result) {
                 if (isNewProcess && curProcess){
                     fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
@@ -286,7 +284,6 @@ function StepperButtons(props: StepperButtonsProps) {
                 form: curForm
             }
 
-            console.log(postArgs);
             
             postFormValues(postArgs).unwrap()
             .then((response) => {
@@ -299,7 +296,7 @@ function StepperButtons(props: StepperButtonsProps) {
                         }
                     })
 
-                    let alertObject: IAlert = structuredClone(response)
+                    let alertObject = structuredClone(response)
                     alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
                 }

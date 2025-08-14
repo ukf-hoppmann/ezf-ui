@@ -18,7 +18,7 @@
  * @returns The primary layout structure of the application.
  */
 
-import { Box, CssBaseline, Modal, Stack, ThemeProvider } from '@mui/material';
+import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
 import { Outlet } from 'react-router';
 import { theme } from '../../../Redux/Styling/Theme';
 import NavigationBar from '../Navigation/NavigationBar';

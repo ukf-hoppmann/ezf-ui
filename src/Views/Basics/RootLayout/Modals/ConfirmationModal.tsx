@@ -1,7 +1,7 @@
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions } from "@mui/material";
-import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
-import { closeConfirmation, respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ErrorEntities";
+import { respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
+import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
 
 /**
  * ConfirmationModal is a reusable modal dialog component that displays a confirmation message to the user.
