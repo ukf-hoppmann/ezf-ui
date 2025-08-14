@@ -72,6 +72,9 @@ export default function PatientTable(props: IPatientTableProps) {
 
         let urlWithParasWithoutRowInfo = createUrlWithParas("patients", params, false)
 
+        console.log("urlWithParas");
+        console.log(urlWithParas);
+        
         console.log("urlWithParasWithoutRowInfo");
         console.log(urlWithParasWithoutRowInfo);
         
