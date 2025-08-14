@@ -6,14 +6,17 @@ import { closeAlert } from "../../../../Redux/LoggingAndUserinteractions/UserAle
 
 
 
-export function AlertModal() {
+export default function AlertModal() {
     const isOpen = useAppSelector(state => state.warnAndErrorMessage.isOpen)
     const alertObject = useAppSelector(state => state.warnAndErrorMessage.alertObject)
     const dispatch = useAppDispatch()
 
 
     return (
-        <Dialog open={isOpen} onClose={() => dispatch(closeAlert())}>
+        <Dialog 
+            open={isOpen} 
+            onClose={() => dispatch(closeAlert())}
+        >
             <Alert severity={alertObject?.alertType} variant='outlined' >
                     <AlertTitle>{alertObject?.alertType?.toUpperCase()}</AlertTitle>
                     {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}

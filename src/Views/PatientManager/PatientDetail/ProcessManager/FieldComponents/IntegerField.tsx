@@ -1,16 +1,19 @@
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
-import { validateField } from './FlexibleTypeFields';
+import { UpdateFieldValueProps, validateField } from './FlexibleTypeFields';
 import { slotPropsBuilder, slotPropsChoices } from '../../../../../Redux/Styling/SlotProps';
 
 interface IFieldProps {
   field: IFormField;
-  updateFieldValue: (field: IFormField, value: number | null) => void;
+  updateFieldValue: (props: UpdateFieldValueProps) => void;
+  persistField: (field: IFormField) => void;
 }
 
+
+
 export default function IntegerField(props: IFieldProps) {
-  const { field, updateFieldValue } = props;
+  const { field, updateFieldValue, persistField } = props;
 
   const [validField, setValidField] = useState(true);
   useEffect(() => {
@@ -20,7 +23,7 @@ export default function IntegerField(props: IFieldProps) {
   return (
     <TextField
       type='number'
-      label={field.field_name}
+      label={field.field_label}
       value={field.field_value ?? ''}
       fullWidth
       error={!validField}
@@ -28,7 +31,7 @@ export default function IntegerField(props: IFieldProps) {
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
       onChange={(e) => {
         let parsVal = parseInt(e.target.value);
-        updateFieldValue(field, isNaN(parsVal) ? null : parsVal);
+        updateFieldValue({ field, newValue: isNaN(parsVal) ? null : parsVal, persistField });
       }}
     />
   );

@@ -63,21 +63,6 @@ export const theme = createTheme({
         },
 
     },
-    // components: {
-    //     // Name of the component
-
-    //     MuiStepper: {
-    //         defaultProps: {
-    //         },
-    //         styleOverrides: {
-    //             root: {
-    //                 border: `5px solid ${UKFColors.PrimaryRed}`
-    //             }
-    //         }
-    //     },
-
-
-    // },
 });
 
 export const getAgGridTheme = (mode: string | undefined) => {

@@ -1,0 +1,228 @@
+/**
+ * Renders a preview of form fields for a given form, allowing for field value updates and persistence.
+ *
+ * @component
+ * @param {PreviewFormFieldsProps} props - The props for the PreviewFormFields component.
+ * @param {IForm | null} props.curForm - The current form object containing form fields to preview.
+ * @param {(newField: IFormField) => void} [props.persistField] - Optional callback to persist changes to a form field.
+ * @param {(props: UpdateFieldValueProps) => void} [props.updateFieldValue] - Optional callback to update the value of a form field.
+ * @returns {JSX.Element} The rendered preview of form fields.
+ */
+
+/**
+ * Renders a single preview field with drag-and-drop support, label editing, and flexible field type rendering.
+ *
+ * @component
+ * @param {PreviewFieldProps} props - The props for the PreviewFields component.
+ * @param {IFormField} props.curField - The current form field to render.
+ * @param {(newField: IFormField) => void} props.persistField - Callback to persist changes to the form field.
+ * @param {(props: UpdateFieldValueProps) => void} [props.updateFieldValue] - Optional callback to update the value of the form field.
+ * @returns {JSX.Element} The rendered preview field.
+ */
+
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
+import EditIcon from '@mui/icons-material/Edit';
+import { Grid2, IconButton, MenuItem, TextField } from "@mui/material";
+import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
+import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch } from "../../../Redux/ReduxStore";
+import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
+import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/FieldSelections/ModalChoices";
+
+
+interface PreviewFormFieldsProps {
+    processTemplate: IProcess
+    curForm: IForm 
+    persistField?: (newField: IFormField) => void;
+    updateFieldValue?: (props: UpdateFieldValueProps) => void;
+    removeField: (removeField: IFormField) => void
+    moveFieldToForm: (newFormId: string, curField: IFormField) => void
+}
+
+
+// Preview of the entire form field
+// if a field has active state of false skip that field
+
+export default function PreviewFormFields(props: PreviewFormFieldsProps) {
+
+
+    const dispatch = useAppDispatch()
+    const defaultPersistField = (newField: IFormField, ) => {
+        dispatch(setFormField(newField))
+    }
+    const persistField = props.persistField || defaultPersistField
+    
+    
+    return (
+        <Grid2 container spacing={2} aria-label="Form Fields">
+            {props.curForm?.form_fields?.map((curField) => 
+                curField.active ? 
+                    <Grid2 size={12} key={curField.field_id}>
+                            <PreviewFields
+                            processTemplate={props.processTemplate}
+                            curField={curField}
+                            curForm={props.curForm}
+                            persistField={persistField}
+                            removeField={props.removeField}
+                            moveFieldToForm={props.moveFieldToForm}
+                            {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
+                        />
+                    </Grid2>
+                    : null
+            )}
+        </Grid2>
+    )
+}
+
+
+
+
+
+
+
+
+
+// Preview of the single form fields
+// enhance fields with buttons for deleting and editing these fields
+
+interface PreviewFieldProps {
+    processTemplate: IProcess
+    curForm: IForm
+    curField: IFormField
+    persistField: (newField: IFormField) => void;
+    updateFieldValue?: (props: UpdateFieldValueProps) => void;
+    removeField: (removeField: IFormField) => void
+    moveFieldToForm: (newFormId: string, curField: IFormField) => void
+}
+function PreviewFields(props: PreviewFieldProps) {
+    const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm } = props
+    const dispatch = useAppDispatch()
+
+
+    const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
+        id: curField.field_id,
+        data: curField
+    })
+
+
+
+    const onEditButtonClick = async (): Promise<void> => {
+        const confirmationObject = {
+            modalHeader: "Edit field",
+            alertType: undefined,
+        } as IConfirmationModalInfo
+        
+        let modalBody
+        switch (curField.field_type){
+            case "enum":
+                modalBody = NewEnumFieldChoice
+                break
+                
+            default:
+                modalBody = NewFieldBaseChoices
+        }
+
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField))
+        if (response.buttonSelection) {
+            persistField(response.data)
+        }
+    }
+
+
+
+
+
+    const onMoveToOtherFormButtonClick = async (): Promise<void> => {
+
+        const confirmationObject = {
+            modalHeader: "Move field to another form.",
+            alertType: undefined
+        } as IConfirmationModalInfo
+
+
+        interface IReturnData {
+            selectedForm: string
+        }
+        const modalBody = (returnValues: IReturnData) => {
+
+            return (
+                <TextField 
+                    select
+                    fullWidth
+                    label={"Choose the target form."}
+                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
+                    defaultValue={''}
+                    onChange={(e) => returnValues.selectedForm = e.target.value as string}
+                    children={
+                        processTemplate.forms.map(form => {
+                            return(
+                                <MenuItem
+                                    value={form.form_id}
+                                    key={form.form_id}
+                                    children={form.form_label}
+                                />
+                            )
+                        })
+                    }   
+                />
+            )
+        }
+
+        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, {selectedForm: ''} as IReturnData))
+        
+        if (response.buttonSelection) {
+            const responseData = response.data as IReturnData
+            const targetFormId = responseData.selectedForm
+            if (!!!targetFormId || targetFormId === curForm.form_id) return // nothing to do
+            moveFieldToForm(targetFormId, curField)
+        }
+    }
+
+
+
+
+    return (
+        <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
+            <Grid2 container spacing={0.1} alignItems={'center'}>
+                <Grid2>
+                    <IconButton
+                        children={<RemoveCircle fontSize="large" />}
+                        onClick={() => removeField(curField)}
+                    />
+                </Grid2>
+
+                <Grid2>
+                    <IconButton
+                        onClick={onEditButtonClick}
+                        children={<EditIcon fontSize="large" />}
+                    />
+                </Grid2>
+                
+                <Grid2>
+                    <IconButton 
+                        children={<DriveFileMove fontSize="large" />}
+                        onClick={onMoveToOtherFormButtonClick}
+                    />
+                </Grid2>
+
+                <Grid2 flexGrow={1}>
+                    <div {...listeners}>
+                        <FlexibleTypeField
+                            field={curField}
+                            persistField={persistField}
+                            {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
+                        />
+                    </div>
+                </Grid2>
+ 
+                <Grid2 size={0.5} />
+ 
+            </Grid2>
+        </div>
+    )
+}

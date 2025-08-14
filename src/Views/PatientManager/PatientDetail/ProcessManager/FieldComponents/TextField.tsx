@@ -5,22 +5,25 @@ import {
     slotPropsBuilder,
     slotPropsChoices,
 } from '../../../../../Redux/Styling/SlotProps';
-import { validateField } from './FlexibleTypeFields';
+import { UpdateFieldValueProps, validateField } from './FlexibleTypeFields';
 
 interface IFieldProps {
   field: IFormField;
-  updateFieldValue: (field: IFormField, value: string | null) => void;
+  updateFieldValue: (props: UpdateFieldValueProps) => void;
+  persistField: (field: IFormField) => void;
 }
 
+
+
 export default function StringField(props: IFieldProps) {
-  const { field, updateFieldValue } = props;
+  const { field, updateFieldValue, persistField } = props;
   const [validField, setValidField] = useState(true);
   useEffect(() => {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
   return (
     <TextField
-      label={field.field_name}
+      label={field.field_label}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
       fullWidth
       value={field.field_value ?? ''}
@@ -29,9 +32,9 @@ export default function StringField(props: IFieldProps) {
       multiline
       onChange={(e) => {
         if (e.target.value === '') {
-          updateFieldValue(field, null);
+          updateFieldValue({ field, newValue: null, persistField });
         } else {
-          updateFieldValue(field, e.target.value);
+          updateFieldValue({ field, newValue: e.target.value, persistField });
         }
       }}
     />

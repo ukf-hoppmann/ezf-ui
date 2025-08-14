@@ -1,7 +1,9 @@
-import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions } from "@mui/material";
-import { IConfirmationModalInfo } from "../../../../Redux/Entities/ErrorEntities";
-import { respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
+import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
+// import { getCallback } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
+import { IConfirmationResponse, respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
+import { getConfirmationBodyElement, IBodyElement } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
 
 /**
  * ConfirmationModal is a reusable modal dialog component that displays a confirmation message to the user.
@@ -28,26 +30,107 @@ export default function ConfirmationModal() {
     const dispatch = useAppDispatch();
     const isOpen = useAppSelector(state => state.confirmationMessage.isOpen);
     const confirmationObject = useAppSelector(state => state.confirmationMessage.confirmationObject);
+    const bodyId = useAppSelector(state => state.confirmationMessage.bodyId);
 
 
-    return (
-        <Dialog open={isOpen} >
-            <Alert severity={confirmationObject?.alertType || "info"} variant='outlined'>
-                <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation Required"}</AlertTitle>
-                <Box marginY={2} />
+    // Retrieve the body elements callback if it exists
+    // This allows for dynamic rendering of additional content in the modal body
+    // If no bodyId is provided, it will return undefined
+    const bodyElement = bodyId ? getConfirmationBodyElement(bodyId) : undefined;
 
-                {confirmationObject.userMessage || "Are you sure you want to proceed?"}
-                {confirmationObject.detailedMessage ??  prepareDetailAccordion(confirmationObject)}
 
-                <DialogActions>
-                    <Button onClick={() => dispatch(respondToConfirmation(false))}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
-                    <Button onClick={() => dispatch(respondToConfirmation(true))}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
-                </DialogActions>
+    // Removed unused generic parameter T to fix compile error
+    const onClickEventHandler = (buttenEvent: boolean) => {
+        let responseValue = {} as IConfirmationResponse
+        if (buttenEvent) {
+            responseValue.buttonSelection = true
+            responseValue.data = bodyElement?.elementValue
+        } else {
+            responseValue.buttonSelection = false
+        }
+        dispatch(respondToConfirmation(responseValue))
+    }
+
+
+
+    
+
+
+    /// Check if the an alert type is given if so use the alert UI else use a genreic UI
+    if (confirmationObject.alertType) {
+        return (
+        <Dialog open={isOpen}>
+            <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
+                <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation required"}</AlertTitle>
+                
+                <Box marginY={1} />
+                
+                <PrepareModalBody 
+                    bodyElement={bodyElement}
+                    confirmationObject={confirmationObject}
+                    onClickEventHandler={onClickEventHandler}
+                />
 
             </Alert>
         </Dialog>
+        )
+
+    } else {
+        return (
+            <Dialog open={isOpen}>
+                <Box >
+                    <DialogTitle>{confirmationObject.modalHeader ?? "Confirmation required"}</DialogTitle>
+
+                    <DialogContent>
+                        <Box marginY={1} />
+                        <PrepareModalBody 
+                            bodyElement={bodyElement}
+                            confirmationObject={confirmationObject}
+                            onClickEventHandler={onClickEventHandler}
+                        />
+                    </DialogContent>
+                </Box>
+            </Dialog>
+        )
+    }
+}
+
+
+
+interface IPrepareModalBody {
+    confirmationObject: IConfirmationModalInfo
+    bodyElement: IBodyElement<unknown> | undefined
+    onClickEventHandler: (butttonEvent: boolean) => void
+}
+
+function PrepareModalBody(props: IPrepareModalBody) {
+
+    const {confirmationObject, bodyElement, onClickEventHandler} = props
+
+
+    return (
+        <>
+            {/* Show if a user message is given else show default message */}
+            {confirmationObject.userMessage}
+            
+            <Box marginY={1} />
+            
+            {/* // if an confirmation body is given show it  */}
+            {bodyElement ? bodyElement.jsxElement : null}
+            {/* {bodyElementsCallback ? bodyElementsCallback() : null} */}
+
+            {/* If a detailed message is given show it in an accordeon */}
+            {confirmationObject.detailedMessage ? prepareDetailAccordion(confirmationObject) : null}
+
+            <DialogActions>
+                <Button onClick={() => onClickEventHandler(false)}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
+                <Button onClick={() => onClickEventHandler(true)}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
+            </DialogActions>
+        </>
     )
 }
+
+
 
 
 

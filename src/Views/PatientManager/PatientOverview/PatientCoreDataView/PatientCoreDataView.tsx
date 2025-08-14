@@ -1,9 +1,9 @@
 import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-// import { IPatientCore } from "../../../../../../Redux/Entities/CorePatientEntities"
 import postLog from "../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities"
+import { IAlertInfo } from "../../../../Redux/Entities/ModalEntities"
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { usePostPatientDataMutation } from "../../../../Redux/PatientManager/PatientManagerApi"
@@ -11,7 +11,6 @@ import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSl
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
-import { IAlert } from "../../../../Redux/Entities/ErrorEntities"
 
 
 
@@ -25,11 +24,11 @@ export let fieldNames = {
 }
 
 let initialFieldList: IFormField[] = [
-    {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$') , field_mandatory: true, field_label: fieldNames.firstName},
-    {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$'), field_mandatory: true, field_label: fieldNames.lastName},
-    {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: '', field_mandatory: true, restriction_dateField_min_date: 'today', field_label: fieldNames.dob},
-    {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown'], field_mandatory: true, field_label: fieldNames.sex},
-    {field_id: '5', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$'), field_label: fieldNames.piz},
+    {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$') , field_mandatory: true, field_label: fieldNames.firstName, active: true},
+    {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$'), field_mandatory: true, field_label: fieldNames.lastName, active: true},
+    {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: '', field_mandatory: true, restriction_dateField_min_date: 'today', field_label: fieldNames.dob, active: true},
+    {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown'], field_mandatory: true, field_label: fieldNames.sex, active: true},
+    {field_id: '5', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$'), field_label: fieldNames.piz, active: true},
     // {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', enum_values: ['str'], field_list_values: [
     //     {field_id: '1', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$')},
     // ]},
@@ -54,7 +53,7 @@ interface IPatientCoreDataViewProps {
     setView: (view: ReactNode) => void
 }
 export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
-    const [errorEntryList, setErrorEntryList] = useState<string[]>([])
+    // const [errorEntryList, setErrorEntryList] = useState<string[]>([])
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
     const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
@@ -72,8 +71,8 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     return(
             <Stack>
                 <EntryFields 
-                    errorEntryList={errorEntryList}
-                    setErrorEntryList={setErrorEntryList}
+                    // errorEntryList={errorEntryList}
+                    // setErrorEntryList={setErrorEntryList}
                     fieldList={fieldList}
                     setFieldList={setFieldList}
                 />
@@ -85,8 +84,8 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
 
 
 interface IEntryFields {
-    errorEntryList: string[];
-    setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
+    // errorEntryList: string[];
+    // setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
     fieldList: IFormField[];
     setFieldList: React.Dispatch<React.SetStateAction<IFormField[]>>;
 }
@@ -112,8 +111,8 @@ function EntryFields(props: IEntryFields) {
                         <FlexibleTypeField
                             field={element}
                             persistField={persistField}
-                            errorEntryList={props.errorEntryList}
-                            setErrorEntryList={props.setErrorEntryList}
+                            // errorEntryList={props.errorEntryList}
+                            // setErrorEntryList={props.setErrorEntryList}
                         />
                     </Grid2>
                 )
@@ -153,7 +152,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving."
             // errorText += errorFields
-            const alertObject: IAlert = {
+            const alertObject: IAlertInfo = {
                 alertType: "error",
                 userMessage: errorText,
                 detailedMessage: "Please check the fields: " + errorFields
@@ -185,7 +184,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         }
                     })
 
-                    let alertObject: IAlert = structuredClone(response)
+                    let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = 'error'
                     dispatch(setAlertMessage({ alertObject: alertObject }))
 

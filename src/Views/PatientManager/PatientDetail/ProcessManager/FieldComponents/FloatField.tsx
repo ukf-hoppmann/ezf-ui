@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react"
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { validateField } from "./FlexibleTypeFields"
+import { UpdateFieldValueProps, validateField } from "./FlexibleTypeFields"
 import { TextField } from "@mui/material"
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../Redux/Styling/SlotProps"
 
-interface IFieldProps{
-    field: IFormField
-    updateFieldValue: (field: IFormField, value: number | null) => void
+interface IFieldProps {
+  field: IFormField;
+  updateFieldValue: (props: UpdateFieldValueProps) => void;
+  persistField: (field: IFormField) => void;
 }
 
+
+
 export default function FloatField(props: IFieldProps) {
-    const {field, updateFieldValue} = props
+    const {field, updateFieldValue, persistField} = props
 
     const [validField, setValidField] = useState(true)
     useEffect(() => {
@@ -19,7 +22,7 @@ export default function FloatField(props: IFieldProps) {
     return (
             <TextField
                 type="number"
-                label={field.field_name}
+                label={field.field_label}
                 slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
                 value={field.field_value ?? ""}
                 fullWidth
@@ -27,7 +30,7 @@ export default function FloatField(props: IFieldProps) {
                 error={!validField}
                 onChange={(e) => {
                     let parsVal = parseFloat(e.target.value)
-                    updateFieldValue(field, isNaN(parsVal) ? null : parsVal)
+                    updateFieldValue({ field, newValue: isNaN(parsVal) ? null : parsVal, persistField })
                 }}
             />
     )

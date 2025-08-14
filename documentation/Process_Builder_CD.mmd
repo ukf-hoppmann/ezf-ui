@@ -1,0 +1,222 @@
+classDiagram
+direction TB
+
+class ElementChooserProps {
+  +curForm: IForm | null
+  +curProcess: IProcess
+  +changeForm(form: IForm): void
+  +setProcess(newProcess: IProcess): void
+  +removeField(field: IFormField): void
+}
+class ResetButtonProps {
+  +header: string
+  +buttonText: string
+  +onClick(): Promise<void>
+}
+class INewFieldBaseChoiscesProps {
+  +fieldData: IFormField
+  +label?: string
+}
+class IActiveData {
+  +value: boolean
+  +labelTrue: string
+  +labelFalse: string
+}
+class IReactiveField {
+  +field: IFormField
+  +persistField(f: IFormField): void
+}
+class IAddNewField {
+  +field: IFormField
+}
+class IRemovedFormFieldProps {
+  +removedFields: IFormField[]
+  +reAddField(field: IFormField): void
+}
+class IRemovedElement {
+  +curField: IFormField
+}
+class IFormElementsProps {
+  +field: IFormField
+  +persistField(f: IFormField): void
+}
+class PreviewFormFieldsProps {
+  +curProcess: IProcess
+  +curForm: IForm | null
+  +persistField?(newField: IFormField): void
+  +updateFieldValue?(props: UpdateFieldValueProps): void
+  +removeField(removeField: IFormField): void
+}
+class PreviewFieldProps {
+  +curProcess: IProcess
+  +curField: IFormField
+  +persistField(newField: IFormField): void
+  +updateFieldValue?(props: UpdateFieldValueProps): void
+  +removeField(removeField: IFormField): void
+}
+class IReturnData {
+  +selectedForm: string
+}
+class IPreviewStepperComponentProps {
+  +curProcess: IProcess | null
+  +curForm: IForm | null
+  +handleFormChange(formId: string): void
+  +isFormPersisted: boolean
+  +setProcess(process: IProcess): void
+}
+class StepElementProps {
+  +element: IForm
+  +handleFormChange(formId: string): void
+  +isFormPersisted: boolean
+  +curForm: IForm | null
+}
+class ITemplateLoaderProps {
+  +setProcess(process: IProcess): void
+  +changeForm(form: IForm): void
+}
+class BuildFullProcessProps {
+  +setProcess(process: IProcess): void
+  +changeForm(form: IForm): void
+}
+class IBuilderFieldProps {
+  +field: IFormField
+  +persistField(f: IFormField): void
+}
+class IProcessPreviewProps {
+  +processTemplate: IProcess
+  +setProcess(process: IProcess): void
+  +curForm: IForm
+  +updateForm(form: IForm): void
+  +removeField(fieldToRemove: IFormField): void
+}
+class FieldProps {
+  +curProcess: IProcess
+  +curForm: IForm
+  +updateForm(newForm: IForm): void
+  +removeField(fieldToRemove: IFormField): void
+}
+
+%% ==== Components ====
+class ElementChooser {
+  <<Component>>
+  +file: ElementChooser.tsx
+  +props: ElementChooserProps
+}
+ElementChooser ..> ElementChooserProps
+
+class ResetButton {
+  <<Component>>
+  +file: ElementChooser.tsx
+  +props: ResetButtonProps
+}
+ResetButton ..> ResetButtonProps
+
+class NewFieldBaseChoices {
+  <<Component>>
+  +file: ModalChoices.tsx
+}
+class NewEnumFieldChoice {
+  <<Component>>
+  +file: ModalChoices.tsx
+}
+
+class ProcessBuilderMainView {
+  <<Component>>
+  +file: ProcessBuilderMainView.tsx
+}
+
+class RemovedElementsView {
+  <<Component>>
+  +file: RemovedElementsMainView.tsx
+  +props: IRemovedFormFieldProps
+}
+RemovedElementsView ..> IRemovedFormFieldProps
+
+class RemovedElement {
+  <<Component>>
+  +file: RemovedElementsMainView.tsx
+}
+
+class FormElements {
+  <<Component>>
+  +file: FormElements.tsx
+  +props: IFormElementsProps
+}
+FormElements ..> IFormElementsProps
+
+class PreviewFormFields {
+  <<Component>>
+  +file: PreviewFormFields.tsx
+  +props: PreviewFormFieldsProps
+}
+PreviewFormFields ..> PreviewFormFieldsProps
+
+class PreviewFields {
+  <<Component>>
+  +file: PreviewFormFields.tsx
+  +props: PreviewFieldProps
+}
+PreviewFields ..> PreviewFieldProps
+
+class PreviewStepperComponent {
+  <<Component>>
+  +file: PreviewStepper.tsx
+  +props: IPreviewStepperComponentProps
+}
+PreviewStepperComponent ..> IPreviewStepperComponentProps
+
+class StepElements {
+  <<Component>>
+  +file: PreviewStepper.tsx
+  +props: StepElementProps
+}
+StepElements ..> StepElementProps
+
+class TemplateLoader {
+  <<Component>>
+  +file: TemplateLoader.tsx
+  +props: ITemplateLoaderProps
+}
+TemplateLoader ..> ITemplateLoaderProps
+
+class BuilderStringField {
+  <<Component>>
+  +file: BuilderStringField.tsx
+  +props: IBuilderFieldProps
+}
+BuilderStringField ..> IBuilderFieldProps
+
+class ProcessPreview {
+  <<Component>>
+  +file: ProcessPreview.tsx
+  +props: IProcessPreviewProps
+}
+ProcessPreview ..> IProcessPreviewProps
+
+class Fields {
+  <<Component>>
+  +file: ProcessPreview.tsx
+  +props: FieldProps
+}
+Fields ..> FieldProps
+
+%% ==== Component render relationships (simplified) ====
+ProcessBuilderMainView --> ElementChooser : renders
+ProcessBuilderMainView --> ProcessPreview : renders
+ProcessBuilderMainView --> RemovedElementsView : renders
+
+RemovedElementsView --> RemovedElement : renders
+RemovedElementsView --> BuilderStringField : renders
+
+ElementChooser --> ResetButton : renders
+ElementChooser --> TemplateLoader : renders
+ElementChooser --> BuilderStringField : renders
+ElementChooser --> AddForm : renders
+ElementChooser --> EditForm : renders
+ElementChooser --> RemoveForm : renders
+
+ProcessPreview --> PreviewStepperComponent : renders
+ProcessPreview --> Fields : renders
+Fields --> PreviewFormFields : renders
+PreviewFormFields --> PreviewFields : renders
+PreviewStepperComponent --> StepElements : renders

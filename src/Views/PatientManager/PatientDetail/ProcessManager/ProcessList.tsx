@@ -16,7 +16,6 @@ import {
   Box,
   Button,
   Paper,
-  Popover,
   Stack
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
@@ -25,7 +24,7 @@ import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
-
+import ProcessTemplateChooserPopover from './ProcessTemplateChooser';
 
 
 
@@ -112,73 +111,16 @@ export default function ProcessList() {
           setCurrentProcess={fetchAndSetProcess}
         />
       )}
-
-
-      <TemplatePopover
-        templateList={templateList}
-        setAnchorEl={setAnchorEl}
-        anchorEl={anchorEl}
-        setCurrentProcess={fetchAndSetProcess}
-      />
+        <ProcessTemplateChooserPopover
+          templateList={templateList}
+          setAnchorEl={setAnchorEl}
+          anchorEl={anchorEl}
+          onProcessSelection={fetchAndSetProcess}
+        />
 
     </Stack>
   );
 }
-
-
-
-
-interface TemplatePopoverProps {
-  templateList: IProcess[] | undefined
-  setAnchorEl: (event: HTMLButtonElement | null) => void;
-  anchorEl: HTMLButtonElement | null;
-  setCurrentProcess: (curProcess: IProcess) => void
-}
-
-function TemplatePopover(props: TemplatePopoverProps) {
-
-  // these hooks are needed in order to make a smooth size. Without the stack will shrink to it's default size before it will stop beein rendered
-  const [width, setWidth] = useState(props.anchorEl?.clientWidth)
-  useEffect(() => {
-    if (props.anchorEl)
-      setWidth(props.anchorEl.clientWidth)
-  }, [props.anchorEl])
-  
-
-  return (
-    <Popover
-    open={Boolean(props.anchorEl)}
-    onClose={() => props.setAnchorEl(null)}
-    anchorEl={props.anchorEl}
-    anchorOrigin={{
-        vertical: 'bottom',
-        horizontal: 'left',
-    }}
-    >
-      <Stack spacing={2} width={width}>
-      {(props.templateList ?? []).map((element: IProcess) => {
-        return(
-          <Button
-            key={element.process_id}
-            size='small'
-            variant='text'
-            fullWidth
-            onClick={() => {
-              props.setAnchorEl(null)
-              props.setCurrentProcess(element)
-            }}
-          >
-            {element.process_name}
-          </Button>
-        )
-      })}
-      </Stack>
-    </Popover>
-  )
-
-}
-
-
 
 
 
