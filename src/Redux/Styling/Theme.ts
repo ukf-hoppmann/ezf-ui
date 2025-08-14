@@ -65,13 +65,13 @@ export const theme = createTheme({
     },
 });
 
-export const getAgGridTheme = () => {
+export const getAgGridTheme = (mode: string | undefined) => {
     const defaultTheme = themeMaterial
-    const customTheme = defaultTheme
-    // .withParams({
-    //     backgroundColor: var(--ag-odd-row-background-color),
-    // })
-
+    const customTheme = defaultTheme.withParams({
+    accentColor: UKFColors.PrimaryRed,
+    buttonBackgroundColor: mode === "dark" ? UKFColors.SecondaryBlue : UKFColors.PrimaryBlue,
+    buttonTextColor: mode === "dark" ? "#000000" : "#FFFFFF",
+    inputFocusBorder: mode === "dark" ? {color: UKFColors.SecondaryBlue} : {color: UKFColors.PrimaryBlue},
+});
     return customTheme
-
 }
