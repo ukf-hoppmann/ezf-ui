@@ -28,7 +28,7 @@ import {
   GridReadyEvent,
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import postLog from '../../../General/Logging/logger';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
@@ -84,30 +84,30 @@ export default function PatientTable(props: IPatientTableProps) {
         // that number in state(?)
         fetchPatientCountWithQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
           totalNumberOfPatients = response
-          console.log("HOW MUCH?")
+          console.log("Total number of (filtered) patients")
           console.log(totalNumberOfPatients)
-        });
 
 
-        fetchPatientListWithQuery(urlWithParams).unwrap().then((response) => {
-          if (totalNumberOfPatients || totalNumberOfPatients === 0) {
+          fetchPatientListWithQuery(urlWithParams).unwrap().then((response) => {
+            if (totalNumberOfPatients || totalNumberOfPatients === 0) {
 
-            let lastRow = totalNumberOfPatients;
+              let lastRow = totalNumberOfPatients;
 
-            console.log("lastRow");
-            console.log(lastRow);
+              console.log("lastRow");
+              console.log(lastRow);
 
-            console.log("response.length");
-            console.log(response.length);
+              console.log("response.length");
+              console.log(response.length);
 
-            console.log("params.endRow");
-            console.log(params.endRow);
+              console.log("params.endRow");
+              console.log(params.endRow);
 
-            params.successCallback(response, lastRow);
+              params.successCallback(response, lastRow);
 
           }
-
         });
+        });
+
       },
     };
     params.api.setGridOption("datasource", dataSource);
@@ -125,23 +125,23 @@ export default function PatientTable(props: IPatientTableProps) {
     },
     {
       headerName: 'PIZ', field: 'primary_hospital_id',
-      filter: true, filterParams: { buttons: ['apply', 'clear'] }
+      filter: true, filterParams: { buttons: ['apply', 'reset'] }
     },
     {
       headerName: 'First Name', field: 'first_name',
-      filter: true, filterParams: { buttons: ['apply', 'clear' ] }
+      filter: true, filterParams: { buttons: ['apply', 'reset' ] }
     },
     {
       headerName: 'Last Name', field: 'last_name',
-      filter: true, filterParams: { buttons: ['apply', 'clear'] }
+      filter: true, filterParams: { buttons: ['apply', 'reset'] }
     },
     {
       headerName: 'Date of Birth', field: 'birth_date',
-      filter: true, filterParams: { buttons: ['apply', 'clear'] }
+      filter: true, filterParams: { buttons: ['apply', 'reset'] }
     },
     {
       headerName: 'Sex', field: 'sex',
-      filter: true, filterParams: { buttons: ['apply', 'clear'] }
+      filter: true, filterParams: { buttons: ['apply', 'reset'] }
     },
   ]);
 
