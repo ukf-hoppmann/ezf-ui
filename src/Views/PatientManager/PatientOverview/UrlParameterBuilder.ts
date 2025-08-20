@@ -4,11 +4,18 @@ import {
   SortModelItem
 } from 'ag-grid-community';
 
+export function createUrlWithSearchParameters(tablename: string, params: IGetRowsParams, filterOnly: boolean): string {
 
-export function createUrlWithParas(tablename: string, params: IGetRowsParams, rowInfoBool: boolean): string {
+  // let a = new URLSearchParams({"bananero": "loco", "startrow": "1", "endrow": "2"}).toString()
+  // console.log("URLLRLRL")
+  // console.log(a)
+
+  // console.log("json_url");
+  // console.log(JSON.stringify(json));
+  // console.log(encodeURI(JSON.stringify(json)));
 
   let filterModel = params.filterModel
-  let sortModel = params.sortModel
+  let sortModel = filterOnly ? [] : params.sortModel
   let startRow = params.startRow
   let endRow = params.endRow
 
@@ -20,7 +27,7 @@ export function createUrlWithParas(tablename: string, params: IGetRowsParams, ro
   // add all required parameters to urlParameters array
   addSortParameters(urlParameters, sortModel)
   addFilterParameters(urlParameters, filterModel)
-  rowInfoBool && addRowParameters(urlParameters, startRow, endRow)
+  !filterOnly && addRowParameters(urlParameters, startRow, endRow)
 
   // encode url string
   // TODO: remove not encoded url
@@ -30,16 +37,8 @@ export function createUrlWithParas(tablename: string, params: IGetRowsParams, ro
   let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
   let UrlParameterQuery = urlParameterQuery.concat(urlencoding)
 
-  console.log("URLS >>>>>>>>>>>");
-
-  console.log("UrlParameterQueryNotEncoded");
+  console.log("URL >>>>>>>>>>>");
   console.log(UrlParameterQueryNotEncoded);
-
-  console.log("-------------------------------");
-
-  console.log("UrlParameterQuery");
-  console.log(UrlParameterQuery);
-
   console.log("<<<<<<<<<<<<<<<<");
 
   return UrlParameterQuery
@@ -69,27 +68,9 @@ function addFilterParameters(urlParameters: string[], filterModel: any): void {
   var filterCols: string[] = []
 
   for (columnName in columnFilters) {
-    let parameterString = columnName.concat("=")
+    
     filterCols.push(columnName)
-
-    // operator exists => more than one filter
-    if (columnFilters[columnName].operator) {
-
-      // compose a string from the column's filter 
-      // example: contains+test+AND+contains+west
-      let conditions: any[] = columnFilters[columnName].conditions
-      let condition = conditions.flatMap(con => con.filter ? [con.type, con.filter].join("+") : [con.type])
-      let operator: string = columnFilters[columnName].operator
-
-      filterParameters.push(parameterString.concat(condition.join("+" + operator + "+")))
-    }
-    // no operator -> only one type and possibly one filter
-    else {
-      let type: string = columnFilters[columnName].type
-      let filter: string = columnFilters[columnName].filter
-      filterParameters.push(filter ? parameterString.concat(type).concat("+").concat(filter) : parameterString.concat(type))
-    }
-
+    filterParameters.push(filterObjectToSearchParameter(columnName, columnFilters[columnName]))    
   }
 
   // parameter filtercols indicates which columns have active filters
@@ -98,6 +79,29 @@ function addFilterParameters(urlParameters: string[], filterModel: any): void {
   }
 
   urlParameters.push(...filterParameters)
+}
+
+function filterObjectToSearchParameter(columnName: string, columnFilter: any): string {
+  // compose a string from the column's filter(s) 
+  // example: contains+test+AND+contains+west
+
+  let searchParameter = columnName.concat("=")
+  // operator exists 
+  // => more than one filter on this column (e.g. "contains 'test' OR blank")
+  if (columnFilter.operator) {
+    let conditions: any[] = columnFilter.conditions
+    let condition = conditions.flatMap(con => con.filter ? [con.type, con.filter].join("+") : [con.type])
+    let operator: string = columnFilter.operator
+
+    return searchParameter.concat(condition.join("+" + operator + "+"))
+  }
+  // no operator -> only one type and one filter (e.g. "not contains 'test'")
+  else {
+    let type: string = columnFilter.type
+    let filter: string = columnFilter.filter
+
+    return filter ? searchParameter.concat(type).concat("+").concat(filter) : searchParameter.concat(type)
+  }
 }
 
 function addRowParameters(urlParameters: string[], startRow: number, endRow: number): void {
