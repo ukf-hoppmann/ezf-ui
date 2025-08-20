@@ -41,6 +41,16 @@ export const patientManagerApi = baseMolgenApi
             }
         ),
 
+
+        getPatientCountWithParameters: builder.query<number, string>(
+            {
+                query: (urlParameters) => ({
+                    url: ApiUrls.loadPatientCount + urlParameters
+                }),
+                providesTags: ['PatientList', 'CleanCache']
+            }
+        ),
+
         /////////////////////////////////
         //////// Processmanager functions
 
@@ -137,6 +147,7 @@ export const {
     // patients list with parameters (sort, filter, number of entries)
     useGetPatientListWithParametersQuery,
     useLazyGetPatientListWithParametersQuery,
+    useLazyGetPatientCountWithParametersQuery,
 
     //// process manager
     // template based

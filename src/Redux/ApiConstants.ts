@@ -33,6 +33,8 @@ export const ApiUrls = {
     //// patient manager
     loadPatientList: "getPatientList",
     loadPatientListByParam: "_getPatientList",
+    loadPatientCount: "_getTableRowCount",
+
 
 
     ////////////////////

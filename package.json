@@ -23,6 +23,7 @@
     "@types/testing-library__react": "^10.0.1",
     "ag-grid-community": "^33.1.0",
     "ag-grid-react": "^33.1.0",
+    "dnd-kit": "^0.0.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-redux": "^9.2.0",
