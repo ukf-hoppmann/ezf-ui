@@ -5,6 +5,7 @@ import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUser
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import {v4 as uuidv4} from 'uuid'
 import AddOrEditFormModalBody from "./ModalBody";
+import { AddCircle } from "@mui/icons-material";
 
 
 interface IFormElementsProps {
@@ -43,6 +44,8 @@ export function AddForm(props: IFormElementsProps) {
             variant="outlined"
             onClick={handleButtonClick}
             fullWidth
-        >Add Form</Button>
+            children={"Add Form"}
+            startIcon={<AddCircle />}
+        />
     );
 }

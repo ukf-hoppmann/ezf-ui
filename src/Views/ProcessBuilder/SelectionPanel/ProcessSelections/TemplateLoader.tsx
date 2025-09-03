@@ -28,7 +28,9 @@ export default function TemplateLoader(props: ITemplateLoaderProps) {
                 onClick={(event) => {
                     setAnchorEl(event.currentTarget);
                 }}
-            > Load Template </Button>
+                children={"Load Template"}
+                // startIcon={<FormatListBulleted />}
+            />
 
             {/* Popover for template selection */}
             <TemplateChooserPopover

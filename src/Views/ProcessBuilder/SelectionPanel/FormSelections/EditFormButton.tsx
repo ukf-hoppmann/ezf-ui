@@ -43,7 +43,8 @@ export function EditForm(props: IEditFormProps) {
             variant="outlined"
             fullWidth
             onClick={handleEditButtonClick}
-            children={<Edit fontSize="medium" />}
+            children={"Edit"}
+            startIcon={<Edit />}
         />
     )
 }

@@ -30,7 +30,8 @@ export function RemoveForm(props: RemoveFormProps) {
             variant="outlined"
             onClick={handleButtonClick}
             fullWidth
-            children={<RemoveCircle />}
+            children={"Remove"}
+            startIcon={<RemoveCircle />}
         />
     );
 }

@@ -157,7 +157,8 @@ function ListElement(props: ListElementProps) {
                 {props.element.process_name}
               </Box>
               <Box>
-                {new Date(props.element.created_at).toLocaleDateString()} - {new Date(props.element.created_at).toLocaleTimeString()}
+                {props.element.created_at}
+                {/* {new Date(props.element.created_at).toLocaleDateString()} - {new Date(props.element.created_at).toLocaleTimeString()} */}
               </Box>
 
             </Stack>

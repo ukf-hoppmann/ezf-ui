@@ -10,8 +10,8 @@ export interface IProcess {
     process_name: string;
     process_value_id?: string
     current_step: number;
-    changed_at: Date;
-    created_at: Date;
+    changed_at: String;
+    created_at: String;
     forms: IForm[];
 }
 
@@ -27,8 +27,8 @@ export function createNewProcess(): IProcess {
         process_name: 'New Process',
         process_value_id: undefined,
         current_step: 0,
-        changed_at: getCurrentDateOnly(),
-        created_at: getCurrentDateOnly(),
+        changed_at: getCurrentDateOnly().toString(),
+        created_at: getCurrentDateOnly().toString(),
         forms: [] as IForm[],
     };
 }
