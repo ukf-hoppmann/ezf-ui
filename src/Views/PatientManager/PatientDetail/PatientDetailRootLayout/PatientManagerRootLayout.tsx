@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { useLazyGetPatientListQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
 import OverviewHeader from "./PatientDetailOverviewHeader/OverviewHeader";
@@ -28,7 +28,9 @@ export default function PatientManagerRootLayout() {
 
     const [currentView, setCurrentView] = useState<React.ReactNode>()
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
-    const [fetchPatientList] = useLazyGetPatientListQuery()
+    // const [fetchPatientList] = useLazyGetPatientListQuery()
+      const [fetchPatientListWithQuery] = useLazyGetPatientListWithParametersQuery()
+    
     const dispatch = useAppDispatch();
 
     // enables search parameters in the URL
@@ -39,7 +41,7 @@ export default function PatientManagerRootLayout() {
 
     useEffect(() => {
         if (paramPiz) {
-           getPatientById(paramPiz, fetchPatientList).then((newPatient) => {
+           getPatientById(paramPiz, fetchPatientListWithQuery).then((newPatient) => {
                 if (newPatient) {
                     dispatch(setCurPatient(newPatient));
                 }
@@ -87,28 +89,28 @@ export default function PatientManagerRootLayout() {
 
 
 
+/**
+ * Fetch a patient by their PIZ (Patient Identification Number).
+ * @param piz The PIZ of the patient to fetch.
+ * @param fetchPatientListWithQuery The function to call to fetch the patient list.
+ * @returns The patient data if found, or undefined.
+ */
 async function getPatientById(
     piz: string,
-    fetchPatientList: () => Promise<any>
+    fetchPatientListWithQuery: (queryParams: string) => Promise<any>
 ) {
-  
-  // Fetch patient data using patientId
-  
-    console.log(piz);
-    
 
-  const newPat: IPatientCore | undefined = await fetchPatientList()
-  .then(
-  (response) => {
-      console.log(response);
-      console.log(response?.data);
-      const patList: IPatientCore[] = response.data
-      return patList.find((patient) => patient.primary_hospital_id === piz);
-    }
-  )
+    const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
+    const queryEncoded = encodeURIComponent(queryParam)
 
-    
-    console.log("New Patient: ", newPat);
+    const newPat: IPatientCore | undefined = await fetchPatientListWithQuery("?query=" + queryEncoded)
+        .then(
+            (response) => {
+                if (response.data && response.data.length > 0) {
+                    return response.data[0];
+                }
+            }
+        )
 
     return newPat;
 }

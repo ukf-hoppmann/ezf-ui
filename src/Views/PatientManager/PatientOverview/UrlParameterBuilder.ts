@@ -31,6 +31,8 @@ export function createUrlWithSearchParameters(tablename: string, params: IGetRow
 
   // encode url string
   // TODO: remove not encoded url
+  console.log(urlParameters.join("&"));
+  
   let urlencoding = encodeURIComponent(urlParameters.join("&"));  // important for running correctly !!(added from GKO)
   let urlNoEncoding = urlParameters.join("&")
 
