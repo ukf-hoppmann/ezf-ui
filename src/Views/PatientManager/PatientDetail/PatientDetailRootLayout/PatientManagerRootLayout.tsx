@@ -1,9 +1,13 @@
 import { Divider, Grid2, Stack } from "@mui/material";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { RootState } from "../../../../Redux/ReduxStore";
-import SideBar from "./SideBar";
+import { useSearchParams } from "react-router";
+import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
+import { useLazyGetPatientListQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
 import OverviewHeader from "./PatientDetailOverviewHeader/OverviewHeader";
+import SideBar from "./SideBar";
 
 
 
@@ -24,6 +28,25 @@ export default function PatientManagerRootLayout() {
 
     const [currentView, setCurrentView] = useState<React.ReactNode>()
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
+    const [fetchPatientList] = useLazyGetPatientListQuery()
+    const dispatch = useAppDispatch();
+
+    // enables search parameters in the URL
+    // These search parameters then allow us to fetch the patient data based on the selected piz.
+    // This is meant as entry point for external tools
+    const [searchParams] = useSearchParams();
+    const paramPiz = searchParams.get("piz");
+
+    useEffect(() => {
+        if (paramPiz) {
+           getPatientById(paramPiz, fetchPatientList).then((newPatient) => {
+                if (newPatient) {
+                    dispatch(setCurPatient(newPatient));
+                }
+            });
+        }
+    }, [paramPiz])
+
 
     return (
         <Stack spacing={1} arial-label="Patient Manager Root Layout">
@@ -59,4 +82,33 @@ export default function PatientManagerRootLayout() {
     )
 
 
+}
+
+
+
+
+async function getPatientById(
+    piz: string,
+    fetchPatientList: () => Promise<any>
+) {
+  
+  // Fetch patient data using patientId
+  
+    console.log(piz);
+    
+
+  const newPat: IPatientCore | undefined = await fetchPatientList()
+  .then(
+  (response) => {
+      console.log(response);
+      console.log(response?.data);
+      const patList: IPatientCore[] = response.data
+      return patList.find((patient) => patient.primary_hospital_id === piz);
+    }
+  )
+
+    
+    console.log("New Patient: ", newPat);
+
+    return newPat;
 }

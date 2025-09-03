@@ -36,12 +36,17 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
             ),
           },
 
+          // Single patient root 
+          {
+          
+          },
           // single patient
           {
-            path: routeInformations.singlePatient.path,
+            path: `${routeInformations.singlePatient.path}/:piz?`,
             element: (
               <RequireAuth child={routeInformations.singlePatient.class}/>
             ),
+            // loader: PatientDataLoader
           },
 
           // Process builder

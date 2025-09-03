@@ -28,7 +28,7 @@ import {
   GridReadyEvent,
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import postLog from '../../../General/Logging/logger';
 import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
@@ -60,6 +60,11 @@ export default function PatientTable(props: IPatientTableProps) {
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
+
+  useEffect(() => {
+    console.log(lazyPatientList);
+
+  }, [lazyPatientList])
 
 
   const onGridReady = useCallback((params: GridReadyEvent) => {
