@@ -27,10 +27,10 @@ interface IProcessPreviewProps {
     curForm: IForm
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
     removeField: (fieldToRemove: IFormField) =>void
-    moveFieldToForm: (newFormId: string, curField: IFormField) => void
+    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 
-    export default function ProcessPreview(props: IProcessPreviewProps) {
+export default function ProcessPreview(props: IProcessPreviewProps) {
     const { processTemplate, curForm, updateForm, setProcess, removeField, moveFieldToForm } = props;
 
     
@@ -64,10 +64,17 @@ interface IProcessPreviewProps {
 }
 
 
+
+
+
+
+
+
+
 interface FieldProps {
     processTemplate: IProcess
     curForm: IForm
-    moveFieldToForm: (newFormId: string, curField: IFormField) => void
+    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
     removeField: (fieldToRemove: IFormField) => void
 }

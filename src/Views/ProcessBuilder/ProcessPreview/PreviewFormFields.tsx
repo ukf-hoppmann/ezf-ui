@@ -41,7 +41,7 @@ interface PreviewFormFieldsProps {
     persistField?: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
     removeField: (removeField: IFormField) => void
-    moveFieldToForm: (newFormId: string, curField: IFormField) => void
+    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 
 
@@ -97,7 +97,7 @@ interface PreviewFieldProps {
     persistField: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
     removeField: (removeField: IFormField) => void
-    moveFieldToForm: (newFormId: string, curField: IFormField) => void
+    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 function PreviewFields(props: PreviewFieldProps) {
     const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm } = props
@@ -179,7 +179,7 @@ function PreviewFields(props: PreviewFieldProps) {
             const responseData = response.data as IReturnData
             const targetFormId = responseData.selectedForm
             if (!!!targetFormId || targetFormId === curForm.form_id) return // nothing to do
-            moveFieldToForm(targetFormId, curField)
+            moveFieldToForm(targetFormId, curForm.form_id, curField)
         }
     }
 

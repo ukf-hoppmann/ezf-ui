@@ -16,6 +16,10 @@ export function RemoveForm(props: RemoveFormProps) {
     
     const handleButtonClick = () => {
         let curProcessCopy = { ...curProcess };
+
+        console.log(curProcessCopy);
+
+
         curProcessCopy.forms = curProcessCopy.forms?.filter(form => form.form_id !== curForm?.form_id) || [];
 
         curProcessCopy.forms.forEach((form, idx) => {

@@ -6,7 +6,7 @@ import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
-import ProcessPreview from "./ProcessPreview/ProcessPreview";
+import ProcessPreview from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
 
@@ -37,7 +37,7 @@ export default function ProcessBuilderMainView() {
 
     // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
     useEffect(() => {
-        const formIsInTemplate = processTemplate.forms.includes(curForm)
+        const formIsInTemplate = processTemplate.forms.some(form => form.form_id === curForm?.form_id)
         if (processTemplate && (!!!curForm || !!!formIsInTemplate)) {
             setCurForm(processTemplate.forms[0]);
         }
@@ -46,16 +46,22 @@ export default function ProcessBuilderMainView() {
 
 
     /// function for moving fields between forms
-    const moveFieldToForm = (newFormId: string, curField: IFormField) => {
-        let updatedCurForm = structuredClone(curForm)
-        updatedCurForm.form_fields = curForm.form_fields?.filter(field => field.field_id !== curField.field_id)
-        
-        let newForm = processTemplate.forms.find(form => form.form_id === newFormId)
-        if (newForm) {
-            newForm?.form_fields?.push(curField)
-            updateForm({updatedForm: newForm, switchToNewForm: false})
-            updateForm({updatedForm: updatedCurForm, switchToNewForm: false})
-        }
+    const moveFieldToForm = (destFormId: string, origFormId: string, curField: IFormField) => {
+        setProcessTemplate((prev: IProcess) => {
+            const next = structuredClone(prev)
+            let origForm = next.forms.find(form => form.form_id === origFormId)
+            let destForm = next.forms.find(form => form.form_id === destFormId)
+            if (!origForm || !destForm) return prev
+
+            origForm.form_fields = origForm.form_fields?.filter(field => field.field_id !== curField.field_id)
+            destForm.form_fields?.push(curField)
+
+            if (curForm.form_id === destFormId) {
+                setCurForm(destForm)
+            }
+
+            return next
+        })
     }
 
 
@@ -115,7 +121,9 @@ export default function ProcessBuilderMainView() {
             await reactivateField({
                 active,
                 updateForm,
-                curForm
+                curForm,
+                curProcess: processTemplate,
+                moveFieldToForm
             })
         }
     }
@@ -157,7 +165,7 @@ export default function ProcessBuilderMainView() {
 
                 <Grid2 size={2}>
                     <Paper sx={{p: 2, height: "100%"}}>
-                        <RemovedElementsView curForm={curForm} />
+                        <RemovedElementsView curForm={curForm} curProcess={processTemplate}/>
                     </Paper>
                 </Grid2>
 
@@ -182,20 +190,40 @@ export interface IActiveData {
 
 interface IReactiveField{
     curForm: IForm
+    curProcess: IProcess
     active: DragEndEvent['active']
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
+    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 
-async function reactivateField(props:IReactiveField) {
-    const {curForm, active, updateForm} = props
+async function reactivateField(props: IReactiveField) {
+    const {curForm, active, updateForm, curProcess, moveFieldToForm} = props
 
     const activeData = active.data.current as IFormField
 
     let curFormCopy: IForm = {...curForm}
-    curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
 
-    updateForm({updatedForm: curFormCopy, switchToNewForm: false})
+
+    // check if field already exists in current form if so just set active to true
+    // if it does not exist in current form, move it from another form to the current form and set active to true
+    const inForm = curForm.form_fields?.some(f => f.field_id === activeData.field_id);
+    if (inForm) {
+        // reactivate field
+        curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
+        updateForm({updatedForm: curFormCopy, switchToNewForm: false})
+        return
+    } else {
+        console.log("Moving field to new form");
+        
+        let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(activeData))
+        if (otherForm){
+            moveFieldToForm(curForm.form_id, otherForm?.form_id, {...activeData, active: true})
+        }
+        return
+    }
 }
+
+
 
 
 
