@@ -111,6 +111,8 @@ function Fields (props: FieldProps) {
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
+        console.log("Drag End Event:", event);
+        
         if (!over || active.id === over.id) return;
         const oldIndex = curForm.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
         const newIndex = curForm.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;

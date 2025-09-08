@@ -75,11 +75,6 @@ export interface IFormField {
     add_new_field_button?: string;
 }
 
-// I BREAK ON PURPUSE:
-//     since setting active to null nothing is shown anymore
-//     But the fields and forms should also be shown when null
-//     Just the deletion is permanent instead of a thresh
-
 export function createNewField(type: IFieldTypes): IFormField {
 
     // console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");

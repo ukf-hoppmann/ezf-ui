@@ -13,19 +13,28 @@ interface IRemovedFormFieldProps {
 }
 
 export default function RemovedFields({ curProcess }: IRemovedFormFieldProps) {
+    
+    curProcess.forms?.forEach(form => {
+        form.form_fields?.forEach(field => {
+            if (field.active === false) {
+                console.log("Removed Field:", field.field_label);
+                console.log(field.active);
+            }
+        })
+    })
 
 
     return (
-
-        curProcess.forms?.map(form => 
-            form.form_fields?.map(curField => 
-                curField.active ? null : <RemovedElement curField={curField} key={curField.field_id} />
-            )
-        )
+        <>
+            {curProcess.forms?.map(form => 
+                form.form_fields?.map(curField => 
+                    (curField.active === false ) ? <RemovedElement curField={curField} key={curField.field_id} /> : null
+                )
+            )}
+        </>
     );
+
 }
-
-
 
 
 
@@ -89,14 +98,5 @@ function RemovedElement({curField}: IRemovedElement) {
                 null
             )
             break
-
     }
-
-
-
-
-
-
-
-
 }

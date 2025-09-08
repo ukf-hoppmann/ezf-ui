@@ -9,6 +9,7 @@ import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ProcessPreview from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
+import { Form } from "react-router";
 
 
 
@@ -38,10 +39,15 @@ export default function ProcessBuilderMainView() {
     // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
     useEffect(() => {
         const formIsInTemplate = processTemplate.forms.some(form => form.form_id === curForm?.form_id)
-        if (processTemplate && (!!!curForm || !!!formIsInTemplate)) {
-            _setCurForm(processTemplate.forms[0]);
-        }
-    }, [processTemplate]);
+        if (processTemplate && (!!!curForm || !!!formIsInTemplate || curForm.active === false)) {
+            const firstActiveForm = processTemplate.forms.find(form => form.active === true || form.active == null);
+            if (firstActiveForm) {
+                _setCurForm(firstActiveForm);
+            } else {
+                _setCurForm({} as IForm);
+            }
+        }   
+    }, [processTemplate, curForm.active]);
 
 
 
@@ -71,7 +77,9 @@ export default function ProcessBuilderMainView() {
     // and fields with avtive = null -> those are newly added and can be thrown away savely
     const removeField = (fieldToRemove: IFormField) => {
         let curFormCopy = structuredClone(curForm)
-        if (fieldToRemove.active == null) {
+        console.log("Removing Field:", fieldToRemove.active);
+        
+        if (fieldToRemove.active === null) {
             curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
         } else {
 
@@ -81,7 +89,7 @@ export default function ProcessBuilderMainView() {
                 }
             })
         }
-        updateForm({updatedForm: curFormCopy, switchToNewForm: false} )
+        updateForm({updatedForm: curFormCopy, switchToNewForm: true} )
     }
 
 
@@ -92,35 +100,12 @@ export default function ProcessBuilderMainView() {
         processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
         setProcessTemplate(processTemplateCopy);
 
-
-        if (updatedForm.form_id !!!== curForm.form_id && switchToNewForm) {
-            _setCurForm(updatedForm)
+                // Ensure curForm reflects the latest updated form
+        // Update when we explicitly want to switch OR when the updated form is the current one
+        if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
+            _setCurForm(updatedForm);
         }
-
-        // if (updatedForm.form_id === curForm.form_id) {
-        //     switch (switchToNewForm) {
-        //         case true:
-        //             _setCurForm(updatedForm)
-        //             break
-        //         case false:
-        //             break
-        //         case null:
-
-        //             _setCurForm(processTemplateCopy.forms.find(f => f.active !== false) ?? processTemplateCopy.forms[0])
-        //             break
-                
-        //     }
-
-        // }
-
-
     }
-
-    // I BREAK ON PURPUSE:
-    //     Changing the forms does not work anymore.
-    //     updateForm probably need to discriminate between true -> change, false -> stay and null -> first active form or first form
-
-
 
 
     // Handle drag and drop events
