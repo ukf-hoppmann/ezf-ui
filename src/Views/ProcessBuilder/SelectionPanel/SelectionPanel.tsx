@@ -2,7 +2,7 @@ import { LabelImportant } from "@mui/icons-material";
 import { Divider, FormControlLabel, Grid2 } from "@mui/material";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
-import FormSelections from "./FormSelections/FormSelections";
+import FormSelections from "./FormSelections/FormSelectionsMainView";
 import ProcessSelections from "./ProcessSelections/ProcessSelctions";
 import { SaveTemplateButton } from "../SaveTemplateButton";
 
@@ -13,13 +13,20 @@ interface ISelectionPanelProps {
     curProcess: IProcess;
     setProcessTemplate: (template: IProcess) => void;
     curForm: IForm;
-    setCurForm: (form: IForm) => void;
+    // setCurForm: (form: IForm) => void;
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
 }
 
 
 export default function SelectionPanel(props: ISelectionPanelProps) {
 
-    const { setProcessTemplate, curProcess, curForm, setCurForm } = props;
+    const { setProcessTemplate, curProcess, curForm, updateForm } = props;
+
+
+
+    // I BREAK:
+    //     probalby the setCurForm should be replaced with updateForm
+    //     further make the removed form be reactivatable in the removed elements tab
 
 
 
@@ -40,7 +47,6 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
             <ProcessSelections 
                 setProcessTemplate={setProcessTemplate}
-                setCurForm={setCurForm}
                 curProcessTemplate={curProcess}
             />
 
@@ -48,6 +54,7 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
             
             <FormSelections 
                 setProcessTemplate={setProcessTemplate}
+                updateForm={updateForm}
                 curForm={curForm}
                 curProcess={curProcess}
             />

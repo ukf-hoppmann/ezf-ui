@@ -186,6 +186,7 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
+
     return (
         <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
             <Grid2 container spacing={0.1} alignItems={'center'}>

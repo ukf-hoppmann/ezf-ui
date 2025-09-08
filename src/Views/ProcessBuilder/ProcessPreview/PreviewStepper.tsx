@@ -69,14 +69,14 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
                         items={processTemplate?.forms.map(form => form.form_id) || []}
                         strategy={verticalListSortingStrategy}
                     >
-                        {props.processTemplate?.forms?.map((element) => (
-                                <StepElements
-                                    key={element.form_id}
-                                    element={element}
+                        {processTemplate?.forms?.map((form) => (
+                                (form.active || form.active === null) ? <StepElements
+                                    key={form.form_id}
+                                    element={form}
                                     handleFormChange={handleFormChange}
                                     isFormPersisted={isFormPersisted}
                                     curForm={curForm}
-                                />
+                                /> : null
                         ))}
 
                     </SortableContext>

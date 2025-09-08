@@ -10,12 +10,14 @@ import { RemoveForm } from "./RemoveFormButton";
 export interface IFormSelectionProps{
         curProcess: IProcess;
         setProcessTemplate: (template: IProcess) => void;
+        // setCurForm: (form: IForm) => void;
+        updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
         curForm: IForm;
 }
 
 export default function FormSelections (props: IFormSelectionProps) {
 
-    const {curForm, curProcess, setProcessTemplate} = props
+    const {curForm, curProcess, updateForm, setProcessTemplate} = props
 
     return (
         <>
@@ -36,7 +38,7 @@ export default function FormSelections (props: IFormSelectionProps) {
             </Grid2>
 
             <Grid2 size={6}>
-                <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} />
+                <RemoveForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} curForm={curForm} updateForm={updateForm} />
             </Grid2>
         </>
 

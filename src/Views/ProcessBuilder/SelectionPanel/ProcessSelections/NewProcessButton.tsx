@@ -1,21 +1,20 @@
 import { AddCircle } from "@mui/icons-material";
 import { Button, Grid2, TextField } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
-import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { initProcess } from "../../ProcessBuilderMainView";
 
 interface NewProcessButtonProps {
     setProcessTemplate: (template: IProcess) => void;
-    setCurForm: (form: IForm) => void;
 }
 
 export default function NewProcessButton(props: NewProcessButtonProps) {
-    const { setProcessTemplate, setCurForm } = props;
+    const { setProcessTemplate } = props;
     const dispatch = useAppDispatch()
 
-    const handleReset = async () => {
+    const handleButtonClick = async () => {
         let newProcessTemplate = initProcess(); // Create a new process template
         
         const confirmationObject = {
@@ -28,14 +27,13 @@ export default function NewProcessButton(props: NewProcessButtonProps) {
         if (response.buttonSelection) {
             newProcessTemplate = response.data
             setProcessTemplate(newProcessTemplate);
-            setCurForm(newProcessTemplate.forms[0]); // Set the current form to the first form in the new template
         }
     };
 
     return (
         <Button
             variant="outlined" 
-            onClick={handleReset}
+            onClick={handleButtonClick}
             fullWidth
             children={"New"}
             startIcon={<AddCircle />}

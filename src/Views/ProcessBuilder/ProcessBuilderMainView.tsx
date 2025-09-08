@@ -29,9 +29,9 @@ export default function ProcessBuilderMainView() {
 
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
-    // setCurForm should not be used in this context. Rather the function updateForm should be applied
-    // Just setting the curForm does not update the template. updateForm does update the template
-    const [curForm, setCurForm] = useState<IForm>(processTemplate.forms[0]);
+    // setCurForm should NOT be used in this context if the template should also be updated.
+    // Rather the function updateForm does update the template and the curForm
+    const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const dispatch = useAppDispatch()
 
 
@@ -39,7 +39,7 @@ export default function ProcessBuilderMainView() {
     useEffect(() => {
         const formIsInTemplate = processTemplate.forms.some(form => form.form_id === curForm?.form_id)
         if (processTemplate && (!!!curForm || !!!formIsInTemplate)) {
-            setCurForm(processTemplate.forms[0]);
+            _setCurForm(processTemplate.forms[0]);
         }
     }, [processTemplate]);
 
@@ -57,7 +57,7 @@ export default function ProcessBuilderMainView() {
             destForm.form_fields?.push(curField)
 
             if (curForm.form_id === destFormId) {
-                setCurForm(destForm)
+                _setCurForm(destForm)
             }
 
             return next
@@ -87,15 +87,40 @@ export default function ProcessBuilderMainView() {
 
     // Updates a form and persists it in the process
     // if the switchToNewForm option is chosen or it is the current form curForm is updated too
-    const updateForm = ({updatedForm, switchToNewForm}: {updatedForm: IForm, switchToNewForm: boolean}) => {
+    const updateForm = ({updatedForm, switchToNewForm}: {updatedForm: IForm, switchToNewForm: boolean | null}) => {
         let processTemplateCopy = structuredClone(processTemplate);
         processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
         setProcessTemplate(processTemplateCopy);
 
-        if (updatedForm.form_id === curForm.form_id || switchToNewForm) {
-            setCurForm(updatedForm)
+
+        if (updatedForm.form_id !!!== curForm.form_id && switchToNewForm) {
+            _setCurForm(updatedForm)
         }
+
+        // if (updatedForm.form_id === curForm.form_id) {
+        //     switch (switchToNewForm) {
+        //         case true:
+        //             _setCurForm(updatedForm)
+        //             break
+        //         case false:
+        //             break
+        //         case null:
+
+        //             _setCurForm(processTemplateCopy.forms.find(f => f.active !== false) ?? processTemplateCopy.forms[0])
+        //             break
+                
+        //     }
+
+        // }
+
+
     }
+
+    // I BREAK ON PURPUSE:
+    //     Changing the forms does not work anymore.
+    //     updateForm probably need to discriminate between true -> change, false -> stay and null -> first active form or first form
+
+
 
 
     // Handle drag and drop events
@@ -144,7 +169,7 @@ export default function ProcessBuilderMainView() {
                             setProcessTemplate={setProcessTemplate}
                             curProcess={processTemplate}
                             curForm={curForm}
-                            setCurForm={setCurForm}
+                            updateForm={updateForm}
                         />
                         {/* <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} /> */}
                     </Paper>
@@ -213,7 +238,6 @@ async function reactivateField(props: IReactiveField) {
         updateForm({updatedForm: curFormCopy, switchToNewForm: false})
         return
     } else {
-        console.log("Moving field to new form");
         
         let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(activeData))
         if (otherForm){

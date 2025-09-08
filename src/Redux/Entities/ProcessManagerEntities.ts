@@ -40,6 +40,7 @@ export interface IForm {
     form_label: string;
     form_position: number;
     form_fields?: IFormField[];
+    active: boolean | null
 }
 
 export function createNewForm(): IForm {
@@ -49,6 +50,7 @@ export function createNewForm(): IForm {
         form_label: 'New Form',
         form_position: -1, // Assuming -1 means no specific position yet
         form_fields: [] as IFormField[],
+        active: null
     };
 }
 
@@ -73,6 +75,11 @@ export interface IFormField {
     add_new_field_button?: string;
 }
 
+// I BREAK ON PURPUSE:
+//     since setting active to null nothing is shown anymore
+//     But the fields and forms should also be shown when null
+//     Just the deletion is permanent instead of a thresh
+
 export function createNewField(type: IFieldTypes): IFormField {
 
     // console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");
@@ -85,6 +92,6 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_type: type,
         field_value: null,
         field_mandatory: false,
-        active: true
+        active: null
     };
 }
