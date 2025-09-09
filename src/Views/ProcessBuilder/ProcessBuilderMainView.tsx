@@ -97,25 +97,8 @@ export default function ProcessBuilderMainView() {
     const updateForm = ({updatedForm, switchToNewForm}: {updatedForm: IForm, switchToNewForm: boolean | null}) => {
         let processTemplateCopy = structuredClone(processTemplate);
 
-
-        function sortFormsByPosition(forms: IForm[]): IForm[] {
-            return forms.sort((a, b) => {
-                if (a.form_position === -1 && b.form_position !== -1) return 1;
-                if (a.form_position !== -1 && b.form_position === -1) return -1;
-                return a.form_position - b.form_position;
-            });
-        }
-
-        function reassignFormPositions(forms: IForm[]): IForm[] {
-            return forms.map((form, index) => ({
-                ...form,
-                form_position: form.active === false ? -1 : index
-            }));
-        }
-
-
         processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
-        processTemplateCopy.forms = reassignFormPositions(sortFormsByPosition(processTemplateCopy.forms));
+        processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
         setProcessTemplate(processTemplateCopy);
 
                 // Ensure curForm reflects the latest updated form
@@ -248,8 +231,10 @@ async function reactivateField(props: IReactiveField) {
     // if it does not exist in current form, move it from another form to the current form and set active to true
     const inForm = curForm.form_fields?.some(f => f.field_id === activeData.field_id);
     if (inForm) {
+
         // reactivate field
         curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
+        curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
         updateForm({updatedForm: curFormCopy, switchToNewForm: false})
         return
     } else {
@@ -292,5 +277,36 @@ async function addNewField(props: IAddNewField) {
         curFormCopy.form_fields?.push(response.data as IFormField);
     }
 
+    curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
     updateForm({updatedForm: curFormCopy, switchToNewForm: false});
+}
+
+
+
+
+
+
+ function sortAndReassignFields(fields: IFormField[]): IFormField[] {
+    return fields.sort((a, b) => {
+        if (a.field_order === -1 && b.field_order !== -1) return 1;
+        if (a.field_order !== -1 && b.field_order === -1) return -1;
+        return a.field_order - b.field_order;
+    })
+    .map((field, index) => ({
+        ...field,
+        field_order: field.active === false ? -1 : index
+    }));
+
+}
+
+
+function sortAndReassignForms(forms: IForm[]): IForm[] {
+    return forms.sort((a, b) => {
+        if (a.form_position === -1 && b.form_position !== -1) return 1;
+        if (a.form_position !== -1 && b.form_position === -1) return -1;
+        return a.form_position - b.form_position;
+    }).map((form, index) => ({
+        ...form,
+        form_position: form.active === false ? -1 : index
+    }));
 }

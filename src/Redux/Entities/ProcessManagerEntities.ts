@@ -62,6 +62,7 @@ export interface IFormField {
     field_name: string;
     field_label: string;
     field_type: IFieldTypes;
+    field_order: number
     field_value: string | number | boolean | Date | IFormField[] | null;
     active: boolean | null
 
@@ -86,6 +87,7 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_label: '',
         field_type: type,
         field_value: null,
+        field_order: -1,
         field_mandatory: false,
         active: null
     };

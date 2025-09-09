@@ -59,7 +59,6 @@ const patientManagerSlice = createSlice({
                     if (a.form_position !== -1 && b.form_position === -1) return -1;
                     return a.form_position - b.form_position;
                 })
-                // incomeingProcess.forms = incomeingProcess.forms.sort((a, b) => a.form_position - b.form_position)
             }
 
             if (!incomeingProcess.process_value_id) {
@@ -77,9 +76,17 @@ const patientManagerSlice = createSlice({
         },
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
-            state.curForm = action.payload;
-            state.isFormPersisted = true
             
+            let incomeingForm = structuredClone(action.payload)
+            if (incomeingForm && incomeingForm.form_fields && incomeingForm.form_fields.length > 0){
+                incomeingForm.form_fields = incomeingForm.form_fields.sort((a, b) => {
+                    if (a.field_order === -1 && b.field_order !== -1) return 1;
+                    if (a.field_order !== -1 && b.field_order === -1) return -1;
+                    return a.field_order - b.field_order;
+                })
+            }
+            state.curForm = incomeingForm;
+            state.isFormPersisted = true
             // console.log("Form Updated");
             // console.log(state.curForm);
             
