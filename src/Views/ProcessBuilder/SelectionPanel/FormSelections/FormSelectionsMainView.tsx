@@ -10,7 +10,7 @@ import { RemoveForm } from "./RemoveFormButton";
 export interface IFormSelectionProps{
         curProcess: IProcess;
         setProcessTemplate: (template: IProcess) => void;
-        updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
+        updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
         curForm: IForm;
 }
 

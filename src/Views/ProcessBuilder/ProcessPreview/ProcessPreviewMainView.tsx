@@ -25,7 +25,7 @@ interface IProcessPreviewProps {
     processTemplate: IProcess;
     setProcess: (process: IProcess) => void
     curForm: IForm
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     removeField: (fieldToRemove: IFormField) =>void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
@@ -36,7 +36,7 @@ export default function ProcessPreview(props: IProcessPreviewProps) {
     
     function handleFormChange(formId: string) {
         const newForm = processTemplate.forms?.find(form => form.form_id === formId);
-        updateForm({updatedForm: newForm || {} as IForm, switchToNewForm: true});
+        updateForm({updatedForm: newForm || {} as IForm, switchToNewForm: true, removeForm: false});
     }
 
     
@@ -75,7 +75,7 @@ interface FieldProps {
     processTemplate: IProcess
     curForm: IForm
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     removeField: (fieldToRemove: IFormField) => void
 }
 
@@ -91,7 +91,7 @@ function Fields (props: FieldProps) {
     const persistField =(newField: IFormField) => {
         const newForm = { ...curForm }
         newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-        updateForm({updatedForm: newForm, switchToNewForm: false})
+        updateForm({updatedForm: newForm, switchToNewForm: false, removeForm: false})
     }
 
 
@@ -120,7 +120,7 @@ function Fields (props: FieldProps) {
         if (oldIndex < 0 || newIndex < 0) return;
         const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
         const curFormCopy = { ...curForm, form_fields: newFields }
-        updateForm({updatedForm: curFormCopy, switchToNewForm: false})
+        updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false})
     }
 
 

@@ -13,8 +13,7 @@ interface ISelectionPanelProps {
     curProcess: IProcess;
     setProcessTemplate: (template: IProcess) => void;
     curForm: IForm;
-    // setCurForm: (form: IForm) => void;
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
 }
 
 

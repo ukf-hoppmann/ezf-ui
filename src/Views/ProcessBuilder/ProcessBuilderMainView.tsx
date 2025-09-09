@@ -88,20 +88,24 @@ export default function ProcessBuilderMainView() {
                 }
             })
         }
-        updateForm({updatedForm: curFormCopy, switchToNewForm: true} )
+        updateForm({updatedForm: curFormCopy, switchToNewForm: true, removeForm: false} )
     }
 
 
     // Updates a form and persists it in the process
     // if the switchToNewForm option is chosen or it is the current form curForm is updated too
-    const updateForm = ({updatedForm, switchToNewForm}: {updatedForm: IForm, switchToNewForm: boolean | null}) => {
+    const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
         let processTemplateCopy = structuredClone(processTemplate);
 
-        processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
-        processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        if (removeForm) {
+            processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
+        } else {
+            processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
+            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        }
         setProcessTemplate(processTemplateCopy);
 
-                // Ensure curForm reflects the latest updated form
+        // Ensure curForm reflects the latest updated form
         // Update when we explicitly want to switch OR when the updated form is the current one
         if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
             _setCurForm(updatedForm);
@@ -146,7 +150,7 @@ export default function ProcessBuilderMainView() {
             const formToReactivate = processTemplate.forms.find(f => f.form_id === activeData.form_id);
             if (formToReactivate) {
                 const updatedForm = { ...formToReactivate, active: true };
-                updateForm({ updatedForm, switchToNewForm: true });
+                updateForm({ updatedForm, switchToNewForm: true, removeForm: false });
             }
         }
     }
@@ -215,7 +219,7 @@ interface IReactiveField{
     curForm: IForm
     curProcess: IProcess
     active: DragEndEvent['active']
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 
@@ -235,7 +239,7 @@ async function reactivateField(props: IReactiveField) {
         // reactivate field
         curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
         curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-        updateForm({updatedForm: curFormCopy, switchToNewForm: false})
+        updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false})
         return
     } else {
         
@@ -256,7 +260,7 @@ interface IAddNewField {
     curForm: IForm
     over: DragEndEvent['over']
     active: DragEndEvent['active']
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean}) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     dispatch: AppDispatch
 }
 
@@ -278,7 +282,7 @@ async function addNewField(props: IAddNewField) {
     }
 
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-    updateForm({updatedForm: curFormCopy, switchToNewForm: false});
+    updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false});
 }
 
 
