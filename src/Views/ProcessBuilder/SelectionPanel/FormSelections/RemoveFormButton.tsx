@@ -17,6 +17,9 @@ export function RemoveForm(props: RemoveFormProps) {
     const handleButtonClick = () => {
         let formToRemove = curProcess.forms.filter((form) => form.form_id === curForm.form_id)[0]
         formToRemove.active = false
+        formToRemove.form_position = -1
+        
+
         formToRemove.form_fields = formToRemove.form_fields?.map(field => ({...field, active: false}))
         updateForm({ updatedForm: formToRemove, switchToNewForm: false})
 

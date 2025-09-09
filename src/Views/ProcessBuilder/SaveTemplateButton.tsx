@@ -11,6 +11,8 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
 
     const handleSave = () => {
         console.log(templateData);
+        console.log(templateData.forms);
+        
         
     }
 

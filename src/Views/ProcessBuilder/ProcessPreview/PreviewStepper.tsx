@@ -31,9 +31,6 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
     const onDragEnd = (event: DragEndEvent) => {
         const {active, over} = event
 
-        console.log("Drag End Event:", event);
-        
-
         if (!!!over || active.id === over.id || !!!processTemplate) return
 
         const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1

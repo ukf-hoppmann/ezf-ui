@@ -51,12 +51,23 @@ const patientManagerSlice = createSlice({
             state.curForm = null
             state.isFormPersisted = true
             
-            if (!action.payload.process.process_value_id) {
+            // sort forms by form_position
+            let incomeingProcess = structuredClone(action.payload.process)
+            if (incomeingProcess.forms.length > 0){
+                incomeingProcess.forms = incomeingProcess.forms.sort((a, b) => {
+                    if (a.form_position === -1 && b.form_position !== -1) return 1;
+                    if (a.form_position !== -1 && b.form_position === -1) return -1;
+                    return a.form_position - b.form_position;
+                })
+                // incomeingProcess.forms = incomeingProcess.forms.sort((a, b) => a.form_position - b.form_position)
+            }
+
+            if (!incomeingProcess.process_value_id) {
                 state.isNewProcess = true
-                state.curProcess = {...action.payload.process, process_value_id: uuidv4()}
+                state.curProcess = {...incomeingProcess, process_value_id: uuidv4()}
             } else {
                 state.isNewProcess = false
-                state.curProcess = action.payload.process;
+                state.curProcess = incomeingProcess;
             }
             
             // console.log("Process updated");

@@ -27,6 +27,12 @@ interface IRemovedElement {
 
 function RemovedElement({curForm}: IRemovedElement) {
 
+
+    // I BREAK ON PURPOSE:
+    //     The removed form should be draggable back into the process
+    //     However the drag and drop does not work here so far
+    //     Need to implement the droppable counterpart in the PreviewStepper
+
     const drag = useDraggable({
         id: "RemovedForm_" + curForm.form_id,
         data: curForm
@@ -47,28 +53,5 @@ function RemovedElement({curForm}: IRemovedElement) {
             label={curForm.form_label}                
         />
 
-        // <Box 
-        //     children={curForm.form_label}
-        //     ref={drag.setNodeRef}
-        //     {...drag.listeners}
-        //     {...drag.attributes}
-        // />
-
-        // <Chip
-        //     label={curForm.form_label}
-        //     // children={curForm.form_label}
-        // />
-
-        // <Box
-            
-        //     children={curForm.form_label}
-        // />
-
-
-        // <Button 
-        //     onClick={e => handleButtonClick()}
-        //     variant="outlined"
-        // />
-        // <div>{curForm.form_label}</div>
     )
 }

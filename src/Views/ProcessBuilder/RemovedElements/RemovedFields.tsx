@@ -14,16 +14,6 @@ interface IRemovedFormFieldProps {
 
 export default function RemovedFields({ curProcess }: IRemovedFormFieldProps) {
     
-    curProcess.forms?.forEach(form => {
-        form.form_fields?.forEach(field => {
-            if (field.active === false) {
-                console.log("Removed Field:", field.field_label);
-                console.log(field.active);
-            }
-        })
-    })
-
-
     return (
         <>
             {curProcess.forms?.map(form => 

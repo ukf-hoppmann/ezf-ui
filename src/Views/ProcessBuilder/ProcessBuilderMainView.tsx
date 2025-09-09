@@ -9,7 +9,6 @@ import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ProcessPreview from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import { Form } from "react-router";
 
 
 
@@ -97,7 +96,26 @@ export default function ProcessBuilderMainView() {
     // if the switchToNewForm option is chosen or it is the current form curForm is updated too
     const updateForm = ({updatedForm, switchToNewForm}: {updatedForm: IForm, switchToNewForm: boolean | null}) => {
         let processTemplateCopy = structuredClone(processTemplate);
+
+
+        function sortFormsByPosition(forms: IForm[]): IForm[] {
+            return forms.sort((a, b) => {
+                if (a.form_position === -1 && b.form_position !== -1) return 1;
+                if (a.form_position !== -1 && b.form_position === -1) return -1;
+                return a.form_position - b.form_position;
+            });
+        }
+
+        function reassignFormPositions(forms: IForm[]): IForm[] {
+            return forms.map((form, index) => ({
+                ...form,
+                form_position: form.active === false ? -1 : index
+            }));
+        }
+
+
         processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
+        processTemplateCopy.forms = reassignFormPositions(sortFormsByPosition(processTemplateCopy.forms));
         setProcessTemplate(processTemplateCopy);
 
                 // Ensure curForm reflects the latest updated form
@@ -114,6 +132,10 @@ export default function ProcessBuilderMainView() {
 
     const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
+
+        console.log("Drag End Event:", event);
+        
+
         if (!curForm || !over ) {
             console.warn("Drag ended without a valid form or over element.");
             return;
@@ -135,6 +157,14 @@ export default function ProcessBuilderMainView() {
                 curProcess: processTemplate,
                 moveFieldToForm
             })
+        } else if (active.id.toString().startsWith("RemovedForm_")) {
+            // Reactivate entire form
+            const activeData = active.data.current as IForm;
+            const formToReactivate = processTemplate.forms.find(f => f.form_id === activeData.form_id);
+            if (formToReactivate) {
+                const updatedForm = { ...formToReactivate, active: true };
+                updateForm({ updatedForm, switchToNewForm: true });
+            }
         }
     }
 
