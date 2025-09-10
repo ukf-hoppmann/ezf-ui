@@ -30,14 +30,14 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import postLog from '../../../General/Logging/logger';
-import { IPatientCore } from '../../../Redux/Entities/CorePatientEntities';
-import { useLazyGetPatientListQuery } from '../../../Redux/PatientManager/PatientManagerApi';
-import { useLazyGetPatientListWithParametersQuery, useLazyGetPatientCountWithParametersQuery } from '../../../Redux/PatientManager/PatientManagerApi';
-import { setCurPatient } from '../../../Redux/PatientManager/PatientManagerSlice';
-import { useAppDispatch } from '../../../Redux/ReduxStore';
-import { getAgGridTheme } from '../../../Redux/Styling/Theme';
-import { routeInformations } from '../../Basics/Navigation/Routes';
+import postLog from '../../../../General/Logging/logger';
+import { IPatientCore } from '../../../../Redux/Entities/CorePatientEntities';
+import { useLazyGetPatientListQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { useLazyGetPatientListWithParametersQuery, useLazyGetPatientCountWithParametersQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { setCurPatient } from '../../../../Redux/PatientManager/PatientManagerSlice';
+import { useAppDispatch } from '../../../../Redux/ReduxStore';
+import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
+import { routeInformations } from '../../../Basics/Navigation/Routes';
 import PatientCoreDataView from './PatientCoreDataView/PatientCoreDataView';
 import { createUrlWithSearchParameters } from './UrlParameterBuilder'
 

@@ -1,5 +1,5 @@
-import { IIdentifier, IPatientCore, newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { IIdentifier, IPatientCore, newPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
+import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { fieldNames } from "./PatientCoreDataView";
 
 
