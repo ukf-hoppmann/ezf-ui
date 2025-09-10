@@ -1,3 +1,17 @@
+/**
+ * SideBar component for rendering a vertical navigation menu in the PatientDetailRootLayout.
+ * 
+ * This component displays a list of selectable items, each associated with an icon and a component view.
+ * When an item is selected, the corresponding component is rendered in the main view area.
+ * 
+ * @component
+ * @param {Object} props - The component props.
+ * @param {(view: React.ReactNode) => void} props.setCurrentView - Callback to set the currently displayed view.
+ * @param {React.ReactNode} props.currentView - The currently displayed view.
+ * 
+ * @example
+ * <SideBar setCurrentView={setCurrentView} currentView={currentView} />
+ */
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
 import React, { useEffect } from "react";
@@ -53,11 +67,7 @@ export default function SideBar(props: SideBarProps) {
                 />
             ))}
         </Stack>
-    
     )
-
-
-
 }
 
 

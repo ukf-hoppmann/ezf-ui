@@ -7,7 +7,9 @@ import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/Pati
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
 import OverviewHeader from "./PatientDetailOverviewHeader/OverviewHeader";
-import SideBar from "./SideBar";
+import SideBar, { ElementToRender } from "../../../Basics/BasicElements/SideBar";
+import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
 
 
 
@@ -61,9 +63,10 @@ export default function PatientManagerRootLayout() {
             >
                 <Grid2 size={2}
                 >
-                    <SideBar 
+                    <SideBar
                         setCurrentView={setCurrentView}
                         currentView={currentView}
+                        elementsToRender={elementsToRender()}
                     />
 
                 </Grid2>
@@ -86,6 +89,16 @@ export default function PatientManagerRootLayout() {
 
 }
 
+
+
+// collection of all elements for the sidebar
+const elementsToRender = () => {
+     const elementList: ElementToRender[] = [
+        // { itemText: "Patient Info", icon: Person, component: PatientCoreDataView},
+        { itemText: "Process Manager", icon: AccountTreeIcon, component: ProcessManagerMainView},
+    ];
+    return elementList;
+}
 
 
 
