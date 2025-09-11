@@ -33,7 +33,7 @@ export default function ProcessList() {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
   const dispatch = useAppDispatch()
-  const [fetchProcess, {data: fetchedProcessData}] = useLazyGetProcessByIdQuery()
+  const [fetchProcess] = useLazyGetProcessByIdQuery()
   const { data: fetchedProcessListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
   const [processList, setProcessList] = useState<IProcess[]>([])
 
@@ -51,21 +51,21 @@ export default function ProcessList() {
     // If this is a new process, fetch the template process
     // If this is an existing process, fetch the patient process
     const isNewProcess = selectedProcess.process_value_id == null
+    let fetchParam 
     if (isNewProcess) {
-      fetchProcess({isTemplate: true, fetchId: selectedProcess.process_id})
+      fetchParam = {isTemplate: true, fetchId: selectedProcess.process_id}
     } else if (selectedProcess.process_value_id) {
-      fetchProcess({isTemplate: false, fetchId: selectedProcess.process_value_id})
+      fetchParam = {isTemplate: false, fetchId: selectedProcess.process_value_id}
+    }
+    
+    if (fetchParam) {
+      fetchProcess(fetchParam).then((response) => {
+        if (response.data) {
+          dispatch(setCurProcess({process: response.data}))
+        }
+      })
     }
   }
-
-  // Wait for the fetched process data to be available
-  // and then set the current process in the Redux store
-  useEffect(() => {
-    if (fetchedProcessData != null) {
-      dispatch(setCurProcess({process: fetchedProcessData}))
-    }
-  }, [fetchedProcessData])
-
 
   // wait for the fetched process list data to be available
   // and then set the process list in the component state

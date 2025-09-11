@@ -19,7 +19,7 @@ export default function DetailViewRootLayout() {
     const sidebarElements = (setHeaderView: (header: React.ReactNode) => void): ElementToRender[] => {
         return [
             {
-                itemText: "Patient Overview",
+                itemText: "Process Manager",
                 icon: AccountTreeIcon,
                 component: () => <ProcessManagerMainView setHeaderView={setHeaderView} />
             }
