@@ -102,20 +102,20 @@ export default function ProcessList() {
         children={'New Process'}
       />
 
-      {processList
-      .map((element: IProcess) => 
+      {processList.map((element: IProcess) => 
         <ListElement
           key={element.process_value_id}
           element={element}
           setCurrentProcess={fetchAndSetProcess}
         />
       )}
-        <ProcessTemplateChooserPopover
-          templateList={templateList}
-          setAnchorEl={setAnchorEl}
-          anchorEl={anchorEl}
-          onProcessSelection={fetchAndSetProcess}
-        />
+
+      <ProcessTemplateChooserPopover
+        templateList={templateList}
+        setAnchorEl={setAnchorEl}
+        anchorEl={anchorEl}
+        onProcessSelection={fetchAndSetProcess}
+      />
 
     </Stack>
   );
@@ -139,13 +139,16 @@ function ListElement(props: ListElementProps) {
           key={props.element.process_id}
         >
           <Button
+            
             fullWidth
             variant='outlined'
+            
             color={
               props.element.process_value_id == curProcess?.process_value_id
                 ? "secondary"
                 : "primary"
             }
+            
             onClick={() => {
               props.setCurrentProcess(props.element)
             }}
