@@ -90,18 +90,17 @@ export default function ProcessList() {
     setAnchorEl(event.currentTarget)
     fetchTemplateList()
   }
-  return (
 
+
+  return (
     <Stack spacing={2}>
 
       <Button 
         variant='contained'
         onClick={handleNewProcessClick}
         startIcon={<AddCircle />}
-      >
-            New Process
-      </Button>
-
+        children={'New Process'}
+      />
 
       {processList
       .map((element: IProcess) => 
@@ -151,18 +150,13 @@ function ListElement(props: ListElementProps) {
               props.setCurrentProcess(props.element)
             }}
             
-          >
-            <Stack spacing={0}>
-              <Box>
-                {props.element.process_name}
-              </Box>
-              <Box>
-                {props.element.created_at}
-                {/* {new Date(props.element.created_at).toLocaleDateString()} - {new Date(props.element.created_at).toLocaleTimeString()} */}
-              </Box>
-
-            </Stack>
-          </Button>
+            children={
+              <Stack spacing={0}>
+                <Box children={props.element.process_name} />
+                <Box children={props.element.created_at} />
+              </Stack>
+            }
+          />
         </Paper>
   )
 
