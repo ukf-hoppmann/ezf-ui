@@ -9,7 +9,7 @@ import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions
 import { usePostPatientDataMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
-import FlexibleTypeField, { validateField } from "../../../PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields"
+import FlexibleTypeField, { validateField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
 
 

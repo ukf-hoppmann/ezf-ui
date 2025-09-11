@@ -6,10 +6,8 @@ import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
+import SideBar from "../../../Basics/BasicElements/SideBar";
 import OverviewHeader from "./PatientDetailOverviewHeader/OverviewHeader";
-import SideBar, { ElementToRender } from "../../../Basics/BasicElements/SideBar";
-import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
-import AccountTreeIcon from '@mui/icons-material/AccountTree';
 
 
 
@@ -26,7 +24,9 @@ import AccountTreeIcon from '@mui/icons-material/AccountTree';
  * 
  * @returns A JSX element representing the layout of the Patient Manager view.
  */
-export default function PatientManagerRootLayout() {
+
+
+export default function PatientManagerRootLayouts() {
 
     const [currentView, setCurrentView] = useState<React.ReactNode>()
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
@@ -51,6 +51,13 @@ export default function PatientManagerRootLayout() {
         }
     }, [paramPiz])
 
+
+
+
+
+
+
+    
 
     return (
         <Stack spacing={1} arial-label="Patient Manager Root Layout">
@@ -90,15 +97,6 @@ export default function PatientManagerRootLayout() {
 }
 
 
-
-// collection of all elements for the sidebar
-const elementsToRender = () => {
-     const elementList: ElementToRender[] = [
-        // { itemText: "Patient Info", icon: Person, component: PatientCoreDataView},
-        { itemText: "Process Manager", icon: AccountTreeIcon, component: ProcessManagerMainView},
-    ];
-    return elementList;
-}
 
 
 

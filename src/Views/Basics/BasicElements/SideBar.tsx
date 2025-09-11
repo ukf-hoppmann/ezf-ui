@@ -31,7 +31,7 @@
  * @returns {JSX.Element} The rendered sidebar item.
  */
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material"
-import React, { useEffect } from "react"
+import React, { ReactNode, useEffect } from "react"
 import postLog from "../../../General/Logging/logger"
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps"
 
@@ -40,6 +40,10 @@ export interface ElementToRender {
     itemText: string,
     icon: React.ElementType,
     component: React.ComponentType
+}
+
+export interface IInjectableHeaderProps{
+    setHeaderView: (header: ReactNode) => void;
 }
 
 
@@ -110,6 +114,8 @@ function SideBarItem (props: SideBarItemProps) {
             setCurrentView(React.createElement(element.component))
         }
     })
+
+
 
 
     return (

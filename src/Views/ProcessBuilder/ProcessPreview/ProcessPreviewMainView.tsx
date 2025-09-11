@@ -16,7 +16,7 @@ import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSens
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Box, Divider, Stack } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import PreviewFormFields from "./PreviewFormFields";
 import PreviewStepperComponent from "./PreviewStepper";
 

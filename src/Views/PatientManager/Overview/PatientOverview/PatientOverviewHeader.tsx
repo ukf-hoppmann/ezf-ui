@@ -4,7 +4,7 @@ import { ReactNode } from "react";
 import { newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import CurrentPatient from "../../PatientDetail/PatientDetailRootLayout/PatientDetailOverviewHeader/CurrentPatientField";
+import CurrentPatient from "../../DetailView/PatientDetailRootLayout/PatientDetailOverviewHeader/CurrentPatientField";
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 
 

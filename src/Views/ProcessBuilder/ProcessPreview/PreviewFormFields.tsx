@@ -31,7 +31,7 @@ import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserint
 import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
-import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/PatientDetail/ProcessManager/FieldComponents/FlexibleTypeFields";
+import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/FieldSelections/ModalChoices";
 
 

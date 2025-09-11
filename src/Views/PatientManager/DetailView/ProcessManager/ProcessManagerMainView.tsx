@@ -1,9 +1,16 @@
 import { Divider, Grid2 } from "@mui/material";
 import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
+import { IInjectableHeaderProps } from "../../../Basics/BasicElements/SideBar";
+import { useEffect } from "react";
+import OverviewHeader from "../PatientDetailRootLayout/PatientDetailOverviewHeader/OverviewHeader";
 
 
-export default function ProcessManagerMainView() {
+export default function ProcessManagerMainView({setHeaderView}: IInjectableHeaderProps) {
+
+    useEffect(() => {
+        setHeaderView()
+    }, [setHeaderView])
 
     return (
             <Grid2 container spacing={2} aria-label="Process Manager Main View" >
