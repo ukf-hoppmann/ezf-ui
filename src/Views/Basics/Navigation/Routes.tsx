@@ -11,7 +11,6 @@ import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
-import PatientOverviewMainView from '../../PatientManager/Overview/PatientOverview/PatientOverviewMainView';
 
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
