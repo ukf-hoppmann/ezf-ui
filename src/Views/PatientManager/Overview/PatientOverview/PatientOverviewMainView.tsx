@@ -1,16 +1,12 @@
 import { Divider, Grid2, Stack } from "@mui/material";
 import React, { ReactNode, useEffect, useState } from "react";
 import PatientOverviewHeader from "./PatientOverviewHeader";
+import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 // import { PatientTable } from "./PatientTable";
 const PatientTable = React.lazy(() => import('./PatientTable'))
 
 
-
-interface PatientOverviewMainViewProps {
-    setHeaderView: (header: ReactNode) => void;
-}
-
-export default function PatientOverviewMainView ({setHeaderView}: PatientOverviewMainViewProps) {
+export default function PatientOverviewMainView ({setHeaderView}: ISidebarInjections) {
 
     const [rightSideView, setRightSideView] = useState<ReactNode | null>(null)
 

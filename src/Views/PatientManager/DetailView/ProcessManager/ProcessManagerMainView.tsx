@@ -1,15 +1,15 @@
 import { Divider, Grid2 } from "@mui/material";
+import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
-import { IInjectableHeaderProps } from "../../../Basics/BasicElements/SideBar";
 import { useEffect } from "react";
-import OverviewHeader from "../PatientDetailRootLayout/PatientDetailOverviewHeader/OverviewHeader";
+import OverviewHeader from "../DetailViewRootLayout/PatientDetailOverviewHeader/OverviewHeader";
 
 
-export default function ProcessManagerMainView({setHeaderView}: IInjectableHeaderProps) {
+export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
 
     useEffect(() => {
-        setHeaderView()
+        setHeaderView(<OverviewHeader />)
     }, [setHeaderView])
 
     return (

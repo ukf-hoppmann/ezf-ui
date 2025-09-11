@@ -42,7 +42,7 @@ export interface ElementToRender {
     component: React.ComponentType
 }
 
-export interface IInjectableHeaderProps{
+export interface ISidebarInjections {
     setHeaderView: (header: ReactNode) => void;
 }
 
