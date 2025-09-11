@@ -8,9 +8,6 @@ interface IHeaderElement {
 
 export default function HeaderElement({view}: IHeaderElement) {
 
-
-    console.log(view);
-    
     return (
         <Paper
             aria-label="HeaderElement"

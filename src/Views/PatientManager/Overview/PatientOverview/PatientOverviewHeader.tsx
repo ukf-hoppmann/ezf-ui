@@ -1,11 +1,11 @@
 import { PersonAdd } from "@mui/icons-material";
-import { Button, Grid2, Paper } from "@mui/material";
+import { Button, Grid2 } from "@mui/material";
 import { ReactNode } from "react";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
-import CurrentPatient from "../../PatientDetail/PatientDetailRootLayout/PatientDetailOverviewHeader/CurrentPatientField";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
+import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch } from "../../../../Redux/ReduxStore";
+import CurrentPatient from "../../PatientDetail/PatientDetailRootLayout/PatientDetailOverviewHeader/CurrentPatientField";
+import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 
 
 
@@ -15,26 +15,17 @@ interface IPatientOverViewHeaderProps {
 }
 export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
     return (
-        <Paper 
-            aria-label="Patient Overview Header" 
-            elevation={1}
-            sx={{
-                alignItems: 'center',
-                py: 0.5,
-            }}
-        >
-            <Grid2 container spacing={1}>
-                <Grid2 >
-                    <NewPatientButton setRightSideView={props.setRightSideView}/>
-                </Grid2>
-
-                <Grid2 size={2}>
-                    <CurrentPatient />
-                </Grid2>
-
+        <Grid2 container spacing={1}>
+            <Grid2 >
+                <NewPatientButton setRightSideView={props.setRightSideView}/>
             </Grid2>
-        </Paper>
-    )
+
+            <Grid2 size={2}>
+                <CurrentPatient />
+            </Grid2>
+
+        </Grid2>
+)
 }
 
 

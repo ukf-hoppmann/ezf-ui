@@ -6,10 +6,16 @@ const PatientTable = React.lazy(() => import('./PatientTable'))
 
 
 
+interface PatientOverviewMainViewProps {
+    setHeaderView: (header: ReactNode) => void;
+}
 
-export default function PatientOverviewMainView () {
+export default function PatientOverviewMainView ({setHeaderView}: PatientOverviewMainViewProps) {
 
     const [rightSideView, setRightSideView] = useState<ReactNode | null>(null)
+
+    setHeaderView(<PatientOverviewHeader setRightSideView={setRightSideView} />)
+
 
     return (
         <Stack
@@ -17,7 +23,7 @@ export default function PatientOverviewMainView () {
             justifyContent='center'
             aria-label="Patient Overview Main View Stack"
         >
-            <PatientOverviewHeader setRightSideView={setRightSideView}/>
+            {/* <PatientOverviewHeader setRightSideView={setRightSideView}/> */}
             
             {rightSideView
             ? <LeftSideTable sideElement={rightSideView} setRightSideView={setRightSideView}/>

@@ -7,19 +7,22 @@ import HeaderElement from "../../Basics/BasicElements/HeaderElement";
 
 
 
-const sidebarElements: () => ElementToRender[] = () => {
-    
-    return [
-        {itemText: "Patient Overview", icon: Groups, component: PatientOverviewMainView}
-    ]
-}
 
 
 export default function OverviewMainView() {
-
+    
     const [currentBodyView, setCurrentBodyView] = useState<React.ReactNode>()
     const [headerView, setHeaderView] = useState<React.ReactNode>(null)
-
+    
+    const sidebarElements = (setHeaderView: (header: React.ReactNode) => void): ElementToRender[] => {
+        return [
+            {
+                itemText: "Patient Overview",
+                icon: Groups,
+                component: () => <PatientOverviewMainView setHeaderView={setHeaderView} />
+            }
+        ];
+    };
 
 
     return (
@@ -39,11 +42,12 @@ export default function OverviewMainView() {
                 container
                 spacing={1}
             >
+
                 <Grid2
                     size={2}
                     children={
                         <SideBar 
-                            elementsToRender={sidebarElements()}
+                            elementsToRender={sidebarElements(setHeaderView)}
                             setCurrentView={setCurrentBodyView}
                             currentView={currentBodyView}
                         />
