@@ -23,23 +23,22 @@ import { Box, IconButton, useColorScheme } from '@mui/material';
 import {
   AllCommunityModule,
   ColDef,
-  ModuleRegistry,
-  IDatasource,
   GridReadyEvent,
+  IDatasource,
+  ModuleRegistry,
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router';
 import postLog from '../../../../General/Logging/logger';
 import { IPatientCore } from '../../../../Redux/Entities/CorePatientEntities';
-import { useLazyGetPatientListQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
-import { useLazyGetPatientListWithParametersQuery, useLazyGetPatientCountWithParametersQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurPatient } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { useAppDispatch } from '../../../../Redux/ReduxStore';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { routeInformations } from '../../../Basics/Navigation/Routes';
 import PatientCoreDataView from './PatientCoreDataView/PatientCoreDataView';
-import { createUrlWithSearchParameters } from './UrlParameterBuilder'
+import { createUrlWithSearchParameters } from './UrlParameterBuilder';
 
 // const param: IGetRowsParams = {startRow: 0, endRow: 10}
 
@@ -54,17 +53,11 @@ interface IPatientTableProps {
 export default function PatientTable(props: IPatientTableProps) {
 
   // const { data: patientList } = useGetPatientListQuery();
-  const [fetchPatientList, { data: lazyPatientList }] = useLazyGetPatientListQuery()
-  const [fetchPatientListWithQuery, { data: lazyPatientListWithQuery }] = useLazyGetPatientListWithParametersQuery()
-  const [fetchPatientCountWithQuery, { data: lazyPatientCount }] = useLazyGetPatientCountWithParametersQuery()
+  const [fetchPatientListWithQuery] = useLazyGetPatientListWithParametersQuery()
+  const [fetchPatientCountWithQuery] = useLazyGetPatientCountWithParametersQuery()
   const navigate = useNavigate();
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
-
-  // useEffect(() => {
-  //   console.log(lazyPatientList);
-
-  // }, [lazyPatientList])
 
 
   const onGridReady = useCallback((params: GridReadyEvent) => {
@@ -74,11 +67,11 @@ export default function PatientTable(props: IPatientTableProps) {
         let urlWithParams = createUrlWithSearchParameters("patients", params, false);    // enrich function with table name <patients> !!(added from GKO)
         let urlWithFilterParamsOnly = createUrlWithSearchParameters("patients", params, true)
 
-        // console.log("urlWithParas");
-        // console.log(urlWithParams);
+        console.log("urlWithParas");
+        console.log(urlWithParams);
 
-        // console.log("urlWithParasWithoutRowInfo");
-        // console.log(urlWithFilterParamsOnly);
+        console.log("urlWithParasWithoutRowInfo");
+        console.log(urlWithFilterParamsOnly);
 
 
         let totalNumberOfPatients: number | undefined = undefined
@@ -89,8 +82,8 @@ export default function PatientTable(props: IPatientTableProps) {
         // that number in state(?)
         fetchPatientCountWithQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
           totalNumberOfPatients = response
-          // console.log("Total number of (filtered) patients")
-          // console.log(totalNumberOfPatients)
+          console.log("Total number of (filtered) patients")
+          console.log(totalNumberOfPatients)
 
 
           fetchPatientListWithQuery(urlWithParams).unwrap().then((response) => {
@@ -98,14 +91,14 @@ export default function PatientTable(props: IPatientTableProps) {
 
               let lastRow = totalNumberOfPatients;
 
-              // console.log("lastRow");
-              // console.log(lastRow);
+              console.log("lastRow");
+              console.log(lastRow);
 
-              // console.log("response.length");
-              // console.log(response.length);
+              console.log("response.length");
+              console.log(response.length);
 
-              // console.log("params.endRow");
-              // console.log(params.endRow);
+              console.log("params.endRow");
+              console.log(params.endRow);
 
               params.successCallback(response, lastRow);
 
