@@ -1,16 +1,58 @@
+/**
+ * Main view component for the Process Manager.
+ * 
+ * This component is responsible for rendering the main layout of the Process Manager,
+ * including the process list and the form stepper. It also handles fetching patient data
+ * based on the "piz" URL search parameter, which allows external tools to directly access
+ * a specific patient by their Patient Identification Number (PIZ).
+ * 
+ * @param setHeaderView - Function to set the header view, injected via ISidebarInjections.
+ * 
+ * @remarks
+ * - Uses React Router's `useSearchParams` to read the "piz" parameter from the URL.
+ * - Fetches patient data using a lazy Redux query and updates the current patient in the Redux store.
+ * - Renders the process list and form stepper in a responsive grid layout.
+ */
 import { Divider, Grid2 } from "@mui/material";
+import { useEffect } from "react";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
-import { useEffect } from "react";
-import OverviewHeader from "../DetailViewRootLayout/PatientDetailOverviewHeader/OverviewHeader";
+import ProcessManagerHeader from "./ProcessMangerHeader";
+import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
+import { useAppDispatch } from "../../../../Redux/ReduxStore";
+import { useSearchParams } from "react-router";
+import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
 
     useEffect(() => {
-        setHeaderView(<OverviewHeader />)
+        setHeaderView(<ProcessManagerHeader />)
     }, [setHeaderView])
+
+     // Enable URL search params
+    // These search parameters then allow us to fetch the patient data based on the selected piz.
+    // This is meant as entry point for external tools
+    const dispatch = useAppDispatch();
+    const [fetchPatientListWithQuery] = useLazyGetPatientListWithParametersQuery()
+    
+
+    const [searchParams] = useSearchParams();
+    const paramPiz = searchParams.get("piz");
+
+    useEffect(() => {
+        if (paramPiz) {
+           getPatientById(paramPiz, fetchPatientListWithQuery).then((newPatient) => {
+                if (newPatient) {
+                    dispatch(setCurPatient(newPatient));
+                }
+            });
+        }
+    }, [paramPiz])
+
+
 
     return (
             <Grid2 container spacing={2} aria-label="Process Manager Main View" >
@@ -37,4 +79,33 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
             </Grid2>
 
     )
+}
+
+
+
+
+/**
+ * Fetch a patient by their PIZ (Patient Identification Number).
+ * @param piz The PIZ of the patient to fetch.
+ * @param fetchPatientListWithQuery The function to call to fetch the patient list.
+ * @returns The patient data if found, or undefined.
+ */
+async function getPatientById(
+    piz: string,
+    fetchPatientListWithQuery: (queryParams: string) => Promise<any>
+) {
+
+    const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
+    const queryEncoded = encodeURIComponent(queryParam)
+
+    const newPat: IPatientCore | undefined = await fetchPatientListWithQuery("?query=" + queryEncoded)
+        .then(
+            (response) => {
+                if (response.data && response.data.length > 0) {
+                    return response.data[0];
+                }
+            }
+        )
+
+    return newPat;
 }

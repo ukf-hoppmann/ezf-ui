@@ -1,10 +1,9 @@
-import { Grid2 } from "@mui/material";
-import CurrentPatient from "./CurrentPatientField";
-import SearchPatientField from "./SearchPatientField";
+import { Grid2 } from "@mui/material"
+import CurrentPatient from "../DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField"
+import SearchPatientField from "../DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField"
 
 
-
-export default function OverviewHeader() {
+export default function ProcessManagerHeader() {
     const sxParams = {
         px: 2
     }
@@ -30,4 +29,3 @@ export default function OverviewHeader() {
         </Grid2>
     )
 }
-

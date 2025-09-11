@@ -105,7 +105,7 @@ export function getRouteList() {
 export const routeInformations = {
   // overview: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
   overview: {name: "Overview", path: "Overview", class: OverviewMainView, isNavLink: true},
-  singlePatient: {name: "Patient Detail", path: "PatientDetail", class: DetailViewRootLayout, isNavLink: true},
+  singlePatient: {name: "Details", path: "Details", class: DetailViewRootLayout, isNavLink: true},
   processBuilder: {name: "Builder", path: "ProcessBuilder", class: FormularBuilderMainView, isNavLink: true},
 
 
