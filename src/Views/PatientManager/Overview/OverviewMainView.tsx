@@ -3,6 +3,7 @@ import SideBar, { ElementToRender } from "../../Basics/BasicElements/SideBar";
 import { Groups } from "@mui/icons-material";
 import PatientOverviewMainView from "./PatientOverview/PatientOverviewMainView";
 import React, { useState } from "react";
+import HeaderElement from "../../Basics/BasicElements/HeaderElement";
 
 
 
@@ -16,7 +17,8 @@ const sidebarElements: () => ElementToRender[] = () => {
 
 export default function OverviewMainView() {
 
-    const [currentView, setCurrentView] = useState<React.ReactNode>()
+    const [currentBodyView, setCurrentBodyView] = useState<React.ReactNode>()
+    const [headerView, setHeaderView] = useState<React.ReactNode>(null)
 
 
 
@@ -26,18 +28,24 @@ export default function OverviewMainView() {
             justifyContent='center'
             aria-label="General Overview Main View Stack"
         >
+
+
+            <HeaderElement 
+                view={headerView}
+            />
+            
+            
             <Grid2
                 container
                 spacing={1}
             >
-
                 <Grid2
                     size={2}
                     children={
                         <SideBar 
                             elementsToRender={sidebarElements()}
-                            setCurrentView={setCurrentView}
-                            currentView={currentView}
+                            setCurrentView={setCurrentBodyView}
+                            currentView={currentBodyView}
                         />
                     }
                 />
@@ -49,7 +57,7 @@ export default function OverviewMainView() {
                 <Grid2 
                     size='grow'
                     children={
-                         currentView
+                         currentBodyView
                     }
                 />
 

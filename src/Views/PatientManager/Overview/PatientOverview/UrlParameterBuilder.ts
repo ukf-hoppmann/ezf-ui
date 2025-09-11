@@ -39,9 +39,9 @@ export function createUrlWithSearchParameters(tablename: string, params: IGetRow
   let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
   let UrlParameterQuery = urlParameterQuery.concat(urlencoding)
 
-  console.log("URL >>>>>>>>>>>");
-  console.log(UrlParameterQueryNotEncoded);
-  console.log("<<<<<<<<<<<<<<<<");
+  // console.log("URL >>>>>>>>>>>");
+  // console.log(UrlParameterQueryNotEncoded);
+  // console.log("<<<<<<<<<<<<<<<<");
 
   return UrlParameterQuery
 }

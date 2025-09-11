@@ -61,10 +61,10 @@ export default function PatientTable(props: IPatientTableProps) {
   const appDispatch = useAppDispatch();
   const { mode } = useColorScheme();
 
-  useEffect(() => {
-    console.log(lazyPatientList);
+  // useEffect(() => {
+  //   console.log(lazyPatientList);
 
-  }, [lazyPatientList])
+  // }, [lazyPatientList])
 
 
   const onGridReady = useCallback((params: GridReadyEvent) => {
@@ -74,11 +74,11 @@ export default function PatientTable(props: IPatientTableProps) {
         let urlWithParams = createUrlWithSearchParameters("patients", params, false);    // enrich function with table name <patients> !!(added from GKO)
         let urlWithFilterParamsOnly = createUrlWithSearchParameters("patients", params, true)
 
-        console.log("urlWithParas");
-        console.log(urlWithParams);
+        // console.log("urlWithParas");
+        // console.log(urlWithParams);
 
-        console.log("urlWithParasWithoutRowInfo");
-        console.log(urlWithFilterParamsOnly);
+        // console.log("urlWithParasWithoutRowInfo");
+        // console.log(urlWithFilterParamsOnly);
 
 
         let totalNumberOfPatients: number | undefined = undefined
@@ -89,8 +89,8 @@ export default function PatientTable(props: IPatientTableProps) {
         // that number in state(?)
         fetchPatientCountWithQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
           totalNumberOfPatients = response
-          console.log("Total number of (filtered) patients")
-          console.log(totalNumberOfPatients)
+          // console.log("Total number of (filtered) patients")
+          // console.log(totalNumberOfPatients)
 
 
           fetchPatientListWithQuery(urlWithParams).unwrap().then((response) => {
@@ -98,14 +98,14 @@ export default function PatientTable(props: IPatientTableProps) {
 
               let lastRow = totalNumberOfPatients;
 
-              console.log("lastRow");
-              console.log(lastRow);
+              // console.log("lastRow");
+              // console.log(lastRow);
 
-              console.log("response.length");
-              console.log(response.length);
+              // console.log("response.length");
+              // console.log(response.length);
 
-              console.log("params.endRow");
-              console.log(params.endRow);
+              // console.log("params.endRow");
+              // console.log(params.endRow);
 
               params.successCallback(response, lastRow);
 
