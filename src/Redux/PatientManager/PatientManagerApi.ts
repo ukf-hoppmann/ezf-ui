@@ -7,6 +7,36 @@ import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 
 
 
+/**
+ * patientManagerApi is an enhanced RTK Query API slice for managing patient and process data.
+ * 
+ * @remarks
+ * This API provides endpoints for fetching and mutating patient lists, process lists, individual processes, and forms.
+ * It supports both template-based and patient-based process management, as well as posting new or updated patient and process form data.
+ * 
+ * @tagTypes
+ * - CleanCache
+ * - PatientList
+ * - ProcessList
+ * - Process
+ * - Form
+ * 
+ * @endpoints
+ * - getPatientList: Fetches the complete list of patients.
+ * - getPatientListWithParameters: Fetches a filtered list of patients based on URL parameters.
+ * - getPatientCountWithParameters: Fetches the count of patients matching given parameters.
+ * - getTemplateProcessList: Fetches the list of template processes.
+ * - getProcessListByPatientId: Fetches the list of processes for a specific patient.
+ * - getProcessById: Fetches a specific process by ID, supporting both template and patient processes.
+ * - getFormById: Fetches a specific form by ID, supporting both template and patient forms.
+ * - postProcessFormValues: Persists process form values, either creating a new entry or updating an existing one.
+ * - postPatientData: Persists patient data, either creating a new patient or updating an existing one.
+ * 
+ * @example
+ * // Usage in a React component
+ * const { data: patients } = useGetPatientListQuery();
+ * const [postPatient] = usePostPatientDataMutation();
+ */
 export const patientManagerApi = baseMolgenApi
     .enhanceEndpoints({
         addTagTypes: [
@@ -113,8 +143,8 @@ export const patientManagerApi = baseMolgenApi
         }),
 
         
-
-
+        /////////////////////////
+        //// Persist patient data
         postPatientData: builder.mutation<IError, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
@@ -134,10 +164,26 @@ export const patientManagerApi = baseMolgenApi
             },
         }),
 
+
+        //// POST: Persist process template
+        postProcessTemplate: builder.mutation<IError, {processTemplate: IProcess}>({
+            query: (args) => ({
+                url: ApiUrls.persistProcessTemplate,
+                method: 'POST',
+                body: {template: args.processTemplate}
+            }),
+        }),
+
+
+
         
     }),
+
     overrideExisting: false
+    
 })
+
+
 
 export const { 
     //// patient manager
@@ -165,5 +211,6 @@ export const {
     // persisting data
     usePostProcessFormValuesMutation,
     usePostPatientDataMutation,
+    usePostProcessTemplateMutation,
 
 } = patientManagerApi;

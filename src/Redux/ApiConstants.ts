@@ -54,6 +54,7 @@ export const ApiUrls = {
 
     
     // save data
+    persistProcessTemplate: "persistProcessTemplate",
     persistProcessForm: "persistProcessForm",
     persistPatient: "persistPatient",
 }

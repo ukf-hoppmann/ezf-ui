@@ -1,5 +1,6 @@
 import { Button } from "@mui/material";
 import { IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { usePostProcessTemplateMutation } from "../../Redux/PatientManager/PatientManagerApi";
 
 
 
@@ -8,12 +9,17 @@ interface ISaveTemplateButtonProps {
 }
 export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
 
+    const [postProcessTemplate] = usePostProcessTemplateMutation()
 
     const handleSave = () => {
-        console.log(templateData);
-        console.log(templateData.forms);
-        
-        
+        // console.log(templateData);
+        // console.log(templateData.forms);
+        postProcessTemplate({processTemplate: templateData}).then( (response) => {
+            console.log(response.data);
+            console.log(response.error);
+            
+            
+        })
     }
 
     return (
@@ -21,8 +27,7 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
             variant="outlined"
             onClick={handleSave}
             fullWidth
-        >
-            Save Process Template
-        </Button>
+            children={"Save Process Template"}
+        />
     );
 }
