@@ -17,6 +17,7 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
         postProcessTemplate({processTemplate: templateData}).then( (response) => {
             console.log(response.data);
             console.log(response.error);
+            console.log("No real implementation for persisting the template");
             
             
         })
