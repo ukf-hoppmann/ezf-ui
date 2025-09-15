@@ -96,8 +96,6 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
 
 
 
-
-
 export interface ProcessTemplateChooserProps {
   templateList: IProcess[] | undefined
   setAnchorEl: (event: HTMLButtonElement | null) => void;

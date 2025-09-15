@@ -123,14 +123,17 @@ export const patientManagerApi = baseMolgenApi
 
 
         //// get patientList by process
-        getPatientListByProcess: builder.query<IPatientCore, {query: string}>({
-
-            query: (args) => ({
-                url: ApiUrls.getPatientListByProcess + args.query
+        getPatientListByProcess: builder.query<IPatientCore, string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientListByProcess + query
             })
-
         }),
 
+        getPatientListByProcessRowCount: builder.query<number, string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientListByProcessRowCount + query
+            })
+        }),
 
 
 
@@ -224,6 +227,7 @@ export const {
 
     // process overview
     useLazyGetPatientListByProcessQuery,
+    useLazyGetPatientListByProcessRowCountQuery,
 
     // // patient based
     useGetProcessListByPatientIdQuery,

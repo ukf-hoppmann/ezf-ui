@@ -71,6 +71,8 @@ export default function BaseTable(props: IBaseTable) {
         // new entries to fetch
         // TODO: only get new number of entries, when filter (or table?) is changed and save
         // that number in state(?)
+        // console.log("HI THERE", urlWithFilterParamsOnly);
+        
         fetchRowCountQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
           totalNumberOfPatients = response
           // console.log("Total number of (filtered) patients")
@@ -81,6 +83,9 @@ export default function BaseTable(props: IBaseTable) {
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
 
               let lastRow = totalNumberOfPatients;
+
+              console.log(response);
+              
 
               // console.log("lastRow");
               // console.log(lastRow);

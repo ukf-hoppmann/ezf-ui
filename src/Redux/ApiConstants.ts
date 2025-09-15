@@ -42,7 +42,8 @@ export const ApiUrls = {
 
 
     // patientList by process
-    getPatientListByProcess: '/_getViewByProcessIdTest',
+    getPatientListByProcess: '/_getViewByProcessId',
+    getPatientListByProcessRowCount: '_getViewByProcessIdRowCount',
 
 
     // without patientId

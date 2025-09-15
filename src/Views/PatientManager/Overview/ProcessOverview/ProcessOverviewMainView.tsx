@@ -1,7 +1,7 @@
 import { Edit } from "@mui/icons-material";
 import { Button } from "@mui/material";
 import { useEffect } from "react";
-import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { useLazyGetPatientListByProcessRowCountQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 import ProcessOverviewHeader from "./ProcessOverviewHeader";
@@ -12,7 +12,7 @@ import ProcessOverviewHeader from "./ProcessOverviewHeader";
 export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInjections) {
 
 
-    const [fetchRowCountQuery] = useLazyGetPatientCountWithParametersQuery()
+    const [fetchRowCountQuery] = useLazyGetPatientListByProcessRowCountQuery()
     const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
 
     // const []
