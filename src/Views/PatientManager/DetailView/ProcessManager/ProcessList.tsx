@@ -18,10 +18,10 @@ import {
   Paper,
   Stack
 } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
-import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import ProcessTemplateLoader from '../../../Basics/FunctionalElements/TemplateLoader';
@@ -80,18 +80,6 @@ export default function ProcessList() {
   }, [fetchedProcessListData])
 
 
-
-
-  //////////////////////////////
-  //// Popover hooks & functions
-  const [ fetchTemplateList, { data: templateList } ] = useLazyGetTemplateProcessListQuery();
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-  const handleNewProcessClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    setAnchorEl(event.currentTarget)
-    fetchTemplateList()
-  }
-
-
   return (
     <Stack spacing={2}>
 
@@ -101,22 +89,6 @@ export default function ProcessList() {
         startIcon={<AddCircle />}
         buttonName={'New Process'}
       />
-
-
-      {/* <Button 
-        variant='contained'
-        onClick={handleNewProcessClick}
-        startIcon={<AddCircle />}
-        children={'New Process'}
-      />
-      <ProcessTemplateChooserPopover
-        templateList={templateList}
-        setAnchorEl={setAnchorEl}
-        anchorEl={anchorEl}
-        onProcessSelection={fetchAndSetProcess}
-      /> */}
-
-
 
       {processList.map((element: IProcess) => 
         <ListElement
