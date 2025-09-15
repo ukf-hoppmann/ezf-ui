@@ -29,7 +29,7 @@ export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInject
             colDefs={getColDefs()}
             fetchRowCountQuery={fetchRowCountQuery}
             fetchRowsWithParamsQuery={fetchRowsWithParamsQuery}
-            searchPrefix=""
+            searchPrefix="pid=579a4f19-f100-4ebf-8ef4-12e14096f70c"
         />
     )
 
@@ -45,7 +45,7 @@ const getColDefs = () => {
         {
         headerName: '',
         field: '',
-        cellRenderer: (row: any) => <Button children={<Edit />} />,
+        cellRenderer: () => <Button children={<Edit />} />,
         resizable: false,
         minWidth: 65,
         maxWidth: 65,
@@ -76,59 +76,3 @@ const getColDefs = () => {
         },
     ]
 }
-
-
-
-
-
-// const onGridReady = useCallback((params: GridReadyEvent) => {
-//     const dataSource: IDatasource = {
-//       rowCount: undefined,
-//       getRows: (params) => {
-
-//         let urlWithParams = createUrlWithSearchParameters("patients", params, false);    // enrich function with table name <patients> !!(added from GKO)
-//         let urlWithFilterParamsOnly = createUrlWithSearchParameters("patients", params, true)
-
-//         console.log("urlWithParas");
-//         console.log(urlWithParams);
-
-//         console.log("urlWithParasWithoutRowInfo");
-//         console.log(urlWithFilterParamsOnly);
-
-
-//         let totalNumberOfPatients: number | undefined = undefined
-
-//         // we need the total number of (filtered) entries so the table knows when there are no more 
-//         // new entries to fetch
-//         // TODO: only get new number of entries, when filter (or table?) is changed and save
-//         // that number in state(?)
-//         fetchRowCountQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
-//           totalNumberOfPatients = response
-//           console.log("Total number of (filtered) patients")
-//           console.log(totalNumberOfPatients)
-
-
-//           fetchRowsWithParamsQuery(urlWithParams).unwrap().then((response) => {
-//             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
-
-//               let lastRow = totalNumberOfPatients;
-
-//               console.log("lastRow");
-//               console.log(lastRow);
-
-//               console.log("response.length");
-//               console.log(response.length);
-
-//               console.log("params.endRow");
-//               console.log(params.endRow);
-
-//               params.successCallback(response, lastRow);
-
-//             }
-//           });
-//         });
-
-//       },
-//     };
-//     params.api.setGridOption("datasource", dataSource);
-//   }, []);
