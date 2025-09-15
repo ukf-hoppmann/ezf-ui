@@ -80,8 +80,8 @@ export default function BaseTable(props: IBaseTable) {
 
               params.successCallback(response, lastRow);
 
-          }
-        });
+            }
+          });
         });
 
       },
