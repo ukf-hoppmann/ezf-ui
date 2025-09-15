@@ -19,8 +19,7 @@ interface ColDef {
     filterParams?: { 
         buttons: string[] 
     },
-
-    onRowClicked?: (...args: any[]) => void
+    // onRowClicked?: (...args: any[]) => void
 
 }
 
@@ -29,11 +28,13 @@ interface IBaseTable {
     colDefs: ColDef[]
     fetchRowCountQuery: TypedLazyQueryTrigger<number, any, any>
     fetchRowsWithParamsQuery: TypedLazyQueryTrigger<any[], any, any>
+    onRowClicked?: (...args: any[]) => void
+    onRowDoubleClicked?: (...args: any[]) => void
 }
 
 
 export default function BaseTable(props: IBaseTable) {
-    const {colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery} = props
+    const {colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked} = props
     const { mode } = useColorScheme();
 
 
@@ -118,12 +119,18 @@ export default function BaseTable(props: IBaseTable) {
             columnDefs={colDefs}
             theme={getAgGridTheme(mode)}
             onGridReady={onGridReady}
+            onRowClicked={(value) => {
+              if (onRowClicked){
+                onRowClicked(value.data)
+              }
+              
+            }}
 
-            // onRowClicked={(value) => {
-            //   setNextPatient(value.data);
-            //   props.setView(null)
-            // }}
-    
+            onRowDoubleClicked={() => {
+              if (onRowDoubleClicked){
+                onRowDoubleClicked()
+              }
+            }}
           />
         </Box>
       );

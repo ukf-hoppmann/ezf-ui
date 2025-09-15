@@ -1,3 +1,15 @@
+import { Edit } from "@mui/icons-material";
+import { IconButton } from "@mui/material";
+import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
+import postLog from "../../../../General/Logging/logger";
+import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
+import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch } from "../../../../Redux/ReduxStore";
+import BaseTable from "../../../Basics/BasicElements/BaseTable";
+import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import { useNavigate } from "react-router";
+import { routeInformations } from "../../../Basics/Navigation/Routes";
 
 
 
@@ -7,5 +19,133 @@
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 interface IPatientTableProps {
-  setView: (view: React.ReactNode) => void
+  setRightSideView: (view: React.ReactNode) => void
+}
+
+
+
+
+
+export default function PatientTable({setRightSideView}: IPatientTableProps) {
+  const [fetchRowCountQuery] = useLazyGetPatientCountWithParametersQuery()
+  const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+
+
+
+  const setNextPatient = (nextPat: IPatientCore | undefined) => {
+    postLog({
+      logLevel: "debug",
+      screen: true,
+      logInfo: {
+        aria_label: "patient_table",
+        message: "Changing patient.",
+      }
+
+    })
+    nextPat ? dispatch(setCurPatient(nextPat)) : '';
+  }
+
+
+  const onRowClicked = (newPatient: IPatientCore) => {
+    setNextPatient(newPatient)
+    setRightSideView(null)
+  }
+
+
+  const onRowDoubleClicked = () => {
+     navigate('/' + routeInformations.singlePatient.path);
+  }
+
+
+
+
+
+
+  return (
+    <BaseTable
+      colDefs={getColDefs({
+        setNextPatient,
+        setRightSideView
+      })}
+      fetchRowCountQuery={fetchRowCountQuery}
+      fetchRowsWithParamsQuery={fetchRowsWithParamsQuery}
+      onRowClicked={onRowClicked}
+      onRowDoubleClicked={onRowDoubleClicked}
+    />
+  )
+
+}
+
+
+
+
+
+interface GetColDefsProps {
+  setRightSideView: (view: React.ReactNode) => void
+  setNextPatient: (nextPat: IPatientCore | undefined) => void
+}
+const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
+    return [
+        {
+          headerName: '',
+          field: '',
+          cellRenderer: (row: any) => <EditButton setRightSideView={setRightSideView} row={row} setNextPatient={setNextPatient} />,
+          resizable: false,
+          minWidth: 65,
+          maxWidth: 65,
+        },
+        {
+          headerName: 'PIZ', field: 'primary_hospital_id',
+          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        },
+        {
+          headerName: 'First Name', field: 'first_name',
+          filter: true, filterParams: { buttons: ['apply', 'reset' ] }
+        },
+        {
+          headerName: 'Last Name', field: 'last_name',
+          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        },
+        {
+          headerName: 'Date of Birth', field: 'birth_date',
+          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        },
+        {
+          headerName: 'Sex', field: 'sex',
+          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        },
+        {
+          headerName: 'Random', field: 'sex',
+          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        },
+    ]
+}
+
+
+
+
+
+interface IEditButtonProps {
+  setRightSideView: ((view: React.ReactNode) => void)
+  row: any
+  setNextPatient: (nextPat: IPatientCore | undefined) => void
+}
+const EditButton = (props: IEditButtonProps) => {
+
+
+  const editButtonAction = () => {
+    props.setNextPatient(props.row.data);
+    props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} />)
+  }
+
+  return (
+    <IconButton
+      aria-label='edit button'
+      onClick={editButtonAction}
+      children={<Edit />}
+    />
+  )
+
 }

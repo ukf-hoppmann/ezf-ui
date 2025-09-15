@@ -25,7 +25,7 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
             
             {rightSideView
             ? <LeftSideTable sideElement={rightSideView} setRightSideView={setRightSideView}/>
-            : <PatientTable setView={setRightSideView}/>
+            : <PatientTable setRightSideView={setRightSideView}/>
             }
         </Stack>
     )
@@ -42,7 +42,7 @@ function LeftSideTable(props: ILeftSideTableProps) {
     return (
         <Grid2 aria-label="Patient Overview Grid Container" container spacing={2}>
             <Grid2 size={6}>
-                <PatientTable setView={props.setRightSideView}/>
+                <PatientTable setRightSideView={props.setRightSideView}/>
             </Grid2>
             <Grid2>
                 <Divider orientation="vertical"/>

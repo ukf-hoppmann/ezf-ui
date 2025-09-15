@@ -50,7 +50,7 @@ interface IPatientTableProps {
   setView: (view: React.ReactNode) => void
 }
 
-export default function PatientTable(props: IPatientTableProps) {
+export default function PatientTableOrig(props: IPatientTableProps) {
 
   // const { data: patientList } = useGetPatientListQuery();
   const [fetchPatientListWithQuery] = useLazyGetPatientListWithParametersQuery()

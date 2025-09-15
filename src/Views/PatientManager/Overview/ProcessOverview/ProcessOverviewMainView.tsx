@@ -2,7 +2,7 @@ import { Edit } from "@mui/icons-material";
 import { Button } from "@mui/material";
 import { useEffect } from "react";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
-import BaseTable from "../../../Basics/BasicElements/Table";
+import BaseTable from "../../../Basics/BasicElements/BaseTable";
 import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import ProcessOverviewHeader from "./ProcessOverviewHeader";
 
