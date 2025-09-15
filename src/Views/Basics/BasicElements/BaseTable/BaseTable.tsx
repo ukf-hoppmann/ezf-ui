@@ -1,10 +1,10 @@
 import { Box, useColorScheme } from "@mui/material";
 import { AgGridReact } from "ag-grid-react";
-import { getAgGridTheme } from "../../../Redux/Styling/Theme";
+import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { useCallback } from "react";
 import { GridReadyEvent, IDatasource } from "ag-grid-community";
-import { createUrlWithSearchParameters } from "../../PatientManager/Overview/PatientOverview/UrlParameterBuilder";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
+import createUrlWithSearchParameters from "./UrlSearchParameterBuilder";
 
 
 
@@ -19,8 +19,6 @@ interface ColDef {
     filterParams?: { 
         buttons: string[] 
     },
-    // onRowClicked?: (...args: any[]) => void
-
 }
 
 
@@ -28,13 +26,14 @@ interface IBaseTable {
     colDefs: ColDef[]
     fetchRowCountQuery: TypedLazyQueryTrigger<number, any, any>
     fetchRowsWithParamsQuery: TypedLazyQueryTrigger<any[], any, any>
-    onRowClicked?: (...args: any[]) => void
+    searchPrefix: string
+    onRowClicked?: (row: any) => void
     onRowDoubleClicked?: (...args: any[]) => void
 }
 
 
 export default function BaseTable(props: IBaseTable) {
-    const {colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked} = props
+    const {colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix} = props
     const { mode } = useColorScheme();
 
 
@@ -42,14 +41,28 @@ export default function BaseTable(props: IBaseTable) {
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
-        let urlWithParams = createUrlWithSearchParameters("patients", params, false);    // enrich function with table name <patients> !!(added from GKO)
-        let urlWithFilterParamsOnly = createUrlWithSearchParameters("patients", params, true)
+        let urlWithParams = createUrlWithSearchParameters({
+          searchPrefix: searchPrefix,
+          filterOnly: false,
+          rowParams: params
+        })
 
-        console.log("urlWithParas");
-        console.log(urlWithParams);
+        let urlWithFilterParamsOnly = createUrlWithSearchParameters({
+          searchPrefix,
+          filterOnly: true,
+          rowParams: params
+        })
 
-        console.log("urlWithParasWithoutRowInfo");
-        console.log(urlWithFilterParamsOnly);
+
+
+        // let urlWithParams = createUrlWithSearchParameters("patients", params, false);    // enrich function with table name <patients> !!(added from GKO)
+        // let urlWithFilterParamsOnly = createUrlWithSearchParameters("patients", params, true)
+
+        // console.log("urlWithParams");
+        // console.log(urlWithParams);
+
+        // console.log("urlWithParamsWithoutRowInfo");
+        // console.log(urlWithFilterParamsOnly);
 
 
         let totalNumberOfPatients: number | undefined = undefined
@@ -60,8 +73,8 @@ export default function BaseTable(props: IBaseTable) {
         // that number in state(?)
         fetchRowCountQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
           totalNumberOfPatients = response
-          console.log("Total number of (filtered) patients")
-          console.log(totalNumberOfPatients)
+          // console.log("Total number of (filtered) patients")
+          // console.log(totalNumberOfPatients)
 
 
           fetchRowsWithParamsQuery(urlWithParams).unwrap().then((response) => {
@@ -69,14 +82,14 @@ export default function BaseTable(props: IBaseTable) {
 
               let lastRow = totalNumberOfPatients;
 
-              console.log("lastRow");
-              console.log(lastRow);
+              // console.log("lastRow");
+              // console.log(lastRow);
 
-              console.log("response.length");
-              console.log(response.length);
+              // console.log("response.length");
+              // console.log(response.length);
 
-              console.log("params.endRow");
-              console.log(params.endRow);
+              // console.log("params.endRow");
+              // console.log(params.endRow);
 
               params.successCallback(response, lastRow);
 
@@ -121,6 +134,8 @@ export default function BaseTable(props: IBaseTable) {
             onGridReady={onGridReady}
             onRowClicked={(value) => {
               if (onRowClicked){
+                console.log(value.data);
+                
                 onRowClicked(value.data)
               }
               

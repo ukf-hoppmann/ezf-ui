@@ -120,7 +120,7 @@ export default function ProcessBuilderMainView() {
     const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
 
-        console.log("Drag End Event:", event);
+        // console.log(""Drag End Event:, event);
         
 
         if (!curForm || !over ) {

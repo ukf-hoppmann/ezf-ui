@@ -32,8 +32,8 @@
  */
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material"
 import React, { ReactNode, useEffect } from "react"
-import postLog from "../../../General/Logging/logger"
-import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps"
+import postLog from "../../../../General/Logging/logger"
+import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps"
 
 
 export interface ElementToRender {

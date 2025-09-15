@@ -120,6 +120,22 @@ export const patientManagerApi = baseMolgenApi
 
 
 
+
+
+        //// get patientList by process
+        getPatientListByProcess: builder.query<IPatientCore, {query: string}>({
+
+            query: (args) => ({
+                url: ApiUrls.getPatientListByProcess + args.query
+            })
+
+        }),
+
+
+
+
+
+        //// Persist form values
         postProcessFormValues: builder.mutation<IError, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistProcessForm + "/",
@@ -141,6 +157,9 @@ export const patientManagerApi = baseMolgenApi
                 }
             },
         }),
+
+
+
 
         
         /////////////////////////
@@ -202,6 +221,9 @@ export const {
     // useGetTemplateProcessQuery,
     useLazyGetProcessByIdQuery,
     useLazyGetFormByIdQuery,
+
+    // process overview
+    useLazyGetPatientListByProcessQuery,
 
     // // patient based
     useGetProcessListByPatientIdQuery,

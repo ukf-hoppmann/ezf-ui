@@ -1,28 +1,27 @@
-import {
-  IGetRowsParams,
-  FilterModel,
-  SortModelItem
-} from 'ag-grid-community';
+import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 
-export function createUrlWithSearchParameters(tablename: string, params: IGetRowsParams, filterOnly: boolean): string {
 
-  // let a = new URLSearchParams({"bananero": "loco", "startrow": "1", "endrow": "2"}).toString()
-  // console.log("URLLRLRL")
-  // console.log(a)
 
-  // console.log("json_url");
-  // console.log(JSON.stringify(json));
-  // console.log(encodeURI(JSON.stringify(json)));
+interface UrlSearchParameterBuilderProps{
+  rowParams: IGetRowsParams
+  filterOnly: boolean
+  searchPrefix: string 
+}
 
-  let filterModel = params.filterModel
-  let sortModel = filterOnly ? [] : params.sortModel
-  let startRow = params.startRow
-  let endRow = params.endRow
+
+export default function createUrlWithSearchParameters(params: UrlSearchParameterBuilderProps) {
+
+  const {rowParams, filterOnly, searchPrefix} = params
+
+  let filterModel = rowParams.filterModel
+  let sortModel = filterOnly ? [] : rowParams.sortModel
+  let startRow = rowParams.startRow
+  let endRow = rowParams.endRow
 
   // build base url string
   let urlParameterQuery: string = "?query="
   let urlParameters: string[] = []
-  urlParameters.push("table=".concat(tablename)) // table name is mandatory !!(added from GKO)
+  urlParameters.push(searchPrefix)
 
   // add all required parameters to urlParameters array
   addSortParameters(urlParameters, sortModel)
@@ -30,21 +29,28 @@ export function createUrlWithSearchParameters(tablename: string, params: IGetRow
   !filterOnly && addRowParameters(urlParameters, startRow, endRow)
 
   // encode url string
-  // TODO: remove not encoded url
-  console.log(urlParameters.join("&"));
-  
   let urlencoding = encodeURIComponent(urlParameters.join("&"));  // important for running correctly !!(added from GKO)
-  let urlNoEncoding = urlParameters.join("&")
-
-  let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
   let UrlParameterQuery = urlParameterQuery.concat(urlencoding)
-
+  
+  // console.log(urlParameters.join("&"));
+  let urlNoEncoding = urlParameters.join("&")
+  let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
   // console.log("URL >>>>>>>>>>>");
-  // console.log(UrlParameterQueryNotEncoded);
+  console.log(UrlParameterQueryNotEncoded);
   // console.log("<<<<<<<<<<<<<<<<");
 
   return UrlParameterQuery
+    
+
+
+
 }
+
+
+
+
+
+
 
 function addSortParameters(urlParameters: string[], sortModel: SortModelItem[]): void {
     // sortModel -> url parameters
@@ -61,6 +67,10 @@ function addSortParameters(urlParameters: string[], sortModel: SortModelItem[]):
     }
   }
 
+
+
+
+
 function addFilterParameters(urlParameters: string[], filterModel: any): void {
   
   // filterModel -> urlParameters
@@ -70,7 +80,6 @@ function addFilterParameters(urlParameters: string[], filterModel: any): void {
   var filterCols: string[] = []
 
   for (columnName in columnFilters) {
-    
     filterCols.push(columnName)
     filterParameters.push(filterObjectToSearchParameter(columnName, columnFilters[columnName]))    
   }
@@ -82,6 +91,8 @@ function addFilterParameters(urlParameters: string[], filterModel: any): void {
 
   urlParameters.push(...filterParameters)
 }
+
+
 
 function filterObjectToSearchParameter(columnName: string, columnFilter: any): string {
   // compose a string from the column's filter(s) 
@@ -106,6 +117,9 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
   }
 }
 
+
+
+
 function addRowParameters(urlParameters: string[], startRow: number, endRow: number): void {
 
   startRow = startRow == 0 ? startRow : startRow + 1
@@ -114,4 +128,3 @@ function addRowParameters(urlParameters: string[], startRow: number, endRow: num
 
   urlParameters.push(rowInfo)
 }
-

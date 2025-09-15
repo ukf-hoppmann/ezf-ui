@@ -12,7 +12,7 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
     const [postProcessTemplate] = usePostProcessTemplateMutation()
 
     const handleSave = () => {
-        // console.log(templateData);
+        console.log(templateData);
         // console.log(templateData.forms);
         postProcessTemplate({processTemplate: templateData}).then( (response) => {
             console.log(response.data);

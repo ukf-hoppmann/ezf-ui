@@ -8,7 +8,7 @@
  */
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { ElementToRender } from "../../../Basics/BasicElements/SideBar";
-import SidebarRootLayout from "../../../Basics/BasicElements/SidebarRootLayout";
+import SidebarRootLayout from "../../../Basics/BasicElements/SidebarLayout/SidebarRootLayout";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
 
 

@@ -1,7 +1,7 @@
 import { Divider, Grid2, Stack } from "@mui/material";
 import React, { useState } from "react";
-import HeaderElement from "../../Basics/BasicElements/HeaderElement";
-import SideBar, { ElementToRender } from "../../Basics/BasicElements/SideBar";
+import HeaderElement from "./HeaderElement";
+import SideBar, { ElementToRender } from "./SideBar";
 
 
 

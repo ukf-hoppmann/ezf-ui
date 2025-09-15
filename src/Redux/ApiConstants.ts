@@ -40,6 +40,11 @@ export const ApiUrls = {
     ////////////////////
     //// process manager
 
+
+    // patientList by process
+    getPatientListByProcess: '/_getViewByProcessIdTest',
+
+
     // without patientId
     getTemplateProcessList: "getTemplateProcessList",
     getTemplateProcess: "getTemplateProcess",

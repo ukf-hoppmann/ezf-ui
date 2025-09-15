@@ -6,7 +6,7 @@ import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import BaseTable from "../../../Basics/BasicElements/BaseTable";
+import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 import { useNavigate } from "react-router";
 import { routeInformations } from "../../../Basics/Navigation/Routes";
@@ -71,6 +71,7 @@ export default function PatientTable({setRightSideView}: IPatientTableProps) {
       })}
       fetchRowCountQuery={fetchRowCountQuery}
       fetchRowsWithParamsQuery={fetchRowsWithParamsQuery}
+      searchPrefix="table=patients"
       onRowClicked={onRowClicked}
       onRowDoubleClicked={onRowDoubleClicked}
     />
