@@ -6,7 +6,7 @@ import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 const PatientTable = React.lazy(() => import('./PatientTable'))
 
 
-export default function PatientOverviewMainView ({setHeaderView}: ISidebarInjections) {
+export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarInjections) {
 
     const [rightSideView, setRightSideView] = useState<ReactNode | null>(null)
 
