@@ -1,16 +1,22 @@
-import { Button } from "@mui/material";
-import { useState } from "react";
+import { Button, Popover, Stack } from "@mui/material";
+import React, { useEffect, useState } from "react";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery } from "../../../Redux/PatientManager/PatientManagerApi";
-import ProcessTemplateChooserPopover from "../../PatientManager/DetailView/ProcessManager/ProcessTemplateChooser";
 
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void
-    fullTemplate: boolean
+    fullTemplate?: boolean
+    startIcon?: React.ReactNode
+    buttonName: string
 }
 
-export default function ProcessTemplateLoader(props: ITemplateLoaderProps) {
-    const {setProcessTemplate, fullTemplate} = props
+export default function ProcessTemplateLoader({
+        setProcessTemplate,
+        fullTemplate = false,
+        startIcon,
+        buttonName
+    }: ITemplateLoaderProps) {
+        
     const { data: templateList } = useGetTemplateProcessListQuery();
     const [ fetchProcess ] = useLazyGetProcessByIdQuery();
     const [ fetchForm ] = useLazyGetFormByIdQuery();
@@ -33,7 +39,8 @@ export default function ProcessTemplateLoader(props: ITemplateLoaderProps) {
                 onClick={(event) => {
                     setAnchorEl(event.currentTarget);
                 }}
-                children={"Load Template"}
+                startIcon={startIcon ?? startIcon}
+                children={buttonName}
             />
 
             {/* Popover for template selection */}
@@ -84,4 +91,60 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     }
 
     return fullProcess;
+}
+
+
+
+
+
+
+export interface ProcessTemplateChooserProps {
+  templateList: IProcess[] | undefined
+  setAnchorEl: (event: HTMLButtonElement | null) => void;
+  anchorEl: HTMLButtonElement | null;
+  onProcessSelection: (curProcess: IProcess) => void | Promise<void>
+}
+
+export function ProcessTemplateChooserPopover(props: ProcessTemplateChooserProps) {
+  // these hooks are needed in order to make a smooth size. Without the stack will shrink to it's default size before it will stop beein rendered
+  const [width, setWidth] = useState(props.anchorEl?.clientWidth)
+  useEffect(() => {
+    if (props.anchorEl)
+      setWidth(props.anchorEl.clientWidth)
+  }, [props.anchorEl])
+
+
+  
+
+  return (
+    <Popover
+    open={Boolean(props.anchorEl)}
+    onClose={() => props.setAnchorEl(null)}
+    anchorEl={props.anchorEl}
+    anchorOrigin={{
+        vertical: 'bottom',
+        horizontal: 'left',
+    }}
+    >
+      <Stack spacing={2} width={width}>
+      {(props.templateList ?? []).map((curProcess: IProcess) => {
+        return(
+          <Button
+            key={curProcess.process_id}
+            size='small'
+            variant='text'
+            fullWidth
+            onClick={() => {
+                props.onProcessSelection(curProcess)
+                props.setAnchorEl(null)
+            }}
+          >
+            {curProcess.process_name}
+          </Button>
+        )
+      })}
+      </Stack>
+    </Popover>
+  )
+
 }

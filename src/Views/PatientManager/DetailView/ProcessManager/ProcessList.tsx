@@ -24,7 +24,7 @@ import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery, useLazyGetTemplateProcessListQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
-import ProcessTemplateChooserPopover from './ProcessTemplateChooser';
+import ProcessTemplateLoader from '../../../Basics/FunctionalElements/TemplateLoader';
 
 
 
@@ -95,12 +95,28 @@ export default function ProcessList() {
   return (
     <Stack spacing={2}>
 
-      <Button 
+      <ProcessTemplateLoader 
+        fullTemplate={false}
+        setProcessTemplate={fetchAndSetProcess}
+        startIcon={<AddCircle />}
+        buttonName={'New Process'}
+      />
+
+
+      {/* <Button 
         variant='contained'
         onClick={handleNewProcessClick}
         startIcon={<AddCircle />}
         children={'New Process'}
       />
+      <ProcessTemplateChooserPopover
+        templateList={templateList}
+        setAnchorEl={setAnchorEl}
+        anchorEl={anchorEl}
+        onProcessSelection={fetchAndSetProcess}
+      /> */}
+
+
 
       {processList.map((element: IProcess) => 
         <ListElement
@@ -110,12 +126,6 @@ export default function ProcessList() {
         />
       )}
 
-      <ProcessTemplateChooserPopover
-        templateList={templateList}
-        setAnchorEl={setAnchorEl}
-        anchorEl={anchorEl}
-        onProcessSelection={fetchAndSetProcess}
-      />
 
     </Stack>
   );

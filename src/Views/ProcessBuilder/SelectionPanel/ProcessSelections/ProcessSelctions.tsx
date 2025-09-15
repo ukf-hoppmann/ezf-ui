@@ -2,7 +2,7 @@ import { Grid2 } from "@mui/material";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import NewProcessButton from "./NewProcessButton";
 import RenameTemplateButton from "./RenameTemplateButton";
-import TemplateLoader from "./TemplateLoader";
+import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
 
 
 interface IProcessSelectionsProps {
@@ -19,9 +19,12 @@ export default function ProcessSelections(props: IProcessSelectionsProps) {
         <>
             <Grid2
                 size={12}
-                children={<TemplateLoader
-                    setProcessTemplate={setProcessTemplate}
-                />}
+                children={
+                    <ProcessTemplateLoader
+                        setProcessTemplate={setProcessTemplate}
+                        buttonName="Load Process"
+                        fullTemplate
+                    />}
             />
 
             
