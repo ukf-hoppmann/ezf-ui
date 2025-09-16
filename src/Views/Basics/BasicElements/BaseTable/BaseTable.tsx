@@ -1,39 +1,43 @@
 import { Box, useColorScheme } from "@mui/material";
 import { AgGridReact } from "ag-grid-react";
 import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
-import { useCallback } from "react";
-import { GridReadyEvent, IDatasource } from "ag-grid-community";
+import { useCallback, useRef } from "react";
+import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
 import createUrlWithSearchParameters from "./UrlSearchParameterBuilder";
 
 
 
-interface ColDef {
+export interface ColDef {
     // mandatory parameters
     headerName: string
-    field: string
-
+    
     // Optional parameters
+    field?: string
+    valueGetter?: (...args: any[]) =>  void
     cellRenderer?: (...args: any[]) => React.ReactNode
     filter?: boolean
     filterParams?: { 
         buttons: string[] 
     },
+    minWidth?: number
+    maxWidth?: number
 }
 
 
 interface IBaseTable {
     colDefs: ColDef[]
     fetchRowCountQuery: TypedLazyQueryTrigger<number, any, any>
-    fetchRowsWithParamsQuery: TypedLazyQueryTrigger<any[], any, any>
+    fetchRowsWithParamsQuery: TypedLazyQueryTrigger<any, any, any>
     searchPrefix: string
     onRowClicked?: (row: any) => void
     onRowDoubleClicked?: (...args: any[]) => void
+    sizingStrategy?: 'fitScreen' | 'fitCell'
 }
 
 
-export default function BaseTable(props: IBaseTable) {
-    const {colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix} = props
+
+export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix, sizingStrategy}: IBaseTable) {
     const { mode } = useColorScheme();
 
 
@@ -41,6 +45,7 @@ export default function BaseTable(props: IBaseTable) {
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
+
         let urlWithParams = createUrlWithSearchParameters({
           searchPrefix: searchPrefix,
           filterOnly: false,
@@ -53,49 +58,23 @@ export default function BaseTable(props: IBaseTable) {
           rowParams: params
         })
 
-
-
-        // let urlWithParams = createUrlWithSearchParameters("patients", params, false);    // enrich function with table name <patients> !!(added from GKO)
-        // let urlWithFilterParamsOnly = createUrlWithSearchParameters("patients", params, true)
-
-        // console.log("urlWithParams");
-        // console.log(urlWithParams);
-
-        // console.log("urlWithParamsWithoutRowInfo");
-        // console.log(urlWithFilterParamsOnly);
+        // console.log("urlWithParams", urlWithParams);
+        // console.log("urlWithParamsWithoutRowInfo", urlWithFilterParamsOnly);
 
 
         let totalNumberOfPatients: number | undefined = undefined
-
-        // we need the total number of (filtered) entries so the table knows when there are no more 
-        // new entries to fetch
-        // TODO: only get new number of entries, when filter (or table?) is changed and save
-        // that number in state(?)
-        // console.log("HI THERE", urlWithFilterParamsOnly);
         
         fetchRowCountQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
           totalNumberOfPatients = response
-          // console.log("Total number of (filtered) patients")
-          // console.log(totalNumberOfPatients)
-
+          // console.log("Total number of (filtered) patients", totalNumberOfPatients)
 
           fetchRowsWithParamsQuery(urlWithParams).unwrap().then((response) => {
+            // console.log("With unwrap: ", response);
+            
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
 
+              console.log("Fetched Data", response);
               let lastRow = totalNumberOfPatients;
-
-              console.log(response);
-              
-
-              // console.log("lastRow");
-              // console.log(lastRow);
-
-              // console.log("response.length");
-              // console.log(response.length);
-
-              // console.log("params.endRow");
-              // console.log(params.endRow);
-
               params.successCallback(response, lastRow);
 
             }
@@ -103,14 +82,34 @@ export default function BaseTable(props: IBaseTable) {
         });
 
       },
+
+
+
     };
     params.api.setGridOption("datasource", dataSource);
+    ensureFitsIfGap(params.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined);
   }, []);
     
 
 
+      // Determine ag-Grid auto size strategy from props
+    const gridContainerRef = useRef<HTMLDivElement | null>(null);
+    const getAutoSizeStrategy = () => {
+      // New API via `sizingStrategy` has priority
+      if (sizingStrategy === 'fitCell') {
+        return { type: 'fitCellContents' as const, skipHeader: false };
+      }
+      if (sizingStrategy === 'fitScreen') {
+        return { type: 'fitGridWidth' as const };
+      }
+      return { type: 'fitGridWidth' as const };
+    };
+
+    // type: "fitGridWidth"
+    // type: "fitCellContents"
     return (
         <Box
+        ref={gridContainerRef}
           aria-label='patient_table'
           sx={{ height: '87vh' }}
           data-ag-theme-mode={mode}
@@ -122,9 +121,7 @@ export default function BaseTable(props: IBaseTable) {
                 enableClickSelection: true,
                 checkboxes: false,
               },
-              autoSizeStrategy: {
-                type: 'fitGridWidth'
-              }
+              // autoSizeStrategy: getAutoSizeStrategy()
             }}
 
             rowModelType='infinite'
@@ -139,8 +136,6 @@ export default function BaseTable(props: IBaseTable) {
             onGridReady={onGridReady}
             onRowClicked={(value) => {
               if (onRowClicked){
-                console.log(value.data);
-                
                 onRowClicked(value.data)
               }
               
@@ -151,6 +146,8 @@ export default function BaseTable(props: IBaseTable) {
                 onRowDoubleClicked()
               }
             }}
+            onFirstDataRendered={(e) => ensureFitsIfGap(e.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined)}
+            onGridSizeChanged={(e) => ensureFitsIfGap(e.api, sizingStrategy, e.clientWidth)}
           />
         </Box>
       );
@@ -160,4 +157,32 @@ export default function BaseTable(props: IBaseTable) {
 
 
 
-  
+    // If no explicit sizingStrategy is provided, ensure columns fill the grid
+    const ensureFitsIfGap = (
+      api: GridApi,
+      sizingStrategy?: 'fitScreen' | 'fitCell',
+      gridWidth?: number
+    ) => {
+      if (sizingStrategy) return; // nur laufen lassen, wenn Strategie bewusst weggelassen wurde
+
+
+      // require a measured width from caller
+      if (gridWidth == null) return;
+
+      // Get all columns from the GridApi (works in AG Grid v31+)
+      const cols = (typeof (api as any).getColumns === 'function')
+        ? (api as any).getColumns() || []
+        : [];
+        // Sum actual widths
+      const totalWidth = cols.reduce((sum: number, col: any) => {
+        const w = col?.getActualWidth ? col.getActualWidth() : (col?.actualWidth ?? 0);
+        return sum + (w || 0);
+      }, 0);
+
+      if (totalWidth < gridWidth) {
+      const sizeFn = (api as any).sizeColumnsToFit;
+      if (typeof sizeFn === 'function') {
+        sizeFn.call(api);
+      }
+      }
+    };

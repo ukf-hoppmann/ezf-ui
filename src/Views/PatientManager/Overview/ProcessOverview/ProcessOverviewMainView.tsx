@@ -1,10 +1,10 @@
-import { Edit } from "@mui/icons-material";
-import { Button } from "@mui/material";
-import { useEffect } from "react";
-import { useLazyGetPatientListByProcessRowCountQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
-import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
+import { useEffect, useState } from "react";
+import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 import ProcessOverviewHeader from "./ProcessOverviewHeader";
+import prepareColumnDefinitions from "./PrepareColumnDefinitions";
 
 
 
@@ -13,24 +13,39 @@ export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInject
 
 
     const [fetchRowCountQuery] = useLazyGetPatientListByProcessRowCountQuery()
-    const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
-
-    // const []
-
-
+    const [fetchRowsWithParamsQuery] = useLazyGetPatientListByProcessQuery()
+    const [template,  setTemplate] = useState<IProcess>()
 
     useEffect(() => {
-        setHeaderView(<ProcessOverviewHeader />)
+        setHeaderView(<ProcessOverviewHeader setTemplate={setTemplate} />)
     }, [setHeaderView])
 
 
+
+    // useEffect(() => {
+    //     // console.log("Changing Template", template);
+    //     if (template){
+    //         PrepareTableHeader({ template })
+    //     }
+    // }, [template])
+
+    useEffect(() => {
+        // console.log("Changing Template", template);
+        if (template){
+        }
+    }, [template])
+
+
     return(
-        <BaseTable 
-            colDefs={getColDefs()}
+        template?.process_id ?
+        <BaseTable
+            key={template.process_id}
+            colDefs={prepareColumnDefinitions({ template })}
             fetchRowCountQuery={fetchRowCountQuery}
             fetchRowsWithParamsQuery={fetchRowsWithParamsQuery}
-            searchPrefix="pid=579a4f19-f100-4ebf-8ef4-12e14096f70c"
+            searchPrefix={"pid=" + template?.process_id}
         />
+        : null
     )
 
 
@@ -38,41 +53,53 @@ export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInject
 }
 
 
-
-
 const getColDefs = () => {
     return [
-        {
-        headerName: '',
-        field: '',
-        cellRenderer: () => <Button children={<Edit />} />,
-        resizable: false,
-        minWidth: 65,
-        maxWidth: 65,
-        },
-        {
-        headerName: 'PIZ', field: 'primary_hospital_id',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-        {
-        headerName: 'First Name', field: 'first_name',
-        filter: true, filterParams: { buttons: ['apply', 'reset' ] }
-        },
-        {
-        headerName: 'Last Name', field: 'last_name',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-        {
-        headerName: 'Date of Birth', field: 'birth_date',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-        {
-        headerName: 'Sex', field: 'sex',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-        {
-        headerName: 'Random', field: 'sex',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-    ]
+      {
+        headerName: 'PIZ',
+        field: 'patient.primary_hospital_id',
+        filter: true,
+        filterParams: { buttons: ['apply', 'reset'] },
+      },
+    ] as ColDef[];
 }
+
+
+
+
+// const getColDefs = () => {
+//     return [
+//         {
+//         headerName: '',
+//         field: '',
+//         cellRenderer: () => <Button children={<Edit />} />,
+//         resizable: false,
+//         minWidth: 65,
+//         maxWidth: 65,
+//         },
+//         {
+//         headerName: 'PIZ', field: 'primary_hospital_id',
+//         filter: true, filterParams: { buttons: ['apply', 'reset'] }
+//         },
+//         {
+//         headerName: 'First Name', field: 'first_name',
+//         filter: true, filterParams: { buttons: ['apply', 'reset' ] }
+//         },
+//         {
+//         headerName: 'Last Name', field: 'last_name',
+//         filter: true, filterParams: { buttons: ['apply', 'reset'] }
+//         },
+//         {
+//         headerName: 'Date of Birth', field: 'birth_date',
+//         filter: true, filterParams: { buttons: ['apply', 'reset'] }
+//         },
+//         {
+//         headerName: 'Sex', field: 'sex',
+//         filter: true, filterParams: { buttons: ['apply', 'reset'] }
+//         },
+//         {
+//         headerName: 'Random', field: 'sex',
+//         filter: true, filterParams: { buttons: ['apply', 'reset'] }
+//         },
+//     ] as ColDef[]
+// }

@@ -6,7 +6,7 @@ import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
+import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 import { useNavigate } from "react-router";
 import { routeInformations } from "../../../Basics/Navigation/Routes";
@@ -87,6 +87,8 @@ interface GetColDefsProps {
   setRightSideView: (view: React.ReactNode) => void
   setNextPatient: (nextPat: IPatientCore | undefined) => void
 }
+
+
 const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
     return [
         {
@@ -117,11 +119,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
           headerName: 'Sex', field: 'sex',
           filter: true, filterParams: { buttons: ['apply', 'reset'] }
         },
-        {
-          headerName: 'Random', field: 'sex',
-          filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-    ]
+    ] as ColDef[]
 }
 
 

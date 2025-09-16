@@ -3,6 +3,7 @@ import { baseMolgenApi } from "../BaseApis";
 import { IPatientCore } from "../Entities/CorePatientEntities";
 import { IError } from "../Entities/ModalEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
+import { IPatientByProcess } from "../Entities/SpecialEntities/ProcessOverview";
 
 
 
@@ -123,7 +124,7 @@ export const patientManagerApi = baseMolgenApi
 
 
         //// get patientList by process
-        getPatientListByProcess: builder.query<IPatientCore, string>({
+        getPatientListByProcess: builder.query<IPatientByProcess[], string>({
             query: (query) => ({
                 url: ApiUrls.getPatientListByProcess + query
             })

@@ -15,7 +15,7 @@ interface IPatientOverViewHeaderProps {
 }
 export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
     return (
-        <Grid2 container spacing={1}>
+        <Grid2 container spacing={1} >
             <Grid2 >
                 <NewPatientButton setRightSideView={props.setRightSideView}/>
             </Grid2>

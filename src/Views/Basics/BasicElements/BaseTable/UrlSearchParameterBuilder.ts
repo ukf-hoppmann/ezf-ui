@@ -31,13 +31,13 @@ export default function createUrlWithSearchParameters(params: UrlSearchParameter
   // encode url string
   let urlencoding = encodeURIComponent(urlParameters.join("&"));  // important for running correctly !!(added from GKO)
   let UrlParameterQuery = urlParameterQuery.concat(urlencoding)
-  console.log(UrlParameterQuery);
+  // console.log(UrlParameterQuery);
   
   // console.log(urlParameters.join("&"));
-  let urlNoEncoding = urlParameters.join("&")
-  let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
+  // let urlNoEncoding = urlParameters.join("&")
+  // let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
   // console.log("URL >>>>>>>>>>>");
-  console.log(UrlParameterQueryNotEncoded);
+  // console.log(UrlParameterQueryNotEncoded);
   // console.log("<<<<<<<<<<<<<<<<");
 
   return UrlParameterQuery
