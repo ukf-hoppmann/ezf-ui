@@ -94,16 +94,6 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
 
       // Determine ag-Grid auto size strategy from props
     const gridContainerRef = useRef<HTMLDivElement | null>(null);
-    const getAutoSizeStrategy = () => {
-      // New API via `sizingStrategy` has priority
-      if (sizingStrategy === 'fitCell') {
-        return { type: 'fitCellContents' as const, skipHeader: false };
-      }
-      if (sizingStrategy === 'fitScreen') {
-        return { type: 'fitGridWidth' as const };
-      }
-      return { type: 'fitGridWidth' as const };
-    };
 
     // type: "fitGridWidth"
     // type: "fitCellContents"

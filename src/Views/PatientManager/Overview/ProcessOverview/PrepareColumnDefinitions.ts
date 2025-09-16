@@ -117,16 +117,3 @@ const getFieldValueById = (data: any, fieldId: string) => {
   }
   return null;
 };
-
-
-
-// Optionally: find by field_name or field_label instead of field_id
-const getFieldValueByLabel = (data: any, fieldLabel: string) => {
-  if (!data?.fieldsByForms) return null;
-  for (const ff of data.fieldsByForms) {
-    const hit = ff.fields?.find((f: any) => f.field_label === fieldLabel);
-    if (hit) return hit.field_value ?? null;
-  }
-  return null;
-};
-
