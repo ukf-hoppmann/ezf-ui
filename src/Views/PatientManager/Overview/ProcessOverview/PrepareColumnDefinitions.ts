@@ -1,3 +1,4 @@
+import { ValueFormatterParams } from "ag-grid-community";
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 
@@ -11,70 +12,67 @@ export default function prepareColumnDefinitions({template}: PrepareColumnDefini
 
   let colDefs = getPatientColDefs()
   
-  
-  // colDefs.push(
-  //   {
-  //     headerName: 'Enum A',
-  //     field: '',
-  //     filter: true,
-  //     filterParams: { buttons: ['apply', 'reset'] },
-  //     valueGetter: (params: { data: any }) => getFieldValueById(params.data, '382aac09-1298-49ef-b560-e5028fa1ad37'),
-  //   } as ColDef
-  // )
 
-
-  console.log("TEMPLATE", template);
+  // console.log("TEMPLATE", template);
   template.forms.flatMap((form: IForm) => {
-    console.log("FORM: ", form);
+    // console.log("FORM: ", form);
     
     form.form_fields?.map((field: IFormField) => {
-      console.log("FIELD: ", field);
+      // console.log("FIELD: ", field);
       const colDef = {
         headerName: field.field_label,
         valueGetter: (params: {data: IFormField}) => getFieldValueById(params.data, field.field_id),
-        minWidth: 100
-        
+        filterParams: { buttons: ['apply', 'reset']},
+        ... getTypeSpecificParams(field)
       } as ColDef
       colDefs.push(colDef)
     })
   })
-
-
-    // const colDefs: ColDef[] = template.forms
-    //     .flatMap((form: IForm) =>
-    //         form.form_fields?.map((field: IFormField) => {
-    //           // console.log(field);
-    //           const colDef: ColDef = {
-    //             headerName: field.field_id,
-    //             field: field.field_name
-    //           }
-    //           return colDef
-    //         } ) ?? []
-    //     );
-    
-
-
-    // console.log("ColDefs", colDefs);
-        
-
-    // const colDefs: ColDef[] = template.forms.map((form: IForm) => {
-    //     const colDefs: ColDef[]  =
-    //     form.form_fields?.map((field: IFormField) => {
-    //         // console.log(field.field_label);
-    //         return{
-    //             headerName: field.field_label,
-    //             field: field.field_name
-    //         } as ColDef
-    //     })
-    // })
-
-
-    
-
+  console.log(colDefs);
+  
     return colDefs
 
 }
 
+
+
+
+const getTypeSpecificParams = (field: IFormField) => {
+
+  
+  switch (field.field_type) {
+    
+    case 'datetime':
+      case 'date':
+      return {
+        filter: "agDateColumnFilter",
+        cellDataType: "dateTime",
+        valueFormatter: (params: ValueFormatterParams) => {
+          const v = (params as any)?.value;
+          if (v == null) return "";                    // render empty cell for null/undefined
+          const d = v instanceof Date ? v : new Date(v); // accept Date, ISO string, timestamp
+          if (Number.isNaN(d.getTime())) return String(v ?? ""); // fallback for non-parsable values
+          return d.toISOString().replace(/[TZ]/g, " ").trim().slice(0, -4);
+        },
+      }
+      
+      case 'float':
+      case 'integer':
+        return {
+          filter: "agNumberColumnFilter",
+          cellDataType: "number",
+          // optional:
+          // valueFormatter: (p: ValueFormatterParams) => String(p.value),
+        }
+
+    default:
+      return {
+        filter: true,
+      }
+
+
+  }
+} 
 
 
 
@@ -90,19 +88,19 @@ const getPatientColDefs = (): ColDef[] => {
       {
         headerName: 'First Name', field: 'patient.first_name',
         filter: true, filterParams: { buttons: ['apply', 'reset' ] }
-        },
-        {
+      },
+      {
         headerName: 'Last Name', field: 'patient.last_name',
         filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-        {
+      },
+      {
         headerName: 'Date of Birth', field: 'patient.birth_date',
         filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
-        {
+      },
+      {
         headerName: 'Sex', field: 'patient.sex',
         filter: true, filterParams: { buttons: ['apply', 'reset'] }
-        },
+      },
     ] as ColDef[];
 }
 
@@ -131,3 +129,4 @@ const getFieldValueByLabel = (data: any, fieldLabel: string) => {
   }
   return null;
 };
+

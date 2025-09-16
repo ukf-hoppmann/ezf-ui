@@ -113,7 +113,8 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         },
         {
           headerName: 'Date of Birth', field: 'birth_date',
-          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+          filter: true,
+          filterParams: { buttons: ['apply', 'reset'] }
         },
         {
           headerName: 'Sex', field: 'sex',
