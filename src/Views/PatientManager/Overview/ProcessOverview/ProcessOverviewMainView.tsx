@@ -2,10 +2,9 @@ import { useEffect, useState } from "react";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
-import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 import prepareColumnDefinitions from "./PrepareColumnDefinitions";
 import ProcessOverviewHeader from "./ProcessOverviewHeader";
-
+import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 
 
 

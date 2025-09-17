@@ -189,7 +189,7 @@ export const patientManagerApi = baseMolgenApi
 
 
         //// POST: Persist process template
-        postProcessTemplate: builder.mutation<IError, {processTemplate: IProcess}>({
+        postProcessTemplate: builder.mutation<IError, {processTemplate: IProcess[]}>({
             query: (args) => ({
                 url: ApiUrls.persistProcessTemplate,
                 method: 'POST',

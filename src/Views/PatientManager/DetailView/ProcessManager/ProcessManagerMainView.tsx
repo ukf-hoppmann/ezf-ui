@@ -15,7 +15,6 @@
  */
 import { Divider, Grid2 } from "@mui/material";
 import { useEffect } from "react";
-import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
 import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
 import ProcessManagerHeader from "./ProcessMangerHeader";
@@ -24,6 +23,7 @@ import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { useSearchParams } from "react-router";
 import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {

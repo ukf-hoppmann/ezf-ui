@@ -1,8 +1,7 @@
 import { Divider, Grid2, Stack } from "@mui/material";
 import React, { ReactNode, useEffect, useState } from "react";
 import PatientOverviewHeader from "./PatientOverviewHeader";
-import { ISidebarInjections } from "../../../Basics/BasicElements/SideBar";
-// import { PatientTable } from "./PatientTable";
+import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 const PatientTable = React.lazy(() => import('./PatientTable'))
 
 

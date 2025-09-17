@@ -12,9 +12,12 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
     const [postProcessTemplate] = usePostProcessTemplateMutation()
 
     const handleSave = () => {
-        console.log(templateData);
+        
+        const templateList = [templateData]
+        console.log(templateList);
+
         // console.log(templateData.forms);
-        postProcessTemplate({processTemplate: templateData}).then( (response) => {
+        postProcessTemplate({processTemplate: templateList}).then( (response) => {
             console.log(response.data);
             console.log(response.error);
             console.log("No real implementation for persisting the template");
