@@ -5,9 +5,13 @@ import { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 
 interface PrepareColumnDefinitionsProps {
     template: IProcess
+    formsToHide: Set<string>
 }
 
-export default function prepareColumnDefinitions({template}: PrepareColumnDefinitionsProps): ColDef[] {
+export default function prepareColumnDefinitions({
+  template,
+  formsToHide
+}: PrepareColumnDefinitionsProps): ColDef[] {
 
 
   let colDefs = getPatientColDefs()
@@ -16,7 +20,9 @@ export default function prepareColumnDefinitions({template}: PrepareColumnDefini
   // console.log("TEMPLATE", template);
   template.forms.flatMap((form: IForm) => {
     // console.log("FORM: ", form);
-    
+    if (formsToHide.has(form.form_id)) {
+      return
+    }
     form.form_fields?.map((field: IFormField) => {
       // console.log("FIELD: ", field);
       const colDef = {
@@ -28,7 +34,7 @@ export default function prepareColumnDefinitions({template}: PrepareColumnDefini
       colDefs.push(colDef)
     })
   })
-  console.log(colDefs);
+  // console.log(colDefs);
   
     return colDefs
 

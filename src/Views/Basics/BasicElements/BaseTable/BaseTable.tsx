@@ -73,7 +73,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
             
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
 
-              console.log("Fetched Data", response);
+              // console.log("Fetched Data", response);
               let lastRow = totalNumberOfPatients;
               params.successCallback(response, lastRow);
 

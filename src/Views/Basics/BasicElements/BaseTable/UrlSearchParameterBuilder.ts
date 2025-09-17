@@ -34,10 +34,10 @@ export default function createUrlWithSearchParameters(params: UrlSearchParameter
   // console.log(UrlParameterQuery);
   
   // console.log(urlParameters.join("&"));
-  let urlNoEncoding = urlParameters.join("&")
-  let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
+  // let urlNoEncoding = urlParameters.join("&")
+  // let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
   // console.log("URL >>>>>>>>>>>");
-  console.log(UrlParameterQueryNotEncoded);
+  // console.log(UrlParameterQueryNotEncoded);
   // console.log("<<<<<<<<<<<<<<<<");
 
   return UrlParameterQuery
