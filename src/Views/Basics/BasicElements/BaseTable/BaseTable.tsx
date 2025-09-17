@@ -109,9 +109,6 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
                 enableClickSelection: true,
                 checkboxes: false,
               },
-              // autoSizeStrategy: {
-              //   type: 'fitGridWidth'
-              // }
             }}
 
             rowModelType='infinite'
@@ -135,6 +132,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
                 onRowDoubleClicked()
               }
             }}
+
 
             onFirstDataRendered={(e) => ensureFitsIfGap(e.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined)}
             onGridSizeChanged={(e) => ensureFitsIfGap(e.api, sizingStrategy, e.clientWidth)}
