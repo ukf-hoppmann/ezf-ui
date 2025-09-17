@@ -24,7 +24,7 @@ export default function({
     return (
         <Grid2 container spacing={1} sx={{m: 1}}>
 
-            <Grid2 
+            <Grid2
                 children={
                     <ProcessTemplateLoader 
                     setProcessTemplate={setTemplate}
@@ -34,7 +34,6 @@ export default function({
                 }
             />
 
-            {/* <FormSelector processTemplate={processTemplate}/> */}
             <Grid2 
                 children={<FormSelectorList 
                     processTemplate={processTemplate}
@@ -98,14 +97,14 @@ function FormSelector({
 
     return(
         <>
-            {/* <Chip
+            <Chip
                 label={form.form_label}
                 variant={selected ? 'filled' : 'outlined'}
                 onClick={() => {
                     changeHiddenFormSet(form.form_id, !!!selected)
                     setSelected(!!!selected)
                 }}
-            /> */}
+            />
 
             <FormControlLabel
                 label={form.form_label}
