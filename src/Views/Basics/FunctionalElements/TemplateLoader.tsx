@@ -23,8 +23,6 @@ export default function ProcessTemplateLoader({
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
     const chooseTemplateButtonClick= async (process: IProcess) => {
-        console.log(process);
-        
         if (fullTemplate) {
             const builtFullTemplate = await buildFullProcess({process, fetchForm, fetchProcess})
             setProcessTemplate(builtFullTemplate)
