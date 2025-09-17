@@ -76,9 +76,8 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     let fullProcess = {} as IProcess;
 
     if (process.process_id) {
-        const fetchParamToEncode = "template=true&pid=" + process.process_id
-        const fullFetchParams = "?params=" + encodeURIComponent(fetchParamToEncode)
-        const fetchedProcessData = await fetchProcess(fullFetchParams).unwrap();
+        const fetchParams = "template=true&pid=" + process.process_id
+        const fetchedProcessData = await fetchProcess(fetchParams).unwrap();
         
         // const fetchedProcessData = await fetchProcess({ fetchId: process.process_id, isTemplate: true }).unwrap();
         fullProcess = structuredClone(fetchedProcessData);
@@ -88,7 +87,8 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
         let formList = [] as IForm[];
 
         for (const form of fullProcess.forms) {
-            const fetchedFormData = await fetchForm({ isTemplate: true, fetchId: process.process_id, formId: form.form_id }).unwrap();
+            const urlParams = "template=true&pid=" + process.process_id + "&fid=" + form.form_id
+            const fetchedFormData = await fetchForm(urlParams).unwrap();
             formList.push(structuredClone(fetchedFormData));
         }
         fullProcess.forms = formList;

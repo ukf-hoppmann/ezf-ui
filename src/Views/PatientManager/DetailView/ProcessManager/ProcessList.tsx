@@ -59,7 +59,7 @@ export default function ProcessList() {
     }
     
     if (fetchParam) {
-      fetchProcess("?param=" + encodeURIComponent(fetchParam)).then((response) => {
+      fetchProcess(fetchParam).then((response) => {
         if (response.data) {
           dispatch(setCurProcess({process: response.data}))
         }

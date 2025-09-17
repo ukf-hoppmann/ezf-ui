@@ -106,18 +106,32 @@ export default function FormStepper() {
 
             // console.log(result);
             if (result.buttonSelection) {
+                let urlParams = "fid=" + newFormId
                 if (isNewProcess && curProcess){
-                    fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
+                    urlParams += "&pid=" + curProcess.process_id
+                    urlParams += "&template=" + true
+                    fetchForm(urlParams)
+                    // fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
                 } else if (curProcess?.process_value_id) {
-                    fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
+                    urlParams += "&pid=" + curProcess.process_value_id
+                    urlParams += "&template=" + false
+                    fetchForm(urlParams)
+                    // fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
                 }
             }
             
         } else {
+            let urlParams = "fid=" + newFormId
             if (isNewProcess && curProcess){
-                fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
+                urlParams += "&pid=" + curProcess.process_id
+                urlParams += "&template=" + true
+                fetchForm(urlParams)
+                // fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
             } else if (curProcess?.process_value_id) {
-                fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
+                urlParams += "&pid=" + curProcess.process_value_id
+                urlParams += "&template=" + false
+                fetchForm(urlParams)
+                // fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
             }
         }
 

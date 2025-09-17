@@ -49,16 +49,18 @@ export const ApiUrls = {
     // without patientId
     getTemplateProcessList: "getTemplateProcessList",
     // getProcessList: "_getProcessById",
-    // getTemplateProcess: "getTemplateProcess",
+    // getTemplateProcess: "getTemplat
+    // eProcess",
     getProcessById: "_getProcessById",
-    getTemplateForm: "getTemplateForm",
+    getFormByIdParam: "_getFormById",
+    // getTemplateForm: "getTemplateForm",
 
     // // with patientId
     getProcessListByPatientId: "getProcessListByPatientId",
 
     // combined
     // getProcessById: "getProcessById",
-    getFormById: "getFormById",
+    // getFormById: "getFormById",
 
     
     // save data

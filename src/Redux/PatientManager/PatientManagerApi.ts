@@ -107,8 +107,8 @@ export const patientManagerApi = baseMolgenApi
         // combined
         
         getProcessById: builder.query<IProcess, string> ({
-            query: (urlParam) => ({
-                url: ApiUrls.getProcessById + urlParam
+            query: (urlParams) => ({
+                url: ApiUrls.getProcessById + "?param=" + encodeURIComponent(urlParams)
             }),
             providesTags: ['Process', 'CleanCache'],
         }),
@@ -121,12 +121,19 @@ export const patientManagerApi = baseMolgenApi
         // }),
 
 
-        getFormById: builder.query<IForm, {isTemplate: boolean, fetchId: string, formId: string}> ({
-            query: (args) => ({
-                url: ApiUrls.getFormById + "/" + args.isTemplate + "/" + args.fetchId + "/" + args.formId
+        getFormById: builder.query<IForm, string> ({
+            query: (urlParams) => ({
+                url: ApiUrls.getFormByIdParam + "?param=" + encodeURIComponent(urlParams)
             }),
             providesTags: ['Form', 'CleanCache'],
         }),
+
+        // getFormById: builder.query<IForm, {isTemplate: boolean, fetchId: string, formId: string}> ({
+        //     query: (args) => ({
+        //         url: ApiUrls.getFormById + "/" + args.isTemplate + "/" + args.fetchId + "/" + args.formId
+        //     }),
+        //     providesTags: ['Form', 'CleanCache'],
+        // }),
 
 
 
