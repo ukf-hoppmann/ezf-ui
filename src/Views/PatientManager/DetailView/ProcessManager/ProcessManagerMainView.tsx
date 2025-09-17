@@ -19,11 +19,12 @@ import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
 import ProcessManagerHeader from "./ProcessMangerHeader";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
+import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
 import { useSearchParams } from "react-router";
 import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
+import { useSelector } from "react-redux";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
@@ -37,6 +38,7 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
     // This is meant as entry point for external tools
     const dispatch = useAppDispatch();
     const [fetchPatientListWithQuery] = useLazyGetPatientListWithParametersQuery()
+    const curPat = useSelector((state: RootState) => state.patientManager.curPatient)
     
 
     const [searchParams] = useSearchParams();
@@ -53,6 +55,8 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
     }, [paramPiz])
 
 
+
+    if (!curPat) return null
 
     return (
             <Grid2 container spacing={2} aria-label="Process Manager Main View" >

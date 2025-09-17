@@ -55,12 +55,12 @@ export const patientManagerApi = baseMolgenApi
         //////// Patientmanager functions
             
 
-        getPatientList: builder.query<IPatientCore[], void> ({
-            query: () => ({
-                url: ApiUrls.loadPatientList,
-            }),
-            providesTags: ['PatientList', 'CleanCache']
-        }),
+        // getPatientList: builder.query<IPatientCore[], void> ({
+        //     query: () => ({
+        //         url: ApiUrls.loadPatientList,
+        //     }),
+        //     providesTags: ['PatientList', 'CleanCache']
+        // }),
 
 
         getPatientListWithParameters: builder.query<IPatientCore[], string>(
@@ -105,12 +105,21 @@ export const patientManagerApi = baseMolgenApi
 
 
         // combined
-        getProcessById: builder.query<IProcess, {fetchId: string, isTemplate: boolean}> ({
-            query: (args) => ({
-                url: ApiUrls.getProcessById + "/" + args.isTemplate + "/" + args.fetchId 
+        
+        getProcessById: builder.query<IProcess, string> ({
+            query: (urlParam) => ({
+                url: ApiUrls.getProcessById + urlParam
             }),
             providesTags: ['Process', 'CleanCache'],
         }),
+
+        // getProcessById: builder.query<IProcess, {fetchId: string, isTemplate: boolean}> ({
+        //     query: (args) => ({
+        //         url: ApiUrls.getProcessById + "/" + args.isTemplate + "/" + args.fetchId 
+        //     }),
+        //     providesTags: ['Process', 'CleanCache'],
+        // }),
+
 
         getFormById: builder.query<IForm, {isTemplate: boolean, fetchId: string, formId: string}> ({
             query: (args) => ({
@@ -209,9 +218,9 @@ export const patientManagerApi = baseMolgenApi
 
 
 export const { 
-    //// patient manager
-    useGetPatientListQuery,
-    useLazyGetPatientListQuery,
+    // //// patient manager
+    // useGetPatientListQuery,
+    // useLazyGetPatientListQuery,
     
     // patients list with parameters (sort, filter, number of entries)
     useGetPatientListWithParametersQuery,
@@ -223,6 +232,7 @@ export const {
     useLazyGetTemplateProcessListQuery,
     useGetTemplateProcessListQuery,
     // useGetTemplateProcessQuery,
+    // useLazyGetProcessByIdParamQuery,
     useLazyGetProcessByIdQuery,
     useLazyGetFormByIdQuery,
 

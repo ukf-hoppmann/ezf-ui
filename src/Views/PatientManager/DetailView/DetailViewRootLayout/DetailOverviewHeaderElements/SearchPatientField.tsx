@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { IIdentifier, IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
 import { useAppDispatch } from "../../../../../Redux/ReduxStore";
 import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice";
-import { useGetPatientListQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
+import { useGetPatientListWithParametersQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
+// import { useGetPatientListQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
 
 
 
@@ -16,7 +17,8 @@ interface SelectionOption {
 }
 
 export default function SearchPatientField() {
-    const {data: patientList} = useGetPatientListQuery()
+    // const {data: patientList} = useGetPatientListQuery()
+    const {data: patientList} = useGetPatientListWithParametersQuery("")
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
     const dispatch = useAppDispatch()
 

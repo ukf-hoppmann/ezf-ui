@@ -21,7 +21,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
-import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery,  } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import ProcessTemplateLoader from '../../../Basics/FunctionalElements/TemplateLoader';
@@ -51,15 +51,15 @@ export default function ProcessList() {
     // If this is a new process, fetch the template process
     // If this is an existing process, fetch the patient process
     const isNewProcess = selectedProcess.process_value_id == null
-    let fetchParam 
+    let fetchParam  = ""
     if (isNewProcess) {
-      fetchParam = {isTemplate: true, fetchId: selectedProcess.process_id}
+      fetchParam = "template=true&pid=" + selectedProcess.process_id
     } else if (selectedProcess.process_value_id) {
-      fetchParam = {isTemplate: false, fetchId: selectedProcess.process_value_id}
+      fetchParam = "template=false&pid=" + selectedProcess.process_value_id
     }
     
     if (fetchParam) {
-      fetchProcess(fetchParam).then((response) => {
+      fetchProcess("?param=" + encodeURIComponent(fetchParam)).then((response) => {
         if (response.data) {
           dispatch(setCurProcess({process: response.data}))
         }

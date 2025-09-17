@@ -31,7 +31,7 @@ export const ApiUrls = {
 
     ////////////////////
     //// patient manager
-    loadPatientList: "getPatientList",
+    // loadPatientList: "getPatientList",
     loadPatientListByParam: "_getPatientList",
     loadPatientCount: "_getTableRowCount",
 
@@ -48,14 +48,16 @@ export const ApiUrls = {
 
     // without patientId
     getTemplateProcessList: "getTemplateProcessList",
-    getTemplateProcess: "getTemplateProcess",
+    // getProcessList: "_getProcessById",
+    // getTemplateProcess: "getTemplateProcess",
+    getProcessById: "_getProcessById",
     getTemplateForm: "getTemplateForm",
 
     // // with patientId
     getProcessListByPatientId: "getProcessListByPatientId",
 
     // combined
-    getProcessById: "getProcessById",
+    // getProcessById: "getProcessById",
     getFormById: "getFormById",
 
     

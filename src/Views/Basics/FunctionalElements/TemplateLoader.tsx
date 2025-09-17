@@ -1,7 +1,7 @@
 import { Button, Popover, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery } from "../../../Redux/PatientManager/PatientManagerApi";
+import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery, } from "../../../Redux/PatientManager/PatientManagerApi";
 
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void
@@ -23,6 +23,8 @@ export default function ProcessTemplateLoader({
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
     const chooseTemplateButtonClick= async (process: IProcess) => {
+        console.log(process);
+        
         if (fullTemplate) {
             const builtFullTemplate = await buildFullProcess({process, fetchForm, fetchProcess})
             setProcessTemplate(builtFullTemplate)
@@ -74,7 +76,11 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     let fullProcess = {} as IProcess;
 
     if (process.process_id) {
-        const fetchedProcessData = await fetchProcess({ fetchId: process.process_id, isTemplate: true }).unwrap();
+        const fetchParamToEncode = "template=true&pid=" + process.process_id
+        const fullFetchParams = "?params=" + encodeURIComponent(fetchParamToEncode)
+        const fetchedProcessData = await fetchProcess(fullFetchParams).unwrap();
+        
+        // const fetchedProcessData = await fetchProcess({ fetchId: process.process_id, isTemplate: true }).unwrap();
         fullProcess = structuredClone(fetchedProcessData);
     }
 

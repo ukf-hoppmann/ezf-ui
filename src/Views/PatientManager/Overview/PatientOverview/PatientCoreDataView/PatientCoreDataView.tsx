@@ -71,8 +71,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     return(
             <Stack>
                 <EntryFields 
-                    // errorEntryList={errorEntryList}
-                    // setErrorEntryList={setErrorEntryList}
                     fieldList={fieldList}
                     setFieldList={setFieldList}
                 />
@@ -84,8 +82,6 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
 
 
 interface IEntryFields {
-    // errorEntryList: string[];
-    // setErrorEntryList: React.Dispatch<React.SetStateAction<string[]>>;
     fieldList: IFormField[];
     setFieldList: React.Dispatch<React.SetStateAction<IFormField[]>>;
 }
@@ -111,8 +107,6 @@ function EntryFields(props: IEntryFields) {
                         <FlexibleTypeField
                             field={element}
                             persistField={persistField}
-                            // errorEntryList={props.errorEntryList}
-                            // setErrorEntryList={props.setErrorEntryList}
                         />
                     </Grid2>
                 )
@@ -202,6 +196,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             <Button
                 variant="outlined"
                 onClick={() => {
+                    dispatch(setCurPatient(null))
                     props.setView(null)
                 }}
             >

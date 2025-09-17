@@ -27,7 +27,7 @@ const patientManagerSlice = createSlice({
     initialState,
     reducers: {
         
-        setCurPatient(state, action: PayloadAction<IPatientCore>) {
+        setCurPatient(state, action: PayloadAction<IPatientCore | null>) {
             state.curProcess = null;
             state.curForm = null
             state.isFormPersisted = true
@@ -36,8 +36,9 @@ const patientManagerSlice = createSlice({
             // console.log(state.curPatient);
             
             
-
-            if  (!action.payload.id){
+            if (!action.payload) {
+                state.curPatient = null
+            } else if  (!action.payload.id){
                 state.isNewPatient = true
                 state.curPatient = {...action.payload, id: uuidv4()}
             } else {
