@@ -5,16 +5,16 @@ import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProc
 
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void
+    buttonName: string
     fullTemplate?: boolean
     startIcon?: React.ReactNode
-    buttonName: string
 }
 
 export default function ProcessTemplateLoader({
         setProcessTemplate,
         fullTemplate = false,
         startIcon,
-        buttonName
+        buttonName,
     }: ITemplateLoaderProps) {
         
     const { data: templateList } = useGetTemplateProcessListQuery();

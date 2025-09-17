@@ -1,4 +1,4 @@
-import { Chip, Grid2, Stack } from "@mui/material";
+import { Box, Chip, FormControlLabel, FormLabel, Grid2, Stack, Switch } from "@mui/material";
 import { useState } from "react";
 import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
@@ -29,14 +29,14 @@ export default function({
                     <ProcessTemplateLoader 
                     setProcessTemplate={setTemplate}
                     fullTemplate={true}
-                    buttonName="Choose Process"
+                    buttonName={processTemplate?.process_name ?? "Choose Process"}
                     />
                 }
             />
 
             {/* <FormSelector processTemplate={processTemplate}/> */}
             <Grid2 
-                children={<FormSelector 
+                children={<FormSelectorList 
                     processTemplate={processTemplate}
                     changeHiddenFormSet={changeHiddenFormSet}
                 />}
@@ -50,70 +50,78 @@ export default function({
 
 
 
-interface FormSelectorProps{
+interface FormSelectorListProps{
     processTemplate?: IProcess
     changeHiddenFormSet: (formId: string, selected: boolean) => void
 }
 
 
-function FormSelector({
+function FormSelectorList({
     processTemplate,
     changeHiddenFormSet
-}: FormSelectorProps) {
+}: FormSelectorListProps) {
 
     return(
-        <>
+        <Box
+            alignContent='center'
+            alignItems='center'
+        >
+            {/* {processTemplate?.process_name + ": "}  */}
             <Stack direction='row'>
-                Select Forms: 
                 {processTemplate?.forms.map((form: IForm) => (
-                    <FormChip
+                    <FormSelector
                         key={form.form_id} 
                         form={form}
                         changeHiddenFormSet={changeHiddenFormSet}
                     /> 
                 ))}
             </Stack>
-
-        {/* <FormControl>
-            <FormLabel children={'Form selector'} />
-
-            <Stack direction='row'>
-                {processTemplate?.forms.map((form: IForm) => (
-                    <FormChip 
-                        form={form}
-                        selectedForms={selectedForms}
-                    /> 
-                ))}
-            </Stack>
-
-        </FormControl> */}
-        </>
+        </Box>
     )
 }
 
 
-interface FormChipProps{
+
+
+interface FormSelectorProps{
     form: IForm
     changeHiddenFormSet: (formId: string, selected: boolean) => void
 }
 
 
-function FormChip({
+function FormSelector({
     form,
     changeHiddenFormSet
-}: FormChipProps) {
+}: FormSelectorProps) {
 
     const [selected, setSelected] = useState<boolean>(true)
 
     return(
-        <Chip
-            label={form.form_label}
-            variant={selected ? 'filled' : 'outlined'}
-            onClick={() => {
-                changeHiddenFormSet(form.form_id, !!!selected)
-                setSelected(!!!selected)
-            }}
-        />
+        <>
+            {/* <Chip
+                label={form.form_label}
+                variant={selected ? 'filled' : 'outlined'}
+                onClick={() => {
+                    changeHiddenFormSet(form.form_id, !!!selected)
+                    setSelected(!!!selected)
+                }}
+            /> */}
+
+            <FormControlLabel
+                label={form.form_label}
+                labelPlacement="top"
+                control={
+                    <Switch 
+                        value={selected}
+                        onChange={() => {
+                            changeHiddenFormSet(form.form_id, !!!selected)
+                            setSelected(!!!selected)
+                        }}
+                    />
+                }
+            />
+
+        </>
     )
 
 }
