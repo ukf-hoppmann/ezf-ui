@@ -79,7 +79,7 @@ export default function FormStepper() {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
-    const [fetchForm, {data: fetchedFormData}] = useLazyGetFormByIdQuery()
+    const [fetchForm] = useLazyGetFormByIdQuery()
 
 
     // if the process changes, set first formId
@@ -101,48 +101,29 @@ export default function FormStepper() {
                 cancelButtonText: "Stay",
                 confirmationButtonText: 'Continue'
             }
-
             const result = await dispatch(confirmationModalThunk(confirmationObject))
+            if (result.buttonSelection === false) return
+        }
 
-            // console.log(result);
-            if (result.buttonSelection) {
-                let urlParams = "fid=" + newFormId
-                if (isNewProcess && curProcess){
-                    urlParams += "&pid=" + curProcess.process_id
-                    urlParams += "&template=" + true
-                    fetchForm(urlParams)
-                    // fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
-                } else if (curProcess?.process_value_id) {
-                    urlParams += "&pid=" + curProcess.process_value_id
-                    urlParams += "&template=" + false
-                    fetchForm(urlParams)
-                    // fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
-                }
+
+        let urlParams = "fid=" + newFormId
+        if (isNewProcess && curProcess){
+            urlParams += "&pid=" + curProcess.process_id
+            urlParams += "&template=" + true
+        } else if (curProcess?.process_value_id) {
+            urlParams += "&pid=" + curProcess.process_value_id
+            urlParams += "&template=" + false
+        }
+
+        fetchForm(urlParams).unwrap().then((result) => {
+            if (result) {
+                console.log("Result", result);
+                dispatch(setCurForm(result ?? null))
             }
             
-        } else {
-            let urlParams = "fid=" + newFormId
-            if (isNewProcess && curProcess){
-                urlParams += "&pid=" + curProcess.process_id
-                urlParams += "&template=" + true
-                fetchForm(urlParams)
-                // fetchForm({isTemplate: true, fetchId: curProcess.process_id, formId: newFormId})
-            } else if (curProcess?.process_value_id) {
-                urlParams += "&pid=" + curProcess.process_value_id
-                urlParams += "&template=" + false
-                fetchForm(urlParams)
-                // fetchForm({isTemplate: false, fetchId: curProcess.process_value_id, formId: newFormId})
-            }
-        }
-
+        })
     }
 
-
-    React.useEffect(() => {
-        if (fetchedFormData != null) {
-            dispatch(setCurForm(fetchedFormData ?? null))
-        }
-    }, [fetchedFormData])
 
 
     return (
