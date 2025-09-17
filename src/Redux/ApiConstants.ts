@@ -36,33 +36,22 @@ export const ApiUrls = {
     loadPatientCount: "_getTableRowCount",
 
 
-
     ////////////////////
     //// process manager
-
 
     // patientList by process
     getPatientListByProcess: '/_getViewByProcessId',
     getPatientListByProcessRowCount: '_getViewByProcessIdRowCount',
 
-
-    // without patientId
+    // get process elements
     getTemplateProcessList: "getTemplateProcessList",
     // getProcessList: "_getProcessById",
-    // getTemplateProcess: "getTemplat
-    // eProcess",
     getProcessById: "_getProcessById",
     getFormByIdParam: "_getFormById",
-    // getTemplateForm: "getTemplateForm",
 
-    // // with patientId
-    getProcessListByPatientId: "getProcessListByPatientId",
+    // get process list by id
+    getProcessListById: "_getProcessListById",
 
-    // combined
-    // getProcessById: "getProcessById",
-    // getFormById: "getFormById",
-
-    
     // save data
     persistProcessTemplate: "persistProcessTemplate",
     persistProcessForm: "persistProcessForm",

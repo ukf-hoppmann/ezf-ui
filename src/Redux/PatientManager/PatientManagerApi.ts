@@ -96,12 +96,19 @@ export const patientManagerApi = baseMolgenApi
 
 
         //// patient based
-        getProcessListByPatientId: builder.query<IProcess[], string> ({
-            query: (patientId) => ({
-                url: ApiUrls.getProcessListByPatientId + "/" + patientId,
+        getProcessListById: builder.query<IProcess[], string> ({
+            query: (urlParams) => ({
+                url: ApiUrls.getProcessListById + "?param=" + urlParams,
             }),
             providesTags: ['ProcessList', 'CleanCache'],
         }),
+
+        // getProcessListByPatientId: builder.query<IProcess[], string> ({
+        //     query: (patientId) => ({
+        //         url: ApiUrls.getProcessListByPatientId + "/" + patientId,
+        //     }),
+        //     providesTags: ['ProcessList', 'CleanCache'],
+        // }),
 
 
         // combined
@@ -113,30 +120,12 @@ export const patientManagerApi = baseMolgenApi
             providesTags: ['Process', 'CleanCache'],
         }),
 
-        // getProcessById: builder.query<IProcess, {fetchId: string, isTemplate: boolean}> ({
-        //     query: (args) => ({
-        //         url: ApiUrls.getProcessById + "/" + args.isTemplate + "/" + args.fetchId 
-        //     }),
-        //     providesTags: ['Process', 'CleanCache'],
-        // }),
-
-
         getFormById: builder.query<IForm, string> ({
             query: (urlParams) => ({
                 url: ApiUrls.getFormByIdParam + "?param=" + encodeURIComponent(urlParams)
             }),
             providesTags: ['Form', 'CleanCache'],
         }),
-
-        // getFormById: builder.query<IForm, {isTemplate: boolean, fetchId: string, formId: string}> ({
-        //     query: (args) => ({
-        //         url: ApiUrls.getFormById + "/" + args.isTemplate + "/" + args.fetchId + "/" + args.formId
-        //     }),
-        //     providesTags: ['Form', 'CleanCache'],
-        // }),
-
-
-
 
 
         //// get patientList by process
@@ -225,10 +214,6 @@ export const patientManagerApi = baseMolgenApi
 
 
 export const { 
-    // //// patient manager
-    // useGetPatientListQuery,
-    // useLazyGetPatientListQuery,
-    
     // patients list with parameters (sort, filter, number of entries)
     useGetPatientListWithParametersQuery,
     useLazyGetPatientListWithParametersQuery,
@@ -238,8 +223,7 @@ export const {
     // template based
     useLazyGetTemplateProcessListQuery,
     useGetTemplateProcessListQuery,
-    // useGetTemplateProcessQuery,
-    // useLazyGetProcessByIdParamQuery,
+
     useLazyGetProcessByIdQuery,
     useLazyGetFormByIdQuery,
 
@@ -248,7 +232,8 @@ export const {
     useLazyGetPatientListByProcessRowCountQuery,
 
     // // patient based
-    useGetProcessListByPatientIdQuery,
+    useGetProcessListByIdQuery,
+    // useGetProcessListByPatientIdQuery,
 
     //combined
 

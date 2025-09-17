@@ -21,10 +21,11 @@ import {
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
-import { useGetProcessListByPatientIdQuery, useLazyGetProcessByIdQuery,  } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { useGetProcessListByIdQuery, useLazyGetProcessByIdQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import ProcessTemplateLoader from '../../../Basics/FunctionalElements/TemplateLoader';
+
 
 
 
@@ -34,7 +35,7 @@ export default function ProcessList() {
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
   const dispatch = useAppDispatch()
   const [fetchProcess] = useLazyGetProcessByIdQuery()
-  const { data: fetchedProcessListData } = useGetProcessListByPatientIdQuery(curPatient?.id ?? "", {skip: curPatient == null});
+  const { data: fetchedProcessListData } = useGetProcessListByIdQuery( "pid=" + curPatient?.id, {skip: curPatient == null});
   const [processList, setProcessList] = useState<IProcess[]>([])
 
 
