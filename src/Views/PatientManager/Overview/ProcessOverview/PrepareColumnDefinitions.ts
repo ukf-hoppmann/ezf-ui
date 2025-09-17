@@ -17,14 +17,12 @@ export default function prepareColumnDefinitions({
   let colDefs = getPatientColDefs()
   
 
-  // console.log("TEMPLATE", template);
   template.forms.flatMap((form: IForm) => {
-    // console.log("FORM: ", form);
-    if (formsToHide.has(form.form_id)) {
-      return
-    }
+    
+    // if the form is chosen to hide skip its header definition
+    if (formsToHide.has(form.form_id)) {return}
+
     form.form_fields?.map((field: IFormField) => {
-      // console.log("FIELD: ", field);
       const colDef = {
         headerName: field.field_label,
         valueGetter: (params: {data: IFormField}) => getFieldValueById(params.data, field.field_id),
@@ -34,8 +32,6 @@ export default function prepareColumnDefinitions({
       colDefs.push(colDef)
     })
   })
-  // console.log(colDefs);
-  
     return colDefs
 
 }

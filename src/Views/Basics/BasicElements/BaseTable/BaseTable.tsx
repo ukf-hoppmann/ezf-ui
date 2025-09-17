@@ -95,8 +95,6 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
       // Determine ag-Grid auto size strategy from props
     const gridContainerRef = useRef<HTMLDivElement | null>(null);
 
-    // type: "fitGridWidth"
-    // type: "fitCellContents"
     return (
         <Box
         ref={gridContainerRef}
@@ -111,7 +109,9 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
                 enableClickSelection: true,
                 checkboxes: false,
               },
-              // autoSizeStrategy: getAutoSizeStrategy()
+              // autoSizeStrategy: {
+              //   type: 'fitGridWidth'
+              // }
             }}
 
             rowModelType='infinite'
@@ -128,7 +128,6 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
               if (onRowClicked){
                 onRowClicked(value.data)
               }
-              
             }}
 
             onRowDoubleClicked={() => {
@@ -136,6 +135,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
                 onRowDoubleClicked()
               }
             }}
+
             onFirstDataRendered={(e) => ensureFitsIfGap(e.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined)}
             onGridSizeChanged={(e) => ensureFitsIfGap(e.api, sizingStrategy, e.clientWidth)}
           />
