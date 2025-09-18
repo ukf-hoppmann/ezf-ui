@@ -51,7 +51,7 @@ export function ProcessNameModalBody(processData: IProcess ) {
             <Grid2 size={12}>
                <TextField
                    label="Process Name"
-                   defaultValue={processData.process_name}
+                //    defaultValue={processData.process_name}
                    onChange={(event) => processData.process_name = event.currentTarget.value}
                    fullWidth
                />
