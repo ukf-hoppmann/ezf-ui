@@ -31,7 +31,7 @@
  * @returns {JSX.Element} The rendered sidebar item.
  */
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material"
-import React, { ReactNode, useEffect } from "react"
+import React, { ReactNode, useEffect, useState } from "react"
 import postLog from "../../../../General/Logging/logger"
 import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps"
 
@@ -53,13 +53,27 @@ interface SideBarProps {
     elementsToRender: ElementToRender[]
 }
 
-export default function SideBar(props: SideBarProps) {
+export default function SideBar({
+    setCurrentView,
+    currentView,
+    elementsToRender
+}: SideBarProps) {
+    const [currentSelected, setCurrentSelected] = useState<ElementToRender | null>(null)
 
-    const {
-        setCurrentView,
-        currentView,
-        elementsToRender
-    } = props
+    const setNextView = (element: ElementToRender | null) => {
+        if (!element) return
+        setCurrentSelected(element)
+        setCurrentView(React.createElement(element.component))
+    }
+
+    useEffect(() => {
+        if (currentView == null && elementsToRender.length > 0) {
+            setCurrentView(React.createElement(elementsToRender[0].component))
+        }
+    }, [])
+
+
+
 
 
     return (
@@ -71,8 +85,8 @@ export default function SideBar(props: SideBarProps) {
                 <SideBarItem
                     key={curEntry.itemText}
                     element={curEntry}
-                    setCurrentView={setCurrentView}
-                    currentView={currentView}
+                    setNextView={setNextView}
+                    currentSelected={currentSelected}
                     index={index}
                 />
             ))}
@@ -84,38 +98,19 @@ export default function SideBar(props: SideBarProps) {
 
 
 interface SideBarItemProps {
-    element: ElementToRender
-    setCurrentView: (view: React.ReactNode) => void,
-    currentView: React.ReactNode
+    element: ElementToRender | null
+    currentSelected: ElementToRender | null
+    setNextView: (element: ElementToRender) => void
     index: Number
 }
 
 function SideBarItem (props: SideBarItemProps) {
     const {
         element,
-        setCurrentView,
-        currentView,
+        currentSelected, 
+        setNextView,
         index
     } = props
-
-    
-
-    useEffect(() => {
-        if (!currentView && index === 0){
-        postLog({
-            logLevel: 'debug',
-            screen: true,
-            logInfo: {
-                aria_label: "Sidebar list item",
-                action: "Setting view to " + props.element.itemText 
-            }
-        })
-
-            setCurrentView(React.createElement(element.component))
-        }
-    })
-
-
 
 
     return (
@@ -123,20 +118,23 @@ function SideBarItem (props: SideBarItemProps) {
             aria-label='Sidebar list item'
         >
             <Paper
-                sx={{width: '100%'}}
+                sx={{
+                    width: '100%',
+                    bgcolor: (currentSelected?.itemText === element?.itemText) ? 'secondary.main' : 'inherit'
+                }}
             >
-            <ListItemButton
-                onClick={() => setCurrentView(React.createElement(element.component))}
-            >
-                <ListItemIcon
-                    children= {React.createElement(element.icon)}
-                />
-                    
-                <ListItemText 
-                    primary={element.itemText}
-                    slotProps={slotPropsBuilder([slotPropsChoices.getHiddenOverflow])}
-                />
-            </ListItemButton>
+                <ListItemButton
+                    onClick={() => setNextView(element)}
+                >
+                    <ListItemIcon
+                        children= {React.createElement(element.icon)}
+                    />
+                        
+                    <ListItemText 
+                        primary={element.itemText}
+                        slotProps={slotPropsBuilder([slotPropsChoices.getHiddenOverflow])}
+                    />
+                </ListItemButton>
             </Paper>
         </ListItem>
     )

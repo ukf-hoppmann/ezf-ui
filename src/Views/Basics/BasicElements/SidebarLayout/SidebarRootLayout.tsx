@@ -13,8 +13,6 @@ export default function SidebarRootLayout({sidebarElements}: SidebarRootLayoutPr
     
     const [currentBodyView, setCurrentBodyView] = useState<React.ReactNode>()
     const [headerView, setHeaderView] = useState<React.ReactNode>(null)
-    
-
 
     return (
         <Stack
