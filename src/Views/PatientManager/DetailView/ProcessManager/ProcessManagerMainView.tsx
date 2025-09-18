@@ -55,7 +55,7 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
     }, [paramPiz])
 
 
-
+    
     if (!curPat) return null
 
     return (

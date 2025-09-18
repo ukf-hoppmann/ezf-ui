@@ -1,7 +1,7 @@
 import { Button, Popover, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { useGetTemplateProcessListQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery, } from "../../../Redux/PatientManager/PatientManagerApi";
+import { useGetProcessListByIdQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery, } from "../../../Redux/PatientManager/PatientManagerApi";
 
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void
@@ -17,7 +17,8 @@ export default function ProcessTemplateLoader({
         buttonName,
     }: ITemplateLoaderProps) {
         
-    const { data: templateList } = useGetTemplateProcessListQuery();
+    // const { data: templateList } = useGetTemplateProcessListQuery();
+    const { data: templateList } = useGetProcessListByIdQuery("template=true")
     const [ fetchProcess ] = useLazyGetProcessByIdQuery();
     const [ fetchForm ] = useLazyGetFormByIdQuery();
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);

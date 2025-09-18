@@ -1,4 +1,4 @@
-import { Box, Chip, FormControlLabel, Grid2, Stack, Switch } from "@mui/material";
+import { Box, FormControlLabel, Grid2, Stack, Switch } from "@mui/material";
 import { useState } from "react";
 import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
@@ -97,21 +97,22 @@ function FormSelector({
 
     return(
         <>
-            <Chip
+            {/* <Chip
                 label={form.form_label}
                 variant={selected ? 'filled' : 'outlined'}
                 onClick={() => {
                     changeHiddenFormSet(form.form_id, !!!selected)
                     setSelected(!!!selected)
                 }}
-            />
+            /> */}
 
             <FormControlLabel
                 label={form.form_label}
                 labelPlacement="top"
                 control={
                     <Switch 
-                        value={selected}
+                        // value={selected}
+                        checked={selected}
                         onChange={() => {
                             changeHiddenFormSet(form.form_id, !!!selected)
                             setSelected(!!!selected)

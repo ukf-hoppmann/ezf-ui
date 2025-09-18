@@ -44,11 +44,12 @@ const getTypeSpecificParams = (field: IFormField) => {
   
   switch (field.field_type) {
     
+
     case 'datetime':
-      case 'date':
+    case 'date':
       return {
         filter: "agDateColumnFilter",
-        cellDataType: "dateTime",
+        cellDataType: "date",
         valueFormatter: (params: ValueFormatterParams) => {
           const v = (params as any)?.value;
           if (v == null) return "";                    // render empty cell for null/undefined

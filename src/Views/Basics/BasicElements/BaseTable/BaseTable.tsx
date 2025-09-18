@@ -58,8 +58,8 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
           rowParams: params
         })
 
-        // console.log("urlWithParams", urlWithParams);
-        // console.log("urlWithParamsWithoutRowInfo", urlWithFilterParamsOnly);
+        console.log("urlWithParams", urlWithParams);
+        console.log("urlWithParamsWithoutRowInfo", urlWithFilterParamsOnly);
 
 
         let totalNumberOfPatients: number | undefined = undefined
@@ -67,12 +67,13 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
         fetchRowCountQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
           totalNumberOfPatients = response
           // console.log("Total number of (filtered) patients", totalNumberOfPatients)
+          console.log("fetched data: ", response);
 
           fetchRowsWithParamsQuery(urlWithParams).unwrap().then((response) => {
             // console.log("With unwrap: ", response);
             
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
-
+              
               // console.log("Fetched Data", response);
               let lastRow = totalNumberOfPatients;
               params.successCallback(response, lastRow);

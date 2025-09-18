@@ -19,7 +19,7 @@ export default function createUrlWithSearchParameters(params: UrlSearchParameter
   let endRow = rowParams.endRow
 
   // build base url string
-  let urlParameterQuery: string = "?query="
+  // let urlParameterQuery: string = "?query="
   let urlParameters: string[] = []
   urlParameters.push(searchPrefix)
 
@@ -29,8 +29,8 @@ export default function createUrlWithSearchParameters(params: UrlSearchParameter
   !filterOnly && addRowParameters(urlParameters, startRow, endRow)
 
   // encode url string
-  let urlencoding = encodeURIComponent(urlParameters.join("&"));  // important for running correctly !!(added from GKO)
-  let UrlParameterQuery = urlParameterQuery.concat(urlencoding)
+  // let urlencoding = encodeURIComponent(urlParameters.join("&"));  // important for running correctly !!(added from GKO)
+  // let UrlParameterQuery = urlParameterQuery.concat(urlencoding)
   // console.log(UrlParameterQuery);
   
   // console.log(urlParameters.join("&"));
@@ -40,7 +40,7 @@ export default function createUrlWithSearchParameters(params: UrlSearchParameter
   // console.log(UrlParameterQueryNotEncoded);
   // console.log("<<<<<<<<<<<<<<<<");
 
-  return UrlParameterQuery
+  return urlParameters.join("&")
     
 
 

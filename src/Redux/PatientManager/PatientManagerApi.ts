@@ -55,18 +55,10 @@ export const patientManagerApi = baseMolgenApi
         //////// Patientmanager functions
             
 
-        // getPatientList: builder.query<IPatientCore[], void> ({
-        //     query: () => ({
-        //         url: ApiUrls.loadPatientList,
-        //     }),
-        //     providesTags: ['PatientList', 'CleanCache']
-        // }),
-
-
         getPatientListWithParameters: builder.query<IPatientCore[], string>(
             {
                 query: (urlParameters) => ({
-                    url: ApiUrls.loadPatientListByParam + urlParameters
+                    url: ApiUrls.loadPatientListByParam + "?query="  + urlParameters
                 }),
                 providesTags: ['PatientList', 'CleanCache']
             }
@@ -76,7 +68,7 @@ export const patientManagerApi = baseMolgenApi
         getPatientCountWithParameters: builder.query<number, string>(
             {
                 query: (urlParameters) => ({
-                    url: ApiUrls.loadPatientCount + urlParameters
+                    url: ApiUrls.loadPatientCount + "?query=" + encodeURIComponent(urlParameters)
                 }),
                 providesTags: ['PatientList', 'CleanCache']
             }
@@ -85,30 +77,15 @@ export const patientManagerApi = baseMolgenApi
         /////////////////////////////////
         //////// Processmanager functions
 
-        //// Template based
-        getTemplateProcessList: builder.query<IProcess[], void> ({
-            query: () => ({
-                url: ApiUrls.getTemplateProcessList,
-            }),
-            providesTags: ['ProcessList', 'CleanCache'],
-        }),
-
 
 
         //// patient based
         getProcessListById: builder.query<IProcess[], string> ({
             query: (urlParams) => ({
-                url: ApiUrls.getProcessListById + "?param=" + urlParams,
+                url: ApiUrls.getProcessListById + "?param=" + encodeURIComponent(urlParams),
             }),
             providesTags: ['ProcessList', 'CleanCache'],
         }),
-
-        // getProcessListByPatientId: builder.query<IProcess[], string> ({
-        //     query: (patientId) => ({
-        //         url: ApiUrls.getProcessListByPatientId + "/" + patientId,
-        //     }),
-        //     providesTags: ['ProcessList', 'CleanCache'],
-        // }),
 
 
         // combined
@@ -131,13 +108,13 @@ export const patientManagerApi = baseMolgenApi
         //// get patientList by process
         getPatientListByProcess: builder.query<IPatientByProcess[], string>({
             query: (query) => ({
-                url: ApiUrls.getPatientListByProcess + query
+                url: ApiUrls.getPatientListByProcess + "?param=" + encodeURIComponent(query)
             })
         }),
 
         getPatientListByProcessRowCount: builder.query<number, string>({
             query: (query) => ({
-                url: ApiUrls.getPatientListByProcessRowCount + query
+                url: ApiUrls.getPatientListByProcessRowCount + "?param=" + query
             })
         }),
 
@@ -168,8 +145,6 @@ export const patientManagerApi = baseMolgenApi
         }),
 
 
-
-
         
         /////////////////////////
         //// Persist patient data
@@ -198,7 +173,7 @@ export const patientManagerApi = baseMolgenApi
             query: (args) => ({
                 url: ApiUrls.persistProcessTemplate,
                 method: 'POST',
-                body: {template: args.processTemplate}
+                body: args.processTemplate
             }),
         }),
 
@@ -219,23 +194,14 @@ export const {
     useLazyGetPatientListWithParametersQuery,
     useLazyGetPatientCountWithParametersQuery,
 
-    //// process manager
-    // template based
-    useLazyGetTemplateProcessListQuery,
-    useGetTemplateProcessListQuery,
-
+    // process queries
+    useGetProcessListByIdQuery,
     useLazyGetProcessByIdQuery,
     useLazyGetFormByIdQuery,
 
     // process overview
     useLazyGetPatientListByProcessQuery,
     useLazyGetPatientListByProcessRowCountQuery,
-
-    // // patient based
-    useGetProcessListByIdQuery,
-    // useGetProcessListByPatientIdQuery,
-
-    //combined
 
     // persisting data
     usePostProcessFormValuesMutation,
