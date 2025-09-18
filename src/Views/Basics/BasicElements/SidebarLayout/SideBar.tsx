@@ -32,7 +32,6 @@
  */
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material"
 import React, { ReactNode, useEffect, useState } from "react"
-import postLog from "../../../../General/Logging/logger"
 import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps"
 
 
@@ -60,7 +59,7 @@ export default function SideBar({
 }: SideBarProps) {
     const [currentSelected, setCurrentSelected] = useState<ElementToRender | null>(null)
 
-    const setNextView = (element: ElementToRender | null) => {
+    const setNextView = (element: ElementToRender ) => {
         if (!element) return
         setCurrentSelected(element)
         setCurrentView(React.createElement(element.component))
@@ -81,13 +80,12 @@ export default function SideBar({
             arial-label="Side Bar Stack"
             sx={{height: 'inherit'}}
         >
-            {elementsToRender.map((curEntry, index) => (
+            {elementsToRender.map((curEntry) => (
                 <SideBarItem
                     key={curEntry.itemText}
                     element={curEntry}
                     setNextView={setNextView}
                     currentSelected={currentSelected}
-                    index={index}
                 />
             ))}
         </Stack>
@@ -98,10 +96,9 @@ export default function SideBar({
 
 
 interface SideBarItemProps {
-    element: ElementToRender | null
+    element: ElementToRender
     currentSelected: ElementToRender | null
-    setNextView: (element: ElementToRender) => void
-    index: Number
+    setNextView: (element: ElementToRender ) => void
 }
 
 function SideBarItem (props: SideBarItemProps) {
@@ -109,7 +106,6 @@ function SideBarItem (props: SideBarItemProps) {
         element,
         currentSelected, 
         setNextView,
-        index
     } = props
 
 
