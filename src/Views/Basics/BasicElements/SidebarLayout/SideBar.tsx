@@ -67,9 +67,9 @@ export default function SideBar({
 
     useEffect(() => {
         if (currentView == null && elementsToRender.length > 0) {
-            setCurrentView(React.createElement(elementsToRender[0].component))
+            setNextView(elementsToRender[0])
         }
-    }, [])
+    }, [currentView, elementsToRender])
 
 
 
