@@ -64,7 +64,6 @@ export const patientManagerApi = baseMolgenApi
             }
         ),
 
-
         getPatientCountWithParameters: builder.query<number, string>(
             {
                 query: (urlParameters) => ({
@@ -175,6 +174,7 @@ export const patientManagerApi = baseMolgenApi
                 method: 'POST',
                 body: args.processTemplate
             }),
+            invalidatesTags: ['ProcessList']
         }),
 
 

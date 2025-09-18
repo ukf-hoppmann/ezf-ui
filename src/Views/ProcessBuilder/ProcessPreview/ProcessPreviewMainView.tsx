@@ -108,8 +108,6 @@ function Fields (props: FieldProps) {
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
 
-        // console.log("Drag End Event:", event);
-        
         if (!over || active.id === over.id) return;
         const oldIndex = curForm.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
         const newIndex = curForm.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;
@@ -117,6 +115,7 @@ function Fields (props: FieldProps) {
         if (oldIndex < 0 || newIndex < 0) return;
         const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
         const curFormCopy = { ...curForm, form_fields: newFields }
+
         updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false})
     }
 
