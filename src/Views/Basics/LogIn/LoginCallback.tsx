@@ -1,12 +1,11 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { setIsLoggedIn } from "../../../Redux/Auth/AuthSlice";
 import { RootState, useAppDispatch } from "../../../Redux/ReduxStore";
 
 
 export default function LoginCallback() {
-    // const {firstName, lastName} = useParams()
     const dispatch = useAppDispatch()
     dispatch(setIsLoggedIn(true))
     
