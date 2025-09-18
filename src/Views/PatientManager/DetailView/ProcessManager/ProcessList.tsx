@@ -85,26 +85,12 @@ export default function ProcessList() {
   return (
     <Stack spacing={2}>
 
-      <Button 
-        children="alles müll"
-        onClick={() => {
-          const url = "template=false&pid=" + curPatient?.id
-          console.log(url);
-          fetchPatientList(url).unwrap().then( (response) => {
-            console.log(response);
-
-          }
-            
-          )
-          
-        }}
-      />
-
       <ProcessTemplateLoader 
         fullTemplate={false}
         setProcessTemplate={fetchAndSetProcess}
         startIcon={<AddCircle />}
         buttonName={'New Process'}
+        variant='contained'
       />
 
       {processList.map((element: IProcess) => 

@@ -49,9 +49,8 @@ function NewPatientButton(props: INewPatientProps) {
             startIcon={<PersonAdd />}
             sx={{m: 1}}
             onClick={handleNewPatientButtonClick}
-        >
-            New Patient
-        </Button>
+            children={'New Patient'}
+        />
     )
 }
 
