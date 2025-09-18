@@ -81,7 +81,6 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
 
                 <Grid2 size='grow' />
             </Grid2>
-
     )
 }
 

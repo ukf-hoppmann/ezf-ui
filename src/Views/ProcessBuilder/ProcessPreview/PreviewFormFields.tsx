@@ -63,7 +63,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
             {props.curForm?.form_fields?.map((curField) => 
                 (curField.active === true || curField.active === null) ? 
                     <Grid2 size={12} key={curField.field_id}>
-                            <PreviewFields
+                        <PreviewFields
                             processTemplate={props.processTemplate}
                             curField={curField}
                             curForm={props.curForm}
