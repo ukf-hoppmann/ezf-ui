@@ -78,8 +78,6 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
         let urlParams = "template=true" 
         urlParams += "&pid=" + process.process_id
         const fetchedProcessData = await fetchProcess(urlParams).unwrap();
-        
-        // const fetchedProcessData = await fetchProcess({ fetchId: process.process_id, isTemplate: true }).unwrap();
         fullProcess = structuredClone(fetchedProcessData);
     }
 

@@ -98,13 +98,22 @@ async function getPatientById(
     piz: string,
     fetchPatientListWithQuery: (queryParams: string) => Promise<any>
 ) {
+    console.log("Now Im in");
+    
 
-    const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
-    const queryEncoded = encodeURIComponent(queryParam)
+    // const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
+    let queryParam = "table=patients"
+    queryParam += "&filtercols=[primary_hospital_id]"
+    queryParam += "&primary_hospital_id=equals+" + piz
+    
+    console.log(queryParam);
+    
 
-    const newPat: IPatientCore | undefined = await fetchPatientListWithQuery("?query=" + queryEncoded)
+    const newPat: IPatientCore | undefined = await fetchPatientListWithQuery(queryParam)
         .then(
             (response) => {
+                console.log(response);
+                
                 if (response.data && response.data.length > 0) {
                     return response.data[0];
                 }

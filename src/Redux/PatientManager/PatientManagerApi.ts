@@ -58,7 +58,7 @@ export const patientManagerApi = baseMolgenApi
         getPatientListWithParameters: builder.query<IPatientCore[], string>(
             {
                 query: (urlParameters) => ({
-                    url: ApiUrls.loadPatientListByParam + "?query="  + urlParameters
+                    url: ApiUrls.loadPatientListByParam + "?query="  + encodeURIComponent(urlParameters)
                 }),
                 providesTags: ['PatientList', 'CleanCache']
             }
@@ -114,7 +114,7 @@ export const patientManagerApi = baseMolgenApi
 
         getPatientListByProcessRowCount: builder.query<number, string>({
             query: (query) => ({
-                url: ApiUrls.getPatientListByProcessRowCount + "?param=" + query
+                url: ApiUrls.getPatientListByProcessRowCount + "?param=" + encodeURIComponent(query)
             })
         }),
 
