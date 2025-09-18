@@ -66,7 +66,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
           },
           // Login callback route
           {
-            path: routeInformations.loginCallback.path,
+            path: `${routeInformations.loginCallback.path}/:firstName?/:lastName?`,
             element: <routeInformations.loginCallback.class />,
           },
 

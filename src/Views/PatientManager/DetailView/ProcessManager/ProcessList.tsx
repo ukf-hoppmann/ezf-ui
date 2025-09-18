@@ -36,7 +36,6 @@ export default function ProcessList() {
   const dispatch = useAppDispatch()
   const [fetchProcess] = useLazyGetProcessByIdQuery()
   const { data: fetchedProcessListData } = useGetProcessListByIdQuery( "template=false&pid=" + curPatient?.id, {skip: curPatient == null});
-  const [fetchPatientList] = useLazyGetProcessByIdQuery()
   const [processList, setProcessList] = useState<IProcess[]>([])
 
 
