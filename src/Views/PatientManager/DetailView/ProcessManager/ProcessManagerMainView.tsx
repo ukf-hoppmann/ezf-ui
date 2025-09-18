@@ -112,8 +112,6 @@ async function getPatientById(
     const newPat: IPatientCore | undefined = await fetchPatientListWithQuery(queryParam)
         .then(
             (response) => {
-                console.log(response);
-                
                 if (response.data && response.data.length > 0) {
                     return response.data[0];
                 }
