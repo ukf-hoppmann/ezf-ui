@@ -7,7 +7,7 @@ export interface IPatient {
 
 export interface IProcess {
     process_id: string;
-    process_name: string;
+    process_name: string | null;
     process_value_id?: string
     current_step: number;
     changed_at: String;
@@ -24,7 +24,7 @@ function getCurrentDateOnly(): Date {
 export function createNewProcess(): IProcess {
     return {
         process_id: uuidv4(),
-        process_name: 'New Process',
+        process_name: null,
         process_value_id: undefined,
         current_step: 0,
         changed_at: getCurrentDateOnly().toString(),
@@ -36,8 +36,8 @@ export function createNewProcess(): IProcess {
 
 export interface IForm {
     form_id: string;
-    form_name: string;
-    form_label: string;
+    form_name: string | null;
+    form_label: string | null;
     form_position: number;
     form_fields?: IFormField[];
     active: boolean | null
@@ -46,8 +46,8 @@ export interface IForm {
 export function createNewForm(): IForm {
     return {
         form_id: uuidv4(),
-        form_name: '',
-        form_label: 'New Form',
+        form_name: null,
+        form_label: null,
         form_position: -1, // Assuming -1 means no specific position yet
         form_fields: [] as IFormField[],
         active: null

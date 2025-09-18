@@ -15,7 +15,6 @@ import SelectionPanel from "./SelectionPanel/SelectionPanel";
 export function initProcess(): IProcess {
     // Create a new process template with an empty form
     let process = createNewProcess();
-    process.process_name = uuidv4()
     process.forms = [createNewForm()];
     process.forms.forEach((form, idx) => {
         form.form_position = idx;

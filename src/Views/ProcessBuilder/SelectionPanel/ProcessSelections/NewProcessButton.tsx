@@ -45,13 +45,11 @@ export default function NewProcessButton(props: NewProcessButtonProps) {
 
 export function ProcessNameModalBody(processData: IProcess ) {
 
-
     return (
         <>
             <Grid2 size={12}>
                <TextField
                    label="Process Name"
-                //    defaultValue={processData.process_name}
                    onChange={(event) => processData.process_name = event.currentTarget.value}
                    fullWidth
                />
