@@ -28,10 +28,10 @@ while getopts "b:v:h:" opt; do
     esac
 done
 shift $((OPTIND -1))
-if [ $# -eq 0 ]; then
-    show_help
-    exit 1
-fi
+# if [ $# -eq 0 ]; then
+#     show_help
+#     exit 1
+# fi
 
 
 
