@@ -70,8 +70,10 @@ fi
 if $valid
 then
     echo -e "\n#### Build complete"
+    exit 0
 else
     echo -e "\n"
     echo -e "#####################################"
     echo -e "#### Tool not build. Check for errors"
+    exit 1
 fi
