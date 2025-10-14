@@ -96,7 +96,7 @@ fi
 
 run_merge() {
     echo -e "\n#### Merging branch '$originBranch' into current branch"
-    git merge "$originBranch"
+    git merge "$originBranch" -m "Merging branch '$originBranch' into current branch"
     if [ $? -ne 0 ]; then
         return 1
     fi
