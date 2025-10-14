@@ -1,3 +1,5 @@
+#!/bin/bash
+
 while getopts "b:v:m:" opt; do
     case $opt in
         b)
@@ -119,6 +121,17 @@ run_versionUpdate() {
 }
 
 
+run_git_push() {
+    echo -e "\n#### Pushing changes to remote repository"
+    git push
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    return 0
+}
+
+
 
 
 ############################################
@@ -152,24 +165,51 @@ if [ -n "$originBranch" ]; then
         exit 1
     fi
 
+    if ! run_git_push
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Push failed. Check for errors"
+        exit 1
+    fi
+
+
 fi
 
-#### build in deploy mode for checking if everything is fine
-# echo -e "\n#### Running build script in deploy mode for checking if everything is fine"
 
-# run_deploy
+###########################################
+######## updating the version only ########
+###########################################
+
+if [ -z "$originBranch" ] && [ -n "$versionUpdate" ]; then
+
+    if ! run_versionUpdate
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Version update failed. Check for errors"
+        exit 1
+    fi
+
+    # if ! run_git_push
+    # then
+    #     echo -e "\n"
+    #     echo -e "#####################################"
+    #     echo -e "#### Push failed. Check for errors"
+    #     exit 1
+    # fi
+
+fi
 
 
-# ## run build script and check if build was successful
-# bash 00-build.sh deploy
-
-# if [ $? -ne 0 ]; then
-#   echo "Error: Build failed."
-#   exit 1
-# else
-#   echo "Build successful."
-# fi
 
 
 
 
+
+
+
+
+
+
+exit 0
