@@ -8,6 +8,7 @@ interface ITemplateLoaderProps {
     buttonName: string
     fullTemplate?: boolean
     startIcon?: React.ReactNode
+    variant?: 'outlined' | 'contained' | 'text'
 }
 
 export default function ProcessTemplateLoader({
@@ -15,9 +16,9 @@ export default function ProcessTemplateLoader({
         fullTemplate = false,
         startIcon,
         buttonName,
+        variant
     }: ITemplateLoaderProps) {
         
-    // const { data: templateList } = useGetTemplateProcessListQuery();
     const { data: templateList } = useGetProcessListByIdQuery("template=true")
     const [ fetchProcess ] = useLazyGetProcessByIdQuery();
     const [ fetchForm ] = useLazyGetFormByIdQuery();
@@ -35,7 +36,7 @@ export default function ProcessTemplateLoader({
     return (
         <>
             <Button
-                variant="contained"
+                variant={variant ?? "outlined"}
                 fullWidth
                 onClick={(event) => {
                     setAnchorEl(event.currentTarget);

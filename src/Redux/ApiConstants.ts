@@ -21,35 +21,30 @@ export const ApiUrls = {
     getLogoutUrl: "getLogoutUrl",
     getLogout: "getlogout",
 
-    ////////////
-    //// Logging
-    postUiLog: "uilog",
-
-
     //// Misc 
     getBackendVersion: "version",
 
     ////////////////////
     //// patient manager
-    loadPatientListByParam: "_getPatientList",
-    loadPatientCount: "_getTableRowCount",
-
+    loadPatientListByParam: "getPatientList",
+    loadPatientCount: "getTableRowCount",
 
     ////////////////////
     //// process manager
 
     // patientList by process
-    getPatientListByProcess: '/_getViewByProcessId',
-    getPatientListByProcessRowCount: '_getViewByProcessIdRowCount',
+    getPatientListByProcess: 'getViewByProcessId',
+    getPatientListByProcessRowCount: 'getViewByProcessIdRowCount',
 
     // get process elements
-    getProcessById: "_getProcessById",
-    getFormByIdParam: "_getFormById",
+    getProcessById: "getProcessById",
+    getFormByIdParam: "getFormById",
 
     // get process list by id
-    getProcessListById: "_getProcessListById",
+    getProcessListById: "getProcessListById",
 
     // save data
+    persistUiLog: "persistLogFromUi",
     persistProcessTemplate: "persistProcessTemplate",
     persistProcessForm: "persistProcessForm",
     persistPatient: "persistPatient",
