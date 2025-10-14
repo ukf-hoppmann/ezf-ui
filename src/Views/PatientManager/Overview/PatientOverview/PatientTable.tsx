@@ -26,6 +26,8 @@ interface IPatientTableProps {
 
 
 
+
+
 export default function PatientTable({setRightSideView}: IPatientTableProps) {
   const [fetchRowCountQuery] = useLazyGetPatientCountWithParametersQuery()
   const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
