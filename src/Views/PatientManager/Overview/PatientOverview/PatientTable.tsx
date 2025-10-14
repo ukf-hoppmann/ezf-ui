@@ -32,6 +32,7 @@ export default function PatientTable({setRightSideView}: IPatientTableProps) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
+  
 
 
   const setNextPatient = (nextPat: IPatientCore | undefined) => {
