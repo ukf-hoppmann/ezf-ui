@@ -1,6 +1,20 @@
 #!/bin/bash
 
-while getopts "b:v:m:" opt; do
+
+show_help() {
+    echo "Usage: $0 -b <originBranch> -v <versionUpdate>"
+    echo ""
+    echo "Options:"
+    echo "  -b <originBranch>   Specify the origin branch to merge from (optional)"
+    echo "  -v <versionUpdate>  Specify the version update type: major, minor, patch, deploy (required if -b is set)"
+    echo ""
+    echo "Examples:"
+    echo "  $0 -b develop -v minor   # Merge 'develop' branch and update version to minor"
+    echo "  $0 -v patch              # Update version to patch without merging"
+    exit 1
+}
+
+while getopts "b:v:h:" opt; do
     case $opt in
         b)
             originBranch="$OPTARG"
@@ -8,14 +22,16 @@ while getopts "b:v:m:" opt; do
         v)
             versionUpdate="$OPTARG"
             ;;
-        *)
-            echo "Usage: $0 -b <originBranch> -v <versionUpdate>"
-            exit 1
+        h|*)
+            show_help
             ;;
     esac
 done
 shift $((OPTIND -1))
-
+if [ $# -eq 0 ]; then
+    show_help
+    exit 1
+fi
 
 
 
