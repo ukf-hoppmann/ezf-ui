@@ -9,12 +9,6 @@ export default function LoginCallback() {
     const dispatch = useAppDispatch()
     dispatch(setIsLoggedIn(true))
     
-    const [searchParams] = useSearchParams();
-    const firstName = searchParams.get("firstName");
-    const lastName = searchParams.get("lastName");
-
-    console.log("You are logged in as: " + firstName + " " + lastName);
-    
     const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn)
     const navigate = useNavigate()
     const {state} = useLocation()
