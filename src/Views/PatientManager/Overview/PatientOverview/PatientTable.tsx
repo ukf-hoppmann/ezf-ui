@@ -13,9 +13,6 @@ import { routeInformations } from "../../../Basics/Navigation/Routes";
 
 
 
-
-
-
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 interface IPatientTableProps {

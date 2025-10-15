@@ -29,9 +29,6 @@ let initialFieldList: IFormField[] = [
     {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: '', field_mandatory: true, restriction_dateField_min_date: 'today', field_label: fieldNames.dob, active: true, field_order: 2},
     {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown'], field_mandatory: true, field_label: fieldNames.sex, active: true, field_order: 3},
     {field_id: '5', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$'), field_label: fieldNames.piz, active: true, field_order: 4},
-    // {field_id: '5', field_name: fieldNames.identifier, field_type: 'fieldList', field_value: '', enum_values: ['str'], field_list_values: [
-    //     {field_id: '1', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$')},
-    // ]},
 ]
 
 
@@ -53,15 +50,14 @@ interface IPatientCoreDataViewProps {
     setView: (view: ReactNode) => void
 }
 export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
-    // const [errorEntryList, setErrorEntryList] = useState<string[]>([])
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
+
     const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
 
+
     useEffect(() => {
-        if (isNewPatient) {
-            setFieldList(initialFieldList)
-        } else if (patientData) {
+        if (patientData) {
             const filledFieldList = patientCoreToPatientForm(patientData, initialFieldList)
             setFieldList(filledFieldList)
         }
@@ -69,13 +65,13 @@ export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     
 
     return(
-            <Stack>
-                <EntryFields 
-                    fieldList={fieldList}
-                    setFieldList={setFieldList}
-                />
-                <CoreDataViewButtons setView={props.setView} fieldList={fieldList} curPatient={patientData ?? undefined} isNewPatient={isNewPatient} />
-            </Stack>
+        <Stack>
+            <EntryFields 
+                fieldList={fieldList}
+                setFieldList={setFieldList}
+            />
+            <CoreDataViewButtons setView={props.setView} fieldList={fieldList} curPatient={patientData ?? undefined} isNewPatient={isNewPatient} />
+        </Stack>
     )
 }
 
@@ -145,7 +141,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
             let errorText = "Some fields are not valid. Please correct them before saving."
-            // errorText += errorFields
             const alertObject: IAlertInfo = {
                 alertType: "error",
                 userMessage: errorText,

@@ -93,8 +93,9 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                 newFieldList.push(field)
                 break
 
-            case fieldNames.dob:
-                field.field_value = patient.birth_date
+            case fieldNames.dob:    
+                const dateObj = new Date(patient.birth_date);
+                field.field_value = isNaN(dateObj.getTime()) ? '' : dateObj.toISOString().split('T')[0];
                 newFieldList.push(field)
                 break
 

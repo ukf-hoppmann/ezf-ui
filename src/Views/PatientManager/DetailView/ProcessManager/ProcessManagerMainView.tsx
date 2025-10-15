@@ -15,16 +15,16 @@
  */
 import { Divider, Grid2 } from "@mui/material";
 import { useEffect } from "react";
-import FormStepper from "./FormComponents/FormStepper";
-import ProcessList from "./ProcessList";
-import ProcessManagerHeader from "./ProcessMangerHeader";
-import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
+import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
 import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
-import { useSelector } from "react-redux";
+import FormStepper from "./FormComponents/FormStepper";
+import ProcessList from "./ProcessList";
+import ProcessManagerHeader from "./ProcessMangerHeader";
+import { getPatientById } from "../../../../General/Queries/FetchPatient";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
@@ -87,35 +87,31 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
 
 
 
-/**
- * Fetch a patient by their PIZ (Patient Identification Number).
- * @param piz The PIZ of the patient to fetch.
- * @param fetchPatientListWithQuery The function to call to fetch the patient list.
- * @returns The patient data if found, or undefined.
- */
-async function getPatientById(
-    piz: string,
-    fetchPatientListWithQuery: (queryParams: string) => Promise<any>
-) {
-    console.log("Now Im in");
+// /**
+//  * Fetch a patient by their PIZ (Patient Identification Number).
+//  * @param piz The PIZ of the patient to fetch.
+//  * @param fetchPatientListWithQuery The function to call to fetch the patient list.
+//  * @returns The patient data if found, or undefined.
+//  */
+// async function getPatientById(
+//     piz: string,
+//     fetchPatientListWithQuery: (queryParams: string) => Promise<any>
+// ) {
+
+//     // const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
+//     let queryParam = "table=patients"
+//     queryParam += "&filtercols=[primary_hospital_id]"
+//     queryParam += "&primary_hospital_id=equals+" + piz
     
 
-    // const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
-    let queryParam = "table=patients"
-    queryParam += "&filtercols=[primary_hospital_id]"
-    queryParam += "&primary_hospital_id=equals+" + piz
-    
-    console.log(queryParam);
-    
+//     const newPat: IPatientCore | undefined = await fetchPatientListWithQuery(queryParam)
+//         .then(
+//             (response) => {
+//                 if (response.data && response.data.length > 0) {
+//                     return response.data[0];
+//                 }
+//             }
+//         )
 
-    const newPat: IPatientCore | undefined = await fetchPatientListWithQuery(queryParam)
-        .then(
-            (response) => {
-                if (response.data && response.data.length > 0) {
-                    return response.data[0];
-                }
-            }
-        )
-
-    return newPat;
-}
+//     return newPat;
+// }

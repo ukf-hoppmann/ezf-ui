@@ -30,7 +30,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
           // patient table/overview
           {
-            path: routeInformations.overview.path,
+            path: `${routeInformations.overview.path}/:newPatient?/:firstName?/:lastName?:piz?/:sex?:dob?`,
             element: (
               <RequireAuth child={routeInformations.overview.class}/>
             ),

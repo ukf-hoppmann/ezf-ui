@@ -9,7 +9,6 @@ import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 
 
 
-
 interface IPatientOverViewHeaderProps {
     setRightSideView: (SideView: ReactNode) => void
 }
@@ -37,11 +36,15 @@ interface INewPatientProps {
 }
 
 function NewPatientButton(props: INewPatientProps) {
+    
     const dispatch = useAppDispatch()
+    
     const handleNewPatientButtonClick = () => {
         dispatch(setCurPatient(newPatientCore()))
         props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} />)
     }
+
+    
 
     return (
         <Button 
@@ -53,5 +56,4 @@ function NewPatientButton(props: INewPatientProps) {
         />
     )
 }
-
 
