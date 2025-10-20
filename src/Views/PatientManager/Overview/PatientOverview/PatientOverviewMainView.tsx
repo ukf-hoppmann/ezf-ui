@@ -1,16 +1,16 @@
 import { Divider, Grid2, Stack } from "@mui/material";
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
-import PatientOverviewHeader from "./PatientOverviewHeader";
-import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 import { useSearchParams } from "react-router";
-import { IPatientCore, newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { getPatientById } from "../../../../General/Queries/FetchPatient";
-import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { IPatientCore, newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { IAlertInfo } from "../../../../Redux/Entities/ModalEntities";
 import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
+import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch } from "../../../../Redux/ReduxStore";
+import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
+import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import PatientOverviewHeader from "./PatientOverviewHeader";
 const PatientTable = React.lazy(() => import('./PatientTable'))
 
 
@@ -112,22 +112,6 @@ function prepareNewPatient(patParams: PatientParams) {
     if (patParams.dob) newPat.birth_date = patParams.dob;
     return newPat;
 }
-
-
-
-
-// prepare modal elements for response if a patient piz is already given
-function prepareExistingPatientModalWarning(piz: string) {
-
-    return (
-        <>
-        
-        </>
-
-    )
-
-}
-
 
 
 

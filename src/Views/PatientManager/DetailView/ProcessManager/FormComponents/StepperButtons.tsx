@@ -1,6 +1,6 @@
 import { Box, Button } from "@mui/material"
 import React from "react"
-import postLog from "../../../../../General/Logging/logger"
+import logger from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -8,7 +8,6 @@ import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions
 import { usePostProcessFormValuesMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
 import { setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
-import logger from "../../../../../General/Logging/logger"
 
 interface StepperButtonsProps{
     handleFormChange: (formId: string) => void
