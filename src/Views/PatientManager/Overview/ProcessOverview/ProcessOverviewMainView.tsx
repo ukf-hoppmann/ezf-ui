@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import logger from "../../../../General/Logging/logger";
+import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
+import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
+import { routeInformations } from "../../../Basics/Navigation/Routes";
 import prepareColumnDefinitions from "./PrepareColumnDefinitions";
 import ProcessOverviewHeader from "./ProcessOverviewHeader";
-import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
-import postLog from "../../../../General/Logging/logger";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { useNavigate } from "react-router";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
-import { routeInformations } from "../../../Basics/Navigation/Routes";
 
 
 
@@ -47,14 +47,12 @@ export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInject
 
 
     const setNextPatient = (nextPat: IPatientCore | undefined) => {
-        postLog({
-          logLevel: "debug",
-          screen: true,
-          logInfo: {
-            aria_label: "Process_Overview_table",
-            message: "Changing patient to " + (nextPat ? nextPat.primary_hospital_id : 'undefined'),
-          }
-    
+        
+        logger({
+            logLevel: "debug",
+            element: "Process_Overview_table",
+            action: "Changing patient.",
+            logMessage: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
         })
         nextPat ? dispatch(setCurPatient(nextPat)) : '';
       }

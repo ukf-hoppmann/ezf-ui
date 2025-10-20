@@ -8,6 +8,7 @@ import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions
 import { usePostProcessFormValuesMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
 import { setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
+import logger from "../../../../../General/Logging/logger"
 
 interface StepperButtonsProps{
     handleFormChange: (formId: string) => void
@@ -50,12 +51,12 @@ export default function StepperButtons(props: StepperButtonsProps) {
             postFormValues(postArgs).unwrap()
             .then((response) => {
                 if (response) {
-                    postLog({
+
+                    logger({
                         logLevel: 'info',
-                        logInfo: {
-                            action: "Persisting Form: " + postArgs.processValueId,
-                            message: response.userMessage
-                        }
+                        element: "stepper_buttons",
+                        action: "Persisting Form: " + postArgs.processValueId,
+                        logMessage: response.userMessage
                     })
 
                     let alertObject: IAlertInfo = structuredClone(response)

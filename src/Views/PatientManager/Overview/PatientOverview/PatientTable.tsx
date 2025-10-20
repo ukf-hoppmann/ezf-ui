@@ -1,15 +1,15 @@
 import { Edit } from "@mui/icons-material";
 import { IconButton } from "@mui/material";
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
-import postLog from "../../../../General/Logging/logger";
+import { useNavigate } from "react-router";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
-import { useNavigate } from "react-router";
 import { routeInformations } from "../../../Basics/Navigation/Routes";
+import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import logger from "../../../../General/Logging/logger";
 
 
 
@@ -18,11 +18,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 interface IPatientTableProps {
   setRightSideView: (view: React.ReactNode) => void
 }
-
-
-
-
-
 
 
 export default function PatientTable({setRightSideView}: IPatientTableProps) {
@@ -35,15 +30,13 @@ export default function PatientTable({setRightSideView}: IPatientTableProps) {
 
 
   const setNextPatient = (nextPat: IPatientCore | undefined) => {
-    postLog({
-      logLevel: "debug",
-      screen: true,
-      logInfo: {
-        aria_label: "patient_table",
-        message: "Changing patient.",
-      }
 
+    logger({
+      element: "patient_table",
+      action: "Changing patient.",
+      logMessage: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
     })
+
     nextPat ? dispatch(setCurPatient(nextPat)) : '';
   }
 

@@ -30,21 +30,26 @@ import getConfig from '../Config/config';
 
 export type LogLevels = 'error' | 'warn' | 'info' | 'debug';
 
-export interface ILogInfo {
-  aria_label?: string;
+export interface ILogger {
+  logLevel?: LogLevels;
+  element ?: string;
   action?: string;
-  message?: string;
+  logMessage: string | undefined;
+  post?: boolean;
+  screen?: boolean;
+
 }
 
-interface ILogger {
-  logLevel: LogLevels;
-  logInfo: ILogInfo;
-  screen?: boolean
-  screenOnly?: boolean
-}
 
-export default function postLog(props: ILogger) {
-  const { logLevel, logInfo, screen, screenOnly} = props;
+export default function logger({
+  logLevel = "debug", 
+  element,
+  action,
+  logMessage,
+  screen = true,
+  post = true
+}: ILogger) {
+
   const confLogLevel: LogLevels = getConfig().logLevel;
   const dispatch = store.dispatch;
 
@@ -52,14 +57,14 @@ export default function postLog(props: ILogger) {
     const getLogString = () => {
         let logArray: string[] = new Array
 
-        if (logInfo.aria_label)
-            logArray.push("origin: " + logInfo.aria_label)
+        if (element)
+            logArray.push("origin: " + element)
 
-        if (logInfo.action)
-            logArray.push("action: " + logInfo.action)
+        if (action)
+            logArray.push("action: " + action)
 
-        if (logInfo.message)
-            logArray.push(logInfo.message)
+        if (logMessage)
+            logArray.push(logMessage)
 
         return logArray.join(" | ")    
     }
@@ -68,12 +73,12 @@ export default function postLog(props: ILogger) {
 
   const postLog = () => {
     const logMessage = getLogString()
-    if (screen || screenOnly){
+    if (screen){
         console.log(logMessage);
         
     }
 
-    if (!screenOnly) {
+    if (post) {
         return dispatch(
           loggerApi.endpoints.postLog.initiate({
             logLevel: confLogLevel,

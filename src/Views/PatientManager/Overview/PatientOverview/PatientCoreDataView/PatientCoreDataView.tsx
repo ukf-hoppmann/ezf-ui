@@ -1,7 +1,7 @@
 import { Box, Button, Grid2, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-import postLog from "../../../../../General/Logging/logger"
+import logger from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -165,13 +165,14 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             .then((response) => {
                 if (response) {
 
-                    postLog({
+                    logger({
                         logLevel: 'info',
-                        logInfo: {
-                            action: "Persist patient: " + patientCore.id,
-                            message: response.userMessage
-                        }
+                        element: "patient_core_data_view",
+                        action: "Persist patient: " + patientCore.id,
+                        logMessage: response.userMessage,
+                        screen: false
                     })
+                        response.userMessage
 
                     let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = 'error'
