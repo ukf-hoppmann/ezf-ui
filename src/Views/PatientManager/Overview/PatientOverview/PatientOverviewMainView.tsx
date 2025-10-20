@@ -54,8 +54,7 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
                     newPat = prepareNewPatient({ newPatient, firstName, lastName, piz, sex, dob });
                 } else {
                     const alertObject: IAlertInfo ={
-                        userMessage: "Patient already exists",
-                        detailedMessage: `A patient with the identifier ${piz} already exists. The existing patient will be opened instead..`,
+                        userMessage: `Patient already exists.\n\nA patient with the identifier ${piz} already exists. The existing patient will be opened instead.`,
                         alertType: "warning",
                     }
 

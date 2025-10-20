@@ -83,35 +83,3 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
             </Grid2>
     )
 }
-
-
-
-
-// /**
-//  * Fetch a patient by their PIZ (Patient Identification Number).
-//  * @param piz The PIZ of the patient to fetch.
-//  * @param fetchPatientListWithQuery The function to call to fetch the patient list.
-//  * @returns The patient data if found, or undefined.
-//  */
-// async function getPatientById(
-//     piz: string,
-//     fetchPatientListWithQuery: (queryParams: string) => Promise<any>
-// ) {
-
-//     // const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
-//     let queryParam = "table=patients"
-//     queryParam += "&filtercols=[primary_hospital_id]"
-//     queryParam += "&primary_hospital_id=equals+" + piz
-    
-
-//     const newPat: IPatientCore | undefined = await fetchPatientListWithQuery(queryParam)
-//         .then(
-//             (response) => {
-//                 if (response.data && response.data.length > 0) {
-//                     return response.data[0];
-//                 }
-//             }
-//         )
-
-//     return newPat;
-// }
