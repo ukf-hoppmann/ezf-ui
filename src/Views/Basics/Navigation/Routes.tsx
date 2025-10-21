@@ -36,10 +36,6 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
             ),
           },
 
-          // Single patient root 
-          {
-          
-          },
           // single patient
           {
             path: `${routeInformations.singlePatient.path}/:piz?`,
