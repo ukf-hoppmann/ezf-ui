@@ -5,6 +5,7 @@ import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ProcessNameModalBody } from "./NewProcessButton";
+import logger, { objectLogger } from "../../../../General/Logging/logger";
 
 
 interface IRenameTemplateButtonProps {
@@ -25,6 +26,15 @@ export default function RenameTemplateButton({ templateData, setTemplateData }: 
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, ProcessNameModalBody, structuredClone(templateData)))
         
         if (response.buttonSelection) {
+
+            objectLogger({
+                element: "RenameTemplateButton.handleRename",
+                action: "Renaming Process Template to: " + response.data.process_name,
+                message: "Process Template renamed",
+                logObject: response.data,
+                // post: false
+            })
+
             templateData = response.data
             setTemplateData(response.data)
         }

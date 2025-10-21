@@ -23,12 +23,6 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
 
 
-    // I BREAK:
-    //     probalby the setCurForm should be replaced with updateForm
-    //     further make the removed form be reactivatable in the removed elements tab
-
-
-
     return (
         <Grid2
             container

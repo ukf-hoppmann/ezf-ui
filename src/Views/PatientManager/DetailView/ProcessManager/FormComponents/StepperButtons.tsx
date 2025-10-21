@@ -55,7 +55,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
                         logLevel: 'info',
                         element: "stepper_buttons",
                         action: "Persisting Form: " + postArgs.processValueId,
-                        logMessage: response.userMessage
+                        message: response.userMessage
                     })
 
                     let alertObject: IAlertInfo = structuredClone(response)

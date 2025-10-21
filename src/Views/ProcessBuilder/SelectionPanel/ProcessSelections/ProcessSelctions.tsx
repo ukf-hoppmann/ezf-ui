@@ -1,8 +1,8 @@
 import { Grid2 } from "@mui/material";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
 import NewProcessButton from "./NewProcessButton";
 import RenameTemplateButton from "./RenameTemplateButton";
-import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
 
 
 interface IProcessSelectionsProps {
@@ -13,7 +13,6 @@ interface IProcessSelectionsProps {
 
 export default function ProcessSelections(props: IProcessSelectionsProps) {
     const { setProcessTemplate, curProcessTemplate } = props;
-
 
     return (
         <>

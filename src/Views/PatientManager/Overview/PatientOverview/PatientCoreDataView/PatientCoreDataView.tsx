@@ -169,7 +169,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         logLevel: 'info',
                         element: "patient_core_data_view",
                         action: "Persist patient: " + patientCore.id,
-                        logMessage: response.userMessage,
+                        message: response.userMessage,
                         screen: false
                     })
                         response.userMessage

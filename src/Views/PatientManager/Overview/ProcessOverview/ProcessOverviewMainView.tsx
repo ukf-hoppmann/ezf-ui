@@ -52,7 +52,7 @@ export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInject
             logLevel: "debug",
             element: "Process_Overview_table",
             action: "Changing patient.",
-            logMessage: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
+            message: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
         })
         nextPat ? dispatch(setCurPatient(nextPat)) : '';
       }

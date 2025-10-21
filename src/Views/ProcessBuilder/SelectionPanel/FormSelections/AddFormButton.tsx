@@ -44,7 +44,7 @@ export function AddForm({
             logger({
                 logLevel: 'debug',
                 element: "AddFormButton.AddForm",
-                logMessage: "Adding new Form to Process: " + curProcess.process_name,
+                message: "Adding new Form to Process: " + curProcess.process_name,
             })
 
 

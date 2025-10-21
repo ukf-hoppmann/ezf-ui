@@ -34,7 +34,7 @@ export default function PatientTable({setRightSideView}: IPatientTableProps) {
     logger({
       element: "patient_table",
       action: "Changing patient.",
-      logMessage: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
+      message: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
     })
 
     nextPat ? dispatch(setCurPatient(nextPat)) : '';
