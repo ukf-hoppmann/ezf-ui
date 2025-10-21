@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
-import { useLocation, useNavigate, useSearchParams } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { setIsLoggedIn } from "../../../Redux/Auth/AuthSlice";
 import { RootState, useAppDispatch } from "../../../Redux/ReduxStore";
 

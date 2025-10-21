@@ -28,7 +28,7 @@ import { loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
 import store from '../../Redux/ReduxStore';
 import getConfig from '../Config/config';
 
-export type LogLevels = 'error' | 'warn' | 'info' | 'debug';
+export type LogLevels = 'debug' | 'info' | 'warn' | 'error';
 
 export interface ILogger {
   logLevel?: LogLevels;
