@@ -8,6 +8,10 @@ interface UrlSearchParameterBuilderProps{
   searchPrefix: string 
 }
 
+function create_filter_json() {
+  
+}
+
 
 export default function createUrlWithSearchParameters(params: UrlSearchParameterBuilderProps) {
 
@@ -46,12 +50,6 @@ export default function createUrlWithSearchParameters(params: UrlSearchParameter
 
 
 }
-
-
-
-
-
-
 
 function addSortParameters(urlParameters: string[], sortModel: SortModelItem[]): void {
     // sortModel -> url parameters
@@ -129,3 +127,5 @@ function addRowParameters(urlParameters: string[], startRow: number, endRow: num
 
   urlParameters.push(rowInfo)
 }
+
+
