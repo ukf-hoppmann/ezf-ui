@@ -29,7 +29,7 @@ export default function FormSelections (props: IFormSelectionProps) {
             </Grid2>
 
             <Grid2 size={12}>
-                <AddForm setProcessTemplate={setProcessTemplate} curProcess={curProcess} />
+                <AddForm setProcessTemplate={setProcessTemplate} updateForm={updateForm} curProcess={curProcess} />
             </Grid2>
 
             <Grid2 size={6}>

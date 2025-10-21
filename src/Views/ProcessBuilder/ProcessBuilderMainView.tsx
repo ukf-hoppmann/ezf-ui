@@ -172,7 +172,6 @@ export default function ProcessBuilderMainView() {
                             curForm={curForm}
                             updateForm={updateForm}
                         />
-                        {/* <ElementChooser setProcessTemplate={setProcessTemplate} curProcess={processTemplate} curForm={curForm} setCurForm={setCurForm} /> */}
                     </Paper>
                 </Grid2>
 
