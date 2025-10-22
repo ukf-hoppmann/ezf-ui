@@ -6,6 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { IActiveData } from "../../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./ModalChoices";
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 
 
 interface IBuilderFieldProps {
@@ -31,7 +32,7 @@ export default function BuilderStringField(props: IBuilderFieldProps) {
 
     return (
         <FormControlLabel
-            control={<TextFields fontSize="large"/>}
+            control={<GetFieldIcon fieldType={"str"} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}

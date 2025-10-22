@@ -1,9 +1,9 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Schedule } from "@mui/icons-material";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { IActiveData } from "../../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./ModalChoices";
 
@@ -34,7 +34,7 @@ export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
     return (
 
         <FormControlLabel
-            control={<Schedule fontSize="large"/>}
+            control={<GetFieldIcon fieldType={"datetime"} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}

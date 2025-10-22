@@ -3,9 +3,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { IActiveData } from "../../ProcessBuilderMainView";
 import { NewFieldBaseChoices } from "./ModalChoices";
-import { Numbers } from "@mui/icons-material";
 
 
 interface IBuilderFieldProps {
@@ -32,7 +32,7 @@ export default function BuilderFloatField(props: IBuilderFieldProps) {
     
     return (
         <FormControlLabel
-            control={<Numbers fontSize="large"/>}
+            control={<GetFieldIcon fieldType={"float"} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}

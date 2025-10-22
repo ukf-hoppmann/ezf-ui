@@ -33,6 +33,7 @@ import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/FieldSelections/ModalChoices";
+import { GetFieldIcon } from "../ProcessBuilderHelper/IconChooser";
 
 
 interface PreviewFormFieldsProps {
@@ -62,6 +63,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => 
                 (curField.active === true || curField.active === null) ? 
+                    
                     <Grid2 size={12} key={curField.field_id}>
                         <PreviewFields
                             processTemplate={props.processTemplate}
@@ -78,8 +80,6 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
         </Grid2>
     )
 }
-
-
 
 
 
@@ -190,27 +190,52 @@ function PreviewFields(props: PreviewFieldProps) {
     return (
         <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
             <Grid2 container spacing={0.1} alignItems={'center'}>
-                <Grid2>
+
+                <Grid2 size={0.5}>
+                    <GetFieldIcon fieldType={curField.field_type} />
+                </Grid2>
+
+
+
+                <Grid2 size={0.5}>
                     <IconButton
                         children={<RemoveCircle fontSize="large" />}
                         onClick={() => removeField(curField)}
                     />
                 </Grid2>
 
-                <Grid2>
+                <Grid2 size={0.5}>
                     <IconButton
                         onClick={onEditButtonClick}
                         children={<EditIcon fontSize="large" />}
                     />
                 </Grid2>
                 
-                <Grid2>
+                <Grid2 size={0.5}>
                     <IconButton 
                         children={<DriveFileMove fontSize="large" />}
                         onClick={onMoveToOtherFormButtonClick}
                     />
                 </Grid2>
 
+ 
+                <Grid2 size={0.25} />
+
+                <Grid2 size={3}>
+                    <TextField 
+                        label="Field name"
+                        value={curField.field_label}
+                        onChange={(e) => {
+                            const updatedField = { ...curField, field_label: e.target.value }
+                            persistField(updatedField)
+                        }}
+                        variant="standard"
+                        fullWidth
+                    />
+                </Grid2>
+
+                <Grid2 size={0.25} />
+                
                 <Grid2 flexGrow={1}>
                     <div {...listeners}>
                         <FlexibleTypeField
@@ -220,10 +245,11 @@ function PreviewFields(props: PreviewFieldProps) {
                         />
                     </div>
                 </Grid2>
- 
-                <Grid2 size={0.5} />
- 
+
             </Grid2>
         </div>
     )
 }
+
+
+

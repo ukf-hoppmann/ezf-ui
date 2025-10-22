@@ -76,7 +76,6 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
                                     element={form}
                                     updateForm={updateForm}
                                     processTemplate={processTemplate}
-                                    // handleFormChange={handleFormChange}
                                     isFormPersisted={isFormPersisted}
                                     curForm={curForm}
                                 /> : null
