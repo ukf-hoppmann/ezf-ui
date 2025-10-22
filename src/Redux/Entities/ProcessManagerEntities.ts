@@ -24,7 +24,7 @@ function getCurrentDateOnly(): Date {
 export function createNewProcess(): IProcess {
     return {
         process_id: uuidv4(),
-        process_name: null,
+        process_name: "New Process",
         process_value_id: undefined,
         current_step: 0,
         changed_at: getCurrentDateOnly().toString(),

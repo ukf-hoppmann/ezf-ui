@@ -14,7 +14,7 @@
 
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Box, Divider, Grid2, Stack, TextField } from "@mui/material";
+import { Box, Divider, Stack, TextField } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import PreviewFormFields from "./PreviewFormFields";
@@ -42,13 +42,17 @@ export default function ProcessPreview(props: IProcessPreviewProps) {
     
     return (
         <Stack spacing={2} minHeight={'500px'}>
+
             <TextField
+                label="Process name"
+                onChange={(e) => {
+                    const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
+                    setProcess(procTempCopy)
+                }}
                 variant="standard"
-                value={"ProcessName: " + processTemplate.process_name}
+                value={processTemplate.process_name}
             />
-
-
-
+            
             <PreviewStepperComponent
                 setProcess={setProcess}
                 curForm={curForm}

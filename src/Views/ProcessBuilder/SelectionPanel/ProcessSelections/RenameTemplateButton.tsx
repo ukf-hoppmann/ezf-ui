@@ -1,11 +1,11 @@
 import { Edit } from "@mui/icons-material";
 import { Button } from "@mui/material";
+import { objectLogger } from "../../../../General/Logging/logger";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ProcessNameModalBody } from "./NewProcessButton";
-import logger, { objectLogger } from "../../../../General/Logging/logger";
 
 
 interface IRenameTemplateButtonProps {

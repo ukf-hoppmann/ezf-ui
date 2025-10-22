@@ -40,7 +40,6 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
             <ProcessSelections 
                 setProcessTemplate={setProcessTemplate}
-                curProcessTemplate={curProcess}
             />
 
             <Grid2 size={12} children={<Divider />} />
