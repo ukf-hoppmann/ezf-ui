@@ -97,7 +97,9 @@ export default function ProcessBuilderMainView() {
         let processTemplateCopy = structuredClone(processTemplate);
 
         if (removeForm) {
+
             processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
+            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
         } else {
             processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
             processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
