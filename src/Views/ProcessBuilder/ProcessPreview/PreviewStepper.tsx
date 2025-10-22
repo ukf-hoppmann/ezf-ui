@@ -8,7 +8,7 @@ import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSens
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
-import { Box, StepButton, Stepper } from "@mui/material"
+import { Box, StepButton, Stepper, TextField } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
@@ -17,14 +17,15 @@ import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 interface IPreviewStepperComponentProps {
     processTemplate: IProcess | null
     curForm: IForm | null
-    handleFormChange: (formId: string) => void
+    // handleFormChange: (formId: string) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     isFormPersisted: boolean
     setProcess: (process: IProcess) => void
 }
 
 
 export default function PreviewStepperComponent(props: IPreviewStepperComponentProps) {
-    const {curForm, processTemplate, isFormPersisted, setProcess, handleFormChange} = props
+    const {curForm, processTemplate, isFormPersisted, setProcess, updateForm} = props
 
     
     // Prepare Drag And Drop via DnD-kit
@@ -73,7 +74,9 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
                                 (form.active || form.active === null) ? <StepElements
                                     key={form.form_id}
                                     element={form}
-                                    handleFormChange={handleFormChange}
+                                    updateForm={updateForm}
+                                    processTemplate={processTemplate}
+                                    // handleFormChange={handleFormChange}
                                     isFormPersisted={isFormPersisted}
                                     curForm={curForm}
                                 /> : null
@@ -98,12 +101,20 @@ export default function PreviewStepperComponent(props: IPreviewStepperComponentP
 
 export interface StepElementProps {
     element: IForm
-    handleFormChange: (formId: string) => void
+    // handleFormChange: (formId: string) => void
+    processTemplate: IProcess | null
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     isFormPersisted: boolean
     curForm: IForm | null
 }
-export function StepElements(props: StepElementProps) {
-    const { element, handleFormChange, isFormPersisted, curForm} = props
+export function StepElements({
+    element,
+    processTemplate,
+    updateForm,
+    isFormPersisted,
+    curForm
+}: StepElementProps) {
+    // const { element, updateForm, isFormPersisted, curForm} = props
     // const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
 
@@ -122,10 +133,6 @@ export function StepElements(props: StepElementProps) {
     };
     
 
-    // console.log("StepElements props:", props);
-    // console.log("Current Form:", curForm);
-    
-
     React.useEffect(() => {
         if (curForm && curForm.form_id === element.form_id) {
             if (isFormPersisted) {
@@ -137,7 +144,7 @@ export function StepElements(props: StepElementProps) {
             setStepIcon(<Circle color='action'/>)
         }
 
-    }, [props.isFormPersisted, curForm])
+    }, [isFormPersisted, curForm])
 
     
     
@@ -147,10 +154,23 @@ export function StepElements(props: StepElementProps) {
         >
             <StepButton
                 icon={stepIcon}
-                onClick={() => handleFormChange(element.form_id)}
+                onClick={() => {
+                    const newForm = processTemplate?.forms.find(f => f.form_id === element.form_id)
+                    if (newForm) {
+                        updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
+                    }
+                }}
                 sx={sxBuilder([slotPropsChoices.disableOutline])}
             >
-                {element.form_label}
+                <TextField 
+                    size="small"
+                    variant="standard"
+                    value={element.form_label ?? ''}
+                    onChange={(e) => {
+                        const updatedForm = { ...element, form_label: e.target.value }
+                        updateForm({updatedForm, switchToNewForm: false, removeForm: false})
+                    }}
+                />
             </StepButton>
         </Box>
     )

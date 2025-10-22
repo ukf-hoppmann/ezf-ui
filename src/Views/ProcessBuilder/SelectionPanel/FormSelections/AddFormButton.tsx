@@ -61,7 +61,7 @@ export function AddForm({
             variant="outlined"
             onClick={handleButtonClick}
             fullWidth
-            children={"Add Form"}
+            children={"New"}
             startIcon={<AddCircle />}
         />
     );

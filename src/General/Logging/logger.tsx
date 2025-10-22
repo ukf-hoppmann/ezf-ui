@@ -69,6 +69,7 @@ export function objectLogger({
     message = "object: " + JSON.stringify(logObject)
   }
 
+
   logger({
     logLevel,
     action,

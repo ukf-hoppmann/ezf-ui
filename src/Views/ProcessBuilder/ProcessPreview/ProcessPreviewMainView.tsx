@@ -33,13 +33,6 @@ interface IProcessPreviewProps {
 export default function ProcessPreview(props: IProcessPreviewProps) {
     const { processTemplate, curForm, updateForm, setProcess, removeField, moveFieldToForm } = props;
 
-    
-    function handleFormChange(formId: string) {
-        const newForm = processTemplate.forms?.find(form => form.form_id === formId);
-        updateForm({updatedForm: newForm || {} as IForm, switchToNewForm: true, removeForm: false});
-    }
-
-    
     return (
         <Stack spacing={2} minHeight={'500px'}>
 
@@ -57,7 +50,7 @@ export default function ProcessPreview(props: IProcessPreviewProps) {
                 setProcess={setProcess}
                 curForm={curForm}
                 processTemplate={processTemplate}
-                handleFormChange={handleFormChange}
+                updateForm={updateForm}
                 isFormPersisted={true} // Assuming the form is always persisted in this context
             />
             
