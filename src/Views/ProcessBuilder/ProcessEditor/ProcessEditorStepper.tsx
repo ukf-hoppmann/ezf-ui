@@ -14,7 +14,7 @@ import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 
 // it is used to navigate between the forms
-interface IPreviewStepperComponentProps {
+interface IProcessEditorStepperComponentProps {
     processTemplate: IProcess | null
     curForm: IForm | null
     // handleFormChange: (formId: string) => void
@@ -24,7 +24,7 @@ interface IPreviewStepperComponentProps {
 }
 
 
-export default function PreviewStepperComponent(props: IPreviewStepperComponentProps) {
+export default function ProcessEditorStepperComponent(props: IProcessEditorStepperComponentProps) {
     const {curForm, processTemplate, isFormPersisted, setProcess, updateForm} = props
 
     
@@ -113,8 +113,6 @@ export function StepElements({
     isFormPersisted,
     curForm
 }: StepElementProps) {
-    // const { element, updateForm, isFormPersisted, curForm} = props
-    // const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({

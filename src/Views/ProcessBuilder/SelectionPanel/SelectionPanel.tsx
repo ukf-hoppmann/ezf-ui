@@ -5,6 +5,7 @@ import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
 import FormSelections from "./FormSelections/FormSelectionsMainView";
 import ProcessSelections from "./ProcessSelections/ProcessSelctions";
 import { SaveTemplateButton } from "../SaveTemplateButton";
+import { PreviewTemplateButton } from "../PreviewButton";
 
 
 
@@ -14,12 +15,14 @@ interface ISelectionPanelProps {
     setProcessTemplate: (template: IProcess) => void;
     curForm: IForm;
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+    isPreview: boolean;
+    setIsPreview: (isPreview: boolean) => void;
 }
 
 
 export default function SelectionPanel(props: ISelectionPanelProps) {
 
-    const { setProcessTemplate, curProcess, curForm, updateForm } = props;
+    const { setProcessTemplate, curProcess, curForm, updateForm, isPreview, setIsPreview } = props;
 
 
 
@@ -56,7 +59,10 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
             <FieldChooser />
 
             <Grid2 size={12} children={<Divider />} />
+
+            <PreviewTemplateButton isPreview={isPreview} setIsPreview={setIsPreview} />
             <SaveTemplateButton templateData={curProcess} />
+            
 
         </Grid2>
     )

@@ -6,9 +6,12 @@ import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
-import ProcessPreview from "./ProcessPreview/ProcessPreviewMainView";
+import ProcessPreview from "./ProcessEditor/ProcessEditorMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
+import logger from "../../General/Logging/logger";
+import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
+import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 
 
 
@@ -32,6 +35,7 @@ export default function ProcessBuilderMainView() {
     // Rather the function updateForm does update the template and the curForm
     const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const dispatch = useAppDispatch()
+    const [isPreview, setIsPreview] = useState<boolean>(false);
 
 
     // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
@@ -75,7 +79,10 @@ export default function ProcessBuilderMainView() {
     // and fields with avtive = null -> those are newly added and can be thrown away savely
     const removeField = (fieldToRemove: IFormField) => {
         let curFormCopy = structuredClone(curForm)
-        console.log("Removing Field:", fieldToRemove.active);
+        logger({
+            element: "ProcessBuilderMainView.removeField",
+            message: "Removing field: " + fieldToRemove.field_label + " from form: " + curForm.form_name,
+        })
         
         if (fieldToRemove.active === null) {
             curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
@@ -173,20 +180,32 @@ export default function ProcessBuilderMainView() {
                             curProcess={processTemplate}
                             curForm={curForm}
                             updateForm={updateForm}
+                            isPreview={isPreview}
+                            setIsPreview={setIsPreview}
                         />
                     </Paper>
                 </Grid2>
 
                 <Grid2 size={8} >
                     <Paper sx={{p: 2, height: "100%"}}>
-                        <ProcessPreview 
-                            processTemplate={processTemplate} 
-                            curForm={curForm} 
-                            updateForm={updateForm}
-                            setProcess={setProcessTemplate} 
-                            removeField={removeField}
-                            moveFieldToForm={moveFieldToForm}
-                        />
+                        {
+                            isPreview ?
+                            <ProcessPreviewMainView
+                                processTemplate={processTemplate} 
+                                curForm={curForm} 
+                                updateForm={updateForm}
+                            />
+                            :
+                            <ProcessEditor 
+                                processTemplate={processTemplate} 
+                                curForm={curForm} 
+                                updateForm={updateForm}
+                                setProcess={setProcessTemplate} 
+                                removeField={removeField}
+                                moveFieldToForm={moveFieldToForm}
+                            /> 
+
+                        }
                     </Paper>
                 </Grid2>
 

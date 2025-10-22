@@ -23,17 +23,16 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
-import EditIcon from '@mui/icons-material/Edit';
-import { Grid2, IconButton, MenuItem, TextField } from "@mui/material";
+import { Chip, Grid2, IconButton, MenuItem, TextField } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
-import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/FieldSelections/ModalChoices";
+import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { GetFieldIcon } from "../ProcessBuilderHelper/IconChooser";
+import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/FieldSelections/ModalChoices";
 
 
 interface PreviewFormFieldsProps {
@@ -192,7 +191,9 @@ function PreviewFields(props: PreviewFieldProps) {
             <Grid2 container spacing={0.1} alignItems={'center'}>
 
                 <Grid2 size={0.5}>
-                    <GetFieldIcon fieldType={curField.field_type} />
+                    <div {...listeners}>    
+                        <GetFieldIcon fieldType={curField.field_type}/>
+                    </div>
                 </Grid2>
 
 
@@ -204,10 +205,15 @@ function PreviewFields(props: PreviewFieldProps) {
                     />
                 </Grid2>
 
-                <Grid2 size={0.5}>
-                    <IconButton
-                        onClick={onEditButtonClick}
-                        children={<EditIcon fontSize="large" />}
+                <Grid2 size={1}>
+                    <Chip
+                        color="primary"
+                        variant={curField.field_mandatory ? "filled" : "outlined"}
+                        label="Mandatory"
+                        onClick={() => {
+                            const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
+                            persistField(updatedField)
+                        }}
                     />
                 </Grid2>
                 
@@ -236,7 +242,7 @@ function PreviewFields(props: PreviewFieldProps) {
 
                 <Grid2 size={0.25} />
                 
-                <Grid2 flexGrow={1}>
+                {/* <Grid2 flexGrow={1}>
                     <div {...listeners}>
                         <FlexibleTypeField
                             field={curField}
@@ -244,7 +250,7 @@ function PreviewFields(props: PreviewFieldProps) {
                             {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         />
                     </div>
-                </Grid2>
+                </Grid2> */}
 
             </Grid2>
         </div>
