@@ -30,16 +30,8 @@ export default function StepperComponent(props: StepperComponentProps) {
                 
             >
                 {props.curProcess?.forms?.map((element) => (
-                    props.requireActive ?
-                        element.active ?
-                            <StepElements
-                                key={element.form_id}
-                                element={element}
-                                handleFormChange={props.handleFormChange}
-                                isFormPersisted={props.isFormPersisted}
-                                curForm={props.curForm}
-                            /> : null
-                        :
+
+                    props.requireActive && !element.active ? null :
                         <StepElements
                             key={element.form_id}
                             element={element}

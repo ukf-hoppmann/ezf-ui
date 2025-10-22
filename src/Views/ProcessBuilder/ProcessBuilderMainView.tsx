@@ -2,16 +2,15 @@ import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are us
 import { Grid2, Paper } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
+import logger from "../../General/Logging/logger";
 import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
-import ProcessPreview from "./ProcessEditor/ProcessEditorMainView";
-import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
-import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import logger from "../../General/Logging/logger";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
+import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
+import SelectionPanel from "./SelectionPanel/SelectionPanel";
 
 
 
