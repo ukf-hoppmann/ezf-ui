@@ -1,6 +1,7 @@
 import { ValueFormatterParams } from "ag-grid-community";
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
+import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
 
 
 interface PrepareColumnDefinitionsProps {
@@ -25,6 +26,8 @@ export default function prepareColumnDefinitions({
     form.form_fields?.map((field: IFormField) => {
       const colDef = {
         headerName: field.field_label,
+        field: form.form_name?.toLowerCase() + "." + field.field_name,
+        colId: field.field_id,
         valueGetter: (params: {data: IFormField}) => getFieldValueById(params.data, field.field_id),
         filterParams: { buttons: ['apply', 'reset']},
         ... getTypeSpecificParams(field)
@@ -50,13 +53,7 @@ const getTypeSpecificParams = (field: IFormField) => {
       return {
         filter: "agDateColumnFilter",
         cellDataType: "date",
-        valueFormatter: (params: ValueFormatterParams) => {
-          const v = (params as any)?.value;
-          if (v == null) return "";                    // render empty cell for null/undefined
-          const d = v instanceof Date ? v : new Date(v); // accept Date, ISO string, timestamp
-          if (Number.isNaN(d.getTime())) return String(v ?? ""); // fallback for non-parsable values
-          return d.toISOString().replace(/[TZ]/g, " ").trim().slice(0, -4);
-        },
+        valueFormatter: stringToDateFormatter,
       }
       
       case 'float':
@@ -98,7 +95,10 @@ const getPatientColDefs = (): ColDef[] => {
       },
       {
         headerName: 'Date of Birth', field: 'patient.birth_date',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        filter: "agDateColumnFilter",
+        cellDataType: "date",
+        valueFormatter: stringToDateFormatter,
+        filterParams: { buttons: ['apply', 'reset'] }
       },
       {
         headerName: 'Sex', field: 'patient.sex',

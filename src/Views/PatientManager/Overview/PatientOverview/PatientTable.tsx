@@ -10,6 +10,7 @@ import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseT
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 import { useNavigate } from "react-router";
 import { routeInformations } from "../../../Basics/Navigation/Routes";
+import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
 
 
 
@@ -117,6 +118,8 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         {
           headerName: 'Date of Birth', field: 'birth_date',
           filter: true,
+          cellDataType: "date",
+          valueFormatter: stringToDateFormatter,
           filterParams: { buttons: ['apply', 'reset'] }
         },
         {

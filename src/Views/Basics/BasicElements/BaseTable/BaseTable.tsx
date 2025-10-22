@@ -4,17 +4,17 @@ import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { useCallback, useRef } from "react";
 import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
-import createUrlWithSearchParameters from "./UrlSearchParameterBuilder";
-
+import { createUrlWithSearchParameters, createFilterJSON} from "./UrlSearchParameterBuilder";
 
 
 export interface ColDef {
     // mandatory parameters
     headerName: string
-    
+    colId: string
     // Optional parameters
     field?: string
     valueGetter?: (...args: any[]) =>  void
+    valueFormatter?: (...args: any[]) => string
     cellRenderer?: (...args: any[]) => React.ReactNode
     filter?: boolean
     filterParams?: { 
@@ -46,6 +46,14 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
       rowCount: undefined,
       getRows: (params) => {
 
+        console.log("HUEMENN");
+        
+         createFilterJSON({
+          searchPrefix: searchPrefix,
+          filterOnly: false,
+          rowParams: params
+        });
+
         let urlWithParams = createUrlWithSearchParameters({
           searchPrefix: searchPrefix,
           filterOnly: false,
@@ -74,7 +82,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
             
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
               
-              // console.log("Fetched Data", response);
+              console.log("Fetched Data", response);
               let lastRow = totalNumberOfPatients;
               params.successCallback(response, lastRow);
 
