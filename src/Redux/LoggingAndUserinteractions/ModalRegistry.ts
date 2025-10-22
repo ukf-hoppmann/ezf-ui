@@ -17,7 +17,7 @@ export function resolveConfirmationCallback(id: string, ...args: any[]): void {
         logger({
             logLevel: 'warn',
             action: 'Resolving confirmationCallback',
-            logMessage: `No callback found for id: ${id}`,
+            message: `No callback found for id: ${id}`,
         })
     }
 }
