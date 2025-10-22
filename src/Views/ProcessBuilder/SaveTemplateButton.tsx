@@ -15,9 +15,11 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
     const handleSave = () => {
         objectLogger({
             logObject: templateData,
-            post: false
+            element: "SaveTemplateButton.handleSave",
+            action: "Saving Process Template",
+            // post: false
         })
-        // postProcessTemplate({processTemplate: [templateData]})
+        postProcessTemplate({processTemplate: [templateData]})
     }
 
     return (
