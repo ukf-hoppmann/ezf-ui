@@ -109,7 +109,7 @@ function prepareNewPatient(patParams: PatientParams) {
     if (patParams.lastName) newPat.last_name = patParams.lastName;
     if (patParams.piz) newPat.primary_hospital_id = patParams.piz;
     if (patParams.sex && [ "m", "f", "u"].includes(patParams.sex)) newPat.sex = patParams.sex as "m" | "f" | "u";
-    if (patParams.dob) newPat.birth_date = patParams.dob;
+    if (patParams.dob) newPat.birth_date = new Date(patParams.dob);
     return newPat;
 }
 

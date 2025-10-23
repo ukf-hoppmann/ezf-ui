@@ -17,7 +17,7 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
             logObject: templateData,
             element: "SaveTemplateButton",
             action: "Saving Process Template",
-            post: false
+            // post: false
         })
 
         logger({
