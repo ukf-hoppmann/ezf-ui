@@ -1,5 +1,5 @@
 import { AddCircle } from "@mui/icons-material";
-import { Button, Grid2, TextField } from "@mui/material";
+import { Button } from "@mui/material";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { initProcess } from "../../ProcessBuilderMainView";
 
@@ -20,21 +20,4 @@ export default function NewProcessButton(props: NewProcessButtonProps) {
             startIcon={<AddCircle />}
         />
     );
-}
-
-
-
-export function ProcessNameModalBody(processData: IProcess ) {
-
-    return (
-        <>
-            <Grid2 size={12}>
-               <TextField
-                   label="Process Name"
-                   onChange={(event) => processData.process_name = event.currentTarget.value}
-                   fullWidth
-               />
-            </Grid2>
-        </>
-    )
 }
