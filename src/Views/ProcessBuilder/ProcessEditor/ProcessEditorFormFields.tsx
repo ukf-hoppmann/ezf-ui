@@ -32,7 +32,6 @@ import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { GetFieldIcon } from "../ProcessBuilderHelper/IconChooser";
-import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/FieldSelections/ModalChoices";
 
 
 interface PreviewFormFieldsProps {
@@ -107,32 +106,6 @@ function PreviewFields(props: PreviewFieldProps) {
         id: curField.field_id,
         data: curField
     })
-
-
-
-    const onEditButtonClick = async (): Promise<void> => {
-        const confirmationObject = {
-            modalHeader: "Edit field",
-            alertType: undefined,
-        } as IConfirmationModalInfo
-        
-        let modalBody
-        switch (curField.field_type){
-            case "enum":
-                modalBody = NewEnumFieldChoice
-                break
-                
-            default:
-                modalBody = NewFieldBaseChoices
-        }
-
-        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField))
-        if (response.buttonSelection) {
-            persistField(response.data)
-        }
-    }
-
-
 
 
 

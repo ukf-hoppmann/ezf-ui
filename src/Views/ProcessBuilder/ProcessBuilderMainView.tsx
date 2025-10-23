@@ -3,9 +3,7 @@ import { Grid2, Paper } from "@mui/material";
 import { JSX, useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../General/Logging/logger";
-import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
@@ -284,21 +282,11 @@ interface IAddNewField {
 
 async function addNewField(props: IAddNewField) {
 
-    const {curForm, active, updateForm, dispatch} = props
+    const {curForm, active, updateForm} = props
     const activeData = active.data.current as IActiveData;
     
-    const confirmationObject: IConfirmationModalInfo = {
-        modalHeader: "Please enter missing information",
-        userMessage: "",
-        alertType: undefined,
-    }
-    const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
-    
-    let curFormCopy: IForm = { ...curForm };
-    if (response.buttonSelection) {
-        curFormCopy.form_fields?.push(response.data as IFormField);
-    }
-
+    const curFormCopy = { ...curForm };
+    curFormCopy.form_fields?.push(activeData.modalBodyData);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
     updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false});
 }
