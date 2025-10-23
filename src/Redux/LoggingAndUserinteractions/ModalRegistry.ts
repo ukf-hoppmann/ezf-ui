@@ -1,5 +1,5 @@
 import { JSX } from "react";
-import postLog from "../../General/Logging/logger";
+import logger from "../../General/Logging/logger";
 
 const confirmationCallbacks = new Map<string, (...args: any[]) => any>();
 
@@ -13,13 +13,11 @@ export function resolveConfirmationCallback(id: string, ...args: any[]): void {
         callback(...args);
         confirmationCallbacks.delete(id); // Optionally remove the callback after resolving
     } else {
-        postLog({
+
+        logger({
             logLevel: 'warn',
-            screen: true,
-            logInfo: {
-                action: 'Resolving confirmationCallback',
-                message: `No callback found for id: ${id}`
-            },
+            action: 'Resolving confirmationCallback',
+            message: `No callback found for id: ${id}`,
         })
     }
 }

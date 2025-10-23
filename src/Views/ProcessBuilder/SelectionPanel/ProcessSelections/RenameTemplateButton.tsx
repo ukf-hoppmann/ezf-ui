@@ -1,5 +1,6 @@
 import { Edit } from "@mui/icons-material";
 import { Button } from "@mui/material";
+import { objectLogger } from "../../../../General/Logging/logger";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk";
@@ -25,6 +26,15 @@ export default function RenameTemplateButton({ templateData, setTemplateData }: 
         const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, ProcessNameModalBody, structuredClone(templateData)))
         
         if (response.buttonSelection) {
+
+            objectLogger({
+                element: "RenameTemplateButton.handleRename",
+                action: "Renaming Process Template to: " + response.data.process_name,
+                message: "Process Template renamed",
+                logObject: response.data,
+                // post: false
+            })
+
             templateData = response.data
             setTemplateData(response.data)
         }

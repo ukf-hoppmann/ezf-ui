@@ -1,6 +1,6 @@
 import { Box, Button } from "@mui/material"
 import React from "react"
-import postLog from "../../../../../General/Logging/logger"
+import logger from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -50,12 +50,12 @@ export default function StepperButtons(props: StepperButtonsProps) {
             postFormValues(postArgs).unwrap()
             .then((response) => {
                 if (response) {
-                    postLog({
+
+                    logger({
                         logLevel: 'info',
-                        logInfo: {
-                            action: "Persisting Form: " + postArgs.processValueId,
-                            message: response.userMessage
-                        }
+                        element: "stepper_buttons",
+                        action: "Persisting Form: " + postArgs.processValueId,
+                        message: response.userMessage
                     })
 
                     let alertObject: IAlertInfo = structuredClone(response)

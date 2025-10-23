@@ -28,56 +28,100 @@ import { loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
 import store from '../../Redux/ReduxStore';
 import getConfig from '../Config/config';
 
-export type LogLevels = 'error' | 'warn' | 'info' | 'debug';
+export type LogLevels = 'debug' | 'info' | 'warn' | 'error';
 
-export interface ILogInfo {
-  aria_label?: string;
+
+//// object logger function
+//// Logs an object with additional context information.
+//// Objects on screen are logged using console.log, and a stringified version is sent to the logging API.
+
+export interface IObjectLogger {
+  logObject: any;
+  message?: string | undefined;
+  element ?: string;
+  logLevel?: LogLevels;
   action?: string;
-  message?: string;
+  post?: boolean;
+  screen?: boolean;
 }
 
-interface ILogger {
-  logLevel: LogLevels;
-  logInfo: ILogInfo;
-  screen?: boolean
-  screenOnly?: boolean
+
+
+export function objectLogger({
+  logLevel = "debug",
+  element,
+  logObject,
+  action,
+  message,
+  screen = true,
+  post = true
+}: IObjectLogger) {
+
+  if (screen) {
+    message ? console.log(message) : null;
+    console.log(logObject);
+  }
+
+
+  if (message) {
+    message = message + " | object: " + JSON.stringify(logObject)
+  } else {
+    message = "object: " + JSON.stringify(logObject)
+  }
+
+  logger({
+    logLevel,
+    action,
+    element,
+    message,
+    screen: false,
+    post
+  })
+  
+
 }
 
-export default function postLog(props: ILogger) {
-  const { logLevel, logInfo, screen, screenOnly} = props;
+
+
+//// basic logger function
+/// Logs a message based on the specified log level and configuration.
+
+
+export interface ILogger {
+  logLevel?: LogLevels;
+  element ?: string;
+  action?: string;
+  message: string | undefined;
+  post?: boolean;
+  screen?: boolean;
+
+}
+
+export default function logger({
+  logLevel = "debug", 
+  element,
+  action,
+  message,
+  screen = true,
+  post = true
+}: ILogger) {
+
   const confLogLevel: LogLevels = getConfig().logLevel;
   const dispatch = store.dispatch;
 
 
-    const getLogString = () => {
-        let logArray: string[] = new Array
-
-        if (logInfo.aria_label)
-            logArray.push("origin: " + logInfo.aria_label)
-
-        if (logInfo.action)
-            logArray.push("action: " + logInfo.action)
-
-        if (logInfo.message)
-            logArray.push(logInfo.message)
-
-        return logArray.join(" | ")    
-    }
-
-
-
   const postLog = () => {
-    const logMessage = getLogString()
-    if (screen || screenOnly){
-        console.log(logMessage);
-        
+    const fullLogMessage = getLogString({element, action, message});
+    if (screen){
+        console.log(fullLogMessage);
+
     }
 
-    if (!screenOnly) {
+    if (post) {
         return dispatch(
           loggerApi.endpoints.postLog.initiate({
             logLevel: confLogLevel,
-            logMessage: logMessage,
+            logMessage: fullLogMessage,
           })
         );
     }
@@ -109,3 +153,20 @@ export default function postLog(props: ILogger) {
       break;
   }
 }
+
+
+
+const getLogString = ({element, action, message}: ILogger) => {
+        let logArray: string[] = new Array
+
+        if (element)
+            logArray.push("origin: " + element)
+
+        if (action)
+            logArray.push("action: " + action)
+
+        if (message)
+            logArray.push(message)
+
+        return logArray.join(" | ")    
+    }

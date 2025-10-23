@@ -30,16 +30,12 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
           // patient table/overview
           {
-            path: routeInformations.overview.path,
+            path: `${routeInformations.overview.path}/:newPatient?/:firstName?/:lastName?:piz?/:sex?:dob?`,
             element: (
               <RequireAuth child={routeInformations.overview.class}/>
             ),
           },
 
-          // Single patient root 
-          {
-          
-          },
           // single patient
           {
             path: `${routeInformations.singlePatient.path}/:piz?`,
@@ -66,7 +62,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
           },
           // Login callback route
           {
-            path: `${routeInformations.loginCallback.path}/:firstName?`,
+            path: `${routeInformations.loginCallback.path}`,
             element: <routeInformations.loginCallback.class />,
           },
 

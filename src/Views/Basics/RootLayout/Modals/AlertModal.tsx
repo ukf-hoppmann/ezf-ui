@@ -17,22 +17,29 @@ export default function AlertModal() {
             open={isOpen} 
             onClose={() => dispatch(closeAlert())}
         >
-            <Alert severity={alertObject?.alertType} variant='outlined' >
+            <Alert 
+                severity={alertObject?.alertType} 
+                variant='outlined' 
+                sx={{whiteSpace: 'pre-line'}}
+            >
                     <AlertTitle>{alertObject?.alertType?.toUpperCase()}</AlertTitle>
                     {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}
 
                     <Box marginY={2} />
 
-                    <Accordion>
-                        <AccordionSummary
-                            expandIcon= {<ArrowDownwardOutlined fontSize="small" />}
-                        >
-                            Click for more details
-                        </AccordionSummary>
-                        <AccordionDetails>
-                            {alertObject?.detailedMessage ? alertObject.detailedMessage : "No detailed message provided."}
-                        </AccordionDetails>
-                    </Accordion>
+                    {alertObject?.detailedMessage ? 
+                        <Accordion>
+                            <AccordionSummary
+                                expandIcon= {<ArrowDownwardOutlined fontSize="small" />}
+                            >
+                                Click for more details
+                            </AccordionSummary>
+                            <AccordionDetails>
+                                {alertObject?.detailedMessage ? alertObject.detailedMessage : "No detailed message provided."}
+                            </AccordionDetails>
+                        </Accordion>
+                        : null
+                    }
             </Alert>
         </Dialog>
     )
