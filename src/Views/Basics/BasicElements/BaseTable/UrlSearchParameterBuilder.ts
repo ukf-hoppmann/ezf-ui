@@ -59,22 +59,13 @@ function createFilterColumns(tableName: string, filterModel: any): Filtering {
 
   let columnFilters = filterModel
   let columnName: keyof FilterModel;
-  let filterParameters: string[] = []
-  var filterCols: string[] = []
-
 
   for (columnName in columnFilters) {
-    // console.log("NEW COLUMN ---->")
-    // console.log("NAME:")
-    // console.log(columnName)
-    // console.log("VALUE:")
-    // console.log(columnFilters[columnName])
     let column: Column
-    console.log("tableName", tableName)
-    if (tableName == "patients") {
+    if (columnName.split(".")[0] == "patient") {
       column = {
         type: "name",
-        table: columnName.split(".")[0],
+        table: "patients",
         pivot: columnName.split(".")[1],
         expression: filterObjectToSearchParameter(columnName, columnFilters[columnName])
       }
@@ -87,11 +78,7 @@ function createFilterColumns(tableName: string, filterModel: any): Filtering {
         expression: filterObjectToSearchParameter(columnName, columnFilters[columnName])
       }
     }
-
     filteringColumns.push(column)
-
-    filterCols.push(columnName)
-    filterParameters.push(filterObjectToSearchParameter(columnName, columnFilters[columnName]))
   }
   conjunctions = Array(filteringColumns.length > 0 ? filteringColumns.length - 1 : 0).fill("AND")
 
