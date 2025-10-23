@@ -7,8 +7,12 @@ import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithPar
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
-import { routeInformations } from "../../../Basics/Navigation/Routes";
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import { routeInformations } from "../../../Basics/Navigation/Routes";
+import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
+
+
+
 import logger from "../../../../General/Logging/logger";
 
 
@@ -107,6 +111,8 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         {
           headerName: 'Date of Birth', field: 'birth_date',
           filter: true,
+          cellDataType: "date",
+          valueFormatter: stringToDateFormatter,
           filterParams: { buttons: ['apply', 'reset'] }
         },
         {
