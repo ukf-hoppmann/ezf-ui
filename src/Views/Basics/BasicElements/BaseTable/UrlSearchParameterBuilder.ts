@@ -16,7 +16,7 @@ export function createFilterJSON(params: UrlSearchParameterBuilderProps) {
   let sortModel = filterOnly ? [] : rowParams.sortModel
   let startRow: Startrow = {
     minimum: rowParams.startRow
-  } 
+  }
   let endRow: Endrow = {
     maximum: rowParams.endRow
   }
@@ -30,18 +30,18 @@ export function createFilterJSON(params: UrlSearchParameterBuilderProps) {
   console.log("sorting", sorting)
 
   let tableFilterQuery: TableFilterQuery = {
-      sorting: sorting,
-      filtering: filtering,
-      endrow: endRow,
-      startrow: startRow
+    sorting: sorting,
+    filtering: filtering,
+    endrow: endRow,
+    startrow: startRow
   }
 
   console.log(tableFilterQuery);
-  
+
   let tableFilterQueryString = JSON.stringify(tableFilterQuery)
   console.log("tableFilterQuery", tableFilterQueryString);
 
-  let tableFilterQueryStringEncoded = encodeURI(JSON.stringify(tableFilterQuery)) 
+  let tableFilterQueryStringEncoded = encodeURI(JSON.stringify(tableFilterQuery))
   console.log("tableFilterQueryEncoded", tableFilterQueryStringEncoded);
 
 
@@ -64,13 +64,13 @@ function createFilterColumns(tableName: string, filterModel: any): Filtering {
 
 
   for (columnName in columnFilters) {
-    console.log("NEW COLUMN ---->")
-    console.log("NAME:")
-    console.log(columnName)
-    console.log("VALUE:")
-    console.log(columnFilters[columnName])
+    // console.log("NEW COLUMN ---->")
+    // console.log("NAME:")
+    // console.log(columnName)
+    // console.log("VALUE:")
+    // console.log(columnFilters[columnName])
     let column: Column
-
+    console.log("tableName", tableName)
     if (tableName == "patients") {
       column = {
         type: "name",
@@ -82,7 +82,7 @@ function createFilterColumns(tableName: string, filterModel: any): Filtering {
     else {
       column = {
         type: "id",
-        table: columnFilters[columnName].filterType,
+        table: mapFilterType(columnFilters[columnName].filterType),
         pivot: columnName,
         expression: filterObjectToSearchParameter(columnName, columnFilters[columnName])
       }
@@ -165,9 +165,6 @@ export function createUrlWithSearchParameters(params: UrlSearchParameterBuilderP
 
   return urlParameters.join("&")
 
-
-
-
 }
 
 function addSortParameters(urlParameters: string[], sortModel: SortModelItem[]): void {
@@ -216,26 +213,122 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
   // compose a string from the column's filter(s) 
   // example: contains+test+AND+contains+west
 
-  let searchParameter = columnName.concat("=")
+  let filterConditions: string = ""
+
   // operator exists 
   // => more than one filter on this column (e.g. "contains 'test' OR blank")
   if (columnFilter.operator) {
+    console.log("operator exists")
     let conditions: any[] = columnFilter.conditions
-    let condition = conditions.flatMap(con => con.filter ? [con.type, con.filter].join("+") : [con.type])
-    let operator: string = columnFilter.operator
+    let condition
 
-    return searchParameter.concat(condition.join("+" + operator + "+"))
+    if (columnFilter.filterType == "date") {
+      filterConditions = dateCondition(columnFilter, conditions, columnFilter.operator)
+    }
+    // TODO: implement case number -> else = text
+    else {
+      filterConditions = conditions.flatMap(
+        con => con.filter ? [con.type, con.filter].join("+") : [con.type]).join("+" + columnFilter.operator + "+")
+      console.log("condition", condition);
+    }
+    console.log("filterConditions", filterConditions)
+    return filterConditions
   }
-  // no operator -> only one type and one filter (e.g. "not contains 'test'")
+  // no operator 
+  // => only one type and one filter (e.g. "not contains 'test'")
   else {
-    let type: string = columnFilter.type
-    let filter: string = columnFilter.filter
+    console.log("operator no")
+    let condition
+    if (columnFilter.filterType == "date") {
+      condition = dateCondition(columnFilter, [columnFilter])
+    }
+    // text type filter
+    else {
+      let type: string = columnFilter.type
+      let filter: string = columnFilter.filter
+      condition = filter ? filterConditions.concat(type).concat("+").concat(filter) : filterConditions.concat(type)
+    }
 
-    return filter ? searchParameter.concat(type).concat("+").concat(filter) : searchParameter.concat(type)
+    return condition
   }
 }
 
+function dateCondition(columnFilter: any, conditions: any, operator = null): string {
 
+  let columnCondition: string[] = []
+  let con: any
+  for (con in conditions) {
+    let conditionObject = conditions[con]
+    console.log("FORLOOP")
+    console.log(conditionObject)
+    if (conditionObject.dateFrom) {
+      if (conditionObject.dateTo) {
+        // if theres a dateTo -> between 2 dates (dateFrom & dateTo)
+        columnCondition.push(["greaterThanOrEqual", conditionObject.dateFrom.split(" ")[0], "AND",
+          "lessThanOrEqual", conditionObject.dateTo.split(" ")[0]].join("+"))
+      }
+      else {
+        console.log(conditionObject.dateFrom.split(" ")[0])
+        columnCondition.push([conditionObject.type, conditionObject.dateFrom.split(" ")[0]].join("+"))
+      }
+    }
+    else {
+      columnCondition.push(conditionObject.type)
+    }
+  }
+  if (operator) {
+    return columnCondition.join("+" + operator + "+")
+  }
+  else {
+    return columnCondition[0]
+  }
+
+}
+
+function numberCondition(columnFilter: any) {
+
+  let conditions = columnFilter.conditions
+  let columnCondition = []
+  let con: any
+  columnCondition = []
+  for (con in conditions) {
+    let conditionObject = conditions[con]
+    console.log("FORLOOP")
+    console.log(conditionObject)
+    if (conditionObject.filter) {
+      if (conditionObject.filterTo) {
+        // if theres a filterTo -> between 2 dates (filter & filterTo)
+        columnCondition.push(["greaterThanOrEqual", conditionObject.filter, "AND",
+          "lessThanOrEqual", conditionObject.filterTo].join("+"))
+      }
+      else {
+        console.log("filter")
+        console.log(conditionObject.filter.split(" ")[0])
+        columnCondition.push([conditionObject.type, conditionObject.filter].join("+"))
+      }
+    }
+    else {
+      columnCondition.push([conditionObject.type])
+    }
+  }
+  console.log("conition", columnCondition);
+  return columnCondition
+}
+
+function mapFilterType(filterType: string) {
+
+  if (filterType == "text") {
+    return "str"
+  }
+  else if (filterType == "date") {
+    return "date"
+  }
+  else {
+    return "str"
+  }
+
+
+}
 
 
 function addRowParameters(urlParameters: string[], startRow: number, endRow: number): void {
