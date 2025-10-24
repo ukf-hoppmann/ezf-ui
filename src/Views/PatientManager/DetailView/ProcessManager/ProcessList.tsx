@@ -146,11 +146,25 @@ function ListElement(props: ListElementProps) {
             children={
               <Stack spacing={0}>
                 <Box children={props.element.process_name} />
-                <Box children={props.element.created_at} />
+                <Box children={stringToDateTimeFormatter(props.element.created_at)} />
               </Stack>
             }
           />
         </Paper>
   )
 
+}
+
+
+
+export function stringToDateTimeFormatter(input: string): string {
+    let date: Date
+    try {
+        date = new Date(input)
+    } catch {
+        return ""
+    }
+
+    if (Number.isNaN(date.getTime())) return String(input ?? ""); // fallback for non-parsable values
+    return date.toISOString().replace("T", " ").split(".")[0]
 }

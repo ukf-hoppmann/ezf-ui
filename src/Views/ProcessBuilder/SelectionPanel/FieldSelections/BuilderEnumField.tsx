@@ -4,8 +4,7 @@ import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IActiveData } from "../../ProcessBuilderMainView";
-import { NewEnumFieldChoice } from "./ModalChoices";
+import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
 
 
 interface IBuilderFieldProps {
@@ -21,9 +20,8 @@ export default function BuilderEnumField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_Enum",
         data: {
-            modalBodyData: {...createNewField('enum'), field_name: uuidv4()},
-            modalBodyCallback: NewEnumFieldChoice,
-        } as IActiveData ,
+            curField: {...createNewField('enum'), field_name: uuidv4()},
+        } as IDragNDropActiveData ,
     })
 
     const style = {
@@ -38,7 +36,7 @@ export default function BuilderEnumField(props: IBuilderFieldProps) {
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Enum field'}                
+            label={props.lableText ?? 'Selection'}                
         />
     );
 }

@@ -4,8 +4,7 @@ import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IActiveData } from "../../ProcessBuilderMainView";
-import { NewFieldBaseChoices } from "./ModalChoices";
+import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
 
 
 
@@ -21,9 +20,8 @@ export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_DateTime",
         data: {
-            modalBodyData: {...createNewField('datetime'), field_name: uuidv4()},
-            modalBodyCallback: NewFieldBaseChoices,
-        } as IActiveData ,
+            curField: {...createNewField('datetime'), field_name: uuidv4()},
+        } as IDragNDropActiveData ,
     })
 
     const style = {
@@ -39,7 +37,7 @@ export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Date time field'}                
+            label={props.lableText ?? 'Date time'}                
         />
     );
 }

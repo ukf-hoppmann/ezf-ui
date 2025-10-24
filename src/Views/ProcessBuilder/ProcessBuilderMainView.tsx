@@ -1,10 +1,9 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
 import { Grid2, Paper } from "@mui/material";
-import { JSX, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../General/Logging/logger";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
@@ -31,7 +30,6 @@ export default function ProcessBuilderMainView() {
     // setCurForm should NOT be used in this context if the template should also be updated.
     // Rather the function updateForm does update the template and the curForm
     const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
-    const dispatch = useAppDispatch()
     const [isPreview, setIsPreview] = useState<boolean>(false);
 
 
@@ -125,21 +123,20 @@ export default function ProcessBuilderMainView() {
     const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
 
-        // console.log(""Drag End Event:, event);
-        
-
+        // check that we have a valid form and over element
         if (!curForm || !over ) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
 
+
+        // check what type of drag event it is
+
         if (active.id.toString().startsWith("NewField_")){
             await addNewField({
                 active,
                 curForm,
-                over,
                 updateForm,
-                dispatch
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
@@ -220,9 +217,8 @@ export default function ProcessBuilderMainView() {
 
 
 
-export interface IActiveData {
-    modalBodyData: IFormField,
-    modalBodyCallback: (bodyData: IFormField) => JSX.Element
+export interface IDragNDropActiveData {
+    curField: IFormField,
 }
 
 
@@ -274,19 +270,18 @@ async function reactivateField(props: IReactiveField) {
 
 interface IAddNewField {
     curForm: IForm
-    over: DragEndEvent['over']
     active: DragEndEvent['active']
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    dispatch: AppDispatch
 }
 
+// this method adds a new field to the current form based on the drag-and-drop event data
 async function addNewField(props: IAddNewField) {
 
     const {curForm, active, updateForm} = props
-    const activeData = active.data.current as IActiveData;
+    const activeData = active.data.current as IDragNDropActiveData;
     
     const curFormCopy = { ...curForm };
-    curFormCopy.form_fields?.push(activeData.modalBodyData);
+    curFormCopy.form_fields?.push(activeData.curField);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
     updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false});
 }

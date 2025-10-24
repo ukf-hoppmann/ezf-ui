@@ -23,7 +23,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
-import { Chip, Grid2, IconButton, MenuItem, TextField } from "@mui/material";
+import { Chip, Grid2, IconButton, MenuItem, TextField, Tooltip } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
@@ -70,6 +70,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
                             persistField={persistField}
                             removeField={props.removeField}
                             moveFieldToForm={props.moveFieldToForm}
+
                             {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         />
                     </Grid2>
@@ -163,68 +164,66 @@ function PreviewFields(props: PreviewFieldProps) {
         <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
             <Grid2 container spacing={0.1} alignItems={'center'}>
 
-                <Grid2 size={0.5}>
-                    <div {...listeners}>    
-                        <GetFieldIcon fieldType={curField.field_type}/>
-                    </div>
+                <Grid2 >
+                    <Tooltip title="Klick and drag to reorder this field" arrow>
+                        <div {...listeners}>
+                            <GetFieldIcon fieldType={curField.field_type} />
+                        </div>
+                    </Tooltip>
                 </Grid2>
 
 
 
-                <Grid2 size={0.5}>
-                    <IconButton
-                        children={<RemoveCircle fontSize="large" />}
-                        onClick={() => removeField(curField)}
-                    />
+                <Grid2 >
+                    <Tooltip title="Remove field from form" arrow>
+                        <IconButton
+                            children={<RemoveCircle fontSize="large" />}
+                            onClick={() => removeField(curField)}
+                        />
+                    </Tooltip>
                 </Grid2>
 
-                <Grid2 size={1}>
-                    <Chip
-                        color="primary"
-                        variant={curField.field_mandatory ? "filled" : "outlined"}
-                        label="Mandatory"
-                        onClick={() => {
-                            const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
-                            persistField(updatedField)
-                        }}
-                    />
+                <Grid2 >
+                    <Tooltip title="Choose if field is mandatory" arrow>
+                        <Chip
+                            color="primary"
+                            variant={curField.field_mandatory ? "filled" : "outlined"}
+                            label="Mandatory"
+                            onClick={() => {
+                                const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
+                                persistField(updatedField)
+                            }}
+                        />
+                    </Tooltip>
                 </Grid2>
-                
-                <Grid2 size={0.5}>
-                    <IconButton 
-                        children={<DriveFileMove fontSize="large" />}
-                        onClick={onMoveToOtherFormButtonClick}
-                    />
+                        
+
+                <Grid2 >
+                    <Tooltip title="Move field to another form" arrow>
+                        <IconButton
+                            children={
+                                <DriveFileMove fontSize="large" />}
+                            onClick={onMoveToOtherFormButtonClick}
+                        />
+                    </Tooltip>
                 </Grid2>
 
  
-                <Grid2 size={0.25} />
-
-                <Grid2 size={3}>
-                    <TextField 
-                        label="Field name"
-                        value={curField.field_label}
-                        onChange={(e) => {
-                            const updatedField = { ...curField, field_label: e.target.value }
-                            persistField(updatedField)
-                        }}
-                        variant="standard"
-                        fullWidth
-                    />
-                </Grid2>
-
-                <Grid2 size={0.25} />
-                
-                {/* <Grid2 flexGrow={1}>
-                    <div {...listeners}>
-                        <FlexibleTypeField
-                            field={curField}
-                            persistField={persistField}
-                            {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
+                <Grid2 >
+                    <Tooltip title="Edit field name" arrow>
+                        <TextField 
+                            label="Edit name"
+                            value={curField.field_label}
+                            onChange={(e) => {
+                                const updatedField = { ...curField, field_label: e.target.value }
+                                persistField(updatedField)
+                            }}
+                            variant="standard"
+                            fullWidth
                         />
-                    </div>
-                </Grid2> */}
-
+                    </Tooltip>
+                </Grid2>
+                
             </Grid2>
         </div>
     )

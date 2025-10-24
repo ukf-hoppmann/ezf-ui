@@ -4,8 +4,7 @@ import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IActiveData } from "../../ProcessBuilderMainView";
-import { NewFieldBaseChoices } from "./ModalChoices";
+import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
 
 
 interface IBuilderFieldProps {
@@ -19,9 +18,8 @@ export default function BuilderStringField(props: IBuilderFieldProps) {
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_String",
         data: {
-            modalBodyData: {...createNewField('str'), field_name: uuidv4()},
-            modalBodyCallback: NewFieldBaseChoices,
-        } as IActiveData ,
+            curField: {...createNewField('str'), field_name: uuidv4()},
+        } as IDragNDropActiveData ,
     })
 
     const style = {
@@ -36,7 +34,7 @@ export default function BuilderStringField(props: IBuilderFieldProps) {
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Text field'}                
+            label={props.lableText ?? 'Text'}                
         />
     );
 }

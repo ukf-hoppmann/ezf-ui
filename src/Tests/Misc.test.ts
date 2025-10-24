@@ -5,7 +5,7 @@ test("misc", () => {
         id: "2",
         first_name: 'Alice',
         last_name: 'Smith',
-        birth_date: '1990-01-01',
+        birth_date: new Date('1990-01-01'),
         sex: 'f',
         primary_hospital_id: "1",
         identifiers: [

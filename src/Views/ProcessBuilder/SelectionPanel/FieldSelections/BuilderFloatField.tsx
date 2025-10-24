@@ -4,8 +4,7 @@ import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IActiveData } from "../../ProcessBuilderMainView";
-import { NewFieldBaseChoices } from "./ModalChoices";
+import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
 
 
 interface IBuilderFieldProps {
@@ -20,9 +19,8 @@ export default function BuilderFloatField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_Float",
         data: {
-            modalBodyData: {...createNewField('float'), field_name: uuidv4()},
-            modalBodyCallback: NewFieldBaseChoices,
-        } as IActiveData ,
+            curField: {...createNewField('float'), field_name: uuidv4()},
+        } as IDragNDropActiveData ,
     })
 
     const style = {
@@ -37,7 +35,7 @@ export default function BuilderFloatField(props: IBuilderFieldProps) {
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Float field'}                
+            label={props.lableText ?? 'Float'}                
         />
     );
 }
