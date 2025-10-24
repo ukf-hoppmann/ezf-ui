@@ -10,33 +10,36 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 
 
 
-export function GetFieldIcon({ fieldType }: { fieldType: IFieldTypes }): JSX.Element {
+export function GetFieldIcon({ fieldType, size }: { fieldType: IFieldTypes, size?: "small" | "medium" | "large" }): JSX.Element {
+
+    const iconSize = size ?? "medium"
+
     switch (fieldType) {
         case 'datetime':
-            return <AccessTimeIcon />
+            return <AccessTimeIcon fontSize={iconSize} />
             // return <>🕒</>
         
         case 'date':
-            return <CalendarMonthIcon />
+            return <CalendarMonthIcon fontSize={iconSize} />
             // return <>📅</>
         
         case 'bool':
-            return <ToggleOnIcon />
+            return <ToggleOnIcon fontSize={iconSize} />
             // return <>✅</>
 
         case 'integer':
-            return <LooksOne />
+            return <LooksOne fontSize={iconSize} />
             // return <>#️⃣</>
             
         case 'float':
-            return <NumbersIcon />  
+            return <NumbersIcon fontSize={iconSize} />  
 
         case 'enum':
-            return <ArrowDropDownCircleIcon />
+            return <ArrowDropDownCircleIcon fontSize={iconSize} />
             // return <>🔽</>
 
         case 'str':
-            return <TextFieldsIcon />
+            return <TextFieldsIcon fontSize={iconSize} />
             // return <>🅰️</>
         
         default:

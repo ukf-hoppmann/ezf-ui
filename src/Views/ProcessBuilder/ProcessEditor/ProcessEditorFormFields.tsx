@@ -158,6 +158,38 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
+    // this function opens a modal to add enum options 
+    const addOptionsToEnumField = async () => {
+        const confirmationObject: IConfirmationModalInfo = {
+        modalHeader: "Add options for selection field.",
+        userMessage: "Define the options for this selection field.",
+        alertType: undefined
+        }
+
+        const modalBody = (curField: IFormField) => {
+
+            const setEnumValues = (enumValueString: string) => {
+            let choices = enumValueString
+                .split('\n')
+                .map(choice => choice.trim())
+                .filter(choice => choice !== "")
+            curField.enum_values = choices
+            }
+
+            return (
+                <TextField 
+                    fullWidth
+                    multiline
+                    label={"Add enum choices. One choice per line."}
+                    defaultValue={curField.enum_values?.join('\n') ?? ''}
+                    onChange={(e) => setEnumValues(e.target.value)}
+                />
+            )
+        }
+
+        await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField ))
+    }
+
 
 
     return (
@@ -224,10 +256,19 @@ function PreviewFields(props: PreviewFieldProps) {
                     </Tooltip>
                 </Grid2>
                 
+                {curField.field_type === 'enum' ? 
+                <Grid2>
+                    <Tooltip title="Add options for selection fields" arrow>
+                        <IconButton
+                            children={<GetFieldIcon fieldType="enum" size="large"/>}
+                            onClick={() => addOptionsToEnumField()}
+                        />
+                    </Tooltip>
+                </Grid2>
+                : null}
+
+                
             </Grid2>
         </div>
     )
 }
-
-
-

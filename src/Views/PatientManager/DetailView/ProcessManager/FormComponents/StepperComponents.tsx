@@ -59,9 +59,6 @@ function StepElements(props: StepElementProps) {
     const { element, handleFormChange, isFormPersisted, curForm} = props
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
     
-    console.log("StepElements props:", props);
-    console.log("Current Form:", curForm);
-    
 
     React.useEffect(() => {
         if (curForm && curForm.form_id === element.form_id) {

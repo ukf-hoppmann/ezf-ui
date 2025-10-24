@@ -26,7 +26,7 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
             message: `Saving Process Template: ${templateData.process_name}`
         })
 
-        // postProcessTemplate({processTemplate: [templateData]})
+        postProcessTemplate({processTemplate: [templateData]})
     }
 
     return (
