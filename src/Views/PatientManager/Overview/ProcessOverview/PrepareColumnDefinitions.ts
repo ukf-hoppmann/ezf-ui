@@ -54,6 +54,7 @@ const getTypeSpecificParams = (field: IFormField) => {
         filter: "agDateColumnFilter",
         cellDataType: "date",
         valueFormatter: stringToDateFormatter,
+        context: "date"
       }
       
       case 'float':
@@ -61,8 +62,16 @@ const getTypeSpecificParams = (field: IFormField) => {
         return {
           filter: "agNumberColumnFilter",
           cellDataType: "number",
+          context: "number"
+
           // optional:
           // valueFormatter: (p: ValueFormatterParams) => String(p.value),
+        }
+
+      case 'enum':
+        return {
+          context: "enum",
+          filter: true,
         }
 
     default:

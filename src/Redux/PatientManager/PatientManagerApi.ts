@@ -118,6 +118,21 @@ export const patientManagerApi = baseMolgenApi
         }),
 
 
+        //// get table view by filter json
+        getTableViewCount: builder.query<IPatientByProcess[], string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientListByProcess + "?param=" + encodeURIComponent(query)
+            })
+        }),
+
+        getTableView: builder.query<number, string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientListByProcessRowCount + "?param=" + encodeURIComponent(query)
+            })
+        }),
+
+
+
 
 
         //// Persist form values

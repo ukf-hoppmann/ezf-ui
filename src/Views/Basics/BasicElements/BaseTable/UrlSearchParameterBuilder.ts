@@ -1,6 +1,7 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
-
+import { ColDef } from "./BaseTable"
+import Buffer from "buffer"
 
 interface UrlSearchParameterBuilderProps {
   rowParams: IGetRowsParams
@@ -8,48 +9,165 @@ interface UrlSearchParameterBuilderProps {
   searchPrefix: string
 }
 
-export function createFilterJSON(params: UrlSearchParameterBuilderProps) {
+interface UrlFilterJsonBuilderProps {
+  rowParams: IGetRowsParams
+  filterOnly: boolean
+  searchPrefix: string,
+  colDefs: ColDef[]
+}
 
-  const { rowParams, filterOnly, searchPrefix } = params
+
+export function createFilterJSON(params: UrlFilterJsonBuilderProps) {
+
+  const { rowParams, filterOnly, searchPrefix, colDefs } = params
+
+  let table: string = searchPrefix
+  let pid: string = ""
+
+  if (searchPrefix != "table=patients") {
+    table = "table=patients"
+    pid = searchPrefix
+  }
 
   let filterModel = rowParams.filterModel
   let sortModel = filterOnly ? [] : rowParams.sortModel
   let startRow: Startrow = {
+    type: "integer",
+    description: "",
     minimum: rowParams.startRow
   }
   let endRow: Endrow = {
+    type: "integer",
+    description: "",
     maximum: rowParams.endRow
   }
 
   console.log("filterModel", filterModel);
 
-  let filtering: Filtering = createFilterColumns(searchPrefix, filterModel)
+  let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
   console.log("filteringObject", filtering)
 
   let sorting = createSorting(sortModel)
   console.log("sorting", sorting)
 
   let tableFilterQuery: TableFilterQuery = {
-    sorting: sorting,
-    filtering: filtering,
-    endrow: endRow,
-    startrow: startRow
+    type: "object",
+    properties: {
+      sorting: sorting,
+      filtering: filtering,
+      endrow: endRow,
+      startrow: startRow
+    },
+    required: []
   }
+
+  let tableFilterQueryObject = {
+    "tablefilterquery": tableFilterQuery
+  }
+
+  // tableFilterQueryObject = { "tablefilterquery": { "type": "object", "properties": { "sorting": null, "filtering": { "type": "object", "description": "", "conjunctions": [], "columns": [{ "type": "name", "table": "patients", "pivot": "last_name", "expression": "contains+a" }] }, "endrow": { "type": "integer", "description": "", "maximum": 100 }, "startrow": { "type": "integer", "description": "", "minimum": 0 } }, "required": [] } }
+  //   tableFilterQueryObject = {
+  //   "tablefilterquery": {
+  //     "type": "object",
+  //     "properties": {
+  //       "sorting": {
+  //         "type": "object",
+  //         "description": "Sort columns in ascending or descending order. Example: sorting=first_name+desc",
+  //         "sortaction": "inline",
+  //         "column": "primary_hospital_id",
+  //         "order": "asc"
+  //       },
+  //       "filtering": {
+  //         "type": "object",
+  //         "description": "Specified how the colums conjuncted. Example: filtering=piz OR first_name OR last_name",
+  //         "conjunctions": ["AND", "AND", "AND", "AND", "AND"],
+  //         "columns": [
+  //           {
+  //             "type": "name",
+  //             "table": "patients",
+  //             "pivot": "primary_hospital_id",
+  //             "expression": "contains+15+AND+contains+2"
+  //           },
+  //           {
+  //             "type": "name",
+  //             "table": "patients",
+  //             "pivot": "last_name",
+  //             "expression": "blank+OR+contains+sch"
+  //           },
+  //           {
+  //             "type": "name",
+  //             "table": "patients",
+  //             "pivot": "date_of_birth",
+  //             "expression": "contains+19+OR+contains+69"
+  //           },
+  //           {
+  //             "type": "id",
+  //             "table": "str",
+  //             "pivot": "4736D507-6B6E-49EA-9F8B-11F700DC9E06",
+  //             "expression": "contains+Alles"
+  //           },
+  //           {
+  //             "type": "id",
+  //             "table": "date",
+  //             "pivot": "9AD93169-7EFC-4F64-81EB-EB6EFD8C7831",
+  //             "expression": "after+2025-03-12+AND+before+2025-04-18"
+  //           },
+  //           {
+  //             "type": "id",
+  //             "table": "enum",
+  //             "pivot": "48800870-649E-4C0B-A578-77505E073F83",
+  //             "expression": "contains+TSO500"
+  //           }
+  //         ]
+  //       },
+  //       "startrow": {
+  //         "type": "integer",
+  //         "description": "Starting row number for pagination. Example: startrow={min}",
+  //         "minimum": 0
+  //       },
+  //       "endrow": {
+  //         "type": "integer",
+  //         "description": "Ending row number for pagination. Example: endrow={max}",
+  //         "maximum": 100
+  //       }
+  //     },
+  //     "required": []
+  //   }
+  // }
+
 
   console.log(tableFilterQuery);
 
-  let tableFilterQueryString = JSON.stringify(tableFilterQuery)
+  let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
   console.log("tableFilterQuery", tableFilterQueryString);
 
-  let tableFilterQueryStringEncoded = encodeURI(JSON.stringify(tableFilterQuery))
-  console.log("tableFilterQueryEncoded", tableFilterQueryStringEncoded);
+  let tableFilterQueryStringURIEncoded = encodeURI(JSON.stringify(tableFilterQueryObject))
+  // console.log("tableFilterQueryURIEncoded", tableFilterQueryStringURIEncoded);
 
+  let tableFilterQueryStringBase64 = Buffer.Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
+  // console.log("tableFilterQueryStringBase64", tableFilterQueryStringBase64);
 
-  return tableFilterQueryStringEncoded
+  let tableURLStringPrefix
+  if (pid != "") {
+    tableURLStringPrefix = encodeURIComponent([table, pid, "filter="].join("&"))
+  }
+  else {
+    tableURLStringPrefix = encodeURIComponent([table, "filter="].join("&"))
+  }
+
+  // let tableURIStringWithoutBase64 = tableURLStringPrefix + tableFilterQueryStringURIEncoded
+  let tableURIString = decodeURIComponent(tableURLStringPrefix) + tableFilterQueryStringBase64
+  let tableURIString2 = tableURLStringPrefix + encodeURIComponent(tableFilterQueryStringBase64)
+
+  console.log("tableURIString", tableURIString);
+  console.log("tableURIStringURIencoded", tableURIString2);
+  // console.log("tableURIStringWithoutBase64", tableURIStringWithoutBase64);
+
+  return tableFilterQueryStringURIEncoded
 
 }
 
-function createFilterColumns(tableName: string, filterModel: any): Filtering {
+function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDef[]): Filtering {
 
 
   // filterModel -> urlParameters
@@ -71,9 +189,15 @@ function createFilterColumns(tableName: string, filterModel: any): Filtering {
       }
     }
     else {
+      let columnDataType: string = "text"
+      for (let colDef in colDefs) {
+        if (colDefs[colDef].colId == columnName && colDefs[colDef].context) {
+          columnDataType = colDefs[colDef].context
+        }
+      }
       column = {
         type: "id",
-        table: mapFilterType(columnFilters[columnName].filterType),
+        table: mapFilterType(columnDataType),
         pivot: columnName,
         expression: filterObjectToSearchParameter(columnName, columnFilters[columnName])
       }
@@ -83,6 +207,8 @@ function createFilterColumns(tableName: string, filterModel: any): Filtering {
   conjunctions = Array(filteringColumns.length > 0 ? filteringColumns.length - 1 : 0).fill("AND")
 
   filtering = {
+    type: "object",
+    description: "",
     conjunctions: conjunctions,
     columns: filteringColumns
   }
@@ -103,11 +229,13 @@ function createSorting(sortModel: SortModelItem[]): Sorting | null {
   let sorting: Sorting | null = null
   // sortModel usually will have only 1 element since there cannot be more than 1 column sorted
   if (sortModel.length > 0) {
-    var sortColumn0 = sortModel[0].colId
+    var sortColumn0 = sortModel[0].colId.split(".")[1]
     var sortType0 = sortModel[0].sort
 
     if (sortColumn0) {
       sorting = {
+        type: "object",
+        description: "",
         sortaction: "inline",
         column: sortColumn0,
         order: sortType0
@@ -307,11 +435,8 @@ function mapFilterType(filterType: string) {
   if (filterType == "text") {
     return "str"
   }
-  else if (filterType == "date") {
-    return "date"
-  }
   else {
-    return "str"
+    return filterType
   }
 
 

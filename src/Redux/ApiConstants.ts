@@ -29,6 +29,11 @@ export const ApiUrls = {
     loadPatientListByParam: "getPatientList",
     loadPatientCount: "getTableRowCount",
 
+    //////////////////
+    //// table filter
+    getViewByFilterJsonCount: "getViewByProcessIdRowCountTest",
+    getViewByFilterJson: "getViewByProcessIdTest",
+
     ////////////////////
     //// process manager
 

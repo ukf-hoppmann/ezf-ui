@@ -13,6 +13,7 @@ export interface ColDef {
     colId: string
     // Optional parameters
     field?: string
+    context?: string
     valueGetter?: (...args: any[]) =>  void
     valueFormatter?: (...args: any[]) => string
     cellRenderer?: (...args: any[]) => React.ReactNode
@@ -47,11 +48,13 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
       getRows: (params) => {
 
         console.log("HUEMENN");
+        console.log("searchPrefix", searchPrefix);
         
-         createFilterJSON({
+         const urlWithJsonFilter = createFilterJSON({
           searchPrefix: searchPrefix,
           filterOnly: false,
-          rowParams: params
+          rowParams: params,
+          colDefs: colDefs
         });
 
         let urlWithParams = createUrlWithSearchParameters({
