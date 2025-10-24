@@ -4,8 +4,8 @@ import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
 import FormSelections from "./FormSelections/FormSelectionsMainView";
 import ProcessSelections from "./ProcessSelections/ProcessSelctions";
-import { SaveTemplateButton } from "../SaveTemplateButton";
 import { PreviewTemplateButton } from "../PreviewButton";
+import { SaveTemplateButton } from "../SaveTemplateButton";
 
 
 
@@ -24,8 +24,6 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
     const { setProcessTemplate, curProcess, curForm, updateForm, isPreview, setIsPreview } = props;
 
-
-
     return (
         <Grid2
             container
@@ -34,16 +32,20 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
             alignItems={'center'}
         >
 
-            <Grid2 size={11}
+            
+
+            <Grid2 size={12}
                 children={<FormControlLabel
                     label={'Process'}
                     control={<LabelImportant />}
                 />}
             />
 
-            <ProcessSelections 
+            <ProcessSelections
                 setProcessTemplate={setProcessTemplate}
             />
+
+
 
             <Grid2 size={12} children={<Divider />} />
             
@@ -60,8 +62,10 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
             <Grid2 size={12} children={<Divider />} />
 
+
             <PreviewTemplateButton isPreview={isPreview} setIsPreview={setIsPreview} />
             <SaveTemplateButton templateData={curProcess} />
+            
             
 
         </Grid2>

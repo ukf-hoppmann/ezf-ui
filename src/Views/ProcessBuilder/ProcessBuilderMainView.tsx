@@ -168,7 +168,7 @@ export default function ProcessBuilderMainView() {
             <Grid2 container spacing={2} sx={{ my: 5 }}>
 
                 <Grid2 size={2} >
-                    <Paper sx={{p: 2, height: "100%"}}>
+                    <Paper sx={{p: 2, height: "100%"}} >
                         <SelectionPanel
                             setProcessTemplate={setProcessTemplate}
                             curProcess={processTemplate}
@@ -180,7 +180,7 @@ export default function ProcessBuilderMainView() {
                     </Paper>
                 </Grid2>
 
-                <Grid2 size={8} >
+                <Grid2 size={8}>
                     <Paper sx={{p: 2, height: "100%"}}>
                         {
                             isPreview ?
