@@ -12,11 +12,14 @@ export function PreviewTemplateButton({isPreview, setIsPreview}: IPreviewTemplat
 
 
     return (
+            
         <Button
             variant={isPreview ? "contained" : "outlined"}
             color="primary"
             fullWidth
-            children={"Preview"}
+            children={
+                isPreview ? "Preview" : "Edit"
+            }
             onClick={() => setIsPreview(!isPreview)}
         />
     )

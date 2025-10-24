@@ -62,9 +62,13 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
             <Grid2 size={12} children={<Divider />} />
 
-
-            <PreviewTemplateButton isPreview={isPreview} setIsPreview={setIsPreview} />
-            <SaveTemplateButton templateData={curProcess} />
+            <Grid2 size={12} >
+                <PreviewTemplateButton isPreview={isPreview} setIsPreview={setIsPreview} />
+            </Grid2>
+            
+            <Grid2 size={12} >
+                <SaveTemplateButton templateData={curProcess} />
+            </Grid2>
             
             
 
