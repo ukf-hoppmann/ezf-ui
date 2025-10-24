@@ -18,7 +18,7 @@ export function PreviewTemplateButton({isPreview, setIsPreview}: IPreviewTemplat
             color="primary"
             fullWidth
             children={
-                isPreview ? "Preview" : "Edit"
+                isPreview ? "Edit" : "Preview"
             }
             onClick={() => setIsPreview(!isPreview)}
         />
