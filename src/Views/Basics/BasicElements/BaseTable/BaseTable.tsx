@@ -48,7 +48,8 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
       rowCount: undefined,
       getRows: (params) => {
 
-        console.log("HUEMENN");
+        console.log("------------------------------------------------------------");
+        console.log("NEW DATA FETCH");
         console.log("searchPrefix", searchPrefix);
         
          const urlWithJsonFilter = createFilterJSON({
@@ -58,6 +59,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
           colDefs: colDefs
         });
 
+        // TODO: remove 
         let urlWithParams = createUrlWithSearchParameters({
           searchPrefix: searchPrefix,
           filterOnly: false,
@@ -70,35 +72,27 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
           rowParams: params
         })
 
-        // console.log("urlWithParams", urlWithParams);
-        // console.log("urlWithParamsWithoutRowInfo", urlWithFilterParamsOnly);
-
-
         let totalNumberOfPatients: number | undefined = undefined
         
         fetchRowCountQuery(urlWithJsonFilter).unwrap().then((response) => {
           totalNumberOfPatients = response
           console.log("Total number of (filtered) patients", totalNumberOfPatients)
-          console.log("fetched data: ", response);
 
           fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
-            console.log("With unwrap: ", response);
             
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
               
-              console.log("Fetched Data", response);
               let lastRow = totalNumberOfPatients;
               params.successCallback(response, lastRow);
 
             }
+            console.log("Fetched Data", response);
           });
         });
 
       },
-
-
-
     };
+
     params.api.setGridOption("datasource", dataSource);
     ensureFitsIfGap(params.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined);
   }, []);

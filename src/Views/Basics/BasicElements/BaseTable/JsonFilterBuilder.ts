@@ -10,7 +10,18 @@ interface UrlFilterJsonBuilderProps {
     colDefs: ColDef[]
 }
 
-export function createFilterJSON(params: UrlFilterJsonBuilderProps) {
+export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
+    /** 
+    * Returns a URI consisting of 2 parts:
+    * 1) searchPrefix:
+    *       search string parameters:
+    *       table, filter & also pid if the process table is filtered
+    *       Example: "table=patients&pid={pid}&filter="
+    * 2) filter parameter value:
+    *       stringified and base64 encoded json containing
+    *       filters, sorting, start row & end row
+    *       according to {@link TableFilterQuery}
+    */
 
     const { rowParams, filterOnly, searchPrefix, colDefs } = params
 
@@ -22,7 +33,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps) {
     let startRow: Startrow = {
         type: "integer",
         description: "",
-        minimum: rowParams.startRow
+        minimum: rowParams.startRow == 0 ? rowParams.startRow : rowParams.startRow + 1
     }
     let endRow: Endrow = {
         type: "integer",
@@ -37,7 +48,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps) {
     console.log("filteringObject", filtering)
 
     let sorting = createSorting(sortModel)
-    console.log("sorting", sorting)
+    console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterQuery = {
         type: "object",
@@ -58,29 +69,13 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps) {
     console.log(tableFilterQuery);
 
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    console.log("tableFilterQuery", tableFilterQueryString);
-
-    let tableFilterQueryStringURIEncoded = encodeURI(JSON.stringify(tableFilterQueryObject))
-    // console.log("tableFilterQueryURIEncoded", tableFilterQueryStringURIEncoded);
+    console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = Buffer.Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
-    // console.log("tableFilterQueryStringBase64", tableFilterQueryStringBase64);
-
-    let tableURLStringPrefix
-    if (pid != "") {
-        tableURLStringPrefix = encodeURIComponent([table, pid, "filter="].join("&"))
-    }
-    else {
-        tableURLStringPrefix = encodeURIComponent([table, "filter="].join("&"))
-    }
-
-    // let tableURIStringWithoutBase64 = tableURLStringPrefix + tableFilterQueryStringURIEncoded
+    let tableURLStringPrefix = (pid != "" ? encodeURIComponent([table, pid, "filter="].join("&")) : encodeURIComponent([table, "filter="].join("&")))
     let tableURIString = decodeURIComponent(tableURLStringPrefix) + tableFilterQueryStringBase64
-    let tableURIString2 = tableURLStringPrefix + encodeURIComponent(tableFilterQueryStringBase64)
-
     console.log("tableURIString", tableURIString);
-    console.log("tableURIStringURIencoded", tableURIString2);
-    // console.log("tableURIStringWithoutBase64", tableURIStringWithoutBase64);
+    
 
     return tableURIString
 
@@ -174,7 +169,6 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
     // => more than one filter on this column (e.g. "contains 'test' OR blank")
     if (columnFilter.operator) {
         let conditions: any[] = columnFilter.conditions
-        let condition
 
         if (columnFilter.filterType == "date") {
             filterConditions = dateCondition(columnFilter, conditions, columnFilter.operator)
