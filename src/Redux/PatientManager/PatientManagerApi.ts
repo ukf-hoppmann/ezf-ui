@@ -118,16 +118,29 @@ export const patientManagerApi = baseMolgenApi
         }),
 
 
-        //// get table view by filter json
-        getTableViewCount: builder.query<IPatientByProcess[], string>({
+        //// TEST --- get table view by filter json
+        // process table
+        getProcessViewCount: builder.query<number, string>({
             query: (query) => ({
-                url: ApiUrls.getPatientListByProcess + "?param=" + encodeURIComponent(query)
+                url: ApiUrls.getViewByFilterJsonCount + "?testparams=" + encodeURIComponent(query)
             })
         }),
 
-        getTableView: builder.query<number, string>({
+        getProcessView: builder.query<IPatientByProcess[], string>({
             query: (query) => ({
-                url: ApiUrls.getPatientListByProcessRowCount + "?param=" + encodeURIComponent(query)
+                url: ApiUrls.getViewByFilterJson + "?testparams=" + encodeURIComponent(query)
+            })
+        }),
+        // patient table
+        getPatientViewCount: builder.query<number, string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientViewByFilterJsonCount + "?testparams=" + encodeURIComponent(query)
+            })
+        }),
+
+        getPatientView: builder.query<IPatientByProcess[], string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientViewByFilterJson + "?testparams=" + encodeURIComponent(query)
             })
         }),
 
@@ -217,6 +230,15 @@ export const {
     // process overview
     useLazyGetPatientListByProcessQuery,
     useLazyGetPatientListByProcessRowCountQuery,
+
+    // json filtered data
+    //// patient table
+    useLazyGetPatientViewCountQuery,
+    useLazyGetPatientViewQuery,
+    //// process table
+    useLazyGetProcessViewCountQuery,
+    useLazyGetProcessViewQuery,
+
 
     // persisting data
     usePostProcessFormValuesMutation,

@@ -4,7 +4,8 @@ import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { useCallback, useRef } from "react";
 import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
-import { createUrlWithSearchParameters, createFilterJSON} from "./UrlSearchParameterBuilder";
+import { createUrlWithSearchParameters} from "./UrlSearchParameterBuilder";
+import { createFilterJSON } from "./JsonFilterBuilder";
 
 
 export interface ColDef {
@@ -75,13 +76,13 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
 
         let totalNumberOfPatients: number | undefined = undefined
         
-        fetchRowCountQuery(urlWithFilterParamsOnly).unwrap().then((response) => {
+        fetchRowCountQuery(urlWithJsonFilter).unwrap().then((response) => {
           totalNumberOfPatients = response
-          // console.log("Total number of (filtered) patients", totalNumberOfPatients)
-          // console.log("fetched data: ", response);
+          console.log("Total number of (filtered) patients", totalNumberOfPatients)
+          console.log("fetched data: ", response);
 
-          fetchRowsWithParamsQuery(urlWithParams).unwrap().then((response) => {
-            // console.log("With unwrap: ", response);
+          fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
+            console.log("With unwrap: ", response);
             
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
               

@@ -4,6 +4,7 @@ import logger from "../../../../General/Logging/logger";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { useLazyGetProcessViewCountQuery, useLazyGetProcessViewQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
@@ -17,8 +18,10 @@ import ProcessOverviewHeader from "./ProcessOverviewHeader";
 export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInjections) {
 
 
-    const [fetchRowCountQuery] = useLazyGetPatientListByProcessRowCountQuery()
-    const [fetchRowsWithParamsQuery] = useLazyGetPatientListByProcessQuery()
+    // const [fetchRowCountQuery] = useLazyGetPatientListByProcessRowCountQuery()
+    // const [fetchRowsWithParamsQuery] = useLazyGetPatientListByProcessQuery()
+    const [fetchRowCountQuery] = useLazyGetProcessViewCountQuery()
+    const [fetchRowsWithParamsQuery] = useLazyGetProcessViewQuery()
     const [formsToHide, setFormsToHide] = useState<Set<string>>(new Set())
     const [template,  setTemplate] = useState<IProcess>()
     const dispatch = useAppDispatch()

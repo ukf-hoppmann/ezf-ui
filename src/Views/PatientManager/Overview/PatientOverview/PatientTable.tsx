@@ -4,6 +4,7 @@ import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import { useNavigate } from "react-router";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+import { useLazyGetPatientViewCountQuery, useLazyGetPatientViewQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
@@ -22,8 +23,10 @@ interface IPatientTableProps {
 
 
 export default function PatientTable({setRightSideView}: IPatientTableProps) {
-  const [fetchRowCountQuery] = useLazyGetPatientCountWithParametersQuery()
-  const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
+  // const [fetchRowCountQuery] = useLazyGetPatientCountWithParametersQuery()
+  // const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
+  const [fetchRowCountQuery] = useLazyGetPatientViewCountQuery()
+  const [fetchRowsWithParamsQuery] = useLazyGetPatientViewQuery()
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
