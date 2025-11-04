@@ -47,7 +47,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
     console.log("filteringObject", filtering)
 
-    let sorting = createSorting(sortModel)
+    let sorting = createSorting(searchPrefix, sortModel)
     console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterQuery = {
@@ -129,25 +129,31 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
     return filtering
 }
 
-function createSorting(sortModel: SortModelItem[]): Sorting | null {
+function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sorting | null {
     // sortModel -> sorting object
     let sorting: Sorting | null = null
     // sortModel usually will have only 1 element since there cannot be more than 1 column sorted
+    
     if (sortModel.length > 0) {
         var sortColumn0
-        if (sortModel[0].colId.includes("patient.")) {
+        var type
+        if (searchPrefix == "table=patients"){
+            sortColumn0 = sortModel[0].colId
+            type = "name"
+        }
+        else if (sortModel[0].colId.includes("patient.")) {
             sortColumn0 = sortModel[0].colId.split(".")[1]
+            type = "name"
         }
         else {
             sortColumn0 = sortModel[0].colId
+            type = "id"
         }
         var sortType0 = sortModel[0].sort
 
         if (sortColumn0) {
             sorting = {
-                type: "object",
-                description: "",
-                sortaction: "inline",
+                type: type,
                 column: sortColumn0,
                 order: sortType0
             }

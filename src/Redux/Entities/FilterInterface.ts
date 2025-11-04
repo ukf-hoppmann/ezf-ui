@@ -21,8 +21,6 @@ export interface TableFilterQuery {
 
 export interface Sorting {
   type: string
-  description: string
-  sortaction: string
   column: string
   order: string
 }

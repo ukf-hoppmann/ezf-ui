@@ -109,7 +109,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
           filter: true, filterParams: { buttons: ['apply', 'reset'] }
         },
         {
-          headerName: 'Date of Birth', field: 'birth_date',
+          headerName: 'Date of Birth', field: 'date_of_birth',
           filter: true,
           cellDataType: "date",
           valueFormatter: stringToDateFormatter,

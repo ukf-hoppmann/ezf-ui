@@ -103,7 +103,7 @@ const getPatientColDefs = (): ColDef[] => {
         filter: true, filterParams: { buttons: ['apply', 'reset'] }
       },
       {
-        headerName: 'Date of Birth', field: 'patient.birth_date',
+        headerName: 'Date of Birth', field: 'patient.date_of_birth',
         filter: "agDateColumnFilter",
         cellDataType: "date",
         valueFormatter: stringToDateFormatter,
