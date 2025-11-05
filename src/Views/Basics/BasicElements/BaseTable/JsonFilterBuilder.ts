@@ -1,7 +1,7 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { TableFilterRoot, TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
-import { Buffer } from "Buffer"
+import { Buffer } from "buffer"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
