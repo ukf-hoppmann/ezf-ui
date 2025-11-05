@@ -10,8 +10,8 @@ export interface IProcess {
     process_name: string | null;
     process_value_id?: string
     current_step: number;
-    changed_at: String;
-    created_at: String;
+    changed_at: string;
+    created_at: string;
     forms: IForm[];
 }
 

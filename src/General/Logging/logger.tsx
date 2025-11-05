@@ -1,28 +1,40 @@
 /**
- * Logs an action based on the specified log level and information.
- *
- * This function determines whether to log and dispatch a log message to the Redux API endpoint
- * based on the current configuration log level and the provided log level. It supports four log levels:
- * 'error', 'warn', 'info', and 'debug'. Depending on the log level, it may log to the console and then post
- * the log message using the Redux store's dispatch mechanism.
- *
- * @param props - The properties required for logging.
- * @param props.logLevel - The level of the log action to be performed. Valid values are:
- *   - 'debug': Always logs regardless of configuration level.
- *   - 'info': Logs if the configuration level is one of 'info', 'warn', or 'error'.
- *   - 'warn': Logs only if the configuration level is 'error'.
- *   - 'error': Logs only if the configuration level is 'error'.
- * @param props.logText - The log message details that include:
- *   - aria_label: A string representing the accessible label.
- *   - action: A string representing the name of the action to be logged.
- *   - log_message: A string containing the actual log message.
- *
- * @remarks
- * The function retrieves the current log level from a configuration file and uses it to determine
- * whether to proceed with logging. It uses Redux's dispatch method to post the log message via an API endpoint.
- * Additionally, the log message is output to the console for debugging purposes.
+ * Logging utility functions for EZF UI.
+ * 
+ * Provides functions to log messages and objects with context information.
+ * Logs can be sent to the console and/or posted to a logging API endpoint.
+ * 
+ * @module General/Logging/logger
  */
 
+/**
+ * LogLevels type.
+ * Supported log levels: 'debug', 'info', 'warn', 'error'.
+ * @typedef {'debug' | 'info' | 'warn' | 'error'} LogLevels
+ */
+
+/**
+ * IObjectLogger interface.
+ * Used for logging objects with additional context.
+ * @property {any} logObject - The object to log.
+ * @property {string} [message] - Optional message to log.
+ * @property {string} [element] - Optional origin element.
+ * @property {LogLevels} [logLevel] - Log level.
+ * @property {string} [action] - Optional action context.
+ * @property {boolean} [post] - Whether to post to API.
+ * @property {boolean} [screen] - Whether to log to console.
+ */
+ 
+/**
+ * ILogger interface.
+ * Used for basic message logging.
+ * @property {LogLevels} [logLevel] - Log level.
+ * @property {string} [element] - Optional origin element.
+ * @property {string} [action] - Optional action context.
+ * @property {string} message - Message to log.
+ * @property {boolean} [post] - Whether to post to API.
+ * @property {boolean} [screen] - Whether to log to console.
+ */
 
 import { loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
 import store from '../../Redux/ReduxStore';
@@ -60,14 +72,17 @@ export function objectLogger({
   if (screen) {
     message ? console.log(message) : null;
     console.log(logObject);
+    console.log(JSON.stringify(logObject));
+    
   }
 
 
   if (message) {
     message = message + " | object: " + JSON.stringify(logObject)
   } else {
-    message = "object: " + JSON.stringify(logObject)
+    message = "object: " + encodeURIComponent(JSON.stringify(logObject))
   }
+
 
   logger({
     logLevel,
@@ -85,6 +100,7 @@ export function objectLogger({
 
 //// basic logger function
 /// Logs a message based on the specified log level and configuration.
+
 
 
 export interface ILogger {

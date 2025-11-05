@@ -16,6 +16,7 @@ interface StepperComponentProps {
     curForm: IForm | null
     handleFormChange: (formId: string) => void
     isFormPersisted: boolean
+    requireActive: boolean
 }
 export default function StepperComponent(props: StepperComponentProps) {
 
@@ -29,14 +30,15 @@ export default function StepperComponent(props: StepperComponentProps) {
                 
             >
                 {props.curProcess?.forms?.map((element) => (
-                    element.active ?
+
+                    props.requireActive && !element.active ? null :
                         <StepElements
                             key={element.form_id}
                             element={element}
                             handleFormChange={props.handleFormChange}
                             isFormPersisted={props.isFormPersisted}
                             curForm={props.curForm}
-                        /> : null
+                        />
                 ))}
             </Stepper>
         </Box>
@@ -55,11 +57,7 @@ interface StepElementProps {
 }
 function StepElements(props: StepElementProps) {
     const { element, handleFormChange, isFormPersisted, curForm} = props
-    // const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
-    
-    // console.log("StepElements props:", props);
-    // console.log("Current Form:", curForm);
     
 
     React.useEffect(() => {

@@ -1,11 +1,10 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { Rule } from "@mui/icons-material";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { IActiveData } from "../../ProcessBuilderMainView";
-import { NewEnumFieldChoice } from "./ModalChoices";
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
+import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
 
 
 interface IBuilderFieldProps {
@@ -21,9 +20,8 @@ export default function BuilderEnumField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_Enum",
         data: {
-            modalBodyData: {...createNewField('enum'), field_name: uuidv4()},
-            modalBodyCallback: NewEnumFieldChoice,
-        } as IActiveData ,
+            curField: {...createNewField('enum'), field_name: uuidv4()},
+        } as IDragNDropActiveData ,
     })
 
     const style = {
@@ -33,12 +31,12 @@ export default function BuilderEnumField(props: IBuilderFieldProps) {
     
     return (
         <FormControlLabel
-            control={<Rule fontSize="large"/>}
+            control={<GetFieldIcon fieldType={"enum"} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Enum field'}                
+            label={props.lableText ?? 'Selection'}                
         />
     );
 }

@@ -6,8 +6,6 @@ import NewProcessButton from "./NewProcessButton";
 
 interface IProcessSelectionsProps {
     setProcessTemplate: (template: IProcess) => void;
-    // curProcessTemplate: IProcess
-
 }
 
 export default function ProcessSelections(props: IProcessSelectionsProps) {
@@ -24,15 +22,6 @@ export default function ProcessSelections(props: IProcessSelectionsProps) {
                         fullTemplate
                     />}
             />
-
-            
-            {/* <Grid2
-                size={6}
-                children={<RenameTemplateButton
-                    templateData={curProcessTemplate}
-                    setTemplateData={setProcessTemplate}
-                />}
-            /> */}
 
             <Grid2 
                 size={12}

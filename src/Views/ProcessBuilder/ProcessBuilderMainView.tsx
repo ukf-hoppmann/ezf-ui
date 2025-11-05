@@ -1,12 +1,11 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
 import { Grid2, Paper } from "@mui/material";
-import { JSX, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
-import { IConfirmationModalInfo } from "../../Redux/Entities/ModalEntities";
+import logger from "../../General/Logging/logger";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { confirmationModalThunkWithBody } from "../../Redux/LoggingAndUserinteractions/ModalThunk";
-import { AppDispatch, useAppDispatch } from "../../Redux/ReduxStore";
-import ProcessPreview from "./ProcessPreview/ProcessPreviewMainView";
+import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
+import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
 
@@ -31,7 +30,7 @@ export default function ProcessBuilderMainView() {
     // setCurForm should NOT be used in this context if the template should also be updated.
     // Rather the function updateForm does update the template and the curForm
     const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
-    const dispatch = useAppDispatch()
+    const [isPreview, setIsPreview] = useState<boolean>(false);
 
 
     // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
@@ -75,7 +74,10 @@ export default function ProcessBuilderMainView() {
     // and fields with avtive = null -> those are newly added and can be thrown away savely
     const removeField = (fieldToRemove: IFormField) => {
         let curFormCopy = structuredClone(curForm)
-        console.log("Removing Field:", fieldToRemove.active);
+        logger({
+            element: "ProcessBuilderMainView.removeField",
+            message: "Removing field: " + fieldToRemove.field_label + " from form: " + curForm.form_name,
+        })
         
         if (fieldToRemove.active === null) {
             curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
@@ -121,21 +123,20 @@ export default function ProcessBuilderMainView() {
     const onDragEnd = async (event: DragEndEvent) => {
         const { active, over } = event;
 
-        // console.log(""Drag End Event:, event);
-        
-
+        // check that we have a valid form and over element
         if (!curForm || !over ) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
 
+
+        // check what type of drag event it is
+
         if (active.id.toString().startsWith("NewField_")){
             await addNewField({
                 active,
                 curForm,
-                over,
                 updateForm,
-                dispatch
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
@@ -167,26 +168,38 @@ export default function ProcessBuilderMainView() {
             <Grid2 container spacing={2} sx={{ my: 5 }}>
 
                 <Grid2 size={2} >
-                    <Paper sx={{p: 2, height: "100%"}}>
+                    <Paper sx={{p: 2, height: "100%"}} >
                         <SelectionPanel
                             setProcessTemplate={setProcessTemplate}
                             curProcess={processTemplate}
                             curForm={curForm}
                             updateForm={updateForm}
+                            isPreview={isPreview}
+                            setIsPreview={setIsPreview}
                         />
                     </Paper>
                 </Grid2>
 
-                <Grid2 size={8} >
+                <Grid2 size={8}>
                     <Paper sx={{p: 2, height: "100%"}}>
-                        <ProcessPreview 
-                            processTemplate={processTemplate} 
-                            curForm={curForm} 
-                            updateForm={updateForm}
-                            setProcess={setProcessTemplate} 
-                            removeField={removeField}
-                            moveFieldToForm={moveFieldToForm}
-                        />
+                        {
+                            isPreview ?
+                            <ProcessPreviewMainView
+                                processTemplate={processTemplate} 
+                                curForm={curForm} 
+                                updateForm={updateForm}
+                            />
+                            :
+                            <ProcessEditor 
+                                processTemplate={processTemplate} 
+                                curForm={curForm} 
+                                updateForm={updateForm}
+                                setProcess={setProcessTemplate} 
+                                removeField={removeField}
+                                moveFieldToForm={moveFieldToForm}
+                            /> 
+
+                        }
                     </Paper>
                 </Grid2>
 
@@ -204,9 +217,8 @@ export default function ProcessBuilderMainView() {
 
 
 
-export interface IActiveData {
-    modalBodyData: IFormField,
-    modalBodyCallback: (bodyData: IFormField) => JSX.Element
+export interface IDragNDropActiveData {
+    curField: IFormField,
 }
 
 
@@ -258,29 +270,18 @@ async function reactivateField(props: IReactiveField) {
 
 interface IAddNewField {
     curForm: IForm
-    over: DragEndEvent['over']
     active: DragEndEvent['active']
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    dispatch: AppDispatch
 }
 
+// this method adds a new field to the current form based on the drag-and-drop event data
 async function addNewField(props: IAddNewField) {
 
-    const {curForm, active, updateForm, dispatch} = props
-    const activeData = active.data.current as IActiveData;
+    const {curForm, active, updateForm} = props
+    const activeData = active.data.current as IDragNDropActiveData;
     
-    const confirmationObject: IConfirmationModalInfo = {
-        modalHeader: "Please enter missing information",
-        userMessage: "",
-        alertType: undefined,
-    }
-    const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, activeData.modalBodyCallback, activeData.modalBodyData))
-    
-    let curFormCopy: IForm = { ...curForm };
-    if (response.buttonSelection) {
-        curFormCopy.form_fields?.push(response.data as IFormField);
-    }
-
+    const curFormCopy = { ...curForm };
+    curFormCopy.form_fields?.push(activeData.curField);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
     updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false});
 }

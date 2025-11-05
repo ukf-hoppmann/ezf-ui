@@ -23,16 +23,15 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
-import EditIcon from '@mui/icons-material/Edit';
-import { Grid2, IconButton, MenuItem, TextField } from "@mui/material";
+import { Chip, Grid2, IconButton, MenuItem, TextField, Tooltip } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
-import FlexibleTypeField, { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { NewEnumFieldChoice, NewFieldBaseChoices } from "../SelectionPanel/FieldSelections/ModalChoices";
+import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { GetFieldIcon } from "../ProcessBuilderHelper/IconChooser";
 
 
 interface PreviewFormFieldsProps {
@@ -62,6 +61,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
         <Grid2 container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => 
                 (curField.active === true || curField.active === null) ? 
+                    
                     <Grid2 size={12} key={curField.field_id}>
                         <PreviewFields
                             processTemplate={props.processTemplate}
@@ -70,6 +70,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
                             persistField={persistField}
                             removeField={props.removeField}
                             moveFieldToForm={props.moveFieldToForm}
+
                             {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         />
                     </Grid2>
@@ -78,8 +79,6 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
         </Grid2>
     )
 }
-
-
 
 
 
@@ -108,32 +107,6 @@ function PreviewFields(props: PreviewFieldProps) {
         id: curField.field_id,
         data: curField
     })
-
-
-
-    const onEditButtonClick = async (): Promise<void> => {
-        const confirmationObject = {
-            modalHeader: "Edit field",
-            alertType: undefined,
-        } as IConfirmationModalInfo
-        
-        let modalBody
-        switch (curField.field_type){
-            case "enum":
-                modalBody = NewEnumFieldChoice
-                break
-                
-            default:
-                modalBody = NewFieldBaseChoices
-        }
-
-        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField))
-        if (response.buttonSelection) {
-            persistField(response.data)
-        }
-    }
-
-
 
 
 
@@ -185,44 +158,116 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
+    // this function opens a modal to add enum options 
+    const addOptionsToEnumField = async () => {
+        const confirmationObject: IConfirmationModalInfo = {
+        modalHeader: "Add options for selection field.",
+        userMessage: "Define the options for this selection field.",
+        alertType: undefined
+        }
+
+        const modalBody = (curField: IFormField) => {
+
+            const setEnumValues = (enumValueString: string) => {
+            let choices = enumValueString
+                .split('\n')
+                .map(choice => choice.trim())
+                .filter(choice => choice !== "")
+            curField.enum_values = choices
+            }
+
+            return (
+                <TextField 
+                    fullWidth
+                    multiline
+                    label={"Add enum choices. One choice per line."}
+                    defaultValue={curField.enum_values?.join('\n') ?? ''}
+                    onChange={(e) => setEnumValues(e.target.value)}
+                />
+            )
+        }
+
+        await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField ))
+    }
+
 
 
     return (
         <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
             <Grid2 container spacing={0.1} alignItems={'center'}>
-                <Grid2>
-                    <IconButton
-                        children={<RemoveCircle fontSize="large" />}
-                        onClick={() => removeField(curField)}
-                    />
+
+                <Grid2 >
+                    <Tooltip title="Klick and drag to reorder this field" arrow>
+                        <div {...listeners}>
+                            <GetFieldIcon fieldType={curField.field_type} />
+                        </div>
+                    </Tooltip>
                 </Grid2>
 
-                <Grid2>
-                    <IconButton
-                        onClick={onEditButtonClick}
-                        children={<EditIcon fontSize="large" />}
-                    />
+
+
+                <Grid2 >
+                    <Tooltip title="Remove field from form" arrow>
+                        <IconButton
+                            children={<RemoveCircle fontSize="large" />}
+                            onClick={() => removeField(curField)}
+                        />
+                    </Tooltip>
+                </Grid2>
+
+                <Grid2 >
+                    <Tooltip title="Choose if field is mandatory" arrow>
+                        <Chip
+                            color="primary"
+                            variant={curField.field_mandatory ? "filled" : "outlined"}
+                            label="Mandatory"
+                            onClick={() => {
+                                const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
+                                persistField(updatedField)
+                            }}
+                        />
+                    </Tooltip>
+                </Grid2>
+                        
+
+                <Grid2 >
+                    <Tooltip title="Move field to another form" arrow>
+                        <IconButton
+                            children={
+                                <DriveFileMove fontSize="large" />}
+                            onClick={onMoveToOtherFormButtonClick}
+                        />
+                    </Tooltip>
+                </Grid2>
+
+ 
+                <Grid2 >
+                    <Tooltip title="Edit field name" arrow>
+                        <TextField 
+                            label="Edit name"
+                            value={curField.field_label}
+                            onChange={(e) => {
+                                const updatedField = { ...curField, field_label: e.target.value }
+                                persistField(updatedField)
+                            }}
+                            variant="standard"
+                            fullWidth
+                        />
+                    </Tooltip>
                 </Grid2>
                 
+                {curField.field_type === 'enum' ? 
                 <Grid2>
-                    <IconButton 
-                        children={<DriveFileMove fontSize="large" />}
-                        onClick={onMoveToOtherFormButtonClick}
-                    />
-                </Grid2>
-
-                <Grid2 flexGrow={1}>
-                    <div {...listeners}>
-                        <FlexibleTypeField
-                            field={curField}
-                            persistField={persistField}
-                            {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
+                    <Tooltip title="Add options for selection fields" arrow>
+                        <IconButton
+                            children={<GetFieldIcon fieldType="enum" size="large"/>}
+                            onClick={() => addOptionsToEnumField()}
                         />
-                    </div>
+                    </Tooltip>
                 </Grid2>
- 
-                <Grid2 size={0.5} />
- 
+                : null}
+
+                
             </Grid2>
         </div>
     )

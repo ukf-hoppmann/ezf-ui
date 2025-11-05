@@ -1,11 +1,10 @@
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { CalendarToday } from "@mui/icons-material";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { IActiveData } from "../../ProcessBuilderMainView";
-import { NewFieldBaseChoices } from "./ModalChoices";
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
+import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
 
 
 interface IBuilderFieldProps {
@@ -18,9 +17,8 @@ export default function BuilderDateField(props: IBuilderFieldProps) {
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Date",
         data: {
-            modalBodyData: {...createNewField('date'), field_name: uuidv4()},
-            modalBodyCallback: NewFieldBaseChoices,
-        } as IActiveData ,
+            curField: {...createNewField('date'), field_name: uuidv4()},
+        } as IDragNDropActiveData ,
     })
 
     const style = {
@@ -30,12 +28,12 @@ export default function BuilderDateField(props: IBuilderFieldProps) {
     
     return (
         <FormControlLabel
-            control={<CalendarToday fontSize="large"/>}
+            control={<GetFieldIcon fieldType={"date"} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Date field'}                
+            label={props.lableText ?? 'Date'}                
         />
     );
 }

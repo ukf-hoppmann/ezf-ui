@@ -3,9 +3,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { IActiveData } from "../../ProcessBuilderMainView";
-import { NewFieldBaseChoices } from "./ModalChoices";
-import { Numbers } from "@mui/icons-material";
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
+import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
 
 
 interface IBuilderFieldProps {
@@ -20,9 +19,8 @@ export default function BuilderFloatField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_Float",
         data: {
-            modalBodyData: {...createNewField('float'), field_name: uuidv4()},
-            modalBodyCallback: NewFieldBaseChoices,
-        } as IActiveData ,
+            curField: {...createNewField('float'), field_name: uuidv4()},
+        } as IDragNDropActiveData ,
     })
 
     const style = {
@@ -32,12 +30,12 @@ export default function BuilderFloatField(props: IBuilderFieldProps) {
     
     return (
         <FormControlLabel
-            control={<Numbers fontSize="large"/>}
+            control={<GetFieldIcon fieldType={"float"} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Float field'}                
+            label={props.lableText ?? 'Float'}                
         />
     );
 }

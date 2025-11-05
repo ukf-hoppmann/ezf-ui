@@ -133,6 +133,7 @@ export default function FormStepper() {
                     curProcess={curProcess}
                     handleFormChange={handleFormChange}
                     isFormPersisted={isFormPersisted}
+                    requireActive={true}
                 />
     
                 <FormFields

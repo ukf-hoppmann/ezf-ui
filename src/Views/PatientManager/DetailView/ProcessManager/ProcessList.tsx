@@ -25,6 +25,7 @@ import { useGetProcessListByIdQuery, useLazyGetProcessByIdQuery } from '../../..
 import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import ProcessTemplateLoader from '../../../Basics/FunctionalElements/TemplateLoader';
+import logger from '../../../../General/Logging/logger';
 
 
 
@@ -117,6 +118,11 @@ function ListElement(props: ListElementProps) {
 
   const curProcess = useSelector((state: RootState) => state.patientManager.curProcess)
 
+  let date = new Date(props.element.created_at)
+  logger({
+    message: "Process created at date: " + date.toISOString(),
+  })
+
   return(
         <Paper 
           elevation={1}
@@ -136,15 +142,29 @@ function ListElement(props: ListElementProps) {
             onClick={() => {
               props.setCurrentProcess(props.element)
             }}
-            
+
             children={
               <Stack spacing={0}>
                 <Box children={props.element.process_name} />
-                <Box children={props.element.created_at} />
+                <Box children={stringToDateTimeFormatter(props.element.created_at)} />
               </Stack>
             }
           />
         </Paper>
   )
 
+}
+
+
+
+export function stringToDateTimeFormatter(input: string): string {
+    let date: Date
+    try {
+        date = new Date(input)
+    } catch {
+        return ""
+    }
+
+    if (Number.isNaN(date.getTime())) return String(input ?? ""); // fallback for non-parsable values
+    return date.toISOString().replace("T", " ").split(".")[0]
 }
