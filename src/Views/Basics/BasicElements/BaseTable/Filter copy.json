@@ -1,0 +1,68 @@
+{
+  "tablefilterquery": {
+    "type": "object",
+    "properties": {
+      "sorting": {
+        "type": "object",
+        "description": "Sort columns in ascending or descending order. Example: sorting=first_name+desc",
+        "sortaction": "inline",
+        "column": "primary_hospital_id",
+        "order": "asc"
+      },
+      "filtering": {
+        "type": "object",
+        "description": "Specified how the colums conjuncted. Example: filtering=piz OR first_name OR last_name",
+        "conjunctions": ["AND", "AND", "AND", "AND", "AND"],
+        "columns": [
+          {
+            "type": "name",
+            "table": "patients",
+            "pivot": "primary_hospital_id",
+            "expression": "contains+15+AND+contains+2"
+          },
+          {
+            "type": "name",
+            "table": "patients",
+            "pivot": "last_name",
+            "expression": "blank+OR+contains+sch"
+          },
+          {
+            "type": "name",
+            "table": "patients",
+            "pivot": "date_of_birth",
+            "expression": "contains+19+OR+contains+69"
+          },
+          {
+            "type": "id",
+            "table": "str",
+            "pivot": "4736D507-6B6E-49EA-9F8B-11F700DC9E06",
+            "expression": "contains+Alles"
+          },
+          {
+            "type": "id",
+            "table": "date",
+            "pivot": "9AD93169-7EFC-4F64-81EB-EB6EFD8C7831",
+            "expression": "after+2025-03-12+AND+before+2025-04-18"
+          },
+          {
+            "type": "id",
+            "table": "enum",
+            "pivot": "48800870-649E-4C0B-A578-77505E073F83",
+            "expression": "contains+TSO500"
+          }
+        ]
+      },
+      "startrow": {
+        "type": "integer",
+        "description": "Starting row number for pagination. Example: startrow={min}",
+        "minimum": 0
+      },
+      "endrow": {
+        "type": "integer",
+        "description": "Ending row number for pagination. Example: endrow={max}",
+        "maximum": 100
+      }
+    },
+    "required": []
+  }
+}
