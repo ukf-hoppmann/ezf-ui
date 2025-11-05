@@ -202,6 +202,14 @@ fi
 
 if [ -z "$originBranch" ] && [ -n "$versionUpdate" ]; then
 
+    if ! run_deploy
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Tool not build. Check for errors"
+        exit 1
+    fi
+
     if ! run_versionUpdate
     then
         echo -e "\n"
@@ -210,6 +218,13 @@ if [ -z "$originBranch" ] && [ -n "$versionUpdate" ]; then
         exit 1
     fi
 
+    if ! run_git_push
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Push failed. Check for errors"
+        exit 1
+    fi
     # if ! run_git_push
     # then
     #     echo -e "\n"
