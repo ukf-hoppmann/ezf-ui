@@ -3,7 +3,7 @@ import { IconButton } from "@mui/material";
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import { useNavigate } from "react-router";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+// import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { useLazyGetPatientViewCountQuery, useLazyGetPatientViewQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";

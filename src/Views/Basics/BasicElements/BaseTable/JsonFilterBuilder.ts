@@ -118,7 +118,7 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
                 type: "name",
                 table: "patients",
                 pivot: columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnName, columnFilters[columnName])
+                expression: filterObjectToSearchParameter(columnFilters[columnName])
             }
         }
         else {
@@ -132,7 +132,7 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
                 type: "id",
                 table: mapFilterType(columnDataType),
                 pivot: columnName,
-                expression: filterObjectToSearchParameter(columnName, columnFilters[columnName])
+                expression: filterObjectToSearchParameter(columnFilters[columnName])
             }
         }
         filteringColumns.push(column)
@@ -187,7 +187,7 @@ function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sortin
 
 
 
-function filterObjectToSearchParameter(columnName: string, columnFilter: any): string {
+function filterObjectToSearchParameter(columnFilter: any): string {
     // compose a string from the column's filter(s) 
     // return example: contains+test+AND+contains+west
 
@@ -199,7 +199,7 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
         let conditions: any[] = columnFilter.conditions
 
         if (columnFilter.filterType == "date") {
-            filterConditions = dateCondition(columnFilter, conditions, columnFilter.operator)
+            filterConditions = dateCondition(conditions, columnFilter.operator)
         }
         // TODO: implement case "number" -> else = text
         else {
@@ -213,7 +213,7 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
     else {
         let condition
         if (columnFilter.filterType == "date") {
-            condition = dateCondition(columnFilter, [columnFilter])
+            condition = dateCondition([columnFilter])
         }
         // text type filter
         else {
@@ -226,7 +226,7 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
     }
 }
 
-function dateCondition(columnFilter: any, conditions: any, operator = null): string {
+function dateCondition(conditions: any, operator = null): string {
 
     let columnCondition: string[] = []
     let con: any
@@ -255,34 +255,6 @@ function dateCondition(columnFilter: any, conditions: any, operator = null): str
 
 }
 
-
-function numberCondition(columnFilter: any) {
-
-    let conditions = columnFilter.conditions
-    let columnCondition = []
-    let con: any
-    columnCondition = []
-    for (con in conditions) {
-        let conditionObject = conditions[con]
-        if (conditionObject.filter) {
-            if (conditionObject.filterTo) {
-                // if theres a filterTo -> between 2 dates (filter & filterTo)
-                columnCondition.push(["greaterThanOrEqual", conditionObject.filter, "AND",
-                    "lessThanOrEqual", conditionObject.filterTo].join("+"))
-            }
-            else {
-                console.log("filter")
-                console.log(conditionObject.filter.split(" ")[0])
-                columnCondition.push([conditionObject.type, conditionObject.filter].join("+"))
-            }
-        }
-        else {
-            columnCondition.push([conditionObject.type])
-        }
-    }
-    console.log("conition", columnCondition);
-    return columnCondition
-}
 
 function mapFilterType(filterType: string) {
 

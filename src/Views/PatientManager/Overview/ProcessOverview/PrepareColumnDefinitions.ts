@@ -1,4 +1,3 @@
-import { ValueFormatterParams } from "ag-grid-community";
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";

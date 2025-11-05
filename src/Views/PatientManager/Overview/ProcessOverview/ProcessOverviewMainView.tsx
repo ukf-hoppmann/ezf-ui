@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import logger from "../../../../General/Logging/logger";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
+// import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { useLazyGetProcessViewCountQuery, useLazyGetProcessViewQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";

@@ -70,7 +70,7 @@ function addFilterParameters(urlParameters: string[], filterModel: any): void {
 
   for (columnName in columnFilters) {
     filterCols.push(columnName)
-    filterParameters.push(filterObjectToSearchParameter(columnName, columnFilters[columnName]))
+    filterParameters.push(filterObjectToSearchParameter(columnFilters[columnName]))
   }
 
   // parameter filtercols indicates which columns have active filters
@@ -83,7 +83,7 @@ function addFilterParameters(urlParameters: string[], filterModel: any): void {
 
 
 
-function filterObjectToSearchParameter(columnName: string, columnFilter: any): string {
+function filterObjectToSearchParameter(columnFilter: any): string {
   // compose a string from the column's filter(s) 
   // example: contains+test+AND+contains+west
 
@@ -97,7 +97,7 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
     let condition
 
     if (columnFilter.filterType == "date") {
-      filterConditions = dateCondition(columnFilter, conditions, columnFilter.operator)
+      filterConditions = dateCondition(conditions, columnFilter.operator)
     }
     // TODO: implement case number -> else = text
     else {
@@ -114,7 +114,7 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
     console.log("operator no")
     let condition
     if (columnFilter.filterType == "date") {
-      condition = dateCondition(columnFilter, [columnFilter])
+      condition = dateCondition([columnFilter])
     }
     // text type filter
     else {
@@ -128,7 +128,7 @@ function filterObjectToSearchParameter(columnName: string, columnFilter: any): s
 }
 
 
-function dateCondition(columnFilter: any, conditions: any, operator = null): string {
+function dateCondition(conditions: any, operator = null): string {
 
   let columnCondition: string[] = []
   let con: any
