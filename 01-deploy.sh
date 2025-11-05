@@ -7,10 +7,12 @@ show_help() {
     echo "Options:"
     echo "  -b <originBranch>   Specify the origin branch to merge from (optional)"
     echo "  -v <versionUpdate>  Specify the version update type: major, minor, patch, deploy (required if -b is set)"
-    echo ""
+    echo "  -m <commitMessage>  Specify a custom commit message (optional)"
+    echo "  -h                  Show this help message"
     echo "Examples:"
     echo "  $0 -b develop -v minor   # Merge 'develop' branch and update version to minor"
     echo "  $0 -v patch              # Update version to patch without merging"
+    echo "  $0 -b feature-branch -v major -m 'Release: major update'   # Merge 'feature-branch', update version to major, with custom commit message"
 
     exit 1
 }
