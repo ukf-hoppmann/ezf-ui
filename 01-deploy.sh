@@ -94,6 +94,27 @@ fi
 ######## Define functions ########
 ##################################
 
+run_commit() {
+    echo -e "\n#### Committing changes"
+    git commit -am "Automated commit after merge and version update"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    return 0
+}
+
+
+run_pull() {
+    echo -e "\n#### Pulling latest changes from remote repository"
+    git pull
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    return 0
+}
+
 
 run_merge() {
     echo -e "\n#### Merging branch '$originBranch' into current branch"
@@ -160,6 +181,14 @@ run_git_push() {
 #### merge branch into current branch
 if [ -n "$originBranch" ]; then
 
+    if ! run_pull
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Pull failed. Check for errors"
+        exit 1
+    fi
+
     if ! run_merge
     then
         echo -e "\n"
@@ -192,6 +221,14 @@ if [ -n "$originBranch" ]; then
         exit 1
     fi
 
+    if ! run_commit
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Commit failed. Check for errors"
+        exit 1
+    fi
+
 
 fi
 
@@ -201,6 +238,14 @@ fi
 ###########################################
 
 if [ -z "$originBranch" ] && [ -n "$versionUpdate" ]; then
+
+    if ! run_pull
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Pull failed. Check for errors"
+        exit 1
+    fi
 
     if ! run_deploy
     then
@@ -225,13 +270,14 @@ if [ -z "$originBranch" ] && [ -n "$versionUpdate" ]; then
         echo -e "#### Push failed. Check for errors"
         exit 1
     fi
-    # if ! run_git_push
-    # then
-    #     echo -e "\n"
-    #     echo -e "#####################################"
-    #     echo -e "#### Push failed. Check for errors"
-    #     exit 1
-    # fi
+
+    if ! run_commit
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Commit failed. Check for errors"
+        exit 1
+    fi
 
 fi
 
