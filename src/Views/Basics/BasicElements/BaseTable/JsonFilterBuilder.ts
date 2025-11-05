@@ -1,7 +1,7 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
-import Buffer from "Buffer"
+import {Buffer} from "Buffer"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -62,7 +62,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
     console.log("tableFilterQueryJson", tableFilterQueryString);
 
-    let tableFilterQueryStringBase64 = Buffer.Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
+    let tableFilterQueryStringBase64 = Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
     let tableURLStringPrefix = (pid != "" ? encodeURIComponent([table, pid, "filter="].join("&")) : encodeURIComponent([table, "filter="].join("&")))
     let tableURIString = decodeURIComponent(tableURLStringPrefix) + tableFilterQueryStringBase64
     console.log("tableURIString", tableURIString);
@@ -92,7 +92,7 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
     console.log("tableFilterQueryJson", tableFilterQueryString);
 
-    let tableFilterQueryStringBase64 = Buffer.Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
+    let tableFilterQueryStringBase64 = Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
     let tableURLStringPrefix = (pid != "" ? encodeURIComponent([table, pid, "filter="].join("&")) : encodeURIComponent([table, "filter="].join("&")))
     let tableURIString = decodeURIComponent(tableURLStringPrefix) + tableFilterQueryStringBase64
     console.log("tableURIString", tableURIString);

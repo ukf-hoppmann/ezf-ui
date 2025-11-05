@@ -11,16 +11,20 @@ show_help() {
     echo "Examples:"
     echo "  $0 -b develop -v minor   # Merge 'develop' branch and update version to minor"
     echo "  $0 -v patch              # Update version to patch without merging"
+
     exit 1
 }
 
-while getopts "b:v:h:" opt; do
+while getopts "b:v:h:m:" opt; do
     case $opt in
         b)
             originBranch="$OPTARG"
             ;;
         v)
             versionUpdate="$OPTARG"
+            ;;
+        m)
+            commitMessage="$OPTARG"
             ;;
         h|*)
             show_help
@@ -40,6 +44,7 @@ shift $((OPTIND -1))
 echo "Chosen options:"
 echo "Origin Branch: $originBranch"
 echo "Version Update: $versionUpdate"
+echo "Commit Message: $commitMessage"
 
 
 
@@ -96,7 +101,13 @@ fi
 
 run_commit() {
     echo -e "\n#### Committing changes"
-    git commit -am "Automated commit after merge and version update"
+
+    if [ -z "$commitMessage" ]; then
+        commitMessage="Automated commit after merge and version update"
+    fi
+
+    git add . &&  git commit -am "$commitMessage"
+
     if [ $? -ne 0 ]; then
         return 1
     fi
@@ -246,6 +257,7 @@ if [ -n "$originBranch" ]; then
         echo -e "#####################################"
         echo -e "#### Common steps failed. Check for errors"
         exit 1
+    fi
 
 
 fi
