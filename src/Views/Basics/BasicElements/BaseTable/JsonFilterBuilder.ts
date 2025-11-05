@@ -78,7 +78,7 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
     console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
-    let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : encodeURIComponent([table, "filter="].join("&")))
+    let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
     console.log("tableURIString", tableURIString);
 
@@ -90,7 +90,6 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
 function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDef[]): Filtering {
     // filterModel -> filter object
 
-    let filtering: Filtering | undefined = undefined
     let filteringColumns: Column[] = []
     let conjunctions: string[] = []
     let columnFilters = filterModel
@@ -98,7 +97,8 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
 
     for (columnName in columnFilters) {
         let column: Column
-        if (columnName.split(".")[0] == "patient" || tableName == "table=patients") {
+        // Patient overview
+        if (columnName.split(".")[0] == "patient") {
             column = {
                 type: "name",
                 table: "patients",
@@ -106,6 +106,16 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
                 expression: filterObjectToSearchParameter(columnFilters[columnName])
             }
         }
+        // Patient column in patient overview
+        else if (tableName == "table=patients") {
+            column = {
+                type: "name",
+                table: "patients",
+                pivot: columnName,
+                expression: filterObjectToSearchParameter(columnFilters[columnName])
+            }
+        }
+        // Process column in process overview
         else {
             let columnDataType: string = "text"
             for (let colDef in colDefs) {
@@ -124,14 +134,12 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
     }
     conjunctions = Array(filteringColumns.length > 0 ? filteringColumns.length - 1 : 0).fill("AND")
 
-    filtering = {
+    return {
         type: "object",
         description: "",
         conjunctions: conjunctions,
         columns: filteringColumns
     }
-
-    return filtering
 }
 
 function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sorting | null {
