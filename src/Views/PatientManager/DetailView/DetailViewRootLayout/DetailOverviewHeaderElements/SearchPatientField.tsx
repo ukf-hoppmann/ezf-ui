@@ -1,9 +1,11 @@
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
-import { IIdentifier, IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
+import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
 import { useAppDispatch } from "../../../../../Redux/ReduxStore";
 import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice";
-import { useGetPatientListWithParametersQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
+import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
+import { createTableFilterQueryObject, tableFilterQueryObjectToString } from "../../../../Basics/BasicElements/BaseTable/JsonFilterBuilder";
+import { Filtering, Column, Startrow, Endrow } from "../../../../../Redux/Entities/FilterInterface"
 // import { useGetPatientListQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
 
 
@@ -17,30 +19,63 @@ interface SelectionOption {
 }
 
 export default function SearchPatientField() {
-    // const {data: patientList} = useGetPatientListQuery()
-    const {data: patientList} = useGetPatientListWithParametersQuery("")
+    const { data: patientList } = useGetPatientListWithParametersQuery("")
+    const [fetchRowsWithParamsQuery] = useLazyGetPatientViewQuery()
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
     const dispatch = useAppDispatch()
 
 
     useEffect(() => {
-        if (patientList){
-            setSelectionList(filterList({patientList: patientList, searchString: ""}))
+        if (patientList) {
+            setSelectionList(filterList({ patientList: patientList, searchString: "" }))
         }
 
     }, [patientList])
 
 
     const handleSelctionAction = (selectedPatient: SelectionOption) => {
-        if (selectedPatient && selectedPatient.data){
+        if (selectedPatient && selectedPatient.data) {
             dispatch(setCurPatient(selectedPatient.data))
         }
     }
 
 
+    const handleSelectionActionQuery = (searchString: string) => {
+
+        var firstnameColumn: Column = { "type": "name", "table": "patients", "pivot": "first_name", "expression": "contains+" + searchString }
+        var lastNameColumn: Column = { "type": "name", "table": "patients", "pivot": "last_name", "expression": "contains+" + searchString }
+        var pizColumn: Column = { "type": "name", "table": "patients", "pivot": "primary_hospital_id", "expression": "contains+" + searchString }
+
+        var filtering: Filtering = {
+            type: "object",
+            description: "",
+            conjunctions: ["OR", "OR"],
+            columns: [firstnameColumn, lastNameColumn, pizColumn]
+        }
+
+        var endRow: Endrow = { "type": "integer", "description": "", "maximum": 100 }
+        var startRow: Startrow = { "type": "integer", "description": "", "minimum": 0 }
+        var filterURIString = tableFilterQueryObjectToString(
+            createTableFilterQueryObject(null, filtering, endRow, startRow),
+            "",
+            "table=patients"
+        )
+        fetchRowsWithParamsQuery(filterURIString).unwrap().then((response) => {
+            console.log("Fetched Data", response);
+            return setSelectionList(
+                response.map((element) => {
+                    return ({
+                        piz: element.primary_hospital_id,
+                        label: element.first_name + " " + element.last_name,
+                        data: element
+                    })
+                }))
+        });
+    }
+
 
     return (
-            <Autocomplete
+        <Autocomplete
             fullWidth
             freeSolo
             filterOptions={x => x}
@@ -48,16 +83,16 @@ export default function SearchPatientField() {
             isOptionEqualToValue={(option, value) => option.piz === value.piz}
             getOptionKey={(option: string | SelectionOption) => typeof option === 'object' && option !== null ? option.piz : option}
 
-            renderInput={(params) => 
-                <TextField 
-                    {...params} 
-                    label="Search by first, or last name or identifier" 
+            renderInput={(params) =>
+                <TextField
+                    {...params}
+                    label="Search by first, or last name or identifier"
                     size="small"
                     variant="standard"
-                /> }
+                />}
 
             onChange={(_, value) => {
-                
+
                 if (value) {
                     if (typeof value === 'object' && value !== null) {
                         handleSelctionAction(value)
@@ -66,12 +101,14 @@ export default function SearchPatientField() {
             }}
 
 
-            onInputChange={(_,value) => {
+            onInputChange={(_, value) => {
+                handleSelectionActionQuery(value)
                 if (patientList) {
-                    setSelectionList(filterList({patientList: patientList, searchString: value}))
+                    handleSelectionActionQuery(value)
+                    // setSelectionList(filterList({ patientList: patientList, searchString: value }))
                 }
             }}
-            />
+        />
     )
 }
 
@@ -85,35 +122,15 @@ interface searchPatientProps {
 
 export function filterList(props: searchPatientProps): SelectionOption[] {
     const {
-        patientList,
-        searchString
+        patientList
     } = props
 
-    function identifierHasEntry(identifyerList: IIdentifier[], searchString: string) {
-        let hasEntry = false
-        identifyerList.map(entry => {
-            if (entry.value.includes(searchString)) 
-                hasEntry = true
-        })
-        return hasEntry
-    }
-
-
     let filteredList: SelectionOption[] = patientList.map((element) => {
-        const isFirstName = element.first_name.toLowerCase().includes(searchString.toLowerCase())
-        const isLastName = element.last_name.toLowerCase().includes(searchString.toLowerCase())
-        const isIdentifyer = identifierHasEntry(element.identifiers, searchString)
-        const isPrimHospId = element.primary_hospital_id.includes(searchString)
-
-        if (isFirstName || isLastName || isIdentifyer || isPrimHospId)
-            return ({piz: element.primary_hospital_id, label: element.first_name + " " + element.last_name, data: element})
-        return undefined
+        return ({ piz: element.primary_hospital_id, label: element.first_name + " " + element.last_name, data: element })
     }).filter((element): element is SelectionOption => element !== undefined)
-    
+
     return filteredList
 }
-
-
 
 
 

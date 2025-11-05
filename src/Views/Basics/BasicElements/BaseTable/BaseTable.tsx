@@ -66,6 +66,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
           rowParams: params
         })
 
+        // TODO: remove 
         let urlWithFilterParamsOnly = createUrlWithSearchParameters({
           searchPrefix,
           filterOnly: true,
