@@ -1,7 +1,7 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
-import { TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
+import { TableFilterRoot, TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
-import Buffer from "Buffer"
+import { Buffer } from "Buffer"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -51,29 +51,13 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     let sorting = createSorting(searchPrefix, sortModel)
     console.log("sortingObject", sorting)
 
-    let tableFilterQuery: TableFilterQuery = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
-
-    let tableFilterQueryObject = {
-        "tablefilterquery": tableFilterQuery
-    }
-
-    console.log(tableFilterQuery);
-
-    let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    console.log("tableFilterQueryJson", tableFilterQueryString);
-
-    let tableFilterQueryStringBase64 = Buffer.Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
-    let tableURLStringPrefix = (pid != "" ? encodeURIComponent([table, pid, "filter="].join("&")) : encodeURIComponent([table, "filter="].join("&")))
-    let tableURIString = decodeURIComponent(tableURLStringPrefix) + tableFilterQueryStringBase64
-    console.log("tableURIString", tableURIString);
-    
-
-    return tableURIString
+    let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
+    return tableFilterQueryObjectToString(tableFilterQuery, pid, table)
 
 }
 
 
-export function createTableFilterQueryObject(sorting: Sorting | null, filtering: Filtering, endRow: Endrow, startRow: Startrow): TableFilterQuery {
+export function createTableFilterQueryObject(sorting: Sorting | null, filtering: Filtering, endRow: Endrow, startRow: Startrow): TableFilterRoot {
     let tableFilterQuery: TableFilterQuery = {
         type: "object",
         properties: {
@@ -84,19 +68,20 @@ export function createTableFilterQueryObject(sorting: Sorting | null, filtering
         },
         required: []
     }
-    return tableFilterQuery
+    return { "tablefilterquery": tableFilterQuery }
 }
 
-export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterQuery, pid: string, table: string) {
-    
+export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterRoot, pid: string, table: string) {
+
+    console.log(tableFilterQueryObject);
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
     console.log("tableFilterQueryJson", tableFilterQueryString);
 
-    let tableFilterQueryStringBase64 = Buffer.Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
-    let tableURLStringPrefix = (pid != "" ? encodeURIComponent([table, pid, "filter="].join("&")) : encodeURIComponent([table, "filter="].join("&")))
-    let tableURIString = decodeURIComponent(tableURLStringPrefix) + tableFilterQueryStringBase64
+    let tableFilterQueryStringBase64 = Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
+    let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : encodeURIComponent([table, "filter="].join("&")))
+    let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
     console.log("tableURIString", tableURIString);
-    
+
     return tableURIString
 
 }
@@ -157,7 +142,7 @@ function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sortin
         var sortColumn0
         var type
         // patient table
-        if (searchPrefix == "table=patients"){
+        if (searchPrefix == "table=patients") {
             sortColumn0 = sortModel[0].colId
             type = "name"
         }
@@ -171,7 +156,7 @@ function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sortin
             sortColumn0 = sortModel[0].colId
             type = "id"
         }
-        
+
         var sortType0 = sortModel[0].sort
         if (sortColumn0) {
             sorting = {

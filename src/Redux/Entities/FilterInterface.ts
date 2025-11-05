@@ -1,7 +1,7 @@
 // This interface is based on Georg Kohnkes json structure
 // for table filters & sorting
 
-export interface Root {
+export interface TableFilterRoot {
   tablefilterquery: TableFilterQuery
 }
 
