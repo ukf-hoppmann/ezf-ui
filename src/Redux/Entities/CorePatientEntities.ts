@@ -27,7 +27,7 @@ export function newPatientCore(): IPatientCore {
         id: '',
         first_name: '',
         last_name: '',
-        date_of_birth: new Date(),
+        date_of_birth: new Date(NaN),
         sex: 'u',
         primary_hospital_id: '',
         identifiers: [],
