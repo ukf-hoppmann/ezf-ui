@@ -172,6 +172,49 @@ run_git_push() {
 }
 
 
+run_common() {
+
+
+    echo -e "\n#### Running common steps: deploy, git push, commit"
+
+    if ! run_deploy
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Tool not build. Check for errors"
+        exit 1
+    fi
+
+    if ! run_versionUpdate
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Version update failed. Check for errors"
+        exit 1
+    fi
+
+    if ! run_commit
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Commit failed. Check for errors"
+        exit 1
+    fi
+
+
+    if ! run_git_push
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Push failed. Check for errors"
+        exit 1
+    fi
+
+
+    return 0
+}
+
+
 
 
 ############################################
@@ -197,37 +240,12 @@ if [ -n "$originBranch" ]; then
         exit 1
     fi
 
-    if ! run_deploy
+    if ! run_common
     then
         echo -e "\n"
         echo -e "#####################################"
-        echo -e "#### Tool not build. Check for errors"
+        echo -e "#### Common steps failed. Check for errors"
         exit 1
-    fi
-
-    if ! run_versionUpdate
-    then
-        echo -e "\n"
-        echo -e "#####################################"
-        echo -e "#### Version update failed. Check for errors"
-        exit 1
-    fi
-
-    if ! run_git_push
-    then
-        echo -e "\n"
-        echo -e "#####################################"
-        echo -e "#### Push failed. Check for errors"
-        exit 1
-    fi
-
-    if ! run_commit
-    then
-        echo -e "\n"
-        echo -e "#####################################"
-        echo -e "#### Commit failed. Check for errors"
-        exit 1
-    fi
 
 
 fi
@@ -247,47 +265,15 @@ if [ -z "$originBranch" ] && [ -n "$versionUpdate" ]; then
         exit 1
     fi
 
-    if ! run_deploy
+    if ! run_common
     then
         echo -e "\n"
         echo -e "#####################################"
-        echo -e "#### Tool not build. Check for errors"
-        exit 1
-    fi
-
-    if ! run_versionUpdate
-    then
-        echo -e "\n"
-        echo -e "#####################################"
-        echo -e "#### Version update failed. Check for errors"
-        exit 1
-    fi
-
-    if ! run_git_push
-    then
-        echo -e "\n"
-        echo -e "#####################################"
-        echo -e "#### Push failed. Check for errors"
-        exit 1
-    fi
-
-    if ! run_commit
-    then
-        echo -e "\n"
-        echo -e "#####################################"
-        echo -e "#### Commit failed. Check for errors"
+        echo -e "#### Common steps failed. Check for errors"
         exit 1
     fi
 
 fi
-
-
-
-
-
-
-
-
 
 
 
