@@ -6,8 +6,8 @@ import { visualizer } from "rollup-plugin-visualizer";
 // export default defineConfig(({command}) => {
 
 
+// dev specific config
 export default defineConfig({
-      // dev specific config
       plugins: [
         react(),
         visualizer() as PluginOption

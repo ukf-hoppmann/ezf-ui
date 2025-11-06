@@ -20,5 +20,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  // "include": ["vite*.config.ts", "configs/vite_dev.config.ts", "configs/vite_docker.config.ts", "configs/vite_prod.config.ts"]
+  "include": ["configs/vite/vite*.config.ts"]
 }
