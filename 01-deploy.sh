@@ -210,6 +210,10 @@ run_git_merge_to_original() {
     return 0
 }
 
+run_commit
+run_git_merge_to_original
+exit 0
+
 
 
 run_common() {
