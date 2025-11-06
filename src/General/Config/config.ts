@@ -25,6 +25,7 @@ import packageJson from "../../../package.json" with {type: 'json'}
  */
 
 
+
 type AppConfig = {
     apiBaseUrl: string;
     apiBaseUrlExtention: string;
