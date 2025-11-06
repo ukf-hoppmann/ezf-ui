@@ -4,3 +4,26 @@ RUN apt -y update && apt -y upgrade
 WORKDIR /frontend
 
 COPY . .
+
+RUN npm install
+RUN npm run build
+
+CMD tail -f /dev/null
+
+
+
+
+
+
+
+
+### docker comands
+# docker build . -f Docker/DOCKERFILE -t frontend
+# docker run -d --name ezf-frontend frontend
+# docker stop <container id> or <container name>
+# docker exec -it <container id> /bin/bash
+# docker ps -a
+# docker container rm <container id> or <container name>
+
+# docker container prune
+# docker image prune
