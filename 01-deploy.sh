@@ -185,6 +185,33 @@ run_git_push() {
 }
 
 
+
+run_git_merge_to_original() {
+
+    currentBranch=$(git branch | grep '*' | sed 's/\* //')
+
+    echo -e "\n#### Merging back to original branch: $originBranch"
+
+    git checkout "$originBranch"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    git merge "$currentBranch" -m "Merging back changes from '$currentBranch' to '$originBranch'"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    git checkout "$currentBranch"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    return 0
+}
+
+
+
 run_common() {
 
 
