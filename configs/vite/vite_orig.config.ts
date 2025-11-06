@@ -27,7 +27,7 @@ export default defineConfig(({ command }) => {
       ],
       server: {
         allowedHosts: ["localhost", "bwhc-etl.uniklinik-freiburg.de"],
-            //allowedHosts: true,
+            // allowedHosts: true,
       hmr: {
         protocol: 'wss',
               host: 'bwhc-etl.uniklinik-freiburg.de',
