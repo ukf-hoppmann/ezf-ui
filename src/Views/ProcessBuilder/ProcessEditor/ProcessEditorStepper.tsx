@@ -163,6 +163,7 @@ export function StepElements({
                     size="small"
                     variant="standard"
                     value={element.form_label ?? ''}
+                    label="Form name"
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
                         updateForm({updatedForm, switchToNewForm: false, removeForm: false})
