@@ -197,15 +197,29 @@ run_git_merge_to_original() {
         return 1
     fi
 
+    echo -e "\n#### Switched to branch: $originBranch"
+
     git merge "$currentBranch" -m "Merging back changes from '$currentBranch' to '$originBranch'"
     if [ $? -ne 0 ]; then
         return 1
     fi
 
+    echo -e "\n#### Merged changes into branch: $originBranch"
+
+    commitMessage="Automated commit after merging back from '$currentBranch'"
+    git add . &&  git commit -am "$commitMessage"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    echo -e "$commitMessage"
+
     git checkout "$currentBranch"
     if [ $? -ne 0 ]; then
         return 1
     fi
+
+    echo -e "\n#### Switched to branch: $currentBranch"
 
     return 0
 }
