@@ -1,7 +1,6 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { TableFilterRoot, TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
-import { Buffer } from "buffer"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -77,7 +76,7 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
     console.log("tableFilterQueryJson", tableFilterQueryString);
 
-    let tableFilterQueryStringBase64 = Buffer.from(tableFilterQueryString, 'utf-8').toString('base64');
+    let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
     console.log("tableURIString", tableURIString);
