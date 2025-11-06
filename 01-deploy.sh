@@ -264,13 +264,13 @@ run_common() {
     fi
 
 
-    run_git_merge_to_original
-    if [ $? -ne 0 ]; then
-        echo -e "\n"
-        echo -e "#####################################" 
-        echo -e "#### Merging back to original branch failed. Check for errors"
-        exit 1
-    fi
+    # run_git_merge_to_original
+    # if [ $? -ne 0 ]; then
+    #     echo -e "\n"
+    #     echo -e "#####################################" 
+    #     echo -e "#### Merging back to original branch failed. Check for errors"
+    #     exit 1
+    # fi
 
 
     return 0
