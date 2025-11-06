@@ -4,7 +4,8 @@
   "version": "1.2.1",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "docker": "vite --config configs/vite_docker.config.ts",
+    "dev": "vite --config configs/vite_dev.config.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
