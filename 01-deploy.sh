@@ -185,6 +185,46 @@ run_git_push() {
 }
 
 
+
+run_git_merge_to_original() {
+
+    currentBranch=$(git branch | grep '*' | sed 's/\* //')
+
+    echo -e "\n#### Merging back to original branch: $originBranch"
+
+    git checkout "$originBranch"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    echo -e "\n#### Switched to branch: $originBranch"
+
+    git merge "$currentBranch" -m "Merging back changes from '$currentBranch' to '$originBranch'"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    echo -e "\n#### Merged changes into branch: $originBranch"
+
+    commitMessage="Automated commit after merging back from '$currentBranch'"
+    git add . &&  git commit -am "$commitMessage"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    echo -e "$commitMessage"
+
+    git checkout "$currentBranch"
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    echo -e "\n#### Switched to branch: $currentBranch"
+
+    return 0
+}
+
+
 run_common() {
 
 
@@ -222,6 +262,15 @@ run_common() {
         echo -e "#### Push failed. Check for errors"
         exit 1
     fi
+
+
+    # run_git_merge_to_original
+    # if [ $? -ne 0 ]; then
+    #     echo -e "\n"
+    #     echo -e "#####################################" 
+    #     echo -e "#### Merging back to original branch failed. Check for errors"
+    #     exit 1
+    # fi
 
 
     return 0

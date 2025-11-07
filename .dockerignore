@@ -1,0 +1,8 @@
+.devcontainer/
+.vscode/
+dist/
+documentation/
+node_modules/
+01-deploy.sh
+.gitignore
+

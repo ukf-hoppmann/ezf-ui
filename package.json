@@ -1,11 +1,12 @@
 {
   "name": "ezf-ui",
   "private": true,
-  "version": "1.2.10",
+  "version": "1.2.13",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "docker": "vite --config configs/vite/vite_docker.config.ts",
+    "dev": "vite --config configs/vite/vite_dev.config.ts",
+    "build": "tsc -b && vite build --config configs/vite/vite_prod.config.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "jest"

@@ -7,6 +7,7 @@
   "compilerOptions": {
     // "resolvePackageJsonExports": true,
     "resolveJsonModule": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    // "jsx": "react-jsx"
   }
 }
