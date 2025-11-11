@@ -19,7 +19,7 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
                 break;
             
             case 'Date of Birth':
-                curPatient.date_of_birth = patientForm.field_value ? new Date(patientForm.field_value.toString()) : new Date();
+                curPatient.date_of_birth = patientForm.field_value ? patientForm.field_value.toString() : ''
                 break;
 
             case 'Sex':
@@ -94,8 +94,18 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                 break
 
             case fieldNames.dob:    
-                const dateObj = patient.date_of_birth;
-                field.field_value = isNaN(dateObj.getTime()) ? '' : dateObj.toISOString().split('T')[0];
+                field.field_value = patient.date_of_birth
+                // try {
+                //     const dateObj = new Date(patient.date_of_birth);
+                //     field.field_value = dateObj.toISOString().split('T')[0]
+                // } catch (error) {
+                //     field.field_value = ''
+                // }
+
+                // field.field_value ? Date.parse(patient.date_of_birth.toString()) : '';
+
+
+                // field.field_value = isNaN(dateObj.getTime()) ? '' : dateObj.toISOString().split('T')[0];
                 newFieldList.push(field)
                 break
 

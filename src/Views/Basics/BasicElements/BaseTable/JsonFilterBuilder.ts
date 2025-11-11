@@ -1,5 +1,5 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
-import { TableFilterRoot, TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
+import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
 
 interface UrlFilterJsonBuilderProps {
@@ -41,14 +41,14 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         maximum: rowParams.endRow
     }
 
-    console.log("sortingModel", rowParams.sortModel)
-    console.log("filterModel", filterModel);
+    // console.log("sortingModel", rowParams.sortModel)
+    // console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
-    console.log("filteringObject", filtering)
+    // console.log("filteringObject", filtering)
 
     let sorting = createSorting(searchPrefix, sortModel)
-    console.log("sortingObject", sorting)
+    // console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
     return tableFilterQueryObjectToString(tableFilterQuery, pid, table)
@@ -72,14 +72,14 @@ export function createTableFilterQueryObject(sorting: Sorting | null, filtering:
 
 export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterRoot, pid: string, table: string) {
 
-    console.log(tableFilterQueryObject);
+    // console.log(tableFilterQueryObject);
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    console.log("tableFilterQueryJson", tableFilterQueryString);
+    // console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    console.log("tableURIString", tableURIString);
+    // console.log("tableURIString", tableURIString);
 
     return tableURIString
 

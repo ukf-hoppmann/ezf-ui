@@ -1,9 +1,9 @@
 import { Box, useColorScheme } from "@mui/material";
-import { AgGridReact } from "ag-grid-react";
-import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
-import { useCallback, useRef } from "react";
-import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
+import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
+import { AgGridReact } from "ag-grid-react";
+import { useCallback, useRef } from "react";
+import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { createFilterJSON } from "./JsonFilterBuilder";
 
 
@@ -47,9 +47,9 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
       rowCount: undefined,
       getRows: (params) => {
 
-        console.log("------------------------------------------------------------");
-        console.log("NEW DATA FETCH");
-        console.log("searchPrefix", searchPrefix);
+        // console.log("------------------------------------------------------------");
+        // console.log("NEW DATA FETCH");
+        // console.log("searchPrefix", searchPrefix);
         
          const urlWithJsonFilter = createFilterJSON({
           searchPrefix: searchPrefix,
@@ -76,7 +76,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
         
         fetchRowCountQuery(urlWithJsonFilter).unwrap().then((response) => {
           totalNumberOfPatients = response
-          console.log("Total number of (filtered) patients", totalNumberOfPatients)
+          // console.log("Total number of (filtered) patients", totalNumberOfPatients)
 
           fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
             
@@ -86,7 +86,7 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
               params.successCallback(response, lastRow);
 
             }
-            console.log("Fetched Data", response);
+            // console.log("Fetched Data", response);
           });
         });
 

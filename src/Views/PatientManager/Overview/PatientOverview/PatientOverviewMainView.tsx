@@ -64,8 +64,8 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
                 
                 
                 
-                console.log(newPat);
-                dispatch(setCurPatient(newPat))
+                // console.log(newPat);
+                dispatch(setCurPatient(newPat ?? null))
                 setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
             }
         }
@@ -109,7 +109,7 @@ function prepareNewPatient(patParams: PatientParams) {
     if (patParams.lastName) newPat.last_name = patParams.lastName;
     if (patParams.piz) newPat.primary_hospital_id = patParams.piz;
     if (patParams.sex && [ "m", "f", "u"].includes(patParams.sex)) newPat.sex = patParams.sex as "m" | "f" | "u";
-    if (patParams.dob) newPat.date_of_birth = new Date(patParams.dob);
+    if (patParams.dob) newPat.date_of_birth = patParams.dob;
     return newPat;
 }
 
