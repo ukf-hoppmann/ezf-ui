@@ -6,6 +6,7 @@ import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSl
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
 
 
 
@@ -21,6 +22,12 @@ export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps
 
             <Grid2 size={2}>
                 <CurrentPatient />
+            </Grid2>
+
+            <Grid2 size='grow' />
+
+            <Grid2 size={3}>
+                <SearchPatientField />
             </Grid2>
 
         </Grid2>
