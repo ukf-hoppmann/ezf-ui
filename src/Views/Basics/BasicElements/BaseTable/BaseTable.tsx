@@ -5,6 +5,8 @@ import { AgGridReact } from "ag-grid-react";
 import { useCallback, useRef } from "react";
 import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { createFilterJSON } from "./JsonFilterBuilder";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../Redux/ReduxStore";
 
 
 export interface ColDef {
@@ -41,16 +43,14 @@ interface IBaseTable {
 export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix, sizingStrategy}: IBaseTable) {
     const { mode } = useColorScheme();
 
+    const curPatient = useSelector((state: RootState) => state.patientManager.curPatient )
+
 
     const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
 
-        // console.log("------------------------------------------------------------");
-        // console.log("NEW DATA FETCH");
-        // console.log("searchPrefix", searchPrefix);
-        
          const urlWithJsonFilter = createFilterJSON({
           searchPrefix: searchPrefix,
           filterOnly: false,
@@ -58,41 +58,23 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
           colDefs: colDefs
         });
 
-        // // TODO: remove 
-        // let urlWithParams = createUrlWithSearchParameters({
-        //   searchPrefix: searchPrefix,
-        //   filterOnly: false,
-        //   rowParams: params
-        // })
-
-        // // TODO: remove 
-        // let urlWithFilterParamsOnly = createUrlWithSearchParameters({
-        //   searchPrefix,
-        //   filterOnly: true,
-        //   rowParams: params
-        // })
-
         let totalNumberOfPatients: number | undefined = undefined
         
         fetchRowCountQuery(urlWithJsonFilter).unwrap().then((response) => {
           totalNumberOfPatients = response
-          // console.log("Total number of (filtered) patients", totalNumberOfPatients)
-
           fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
-            
+
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
-              
               let lastRow = totalNumberOfPatients;
               params.successCallback(response, lastRow);
-
             }
-            // console.log("Fetched Data", response);
+
           });
         });
 
       },
     };
-
+    // params.api.getDisplayedRowAtIndex(0)?.setSelected(true)
     params.api.setGridOption("datasource", dataSource);
     ensureFitsIfGap(params.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined);
   }, []);
@@ -122,6 +104,9 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
             pagination={true}
             embedFullWidthRows={true}
             
+            // enables text selection wich then enables copying the highlighted data
+            enableCellTextSelection
+
             // parameterized opitons
             infiniteInitialRowCount={100}
             cacheBlockSize={100}
@@ -139,7 +124,6 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
                 onRowDoubleClicked()
               }
             }}
-
 
             onFirstDataRendered={(e) => ensureFitsIfGap(e.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined)}
             onGridSizeChanged={(e) => ensureFitsIfGap(e.api, sizingStrategy, e.clientWidth)}
