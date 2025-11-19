@@ -1,28 +1,42 @@
 import { Box, useColorScheme } from "@mui/material";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
-import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
+import { BaseCellDataType, GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { useCallback, useRef } from "react";
 import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { createFilterJSON } from "./JsonFilterBuilder";
 
 
+
+
+
+
 export interface ColDef {
     // mandatory parameters
     headerName: string
-    colId: string
+	cellDataType: BaseCellDataType
+	
+	
     // Optional parameters
+    colId?: string
     field?: string
     context?: string
+
+	// options how to handle data and how to render a cell
     valueGetter?: (...args: any[]) =>  void
     valueFormatter?: (...args: any[]) => string
     cellRenderer?: (...args: any[]) => React.ReactNode
-    filter?: boolean
+    
+	// add filter option to header or not
+	filter?: boolean
     filterParams?: { 
         buttons: string[] 
     },
+
+	// Sizing options
     minWidth?: number
     maxWidth?: number
+	resizable?: boolean
 }
 
 
