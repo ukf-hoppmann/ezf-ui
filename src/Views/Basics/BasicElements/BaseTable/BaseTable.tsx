@@ -5,8 +5,6 @@ import { AgGridReact } from "ag-grid-react";
 import { useCallback, useRef } from "react";
 import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { createFilterJSON } from "./JsonFilterBuilder";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../../Redux/ReduxStore";
 
 
 export interface ColDef {
@@ -43,9 +41,6 @@ interface IBaseTable {
 export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix, sizingStrategy}: IBaseTable) {
     const { mode } = useColorScheme();
 
-    const curPatient = useSelector((state: RootState) => state.patientManager.curPatient )
-
-
     const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,
@@ -74,7 +69,6 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
 
       },
     };
-    // params.api.getDisplayedRowAtIndex(0)?.setSelected(true)
     params.api.setGridOption("datasource", dataSource);
     ensureFitsIfGap(params.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined);
   }, []);

@@ -87,7 +87,13 @@ interface GetColDefsProps {
 
 
 const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
-    return [
+    
+  
+  
+  
+  
+  
+  return [
         {
           headerName: '',
           field: '',
