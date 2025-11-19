@@ -88,7 +88,7 @@ const getTypeSpecificParams = (field: IFormField): TypeSpecificColDef =>  {
 
 		case 'bool':
 			return {
-				cellDataType: 'text',
+				cellDataType: 'boolean',
 				// valueFormatter: stringToBoolFormatter
 			}
 

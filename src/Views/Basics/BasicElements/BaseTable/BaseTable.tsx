@@ -16,11 +16,11 @@ export interface ColDef {
     headerName: string
 	cellDataType: BaseCellDataType
 	
-	
     // Optional parameters
     colId?: string
     field?: string
     context?: string
+
 
 	// options how to handle data and how to render a cell
     valueGetter?: (...args: any[]) =>  void
@@ -34,8 +34,8 @@ export interface ColDef {
     },
 
 	// Sizing options
-    minWidth?: number
-    maxWidth?: number
+	minWidth?: number
+	maxWidth?: number
 	resizable?: boolean
 }
 

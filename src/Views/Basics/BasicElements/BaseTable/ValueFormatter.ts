@@ -19,23 +19,23 @@ export function stringToDateTimeFormatter(params: ValueFormatterParams) {
 
 
 
-export function stringToBoolFormatter(params: ValueFormatterParams): string {
-  const v = (params as any)?.value;
+// export function stringToBoolFormatter(params: ValueFormatterParams): string {
+//   const v = (params as any)?.value;
   
-  console.log("The type is", typeof(params));
+//   console.log("FOrmatting: ", v);
+//   console.log("The type is", typeof(params));
   
   
   
-  if (v == null) return "false";
+//   if (v == null) return "false";
 
 
 
-  const vBool = typeof v === "boolean" ? v : v === "true" || v === "1" || v === 1;
-  if (!vBool) return "false";
+//   const vBool = typeof v === "boolean" ? v : v === "true" || v === "1" || v === 1;
+//   if (!vBool) return "false";
 
-  console.log("FOrmatting: ", v);
 
-  return "true"
+//   return "true"
   
   
-}
+// }
