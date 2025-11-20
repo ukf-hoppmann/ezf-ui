@@ -1,28 +1,42 @@
 import { Box, useColorScheme } from "@mui/material";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
-import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
+import { BaseCellDataType, GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
 import { AgGridReact } from "ag-grid-react";
 import { useCallback, useRef } from "react";
 import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { createFilterJSON } from "./JsonFilterBuilder";
 
 
+
+
+
+
 export interface ColDef {
-  // mandatory parameters
-  headerName: string
-  colId: string
-  // Optional parameters
-  field?: string
-  context?: string
-  valueGetter?: (...args: any[]) => void
-  valueFormatter?: (...args: any[]) => string
-  cellRenderer?: (...args: any[]) => React.ReactNode
-  filter?: boolean
-  filterParams?: {
-    buttons: string[]
-  },
-  minWidth?: number
-  maxWidth?: number
+    // mandatory parameters
+    headerName: string
+	cellDataType: BaseCellDataType
+	
+    // Optional parameters
+    colId?: string
+    field?: string
+    context?: string
+
+
+	// options how to handle data and how to render a cell
+    valueGetter?: (...args: any[]) =>  void
+    valueFormatter?: (...args: any[]) => string
+    cellRenderer?: (...args: any[]) => React.ReactNode
+    
+	// add filter option to header or not
+	filter?: boolean
+    filterParams?: { 
+        buttons: string[] 
+    },
+
+	// Sizing options
+	minWidth?: number
+	maxWidth?: number
+	resizable?: boolean
 }
 
 
@@ -38,68 +52,39 @@ interface IBaseTable {
 
 
 
-export default function BaseTable({ colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix, sizingStrategy }: IBaseTable) {
-  const { mode } = useColorScheme();
-
+export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix, sizingStrategy}: IBaseTable) {
+    const { mode } = useColorScheme();
 
   const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
 
-        // console.log("------------------------------------------------------------");
-        // console.log("NEW DATA FETCH");
-        // console.log("searchPrefix", searchPrefix);
-
-        const urlWithJsonFilter = createFilterJSON({
-          searchPrefix: searchPrefix,
-          isCount: false,
-          rowParams: params,
-          colDefs: colDefs
-        });
-
-        const urlForCount = createFilterJSON({
-          searchPrefix: searchPrefix,
-          isCount: true,
-          rowParams: params,
-          colDefs: colDefs
-        });
-
-        // // TODO: remove 
-        // let urlWithParams = createUrlWithSearchParameters({
-        //   searchPrefix: searchPrefix,
-        //   filterOnly: false,
-        //   rowParams: params
-        // })
-
-        // // TODO: remove 
-        // let urlWithFilterParamsOnly = createUrlWithSearchParameters({
-        //   searchPrefix,
-        //   filterOnly: true,
-        //   rowParams: params
-        // })
+		const urlWithJsonFilter = createFilterJSON({
+			searchPrefix: searchPrefix,
+			filterOnly: false,
+			rowParams: params,
+			colDefs: colDefs
+		});
 
         let totalNumberOfPatients: number | undefined = undefined
-
-        fetchRowCountQuery(urlForCount).unwrap().then((response) => {
-          totalNumberOfPatients = response
-          // console.log("Total number of (filtered) patients", totalNumberOfPatients)
-
-          fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
+        
+        fetchRowCountQuery(urlWithJsonFilter).unwrap().then((response) => {
+			totalNumberOfPatients = response
+			console.log("TotalNumberOfLines", response);
+			
+			fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
 
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
-
-              let lastRow = totalNumberOfPatients;
-              params.successCallback(response, lastRow);
-
+				let lastRow = totalNumberOfPatients;
+				params.successCallback(response, lastRow);
             }
-            // console.log("Fetched Data", response);
+
           });
         });
 
       },
     };
-
     params.api.setGridOption("datasource", dataSource);
     ensureFitsIfGap(params.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined);
   }, []);
@@ -125,28 +110,30 @@ export default function BaseTable({ colDefs, fetchRowCountQuery, fetchRowsWithPa
           },
         }}
 
-        rowModelType='infinite'
-        pagination={true}
-        embedFullWidthRows={true}
+            rowModelType='infinite'
+            pagination={true}
+            embedFullWidthRows={true}
+            
+            // enables text selection wich then enables copying the highlighted data
+            enableCellTextSelection
 
-        // parameterized opitons
-        infiniteInitialRowCount={100}
-        cacheBlockSize={100}
-        columnDefs={colDefs}
-        theme={getAgGridTheme(mode)}
-        onGridReady={onGridReady}
-        onRowClicked={(value) => {
-          if (onRowClicked) {
-            onRowClicked(value.data)
-          }
-        }}
+            // parameterized opitons
+            infiniteInitialRowCount={100}
+            cacheBlockSize={100}
+            columnDefs={colDefs}
+            theme={getAgGridTheme(mode)}
+            onGridReady={onGridReady}
+            onRowClicked={(value) => {
+              if (onRowClicked){
+                onRowClicked(value.data)
+              }
+            }}
 
-        onRowDoubleClicked={() => {
-          if (onRowDoubleClicked) {
-            onRowDoubleClicked()
-          }
-        }}
-
+            onRowDoubleClicked={() => {
+              if (onRowDoubleClicked){
+                onRowDoubleClicked()
+              }
+            }}
 
         onFirstDataRendered={(e) => ensureFitsIfGap(e.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined)}
         onGridSizeChanged={(e) => ensureFitsIfGap(e.api, sizingStrategy, e.clientWidth)}

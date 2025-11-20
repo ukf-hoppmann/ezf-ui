@@ -15,34 +15,45 @@ export default function prepareColumnDefinitions({
 
 
   let colDefs = getPatientColDefs()
-  
 
   template.forms.flatMap((form: IForm) => {
     
     // if the form is chosen to hide skip its header definition
     if (formsToHide.has(form.form_id)) {return}
 
-    form.form_fields?.map((field: IFormField) => {
-      const colDef = {
-        headerName: field.field_label,
-        field: form.form_name?.toLowerCase() + "." + field.field_name,
-        colId: field.field_id,
-        valueGetter: (params: {data: IFormField}) => getFieldValueById(params.data, field.field_id),
-        filterParams: { buttons: ['apply', 'reset']},
-        ... getTypeSpecificParams(field)
-      } as ColDef
-      colDefs.push(colDef)
-    })
-  })
-    return colDefs
+		let fieldList: string[] = []
+		form.form_fields?.map((field: IFormField) => {
+		fieldList.push(field.field_id)
+		const colDef: ColDef = {
+			headerName: field.field_label,
+			field: form.form_name?.toLowerCase() + "." + field.field_name,
+			colId: form.form_id + "_" + field.field_id,
+			valueGetter: (params: {data: IFormField}) => getFieldValueById(params.data, field.field_id),
+			filterParams: { buttons: ['apply', 'reset']},
+			filter: true,
+			... getTypeSpecificParams(field)
+		}
+		colDefs.push(colDef)
+
+		})
+  	})
+    
+	
+	return colDefs
+
 
 }
 
 
 
+type TypeSpecificColDef = Pick<
+  ColDef,
+  'cellDataType' | 'filter' | 'valueFormatter' | 'context'
+>;
 
-const getTypeSpecificParams = (field: IFormField) => {
 
+// function getTypeSpecificParams(field: IFormField): {cellDataType: BaseCellDataType, any} {
+const getTypeSpecificParams = (field: IFormField): TypeSpecificColDef =>  {
   
   switch (field.field_type) {
     
@@ -50,33 +61,43 @@ const getTypeSpecificParams = (field: IFormField) => {
     case 'datetime':
     case 'date':
       return {
-        filter: "agDateColumnFilter",
+        // filter: "agDateColumnFilter",
         cellDataType: "date",
         valueFormatter: stringToDateFormatter,
         context: "date"
       }
       
-      case 'float':
-      case 'integer':
-        return {
-          filter: "agNumberColumnFilter",
-          cellDataType: "number",
-          context: "number"
+	case 'float':
+	case 'integer':
+		return {
+			// filter: "agNumberColumnFilter",
+			cellDataType: "number",
+			context: "number"
 
-          // optional:
-          // valueFormatter: (p: ValueFormatterParams) => String(p.value),
-        }
+			// optional:
+			// valueFormatter: (p: ValueFormatterParams) => String(p.value),
+	}
 
-      case 'enum':
-        return {
-          context: "enum",
-          filter: true,
-        }
+	case 'enum':
+		return {
+			context: "enum",
+			filter: true,
+			cellDataType: 'text'
+		}
 
-    default:
-      return {
-        filter: true,
-      }
+
+	case 'bool':
+		return {
+			cellDataType: 'boolean',
+			// valueFormatter: stringToBoolFormatter
+		}
+
+	
+
+	default:
+		return {
+			cellDataType: "text"
+		}
 
 
   }
@@ -85,34 +106,47 @@ const getTypeSpecificParams = (field: IFormField) => {
 
 
 const getPatientColDefs = (): ColDef[] => {
-  return [
+
+    const colDefs: ColDef[] = [
       {
         headerName: 'PIZ',
         field: 'patient.primary_hospital_id',
         filter: true,
         filterParams: { buttons: ['apply', 'reset'] },
-        minWidth: 100
+        minWidth: 100,
+        cellDataType: "text"
       },
       {
-        headerName: 'First Name', field: 'patient.first_name',
-        filter: true, filterParams: { buttons: ['apply', 'reset' ] }
+        headerName: 'First Name',
+        field: 'patient.first_name',
+        filter: true,
+        filterParams: { buttons: ['apply', 'reset' ] },
+        cellDataType: "text"
       },
       {
-        headerName: 'Last Name', field: 'patient.last_name',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        headerName: 'Last Name',
+        field: 'patient.last_name',
+        filter: true,
+        filterParams: { buttons: ['apply', 'reset'] },
+        cellDataType: "text"
       },
       {
         headerName: 'Date of Birth', field: 'patient.date_of_birth',
-        filter: "agDateColumnFilter",
+        filter: true,
         cellDataType: "date",
         valueFormatter: stringToDateFormatter,
-        filterParams: { buttons: ['apply', 'reset'] }
+        filterParams: { buttons: ['apply', 'reset'] },
       },
       {
-        headerName: 'Sex', field: 'patient.sex',
-        filter: true, filterParams: { buttons: ['apply', 'reset'] }
+        headerName: 'Sex',
+        field: 'patient.sex',
+        filter: true,
+        filterParams: { buttons: ['apply', 'reset'] },
+        cellDataType: "text"
       },
-    ] as ColDef[];
+    ]
+
+    return colDefs
 }
 
 
