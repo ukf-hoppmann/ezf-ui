@@ -24,9 +24,10 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
 
     const { rowParams, isCount, searchPrefix, colDefs } = params
 
-    let table: string = "table=patients"
-    // searchPrefix != "table=patients" -> process table -> we need the processes' pid
-    let pid: string = searchPrefix != "table=patients" ? searchPrefix : ""
+    let searchedTable: string = "table=patients"
+    // searchPrefix == "table=patients" -> patient table -> no pid
+    // searchPrefix == "pid={process_id}" -> process table -> pid 
+    let pid: string = searchPrefix == "table=patients" ? "" : searchPrefix
     let filterModel = rowParams.filterModel
     let sortModel = isCount ? [] : rowParams.sortModel
     let startRow = null
@@ -46,7 +47,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     }
 
     // console.log("sortingModel", rowParams.sortModel)
-    // console.log("filterModel", filterModel);
+    console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
     // console.log("filteringObject", filtering)
@@ -55,7 +56,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     // console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
-    return tableFilterQueryObjectToString(tableFilterQuery, pid, table)
+    return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 
 }
 
@@ -76,14 +77,14 @@ export function createTableFilterQueryObject(sorting: Sorting | null, filtering:
 
 export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterRoot, pid: string, table: string) {
 
-    // console.log(tableFilterQueryObject);
+    console.log(tableFilterQueryObject);
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    // console.log("tableFilterQueryJson", tableFilterQueryString);
+    console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    // console.log("tableURIString", tableURIString);
+    console.log("tableURIString", tableURIString);
 
     return tableURIString
 
@@ -91,7 +92,7 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
 
 
 function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDef[]): Filtering {
-    // filterModel -> filter object
+    // filterModel -> filter object according to FilterInterface Column
 
     let filteringColumns: Column[] = []
     let conjunctions: string[] = []
@@ -100,37 +101,33 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
 
     for (columnName in columnFilters) {
         let column: Column
-        // Patient overview
-        if (columnName.split(".")[0] == "patient") {
-            column = {
-                type: "name",
-                table: "patients",
-                pivot: columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
+        
+        let columnDataType: string = "text"
+        // we can only find out wether a column's type is enum if we check every column's colDef
+        for (let colDef in colDefs) {
+            if (colDefs[colDef].colId == columnName && colDefs[colDef].context) {
+                columnDataType = colDefs[colDef].context
             }
         }
-        // Patient column in patient overview
-        else if (tableName == "table=patients") {
+
+        // Patient columns
+        // Column in patient overview OR patient column in process overview
+        // Patient column names in process overview have this format: patient.{column_name}
+        if (tableName == "table=patients" || columnName.split(".")[0] == "patient") {
             column = {
                 type: "name",
                 table: "patients",
-                pivot: columnName,
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
+                pivot: tableName == "table=patients" ? columnName : columnName.split(".")[1],
+                expression: filterObjectToSearchParameter(columnFilters[columnName], columnDataType)
             }
         }
         // Process column in process overview
         else {
-            let columnDataType: string = "text"
-            for (let colDef in colDefs) {
-                if (colDefs[colDef].colId == columnName && colDefs[colDef].context) {
-                    columnDataType = colDefs[colDef].context
-                }
-            }
             column = {
                 type: "id",
                 table: mapFilterType(columnDataType),
                 pivot: columnName,
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
+                expression: filterObjectToSearchParameter(columnFilters[columnName], columnDataType)
             }
         }
         filteringColumns.push(column)
@@ -183,7 +180,7 @@ function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sortin
 
 
 
-function filterObjectToSearchParameter(columnFilter: any): string {
+function filterObjectToSearchParameter(columnFilter: any, columnDataType: string): string {
     // compose a string from the column's filter(s) 
     // return example: contains+test+AND+contains+west
 
@@ -194,7 +191,7 @@ function filterObjectToSearchParameter(columnFilter: any): string {
     if (columnFilter.operator) {
         let conditions: any[] = columnFilter.conditions
 
-        if (columnFilter.filterType == "date") {
+        if (columnDataType == "date") {
             filterConditions = dateCondition(conditions, columnFilter.operator)
         }
         // TODO: implement case "number" -> else = text
@@ -208,8 +205,11 @@ function filterObjectToSearchParameter(columnFilter: any): string {
     // => only one type and one filter (e.g. "not contains 'test'")
     else {
         let condition
-        if (columnFilter.filterType == "date") {
+        if (columnDataType == "date") {
             condition = dateCondition([columnFilter])
+        }
+        else if (columnDataType == "boolean") {
+            condition = booleanCondition(columnFilter)
         }
         // text type filter
         else {
@@ -249,6 +249,10 @@ function dateCondition(conditions: any, operator = null): string {
         return columnCondition[0]
     }
 
+}
+
+function booleanCondition(conditions: any): string {
+    return "equals+" + conditions.type
 }
 
 

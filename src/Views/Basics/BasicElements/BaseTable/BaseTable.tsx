@@ -14,7 +14,7 @@ import { createFilterJSON } from "./JsonFilterBuilder";
 export interface ColDef {
     // mandatory parameters
     headerName: string
-	cellDataType: BaseCellDataType
+	  cellDataType: BaseCellDataType
 	
     // Optional parameters
     colId?: string
