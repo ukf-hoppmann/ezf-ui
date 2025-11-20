@@ -27,7 +27,7 @@ export default function prepareColumnDefinitions({
 		const colDef: ColDef = {
 			headerName: field.field_label,
 			field: form.form_name?.toLowerCase() + "." + field.field_name,
-			colId: form.form_id + "_" + field.field_id,
+			colId: field.field_id,
 			valueGetter: (params: {data: IFormField}) => getFieldValueById(params.data, field.field_id),
 			filterParams: { buttons: ['apply', 'reset']},
 			filter: true,
