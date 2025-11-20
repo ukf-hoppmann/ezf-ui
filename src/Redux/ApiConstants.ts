@@ -32,11 +32,11 @@ export const ApiUrls = {
     //////////////////
     //// TEST --- table filter json TODO: change to productive endpoint url
     //// process table
-    getViewByFilterJsonCount: "getViewByProcessIdRowCountTest",
-    getViewByFilterJson: "getViewByProcessIdTest",
+    getViewByFilterJsonCount: "getViewByProcessIdRowCount",
+    getViewByFilterJson: "getViewByProcessId",
     //// patient table
-    getPatientViewByFilterJson: "getPatientListTest",
-    getPatientViewByFilterJsonCount: "getTableRowCountTest",
+    getPatientViewByFilterJson: "getPatientList",
+    getPatientViewByFilterJsonCount: "getTableRowCount",
 
     ////////////////////
     //// process manager
