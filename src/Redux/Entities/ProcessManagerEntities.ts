@@ -86,7 +86,7 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_name: '',
         field_label: '',
         field_type: type,
-        field_value: false,
+        field_value: null,
         field_order: -1,
         field_mandatory: false,
         active: null

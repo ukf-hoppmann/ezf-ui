@@ -1,6 +1,6 @@
 import { Box, Button } from "@mui/material"
 import React from "react"
-import logger from "../../../../../General/Logging/logger"
+import logger, { objectLogger } from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -37,14 +37,29 @@ export default function StepperButtons(props: StepperButtonsProps) {
 
 
     const handleSave = () => {
+        
+        // handle not initialized boolean values
+        // Set all boolean fields with null field_value to false
+
+        let curFormCopy = structuredClone(curForm)
+
+        if (curFormCopy && curFormCopy.form_fields) {
+            curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
+            if (field.field_type === "bool" && field.field_value === null) {
+                return { ...field, field_value: false }
+            }
+            return field
+            })
+        }
+        
         // persists the current form
-        if (curPatient != null && curPatient.id && curProcess != null && curForm != null ) {
+        if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
             const postArgs = {
                 isNew: props.isNewProcess,
                 processValueId: curProcess.process_value_id ?? null,
                 patientId: curPatient.id,
                 processId: curProcess.process_id,
-                form: curForm
+                form: curFormCopy
             }
 
             postFormValues(postArgs).unwrap()
