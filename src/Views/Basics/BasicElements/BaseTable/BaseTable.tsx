@@ -61,15 +61,22 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
       getRows: (params) => {
 
 		const urlWithJsonFilter = createFilterJSON({
-			searchPrefix: searchPrefix,
-			filterOnly: false,
-			rowParams: params,
-			colDefs: colDefs
-		});
+          searchPrefix: searchPrefix,
+          isCount: false,
+          rowParams: params,
+          colDefs: colDefs
+        });
+
+        const urlForCount = createFilterJSON({
+          searchPrefix: searchPrefix,
+          isCount: true,
+          rowParams: params,
+          colDefs: colDefs
+        });
 
         let totalNumberOfPatients: number | undefined = undefined
         
-        fetchRowCountQuery(urlWithJsonFilter).unwrap().then((response) => {
+        fetchRowCountQuery(urlForCount).unwrap().then((response) => {
 			totalNumberOfPatients = response
 			console.log("TotalNumberOfLines", response);
 			
