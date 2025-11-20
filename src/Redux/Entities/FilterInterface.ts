@@ -8,8 +8,8 @@ export interface TableFilterRoot {
 export interface Properties {
   sorting: Sorting | null
   filtering: Filtering
-  startrow: Startrow
-  endrow: Endrow
+  startrow: Startrow | null
+  endrow: Endrow | null
 }
 
 export interface TableFilterQuery {

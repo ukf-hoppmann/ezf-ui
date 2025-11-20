@@ -1,10 +1,10 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
-import { TableFilterRoot, TableFilterQuery, Filtering, Column, Startrow, Endrow, Sorting } from "../../../../Redux/Entities/FilterInterface"
+import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
-    filterOnly: boolean
+    isCount: boolean
     searchPrefix: string,
     colDefs: ColDef[]
 }
@@ -22,33 +22,37 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     *       according to {@link TableFilterQuery}
     */
 
-    const { rowParams, filterOnly, searchPrefix, colDefs } = params
+    const { rowParams, isCount, searchPrefix, colDefs } = params
 
     let table: string = "table=patients"
     // searchPrefix != "table=patients" -> process table -> we need the processes' pid
     let pid: string = searchPrefix != "table=patients" ? searchPrefix : ""
     let filterModel = rowParams.filterModel
-    let sortModel = filterOnly ? [] : rowParams.sortModel
+    let sortModel = isCount ? [] : rowParams.sortModel
+    let startRow = null
+    let endRow = null
 
-    let startRow: Startrow = {
-        type: "integer",
-        description: "",
-        minimum: rowParams.startRow == 0 ? rowParams.startRow : rowParams.startRow + 1
-    }
-    let endRow: Endrow = {
-        type: "integer",
-        description: "",
-        maximum: rowParams.endRow
+    if (!isCount) {
+        startRow = {
+            type: "integer",
+            description: "",
+            minimum: rowParams.startRow == 0 ? rowParams.startRow : rowParams.startRow + 1
+        }
+        endRow = {
+            type: "integer",
+            description: "",
+            maximum: rowParams.endRow
+        }
     }
 
-    console.log("sortingModel", rowParams.sortModel)
-    console.log("filterModel", filterModel);
+    // console.log("sortingModel", rowParams.sortModel)
+    // console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
-    console.log("filteringObject", filtering)
+    // console.log("filteringObject", filtering)
 
     let sorting = createSorting(searchPrefix, sortModel)
-    console.log("sortingObject", sorting)
+    // console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
     return tableFilterQueryObjectToString(tableFilterQuery, pid, table)
@@ -56,7 +60,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
 }
 
 
-export function createTableFilterQueryObject(sorting: Sorting | null, filtering: Filtering, endRow: Endrow, startRow: Startrow): TableFilterRoot {
+export function createTableFilterQueryObject(sorting: Sorting | null, filtering: Filtering, endRow: Endrow | null, startRow: Startrow | null): TableFilterRoot {
     let tableFilterQuery: TableFilterQuery = {
         type: "object",
         properties: {
@@ -72,14 +76,14 @@ export function createTableFilterQueryObject(sorting: Sorting | null, filtering:
 
 export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterRoot, pid: string, table: string) {
 
-    console.log(tableFilterQueryObject);
+    // console.log(tableFilterQueryObject);
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    console.log("tableFilterQueryJson", tableFilterQueryString);
+    // console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    console.log("tableURIString", tableURIString);
+    // console.log("tableURIString", tableURIString);
 
     return tableURIString
 

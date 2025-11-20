@@ -61,7 +61,7 @@ export default function SearchPatientField() {
             "table=patients"
         )
         fetchRowsWithParamsQuery(filterURIString).unwrap().then((response) => {
-            console.log("Fetched Data", response);
+            // console.log("Fetched Data", response);
             return setSelectionList(
                 response.map((element) => {
                     return ({
@@ -86,7 +86,7 @@ export default function SearchPatientField() {
             renderInput={(params) =>
                 <TextField
                     {...params}
-                    label="Search by first, or last name or identifier"
+                    label="Search by name or identifier"
                     size="small"
                     variant="standard"
                 />}

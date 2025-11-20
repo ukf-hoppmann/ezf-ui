@@ -1,39 +1,53 @@
 import { Box, useColorScheme } from "@mui/material";
-import { AgGridReact } from "ag-grid-react";
-import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
-import { useCallback, useRef } from "react";
-import { GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
 import { TypedLazyQueryTrigger } from "@reduxjs/toolkit/query/react";
+import { BaseCellDataType, GridApi, GridReadyEvent, IDatasource } from "ag-grid-community";
+import { AgGridReact } from "ag-grid-react";
+import { useCallback, useRef } from "react";
+import { getAgGridTheme } from "../../../../Redux/Styling/Theme";
 import { createFilterJSON } from "./JsonFilterBuilder";
+
+
+
+
 
 
 export interface ColDef {
     // mandatory parameters
     headerName: string
-    colId: string
+	cellDataType: BaseCellDataType
+	
     // Optional parameters
+    colId?: string
     field?: string
     context?: string
+
+
+	// options how to handle data and how to render a cell
     valueGetter?: (...args: any[]) =>  void
     valueFormatter?: (...args: any[]) => string
     cellRenderer?: (...args: any[]) => React.ReactNode
-    filter?: boolean
+    
+	// add filter option to header or not
+	filter?: boolean
     filterParams?: { 
         buttons: string[] 
     },
-    minWidth?: number
-    maxWidth?: number
+
+	// Sizing options
+	minWidth?: number
+	maxWidth?: number
+	resizable?: boolean
 }
 
 
 interface IBaseTable {
-    colDefs: ColDef[]
-    fetchRowCountQuery: TypedLazyQueryTrigger<number, any, any>
-    fetchRowsWithParamsQuery: TypedLazyQueryTrigger<any, any, any>
-    searchPrefix: string
-    onRowClicked?: (row: any) => void
-    onRowDoubleClicked?: (...args: any[]) => void
-    sizingStrategy?: 'fitScreen' | 'fitCell'
+  colDefs: ColDef[]
+  fetchRowCountQuery: TypedLazyQueryTrigger<number, any, any>
+  fetchRowsWithParamsQuery: TypedLazyQueryTrigger<any, any, any>
+  searchPrefix: string
+  onRowClicked?: (row: any) => void
+  onRowDoubleClicked?: (...args: any[]) => void
+  sizingStrategy?: 'fitScreen' | 'fitCell'
 }
 
 
@@ -41,87 +55,75 @@ interface IBaseTable {
 export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithParamsQuery, onRowClicked, onRowDoubleClicked, searchPrefix, sizingStrategy}: IBaseTable) {
     const { mode } = useColorScheme();
 
-
-    const onGridReady = useCallback((params: GridReadyEvent) => {
+  const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
 
-        console.log("------------------------------------------------------------");
-        console.log("NEW DATA FETCH");
-        console.log("searchPrefix", searchPrefix);
-        
-         const urlWithJsonFilter = createFilterJSON({
+		const urlWithJsonFilter = createFilterJSON({
           searchPrefix: searchPrefix,
-          filterOnly: false,
+          isCount: false,
           rowParams: params,
           colDefs: colDefs
         });
 
-        // // TODO: remove 
-        // let urlWithParams = createUrlWithSearchParameters({
-        //   searchPrefix: searchPrefix,
-        //   filterOnly: false,
-        //   rowParams: params
-        // })
-
-        // // TODO: remove 
-        // let urlWithFilterParamsOnly = createUrlWithSearchParameters({
-        //   searchPrefix,
-        //   filterOnly: true,
-        //   rowParams: params
-        // })
+        const urlForCount = createFilterJSON({
+          searchPrefix: searchPrefix,
+          isCount: true,
+          rowParams: params,
+          colDefs: colDefs
+        });
 
         let totalNumberOfPatients: number | undefined = undefined
         
-        fetchRowCountQuery(urlWithJsonFilter).unwrap().then((response) => {
-          totalNumberOfPatients = response
-          console.log("Total number of (filtered) patients", totalNumberOfPatients)
+        fetchRowCountQuery(urlForCount).unwrap().then((response) => {
+			totalNumberOfPatients = response
+			console.log("TotalNumberOfLines", response);
+			
+			fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
 
-          fetchRowsWithParamsQuery(urlWithJsonFilter).unwrap().then((response) => {
-            
             if (totalNumberOfPatients || totalNumberOfPatients === 0) {
-              
-              let lastRow = totalNumberOfPatients;
-              params.successCallback(response, lastRow);
-
+				let lastRow = totalNumberOfPatients;
+				params.successCallback(response, lastRow);
             }
-            console.log("Fetched Data", response);
+
           });
         });
 
       },
     };
-
     params.api.setGridOption("datasource", dataSource);
     ensureFitsIfGap(params.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined);
   }, []);
-    
 
 
-      // Determine ag-Grid auto size strategy from props
-    const gridContainerRef = useRef<HTMLDivElement | null>(null);
 
-    return (
-        <Box
-        ref={gridContainerRef}
-          aria-label='patient_table'
-          sx={{ height: '87vh' }}
-          data-ag-theme-mode={mode}
-        >
-          <AgGridReact
-            gridOptions={{
-              rowSelection: {
-                mode: 'singleRow',
-                enableClickSelection: true,
-                checkboxes: false,
-              },
-            }}
+  // Determine ag-Grid auto size strategy from props
+  const gridContainerRef = useRef<HTMLDivElement | null>(null);
+
+  return (
+    <Box
+      ref={gridContainerRef}
+      aria-label='patient_table'
+      sx={{ height: '87vh' }}
+      data-ag-theme-mode={mode}
+    >
+      <AgGridReact
+        gridOptions={{
+          rowSelection: {
+            mode: 'singleRow',
+            enableClickSelection: true,
+            checkboxes: false,
+          },
+        }}
 
             rowModelType='infinite'
             pagination={true}
             embedFullWidthRows={true}
             
+            // enables text selection wich then enables copying the highlighted data
+            enableCellTextSelection
+
             // parameterized opitons
             infiniteInitialRowCount={100}
             cacheBlockSize={100}
@@ -140,44 +142,43 @@ export default function BaseTable({colDefs, fetchRowCountQuery, fetchRowsWithPar
               }
             }}
 
-
-            onFirstDataRendered={(e) => ensureFitsIfGap(e.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined)}
-            onGridSizeChanged={(e) => ensureFitsIfGap(e.api, sizingStrategy, e.clientWidth)}
-          />
-        </Box>
-      );
+        onFirstDataRendered={(e) => ensureFitsIfGap(e.api, sizingStrategy, gridContainerRef.current?.clientWidth ?? undefined)}
+        onGridSizeChanged={(e) => ensureFitsIfGap(e.api, sizingStrategy, e.clientWidth)}
+      />
+    </Box>
+  );
 
 }
 
 
 
 
-    // If no explicit sizingStrategy is provided, ensure columns fill the grid
-    const ensureFitsIfGap = (
-      api: GridApi,
-      sizingStrategy?: 'fitScreen' | 'fitCell',
-      gridWidth?: number
-    ) => {
-      if (sizingStrategy) return; // nur laufen lassen, wenn Strategie bewusst weggelassen wurde
+// If no explicit sizingStrategy is provided, ensure columns fill the grid
+const ensureFitsIfGap = (
+  api: GridApi,
+  sizingStrategy?: 'fitScreen' | 'fitCell',
+  gridWidth?: number
+) => {
+  if (sizingStrategy) return; // nur laufen lassen, wenn Strategie bewusst weggelassen wurde
 
 
-      // require a measured width from caller
-      if (gridWidth == null) return;
+  // require a measured width from caller
+  if (gridWidth == null) return;
 
-      // Get all columns from the GridApi (works in AG Grid v31+)
-      const cols = (typeof (api as any).getColumns === 'function')
-        ? (api as any).getColumns() || []
-        : [];
-        // Sum actual widths
-      const totalWidth = cols.reduce((sum: number, col: any) => {
-        const w = col?.getActualWidth ? col.getActualWidth() : (col?.actualWidth ?? 0);
-        return sum + (w || 0);
-      }, 0);
+  // Get all columns from the GridApi (works in AG Grid v31+)
+  const cols = (typeof (api as any).getColumns === 'function')
+    ? (api as any).getColumns() || []
+    : [];
+  // Sum actual widths
+  const totalWidth = cols.reduce((sum: number, col: any) => {
+    const w = col?.getActualWidth ? col.getActualWidth() : (col?.actualWidth ?? 0);
+    return sum + (w || 0);
+  }, 0);
 
-      if (totalWidth < gridWidth) {
-      const sizeFn = (api as any).sizeColumnsToFit;
-      if (typeof sizeFn === 'function') {
-        sizeFn.call(api);
-      }
-      }
-    };
+  if (totalWidth < gridWidth) {
+    const sizeFn = (api as any).sizeColumnsToFit;
+    if (typeof sizeFn === 'function') {
+      sizeFn.call(api);
+    }
+  }
+};

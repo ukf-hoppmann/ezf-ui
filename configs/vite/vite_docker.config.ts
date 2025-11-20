@@ -8,8 +8,13 @@ import { visualizer } from 'rollup-plugin-visualizer'
 // docker specific config
 export default defineConfig({
   plugins: [react(), visualizer() as PluginOption],
-    preview: {
-      host: '0.0.0.0',       // make preview reachable from host
-      port: 5173
+    // preview: {
+    //   port: 5173
+    // },
+  server: {
+    host: '0.0.0.0',
+    watch: {
+        usePolling: true
     }
+  },
 })

@@ -23,7 +23,7 @@ import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
-import ProcessManagerHeader from "./ProcessMangerHeader";
+import ProcessManagerHeader from "./ProcessManagerHeader";
 import { getPatientById } from "../../../../General/Queries/FetchPatient";
 
 

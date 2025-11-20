@@ -3,7 +3,6 @@ import { IconButton } from "@mui/material";
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import { useNavigate } from "react-router";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-// import { useLazyGetPatientCountWithParametersQuery, useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { useLazyGetPatientViewCountQuery, useLazyGetPatientViewQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
@@ -87,39 +86,57 @@ interface GetColDefsProps {
 
 
 const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
-    return [
-        {
-          headerName: '',
-          field: '',
-          cellRenderer: (row: any) => <EditButton setRightSideView={setRightSideView} row={row} setNextPatient={setNextPatient} />,
-          resizable: false,
-          minWidth: 65,
-          maxWidth: 65,
+    
+	const colDefs: ColDef[] = [
+		{
+			headerName: '',
+			field: '',
+			cellRenderer: (row: any) => <EditButton setRightSideView={setRightSideView} row={row} setNextPatient={setNextPatient} />,
+			resizable: false,
+			minWidth: 80,
+			maxWidth: 80,
+			cellDataType: 'text'
         },
         {
-          headerName: 'PIZ', field: 'primary_hospital_id',
-          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+			headerName: 'PIZ',
+			field: 'primary_hospital_id',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset'] },
+			cellDataType: "text"
         },
         {
-          headerName: 'First Name', field: 'first_name',
-          filter: true, filterParams: { buttons: ['apply', 'reset' ] }
+			headerName: 'First Name',
+			field: 'first_name',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset' ] },
+			cellDataType: "text"
         },
         {
-          headerName: 'Last Name', field: 'last_name',
-          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+			headerName: 'Last Name',
+			field: 'last_name',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset'] },
+			cellDataType: "text"
         },
         {
-          headerName: 'Date of Birth', field: 'date_of_birth',
-          filter: true,
-          cellDataType: "date",
-          valueFormatter: stringToDateFormatter,
-          filterParams: { buttons: ['apply', 'reset'] }
+			headerName: 'Date of Birth',
+			field: 'date_of_birth',
+			filter: true,
+			cellDataType: "date",
+			valueFormatter: stringToDateFormatter,
+			filterParams: { buttons: ['apply', 'reset'] }
         },
         {
-          headerName: 'Sex', field: 'sex',
-          filter: true, filterParams: { buttons: ['apply', 'reset'] }
+			headerName: 'Sex',
+			field: 'sex',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset'] },
+			cellDataType: "text"
         },
-    ] as ColDef[]
+	]
+
+	return colDefs
+  
 }
 
 
