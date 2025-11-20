@@ -1,5 +1,6 @@
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
+import { CustomCheckBox } from "../../../Basics/BasicElements/BaseTable/CustomComponents";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
 
 
@@ -48,7 +49,7 @@ export default function prepareColumnDefinitions({
 
 type TypeSpecificColDef = Pick<
   ColDef,
-  'cellDataType' | 'filter' | 'valueFormatter' | 'context'
+  'cellDataType' | 'filter' | 'valueFormatter' | 'context' | 'cellRenderer'
 >;
 
 
@@ -89,7 +90,7 @@ const getTypeSpecificParams = (field: IFormField): TypeSpecificColDef =>  {
 	case 'bool':
 		return {
 			cellDataType: 'boolean',
-			// valueFormatter: stringToBoolFormatter
+			cellRenderer: CustomCheckBox
 		}
 
 	
@@ -102,6 +103,8 @@ const getTypeSpecificParams = (field: IFormField): TypeSpecificColDef =>  {
 
   }
 } 
+
+
 
 
 

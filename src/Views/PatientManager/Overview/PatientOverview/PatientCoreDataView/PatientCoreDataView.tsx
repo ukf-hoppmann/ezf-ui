@@ -86,6 +86,7 @@ interface IEntryFields {
 function EntryFields(props: IEntryFields) {
 
     const persistField =  (newField: IFormField) => {
+        
         const updatedFieldList = props.fieldList.map((origField) =>
             origField.field_id === newField.field_id ? newField : origField
         );
