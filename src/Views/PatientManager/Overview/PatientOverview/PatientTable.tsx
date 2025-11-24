@@ -95,28 +95,32 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			resizable: false,
 			minWidth: 80,
 			maxWidth: 80,
-			cellDataType: 'text'
+			cellDataType: 'text',
+			backendFieldType: 'str'
         },
         {
 			headerName: 'PIZ',
 			field: 'primary_hospital_id',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
-			cellDataType: "text"
+			cellDataType: "text",
+			backendFieldType: 'str'
         },
         {
 			headerName: 'First Name',
 			field: 'first_name',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset' ] },
-			cellDataType: "text"
+			cellDataType: "text",
+			backendFieldType: 'str'
         },
         {
 			headerName: 'Last Name',
 			field: 'last_name',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
-			cellDataType: "text"
+			cellDataType: "text",
+			backendFieldType: 'str'
         },
         {
 			headerName: 'Date of Birth',
@@ -124,14 +128,16 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			filter: true,
 			cellDataType: "date",
 			valueFormatter: stringToDateFormatter,
-			filterParams: { buttons: ['apply', 'reset'] }
+			filterParams: { buttons: ['apply', 'reset'] },
+			backendFieldType: 'date'
         },
         {
 			headerName: 'Sex',
 			field: 'sex',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
-			cellDataType: "text"
+			cellDataType: "text",
+			backendFieldType: 'enum'
         },
 	]
 

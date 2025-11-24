@@ -12,18 +12,27 @@ import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
 import { objectLogger } from '../../../../General/Logging/logger';
 
+// type ColumnContext = 'text' | 'number' | 'date' | 'enum';
+
 export interface ColDef {
   // mandatory parameters
   headerName: string;
   cellDataType: BaseCellDataType;
 
   // Optional parameters
+  /// ID to be used by the AG Grid. Will be passed back when using the table filter
   colId?: string;
 
+  // the field where to extract the data from, it not explicitly specified in the valueGetter
   field?: string;
-  context?: string;
 
-  // options how to handle data and how to render a cell
+  // the type of data used in the backend.
+  backendFieldType: string
+
+  // context?: ColumnContext;
+
+  ////////////
+  //// options how to handle data and how to render a cell
   valueGetter?: (...args: any[]) => void;
   valueFormatter?: (...args: any[]) => string;
   cellRenderer?: (...args: any[]) => React.ReactNode;
