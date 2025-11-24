@@ -111,42 +111,42 @@ const getTypeSpecificParams = (field: IFormField): TypeSpecificColDef =>  {
 const getPatientColDefs = (): ColDef[] => {
 
     const colDefs: ColDef[] = [
-      {
-        headerName: 'PIZ',
-        field: 'patient.primary_hospital_id',
-        filter: true,
-        filterParams: { buttons: ['apply', 'reset'] },
-        minWidth: 100,
-        cellDataType: "text"
-      },
-      {
-        headerName: 'First Name',
-        field: 'patient.first_name',
-        filter: true,
-        filterParams: { buttons: ['apply', 'reset' ] },
-        cellDataType: "text"
-      },
-      {
-        headerName: 'Last Name',
-        field: 'patient.last_name',
-        filter: true,
-        filterParams: { buttons: ['apply', 'reset'] },
-        cellDataType: "text"
-      },
-      {
-        headerName: 'Date of Birth', field: 'patient.date_of_birth',
-        filter: true,
-        cellDataType: "date",
-        valueFormatter: stringToDateFormatter,
-        filterParams: { buttons: ['apply', 'reset'] },
-      },
-      {
-        headerName: 'Sex',
-        field: 'patient.sex',
-        filter: true,
-        filterParams: { buttons: ['apply', 'reset'] },
-        cellDataType: "text"
-      },
+		{
+			headerName: 'PIZ',
+			field: 'patient.primary_hospital_id',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset'] },
+			minWidth: 100,
+			cellDataType: "text"
+		},
+		{
+			headerName: 'First Name',
+			field: 'patient.first_name',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset' ] },
+			cellDataType: "text"
+		},
+		{
+			headerName: 'Last Name',
+			field: 'patient.last_name',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset'] },
+			cellDataType: "text"
+		},
+		{
+			headerName: 'Date of Birth', field: 'patient.date_of_birth',
+			filter: true,
+			cellDataType: "date",
+			valueFormatter: stringToDateFormatter,
+			filterParams: { buttons: ['apply', 'reset'] },
+		},
+		{
+			headerName: 'Sex',
+			field: 'patient.sex',
+			filter: true,
+			filterParams: { buttons: ['apply', 'reset'] },
+			cellDataType: "text"
+		},
     ]
 
     return colDefs

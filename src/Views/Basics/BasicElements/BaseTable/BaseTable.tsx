@@ -10,6 +10,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
+import { objectLogger } from '../../../../General/Logging/logger';
 
 export interface ColDef {
   // mandatory parameters
@@ -18,6 +19,7 @@ export interface ColDef {
 
   // Optional parameters
   colId?: string;
+
   field?: string;
   context?: string;
 
@@ -88,6 +90,13 @@ export default function BaseTable({
             fetchRowsWithParamsQuery(urlWithJsonFilter)
               .unwrap()
               .then((response) => {
+
+                objectLogger({
+                  logObject: response,
+                  message: "Fetch row response",
+                  post: false
+                })
+
                 if (totalNumberOfPatients || totalNumberOfPatients === 0) {
                   let lastRow = totalNumberOfPatients;
                   params.successCallback(response, lastRow);
@@ -110,7 +119,7 @@ export default function BaseTable({
   return (
     <Box
       ref={gridContainerRef}
-      aria-label='patient_table'
+      aria-label='Base_table'
       sx={{ height: '87vh' }}
       data-ag-theme-mode={mode}
     >

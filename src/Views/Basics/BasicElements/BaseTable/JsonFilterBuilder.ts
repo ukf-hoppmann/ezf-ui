@@ -1,7 +1,7 @@
-import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
+import { _ColumnFilterModule, FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
+import { objectLogger } from "../../../../General/Logging/logger"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
-import logger, { objectLogger } from "../../../../General/Logging/logger"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -46,14 +46,15 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         }
     }
 
-    console.log("sortingModel", rowParams.sortModel)
+    console.clear()
+    // console.log("sortingModel", rowParams.sortModel)
     console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
     console.log("filteringObject", filtering)
 
     let sorting = createSorting(searchPrefix, sortModel)
-    console.log("sortingObject", sorting)
+    // console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
 
@@ -98,6 +99,11 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
 }
 
 
+
+
+
+
+
 function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDef[]): Filtering {
     // filterModel -> filter object
 
@@ -106,8 +112,33 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
     let columnFilters = filterModel
     let columnName: keyof FilterModel;
 
+
+    objectLogger({
+        logObject: colDefs,
+        message: "ColDef",
+        post:false
+    })
+    
+
     for (columnName in columnFilters) {
+        console.log("ColName: ", columnName);
+        console.log("TableName", tableName);
+        
+        
         let column: Column
+
+        // check if it is real table (contains ".")
+        // or is part of a form (contains plain uuid)
+
+        if (columnName.split(".").length > 1){
+            console.log("table");
+            
+        } else {
+            console.log("Form");
+            
+        }
+
+
         // Patient overview
         if (columnName.split(".")[0] == "patient") {
             column = {
@@ -128,6 +159,8 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
         }
         // Process column in process overview
         else {
+            console.log("ColFilter: ", columnFilters);
+            
             let columnDataType: string = "text"
             for (let colDef in colDefs) {
                 if (colDefs[colDef].colId == columnName && colDefs[colDef].context) {
@@ -152,6 +185,12 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
         columns: filteringColumns
     }
 }
+
+
+
+
+
+
 
 function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sorting | null {
     // sortModel -> sorting object
