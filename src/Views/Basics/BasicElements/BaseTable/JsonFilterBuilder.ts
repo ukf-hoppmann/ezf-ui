@@ -1,6 +1,7 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
+import logger, { objectLogger } from "../../../../General/Logging/logger"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -45,16 +46,23 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         }
     }
 
-    // console.log("sortingModel", rowParams.sortModel)
-    // console.log("filterModel", filterModel);
+    console.log("sortingModel", rowParams.sortModel)
+    console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
-    // console.log("filteringObject", filtering)
+    console.log("filteringObject", filtering)
 
     let sorting = createSorting(searchPrefix, sortModel)
-    // console.log("sortingObject", sorting)
+    console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
+
+    objectLogger({
+        logObject: tableFilterQuery,
+        message: "Table filter object",
+        post: false
+    })
+
     return tableFilterQueryObjectToString(tableFilterQuery, pid, table)
 
 }

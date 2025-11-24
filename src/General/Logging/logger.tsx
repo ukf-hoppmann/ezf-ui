@@ -72,7 +72,7 @@ export function objectLogger({
   if (screen) {
     message ? console.log(message) : null;
     console.log(logObject);
-    console.log(JSON.stringify(logObject));
+    // console.log(JSON.stringify(logObject));
     
   }
 
