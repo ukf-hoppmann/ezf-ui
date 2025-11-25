@@ -132,12 +132,16 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
     })
     
 
+    console.log("ColDefs", colDefs);
 
     for (columnName in columnFilters) {
         console.log("ColName: ", columnName);
         console.log("TableName", tableName);
+        
         const curCol = colDefs.find((colDef) => colDef.colId === columnName)
         
+        console.log("CurCol: ", curCol);
+
         if (!curCol){
             continue
         }
@@ -346,6 +350,9 @@ function dateCondition(condition: IDateCondition): string {
     // console.log("DateCondition: ", condition);
 
     let dateFilter: string = ""
+
+    console.log("Date:", condition.dateFrom);
+    
 
     // check if "Between" is chosen -> multiple dates are given
     if (condition.type === "inRange") {

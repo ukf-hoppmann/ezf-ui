@@ -113,6 +113,7 @@ const getPatientColDefs = (): ColDef[] => {
 		{
 			headerName: 'PIZ',
 			field: 'patient.primary_hospital_id',
+			colId: 'patient.primary_hospital_id',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			minWidth: 100,
@@ -122,6 +123,7 @@ const getPatientColDefs = (): ColDef[] => {
 		{
 			headerName: 'First Name',
 			field: 'patient.first_name',
+			colId: 'patient.first_name',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset' ] },
 			cellDataType: "text",
@@ -130,13 +132,16 @@ const getPatientColDefs = (): ColDef[] => {
 		{
 			headerName: 'Last Name',
 			field: 'patient.last_name',
+			colId: 'patient.last_name',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
 			backendFieldType: "str"
 		},
 		{
-			headerName: 'Date of Birth', field: 'patient.date_of_birth',
+			headerName: 'Date of Birth',
+			field: 'patient.date_of_birth',
+			colId: 'patient.date_of_birth',
 			filter: true,
 			cellDataType: "date",
 			valueFormatter: stringToDateFormatter,
@@ -146,6 +151,7 @@ const getPatientColDefs = (): ColDef[] => {
 		{
 			headerName: 'Sex',
 			field: 'patient.sex',
+			colId: 'patient.sex',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",

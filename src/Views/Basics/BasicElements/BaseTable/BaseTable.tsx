@@ -21,7 +21,7 @@ export interface ColDef {
 
   // Optional parameters
   /// ID to be used by the AG Grid. Will be passed back when using the table filter
-  colId?: string;
+  colId: string;
 
   // the field where to extract the data from, it not explicitly specified in the valueGetter
   field?: string;
