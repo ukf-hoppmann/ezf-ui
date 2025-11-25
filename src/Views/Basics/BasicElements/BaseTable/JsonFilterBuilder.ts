@@ -285,6 +285,12 @@ function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldTy
 
 function prepareCondition(condition: IBaseCondition, backendFieldType: IFieldTypes): string {
 
+
+    // // handle for all cases if is BLANK or is NOT BLANK
+    console.log("Cond Filter " + condition.filter);
+    
+    if (condition.type === 'notBlank' || condition.type === 'blank') return condition.type
+
     // handel case that condition is of type date
     switch (backendFieldType) {
         case "bool":
@@ -308,6 +314,10 @@ function prepareCondition(condition: IBaseCondition, backendFieldType: IFieldTyp
 
 
 
+// function blankFilter(condition: IBaseCondition) {
+//     condition.filter === "notBlank" 
+//     ? return ""
+// }
 
 
 
