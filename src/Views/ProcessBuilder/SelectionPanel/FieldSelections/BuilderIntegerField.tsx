@@ -19,7 +19,7 @@ export default function BuilderIntegerField(props: IBuilderFieldProps) {
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Integer",
         data: {
-            curField: {...createNewField('integer'), field_name: uuidv4()},
+            curField: {...createNewField('integer'), field_name: "Builder_integer_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 

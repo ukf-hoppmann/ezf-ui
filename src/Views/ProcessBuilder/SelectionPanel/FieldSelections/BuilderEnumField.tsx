@@ -20,7 +20,7 @@ export default function BuilderEnumField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_Enum",
         data: {
-            curField: {...createNewField('enum'), field_name: uuidv4()},
+            curField: {...createNewField('enum'), field_name: "Builder_enum_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 

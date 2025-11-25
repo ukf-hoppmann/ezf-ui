@@ -17,7 +17,7 @@ export default function BuilderDateField(props: IBuilderFieldProps) {
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Date",
         data: {
-            curField: {...createNewField('date'), field_name: uuidv4()},
+            curField: {...createNewField('date'), field_name: "Builder_date_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 

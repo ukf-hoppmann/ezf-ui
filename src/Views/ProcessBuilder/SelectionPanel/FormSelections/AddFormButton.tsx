@@ -20,7 +20,7 @@ export function AddForm({
     const handleButtonClick = async () => {
 
         let newFormTemplate = createNewForm();
-        newFormTemplate.form_name = curProcess.process_name + "_" + uuidv4()
+        newFormTemplate.form_name = "Builder_form_" + uuidv4()
         
         let curProcessCopy = { ...curProcess };
         newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms

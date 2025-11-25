@@ -18,7 +18,7 @@ export default function BuilderStringField(props: IBuilderFieldProps) {
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_String",
         data: {
-            curField: {...createNewField('str'), field_name: uuidv4()},
+            curField: {...createNewField('str'), field_name: "Builder_string_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 

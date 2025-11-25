@@ -19,7 +19,7 @@ export default function BuilderFloatField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_Float",
         data: {
-            curField: {...createNewField('float'), field_name: uuidv4()},
+            curField: {...createNewField('float'), field_name: "Builder_float_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 

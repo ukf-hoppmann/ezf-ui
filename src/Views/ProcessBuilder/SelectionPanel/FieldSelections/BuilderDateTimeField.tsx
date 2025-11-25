@@ -20,7 +20,7 @@ export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
     useDraggable({
         id: "NewField_DateTime",
         data: {
-            curField: {...createNewField('datetime'), field_name: uuidv4()},
+            curField: {...createNewField('datetime'), field_name: "Builder_date_time_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 

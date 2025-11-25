@@ -16,7 +16,7 @@ export default function BuilderBooleanField(props: IBuilderFieldProps) {
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Boolean",
         data: {
-            curField: {...createNewField('bool'), field_name: uuidv4()},
+            curField: {...createNewField('bool'), field_name: "Builder_bool_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 
