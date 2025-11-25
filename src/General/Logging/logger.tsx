@@ -70,9 +70,9 @@ export function objectLogger({
 }: IObjectLogger) {
 
   if (screen) {
-    message ? console.log(message) : null;
-    console.log(logObject);
-    console.log(JSON.stringify(logObject));
+    message ? console.log(message, " ", logObject) : console.log(logObject);
+    // console.log(logObject);
+    // console.log(JSON.stringify(logObject));
     
   }
 

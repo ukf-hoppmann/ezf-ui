@@ -1,4 +1,5 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
+import { objectLogger } from "../../../../General/Logging/logger"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { ColDef } from "./BaseTable"
 
@@ -46,21 +47,40 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         }
     }
 
+    console.clear()
     // console.log("sortingModel", rowParams.sortModel)
+    console.log("filterModel", filterModel);
     console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
-    // console.log("filteringObject", filtering)
+    console.log("filteringObject", filtering)
 
     let sorting = createSorting(searchPrefix, sortModel)
     // console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
+
+    objectLogger({
+        logObject: tableFilterQuery,
+        message: "Table filter object",
+        post: false
+    })
+
     return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 
 }
 
 
+
+
+/**
+ * 
+ * @param sorting 
+ * @param filtering 
+ * @param endRow 
+ * @param startRow 
+ * @returns 
+ */
 export function createTableFilterQueryObject(sorting: Sorting | null, filtering: Filtering, endRow: Endrow | null, startRow: Startrow | null): TableFilterRoot {
     let tableFilterQuery: TableFilterQuery = {
         type: "object",
@@ -91,48 +111,69 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
 }
 
 
-function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDef[]): Filtering {
-    // filterModel -> filter object according to FilterInterface Column
+
+
+
+
+
+function createFilterColumns(tableName: string, filterModel: FilterModel, colDefs: ColDef[]): Filtering {
+    // filterModel -> filter object
 
     let filteringColumns: Column[] = []
     let conjunctions: string[] = []
-    let columnFilters = filterModel
+    let columnFilters: FilterModel = filterModel
     let columnName: keyof FilterModel;
 
+
+    objectLogger({
+        logObject: columnFilters,
+        message: "ColFilters",
+        post:false
+    })
+    
+
+
     for (columnName in columnFilters) {
-        let column: Column
+        console.log("ColName: ", columnName);
+        console.log("TableName", tableName);
         
-        let columnDataType: string = "text"
-        // we can only find out wether a column's type is enum if we check every column's colDef
-        for (let colDef in colDefs) {
-            if (colDefs[colDef].colId == columnName && colDefs[colDef].context) {
-                columnDataType = colDefs[colDef].context
+        
+        let column: Column | undefined = undefined
+        // Patient overview
+        if (columnName.split(".")[0] == "patient") {
+            column = {
+                type: "name",
+                table: "patients",
+                pivot: columnName.split(".")[1],
+                expression: filterObjectToSearchParameter(columnFilters[columnName])
             }
         }
-
-        console.log("TYPE:    ", columnDataType)
-
-        // Patient columns
-        // Column in patient overview OR patient column in process overview
-        // Patient column names in process overview have this format: patient.{column_name}
-        if (tableName == "table=patients" || columnName.split(".")[0] == "patient") {
+        // Patient column in process overview
+        else if (tableName == "table=patients") {
             column = {
                 type: "name",
                 table: "patients",
                 pivot: tableName == "table=patients" ? columnName : columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName], columnDataType)
+                expression: filterObjectToSearchParameter(columnFilters[columnName])
             }
         }
         // Process column in process overview
         else {
-            column = {
-                type: "id",
-                table: mapFilterType(columnDataType),
-                pivot: columnName,
-                expression: filterObjectToSearchParameter(columnFilters[columnName], columnDataType)
+            console.log("ColFilter: ", columnFilters);
+            console.log("Columnname");
+            const curCol = colDefs.find((colDef) => colDef.colId === columnName)
+            if (curCol) {
+                column = {
+                    type: "id",
+                    table: curCol.backendFieldType,
+                    pivot: columnName,
+                    expression: filterObjectToSearchParameter(columnFilters[columnName])
+                }
             }
         }
-        filteringColumns.push(column)
+        if (column != undefined){
+            filteringColumns.push(column)
+        }
     }
     conjunctions = Array(filteringColumns.length > 0 ? filteringColumns.length - 1 : 0).fill("AND")
 
@@ -143,6 +184,12 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
         columns: filteringColumns
     }
 }
+
+
+
+
+
+
 
 function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sorting | null {
     // sortModel -> sorting object
@@ -182,93 +229,175 @@ function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sortin
 
 
 
-function filterObjectToSearchParameter(columnFilter: any, columnDataType: string): string {
+
+
+
+
+type IFilterType = 'text' | 'number' | 'date' | 'set';
+interface IBaseCondition {
+    filterType: IFilterType, 
+    type: string, 
+    filter: string
+}
+interface IDateCondition extends IBaseCondition {
+    dateFrom: string
+    dateTo: string
+}
+
+
+
+function filterObjectToSearchParameter(columnFilter: FilterModel): string {
+
+    objectLogger({
+        logObject: columnFilter,
+        message: "Column Filter: ",
+        post: false
+    })
+
     // compose a string from the column's filter(s) 
     // return example: contains+test+AND+contains+west
 
-    let filterConditions: string = ""
-
-    // operator exists 
+    let filterCondition: string = ""
+    // check if operator exists 
     // => more than one filter on this column (e.g. "contains 'test' OR blank")
-    if (columnFilter.operator) {
-        let conditions: any[] = columnFilter.conditions
 
-        if (columnDataType == "date") {
-            filterConditions = dateCondition(conditions, columnFilter.operator)
-        }
-        // TODO: implement case "number" -> else = text
-        else {
-            filterConditions = conditions.flatMap(
-                con => con.filter ? [con.type, con.filter].join("+") : [con.type]).join("+" + columnFilter.operator + "+")
-        }
-        return filterConditions
-    }
+    if (columnFilter.operator) {
+        let conditionArray: IBaseCondition[] = columnFilter.conditions
+       filterCondition = conditionArray.map((condition: IBaseCondition) => prepareCondition(condition)).join("+AND+")
+
+
     // no operator 
     // => only one type and one filter (e.g. "not contains 'test'")
-    else {
-        let condition
-        if (columnDataType == "date") {
-            condition = dateCondition([columnFilter])
-        }
-        else if (columnDataType == "boolean") {
-            condition = booleanCondition(columnFilter)
-        }
-        // text type filter
-        else {
-            let type: string = columnFilter.type
-            let filter: string = columnFilter.filter
-            condition = filter ? filterConditions.concat(type).concat("+").concat(filter) : filterConditions.concat(type)
-        }
-
-        return condition
+    } else {
+        console.log("No operator", columnFilter);
+        filterCondition = prepareCondition(columnFilter as IBaseCondition)
     }
-}
+    return filterCondition
 
-function dateCondition(conditions: any, operator = null): string {
 
-    let columnCondition: string[] = []
-    let con: any
-    for (con in conditions) {
-        let conditionObject = conditions[con]
-        if (conditionObject.dateFrom) {
-            if (conditionObject.dateTo) {
-                // if theres a dateTo -> between 2 dates (dateFrom & dateTo)
-                columnCondition.push(["greaterThanOrEqual", conditionObject.dateFrom.split(" ")[0], "AND",
-                    "lessThanOrEqual", conditionObject.dateTo.split(" ")[0]].join("+"))
-            }
-            else {
-                columnCondition.push([conditionObject.type, conditionObject.dateFrom.split(" ")[0]].join("+"))
-            }
-        }
-        else {
-            columnCondition.push(conditionObject.type)
-        }
-    }
-    if (operator) {
-        return columnCondition.join("+" + operator + "+")
-    }
-    else {
-        return columnCondition[0]
-    }
 
-}
+    // if (columnFilter.operator) {
+    //     let conditions: any[] = columnFilter.conditions
 
-function booleanCondition(conditions: any): string {
-    return "equals+" + conditions.type
+    //     if (columnFilter.filterType == "date") {
+    //         filterConditions = dateCondition(conditions, columnFilter.operator)
+    //     }
+    //     // TODO: implement case "number" -> else = text
+    //     else {
+    //         filterConditions = conditions.flatMap(
+    //             con => con.filter ? [con.type, con.filter].join("+") : [con.type]).join("+" + columnFilter.operator + "+")
+    //     }
+    //     return filterConditions
+    // }
+    // // no operator 
+    // // => only one type and one filter (e.g. "not contains 'test'")
+    // else {
+    //     let condition
+    //     if (columnFilter.filterType == "date") {
+    //         condition = dateCondition([columnFilter])
+    //     }
+    //     // text type filter
+    //     else {
+    //         let type: string = columnFilter.type
+    //         let filter: string = columnFilter.filter
+    //         condition = filter ? filterConditions.concat(type).concat("+").concat(filter) : filterConditions.concat(type)
+    //     }
+
+    //     return condition
+    // }
 }
 
 
-function mapFilterType(filterType: string) {
 
-    if (filterType == "text") {
-        return "str"
+
+
+function prepareCondition(condition: IBaseCondition): string {
+
+    // handel case that condition is of type date
+    switch (condition.filterType) {
+        case 'date':
+            return dateCondition(condition as IDateCondition)
+        
+        case 'number':
+        case 'text':
+        case "set":
+        default:
+            return baseCondition(condition)
     }
-    else if (filterType = "boolean"){
-        return "bool"
+}
+
+
+
+function baseCondition(condition: IBaseCondition): string {
+    
+    console.log("STRING CONDITION: ", condition);
+
+    if (!condition.filter) return boolCondition(condition)
+    return condition.type + "+" + condition.filter
+
+    // TODO: Why the if filter 
+    // return filterConditions.concat(condition.type).concat("+").concat(condition.filter) : filterConditions.concat(type)
+
+}
+
+function boolCondition(condition: IBaseCondition): string {
+    // this breaks on purpose not a bool filter yet
+    return "equals+" + condition.type
+}
+
+
+
+function dateCondition(condition: IDateCondition): string {
+
+    // console.log("DateCondition: ", condition);
+
+    let dateFilter: string = ""
+
+    // check if "Between" is chosen -> multiple dates are given
+    if (condition.type === "inRange") {
+        dateFilter = "greaterThanOrEqual+"
+            + new Date(condition.dateFrom).toLocaleDateString()
+            + "+AND+lessThanOrEqual+" 
+            + new Date(condition.dateTo).toLocaleDateString()
+    
+    // if not "Between" => all other conditions with only a single date
+    } else {
+        dateFilter = condition.type + "+" + new Date(condition.dateFrom).toLocaleDateString()
     }
-    else {
-        return filterType
-    }
+
+    return dateFilter
 
 
 }
+
+
+
+
+// function dateCondition(conditions: any, operator = null): string {
+
+//     let columnCondition: string[] = []
+//     let con: any
+//     for (con in conditions) {
+//         let conditionObject = conditions[con]
+//         if (conditionObject.dateFrom) {
+//             if (conditionObject.dateTo) {
+//                 // if theres a dateTo -> between 2 dates (dateFrom & dateTo)
+//                 columnCondition.push(["greaterThanOrEqual", conditionObject.dateFrom.split(" ")[0], "AND",
+//                     "lessThanOrEqual", conditionObject.dateTo.split(" ")[0]].join("+"))
+//             }
+//             else {
+//                 columnCondition.push([conditionObject.type, conditionObject.dateFrom.split(" ")[0]].join("+"))
+//             }
+//         }
+//         else {
+//             columnCondition.push(conditionObject.type)
+//         }
+//     }
+//     if (operator) {
+//         return columnCondition.join("+" + operator + "+")
+//     }
+//     else {
+//         return columnCondition[0]
+//     }
+
+// }

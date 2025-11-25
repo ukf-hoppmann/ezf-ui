@@ -232,10 +232,13 @@ export interface UpdateFieldValueProps {
 function updateFieldValue(props: UpdateFieldValueProps) {
     const { field, newValue, persistField } = props;
     let newField = { ...field }
+
+    // console.log(newValue);
+    
         // check if there are input restrictions as regex
         // if so do not take value upon violation
         // without restrictions store all data
-        if (newValue == '' || newValue === null || newValue === undefined) {
+        if (newValue === '' || newValue === null || newValue === undefined) {
             newField.field_value = null
         } else if (field.field_regex_restriction) {
             const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
