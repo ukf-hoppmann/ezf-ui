@@ -2,6 +2,7 @@ import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { IFieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { ColDef } from "./BaseTable"
+import { objectLogger } from "../../../../General/Logging/logger"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -47,9 +48,8 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         }
     }
 
-    // console.clear()
-    // console.log("filterModel", filterModel);
-    // console.log("filterModel", filterModel);
+    console.clear()
+    console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
     // console.log("filteringObject", filtering)
@@ -59,11 +59,11 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
 
-    // objectLogger({
-    //     logObject: tableFilterQuery,
-    //     message: "Table filter object",
-    //     post: false
-    // })
+    objectLogger({
+        logObject: tableFilterQuery,
+        message: "Table filter object",
+        post: false
+    })
 
     return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 
@@ -98,12 +98,12 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
 
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
     // console.log(tableFilterQueryObject);
-    // console.log("tableFilterQueryJson", tableFilterQueryString);
+    console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    // console.log("tableURIString", tableURIString);
+    console.log("tableURIString", tableURIString);
 
     return tableURIString
 
@@ -341,17 +341,18 @@ function boolCondition(condition: IBaseCondition): string {
 function dateCondition(condition: IDateCondition): string {
 
     let dateFilter: string = ""
-
+    console.log(condition.dateFrom.split(" ")[0]);
+    
     // check if "Between" is chosen -> multiple dates are given
     if (condition.type === "inRange") {
         dateFilter = "greaterThanOrEqual+"
-            + new Date(condition.dateFrom).toISOString().split('T')[0]
+            + condition.dateFrom.split(" ")[0]
             + "+AND+lessThanOrEqual+" 
-            + new Date(condition.dateTo).toISOString().split('T')[0]
+            + condition.dateFrom.split(" ")[0]
     
     // if not "Between" => all other conditions with only a single date
     } else {
-        dateFilter = condition.type + "+" + new Date(condition.dateFrom).toISOString().split('T')[0]
+        dateFilter = condition.type + "+" + condition.dateFrom.split(" ")[0]
     }
 
     return dateFilter
