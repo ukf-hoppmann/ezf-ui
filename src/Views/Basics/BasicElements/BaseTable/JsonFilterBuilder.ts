@@ -260,8 +260,11 @@ function booleanCondition(conditions: any): string {
 
 function mapFilterType(filterType: string) {
 
-    if (filterType == "text" || filterType == "boolean") {
+    if (filterType == "text") {
         return "str"
+    }
+    else if (filterType = "boolean"){
+        return "bool"
     }
     else {
         return filterType
