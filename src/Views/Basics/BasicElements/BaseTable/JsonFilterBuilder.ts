@@ -25,9 +25,10 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
 
     const { rowParams, isCount, searchPrefix, colDefs } = params
 
-    let table: string = "table=patients"
-    // searchPrefix != "table=patients" -> process table -> we need the processes' pid
-    let pid: string = searchPrefix != "table=patients" ? searchPrefix : ""
+    let searchedTable: string = "table=patients"
+    // searchPrefix == "table=patients" -> patient table -> no pid
+    // searchPrefix == "pid={process_id}" -> process table -> pid 
+    let pid: string = searchPrefix == "table=patients" ? "" : searchPrefix
     let filterModel = rowParams.filterModel
     let sortModel = isCount ? [] : rowParams.sortModel
     let startRow = null
@@ -48,6 +49,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
 
     console.clear()
     // console.log("sortingModel", rowParams.sortModel)
+    console.log("filterModel", filterModel);
     console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
@@ -95,14 +97,14 @@ export function createTableFilterQueryObject(sorting: Sorting | null, filtering:
 
 export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterRoot, pid: string, table: string) {
 
-    // console.log(tableFilterQueryObject);
+    console.log(tableFilterQueryObject);
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    // console.log("tableFilterQueryJson", tableFilterQueryString);
+    console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    // console.log("tableURIString", tableURIString);
+    console.log("tableURIString", tableURIString);
 
     return tableURIString
 
@@ -151,8 +153,8 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
             column = {
                 type: "name",
                 table: "patients",
-                pivot: columnName,
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
+                pivot: tableName == "table=patients" ? columnName : columnName.split(".")[1],
+                expression: filterObjectToSearchParameter(columnFilters[columnName], columnDataType)
             }
         }
         // Process column in process overview

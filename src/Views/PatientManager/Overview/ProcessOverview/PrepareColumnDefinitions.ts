@@ -96,7 +96,8 @@ const getTypeSpecificParams = (field: IFormField): TypeSpecificColDef =>  {
 
 	default:
 		return {
-			cellDataType: "text"
+			cellDataType: "text",
+      context: "text"
 		}
 
 
