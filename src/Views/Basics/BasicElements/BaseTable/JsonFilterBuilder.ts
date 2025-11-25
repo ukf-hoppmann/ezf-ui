@@ -329,11 +329,18 @@ function prepareCondition(condition: IBaseCondition): string {
 function baseCondition(condition: IBaseCondition): string {
     
     console.log("STRING CONDITION: ", condition);
+
+    if (!condition.filter) return boolCondition(condition)
     return condition.type + "+" + condition.filter
 
     // TODO: Why the if filter 
     // return filterConditions.concat(condition.type).concat("+").concat(condition.filter) : filterConditions.concat(type)
 
+}
+
+function boolCondition(condition: IBaseCondition): string {
+    // this breaks on purpose not a bool filter yet
+    return "hi"
 }
 
 
