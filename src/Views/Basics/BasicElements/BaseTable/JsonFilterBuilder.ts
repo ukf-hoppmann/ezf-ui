@@ -342,7 +342,7 @@ function baseCondition(condition: IBaseCondition): string {
 
 function boolCondition(condition: IBaseCondition): string {
     // this breaks on purpose not a bool filter yet
-    return "hi"
+    return "equals+" + condition.type
 }
 
 
