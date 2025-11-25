@@ -110,6 +110,8 @@ function createFilterColumns(tableName: string, filterModel: any, colDefs: ColDe
             }
         }
 
+        console.log("TYPE:    ", columnDataType)
+
         // Patient columns
         // Column in patient overview OR patient column in process overview
         // Patient column names in process overview have this format: patient.{column_name}
@@ -258,7 +260,7 @@ function booleanCondition(conditions: any): string {
 
 function mapFilterType(filterType: string) {
 
-    if (filterType == "text") {
+    if (filterType == "text" || filterType == "boolean") {
         return "str"
     }
     else {
