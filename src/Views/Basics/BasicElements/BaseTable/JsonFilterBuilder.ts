@@ -136,39 +136,33 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
     for (columnName in columnFilters) {
         console.log("ColName: ", columnName);
         console.log("TableName", tableName);
+        const curCol = colDefs.find((colDef) => colDef.colId === columnName)
         
+        if (!curCol){
+            continue
+        }
         
         let column: Column | undefined = undefined
-        // Patient overview
-        if (columnName.split(".")[0] == "patient") {
-            column = {
-                type: "name",
-                table: "patients",
-                pivot: columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
-            }
-        }
-        // Patient column in process overview
-        else if (tableName == "table=patients") {
+        // Patient columns
+        // Column in patient overview OR patient column in process overview
+        // Patient column names in process overview have this format: patient.{column_name}
+        if (tableName == "table=patients" || columnName.split(".")[0] == "patient") {
             column = {
                 type: "name",
                 table: "patients",
                 pivot: tableName == "table=patients" ? columnName : columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
+                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.backendFieldType)
             }
         }
         // Process column in process overview
         else {
             console.log("ColFilter: ", columnFilters);
             console.log("Columnname");
-            const curCol = colDefs.find((colDef) => colDef.colId === columnName)
-            if (curCol) {
-                column = {
-                    type: "id",
-                    table: curCol.backendFieldType,
-                    pivot: columnName,
-                    expression: filterObjectToSearchParameter(columnFilters[columnName])
-                }
+            column = {
+                type: "id",
+                table: curCol?.backendFieldType,
+                pivot: columnName,
+                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.backendFieldType)
             }
         }
         if (column != undefined){
@@ -246,7 +240,7 @@ interface IDateCondition extends IBaseCondition {
 
 
 
-function filterObjectToSearchParameter(columnFilter: FilterModel): string {
+function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldType: string): string {
 
     objectLogger({
         logObject: columnFilter,
