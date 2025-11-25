@@ -10,7 +10,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
-import { objectLogger } from '../../../../General/Logging/logger';
+import logger, { objectLogger } from '../../../../General/Logging/logger';
 import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
@@ -71,6 +71,9 @@ export default function BaseTable({
 }: IBaseTable) {
   const { mode } = useColorScheme();
 
+
+  // logger({message: "hi"})
+  
   const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,

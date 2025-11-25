@@ -122,38 +122,41 @@ export default function logger({
   post = true
 }: ILogger) {
 
-  const confLogLevel: LogLevels = getConfig().logLevel;
-  const dispatch = store.dispatch;
+	getCallerInfo()
 
 
-  const postLog = () => {
-    const fullLogMessage = getLogString({element, action, message});
-    if (screen){
-        console.log(fullLogMessage);
+	const confLogLevel: LogLevels = getConfig().logLevel;
+	const dispatch = store.dispatch;
 
-    }
 
-    if (post) {
-        return dispatch(
-          loggerApi.endpoints.postLog.initiate({
-            logLevel: confLogLevel,
-            logMessage: fullLogMessage,
-          })
-        );
-    }
+	const postLog = () => {
+		const fullLogMessage = getLogString({element, action, message});
+		if (screen){
+			console.log(fullLogMessage);
+
+		}
+
+		if (post) {
+			return dispatch(
+			loggerApi.endpoints.postLog.initiate({
+				logLevel: confLogLevel,
+				logMessage: fullLogMessage,
+			})
+			);
+		}
   };
 
 
 
   switch (confLogLevel) {
     case 'debug':
-        postLog()
-      break;
+		postLog()
+      	break;
 
     case 'info':
-      if (['info', 'warn', 'error'].includes(logLevel)) {
-        postLog()
-      }
+		if (['info', 'warn', 'error'].includes(logLevel)) {
+			postLog()
+		}
       break;
 
     case 'warn':
@@ -173,16 +176,30 @@ export default function logger({
 
 
 const getLogString = ({element, action, message}: ILogger) => {
-        let logArray: string[] = new Array
+	let logArray: string[] = new Array
 
-        if (element)
-            logArray.push("origin: " + element)
+	if (element)
+		logArray.push("origin: " + element)
+	else
+		logArray.push("origin: " + getCallerInfo())
 
-        if (action)
-            logArray.push("action: " + action)
+	if (action)
+		logArray.push("action: " + action)
 
-        if (message)
-            logArray.push(message)
+	if (message)
+		logArray.push(message)
 
-        return logArray.join(" | ")    
-    }
+	return logArray.join(" | ")    
+}
+
+
+
+function getCallerInfo() : string | undefined {
+	const err = new Error()
+
+	if (!err.stack) return undefined
+	const stackLines = err.stack.split('\n')
+	const callerLine = stackLines[3] ?? stackLines[2];
+  	if (!callerLine) return undefined;
+  	return callerLine.trim();
+}
