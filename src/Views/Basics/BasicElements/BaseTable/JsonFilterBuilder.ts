@@ -350,13 +350,13 @@ function dateCondition(condition: IDateCondition): string {
     // check if "Between" is chosen -> multiple dates are given
     if (condition.type === "inRange") {
         dateFilter = "greaterThanOrEqual+"
-            + new Date(condition.dateFrom).toLocaleDateString()
+            + new Date(condition.dateFrom).toISOString().split('T')[0]
             + "+AND+lessThanOrEqual+" 
-            + new Date(condition.dateTo).toLocaleDateString()
+            + new Date(condition.dateTo).toISOString().split('T')[0]
     
     // if not "Between" => all other conditions with only a single date
     } else {
-        dateFilter = condition.type + "+" + new Date(condition.dateFrom).toLocaleDateString()
+        dateFilter = condition.type + "+" + new Date(condition.dateFrom).toISOString().split('T')[0]
     }
 
     return dateFilter
