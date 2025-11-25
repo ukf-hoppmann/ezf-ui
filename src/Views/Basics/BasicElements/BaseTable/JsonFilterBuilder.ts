@@ -304,18 +304,6 @@ function prepareCondition(condition: IBaseCondition, backendFieldType: IFieldTyp
         default:
             return baseCondition(condition)
     }
-
-
-    // switch (condition.filterType) {
-    //     case 'date':
-    //         return dateCondition(condition as IDateCondition)
-        
-    //     case 'number':
-    //     case 'text':
-    //     case "set":
-    //     default:
-    //         return baseCondition(condition)
-    // }
 }
 
 
@@ -388,35 +376,3 @@ function dateCondition(condition: IDateCondition): string {
 
 
 }
-
-
-
-
-// function dateCondition(conditions: any, operator = null): string {
-
-//     let columnCondition: string[] = []
-//     let con: any
-//     for (con in conditions) {
-//         let conditionObject = conditions[con]
-//         if (conditionObject.dateFrom) {
-//             if (conditionObject.dateTo) {
-//                 // if theres a dateTo -> between 2 dates (dateFrom & dateTo)
-//                 columnCondition.push(["greaterThanOrEqual", conditionObject.dateFrom.split(" ")[0], "AND",
-//                     "lessThanOrEqual", conditionObject.dateTo.split(" ")[0]].join("+"))
-//             }
-//             else {
-//                 columnCondition.push([conditionObject.type, conditionObject.dateFrom.split(" ")[0]].join("+"))
-//             }
-//         }
-//         else {
-//             columnCondition.push(conditionObject.type)
-//         }
-//     }
-//     if (operator) {
-//         return columnCondition.join("+" + operator + "+")
-//     }
-//     else {
-//         return columnCondition[0]
-//     }
-
-// }
