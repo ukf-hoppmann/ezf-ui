@@ -66,7 +66,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         post: false
     })
 
-    return tableFilterQueryObjectToString(tableFilterQuery, pid, table)
+    return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 
 }
 
@@ -154,7 +154,7 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
                 type: "name",
                 table: "patients",
                 pivot: tableName == "table=patients" ? columnName : columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName], columnDataType)
+                expression: filterObjectToSearchParameter(columnFilters[columnName])
             }
         }
         // Process column in process overview
