@@ -1,6 +1,7 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { objectLogger } from "../../../../General/Logging/logger"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
+import { IFieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { ColDef } from "./BaseTable"
 
 interface UrlFilterJsonBuilderProps {
@@ -47,24 +48,23 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         }
     }
 
-    console.clear()
-    // console.log("sortingModel", rowParams.sortModel)
-    console.log("filterModel", filterModel);
-    console.log("filterModel", filterModel);
+    // console.clear()
+    // console.log("filterModel", filterModel);
+    // console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
-    console.log("filteringObject", filtering)
+    // console.log("filteringObject", filtering)
 
     let sorting = createSorting(searchPrefix, sortModel)
     // console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
 
-    objectLogger({
-        logObject: tableFilterQuery,
-        message: "Table filter object",
-        post: false
-    })
+    // objectLogger({
+    //     logObject: tableFilterQuery,
+    //     message: "Table filter object",
+    //     post: false
+    // })
 
     return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 
@@ -97,14 +97,14 @@ export function createTableFilterQueryObject(sorting: Sorting | null, filtering:
 
 export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterRoot, pid: string, table: string) {
 
-    console.log(tableFilterQueryObject);
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    console.log("tableFilterQueryJson", tableFilterQueryString);
+    // console.log(tableFilterQueryObject);
+    // console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    console.log("tableURIString", tableURIString);
+    // console.log("tableURIString", tableURIString);
 
     return tableURIString
 
@@ -125,50 +125,46 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
     let columnName: keyof FilterModel;
 
 
-    objectLogger({
-        logObject: columnFilters,
-        message: "ColFilters",
-        post:false
-    })
-    
-
+    // objectLogger({
+    //     logObject: columnFilters,
+    //     message: "ColFilters",
+    //     post:false
+    // })
+    // console.log("ColDefs", colDefs);
 
     for (columnName in columnFilters) {
-        console.log("ColName: ", columnName);
-        console.log("TableName", tableName);
+        // console.log("ColName: ", columnName);
+        // console.log("TableName", tableName);
         
+        const curCol = colDefs.find((colDef) => colDef.colId === columnName)
+        
+        // console.log("CurCol: ", curCol);
+
+        if (!curCol){
+            continue
+        }
         
         let column: Column | undefined = undefined
-        // Patient overview
-        if (columnName.split(".")[0] == "patient") {
-            column = {
-                type: "name",
-                table: "patients",
-                pivot: columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
-            }
-        }
-        // Patient column in process overview
-        else if (tableName == "table=patients") {
+        // Patient columns
+        // Column in patient overview OR patient column in process overview
+        // Patient column names in process overview have this format: patient.{column_name}
+        if (tableName == "table=patients" || columnName.split(".")[0] == "patient") {
             column = {
                 type: "name",
                 table: "patients",
                 pivot: tableName == "table=patients" ? columnName : columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName])
+                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.backendFieldType)
             }
         }
         // Process column in process overview
         else {
-            console.log("ColFilter: ", columnFilters);
-            console.log("Columnname");
-            const curCol = colDefs.find((colDef) => colDef.colId === columnName)
-            if (curCol) {
-                column = {
-                    type: "id",
-                    table: curCol.backendFieldType,
-                    pivot: columnName,
-                    expression: filterObjectToSearchParameter(columnFilters[columnName])
-                }
+            // console.log("ColFilter: ", columnFilters);
+            // console.log("Columnname");
+            column = {
+                type: "id",
+                table: curCol?.backendFieldType,
+                pivot: columnName,
+                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.backendFieldType)
             }
         }
         if (column != undefined){
@@ -233,26 +229,30 @@ function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sortin
 
 
 
-type IFilterType = 'text' | 'number' | 'date' | 'set';
+// type IFilterType = 'text' | 'number' | 'date' | 'set';
 interface IBaseCondition {
-    filterType: IFilterType, 
+    filterType: IFieldTypes, 
     type: string, 
-    filter: string
+    filter: string | number
 }
 interface IDateCondition extends IBaseCondition {
     dateFrom: string
     dateTo: string
 }
 
+interface INumberCondition extends IBaseCondition {
+    filterTo: number
+}
 
 
-function filterObjectToSearchParameter(columnFilter: FilterModel): string {
 
-    objectLogger({
-        logObject: columnFilter,
-        message: "Column Filter: ",
-        post: false
-    })
+function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldType: IFieldTypes): string {
+
+    // objectLogger({
+    //     logObject: columnFilter,
+    //     message: "Column Filter: ",
+    //     post: false
+    // })
 
     // compose a string from the column's filter(s) 
     // return example: contains+test+AND+contains+west
@@ -263,64 +263,45 @@ function filterObjectToSearchParameter(columnFilter: FilterModel): string {
 
     if (columnFilter.operator) {
         let conditionArray: IBaseCondition[] = columnFilter.conditions
-       filterCondition = conditionArray.map((condition: IBaseCondition) => prepareCondition(condition)).join("+AND+")
+       filterCondition = conditionArray.map((condition: IBaseCondition) => prepareCondition(condition, backendFieldType)).join("+AND+")
 
 
     // no operator 
     // => only one type and one filter (e.g. "not contains 'test'")
     } else {
-        console.log("No operator", columnFilter);
-        filterCondition = prepareCondition(columnFilter as IBaseCondition)
+        // console.log("No operator", columnFilter);
+        filterCondition = prepareCondition(columnFilter as IBaseCondition, backendFieldType)
     }
     return filterCondition
 
-
-
-    // if (columnFilter.operator) {
-    //     let conditions: any[] = columnFilter.conditions
-
-    //     if (columnFilter.filterType == "date") {
-    //         filterConditions = dateCondition(conditions, columnFilter.operator)
-    //     }
-    //     // TODO: implement case "number" -> else = text
-    //     else {
-    //         filterConditions = conditions.flatMap(
-    //             con => con.filter ? [con.type, con.filter].join("+") : [con.type]).join("+" + columnFilter.operator + "+")
-    //     }
-    //     return filterConditions
-    // }
-    // // no operator 
-    // // => only one type and one filter (e.g. "not contains 'test'")
-    // else {
-    //     let condition
-    //     if (columnFilter.filterType == "date") {
-    //         condition = dateCondition([columnFilter])
-    //     }
-    //     // text type filter
-    //     else {
-    //         let type: string = columnFilter.type
-    //         let filter: string = columnFilter.filter
-    //         condition = filter ? filterConditions.concat(type).concat("+").concat(filter) : filterConditions.concat(type)
-    //     }
-
-    //     return condition
-    // }
 }
 
 
 
 
 
-function prepareCondition(condition: IBaseCondition): string {
+function prepareCondition(condition: IBaseCondition, backendFieldType: IFieldTypes): string {
 
-    // handel case that condition is of type date
-    switch (condition.filterType) {
+
+    // // handle for all cases if is BLANK or is NOT BLANK
+    if (condition.type === 'notBlank' || condition.type === 'blank') return condition.type
+
+    // generate filter according to the fieldType they are origin from
+    switch (backendFieldType) {
+        case "bool":
+            return boolCondition(condition)
+
         case 'date':
+        case 'datetime':
             return dateCondition(condition as IDateCondition)
-        
-        case 'number':
-        case 'text':
-        case "set":
+
+            
+        case 'float':
+        case 'integer':
+            return numberCondition(condition as INumberCondition)  
+                    
+        case 'enum':
+        case "str":
         default:
             return baseCondition(condition)
     }
@@ -329,19 +310,30 @@ function prepareCondition(condition: IBaseCondition): string {
 
 
 function baseCondition(condition: IBaseCondition): string {
-    
-    console.log("STRING CONDITION: ", condition);
-
-    if (!condition.filter) return boolCondition(condition)
     return condition.type + "+" + condition.filter
-
-    // TODO: Why the if filter 
-    // return filterConditions.concat(condition.type).concat("+").concat(condition.filter) : filterConditions.concat(type)
-
 }
 
+
+
+function numberCondition(condition: INumberCondition): string {
+
+    let numberFilter: string = ''
+    if (condition.type === 'inRange') {
+        numberFilter = "greaterThanOrEqual+"
+        + condition.filter.toString
+        + + "+AND+lessThanOrEqual+"
+        + condition.filterTo
+    } else {
+        numberFilter = condition.type + "+" + condition.filter
+    }
+    return numberFilter
+}
+
+
+
+
+
 function boolCondition(condition: IBaseCondition): string {
-    // this breaks on purpose not a bool filter yet
     return "equals+" + condition.type
 }
 
@@ -349,55 +341,21 @@ function boolCondition(condition: IBaseCondition): string {
 
 function dateCondition(condition: IDateCondition): string {
 
-    // console.log("DateCondition: ", condition);
-
     let dateFilter: string = ""
 
     // check if "Between" is chosen -> multiple dates are given
     if (condition.type === "inRange") {
         dateFilter = "greaterThanOrEqual+"
-            + new Date(condition.dateFrom).toLocaleDateString()
+            + new Date(condition.dateFrom).toISOString().split('T')[0]
             + "+AND+lessThanOrEqual+" 
-            + new Date(condition.dateTo).toLocaleDateString()
+            + new Date(condition.dateTo).toISOString().split('T')[0]
     
     // if not "Between" => all other conditions with only a single date
     } else {
-        dateFilter = condition.type + "+" + new Date(condition.dateFrom).toLocaleDateString()
+        dateFilter = condition.type + "+" + new Date(condition.dateFrom).toISOString().split('T')[0]
     }
 
     return dateFilter
 
 
 }
-
-
-
-
-// function dateCondition(conditions: any, operator = null): string {
-
-//     let columnCondition: string[] = []
-//     let con: any
-//     for (con in conditions) {
-//         let conditionObject = conditions[con]
-//         if (conditionObject.dateFrom) {
-//             if (conditionObject.dateTo) {
-//                 // if theres a dateTo -> between 2 dates (dateFrom & dateTo)
-//                 columnCondition.push(["greaterThanOrEqual", conditionObject.dateFrom.split(" ")[0], "AND",
-//                     "lessThanOrEqual", conditionObject.dateTo.split(" ")[0]].join("+"))
-//             }
-//             else {
-//                 columnCondition.push([conditionObject.type, conditionObject.dateFrom.split(" ")[0]].join("+"))
-//             }
-//         }
-//         else {
-//             columnCondition.push(conditionObject.type)
-//         }
-//     }
-//     if (operator) {
-//         return columnCondition.join("+" + operator + "+")
-//     }
-//     else {
-//         return columnCondition[0]
-//     }
-
-// }

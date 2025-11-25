@@ -11,6 +11,7 @@ import { useCallback, useRef } from 'react';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
 import { objectLogger } from '../../../../General/Logging/logger';
+import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
@@ -21,13 +22,13 @@ export interface ColDef {
 
   // Optional parameters
   /// ID to be used by the AG Grid. Will be passed back when using the table filter
-  colId?: string;
+  colId: string;
 
   // the field where to extract the data from, it not explicitly specified in the valueGetter
   field?: string;
 
   // the type of data used in the backend.
-  backendFieldType: string
+  backendFieldType: IFieldTypes
 
   // context?: ColumnContext;
 

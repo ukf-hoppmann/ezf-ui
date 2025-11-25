@@ -91,6 +91,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 		{
 			headerName: '',
 			field: '',
+      colId: "",
 			cellRenderer: (row: any) => <EditButton setRightSideView={setRightSideView} row={row} setNextPatient={setNextPatient} />,
 			resizable: false,
 			minWidth: 80,
@@ -101,6 +102,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         {
 			headerName: 'PIZ',
 			field: 'primary_hospital_id',
+      colId: 'primary_hospital_id',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
@@ -109,6 +111,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         {
 			headerName: 'First Name',
 			field: 'first_name',
+      colId: 'first_name',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset' ] },
 			cellDataType: "text",
@@ -117,6 +120,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         {
 			headerName: 'Last Name',
 			field: 'last_name',
+      colId: 'last_name',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
@@ -125,6 +129,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         {
 			headerName: 'Date of Birth',
 			field: 'date_of_birth',
+      colId: 'date_of_birth',
 			filter: true,
 			cellDataType: "date",
 			valueFormatter: stringToDateFormatter,
@@ -134,6 +139,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         {
 			headerName: 'Sex',
 			field: 'sex',
+      colId: 'sex',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
