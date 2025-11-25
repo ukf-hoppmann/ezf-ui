@@ -1,5 +1,4 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
-import { objectLogger } from "../../../../General/Logging/logger"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { IFieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { ColDef } from "./BaseTable"
