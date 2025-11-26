@@ -8,10 +8,10 @@ import {
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
+import { objectLogger } from '../../../../General/Logging/logger';
+import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
-import logger, { objectLogger } from '../../../../General/Logging/logger';
-import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
