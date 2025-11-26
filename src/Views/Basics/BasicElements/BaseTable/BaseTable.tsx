@@ -97,10 +97,12 @@ export default function BaseTable({
         fetchRowCountQuery(urlForCount)
           .unwrap()
           .then((response) => {
-            totalNumberOfPatients = response;
-            // console.log("TotalNumberOfLines", response);
+            // if empty filter => null set total number to 0
+            totalNumberOfPatients = response
+          
+            // console.log("TotalNumberOfLines", totalNumberOfPatients);
 
-            fetchRowsWithParamsQuery(urlWithJsonFilter)
+            totalNumberOfPatients ? fetchRowsWithParamsQuery(urlWithJsonFilter)
               .unwrap()
               .then((response) => {
 
@@ -114,10 +116,12 @@ export default function BaseTable({
                   let lastRow = totalNumberOfPatients;
                   params.successCallback(response, lastRow);
                 }
-              });
+              }) 
+              : params.successCallback([], 0);
           });
       },
     };
+
     params.api.setGridOption('datasource', dataSource);
     ensureFitsIfGap(
       params.api,

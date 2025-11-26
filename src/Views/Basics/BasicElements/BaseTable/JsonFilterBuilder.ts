@@ -48,7 +48,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         }
     }
 
-    console.clear()
+    // console.clear()
     console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
@@ -319,8 +319,8 @@ function numberCondition(condition: INumberCondition): string {
     let numberFilter: string = ''
     if (condition.type === 'inRange') {
         numberFilter = "greaterThanOrEqual+"
-        + condition.filter.toString
-        + + "+AND+lessThanOrEqual+"
+        + condition.filter.toString()
+        + "+AND+lessThanOrEqual+"
         + condition.filterTo
     } else {
         numberFilter = condition.type + "+" + condition.filter

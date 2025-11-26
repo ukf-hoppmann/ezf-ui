@@ -25,6 +25,7 @@ export default function({
         <Grid2 container spacing={1} sx={{m: 1}}>
 
             <Grid2
+                size={2}
                 children={
                     <ProcessTemplateLoader 
                     setProcessTemplate={setTemplate}
