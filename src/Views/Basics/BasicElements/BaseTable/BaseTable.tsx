@@ -102,22 +102,25 @@ export default function BaseTable({
           
             // console.log("TotalNumberOfLines", totalNumberOfPatients);
 
-            totalNumberOfPatients ? fetchRowsWithParamsQuery(urlWithJsonFilter)
-              .unwrap()
-              .then((response) => {
-
-                objectLogger({
-                  logObject: response,
-                  message: "Fetch row response",
-                  post: false
-                })
-
-                if (totalNumberOfPatients || totalNumberOfPatients === 0) {
-                  let lastRow = totalNumberOfPatients;
-                  params.successCallback(response, lastRow);
-                }
-              }) 
-              : params.successCallback([], 0);
+            if (!totalNumberOfPatients || totalNumberOfPatients === 0) {
+              params.successCallback([], 0)
+            } else {
+              fetchRowsWithParamsQuery(urlWithJsonFilter)
+                .unwrap()
+                .then((response) => {
+  
+                  objectLogger({
+                    logObject: response,
+                    message: "Fetch row response",
+                    post: false
+                  })
+  
+                  if (totalNumberOfPatients || totalNumberOfPatients === 0) {
+                    let lastRow = totalNumberOfPatients;
+                    params.successCallback(response, lastRow);
+                  }
+                }) 
+            }
           });
       },
     };
