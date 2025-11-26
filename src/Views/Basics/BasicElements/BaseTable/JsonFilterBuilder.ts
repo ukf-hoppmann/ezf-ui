@@ -262,7 +262,7 @@ function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldTy
 
     if (columnFilter.operator) {
         let conditionArray: IBaseCondition[] = columnFilter.conditions
-       filterCondition = conditionArray.map((condition: IBaseCondition) => prepareCondition(condition, backendFieldType)).join("+AND+")
+       filterCondition = conditionArray.map((condition: IBaseCondition) => prepareCondition(condition, backendFieldType)).join("+" + columnFilter.operator + "+")
 
 
     // no operator 
@@ -348,7 +348,7 @@ function dateCondition(condition: IDateCondition): string {
         dateFilter = "greaterThanOrEqual+"
             + condition.dateFrom.split(" ")[0]
             + "+AND+lessThanOrEqual+" 
-            + condition.dateFrom.split(" ")[0]
+            + condition.dateTo.split(" ")[0]
     
     // if not "Between" => all other conditions with only a single date
     } else {
