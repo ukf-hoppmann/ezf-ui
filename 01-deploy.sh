@@ -34,6 +34,7 @@ while getopts "b:v:h:m:d" opt; do
             ;;
         d)
             deployOnly=true
+            versionUpdate="deploy"
             ;;
         h|*)
             show_help
@@ -171,7 +172,7 @@ run_deploy() {
 run_versionUpdate() {
 
     if [ ${versionUpdate} == "deploy" ]; then
-        echo -e "\n#### No version update chosen."
+        echo -e "\n#### No version update chosen. Just deploying."
         return 0
     fi
 
