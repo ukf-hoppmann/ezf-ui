@@ -8,6 +8,7 @@ show_help() {
     echo "  -b <originBranch>   Specify the origin branch to merge from (optional)"
     echo "  -v <versionUpdate>  Specify the version update type: major, minor, patch, deploy (required if -b is set)"
     echo "  -m <commitMessage>  Specify a custom commit message (optional)"
+    echo "  -d                  Deploy without version update or merge (optional)"
     echo "  -h                  Show this help message"
     echo "Examples:"
     echo "  $0 -b develop -v minor   # Merge 'develop' branch and update version to minor"
@@ -17,7 +18,10 @@ show_help() {
     exit 1
 }
 
-while getopts "b:v:h:m:" opt; do
+
+
+
+while getopts "b:v:h:m:d" opt; do
     case $opt in
         b)
             originBranch="$OPTARG"
@@ -27,6 +31,9 @@ while getopts "b:v:h:m:" opt; do
             ;;
         m)
             commitMessage="$OPTARG"
+            ;;
+        d)
+            deployOnly=true
             ;;
         h|*)
             show_help
@@ -341,4 +348,30 @@ fi
 
 
 
-exit 0
+########################################
+######## Deploy without changes ########
+########################################
+
+if [ -n "$deployOnly" ]; then
+
+    if ! run_pull
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Pull failed. Check for errors"
+        exit 1
+    fi
+
+    if ! run_deploy
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Deploy failed. Check for errors"
+        exit 1
+    fi
+
+    echo -e "\n#### Deploy completed successfully."
+
+fi
+
+
