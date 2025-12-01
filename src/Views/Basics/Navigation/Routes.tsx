@@ -4,13 +4,12 @@ import {
   Navigate,
   RouteObject
 } from 'react-router';
+import DetailViewRootLayout from '../../PatientManager/DetailView/DetailViewRootLayout/DetailViewRootLayout';
 import OverviewMainView from '../../PatientManager/Overview/OverViewRootLayout/OverviewRootLayout';
-import FormularBuilderMainView from '../../ProcessBuilder/ProcessBuilderMainView';
 import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
-import DetailViewRootLayout from '../../PatientManager/DetailView/DetailViewRootLayout/DetailViewRootLayout';
 
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
