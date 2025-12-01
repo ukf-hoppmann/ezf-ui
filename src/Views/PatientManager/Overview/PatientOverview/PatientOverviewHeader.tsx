@@ -14,19 +14,22 @@ interface IPatientOverViewHeaderProps {
     setRightSideView: (SideView: ReactNode) => void
 }
 export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
+        const sxParams = {
+        px: 2
+    }
     return (
         <Grid2 container spacing={1} >
             <Grid2 >
                 <NewPatientButton setRightSideView={props.setRightSideView}/>
             </Grid2>
 
-            <Grid2 size={2}>
+            <Grid2 size={2} >
                 <CurrentPatient />
             </Grid2>
 
             <Grid2 size='grow' />
 
-            <Grid2 size={3}>
+            <Grid2 size={2} sx={sxParams}>
                 <SearchPatientField />
             </Grid2>
 

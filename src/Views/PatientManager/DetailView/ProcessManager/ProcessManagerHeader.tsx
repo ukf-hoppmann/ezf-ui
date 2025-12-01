@@ -4,23 +4,19 @@ import SearchPatientField from "../DetailViewRootLayout/DetailOverviewHeaderElem
 
 
 export default function ProcessManagerHeader() {
-    const sxParams = {
-        px: 2
-    }
-
 
     return (
-        <Grid2 container>
+        <Grid2 container spacing={1}>
 
-            <Grid2 size={2} sx={sxParams}>
+            <Grid2 size={2} sx={{px: 2}}>
                 <CurrentPatient />
             </Grid2>
 
 
-            <Grid2 size={8} />
+            <Grid2 size='grow' />
 
 
-            <Grid2 size={2} sx={sxParams}>
+            <Grid2 size={2} >
                     <SearchPatientField />
             </Grid2>
 
