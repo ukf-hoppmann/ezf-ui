@@ -1,7 +1,7 @@
 import { ValueFormatterParams } from "ag-grid-community";
 
  export function stringToDateFormatter(params: ValueFormatterParams) {
-  const v = (params as any)?.value;
+  const v = (params as ValueFormatterParams)?.value;
   if (v == null) return "";                    // render empty cell for null/undefined
   const d = v instanceof Date ? v : new Date(v); // accept Date, ISO string, timestamp
   if (Number.isNaN(d.getTime())) return String(v ?? ""); // fallback for non-parsable values
@@ -10,7 +10,7 @@ import { ValueFormatterParams } from "ag-grid-community";
 
 
 export function stringToDateTimeFormatter(params: ValueFormatterParams) {
-  const v = (params as any)?.value;
+  const v = (params as ValueFormatterParams)?.value;
   if (v == null) return "";                    // render empty cell for null/undefined
   const d = v instanceof Date ? v : new Date(v); // accept Date, ISO string, timestamp
   if (Number.isNaN(d.getTime())) return String(v ?? ""); // fallback for non-parsable values

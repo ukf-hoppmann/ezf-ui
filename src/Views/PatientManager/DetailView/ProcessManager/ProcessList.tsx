@@ -25,6 +25,8 @@ import { useGetProcessListByIdQuery, useLazyGetProcessByIdQuery } from '../../..
 import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import ProcessTemplateLoader from '../../../Basics/FunctionalElements/TemplateLoader';
+import { stringToDateTimeFormatter } from '../../../Basics/BasicElements/BaseTable/ValueFormatter';
+import { ValueFormatterParams } from 'ag-grid-community';
 
 
 
@@ -140,7 +142,7 @@ function ListElement(props: ListElementProps) {
             children={
               <Stack spacing={0}>
                 <Box children={props.element.process_name} />
-                <Box children={stringToDateTimeFormatter(props.element.created_at)} />
+                <Box children={stringToDateTimeFormatter({value: props.element.created_at} as ValueFormatterParams)} />
               </Stack>
             }
           />
@@ -151,14 +153,14 @@ function ListElement(props: ListElementProps) {
 
 
 
-export function stringToDateTimeFormatter(input: string): string {
-    let date: Date
-    try {
-        date = new Date(input)
-    } catch {
-        return ""
-    }
+// export function stringToDateTimeFormatter(input: string): string {
+//     let date: Date
+//     try {
+//         date = new Date(input)
+//     } catch {
+//         return ""
+//     }
 
-    if (Number.isNaN(date.getTime())) return String(input ?? ""); // fallback for non-parsable values
-    return date.toISOString().replace("T", " ").split(".")[0]
-}
+//     if (Number.isNaN(date.getTime())) return String(input ?? ""); // fallback for non-parsable values
+//     return date.toISOString().replace("T", " ").split(".")[0]
+// }
