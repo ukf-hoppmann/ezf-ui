@@ -11,7 +11,7 @@ export const loggerApi = baseMolgenApi
 
         postLog: builder.mutation<boolean, {logLevel: string, logMessage: string}>({
             query: (args) => ({
-                url: ApiUrls.postUiLog + "/" + args.logLevel,
+                url: ApiUrls.persistUiLog + "/" + args.logLevel,
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: "\"" + args.logMessage + "\"",

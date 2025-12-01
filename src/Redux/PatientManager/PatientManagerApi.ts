@@ -1,12 +1,43 @@
 import { ApiUrls } from "../ApiConstants";
 import { baseMolgenApi } from "../BaseApis";
 import { IPatientCore } from "../Entities/CorePatientEntities";
-import { IError } from "../Entities/ErrorEntities";
+import { IError } from "../Entities/ModalEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
+import { IPatientByProcess } from "../Entities/SpecialEntities/ProcessOverview";
 
 
 
 
+/**
+ * patientManagerApi is an enhanced RTK Query API slice for managing patient and process data.
+ * 
+ * @remarks
+ * This API provides endpoints for fetching and mutating patient lists, process lists, individual processes, and forms.
+ * It supports both template-based and patient-based process management, as well as posting new or updated patient and process form data.
+ * 
+ * @tagTypes
+ * - CleanCache
+ * - PatientList
+ * - ProcessList
+ * - Process
+ * - Form
+ * 
+ * @endpoints
+ * - getPatientList: Fetches the complete list of patients.
+ * - getPatientListWithParameters: Fetches a filtered list of patients based on URL parameters.
+ * - getPatientCountWithParameters: Fetches the count of patients matching given parameters.
+ * - getTemplateProcessList: Fetches the list of template processes.
+ * - getProcessListByPatientId: Fetches the list of processes for a specific patient.
+ * - getProcessById: Fetches a specific process by ID, supporting both template and patient processes.
+ * - getFormById: Fetches a specific form by ID, supporting both template and patient forms.
+ * - postProcessFormValues: Persists process form values, either creating a new entry or updating an existing one.
+ * - postPatientData: Persists patient data, either creating a new patient or updating an existing one.
+ * 
+ * @example
+ * // Usage in a React component
+ * const { data: patients } = useGetPatientListQuery();
+ * const [postPatient] = usePostPatientDataMutation();
+ */
 export const patientManagerApi = baseMolgenApi
     .enhanceEndpoints({
         addTagTypes: [
@@ -24,68 +55,100 @@ export const patientManagerApi = baseMolgenApi
         //////// Patientmanager functions
             
 
-        getPatientList: builder.query<IPatientCore[], void> ({
-            query: () => ({
-                url: ApiUrls.loadPatientList,
-            }),
-            providesTags: ['PatientList', 'CleanCache']
-        }),
+        getPatientListWithParameters: builder.query<IPatientCore[], string>(
+            {
+                query: (urlParameters) => ({
+                    url: ApiUrls.loadPatientListByParam + "?query="  + encodeURIComponent(urlParameters)
+                }),
+                providesTags: ['PatientList', 'CleanCache']
+            }
+        ),
 
+        getPatientCountWithParameters: builder.query<number, string>(
+            {
+                query: (urlParameters) => ({
+                    url: ApiUrls.loadPatientCount + "?query=" + encodeURIComponent(urlParameters)
+                }),
+                providesTags: ['PatientList', 'CleanCache']
+            }
+        ),
 
         /////////////////////////////////
         //////// Processmanager functions
 
-        //// Template based
-        getTemplateProcessList: builder.query<IProcess[], void> ({
-            query: () => ({
-                url: ApiUrls.getTemplateProcessList,
-            }),
-            providesTags: ['ProcessList', 'CleanCache'],
-        }),
-
-
-        getTemplateProcess: builder.query<IProcess, string> ({
-            query: (processId) => ({
-                url: ApiUrls.getTemplateProcess + "/" + processId,
-            }),
-            providesTags: ['Process', 'CleanCache'],
-        }),
-
-        getTemplateForm: builder.query<IForm, {processId: string, formId: string}> ({
-            query: (args) => ({
-                url: ApiUrls.getTemplateForm + "/" + args.processId + "/" + args.formId,
-            }),
-            providesTags: ['Form', 'CleanCache'],
-        }),
-
 
 
         //// patient based
-        getProcessListByPatientId: builder.query<IProcess[], string> ({
-            query: (patientId) => ({
-                url: ApiUrls.getProcessListByPatientId + "/" + patientId,
+        getProcessListById: builder.query<IProcess[], string> ({
+            query: (urlParams) => ({
+                url: ApiUrls.getProcessListById + "?param=" + encodeURIComponent(urlParams),
             }),
             providesTags: ['ProcessList', 'CleanCache'],
         }),
 
 
         // combined
-        getProcessById: builder.query<IProcess, {fetchId: string, isTemplate: boolean}> ({
-            query: (args) => ({
-                url: ApiUrls.getProcessById + "/" + args.isTemplate + "/" + args.fetchId 
+        
+        getProcessById: builder.query<IProcess, string> ({
+            query: (urlParams) => ({
+                url: ApiUrls.getProcessById + "?param=" + encodeURIComponent(urlParams)
             }),
             providesTags: ['Process', 'CleanCache'],
         }),
 
-        getFormById: builder.query<IForm, {isTemplate: boolean, fetchId: string, formId: string}> ({
-            query: (args) => ({
-                url: ApiUrls.getFormById + "/" + args.isTemplate + "/" + args.fetchId + "/" + args.formId
+        getFormById: builder.query<IForm, string> ({
+            query: (urlParams) => ({
+                url: ApiUrls.getFormByIdParam + "?param=" + encodeURIComponent(urlParams)
             }),
             providesTags: ['Form', 'CleanCache'],
         }),
 
 
+        //// get patientList by process
+        getPatientListByProcess: builder.query<IPatientByProcess[], string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientListByProcess + "?param=" + encodeURIComponent(query)
+            })
+        }),
 
+        getPatientListByProcessRowCount: builder.query<number, string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientListByProcessRowCount + "?param=" + encodeURIComponent(query)
+            })
+        }),
+
+
+        //// TEST --- get table view by filter json
+        // process table
+        getProcessViewCount: builder.query<number, string>({
+            query: (query) => ({
+                url: ApiUrls.getViewByFilterJsonCount + "?testparams=" + encodeURIComponent(query)
+            })
+        }),
+
+        getProcessView: builder.query<IPatientByProcess[], string>({
+            query: (query) => ({
+                url: ApiUrls.getViewByFilterJson + "?testparams=" + encodeURIComponent(query)
+            })
+        }),
+        // patient table
+        getPatientViewCount: builder.query<number, string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientViewByFilterJsonCount + "?testparams=" + encodeURIComponent(query)
+            })
+        }),
+
+        getPatientView: builder.query<IPatientCore[], string>({
+            query: (query) => ({
+                url: ApiUrls.getPatientViewByFilterJson + "?testparams=" + encodeURIComponent(query)
+            })
+        }),
+
+
+
+
+
+        //// Persist form values
         postProcessFormValues: builder.mutation<IError, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistProcessForm + "/",
@@ -108,9 +171,10 @@ export const patientManagerApi = baseMolgenApi
             },
         }),
 
+
         
-
-
+        /////////////////////////
+        //// Persist patient data
         postPatientData: builder.mutation<IError, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
@@ -130,32 +194,55 @@ export const patientManagerApi = baseMolgenApi
             },
         }),
 
+
+        //// POST: Persist process template
+        postProcessTemplate: builder.mutation<IError, {processTemplate: IProcess[]}>({
+            query: (args) => ({
+                url: ApiUrls.persistProcessTemplate,
+                method: 'POST',
+                body: args.processTemplate
+            }),
+            invalidatesTags: ['ProcessList']
+        }),
+
+
+
         
     }),
+
     overrideExisting: false
+    
 })
 
+
+
 export const { 
-    // patient manager
-    useGetPatientListQuery,
-    useLazyGetPatientListQuery,
+    // patients list with parameters (sort, filter, number of entries)
+    useGetPatientListWithParametersQuery,
+    useLazyGetPatientListWithParametersQuery,
+    useLazyGetPatientCountWithParametersQuery,
 
-    //// process manager
-    // template based
-    useLazyGetTemplateProcessListQuery,
-    useGetTemplateProcessQuery,
-    useLazyGetTemplateProcessQuery,
-    useLazyGetTemplateFormQuery,
-
-    // // patient based
-    useGetProcessListByPatientIdQuery,
-
-    //combined
+    // process queries
+    useGetProcessListByIdQuery,
     useLazyGetProcessByIdQuery,
     useLazyGetFormByIdQuery,
+
+    // process overview
+    useLazyGetPatientListByProcessQuery,
+    useLazyGetPatientListByProcessRowCountQuery,
+
+    // json filtered data
+    //// patient table
+    useLazyGetPatientViewCountQuery,
+    useLazyGetPatientViewQuery,
+    //// process table
+    useLazyGetProcessViewCountQuery,
+    useLazyGetProcessViewQuery,
+
 
     // persisting data
     usePostProcessFormValuesMutation,
     usePostPatientDataMutation,
+    usePostProcessTemplateMutation,
 
 } = patientManagerApi;

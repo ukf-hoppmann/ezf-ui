@@ -6,12 +6,9 @@ import { RootState, useAppDispatch } from "../../../Redux/ReduxStore";
 
 
 export default function LoginCallback() {
-
-    // set isLoggedIn to true => loggin status
     const dispatch = useAppDispatch()
     dispatch(setIsLoggedIn(true))
-
-
+    
     const isLoggedIn = useSelector((state: RootState) => state.auth.isLoggedIn)
     const navigate = useNavigate()
     const {state} = useLocation()

@@ -6,30 +6,40 @@ import { closeAlert } from "../../../../Redux/LoggingAndUserinteractions/UserAle
 
 
 
-export function AlertModal() {
+export default function AlertModal() {
     const isOpen = useAppSelector(state => state.warnAndErrorMessage.isOpen)
     const alertObject = useAppSelector(state => state.warnAndErrorMessage.alertObject)
     const dispatch = useAppDispatch()
 
 
     return (
-        <Dialog open={isOpen} onClose={() => dispatch(closeAlert())}>
-            <Alert severity={alertObject?.alertType} variant='outlined' >
+        <Dialog 
+            open={isOpen} 
+            onClose={() => dispatch(closeAlert())}
+        >
+            <Alert 
+                severity={alertObject?.alertType} 
+                variant='outlined' 
+                sx={{whiteSpace: 'pre-line'}}
+            >
                     <AlertTitle>{alertObject?.alertType?.toUpperCase()}</AlertTitle>
                     {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}
 
                     <Box marginY={2} />
 
-                    <Accordion>
-                        <AccordionSummary
-                            expandIcon= {<ArrowDownwardOutlined fontSize="small" />}
-                        >
-                            Click for more details
-                        </AccordionSummary>
-                        <AccordionDetails>
-                            {alertObject?.detailedMessage ? alertObject.detailedMessage : "No detailed message provided."}
-                        </AccordionDetails>
-                    </Accordion>
+                    {alertObject?.detailedMessage ? 
+                        <Accordion>
+                            <AccordionSummary
+                                expandIcon= {<ArrowDownwardOutlined fontSize="small" />}
+                            >
+                                Click for more details
+                            </AccordionSummary>
+                            <AccordionDetails>
+                                {alertObject?.detailedMessage ? alertObject.detailedMessage : "No detailed message provided."}
+                            </AccordionDetails>
+                        </Accordion>
+                        : null
+                    }
             </Alert>
         </Dialog>
     )

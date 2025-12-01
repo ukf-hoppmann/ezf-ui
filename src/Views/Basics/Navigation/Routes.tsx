@@ -4,12 +4,13 @@ import {
   Navigate,
   RouteObject
 } from 'react-router';
-import PatientManagerRootLayout from '../../PatientManager/PatientDetail/PatientDetailRootLayout/PatientManagerRootLayout';
-import PatientOverviewMainView from '../../PatientManager/PatientOverview/PatientOverviewMainView';
+import OverviewMainView from '../../PatientManager/Overview/OverViewRootLayout/OverviewRootLayout';
+import FormularBuilderMainView from '../../ProcessBuilder/ProcessBuilderMainView';
 import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
+import DetailViewRootLayout from '../../PatientManager/DetailView/DetailViewRootLayout/DetailViewRootLayout';
 
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
@@ -18,7 +19,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
       // Redirects empty route to overview
       {
         path: "/",
-        element: <Navigate to={"/" + routeInformations.patientTable.path} replace />,
+        element: <Navigate to={"/" + routeInformations.overview.path} replace />,
       },
 
       // Main route
@@ -29,17 +30,26 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
           // patient table/overview
           {
-            path: routeInformations.patientTable.path,
+            path: `${routeInformations.overview.path}/:newPatient?/:firstName?/:lastName?:piz?/:sex?:dob?`,
             element: (
-              <RequireAuth child={routeInformations.patientTable.class}/>
+              <RequireAuth child={routeInformations.overview.class}/>
             ),
           },
 
           // single patient
           {
-            path: routeInformations.singlePatient.path,
+            path: `${routeInformations.singlePatient.path}/:piz?`,
             element: (
               <RequireAuth child={routeInformations.singlePatient.class}/>
+            ),
+            // loader: PatientDataLoader
+          },
+
+          // Process builder
+          {
+            path: routeInformations.processBuilder.path,
+            element: (
+              <RequireAuth child={routeInformations.processBuilder.class}/>
             ),
           },
 
@@ -52,7 +62,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
           },
           // Login callback route
           {
-            path: routeInformations.loginCallback.path,
+            path: `${routeInformations.loginCallback.path}`,
             element: <routeInformations.loginCallback.class />,
           },
 
@@ -89,8 +99,10 @@ export function getRouteList() {
 
 
 export const routeInformations = {
-  patientTable: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
-  singlePatient: {name: "Patient Detail", path: "PatientDetail", class: PatientManagerRootLayout, isNavLink: true},
+  // overview: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
+  overview: {name: "Overview", path: "Overview", class: OverviewMainView, isNavLink: true},
+  singlePatient: {name: "Details", path: "Details", class: DetailViewRootLayout, isNavLink: true},
+  processBuilder: {name: "Builder", path: "ProcessBuilder", class: FormularBuilderMainView, isNavLink: true},
 
 
   // login based routes

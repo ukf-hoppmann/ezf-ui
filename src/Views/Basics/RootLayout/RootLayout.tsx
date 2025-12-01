@@ -30,10 +30,11 @@ export default function RootLayout() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <Stack
+        spacing={2}
         aria-label="Root Layout stack"
       >
         <NavigationBar />
-        
+
         <Outlet />
 
         <Box>

@@ -1,3 +1,5 @@
+import { v4 as uuidv4 } from "uuid";
+
 export interface IPatient {
     piz: string;
     processes: IProcess[];
@@ -5,38 +7,88 @@ export interface IPatient {
 
 export interface IProcess {
     process_id: string;
-    process_name: string;
+    process_name: string | null;
     process_value_id?: string
     current_step: number;
-    changed_at: Date;
-    created_at: Date;
-    forms?: IForm[];
+    changed_at: string;
+    created_at: string;
+    forms: IForm[];
 }
+
+// Helper function to get current date as Date type with only yyyy/mm/dd (time set to 00:00:00)
+function getCurrentDateOnly(): Date {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+export function createNewProcess(): IProcess {
+    return {
+        process_id: uuidv4(),
+        process_name: "New Process",
+        process_value_id: undefined,
+        current_step: 0,
+        changed_at: getCurrentDateOnly().toString(),
+        created_at: getCurrentDateOnly().toString(),
+        forms: [] as IForm[],
+    };
+}
+
 
 export interface IForm {
     form_id: string;
-    form_name: string;
-    form_label: string;
+    form_name: string | null;
+    form_label: string | null;
     form_position: number;
     form_fields?: IFormField[];
+    active: boolean | null
 }
+
+export function createNewForm(): IForm {
+    return {
+        form_id: uuidv4(),
+        form_name: null,
+        form_label: null,
+        form_position: -1, // Assuming -1 means no specific position yet
+        form_fields: [] as IFormField[],
+        active: null
+    };
+}
+
+export type IFieldTypes = 'str' | 'integer' | 'float' | 'date' | 'datetime' | 'enum' | 'bool' | 'fieldList';
 
 export interface IFormField {
     // main definition
     field_id: string;
     field_name: string;
     field_label: string;
-    field_type: string;
+    field_type: IFieldTypes;
+    field_order: number
     field_value: string | number | boolean | Date | IFormField[] | null;
+    active: boolean | null
 
     // additional optional values
     field_mandatory?: boolean;
-    field_order?: number;
     enum_values?: string[];
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
     restriction_dateField_min_date?: String
     field_list_values?: IFormField[];
     add_new_field_button?: string;
+}
+
+export function createNewField(type: IFieldTypes): IFormField {
+
+    // console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");
     
+
+    return {
+        field_id: uuidv4(),
+        field_name: '',
+        field_label: '',
+        field_type: type,
+        field_value: null,
+        field_order: -1,
+        field_mandatory: false,
+        active: null
+    };
 }

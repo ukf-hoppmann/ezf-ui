@@ -27,7 +27,7 @@ const patientManagerSlice = createSlice({
     initialState,
     reducers: {
         
-        setCurPatient(state, action: PayloadAction<IPatientCore>) {
+        setCurPatient(state, action: PayloadAction<IPatientCore | null>) {
             state.curProcess = null;
             state.curForm = null
             state.isFormPersisted = true
@@ -35,9 +35,10 @@ const patientManagerSlice = createSlice({
             // console.log("Patient updated");
             // console.log(state.curPatient);
             
-                        
-
-            if  (!action.payload.id){
+            
+            if (!action.payload) {
+                state.curPatient = null
+            } else if  (!action.payload.id){
                 state.isNewPatient = true
                 state.curPatient = {...action.payload, id: uuidv4()}
             } else {
@@ -50,13 +51,23 @@ const patientManagerSlice = createSlice({
             // check if process is a new process. If so set a new uuid and change state to mark it a new process
             state.curForm = null
             state.isFormPersisted = true
+            
+            // sort forms by form_position
+            let incomeingProcess = structuredClone(action.payload.process)
+            if (incomeingProcess.forms.length > 0){
+                incomeingProcess.forms = incomeingProcess.forms.sort((a, b) => {
+                    if (a.form_position === -1 && b.form_position !== -1) return 1;
+                    if (a.form_position !== -1 && b.form_position === -1) return -1;
+                    return a.form_position - b.form_position;
+                })
+            }
 
-            if (!action.payload.process.process_value_id) {
+            if (!incomeingProcess.process_value_id) {
                 state.isNewProcess = true
-                state.curProcess = {...action.payload.process, process_value_id: uuidv4()}
+                state.curProcess = {...incomeingProcess, process_value_id: uuidv4()}
             } else {
                 state.isNewProcess = false
-                state.curProcess = action.payload.process;
+                state.curProcess = incomeingProcess;
             }
             
             // console.log("Process updated");
@@ -66,9 +77,17 @@ const patientManagerSlice = createSlice({
         },
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
-            state.curForm = action.payload;
-            state.isFormPersisted = true
             
+            let incomeingForm = structuredClone(action.payload)
+            if (incomeingForm && incomeingForm.form_fields && incomeingForm.form_fields.length > 0){
+                incomeingForm.form_fields = incomeingForm.form_fields.sort((a, b) => {
+                    if (a.field_order === -1 && b.field_order !== -1) return 1;
+                    if (a.field_order !== -1 && b.field_order === -1) return -1;
+                    return a.field_order - b.field_order;
+                })
+            }
+            state.curForm = incomeingForm;
+            state.isFormPersisted = true
             // console.log("Form Updated");
             // console.log(state.curForm);
             

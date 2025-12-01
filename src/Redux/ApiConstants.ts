@@ -21,36 +21,40 @@ export const ApiUrls = {
     getLogoutUrl: "getLogoutUrl",
     getLogout: "getlogout",
 
-    ////////////
-    //// Logging
-    postUiLog: "uilog",
-
-
     //// Misc 
     getBackendVersion: "version",
 
     ////////////////////
     //// patient manager
-    loadPatientList: "getPatientList",
+    loadPatientListByParam: "getPatientList",
+    loadPatientCount: "getTableRowCount",
 
+    //////////////////
+    //// TEST --- table filter json TODO: change to productive endpoint url
+    //// process table
+    getViewByFilterJsonCount: "getViewByProcessIdRowCountTest",
+    getViewByFilterJson: "getViewByProcessIdTest",
+    //// patient table
+    getPatientViewByFilterJson: "getPatientListTest",
+    getPatientViewByFilterJsonCount: "getTableRowCountTest",
 
     ////////////////////
     //// process manager
 
-    // without patientId
-    getTemplateProcessList: "getTemplateProcessList",
-    getTemplateProcess: "getTemplateProcess",
-    getTemplateForm: "getTemplateForm",
+    // patientList by process
+    getPatientListByProcess: 'getViewByProcessId',
+    getPatientListByProcessRowCount: 'getViewByProcessIdRowCount',
 
-    // // with patientId
-    getProcessListByPatientId: "getProcessListByPatientId",
-
-    // combined
+    // get process elements
     getProcessById: "getProcessById",
-    getFormById: "getFormById",
+    getFormByIdParam: "getFormById",
 
-    
+    // get process list by id
+    getProcessListById: "getProcessListById",
+
     // save data
+    persistUiLog: "persistLogFromUi",
+    persistProcessTemplate: "persistProcessTemplate",
     persistProcessForm: "persistProcessForm",
     persistPatient: "persistPatient",
 }
