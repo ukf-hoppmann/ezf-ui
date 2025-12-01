@@ -46,12 +46,12 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
           },
 
           // Process builder
-          {
-            path: routeInformations.processBuilder.path,
-            element: (
-              <RequireAuth child={routeInformations.processBuilder.class}/>
-            ),
-          },
+          // {
+          //   path: routeInformations.processBuilder.path,
+          //   element: (
+          //     <RequireAuth child={routeInformations.processBuilder.class}/>
+          //   ),
+          // },
 
 
           
