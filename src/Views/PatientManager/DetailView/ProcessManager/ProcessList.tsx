@@ -150,17 +150,3 @@ function ListElement(props: ListElementProps) {
   )
 
 }
-
-
-
-// export function stringToDateTimeFormatter(input: string): string {
-//     let date: Date
-//     try {
-//         date = new Date(input)
-//     } catch {
-//         return ""
-//     }
-
-//     if (Number.isNaN(date.getTime())) return String(input ?? ""); // fallback for non-parsable values
-//     return date.toISOString().replace("T", " ").split(".")[0]
-// }
