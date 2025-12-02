@@ -4,12 +4,13 @@ import {
   Navigate,
   RouteObject
 } from 'react-router';
-import DetailViewRootLayout from '../../PatientManager/DetailView/DetailViewRootLayout/DetailViewRootLayout';
 import OverviewMainView from '../../PatientManager/Overview/OverViewRootLayout/OverviewRootLayout';
 import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
+import DetailViewRootLayout from '../../PatientManager/DetailView/DetailViewRootLayout/DetailViewRootLayout';
+import ProcessBuilderMainView from '../../ProcessBuilder/ProcessBuilderMainView';
 
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
@@ -31,7 +32,7 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
           {
             path: `${routeInformations.overview.path}/:newPatient?/:firstName?/:lastName?:piz?/:sex?:dob?`,
             element: (
-              <RequireAuth child={routeInformations.overview.class}/>
+              <RequireAuth child={routeInformations.overview.element}/>
             ),
           },
 
@@ -39,30 +40,30 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
           {
             path: `${routeInformations.singlePatient.path}/:piz?`,
             element: (
-              <RequireAuth child={routeInformations.singlePatient.class}/>
+              <RequireAuth child={routeInformations.singlePatient.element}/>
             ),
             // loader: PatientDataLoader
           },
 
           // Process builder
-          // {
-          //   path: routeInformations.processBuilder.path,
-          //   element: (
-          //     <RequireAuth child={routeInformations.processBuilder.class}/>
-          //   ),
-          // },
+          {
+            path: routeInformations.processBuilder.path,
+            element: (
+              <RequireAuth child={routeInformations.processBuilder.disabled ? () => <></> : routeInformations.processBuilder.element }/>
+            ),
+          },
 
 
           
           // Login route
           {
             path: routeInformations.loginView.path,
-            element: <routeInformations.loginView.class />,
+            element: <routeInformations.loginView.element />,
           },
           // Login callback route
           {
             path: `${routeInformations.loginCallback.path}`,
-            element: <routeInformations.loginCallback.class />,
+            element: <routeInformations.loginCallback.element />,
           },
 
 
@@ -76,19 +77,23 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
 
 
-interface IRouteInformations{
-  key: string
+interface IRouteInformations {
+  [key: string]: IRouteInformation;
+}
+interface IRouteInformation{
+  // key?: string
   name: string,
   path: string,
-  element: JSX.Element,
-  isNavlink: boolean
+  element: () => JSX.Element,
+  isNavlink: boolean,
+  disabled: boolean
 }
 
 export function getRouteList() {
-  let routeList: IRouteInformations[] = []
+  let routeList: IRouteInformation[] = []
   Object.entries(routeInformations).map(([key, value])=> {
     routeList.push(
-      {key: key, name: value.name, path: value.path, element: <value.class />, isNavlink: value.isNavLink}
+      {name: value.name, path: value.path, element: value.element, isNavlink: value.isNavlink, disabled: value.disabled}
     )
   })
   return routeList
@@ -97,16 +102,18 @@ export function getRouteList() {
 
 
 
-export const routeInformations = {
+export const routeInformations: IRouteInformations  = {
   // overview: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
-  overview: {name: "Overview", path: "Overview", class: OverviewMainView, isNavLink: true},
-  singlePatient: {name: "Details", path: "Details", class: DetailViewRootLayout, isNavLink: true},
-  // processBuilder: {name: "Builder", path: "ProcessBuilder", class: FormularBuilderMainView, isNavLink: true},
+  overview: {
+    name: "Overview", path: "Overview", element: OverviewMainView, isNavlink: true, disabled: false,
+  },
+  singlePatient: {name: "Details", path: "Details", element: DetailViewRootLayout, isNavlink: true, disabled: false},
+  processBuilder: {name: "Builder", path: "ProcessBuilder", element: ProcessBuilderMainView, isNavlink: true, disabled: true},
 
 
   // login based routes
-  loginView: {name: "Login", path: "login", class: loginView, isNavLink: false},
-  loginCallback: {name: "Login Callback", path: "loginCallback", class: LoginCallback, isNavLink: false},
+  loginView: {name: "Login", path: "login", element: loginView, isNavlink: false, disabled: false},
+  loginCallback: {name: "Login Callback", path: "loginCallback", element: LoginCallback, isNavlink: false, disabled: false},
 }
 
 
