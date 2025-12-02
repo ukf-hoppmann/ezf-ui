@@ -85,6 +85,7 @@ export default function NavigationBar() {
                     if (element.isNavlink) {
                         return (
                             <Tab
+                                disabled = {element.disabled}
                                 label={element.name}
                                 key={element.path}
                                 value={"/" + element.path}
