@@ -91,7 +91,7 @@ interface IRouteInformation{
 
 export function getRouteList() {
   let routeList: IRouteInformation[] = []
-  Object.entries(routeInformations).map(([key, value])=> {
+  Object.entries(routeInformations).map(([_, value])=> {
     routeList.push(
       {name: value.name, path: value.path, element: value.element, isNavlink: value.isNavlink, disabled: value.disabled}
     )
