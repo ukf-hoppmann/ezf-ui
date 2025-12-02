@@ -12,15 +12,11 @@ export default function ProcessManagerHeader() {
                 <CurrentPatient />
             </Grid>
 
-
             <Grid size='grow' />
-
 
             <Grid size={2} >
                     <SearchPatientField />
             </Grid>
-
-
             
         </Grid>
     )
