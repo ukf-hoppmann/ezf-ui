@@ -23,7 +23,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { DriveFileMove, RemoveCircle } from "@mui/icons-material";
-import { Chip, Grid2, IconButton, MenuItem, TextField, Tooltip } from "@mui/material";
+import { Chip, Grid, IconButton, MenuItem, TextField, Tooltip } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
@@ -58,11 +58,11 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
     
     
     return (
-        <Grid2 container spacing={2} aria-label="Form Fields">
+        <Grid container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => 
                 (curField.active === true || curField.active === null) ? 
                     
-                    <Grid2 size={12} key={curField.field_id}>
+                    <Grid size={12} key={curField.field_id}>
                         <PreviewFields
                             processTemplate={props.processTemplate}
                             curField={curField}
@@ -73,10 +73,10 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
 
                             {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         />
-                    </Grid2>
+                    </Grid>
                     : null
             )}
-        </Grid2>
+        </Grid>
     )
 }
 
@@ -194,28 +194,28 @@ function PreviewFields(props: PreviewFieldProps) {
 
     return (
         <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
-            <Grid2 container spacing={0.1} alignItems={'center'}>
+            <Grid container spacing={0.1} alignItems={'center'}>
 
-                <Grid2 >
+                <Grid >
                     <Tooltip title="Klick and drag to reorder this field" arrow>
                         <div {...listeners}>
                             <GetFieldIcon fieldType={curField.field_type} />
                         </div>
                     </Tooltip>
-                </Grid2>
+                </Grid>
 
 
 
-                <Grid2 >
+                <Grid >
                     <Tooltip title="Remove field from form" arrow>
                         <IconButton
                             children={<RemoveCircle fontSize="large" />}
                             onClick={() => removeField(curField)}
                         />
                     </Tooltip>
-                </Grid2>
+                </Grid>
 
-                <Grid2 >
+                <Grid >
                     <Tooltip title="Choose if field is mandatory" arrow>
                         <Chip
                             color="primary"
@@ -227,10 +227,10 @@ function PreviewFields(props: PreviewFieldProps) {
                             }}
                         />
                     </Tooltip>
-                </Grid2>
+                </Grid>
                         
 
-                <Grid2 >
+                <Grid >
                     <Tooltip title="Move field to another form" arrow>
                         <IconButton
                             children={
@@ -238,10 +238,10 @@ function PreviewFields(props: PreviewFieldProps) {
                             onClick={onMoveToOtherFormButtonClick}
                         />
                     </Tooltip>
-                </Grid2>
+                </Grid>
 
  
-                <Grid2 >
+                <Grid >
                     <Tooltip title="Edit field name" arrow>
                         <TextField 
                             label="Edit name"
@@ -254,21 +254,21 @@ function PreviewFields(props: PreviewFieldProps) {
                             fullWidth
                         />
                     </Tooltip>
-                </Grid2>
+                </Grid>
                 
                 {curField.field_type === 'enum' ? 
-                <Grid2>
+                <Grid>
                     <Tooltip title="Add options for selection fields" arrow>
                         <IconButton
                             children={<GetFieldIcon fieldType="enum" size="large"/>}
                             onClick={() => addOptionsToEnumField()}
                         />
                     </Tooltip>
-                </Grid2>
+                </Grid>
                 : null}
 
                 
-            </Grid2>
+            </Grid>
         </div>
     )
 }

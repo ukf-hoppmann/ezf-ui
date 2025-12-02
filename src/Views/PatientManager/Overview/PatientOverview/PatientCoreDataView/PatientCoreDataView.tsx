@@ -1,4 +1,4 @@
-import { Box, Button, Grid2, Stack } from "@mui/material"
+import { Box, Button, Grid, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
 import logger from "../../../../../General/Logging/logger"
@@ -95,20 +95,20 @@ function EntryFields(props: IEntryFields) {
     
     
     return (
-        <Grid2 container>
+        <Grid container>
 
             {props.fieldList.map((element) => {
                 
                 return (
-                    <Grid2 size= {12} sx={{p:1}} key={element.field_id}>
+                    <Grid size= {12} sx={{p:1}} key={element.field_id}>
                         <FlexibleTypeField
                             field={element}
                             persistField={persistField}
                         />
-                    </Grid2>
+                    </Grid>
                 )
             })}
-        </Grid2>
+        </Grid>
     )
 }
 

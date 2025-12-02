@@ -1,5 +1,5 @@
 import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
-import { Grid2, Paper } from "@mui/material";
+import { Grid, Paper } from "@mui/material";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../General/Logging/logger";
@@ -165,9 +165,9 @@ export default function ProcessBuilderMainView() {
             onDragEnd={onDragEnd}
         >
             
-            <Grid2 container spacing={2} sx={{ my: 5 }}>
+            <Grid container spacing={2} sx={{ my: 5 }}>
 
-                <Grid2 size={2} >
+                <Grid size={2} >
                     <Paper sx={{p: 2, height: "100%"}} >
                         <SelectionPanel
                             setProcessTemplate={setProcessTemplate}
@@ -178,9 +178,9 @@ export default function ProcessBuilderMainView() {
                             setIsPreview={setIsPreview}
                         />
                     </Paper>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={8}>
+                <Grid size={8}>
                     <Paper sx={{p: 2, height: "100%"}}>
                         {
                             isPreview ?
@@ -201,15 +201,15 @@ export default function ProcessBuilderMainView() {
 
                         }
                     </Paper>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size={2}>
+                <Grid size={2}>
                     <Paper sx={{p: 2, height: "100%"}}>
                         <RemovedElementsView curForm={curForm} curProcess={processTemplate}/>
                     </Paper>
-                </Grid2>
+                </Grid>
 
-            </Grid2>
+            </Grid>
         </DndContext>
     );
 }

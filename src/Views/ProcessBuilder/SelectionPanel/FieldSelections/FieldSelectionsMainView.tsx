@@ -1,5 +1,5 @@
 import { LabelImportant } from "@mui/icons-material"
-import { FormControlLabel, Grid2 } from "@mui/material"
+import { FormControlLabel, Grid } from "@mui/material"
 import BuilderBooleanField from "./BuilderBooleanField"
 import BuilderDateField from "./BuilderDateField"
 import BuidlerDateTimeField from "./BuilderDateTimeField"
@@ -14,44 +14,44 @@ export default function FieldChooser() {
 
     return (
         <>
-            <Grid2 size={11}
+            <Grid size={11}
                 children={<FormControlLabel 
                     label={'Fields'}
                     control={<LabelImportant />}
                 />}
             />
 
-            <Grid2 
+            <Grid 
                 size={8} 
                 children={<BuilderStringField />}
             />
 
-            <Grid2 
+            <Grid 
                 size={8} 
                 children={<BuilderBooleanField />}
             />
             
-            <Grid2 
+            <Grid 
                 size={8} 
                 children={<BuilderIntegerField />}
             />
 
-            <Grid2 
+            <Grid 
                 size={8} 
                 children={<BuilderFloatField />}
             />
 
-            <Grid2 
+            <Grid 
                 size={8} 
                 children={<BuidlerDateTimeField />}
             />
 
-            <Grid2 
+            <Grid 
                 size={8} 
                 children={<BuilderDateField />}
             />
 
-            <Grid2 
+            <Grid 
                 size={8} 
                 children={<BuilderEnumField />}
             />
