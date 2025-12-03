@@ -1,5 +1,5 @@
 import { Button } from "@mui/material";
-import logger from "../../General/Logging/logger";
+import logger, { objectLogger, objectLoggerScreen } from "../../General/Logging/logger";
 import { IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { usePostProcessTemplateMutation } from "../../Redux/PatientManager/PatientManagerApi";
 
@@ -13,12 +13,13 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
     const [postProcessTemplate] = usePostProcessTemplateMutation()
 
     const handleSave = () => {
-        // objectLogger({
-        //     logObject: templateData,
-        //     element: "SaveTemplateButton",
-        //     action: "Saving Process Template",
-        //     // post: false
-        // })
+        console.clear()
+        objectLogger({
+            logObject: templateData,
+            element: "SaveTemplateButton",
+            action: "Saving Process Template",
+            post: false
+        })
 
         logger({
             element: "SaveTemplateButton",
@@ -26,7 +27,12 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
             message: `Saving Process Template: ${templateData.process_name}`
         })
 
-        postProcessTemplate({processTemplate: [templateData]})
+        postProcessTemplate({processTemplate: [templateData]}).then((response) => {
+            objectLoggerScreen({
+                logObject: response,
+                message: "Comeing from save template button"
+            })
+        })
     }
 
     return (

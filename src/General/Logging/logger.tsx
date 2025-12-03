@@ -59,6 +59,28 @@ export interface IObjectLogger {
 
 
 
+export function objectLoggerScreen({
+  logLevel = "debug",
+  element,
+  logObject,
+  action,
+  message,
+}: IObjectLogger) {
+  objectLogger({
+    logObject: logObject,
+    logLevel: logLevel,
+    element: element,
+    action: action,
+    message: message,
+    screen: true,
+    post: false
+  })
+
+}
+
+
+
+
 export function objectLogger({
   logLevel = "debug",
   element,
