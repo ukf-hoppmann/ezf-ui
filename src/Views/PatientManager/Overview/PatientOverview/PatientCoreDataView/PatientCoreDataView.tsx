@@ -1,7 +1,7 @@
 import { Box, Button, Grid, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-import logger from "../../../../../General/Logging/logger"
+import logger, { objectLoggerScreen } from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -164,23 +164,28 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
             .then((response) => {
-                if (response) {
+
+                objectLoggerScreen({
+                    logObject: response
+                })
+
+                if (response.error) {
 
                     logger({
                         logLevel: 'info',
                         element: "patient_core_data_view",
                         action: "Persist patient: " + patientCore.id,
-                        message: response.userMessage,
+                        message: response.error.userMessage,
                         screen: false
                     })
-                        response.userMessage
+                        response.error.userMessage
 
-                    let alertObject: IAlertInfo = structuredClone(response)
+                    let alertObject: IAlertInfo = structuredClone(response.error)
                     alertObject.alertType = 'error'
                     dispatch(setAlertMessage({ alertObject: alertObject }))
 
-                } else {
-                    dispatch(setCurPatient(patientCore))
+                } else if (response.patient) {
+                    dispatch(setCurPatient(response.patient))
                     props.setView(null)
                 }
             })

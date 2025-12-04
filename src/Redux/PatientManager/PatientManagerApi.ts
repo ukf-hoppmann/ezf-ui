@@ -4,7 +4,7 @@ import { IPatientCore } from "../Entities/CorePatientEntities";
 import { IError } from "../Entities/ModalEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 import { IPatientByProcess } from "../Entities/SpecialEntities/ProcessOverview";
-import { IApiFormResponse } from "../Entities/SpecialEntities/ResponseEntitties";
+import { IApiFormResponse, IApiPatientResponse } from "../Entities/SpecialEntities/ResponseEntitties";
 
 
 
@@ -176,7 +176,7 @@ export const patientManagerApi = baseMolgenApi
         
         /////////////////////////
         //// Persist patient data
-        postPatientData: builder.mutation<IError, {patientData: IPatientCore, isNew: boolean}>({
+        postPatientData: builder.mutation<IApiPatientResponse, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
                 method: 'POST',
