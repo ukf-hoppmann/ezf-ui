@@ -78,7 +78,7 @@ export function objectLoggerScreen({
 
 }
 
-
+ 
 
 
 export function objectLogger({
@@ -105,6 +105,11 @@ export function objectLogger({
     message = "object: " + encodeURIComponent(JSON.stringify(logObject))
   }
 
+  // if (screen) {
+  //   console.log(message);
+    
+  // }
+  
 
   logger({
     logLevel,

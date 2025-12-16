@@ -17,6 +17,7 @@ export interface IApiPatientResponse extends IApiBaseResponse {
     patient: IPatientCore
 }
 
+
 export interface IApiResponse {
     error: IError
     response: any

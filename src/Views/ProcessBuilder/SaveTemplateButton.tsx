@@ -17,15 +17,16 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
         objectLogger({
             logObject: templateData,
             element: "SaveTemplateButton",
-            action: "Saving Process Template",
-            post: false
+            action: "Some Tecxt",
+            post: true,
+            screen: true
         })
 
-        logger({
-            element: "SaveTemplateButton",
-            action: "Saving Process Template",
-            message: `Saving Process Template: ${templateData.process_name}`
-        })
+        // logger({
+        //     element: "SaveTemplateButton",
+        //     action: "Saving Process Template",
+        //     message: `Saving Process Template: ${templateData.process_name}`
+        // })
 
         postProcessTemplate({processTemplate: [templateData]}).then((response) => {
             objectLoggerScreen({
