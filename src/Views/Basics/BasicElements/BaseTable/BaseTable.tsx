@@ -11,6 +11,7 @@ import { useCallback, useRef } from 'react';
 import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
+import { objectLogger } from '../../../../General/Logging/logger';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
@@ -108,11 +109,10 @@ export default function BaseTable({
                 .unwrap()
                 .then((response) => {
   
-                  // objectLogger({
-                  //   logObject: response,
-                  //   message: "Fetch row response",
-                  //   post: false
-                  // })
+                  objectLogger({
+                    logObject: response,
+                    message: "Fetch row response",
+                  })
   
                   if (totalNumberOfPatients || totalNumberOfPatients === 0) {
                     let lastRow = totalNumberOfPatients;
@@ -139,8 +139,9 @@ export default function BaseTable({
     <Box
       ref={gridContainerRef}
       aria-label='Base_table'
-      sx={{ height: '87vh' }}
+      // sx={{ display:'flex', flexDirection: 'column' }}
       data-ag-theme-mode={mode}
+      height={'80vh'}
     >
       <AgGridReact
         gridOptions={{
