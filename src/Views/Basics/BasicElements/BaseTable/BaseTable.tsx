@@ -109,11 +109,11 @@ export default function BaseTable({
                 .unwrap()
                 .then((response) => {
   
-                  objectLogger({
-                    logObject: response,
-                    message: "Fetch row response",
-                    post: false
-                  })
+                  // objectLogger({
+                  //   logObject: response,
+                  //   message: "Fetch row response",
+                  //   post: false
+                  // })
   
                   if (totalNumberOfPatients || totalNumberOfPatients === 0) {
                     let lastRow = totalNumberOfPatients;
