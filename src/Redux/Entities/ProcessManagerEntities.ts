@@ -98,7 +98,7 @@ export function createNewField(type: IFieldTypes): IFormField {
 
 
 export interface IEnumOption {
-    option_id: string
+    id: string
     option: string
     position: number
     active: boolean

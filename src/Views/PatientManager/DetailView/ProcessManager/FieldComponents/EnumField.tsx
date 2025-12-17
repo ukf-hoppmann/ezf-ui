@@ -26,10 +26,10 @@ export default function EnumField(props: IFieldProps) {
   console.log("FIeld", field);
   
 
-  // const getOptionValueById = (optionId: IFieldValueTypes) => {
-  //   const out = field.enum_options?.filter((o) => o.id == optionId )
-  //   return out ? out[0] : ""
-  // }
+  const getOptionValueById = (optionId: IFieldValueTypes) => {
+    const out = field.enum_options?.filter((o) => o.id == optionId )
+    return out ? out[0] : ""
+  }
 
   return (
     <TextField
@@ -37,7 +37,7 @@ export default function EnumField(props: IFieldProps) {
       fullWidth
       label={field.field_label}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
-      value={String(field.field_value)}
+      value={String(getOptionValueById(field.field_value))}
       required={field.field_mandatory}
       error={!validField}
       onChange={(e) => {
