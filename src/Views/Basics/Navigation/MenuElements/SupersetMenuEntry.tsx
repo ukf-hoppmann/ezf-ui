@@ -10,7 +10,7 @@ export default function() {
 
     return (
         <MenuItem
-            children= {"Superset"}
+            children= {"Open Superset"}
             onClick={() => window.open(supersetUrl)}
         />
     )
