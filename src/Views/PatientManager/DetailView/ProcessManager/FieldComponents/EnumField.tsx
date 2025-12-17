@@ -23,10 +23,13 @@ export default function EnumField(props: IFieldProps) {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
 
-  const getOptionValueById = (optionId: IFieldValueTypes) => {
-    const out = field.enum_options?.filter((o) => o.option_id == optionId )
-    return out ? out[0] : ""
-  }
+  console.log("FIeld", field);
+  
+
+  // const getOptionValueById = (optionId: IFieldValueTypes) => {
+  //   const out = field.enum_options?.filter((o) => o.id == optionId )
+  //   return out ? out[0] : ""
+  // }
 
   return (
     <TextField
@@ -34,7 +37,7 @@ export default function EnumField(props: IFieldProps) {
       fullWidth
       label={field.field_label}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
-      value={String(getOptionValueById(field.field_value))}
+      value={String(field.field_value)}
       required={field.field_mandatory}
       error={!validField}
       onChange={(e) => {
@@ -70,7 +73,7 @@ function prepareMenuItems(
 
   sortedOptions.forEach((option: IEnumOption) => {
     menuItemList.push(
-      <MenuItem key={option.option_id} value={option.option_id} >
+      <MenuItem key={option.id} value={option.option} >
         {option.option}
       </MenuItem>
     )
