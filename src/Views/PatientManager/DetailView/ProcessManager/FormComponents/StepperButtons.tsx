@@ -6,7 +6,7 @@ import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { usePostProcessFormValuesMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
-import { setCurForm, setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
+import { setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 
 /**
@@ -74,28 +74,17 @@ export default function StepperButtons(props: StepperButtonsProps) {
                 form: curFormCopy
             }
 
-            objectLoggerScreen({logObject: postArgs})
-
             postFormValues(postArgs).unwrap()
             .then((response) => {
-
-                
-                if (response.form) {
-                    objectLoggerScreen({
-                        message: "Save Button",
-                        logObject: response.form
-                    })
-                    dispatch(setCurForm(response.form))
-                } else if (response.error) {
-
+                if (response) {
                     logger({
                         logLevel: 'info',
                         element: "stepper_buttons",
                         action: "Persisting Form: " + postArgs.processValueId,
-                        message: response.error.userMessage
+                        message: response.userMessage
                     })
-
-                    let alertObject: IAlertInfo = structuredClone(response.error)
+   
+                    let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
                 }

@@ -4,7 +4,6 @@ import { IPatientCore } from "../Entities/CorePatientEntities";
 import { IError } from "../Entities/ModalEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 import { IPatientByProcess } from "../Entities/SpecialEntities/ProcessOverview";
-import { IApiFormResponse, IApiPatientResponse } from "../Entities/SpecialEntities/ResponseEntitties";
 
 
 
@@ -150,7 +149,7 @@ export const patientManagerApi = baseMolgenApi
 
 
         //// Persist form values
-        postProcessFormValues: builder.mutation<IApiFormResponse, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
+        postProcessFormValues: builder.mutation<IError, {processValueId: string | null, patientId: string, processId: string, form: IForm, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistProcessForm + "/",
                 method: 'POST',
@@ -176,7 +175,7 @@ export const patientManagerApi = baseMolgenApi
         
         /////////////////////////
         //// Persist patient data
-        postPatientData: builder.mutation<IApiPatientResponse, {patientData: IPatientCore, isNew: boolean}>({
+        postPatientData: builder.mutation<IError, {patientData: IPatientCore, isNew: boolean}>({
             query: (args) => ({
                 url: ApiUrls.persistPatient,
                 method: 'POST',
@@ -185,6 +184,7 @@ export const patientManagerApi = baseMolgenApi
                     patient_core: args.patientData
                 },
             }),
+            // invalidatesTags: ["PatientList"]
             invalidatesTags(_, __, args) {
                 
                 if (args.isNew) {

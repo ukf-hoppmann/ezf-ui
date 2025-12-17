@@ -169,23 +169,23 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                     logObject: response
                 })
 
-                if (response.error) {
+                if (response) {
 
                     logger({
                         logLevel: 'info',
                         element: "patient_core_data_view",
                         action: "Persist patient: " + patientCore.id,
-                        message: response.error.userMessage,
+                        message: response.userMessage,
                         screen: false
                     })
-                        response.error.userMessage
+                        // response.userMessage
 
-                    let alertObject: IAlertInfo = structuredClone(response.error)
+                    let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = 'error'
                     dispatch(setAlertMessage({ alertObject: alertObject }))
 
-                } else if (response.patient) {
-                    dispatch(setCurPatient(response.patient))
+                } else {
+                    dispatch(setCurPatient(patientCore))
                     props.setView(null)
                 }
             })

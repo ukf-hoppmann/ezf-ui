@@ -23,8 +23,6 @@ export default function EnumField(props: IFieldProps) {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
 
-  console.log("FIeld", field);
-  
 
   const getOptionValueById = (optionId: IFieldValueTypes) => {
     const out = field.enum_options?.filter((o) => o.id == optionId )
