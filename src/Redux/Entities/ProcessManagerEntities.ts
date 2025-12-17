@@ -69,6 +69,7 @@ export interface IFormField {
     // additional optional values
     field_mandatory?: boolean;
     enum_values?: string[];
+    enum_option?: IEnumOption[];
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
     restriction_dateField_min_date?: String
@@ -91,4 +92,12 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_mandatory: false,
         active: null
     };
+}
+
+
+
+export interface IEnumOption {
+    option: string
+    position: number
+    active: boolean
 }

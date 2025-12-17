@@ -74,6 +74,8 @@ export default function StepperButtons(props: StepperButtonsProps) {
                 form: curFormCopy
             }
 
+            objectLoggerScreen({logObject: postArgs})
+
             postFormValues(postArgs).unwrap()
             .then((response) => {
 

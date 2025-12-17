@@ -18,9 +18,13 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
         objectLogger({
             logObject: templateData,
             element: "SaveTemplateButton",
+            screen: false
         })
 
-        postProcessTemplate({processTemplate: [templateData]})
+        postProcessTemplate({processTemplate: [templateData]}).then((response) => {
+            console.log(response);
+            
+        })
     }
 
     return (
@@ -39,7 +43,7 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
 
 function setFormAndFieldNames(processTemplate: IProcess): IProcess {
 
-    const delim = "||"
+    const delim = "|$|"
     processTemplate.forms.forEach((form: IForm) => {
         form.form_name = processTemplate.process_name + delim + form.form_label;
         form.form_fields?.forEach((field: IFormField) => {

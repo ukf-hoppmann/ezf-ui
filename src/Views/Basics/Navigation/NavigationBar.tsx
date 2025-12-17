@@ -32,7 +32,7 @@ import { Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/ma
 import React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
-import NavigationMenu from "./NavigationMenu";
+import NavigationMenu from "./Menu/NavigationMenu";
 import { getRouteList } from "./Routes";
 
 
