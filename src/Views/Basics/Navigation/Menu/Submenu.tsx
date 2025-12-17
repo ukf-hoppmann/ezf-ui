@@ -36,13 +36,9 @@ export default function({
 			{/* MenuItem adding a submenu to the upper menu */}
 			<MenuItem
 				onMouseEnter={openSub}
-				// onMouseLeave={closeSub}
-				onClick={(e) => {
-					openSub(e)				
-				}}
+				onClick={openSub}
 				selected={subOpen}
 			>
-				{/* {label} */}
 				<ListItemText primary={label} />
 				<ChevronRight />
 					
@@ -59,7 +55,7 @@ export default function({
 				disableAutoFocusItem
 				anchorOrigin={{ vertical: "top", horizontal: "right" }}
 				transformOrigin={{ vertical: "top", horizontal: "left" }}
-				slotProps={{ list: { onMouseLeave: closeSub } }}
+				slotProps={{ paper: { onMouseLeave: closeSub } }}
 			>
 				{children}
 			</Menu>
