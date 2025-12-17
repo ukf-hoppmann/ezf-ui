@@ -1,6 +1,6 @@
 import { Box, Button } from "@mui/material"
 import React from "react"
-import logger, { objectLoggerScreen } from "../../../../../General/Logging/logger"
+import logger from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
