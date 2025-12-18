@@ -2,7 +2,6 @@ import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
 import { IFieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { ColDef } from "./BaseTable"
-import { objectLogger } from "../../../../General/Logging/logger"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -49,7 +48,7 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     }
 
     // console.clear()
-    console.log("filterModel", filterModel);
+    // console.log("filterModel", filterModel);
 
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
     // console.log("filteringObject", filtering)
@@ -59,11 +58,11 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
 
-    objectLogger({
-        logObject: tableFilterQuery,
-        message: "Table filter object",
-        post: false
-    })
+    // objectLogger({
+    //     logObject: tableFilterQuery,
+    //     message: "Table filter object",
+    //     post: false,
+    // })
 
     return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 
@@ -98,12 +97,12 @@ export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilt
 
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
     // console.log(tableFilterQueryObject);
-    console.log("tableFilterQueryJson", tableFilterQueryString);
+    // console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    console.log("tableURIString", tableURIString);
+    // console.log("tableURIString", tableURIString);
 
     return tableURIString
 

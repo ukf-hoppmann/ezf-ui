@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { IEnumOption, IFieldValueTypes, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
-import { UpdateFieldValueProps, validateField } from './FlexibleTypeFields';
+import { JSX } from '@emotion/react/jsx-runtime';
 import { MenuItem, TextField } from '@mui/material';
+import { useEffect, useState } from 'react';
+import { IEnumOption, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import {
   slotPropsBuilder,
   slotPropsChoices,
 } from '../../../../../Redux/Styling/SlotProps';
-import { JSX } from '@emotion/react/jsx-runtime';
+import { UpdateFieldValueProps, validateField } from './FlexibleTypeFields';
 
 interface IFieldProps {
   field: IFormField;
@@ -24,18 +24,13 @@ export default function EnumField(props: IFieldProps) {
   }, [field.field_value]);
 
 
-  const getOptionValueById = (optionId: IFieldValueTypes) => {
-    const out = field.enum_options?.filter((o) => o.id == optionId )
-    return out ? out[0] : ""
-  }
-
   return (
     <TextField
       select
       fullWidth
       label={field.field_label}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
-      value={String(getOptionValueById(field.field_value))}
+      value={field.field_value}
       required={field.field_mandatory}
       error={!validField}
       onChange={(e) => {
@@ -71,7 +66,7 @@ function prepareMenuItems(
 
   sortedOptions.forEach((option: IEnumOption) => {
     menuItemList.push(
-      <MenuItem key={option.id} value={option.option} >
+      <MenuItem key={option.id} value={option.id} >
         {option.option}
       </MenuItem>
     )
