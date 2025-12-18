@@ -15,6 +15,12 @@ import { objectLogger } from '../../../../General/Logging/logger';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
+
+export interface ICustomColAnnotations {
+  // the type of data used in the backend.
+  backendFieldType: IFieldTypes
+}
+
 export interface ColDef {
   // mandatory parameters
   headerName: string;
@@ -27,10 +33,10 @@ export interface ColDef {
   // the field where to extract the data from, it not explicitly specified in the valueGetter
   field?: string;
 
-  // the type of data used in the backend.
-  backendFieldType: IFieldTypes
+  // // the type of data used in the backend.
+  // backendFieldType: IFieldTypes
 
-  // context?: ColumnContext;
+  context: ICustomColAnnotations;
 
   ////////////
   //// options how to handle data and how to render a cell

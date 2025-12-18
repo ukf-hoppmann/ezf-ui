@@ -151,7 +151,7 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
                 type: "name",
                 table: "patients",
                 pivot: tableName == "table=patients" ? columnName : columnName.split(".")[1],
-                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.backendFieldType)
+                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.context.backendFieldType)
             }
         }
         // Process column in process overview
@@ -160,9 +160,9 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
             // console.log("Columnname");
             column = {
                 type: "id",
-                table: curCol?.backendFieldType,
+                table: curCol?.context.backendFieldType,
                 pivot: columnName,
-                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.backendFieldType)
+                expression: filterObjectToSearchParameter(columnFilters[columnName], curCol.context.backendFieldType)
             }
         }
         if (column != undefined){
