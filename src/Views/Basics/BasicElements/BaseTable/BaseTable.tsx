@@ -118,6 +118,7 @@ export default function BaseTable({
                   objectLogger({
                     logObject: response,
                     message: "Fetch row response",
+                    screen: true
                   })
   
                   if (totalNumberOfPatients || totalNumberOfPatients === 0) {
