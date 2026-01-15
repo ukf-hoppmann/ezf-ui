@@ -25,7 +25,7 @@ export const loggerApi = baseMolgenApi
                 url: ApiUrls.persistUiLog,
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: "\"" + args.log + "\"",
+                body: args.log,
                 // body: JSON.stringify("\"" + args.logMessage + "\"")
                 
             }),
