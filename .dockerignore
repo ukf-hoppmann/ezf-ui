@@ -5,4 +5,4 @@ documentation/
 node_modules/
 01-deploy.sh
 .gitignore
-
+Docker/ghcr_login.sh

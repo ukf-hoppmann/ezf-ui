@@ -28,3 +28,6 @@ config.json
 # build artifacts
 stats.html
 dist/
+
+# sensitive files
+Docker/ghcr.login
