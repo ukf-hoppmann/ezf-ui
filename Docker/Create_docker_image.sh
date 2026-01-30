@@ -57,7 +57,7 @@ done
 
 
 
-IMAGE_NAME="ezf-frontend"
+IMAGE_NAME="ezf-frontend_${BUILD_ENV}"
 
 
 
@@ -72,7 +72,17 @@ run_and_check() {
 
 
 build_image() {
-    run_and_check docker build . -f Docker/Dockerfile -t ${IMAGE_NAME}:local
+
+    echo "Building Docker image for environment: $BUILD_ENV"
+    # If build_env is 'test', set it to 'prod' set apropriate Dockerfile without changing image tag
+    if [ "$BUILD_ENV" = "test" ] || [ "$BUILD_ENV" = "prod" ]; then
+        DOCKERFILE="Dockerfile_prod"
+        echo "Note: Using production Dockerfile for '$BUILD_ENV' environment."
+    else
+        DOCKERFILE="Dockerfile_dev"
+    fi
+
+    run_and_check docker build . -f Docker/$DOCKERFILE -t ${IMAGE_NAME}:local
     return 0
 }
 
@@ -182,7 +192,6 @@ fi
 VERSION=$(get_cur_version)
 
 echo "🏷️  Current version from package.json: $VERSION"
-echo "🏷️  Current version from Cargo.toml: $VERSION"
 retag_image "$VERSION"
 login_to_ghcr
 push_to_ghcr "$VERSION"
