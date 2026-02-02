@@ -1,5 +1,5 @@
 import { LabelImportant } from "@mui/icons-material";
-import { FormControlLabel, Grid2 } from "@mui/material";
+import { FormControlLabel, Grid } from "@mui/material";
 import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { AddForm } from "./AddFormButton";
 import { RemoveForm } from "./RemoveFormButton";
@@ -19,21 +19,21 @@ export default function FormSelections (props: IFormSelectionProps) {
 
     return (
         <>
-            <Grid2 size={12}>
+            <Grid size={12}>
                     <FormControlLabel 
                         label={'Forms'}
                         control={<LabelImportant />}
                     />
 
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={6}>
+            <Grid size={6}>
                 <AddForm setProcessTemplate={setProcessTemplate} updateForm={updateForm} curProcess={curProcess} />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={6}>
+            <Grid size={6}>
                 <RemoveForm curProcess={curProcess} curForm={curForm} updateForm={updateForm} />
-            </Grid2>
+            </Grid>
         </>
 
     )

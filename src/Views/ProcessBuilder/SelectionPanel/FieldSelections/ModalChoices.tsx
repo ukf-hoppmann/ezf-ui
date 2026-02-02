@@ -1,4 +1,4 @@
-import { FormControlLabel, Grid2, Switch, TextField } from "@mui/material";
+import { FormControlLabel, Grid, Switch, TextField } from "@mui/material";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 
 
@@ -6,16 +6,16 @@ export function NewFieldBaseChoices(fieldData: IFormField ) {
 
     return (
         <>
-            <Grid2 size={12}>
+            <Grid size={12}>
                 <TextField
                     fullWidth
                     label="Lable name"
                     defaultValue={fieldData.field_label}
                     onChange={(event) => fieldData.field_label = event.currentTarget.value}
                 />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={12}>
+            <Grid size={12}>
                 {/*Check if mandatory */}
                 <FormControlLabel
                     sx={{margin: 0}}
@@ -27,7 +27,7 @@ export function NewFieldBaseChoices(fieldData: IFormField ) {
                         }}
                     />}
                 />
-            </Grid2>
+            </Grid>
         </>
     )
 
@@ -50,14 +50,14 @@ export function NewEnumFieldChoice(fieldData: IFormField) {
         <>
             {NewFieldBaseChoices(fieldData)}
 
-            <Grid2 size={12}>
+            <Grid size={12}>
                 <TextField 
                     multiline
                     label='Add enum choices. One choice per line.'
                     defaultValue={fieldData.enum_values?.join("\n")}
                     onChange={e => setEnumValues(e.currentTarget.value)}
                 />
-            </Grid2>
+            </Grid>
 
         </>
     )

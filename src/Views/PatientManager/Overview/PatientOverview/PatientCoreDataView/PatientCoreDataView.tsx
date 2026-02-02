@@ -1,7 +1,7 @@
-import { Box, Button, Grid2, Stack } from "@mui/material"
+import { Box, Button, Grid, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-import logger from "../../../../../General/Logging/logger"
+import logger, { objectLoggerScreen } from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -95,20 +95,20 @@ function EntryFields(props: IEntryFields) {
     
     
     return (
-        <Grid2 container>
+        <Grid container>
 
             {props.fieldList.map((element) => {
                 
                 return (
-                    <Grid2 size= {12} sx={{p:1}} key={element.field_id}>
+                    <Grid size= {12} sx={{p:1}} key={element.field_id}>
                         <FlexibleTypeField
                             field={element}
                             persistField={persistField}
                         />
-                    </Grid2>
+                    </Grid>
                 )
             })}
-        </Grid2>
+        </Grid>
     )
 }
 
@@ -164,6 +164,11 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
             .then((response) => {
+
+                objectLoggerScreen({
+                    logObject: response
+                })
+
                 if (response) {
 
                     logger({
@@ -173,7 +178,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         message: response.userMessage,
                         screen: false
                     })
-                        response.userMessage
+                        // response.userMessage
 
                     let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = 'error'

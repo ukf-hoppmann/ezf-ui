@@ -13,7 +13,7 @@
  * - Fetches patient data using a lazy Redux query and updates the current patient in the Redux store.
  * - Renders the process list and form stepper in a responsive grid layout.
  */
-import { Divider, Grid2 } from "@mui/material";
+import { Divider, Grid } from "@mui/material";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
@@ -59,27 +59,27 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
     if (!curPat) return null
 
     return (
-            <Grid2 container spacing={2} aria-label="Process Manager Main View" >
+            <Grid container spacing={2} aria-label="Process Manager Main View" >
 
-                <Grid2 size='grow' />
+                <Grid size='grow' />
                 
-                <Grid2 size={3} aria-label="Process List" >
+                <Grid size={3} aria-label="Process List" >
                     <ProcessList />
-                </Grid2>
+                </Grid>
                 
-                <Grid2 size='grow' />
+                <Grid size='grow' />
 
-                <Grid2>
+                <Grid>
                     <Divider orientation="vertical" style={{opacity: '0.4'}}/>
-                </Grid2>
+                </Grid>
 
-                <Grid2 size='grow' />
+                <Grid size='grow' />
 
-                <Grid2 size={7} aria-label="Process Forms" >
+                <Grid size={7} aria-label="Process Forms" >
                     <FormStepper />
-                </Grid2>
+                </Grid>
 
-                <Grid2 size='grow' />
-            </Grid2>
+                <Grid size='grow' />
+            </Grid>
     )
 }

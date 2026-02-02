@@ -1,5 +1,5 @@
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
+import { ColDef, ICustomColAnnotations } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { CustomCheckBox } from "../../../Basics/BasicElements/BaseTable/CustomComponents";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
 
@@ -25,15 +25,21 @@ export default function prepareColumnDefinitions({
 		let fieldList: string[] = []
 		form.form_fields?.map((field: IFormField) => {
 		fieldList.push(field.field_id)
+		
+		const customColAnnotations: ICustomColAnnotations = {
+			backendFieldType: field.field_type
+		}
+
+
 		const colDef: ColDef = {
 			headerName: field.field_label,
-			backendFieldType: field.field_type,
 			field: form.form_name?.toLowerCase() + "." + field.field_name,
 			colId: field.field_id,
 			valueGetter: (params: {data: IFormField}) => getFieldValueById(params.data, field.field_id),
 			filterParams: { buttons: ['apply', 'reset']},
 			filter: true,
-			... getTypeSpecificParams(field)
+			... getTypeSpecificParams(field),
+			context: customColAnnotations
 		}
 		colDefs.push(colDef)
 
@@ -118,7 +124,9 @@ const getPatientColDefs = (): ColDef[] => {
 			filterParams: { buttons: ['apply', 'reset'] },
 			minWidth: 100,
 			cellDataType: "text",
-			backendFieldType: "str"
+			context: {
+				backendFieldType: "str"
+			}
 		},
 		{
 			headerName: 'First Name',
@@ -127,7 +135,9 @@ const getPatientColDefs = (): ColDef[] => {
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset' ] },
 			cellDataType: "text",
-			backendFieldType: "str"
+			context: {
+				backendFieldType: "str"
+			}
 		},
 		{
 			headerName: 'Last Name',
@@ -136,7 +146,9 @@ const getPatientColDefs = (): ColDef[] => {
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
-			backendFieldType: "str"
+			context: {
+				backendFieldType: "str"
+			}
 		},
 		{
 			headerName: 'Date of Birth',
@@ -146,7 +158,9 @@ const getPatientColDefs = (): ColDef[] => {
 			cellDataType: "date",
 			valueFormatter: stringToDateFormatter,
 			filterParams: { buttons: ['apply', 'reset'] },
-			backendFieldType: "date"
+			context: {
+				backendFieldType: "date"
+			}
 		},
 		{
 			headerName: 'Sex',
@@ -155,7 +169,9 @@ const getPatientColDefs = (): ColDef[] => {
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
-			backendFieldType: "str"
+			context: {
+				backendFieldType: "str"
+			}
 		},
     ]
 

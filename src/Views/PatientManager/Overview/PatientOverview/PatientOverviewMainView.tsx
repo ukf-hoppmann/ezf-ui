@@ -1,4 +1,4 @@
-import { Divider, Grid2, Stack } from "@mui/material";
+import { Divider, Grid, Stack } from "@mui/material";
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { getPatientById } from "../../../../General/Queries/FetchPatient";
@@ -123,16 +123,16 @@ interface ILeftSideTableProps {
 
 function LeftSideTable(props: ILeftSideTableProps) {
     return (
-        <Grid2 aria-label="Patient Overview Grid Container" container spacing={2}>
-            <Grid2 size={6}>
+        <Grid aria-label="Patient Overview Grid Container" container spacing={2}>
+            <Grid size={6}>
                 <PatientTable setRightSideView={props.setRightSideView}/>
-            </Grid2>
-            <Grid2>
+            </Grid>
+            <Grid>
                 <Divider orientation="vertical"/>
-            </Grid2>
-            <Grid2 size='grow'>
+            </Grid>
+            <Grid size='grow'>
                 {props.sideElement}
-            </Grid2>
-        </Grid2>
+            </Grid>
+        </Grid>
     )
 }

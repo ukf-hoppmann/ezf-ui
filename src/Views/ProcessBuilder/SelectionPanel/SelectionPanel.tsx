@@ -1,5 +1,5 @@
 import { LabelImportant } from "@mui/icons-material";
-import { Divider, FormControlLabel, Grid2 } from "@mui/material";
+import { Divider, FormControlLabel, Grid } from "@mui/material";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
 import FormSelections from "./FormSelections/FormSelectionsMainView";
@@ -25,7 +25,7 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
     const { setProcessTemplate, curProcess, curForm, updateForm, isPreview, setIsPreview } = props;
 
     return (
-        <Grid2
+        <Grid
             container
             spacing={1}
             justifyContent={'center'}
@@ -34,7 +34,7 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
             
 
-            <Grid2 size={12}
+            <Grid size={12}
                 children={<FormControlLabel
                     label={'Process'}
                     control={<LabelImportant />}
@@ -47,7 +47,7 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
 
 
 
-            <Grid2 size={12} children={<Divider />} />
+            <Grid size={12} children={<Divider />} />
             
             <FormSelections 
                 setProcessTemplate={setProcessTemplate}
@@ -56,23 +56,23 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
                 curProcess={curProcess}
             />
 
-            <Grid2 size={12} children={<Divider />} />
+            <Grid size={12} children={<Divider />} />
 
             <FieldChooser />
 
-            <Grid2 size={12} children={<Divider />} />
+            <Grid size={12} children={<Divider />} />
 
-            <Grid2 size={12} >
+            <Grid size={12} >
                 <PreviewTemplateButton isPreview={isPreview} setIsPreview={setIsPreview} />
-            </Grid2>
+            </Grid>
             
-            <Grid2 size={12} >
+            <Grid size={12} >
                 <SaveTemplateButton templateData={curProcess} />
-            </Grid2>
+            </Grid>
             
             
 
-        </Grid2>
+        </Grid>
     )
 
 

@@ -81,7 +81,6 @@ interface IRouteInformations {
   [key: string]: IRouteInformation;
 }
 interface IRouteInformation{
-  // key?: string
   name: string,
   path: string,
   element: () => JSX.Element,

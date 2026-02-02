@@ -1,4 +1,4 @@
-import { Box, FormControlLabel, Grid2, Stack, Switch } from "@mui/material";
+import { Box, FormControlLabel, Grid, Stack, Switch } from "@mui/material";
 import { useState } from "react";
 import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
@@ -22,9 +22,9 @@ export default function({
 
 
     return (
-        <Grid2 container spacing={1} sx={{m: 1}}>
+        <Grid container spacing={1} sx={{m: 1}}>
 
-            <Grid2
+            <Grid
                 size={2}
                 children={
                     <ProcessTemplateLoader 
@@ -35,14 +35,14 @@ export default function({
                 }
             />
 
-            <Grid2 
+            <Grid 
                 children={<FormSelectorList 
                     processTemplate={processTemplate}
                     changeHiddenFormSet={changeHiddenFormSet}
                 />}
             />
 
-        </Grid2>
+        </Grid>
         
     )
 
