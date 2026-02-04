@@ -4,9 +4,7 @@ const assert = require('assert')
 const Firefox = require('selenium-webdriver/firefox')
 const { LoginPage, BasePage } = require("./Components/Pages.ts")
 const { Builder, By, Key, until } = require('selenium-webdriver')
-
-const user = "gassensj"
-const pw = "H,iaj$UkFR78180U"
+const CONFIG = require('./config.json')
 
 describe('NavigationTest', function() {
   this.timeout(30000)
@@ -21,7 +19,7 @@ describe('NavigationTest', function() {
     driver = await new Builder().forBrowser('firefox').setFirefoxOptions(options).build()
     loginPage = new LoginPage(driver)
     vars = {}
-    loginPage.login(user, pw)
+    loginPage.login(CONFIG.username, CONFIG.password)
   })
   afterEach(async function() {
     
