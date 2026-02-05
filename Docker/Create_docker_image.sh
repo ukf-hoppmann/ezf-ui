@@ -22,7 +22,9 @@ usage() {
     echo "  -u    GitHub username for GHCR login (required)"
     echo "  -t    GitHub token for GHCR login (required)"
     echo "  -g    Use the UKF-kohnke GitHub username for GHCR login"
-    
+    echo "  -p    Do not push the image to GHCR"
+
+
     echo -e "\n"
     exit 1
 }
@@ -32,8 +34,9 @@ LATEST=true
 BUILD=true
 LOGIN_FILE="Docker/ghcr.login"
 BUILD_ENV="dev"
+PUSH=true
 
-while getopts "e:bnu:t:f" opt; do
+while getopts "be:nu:t:p" opt; do
     case $opt in
         b)  BUILD=false ;;
         e)  
@@ -50,6 +53,7 @@ while getopts "e:bnu:t:f" opt; do
         n)  LATEST=false ;;
         u)  USERNAME="$OPTARG" ;;
         t)  GITHUB_TOKEN="$OPTARG" ;;
+        p)  PUSH=false ;;
         *)  usage ;;
     esac
 done
@@ -81,6 +85,8 @@ build_image() {
     else
         DOCKERFILE="Dockerfile_dev"
     fi
+
+    echo "Using Dockerfile: $DOCKERFILE"
 
     run_and_check docker build . -f Docker/$DOCKERFILE -t ${IMAGE_NAME}:local
     return 0
@@ -193,7 +199,17 @@ VERSION=$(get_cur_version)
 
 echo "🏷️  Current version from package.json: $VERSION"
 retag_image "$VERSION"
-login_to_ghcr
-push_to_ghcr "$VERSION"
 
-echo "✅ Docker image creation and push completed successfully."
+
+if [ "$PUSH" != true ]; then
+    echo "🚫 Skipping push to GHCR as per user request."
+    echo "✅ Docker image creation completed successfully."
+    exit 0
+else
+    echo "🚀 Preparing to push Docker image to GHCR..."
+    login_to_ghcr
+    push_to_ghcr "$VERSION"
+
+fi
+
+echo "✅ Script completed successfully."

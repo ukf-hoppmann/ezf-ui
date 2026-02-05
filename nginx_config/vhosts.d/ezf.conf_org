@@ -1,6 +1,0 @@
-server {
-	listen 80;
-        listen [::]:80;
-        root /home/ezf/ezf-ui/dist;
-        index index.html;
-}
