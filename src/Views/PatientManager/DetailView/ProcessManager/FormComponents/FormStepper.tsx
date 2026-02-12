@@ -117,7 +117,7 @@ export default function FormStepper() {
 
         fetchForm(urlParams).unwrap().then((result) => {
             if (result) {
-                dispatch(setCurForm(result ?? null))
+                dispatch(setCurForm(result))
             }
         })
     }

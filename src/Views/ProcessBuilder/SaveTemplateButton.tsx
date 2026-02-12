@@ -1,6 +1,6 @@
 import { Button } from "@mui/material";
-import logger from "../../General/Logging/logger";
-import { IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { objectLogger } from "../../General/Logging/logger";
+import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { usePostProcessTemplateMutation } from "../../Redux/PatientManager/PatientManagerApi";
 
 
@@ -13,20 +13,18 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
     const [postProcessTemplate] = usePostProcessTemplateMutation()
 
     const handleSave = () => {
-        // objectLogger({
-        //     logObject: templateData,
-        //     element: "SaveTemplateButton",
-        //     action: "Saving Process Template",
-        //     // post: false
-        // })
-
-        logger({
+        templateData = setFormAndFieldNames(templateData)
+        
+        objectLogger({
+            logObject: templateData,
             element: "SaveTemplateButton",
-            action: "Saving Process Template",
-            message: `Saving Process Template: ${templateData.process_name}`
+            screen: false
         })
 
-        postProcessTemplate({processTemplate: [templateData]})
+        postProcessTemplate({processTemplate: [templateData]}).then((response) => {
+            console.log(response);
+            
+        })
     }
 
     return (
@@ -37,4 +35,21 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
             children={"Save Process"}
         />
     );
+}
+
+
+
+
+
+function setFormAndFieldNames(processTemplate: IProcess): IProcess {
+
+    const delim = "|$|"
+    processTemplate.forms.forEach((form: IForm) => {
+        form.form_name = processTemplate.process_name + delim + form.form_label;
+        form.form_fields?.forEach((field: IFormField) => {
+            field.field_name = processTemplate.process_name + delim + form.form_label + delim + field.field_label;
+        });
+    });
+
+    return processTemplate;
 }

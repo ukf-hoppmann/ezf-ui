@@ -1,4 +1,4 @@
-import { Divider, Grid2, Stack } from "@mui/material";
+import { Divider, Grid, Stack } from "@mui/material";
 import React, { useState } from "react";
 import HeaderElement from "./HeaderElement";
 import SideBar, { ElementToRender } from "./SideBar";
@@ -23,12 +23,12 @@ export default function SidebarRootLayout({sidebarElements}: SidebarRootLayoutPr
 
             <HeaderElement view={headerView}/>
             
-            <Grid2
+            <Grid
                 container
                 spacing={1}
             >
 
-                <Grid2
+                <Grid
                     size={2}
                     children={
                         <SideBar 
@@ -39,11 +39,11 @@ export default function SidebarRootLayout({sidebarElements}: SidebarRootLayoutPr
                     }
                 />
 
-                <Grid2 
+                <Grid 
                     children={<Divider orientation="vertical"/>}
                 />
 
-                <Grid2 
+                <Grid 
                     size='grow'
                     children={
                          currentBodyView
@@ -51,7 +51,7 @@ export default function SidebarRootLayout({sidebarElements}: SidebarRootLayoutPr
                 />
 
 
-            </Grid2>
+            </Grid>
             
 
         </Stack>

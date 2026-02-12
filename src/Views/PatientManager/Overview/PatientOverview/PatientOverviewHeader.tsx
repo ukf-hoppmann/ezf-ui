@@ -1,5 +1,5 @@
 import { PersonAdd } from "@mui/icons-material";
-import { Button, Grid2 } from "@mui/material";
+import { Button, Grid } from "@mui/material";
 import { ReactNode } from "react";
 import { newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
@@ -18,22 +18,22 @@ export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps
         px: 2
     }
     return (
-        <Grid2 container spacing={1} >
-            <Grid2 >
+        <Grid container spacing={1} >
+            <Grid >
                 <NewPatientButton setRightSideView={props.setRightSideView}/>
-            </Grid2>
+            </Grid>
 
-            <Grid2 size={2} >
+            <Grid size={2} >
                 <CurrentPatient />
-            </Grid2>
+            </Grid>
 
-            <Grid2 size='grow' />
+            <Grid size='grow' />
 
-            <Grid2 size={2} sx={sxParams}>
+            <Grid size={2} sx={sxParams}>
                 <SearchPatientField />
-            </Grid2>
+            </Grid>
 
-        </Grid2>
+        </Grid>
 )
 }
 

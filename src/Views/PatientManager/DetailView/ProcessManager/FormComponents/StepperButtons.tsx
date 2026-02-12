@@ -9,6 +9,16 @@ import { usePostProcessFormValuesMutation } from "../../../../../Redux/PatientMa
 import { setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 
+/**
+ * Props for the StepperButtons component.
+ * The stepper buttons include back next and save
+ *
+ * @property handleFormChange - Callback function invoked when the form changes. Receives the new form's ID as a parameter.
+ * @property curPatient - The currently selected patient, or null if no patient is selected.
+ * @property curProcess - The currently selected process, or null if no process is selected.
+ * @property curForm - The currently selected form, or null if no form is selected.
+ * @property isNewProcess - Indicates whether the current process is a new process.
+ */
 interface StepperButtonsProps{
     handleFormChange: (formId: string) => void
     curPatient: IPatientCore | null
@@ -53,6 +63,8 @@ export default function StepperButtons(props: StepperButtonsProps) {
         }
         
         // persists the current form
+        // If error print to scree via Alert modal
+        // else if form update cur form
         if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
             const postArgs = {
                 isNew: props.isNewProcess,
@@ -65,14 +77,13 @@ export default function StepperButtons(props: StepperButtonsProps) {
             postFormValues(postArgs).unwrap()
             .then((response) => {
                 if (response) {
-
                     logger({
                         logLevel: 'info',
                         element: "stepper_buttons",
                         action: "Persisting Form: " + postArgs.processValueId,
                         message: response.userMessage
                     })
-
+   
                     let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
@@ -82,8 +93,8 @@ export default function StepperButtons(props: StepperButtonsProps) {
     }
 
 
+    // load next form field
     const handleNext = () => {
-        // load next form field
         if (curProcess && curProcess.forms && curForm) {
             if (curForm.form_position + 1 < curProcess.forms.length) {
                 let nextForm = curProcess.forms.find((element) => element.form_position == curForm.form_position + 1)
@@ -95,7 +106,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
     };
 
 
-
+    // go back to the last field
     const handleBack = () => {
         if (curProcess && curProcess.forms && curForm) {
             if (curForm.form_position !== 0) {

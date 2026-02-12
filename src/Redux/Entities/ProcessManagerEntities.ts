@@ -55,6 +55,7 @@ export function createNewForm(): IForm {
 }
 
 export type IFieldTypes = 'str' | 'integer' | 'float' | 'date' | 'datetime' | 'enum' | 'bool' | 'fieldList';
+export type IFieldValueTypes = string | number | boolean | Date | IFormField[] | null
 
 export interface IFormField {
     // main definition
@@ -63,12 +64,13 @@ export interface IFormField {
     field_label: string;
     field_type: IFieldTypes;
     field_order: number
-    field_value: string | number | boolean | Date | IFormField[] | null;
+    field_value: IFieldValueTypes;
     active: boolean | null
 
     // additional optional values
     field_mandatory?: boolean;
-    enum_values?: string[];
+    enum_values?: string[]; // -> Might cause issues. Is still in due to modals, which still require these values
+    enum_options?: IEnumOption[];
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
     restriction_dateField_min_date?: String
@@ -91,4 +93,13 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_mandatory: false,
         active: null
     };
+}
+
+
+
+export interface IEnumOption {
+    id: string
+    option: string
+    position: number
+    active: boolean
 }

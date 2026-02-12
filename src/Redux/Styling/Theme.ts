@@ -9,8 +9,8 @@
  * - `getLightScheme()`: Creates and returns a light theme.
  */
 
+import { createTheme } from "@mui/material";
 import { themeMaterial } from "ag-grid-community";
-import createTheme from "@mui/material/styles/createTheme";
 
 export const enum UKFColors {
     PrimaryRed = "#be0028",
