@@ -88,7 +88,14 @@ build_image() {
 
     echo "Using Dockerfile: $DOCKERFILE"
 
-    run_and_check docker build . -f Docker/$DOCKERFILE -t ${IMAGE_NAME}:local
+    run_and_check \
+    docker \
+    buildx \
+    build \
+    --platform linux/amd64,linux/arm64 \
+    . \
+    -f Docker/$DOCKERFILE \
+    -t ${IMAGE_NAME}:local
     return 0
 }
 

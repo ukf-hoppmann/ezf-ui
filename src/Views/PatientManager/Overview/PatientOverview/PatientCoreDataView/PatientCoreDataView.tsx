@@ -4,7 +4,7 @@ import { useSelector } from "react-redux"
 import logger, { objectLoggerScreen } from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
-import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { IEnumOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { usePostPatientDataMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice"
@@ -23,11 +23,17 @@ export let fieldNames = {
     piz: 'PIZ'
 }
 
+let sexOptions: IEnumOption[] = [
+    {id: "male", active: true, option: "male", position: 0},
+    {id: "female", active: true, option: "female", position: 0},
+    {id: "unknown", active: true, option: "unknown", position: 0}
+]
+
 let initialFieldList: IFormField[] = [
     {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$') , field_mandatory: true, field_label: fieldNames.firstName, active: true, field_order: 0},
     {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$'), field_mandatory: true, field_label: fieldNames.lastName, active: true, field_order: 1},
     {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: '', field_mandatory: true, restriction_dateField_min_date: 'today', field_label: fieldNames.dob, active: true, field_order: 2},
-    {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_values: ['male', 'female', 'unknown'], field_mandatory: true, field_label: fieldNames.sex, active: true, field_order: 3},
+    {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_options: sexOptions, field_mandatory: true, field_label: fieldNames.sex, active: true, field_order: 3},
     {field_id: '5', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$'), field_label: fieldNames.piz, active: true, field_order: 4},
 ]
 

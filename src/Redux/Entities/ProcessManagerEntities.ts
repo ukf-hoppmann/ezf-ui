@@ -69,7 +69,7 @@ export interface IFormField {
 
     // additional optional values
     field_mandatory?: boolean;
-    enum_values?: string[];
+    enum_values?: string[]; // -> Might cause issues. Is still in due to modals, which still require these values
     enum_options?: IEnumOption[];
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
