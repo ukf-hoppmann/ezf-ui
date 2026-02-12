@@ -49,7 +49,6 @@ shift $((OPTIND -1))
 
 
 
-
 #### print chosen options
 echo "Chosen options:"
 echo "Origin Branch: $originBranch"
