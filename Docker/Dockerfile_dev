@@ -1,10 +1,6 @@
 FROM node:latest
 
-# FROM nginx:latest
-
 EXPOSE 5173
-
-
 
 RUN apt -y update && apt -y upgrade
 WORKDIR /frontend

@@ -1,0 +1,33 @@
+
+# Dockerfile for production build of the frontend application
+### Stage 1: Build the application
+FROM node:latest AS build
+
+RUN apt -y update && apt -y upgrade
+WORKDIR /frontend
+
+COPY . .
+
+RUN npm install
+RUN npm run build
+
+### Stage 2: Serve the application with Nginx
+FROM nginx:latest
+
+# Remove default nginx static files
+RUN rm -rf /usr/share/nginx/html/*
+RUN rm -f /etc/nginx/conf.d/default.conf
+
+# Copy build output to nginx
+COPY --from=build /frontend/dist /home/ezf-ui-frontend/dist
+# COPY --from=build /frontend/nginx.conf /etc/nginx/nginx.conf
+
+CMD ["nginx", "-g", "daemon off;"]
+
+### docker comands
+# docker build . -f Docker/Dockerfile_prod -t frontend
+# docker run -d --name ezf-frontend frontend
+# docker stop <container id> or <container name>
+# docker exec -it <container id> /bin/bash
+# docker ps -a
+# docker container rm <container id> or <container name>

@@ -97,7 +97,9 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			minWidth: 80,
 			maxWidth: 80,
 			cellDataType: 'text',
-			backendFieldType: 'str'
+      context: {
+        backendFieldType: 'str'
+      }
         },
         {
 			headerName: 'PIZ',
@@ -106,7 +108,9 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
-			backendFieldType: 'str'
+      context: {
+        backendFieldType: 'str'
+      }
         },
         {
 			headerName: 'First Name',
@@ -115,7 +119,9 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset' ] },
 			cellDataType: "text",
-			backendFieldType: 'str'
+      context: {
+        backendFieldType: 'str'
+      }
         },
         {
 			headerName: 'Last Name',
@@ -124,7 +130,9 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
-			backendFieldType: 'str'
+      context: {
+        backendFieldType: 'str'
+      }
         },
         {
 			headerName: 'Date of Birth',
@@ -134,7 +142,9 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			cellDataType: "date",
 			valueFormatter: stringToDateFormatter,
 			filterParams: { buttons: ['apply', 'reset'] },
-			backendFieldType: 'date'
+      context: {
+        backendFieldType: 'date'
+      }
         },
         {
 			headerName: 'Sex',
@@ -143,7 +153,9 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
-			backendFieldType: 'enum'
+      context: {
+        backendFieldType: 'enum'
+      }
         },
 	]
 

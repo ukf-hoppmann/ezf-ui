@@ -184,6 +184,7 @@ export const patientManagerApi = baseMolgenApi
                     patient_core: args.patientData
                 },
             }),
+            // invalidatesTags: ["PatientList"]
             invalidatesTags(_, __, args) {
                 
                 if (args.isNew) {

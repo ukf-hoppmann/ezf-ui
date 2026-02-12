@@ -233,7 +233,7 @@ function updateFieldValue(props: UpdateFieldValueProps) {
     const { field, newValue, persistField } = props;
     let newField = { ...field }
 
-    // console.log(newValue);
+    // console.log("NewValue", newValue);
     
         // check if there are input restrictions as regex
         // if so do not take value upon violation

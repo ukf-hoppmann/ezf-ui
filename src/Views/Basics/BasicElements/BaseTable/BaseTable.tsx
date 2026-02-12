@@ -8,12 +8,18 @@ import {
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
-import { objectLogger } from '../../../../General/Logging/logger';
 import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
+import { objectLogger } from '../../../../General/Logging/logger';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
+
+
+export interface ICustomColAnnotations {
+  // the type of data used in the backend.
+  backendFieldType: IFieldTypes
+}
 
 export interface ColDef {
   // mandatory parameters
@@ -27,10 +33,10 @@ export interface ColDef {
   // the field where to extract the data from, it not explicitly specified in the valueGetter
   field?: string;
 
-  // the type of data used in the backend.
-  backendFieldType: IFieldTypes
+  // // the type of data used in the backend.
+  // backendFieldType: IFieldTypes
 
-  // context?: ColumnContext;
+  context: ICustomColAnnotations;
 
   ////////////
   //// options how to handle data and how to render a cell
@@ -112,7 +118,7 @@ export default function BaseTable({
                   objectLogger({
                     logObject: response,
                     message: "Fetch row response",
-                    post: false
+                    screen: true
                   })
   
                   if (totalNumberOfPatients || totalNumberOfPatients === 0) {
@@ -140,8 +146,9 @@ export default function BaseTable({
     <Box
       ref={gridContainerRef}
       aria-label='Base_table'
-      sx={{ height: '87vh' }}
+      // sx={{ display:'flex', flexDirection: 'column' }}
       data-ag-theme-mode={mode}
+      height={'80vh'}
     >
       <AgGridReact
         gridOptions={{

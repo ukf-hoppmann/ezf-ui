@@ -1,4 +1,4 @@
-import { Grid2 } from "@mui/material"
+import { Grid } from "@mui/material"
 import CurrentPatient from "../DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField"
 import SearchPatientField from "../DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField"
 
@@ -6,22 +6,18 @@ import SearchPatientField from "../DetailViewRootLayout/DetailOverviewHeaderElem
 export default function ProcessManagerHeader() {
 
     return (
-        <Grid2 container spacing={1}>
+        <Grid container spacing={1}>
 
-            <Grid2 size={2} sx={{px: 2}}>
+            <Grid size={2} sx={{px: 2}}>
                 <CurrentPatient />
-            </Grid2>
+            </Grid>
 
+            <Grid size='grow' />
 
-            <Grid2 size='grow' />
-
-
-            <Grid2 size={2} >
+            <Grid size={2} >
                     <SearchPatientField />
-            </Grid2>
-
-
+            </Grid>
             
-        </Grid2>
+        </Grid>
     )
 }

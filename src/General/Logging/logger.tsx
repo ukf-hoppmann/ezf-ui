@@ -36,7 +36,7 @@
  * @property {boolean} [screen] - Whether to log to console.
  */
 
-import { loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
+import { IUiLog, loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
 import store from '../../Redux/ReduxStore';
 import getConfig from '../Config/config';
 
@@ -50,13 +50,35 @@ export type LogLevels = 'debug' | 'info' | 'warn' | 'error';
 export interface IObjectLogger {
   logObject: any;
   message?: string | undefined;
-  element ?: string;
+  element?: string;
   logLevel?: LogLevels;
   action?: string;
   post?: boolean;
   screen?: boolean;
 }
 
+
+
+export function objectLoggerScreen({
+  logLevel = "debug",
+  element,
+  logObject,
+  action,
+  message,
+}: IObjectLogger) {
+  objectLogger({
+    logObject: logObject,
+    logLevel: logLevel,
+    element: element,
+    action: action,
+    message: message,
+    screen: true,
+    post: false
+  })
+
+}
+
+ 
 
 
 export function objectLogger({
@@ -77,18 +99,24 @@ export function objectLogger({
   }
 
 
-  if (message) {
-    message = message + " | object: " + JSON.stringify(logObject)
-  } else {
-    message = "object: " + encodeURIComponent(JSON.stringify(logObject))
-  }
+  // if (message) {
+  //   message = message + " | object: " + JSON.stringify(logObject)
+  // } else {
+  //   message = "object: " + encodeURIComponent(JSON.stringify(logObject))
+  // }
 
+  // if (screen) {
+  //   console.log(message);
+    
+  // }
+  
 
   logger({
     logLevel,
     action,
     element,
     message,
+    logObject,
     screen: false,
     post
   })
@@ -103,14 +131,9 @@ export function objectLogger({
 
 
 
-export interface ILogger {
-  logLevel?: LogLevels;
-  element ?: string;
-  action?: string;
-  message: string | undefined;
+export interface ILogger extends IUiLog {
   post?: boolean;
   screen?: boolean;
-
 }
 
 export default function logger({
@@ -118,11 +141,19 @@ export default function logger({
   element,
   action,
   message,
+  logObject,
   screen = true,
   post = true
 }: ILogger) {
 
 	getCallerInfo()
+  const log: IUiLog = {
+    logLevel: logLevel,
+    element: element,
+    action: action,
+    message: message,
+    logObject: logObject
+  }
 
 
 	const confLogLevel: LogLevels = getConfig().logLevel;
@@ -139,8 +170,7 @@ export default function logger({
 		if (post) {
 			return dispatch(
 			loggerApi.endpoints.postLog.initiate({
-				logLevel: confLogLevel,
-				logMessage: fullLogMessage,
+				log: log,
 			})
 			);
 		}
@@ -150,7 +180,7 @@ export default function logger({
 
   switch (confLogLevel) {
     case 'debug':
-		postLog()
+		  postLog()
       	break;
 
     case 'info':
