@@ -28,10 +28,7 @@ import StringField from "./TextField"
 interface FlexibleTypeFieldProps {
     field: IFormField
     persistField: (field: IFormField) => void
-    // errorEntryList?: string[]
-    // setErrorEntryList?: React.Dispatch<React.SetStateAction<string[]>>
     updateFieldValue?: (props: UpdateFieldValueProps) => void
-    // disable?: boolean
 }
 
 export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
@@ -48,6 +45,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     // it also passes the field and persistField function to the component
     // if the field type is not recognized, it returns a message indicating that the field type
     switch (field.field_type) {
+        
         case "datetime": {
             return(
                 <DateTimeField 
@@ -105,83 +103,20 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "str": {
+            console.log(<StringField
+                    field={field}
+                    updateFieldValue={fieldValueUpdater}
+                    persistField={persistField}
+                />);
+            
             return(
-                <StringField 
+                <StringField
                     field={field}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
             )
         }
-
-
-        // // The fieldlist generates a list of FlexibleTypeFields 
-        // case "fieldList": {
-
-        //     const handleInnerChange = (innerField: IFormField) => {
-        //         const updatedFieldList = field.field_list_values?.map((listField) => {
-        //             return listField.field_id === innerField.field_id ? innerField : listField;
-        //         })
-        //         field.field_list_values = updatedFieldList;
-        //         persistField(field);
-        //     }
-
-
-        //     // // This section handles adding a new field to the list of fields
-        //     // const handleAddNewField = (newField: IFormField) => {
-
-        //     //     let persist = true
-        //     //     // check if type and name is set
-        //     //     if (!newField.field_type ) {
-        //     //         const errorText = "Choose a field type."
-        //     //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-        //     //         persist = false
-        //     //     }
-
-        //     //     if (!newField.field_label) {
-        //     //         const errorText = "Field name must be set"
-        //     //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-        //     //         persist = false
-        //     //     }
-        //     //     const fieldExists = field.field_list_values?.find((curField) => curField.field_label === newField.field_label)
-        //     //     if (fieldExists){
-        //     //         const errorText = newField.field_label + " already exists. Choose a different name"
-        //     //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-        //     //         persist = false
-        //     //     }
-
-        //     //     if (persist) {
-        //     //         field.field_list_values?.push(newField)
-        //     //         persistField(field)
-        //     //     }
-        //     // }
-
-        //     return (
-        //         <>
-        //             <Stack spacing={1}>
-        //                 <TextField variant="standard" label={field.field_label} disabled />
-        //                 {field.field_list_values?.map(listField => (
-        //                     <FlexibleTypeField 
-        //                             key={listField.field_id}
-        //                             errorEntryList={errorEntryList} 
-        //                             field={listField} 
-        //                             persistField={handleInnerChange}
-        //                             setErrorEntryList={setErrorEntryList} 
-        //                     />
-        //                 ))}
-                    
-
-        //                 {/* <AddNewField 
-        //                         isOpen={isOpen}
-        //                         setOpen={setOpen}
-        //                         handleAddNewField={handleAddNewField}
-        //                         choiceList={field.enum_values ?? []}
-        //                 /> */}
-                    
-        //             </Stack>
-        //         </>
-        //     )
-        // }
 
         default:
             return (

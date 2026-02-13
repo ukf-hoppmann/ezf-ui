@@ -1,6 +1,6 @@
 import { TextField } from "@mui/material";
 import { useAppSelector } from "../../../../../Redux/ReduxStore";
-import { slotPropsChoices, slotPropsBuilder, sxBuilder, sxChoices } from "../../../../../Redux/Styling/SlotProps";
+import { slotPropsChoices, slotPropsBuilder } from "../../../../../Redux/Styling/SlotProps";
 
 
 export default function CurrentPatient() {
@@ -17,7 +17,6 @@ export default function CurrentPatient() {
                 label="current patient / piz"
                 slotProps={slotPropsBuilder([slotPropsChoices.removeUnderline])}
                 fullWidth
-                sx={sxBuilder([sxChoices.fullWidth])}
             />
     )
 }

@@ -88,69 +88,27 @@ const shrinkLable: () => object = () => {
     }
 }
 
-const addBorder: () => object = () => {
-    return {border: '1px solid red'}
-}
 
-const fullWidth: () => object = () => {
+const addSeleniumId: (seleniumId: string) => object = (seleniumId: string) => {
     return {
-        with: '100%'
+        htmlInput: {
+        'seleniumTestId': seleniumId
+        }
     }
 }
-
-const fullHeight: () => object = () => {
-    return {
-        height: '100%'
-    }
-}
-
-const fullSize: () => object = () => {
-    return mergeObjects(fullWidth(), fullHeight())
-
-}
-
-const overFlowScroll: () => object = () => {
-    return {
-        overflow: 'scroll'
-    }
-}
-
-
-const centricPositioning: () => object = () => {
-    return {
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-    }
-    // position: 'absolute',
-    // top: '50%',
-    // left: '50%',
-    // transform: 'translate(-50%, -50%)',
-}
-
 
 
 export const slotPropsChoices = {
     getHiddenOverflow,
     removeUnderline,
     disableOutline,
-    shrinkLable
+    shrinkLable,
+    addSeleniumId
 }
 
 export const slotChoices = {
     
 }
-
-export const sxChoices = {
-    addBorder,
-    fullWidth,
-    fullHeight,
-    fullSize,
-    centricPositioning,
-    overFlowScroll
-}
-
 
 
 /**

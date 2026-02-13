@@ -19,10 +19,16 @@ export default function DateTimeField(props: IFieldProps) {
   useEffect(() => {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
+
+  // Add seleniumId for testing purposes
+  const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+
   return (
     <TextField
       type='datetime-local'
       label={field.field_label}
+      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable, slotPropsChoices.addSeleniumId(seleniumId)])}
+
       fullWidth
       value={field.field_value ?? ''}
       required={field.field_mandatory}
@@ -34,7 +40,6 @@ export default function DateTimeField(props: IFieldProps) {
           updateFieldValue({ field, newValue: e.target.value, persistField });
         }
       }}
-      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
     />
   );
 }

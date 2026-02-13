@@ -19,11 +19,15 @@ export default function FloatField(props: IFieldProps) {
     useEffect(() => {
         setValidField(!Boolean(validateField(field)))
     }, [field.field_value])
+
+    // Add seleniumId for testing purposes
+    const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+    
     return (
             <TextField
                 type="number"
                 label={field.field_label}
-                slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
+                slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable(), slotPropsChoices.addSeleniumId(seleniumId)])}
                 value={field.field_value ?? ""}
                 fullWidth
                 required={field.field_mandatory}

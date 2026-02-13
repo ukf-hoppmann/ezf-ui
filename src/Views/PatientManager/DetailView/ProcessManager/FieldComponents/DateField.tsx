@@ -20,6 +20,9 @@ export default function DateField(props: IFieldProps) {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
 
+  // Add seleniumId for testing purposes
+  const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+
   // prepare the input props depending on the options
   const slotProps = () => {
     let maxDate = {};
@@ -36,7 +39,7 @@ export default function DateField(props: IFieldProps) {
         };
       }
     }
-    return slotPropsBuilder([slotPropsChoices.shrinkLable, maxDate]);
+    return slotPropsBuilder([slotPropsChoices.shrinkLable, maxDate, slotPropsChoices.addSeleniumId(seleniumId)]);
   };
 
   return (

@@ -110,7 +110,14 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			cellDataType: "text",
       context: {
         backendFieldType: 'str'
-      }
+      },
+
+      // this cellRenderer is needed to add a data-testid attribute to the cell, which is used in the selenium tests to identify the cell
+      cellRenderer: (params: any) => (
+        <span data-testid={`patient-piz-${params.value}`}>
+          {params.value}
+        </span>
+      )
         },
         {
 			headerName: 'First Name',

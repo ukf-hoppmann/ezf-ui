@@ -23,13 +23,15 @@ export default function EnumField(props: IFieldProps) {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
 
+  // Add seleniumId for testing purposes
+  const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
   return (
     <TextField
       select
       fullWidth
       label={field.field_label}
-      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable()])}
+      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable(), slotPropsChoices.addSeleniumId(seleniumId)])}
       value={field.field_value}
       required={field.field_mandatory}
       error={!validField}
