@@ -89,11 +89,24 @@ const shrinkLable: () => object = () => {
 }
 
 
+// Add a selenium ID for finding the elelemnt using By.css()
+// This version only works if the slot has a htmlInput, which is not the case for all slots (e.g. select)
 const addSeleniumId: (seleniumId: string) => object = (seleniumId: string) => {
     return {
         htmlInput: {
         'data-seleniumtestid': seleniumId
         }
+    }
+}
+
+// This version of addSeleniumId is for select fields. The underlying <Input> component is not visible in the DOM and thus cannot be targeted with the data-seleniumtestid attribute. Instead, the attribute is added to the SelectDisplayProps, which lands it on the <div role="combobox">, which is the visible element in the DOM for select fields. This allows us to target select fields with selenium using By.css() and the data-seleniumtestid attribute.
+const addSeleniumIdSelect: (seleniumId: string) => object = (seleniumId: string) => {
+    return {
+        select: {
+            SelectDisplayProps: {
+                'data-seleniumtestid': seleniumId, // landet auf dem <div role="combobox">
+            },
+        },
     }
 }
 
@@ -103,7 +116,8 @@ export const slotPropsChoices = {
     removeUnderline,
     disableOutline,
     shrinkLable,
-    addSeleniumId
+    addSeleniumId,
+    addSeleniumIdSelect
 }
 
 export const slotChoices = {

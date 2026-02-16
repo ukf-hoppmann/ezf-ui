@@ -75,9 +75,19 @@ describe('createNewPatient', function() {
 
     // Add patient Date of Birth by data-seleniumtestid
     await driver.findElement(By.css('[data-seleniumtestid=seleniumId-date-Date-of-Birth]')).sendKeys("2022-11-11")
-
+    
+    
+    
+    
     // Add patient SEX by data-seleniumtestid
-    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-choice-Sex]')).click()
+    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-enum-Sex]')).click()
+    // await driver.findElement(By.xpath("//li[contains(.,\'female\')]")).click()
+    const option = await driver.wait(
+      until.elementLocated(By.xpath("//li[contains(.,\'female\')]")),
+      10000
+    )
+    await option.click()
+    
 
     // Add patient PIZ by data-seleniumtestid
     await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-PIZ]')).sendKeys("11111111")
@@ -90,45 +100,19 @@ describe('createNewPatient', function() {
     await driver.sleep(2000) // Wait for 2 seconds to ensure the patient is saved before the test ends
 
 
-    // // 13 | click | css=.MuiStack-root > .MuiGrid-root > .MuiGrid-root:nth-child(2) .MuiInputBase-root | 
-    // await driver.findElement(By.css(".MuiStack-root > .MuiGrid-root > .MuiGrid-root:nth-child(2) .MuiInputBase-root")).click()
-    // // 14 | type | xpath=//div[@id='root']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[2]/div/div/textarea | f
-    // await driver.findElement(By.xpath("//div[@id=\'root\']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[2]/div/div/textarea")).sendKeys("f")
-    // // 15 | click | xpath=//div[@id='root']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[3]/div/div/input | 
-    // await driver.findElement(By.xpath("//div[@id=\'root\']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[3]/div/div/input")).click()
-    // // 16 | type | xpath=//div[@id='root']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[3]/div/div/input | 1111-11-11
-    // await driver.findElement(By.xpath("//div[@id=\'root\']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[3]/div/div/input")).sendKeys("1111-11-11")
-    // // 17 | click | xpath=//div[@id='root']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[5]/div/div/textarea | 
-    // await driver.findElement(By.xpath("//div[@id=\'root\']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[5]/div/div/textarea")).click()
-
 
     // 18 | mouseOver | css=.MuiButton-root:nth-child(3) | 
     {
       const element = await driver.findElement(By.css(".MuiButton-root:nth-child(3)"))
       await driver.actions({ bridge: true }).move(element).perform()
     }
-    // 19 | type | xpath=//div[@id='root']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[5]/div/div/textarea | 11111111
-    // await driver.findElement(By.xpath("//div[@id=\'root\']/div/div/div[2]/div[2]/div[3]/div/div/div[3]/div/div/div[5]/div/div/textarea")).sendKeys("11111111")
+
+
+
+
+
     // // 20 | click | css=.MuiButton-root:nth-child(3) | 
     await driver.findElement(By.css(".MuiButton-root:nth-child(3)")).click()
-    // 21 | mouseOut | css=.MuiButton-root:nth-child(3) | 
-    // {
-    //   // const element = await driver.findElement(By.CSS_SELECTOR, "body")
-    //   // await driver.actions({ bridge: true }).move(element, 0, 0).perform()
-    // }
-
-    // Find 
-    // // 3 | click | css=.ag-header-active .ag-header-icon > .ag-icon | 
-    // await driver.findElement(By.css(".ag-header-active .ag-header-icon > .ag-icon")).click()
-    // // 4 | type | id=ag-68-input | 11111111
-    // await driver.findElement(By.id("ag-68-input")).sendKeys("11111111")
-    // // 5 | click | css=.ag-filter-apply-panel-apply-button | 
-    // await driver.findElement(By.css(".ag-filter-apply-panel-apply-button")).click()
-    // // 6 | click | id=cell-primary_hospital_id-488 | 
-    // await driver.findElement(By.id("cell-primary_hospital_id-488")).click()
-
-
-
 
 
     // Chatty Version
@@ -153,6 +137,7 @@ describe('createNewPatient', function() {
       10000
     )
 
+    //// 
     await filterInput.clear()
     
     const piz = '11111111'

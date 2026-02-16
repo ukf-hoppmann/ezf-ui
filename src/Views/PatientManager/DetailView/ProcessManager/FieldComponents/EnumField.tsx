@@ -26,18 +26,19 @@ export default function EnumField(props: IFieldProps) {
   // Add seleniumId for testing purposes
   const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
+
   return (
     <TextField
-      select
-      fullWidth
-      label={field.field_label}
-      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable(), slotPropsChoices.addSeleniumId(seleniumId)])}
-      value={field.field_value}
-      required={field.field_mandatory}
-      error={!validField}
-      onChange={(e) => {
-        updateFieldValue({ field, newValue: e.target.value, persistField });
-      }}
+    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable(), slotPropsChoices.addSeleniumIdSelect(seleniumId)])}
+    select
+    fullWidth
+    label={field.field_label}
+    value={field.field_value}
+    required={field.field_mandatory}
+    error={!validField}
+    onChange={(e) => {
+      updateFieldValue({ field, newValue: e.target.value, persistField });
+    }}
     >
       {prepareMenuItems(field.enum_options)}
     </TextField>
