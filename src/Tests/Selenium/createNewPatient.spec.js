@@ -73,11 +73,11 @@ describe('createNewPatient', function() {
     // Add patient last name by data-seleniumtestid
     await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-Last-Name]')).sendKeys("Hude")
 
-    // // Add patient Date of Birth by data-seleniumtestid
+    // Add patient Date of Birth by data-seleniumtestid
     await driver.findElement(By.css('[data-seleniumtestid=seleniumId-date-Date-of-Birth]')).sendKeys("2022-11-11")
 
-    // // Add patient SEX by data-seleniumtestid
-    // await driver.findElement(By.css('[data-seleniumtestid=seleniumId-choice-Sex]')).click()
+    // Add patient SEX by data-seleniumtestid
+    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-choice-Sex]')).click()
 
     // Add patient PIZ by data-seleniumtestid
     await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-PIZ]')).sendKeys("11111111")

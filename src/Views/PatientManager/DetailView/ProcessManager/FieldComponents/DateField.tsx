@@ -22,41 +22,32 @@ export default function DateField(props: IFieldProps) {
 
   
   
-  // prepare the input props depending on the options
-  const slotProps = () => {
+
+  // get max date for date field if restriction_dateField_min_date is set
+  const getMaxDateProp = () => {
     let maxDate = {};
     if (field.restriction_dateField_min_date) {
       if (field.restriction_dateField_min_date === 'today') {
         maxDate = {
-          input: {
-            inputProps: { max: new Date().toLocaleDateString('en-CA') },
-          },
+          htmlInput: { max: new Date().toLocaleDateString('en-CA') },
         };
       } else {
         maxDate = {
-          input: { inputProps: { max: field.restriction_dateField_min_date } },
+          htmlInput: { max: field.restriction_dateField_min_date },
         };
       }
     }
+    return maxDate;
+  }
 
-    // Add seleniumId for testing purposes
-    const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
-
-    // const dateInputProps = {
-    //   input: slotPropsChoices.addSeleniumId(seleniumId),
-    // }
-    
-    I BREAK ON PURPOSE:
-    SELENIUM DOES NOT SET THE SELENIUMID PROPERLY ON DATE BUT RATHER ON THE WRAPPING TEXTFIELD. AT LEAST MOSTE LIKELY
-
-    return slotPropsBuilder([slotPropsChoices.shrinkLable, maxDate, slotPropsChoices.addSeleniumId(seleniumId)]);
-  };
-
-  console.log(slotProps());
   
+  // Add seleniumId for testing purposes
+  const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+
 
   return (
     <TextField
+      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable, slotPropsChoices.addSeleniumId(seleniumId), getMaxDateProp()])}
       type='date'
       label={field.field_label}
       fullWidth
@@ -70,7 +61,6 @@ export default function DateField(props: IFieldProps) {
           updateFieldValue({ field, newValue: e.target.value, persistField });
         }
       }}
-      slotProps={slotProps()}
     />
   );
 }
