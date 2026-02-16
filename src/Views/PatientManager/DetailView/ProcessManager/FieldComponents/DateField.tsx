@@ -20,9 +20,8 @@ export default function DateField(props: IFieldProps) {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
 
-  // Add seleniumId for testing purposes
-  const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
-
+  
+  
   // prepare the input props depending on the options
   const slotProps = () => {
     let maxDate = {};
@@ -39,8 +38,22 @@ export default function DateField(props: IFieldProps) {
         };
       }
     }
+
+    // Add seleniumId for testing purposes
+    const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+
+    // const dateInputProps = {
+    //   input: slotPropsChoices.addSeleniumId(seleniumId),
+    // }
+    
+    I BREAK ON PURPOSE:
+    SELENIUM DOES NOT SET THE SELENIUMID PROPERLY ON DATE BUT RATHER ON THE WRAPPING TEXTFIELD. AT LEAST MOSTE LIKELY
+
     return slotPropsBuilder([slotPropsChoices.shrinkLable, maxDate, slotPropsChoices.addSeleniumId(seleniumId)]);
   };
+
+  console.log(slotProps());
+  
 
   return (
     <TextField

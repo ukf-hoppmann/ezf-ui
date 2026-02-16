@@ -92,7 +92,7 @@ const shrinkLable: () => object = () => {
 const addSeleniumId: (seleniumId: string) => object = (seleniumId: string) => {
     return {
         htmlInput: {
-        'seleniumTestId': seleniumId
+        'data-seleniumtestid': seleniumId
         }
     }
 }

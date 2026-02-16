@@ -103,12 +103,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
         case "str": {
-            console.log(<StringField
-                    field={field}
-                    updateFieldValue={fieldValueUpdater}
-                    persistField={persistField}
-                />);
-            
             return(
                 <StringField
                     field={field}

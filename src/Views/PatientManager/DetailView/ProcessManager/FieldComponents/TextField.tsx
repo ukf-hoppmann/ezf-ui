@@ -25,6 +25,7 @@ export default function StringField(props: IFieldProps) {
   
   const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
   
+
   return (
     <TextField
       label={field.field_label}
