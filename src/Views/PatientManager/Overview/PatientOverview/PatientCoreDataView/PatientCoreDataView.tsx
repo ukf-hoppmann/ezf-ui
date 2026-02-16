@@ -202,6 +202,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
             <Button
+                data-seleniumtestid="seleniumId-PatientCoreDataViewCancelButton"
                 variant="outlined"
                 onClick={() => {
                     dispatch(setCurPatient(null))
@@ -214,6 +215,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             <Box sx={{ flex: '1 1 auto' }} />
             
             <Button
+                data-seleniumtestid="seleniumId-PatientCoreDataViewSaveButton"
                 variant="outlined"
                 onClick={() => {
                     saveButtonAction()

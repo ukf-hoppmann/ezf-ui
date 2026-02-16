@@ -57,7 +57,8 @@ function NewPatientButton(props: INewPatientProps) {
     
 
     return (
-        <Button 
+        <Button
+            data-seleniumtestid='seleniumId-button-Create-New-Patient'
             variant="outlined"
             startIcon={<PersonAdd />}
             sx={{m: 1}}
