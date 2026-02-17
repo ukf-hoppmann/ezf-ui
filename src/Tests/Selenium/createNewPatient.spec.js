@@ -31,11 +31,18 @@ describe('createNewPatient', function() {
     // Maximize the window (optional, but can help with element visibility issues)
     await driver.manage().window().setRect({ width: 1720, height: 1410 })
 
-    
 
+    
+    
     /////////////////////////////////////
     //// Fill data for a new patient ////
     
+    //// define test data
+    const testFirstName = 'Friesen'
+    const testLastName = 'Heimer'
+    const testDOB = '2022-11-11'
+    const testPiz = '12345678'
+
     // Click the "Create New Patient" button by data-seleniumtestid
     await driver.findElement(By.css('[data-seleniumtestid="seleniumId-button-Create-New-Patient"]')).click()
 
@@ -43,77 +50,71 @@ describe('createNewPatient', function() {
     await driver.sleep(500)
       
     // Add patient first name by data-seleniumtestid
-    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-First-Name]')).sendKeys("Buxte")
+    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-First-Name]')).sendKeys(testFirstName)
 
     // Add patient last name by data-seleniumtestid
-    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-Last-Name]')).sendKeys("Hude")
+    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-Last-Name]')).sendKeys(testLastName)
 
     // Add patient Date of Birth by data-seleniumtestid
-    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-date-Date-of-Birth]')).sendKeys("2022-11-11")
+    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-date-Date-of-Birth]')).sendKeys(testDOB)
     
     // Add patient SEX by data-seleniumtestid
     await driver.findElement(By.css('[data-seleniumtestid=seleniumId-enum-Sex]')).click()
-    // await driver.findElement(By.xpath("//li[contains(.,\'female\')]")).click()
     const option = await driver.wait(
-      until.elementLocated(By.xpath("//li[contains(.,\'female\')]")),
+      until.elementLocated(By.xpath("//li[contains(.,\'unknow\')]")),
       10000
     )
     await option.click()
     
-
     // Add patient PIZ by data-seleniumtestid
-    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-PIZ]')).sendKeys("11111111")
+    await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-PIZ]')).sendKeys(testPiz)
 
-    
     // Wait a short time to make entries visible for humans then click the save button by data-seleniumtestid
     await driver.sleep(1000) 
     await driver.findElement(By.css('[data-seleniumtestid=seleniumId-PatientCoreDataViewSaveButton]')).click()
 
 
+    ////////////////////////////////////////////////////////////////////////////////////////////
+    //////// Verify the new patient is created and visible in the patient list (by PIZ) ////////
 
 
 
-    // Chatty Version
-    // Find patient by PIZ (use stable selectors and waits)
-    const pizHeader = await driver.wait(
-      until.elementLocated(By.css('.ag-header-cell[col-id="primary_hospital_id"]')),
-      10000
-    )
-    await driver.wait(until.elementIsVisible(pizHeader), 10000)
+    // column to check 
+    const colId = "primary_hospital_id";
 
-    const pizFilterIcon = await driver.wait(
-      until.elementLocated(
-        By.css('.ag-header-cell[col-id="primary_hospital_id"] .ag-icon-filter')
-      ),
-      10000
-    )
-    await pizFilterIcon.click()
+    // Click the filter icon in the PIZ column header
+    await driver.sleep(500) // Wait a short time to make the filter button visible for humans
+    const filterBtn = By.css(`.ag-header-cell[col-id="${colId}"] [data-ref="eFilterButton"]`);
+    await driver.wait(until.elementLocated(filterBtn), 10000);
+    await driver.findElement(filterBtn).click();
 
 
-        const filterInput = await driver.wait(
-      until.elementLocated(By.css('.ag-filter-body-wrapper input')),
-      10000
-    )
+    // Wait for popup to be visible
+    await driver.sleep(500)
+    const popup = By.css('.ag-popup');
+    await driver.wait(until.elementLocated(popup), 10000);
 
-    //// 
-    await filterInput.clear()
-    
-    const piz = '11111111'
-    await filterInput.sendKeys(piz)
+    // Find and fill the filter input in the popup (broader selector to be more stable)
+    const popupInput = By.css(
+      '.ag-popup .ag-filter input, .ag-popup .ag-mini-filter input, .ag-popup input.ag-input-field-input'
+    );
+    const input = (await driver.findElements(popupInput))[0];
+    await input.clear();
+    await input.sendKeys(testPiz);
 
-    const applyBtn = await driver.wait(
-      until.elementLocated(By.css('.ag-filter-apply-panel-apply-button')),
-      10000
-    )
-    await applyBtn.click()
+    // Click the apply button in the filter popup
+    const applyBtn = By.css('.ag-filter-apply-panel-apply-button');
+    await driver.wait(until.elementLocated(applyBtn), 10000);
+    await driver.findElement(applyBtn).click();
 
-    // Click the row cell by the data-testid we render in PatientTable.tsx
+
+    // Check if the cell with the test PIZ is visible in the patient list
     const pizCell = await driver.wait(
-      until.elementLocated(By.css(`[data-testid="patient-piz-${piz}"]`)),
+      until.elementLocated(By.css(`[data-testid="patient-piz-${testPiz}"]`)),
       10000
     )
-
-    await driver.sleep(1000) // Wait a short time to make entries visible for humans
+    await driver.sleep(500) // Wait a short time to make entries visible for humans
     assert(pizCell, 'PIZ cell not found')
+
   })
 })
