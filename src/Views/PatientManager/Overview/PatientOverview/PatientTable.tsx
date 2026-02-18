@@ -100,8 +100,8 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       context: {
         backendFieldType: 'str'
       }
-        },
-        {
+    },
+    {
 			headerName: 'PIZ',
 			field: 'primary_hospital_id',
       colId: 'primary_hospital_id',
@@ -112,58 +112,82 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
         backendFieldType: 'str'
       },
 
-      // this cellRenderer is needed to add a data-testid attribute to the cell, which is used in the selenium tests to identify the cell
+      // this cellRenderer is needed to add a data-seleniumtestid attribute to the cell, which is used in the selenium tests to identify the cell
       cellRenderer: (params: any) => (
-        <span data-testid={`patient-piz-${params.value}`}>
+        <span data-seleniumtestid={`patient-piz-${params.value}`}>
           {params.value}
         </span>
       )
-        },
-        {
-			headerName: 'First Name',
-			field: 'first_name',
+    },
+    {
+      headerName: 'First Name',
+      field: 'first_name',
       colId: 'first_name',
-			filter: true,
-			filterParams: { buttons: ['apply', 'reset' ] },
-			cellDataType: "text",
+      filter: true,
+      filterParams: { buttons: ['apply', 'reset' ] },
+      cellDataType: "text",
       context: {
         backendFieldType: 'str'
-      }
-        },
-        {
-			headerName: 'Last Name',
-			field: 'last_name',
+      },
+      // add data-seleniumtestid attribute to the cell for selenium tests
+      cellRenderer: (params: any) => (
+        <span data-seleniumtestid={`patient-first_name-${params.value}`}>
+          {params.value}
+        </span>
+      )
+    },
+    {
+      headerName: 'Last Name',
+      field: 'last_name',
       colId: 'last_name',
-			filter: true,
-			filterParams: { buttons: ['apply', 'reset'] },
-			cellDataType: "text",
+      filter: true,
+      filterParams: { buttons: ['apply', 'reset'] },
+      cellDataType: "text",
       context: {
         backendFieldType: 'str'
-      }
-        },
-        {
-			headerName: 'Date of Birth',
-			field: 'date_of_birth',
+      },
+      // add data-seleniumtestid attribute to the cell for selenium tests
+      cellRenderer: (params: any) => (
+        <span data-seleniumtestid={`patient-last_name-${params.value}`}>
+          {params.value}
+        </span>
+      )
+    },
+    {
+      headerName: 'Date of Birth',
+      field: 'date_of_birth',
       colId: 'date_of_birth',
-			filter: true,
-			cellDataType: "date",
-			valueFormatter: stringToDateFormatter,
-			filterParams: { buttons: ['apply', 'reset'] },
+      filter: true,
+      cellDataType: "date",
+      valueFormatter: stringToDateFormatter,
+      filterParams: { buttons: ['apply', 'reset'] },
       context: {
         backendFieldType: 'date'
-      }
-        },
-        {
-			headerName: 'Sex',
-			field: 'sex',
+      },
+      // add data-seleniumtestid attribute to the cell for selenium tests
+      cellRenderer: (params: any) => (
+        <span data-seleniumtestid={`patient-dob-${params.value}`}>
+          {params.value}
+        </span>
+      )
+    },
+    {
+      headerName: 'Sex',
+      field: 'sex',
       colId: 'sex',
-			filter: true,
-			filterParams: { buttons: ['apply', 'reset'] },
-			cellDataType: "text",
+      filter: true,
+      filterParams: { buttons: ['apply', 'reset'] },
+      cellDataType: "text",
       context: {
         backendFieldType: 'enum'
-      }
-        },
+      },
+      // add data-seleniumtestid attribute to the cell for selenium tests
+      cellRenderer: (params: any) => (
+        <span data-seleniumtestid={`patient-sex-${params.value}`}>
+          {params.value}
+        </span>
+      )
+    },
 	]
 
 	return colDefs
