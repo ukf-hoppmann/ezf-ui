@@ -1,0 +1,8 @@
+
+
+--reporter mochawesome
+--reporter-options reportDir=mochawesome-report,reportFilename=index,quiet=true
+
+
+
+clear && npx mocha src/Tests/Selenium/OverviewTests.ts --grep "filter"  --reporter mochawesome --reporter-options reportDir=mochawesome-report,reportFilename=index,quiet=true
