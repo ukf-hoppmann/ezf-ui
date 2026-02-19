@@ -1,11 +1,11 @@
 name: Run Selenium Tests and Generate Report
 on:
   push:
-    branches:
-      - selenium_ans
-  pull_request:
-    branches:
-      - selenium_ans
+#     branches:
+#       - selenium_ans
+#   pull_request:
+#     branches:
+    #   - selenium_ans
 jobs:
   run-selenium:
     runs-on: ubuntu-latest
