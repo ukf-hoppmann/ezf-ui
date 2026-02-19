@@ -1,16 +1,50 @@
 import { Builder, WebDriver, Browser } from "selenium-webdriver";
+import * as chrome from "selenium-webdriver/chrome.js";
+import * as firefox from "selenium-webdriver/firefox.js";
+
+
+interface IBrowserOptions {
+    browser: string,
+    headless?: boolean
+}
 
 
 export class TestHelper {
 
-    public async prepareBrowser(browser: string): Promise<WebDriver> {
+        public async prepareBrowser(
+        {browser, headless = false}: IBrowserOptions
+        ): Promise<WebDriver> {
 
-        let driver: WebDriver = await new Builder().forBrowser(browser).build()
-        // Maximize the window (optional, but can help with element visibility issues)
-        await driver.manage().window().setRect({ width: 1720, height: 1410 })
+        let driver: WebDriver
+        switch (browser) {
+            case Browser.CHROME:
+                {
+                    let options = new chrome.Options()
+                    if (headless) {options.addArguments("--headless=new")}
+
+                    options.addArguments("--window-size=1720,1410")
+                    driver = await new Builder().forBrowser(Browser.CHROME).setChromeOptions(options).build()
+                    break
+                }
+            
+            case Browser.FIREFOX:
+                {
+                    let options = new firefox.Options()
+                    if (headless) {options.addArguments("--headless")}
+                    options.addArguments("--width=1720")
+                    options.addArguments("--height=1410")
+                    driver = await new Builder().forBrowser(Browser.FIREFOX).setFirefoxOptions(options).build()
+                    break
+                }
+
+            default:
+                throw new Error(`Browser ${browser} is currently not supported.`)
+        }
+
         return driver
-
     }
+
+
 
     public async closeBrowser(driver: WebDriver): Promise<void> {
         if (driver) {
@@ -18,18 +52,20 @@ export class TestHelper {
         }
     }
 
+
+
     public getTestPatientData() {
         return {
             firstName: 'Karl',
             lastName: 'Marx',
             dob: '05-05-1818',
+            // dob: '1818-05-05',
             piz: '14031883',
             sex: 'm'
         }
     }
 
     public dateToIso(date: string): string {
-
 
         const [day, month, year] = date.split(/[-/.]/);
         if (year.length === 4) {
@@ -39,6 +75,9 @@ export class TestHelper {
         // otehrwise assume it's in year-month-day format and rearrange to year-month-day
         return `${day}-${month}-${year}`;
     }
+
+
+
 
 
 }

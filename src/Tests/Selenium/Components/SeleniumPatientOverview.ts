@@ -24,7 +24,16 @@ export class SeleniumPatientOverview {
         // Add patient last name by data-seleniumtestid
         await driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-Last-Name]')).sendKeys(lastName)
     
+        console.log(dob);
+        
+        
         // Add patient Date of Birth by data-seleniumtestid
+        // firefox needs the date as iso, while chrome can handle the dd-mm-yyyy format.
+        // => check for browser and transform date to iso if browser is firefox
+        const browserName = await driver.getCapabilities().then(capabilities => capabilities.getBrowserName());
+        if (browserName === 'firefox') {
+            dob = new TestHelper().dateToIso(dob)
+        }
         await driver.findElement(By.css('[data-seleniumtestid=seleniumId-date-Date-of-Birth]')).sendKeys(dob)
         
         // Add patient SEX by data-seleniumtestid
@@ -61,6 +70,13 @@ export class SeleniumPatientOverview {
             await driver.wait(until.elementLocated(popup), 10000);
         
             // Find and fill the filter input in the popup (broader selector to be more stable)
+            // in case of firefox dates need to be entered in iso format for the filter to work, so check for firefox and transform date to iso if necessary
+            const browserName = await driver.getCapabilities().then(capabilities => capabilities.getBrowserName());
+            if (browserName === 'firefox' && filterPrefix === 'patient-dob-') {
+                filterValue = new TestHelper().dateToIso(filterValue)
+            }
+
+
             const popupInput = By.css(
               '.ag-popup .ag-filter input, .ag-popup .ag-mini-filter input, .ag-popup input.ag-input-field-input'
             );
@@ -75,15 +91,18 @@ export class SeleniumPatientOverview {
 
             // Check if the cell with the test PIZ is visible in the patient list
             if (filterPrefix === "patient-dob-") {
+                // console.log(filterValue);
+                
                 // transform to iso format for date of birth filter which is used in backend and thus needs to be in iso format for filtering but the test data is in dd-mm-yyyy format
                 filterValue = new TestHelper().dateToIso(filterValue)
+                // console.log(filterValue);
             }
-            const pizCell = await driver.wait(
+            const filterCell = await driver.wait(
               until.elementLocated(By.css(`[data-seleniumtestid="${filterPrefix}${filterValue}"]`)),
               1000
             )
 
-            return pizCell
+            return filterCell
     }
 
 

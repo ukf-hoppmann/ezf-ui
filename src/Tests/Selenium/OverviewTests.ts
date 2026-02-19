@@ -1,15 +1,14 @@
 import assert from "assert";
-import { Browser, Builder, WebDriver } from "selenium-webdriver";
+import { Browser, WebDriver } from "selenium-webdriver";
 import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts";
 
 // Import Mocha types for type checking
 import type * as Mocha from "mocha";
 import { TestHelper } from "./GeneralHelper/TestHelper.ts";
 
-// const browsersToTest: string[] = ['chrome', 'firefox', 'edge']
+// const browsersToTest: string[] = [Browser.CHROME, Browser.FIREFOX]
 const browsersToTest: string[] = [Browser.CHROME]
-// const browsersToTest: string[] = ['chrome']
-// const browsersToTest: string[] = ['firefox']
+// const browsersToTest: string[] = [Browser.FIREFOX]
 
 const testHelper = new TestHelper()
 
@@ -21,7 +20,7 @@ browsersToTest.forEach(browser => {
         let driver: WebDriver;
 
         beforeEach(async function(this: Mocha.Context) {
-            driver = await testHelper.prepareBrowser(browser)
+            driver = await testHelper.prepareBrowser({browser, headless: false})
         })
 
 
@@ -30,7 +29,7 @@ browsersToTest.forEach(browser => {
             testHelper.closeBrowser(driver)
         })
 
-        it ('test create new patient', async function() {
+        it ('create new patient', async function() {
 
             await driver.get('http://localhost:5173/Overview')  
             const patientOverview = new SeleniumPatientOverview()
@@ -75,14 +74,21 @@ browsersToTest.forEach(browser => {
 
             // test each filter
             for (const [filterCol, filterSettings] of Object.entries(testValues)) {
-                const pizCell = await patientOverview.filterTable(driver, filterSettings.filterValue, filterCol, filterSettings.filterPrefix)
+                const filterCell = await patientOverview.filterTable(driver, filterSettings.filterValue, filterCol, filterSettings.filterPrefix)
+
+                // if (filterCol === 'date_of_birth') {
+                //     // transform date to iso prior to assert. Backend uses iso, frontend displays in dd-mm-yyyy format but the test data is in dd-mm-yyyy format so we need to transform it to iso for the assertion
+                //     filterSettings.filterValue = testHelper.dateToIso(filterSettings.filterValue)
+                // }
 
                 if (filterCol === 'date_of_birth') {
                     // transform date to iso prior to assert. Backend uses iso, frontend displays in dd-mm-yyyy format but the test data is in dd-mm-yyyy format so we need to transform it to iso for the assertion
                     filterSettings.filterValue = testHelper.dateToIso(filterSettings.filterValue)
                 }
 
-                assert.equal(await pizCell.getText(), filterSettings.filterValue, `The PIZ value in the table does not match the expected value when filtering by ${filterCol}.`)
+                assert.equal(await filterCell.getText(), filterSettings.filterValue, `The PIZ value in the table does not match the expected value when filtering by ${filterCol}.`)
+                console.log(`Filtering by ${filterCol} successful, value: ${await filterCell.getText()}`)
+                await driver.sleep(1000) // wait a short time to make the filter action visible for humans
             }
         })
 
