@@ -55,7 +55,7 @@ export class SeleniumPatientOverview {
 
 
 
-    public async filterTable(driver: WebDriver, filterValue: string, filterCol: string, filterPrefix: string): Promise<WebElement> { 
+    public async filterTable(driver: WebDriver, filterValue: string, filterCol: string, filterPrefix: string): Promise<WebElement[]> { 
         // column to check 
             // Click the filter icon in the PIZ column header
             await driver.sleep(500) // Wait a short time to make the filter button visible for humans
@@ -97,12 +97,27 @@ export class SeleniumPatientOverview {
                 filterValue = new TestHelper().dateToIso(filterValue)
                 // console.log(filterValue);
             }
-            const filterCell = await driver.wait(
-              until.elementLocated(By.css(`[data-seleniumtestid="${filterPrefix}${filterValue}"]`)),
-              1000
+
+            // get first row in order to validate if it is the correct one
+            await driver.sleep(500) // wait a short time to let the table update after filtering
+            await driver.wait(
+                until.elementLocated(By.css('.ag-center-cols-container .ag-row')),
             )
 
-            return filterCell
+            // extract all visible rows
+            const rows = await driver.findElements(By.css('.ag-center-cols-container .ag-row'));
+
+            return rows
+
+
+
+
+            // const filterCell = await driver.wait(
+            //   until.elementLocated(By.css(`[data-seleniumtestid="${filterPrefix}${filterValue}"]`)),
+            //   1000
+            // )
+
+            // return filterCell
     }
 
 

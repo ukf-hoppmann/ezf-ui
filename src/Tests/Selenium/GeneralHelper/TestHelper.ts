@@ -59,7 +59,6 @@ export class TestHelper {
             firstName: 'Karl',
             lastName: 'Marx',
             dob: '05-05-1818',
-            // dob: '1818-05-05',
             piz: '14031883',
             sex: 'm'
         }

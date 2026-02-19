@@ -17,7 +17,7 @@
  */
 
 
-export const mergeObjects = (...objects: Record<string, any>[]) => {
+const mergeObjects = (...objects: Record<string, any>[]) => {
     return objects.reduce((acc, obj) => {
         for (const key in obj) {
             if (obj[key] && typeof obj[key] === 'object' && !Array.isArray(obj[key])) {

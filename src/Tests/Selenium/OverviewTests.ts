@@ -1,5 +1,5 @@
 import assert from "assert";
-import { Browser, WebDriver } from "selenium-webdriver";
+import { Browser, By, WebDriver } from "selenium-webdriver";
 import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts";
 
 // Import Mocha types for type checking
@@ -44,7 +44,10 @@ browsersToTest.forEach(browser => {
             await patientOverview.creteNewPatient(driver, testData.firstName, testData.lastName, testData.dob, testData.piz, testData.sex)
 
             // filter table for created patient by first name
-            const pizCell = await patientOverview.filterTable(driver, testData.piz, filterCol, filterPrefix)
+            const filteredRows = await patientOverview.filterTable(driver, testData.piz, filterCol, filterPrefix)
+            
+            // extract the cell with the PIZ value from the filtered row
+            const pizCell = await filteredRows[0].findElement(By.css(`[col-id="${filterCol}"]`))
             
             assert.equal(await pizCell.getText(), testData.piz, "The PIZ value in the table does not match the expected value.")
         }),
@@ -74,17 +77,15 @@ browsersToTest.forEach(browser => {
 
             // test each filter
             for (const [filterCol, filterSettings] of Object.entries(testValues)) {
-                const filterCell = await patientOverview.filterTable(driver, filterSettings.filterValue, filterCol, filterSettings.filterPrefix)
-
-                // if (filterCol === 'date_of_birth') {
-                //     // transform date to iso prior to assert. Backend uses iso, frontend displays in dd-mm-yyyy format but the test data is in dd-mm-yyyy format so we need to transform it to iso for the assertion
-                //     filterSettings.filterValue = testHelper.dateToIso(filterSettings.filterValue)
-                // }
+                const filteredRows = await patientOverview.filterTable(driver, filterSettings.filterValue, filterCol, filterSettings.filterPrefix)
 
                 if (filterCol === 'date_of_birth') {
                     // transform date to iso prior to assert. Backend uses iso, frontend displays in dd-mm-yyyy format but the test data is in dd-mm-yyyy format so we need to transform it to iso for the assertion
                     filterSettings.filterValue = testHelper.dateToIso(filterSettings.filterValue)
                 }
+
+                // extract the cell with the filter value from the filtered row
+                const filterCell = await filteredRows[0].findElement(By.css(`[col-id="${filterCol}"]`))
 
                 assert.equal(await filterCell.getText(), filterSettings.filterValue, `The PIZ value in the table does not match the expected value when filtering by ${filterCol}.`)
                 console.log(`Filtering by ${filterCol} successful, value: ${await filterCell.getText()}`)
