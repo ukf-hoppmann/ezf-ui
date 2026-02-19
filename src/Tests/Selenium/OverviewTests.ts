@@ -21,6 +21,7 @@ browsersToTest.forEach(browser => {
 
         beforeEach(async function(this: Mocha.Context) {
             driver = await testHelper.prepareBrowser({browser, headless: false})
+            await driver.get('http://localhost:5173/Overview')
         })
 
 
@@ -31,25 +32,26 @@ browsersToTest.forEach(browser => {
 
         it ('create new patient', async function() {
 
-            await driver.get('http://localhost:5173/Overview')  
-            const patientOverview = new SeleniumPatientOverview()
+            
+            const patientOverview = new SeleniumPatientOverview(driver)
 
             // define test data
-            const testData = testHelper.getTestPatientData()
+            const testDataList = testHelper.getTestPatientData()
+            const testDatum = testDataList[0]
             const filterCol = 'primary_hospital_id'
             const filterPrefix = 'patient-piz-'
 
-            
-            // create new patient with test data
-            await patientOverview.creteNewPatient(driver, testData.firstName, testData.lastName, testData.dob, testData.piz, testData.sex)
+            for (const testData of testDataList) {
+                await patientOverview.creteNewPatient(testData.firstName, testData.lastName, testData.dob, testData.piz, testData.sex)
+            }
 
             // filter table for created patient by first name
-            const filteredRows = await patientOverview.filterTable(driver, testData.piz, filterCol, filterPrefix)
+            const filteredRows = await patientOverview.filterTable(testDatum.piz, filterCol, filterPrefix)
             
             // extract the cell with the PIZ value from the filtered row
             const pizCell = await filteredRows[0].findElement(By.css(`[col-id="${filterCol}"]`))
             
-            assert.equal(await pizCell.getText(), testData.piz, "The PIZ value in the table does not match the expected value.")
+            assert.equal(await pizCell.getText(), testDatum.piz, "The PIZ value in the table does not match the expected value.")
         }),
 
 
@@ -57,38 +59,46 @@ browsersToTest.forEach(browser => {
 
         it ('filter patient table', async function() {
 
-            await driver.get('http://localhost:5173/Overview')  
-            const patientOverview = new SeleniumPatientOverview()
+            const patientOverview = new SeleniumPatientOverview(driver)
 
             type FilterSettings = {
                 filterValue: string,
-                filterPrefix: string
+                filterPrefix: string,
+                rowCount: number
             }
 
             //// define test data
-            const testData = testHelper.getTestPatientData()
+            const testDataList = testHelper.getTestPatientData()
+            const testData = testDataList[0]
+
             const testValues = {
-                'primary_hospital_id': {filterValue:testData.piz, filterPrefix: "patient-piz-"},
-                'first_name': {filterValue: testData.firstName, filterPrefix: "patient-first_name-"},
-                'last_name': {filterValue:testData.lastName, filterPrefix: "patient-last_name-"},
-                'date_of_birth': {filterValue:testData.dob, filterPrefix: "patient-dob-"},
-                'sex': {filterValue:testData.sex, filterPrefix: "patient-sex-"}
+                'primary_hospital_id': {filterValue:testData.piz, filterPrefix: "patient-piz-", rowCount: 1},
+                'first_name': {filterValue: testData.firstName, filterPrefix: "patient-first_name-", rowCount: 1},
+                'last_name': {filterValue:testData.lastName, filterPrefix: "patient-last_name-", rowCount: 1},
+                'date_of_birth': {filterValue:testData.dob, filterPrefix: "patient-dob-", rowCount: 1},
+                'sex': {filterValue:testData.sex, filterPrefix: "patient-sex-", rowCount: 2},
             } as Record<string, FilterSettings>
 
             // test each filter
             for (const [filterCol, filterSettings] of Object.entries(testValues)) {
-                const filteredRows = await patientOverview.filterTable(driver, filterSettings.filterValue, filterCol, filterSettings.filterPrefix)
+                const filteredRows = await patientOverview.filterTable(filterSettings.filterValue, filterCol, filterSettings.filterPrefix)
 
+                // transform date to iso prior to assert. Backend uses iso, frontend displays in dd-mm-yyyy format but the test data is in dd-mm-yyyy format so we need to transform it to iso for the assertion
                 if (filterCol === 'date_of_birth') {
-                    // transform date to iso prior to assert. Backend uses iso, frontend displays in dd-mm-yyyy format but the test data is in dd-mm-yyyy format so we need to transform it to iso for the assertion
                     filterSettings.filterValue = testHelper.dateToIso(filterSettings.filterValue)
                 }
 
                 // extract the cell with the filter value from the filtered row
                 const filterCell = await filteredRows[0].findElement(By.css(`[col-id="${filterCol}"]`))
 
+                assert.equal(filteredRows.length, filterSettings.rowCount, `Filtering by ${filterCol} did not return exactly one result.`)
+
                 assert.equal(await filterCell.getText(), filterSettings.filterValue, `The PIZ value in the table does not match the expected value when filtering by ${filterCol}.`)
                 console.log(`Filtering by ${filterCol} successful, value: ${await filterCell.getText()}`)
+
+                // reset filter
+                await patientOverview.clearFilter(filterCol)
+
                 await driver.sleep(1000) // wait a short time to make the filter action visible for humans
             }
         })

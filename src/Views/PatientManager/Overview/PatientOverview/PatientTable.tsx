@@ -22,8 +22,6 @@ interface IPatientTableProps {
 
 
 export default function PatientTable({setRightSideView}: IPatientTableProps) {
-  // const [fetchRowCountQuery] = useLazyGetPatientCountWithParametersQuery()
-  // const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
   const [fetchRowCountQuery] = useLazyGetPatientViewCountQuery()
   const [fetchRowsWithParamsQuery] = useLazyGetPatientViewQuery()
   const dispatch = useAppDispatch()
@@ -111,13 +109,6 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       context: {
         backendFieldType: 'str'
       },
-
-      // // this cellRenderer is needed to add a data-seleniumtestid attribute to the cell, which is used in the selenium tests to identify the cell
-      // cellRenderer: (params: any) => (
-      //   <span data-seleniumtestid={`patient-piz-${params.value}`}>
-      //     {params.value}
-      //   </span>
-      // )
     },
     {
       headerName: 'First Name',
@@ -129,12 +120,6 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       context: {
         backendFieldType: 'str'
       },
-      // // add data-seleniumtestid attribute to the cell for selenium tests
-      // cellRenderer: (params: any) => (
-      //   <span data-seleniumtestid={`patient-first_name-${params.value}`}>
-      //     {params.value}
-      //   </span>
-      // )
     },
     {
       headerName: 'Last Name',
@@ -146,12 +131,6 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       context: {
         backendFieldType: 'str'
       },
-      // // add data-seleniumtestid attribute to the cell for selenium tests
-      // cellRenderer: (params: any) => (
-      //   <span data-seleniumtestid={`patient-last_name-${params.value}`}>
-      //     {params.value}
-      //   </span>
-      // )
     },
     {
       headerName: 'Date of Birth',
@@ -164,12 +143,6 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       context: {
         backendFieldType: 'date'
       },
-      // // add data-seleniumtestid attribute to the cell for selenium tests
-      // cellRenderer: (params: any) => (
-      //   <span data-seleniumtestid={`patient-dob-${params.value}`}>
-      //     {params.value}
-      //   </span>
-      // )
     },
     {
       headerName: 'Sex',
@@ -181,12 +154,6 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       context: {
         backendFieldType: 'enum'
       },
-      // // add data-seleniumtestid attribute to the cell for selenium tests
-      // cellRenderer: (params: any) => (
-      //   <span data-seleniumtestid={`patient-sex-${params.value}`}>
-      //     {params.value}
-      //   </span>
-      // )
     },
 	]
 

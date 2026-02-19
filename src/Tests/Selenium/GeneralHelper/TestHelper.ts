@@ -55,13 +55,32 @@ export class TestHelper {
 
 
     public getTestPatientData() {
-        return {
-            firstName: 'Karl',
-            lastName: 'Marx',
-            dob: '05-05-1818',
-            piz: '14031883',
-            sex: 'm'
-        }
+
+        const testPatients = [
+            {
+                firstName: 'Karl',
+                lastName: 'Marx',
+                dob: '05-05-1818',
+                piz: '14031883',
+                sex: 'm'
+            },
+            {
+                firstName: 'Friedrich',
+                lastName: 'Engels',
+                dob: '28-11-1820',
+                piz: '05101895',
+                sex: 'm'
+            },
+            {
+                firstName: 'Rosa',
+                lastName: 'Luxemburg',
+                dob: '05-03-1871',
+                piz: '15011919',
+                sex: 'f'
+            }
+        ]
+
+        return testPatients
     }
 
     public dateToIso(date: string): string {
