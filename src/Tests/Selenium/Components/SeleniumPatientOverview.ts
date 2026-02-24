@@ -10,12 +10,7 @@ abstract class BasePage {
         this.driver = driver
     }
 
-
 }
-
-
-
-
 
 
 export class SeleniumPatientOverview extends BasePage {
