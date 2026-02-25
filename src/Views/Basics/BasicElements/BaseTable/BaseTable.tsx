@@ -11,7 +11,6 @@ import { useCallback, useRef } from 'react';
 import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
-import { objectLogger } from '../../../../General/Logging/logger';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
@@ -114,12 +113,6 @@ export default function BaseTable({
               fetchRowsWithParamsQuery(urlWithJsonFilter)
                 .unwrap()
                 .then((response) => {
-  
-                  objectLogger({
-                    logObject: response,
-                    message: "Fetch row response",
-                    screen: true
-                  })
   
                   if (totalNumberOfPatients || totalNumberOfPatients === 0) {
                     let lastRow = totalNumberOfPatients;

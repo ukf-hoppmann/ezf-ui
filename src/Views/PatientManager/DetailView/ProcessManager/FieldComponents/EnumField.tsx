@@ -33,7 +33,7 @@ export default function EnumField(props: IFieldProps) {
     select
     fullWidth
     label={field.field_label}
-    value={field.field_value}
+    value={field.field_value ?? ''}
     required={field.field_mandatory}
     error={!validField}
     onChange={(e) => {

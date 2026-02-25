@@ -64,9 +64,9 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
 import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
-import { useLazyGetFormByIdQuery } from '../../../../../Redux/PatientManager/PatientManagerApi';
 import { setCurForm } from '../../../../../Redux/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
+import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
 import FormFields from './FormFields';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponents';
@@ -79,7 +79,7 @@ export default function FormStepper() {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
-    const [fetchForm] = useLazyGetFormByIdQuery()
+    // const [fetchForm] = useLazyGetFormByIdQuery()
 
 
     // if the process changes, set first formId
@@ -105,23 +105,28 @@ export default function FormStepper() {
             if (result.buttonSelection === false) return
         }
 
-
-        let urlParams = "fid=" + newFormId
+        let formUrlParams: IFetchFormBuilder | undefined
         if (isNewProcess && curProcess){
-            urlParams += "&pid=" + curProcess.process_id
-            urlParams += "&template=" + true
+            formUrlParams = {
+                fid: newFormId,
+                pid: curProcess.process_id,
+                template: true
+            }
         } else if (curProcess?.process_value_id) {
-            urlParams += "&pid=" + curProcess.process_value_id
-            urlParams += "&template=" + false
+            formUrlParams = {
+                fid: newFormId,
+                pid: curProcess.process_value_id,
+                template: false
+            }
         }
 
-        fetchForm(urlParams).unwrap().then((result) => {
-            if (result) {
-                dispatch(setCurForm(result))
-            }
-        })
-    }
+        if (formUrlParams) {
+            fetchFormBuilder(formUrlParams, dispatch).then( result => {
+                    if (result) dispatch(setCurForm(result))
+            })
 
+        }
+    }
 
 
     return (
