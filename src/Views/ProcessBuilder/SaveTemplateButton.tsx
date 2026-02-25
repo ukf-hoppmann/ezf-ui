@@ -18,13 +18,15 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
         objectLogger({
             logObject: templateData,
             element: "SaveTemplateButton",
-            screen: false
+            screen: true
         })
 
-        postProcessTemplate({processTemplate: [templateData]}).then((response) => {
-            console.log(response);
+
+
+        // postProcessTemplate({processTemplate: [templateData]}).then((response) => {
+        //     console.log(response);
             
-        })
+        // })
     }
 
     return (

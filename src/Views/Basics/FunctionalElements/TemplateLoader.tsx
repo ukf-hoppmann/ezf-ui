@@ -1,7 +1,66 @@
 import { Button, Popover, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { useGetProcessListByIdQuery, useLazyGetFormByIdQuery, useLazyGetProcessByIdQuery, } from "../../../Redux/PatientManager/PatientManagerApi";
+import { patientManagerApi, useGetProcessListByIdQuery } from "../../../Redux/PatientManager/PatientManagerApi";
+import { AppDispatch, useAppDispatch } from "../../../Redux/ReduxStore";
+
+
+
+
+export interface IFetchProcessBuilder{
+    template: boolean
+    pid: string
+    includeInactives: boolean
+}
+export async function fetchProcessBuilder(
+        props: IFetchProcessBuilder,
+        dispatch: AppDispatch
+    ) : Promise<IProcess | undefined> {
+
+    // add chosen options
+    let fetchParam = []
+    props.template ? fetchParam.push("template=true") : fetchParam.push("template=false")
+    if (props.pid) {fetchParam.push("pid=" + props.pid)}
+    if (props.includeInactives) {fetchParam.push("includeInactives=true")}
+
+    // fetch the process with the built url parameters. If successful return the process data, else return undefined
+    try {
+        const response = await dispatch(patientManagerApi.endpoints.getProcessById.initiate(fetchParam.join("&"))).unwrap()
+        return response
+    } catch {
+        return undefined
+    }
+}
+
+
+export interface IFetchFormBuilder{
+    template: boolean
+    pid: string
+    fid: string
+}
+
+export async function fetchFormBuilder(
+    props: IFetchFormBuilder,
+    dispatch: AppDispatch
+) : Promise<IForm | undefined> {
+
+    let fetchParams = []
+    props.template ? fetchParams.push("template=true") : fetchParams.push("template=false")
+    if (props.pid) {fetchParams.push("pid=" + props.pid)}
+    if (props.fid) {fetchParams.push("fid=" + props.fid)}
+
+    try {
+        const response = await dispatch(patientManagerApi.endpoints.getFormById.initiate(fetchParams.join("&"))).unwrap()
+        return response
+    } catch {
+        return undefined
+    }
+    
+}
+
+
+
+
 
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void
@@ -20,14 +79,16 @@ export default function ProcessTemplateLoader({
     }: ITemplateLoaderProps) {
         
     const { data: templateList } = useGetProcessListByIdQuery("template=true")
-    const [ fetchProcess ] = useLazyGetProcessByIdQuery();
-    const [ fetchForm ] = useLazyGetFormByIdQuery();
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
+    const dispatch = useAppDispatch()
 
     const chooseTemplateButtonClick= async (process: IProcess) => {
         if (fullTemplate) {
-            const builtFullTemplate = await buildFullProcess({process, fetchForm, fetchProcess})
-            setProcessTemplate(builtFullTemplate)
+            const fullProcessTemplate = await buildFullProcess({
+                process: process,
+                dispatch: dispatch
+            })
+            setProcessTemplate(fullProcessTemplate)
         } else {
             setProcessTemplate(process)
         }
@@ -65,37 +126,50 @@ export default function ProcessTemplateLoader({
 
 
 interface BuildFullProcessProps {
-    process: IProcess;  
-    fetchProcess: ReturnType<typeof useLazyGetProcessByIdQuery>[0],
-    fetchForm: ReturnType<typeof useLazyGetFormByIdQuery>[0]
+    process: IProcess;
+    dispatch: AppDispatch;
+    // fetchProcess: ReturnType<typeof useLazyGetProcessByIdQuery>[0],
+    // fetchForm: ReturnType<typeof useLazyGetFormByIdQuery>[0]
 }
 
 async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>{
-    const { process, fetchProcess, fetchForm } = props;
+    // const { process, fetchProcess, fetchForm } = props;
+    const { process, dispatch } = props;
 
-    let fullProcess = {} as IProcess;
+    let fullProcess: IProcess | undefined
+    
 
+    //// fetch process template with given process id. If no process id is given, return undefined
     if (process.process_id) {
-        let urlParams = "template=true" 
-        urlParams += "&pid=" + process.process_id
-        const fetchedProcessData = await fetchProcess(urlParams).unwrap();
-        fullProcess = structuredClone(fetchedProcessData);
+        let fetchParams = {
+            template: true,
+            pid: process.process_id,
+            includeInactives: true
+        }
+        const response = await fetchProcessBuilder(fetchParams, dispatch)
+        fullProcess = response ? structuredClone(response) : undefined
     }
 
+    if (!fullProcess) {
+        throw new Error("Could not fetch process template with id " + process.process_id)
+    }
+
+
+    let formList = [] as IForm[];
     if (fullProcess.forms && fullProcess.forms.length > 0) {
-        let formList = [] as IForm[];
 
         for (const form of fullProcess.forms) {
-            let urlParams = "template=true"
-            urlParams += "&pid=" + process.process_id 
-            urlParams += "&fid=" + form.form_id
-            const fetchedFormData = await fetchForm(urlParams).unwrap();
-            formList.push(structuredClone(fetchedFormData));
+            const formUrlParams = {
+                template: true,
+                pid: process.process_id,
+                fid: form.form_id
+            }
+            const response = await fetchFormBuilder(formUrlParams, dispatch)
+            if (response) formList.push(structuredClone(response))
         }
-        fullProcess.forms = formList;
-    } else {
-        fullProcess.forms = [];
+
     }
+    fullProcess.forms = formList
 
     return fullProcess;
 }
@@ -123,13 +197,13 @@ export function ProcessTemplateChooserPopover(props: ProcessTemplateChooserProps
 
   return (
     <Popover
-    open={Boolean(props.anchorEl)}
-    onClose={() => props.setAnchorEl(null)}
-    anchorEl={props.anchorEl}
-    anchorOrigin={{
-        vertical: 'bottom',
-        horizontal: 'left',
-    }}
+        open={Boolean(props.anchorEl)}
+        onClose={() => props.setAnchorEl(null)}
+        anchorEl={props.anchorEl}
+        anchorOrigin={{
+            vertical: 'bottom',
+            horizontal: 'left',
+        }}
     >
       <Stack spacing={2} width={width}>
       {(props.templateList ?? []).map((curProcess: IProcess) => {
@@ -153,3 +227,7 @@ export function ProcessTemplateChooserPopover(props: ProcessTemplateChooserProps
   )
 
 }
+
+
+
+

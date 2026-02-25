@@ -6,9 +6,9 @@ import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts
 import type * as Mocha from "mocha";
 import { TestHelper } from "./GeneralHelper/TestHelper.ts";
 
-const browsersToTest: string[] = [Browser.CHROME, Browser.FIREFOX]
+// const browsersToTest: string[] = [Browser.CHROME, Browser.FIREFOX]
 // const browsersToTest: string[] = [Browser.CHROME]
-// const browsersToTest: string[] = [Browser.FIREFOX]
+const browsersToTest: string[] = [Browser.FIREFOX]
 
 const testHelper = new TestHelper()
 

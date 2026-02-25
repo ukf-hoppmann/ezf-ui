@@ -88,7 +88,6 @@ export const patientManagerApi = baseMolgenApi
 
 
         // combined
-        
         getProcessById: builder.query<IProcess, string> ({
             query: (urlParams) => ({
                 url: ApiUrls.getProcessById + "?param=" + encodeURIComponent(urlParams)

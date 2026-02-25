@@ -18,15 +18,15 @@ import {
   Paper,
   Stack
 } from '@mui/material';
+import { ValueFormatterParams } from 'ag-grid-community';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
-import { useGetProcessListByIdQuery, useLazyGetProcessByIdQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
-import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
+import { useGetProcessListByIdQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
-import ProcessTemplateLoader from '../../../Basics/FunctionalElements/TemplateLoader';
 import { stringToDateTimeFormatter } from '../../../Basics/BasicElements/BaseTable/ValueFormatter';
-import { ValueFormatterParams } from 'ag-grid-community';
+import ProcessTemplateLoader, { fetchProcessBuilder, IFetchProcessBuilder } from '../../../Basics/FunctionalElements/TemplateLoader';
+import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
 
 
 
@@ -36,7 +36,6 @@ export default function ProcessList() {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
   const dispatch = useAppDispatch()
-  const [fetchProcess] = useLazyGetProcessByIdQuery()
   const { data: fetchedProcessListData } = useGetProcessListByIdQuery( "template=false&pid=" + curPatient?.id, {skip: curPatient == null});
   const [processList, setProcessList] = useState<IProcess[]>([])
 
@@ -54,20 +53,31 @@ export default function ProcessList() {
     // If this is a new process, fetch the template process
     // If this is an existing process, fetch the patient process
     const isNewProcess = selectedProcess.process_value_id == null
-    let fetchParam  = ""
-    if (isNewProcess) {
-      fetchParam = "template=true&pid=" + selectedProcess.process_id
-    } else if (selectedProcess.process_value_id) {
-      fetchParam = "template=false&pid=" + selectedProcess.process_value_id
-    }
     
-    if (fetchParam) {
-      fetchProcess(fetchParam).then((response) => {
-        if (response.data) {
-          dispatch(setCurProcess({process: response.data}))
+    let fetchParams: IFetchProcessBuilder | undefined;
+    if (isNewProcess) {
+      fetchParams = {
+        template: true,
+        pid: selectedProcess.process_id,
+        includeInactives: false
+      }
+    } else if (selectedProcess.process_value_id) {
+      fetchParams = {
+        template: false,
+        pid: selectedProcess.process_value_id,
+        includeInactives: false
+      }
+    }
+
+    // if parameters are set fetch the process and set it as current process in the store
+    if (fetchParams) {
+      fetchProcessBuilder(fetchParams, dispatch).then((process) => {
+        if (process) {
+          dispatch(setCurProcess({process}))
         }
       })
     }
+    
   }
 
   // wait for the fetched process list data to be available
