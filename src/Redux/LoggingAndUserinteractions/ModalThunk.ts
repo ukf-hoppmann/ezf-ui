@@ -1,7 +1,6 @@
 import { JSX } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { IConfirmationModalInfo } from '../Entities/ModalEntities';
-import { IFormField } from '../Entities/ProcessManagerEntities';
 import { AppThunk } from '../ReduxStore';
 import { IBodyElement, storeConfirmationBodyElement, storeConfirmationCallback } from './ModalRegistry';
 import { IConfirmationResponse, setConfirmationMessage } from './UserConfirmationModalSlice';
@@ -40,9 +39,6 @@ type BodyInput<T> =
 | {body: JSX.Element; bodyData: T}
 
 export const confirmationModalThunkWithBody = <T>(
-// confirmationObject: IConfirmationModalInfo, 
-// bodyElementCallback: (bodyData: T) => JSX.Element, 
-// bodyElementData: T
   confirmationObject: IConfirmationModalInfo,
   bodyInput: BodyInput<T>
 ): AppThunk<Promise<IConfirmationResponse>> => (dispatch) => {
@@ -55,12 +51,6 @@ export const confirmationModalThunkWithBody = <T>(
 
     // // store the body elements callback
     const bodyId = uuidv4();
-    // const bodyElement = {
-    //   jsxElement: bodyElementCallback(bodyElementData),
-    //   elementValue: bodyElementData
-    // } as IBodyElement<IFormField>
-    // storeConfirmationBodyElement(bodyId, bodyElement)
-
 
     const jsxElement =
       typeof (bodyInput as any).body === 'function'
@@ -79,12 +69,6 @@ export const confirmationModalThunkWithBody = <T>(
 
     // ModalRegistry currently stores a non-generic body element; keep runtime shape stable.
     storeConfirmationBodyElement(bodyId, bodyElement as unknown as IBodyElement<any>);
-
-
-
-
-    
-
     dispatch(setConfirmationMessage({ confirmationObject, responseId, bodyId }));
   });
 };
