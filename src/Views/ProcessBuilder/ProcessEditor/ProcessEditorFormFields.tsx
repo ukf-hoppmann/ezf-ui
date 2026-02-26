@@ -165,10 +165,6 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
-
-
-
-
     // this function opens a modal to add enum options 
     // the modal contains a list of already available options and a button to add new options. New options are added to the list immediately and can be edited there. 
     // Changes are persisted when the modal is closed with the confirm button
@@ -192,126 +188,39 @@ function PreviewFields(props: PreviewFieldProps) {
             
 
             // update the field's enum options with the current option list whenever it changes
-            useEffect( () => {
+            useEffect(() => {
                 curField.enum_options = optionList
             }, [optionList])
 
-            const addOption = (option: IEnumOption) => {
-                setOptionList([...optionList, option])
-
+            // function to add a new enum option
+            const addOption = () => {
+                setOptionList(prev => [...prev, createNewEnumOption()])
             }
 
-            const removeOption = (optionId: string) => {
-                setOptionList(optionList.filter(option => option.id !== optionId))
+            // function to update an existing enum option
+            const updateOption = (updatedOption: IEnumOption) => {
+                setOptionList(prev => prev.map(option => option.id === updatedOption.id ? updatedOption : option))
             }
-
-            
-            // prepare a list entry based on the enum options
-            function ListEntry ({option, newOption, addOption, removeOption}: {option: IEnumOption, newOption: boolean, addOption: (option: IEnumOption) => void, removeOption: (optionId: string) => void}) {
-                
-                const [enumOption, setEnumOption] = useState<IEnumOption>(option)
-
-                function AddButton() {
-                    return (
-                        <>
-                            <Chip
-                                icon={<AddCircle />}
-                                label="Add new option"
-                                onClick={() => {
-                                    addOption(createNewEnumOption())
-                                    console.log("Add New Option");
-                                    
-                                }}
-                            />
-                        </>
-                    )
-                }
-
-                const setActive = () => {
-                    setEnumOption({
-                        ... enumOption,
-                        active: !enumOption.active
-                    })
-                    option.active = !option.active
-                }
-
-
-                function Active() {
-                    return (
-                        <>
-                            <IconButton children={<Visibility />} onClick={setActive}/>
-                            <TextField 
-                                label="Active option"
-                                value={enumOption.option}
-                            />
-                        </>
-                    )
-                }
-
-
-                function Inactive() {
-                    return (
-                        <>
-                            <IconButton children={<VisibilityOff />} onClick={setActive}/>
-                            <TextField 
-                                disabled
-                                label="Inactive option"
-                                value={enumOption.option}
-                                
-                            />
-                        </>
-                    )
-                }
-
-                return (
-                    <ListItem>
-                        <Paper 
-                            variant="elevation" 
-                            sx={{width: '100%', padding: 1}}
-                        >
-                            <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
-                                {
-                                    newOption
-                                    ? <AddButton />
-                                    : enumOption.active 
-                                        ?  <Active />
-                                        : <Inactive />
-                                }
-                            </Stack>
-                        </Paper>
-                    </ListItem>
-                )
-            }
-
 
             // render the list of options and the add button. Changes to the options are handled in the ListEntry component and persisted when the modal is closed with the confirm button.
+
             return (
-                <>
-                    <List 
-                        dense
-                        children={
-                            [
-                            optionList.map((option) => (
-                                <ListEntry 
-                                    option={option} 
-                                    newOption={false} 
-                                    addOption={addOption}
-                                    removeOption={removeOption}
-                                    key={option.id}
-                                />
-                            )),
-                            <ListEntry 
-                                option={{id: 'new', option: "Add new option", position: -1, active: true}} 
-                                newOption={true} 
-                                addOption={addOption}
-                                removeOption={removeOption}
-                                key={"New_field"}
-                            />,
-                            ]
-                        }
-                    >
-                    </List>
-                </>
+                <List dense>
+                    {optionList.map(option => (
+                        <EnumOptionListEntry
+                            key={option.id}
+                            option={option}
+                            onChange={updateOption}
+                        />
+                    ))}
+                    <EnumOptionListEntry
+                        key={"New_field"}
+                        isAddNewRow
+                        onAddNew={addOption}
+                        option={createNewEnumOption()} // dummy option, won't be used in the add new row
+                        onChange={() => {}}
+                    />
+                </List>
             )
         }
 
@@ -410,4 +319,72 @@ function PreviewFields(props: PreviewFieldProps) {
             </Grid>
         </div>
     )
+}
+
+
+
+
+// This component render a single enum option. 
+// It also provides a button for addin a new enum option and handles the active state of the option. Changes to the option are persisted when the modal is closed with the confirm button.
+// Keep this component at file-scope so React doesn't remount it on every parent re-render
+// (which would cause TextField focus to be lost while typing).
+
+function EnumOptionListEntry(props: {
+    option: IEnumOption;
+    onChange: (updated: IEnumOption) => void;
+    onAddNew?: () => void;
+    isAddNewRow?: boolean;
+}) {
+    const { option, onChange, onAddNew, isAddNewRow } = props;
+
+    if (isAddNewRow) {
+        return (
+            <ListItem>
+                <Paper variant="elevation" sx={{ width: '100%', padding: 1 }}>
+                    <Chip
+                        icon={<AddCircle />}
+                        label="Add new option"
+                        onClick={() => onAddNew?.()}
+                    />
+                </Paper>
+            </ListItem>
+        );
+    }
+
+    const toggleActive = () => {
+        onChange({ ...option, active: !option.active });
+    };
+
+    return (
+        <ListItem>
+            <Paper variant="elevation" sx={{ width: '100%', padding: 1 }}>
+                {option.active ? (
+                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                        <IconButton children={<Visibility />} onClick={toggleActive} />
+                        <TextField
+                            label="Active option"
+                            value={option.option}
+                            variant="standard"
+                            size="small"
+                            fullWidth
+                            onChange={(e) => {
+                                onChange({ ...option, option: e.target.value });
+                            }}
+                        />
+                    </Stack>
+                ) : (
+                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                        <IconButton children={<VisibilityOff />} onClick={toggleActive} />
+                        <TextField
+                            disabled
+                            variant="standard"
+                            label="Inactive option"
+                            value={option.option}
+                            fullWidth
+                        />
+                    </Stack>
+                )}
+            </Paper>
+        </ListItem>
+    );
 }
