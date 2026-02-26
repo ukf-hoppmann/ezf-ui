@@ -68,6 +68,7 @@ function prepareMenuItems(
   sortedOptions.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 
   sortedOptions.forEach((option: IEnumOption) => {
+    if (option.active === false) return // skip inactive options
     menuItemList.push(
       <MenuItem key={option.id} value={option.id} >
         {option.option}
