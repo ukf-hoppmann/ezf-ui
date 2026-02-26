@@ -23,7 +23,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { AddCircle, DriveFileMove, RemoveCircle, Visibility, VisibilityOff, VisibilityOffTwoTone } from "@mui/icons-material";
-import { Card, Chip, Grid, IconButton, List, ListItem, ListItemText, MenuItem, Stack, TextField, Tooltip } from "@mui/material";
+import { Card, Chip, Grid, IconButton, List, ListItem, ListItemText, MenuItem, Paper, Stack, TextField, Tooltip } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { IEnumOption, IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
@@ -32,6 +32,7 @@ import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { GetFieldIcon } from "../ProcessBuilderHelper/IconChooser";
+import { useEffect, useState } from "react";
 
 
 interface PreviewFormFieldsProps {
@@ -55,7 +56,7 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
         dispatch(setFormField(newField))
     }
     const persistField = props.persistField || defaultPersistField
-    
+
     
     return (
         <Grid container spacing={2} aria-label="Form Fields">
@@ -158,6 +159,8 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
+
+
     // this function opens a modal to add enum options 
     const addOptionsToEnumField = async () => {
 
@@ -169,20 +172,31 @@ function PreviewFields(props: PreviewFieldProps) {
         }
 
         // Define the modal body 
-        const modalBody = (curField: IFormField) => {
+        interface IModalBody{
+            curField: IFormField
+        }
 
+        function modalBody(props: IModalBody) {
+        // const modalBody = (curField: IFormField) => {
 
+            const [optionList, setOptionList] = useState<IEnumOption[]>(curField.enum_options ?? [])
+            
+            
             // prepare a list entry based on the enum options
             function ListEntry ({option, newOption}: {option: IEnumOption, newOption: boolean}) {
                 
+                const [enumOption, setEnumOption] = useState<IEnumOption>(option)
 
                 function AddButton() {
                     return (
                         <>
-                            <Card 
-                                children={
-                                    "Add new option"
-                                }
+                            <Chip
+                                icon={<AddCircle />}
+                                label="Add new option"
+                                onClick={() => {
+                                    console.log("Add New Option");
+                                    
+                                }}
                             />
                         </>
                         // <IconButton children={<AddCircle />} onClick={() => {console.log("NEEDS IMPLEMENTATION");
@@ -190,61 +204,69 @@ function PreviewFields(props: PreviewFieldProps) {
                     )
                 }
 
+                const setActive = () => {
+                    setEnumOption({
+                        ... enumOption,
+                        active: !enumOption.active
+                    })
+                    option.active = !option.active
+                }
+
+
                 function Active() {
                     return (
-                        <IconButton children={<Visibility />} onClick={() => {console.log("NEEDS IMPLEMENTATION")}}/>
+                        <IconButton children={<Visibility />} onClick={setActive}/>
                     )
                 }
 
 
                 function Inactive() {
                     return (
-                        <IconButton children={<VisibilityOff />} onClick={() => {console.log("NEEDS IMPLEMENTATION")}}/>
+                        <IconButton children={<VisibilityOff />} onClick={setActive}/>
                     )
                 }
 
-
+                // console.log(enumOption);
+                
                 return (
-                    <ListItem key={option.id}>
-                        <Stack direction="row" spacing={1} alignItems="center">
-                            {newOption
+                    <ListItem>
+                        <Paper 
+                            variant="elevation" 
+                            sx={{width: '100%', padding: 1}}
+                            
+                        >
+                            <Stack direction="row" spacing={1} alignItems="center">
+                                {
+                                    newOption
+                                    ? <AddButton />
+                                    : enumOption.active 
+                                        ?  <Active />
+                                        : <Inactive />
+                                }
+                            </Stack>
+                        </Paper>
 
-                            // I BREAK:
-                            // Needs further implementatiosn.
-                            // toggle between active and inactive state of options
-                            // set up onChange for textfield to edit option label
-
-                            ? <AddButton />
-                            : option.active 
-                                ?  <Active />
-                                : <Inactive />
-
-                            }
-                            <TextField
-                                fullWidth
-                                size="small"
-                                label={newOption ? "New option" : "Edit option"}
-                                defaultValue={option.option}
-                                onChange={(e) => {
-                                    const updatedOption = { ...option, option: e.target.value }
-                                }}
-
-                            />
-                        </Stack>
                     </ListItem>
                 )
 
 
             }
 
+            // I BREAK
+            // IMPROVE ENUM OPTIONS
+            // SET OPTIONS PROPERLY
+            // ON CHANGE AKTIVE -> SHOULD HAVE A RESPONSE ON UI
 
-            const setEnumValues = (enumValueString: string) => {
-            let choices = enumValueString
-                .split('\n')
-                .map(choice => choice.trim())
-                .filter(choice => choice !== "")
-            curField.enum_values = choices
-            }
+
+            // const setEnumValues = (enumValueString: string) => {
+            // let choices = enumValueString
+            //     .split('\n')
+            //     .map(choice => choice.trim())
+            //     .filter(choice => choice !== "")
+            // curField.enum_values = choices
+            // }
+
+
 
             return (
                 <>
@@ -252,11 +274,11 @@ function PreviewFields(props: PreviewFieldProps) {
                         dense
                         children={
                             [
-                                curField.enum_options?.map((option) => (
-                                <ListEntry option={option} newOption={false}/>
+                            curField.enum_options?.map((option) => (
+                                <ListEntry option={option} newOption={false} key={option.id}/>
                             )),
-                            <ListEntry option={{id: 'new', option: "Add new option", position: -1, active: true}} newOption={true} />,
-                        ]
+                            <ListEntry option={{id: 'new', option: "Add new option", position: -1, active: true}} newOption={true} key={"New_field"}/>,
+                            ]
                         }
                     >
                     </List>
@@ -272,7 +294,7 @@ function PreviewFields(props: PreviewFieldProps) {
             )
         }
 
-        await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, curField ))
+        await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, { curField }))
     }
 
 
