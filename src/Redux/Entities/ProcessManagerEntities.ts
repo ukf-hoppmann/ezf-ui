@@ -103,3 +103,12 @@ export interface IEnumOption {
     position: number
     active: boolean
 }
+
+export function createNewEnumOption(): IEnumOption {
+    return {
+        id: uuidv4(),
+        option: '',
+        position: -1,
+        active: true
+    }
+}

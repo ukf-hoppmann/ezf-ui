@@ -22,17 +22,17 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { AddCircle, DriveFileMove, RemoveCircle, Visibility, VisibilityOff, VisibilityOffTwoTone } from "@mui/icons-material";
-import { Card, Chip, Grid, IconButton, List, ListItem, ListItemText, MenuItem, Paper, Stack, TextField, Tooltip } from "@mui/material";
+import { AddCircle, DriveFileMove, RemoveCircle, Visibility, VisibilityOff } from "@mui/icons-material";
+import { Chip, Grid, IconButton, List, ListItem, MenuItem, Paper, Stack, TextField, Tooltip } from "@mui/material";
+import { useEffect, useState } from "react";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
-import { IEnumOption, IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { confirmationModalThunkWithBody } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { createNewEnumOption, IEnumOption, IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { confirmationModalThunkWithBody, confirmationModalThunkWithBodyRenderer } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { GetFieldIcon } from "../ProcessBuilderHelper/IconChooser";
-import { useEffect, useState } from "react";
 
 
 interface PreviewFormFieldsProps {
@@ -89,7 +89,6 @@ export default function PreviewFormFields(props: PreviewFormFieldsProps) {
 
 // Preview of the single form fields
 // enhance fields with buttons for deleting and editing these fields
-
 interface PreviewFieldProps {
     processTemplate: IProcess
     curForm: IForm
@@ -99,6 +98,10 @@ interface PreviewFieldProps {
     removeField: (removeField: IFormField) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
+
+
+
+// this component is responsible for rendering the preview of a single form field and providing buttons for editing and deleting the field. It also provides drag-and-drop functionality to reorder fields within the form and move fields between forms.
 function PreviewFields(props: PreviewFieldProps) {
     const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm } = props
     const dispatch = useAppDispatch()
@@ -122,7 +125,9 @@ function PreviewFields(props: PreviewFieldProps) {
         interface IReturnData {
             selectedForm: string
         }
-        const modalBody = (returnValues: IReturnData) => {
+
+
+        const moveFieldModalBody = (returnValues: IReturnData) => {
 
             return (
                 <TextField 
@@ -147,7 +152,7 @@ function PreviewFields(props: PreviewFieldProps) {
             )
         }
 
-        const response = await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, {selectedForm: ''} as IReturnData))
+        const response = await dispatch(confirmationModalThunkWithBodyRenderer(confirmationObject, moveFieldModalBody, {selectedForm: ''} as IReturnData))
         
         if (response.buttonSelection) {
             const responseData = response.data as IReturnData
@@ -161,9 +166,14 @@ function PreviewFields(props: PreviewFieldProps) {
 
 
 
-    // this function opens a modal to add enum options 
-    const addOptionsToEnumField = async () => {
 
+
+
+    // this function opens a modal to add enum options 
+    // the modal contains a list of already available options and a button to add new options. New options are added to the list immediately and can be edited there. 
+    // Changes are persisted when the modal is closed with the confirm button
+
+    const addOptionsToEnumField = async () => {
 
         const confirmationObject: IConfirmationModalInfo = {
         modalHeader: "Add options for selection field.",
@@ -172,18 +182,32 @@ function PreviewFields(props: PreviewFieldProps) {
         }
 
         // Define the modal body 
-        interface IModalBody{
+        interface IEditEnumOptionsModalBody {
             curField: IFormField
         }
 
-        function modalBody(props: IModalBody) {
-        // const modalBody = (curField: IFormField) => {
+        function EditEnumOptionsModalBody({curField}: IEditEnumOptionsModalBody) {
 
             const [optionList, setOptionList] = useState<IEnumOption[]>(curField.enum_options ?? [])
             
+
+            // update the field's enum options with the current option list whenever it changes
+            useEffect( () => {
+                curField.enum_options = optionList
+            }, [optionList])
+
+            const addOption = (option: IEnumOption) => {
+                setOptionList([...optionList, option])
+
+            }
+
+            const removeOption = (optionId: string) => {
+                setOptionList(optionList.filter(option => option.id !== optionId))
+            }
+
             
             // prepare a list entry based on the enum options
-            function ListEntry ({option, newOption}: {option: IEnumOption, newOption: boolean}) {
+            function ListEntry ({option, newOption, addOption, removeOption}: {option: IEnumOption, newOption: boolean, addOption: (option: IEnumOption) => void, removeOption: (optionId: string) => void}) {
                 
                 const [enumOption, setEnumOption] = useState<IEnumOption>(option)
 
@@ -194,13 +218,12 @@ function PreviewFields(props: PreviewFieldProps) {
                                 icon={<AddCircle />}
                                 label="Add new option"
                                 onClick={() => {
+                                    addOption(createNewEnumOption())
                                     console.log("Add New Option");
                                     
                                 }}
                             />
                         </>
-                        // <IconButton children={<AddCircle />} onClick={() => {console.log("NEEDS IMPLEMENTATION");
-                        // }}/>
                     )
                 }
 
@@ -215,27 +238,38 @@ function PreviewFields(props: PreviewFieldProps) {
 
                 function Active() {
                     return (
-                        <IconButton children={<Visibility />} onClick={setActive}/>
+                        <>
+                            <IconButton children={<Visibility />} onClick={setActive}/>
+                            <TextField 
+                                label="Active option"
+                                value={enumOption.option}
+                            />
+                        </>
                     )
                 }
 
 
                 function Inactive() {
                     return (
-                        <IconButton children={<VisibilityOff />} onClick={setActive}/>
+                        <>
+                            <IconButton children={<VisibilityOff />} onClick={setActive}/>
+                            <TextField 
+                                disabled
+                                label="Inactive option"
+                                value={enumOption.option}
+                                
+                            />
+                        </>
                     )
                 }
 
-                // console.log(enumOption);
-                
                 return (
                     <ListItem>
                         <Paper 
                             variant="elevation" 
                             sx={{width: '100%', padding: 1}}
-                            
                         >
-                            <Stack direction="row" spacing={1} alignItems="center">
+                            <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
                                 {
                                     newOption
                                     ? <AddButton />
@@ -245,56 +279,54 @@ function PreviewFields(props: PreviewFieldProps) {
                                 }
                             </Stack>
                         </Paper>
-
                     </ListItem>
                 )
-
-
             }
 
-            // I BREAK
-            // IMPROVE ENUM OPTIONS
-            // SET OPTIONS PROPERLY
-            // ON CHANGE AKTIVE -> SHOULD HAVE A RESPONSE ON UI
 
-
-            // const setEnumValues = (enumValueString: string) => {
-            // let choices = enumValueString
-            //     .split('\n')
-            //     .map(choice => choice.trim())
-            //     .filter(choice => choice !== "")
-            // curField.enum_values = choices
-            // }
-
-
-
+            // render the list of options and the add button. Changes to the options are handled in the ListEntry component and persisted when the modal is closed with the confirm button.
             return (
                 <>
                     <List 
                         dense
                         children={
                             [
-                            curField.enum_options?.map((option) => (
-                                <ListEntry option={option} newOption={false} key={option.id}/>
+                            optionList.map((option) => (
+                                <ListEntry 
+                                    option={option} 
+                                    newOption={false} 
+                                    addOption={addOption}
+                                    removeOption={removeOption}
+                                    key={option.id}
+                                />
                             )),
-                            <ListEntry option={{id: 'new', option: "Add new option", position: -1, active: true}} newOption={true} key={"New_field"}/>,
+                            <ListEntry 
+                                option={{id: 'new', option: "Add new option", position: -1, active: true}} 
+                                newOption={true} 
+                                addOption={addOption}
+                                removeOption={removeOption}
+                                key={"New_field"}
+                            />,
                             ]
                         }
                     >
                     </List>
-
-                    {/* <TextField 
-                        fullWidth
-                        multiline
-                        label={"Add enum choices. One choice per line."}
-                        defaultValue={curField.enum_values?.join('\n') ?? ''}
-                        onChange={(e) => setEnumValues(e.target.value)}
-                    /> */}
                 </>
             )
         }
 
-        await dispatch(confirmationModalThunkWithBody(confirmationObject, modalBody, { curField }))
+        const curFieldCopy = structuredClone(curField) as IFormField // create a copy of the current field to prevent changes in the modal from directly affecting the preview before confirming changes in the modal
+        const response = await dispatch(confirmationModalThunkWithBody(
+            confirmationObject, {
+                body: <EditEnumOptionsModalBody curField={curFieldCopy}/>,
+                bodyData: {curFieldCopy} 
+            }
+        ))
+
+        if (response.buttonSelection && response.data) {
+                persistField(response.data.curFieldCopy)
+        }
+
     }
 
 
