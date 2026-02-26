@@ -192,9 +192,13 @@ function PreviewFields(props: PreviewFieldProps) {
                 curField.enum_options = optionList
             }, [optionList])
 
-            // function to add a new enum option
+            // function to add a new enum option set the new option as active by default and give it a position value that puts it at the end of the list
             const addOption = () => {
-                setOptionList(prev => [...prev, createNewEnumOption()])
+                const newOption = createNewEnumOption();
+                newOption.position = optionList.length > 0
+                    ? Math.max(...optionList.map(opt => opt.position ?? 0)) + 1
+                    : 0;
+                setOptionList(prev => [...prev, newOption])
             }
 
             // function to update an existing enum option
@@ -340,7 +344,15 @@ function EnumOptionListEntry(props: {
     if (isAddNewRow) {
         return (
             <ListItem>
-                <Paper variant="elevation" sx={{ width: '100%', padding: 1 }}>
+                <Paper variant="elevation" 
+                    sx={{
+                        width: '100%',
+                        p: 1,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center'
+                    }}
+                >
                     <Chip
                         icon={<AddCircle />}
                         label="Add new option"

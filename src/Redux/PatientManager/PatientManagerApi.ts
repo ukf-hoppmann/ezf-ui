@@ -5,9 +5,6 @@ import { IError } from "../Entities/ModalEntities";
 import { IForm, IProcess } from "../Entities/ProcessManagerEntities";
 import { IPatientByProcess } from "../Entities/SpecialEntities/ProcessOverview";
 
-
-
-
 /**
  * patientManagerApi is an enhanced RTK Query API slice for managing patient and process data.
  * 
@@ -202,7 +199,7 @@ export const patientManagerApi = baseMolgenApi
                 method: 'POST',
                 body: args.processTemplate
             }),
-            invalidatesTags: ['ProcessList']
+            invalidatesTags: ['ProcessList', 'Process', 'Form', ]
         }),
 
 
