@@ -21,7 +21,7 @@ show_help() {
 
 
 
-while getopts "b:v:h:m:d" opt; do
+while getopts "b:v:h:m:dc" opt; do
     case $opt in
         b)
             originBranch="$OPTARG"
@@ -35,6 +35,9 @@ while getopts "b:v:h:m:d" opt; do
         d)
             deployOnly=true
             versionUpdate="deploy"
+            ;;
+        c)
+            buildContainer=true
             ;;
         h|*)
             show_help
@@ -108,6 +111,38 @@ fi
 ##################################
 ######## Define functions ########
 ##################################
+
+run_build_container() {
+    echo -e "\n#### Building Docker container"
+
+    branchName=$(git branch --show-current )
+
+    case "$branchName" in
+        development)
+            echo "Building container for development branch"
+            # Add development-specific build commands here
+            bash Docker/Create_docker_image.sh -e test
+            ;;
+        master)
+            echo "Building container for master branch"
+            # Add master-specific build commands here
+            bash Docker/Create_docker_image.sh -e prod
+            ;;
+        *)
+            echo "Building container for branch: $branchName"
+            # Add generic build commands here
+            bash Docker/Create_docker_image.sh -e dev
+            ;;
+    esac
+
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    return 0
+}
+
+
 
 run_commit() {
     echo -e "\n#### Committing changes"
