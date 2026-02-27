@@ -45,10 +45,10 @@ type ApiConfig = {
 };
 
 const apiConfig: ApiConfig = {
-    apiBaseUrl: import.meta.env.VITE_API_BASE_URL || "http://localhost",
-    apiBaseUrlExtention: import.meta.env.VITE_API_BASE_URL_EXTENSION || "",
-    apiPort: parseInt(import.meta.env.VITE_API_PORT || "8080", 10),
-    apiKey: import.meta.env.VITE_API_KEY || "",
+    apiBaseUrl: import.meta.env.VITE_API_BASE_URL,
+    apiBaseUrlExtention: import.meta.env.VITE_API_BASE_URL_EXTENSION ,
+    apiPort: parseInt(import.meta.env.VITE_API_PORT, 10),
+    apiKey: import.meta.env.VITE_API_KEY,
 };
 
 
@@ -69,10 +69,10 @@ const generalConfig: GeneralConfig = {
 
 
 
-type UrlConfig = {
+type MiscConfig = {
     superSetUrl: string;
 }
-const urlConfig: UrlConfig = {
+const miscConfig: MiscConfig = {
     superSetUrl: import.meta.env.VITE_SUPERSET_URL
 }
 
@@ -80,6 +80,6 @@ const urlConfig: UrlConfig = {
 
 export default {
     apiConfig,
-    urlConfig,
+    miscConfig,
     generalConfig
 }
