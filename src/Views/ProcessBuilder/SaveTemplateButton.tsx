@@ -1,7 +1,9 @@
 import { Button } from "@mui/material";
 import { objectLogger } from "../../General/Logging/logger";
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { setAlertMessage } from "../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { usePostProcessTemplateMutation } from "../../Redux/PatientManager/PatientManagerApi";
+import { useAppDispatch } from "../../Redux/ReduxStore";
 
 
 
@@ -11,22 +13,29 @@ interface ISaveTemplateButtonProps {
 export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
 
     const [postProcessTemplate] = usePostProcessTemplateMutation()
+    const dispatch = useAppDispatch()
 
     const handleSave = () => {
         templateData = setFormAndFieldNames(templateData)
         
-        objectLogger({
-            logObject: templateData,
-            element: "SaveTemplateButton",
-            screen: true
-        })
+        postProcessTemplate({processTemplate: [templateData]})
+        .unwrap()
+        .then((response) => {
 
+            if (response) {
+                objectLogger({
+                    logObject: response,
+                    element: "SaveTemplateButton",
+                    message: "Error when saving process template: \"" + response.userMessage + "\"",
+                    logLevel: "info",
+                    screen: true,
+                })
 
+            let alertObject = structuredClone(response)
+            alertObject.alertType = 'error'
+            dispatch(setAlertMessage({ alertObject: alertObject }))
+            }
 
-        postProcessTemplate({processTemplate: [templateData]}).then((response) => {
-            console.log(response.error);
-            
-            console.log(response);
         })
     }
 

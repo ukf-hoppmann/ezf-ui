@@ -1,7 +1,7 @@
 import { Box, Button, Grid, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
 import { useSelector } from "react-redux"
-import logger, { objectLogger, objectLoggerScreen } from "../../../../../General/Logging/logger"
+import logger, { objectLogger } from "../../../../../General/Logging/logger"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IEnumOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -171,17 +171,11 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             .unwrap()
             .then((response) => {
 
-                // objectLoggerScreen({
-                //     logObject: response
-                // })
-
                 objectLogger({
-                    logObject: response.detailedMessage,
-                    logLevel: 'info',
-                    post: true,
-                    element: "patient_core_data_view",
-                    action: "Persisting patient core data: " + patientCore.id,
-                    message: response.userMessage,
+                    logObject: response,
+                    logLevel: 'debug',
+                    message: "Response from posting patient data",
+                    screen: true,
                 })
 
 
@@ -194,7 +188,6 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         message: response.userMessage,
                         screen: false
                     })
-                        // response.userMessage
 
                     let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = 'error'
