@@ -30,37 +30,4 @@ export function NewFieldBaseChoices(fieldData: IFormField ) {
             </Grid>
         </>
     )
-
-}
-
-
-
-export function NewEnumFieldChoice(fieldData: IFormField) {
-
-    const setEnumValues = (enumValueString: string) => {
-        let choices = enumValueString
-            .split('\n')
-            .map(choice => choice.trim())
-            .filter(choice => choice !== "")
-        fieldData.enum_values = choices
-    }
-
-
-    return (
-        <>
-            {NewFieldBaseChoices(fieldData)}
-
-            <Grid size={12}>
-                <TextField 
-                    multiline
-                    label='Add enum choices. One choice per line.'
-                    defaultValue={fieldData.enum_values?.join("\n")}
-                    onChange={e => setEnumValues(e.currentTarget.value)}
-                />
-            </Grid>
-
-        </>
-    )
-
-
 }
