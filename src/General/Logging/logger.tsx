@@ -87,29 +87,14 @@ export function objectLogger({
   logObject,
   action,
   message,
-  screen = true,
+  screen = false,
   post = true
 }: IObjectLogger) {
 
   if (screen) {
     message ? console.log(message, " ", logObject) : console.log(logObject);
-    // console.log(logObject);
-    // console.log(JSON.stringify(logObject));
     
   }
-
-
-  // if (message) {
-  //   message = message + " | object: " + JSON.stringify(logObject)
-  // } else {
-  //   message = "object: " + encodeURIComponent(JSON.stringify(logObject))
-  // }
-
-  // if (screen) {
-  //   console.log(message);
-    
-  // }
-  
 
   logger({
     logLevel,

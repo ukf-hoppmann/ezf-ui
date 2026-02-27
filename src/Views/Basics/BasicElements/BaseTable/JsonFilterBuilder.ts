@@ -47,25 +47,12 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
         }
     }
 
-    // console.clear()
-    // console.log("filterModel", filterModel);
-
     let filtering: Filtering = createFilterColumns(searchPrefix, filterModel, colDefs)
-    // console.log("filteringObject", filtering)
-
     let sorting = createSorting(searchPrefix, sortModel)
-    // console.log("sortingObject", sorting)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
 
-    // objectLogger({
-    //     logObject: tableFilterQuery,
-    //     message: "Table filter object",
-    //     post: false,
-    // })
-
     return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
-
 }
 
 
@@ -96,13 +83,10 @@ export function createTableFilterQueryObject(sorting: Sorting | null, filtering:
 export function tableFilterQueryObjectToString(tableFilterQueryObject: TableFilterRoot, pid: string, table: string) {
 
     let tableFilterQueryString = JSON.stringify(tableFilterQueryObject)
-    // console.log(tableFilterQueryObject);
-    // console.log("tableFilterQueryJson", tableFilterQueryString);
 
     let tableFilterQueryStringBase64 = window.btoa(tableFilterQueryString);
     let tableURLStringPrefix = (pid != "" ? [table, pid, "filter="].join("&") : [table, "filter="].join("&"))
     let tableURIString = tableURLStringPrefix + tableFilterQueryStringBase64
-    // console.log("tableURIString", tableURIString);
 
     return tableURIString
 
@@ -122,22 +106,10 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
     let columnFilters: FilterModel = filterModel
     let columnName: keyof FilterModel;
 
-
-    // objectLogger({
-    //     logObject: columnFilters,
-    //     message: "ColFilters",
-    //     post:false
-    // })
-    // console.log("ColDefs", colDefs);
-
     for (columnName in columnFilters) {
-        // console.log("ColName: ", columnName);
-        // console.log("TableName", tableName);
         
         const curCol = colDefs.find((colDef) => colDef.colId === columnName)
         
-        // console.log("CurCol: ", curCol);
-
         if (!curCol){
             continue
         }
@@ -156,8 +128,6 @@ function createFilterColumns(tableName: string, filterModel: FilterModel, colDef
         }
         // Process column in process overview
         else {
-            // console.log("ColFilter: ", columnFilters);
-            // console.log("Columnname");
             column = {
                 type: "id",
                 table: curCol?.context.backendFieldType,
@@ -246,12 +216,6 @@ interface INumberCondition extends IBaseCondition {
 
 function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldType: IFieldTypes): string {
 
-    // objectLogger({
-    //     logObject: columnFilter,
-    //     message: "Column Filter: ",
-    //     post: false
-    // })
-
     // compose a string from the column's filter(s) 
     // return example: contains+test+AND+contains+west
 
@@ -267,7 +231,6 @@ function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldTy
     // no operator 
     // => only one type and one filter (e.g. "not contains 'test'")
     } else {
-        // console.log("No operator", columnFilter);
         filterCondition = prepareCondition(columnFilter as IBaseCondition, backendFieldType)
     }
     return filterCondition
@@ -340,8 +303,6 @@ function boolCondition(condition: IBaseCondition): string {
 function dateCondition(condition: IDateCondition): string {
 
     let dateFilter: string = ""
-    console.log(condition.dateFrom.split(" ")[0]);
-    
     // check if "Between" is chosen -> multiple dates are given
     if (condition.type === "inRange") {
         dateFilter = "greaterThanOrEqual+"

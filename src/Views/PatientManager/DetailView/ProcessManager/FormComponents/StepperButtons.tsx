@@ -30,7 +30,6 @@ interface StepperButtonsProps{
 export default function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm } = props
     const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
-    // const [postFormValues] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
     

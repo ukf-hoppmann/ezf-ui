@@ -24,6 +24,8 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
 
 
         postProcessTemplate({processTemplate: [templateData]}).then((response) => {
+            console.log(response.error);
+            
             console.log(response);
         })
     }
