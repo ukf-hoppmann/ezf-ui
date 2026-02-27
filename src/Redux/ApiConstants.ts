@@ -1,13 +1,9 @@
-import getConfig from "../General/Config/config";
-
-
-const config =  getConfig()
-
+import Config from "../General/Config/Config";
 
 export const ApiUrls = {
-    baseUrl: config.apiBaseUrl,
-    baseUrlExtention: config.apiBaseUrlExtention,
-    port: config.apiPort,
+    baseUrl: Config.apiConfig.apiBaseUrl,
+    baseUrlExtention: Config.apiConfig.apiBaseUrlExtention,
+    port: Config.apiConfig.apiPort,
     // apiKey: "1234",
     molgenDbBaseUrl: "",
 

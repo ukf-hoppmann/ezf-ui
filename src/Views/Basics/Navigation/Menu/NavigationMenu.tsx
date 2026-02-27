@@ -75,37 +75,6 @@ export default function NavigationMenu() {
                     <SupersetMenuEntry />
                 </Submenu>
 
-
-
-
-
-
-
-
-                {/* <MenuItem children={<LdapLogoutButton />} />
-
-                <MenuItem children={<LdapLoginButton />} /> */}
-                {/* <LoginMenu /> */}
-                {/* <MenuItem 
-                    children={<LoginMenu />}
-                /> */}
-
-
-                {/* <MenuItem children={<SupersetMenuEntry />} />
-                <MenuItem 
-                    children={<Login />} 
-                    // onClick={() => login()}
-                /> */}
-
-
-
-                {/* <MenuItem>Version {getConfig().curVersion +" / " + backendVersion}</MenuItem>
-
-                <MenuItem><LdapLogoutButton/></MenuItem>
-                <MenuItem><LdapLoginButton/></MenuItem>
-                <MenuItem></MenuItem> */}
-                
-
             </Menu>
         </>
     )

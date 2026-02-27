@@ -38,7 +38,7 @@
 
 import { IUiLog, loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
 import store from '../../Redux/ReduxStore';
-import getConfig from '../Config/config';
+import Config from '../Config/Config';
 
 export type LogLevels = 'debug' | 'info' | 'warn' | 'error';
 
@@ -156,7 +156,7 @@ export default function logger({
   }
 
 
-	const confLogLevel: LogLevels = getConfig().logLevel;
+	const confLogLevel: LogLevels = Config.generalConfig.logLevel
 	const dispatch = store.dispatch;
 
 

@@ -92,7 +92,7 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_order: -1,
         field_mandatory: false,
         active: null
-    };
+    } as IFormField;
 }
 
 
@@ -110,5 +110,5 @@ export function createNewEnumOption(): IEnumOption {
         option: '',
         position: -1,
         active: true
-    }
+    } as IEnumOption;
 }
