@@ -178,9 +178,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                     screen: true,
                 })
 
-
                 if (response) {
-
                     logger({
                         logLevel: 'info',
                         element: "patient_core_data_view",
