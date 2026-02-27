@@ -57,11 +57,11 @@ shift $((OPTIND -1))
 #### print chosen options
 echo "#####################################"
 echo "Chosen options:"
-echo "Origin Branch: \033[31m$originBranch\033[0m"
-echo "Version Update: \033[31m$versionUpdate\033[0m"
-echo "Commit Message: \033[31m$commitMessage\033[0m"
-echo "Deploy Only: \033[31m$deployOnly\033[0m"
-echo "Build Docker Container: \033[31m$buildContainer\033[0m"
+echo -e "Origin Branch: \033[31m$originBranch\033[0m"
+echo -e "Version Update: \033[31m$versionUpdate\033[0m"
+echo -e "Commit Message: \033[31m$commitMessage\033[0m"
+echo -e "Deploy Only: \033[31m$deployOnly\033[0m"
+echo -e "Build Docker Container: \033[31m$buildContainer\033[0m"
 echo "#####################################"
 
 
