@@ -416,6 +416,9 @@ if [ -n "$deployOnly" ]; then
 fi
 
 
+########################################
+######## Build Docker container ########
+########################################
 
 if [ -n "$buildContainer" ]; then
 
