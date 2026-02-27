@@ -9,6 +9,7 @@ show_help() {
     echo "  -v <versionUpdate>  Specify the version update type: major, minor, patch, deploy (required if -b is set)"
     echo "  -m <commitMessage>  Specify a custom commit message (optional)"
     echo "  -d                  Deploy without version update or merge (optional)"
+    echo "  -c                  Build Docker container after test building (optional)"
     echo "  -h                  Show this help message"
     echo "Examples:"
     echo "  $0 -b develop -v minor   # Merge 'develop' branch and update version to minor"
@@ -54,10 +55,14 @@ shift $((OPTIND -1))
 
 
 #### print chosen options
+echo "#####################################"
 echo "Chosen options:"
 echo "Origin Branch: $originBranch"
 echo "Version Update: $versionUpdate"
 echo "Commit Message: $commitMessage"
+echo "Deploy Only: $deployOnly"
+echo "Build Docker Container: $buildContainer"
+echo "#####################################"
 
 
 
@@ -184,7 +189,7 @@ run_merge() {
 
 
 
-run_deploy() {
+run_build() {
     echo -e "\n#### Running build script"
     # building 
     npm run build
@@ -273,7 +278,7 @@ run_common() {
 
     echo -e "\n#### Running common steps: deploy, git push, commit"
 
-    if ! run_deploy
+    if ! run_build
     then
         echo -e "\n"
         echo -e "#####################################"
@@ -398,7 +403,7 @@ if [ -n "$deployOnly" ]; then
         exit 1
     fi
 
-    if ! run_deploy
+    if ! run_build
     then
         echo -e "\n"
         echo -e "#####################################"
@@ -411,3 +416,17 @@ if [ -n "$deployOnly" ]; then
 fi
 
 
+
+if [ -n "$buildContainer" ]; then
+
+    if ! run_build_container
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Building Docker container failed. Check for errors"
+        exit 1
+    fi
+
+    echo -e "\n#### Docker container built successfully."
+
+fi
