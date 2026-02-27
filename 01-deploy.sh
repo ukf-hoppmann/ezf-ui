@@ -55,6 +55,7 @@ shift $((OPTIND -1))
 
 
 #### print chosen options
+echo ""
 echo "#####################################"
 echo "Chosen options:"
 echo -e "Origin Branch: \033[32m$originBranch\033[0m"
@@ -121,6 +122,7 @@ run_build_container() {
     echo -e "\n#### Building Docker container"
 
     branchName=$(git branch --show-current )
+    echo -e "Current branch: \033[32m$branchName\033[0m"
 
     case "$branchName" in
         development)
