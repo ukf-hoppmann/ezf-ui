@@ -7,6 +7,17 @@ import { AppDispatch, useAppDispatch } from "../../../Redux/ReduxStore";
 
 
 
+/**
+ * The FetchProcessBuilder is a utility functtion to support an easier fetching of the process.
+ * As parameters it takes an object with the following properties:
+ * - template: boolean - whether to fetch a template process or a patient process
+ * - pid: string - the id of the process to fetch
+ * - includeInactives: boolean - whether to include inactive forms in the fetched process
+ * 
+ * The function builds the url parameters for fetching the process based on the given parameters.
+ * On success it returns the fetched process, on failure it returns undefined.
+ */
+
 export interface IFetchProcessBuilder{
     template: boolean
     pid: string
@@ -33,19 +44,32 @@ export async function fetchProcessBuilder(
 }
 
 
+/**
+ * The FetchFormBuilder is a utility functtion to support an easier fetching of the form.
+ * As parameters it takes an object with the following properties:
+ * - template: boolean - whether to fetch a template form or a patient form
+ * - pid: string - the id of the process the form belongs to
+ * - fid: string - the id of the form to fetch
+ * - includeInactives: boolean - whether to include inactive fields in the fetched form
+ * 
+ * The function builds the url parameters for fetching the form based on the given parameters.
+ * On success it returns the fetched form, on failure it returns undefined.
+ */
 export interface IFetchFormBuilder{
     template: boolean
     pid: string
     fid: string
+    includeInactives: boolean
 }
 
 export async function fetchFormBuilder(
     props: IFetchFormBuilder,
-    dispatch: AppDispatch
+    dispatch: AppDispatch,
 ) : Promise<IForm | undefined> {
 
     let fetchParams = []
     props.template ? fetchParams.push("template=true") : fetchParams.push("template=false")
+    props.includeInactives ? fetchParams.push("includeInactives=true") : fetchParams.push("includeInactives=false")
     if (props.pid) {fetchParams.push("pid=" + props.pid)}
     if (props.fid) {fetchParams.push("fid=" + props.fid)}
 
@@ -62,9 +86,22 @@ export async function fetchFormBuilder(
 
 
 
+/**
+ * The ProcessTemplateLoader component is a reusable component that renders a button which opens a popover to choose a process template.
+ * On choosing a template, a list of templates is fetched and the chosen template is set as the current process template in the store.
+ * 
+ * The component takes the following props:
+ * - setProcessTemplate: a function to set the chosen process template as the current process template in the store
+ * - buttonName: the name of the button that opens the popover
+ * - includeInactives: whether to include inactive forms in the fetched process template
+ * - fullTemplate: whether to fetch the full process template (including forms) or just the process template without forms
+ * - startIcon: an optional icon to display at the start of the button
+ * - variant: the variant of the button (outlined, contained, text)
+ */
 interface ITemplateLoaderProps {
     setProcessTemplate: (template: IProcess) => void
     buttonName: string
+    includeInactives: boolean
     fullTemplate?: boolean
     startIcon?: React.ReactNode
     variant?: 'outlined' | 'contained' | 'text'
@@ -73,9 +110,10 @@ interface ITemplateLoaderProps {
 export default function ProcessTemplateLoader({
         setProcessTemplate,
         fullTemplate = false,
+        includeInactives,
         startIcon,
         buttonName,
-        variant
+        variant,
     }: ITemplateLoaderProps) {
         
     const { data: templateList } = useGetProcessListByIdQuery("template=true")
@@ -86,7 +124,8 @@ export default function ProcessTemplateLoader({
         if (fullTemplate) {
             const fullProcessTemplate = await buildFullProcess({
                 process: process,
-                dispatch: dispatch
+                dispatch: dispatch,
+                includeInactives: includeInactives
             })
             setProcessTemplate(fullProcessTemplate)
         } else {
@@ -119,6 +158,9 @@ export default function ProcessTemplateLoader({
 
 
 
+
+
+
 /* * Function to build a full process object by fetching the process and its forms.
  * @param props - Contains the process to build and the fetch functions.
  * @returns A promise that resolves to the full process object.
@@ -128,25 +170,23 @@ export default function ProcessTemplateLoader({
 interface BuildFullProcessProps {
     process: IProcess;
     dispatch: AppDispatch;
-    // fetchProcess: ReturnType<typeof useLazyGetProcessByIdQuery>[0],
-    // fetchForm: ReturnType<typeof useLazyGetFormByIdQuery>[0]
+    includeInactives: boolean
 }
 
 async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>{
-    // const { process, fetchProcess, fetchForm } = props;
-    const { process, dispatch } = props;
+    const { process, dispatch, includeInactives } = props;
 
     let fullProcess: IProcess | undefined
     
 
     //// fetch process template with given process id. If no process id is given, return undefined
     if (process.process_id) {
-        let fetchParams = {
+        let fetchProcessParams: IFetchProcessBuilder = {
             template: true,
             pid: process.process_id,
-            includeInactives: true
+            includeInactives: includeInactives
         }
-        const response = await fetchProcessBuilder(fetchParams, dispatch)
+        const response = await fetchProcessBuilder(fetchProcessParams, dispatch)
         fullProcess = response ? structuredClone(response) : undefined
     }
 
@@ -159,10 +199,11 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     if (fullProcess.forms && fullProcess.forms.length > 0) {
 
         for (const form of fullProcess.forms) {
-            const formUrlParams = {
+            const formUrlParams: IFetchFormBuilder = {
                 template: true,
                 pid: process.process_id,
-                fid: form.form_id
+                fid: form.form_id,
+                includeInactives: includeInactives
             }
             const response = await fetchFormBuilder(formUrlParams, dispatch)
             if (response) formList.push(structuredClone(response))

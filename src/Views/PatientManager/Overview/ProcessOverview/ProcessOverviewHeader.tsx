@@ -31,6 +31,7 @@ export default function({
                     setProcessTemplate={setTemplate}
                     fullTemplate={true}
                     buttonName={processTemplate?.process_name ?? "Choose Process"}
+                    includeInactives={false}
                     />
                 }
             />

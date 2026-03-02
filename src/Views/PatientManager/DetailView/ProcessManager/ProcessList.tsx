@@ -98,6 +98,7 @@ export default function ProcessList() {
 
       <ProcessTemplateLoader 
         fullTemplate={false}
+        includeInactives={false}
         setProcessTemplate={fetchAndSetProcess}
         startIcon={<AddCircle />}
         buttonName={'New Process'}

@@ -18,6 +18,7 @@ export default function ProcessSelections(props: IProcessSelectionsProps) {
                 children={
                     <ProcessTemplateLoader
                         setProcessTemplate={setProcessTemplate}
+                        includeInactives={true}
                         buttonName="Load Process"
                         fullTemplate
                     />}

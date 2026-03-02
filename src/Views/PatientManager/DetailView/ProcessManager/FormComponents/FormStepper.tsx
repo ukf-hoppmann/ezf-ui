@@ -110,13 +110,15 @@ export default function FormStepper() {
             formUrlParams = {
                 fid: newFormId,
                 pid: curProcess.process_id,
-                template: true
+                template: true,
+                includeInactives: false
             }
         } else if (curProcess?.process_value_id) {
             formUrlParams = {
                 fid: newFormId,
                 pid: curProcess.process_value_id,
-                template: false
+                template: false,
+                includeInactives: false
             }
         }
 
