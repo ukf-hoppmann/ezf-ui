@@ -17,7 +17,6 @@ import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 interface IProcessEditorStepperComponentProps {
     processTemplate: IProcess | null
     curForm: IForm | null
-    // handleFormChange: (formId: string) => void
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     isFormPersisted: boolean
     setProcess: (process: IProcess) => void
