@@ -70,6 +70,7 @@ import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/Function
 import FormFields from './FormFields';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponents';
+import { objectLoggerScreen } from '../../../../../General/Logging/logger';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -79,13 +80,20 @@ export default function FormStepper() {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
-    // const [fetchForm] = useLazyGetFormByIdQuery()
-
 
     // if the process changes, set first formId
+    // check if a last used form ("current_step") is saved 
+    // check if the saved form is active, 
+    // if yes set it as current form, 
+    // if not set the first active form as current form
     React.useEffect(() => {
-        if (curProcess?.forms && curProcess?.current_step){
+        objectLoggerScreen({message: "New Process", logObject: curProcess})
+        const currentStepActive = curProcess?.forms.find(form => form.form_position === curProcess.current_step && form.active === true)
+        if (curProcess?.forms && curProcess?.current_step && currentStepActive){
             handleFormChange(curProcess.forms[curProcess.current_step -1].form_id)
+        } else {
+            const firstActiveForm = curProcess?.forms.find(form => form.active === true)
+            if (firstActiveForm) handleFormChange(firstActiveForm.form_id)
         }
     }, [curProcess])
 
