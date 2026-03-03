@@ -70,7 +70,6 @@ import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/Function
 import FormFields from './FormFields';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponents';
-import { objectLoggerScreen } from '../../../../../General/Logging/logger';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -87,9 +86,9 @@ export default function FormStepper() {
     // if yes set it as current form, 
     // if not set the first active form as current form
     React.useEffect(() => {
-        objectLoggerScreen({message: "New Process", logObject: curProcess})
-        const currentStepActive = curProcess?.forms.find(form => form.form_position === curProcess.current_step && form.active === true)
-        if (curProcess?.forms && curProcess?.current_step && currentStepActive){
+        const isCurrentStepActive = curProcess?.forms.find(form => form.form_position === curProcess.current_step -1)?.active === true
+
+        if (curProcess?.forms && curProcess?.current_step && isCurrentStepActive){
             handleFormChange(curProcess.forms[curProcess.current_step -1].form_id)
         } else {
             const firstActiveForm = curProcess?.forms.find(form => form.active === true)
