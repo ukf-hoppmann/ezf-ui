@@ -18,25 +18,28 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
     const handleSave = () => {
         templateData = setFormAndFieldNames(templateData)
         
-        postProcessTemplate({processTemplate: [templateData]})
-        .unwrap()
-        .then((response) => {
 
-            if (response) {
-                objectLogger({
-                    logObject: response,
-                    element: "SaveTemplateButton",
-                    message: "Error when saving process template: \"" + response.userMessage + "\"",
-                    logLevel: "info",
-                    screen: true,
-                })
+        console.log("Saving template", templateData);
+        console.log("Form order", templateData.forms.map(form => (form.form_name ?? "") + " " + form.form_position))
+        
 
-            let alertObject = structuredClone(response)
-            alertObject.alertType = 'error'
-            dispatch(setAlertMessage({ alertObject: alertObject }))
-            }
+        // postProcessTemplate({processTemplate: [templateData]})
+        // .unwrap()
+        // .then((response) => {
+        //     if (response) {
+        //         objectLogger({
+        //             logObject: response,
+        //             element: "SaveTemplateButton",
+        //             message: "Error when saving process template: \"" + response.userMessage + "\"",
+        //             logLevel: "info",
+        //             screen: true,
+        //         })
 
-        })
+        //     let alertObject = structuredClone(response)
+        //     alertObject.alertType = 'error'
+        //     dispatch(setAlertMessage({ alertObject: alertObject }))
+        //     }
+        // })
     }
 
     return (

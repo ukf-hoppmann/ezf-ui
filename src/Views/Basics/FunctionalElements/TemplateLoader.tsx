@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { patientManagerApi, useGetProcessListByIdQuery } from "../../../Redux/PatientManager/PatientManagerApi";
 import { AppDispatch, useAppDispatch } from "../../../Redux/ReduxStore";
-import { objectLoggerScreen } from "../../../General/Logging/logger";
 
 
 
@@ -134,8 +133,6 @@ export default function ProcessTemplateLoader({
         }
     }
 
-
-    objectLoggerScreen({logObject: templateList})
 
     return (
         <>

@@ -29,6 +29,10 @@ export default function ProcessEditorStepperComponent(props: IProcessEditorStepp
 
     
     // Prepare Drag And Drop via DnD-kit
+    // on drag end, check if there is a valid drop target, 
+    // if yes: 
+    //     - update the form order in forms list
+    //     - update the form position in each form based on the new order
     const onDragEnd = (event: DragEndEvent) => {
         const {active, over} = event
 
@@ -37,8 +41,9 @@ export default function ProcessEditorStepperComponent(props: IProcessEditorStepp
         const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
         const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
         if (oldIndex < 0 || newIndex < 0) return
-        const newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
-
+        let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
+        newForms = newForms.map((form, index) => ({...form, form_position: index}))
+        
         setProcess({...processTemplate, forms: newForms })        
     }
 
