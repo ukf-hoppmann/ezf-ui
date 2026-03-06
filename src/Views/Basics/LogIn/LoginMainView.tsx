@@ -3,7 +3,7 @@ import { Box, Button } from "@mui/material";
 import { useEffect } from "react";
 import { useLazyGetLoginUrlQuery, useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Auth/AuthApi";
 import { setIsLoggedIn } from "../../../Redux/Auth/AuthSlice";
-import { patientManagerApi } from "../../../Redux/PatientManager/PatientManagerApi";
+import { patientManagerApi } from "../../../Redux/Api/PatientManager/PatientManagerApi";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 
 

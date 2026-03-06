@@ -2,11 +2,10 @@ import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
 import { useAppDispatch } from "../../../../../Redux/ReduxStore";
-import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice";
-import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
+import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { createTableFilterQueryObject, tableFilterQueryObjectToString } from "../../../../Basics/BasicElements/BaseTable/JsonFilterBuilder";
 import { Filtering, Column, Startrow, Endrow } from "../../../../../Redux/Entities/FilterInterface"
-// import { useGetPatientListQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
 
 
 
@@ -60,10 +59,9 @@ export default function SearchPatientField() {
             "",
             "table=patients"
         )
-        fetchRowsWithParamsQuery(filterURIString).unwrap().then((response) => {
-            // console.log("Fetched Data", response);
+        fetchRowsWithParamsQuery(filterURIString).unwrap().then((response: any) => {
             return setSelectionList(
-                response.map((element) => {
+                response.map((element: any) => {
                     return ({
                         piz: element.primary_hospital_id,
                         label: element.first_name + " " + element.last_name,

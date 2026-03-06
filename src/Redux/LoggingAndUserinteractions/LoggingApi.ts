@@ -1,6 +1,6 @@
 import { LogLevels } from "../../General/Logging/logger";
+import { baseMolgenApi } from "../Api/BaseApis";
 import { ApiUrls } from "../ApiConstants";
-import { baseMolgenApi } from "../BaseApis";
 
 
 export interface IUiLog {

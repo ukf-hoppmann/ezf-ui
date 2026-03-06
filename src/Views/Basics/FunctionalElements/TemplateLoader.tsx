@@ -1,7 +1,7 @@
 import { Button, Popover, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { patientManagerApi, useGetProcessListByIdQuery } from "../../../Redux/PatientManager/PatientManagerApi";
+import { patientManagerApi, useGetProcessListByIdQuery } from "../../../Redux/Api/PatientManager/PatientManagerApi";
 import { AppDispatch, useAppDispatch } from "../../../Redux/ReduxStore";
 
 

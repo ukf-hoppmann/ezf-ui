@@ -6,8 +6,8 @@ import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IEnumOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
-import { usePostPatientDataMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
-import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice"
+import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
+import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
 import FlexibleTypeField, { validateField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
@@ -169,7 +169,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             // if the post request fails, it will show an error message
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
-            .then((response) => {
+            .then((response: any) => {
 
                 objectLogger({
                     logObject: response,

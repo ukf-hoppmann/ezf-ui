@@ -22,11 +22,11 @@ import { ValueFormatterParams } from 'ag-grid-community';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
-import { useGetProcessListByIdQuery } from '../../../../Redux/PatientManager/PatientManagerApi';
+import { useGetProcessListByIdQuery } from '../../../../Redux/Api/PatientManager/PatientManagerApi';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { stringToDateTimeFormatter } from '../../../Basics/BasicElements/BaseTable/ValueFormatter';
 import ProcessTemplateLoader, { fetchProcessBuilder, IFetchProcessBuilder } from '../../../Basics/FunctionalElements/TemplateLoader';
-import { setCurProcess } from '../../../../Redux/PatientManager/PatientManagerSlice';
+import { setCurProcess } from '../../../../Redux/Api/PatientManager/PatientManagerSlice';
 
 
 

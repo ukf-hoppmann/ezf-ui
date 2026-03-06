@@ -1,7 +1,7 @@
 import { Button } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { setAlertMessage } from "../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
-import { usePostProcessTemplateMutation } from "../../Redux/PatientManager/PatientManagerApi";
+import { usePostProcessTemplateMutation } from "../../Redux/Api/PatientManager/PatientManagerApi";
 import { useAppDispatch } from "../../Redux/ReduxStore";
 
 
@@ -30,7 +30,7 @@ export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
 
         postProcessTemplate({processTemplate: [templateData]})
         .unwrap()
-        .then((response) => {
+        .then((response: any) => {
             if (response) {
             let alertObject = structuredClone(response)
             alertObject.alertType = 'error'

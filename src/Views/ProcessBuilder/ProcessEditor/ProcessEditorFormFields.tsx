@@ -28,7 +28,7 @@ import { useEffect, useState } from "react";
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities";
 import { createNewEnumOption, IEnumOption, IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunkWithBody, confirmationModalThunkWithBodyRenderer } from "../../../Redux/LoggingAndUserinteractions/ModalThunk";
-import { setFormField } from "../../../Redux/PatientManager/PatientManagerSlice";
+import { setFormField } from "../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps";
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";

@@ -5,8 +5,8 @@ import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
-import { usePostProcessFormValuesMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
-import { setIsFormPersisted } from "../../../../../Redux/PatientManager/PatientManagerSlice"
+import { usePostProcessFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
+import { setIsFormPersisted } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 
 /**
@@ -74,7 +74,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
             }
 
             postFormValues(postArgs).unwrap()
-            .then((response) => {
+            .then((response: any) => {
                 if (response) {
                     logger({
                         logLevel: 'info',

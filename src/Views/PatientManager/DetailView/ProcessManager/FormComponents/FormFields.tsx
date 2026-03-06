@@ -1,6 +1,6 @@
 import { Grid } from "@mui/material"
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { setFormField } from "../../../../../Redux/PatientManager/PatientManagerSlice"
+import { setFormField } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import FlexibleTypeField, { UpdateFieldValueProps } from "../FieldComponents/FlexibleTypeFields"
 
