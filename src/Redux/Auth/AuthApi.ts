@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { ApiUrls } from "../ApiConstants";
 import Config from "../../General/Config/Config";
+import { ApiUrls } from "../Api/ApiConstants";
 
 export const authApi = createApi ({
     reducerPath: 'authApi',

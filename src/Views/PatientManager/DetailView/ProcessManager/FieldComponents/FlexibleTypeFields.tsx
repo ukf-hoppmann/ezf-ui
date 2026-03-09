@@ -15,7 +15,7 @@
  */
 
 // import { Stack, TextField } from "@mui/material"
-import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { IFieldTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -44,7 +44,8 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     // this switch statement checks the field type and renders the appropriate field component
     // it also passes the field and persistField function to the component
     // if the field type is not recognized, it returns a message indicating that the field type
-    switch (field.field_type) {
+    const fieldType: IFieldTypes = field.field_type
+    switch (fieldType) {
         
         case "datetime": {
             return(
@@ -112,10 +113,15 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
 
-        default:
-            return (
-                <h3>The field {field.field_type} could not be mapped.</h3>
-            )
+        case 'form': {
+
+        }
+
+
+        // default:
+        //     return (
+        //         <h3>The field {field.field_type} could not be mapped.</h3>
+        //     )
     }
 }
 

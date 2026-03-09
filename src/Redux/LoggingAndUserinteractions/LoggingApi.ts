@@ -1,6 +1,6 @@
 import { LogLevels } from "../../General/Logging/logger";
-import { baseMolgenApi } from "../Api/BaseApis";
-import { ApiUrls } from "../ApiConstants";
+import { ApiUrls } from "../Api/ApiConstants";
+import { BaseMolgenApi } from "../Api/BaseApis";
 
 
 export interface IUiLog {
@@ -14,7 +14,7 @@ export interface IUiLog {
 
 
 
-export const loggerApi = baseMolgenApi
+export const loggerApi = BaseMolgenApi
 .enhanceEndpoints({})
 
 .injectEndpoints({

@@ -2,7 +2,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { ApiUrls } from "./ApiConstants";
 
-export const baseMolgenApi = createApi({
+export const BaseMolgenApi = createApi({
     reducerPath: 'baseMolgenApi',
     baseQuery: fetchBaseQuery({ 
         baseUrl: ApiUrls.molgenDbBaseUrl,
@@ -10,4 +10,10 @@ export const baseMolgenApi = createApi({
     }),
     endpoints: () => ({}),
 
+})
+.enhanceEndpoints({
+    addTagTypes:[
+        'CleanCache',
+        'PatienManagerCache',
+    ]
 })

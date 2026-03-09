@@ -1,9 +1,9 @@
-import { ApiUrls } from "../../ApiConstants";
 import { IPatientCore } from "../../Entities/CorePatientEntities";
 import { IError } from "../../Entities/ModalEntities";
-import { IForm, IProcess } from "../../Entities/ProcessManagerEntities";
+import { createNewField, IForm, IFormField, IProcess } from "../../Entities/ProcessManagerEntities";
 import { IPatientByProcess } from "../../Entities/SpecialEntities/ProcessOverview";
-import { baseMolgenApi } from "../BaseApis";
+import { ApiUrls } from "../ApiConstants";
+import { BaseMolgenApi } from "../BaseApis";
 
 /**
  * patientManagerApi is an enhanced RTK Query API slice for managing patient and process data.
@@ -35,12 +35,11 @@ import { baseMolgenApi } from "../BaseApis";
  * const { data: patients } = useGetPatientListQuery();
  * const [postPatient] = usePostPatientDataMutation();
  */
-export const patientManagerApi = baseMolgenApi
+export const patientManagerApi = BaseMolgenApi
     .enhanceEndpoints({
         addTagTypes: [
-            'CleanCache',
-            'PatientList',
             'ProcessList',
+            'PatientList',
             'Process',
             'Form',
     ],
@@ -57,7 +56,7 @@ export const patientManagerApi = baseMolgenApi
                 query: (urlParameters) => ({
                     url: ApiUrls.loadPatientListByParam + "?query="  + encodeURIComponent(urlParameters)
                 }),
-                providesTags: ['PatientList', 'CleanCache']
+                providesTags: ['PatientList', 'CleanCache', 'PatienManagerCache']
             }
         ),
 
@@ -66,7 +65,7 @@ export const patientManagerApi = baseMolgenApi
                 query: (urlParameters) => ({
                     url: ApiUrls.loadPatientCount + "?query=" + encodeURIComponent(urlParameters)
                 }),
-                providesTags: ['PatientList', 'CleanCache']
+                providesTags: ['PatientList', 'CleanCache', 'PatienManagerCache']
             }
         ),
 
@@ -84,7 +83,7 @@ export const patientManagerApi = baseMolgenApi
             query: (urlParams) => ({
                 url: ApiUrls.getProcessListById + "?param=" + encodeURIComponent(urlParams),
             }),
-            providesTags: ['ProcessList', 'CleanCache'],
+            providesTags: ['ProcessList', 'CleanCache', 'PatienManagerCache'],
         }),
 
 
@@ -93,14 +92,14 @@ export const patientManagerApi = baseMolgenApi
             query: (urlParams) => ({
                 url: ApiUrls.getProcessById + "?param=" + encodeURIComponent(urlParams)
             }),
-            providesTags: ['Process', 'CleanCache'],
+            providesTags: ['Process', 'CleanCache', 'PatienManagerCache'],
         }),
 
         getFormById: builder.query<IForm, string> ({
             query: (urlParams) => ({
                 url: ApiUrls.getFormByIdParam + "?param=" + encodeURIComponent(urlParams)
             }),
-            providesTags: ['Form', 'CleanCache'],
+            providesTags: ['Form', 'CleanCache', 'PatienManagerCache'],
         }),
 
 
@@ -161,7 +160,6 @@ export const patientManagerApi = baseMolgenApi
                     process_form: args.form
                 }
             }),
-            // invalidatesTags: ['ProcessList', 'Process', 'Form'],
             invalidatesTags (_, __, args) {
                 if (args.isNew) {
                     return ['ProcessList']
@@ -204,6 +202,16 @@ export const patientManagerApi = baseMolgenApi
                 body: args.processTemplate
             }),
             invalidatesTags: ['ProcessList', 'Process', 'Form', ]
+        }),
+
+
+
+
+        getMockData: builder.query<IFormField, void>({
+            queryFn: () => {
+                const mockData = createNewField("form")
+                return { data: mockData };
+            }
         }),
 
 

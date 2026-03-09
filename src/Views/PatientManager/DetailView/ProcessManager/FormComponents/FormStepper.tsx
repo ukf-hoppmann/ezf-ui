@@ -70,6 +70,7 @@ import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/Function
 import FormFields from './FormFields';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponents';
+import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -86,12 +87,12 @@ export default function FormStepper() {
     // if yes set it as current form, 
     // if not set the first active form as current form
     React.useEffect(() => {
-        const isCurrentStepActive = curProcess?.forms.find(form => form.form_position === curProcess.current_step -1)?.active === true
+        const isCurrentStepActive = curProcess?.forms.find((form: IForm) => form.form_position === curProcess.current_step -1)?.active === true
 
         if (curProcess?.forms && curProcess?.current_step && isCurrentStepActive){
             handleFormChange(curProcess.forms[curProcess.current_step -1].form_id)
         } else {
-            const firstActiveForm = curProcess?.forms.find(form => form.active === true)
+            const firstActiveForm = curProcess?.forms.find((form: IForm) => form.active === true)
             if (firstActiveForm) handleFormChange(firstActiveForm.form_id)
         }
     }, [curProcess])
