@@ -1,7 +1,7 @@
 import { Stack } from "@mui/material"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
-import FormFields from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormFields"
-import StepperComponent from "../../PatientManager/DetailView/ProcessManager/FormComponents/StepperComponents"
+import FormFields from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormComponent"
+import StepperComponent from "../../PatientManager/DetailView/ProcessManager/FormComponents/StepperComponent"
 
 
 

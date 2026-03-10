@@ -21,6 +21,7 @@ import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
 import EnumField from "./EnumField"
 import FloatField from "./FloatField"
+import FormRecursionField from "./FormRecursionField"
 import IntegerField from "./IntegerField"
 import StringField from "./TextField"
 
@@ -45,6 +46,8 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     // it also passes the field and persistField function to the component
     // if the field type is not recognized, it returns a message indicating that the field type
     const fieldType: IFieldTypes = field.field_type
+    console.log(field);
+    
     switch (fieldType) {
         
         case "datetime": {
@@ -114,14 +117,15 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         }
 
         case 'form': {
+            return (
+                <FormRecursionField 
+                    field={field}
+                    // updateFieldValue={fieldValueUpdater}
+                    persistField={persistField}
+                />
+            )
 
         }
-
-
-        // default:
-        //     return (
-        //         <h3>The field {field.field_type} could not be mapped.</h3>
-        //     )
     }
 }
 

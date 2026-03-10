@@ -40,7 +40,14 @@ export interface IForm {
     form_label: string | null;
     form_position: number;
     form_fields?: IFormField[];
-    active: boolean | null
+    active: boolean | null;
+    
+
+    //// additional optional values to be added when recursivve forms are implemented
+    // form_value_id?: string;
+    // parent_process_value_id?: string;
+    // parent_form_value_id?: string;
+    // child_form_values_id?: IForm;
 }
 
 export function createNewForm(): IForm {
@@ -66,10 +73,11 @@ export interface IFormField {
     field_order: number
     field_value: IFieldValueTypes;
     active: boolean | null
-
+    
     // additional optional values
     field_mandatory?: boolean;
     // enum_values?: string[]; // -> Might cause issues. Is still in due to modals, which still require these values
+    field_options?: IFiledOption[] | null
     enum_options?: IEnumOption[];
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
@@ -111,4 +119,13 @@ export function createNewEnumOption(): IEnumOption {
         position: -1,
         active: true
     } as IEnumOption;
+}
+
+
+
+export interface IFiledOption{
+    id: string
+    filed_id: string
+    option: string
+    active: boolean
 }

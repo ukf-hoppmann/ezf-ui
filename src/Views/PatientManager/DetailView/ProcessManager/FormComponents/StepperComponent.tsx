@@ -1,6 +1,30 @@
 
 
 
+/**
+ * StepperComponent renders the header of the form, including a stepper and navigation buttons.
+ * It allows navigation between different forms within a process, displaying their status.
+ *
+ * @param curProcess The current process object, containing forms to be displayed in the stepper.
+ * @param curForm The currently selected form object.
+ * @param handleFormChange Callback function to handle form navigation by form ID.
+ * @param isFormPersisted Indicates whether the current form's data has been persisted.
+ * @param requireActive If true, only active forms are shown in the stepper.
+ *
+ * @returns A React component displaying a stepper for form navigation.
+ */
+/**
+ * StepElements renders an individual step button within the stepper.
+ * It displays an icon indicating the form's status (persisted, current, or inactive),
+ * and allows navigation to the corresponding form.
+ *
+ * @param element The form object represented by this step.
+ * @param handleFormChange Callback function to handle navigation to this form.
+ * @param isFormPersisted Indicates whether the current form's data has been persisted.
+ * @param curForm The currently selected form object.
+ *
+ * @returns A React component representing a step button with status icon.
+ */
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 

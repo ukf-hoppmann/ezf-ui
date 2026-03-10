@@ -1,3 +1,14 @@
+/**
+ * Renders a list of form fields for a given form using Material-UI Grid layout.
+ * Each field is rendered as a `FlexibleTypeField` component.
+ *
+ * @param props - The properties for the FormFields component.
+ * @param props.curForm - The current form object containing form fields to display.
+ * @param props.persistField - Optional callback to persist a field change. Defaults to dispatching `setFormField`.
+ * @param props.updateFieldValue - Optional callback to update the value of a field.
+ *
+ * @returns A React component displaying the form fields in a grid.
+ */
 import { Grid } from "@mui/material"
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setFormField } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
@@ -6,14 +17,14 @@ import FlexibleTypeField, { UpdateFieldValueProps } from "../FieldComponents/Fle
 
 
 
-interface FormFieldsProps {
+interface IFormComponentProps {
     curForm: IForm | null
     persistField?: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
 }
 
 
-export default function FormFields(props: FormFieldsProps) {
+export default function (props: IFormComponentProps) {
     
     const dispatch = useAppDispatch()
     const defaultPersistField = (newField: IFormField, ) => {

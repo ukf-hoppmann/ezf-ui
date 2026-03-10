@@ -59,6 +59,8 @@
  * 
  * @returns A React component that renders the appropriate input field for the given form field type.
  */
+
+
 import { Stack } from '@mui/material';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
@@ -67,9 +69,9 @@ import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinter
 import { setCurForm } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
-import FormFields from './FormFields';
+import FormFields from './FormComponent';
 import StepperButtons from './StepperButtons';
-import StepperComponent from './StepperComponents';
+import StepperComponent from './StepperComponent';
 import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 
 export default function FormStepper() {
@@ -152,7 +154,8 @@ export default function FormStepper() {
                 />
     
                 <FormFields
-                 curForm={curForm} />
+                    curForm={curForm} 
+                />   
     
                 <StepperButtons
                     isNewProcess={isNewProcess}

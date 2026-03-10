@@ -1,4 +1,6 @@
-import { DndContext, DragEndEvent } from "@dnd-kit/core"; // Assuming you are using DnD Kit for drag-and-drop functionality
+
+
+import { DndContext, DragEndEvent } from "@dnd-kit/core"; 
 import { Grid, Paper } from "@mui/material";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
@@ -11,6 +13,14 @@ import SelectionPanel from "./SelectionPanel/SelectionPanel";
 
 
 
+/**
+ * Initializes a new process instance with a single empty form.
+ *
+ * - Creates a new process template.
+ * - Adds one form to the process, assigning its position and a unique name.
+ *
+ * @returns {IProcess} The newly initialized process object.
+ */
 export function initProcess(): IProcess {
     // Create a new process template with an empty form
     let process = createNewProcess();
