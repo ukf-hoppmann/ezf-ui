@@ -46,7 +46,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     // it also passes the field and persistField function to the component
     // if the field type is not recognized, it returns a message indicating that the field type
     const fieldType: IFieldTypes = field.field_type
-    console.log(field);
     
     switch (fieldType) {
         

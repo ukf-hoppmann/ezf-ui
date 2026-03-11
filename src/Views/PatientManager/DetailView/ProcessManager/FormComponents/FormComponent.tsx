@@ -24,7 +24,7 @@ interface IFormComponentProps {
 }
 
 
-export default function (props: IFormComponentProps) {
+export default function FormComponent (props: IFormComponentProps) {
     
     const dispatch = useAppDispatch()
     const defaultPersistField = (newField: IFormField, ) => {

@@ -64,15 +64,16 @@
 import { Stack } from '@mui/material';
 import * as React from 'react';
 import { useSelector } from 'react-redux';
-import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
-import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { setCurForm } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
+import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
+import { IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
-import FormFields from './FormComponent';
+import FormComponent from './FormComponent';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponent';
-import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { BodyOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 
 export default function FormStepper() {
     const dispatch = useAppDispatch()
@@ -82,6 +83,9 @@ export default function FormStepper() {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
+
+    // definitions needed for recursion in form fields
+    const [recusiveFormFieldList, setRecursiveFormFieldList] = React.useState<IFormField[]>([])
 
     // if the process changes, set first formId
     // check if a last used form ("current_step") is saved 
@@ -100,6 +104,7 @@ export default function FormStepper() {
     }, [curProcess])
 
 
+    // this function is called when the user clicks on a step in the stepper or the next/back buttons
     const handleFormChange = async (newFormId: string) => {
         // if process is new fetch template else fetch by processValueId
 
@@ -152,10 +157,10 @@ export default function FormStepper() {
                     isFormPersisted={isFormPersisted}
                     requireActive={true}
                 />
-    
-                <FormFields
-                    curForm={curForm} 
-                />   
+
+                <BodyOutlet 
+                    fallback={<FormComponent curForm={curForm} />}
+                />
     
                 <StepperButtons
                     isNewProcess={isNewProcess}
@@ -168,13 +173,3 @@ export default function FormStepper() {
             </Stack>
     );
 }
-
-
-
-
-
-
-
-
-
-

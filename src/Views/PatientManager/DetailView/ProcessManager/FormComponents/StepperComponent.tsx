@@ -42,6 +42,8 @@ interface StepperComponentProps {
     isFormPersisted: boolean
     requireActive: boolean
 }
+
+
 export default function StepperComponent(props: StepperComponentProps) {
 
     return (

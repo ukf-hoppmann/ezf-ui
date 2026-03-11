@@ -17,6 +17,10 @@ test("misc", () => {
     console.log(patient);
     
 
+
+
+
+
     // let initialFieldList: IFormField[] = [
     //     {field_id: '1', field_name: field_names.firstName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$') , field_mandatory: true, field_label: fieldNames.firstName},
     //     {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$'), field_mandatory: true, field_label: fieldNames.lastName},

@@ -17,14 +17,15 @@ import { Divider, Grid } from "@mui/material";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
+import { getPatientById } from "../../../../General/Queries/FetchPatient";
 import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
+import { MultiOutletProvider } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
 import ProcessManagerHeader from "./ProcessManagerHeader";
-import { getPatientById } from "../../../../General/Queries/FetchPatient";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
@@ -75,8 +76,10 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
 
                 <Grid size='grow' />
 
-                <Grid size={7} aria-label="Process Forms" >
-                    <FormStepper />
+                <Grid size={7} aria-label="Process Forms">
+                    <MultiOutletProvider>
+                        <FormStepper />
+                    </MultiOutletProvider>
                 </Grid>
 
                 <Grid size='grow' />

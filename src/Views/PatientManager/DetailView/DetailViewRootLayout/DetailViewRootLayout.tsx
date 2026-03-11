@@ -7,9 +7,9 @@
  * @returns The root layout for the detail view, including sidebar navigation.
  */
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import { ElementToRender } from '../../../Basics/BasicElements/SidebarLayout/SideBar';
 import SidebarRootLayout from "../../../Basics/BasicElements/SidebarLayout/SidebarRootLayout";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
-import { ElementToRender } from '../../../Basics/BasicElements/SidebarLayout/SideBar';
 
 
 
