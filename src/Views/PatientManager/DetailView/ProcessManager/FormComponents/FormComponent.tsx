@@ -38,7 +38,7 @@ export default function FormComponent (props: IFormComponentProps) {
     return (
         <Grid container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
-               <Grid size={11} key={curField.field_id}>
+               <Grid size={12} key={curField.field_id}>
                     <FlexibleTypeField
                         field={curField}
                         persistField={persistField}

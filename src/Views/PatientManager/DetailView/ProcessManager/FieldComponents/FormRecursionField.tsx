@@ -19,12 +19,12 @@
  */
 
 
-import { Button } from "@mui/material";
+import { Breadcrumbs, Button, Chip, Grid, Stack } from "@mui/material";
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
 import { fetchFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
-import { RecursiveFormApi } from "../FormComponents/FormStepperMainView";
 import FormComponent from "../FormComponents/FormComponent";
+import { RecursiveFormApi } from "../FormComponents/FormStepperMainView";
 
 
 interface IFieldProps {
@@ -57,10 +57,7 @@ export default function(props: IFieldProps) {
             fid: recursiveFormId,
             includeInactives: false
         }, dispatch).then(result => {
-            console.log("Result: ", result);
             if (result && recursiveFormApi) {
-                console.log("Adding Data");
-                
                 recursiveFormApi.addForm(result)
             }
         })
@@ -92,6 +89,16 @@ export default function(props: IFieldProps) {
 
 
 
+/**
+ * This component renders a view for a recursive form, allowing users to navigate through nested forms using breadcrumbs and providing options to save, go back, or close the form.
+ *
+ * @component
+ * @param {IRecursionFieldViewProps} props - The properties for the recursive form view.
+ * @param {IForm[]} props.recursionFormsList - The list of forms in the recursive form hierarchy.
+ * @param {RecursiveFormApi} props.recursiveFormApi - The API for managing the recursive form state.
+ * @returns {JSX.Element} The rendered view for the recursive form.
+ */
+
 interface IRecursionFieldViewProps {
     recursionFormsList: IForm[]
     recursiveFormApi: RecursiveFormApi
@@ -101,19 +108,54 @@ interface IRecursionFieldViewProps {
 export function RecursiveFormView(props: IRecursionFieldViewProps) {
     const {recursionFormsList, recursiveFormApi} = props
 
+    // prepare buttons for navigating the recursive form and saving or canceling changes
     return (
-        <>
+        <Stack spacing={2}>
+            <Breadcrumbs aria-label="Recursive Form Breadcrumbs">
+                {recursionFormsList.map((form, index) => (
+                    <Chip 
+                        key={form.form_id}
+                        label={index + 1}
+                        onClick={() => {
+                            // remove all forms after the clicked one
+                            recursiveFormApi.removeFormsFromIndex(index + 1)
+                        }}
+                    />
+                ))}
+            </Breadcrumbs>
+
             <FormComponent 
                 curForm={recursionFormsList[recursionFormsList.length - 1]} 
                 recursiveFormApi={recursiveFormApi}
             />
 
-            <Button 
-                variant="outlined"
-                children="Back"
-                onClick={() => recursiveFormApi.removeLastForm()} 
-            />
-        </>
+            <Grid container spacing={2} justifyContent="flex-end" aria-label="Recursive Form Actions">
+                
+
+                <Grid
+                    marginRight={2}
+                    children={
+                        <Button 
+                            // variant="outlined"
+                            children="Cancel"
+                            onClick={() => recursiveFormApi.removeLastForm()} 
+                        />
+                    }
+                />
+
+                <Grid size={'grow'} />
+
+                <Grid
+                    children={
+                        <Button 
+                            children="Save" 
+                            onClick={() => {}}    
+                        />
+                    }
+                />
+                
+            </Grid>
+        </Stack>
     )
 
 

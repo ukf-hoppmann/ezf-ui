@@ -81,7 +81,12 @@ import StepperComponent from './StepperComponent';
 
 // This main view is neccessary for adding required states for recursive forms
 // it also contains the logic for handling the recursive form list and the api for adding and removing forms from the list
-
+export type RecursiveFormApi = {
+        addForm: (form: IForm) => void
+        removeForm: (formId: string) => void
+        removeLastForm: () => void
+        removeFormsFromIndex: (index: number) => void
+    }
 
 export function FormStepperMainView() {
     ////////////////////////////////////////////
@@ -91,38 +96,22 @@ export function FormStepperMainView() {
     // definitions needed for recursion in form fields
     const [recusiveFormList, setRecursiveFormList] = React.useState<IForm[]>([])
     const addForm = (form: IForm) => {
-        console.log(new Date().toISOString());
-        console.log(recusiveFormList.length);
-        console.log("NewFormList");
-        
-        var newFormList = structuredClone(recusiveFormList)
-        console.log(newFormList);
-        newFormList.push(form)
-        console.log(newFormList);
-
-        console.log("2");
-        
-        var newFormList2 = [...recusiveFormList, form]
-        console.log(newFormList2);
-        setRecursiveFormList(newFormList)
-        
-        
-        // setRecursiveFormList((prev) => [...prev, form])
+        setRecursiveFormList((prev) => [...prev, form])
     }
     const removeForm = (formId: string) => {
-        console.log("Removing form Id: ", formId);
         setRecursiveFormList((prev) => prev.filter((form) => form.form_id !== formId))
     }
     const removeLastForm = () => {
-        console.log("Removing last form");
-        
-
         setRecursiveFormList((prev) => prev.slice(0, -1))
+    }
+    const removeFormsFromIndex = (index: number) => {
+        setRecursiveFormList((prev) => prev.slice(0, index))
     }
     const recursiveFormApi: RecursiveFormApi = {
         addForm,
         removeForm,
-        removeLastForm
+        removeLastForm,
+        removeFormsFromIndex
     }
 
 
@@ -132,13 +121,7 @@ export function FormStepperMainView() {
     // - list > 0: set content
     // - list = 0: clear content
     React.useEffect(() => {
-        console.log("HI");
-        
-        console.log(recusiveFormList);
-        
         if (recusiveFormList.length > 0) {
-            console.log("setting content");
-            
             setBaseContent(
                 <RecursiveFormView 
                     recursionFormsList={recusiveFormList} 
@@ -146,36 +129,27 @@ export function FormStepperMainView() {
                     />
             )
         } else {
-            console.log("Clearing content");
-            
             clearBaseContent()
         }
     }, [recusiveFormList])
 
 
-
-
-
-
     return (
-        <BaseOutlet
-            fallback={
-                <FormStepper 
-                    recursiveFormApi={recursiveFormApi}
-                />
-            }
-        />
+        <FormStepper recursiveFormApi={recursiveFormApi}/>
+        // <BaseOutlet
+        //     fallback={
+        //         <FormStepper 
+        //             recursiveFormApi={recursiveFormApi}
+        //         />
+        //     }
+        // />
     )
 }
 
 
 
 
-export type RecursiveFormApi = {
-        addForm: (form: IForm) => void
-        removeForm: (formId: string) => void
-        removeLastForm: () => void
-    }
+
 
 
 function FormStepper({recursiveFormApi}: {recursiveFormApi: RecursiveFormApi}) {
@@ -260,7 +234,23 @@ function FormStepper({recursiveFormApi}: {recursiveFormApi: RecursiveFormApi}) {
                     isFormPersisted={isFormPersisted}
                     requireActive={true}
                 />
-                <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
+
+                <BaseOutlet
+                    fallback={
+                        <>
+                            <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
+    
+                            <StepperButtons
+                                isNewProcess={isNewProcess}
+                                handleFormChange={handleFormChange}
+                                curPatient={curPatient}
+                                curProcess={curProcess}
+                                curForm={curForm}
+                            />        
+                        </>
+                    }
+                />
+                {/* <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
     
                 <StepperButtons
                     isNewProcess={isNewProcess}
@@ -268,7 +258,7 @@ function FormStepper({recursiveFormApi}: {recursiveFormApi: RecursiveFormApi}) {
                     curPatient={curPatient}
                     curProcess={curProcess}
                     curForm={curForm}
-                />
+                /> */}
 
             </Stack>
     );

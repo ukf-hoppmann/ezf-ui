@@ -34,7 +34,7 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
         setHeaderView(<ProcessManagerHeader />)
     }, [setHeaderView])
 
-     // Enable URL search params
+    // Enable URL search params
     // These search parameters then allow us to fetch the patient data based on the selected piz.
     // This is meant as entry point for external tools
     const dispatch = useAppDispatch();
@@ -57,32 +57,38 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
 
 
     
-    if (!curPat) return null
+    // Layout for the process manager main view, consisting of a process list on the left and the form stepper on the right
+    const ProcessManagerLayout = () => (
+        <Grid container spacing={2} aria-label="Process Manager Main View" >
+
+            <Grid size='grow' />
+            
+            <Grid size={3} aria-label="Process List" >
+                <ProcessList />
+            </Grid>
+            
+            <Grid size='grow' />
+
+            <Grid>
+                <Divider orientation="vertical" style={{opacity: '0.4'}}/>
+            </Grid>
+
+            <Grid size='grow' />
+
+            <Grid size={7} aria-label="Process Forms">
+                <MultiOutletProvider>
+                    <FormStepperMainView />
+                </MultiOutletProvider>
+            </Grid>
+
+            <Grid size='grow' />
+        </Grid>
+    )
+
 
     return (
-            <Grid container spacing={2} aria-label="Process Manager Main View" >
-
-                <Grid size='grow' />
-                
-                <Grid size={3} aria-label="Process List" >
-                    <ProcessList />
-                </Grid>
-                
-                <Grid size='grow' />
-
-                <Grid>
-                    <Divider orientation="vertical" style={{opacity: '0.4'}}/>
-                </Grid>
-
-                <Grid size='grow' />
-
-                <Grid size={7} aria-label="Process Forms">
-                    <MultiOutletProvider>
-                        <FormStepperMainView />
-                    </MultiOutletProvider>
-                </Grid>
-
-                <Grid size='grow' />
-            </Grid>
+        curPat ?
+         <ProcessManagerLayout />
+        : null
     )
 }
