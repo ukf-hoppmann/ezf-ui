@@ -106,7 +106,6 @@ function StepElements(props: StepElementProps) {
             disabled={disable}
             icon={stepIcon}
             onClick={() => handleFormChange(element.form_id)}
-            // sx={sxBuilder([slotPropsChoices.disableOutline])}
         >
             {element.form_label}
         </StepButton>
