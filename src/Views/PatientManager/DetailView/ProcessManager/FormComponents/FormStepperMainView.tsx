@@ -135,14 +135,10 @@ export function FormStepperMainView() {
 
 
     return (
-        <FormStepper recursiveFormApi={recursiveFormApi}/>
-        // <BaseOutlet
-        //     fallback={
-        //         <FormStepper 
-        //             recursiveFormApi={recursiveFormApi}
-        //         />
-        //     }
-        // />
+        <FormStepper 
+            recursiveFormApi={recursiveFormApi}
+            disableNavigation={recusiveFormList.length > 0} // disable navigation in stepper if a recursive form is open
+        />
     )
 }
 
@@ -151,8 +147,15 @@ export function FormStepperMainView() {
 
 
 
+interface FomrStepperProps {
+    recursiveFormApi: RecursiveFormApi
+    disableNavigation: boolean
+}
 
-function FormStepper({recursiveFormApi}: {recursiveFormApi: RecursiveFormApi}) {
+function FormStepper(props: FomrStepperProps) {
+
+    const {recursiveFormApi, disableNavigation} = props
+
     const dispatch = useAppDispatch()
 
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
@@ -160,6 +163,7 @@ function FormStepper({recursiveFormApi}: {recursiveFormApi: RecursiveFormApi}) {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
+
     
 
     
@@ -233,6 +237,7 @@ function FormStepper({recursiveFormApi}: {recursiveFormApi: RecursiveFormApi}) {
                     handleFormChange={handleFormChange}
                     isFormPersisted={isFormPersisted}
                     requireActive={true}
+                    disableNavigation={disableNavigation}
                 />
 
                 <BaseOutlet
