@@ -16,6 +16,7 @@
 
 // import { Stack, TextField } from "@mui/material"
 import { IFieldTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { RecursiveFormApi } from "../FormComponents/FormStepperMainView"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -30,6 +31,7 @@ interface FlexibleTypeFieldProps {
     field: IFormField
     persistField: (field: IFormField) => void
     updateFieldValue?: (props: UpdateFieldValueProps) => void
+    recursiveFormApi?: RecursiveFormApi
 }
 
 export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
@@ -117,11 +119,14 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
         case 'form': {
             return (
-                <FormRecursionField 
-                    field={field}
-                    // updateFieldValue={fieldValueUpdater}
-                    persistField={persistField}
-                />
+                props.recursiveFormApi ?
+                    <FormRecursionField 
+                        field={field}
+                        recursiveFormApi={props.recursiveFormApi}
+                        // updateFieldValue={fieldValueUpdater}
+                        // persistField={persistField}
+                    />
+                    : null
             )
 
         }
@@ -171,8 +176,6 @@ function updateFieldValue(props: UpdateFieldValueProps) {
     const { field, newValue, persistField } = props;
     let newField = { ...field }
 
-    // console.log("NewValue", newValue);
-    
         // check if there are input restrictions as regex
         // if so do not take value upon violation
         // without restrictions store all data

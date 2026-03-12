@@ -1,4 +1,25 @@
-import React, { createContext, useContext, useMemo, useState } from "react";
+/**
+ * MultiOutletProvider supplies a context for managing multiple named outlets (e.g., header, body, footer).
+ *
+ * Components:
+ * - MultiOutletProvider: Context provider for outlets.
+ * - NamedOutlet: Outlet for any given name.
+ * - HeaderOutlet, BodyOutlet, FooterOutlet, BaseOutlet: Predefined outlets for common areas.
+ * - useOutlets: Hook to access context functions (setContent, clearContent, clearAll).
+ *
+ * Example:
+ * <MultiOutletProvider>
+ *   <HeaderOutlet fallback={<div>Default Header</div>} />
+ *   <BodyOutlet fallback={<div>Default Body</div>} />
+ *   <FooterOutlet fallback={<div>Default Footer</div>} />
+ * </MultiOutletProvider>
+ *
+ * Types:
+ * - OutletName: string
+ * - OutletState: Record<OutletName, React.ReactNode>
+ */
+
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 type OutletName = string
 
@@ -17,8 +38,12 @@ type MultiOutletProviderProps = {
   children: React.ReactNode;
 };
 
+
 export function MultiOutletProvider({ children }: MultiOutletProviderProps) {
   const [content, setContentState] = useState<OutletState>({});
+
+  useEffect(() => {
+  }, [content]);
 
   const value = useMemo<MultiOutletContextType>(
     () => ({
@@ -61,34 +86,72 @@ type MultiOutletProps = {
   fallback?: React.ReactNode;
 };
 
-function NamedOutlet({ name, fallback = null }: MultiOutletProps) {
+/////////////////////////
+//// Generic Named Outlet
+
+export function NamedOutlet({ name, fallback = null }: MultiOutletProps) {
   const { content } = useOutlets();
   return <>{content[name] ?? fallback}</>;
 }
+export function useNamedOutlet(name: OutletName) {
+  const { content, setContent, clearContent } = useOutlets();
+  return {
+    content: content[name] ?? null,
+    setContent: (value: React.ReactNode) => setContent(name, value),
+    clearContent: () => clearContent(name),
+  };
+}
 
 
-function BodyOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
+
+///////////////////////////////////////////////////
+//// Convenience components for common outlet names
+
+//// BaseOutlet
+export function BaseOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
+  return <NamedOutlet name="base" fallback={fallback} />;
+}
+export function useBaseOutlet() {
+  const { setContent, clearContent } = useOutlets();
+  return {
+    setBaseContent: (content: React.ReactNode) => setContent("base", content),
+    clearBaseContent: () => clearContent("base"),
+  };
+}
+
+
+//// Body
+export function BodyOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
   return <NamedOutlet name="body" fallback={fallback} />;
 }
+export function useBodyOutlet() {
+  const { setContent, clearContent } = useOutlets();
+  return {
+    setBodyContent: (content: React.ReactNode) => setContent("body", content),
+    clearBodyContent: () => clearContent("body"),
+  };
+}
 
-function HeaderOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
+//// Header
+export function HeaderOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
   return <NamedOutlet name="header" fallback={fallback} />;
 }
+export function useHeaderOutlet() {
+  const { setContent, clearContent } = useOutlets();
+  return {
+    setHeaderContent: (content: React.ReactNode) => setContent("header", content),
+    clearHeaderContent: () => clearContent("header"),
+  };
+}
 
-function FooterOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
+//// Footer
+export function FooterOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
   return <NamedOutlet name="footer" fallback={fallback} />;
 }
-
-function BaseOutlet({ fallback = null }: { fallback?: React.ReactNode }) {
-  return <NamedOutlet name="basic" fallback={fallback} />;
-}
-
-
-export {
-  NamedOutlet,
-
-  BaseOutlet,
-  BodyOutlet,
-  HeaderOutlet,
-  FooterOutlet,
+export function useFooterOutlet() {
+  const { setContent, clearContent } = useOutlets();
+  return {
+    setFooterContent: (content: React.ReactNode) => setContent("footer", content),
+    clearFooterContent: () => clearContent("footer"),
+  };
 }

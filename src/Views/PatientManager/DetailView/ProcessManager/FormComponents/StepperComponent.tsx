@@ -1,6 +1,3 @@
-
-
-
 /**
  * StepperComponent renders the header of the form, including a stepper and navigation buttons.
  * It allows navigation between different forms within a process, displaying their status.

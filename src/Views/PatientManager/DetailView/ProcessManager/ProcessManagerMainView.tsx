@@ -23,9 +23,9 @@ import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManag
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
 import { MultiOutletProvider } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
-import FormStepper from "./FormComponents/FormStepper";
 import ProcessList from "./ProcessList";
 import ProcessManagerHeader from "./ProcessManagerHeader";
+import { FormStepperMainView } from "./FormComponents/FormStepperMainView";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
@@ -78,7 +78,7 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
 
                 <Grid size={7} aria-label="Process Forms">
                     <MultiOutletProvider>
-                        <FormStepper />
+                        <FormStepperMainView />
                     </MultiOutletProvider>
                 </Grid>
 

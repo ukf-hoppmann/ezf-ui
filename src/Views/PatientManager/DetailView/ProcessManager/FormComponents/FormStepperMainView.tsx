@@ -66,16 +66,119 @@ import * as React from 'react';
 import { useSelector } from 'react-redux';
 import { setCurForm } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
 import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
-import { IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
+import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
+import { RecursiveFormView } from '../FieldComponents/FormRecursionField';
 import FormComponent from './FormComponent';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponent';
-import { BodyOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 
-export default function FormStepper() {
+
+
+
+// This main view is neccessary for adding required states for recursive forms
+// it also contains the logic for handling the recursive form list and the api for adding and removing forms from the list
+
+
+export function FormStepperMainView() {
+    ////////////////////////////////////////////
+    //////// Recursive form field logic ////////
+    ////////////////////////////////////////////
+
+    // definitions needed for recursion in form fields
+    const [recusiveFormList, setRecursiveFormList] = React.useState<IForm[]>([])
+    const addForm = (form: IForm) => {
+        console.log(new Date().toISOString());
+        console.log(recusiveFormList.length);
+        console.log("NewFormList");
+        
+        var newFormList = structuredClone(recusiveFormList)
+        console.log(newFormList);
+        newFormList.push(form)
+        console.log(newFormList);
+
+        console.log("2");
+        
+        var newFormList2 = [...recusiveFormList, form]
+        console.log(newFormList2);
+        setRecursiveFormList(newFormList)
+        
+        
+        // setRecursiveFormList((prev) => [...prev, form])
+    }
+    const removeForm = (formId: string) => {
+        console.log("Removing form Id: ", formId);
+        setRecursiveFormList((prev) => prev.filter((form) => form.form_id !== formId))
+    }
+    const removeLastForm = () => {
+        console.log("Removing last form");
+        
+
+        setRecursiveFormList((prev) => prev.slice(0, -1))
+    }
+    const recursiveFormApi: RecursiveFormApi = {
+        addForm,
+        removeForm,
+        removeLastForm
+    }
+
+
+    const {setBaseContent, clearBaseContent} = useBaseOutlet()
+
+    // If the recursion list has changes check:
+    // - list > 0: set content
+    // - list = 0: clear content
+    React.useEffect(() => {
+        console.log("HI");
+        
+        console.log(recusiveFormList);
+        
+        if (recusiveFormList.length > 0) {
+            console.log("setting content");
+            
+            setBaseContent(
+                <RecursiveFormView 
+                    recursionFormsList={recusiveFormList} 
+                    recursiveFormApi={recursiveFormApi} 
+                    />
+            )
+        } else {
+            console.log("Clearing content");
+            
+            clearBaseContent()
+        }
+    }, [recusiveFormList])
+
+
+
+
+
+
+    return (
+        <BaseOutlet
+            fallback={
+                <FormStepper 
+                    recursiveFormApi={recursiveFormApi}
+                />
+            }
+        />
+    )
+}
+
+
+
+
+export type RecursiveFormApi = {
+        addForm: (form: IForm) => void
+        removeForm: (formId: string) => void
+        removeLastForm: () => void
+    }
+
+
+function FormStepper({recursiveFormApi}: {recursiveFormApi: RecursiveFormApi}) {
     const dispatch = useAppDispatch()
 
     const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
@@ -83,10 +186,9 @@ export default function FormStepper() {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
+    
 
-    // definitions needed for recursion in form fields
-    const [recusiveFormFieldList, setRecursiveFormFieldList] = React.useState<IFormField[]>([])
-
+    
     // if the process changes, set first formId
     // check if a last used form ("current_step") is saved 
     // check if the saved form is active, 
@@ -102,6 +204,9 @@ export default function FormStepper() {
             if (firstActiveForm) handleFormChange(firstActiveForm.form_id)
         }
     }, [curProcess])
+
+
+
 
 
     // this function is called when the user clicks on a step in the stepper or the next/back buttons
@@ -147,8 +252,6 @@ export default function FormStepper() {
 
 
     return (
-        (!curProcess || !curForm) ? <></> :
-
             <Stack spacing={2}>
                 <StepperComponent
                     curForm={curForm}
@@ -157,10 +260,7 @@ export default function FormStepper() {
                     isFormPersisted={isFormPersisted}
                     requireActive={true}
                 />
-
-                <BodyOutlet 
-                    fallback={<FormComponent curForm={curForm} />}
-                />
+                <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
     
                 <StepperButtons
                     isNewProcess={isNewProcess}

@@ -43,7 +43,7 @@ export default function ProcessPreviewMainView({
                 />
     
                 <FormFields
-                    curForm={curForm} 
+                    curForm={curForm}
                 />
     
 
