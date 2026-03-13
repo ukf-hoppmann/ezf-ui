@@ -1,13 +1,14 @@
 /**
- * MultiOutletProvider supplies a context for managing multiple named outlets (e.g., header, body, footer).
+ * MultiOutletProvider supplies a context for managing multiple named outlets (such as header, body, footer, or custom names).
  *
  * Components:
- * - MultiOutletProvider: Context provider for outlets.
- * - NamedOutlet: Outlet for any given name.
- * - HeaderOutlet, BodyOutlet, FooterOutlet, BaseOutlet: Predefined outlets for common areas.
- * - useOutlets: Hook to access context functions (setContent, clearContent, clearAll).
+ * - MultiOutletProvider: Provides context for managing outlet content.
+ * - NamedOutlet: Renders content for a specified outlet name.
+ * - HeaderOutlet, BodyOutlet, FooterOutlet, BaseOutlet: Convenience components for common outlet names.
+ * - useOutlets: Hook to access and manipulate outlet content.
+ * - useNamedOutlet, useHeaderOutlet, useBodyOutlet, useFooterOutlet, useBaseOutlet: Hooks for specific outlets.
  *
- * Example:
+ * Example usage:
  * <MultiOutletProvider>
  *   <HeaderOutlet fallback={<div>Default Header</div>} />
  *   <BodyOutlet fallback={<div>Default Body</div>} />
@@ -16,7 +17,7 @@
  *
  * Types:
  * - OutletName: string
- * - OutletState: Record<OutletName, React.ReactNode>
+ * - OutletState: Partial<Record<OutletName, React.ReactNode>>
  */
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";

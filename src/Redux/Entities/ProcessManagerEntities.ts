@@ -44,10 +44,13 @@ export interface IForm {
     
 
     //// additional optional values to be added when recursivve forms are implemented
-    // form_value_id?: string;
+    form_value_id?: string;
     // parent_process_value_id?: string;
-    // parent_form_value_id?: string;
-    // child_form_values_id?: IForm;
+    parent_form_value_id?: string;
+    child_form_values_id?: IForm;
+
+    // custom field to check if form has unsaved changes. Not to be sent to backend
+    hasUnsavedChanges?: boolean;
 }
 
 export function createNewForm(): IForm {
@@ -60,6 +63,15 @@ export function createNewForm(): IForm {
         active: null
     };
 }
+
+
+
+
+
+
+
+
+
 
 export type IFieldTypes = 'str' | 'integer' | 'float' | 'date' | 'datetime' | 'enum' | 'bool' | 'fieldList' | 'form';
 export type IFieldValueTypes = string | number | boolean | Date | IFormField[] | null

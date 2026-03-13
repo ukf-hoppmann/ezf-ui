@@ -86,6 +86,8 @@ export type RecursiveFormApi = {
         removeForm: (formId: string) => void
         removeLastForm: () => void
         removeFormsFromIndex: (index: number) => void
+        getCurrentForm: () => IForm | null
+        clearAllForms: () => void
     }
 
 export function FormStepperMainView() {
@@ -107,11 +109,25 @@ export function FormStepperMainView() {
     const removeFormsFromIndex = (index: number) => {
         setRecursiveFormList((prev) => prev.slice(0, index))
     }
+    const clearAllForms = () => {
+        setRecursiveFormList([])
+    }
+
+    const getCurrentForm = (): IForm | null => {
+        if (recusiveFormList.length > 0) {
+            return recusiveFormList[recusiveFormList.length -1]
+        } else {
+            return null
+        }
+    }
+
     const recursiveFormApi: RecursiveFormApi = {
         addForm,
         removeForm,
         removeLastForm,
-        removeFormsFromIndex
+        removeFormsFromIndex,
+        getCurrentForm,
+        clearAllForms
     }
 
 

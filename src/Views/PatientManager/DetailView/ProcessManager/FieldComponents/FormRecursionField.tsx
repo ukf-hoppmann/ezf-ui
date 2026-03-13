@@ -61,6 +61,10 @@ export default function(props: IFieldProps) {
                 recursiveFormApi.addForm(result)
             }
         })
+
+        console.log(recursiveFormApi.getCurrentForm());
+        
+
     }
     
 
@@ -85,6 +89,42 @@ export default function(props: IFieldProps) {
     )
 
 }
+
+
+
+
+
+export interface UpdateFieldValueProps {
+    field: IFormField
+    newValue: string | boolean | number | Date | IFormField[] | null
+    persistField: (field: IFormField) => void
+}
+
+function updateFieldValue(props: UpdateFieldValueProps) {
+    const { field, newValue, persistField } = props;
+    let newField = { ...field }
+
+        // check if there are input restrictions as regex
+        // if so do not take value upon violation
+        // without restrictions store all data
+        if (newValue === '' || newValue === null || newValue === undefined) {
+            newField.field_value = null
+        } else if (field.field_regex_restriction) {
+            const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
+            if (isValidInput){
+                newField.field_value = newValue
+            }
+        } else {
+            newField.field_value = newValue
+        }
+        persistField(newField)
+    }
+
+
+
+
+
+
 
 
 
@@ -131,6 +171,14 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
 
             <Grid container spacing={2} justifyContent="flex-end" aria-label="Recursive Form Actions">
                 
+                <Grid
+                children={
+                    <Button
+                        children="Close"
+                        onClick={() => recursiveFormApi.clearAllForms()} 
+                    />
+                }
+                />
 
                 <Grid
                     marginRight={2}
