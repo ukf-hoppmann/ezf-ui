@@ -37,11 +37,20 @@ const MultiOutletContext = createContext<MultiOutletContextType | null>(null);
 
 type MultiOutletProviderProps = {
   children: React.ReactNode;
+  allowNesting?: boolean; // Optional prop to allow nested providers in the future
 };
 
 
 export function MultiOutletProvider({ children }: MultiOutletProviderProps) {
   const [content, setContentState] = useState<OutletState>({});
+
+  // Check for parent context to prevent nesting if allowNesting is not explicitly allowed
+  const parentContext = useContext(MultiOutletContext);
+  if (parentContext) {
+    throw new Error(
+      "Nested MultiOutletProvider detected. Pass allowNesting={true} if this is intentional."
+    );
+  }
 
   useEffect(() => {
   }, [content]);

@@ -2,6 +2,8 @@ import { Stack } from "@mui/material"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import FormFields from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormComponent"
 import StepperComponent from "../../PatientManager/DetailView/ProcessManager/FormComponents/StepperComponent"
+import { useRecursiveFormApi } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
+import { MultiOutletProvider } from "../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider"
 
 
 
@@ -29,11 +31,17 @@ export default function ProcessPreviewMainView({
         updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
     }
 
+
+    // Prepare recursive form list and API for handling nested forms
+    const [recursiveFormList, recursiveFormApi] = useRecursiveFormApi()
     
 
+    console.log("CurForm", curForm);
+    
     return (
         (!processTemplate || !curForm) ? <></> :
             <Stack spacing={2}>
+                
                 <StepperComponent
                     curForm={curForm}
                     curProcess={processTemplate}
@@ -42,7 +50,6 @@ export default function ProcessPreviewMainView({
                     requireActive={false}
                     disableNavigation={false}
                 />
-    
                 <FormFields
                     curForm={curForm}
                 />
@@ -51,3 +58,6 @@ export default function ProcessPreviewMainView({
             </Stack>
     );
 }
+
+
+

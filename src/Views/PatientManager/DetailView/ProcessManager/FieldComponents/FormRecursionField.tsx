@@ -24,7 +24,7 @@ import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerE
 import { useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
 import { fetchFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
 import FormComponent from "../FormComponents/FormComponent";
-import { RecursiveFormApi } from "../FormComponents/FormStepperMainView";
+import React from "react";
 
 
 interface IFieldProps {
@@ -66,11 +66,6 @@ export default function(props: IFieldProps) {
         
 
     }
-    
-
-
-
-
 
     // prepare button to open modal with recursive form on click
     return (
@@ -208,3 +203,64 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
 
 
 }
+
+
+
+
+export type RecursiveFormApi = {
+    addForm: (form: IForm) => void
+    removeForm: (formId: string) => void
+    removeLastForm: () => void
+    removeFormsFromIndex: (index: number) => void
+    getCurrentForm: () => IForm | null
+    clearAllForms: () => void
+}
+
+export type UseRecursiveFormApiReturnType = [IForm[], RecursiveFormApi]
+
+
+export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
+
+     ////////////////////////////////////////////
+    //////// Recursive form field logic ////////
+    ////////////////////////////////////////////
+
+    // definitions needed for recursion in form fields
+    const [recusiveFormList, setRecursiveFormList] = React.useState<IForm[]>([])
+    const addForm = (form: IForm) => {
+        setRecursiveFormList((prev) => [...prev, form])
+    }
+    const removeForm = (formId: string) => {
+        setRecursiveFormList((prev) => prev.filter((form) => form.form_id !== formId))
+    }
+    const removeLastForm = () => {
+        setRecursiveFormList((prev) => prev.slice(0, -1))
+    }
+    const removeFormsFromIndex = (index: number) => {
+        setRecursiveFormList((prev) => prev.slice(0, index))
+    }
+    const clearAllForms = () => {
+        setRecursiveFormList([])
+    }
+
+    const getCurrentForm = (): IForm | null => {
+        if (recusiveFormList.length > 0) {
+            return recusiveFormList[recusiveFormList.length -1]
+        } else {
+            return null
+        }
+    }
+
+    const recursiveFormApi: RecursiveFormApi = {
+        addForm,
+        removeForm,
+        removeLastForm,
+        removeFormsFromIndex,
+        getCurrentForm,
+        clearAllForms
+    }
+
+    return [recusiveFormList, recursiveFormApi]
+}
+
+

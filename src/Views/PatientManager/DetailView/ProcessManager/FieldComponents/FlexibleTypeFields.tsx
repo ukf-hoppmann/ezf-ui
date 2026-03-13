@@ -16,13 +16,12 @@
 
 // import { Stack, TextField } from "@mui/material"
 import { IFieldTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { RecursiveFormApi } from "../FormComponents/FormStepperMainView"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
 import EnumField from "./EnumField"
 import FloatField from "./FloatField"
-import FormRecursionField from "./FormRecursionField"
+import FormRecursionField, { RecursiveFormApi } from "./FormRecursionField"
 import IntegerField from "./IntegerField"
 import StringField from "./TextField"
 

@@ -29,16 +29,16 @@ export default function EnumField(props: IFieldProps) {
 
   return (
     <TextField
-    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable(), slotPropsChoices.addSeleniumIdSelect(seleniumId)])}
-    select
-    fullWidth
-    label={field.field_label}
-    value={field.field_value ?? ''}
-    required={field.field_mandatory}
-    error={!validField}
-    onChange={(e) => {
-      updateFieldValue({ field, newValue: e.target.value, persistField });
-    }}
+      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable(), slotPropsChoices.addSeleniumIdSelect(seleniumId)])}
+      select
+      fullWidth
+      label={field.field_label}
+      value={field.field_value ?? ''}
+      required={field.field_mandatory}
+      error={!validField}
+      onChange={(e) => {
+        updateFieldValue({ field, newValue: e.target.value, persistField });
+      }}
     >
       {prepareMenuItems(field.enum_options)}
     </TextField>
@@ -51,7 +51,7 @@ function prepareMenuItems(
 ) {
     
     // If no enum values are provided, return an empty array
-  if (!enumOptions || enumOptions.length === 0) return
+  if (!enumOptions || enumOptions.length === 0) return (<MenuItem value={undefined} key={'none'} />)
 
   // Create a list of MenuItem components from the enum values
   // Start with a "None" option

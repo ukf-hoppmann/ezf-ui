@@ -30,7 +30,7 @@ export default function BuilderIntegerField(props: IBuilderFieldProps) {
 
     return (
         <FormControlLabel
-            control={<GetFieldIcon fieldType={"integer"} />}
+            control={<GetFieldIcon fieldType="integer" />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}

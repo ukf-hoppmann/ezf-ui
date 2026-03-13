@@ -60,6 +60,7 @@ export default function SearchPatientField() {
             "table=patients"
         )
         fetchRowsWithParamsQuery(filterURIString).unwrap().then((response: any) => {
+            response = response || []
             return setSelectionList(
                 response.map((element: any) => {
                     return ({
