@@ -1,0 +1,183 @@
+import { AddCircle, Visibility, VisibilityOff } from "@mui/icons-material"
+import { Chip, IconButton, List, ListItem, Paper, Stack, TextField, Tooltip } from "@mui/material"
+import { useEffect, useState } from "react"
+import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities"
+import { createNewEnumOption, IEnumOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
+import { useAppDispatch } from "../../../../Redux/ReduxStore"
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
+
+
+interface EditorChooseEnumOptionsProps {
+    curField: IFormField
+    persistField: (updatedField: IFormField) => void
+}
+
+
+
+export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
+
+    const {curField, persistField} = props
+
+    const dispatch = useAppDispatch()
+
+
+
+    const addOptionsToEnumField = async () => {
+
+        const confirmationObject: IConfirmationModalInfo = {
+        modalHeader: "Add options for selection field.",
+        userMessage: "Define the options for this selection field.",
+        alertType: undefined
+        }
+
+        // Define the modal body 
+        interface IEditEnumOptionsModalBody {
+            curField: IFormField
+        }
+
+        function EditEnumOptionsModalBody({curField}: IEditEnumOptionsModalBody) {
+
+            const [optionList, setOptionList] = useState<IEnumOption[]>(curField.enum_options ?? [])
+            
+
+            // update the field's enum options with the current option list whenever it changes
+            useEffect(() => {
+                curField.enum_options = optionList
+            }, [optionList])
+
+            // function to add a new enum option set the new option as active by default and give it a position value that puts it at the end of the list
+            const addOption = () => {
+                const newOption = createNewEnumOption();
+                newOption.position = optionList.length > 0
+                    ? Math.max(...optionList.map(opt => opt.position ?? 0)) + 1
+                    : 0;
+                setOptionList(prev => [...prev, newOption])
+            }
+
+            // function to update an existing enum option
+            const updateOption = (updatedOption: IEnumOption) => {
+                setOptionList(prev => prev.map(option => option.id === updatedOption.id ? updatedOption : option))
+            }
+
+            // render the list of options and the add button. Changes to the options are handled in the ListEntry component and persisted when the modal is closed with the confirm button.
+
+            return (
+                <List dense>
+                    {optionList.map(option => (
+                        <EnumOptionListEntry
+                            key={option.id}
+                            option={option}
+                            onChange={updateOption}
+                        />
+                    ))}
+                    <EnumOptionListEntry
+                        key={"New_field"}
+                        isAddNewRow
+                        onAddNew={addOption}
+                        option={createNewEnumOption()} // dummy option, won't be used in the add new row
+                        onChange={() => {}}
+                    />
+                </List>
+            )
+        }
+
+        const curFieldCopy = structuredClone(curField) as IFormField // create a copy of the current field to prevent changes in the modal from directly affecting the preview before confirming changes in the modal
+        const response = await dispatch(confirmationModalThunkWithBody(
+            confirmationObject, {
+                body: <EditEnumOptionsModalBody curField={curFieldCopy}/>,
+                bodyData: {curFieldCopy} 
+            }
+        ))
+
+        if (response.buttonSelection && response.data) {
+                persistField(response.data.curFieldCopy)
+        }
+
+    }
+
+
+    return (
+        <Tooltip title="Add options for selection fields" arrow>
+            <IconButton
+                children={<GetFieldIcon fieldType="enum" size="large"/>}
+                onClick={() => addOptionsToEnumField()}
+            />
+        </Tooltip>
+    )
+}
+
+
+
+// This component render a single enum option. 
+// It also provides a button for addin a new enum option and handles the active state of the option. Changes to the option are persisted when the modal is closed with the confirm button.
+// Keep this component at file-scope so React doesn't remount it on every parent re-render
+// (which would cause TextField focus to be lost while typing).
+
+function EnumOptionListEntry(props: {
+    option: IEnumOption;
+    onChange: (updated: IEnumOption) => void;
+    onAddNew?: () => void;
+    isAddNewRow?: boolean;
+}) {
+    const { option, onChange, onAddNew, isAddNewRow } = props;
+
+    if (isAddNewRow) {
+        return (
+            <ListItem>
+                <Paper variant="elevation" 
+                    sx={{
+                        width: '100%',
+                        p: 1,
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center'
+                    }}
+                >
+                    <Chip
+                        icon={<AddCircle />}
+                        label="Add new option"
+                        onClick={() => onAddNew?.()}
+                    />
+                </Paper>
+            </ListItem>
+        );
+    }
+
+    const toggleActive = () => {
+        onChange({ ...option, active: !option.active });
+    };
+
+    return (
+        <ListItem>
+            <Paper variant="elevation" sx={{ width: '100%', padding: 1 }}>
+                {option.active ? (
+                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                        <IconButton children={<Visibility />} onClick={toggleActive} />
+                        <TextField
+                            label="Active option"
+                            value={option.option}
+                            variant="standard"
+                            size="small"
+                            fullWidth
+                            onChange={(e) => {
+                                onChange({ ...option, option: e.target.value });
+                            }}
+                        />
+                    </Stack>
+                ) : (
+                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                        <IconButton children={<VisibilityOff />} onClick={toggleActive} />
+                        <TextField
+                            disabled
+                            variant="standard"
+                            label="Inactive option"
+                            value={option.option}
+                            fullWidth
+                        />
+                    </Stack>
+                )}
+            </Paper>
+        </ListItem>
+    );
+}

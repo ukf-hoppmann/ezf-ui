@@ -22,7 +22,7 @@ interface ISelectionPanelProps {
 
 export default function SelectionPanel(props: ISelectionPanelProps) {
 
-    const { setProcessTemplate, curProcess, curForm, updateForm, isPreview, setIsPreview } = props;
+    const { setProcessTemplate, curProcess, curForm, updateForm, setIsPreview, isPreview } = props;
 
     return (
         <Grid

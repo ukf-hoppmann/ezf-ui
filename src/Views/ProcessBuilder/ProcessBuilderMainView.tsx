@@ -1,16 +1,16 @@
 
 
-import { DndContext, DragEndEvent } from "@dnd-kit/core"; 
+import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { Grid, Paper } from "@mui/material";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../General/Logging/logger";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
-import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-
+import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 
 
 /**
@@ -33,7 +33,18 @@ export function initProcess(): IProcess {
 }
 
 
+
+// this is a wrapper needed to add the MultiOutletProvider to the ProcessBuilderMainView
 export default function ProcessBuilderMainView() {
+    return (
+        <MultiOutletProvider>
+            <ProcessBuilderMainViewElement />
+        </MultiOutletProvider>
+    )
+}
+
+
+function ProcessBuilderMainViewElement() {
 
 
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
@@ -41,6 +52,34 @@ export default function ProcessBuilderMainView() {
     // Rather the function updateForm does update the template and the curForm
     const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const [isPreview, setIsPreview] = useState<boolean>(false);
+    const { setBaseContent } = useBaseOutlet()
+
+
+    /*
+     * check if view is preview or editor and render accordingly
+     * if preview render ProcessPreviewMainView
+     * if editor render ProcessEditorMainView
+     */
+    useEffect(()=> {
+        isPreview 
+        ? setBaseContent(
+            <ProcessPreviewMainView
+                processTemplate={processTemplate} 
+                curForm={curForm} 
+                updateForm={updateForm}
+            />
+        )
+        : setBaseContent(
+            <ProcessEditor 
+                processTemplate={processTemplate} 
+                curForm={curForm} 
+                updateForm={updateForm}
+                setProcess={setProcessTemplate} 
+                removeField={removeField}
+                moveFieldToForm={moveFieldToForm}
+            />
+        )
+    }, [isPreview, processTemplate, curForm])
 
 
     // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
@@ -174,52 +213,63 @@ export default function ProcessBuilderMainView() {
         <DndContext 
             onDragEnd={onDragEnd}
         >
-            
-            <Grid container spacing={2} sx={{ my: 5 }}>
+                <Grid container spacing={2} sx={{ my: 5 }}>
 
-                <Grid size={2} >
-                    <Paper sx={{p: 2, height: "100%"}} >
-                        <SelectionPanel
-                            setProcessTemplate={setProcessTemplate}
-                            curProcess={processTemplate}
-                            curForm={curForm}
-                            updateForm={updateForm}
-                            isPreview={isPreview}
-                            setIsPreview={setIsPreview}
-                        />
-                    </Paper>
-                </Grid>
-
-                <Grid size={8}>
-                    <Paper sx={{p: 2, height: "100%"}}>
-                        {
-                            isPreview ?
-                            <ProcessPreviewMainView
-                                processTemplate={processTemplate} 
-                                curForm={curForm} 
+                    <Grid size={2} >
+                        <Paper sx={{p: 2, height: "100%"}} >
+                            <SelectionPanel
+                                setProcessTemplate={setProcessTemplate}
+                                curProcess={processTemplate}
+                                curForm={curForm}
                                 updateForm={updateForm}
+                                isPreview={isPreview}
+                                setIsPreview={setIsPreview}
                             />
-                            :
-                            <ProcessEditor 
-                                processTemplate={processTemplate} 
-                                curForm={curForm} 
-                                updateForm={updateForm}
-                                setProcess={setProcessTemplate} 
-                                removeField={removeField}
-                                moveFieldToForm={moveFieldToForm}
-                            /> 
+                        </Paper>
+                    </Grid>
 
-                        }
-                    </Paper>
+                    <Grid size={8}>
+                        <Paper sx={{p: 2, height: "100%"}}>
+                            {
+                                <BaseOutlet 
+                                    // fallback={
+                                        // <ProcessEditor 
+                                        //     processTemplate={processTemplate} 
+                                        //     curForm={curForm} 
+                                        //     updateForm={updateForm}
+                                        //     setProcess={setProcessTemplate} 
+                                        //     removeField={removeField}
+                                        //     moveFieldToForm={moveFieldToForm}
+                                        // />
+                                    // }
+                                />
+                                // isPreview ?
+                                // <ProcessPreviewMainView
+                                //     processTemplate={processTemplate} 
+                                //     curForm={curForm} 
+                                //     updateForm={updateForm}
+                                // />
+                                // :
+                                // <ProcessEditor 
+                                //     processTemplate={processTemplate} 
+                                //     curForm={curForm} 
+                                //     updateForm={updateForm}
+                                //     setProcess={setProcessTemplate} 
+                                //     removeField={removeField}
+                                //     moveFieldToForm={moveFieldToForm}
+                                // /> 
+
+                            }
+                        </Paper>
+                    </Grid>
+
+                    <Grid size={2}>
+                        <Paper sx={{p: 2, height: "100%"}}>
+                            <RemovedElementsView curForm={curForm} curProcess={processTemplate}/>
+                        </Paper>
+                    </Grid>
+
                 </Grid>
-
-                <Grid size={2}>
-                    <Paper sx={{p: 2, height: "100%"}}>
-                        <RemovedElementsView curForm={curForm} curProcess={processTemplate}/>
-                    </Paper>
-                </Grid>
-
-            </Grid>
         </DndContext>
     );
 }

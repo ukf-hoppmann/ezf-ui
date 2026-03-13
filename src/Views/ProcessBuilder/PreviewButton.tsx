@@ -1,15 +1,19 @@
 import { Button } from "@mui/material";
 
 
-
-interface IPreviewTemplateButtonProps {
+interface PreviewTemplateButtonProps {
     isPreview: boolean;
-    setIsPreview: (isPreview: boolean) => void;
+    setIsPreview: (preview: boolean) => void;
 }
 
-export function PreviewTemplateButton({isPreview, setIsPreview}: IPreviewTemplateButtonProps) {
 
+export function PreviewTemplateButton(props: PreviewTemplateButtonProps) {
 
+    // const [isPreview, setIsPreview] = React.useState(false);
+    const {isPreview, setIsPreview} = props
+
+    // I BREAK:
+    //     IN THE MIDDLE OF SWITCHING TO BASEOUTLET INSTEAD OF PASSING PROPS TO OPEN THE PREVIEW IN THE SELECTION PANEL. NEEDS TO SET PREVIEW IN OUTLET UPON BUTTON CLICK.
 
     return (
             

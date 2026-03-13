@@ -33,29 +33,28 @@ export default function ProcessPreviewMainView({
 
 
     // Prepare recursive form list and API for handling nested forms
-    const [recursiveFormList, recursiveFormApi] = useRecursiveFormApi()
+    const [_, recursiveFormApi] = useRecursiveFormApi()
     
 
     console.log("CurForm", curForm);
     
     return (
         (!processTemplate || !curForm) ? <></> :
-            <Stack spacing={2}>
+        <Stack spacing={2}>
+            <StepperComponent
+                curForm={curForm}
+                curProcess={processTemplate}
+                handleFormChange={handleFormChange}
+                isFormPersisted={true}
+                requireActive={false}
+                disableNavigation={false}
+            />
+            <FormFields
+                curForm={curForm}
+                recursiveFormApi={recursiveFormApi}
                 
-                <StepperComponent
-                    curForm={curForm}
-                    curProcess={processTemplate}
-                    handleFormChange={handleFormChange}
-                    isFormPersisted={true}
-                    requireActive={false}
-                    disableNavigation={false}
-                />
-                <FormFields
-                    curForm={curForm}
-                />
-    
-
-            </Stack>
+            />
+        </Stack>
     );
 }
 

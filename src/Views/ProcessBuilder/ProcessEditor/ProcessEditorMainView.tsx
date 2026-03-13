@@ -17,7 +17,7 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-ki
 import { Box, Divider, Stack, TextField } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
-import PreviewFormFields from "./ProcessEditorFormFields";
+import PreviewFormFields from "./EditorFormFields/ProcessEditorFormFields";
 import PreviewStepperComponent from "./ProcessEditorStepper";
 
 
