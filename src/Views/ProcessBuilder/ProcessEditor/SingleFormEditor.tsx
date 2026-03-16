@@ -3,7 +3,7 @@ import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-ki
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
 import { Box } from "@mui/material"
-import PreviewFormFields from "./EditorFormFields/ProcessEditorFormFields"
+import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 
 interface FormFieldListEditorProps {
     processTemplate: IProcess
@@ -13,7 +13,7 @@ interface FormFieldListEditorProps {
     removeField: (fieldToRemove: IFormField) => void
 }
 
-export function SingleFormeditor (props: FormFieldListEditorProps) {
+export function SingleFormeditor(props: FormFieldListEditorProps) {
     const { curForm, updateForm, processTemplate, removeField, moveFieldToForm} = props;
 
     const {setNodeRef} = useDroppable({

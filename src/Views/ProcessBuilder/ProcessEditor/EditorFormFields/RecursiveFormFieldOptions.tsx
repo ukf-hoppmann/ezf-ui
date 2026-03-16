@@ -1,30 +1,26 @@
-import { FastForward, SingleBed } from "@mui/icons-material"
+import { AccountTree, FastForward, SingleBed, Upcoming } from "@mui/icons-material"
 import { Button, IconButton } from "@mui/material"
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider"
-import { createNewForm } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { createNewForm, IForm } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { SingleFormeditor } from "../SingleFormEditor"
 
 
 
 interface FormRecursionEditProps {
-
 }
 
 export function FormRecursionEdit (props: FormRecursionEditProps) {
 
 
-    const {setBaseContent, clearBaseContent} = useBaseOutlet()
-
     return (
         <>
             <IconButton
-                onClick={() => setBaseContent(<RecursiveFormFieldOptions />)}
             >
 
                 
 
 
-                <FastForward />
+                <AccountTree fontSize="large" />
             </IconButton>
         </>
     )
@@ -33,7 +29,7 @@ export function FormRecursionEdit (props: FormRecursionEditProps) {
 
 
 interface RecursiveFormFieldOptionsProps {
-
+    updateRecursiveForm: (form: IForm) => void
 }
 
 function RecursiveFormFieldOptions(props: RecursiveFormFieldOptionsProps) {

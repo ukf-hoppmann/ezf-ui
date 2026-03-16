@@ -7,10 +7,11 @@ import { v4 as uuidv4 } from 'uuid';
 import logger from "../../General/Logging/logger";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
+import { addNewField, reactivateField, sortAndReassignForms } from "./ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
+import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 
 
 /**
@@ -44,6 +45,10 @@ export default function ProcessBuilderMainView() {
 }
 
 
+
+
+
+// The main view component for the process builder, handling both the editor and preview modes.
 function ProcessBuilderMainViewElement() {
 
 
@@ -73,7 +78,18 @@ function ProcessBuilderMainViewElement() {
     }, [isPreview, processTemplate, curForm])
 
 
+
+    
+    useEffect(() => {
+        console.log("UseEffect curForm: ", curForm);
+        
+    }, [curForm])
+
+
+
+
     // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
+    // this is needed due to the fact that the curForm can get deleted or deactivated and we need to switch to a new form in this case
     useEffect(() => {
         const formIsInTemplate = processTemplate.forms.some(form => form.form_id === curForm?.form_id)
         if (processTemplate && (!!!curForm || !!!formIsInTemplate || curForm.active === false)) {
@@ -156,6 +172,19 @@ function ProcessBuilderMainViewElement() {
     }
 
 
+
+    // Update a form from a recursive form field.
+    // This needs to be handles differently, because it is not part of the main form list
+    // and needs only be updated in the recursive form field 
+    const updateFormFromRecursiveField = ({updatedForm}: {updatedForm: IForm}) => {
+
+        if (updatedForm.form_id === curForm.form_id) {
+            _setCurForm(updatedForm);
+        }
+    }
+
+
+
     // Handle drag and drop events
     // On drag release the createFiledRelease will be executed in order to generate a new field
     // further the ConfirmationModal is used in order to gather the missing informations
@@ -169,6 +198,8 @@ function ProcessBuilderMainViewElement() {
             return;
         }
 
+        console.log("CurForm: ", curForm);
+        
 
         // check what type of drag event it is
 
@@ -247,106 +278,4 @@ function ProcessBuilderMainViewElement() {
                 </Grid>
         </DndContext>
     );
-}
-
-
-
-
-export interface IDragNDropActiveData {
-    curField: IFormField,
-}
-
-
-
-
-
-
-
-interface IReactiveField{
-    curForm: IForm
-    curProcess: IProcess
-    active: DragEndEvent['active']
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
-}
-
-async function reactivateField(props: IReactiveField) {
-    const {curForm, active, updateForm, curProcess, moveFieldToForm} = props
-
-    const activeData = active.data.current as IFormField
-
-    let curFormCopy: IForm = {...curForm}
-
-
-    // check if field already exists in current form if so just set active to true
-    // if it does not exist in current form, move it from another form to the current form and set active to true
-    const inForm = curForm.form_fields?.some(f => f.field_id === activeData.field_id);
-    if (inForm) {
-
-        // reactivate field
-        curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
-        curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-        updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false})
-        return
-    } else {
-        
-        let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(activeData))
-        if (otherForm){
-            moveFieldToForm(curForm.form_id, otherForm?.form_id, {...activeData, active: true})
-        }
-        return
-    }
-}
-
-
-
-
-
-
-interface IAddNewField {
-    curForm: IForm
-    active: DragEndEvent['active']
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-}
-
-// this method adds a new field to the current form based on the drag-and-drop event data
-async function addNewField(props: IAddNewField) {
-
-    const {curForm, active, updateForm} = props
-    const activeData = active.data.current as IDragNDropActiveData;
-    
-    const curFormCopy = { ...curForm };
-    curFormCopy.form_fields?.push(activeData.curField);
-    curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-    updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false});
-}
-
-
-
-
-
-
- function sortAndReassignFields(fields: IFormField[]): IFormField[] {
-    return fields.sort((a, b) => {
-        if (a.field_order === -1 && b.field_order !== -1) return 1;
-        if (a.field_order !== -1 && b.field_order === -1) return -1;
-        return a.field_order - b.field_order;
-    })
-    .map((field, index) => ({
-        ...field,
-        field_order: field.active === false ? -1 : index
-    }));
-
-}
-
-
-function sortAndReassignForms(forms: IForm[]): IForm[] {
-    return forms.sort((a, b) => {
-        if (a.form_position === -1 && b.form_position !== -1) return 1;
-        if (a.form_position !== -1 && b.form_position === -1) return -1;
-        return a.form_position - b.form_position;
-    }).map((form, index) => ({
-        ...form,
-        form_position: form.active === false ? -1 : index
-    }));
 }

@@ -4,8 +4,7 @@ import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
-
+import { IDragNDropActiveData } from "../../ProcessBuilderUtils";
 
 interface IBuilderFieldProps {
     dragFunction?: ReturnType<typeof useDraggable>

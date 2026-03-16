@@ -22,16 +22,14 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { LockTwoTone, RemoveCircle } from "@mui/icons-material";
-import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
+import { Grid, Tooltip } from "@mui/material";
 import { setFormField } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { MoveToFormButton } from "../EditorMoveToFormButton";
-import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 import { BasePreviewField } from "./BasePreviewField";
+import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 import { FormRecursionEdit } from "./RecursiveFormFieldOptions";
 
 
@@ -48,7 +46,7 @@ interface PreviewFormFieldsProps {
 // Preview of the entire form field
 // if a field has active state of false skip that field
 
-export default function PreviewFormFields(props: PreviewFormFieldsProps) {
+export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
 
     const dispatch = useAppDispatch()
@@ -90,11 +88,12 @@ interface PreviewFieldProps {
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
     removeField: (removeField: IFormField) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
+    // updateRecursiveForm: (form: IForm) => void
 }
 
 const PreviewField = (props: PreviewFieldProps) => {
     
-    const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm, updateFieldValue } = props
+    const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm, updateFieldValue} = props
 
     // DnD kit requirements
     const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
@@ -126,14 +125,11 @@ const PreviewField = (props: PreviewFieldProps) => {
 
 
     const RecursiveFormPreview = () => (
+        
         curField.field_type === 'form' ?
             <FormRecursionEdit />
         : null
     )
-
-    console.log(curField);
-    
-
 
 
     return (
