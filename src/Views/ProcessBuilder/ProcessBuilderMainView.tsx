@@ -69,16 +69,7 @@ function ProcessBuilderMainViewElement() {
                 updateForm={updateForm}
             />
         )
-        : setBaseContent(
-            <ProcessEditor 
-                processTemplate={processTemplate} 
-                curForm={curForm} 
-                updateForm={updateForm}
-                setProcess={setProcessTemplate} 
-                removeField={removeField}
-                moveFieldToForm={moveFieldToForm}
-            />
-        )
+        : null
     }, [isPreview, processTemplate, curForm])
 
 
@@ -232,33 +223,17 @@ function ProcessBuilderMainViewElement() {
                         <Paper sx={{p: 2, height: "100%"}}>
                             {
                                 <BaseOutlet 
-                                    // fallback={
-                                        // <ProcessEditor 
-                                        //     processTemplate={processTemplate} 
-                                        //     curForm={curForm} 
-                                        //     updateForm={updateForm}
-                                        //     setProcess={setProcessTemplate} 
-                                        //     removeField={removeField}
-                                        //     moveFieldToForm={moveFieldToForm}
-                                        // />
-                                    // }
+                                    fallback={
+                                        <ProcessEditor 
+                                            processTemplate={processTemplate} 
+                                            curForm={curForm} 
+                                            updateForm={updateForm}
+                                            setProcess={setProcessTemplate} 
+                                            removeField={removeField}
+                                            moveFieldToForm={moveFieldToForm}
+                                        />
+                                    }
                                 />
-                                // isPreview ?
-                                // <ProcessPreviewMainView
-                                //     processTemplate={processTemplate} 
-                                //     curForm={curForm} 
-                                //     updateForm={updateForm}
-                                // />
-                                // :
-                                // <ProcessEditor 
-                                //     processTemplate={processTemplate} 
-                                //     curForm={curForm} 
-                                //     updateForm={updateForm}
-                                //     setProcess={setProcessTemplate} 
-                                //     removeField={removeField}
-                                //     moveFieldToForm={moveFieldToForm}
-                                // /> 
-
                             }
                         </Paper>
                     </Grid>

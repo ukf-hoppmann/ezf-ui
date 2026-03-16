@@ -12,9 +12,6 @@ export function PreviewTemplateButton(props: PreviewTemplateButtonProps) {
     // const [isPreview, setIsPreview] = React.useState(false);
     const {isPreview, setIsPreview} = props
 
-    // I BREAK:
-    //     IN THE MIDDLE OF SWITCHING TO BASEOUTLET INSTEAD OF PASSING PROPS TO OPEN THE PREVIEW IN THE SELECTION PANEL. NEEDS TO SET PREVIEW IN OUTLET UPON BUTTON CLICK.
-
     return (
             
         <Button

@@ -22,7 +22,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { RemoveCircle } from "@mui/icons-material";
+import { LockTwoTone, RemoveCircle } from "@mui/icons-material";
 import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { setFormField } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
@@ -32,6 +32,7 @@ import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { MoveToFormButton } from "../EditorMoveToFormButton";
 import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 import { BasePreviewField } from "./BasePreviewField";
+import { FormRecursionEdit } from "./RecursiveFormFieldOptions";
 
 
 interface PreviewFormFieldsProps {
@@ -124,6 +125,14 @@ const PreviewField = (props: PreviewFieldProps) => {
     )
 
 
+    const RecursiveFormPreview = () => (
+        curField.field_type === 'form' ?
+            <FormRecursionEdit />
+        : null
+    )
+
+    console.log(curField);
+    
 
 
 
@@ -144,6 +153,9 @@ const PreviewField = (props: PreviewFieldProps) => {
                 <BasePreview />
 
                 <EnumOptionsPreview />
+
+                <RecursiveFormPreview />
+
 
 
                 
