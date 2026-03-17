@@ -6,18 +6,19 @@ import { createNewEnumOption, IEnumOption, IFormField } from "../../../../Redux/
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
 import { useAppDispatch } from "../../../../Redux/ReduxStore"
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
+import { useCurFormContext } from "../../ProcessBuilderContext"
 
 
 interface EditorChooseEnumOptionsProps {
     curField: IFormField
-    persistField: (updatedField: IFormField) => void
 }
 
 
 
 export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
 
-    const {curField, persistField} = props
+    const {curField} = props
+    const {persistField} = useCurFormContext()
 
     const dispatch = useAppDispatch()
 

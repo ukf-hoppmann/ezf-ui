@@ -12,7 +12,6 @@ import { MoveToFormButton } from "../EditorMoveToFormButton";
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {
     curField: IFormField
-    persistField: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
 }
 
@@ -20,9 +19,9 @@ interface BasePreviewFieldProps {
 
 // this component is responsible for rendering the preview of a single form field and providing buttons for editing and deleting the field. It also provides drag-and-drop functionality to reorder fields within the form and move fields between forms.
 export function BasePreviewField(props: BasePreviewFieldProps) {
-    const { curField, persistField} = props
+    const { curField } = props
 
-    const {removeField} = useCurFormContext()
+    const {removeField, persistField} = useCurFormContext()
 
     return (
         <>

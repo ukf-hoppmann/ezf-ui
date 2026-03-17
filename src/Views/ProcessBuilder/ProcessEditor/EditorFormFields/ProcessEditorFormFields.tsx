@@ -42,7 +42,7 @@ interface PreviewFormFieldsProps {
 
 export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
-    const {curForm, persistField} = useCurFormContext()
+    const {curForm} = useCurFormContext()
 
     
     return (
@@ -53,7 +53,6 @@ export function PreviewFormFields(props: PreviewFormFieldsProps) {
                     <Grid size={12} key={curField.field_id}>
                         <PreviewField
                             curField={curField}
-                            persistField={persistField}
                             {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         />
                     </Grid>
@@ -66,14 +65,13 @@ export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
 interface PreviewFieldProps {
     curField: IFormField
-    persistField: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
     // updateRecursiveForm: (form: IForm) => void
 }
 
 const PreviewField = (props: PreviewFieldProps) => {
     
-    const { curField, persistField, updateFieldValue} = props
+    const { curField, updateFieldValue} = props
 
     // DnD kit requirements
     const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
@@ -85,8 +83,6 @@ const PreviewField = (props: PreviewFieldProps) => {
     const BasePreview = () => (
         <BasePreviewField
             curField={curField}
-            persistField={persistField}
-            // removeField={removeField}
             {...(updateFieldValue ? { updateFieldValue: updateFieldValue } : {})}
         />
     )
@@ -95,7 +91,6 @@ const PreviewField = (props: PreviewFieldProps) => {
         curField.field_type === 'enum' ?
             <EditorChooseEnumOptions
                 curField={curField}
-                persistField={persistField}
             />
         : null
     )
