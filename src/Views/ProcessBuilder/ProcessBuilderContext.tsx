@@ -1,6 +1,8 @@
 import { createContext, useContext, useState } from "react"
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities"
 import { initProcess } from "./ProcessBuilderMainView"
+import logger from "../../General/Logging/logger"
+import { sortAndReassignForms } from "./ProcessBuilderUtils"
 
 
 // I BREAK:
@@ -13,7 +15,9 @@ type ProcessBuilderContextType = {
     curForm: IForm
     setCurForm: (value: IForm) => void
     moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField) => void
-
+    removeField: (fieldToRemove: IFormField) => void
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+    updateFormFromRecursiveField: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     // process management
     processTemplate: IProcess
     setProcessTemplate: (template: IProcess) => void
@@ -32,8 +36,6 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
 
     /// function for moving fields between forms
     const moveFieldToForm = (destFormId: string, origFormId: string, curField: IFormField) => {
-        console.log("HI THERE");
-        
         setProcessTemplate((prev: IProcess) => {
             const next = structuredClone(prev)
             let origForm = next.forms.find(form => form.form_id === origFormId)
@@ -50,11 +52,64 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
             return next
         })
     }
+    
+
+    // function for easily remove a field
+    // it needs to be discriminated between fields with an active flag (already existing in DB)
+    // and fields with avtive = null -> those are newly added and can be thrown away savely
+    const removeField = (fieldToRemove: IFormField) => {
+        let curFormCopy = structuredClone(curForm)
+        logger({
+            element: "ProcessBuilderMainView.removeField",
+            message: "Removing field: " + fieldToRemove.field_label + " from form: " + curForm.form_name,
+        })
+        
+        if (fieldToRemove.active === null) {
+            curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
+        } else {
+
+            curFormCopy.form_fields?.forEach(field => {
+                if (field.field_id === fieldToRemove.field_id){
+                    field.active = false
+                }
+            })
+        }
+        updateForm({updatedForm: curFormCopy, switchToNewForm: true, removeForm: false} )
+    }
 
 
+    // Updates a form and persists it in the process
+    // if the switchToNewForm option is chosen or it is the current form curForm is updated too
+    const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
+        let processTemplateCopy = structuredClone(processTemplate);
 
-    // function for moving fields between forms
+        if (removeForm) {
 
+            processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
+            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        } else {
+            processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
+            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        }
+        setProcessTemplate(processTemplateCopy);
+
+        // Ensure curForm reflects the latest updated form
+        // Update when we explicitly want to switch OR when the updated form is the current one
+        if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
+            setCurForm(updatedForm);
+        }
+    }
+
+
+    // Update a form from a recursive form field.
+    // This needs to be handles differently, because it is not part of the main form list
+    // and needs only be updated in the recursive form field 
+    const updateFormFromRecursiveField = ({updatedForm}: {updatedForm: IForm}) => {
+
+        if (updatedForm.form_id === curForm.form_id) {
+            setCurForm(updatedForm);
+        }
+    }
 
 
     return (
@@ -67,7 +122,10 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
                 // form management
                 curForm: curForm, 
                 setCurForm: setCurForm, 
-                moveFieldToForm: moveFieldToForm 
+                moveFieldToForm: moveFieldToForm,
+                removeField: removeField,
+                updateForm: updateForm,
+                updateFormFromRecursiveField: updateFormFromRecursiveField
             }}
         >
             {children}
@@ -104,11 +162,14 @@ export function useProcessTemplateContext() {
 }
 
 export function useCurFormContext() {
-    const { curForm, setCurForm, moveFieldToForm } = useProcessBuilderContext()
+    const { curForm, setCurForm, moveFieldToForm, removeField, updateForm, updateFormFromRecursiveField } = useProcessBuilderContext()
 
     return {
         curForm,
         setCurForm,
-        moveFieldToForm
+        moveFieldToForm,
+        removeField,
+        updateForm,
+        updateFormFromRecursiveField
     }
 }

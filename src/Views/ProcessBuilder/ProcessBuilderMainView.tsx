@@ -61,7 +61,7 @@ function ProcessBuilderMainViewElement() {
     // const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const [isPreview, setIsPreview] = useState<boolean>(false);
     const { setBaseContent } = useBaseOutlet()
-    const { curForm, setCurForm, moveFieldToForm } = useCurFormContext()
+    const { curForm, setCurForm, moveFieldToForm, removeField, updateForm, updateFormFromRecursiveField } = useCurFormContext()
     const { processTemplate, setProcessTemplate } = useProcessTemplateContext()
 
     /*
@@ -129,63 +129,63 @@ function ProcessBuilderMainViewElement() {
 
 
 
-    // function for easily remove a field
-    // it needs to be discriminated between fields with an active flag (already existing in DB)
-    // and fields with avtive = null -> those are newly added and can be thrown away savely
-    const removeField = (fieldToRemove: IFormField) => {
-        let curFormCopy = structuredClone(curForm)
-        logger({
-            element: "ProcessBuilderMainView.removeField",
-            message: "Removing field: " + fieldToRemove.field_label + " from form: " + curForm.form_name,
-        })
+    // // function for easily remove a field
+    // // it needs to be discriminated between fields with an active flag (already existing in DB)
+    // // and fields with avtive = null -> those are newly added and can be thrown away savely
+    // const removeField = (fieldToRemove: IFormField) => {
+    //     let curFormCopy = structuredClone(curForm)
+    //     logger({
+    //         element: "ProcessBuilderMainView.removeField",
+    //         message: "Removing field: " + fieldToRemove.field_label + " from form: " + curForm.form_name,
+    //     })
         
-        if (fieldToRemove.active === null) {
-            curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
-        } else {
+    //     if (fieldToRemove.active === null) {
+    //         curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
+    //     } else {
 
-            curFormCopy.form_fields?.forEach(field => {
-                if (field.field_id === fieldToRemove.field_id){
-                    field.active = false
-                }
-            })
-        }
-        updateForm({updatedForm: curFormCopy, switchToNewForm: true, removeForm: false} )
-    }
-
-
-    // Updates a form and persists it in the process
-    // if the switchToNewForm option is chosen or it is the current form curForm is updated too
-    const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
-        let processTemplateCopy = structuredClone(processTemplate);
-
-        if (removeForm) {
-
-            processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
-            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
-        } else {
-            processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
-            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
-        }
-        setProcessTemplate(processTemplateCopy);
-
-        // Ensure curForm reflects the latest updated form
-        // Update when we explicitly want to switch OR when the updated form is the current one
-        if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
-            setCurForm(updatedForm);
-        }
-    }
+    //         curFormCopy.form_fields?.forEach(field => {
+    //             if (field.field_id === fieldToRemove.field_id){
+    //                 field.active = false
+    //             }
+    //         })
+    //     }
+    //     updateForm({updatedForm: curFormCopy, switchToNewForm: true, removeForm: false} )
+    // }
 
 
+    // // Updates a form and persists it in the process
+    // // if the switchToNewForm option is chosen or it is the current form curForm is updated too
+    // const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
+    //     let processTemplateCopy = structuredClone(processTemplate);
 
-    // Update a form from a recursive form field.
-    // This needs to be handles differently, because it is not part of the main form list
-    // and needs only be updated in the recursive form field 
-    const updateFormFromRecursiveField = ({updatedForm}: {updatedForm: IForm}) => {
+    //     if (removeForm) {
 
-        if (updatedForm.form_id === curForm.form_id) {
-            setCurForm(updatedForm);
-        }
-    }
+    //         processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
+    //         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+    //     } else {
+    //         processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
+    //         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+    //     }
+    //     setProcessTemplate(processTemplateCopy);
+
+    //     // Ensure curForm reflects the latest updated form
+    //     // Update when we explicitly want to switch OR when the updated form is the current one
+    //     if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
+    //         setCurForm(updatedForm);
+    //     }
+    // }
+
+
+
+    // // Update a form from a recursive form field.
+    // // This needs to be handles differently, because it is not part of the main form list
+    // // and needs only be updated in the recursive form field 
+    // const updateFormFromRecursiveField = ({updatedForm}: {updatedForm: IForm}) => {
+
+    //     if (updatedForm.form_id === curForm.form_id) {
+    //         setCurForm(updatedForm);
+    //     }
+    // }
 
 
 
