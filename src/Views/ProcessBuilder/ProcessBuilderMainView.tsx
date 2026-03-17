@@ -58,10 +58,10 @@ function ProcessBuilderMainViewElement() {
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     // setCurForm should NOT be used in this context if the template should also be updated.
     // Rather the function updateForm does update the template and the curForm
-    // const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
+    const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const [isPreview, setIsPreview] = useState<boolean>(false);
     const { setBaseContent } = useBaseOutlet()
-    const { curForm, setCurForm } = useCurFormContext()
+    // const { curForm, setCurForm } = useCurFormContext()
 
     /*
      * check if view is preview or editor and render accordingly
