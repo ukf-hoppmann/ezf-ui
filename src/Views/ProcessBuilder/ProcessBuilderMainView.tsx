@@ -136,6 +136,8 @@ function ProcessBuilderMainViewElement() {
             const formToReactivate = processTemplate.forms.find(f => f.form_id === activeData.form_id);
             if (formToReactivate) {
                 const updatedForm = { ...formToReactivate, active: true };
+                // reactivate all fields in the form as well
+                updatedForm.form_fields = updatedForm.form_fields?.map(field => ({ ...field, active: true })) || [];
                 updateForm({ updatedForm, switchToNewForm: true, removeForm: false });
             }
         }
