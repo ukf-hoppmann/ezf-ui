@@ -12,7 +12,7 @@ import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import { ProcessBuilderProvider, useCurFormContext } from "./ProcessBuilderContext";
+import { ProcessBuilderProvider, useCurFormContext, useProcessTemplateContext } from "./ProcessBuilderContext";
 
 
 /**
@@ -55,13 +55,14 @@ export default function ProcessBuilderMainView() {
 function ProcessBuilderMainViewElement() {
 
 
-    const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
+    // const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     // setCurForm should NOT be used in this context if the template should also be updated.
     // Rather the function updateForm does update the template and the curForm
-    const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
+    // const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const [isPreview, setIsPreview] = useState<boolean>(false);
     const { setBaseContent } = useBaseOutlet()
-    // const { curForm, setCurForm } = useCurFormContext()
+    const { curForm, setCurForm, moveFieldToForm } = useCurFormContext()
+    const { processTemplate, setProcessTemplate } = useProcessTemplateContext()
 
     /*
      * check if view is preview or editor and render accordingly
@@ -83,10 +84,10 @@ function ProcessBuilderMainViewElement() {
 
 
 
-    useEffect(() => {
-        console.log("UseEffect curForm: ", curForm);
+    // useEffect(() => {
+    //     console.log("UseEffect curForm: ", curForm);
         
-    }, [curForm])
+    // }, [curForm])
 
 
 
@@ -98,33 +99,33 @@ function ProcessBuilderMainViewElement() {
         if (processTemplate && (!!!curForm || !!!formIsInTemplate || curForm.active === false)) {
             const firstActiveForm = processTemplate.forms.find(form => form.active === true || form.active == null);
             if (firstActiveForm) {
-                _setCurForm(firstActiveForm);
+                setCurForm(firstActiveForm);
             } else {
-                _setCurForm({} as IForm);
+                setCurForm({} as IForm);
             }
         }   
     }, [processTemplate, curForm.active]);
 
 
 
-    /// function for moving fields between forms
-    const moveFieldToForm = (destFormId: string, origFormId: string, curField: IFormField) => {
-        setProcessTemplate((prev: IProcess) => {
-            const next = structuredClone(prev)
-            let origForm = next.forms.find(form => form.form_id === origFormId)
-            let destForm = next.forms.find(form => form.form_id === destFormId)
-            if (!origForm || !destForm) return prev
+    // /// function for moving fields between forms
+    // const moveFieldToForm = (destFormId: string, origFormId: string, curField: IFormField) => {
+    //     setProcessTemplate((prev: IProcess) => {
+    //         const next = structuredClone(prev)
+    //         let origForm = next.forms.find(form => form.form_id === origFormId)
+    //         let destForm = next.forms.find(form => form.form_id === destFormId)
+    //         if (!origForm || !destForm) return prev
 
-            origForm.form_fields = origForm.form_fields?.filter(field => field.field_id !== curField.field_id)
-            destForm.form_fields?.push(curField)
+    //         origForm.form_fields = origForm.form_fields?.filter(field => field.field_id !== curField.field_id)
+    //         destForm.form_fields?.push(curField)
 
-            if (curForm.form_id === destFormId) {
-                _setCurForm(destForm)
-            }
+    //         if (curForm.form_id === destFormId) {
+    //             setCurForm(destForm)
+    //         }
 
-            return next
-        })
-    }
+    //         return next
+    //     })
+    // }
 
 
 
@@ -170,7 +171,7 @@ function ProcessBuilderMainViewElement() {
         // Ensure curForm reflects the latest updated form
         // Update when we explicitly want to switch OR when the updated form is the current one
         if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
-            _setCurForm(updatedForm);
+            setCurForm(updatedForm);
         }
     }
 
@@ -182,7 +183,7 @@ function ProcessBuilderMainViewElement() {
     const updateFormFromRecursiveField = ({updatedForm}: {updatedForm: IForm}) => {
 
         if (updatedForm.form_id === curForm.form_id) {
-            _setCurForm(updatedForm);
+            setCurForm(updatedForm);
         }
     }
 
@@ -201,7 +202,7 @@ function ProcessBuilderMainViewElement() {
             return;
         }
 
-        console.log("DND CurForm: ", curForm);
+        // console.log("DND CurForm: ", curForm);
         
 
         // check what type of drag event it is
