@@ -13,22 +13,14 @@
 
 
 import { Divider, Stack, TextField } from "@mui/material";
-import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useProcessTemplateContext } from "../ProcessBuilderContext";
 import PreviewStepperComponent from "./ProcessEditorStepper";
 import { SingleFormeditor } from "./SingleFormEditor";
 
 
-interface IProcessEditorProps {
-    processTemplate: IProcess;
-    setProcess: (process: IProcess) => void
-    curForm: IForm
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    removeField: (fieldToRemove: IFormField) =>void
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
-}
-
-export default function ProcessEditor(props: IProcessEditorProps) {
-    const { processTemplate, curForm, updateForm, setProcess, removeField, moveFieldToForm } = props;
+export default function ProcessEditor() {
+    const {processTemplate, setProcessTemplate} = useProcessTemplateContext()
 
     return (
         <Stack spacing={2} minHeight={'500px'}>
@@ -37,7 +29,7 @@ export default function ProcessEditor(props: IProcessEditorProps) {
                 label="Process name"
                 onChange={(e) => {
                     const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
-                    setProcess(procTempCopy)
+                    setProcessTemplate(procTempCopy)
                 }}
                 variant="standard"
                 value={processTemplate.process_name}
@@ -47,13 +39,7 @@ export default function ProcessEditor(props: IProcessEditorProps) {
             
             <Divider />
             
-            <SingleFormeditor
-                processTemplate={processTemplate}
-                curForm={curForm} 
-                updateForm={updateForm}
-                removeField={removeField}
-                moveFieldToForm={moveFieldToForm}
-            />
+            <SingleFormeditor />
         </Stack>
     );
 }

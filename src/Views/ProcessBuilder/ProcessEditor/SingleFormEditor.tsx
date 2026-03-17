@@ -1,20 +1,16 @@
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
-import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
-import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
 import { Box } from "@mui/material"
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
+import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
+import { useCurFormContext } from "../ProcessBuilderContext"
 import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 
-interface FormFieldListEditorProps {
-    processTemplate: IProcess
-    curForm: IForm
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    removeField: (fieldToRemove: IFormField) => void
-}
 
-export function SingleFormeditor(props: FormFieldListEditorProps) {
-    const { curForm, updateForm, processTemplate, removeField, moveFieldToForm} = props;
+export function SingleFormeditor() {
+
+    const {curForm, updateForm} = useCurFormContext()
+
 
     const {setNodeRef} = useDroppable({
         id: 'newFieldDropZone',
@@ -22,11 +18,11 @@ export function SingleFormeditor(props: FormFieldListEditorProps) {
 
 
 
-    const persistField =(newField: IFormField) => {
-        const newForm = { ...curForm }
-        newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-        updateForm({updatedForm: newForm, switchToNewForm: false, removeForm: false})
-    }
+    // const persistField =(newField: IFormField) => {
+    //     const newForm = { ...curForm }
+    //     newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
+    //     updateForm({updatedForm: newForm, switchToNewForm: false, removeForm: false})
+    // }
 
 
 
@@ -77,12 +73,7 @@ export function SingleFormeditor(props: FormFieldListEditorProps) {
                     minHeight={'400px'} 
                 >
                     <PreviewFormFields
-                        processTemplate={processTemplate}
-                        curForm={curForm}
-                        persistField={persistField} 
                         updateFieldValue={updateFieldValue} 
-                        removeField={removeField}
-                        moveFieldToForm={moveFieldToForm}
                     />
                 </Box>
             </SortableContext>

@@ -60,7 +60,7 @@ function ProcessBuilderMainViewElement() {
     // const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
     const { curForm, setCurForm, moveFieldToForm, removeField, updateForm } = useCurFormContext()
-    const { processTemplate, setProcessTemplate } = useProcessTemplateContext()
+    const { processTemplate } = useProcessTemplateContext()
     const {isPreview} = usePreviewContext()
 
     /*
@@ -163,14 +163,7 @@ function ProcessBuilderMainViewElement() {
                     <Paper sx={{p: 2, height: "100%"}}>
                         {<BaseOutlet 
                             fallback={
-                                <ProcessEditor 
-                                    processTemplate={processTemplate} 
-                                    curForm={curForm} 
-                                    updateForm={updateForm}
-                                    setProcess={setProcessTemplate} 
-                                    removeField={removeField}
-                                    moveFieldToForm={moveFieldToForm}
-                                />
+                                <ProcessEditor />
                             }
                         />}
                     </Paper>

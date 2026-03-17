@@ -21,16 +21,11 @@ export function FormRecursionEdit (props: FormRecursionEditProps) {
             <IconButton
                 onClick={() => {
                     console.log(curField);
-                    
-                    
                     const newForm = createNewForm()
                     curField.child_form = newForm
                     setBaseContent(<RecursiveFormFieldOptions />)
                 }}
             >
-
-                
-
 
                 <AccountTree fontSize="large" />
             </IconButton>
@@ -49,13 +44,7 @@ function RecursiveFormFieldOptions() {
         <>
             <h1>{curForm.form_label}</h1>
             
-            <SingleFormeditor 
-                curForm={curForm}
-                updateForm={(args) => console.log(args)}
-                processTemplate={null as any}
-                removeField={() => {}}
-                moveFieldToForm={() => {}}
-            />
+            <SingleFormeditor />
 
             <Button 
                 variant="contained" 

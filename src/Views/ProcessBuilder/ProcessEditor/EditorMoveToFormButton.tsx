@@ -5,19 +5,19 @@ import { useAppDispatch } from "../../../Redux/ReduxStore"
 import { confirmationModalThunkWithBodyRenderer } from "../../../Redux/LoggingAndUserinteractions/ModalThunk"
 import { IForm } from "../../../Redux/Entities/ProcessManagerEntities"
 import { DriveFileMove } from "@mui/icons-material"
+import { useCurFormContext, useProcessTemplateContext } from "../ProcessBuilderContext"
 
 
 interface MoveToFormButtonProps {
     curField: any
-    curForm: any
-    processTemplate: any
-    moveFieldToForm: (targetFormId: string, sourceFormId: string, field: any) => void
 }
 
 
 export function MoveToFormButton(props: MoveToFormButtonProps) {
     
-    const {curField, curForm, processTemplate, moveFieldToForm} = props
+    const {curField} = props
+    const {curForm, moveFieldToForm } = useCurFormContext()
+    const {processTemplate} = useProcessTemplateContext()
     const dispatch = useAppDispatch()
 
 

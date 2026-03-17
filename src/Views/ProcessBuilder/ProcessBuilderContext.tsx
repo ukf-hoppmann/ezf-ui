@@ -15,6 +15,10 @@ import { removeFormById, replaceFormById, sortAndReassignForms } from "./Process
 //////////////////////////////////////////////////////////////
 
 type ProcessBuilderContextType = {
+    // process management
+    processTemplate: IProcess
+    setProcessTemplate: (template: IProcess) => void
+
     // form management
     curForm: IForm
     setCurForm: (value: IForm) => void
@@ -22,9 +26,7 @@ type ProcessBuilderContextType = {
     removeField: (fieldToRemove: IFormField) => void
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     updateFormFromRecursiveField: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    // process management
-    processTemplate: IProcess
-    setProcessTemplate: (template: IProcess) => void
+    persistField: (newField: IFormField) => void
 
     // other state management
     isPreview: boolean
@@ -94,6 +96,20 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
     }
 
 
+
+    // functionf or presisting a field in the current form 
+    const persistField =(newField: IFormField) => {
+        const newForm = { ...curForm }
+        newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
+        updateForm({updatedForm: newForm, switchToNewForm: false, removeForm: false})
+    }
+
+
+
+
+
+
+
     // Updates a form and persists it in the process
     // if the switchToNewForm option is chosen or it is the current form curForm is updated too
     const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
@@ -158,6 +174,7 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
                 removeField: removeField,
                 updateForm: updateForm,
                 updateFormFromRecursiveField: updateFormFromRecursiveField,
+                persistField: persistField,
 
                 // other state management
                 isPreview: isPreview,
@@ -198,7 +215,7 @@ export function useProcessTemplateContext() {
 }
 
 export function useCurFormContext() {
-    const { curForm, setCurForm, moveFieldToForm, removeField, updateForm, updateFormFromRecursiveField } = useProcessBuilderContext()
+    const { curForm, setCurForm, moveFieldToForm, removeField, updateForm, updateFormFromRecursiveField, persistField } = useProcessBuilderContext()
 
     return {
         curForm,
@@ -206,7 +223,8 @@ export function useCurFormContext() {
         moveFieldToForm,
         removeField,
         updateForm,
-        updateFormFromRecursiveField
+        updateFormFromRecursiveField,
+        persistField
     }
 }
 

@@ -23,10 +23,9 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Grid, Tooltip } from "@mui/material";
-import { setFormField } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
-import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
+import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { useCurFormContext } from "../../ProcessBuilderContext";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { BasePreviewField } from "./BasePreviewField";
 import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
@@ -34,12 +33,7 @@ import { FormRecursionEdit } from "./RecursiveFormFieldOptions";
 
 
 interface PreviewFormFieldsProps {
-    processTemplate: IProcess
-    curForm: IForm 
-    persistField?: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
-    removeField: (removeField: IFormField) => void
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 
 
@@ -48,28 +42,18 @@ interface PreviewFormFieldsProps {
 
 export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
-
-    const dispatch = useAppDispatch()
-    const defaultPersistField = (newField: IFormField, ) => {
-        dispatch(setFormField(newField))
-    }
-    const persistField = props.persistField || defaultPersistField
+    const {curForm, persistField} = useCurFormContext()
 
     
     return (
         <Grid container spacing={2} aria-label="Form Fields">
-            {props.curForm?.form_fields?.map((curField) => 
+            {curForm?.form_fields?.map((curField) => 
                 (curField.active === true || curField.active === null) ? 
                     
                     <Grid size={12} key={curField.field_id}>
                         <PreviewField
-                            processTemplate={props.processTemplate}
                             curField={curField}
-                            curForm={props.curForm}
                             persistField={persistField}
-                            removeField={props.removeField}
-                            moveFieldToForm={props.moveFieldToForm}
-
                             {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         />
                     </Grid>
@@ -81,19 +65,15 @@ export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
 
 interface PreviewFieldProps {
-    processTemplate: IProcess
-    curForm: IForm
     curField: IFormField
     persistField: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
-    removeField: (removeField: IFormField) => void
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
     // updateRecursiveForm: (form: IForm) => void
 }
 
 const PreviewField = (props: PreviewFieldProps) => {
     
-    const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm, updateFieldValue} = props
+    const { curField, persistField, updateFieldValue} = props
 
     // DnD kit requirements
     const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
@@ -106,10 +86,7 @@ const PreviewField = (props: PreviewFieldProps) => {
         <BasePreviewField
             curField={curField}
             persistField={persistField}
-            removeField={removeField}
-            processTemplate={processTemplate}
-            curForm={curForm}
-            moveFieldToForm={moveFieldToForm}
+            // removeField={removeField}
             {...(updateFieldValue ? { updateFieldValue: updateFieldValue } : {})}
         />
     )

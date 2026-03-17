@@ -4,28 +4,25 @@
 
 import { RemoveCircle } from "@mui/icons-material";
 import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
-import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField";
+import { useCurFormContext } from "../../ProcessBuilderContext";
 import { MoveToFormButton } from "../EditorMoveToFormButton";
 
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {
-    processTemplate: IProcess
-    curForm: IForm
     curField: IFormField
     persistField: (newField: IFormField) => void;
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
-    removeField: (removeField: IFormField) => void
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 
 
 
 // this component is responsible for rendering the preview of a single form field and providing buttons for editing and deleting the field. It also provides drag-and-drop functionality to reorder fields within the form and move fields between forms.
 export function BasePreviewField(props: BasePreviewFieldProps) {
-    const { curField, persistField, removeField, processTemplate, curForm, moveFieldToForm } = props
+    const { curField, persistField} = props
 
-
+    const {removeField} = useCurFormContext()
 
     return (
         <>
@@ -56,9 +53,6 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
             <Grid >
                 <MoveToFormButton 
                     curField={curField}
-                    curForm={curForm}
-                    moveFieldToForm={moveFieldToForm}
-                    processTemplate={processTemplate}
                 />
             </Grid>
 
