@@ -4,15 +4,14 @@ import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { Grid, Paper } from "@mui/material";
 import { useEffect, useState } from "react";
 import { v4 as uuidv4 } from 'uuid';
-import logger from "../../General/Logging/logger";
-import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { addNewField, ProcessEditorContext, reactivateField, sortAndReassignForms } from "./ProcessBuilderUtils";
+import { ProcessBuilderProvider, useCurFormContext, useProcessTemplateContext } from "./ProcessBuilderContext";
+import { addNewField, ProcessEditorContext, reactivateField } from "./ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import { ProcessBuilderProvider, useCurFormContext, useProcessTemplateContext } from "./ProcessBuilderContext";
 
 
 /**
@@ -60,7 +59,7 @@ function ProcessBuilderMainViewElement() {
     // Rather the function updateForm does update the template and the curForm
     // const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const [isPreview, setIsPreview] = useState<boolean>(false);
-    const { setBaseContent } = useBaseOutlet()
+    const { setBaseContent, clearBaseContent } = useBaseOutlet()
     const { curForm, setCurForm, moveFieldToForm, removeField, updateForm, updateFormFromRecursiveField } = useCurFormContext()
     const { processTemplate, setProcessTemplate } = useProcessTemplateContext()
 
@@ -78,16 +77,8 @@ function ProcessBuilderMainViewElement() {
                 updateForm={updateForm}
             />
         )
-        : null
+        : clearBaseContent()
     }, [isPreview, processTemplate, curForm])
-
-
-
-
-    // useEffect(() => {
-    //     console.log("UseEffect curForm: ", curForm);
-        
-    // }, [curForm])
 
 
 
@@ -105,88 +96,6 @@ function ProcessBuilderMainViewElement() {
             }
         }   
     }, [processTemplate, curForm.active]);
-
-
-
-    // /// function for moving fields between forms
-    // const moveFieldToForm = (destFormId: string, origFormId: string, curField: IFormField) => {
-    //     setProcessTemplate((prev: IProcess) => {
-    //         const next = structuredClone(prev)
-    //         let origForm = next.forms.find(form => form.form_id === origFormId)
-    //         let destForm = next.forms.find(form => form.form_id === destFormId)
-    //         if (!origForm || !destForm) return prev
-
-    //         origForm.form_fields = origForm.form_fields?.filter(field => field.field_id !== curField.field_id)
-    //         destForm.form_fields?.push(curField)
-
-    //         if (curForm.form_id === destFormId) {
-    //             setCurForm(destForm)
-    //         }
-
-    //         return next
-    //     })
-    // }
-
-
-
-    // // function for easily remove a field
-    // // it needs to be discriminated between fields with an active flag (already existing in DB)
-    // // and fields with avtive = null -> those are newly added and can be thrown away savely
-    // const removeField = (fieldToRemove: IFormField) => {
-    //     let curFormCopy = structuredClone(curForm)
-    //     logger({
-    //         element: "ProcessBuilderMainView.removeField",
-    //         message: "Removing field: " + fieldToRemove.field_label + " from form: " + curForm.form_name,
-    //     })
-        
-    //     if (fieldToRemove.active === null) {
-    //         curFormCopy.form_fields = curFormCopy.form_fields?.filter(f => f.field_id !== fieldToRemove.field_id)
-    //     } else {
-
-    //         curFormCopy.form_fields?.forEach(field => {
-    //             if (field.field_id === fieldToRemove.field_id){
-    //                 field.active = false
-    //             }
-    //         })
-    //     }
-    //     updateForm({updatedForm: curFormCopy, switchToNewForm: true, removeForm: false} )
-    // }
-
-
-    // // Updates a form and persists it in the process
-    // // if the switchToNewForm option is chosen or it is the current form curForm is updated too
-    // const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
-    //     let processTemplateCopy = structuredClone(processTemplate);
-
-    //     if (removeForm) {
-
-    //         processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
-    //         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
-    //     } else {
-    //         processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
-    //         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
-    //     }
-    //     setProcessTemplate(processTemplateCopy);
-
-    //     // Ensure curForm reflects the latest updated form
-    //     // Update when we explicitly want to switch OR when the updated form is the current one
-    //     if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
-    //         setCurForm(updatedForm);
-    //     }
-    // }
-
-
-
-    // // Update a form from a recursive form field.
-    // // This needs to be handles differently, because it is not part of the main form list
-    // // and needs only be updated in the recursive form field 
-    // const updateFormFromRecursiveField = ({updatedForm}: {updatedForm: IForm}) => {
-
-    //     if (updatedForm.form_id === curForm.form_id) {
-    //         setCurForm(updatedForm);
-    //     }
-    // }
-
 
 
     // Handle drag and drop events
