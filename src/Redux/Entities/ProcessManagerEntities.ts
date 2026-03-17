@@ -86,16 +86,21 @@ export interface IFormField {
     field_value: IFieldValueTypes;
     active: boolean | null
     
+    /////////////////////////////
     // additional optional values
     field_mandatory?: boolean;
-    // enum_values?: string[]; // -> Might cause issues. Is still in due to modals, which still require these values
     field_options?: IFiledOption[] | null
     enum_options?: IEnumOption[];
+    child_form?: IForm | null;
+
+
+    // UI specific enrichment elements
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
     restriction_dateField_min_date?: String
     field_list_values?: IFormField[];
     add_new_field_button?: string;
+
 }
 
 export function createNewField(type: IFieldTypes): IFormField {

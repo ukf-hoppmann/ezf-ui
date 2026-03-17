@@ -138,26 +138,15 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 export function validateField(field: IFormField): string {
     let errors = new Set<string>()
 
-    // validate the field recursively if it is a fieldList
-    if (field.field_type === 'fieldList' && field.field_list_values) {
-        field.field_list_values.forEach((listField) => {
-            const innerErrorField = validateField(listField)
-            if (Boolean(innerErrorField)) {
-                errors.add(innerErrorField)
-            }
-        })
-
-    } else{
-        // check for mandatory fields
-        if (field.field_mandatory && field.field_value === '') {
-            
-            errors.add(field.field_label)
-        }
+    // check for mandatory fields
+    if (field.field_mandatory && field.field_value === '') {
         
-        // check for regex restrictions
-        if (field.field_regex_validation && !field.field_regex_validation.test(field.field_value as string)) {
-            errors.add(field.field_label)
-        }
+        errors.add(field.field_label)
+    }
+    
+    // check for regex restrictions
+    if (field.field_regex_validation && !field.field_regex_validation.test(field.field_value as string)) {
+        errors.add(field.field_label)
     }
     return Array.from(errors).join(', ')
 }

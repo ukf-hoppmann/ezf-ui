@@ -127,7 +127,7 @@ const PreviewField = (props: PreviewFieldProps) => {
     const RecursiveFormPreview = () => (
         
         curField.field_type === 'form' ?
-            <FormRecursionEdit />
+            <FormRecursionEdit curField={curField} />
         : null
     )
 

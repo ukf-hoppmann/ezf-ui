@@ -1,26 +1,30 @@
 import { AccountTree } from "@mui/icons-material"
 import { Button, IconButton } from "@mui/material"
-import { createNewForm } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { createNewForm, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider"
-import { useProcessEditorContext } from "../../ProcessBuilderUtils"
 import { SingleFormeditor } from "../SingleFormEditor"
+import { useCurFormContext } from "../../ProcessBuilderContext"
 
 
 
 interface FormRecursionEditProps {
+    curField: IFormField
 }
 
 export function FormRecursionEdit (props: FormRecursionEditProps) {
 
+    const {curField} = props
     const {setBaseContent} = useBaseOutlet()
-    const {updateForm} = useProcessEditorContext()
 
     return (
         <>
             <IconButton
                 onClick={() => {
+                    console.log(curField);
+                    
+                    
                     const newForm = createNewForm()
-                    updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
+                    curField.child_form = newForm
                     setBaseContent(<RecursiveFormFieldOptions />)
                 }}
             >
@@ -36,30 +40,31 @@ export function FormRecursionEdit (props: FormRecursionEditProps) {
 
 
 
-interface RecursiveFormFieldOptionsProps {
-    // curForm: IForm
-}
 
-function RecursiveFormFieldOptions(props: RecursiveFormFieldOptionsProps) {
+function RecursiveFormFieldOptions() {
 
     const {setBaseContent} = useBaseOutlet()
-    const {curForm} = useProcessEditorContext()
-
+    const {curForm, updateForm} = useCurFormContext()
     return (
         <>
-            <h1>Inner form</h1>
-            <Button 
-                variant="contained" 
-                color="primary" 
-                onClick={() => setBaseContent(null)}
-                children={"Implement me!"}
-                />
+            <h1>{curForm.form_label}</h1>
+            
             <SingleFormeditor 
                 curForm={curForm}
                 updateForm={(args) => console.log(args)}
                 processTemplate={null as any}
                 removeField={() => {}}
                 moveFieldToForm={() => {}}
+            />
+
+            <Button 
+                variant="contained" 
+                color="primary" 
+                onClick={() => {
+                    updateForm({updatedForm: curForm, switchToNewForm: false, removeForm: false})
+                    setBaseContent(null)
+                }}
+                children={"Implement me!"}
             />
         </>
     )

@@ -1,34 +1,5 @@
 import { DragEndEvent } from "@dnd-kit/core";
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { createContext, useContext } from "react";
-
-
-
-
-
-interface ProcessEditorContextValue {
-    curForm: IForm
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    curRecursiveForm: IForm | null
-    updateRecursiveForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-}
-
-
-export const ProcessEditorContext = createContext<ProcessEditorContextValue | null>(null)
-
-export function useProcessEditorContext() {
-    const context = useContext(ProcessEditorContext)
-
-    if (!context) {
-        throw new Error("useProcessEditorContext must be used within ProcessEditor")
-    }
-
-    return context
-}
-
-
-
-
 
 
 
@@ -130,3 +101,153 @@ export function sortAndReassignForms(forms: IForm[]): IForm[] {
     }));
 
 }
+
+
+
+
+
+
+
+
+//// find the form in the process template independent where the form is located
+
+export function findFormById(process: IProcess, formId: string): IForm | null {
+    const searchForm = (form: IForm): IForm | null => {
+        if (form.form_id === formId) {
+            return form;
+        }
+
+        for (const field of form.form_fields ?? []) {
+            if (field.child_form) {
+                const found = searchForm(field.child_form);
+                if (found) {
+                    return found;
+                }
+            }
+        }
+
+        return null;
+    };
+
+    for (const form of process.forms ?? []) {
+        const found = searchForm(form);
+        if (found) {
+            return found;
+        }
+    }
+
+    return null;
+}
+
+
+
+// update a form in the process template
+export function replaceFormById({process, formToReplace}: {process: IProcess, formToReplace: IForm}): IProcess {
+    const replaceInForm = (form: IForm): IForm => {
+        if (form.form_id === formToReplace.form_id) {
+            return formToReplace;
+        }
+
+        return {
+            ...form,
+            form_fields: form.form_fields?.map(field => {
+                if (!field.child_form) {
+                    return field;
+                }
+
+                return {
+                    ...field,
+                    child_form: replaceInForm(field.child_form)
+                };
+            })
+        };
+    };
+
+    return {
+        ...process,
+        forms: process.forms?.map(form => replaceInForm(form)) ?? []
+    };
+}
+
+
+
+
+// removes a form from the process template
+export function removeFormByIdSafe(process: IProcess, formId: string): IProcess {
+    const removeInForm = (form: IForm): IForm | null => {
+        // Wenn diese Form gelöscht werden soll → raus damit
+        if (form.form_id === formId) {
+            return null;
+        }
+
+        return {
+            ...form,
+            form_fields: form.form_fields
+                ?.map(field => {
+                    if (!field.child_form) {
+                        return field;
+                    }
+
+                    const updatedChild = removeInForm(field.child_form);
+
+                    return {
+                        ...field,
+                        // wenn child gelöscht wurde → null setzen
+                        child_form: updatedChild
+                    };
+                })
+        };
+    };
+
+    return {
+        ...process,
+        forms: (process.forms ?? [])
+            .map(form => removeInForm(form))
+            .filter((f): f is IForm => f !== null) // entfernt top-level Forms
+    };
+}
+
+
+// export function findFormById(process: IProcess, formId: string): IForm | null {
+//     const visited = new WeakSet<object>();
+
+//     function isFormLike(value: unknown): value is IForm {
+//     return !!value && typeof value === "object" && "form_id" in value;
+// }
+
+//     const search = (value: unknown): IForm | null => {
+//         if (!value || typeof value !== "object") {
+//             return null;
+//         }
+
+//         if (visited.has(value as object)) {
+//             return null;
+//         }
+//         visited.add(value as object);
+
+//         if (isFormLike(value) && value.form_id === formId) {
+//             return value;
+//         }
+
+//         if (Array.isArray(value)) {
+//             for (const item of value) {
+//                 const found = search(item);
+//                 if (found) {
+//                     return found;
+//                 }
+//             }
+//             return null;
+//         }
+
+//         for (const nestedValue of Object.values(value)) {
+//             const found = search(nestedValue);
+//             if (found) {
+//                 return found;
+//             }
+//         }
+
+//         return null;
+//     };
+
+//     return search(process);
+// }

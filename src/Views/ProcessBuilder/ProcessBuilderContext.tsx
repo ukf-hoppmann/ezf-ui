@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from "react"
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities"
 import { initProcess } from "./ProcessBuilderMainView"
 import logger from "../../General/Logging/logger"
-import { sortAndReassignForms } from "./ProcessBuilderUtils"
+import { replaceFormById, sortAndReassignForms } from "./ProcessBuilderUtils"
 
 
 // I BREAK:
@@ -83,15 +83,32 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
     const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
         let processTemplateCopy = structuredClone(processTemplate);
 
+        console.log("updateForm", updatedForm);
+        console.log("formList: ", processTemplateCopy.forms);
+        
+        
         if (removeForm) {
-
-            processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
-            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+            alert("Implement me! Remove form functionality is not implemented yet.")
         } else {
-            processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
+            processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
             processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
         }
+        console.log("UPdated: ", processTemplateCopy.forms);
         setProcessTemplate(processTemplateCopy);
+        
+
+
+
+
+        // if (removeForm) {
+
+        //     processTemplateCopy.forms = processTemplate.forms?.filter(f => f.form_id !== updatedForm.form_id) || [];
+        //     processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        // } else {
+        //     processTemplateCopy.forms = processTemplate.forms?.map(f => f.form_id === updatedForm.form_id ? updatedForm : f) || [updatedForm];
+        //     processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        // }
+        // setProcessTemplate(processTemplateCopy);
 
         // Ensure curForm reflects the latest updated form
         // Update when we explicitly want to switch OR when the updated form is the current one
