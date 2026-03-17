@@ -3,23 +3,23 @@ import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { useRecursiveFormApi } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
 import FormFields from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormComponent"
 import StepperComponent from "../../PatientManager/DetailView/ProcessManager/FormComponents/StepperComponent"
+import { useCurFormContext, useProcessTemplateContext } from "../ProcessBuilderContext"
 // import { useCurFormContext, useProcessTemplateContext } from "../ProcessBuilderContext"
 
 
 
 // it is used to navigate between the forms
-interface IProcessPreviewMainViewProps {
-    processTemplate: IProcess | null
-    curForm: IForm | null
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-}
+// interface IProcessPreviewMainViewProps {
+//     processTemplate: IProcess | null
+//     curForm: IForm | null
+//     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+// }
 
 
-export default function ProcessPreviewMainView({
-    curForm,
-    processTemplate,
-    updateForm,
-}: IProcessPreviewMainViewProps) {
+export default function ProcessPreviewMainView() {
+
+    const {processTemplate} = useProcessTemplateContext()
+    const {curForm, updateForm} = useCurFormContext()
 
 
     const handleFormChange = (formId: string) => {
@@ -27,11 +27,9 @@ export default function ProcessPreviewMainView({
         // const {curForm} = useCurFormContext()
         // const {processTemplate} = useProcessTemplateContext()
 
-        if (!processTemplate) return
-
+        // if (!processTemplate) return
         const newForm = processTemplate.forms.find(f => f.form_id === formId)
         if (!newForm) return
-
         updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
     }
 

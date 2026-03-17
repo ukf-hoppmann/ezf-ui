@@ -67,11 +67,7 @@ function ProcessBuilderMainViewElement() {
     useEffect(()=> {
         isPreview 
         ? setBaseContent(
-            <ProcessPreviewMainView
-                processTemplate={processTemplate} 
-                curForm={curForm} 
-                updateForm={updateForm}
-            />
+            <ProcessPreviewMainView />
         )
         : clearBaseContent()
     }, [isPreview, processTemplate, curForm])

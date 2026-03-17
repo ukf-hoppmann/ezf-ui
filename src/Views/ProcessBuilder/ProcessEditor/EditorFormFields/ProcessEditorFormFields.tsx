@@ -66,7 +66,6 @@ export function PreviewFormFields(props: PreviewFormFieldsProps) {
 interface PreviewFieldProps {
     curField: IFormField
     updateFieldValue?: (props: UpdateFieldValueProps) => void;
-    // updateRecursiveForm: (form: IForm) => void
 }
 
 const PreviewField = (props: PreviewFieldProps) => {
