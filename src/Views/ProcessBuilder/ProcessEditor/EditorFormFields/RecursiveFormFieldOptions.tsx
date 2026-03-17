@@ -1,7 +1,8 @@
-import { AccountTree, FastForward, SingleBed, Upcoming } from "@mui/icons-material"
+import { AccountTree } from "@mui/icons-material"
 import { Button, IconButton } from "@mui/material"
+import { createNewForm } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider"
-import { createNewForm, IForm } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { useProcessEditorContext } from "../../ProcessBuilderUtils"
 import { SingleFormeditor } from "../SingleFormEditor"
 
 
@@ -11,10 +12,17 @@ interface FormRecursionEditProps {
 
 export function FormRecursionEdit (props: FormRecursionEditProps) {
 
+    const {setBaseContent} = useBaseOutlet()
+    const {updateForm} = useProcessEditorContext()
 
     return (
         <>
             <IconButton
+                onClick={() => {
+                    const newForm = createNewForm()
+                    updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
+                    setBaseContent(<RecursiveFormFieldOptions />)
+                }}
             >
 
                 
@@ -29,14 +37,13 @@ export function FormRecursionEdit (props: FormRecursionEditProps) {
 
 
 interface RecursiveFormFieldOptionsProps {
-    updateRecursiveForm: (form: IForm) => void
+    // curForm: IForm
 }
 
 function RecursiveFormFieldOptions(props: RecursiveFormFieldOptionsProps) {
 
-    const {setBaseContent, clearBaseContent} = useBaseOutlet()
-
-    const newForm = createNewForm()
+    const {setBaseContent} = useBaseOutlet()
+    const {curForm} = useProcessEditorContext()
 
     return (
         <>
@@ -48,7 +55,7 @@ function RecursiveFormFieldOptions(props: RecursiveFormFieldOptionsProps) {
                 children={"Implement me!"}
                 />
             <SingleFormeditor 
-                curForm={newForm}
+                curForm={curForm}
                 updateForm={(args) => console.log(args)}
                 processTemplate={null as any}
                 removeField={() => {}}

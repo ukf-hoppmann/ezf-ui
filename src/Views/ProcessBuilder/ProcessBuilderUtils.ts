@@ -1,5 +1,34 @@
 import { DragEndEvent } from "@dnd-kit/core";
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createContext, useContext } from "react";
+
+
+
+
+
+interface ProcessEditorContextValue {
+    curForm: IForm
+    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+    curRecursiveForm: IForm | null
+    updateRecursiveForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+}
+
+
+export const ProcessEditorContext = createContext<ProcessEditorContextValue | null>(null)
+
+export function useProcessEditorContext() {
+    const context = useContext(ProcessEditorContext)
+
+    if (!context) {
+        throw new Error("useProcessEditorContext must be used within ProcessEditor")
+    }
+
+    return context
+}
+
+
+
+
 
 
 
@@ -7,8 +36,6 @@ import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManager
 export interface IDragNDropActiveData {
     curField: IFormField,
 }
-
-
 
 
 export interface IAddNewField {

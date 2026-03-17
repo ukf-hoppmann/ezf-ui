@@ -7,11 +7,12 @@ import { v4 as uuidv4 } from 'uuid';
 import logger from "../../General/Logging/logger";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { addNewField, reactivateField, sortAndReassignForms } from "./ProcessBuilderUtils";
+import { addNewField, ProcessEditorContext, reactivateField, sortAndReassignForms } from "./ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
+import { ProcessBuilderProvider, useCurFormContext } from "./ProcessBuilderContext";
 
 
 /**
@@ -38,9 +39,11 @@ export function initProcess(): IProcess {
 // this is a wrapper needed to add the MultiOutletProvider to the ProcessBuilderMainView
 export default function ProcessBuilderMainView() {
     return (
-        <MultiOutletProvider>
-            <ProcessBuilderMainViewElement />
-        </MultiOutletProvider>
+        <ProcessBuilderProvider>
+            <MultiOutletProvider>
+                <ProcessBuilderMainViewElement />
+            </MultiOutletProvider>
+        </ProcessBuilderProvider>
     )
 }
 
@@ -55,10 +58,10 @@ function ProcessBuilderMainViewElement() {
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     // setCurForm should NOT be used in this context if the template should also be updated.
     // Rather the function updateForm does update the template and the curForm
-    const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
+    // const [curForm, _setCurForm] = useState<IForm>(processTemplate.forms[0]);
     const [isPreview, setIsPreview] = useState<boolean>(false);
     const { setBaseContent } = useBaseOutlet()
-
+    const { curForm, setCurForm } = useCurFormContext()
 
     /*
      * check if view is preview or editor and render accordingly
@@ -79,7 +82,7 @@ function ProcessBuilderMainViewElement() {
 
 
 
-    
+
     useEffect(() => {
         console.log("UseEffect curForm: ", curForm);
         
@@ -198,7 +201,7 @@ function ProcessBuilderMainViewElement() {
             return;
         }
 
-        console.log("CurForm: ", curForm);
+        console.log("DND CurForm: ", curForm);
         
 
         // check what type of drag event it is
@@ -235,6 +238,14 @@ function ProcessBuilderMainViewElement() {
         <DndContext 
             onDragEnd={onDragEnd}
         >
+            <ProcessEditorContext.Provider 
+                value={{
+                    curForm: curForm, 
+                    updateForm: updateForm,
+                    updateRecursiveForm: updateFormFromRecursiveField,
+                    curRecursiveForm: null
+                }}
+            >
                 <Grid container spacing={2} sx={{ my: 5 }}>
 
                     <Grid size={2} >
@@ -249,6 +260,7 @@ function ProcessBuilderMainViewElement() {
                             />
                         </Paper>
                     </Grid>
+
 
                     <Grid size={8}>
                         <Paper sx={{p: 2, height: "100%"}}>
@@ -269,13 +281,16 @@ function ProcessBuilderMainViewElement() {
                         </Paper>
                     </Grid>
 
+
                     <Grid size={2}>
                         <Paper sx={{p: 2, height: "100%"}}>
                             <RemovedElementsView curForm={curForm} curProcess={processTemplate}/>
                         </Paper>
                     </Grid>
 
+
                 </Grid>
+            </ProcessEditorContext.Provider>
         </DndContext>
     );
 }

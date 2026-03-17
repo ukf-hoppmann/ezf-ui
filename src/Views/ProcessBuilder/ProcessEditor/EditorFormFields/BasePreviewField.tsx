@@ -2,15 +2,11 @@
 
 // Preview of the single form fields
 
-import { useSortable } from "@dnd-kit/sortable";
+import { RemoveCircle } from "@mui/icons-material";
+import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField";
-import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
-import { CSS } from "@dnd-kit/utilities";
-import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { RemoveCircle } from "@mui/icons-material";
 import { MoveToFormButton } from "../EditorMoveToFormButton";
-import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {
@@ -32,79 +28,56 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
 
 
     return (
-        // <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
-            // <Grid container spacing={0.1} alignItems={'center'}>
-            <>
-                {/* <Grid >
-                    <Tooltip title="Klick and drag to reorder this field" arrow>
-                        <div {...listeners}>
-                            <GetFieldIcon fieldType={curField.field_type} />
-                        </div>
-                    </Tooltip>
-                </Grid> */}
-
-
-
-                <Grid >
-                    <Tooltip title="Remove field from form" arrow>
-                        <IconButton
-                            children={<RemoveCircle fontSize="large" />}
-                            onClick={() => removeField(curField)}
-                        />
-                    </Tooltip>
-                </Grid>
-
-                <Grid >
-                    <Tooltip title="Choose if field is mandatory" arrow>
-                        <Chip
-                            color="primary"
-                            variant={curField.field_mandatory ? "filled" : "outlined"}
-                            label="Mandatory"
-                            onClick={() => {
-                                const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
-                                persistField(updatedField)
-                            }}
-                        />
-                    </Tooltip>
-                </Grid>
-                        
-
-                <Grid >
-                    <MoveToFormButton 
-                        curField={curField}
-                        curForm={curForm}
-                        moveFieldToForm={moveFieldToForm}
-                        processTemplate={processTemplate}
+        <>
+            <Grid >
+                <Tooltip title="Remove field from form" arrow>
+                    <IconButton
+                        children={<RemoveCircle fontSize="large" />}
+                        onClick={() => removeField(curField)}
                     />
-                </Grid>
+                </Tooltip>
+            </Grid>
 
- 
-                <Grid >
-                    <Tooltip title="Edit field name" arrow>
-                        <TextField
-                            label="Edit name"
-                            value={curField.field_label}
-                            onChange={(e) => {
-                                const updatedField = { ...curField, field_label: e.target.value }
-                                persistField(updatedField)
-                            }}
-                            variant="standard"
-                            fullWidth
-                        />
-                    </Tooltip>
-                </Grid>
-                
-                {curField.field_type === 'enum' ? 
-                <Grid>
-                    <EditorChooseEnumOptions
-                        curField={curField}
-                        persistField={persistField}
+            <Grid >
+                <Tooltip title="Choose if field is mandatory" arrow>
+                    <Chip
+                        color="primary"
+                        variant={curField.field_mandatory ? "filled" : "outlined"}
+                        label="Mandatory"
+                        onClick={() => {
+                            const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
+                            persistField(updatedField)
+                        }}
                     />
-                </Grid>
-                : null}
+                </Tooltip>
+            </Grid>
+                    
 
-            </>
-            // </Grid>
-        // </div>
+            <Grid >
+                <MoveToFormButton 
+                    curField={curField}
+                    curForm={curForm}
+                    moveFieldToForm={moveFieldToForm}
+                    processTemplate={processTemplate}
+                />
+            </Grid>
+
+
+            <Grid >
+                <Tooltip title="Edit field name" arrow>
+                    <TextField
+                        label="Edit name"
+                        value={curField.field_label}
+                        onChange={(e) => {
+                            const updatedField = { ...curField, field_label: e.target.value }
+                            persistField(updatedField)
+                        }}
+                        variant="standard"
+                        fullWidth
+                    />
+                </Tooltip>
+            </Grid>
+
+        </>
     )
 }
