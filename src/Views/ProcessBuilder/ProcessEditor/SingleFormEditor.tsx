@@ -1,7 +1,6 @@
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Box } from "@mui/material"
-import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
 import { useCurFormContext } from "../ProcessBuilderContext"
 import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
@@ -15,15 +14,6 @@ export function SingleFormeditor() {
     const {setNodeRef} = useDroppable({
         id: 'newFieldDropZone',
     })
-
-
-
-    // const persistField =(newField: IFormField) => {
-    //     const newForm = { ...curForm }
-    //     newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-    //     updateForm({updatedForm: newForm, switchToNewForm: false, removeForm: false})
-    // }
-
 
 
     const updateFieldValue = (props: UpdateFieldValueProps) => {
