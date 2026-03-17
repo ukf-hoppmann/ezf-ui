@@ -25,6 +25,10 @@ type ProcessBuilderContextType = {
     // process management
     processTemplate: IProcess
     setProcessTemplate: (template: IProcess) => void
+
+    // other state management
+    isPreview: boolean
+    setIsPreview: (isPreview: boolean) => void
 }
 
 
@@ -38,6 +42,7 @@ const ProcessBuilderContext = createContext<ProcessBuilderContextType | null>(nu
 
 export function ProcessBuilderProvider({ children }: { children: React.ReactNode }) {
 
+    const [isPreview, setIsPreview] = useState<boolean>(false);
     const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
     // setCurForm should NOT be used in this context if the template should also be updated.
     // Rather the function updateForm does update the template and the curForm
@@ -152,7 +157,11 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
                 moveFieldToForm: moveFieldToForm,
                 removeField: removeField,
                 updateForm: updateForm,
-                updateFormFromRecursiveField: updateFormFromRecursiveField
+                updateFormFromRecursiveField: updateFormFromRecursiveField,
+
+                // other state management
+                isPreview: isPreview,
+                setIsPreview: setIsPreview
             }}
         >
             {children}
@@ -198,5 +207,14 @@ export function useCurFormContext() {
         removeField,
         updateForm,
         updateFormFromRecursiveField
+    }
+}
+
+export function usePreviewContext() {
+    const { isPreview, setIsPreview } = useProcessBuilderContext()
+
+    return {
+        isPreview,
+        setIsPreview
     }
 }

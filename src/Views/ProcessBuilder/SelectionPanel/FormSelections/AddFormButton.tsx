@@ -2,33 +2,27 @@ import { AddCircle } from "@mui/icons-material";
 import { Button } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../General/Logging/logger";
-import { createNewForm, IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { createNewForm } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { useCurFormContext, useProcessTemplateContext } from "../../ProcessBuilderContext";
 
 
-interface IFormElementsProps {
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    setProcessTemplate: (template: IProcess) => void;
-    curProcess: IProcess
-}
+export function AddForm() {
 
-export function AddForm({
-    curProcess,
-    setProcessTemplate,
-    updateForm
-}: IFormElementsProps) {
+    const {updateForm} = useCurFormContext()
+    const {setProcessTemplate, processTemplate} = useProcessTemplateContext()
 
     const handleButtonClick = async () => {
 
         let newFormTemplate = createNewForm();
         newFormTemplate.form_name = "Builder_form_" + uuidv4()
         
-        let curProcessCopy = { ...curProcess };
+        let curProcessCopy = { ...processTemplate };
         newFormTemplate.form_position = curProcessCopy.forms?.length || 0; // Set position based on current number of forms
 
         logger({
             logLevel: 'debug',
             element: "AddFormButton.AddForm",
-            message: "Adding new Form to Process: " + curProcess.process_name,
+            message: "Adding new Form to Process: " + processTemplate.process_name,
         })
 
 

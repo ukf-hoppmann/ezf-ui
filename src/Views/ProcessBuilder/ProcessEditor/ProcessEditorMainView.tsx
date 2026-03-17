@@ -43,13 +43,7 @@ export default function ProcessEditor(props: IProcessEditorProps) {
                 value={processTemplate.process_name}
             />
             
-            <PreviewStepperComponent
-                setProcess={setProcess}
-                curForm={curForm}
-                processTemplate={processTemplate}
-                updateForm={updateForm}
-                isFormPersisted={true} // Assuming the form is always persisted in this context
-            />
+            <PreviewStepperComponent />
             
             <Divider />
             

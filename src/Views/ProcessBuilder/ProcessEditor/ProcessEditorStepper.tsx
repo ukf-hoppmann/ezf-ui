@@ -12,21 +12,13 @@ import { Box, StepButton, Stepper, TextField } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
-
-// it is used to navigate between the forms
-interface IProcessEditorStepperComponentProps {
-    processTemplate: IProcess | null
-    curForm: IForm | null
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    isFormPersisted: boolean
-    setProcess: (process: IProcess) => void
-}
+import { useCurFormContext, useProcessTemplateContext } from "../ProcessBuilderContext"
 
 
-export default function ProcessEditorStepperComponent(props: IProcessEditorStepperComponentProps) {
-    const {curForm, processTemplate, isFormPersisted, setProcess, updateForm} = props
+export default function ProcessEditorStepperComponent() {
 
-    
+    const {processTemplate, setProcessTemplate} = useProcessTemplateContext()
+    const {curForm, updateForm} = useCurFormContext()    
     // Prepare Drag And Drop via DnD-kit
     // on drag end, check if there is a valid drop target, 
     // if yes: 
@@ -43,7 +35,7 @@ export default function ProcessEditorStepperComponent(props: IProcessEditorStepp
         let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
         newForms = newForms.map((form, index) => ({...form, form_position: index}))
         
-        setProcess({...processTemplate, forms: newForms })        
+        setProcessTemplate({...processTemplate, forms: newForms })        
     }
 
 
@@ -80,7 +72,7 @@ export default function ProcessEditorStepperComponent(props: IProcessEditorStepp
                                     element={form}
                                     updateForm={updateForm}
                                     processTemplate={processTemplate}
-                                    isFormPersisted={isFormPersisted}
+                                    isFormPersisted={true}
                                     curForm={curForm}
                                 /> : null
                         ))}

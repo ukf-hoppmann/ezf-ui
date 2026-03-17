@@ -1,21 +1,17 @@
 import { RemoveCircle } from "@mui/icons-material";
 import { Button } from "@mui/material";
-import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { useCurFormContext, useProcessTemplateContext } from "../../ProcessBuilderContext";
 
 
 
-interface RemoveFormProps {
-    curProcess: IProcess
-    curForm: IForm
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-}
 
-
-export function RemoveForm(props: RemoveFormProps) {
-    const { curProcess, curForm, updateForm} = props;
+export function RemoveForm() {
     
+    const {curForm, updateForm} = useCurFormContext()
+    const {processTemplate} = useProcessTemplateContext()
+
     const handleButtonClick = () => {
-        let formToRemove = curProcess.forms.filter((form) => form.form_id === curForm.form_id)[0]
+        let formToRemove = processTemplate.forms.filter((form) => form.form_id === curForm.form_id)[0]
         if (formToRemove.active === null) {
             console.log("Form is not persisted yet, cannot remove.");
             updateForm({ updatedForm: formToRemove, switchToNewForm: false, removeForm: true });

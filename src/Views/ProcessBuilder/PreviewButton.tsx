@@ -1,16 +1,10 @@
 import { Button } from "@mui/material";
+import { usePreviewContext } from "./ProcessBuilderContext";
 
 
-interface PreviewTemplateButtonProps {
-    isPreview: boolean;
-    setIsPreview: (preview: boolean) => void;
-}
+    export function PreviewTemplateButton() {
 
-
-export function PreviewTemplateButton(props: PreviewTemplateButtonProps) {
-
-    // const [isPreview, setIsPreview] = React.useState(false);
-    const {isPreview, setIsPreview} = props
+    const {isPreview, setIsPreview} = usePreviewContext()
 
     return (
             

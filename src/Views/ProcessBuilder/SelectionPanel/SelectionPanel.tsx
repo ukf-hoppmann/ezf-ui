@@ -1,28 +1,14 @@
 import { LabelImportant } from "@mui/icons-material";
 import { Divider, FormControlLabel, Grid } from "@mui/material";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { PreviewTemplateButton } from "../PreviewButton";
+import { SaveTemplateButton } from "../SaveTemplateButton";
 import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
 import FormSelections from "./FormSelections/FormSelectionsMainView";
 import ProcessSelections from "./ProcessSelections/ProcessSelctions";
-import { PreviewTemplateButton } from "../PreviewButton";
-import { SaveTemplateButton } from "../SaveTemplateButton";
 
 
 
-
-interface ISelectionPanelProps {
-    curProcess: IProcess;
-    setProcessTemplate: (template: IProcess) => void;
-    curForm: IForm;
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    isPreview: boolean;
-    setIsPreview: (isPreview: boolean) => void;
-}
-
-
-export default function SelectionPanel(props: ISelectionPanelProps) {
-
-    const { setProcessTemplate, curProcess, curForm, updateForm, setIsPreview, isPreview } = props;
+export default function SelectionPanel() {
 
     return (
         <Grid
@@ -41,20 +27,13 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
                 />}
             />
 
-            <ProcessSelections
-                setProcessTemplate={setProcessTemplate}
-            />
+            <ProcessSelections />
 
 
 
             <Grid size={12} children={<Divider />} />
             
-            <FormSelections 
-                setProcessTemplate={setProcessTemplate}
-                updateForm={updateForm}
-                curForm={curForm}
-                curProcess={curProcess}
-            />
+            <FormSelections />
 
             <Grid size={12} children={<Divider />} />
 
@@ -63,11 +42,11 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
             <Grid size={12} children={<Divider />} />
 
             <Grid size={12} >
-                <PreviewTemplateButton isPreview={isPreview} setIsPreview={setIsPreview} />
+                <PreviewTemplateButton />
             </Grid>
             
             <Grid size={12} >
-                <SaveTemplateButton templateData={curProcess} />
+                <SaveTemplateButton />
             </Grid>
             
             

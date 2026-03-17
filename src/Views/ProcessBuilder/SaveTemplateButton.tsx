@@ -1,8 +1,8 @@
 import { Button } from "@mui/material";
-import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { setAlertMessage } from "../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
-import { useAppDispatch } from "../../Redux/ReduxStore";
 import { usePostProcessTemplateMutation } from "../../Redux/Api/PatientManager/PatientManagerApi";
+import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { useAppDispatch } from "../../Redux/ReduxStore";
+import { useProcessTemplateContext } from "./ProcessBuilderContext";
 
 
 
@@ -16,27 +16,26 @@ import { usePostProcessTemplateMutation } from "../../Redux/Api/PatientManager/P
  * @param {IProcess} templateData - The current process template to be saved.
  * @returns {JSX.Element} The rendered SaveTemplateButton component.
  */
-interface ISaveTemplateButtonProps {
-    templateData: IProcess;
-}
-export function SaveTemplateButton({ templateData }: ISaveTemplateButtonProps) {
+export function SaveTemplateButton() {
 
+    const { processTemplate } = useProcessTemplateContext()
     const [postProcessTemplate] = usePostProcessTemplateMutation()
     const dispatch = useAppDispatch()
 
     const handleSave = () => {
-        templateData = setFormAndFieldNames(templateData)
+        const templateData = setFormAndFieldNames(processTemplate)
         
-
-        postProcessTemplate({processTemplate: [templateData]})
-        .unwrap()
-        .then((response: any) => {
-            if (response) {
-            let alertObject = structuredClone(response)
-            alertObject.alertType = 'error'
-            dispatch(setAlertMessage({ alertObject: alertObject }))
-            }
-        })
+        console.log("Saving Template: ", processTemplate);
+        
+        // postProcessTemplate({processTemplate: [templateData]})
+        // .unwrap()
+        // .then((response: any) => {
+        //     if (response) {
+        //     let alertObject = structuredClone(response)
+        //     alertObject.alertType = 'error'
+        //     dispatch(setAlertMessage({ alertObject: alertObject }))
+        //     }
+        // })
     }
 
     return (
