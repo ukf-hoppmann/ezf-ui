@@ -31,7 +31,7 @@ export default function ProcessEditor(props: IProcessEditorProps) {
     const { processTemplate, curForm, updateForm, setProcess, removeField, moveFieldToForm } = props;
 
     return (
-        <Stack spacing={2} minHeight={'500px'}>
+        <Stack spacing={2} >
 
             <TextField
                 label="Process name"

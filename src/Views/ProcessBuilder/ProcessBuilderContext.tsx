@@ -2,13 +2,17 @@ import { createContext, useContext, useState } from "react"
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities"
 import { initProcess } from "./ProcessBuilderMainView"
 import logger from "../../General/Logging/logger"
-import { replaceFormById, sortAndReassignForms } from "./ProcessBuilderUtils"
+import { removeFormById, replaceFormById, sortAndReassignForms } from "./ProcessBuilderUtils"
 
 
 // I BREAK:
 // IT MIGHT BE WORTH RESTRUCTURING EVERYTHING IN A CONTEXT PROVIDER TO AVOID PROPS DRILLING, ESPECIALLY WITH THE RECURSIVE FORMS, WHICH REQUIRE DEEP NESTING OF PROPS OTHERWISE. THIS WOULD ALSO MAKE THE CODE CLEANER AND MORE MAINTAINABLE IN THE LONG RUN.
 
 
+
+//////////////////////////////////////////////////////////////
+//////// Context and provider for the process builder ////////
+//////////////////////////////////////////////////////////////
 
 type ProcessBuilderContextType = {
     // form management
@@ -23,7 +27,14 @@ type ProcessBuilderContextType = {
     setProcessTemplate: (template: IProcess) => void
 }
 
+
 const ProcessBuilderContext = createContext<ProcessBuilderContextType | null>(null)
+
+
+
+//////////////////////////////////////////////////////////////
+//////// Implementation of the provider functionality ////////
+//////////////////////////////////////////////////////////////
 
 export function ProcessBuilderProvider({ children }: { children: React.ReactNode }) {
 
@@ -54,7 +65,7 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
     }
     
 
-    // function for easily remove a field
+    // function for easily removeing a field
     // it needs to be discriminated between fields with an active flag (already existing in DB)
     // and fields with avtive = null -> those are newly added and can be thrown away savely
     const removeField = (fieldToRemove: IFormField) => {
@@ -86,14 +97,13 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
         console.log("updateForm", updatedForm);
         console.log("formList: ", processTemplateCopy.forms);
         
-        
         if (removeForm) {
-            alert("Implement me! Remove form functionality is not implemented yet.")
+            processTemplateCopy = removeFormById({process: processTemplateCopy, formId: updatedForm.form_id})
         } else {
             processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
             processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
         }
-        console.log("UPdated: ", processTemplateCopy.forms);
+        console.log("Updated: ", processTemplateCopy.forms);
         setProcessTemplate(processTemplateCopy);
         
 

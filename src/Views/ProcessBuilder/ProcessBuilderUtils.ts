@@ -173,7 +173,7 @@ export function replaceFormById({process, formToReplace}: {process: IProcess, fo
 
 
 // removes a form from the process template
-export function removeFormByIdSafe(process: IProcess, formId: string): IProcess {
+export function removeFormById({process, formId}: {process: IProcess, formId: string}): IProcess {
     const removeInForm = (form: IForm): IForm | null => {
         // Wenn diese Form gelöscht werden soll → raus damit
         if (form.form_id === formId) {
