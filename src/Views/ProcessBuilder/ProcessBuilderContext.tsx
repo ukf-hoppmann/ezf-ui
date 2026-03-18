@@ -30,6 +30,10 @@ type ProcessBuilderContextType = {
     // other state management
     isPreview: boolean
     setIsPreview: (isPreview: boolean) => void
+    previousElements: (IForm | IFormField)[]
+    getLastElement: () => IForm | IFormField | null
+    pushToLastElements: (element: IForm | IFormField) => void
+    removeLastElement: () => void
 }
 
 
@@ -49,8 +53,24 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
     // Rather the function updateForm does update the template and the curForm
     const [curFormTemplate, setCurFormTemplate] = useState<IForm>(processTemplate.forms[0]);
     const [recusiveFieldList, setRecursiveFieldList] = useState<IFormField[]>([])
+    const [previousElements, setPreviousElements] = useState<(IForm | IFormField)[]>([])
 
 
+
+
+
+    function getLastElement() {
+        if (!previousElements || previousElements.length === 0) return null
+        return previousElements[previousElements.length - 1]
+    }
+
+    function pushToLastElements(element: IForm | IFormField) {
+        setPreviousElements(prev => [...(prev || []), element])
+    }
+    
+    function removeLastElement() {
+        setPreviousElements(prev => prev ? prev.slice(0, prev.length - 1) : prev)
+    }
 
 
 
@@ -185,7 +205,15 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
 
                 // other state management
                 isPreview: isPreview,
-                setIsPreview: setIsPreview
+                setIsPreview: setIsPreview,
+
+                // recursive field management
+                previousElements: previousElements,
+                getLastElement: getLastElement,
+                pushToLastElements: pushToLastElements,
+                removeLastElement: removeLastElement,
+
+
             }}
         >
             {children}
@@ -242,6 +270,16 @@ export function useFieldTemplateContext() {
         moveFieldToForm
     }
 
+}
+
+export function useRecursiveFieldContext() {
+    const { getLastElement, pushToLastElements, removeLastElement } = useProcessBuilderContext()
+
+    return {
+        getLastElement: getLastElement(),
+        pushToLastElements,
+        removeLastElement
+    }
 }
 
 
