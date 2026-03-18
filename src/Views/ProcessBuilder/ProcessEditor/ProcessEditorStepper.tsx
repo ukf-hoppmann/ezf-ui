@@ -108,7 +108,7 @@ export function StepElements({
     isFormPersisted,
 }: StepElementProps) {
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
-    const {changeForm, persistForm, updateForm, curForm} = useFormTemplateContext()
+    const {changeForm, persistForm, curForm} = useFormTemplateContext()
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,

@@ -1,6 +1,25 @@
 
 
-// Preview of the single form fields
+
+
+/**
+ * Renders a preview of a single form field with controls for editing, deleting, and moving the field.
+ * 
+ * This component provides:
+ * - A button to remove the field from the form.
+ * - A chip to toggle whether the field is mandatory.
+ * - A button to move the field between forms.
+ * - A text field to edit the field's name.
+ * 
+ * It also integrates with the form template context to persist changes and remove fields.
+ *
+ * @param props - The properties for the component.
+ * @param props.curField - The current form field to preview and edit.
+ * @param props.updateFieldValue - Optional callback to update the field value.
+ *
+ * @returns A set of UI controls for previewing and editing a form field.
+ */
+
 
 import { RemoveCircle } from "@mui/icons-material";
 import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";

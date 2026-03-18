@@ -24,8 +24,6 @@ type ProcessBuilderContextType = {
     setCurForm: (value: IForm) => void
     moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField) => void
     removeField: (fieldToRemove: IFormField) => void
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    updateFormFromRecursiveField: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     persistField: (newField: IFormField) => void
     changeForm: (nextForm: IForm) => void
     persistForm: (updatedForm: IForm) => void
@@ -125,24 +123,6 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
     //////// form level functions ////////
     //////////////////////////////////////
 
-
-    
-
-
-    
-    //// this function persists a form in the process template
-    //// if the flag is set it removes the form from the template instead
-    // const persistOrRemoveForm = (updatedForm: IForm, removeForm: boolean) => {
-    //     let processTemplateCopy = structuredClone(processTemplate);
-    //     if (removeForm) {
-    //         processTemplateCopy = removeFormById({process: processTemplateCopy, formId: updatedForm.form_id})
-    //     } else {
-    //         processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
-    //         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
-    //     }
-    //     setProcessTemplate(processTemplateCopy);
-    // }
-
     const removeForm = (formToRemove: IForm) => {
         let processTemplateCopy = structuredClone(processTemplate);
         processTemplateCopy = removeFormById({process: processTemplateCopy, formId: formToRemove.form_id})
@@ -173,25 +153,25 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
 
 
 
-    // Updates a form and persists it in the process
-    // if the switchToNewForm option is chosen or it is the current form curForm is updated too
-    const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
-        let processTemplateCopy = structuredClone(processTemplate);
+    // // Updates a form and persists it in the process
+    // // if the switchToNewForm option is chosen or it is the current form curForm is updated too
+    // const updateForm = ({updatedForm, switchToNewForm, removeForm}: {updatedForm: IForm, switchToNewForm: boolean | null, removeForm: boolean}) => {
+    //     let processTemplateCopy = structuredClone(processTemplate);
         
-        if (removeForm) {
-            processTemplateCopy = removeFormById({process: processTemplateCopy, formId: updatedForm.form_id})
-        } else {
-            processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
-            processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
-        }
-        setProcessTemplate(processTemplateCopy);
+    //     if (removeForm) {
+    //         processTemplateCopy = removeFormById({process: processTemplateCopy, formId: updatedForm.form_id})
+    //     } else {
+    //         processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
+    //         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+    //     }
+    //     setProcessTemplate(processTemplateCopy);
         
-        // Ensure curForm reflects the latest updated form
-        // Update when we explicitly want to switch OR when the updated form is the current one
-        if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
-            setCurForm(updatedForm);
-        }
-    }
+    //     // Ensure curForm reflects the latest updated form
+    //     // Update when we explicitly want to switch OR when the updated form is the current one
+    //     if (switchToNewForm === true || updatedForm.form_id === curForm.form_id) {
+    //         setCurForm(updatedForm);
+    //     }
+    // }
 
 
 
@@ -223,14 +203,14 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
                 // form management
                 curForm: curForm, 
                 setCurForm: setCurForm, 
-                moveFieldToForm: moveFieldToForm,
-                removeField: removeField,
-                updateForm: updateForm,
-                updateFormFromRecursiveField: updateFormFromRecursiveField,
-                persistField: persistField,
                 changeForm: changeForm,
                 persistForm: persistForm,
                 removeForm: removeForm,
+                
+                // field management
+                persistField: persistField,
+                removeField: removeField,
+                moveFieldToForm: moveFieldToForm,
 
                 // other state management
                 isPreview: isPreview,
@@ -271,7 +251,7 @@ export function useProcessTemplateContext() {
 }
 
 export function useFormTemplateContext() {
-    const { curForm, setCurForm, moveFieldToForm, removeField, persistField, persistForm, removeForm, changeForm, updateForm, updateFormFromRecursiveField } = useProcessBuilderContext()
+    const { curForm, setCurForm, moveFieldToForm, removeField, persistField, persistForm, removeForm, changeForm } = useProcessBuilderContext()
 
     return {
         curForm,
@@ -282,7 +262,6 @@ export function useFormTemplateContext() {
         persistForm,
         removeForm,
         changeForm,
-        updateForm,
     }
 }
 
