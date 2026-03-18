@@ -155,6 +155,9 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
         let processTemplateCopy = structuredClone(processTemplate);
         processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        if (curForm.form_id === updatedForm.form_id) {
+            setCurForm(updatedForm);
+        }
         setProcessTemplate(processTemplateCopy);
     }
 
@@ -268,7 +271,7 @@ export function useProcessTemplateContext() {
 }
 
 export function useFormTemplateContext() {
-    const { curForm, setCurForm, moveFieldToForm, removeField, persistField, persistForm, removeForm, changeForm } = useProcessBuilderContext()
+    const { curForm, setCurForm, moveFieldToForm, removeField, persistField, persistForm, removeForm, changeForm, updateForm, updateFormFromRecursiveField } = useProcessBuilderContext()
 
     return {
         curForm,
@@ -278,7 +281,8 @@ export function useFormTemplateContext() {
         persistField,
         persistForm,
         removeForm,
-        changeForm
+        changeForm,
+        updateForm,
     }
 }
 

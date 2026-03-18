@@ -13,6 +13,7 @@ import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 import { useFormTemplateContext, useProcessTemplateContext } from "../ProcessBuilderContext"
+import { setCurForm } from "../../../Redux/Api/PatientManager/PatientManagerSlice"
 
 
 export default function ProcessEditorStepperComponent() {
@@ -75,7 +76,6 @@ export default function ProcessEditorStepperComponent() {
                                     element={form}
                                     processTemplate={processTemplate}
                                     isFormPersisted={true}
-                                    curForm={curForm}
                                 /> : null
                         ))}
 
@@ -101,16 +101,14 @@ export interface StepElementProps {
     // handleFormChange: (formId: string) => void
     processTemplate: IProcess | null
     isFormPersisted: boolean
-    curForm: IForm | null
 }
 export function StepElements({
     element,
     processTemplate,
     isFormPersisted,
-    curForm
 }: StepElementProps) {
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
-    const {changeForm, persistForm} = useFormTemplateContext()
+    const {changeForm, persistForm, updateForm, curForm} = useFormTemplateContext()
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,
@@ -152,6 +150,7 @@ export function StepElements({
                     const newForm = processTemplate?.forms.find(f => f.form_id === element.form_id)
                     if (newForm) {
                         changeForm(newForm)
+                        // updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
                     }
                 }}
                 sx={sxBuilder([slotPropsChoices.disableOutline])}
@@ -163,7 +162,6 @@ export function StepElements({
                     label="Form name"
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
-                        
                         persistForm(updatedForm)
                     }}
                 />
