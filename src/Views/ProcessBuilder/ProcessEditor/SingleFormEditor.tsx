@@ -4,11 +4,12 @@ import { Box } from "@mui/material"
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
 import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 import { useFormTemplateContext } from "../ProcessBuilderContext"
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 
 
 export function SingleFormeditor() {
 
-    const {curForm, persistForm} = useFormTemplateContext()
+    const {curFormTemplate, persistForm} = useFormTemplateContext()
 
 
     const {setNodeRef} = useDroppable({
@@ -31,12 +32,12 @@ export function SingleFormeditor() {
 
 
         if (!over || active.id === over.id) return;
-        const oldIndex = curForm.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
-        const newIndex = curForm.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;
+        const oldIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
+        const newIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;
 
         if (oldIndex < 0 || newIndex < 0) return;
-        const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
-        const curFormCopy = { ...curForm, form_fields: newFields }
+        const newFields = arrayMove(curFormTemplate.form_fields!, oldIndex, newIndex);
+        const curFormCopy = { ...curFormTemplate, form_fields: newFields }
 
         persistForm(curFormCopy)
     }
@@ -56,7 +57,7 @@ export function SingleFormeditor() {
     return (
         <DndContext onDragEnd={onDragEnd} sensors={sensors}>
             <SortableContext 
-                items={curForm.form_fields?.map(field => field.field_id) || []} 
+                items={curFormTemplate.form_fields?.map((field: IFormField) => field.field_id) || []} 
                 strategy={verticalListSortingStrategy}
             >
                 <Box ref={setNodeRef} 

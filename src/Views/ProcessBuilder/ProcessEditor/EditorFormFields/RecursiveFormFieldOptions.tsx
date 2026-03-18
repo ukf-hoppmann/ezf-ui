@@ -23,6 +23,9 @@ export function FormRecursionEdit (props: FormRecursionEditProps) {
                     console.log(curField);
                     const newForm = createNewForm()
                     curField.child_form = newForm
+                    console.log("Enhanced field:", curField);
+                    setCurForm(newForm)
+                    
                     setBaseContent(<RecursiveFormFieldOptions />)
                 }}
             >
@@ -50,7 +53,7 @@ function RecursiveFormFieldOptions() {
                 variant="contained" 
                 color="primary" 
                 onClick={() => {
-                    updateForm({updatedForm: curForm, switchToNewForm: false, removeForm: false})
+                    // updateForm({updatedForm: curForm, switchToNewForm: false, removeForm: false})
                     setBaseContent(null)
                 }}
                 children={"Implement me!"}

@@ -66,12 +66,12 @@ interface PreviewFormFieldsProps {
 
 export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
-    const {curForm} = useFormTemplateContext()
+    const {curFormTemplate} = useFormTemplateContext()
 
     
     return (
         <Grid container spacing={2} aria-label="Form Fields">
-            {curForm?.form_fields?.map((curField: IFormField) => 
+            {curFormTemplate?.form_fields?.map((curField: IFormField) => 
                 (curField.active === true || curField.active === null) ? 
                     
                     <Grid size={12} key={curField.field_id}>

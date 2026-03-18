@@ -18,7 +18,7 @@ import { useFormTemplateContext, useProcessTemplateContext } from "../ProcessBui
 export default function ProcessEditorStepperComponent() {
 
     const {processTemplate, setProcessTemplate} = useProcessTemplateContext()
-    const {curForm} = useFormTemplateContext()
+    const {curFormTemplate} = useFormTemplateContext()
 
 
     // Prepare Drag And Drop via DnD-kit
@@ -60,7 +60,7 @@ export default function ProcessEditorStepperComponent() {
             <Box ref={setNodeRef}>
                 <Stepper
                     nonLinear
-                    activeStep={curForm?.form_position}
+                    activeStep={curFormTemplate?.form_position}
                     alternativeLabel
                     sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
                 >
@@ -107,11 +107,11 @@ export function StepElements({
     isFormPersisted,
 }: StepElementProps) {
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
-    const {changeForm, persistForm, curForm} = useFormTemplateContext()
+    const {changeForm, persistForm, curFormTemplate} = useFormTemplateContext()
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,
-        data: curForm || undefined
+        data: curFormTemplate || undefined
     })
     
     const {setNodeRef: setDroppableNodeRef} = useDroppable({
@@ -125,7 +125,7 @@ export function StepElements({
     
 
     React.useEffect(() => {
-        if (curForm && curForm.form_id === element.form_id) {
+        if (curFormTemplate && curFormTemplate.form_id === element.form_id) {
             if (isFormPersisted) {
                 setStepIcon(<CheckCircle color='success'/>)
             } else {
@@ -135,7 +135,7 @@ export function StepElements({
             setStepIcon(<Circle color='action'/>)
         }
 
-    }, [isFormPersisted, curForm])
+    }, [isFormPersisted, curFormTemplate])
 
     
     

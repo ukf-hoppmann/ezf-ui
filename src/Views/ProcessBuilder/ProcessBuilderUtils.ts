@@ -11,21 +11,21 @@ export interface IDragNDropActiveData {
 
 export interface IAddNewField {
     active: DragEndEvent['active']
-    curForm: IForm
-    setCurForm: (form: IForm) => void
+    curFormTemplate: IForm
+    setCurFormTemplate: (form: IForm) => void
     // updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
 }
 
 // this method adds a new field to the current form based on the drag-and-drop event data
 export async function addNewField(props: IAddNewField) {
 
-    const {active, curForm, setCurForm} = props
+    const {active, curFormTemplate, setCurFormTemplate} = props
     const activeData = active.data.current as IDragNDropActiveData;
     
-    const curFormCopy = { ...curForm };
+    const curFormCopy = { ...curFormTemplate };
     curFormCopy.form_fields?.push(activeData.curField);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-    setCurForm(curFormCopy);
+    setCurFormTemplate(curFormCopy);
 }
 
 
@@ -36,35 +36,35 @@ export async function addNewField(props: IAddNewField) {
 
 // reactivates a field that is currently inactive in the form, either by setting it to active if it already exists in the form or by moving it from another form if it does not exist in the current form
 interface IReactiveField{
-    curForm: IForm
+    curFormTemplate: IForm
     curProcess: IProcess
     active: DragEndEvent['active']
-    setCurForm: (form: IForm) => void
+    setCurFormTemplate: (form: IForm) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 export async function reactivateField(props: IReactiveField) {
-    const {curForm, active, setCurForm, curProcess, moveFieldToForm} = props
+    const {curFormTemplate, active, setCurFormTemplate, curProcess, moveFieldToForm} = props
 
     const activeData = active.data.current as IFormField
 
-    let curFormCopy: IForm = {...curForm}
+    let curFormCopy: IForm = {...curFormTemplate}
 
 
     // check if field already exists in current form if so just set active to true
     // if it does not exist in current form, move it from another form to the current form and set active to true
-    const inForm = curForm.form_fields?.some(f => f.field_id === activeData.field_id);
+    const inForm = curFormTemplate.form_fields?.some(f => f.field_id === activeData.field_id);
     if (inForm) {
 
         // reactivate field
-        curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
+        curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
         curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-        setCurForm(curFormCopy);
+        setCurFormTemplate(curFormCopy);
         return
     } else {
         
         let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(activeData))
         if (otherForm){
-            moveFieldToForm(curForm.form_id, otherForm?.form_id, {...activeData, active: true})
+            moveFieldToForm(curFormTemplate.form_id, otherForm?.form_id, {...activeData, active: true})
         }
         return
     }

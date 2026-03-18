@@ -8,7 +8,7 @@ import { useFormTemplateContext, useProcessTemplateContext } from "../ProcessBui
 export default function ProcessPreviewMainView() {
 
     const {processTemplate} = useProcessTemplateContext()
-    const {curForm, changeForm} = useFormTemplateContext()
+    const {curFormTemplate, changeForm} = useFormTemplateContext()
 
 
     const handleFormChange = (formId: string) => {
@@ -24,13 +24,13 @@ export default function ProcessPreviewMainView() {
     const [_, recursiveFormApi] = useRecursiveFormApi()
     
 
-    console.log("CurForm", curForm);
+    console.log("CurFormTemplate", curFormTemplate);
     
     return (
-        (!processTemplate || !curForm) ? <></> :
+        (!processTemplate || !curFormTemplate) ? <></> :
         <Stack spacing={2}>
             <StepperComponent
-                curForm={curForm}
+                curForm={curFormTemplate}
                 curProcess={processTemplate}
                 handleFormChange={handleFormChange}
                 isFormPersisted={true}
@@ -38,7 +38,7 @@ export default function ProcessPreviewMainView() {
                 disableNavigation={false}
             />
             <FormFields
-                curForm={curForm}
+                curForm={curFormTemplate}
                 recursiveFormApi={recursiveFormApi}
                 
             />

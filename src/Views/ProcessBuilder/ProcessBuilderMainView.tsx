@@ -56,7 +56,7 @@ function ProcessBuilderMainViewElement() {
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
     const { processTemplate } = useProcessTemplateContext()
-    const { curForm, setCurForm } = useFormTemplateContext()
+    const { curFormTemplate, setCurFormTemplate } = useFormTemplateContext()
     const { moveFieldToForm } = useFieldTemplateContext()
     const {isPreview} = usePreviewContext()
 
@@ -71,7 +71,7 @@ function ProcessBuilderMainViewElement() {
             <ProcessPreviewMainView />
         )
         : clearBaseContent()
-    }, [isPreview, processTemplate, curForm])
+    }, [isPreview, processTemplate, curFormTemplate])
 
 
 
@@ -79,16 +79,16 @@ function ProcessBuilderMainViewElement() {
     // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
     // this is needed due to the fact that the curForm can get deleted or deactivated and we need to switch to a new form in this case
     useEffect(() => {
-        const formIsInTemplate = processTemplate.forms.some(form => form.form_id === curForm?.form_id)
-        if (processTemplate && (!!!curForm || !!!formIsInTemplate || curForm.active === false)) {
+        const formIsInTemplate = processTemplate.forms.some(form => form.form_id === curFormTemplate?.form_id)
+        if (processTemplate && (!!!curFormTemplate || !!!formIsInTemplate || curFormTemplate.active === false)) {
             const firstActiveForm = processTemplate.forms.find(form => form.active === true || form.active == null);
             if (firstActiveForm) {
-                setCurForm(firstActiveForm);
+                setCurFormTemplate(firstActiveForm);
             } else {
-                setCurForm({} as IForm);
+                setCurFormTemplate({} as IForm);
             }
         }   
-    }, [processTemplate, curForm.active]);
+    }, [processTemplate, curFormTemplate?.active]);
 
 
     // Handle drag and drop events
@@ -99,7 +99,7 @@ function ProcessBuilderMainViewElement() {
         const { active, over } = event;
 
         // check that we have a valid form and over element
-        if (!curForm || !over ) {
+        if (!curFormTemplate || !over ) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
@@ -110,14 +110,14 @@ function ProcessBuilderMainViewElement() {
         if (active.id.toString().startsWith("NewField_")){
             await addNewField({
                 active,
-                curForm,
-                setCurForm
+                curFormTemplate,
+                setCurFormTemplate
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
                 active,
-                setCurForm,
-                curForm,
+                setCurFormTemplate,
+                curFormTemplate,
                 curProcess: processTemplate,
                 moveFieldToForm
             })
@@ -129,7 +129,7 @@ function ProcessBuilderMainViewElement() {
                 const updatedForm = { ...formToReactivate, active: true };
                 // reactivate all fields in the form as well
                 updatedForm.form_fields = updatedForm.form_fields?.map(field => ({ ...field, active: true })) || [];
-                setCurForm(updatedForm);
+                setCurFormTemplate(updatedForm);
             }
         }
     }
@@ -163,7 +163,7 @@ function ProcessBuilderMainViewElement() {
 
                 <Grid size={2}>
                     <Paper sx={{p: 2, height: "100%"}}>
-                        <RemovedElementsView curForm={curForm} curProcess={processTemplate}/>
+                        <RemovedElementsView />
                     </Paper>
                 </Grid>
 
