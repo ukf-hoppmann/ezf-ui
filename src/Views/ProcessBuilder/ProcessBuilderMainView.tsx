@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { ProcessBuilderProvider, useFormTemplateContext, usePreviewContext, useProcessTemplateContext } from "./ProcessBuilderContext";
+import { ProcessBuilderProvider, useFieldTemplateContext, useFormTemplateContext, usePreviewContext, useProcessTemplateContext } from "./ProcessBuilderContext";
 import { addNewField, reactivateField } from "./ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
@@ -55,8 +55,9 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { curForm, setCurForm, moveFieldToForm } = useFormTemplateContext()
     const { processTemplate } = useProcessTemplateContext()
+    const { curForm, setCurForm } = useFormTemplateContext()
+    const { moveFieldToForm } = useFieldTemplateContext()
     const {isPreview} = usePreviewContext()
 
     /*

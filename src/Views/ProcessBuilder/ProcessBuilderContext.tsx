@@ -251,14 +251,11 @@ export function useProcessTemplateContext() {
 }
 
 export function useFormTemplateContext() {
-    const { curForm, setCurForm, moveFieldToForm, removeField, persistField, persistForm, removeForm, changeForm } = useProcessBuilderContext()
+    const { curForm, setCurForm, persistForm, removeForm, changeForm } = useProcessBuilderContext()
 
     return {
         curForm,
         setCurForm,
-        moveFieldToForm,
-        removeField,
-        persistField,
         persistForm,
         removeForm,
         changeForm,

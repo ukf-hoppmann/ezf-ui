@@ -13,7 +13,6 @@ import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 import { useFormTemplateContext, useProcessTemplateContext } from "../ProcessBuilderContext"
-import { setCurForm } from "../../../Redux/Api/PatientManager/PatientManagerSlice"
 
 
 export default function ProcessEditorStepperComponent() {
