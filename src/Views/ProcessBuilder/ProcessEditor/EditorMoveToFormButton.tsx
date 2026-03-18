@@ -17,7 +17,7 @@ export function MoveToFormButton(props: MoveToFormButtonProps) {
     
     const {curField} = props
     const {processTemplate} = useProcessTemplateContext()
-    const {curForm } = useFormTemplateContext()
+    const {curFormTemplate } = useFormTemplateContext()
     const {moveFieldToForm} = useFieldTemplateContext()
     const dispatch = useAppDispatch()
 
@@ -65,8 +65,8 @@ export function MoveToFormButton(props: MoveToFormButtonProps) {
         if (response.buttonSelection) {
             const responseData = response.data as IReturnData
             const targetFormId = responseData.selectedForm
-            if (!!!targetFormId || targetFormId === curForm.form_id) return // nothing to do
-            moveFieldToForm(targetFormId, curForm.form_id, curField)
+            if (!!!targetFormId || targetFormId === curFormTemplate.form_id) return // nothing to do
+            moveFieldToForm(targetFormId, curFormTemplate.form_id, curField)
         }
     }
 
