@@ -1,25 +1,49 @@
+
+
 /**
- * Renders a preview of form fields for a given form, allowing for field value updates and persistence.
- *
- * @component
- * @param {PreviewFormFieldsProps} props - The props for the PreviewFormFields component.
- * @param {IForm | null} props.curForm - The current form object containing form fields to preview.
- * @param {(newField: IFormField) => void} [props.persistField] - Optional callback to persist changes to a form field.
- * @param {(props: UpdateFieldValueProps) => void} [props.updateFieldValue] - Optional callback to update the value of a form field.
- * @returns {JSX.Element} The rendered preview of form fields.
+ * Props for the PreviewFormFields component.
+ * @interface PreviewFormFieldsProps
+ * @property {function} [updateFieldValue] - Optional callback to update the value of a form field.
  */
 
 /**
- * Renders a single preview field with drag-and-drop support, label editing, and flexible field type rendering.
- *
- * @component
- * @param {PreviewFieldProps} props - The props for the PreviewFields component.
- * @param {IFormField} props.curField - The current form field to render.
- * @param {(newField: IFormField) => void} props.persistField - Callback to persist changes to the form field.
- * @param {(props: UpdateFieldValueProps) => void} [props.updateFieldValue] - Optional callback to update the value of the form field.
- * @returns {JSX.Element} The rendered preview field.
+ * Renders a preview of all form fields in the current form template.
+ * Skips fields with `active` state set to `false`.
+ * @param {PreviewFormFieldsProps} props - Component props.
+ * @returns {JSX.Element} The rendered form fields preview.
  */
 
+/**
+ * Props for the PreviewField component.
+ * @interface PreviewFieldProps
+ * @property {IFormField} curField - The form field to preview.
+ * @property {function} [updateFieldValue] - Optional callback to update the value of the field.
+ */
+
+/**
+ * Renders a preview of a single form field, including drag-and-drop functionality.
+ * Displays icon, base preview, enum options, and recursive form preview as appropriate.
+ * @param {PreviewFieldProps} props - Component props.
+ * @returns {JSX.Element} The rendered preview for a single field.
+ */
+
+/**
+ * Renders the base preview for a form field, with editing capabilities if provided.
+ * @param {PreviewFieldProps} props - Component props.
+ * @returns {JSX.Element} The rendered base preview field.
+ */
+
+/**
+ * Renders enum options editor for fields of type 'enum'.
+ * @param {PreviewFieldProps} props - Component props.
+ * @returns {JSX.Element | null} The rendered enum options editor or null if not applicable.
+ */
+
+/**
+ * Renders recursive form editor for fields of type 'form'.
+ * @param {PreviewFieldProps} props - Component props.
+ * @returns {JSX.Element | null} The rendered recursive form editor or null if not applicable.
+ */
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Grid, Tooltip } from "@mui/material";
@@ -47,7 +71,7 @@ export function PreviewFormFields(props: PreviewFormFieldsProps) {
     
     return (
         <Grid container spacing={2} aria-label="Form Fields">
-            {curForm?.form_fields?.map((curField) => 
+            {curForm?.form_fields?.map((curField: IFormField) => 
                 (curField.active === true || curField.active === null) ? 
                     
                     <Grid size={12} key={curField.field_id}>
@@ -79,29 +103,6 @@ const PreviewField = (props: PreviewFieldProps) => {
     })
 
     
-    const BasePreview = () => (
-        <BasePreviewField
-            curField={curField}
-            {...(updateFieldValue ? { updateFieldValue: updateFieldValue } : {})}
-        />
-    )
-
-    const EnumOptionsPreview = () => (
-        curField.field_type === 'enum' ?
-            <EditorChooseEnumOptions
-                curField={curField}
-            />
-        : null
-    )
-
-
-    const RecursiveFormPreview = () => (
-        
-        curField.field_type === 'form' ?
-            <FormRecursionEdit curField={curField} />
-        : null
-    )
-
 
     return (
          <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
@@ -116,29 +117,48 @@ const PreviewField = (props: PreviewFieldProps) => {
                     </Tooltip>
                 </Grid>
 
+                <BasePreview curField={curField} updateFieldValue={updateFieldValue} />
+        
+                <EnumOptionsPreview curField={curField} />
 
-                <BasePreview />
-
-                <EnumOptionsPreview />
-
-                <RecursiveFormPreview />
-
-
-
+                <RecursiveFormPreview curField={curField} />
                 
             </Grid>
         </div>
-
     )
-
-
 }
 
 
 
 
+//// Subcomponents for different field types and the base preview with editing capabilities
 
+function BasePreview(props: PreviewFieldProps) {
+    const { curField, updateFieldValue } = props
+    return (
+        <BasePreviewField
+            curField={curField}
+            {...(updateFieldValue ? { updateFieldValue: updateFieldValue } : {})}
+        />
+    )
+}
 
+function EnumOptionsPreview(props: PreviewFieldProps) {
+    const { curField } = props
+    return (
+        curField.field_type === 'enum' ?
+            <EditorChooseEnumOptions
+                curField={curField}
+            />
+        : null
+    )
+}
 
-
-
+function RecursiveFormPreview(props: PreviewFieldProps) {
+    const { curField } = props
+    return (
+        curField.field_type === 'form' ?
+            <FormRecursionEdit curField={curField} />
+        : null
+    )
+}
