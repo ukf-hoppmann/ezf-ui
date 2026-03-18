@@ -12,13 +12,15 @@ import { Box, StepButton, Stepper, TextField } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
-import { useCurFormContext, useProcessTemplateContext } from "../ProcessBuilderContext"
+import { useFormTemplateContext, useProcessTemplateContext } from "../ProcessBuilderContext"
 
 
 export default function ProcessEditorStepperComponent() {
 
     const {processTemplate, setProcessTemplate} = useProcessTemplateContext()
-    const {curForm, updateForm} = useCurFormContext()    
+    const {curForm} = useFormTemplateContext()
+
+
     // Prepare Drag And Drop via DnD-kit
     // on drag end, check if there is a valid drop target, 
     // if yes: 
@@ -66,11 +68,11 @@ export default function ProcessEditorStepperComponent() {
                         items={processTemplate?.forms.map(form => form.form_id) || []}
                         strategy={verticalListSortingStrategy}
                     >
-                        {processTemplate?.forms?.map((form) => (
-                                (form.active || form.active === null) ? <StepElements
+                        {processTemplate?.forms?.map((form: IForm) => (
+                                (form.active || form.active === null) 
+                                ? <StepElements
                                     key={form.form_id}
                                     element={form}
-                                    updateForm={updateForm}
                                     processTemplate={processTemplate}
                                     isFormPersisted={true}
                                     curForm={curForm}
@@ -98,18 +100,17 @@ export interface StepElementProps {
     element: IForm
     // handleFormChange: (formId: string) => void
     processTemplate: IProcess | null
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     isFormPersisted: boolean
     curForm: IForm | null
 }
 export function StepElements({
     element,
     processTemplate,
-    updateForm,
     isFormPersisted,
     curForm
 }: StepElementProps) {
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
+    const {changeForm, persistForm} = useFormTemplateContext()
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,
@@ -150,7 +151,7 @@ export function StepElements({
                 onClick={() => {
                     const newForm = processTemplate?.forms.find(f => f.form_id === element.form_id)
                     if (newForm) {
-                        updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
+                        changeForm(newForm)
                     }
                 }}
                 sx={sxBuilder([slotPropsChoices.disableOutline])}
@@ -162,7 +163,8 @@ export function StepElements({
                     label="Form name"
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
-                        updateForm({updatedForm, switchToNewForm: false, removeForm: false})
+                        
+                        persistForm(updatedForm)
                     }}
                 />
             </StepButton>

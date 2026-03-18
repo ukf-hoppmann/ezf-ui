@@ -2,13 +2,13 @@ import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSens
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Box } from "@mui/material"
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
-import { useCurFormContext } from "../ProcessBuilderContext"
 import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
+import { useFormTemplateContext } from "../ProcessBuilderContext"
 
 
 export function SingleFormeditor() {
 
-    const {curForm, updateForm} = useCurFormContext()
+    const {curForm, persistForm} = useFormTemplateContext()
 
 
     const {setNodeRef} = useDroppable({
@@ -38,7 +38,7 @@ export function SingleFormeditor() {
         const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
         const curFormCopy = { ...curForm, form_fields: newFields }
 
-        updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false})
+        persistForm(curFormCopy)
     }
 
 

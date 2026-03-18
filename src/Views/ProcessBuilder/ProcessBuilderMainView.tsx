@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { ProcessBuilderProvider, useCurFormContext, usePreviewContext, useProcessTemplateContext } from "./ProcessBuilderContext";
+import { ProcessBuilderProvider, useFormTemplateContext, usePreviewContext, useProcessTemplateContext } from "./ProcessBuilderContext";
 import { addNewField, reactivateField } from "./ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
@@ -55,7 +55,7 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { curForm, setCurForm, moveFieldToForm, updateForm } = useCurFormContext()
+    const { curForm, setCurForm, moveFieldToForm } = useFormTemplateContext()
     const { processTemplate } = useProcessTemplateContext()
     const {isPreview} = usePreviewContext()
 
@@ -103,8 +103,6 @@ function ProcessBuilderMainViewElement() {
             return;
         }
 
-        // console.log("DND CurForm: ", curForm);
-        
 
         // check what type of drag event it is
 
@@ -112,12 +110,12 @@ function ProcessBuilderMainViewElement() {
             await addNewField({
                 active,
                 curForm,
-                updateForm,
+                setCurForm
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
                 active,
-                updateForm,
+                setCurForm,
                 curForm,
                 curProcess: processTemplate,
                 moveFieldToForm
@@ -130,7 +128,7 @@ function ProcessBuilderMainViewElement() {
                 const updatedForm = { ...formToReactivate, active: true };
                 // reactivate all fields in the form as well
                 updatedForm.form_fields = updatedForm.form_fields?.map(field => ({ ...field, active: true })) || [];
-                updateForm({ updatedForm, switchToNewForm: true, removeForm: false });
+                setCurForm(updatedForm);
             }
         }
     }

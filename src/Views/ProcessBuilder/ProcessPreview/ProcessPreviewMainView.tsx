@@ -1,36 +1,22 @@
 import { Stack } from "@mui/material"
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { useRecursiveFormApi } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
 import FormFields from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormComponent"
 import StepperComponent from "../../PatientManager/DetailView/ProcessManager/FormComponents/StepperComponent"
-import { useCurFormContext, useProcessTemplateContext } from "../ProcessBuilderContext"
-// import { useCurFormContext, useProcessTemplateContext } from "../ProcessBuilderContext"
-
-
-
-// it is used to navigate between the forms
-// interface IProcessPreviewMainViewProps {
-//     processTemplate: IProcess | null
-//     curForm: IForm | null
-//     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-// }
+import { useFormTemplateContext, useProcessTemplateContext } from "../ProcessBuilderContext"
 
 
 export default function ProcessPreviewMainView() {
 
     const {processTemplate} = useProcessTemplateContext()
-    const {curForm, updateForm} = useCurFormContext()
+    const {curForm, changeForm} = useFormTemplateContext()
 
 
     const handleFormChange = (formId: string) => {
 
-        // const {curForm} = useCurFormContext()
-        // const {processTemplate} = useProcessTemplateContext()
-
-        // if (!processTemplate) return
+        alert("Form change in preview, form id: " + formId + " \nProbably needs update for RecursiveFormFields")
         const newForm = processTemplate.forms.find(f => f.form_id === formId)
         if (!newForm) return
-        updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
+        changeForm(newForm)
     }
 
 

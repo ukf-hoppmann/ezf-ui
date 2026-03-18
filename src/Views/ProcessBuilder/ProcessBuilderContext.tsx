@@ -24,10 +24,13 @@ type ProcessBuilderContextType = {
     setCurForm: (value: IForm) => void
     moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField) => void
     removeField: (fieldToRemove: IFormField) => void
-    changeAndPersistForm: (newForm: IForm) => void
     updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     updateFormFromRecursiveField: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     persistField: (newField: IFormField) => void
+    changeForm: (nextForm: IForm) => void
+    persistForm: (updatedForm: IForm) => void
+    removeForm: (formToRemove: IForm) => void
+
 
     // other state management
     isPreview: boolean
@@ -39,9 +42,9 @@ const ProcessBuilderContext = createContext<ProcessBuilderContextType | null>(nu
 
 
 
-//////////////////////////////////////////////////////////////
-//////// Implementation of the provider functionality ////////
-//////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////
+//////// Implementation of the provider functionalities ////////
+////////////////////////////////////////////////////////////////
 
 export function ProcessBuilderProvider({ children }: { children: React.ReactNode }) {
 
@@ -53,29 +56,25 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
     // const [formStack, setFormStack] = useState<IForm[]>([processTemplate.forms[0]])
 
 
-    /// function for moving fields between forms
-    const moveFieldToForm = (destFormId: string, origFormId: string, curField: IFormField) => {
-        setProcessTemplate((prev: IProcess) => {
-            const next = structuredClone(prev)
-            let origForm = next.forms.find(form => form.form_id === origFormId)
-            let destForm = next.forms.find(form => form.form_id === destFormId)
-            if (!origForm || !destForm) return prev
 
-            origForm.form_fields = origForm.form_fields?.filter(field => field.field_id !== curField.field_id)
-            destForm.form_fields?.push(curField)
 
-            if (curForm.form_id === destFormId) {
-                setCurForm(destForm)
-            }
 
-            return next
-        })
+    /////////////////////
+    //// field level ////
+    /////////////////////
+
+    // function for persisting a field in the current form 
+    const persistField =(newField: IFormField) => {
+        const curFormCopy = { ...curForm }
+        curFormCopy.form_fields = curFormCopy.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
+        setCurForm(curFormCopy);
     }
-    
 
-    // function for easily removeing a field
+
+
+    // function for removing a field from the current form
     // it needs to be discriminated between fields with an active flag (already existing in DB)
-    // and fields with avtive = null -> those are newly added and can be thrown away savely
+    // and fields with active = null -> those are newly added and can be thrown away savely
     const removeField = (fieldToRemove: IFormField) => {
         let curFormCopy = structuredClone(curForm)
         logger({
@@ -93,22 +92,80 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
                 }
             })
         }
-        updateForm({updatedForm: curFormCopy, switchToNewForm: true, removeForm: false} )
+        setCurForm(curFormCopy)
+    }
+
+
+    /// function for moving fields between forms
+    const moveFieldToForm = (destFormId: string, origFormId: string, curField: IFormField) => {
+        setProcessTemplate((prev: IProcess) => {
+            const next = structuredClone(prev)
+            let origForm = next.forms.find(form => form.form_id === origFormId)
+            let destForm = next.forms.find(form => form.form_id === destFormId)
+            if (!origForm || !destForm) return prev
+
+            origForm.form_fields = origForm.form_fields?.filter(field => field.field_id !== curField.field_id)
+            destForm.form_fields?.push(curField)
+
+            if (curForm.form_id === destFormId) {
+                setCurForm(destForm)
+            } else if (curForm.form_id === origFormId) {
+                setCurForm(origForm)
+            }
+
+            return next
+        })
     }
 
 
 
 
 
-    // functionf or presisting a field in the current form 
-    const persistField =(newField: IFormField) => {
-        const newForm = { ...curForm }
-        newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-        updateForm({updatedForm: newForm, switchToNewForm: false, removeForm: false})
+    //////////////////////////////////////
+    //////// form level functions ////////
+    //////////////////////////////////////
+
+
+    
+
+
+    
+    //// this function persists a form in the process template
+    //// if the flag is set it removes the form from the template instead
+    // const persistOrRemoveForm = (updatedForm: IForm, removeForm: boolean) => {
+    //     let processTemplateCopy = structuredClone(processTemplate);
+    //     if (removeForm) {
+    //         processTemplateCopy = removeFormById({process: processTemplateCopy, formId: updatedForm.form_id})
+    //     } else {
+    //         processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
+    //         processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+    //     }
+    //     setProcessTemplate(processTemplateCopy);
+    // }
+
+    const removeForm = (formToRemove: IForm) => {
+        let processTemplateCopy = structuredClone(processTemplate);
+        processTemplateCopy = removeFormById({process: processTemplateCopy, formId: formToRemove.form_id})
+        setProcessTemplate(processTemplateCopy);
     }
 
 
+    // this function only persists the form in the process template, but does not change the current form
+    const persistForm = (updatedForm: IForm) => {
+        let processTemplateCopy = structuredClone(processTemplate);
+        processTemplateCopy = replaceFormById({process: processTemplateCopy, formToReplace: updatedForm})
+        processTemplateCopy.forms = sortAndReassignForms(processTemplateCopy.forms);
+        setProcessTemplate(processTemplateCopy);
+    }
 
+
+    //// This function handles the logic for changing the current form
+    //// first it persists the current form in the process template
+    //// it then changes the current form to the new form
+    const changeForm = (nextForm: IForm) => {
+        persistForm(curForm);
+        setCurForm(nextForm);
+    }
 
 
 
@@ -132,19 +189,6 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
             setCurForm(updatedForm);
         }
     }
-
-
-
-
-
-    // Function for changing the current form
-    // if the form is changed, it needs to be persisted in the process template
-    const changeAndPersistForm = (newForm: IForm) => {
-
-
-        
-    }
-
 
 
 
@@ -179,9 +223,11 @@ export function ProcessBuilderProvider({ children }: { children: React.ReactNode
                 moveFieldToForm: moveFieldToForm,
                 removeField: removeField,
                 updateForm: updateForm,
-                changeAndPersistForm: changeAndPersistForm,
                 updateFormFromRecursiveField: updateFormFromRecursiveField,
                 persistField: persistField,
+                changeForm: changeForm,
+                persistForm: persistForm,
+                removeForm: removeForm,
 
                 // other state management
                 isPreview: isPreview,
@@ -221,20 +267,32 @@ export function useProcessTemplateContext() {
     }
 }
 
-export function useCurFormContext() {
-    const { curForm, setCurForm, moveFieldToForm, removeField, updateForm, changeAndPersistForm, updateFormFromRecursiveField, persistField } = useProcessBuilderContext()
+export function useFormTemplateContext() {
+    const { curForm, setCurForm, moveFieldToForm, removeField, persistField, persistForm, removeForm, changeForm } = useProcessBuilderContext()
 
     return {
         curForm,
         setCurForm,
         moveFieldToForm,
         removeField,
-        changeAndPersistForm,
-        updateForm,
-        updateFormFromRecursiveField,
-        persistField
+        persistField,
+        persistForm,
+        removeForm,
+        changeForm
     }
 }
+
+export function useFieldTemplateContext() {
+    const { persistField, removeField, moveFieldToForm } = useProcessBuilderContext()
+    
+    return {
+        persistField,
+        removeField,
+        moveFieldToForm
+    }
+
+}
+
 
 export function usePreviewContext() {
     const { isPreview, setIsPreview } = useProcessBuilderContext()
@@ -244,3 +302,4 @@ export function usePreviewContext() {
         setIsPreview
     }
 }
+

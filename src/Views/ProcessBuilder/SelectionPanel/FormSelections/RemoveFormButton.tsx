@@ -1,32 +1,36 @@
 import { RemoveCircle } from "@mui/icons-material";
 import { Button } from "@mui/material";
-import { useCurFormContext, useProcessTemplateContext } from "../../ProcessBuilderContext";
+import { useFormTemplateContext, useProcessTemplateContext } from "../../ProcessBuilderContext";
 
 
 
 
 export function RemoveForm() {
     
-    const {curForm, updateForm} = useCurFormContext()
+    const {curForm, removeForm, setCurForm} = useFormTemplateContext()
     const {processTemplate} = useProcessTemplateContext()
 
-    const handleButtonClick = () => {
+    const handleRemoveButtonClick = () => {
         let formToRemove = processTemplate.forms.filter((form) => form.form_id === curForm.form_id)[0]
         if (formToRemove.active === null) {
             console.log("Form is not persisted yet, cannot remove.");
-            updateForm({ updatedForm: formToRemove, switchToNewForm: false, removeForm: true });
+            removeForm(formToRemove);
+            // updateForm({ updatedForm: formToRemove, switchToNewForm: false, removeForm: true });
         } else{
             formToRemove.active = false
             formToRemove.form_position = -1
             formToRemove.form_fields = formToRemove.form_fields?.map(field => ({...field, active: false}))
-            updateForm({ updatedForm: formToRemove, switchToNewForm: false, removeForm: false });
+            
+            setCurForm(formToRemove);
+
+            // updateForm({ updatedForm: formToRemove, switchToNewForm: false, removeForm: false });
         }
     };
 
     return (
         <Button
             variant="outlined"
-            onClick={handleButtonClick}
+            onClick={handleRemoveButtonClick}
             fullWidth
             children={"Remove"}
             startIcon={<RemoveCircle />}

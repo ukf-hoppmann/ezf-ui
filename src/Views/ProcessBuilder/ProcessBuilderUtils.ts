@@ -10,21 +10,22 @@ export interface IDragNDropActiveData {
 
 
 export interface IAddNewField {
-    curForm: IForm
     active: DragEndEvent['active']
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+    curForm: IForm
+    setCurForm: (form: IForm) => void
+    // updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
 }
 
 // this method adds a new field to the current form based on the drag-and-drop event data
 export async function addNewField(props: IAddNewField) {
 
-    const {curForm, active, updateForm} = props
+    const {active, curForm, setCurForm} = props
     const activeData = active.data.current as IDragNDropActiveData;
     
     const curFormCopy = { ...curForm };
     curFormCopy.form_fields?.push(activeData.curField);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-    updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false});
+    setCurForm(curFormCopy);
 }
 
 
@@ -38,11 +39,11 @@ interface IReactiveField{
     curForm: IForm
     curProcess: IProcess
     active: DragEndEvent['active']
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+    setCurForm: (form: IForm) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 export async function reactivateField(props: IReactiveField) {
-    const {curForm, active, updateForm, curProcess, moveFieldToForm} = props
+    const {curForm, active, setCurForm, curProcess, moveFieldToForm} = props
 
     const activeData = active.data.current as IFormField
 
@@ -57,7 +58,7 @@ export async function reactivateField(props: IReactiveField) {
         // reactivate field
         curFormCopy.form_fields = curForm.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
         curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-        updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false})
+        setCurForm(curFormCopy);
         return
     } else {
         
@@ -207,47 +208,3 @@ export function removeFormById({process, formId}: {process: IProcess, formId: st
     };
 }
 
-
-// export function findFormById(process: IProcess, formId: string): IForm | null {
-//     const visited = new WeakSet<object>();
-
-//     function isFormLike(value: unknown): value is IForm {
-//     return !!value && typeof value === "object" && "form_id" in value;
-// }
-
-//     const search = (value: unknown): IForm | null => {
-//         if (!value || typeof value !== "object") {
-//             return null;
-//         }
-
-//         if (visited.has(value as object)) {
-//             return null;
-//         }
-//         visited.add(value as object);
-
-//         if (isFormLike(value) && value.form_id === formId) {
-//             return value;
-//         }
-
-//         if (Array.isArray(value)) {
-//             for (const item of value) {
-//                 const found = search(item);
-//                 if (found) {
-//                     return found;
-//                 }
-//             }
-//             return null;
-//         }
-
-//         for (const nestedValue of Object.values(value)) {
-//             const found = search(nestedValue);
-//             if (found) {
-//                 return found;
-//             }
-//         }
-
-//         return null;
-//     };
-
-//     return search(process);
-// }

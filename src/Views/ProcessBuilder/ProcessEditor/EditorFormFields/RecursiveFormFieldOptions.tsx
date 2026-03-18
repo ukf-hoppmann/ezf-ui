@@ -3,7 +3,7 @@ import { Button, IconButton } from "@mui/material"
 import { createNewForm, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider"
 import { SingleFormeditor } from "../SingleFormEditor"
-import { useCurFormContext } from "../../ProcessBuilderContext"
+import { useFormTemplateContext } from "../../ProcessBuilderContext"
 
 
 
@@ -39,7 +39,7 @@ export function FormRecursionEdit (props: FormRecursionEditProps) {
 function RecursiveFormFieldOptions() {
 
     const {setBaseContent} = useBaseOutlet()
-    const {curForm, updateForm} = useCurFormContext()
+    const {curForm} = useFormTemplateContext()
     return (
         <>
             <h1>{curForm.form_label}</h1>

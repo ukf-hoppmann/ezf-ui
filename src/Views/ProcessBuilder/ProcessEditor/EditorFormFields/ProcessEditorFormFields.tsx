@@ -25,11 +25,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { Grid, Tooltip } from "@mui/material";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { useCurFormContext } from "../../ProcessBuilderContext";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { BasePreviewField } from "./BasePreviewField";
 import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 import { FormRecursionEdit } from "./RecursiveFormFieldOptions";
+import { useFormTemplateContext } from "../../ProcessBuilderContext";
 
 
 interface PreviewFormFieldsProps {
@@ -42,7 +42,7 @@ interface PreviewFormFieldsProps {
 
 export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
-    const {curForm} = useCurFormContext()
+    const {curForm} = useFormTemplateContext()
 
     
     return (
