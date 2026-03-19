@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
 	createNewForm,
 	IForm,
@@ -84,6 +84,16 @@ export function ProcessBuilderProvider({
 	children,
 	initialProcess,
 }: ProcessBuilderProviderProps) {
+
+
+	useEffect(() => {
+	console.log("ProcessBuilderProvider MOUNT");
+
+	return () => {
+		console.log("ProcessBuilderProvider UNMOUNT");
+	};
+}, []);
+
 
 	initialProcess = initialProcess ?? initProcess();
 
@@ -183,6 +193,9 @@ export function ProcessBuilderProvider({
 		parentFormId: string;
 		parentFieldId: string;
 	}) => {
+
+		
+
 		// 1) aktuellen Prozessbaum auf Basis der offenen Arbeitskopie synchronisieren
 		const persistedProcess =
 			curFormTemplate != null

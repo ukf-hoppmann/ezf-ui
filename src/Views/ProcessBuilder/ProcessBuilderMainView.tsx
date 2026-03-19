@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { addNewField, reactivateField } from "./ProcessBuilderUtils";
+import { addNewField, findFormById, reactivateField } from "./ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
@@ -73,10 +73,11 @@ function ProcessBuilderMainViewElement() {
 
 
 
-    // if template gets updated, check if there is no curForm or if curForm does not exist in template if so set new curForm
+    // when template gets updated check if curFormTemplate is still valid, if not set it to the first active form in the template
     // this is needed due to the fact that the curForm can get deleted or deactivated and we need to switch to a new form in this case
     useEffect(() => {
-        const formIsInTemplate = processTemplate.forms.some(form => form.form_id === curFormTemplate?.form_id)
+        const formIsInTemplate = findFormById(processTemplate, curFormTemplate?.form_id ?? "") !== null
+
         if (processTemplate && (!!!curFormTemplate || !!!formIsInTemplate || curFormTemplate.active === false)) {
             const firstActiveForm = processTemplate.forms.find(form => form.active === true || form.active == null);
             if (firstActiveForm) {
