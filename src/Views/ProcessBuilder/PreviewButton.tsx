@@ -1,10 +1,10 @@
 import { Button } from "@mui/material";
-import { usePreviewContext } from "./ProcessBuilderContext";
+import { useProcessBuilderContext } from "./ProcessBuilderContext";
 
 
     export function PreviewTemplateButton() {
 
-    const {isPreview, setIsPreview} = usePreviewContext()
+    const {isPreview, setIsPreview} = useProcessBuilderContext()
 
     return (
             

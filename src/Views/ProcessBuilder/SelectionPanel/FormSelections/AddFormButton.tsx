@@ -3,13 +3,14 @@ import { Button } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../General/Logging/logger";
 import { createNewForm } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { useFormTemplateContext, useProcessTemplateContext } from "../../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 
 
 export function AddForm() {
 
-    const {changeForm} = useFormTemplateContext()
-    const {setProcessTemplate, processTemplate} = useProcessTemplateContext()
+    // const {changeForm} = useFormTemplateContext()
+    // const {setProcessTemplate, processTemplate} = useProcessTemplateContext()
+    const {changeForm, setProcessTemplate, processTemplate} = useProcessBuilderContext()
 
     const handleButtonClick = async () => {
 

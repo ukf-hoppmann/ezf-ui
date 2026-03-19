@@ -53,7 +53,7 @@ import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { BasePreviewField } from "./BasePreviewField";
 import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 import { FormRecursionEdit } from "./RecursiveFormFieldOptions";
-import { useFormTemplateContext } from "../../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 
 
 interface PreviewFormFieldsProps {
@@ -66,7 +66,7 @@ interface PreviewFormFieldsProps {
 
 export function PreviewFormFields(props: PreviewFormFieldsProps) {
 
-    const {curFormTemplate} = useFormTemplateContext()
+    const {curFormTemplate} = useProcessBuilderContext()
 
     
     return (

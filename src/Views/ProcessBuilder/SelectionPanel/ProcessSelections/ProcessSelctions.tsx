@@ -1,12 +1,12 @@
 import { Grid } from "@mui/material";
 import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
 import NewProcessButton from "./NewProcessButton";
-import { useProcessTemplateContext } from "../../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 
 
 export default function ProcessSelections() {
 
-    const { setProcessTemplate } = useProcessTemplateContext();
+    const { setProcessTemplate } = useProcessBuilderContext();
     
     return (
         <>

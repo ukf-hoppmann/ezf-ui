@@ -1,15 +1,15 @@
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Box } from "@mui/material"
-import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
-import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
-import { useFormTemplateContext } from "../ProcessBuilderContext"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
+import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
+import { useProcessBuilderContext } from "../ProcessBuilderContext"
+import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 
 
 export function SingleFormeditor() {
 
-    const {curFormTemplate, persistForm} = useFormTemplateContext()
+    const {curFormTemplate, persistCurrentForm, setCurFormTemplate} = useProcessBuilderContext()
 
 
     const {setNodeRef} = useDroppable({
@@ -28,6 +28,7 @@ export function SingleFormeditor() {
     // resort the elements
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
+        if (!curFormTemplate) return;
 
 
 
@@ -38,8 +39,9 @@ export function SingleFormeditor() {
         if (oldIndex < 0 || newIndex < 0) return;
         const newFields = arrayMove(curFormTemplate.form_fields!, oldIndex, newIndex);
         const curFormCopy = { ...curFormTemplate, form_fields: newFields }
-
-        persistForm(curFormCopy)
+        
+        setCurFormTemplate(curFormCopy)
+        persistCurrentForm()
     }
 
 
@@ -57,7 +59,7 @@ export function SingleFormeditor() {
     return (
         <DndContext onDragEnd={onDragEnd} sensors={sensors}>
             <SortableContext 
-                items={curFormTemplate.form_fields?.map((field: IFormField) => field.field_id) || []} 
+                items={curFormTemplate?.form_fields?.map((field: IFormField) => field.field_id) || []} 
                 strategy={verticalListSortingStrategy}
             >
                 <Box ref={setNodeRef} 

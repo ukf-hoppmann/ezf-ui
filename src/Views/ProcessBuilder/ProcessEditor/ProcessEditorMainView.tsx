@@ -14,13 +14,13 @@
 
 import { Divider, Stack, TextField } from "@mui/material";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { useProcessTemplateContext } from "../ProcessBuilderContext";
 import PreviewStepperComponent from "./ProcessEditorStepper";
 import { SingleFormeditor } from "./SingleFormEditor";
+import { useProcessBuilderContext } from "../ProcessBuilderContext";
 
 
 export default function ProcessEditor() {
-    const {processTemplate, setProcessTemplate} = useProcessTemplateContext()
+    const {processTemplate, setProcessTemplate} = useProcessBuilderContext()
 
     return (
         <Stack spacing={2} minHeight={'500px'}>

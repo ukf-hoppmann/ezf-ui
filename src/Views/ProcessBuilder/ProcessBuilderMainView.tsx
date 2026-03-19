@@ -6,12 +6,12 @@ import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { ProcessBuilderProvider, useFieldTemplateContext, useFormTemplateContext, usePreviewContext, useProcessTemplateContext } from "./ProcessBuilderContext";
 import { addNewField, reactivateField } from "./ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
+import { ProcessBuilderProvider, useProcessBuilderContext } from "./ProcessBuilderContext";
 
 
 /**
@@ -55,10 +55,12 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { processTemplate } = useProcessTemplateContext()
-    const { curFormTemplate, setCurFormTemplate } = useFormTemplateContext()
-    const { moveFieldToForm } = useFieldTemplateContext()
-    const {isPreview} = usePreviewContext()
+    const { processTemplate, curFormTemplate, setCurFormTemplate, moveFieldToForm, isPreview } = useProcessBuilderContext()
+
+    // const { processTemplate } = useProcessTemplateContext()
+    // const { curFormTemplate, setCurFormTemplate } = useFormTemplateContext()
+    // const { moveFieldToForm } = useFieldTemplateContext()
+    // const {isPreview} = usePreviewContext()
 
     /*
      * check if view is preview or editor and render accordingly

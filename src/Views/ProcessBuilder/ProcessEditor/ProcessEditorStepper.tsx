@@ -12,14 +12,13 @@ import { Box, StepButton, Stepper, TextField } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
-import { useFormTemplateContext, useProcessTemplateContext } from "../ProcessBuilderContext"
+import { useProcessBuilderContext } from "../ProcessBuilderContext"
+import { replaceFormById } from "../ProcessBuilderUtils"
 
 
 export default function ProcessEditorStepperComponent() {
 
-    const {processTemplate, setProcessTemplate} = useProcessTemplateContext()
-    const {curFormTemplate} = useFormTemplateContext()
-
+    const {processTemplate, setProcessTemplate, curFormTemplate} = useProcessBuilderContext()
 
     // Prepare Drag And Drop via DnD-kit
     // on drag end, check if there is a valid drop target, 
@@ -107,7 +106,7 @@ export function StepElements({
     isFormPersisted,
 }: StepElementProps) {
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
-    const {changeForm, persistForm, curFormTemplate} = useFormTemplateContext()
+    const {curFormTemplate, changeForm, updateFormInTemplate} = useProcessBuilderContext()
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,
@@ -161,7 +160,10 @@ export function StepElements({
                     label="Form name"
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
-                        persistForm(updatedForm)
+                        updateFormInTemplate(updatedForm);
+                        
+                        // setCurFormTemplate(updatedForm)
+                        // persistCurrentForm()
                     }}
                 />
             </StepButton>

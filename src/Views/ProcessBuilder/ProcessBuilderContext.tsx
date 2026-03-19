@@ -6,14 +6,13 @@ import {
 	IProcess,
 } from "../../Redux/Entities/ProcessManagerEntities";
 import { initProcess } from "./ProcessBuilderMainView";
-import logger from "../../General/Logging/logger";
 import {
 	attachChildFormToField,
 	findFormById,
 	removeFormById,
-	replaceFormById,
-	sortAndReassignForms,
+	replaceFormById
 } from "./ProcessBuilderUtils";
+import logger from "../../General/Logging/logger";
 
 //////////////////////////////////////////////////////////////
 //////// Context and provider for the process builder ////////
@@ -37,66 +36,41 @@ type NavigationEntry = {
 
 
 type ProcessBuilderContextValue = {
-  processTemplate: IProcess
-  setProcessTemplate: React.Dispatch<React.SetStateAction<IProcess>>
-
-  curFormTemplate: IForm | null
-  currentFormLocation: FormLocation | null
-  navigationStack: NavigationEntry[]
-
-  openRootForm: (formId: string) => void
-  openChildForm: (parentFormId: string, parentFieldId: string) => void
-  closeCurrentForm: () => void
-  persistCurrentForm: () => void
-
-  updateCurrentForm: (updater: (form: IForm) => IForm) => void
-  setCurFormTemplate: (form: IForm | null) => void
-}
-
-const NewProcessBuilderContext = createContext<ProcessBuilderContextValue | null>(
-	null,
-);
-
-
-
-
-type ProcessBuilderContextType = {
-	// process management
 	processTemplate: IProcess;
-	setProcessTemplate: (template: IProcess) => void;
+	setProcessTemplate: React.Dispatch<React.SetStateAction<IProcess>>;
 
-	// form management
-	curFormTemplate: IForm;
-	setCurFormTemplate: (value: IForm) => void;
-	changeForm: (nextForm: IForm) => void;
-	persistForm: (updatedForm: IForm) => void;
-	removeForm: (formToRemove: IForm) => void;
 
-	// field management
-	moveFieldToForm: (
-		destFormId: string,
-		origFormId: string,
-		curField: IFormField,
-	) => void;
-	removeField: (fieldToRemove: IFormField) => void;
-	persistField: (newField: IFormField) => void;
-
-	// other state management
-	isPreview: boolean;
-	setIsPreview: (isPreview: boolean) => void;
-
-	// navigationStack
+	// form level management
+	curFormTemplate: IForm | null;
+	currentFormLocation: FormLocation | null;
 	navigationStack: NavigationEntry[];
+
 	openRootForm: (formId: string) => void;
 	openChildForm: (parentFormId: string, parentFieldId: string) => void;
 	closeCurrentForm: () => void;
 	persistCurrentForm: () => void;
+
 	updateCurrentForm: (updater: (form: IForm) => IForm) => void;
+	setCurFormTemplate: (form: IForm | null) => void;
+
+	removeForm: (formToRemove: IForm) => void;
+	changeForm: (nextForm: IForm) => void;
+	updateFormInTemplate: (updatedForm: IForm) => void;
+
+	// field level functions
+	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
+	persistField: (newField: IFormField) => void;
+	removeField: (fieldToRemove: IFormField) => void;
+
+	// preview state management
+	isPreview: boolean;
+	setIsPreview: (isPreview: boolean) => void;
 };
 
-const ProcessBuilderContext = createContext<ProcessBuilderContextType | null>(
-	null,
-);
+const ProcessBuilderContext =
+	createContext<ProcessBuilderContextValue | null>(null);
+
+
 
 ////////////////////////////////////////////////////////////////
 //////// Implementation of the provider functionalities ////////
@@ -111,9 +85,6 @@ export function ProcessBuilderProvider({
 	children,
 	initialProcess,
 }: ProcessBuilderProviderProps) {
-	// const [processTemplate, setProcessTemplate] = useState<IProcess>(initProcess());
-	// const [curFormTemplate, setCurFormTemplate] = useState<IForm>(processTemplate.forms[0]);
-	// const [isPreview, setIsPreview] = useState<boolean>(false);
 
 	initialProcess = initialProcess ?? initProcess();
 
@@ -137,8 +108,20 @@ export function ProcessBuilderProvider({
 
 
 	//////////////////////////////////////
-	//////// form level functions ////////
+	//////// form level functions ////////0
 	//////////////////////////////////////
+
+	// this funciton updates any form in the template
+	const updateFormInTemplate = (updatedForm: IForm) => {
+		setProcessTemplate((prev) =>
+			replaceFormById({
+				process: prev,
+				formToReplace: updatedForm,
+			}),
+		);
+		setCurFormTemplate(updatedForm);
+	}
+
 
 	// this function is used to set the current form template,
 	// it does not persist the form in the process template
@@ -313,10 +296,116 @@ export function ProcessBuilderProvider({
 	// };
 
 
+	// this function handles the logic for removing a form from the process template
+	const removeForm = (formToRemove: IForm) => {
+		let processTemplateCopy = structuredClone(processTemplate);
+		processTemplateCopy = removeFormById({
+			process: processTemplateCopy,
+			formId: formToRemove.form_id,
+		});
+		setProcessTemplate(processTemplateCopy);
+	};
+
+	//// This function handles the logic for changing the current form
+	//// first it persists the current form in the process template
+	//// it then changes the current form to the new form
+	const changeForm = (nextForm: IForm) => {
+		persistCurrentForm();
+		setCurFormTemplate(nextForm);
+	};
 
 
 
 
+
+
+	/////////////////////
+	//// field level ////
+	/////////////////////
+
+	// function for persisting a field in the current form
+	const persistField = (newField: IFormField) => {
+		if (!curFormTemplate) return;
+		const curFormCopy = { ...curFormTemplate };
+		curFormCopy.form_fields = curFormCopy.form_fields?.map((field) =>
+			field.field_id === newField.field_id ? newField : field,
+		);
+		setCurFormTemplate(curFormCopy);
+	};
+
+
+	/// function for moving fields between forms
+	const moveFieldToForm = (
+		destFormId: string,
+		origFormId: string,
+		curField: IFormField,
+	) => {
+		setProcessTemplate((prev: IProcess) => {
+			const next = structuredClone(prev);
+
+			// find forms in process template
+			let origForm = findFormById(next, origFormId);
+			let destForm = findFormById(next, destFormId);
+			if (!origForm || !destForm) return prev;
+
+			// remove field from original form
+			origForm.form_fields = origForm.form_fields?.filter(
+				(field) => field.field_id !== curField.field_id,
+			);
+			// add field to destination form
+			destForm.form_fields?.push(curField);
+
+			// 
+			if (curFormTemplate?.form_id === destFormId) {
+				setCurFormTemplate(destForm);
+			} else if (curFormTemplate?.form_id === origFormId) {
+				setCurFormTemplate(origForm);
+			}
+
+			return next;
+		});
+	};
+
+
+	// function for removing a field from the current form
+	// it needs to be discriminated between fields with an active flag (already existing in DB)
+	// and fields with active = null -> those are newly added and can be thrown away savely
+	const removeField = (fieldToRemove: IFormField) => {
+		if (!curFormTemplate) return;
+		let curFormCopy = structuredClone(curFormTemplate);
+		logger({
+			element: "ProcessBuilderMainView.removeField",
+			message:
+				"Removing field: " +
+				fieldToRemove.field_label +
+				" from form: " +
+				curFormTemplate.form_name,
+		});
+
+		if (fieldToRemove.active === null) {
+			curFormCopy.form_fields = curFormCopy.form_fields?.filter(
+				(f) => f.field_id !== fieldToRemove.field_id,
+			);
+		} else {
+			curFormCopy.form_fields?.forEach((field) => {
+				if (field.field_id === fieldToRemove.field_id) {
+					field.active = false;
+				}
+			});
+		}
+		setCurFormTemplate(curFormCopy);
+	};
+
+
+
+
+
+
+	
+
+
+
+	// the concrete component used for providing the context values to the children components
 	const value = useMemo<ProcessBuilderContextValue>(() => {
 		return {
 			processTemplate,
@@ -330,9 +419,23 @@ export function ProcessBuilderProvider({
 			openChildForm,
 			closeCurrentForm,
 			persistCurrentForm,
+			updateFormInTemplate,
 
 			updateCurrentForm,
-			setCurFormTemplate
+			setCurFormTemplate,
+			removeForm,
+			changeForm,
+			
+			// field level functions
+			moveFieldToForm,
+			persistField,
+			removeField,
+
+			// preview state management
+			isPreview,
+			setIsPreview,
+
+
 		}
 		}, [
 			processTemplate,
@@ -342,9 +445,9 @@ export function ProcessBuilderProvider({
 		])
 
 		return (
-			<NewProcessBuilderContext.Provider value={value}>
+			<ProcessBuilderContext.Provider value={value}>
 			{children}
-			</NewProcessBuilderContext.Provider>
+			</ProcessBuilderContext.Provider>
 		)
 }
 
