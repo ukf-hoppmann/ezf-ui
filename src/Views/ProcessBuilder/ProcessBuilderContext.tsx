@@ -45,8 +45,7 @@ type ProcessBuilderContextValue = {
 	currentFormLocation: FormLocation | null;
 	navigationStack: NavigationEntry[];
 
-	openRootForm: (formId: string) => void;
-	openChildForm: (parentFormId: string, parentFieldId: string) => void;
+	openChildForm: ({parentFormId, parentFieldId}: {parentFormId: string, parentFieldId: string}) => void;
 	closeCurrentForm: () => void;
 	persistCurrentForm: () => void;
 
@@ -54,7 +53,7 @@ type ProcessBuilderContextValue = {
 	setCurFormTemplate: (form: IForm | null) => void;
 
 	removeForm: (formToRemove: IForm) => void;
-	changeForm: (nextForm: IForm) => void;
+	changeRootForm: (nextForm: IForm) => void;
 	updateFormInTemplate: (updatedForm: IForm) => void;
 
 	// field level functions
@@ -88,6 +87,12 @@ export function ProcessBuilderProvider({
 
 	initialProcess = initialProcess ?? initProcess();
 
+	// curFormTemplate is the currently edited working copy.
+	// processTemplate is the persisted tree source of truth.
+	// currentFormLocation points to where curFormTemplate belongs in the tree.
+	// navigationStack stores only previous navigation contexts.
+
+
 	//// states for the process builder
 	const [isPreview, setIsPreview] = useState<boolean>(false);
 	const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>(
@@ -95,9 +100,11 @@ export function ProcessBuilderProvider({
 	);
 	const [processTemplate, setProcessTemplate] =
 		useState<IProcess>(initialProcess);
+
 	const [curFormTemplate, _setCurFormTemplate] = useState<IForm | null>(
 		initialProcess.forms?.[0] ?? null,
 	);
+
 	const [currentFormLocation, setCurrentFormLocation] =
 		useState<FormLocation | null>(
 			initialProcess.forms?.[0]
@@ -149,72 +156,144 @@ export function ProcessBuilderProvider({
 		);
 	};
 
-	// navigation functions for the forms
-	const openRootForm = (formId: string) => {
-		const targetForm = findFormById(processTemplate, formId);
-		if (!targetForm) return;
+	// // navigation functions for the forms
+	// const changeRootForm = (formId: string) => {
+	// 	const targetForm = findFormById(processTemplate, formId);
+	// 	if (!targetForm) return;
 
-		setNavigationStack((prev) =>
-			currentFormLocation
-				? [...prev, { location: currentFormLocation }]
-				: prev,
-		);
+	// 	setNavigationStack((prev) =>
+	// 		currentFormLocation
+	// 			? [...prev, { location: currentFormLocation }]
+	// 			: prev,
+	// 	);
 
-		_setCurFormTemplate(targetForm);
-		setCurrentFormLocation({
-			kind: "root",
-			formId,
-		});
-	};
+	// 	_setCurFormTemplate(targetForm);
+	// 	setCurrentFormLocation({
+	// 		kind: "root",
+	// 		formId,
+	// 	});
+	// };
 
 
 
-	// this function opens a child form for a given parent form and field
-	// if the child form does not exist it creates a new one and attaches it to the parent field
-	const openChildForm = (parentFormId: string, parentFieldId: string) => {
-		const parentForm = findFormById(processTemplate, parentFormId);
+	const openChildForm = ({
+		parentFormId,
+		parentFieldId,
+	}: {
+		parentFormId: string;
+		parentFieldId: string;
+	}) => {
+		// 1) aktuellen Prozessbaum auf Basis der offenen Arbeitskopie synchronisieren
+		const persistedProcess =
+			curFormTemplate != null
+				? replaceFormById({
+						process: processTemplate,
+						formToReplace: curFormTemplate,
+					})
+				: processTemplate;
+
+		// 2) Parent-Form frisch aus dem synchronisierten Baum holen
+		const parentForm = findFormById(persistedProcess, parentFormId);
 		if (!parentForm) return;
 
+		// 3) Parent-Feld in dieser Form suchen
 		const parentField = (parentForm.form_fields ?? []).find(
 			(field) => field.field_id === parentFieldId,
 		);
 		if (!parentField) return;
 
-		setNavigationStack((prev) =>
-			currentFormLocation
-				? [...prev, { location: currentFormLocation }]
-				: prev,
-		);
+		// 4) Ziel-Form bestimmen
+		let nextProcess = persistedProcess;
+		let targetChildForm: IForm;
 
 		if (parentField.child_form) {
-			_setCurFormTemplate(parentField.child_form);
-			setCurrentFormLocation({
-				kind: "child",
-				formId: parentField.child_form.form_id,
+			// vorhandene Child-Form wieder öffnen
+			targetChildForm = parentField.child_form;
+		} else {
+			// neue Child-Form erzeugen und sofort im Baum verankern
+			const newChildForm = createNewForm();
+
+			nextProcess = attachChildFormToField({
+				process: persistedProcess,
 				parentFormId,
 				parentFieldId,
+				childForm: newChildForm,
 			});
-			return;
+
+			targetChildForm = newChildForm;
 		}
 
-		const newChildForm = createNewForm();
+		// 5) neuen Stack berechnen
+		const nextStack = currentFormLocation
+			? [...navigationStack, { location: currentFormLocation }]
+			: navigationStack;
 
-		const nextProcess = attachChildFormToField({
-			process: processTemplate,
-			parentFormId,
-			parentFieldId,
-			childForm: newChildForm,
-		});
-
+		// 6) jetzt erst State committen
 		setProcessTemplate(nextProcess);
-		_setCurFormTemplate(newChildForm);
+		setNavigationStack(nextStack);
+		_setCurFormTemplate(targetChildForm);
 		setCurrentFormLocation({
 			kind: "child",
-			formId: newChildForm.form_id,
+			formId: targetChildForm.form_id,
 			parentFormId,
 			parentFieldId,
 		});
 	};
+
+
+
+
+	// this function opens a child form for a given parent form and field
+	// if the child form does not exist it creates a new one and attaches it to the parent field
+	// const openChildForm = ({parentFormId, parentFieldId}: {parentFormId: string, parentFieldId: string}) => {
+	// 	const parentForm = findFormById(processTemplate, parentFormId);
+	// 	if (!parentForm) return;
+
+	// 	const parentField = (parentForm.form_fields ?? []).find(
+	// 		(field) => field.field_id === parentFieldId,
+	// 	);
+	// 	if (!parentField) return;
+
+	// 	setNavigationStack((prev) =>
+	// 		currentFormLocation
+	// 			? [...prev, { location: currentFormLocation }]
+	// 			: prev,
+	// 	);
+
+	// 	if (parentField.child_form) {
+	// 		_setCurFormTemplate(parentField.child_form);
+	// 		setCurrentFormLocation({
+	// 			kind: "child",
+	// 			formId: parentField.child_form.form_id,
+	// 			parentFormId,
+	// 			parentFieldId,
+	// 		});
+	// 		return;
+	// 	}
+
+	// 	const newChildForm = createNewForm();
+
+	// 	const nextProcess = attachChildFormToField({
+	// 		process: processTemplate,
+	// 		parentFormId,
+	// 		parentFieldId,
+	// 		childForm: newChildForm,
+	// 	});
+
+	// 	setProcessTemplate(nextProcess);
+	// 	_setCurFormTemplate(newChildForm);
+	// 	setCurrentFormLocation({
+	// 		kind: "child",
+	// 		formId: newChildForm.form_id,
+	// 		parentFormId,
+	// 		parentFieldId,
+	// 	});
+	// };
+
+
+
+
+
 
 
 
@@ -258,44 +337,6 @@ export function ProcessBuilderProvider({
 	};
 
 
-	// const closeCurrentForm = () => {
-	// 	if (curFormTemplate) {
-	// 		setProcessTemplate((prev) =>
-	// 			replaceFormById({
-	// 				process: prev,
-	// 				formToReplace: curFormTemplate,
-	// 			}),
-	// 		);
-	// 	}
-
-	// 	setNavigationStack((prev) => {
-	// 		if (prev.length === 0) {
-	// 			_setCurFormTemplate(null);
-	// 			setCurrentFormLocation(null);
-	// 			return prev;
-	// 		}
-
-	// 		const nextStack = [...prev];
-	// 		const previousEntry = nextStack.pop()!;
-
-	// 		const previousForm = findFormById(
-	// 			curFormTemplate
-	// 				? replaceFormById({
-	// 						process: processTemplate,
-	// 						formToReplace: curFormTemplate,
-	// 					})
-	// 				: processTemplate,
-	// 			previousEntry.location.formId,
-	// 		);
-
-	// 		_setCurFormTemplate(previousForm);
-	// 		setCurrentFormLocation(previousEntry.location);
-
-	// 		return nextStack;
-	// 	});
-	// };
-
-
 	// this function handles the logic for removing a form from the process template
 	const removeForm = (formToRemove: IForm) => {
 		let processTemplateCopy = structuredClone(processTemplate);
@@ -309,8 +350,9 @@ export function ProcessBuilderProvider({
 	//// This function handles the logic for changing the current form
 	//// first it persists the current form in the process template
 	//// it then changes the current form to the new form
-	const changeForm = (nextForm: IForm) => {
+	const changeRootForm = (nextForm: IForm) => {
 		persistCurrentForm();
+		setNavigationStack([{location: {kind: "root", formId: nextForm.form_id}}])
 		setCurFormTemplate(nextForm);
 	};
 
@@ -361,7 +403,6 @@ export function ProcessBuilderProvider({
 			} else if (curFormTemplate?.form_id === origFormId) {
 				setCurFormTemplate(origForm);
 			}
-
 			return next;
 		});
 	};
@@ -415,7 +456,6 @@ export function ProcessBuilderProvider({
 			currentFormLocation,
 			navigationStack,
 
-			openRootForm,
 			openChildForm,
 			closeCurrentForm,
 			persistCurrentForm,
@@ -424,7 +464,7 @@ export function ProcessBuilderProvider({
 			updateCurrentForm,
 			setCurFormTemplate,
 			removeForm,
-			changeForm,
+			changeRootForm,
 			
 			// field level functions
 			moveFieldToForm,
@@ -461,202 +501,3 @@ export function useProcessBuilderContext() {
 
   return ctx
 }
-
-
-// 	/////////////////////
-// 	//// field level ////
-// 	/////////////////////
-// 	// function for persisting a field in the current form
-// 	const persistField = (newField: IFormField) => {
-// 		const curFormCopy = { ...curFormTemplate };
-// 		curFormCopy.form_fields = curFormCopy.form_fields?.map((field) =>
-// 			field.field_id === newField.field_id ? newField : field,
-// 		);
-// 		setCurFormTemplate(curFormCopy);
-// 	};
-
-// 	// function for removing a field from the current form
-// 	// it needs to be discriminated between fields with an active flag (already existing in DB)
-// 	// and fields with active = null -> those are newly added and can be thrown away savely
-// 	const removeField = (fieldToRemove: IFormField) => {
-// 		let curFormCopy = structuredClone(curFormTemplate);
-// 		logger({
-// 			element: "ProcessBuilderMainView.removeField",
-// 			message:
-// 				"Removing field: " +
-// 				fieldToRemove.field_label +
-// 				" from form: " +
-// 				curFormTemplate.form_name,
-// 		});
-
-// 		if (fieldToRemove.active === null) {
-// 			curFormCopy.form_fields = curFormCopy.form_fields?.filter(
-// 				(f) => f.field_id !== fieldToRemove.field_id,
-// 			);
-// 		} else {
-// 			curFormCopy.form_fields?.forEach((field) => {
-// 				if (field.field_id === fieldToRemove.field_id) {
-// 					field.active = false;
-// 				}
-// 			});
-// 		}
-// 		setCurFormTemplate(curFormCopy);
-// 	};
-
-// 	/// function for moving fields between forms
-// 	const moveFieldToForm = (
-// 		destFormId: string,
-// 		origFormId: string,
-// 		curField: IFormField,
-// 	) => {
-// 		setProcessTemplate((prev: IProcess) => {
-// 			const next = structuredClone(prev);
-// 			let origForm = next.forms.find(
-// 				(form) => form.form_id === origFormId,
-// 			);
-// 			let destForm = next.forms.find(
-// 				(form) => form.form_id === destFormId,
-// 			);
-// 			if (!origForm || !destForm) return prev;
-
-// 			origForm.form_fields = origForm.form_fields?.filter(
-// 				(field) => field.field_id !== curField.field_id,
-// 			);
-// 			destForm.form_fields?.push(curField);
-
-// 			if (curFormTemplate.form_id === destFormId) {
-// 				setCurFormTemplate(destForm);
-// 			} else if (curFormTemplate.form_id === origFormId) {
-// 				setCurFormTemplate(origForm);
-// 			}
-
-// 			return next;
-// 		});
-// 	};
-
-// 	//////////////////////////////////////
-// 	//////// form level functions ////////
-// 	//////////////////////////////////////
-
-// 	const removeForm = (formToRemove: IForm) => {
-// 		let processTemplateCopy = structuredClone(processTemplate);
-// 		processTemplateCopy = removeFormById({
-// 			process: processTemplateCopy,
-// 			formId: formToRemove.form_id,
-// 		});
-// 		setProcessTemplate(processTemplateCopy);
-// 	};
-
-// 	// this function only persists the form in the process template, but does not change the current form
-// 	const persistForm = (updatedForm: IForm) => {
-// 		let processTemplateCopy = structuredClone(processTemplate);
-// 		processTemplateCopy = replaceFormById({
-// 			process: processTemplateCopy,
-// 			formToReplace: updatedForm,
-// 		});
-// 		processTemplateCopy.forms = sortAndReassignForms(
-// 			processTemplateCopy.forms,
-// 		);
-// 		if (curFormTemplate.form_id === updatedForm.form_id) {
-// 			setCurFormTemplate(updatedForm);
-// 		}
-// 		setProcessTemplate(processTemplateCopy);
-// 	};
-
-// 	//// This function handles the logic for changing the current form
-// 	//// first it persists the current form in the process template
-// 	//// it then changes the current form to the new form
-// 	const changeForm = (nextForm: IForm) => {
-// 		persistForm(curFormTemplate);
-// 		setCurFormTemplate(nextForm);
-// 	};
-
-// 	return (
-// 		<ProcessBuilderContext.Provider
-// 			value={{
-// 				// template management
-// 				processTemplate: processTemplate,
-// 				setProcessTemplate: setProcessTemplate,
-
-// 				// form management
-// 				curFormTemplate: curFormTemplate,
-// 				setCurFormTemplate: setCurFormTemplate,
-// 				changeForm: changeForm,
-// 				persistForm: persistForm,
-// 				removeForm: removeForm,
-
-// 				// field management
-// 				persistField: persistField,
-// 				removeField: removeField,
-// 				moveFieldToForm: moveFieldToForm,
-
-// 				// other state management
-// 				isPreview: isPreview,
-// 				setIsPreview: setIsPreview,
-// 			}}
-// 		>
-// 			{children}
-// 		</ProcessBuilderContext.Provider>
-// 	);
-// }
-
-// // Base hook containing everything
-// function useProcessBuilderContext() {
-// 	const context = useContext(ProcessBuilderContext);
-
-// 	if (!context) {
-// 		throw new Error(
-// 			"useProcessBuilderContext must be used within ProcessBuilderProvider",
-// 		);
-// 	}
-// 	return context;
-// }
-
-// //////// specific hooks for different values in the context to avoid unnecessary re-renders of components that only use one value from the context ////////
-
-// export function useProcessTemplateContext() {
-// 	const { processTemplate, setProcessTemplate } = useProcessBuilderContext();
-
-// 	return {
-// 		processTemplate,
-// 		setProcessTemplate,
-// 	};
-// }
-
-// export function useFormTemplateContext() {
-// 	const {
-// 		curFormTemplate,
-// 		setCurFormTemplate,
-// 		persistForm,
-// 		removeForm,
-// 		changeForm,
-// 	} = useProcessBuilderContext();
-
-// 	return {
-// 		curFormTemplate,
-// 		setCurFormTemplate,
-// 		persistForm,
-// 		removeForm,
-// 		changeForm,
-// 	};
-// }
-
-// export function useFieldTemplateContext() {
-// 	const { persistField, removeField, moveFieldToForm } =
-// 		useProcessBuilderContext();
-
-// 	return {
-// 		persistField,
-// 		removeField,
-// 		moveFieldToForm,
-// 	};
-// }
-
-// export function usePreviewContext() {
-// 	const { isPreview, setIsPreview } = useProcessBuilderContext();
-
-// 	return {
-// 		isPreview,
-// 		setIsPreview,
-// 	};
-// }

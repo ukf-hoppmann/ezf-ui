@@ -105,9 +105,6 @@ export interface IFormField {
 
 export function createNewField(type: IFieldTypes): IFormField {
 
-    // console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");
-    
-
     return {
         field_id: uuidv4(),
         field_name: '',

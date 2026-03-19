@@ -13,7 +13,6 @@ import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 import { useProcessBuilderContext } from "../ProcessBuilderContext"
-import { replaceFormById } from "../ProcessBuilderUtils"
 
 
 export default function ProcessEditorStepperComponent() {
@@ -106,7 +105,7 @@ export function StepElements({
     isFormPersisted,
 }: StepElementProps) {
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
-    const {curFormTemplate, changeForm, updateFormInTemplate} = useProcessBuilderContext()
+    const {curFormTemplate, changeRootForm, updateFormInTemplate} = useProcessBuilderContext()
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,
@@ -147,7 +146,7 @@ export function StepElements({
                 onClick={() => {
                     const newForm = processTemplate?.forms.find(f => f.form_id === element.form_id)
                     if (newForm) {
-                        changeForm(newForm)
+                        changeRootForm(newForm)
                         // updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
                     }
                 }}
@@ -161,9 +160,6 @@ export function StepElements({
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
                         updateFormInTemplate(updatedForm);
-                        
-                        // setCurFormTemplate(updatedForm)
-                        // persistCurrentForm()
                     }}
                 />
             </StepButton>

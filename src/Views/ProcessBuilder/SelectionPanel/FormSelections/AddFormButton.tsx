@@ -10,7 +10,7 @@ export function AddForm() {
 
     // const {changeForm} = useFormTemplateContext()
     // const {setProcessTemplate, processTemplate} = useProcessTemplateContext()
-    const {changeForm, setProcessTemplate, processTemplate} = useProcessBuilderContext()
+    const {changeRootForm, setProcessTemplate, processTemplate} = useProcessBuilderContext()
 
     const handleButtonClick = async () => {
 
@@ -28,7 +28,7 @@ export function AddForm() {
 
         curProcessCopy.forms?.push(newFormTemplate);
         setProcessTemplate(curProcessCopy);
-        changeForm(newFormTemplate);
+        changeRootForm(newFormTemplate);
 
     };
 

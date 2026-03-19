@@ -7,14 +7,14 @@ import { useProcessBuilderContext } from "../ProcessBuilderContext"
 
 export default function ProcessPreviewMainView() {
 
-    const {processTemplate, curFormTemplate, changeForm} = useProcessBuilderContext()
+    const {processTemplate, curFormTemplate, changeRootForm} = useProcessBuilderContext()
 
     const handleFormChange = (formId: string) => {
 
         alert("Form change in preview, form id: " + formId + " \nProbably needs update for RecursiveFormFields")
         const newForm = processTemplate.forms.find(f => f.form_id === formId)
         if (!newForm) return
-        changeForm(newForm)
+        changeRootForm(newForm)
     }
 
 

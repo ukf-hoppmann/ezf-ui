@@ -57,11 +57,6 @@ function ProcessBuilderMainViewElement() {
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
     const { processTemplate, curFormTemplate, setCurFormTemplate, moveFieldToForm, isPreview } = useProcessBuilderContext()
 
-    // const { processTemplate } = useProcessTemplateContext()
-    // const { curFormTemplate, setCurFormTemplate } = useFormTemplateContext()
-    // const { moveFieldToForm } = useFieldTemplateContext()
-    // const {isPreview} = usePreviewContext()
-
     /*
      * check if view is preview or editor and render accordingly
      * if preview render ProcessPreviewMainView
@@ -73,7 +68,7 @@ function ProcessBuilderMainViewElement() {
             <ProcessPreviewMainView />
         )
         : clearBaseContent()
-    }, [isPreview, processTemplate, curFormTemplate])
+    }, [isPreview])
 
 
 
@@ -107,7 +102,7 @@ function ProcessBuilderMainViewElement() {
         }
 
 
-        // check what type of drag event it is
+        //// check what type of drag event it is
 
         if (active.id.toString().startsWith("NewField_")){
             await addNewField({
