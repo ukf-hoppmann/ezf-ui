@@ -208,3 +208,35 @@ export function removeFormById({process, formId}: {process: IProcess, formId: st
     };
 }
 
+
+
+
+// functio to attach a child form to a field
+export function attachChildFormToField(args: {
+    process: IProcess
+    parentFormId: string
+    parentFieldId: string
+    childForm: IForm
+}): IProcess {
+    const { process, parentFormId, parentFieldId, childForm } = args
+
+    const parentForm = findFormById(process, parentFormId)
+    if (!parentForm) return process
+
+    const updatedParent: IForm = {
+        ...parentForm,
+        form_fields: (parentForm.form_fields ?? []).map(field =>
+        field.field_id !== parentFieldId
+        ? field
+        : {
+            ...field,
+            child_form: childForm
+        }
+        )
+    }
+
+    return replaceFormById({
+    process,
+    formToReplace: updatedParent
+    })
+}

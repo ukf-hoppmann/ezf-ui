@@ -3,7 +3,7 @@ import { Button, IconButton } from "@mui/material"
 import { createNewForm, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider"
 import { SingleFormeditor } from "../SingleFormEditor"
-import { useFormTemplateContext, useRecursiveFieldContext } from "../../ProcessBuilderContext"
+import { useFormTemplateContext } from "../../ProcessBuilderContext"
 
 
 
@@ -16,13 +16,11 @@ export function FormRecursionEdit (props: FormRecursionEditProps) {
     const {curField} = props
     const {setBaseContent} = useBaseOutlet()
     const {curFormTemplate, setCurFormTemplate} = useFormTemplateContext()
-    const {getLastElement, pushToLastElements, removeLastElement} = useRecursiveFieldContext()
 
     return (
         <>
             <IconButton
                 onClick={() => {
-                    pushToLastElements(curFormTemplate)
                     setCurFormTemplate(createNewForm())
                     setBaseContent(<RecursiveFormFieldOptions />)
 
@@ -49,7 +47,6 @@ function RecursiveFormFieldOptions() {
 
     const {setBaseContent} = useBaseOutlet()
     const {curFormTemplate} = useFormTemplateContext()
-    const {getLastElement} = useRecursiveFieldContext()
 
 
     console.log("DA GUGSTE WAT");
@@ -60,7 +57,6 @@ function RecursiveFormFieldOptions() {
     const onBackButtonClick = () => {
         console.log("Back button clicked");
         console.log("curFormTemplate:", curFormTemplate);
-        console.log("getLastElement:", getLastElement);
         
         
     }
