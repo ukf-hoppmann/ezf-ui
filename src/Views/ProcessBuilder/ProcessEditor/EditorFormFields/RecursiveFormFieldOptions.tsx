@@ -101,14 +101,6 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 					children={"Close Child Form"}
 				/>
 
-				{/* <Button
-					variant="contained"
-					color="primary"
-					onClick={() => {
-						onBackButtonClick();
-					}}
-					children={"Save and Close"}
-				/> */}
 			</Stack>
 		</>
 	);

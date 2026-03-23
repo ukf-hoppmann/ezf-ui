@@ -240,3 +240,88 @@ export function attachChildFormToField(args: {
     formToReplace: updatedParent
     })
 }
+
+
+
+
+/**
+ * Finds a field by its ID within a process, searching all forms and nested child forms.
+ * @param process The process to search in.
+ * @param fieldId The ID of the field to find.
+ * @returns The IFormField if found, otherwise null.
+ */
+export function findFieldById({process, fieldId}: {process: IProcess, fieldId: string}): IFormField | null {
+    const searchField = (form: IForm): IFormField | null => {
+        for (const field of form.form_fields ?? []) {
+            if (field.field_id === fieldId) {
+                return field;
+            }
+            if (field.child_form) {
+                const found = searchField(field.child_form);
+                if (found) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    };
+
+    for (const form of process.forms ?? []) {
+        const found = searchField(form);
+        if (found) {
+            return found;
+        }
+    }
+    return null;
+}
+
+/**
+ * Removes a field by its ID from all forms (including nested child forms) in the process.
+ * @param process The process to update.
+ * @param fieldId The ID of the field to remove.
+ * @returns The updated process.
+ */
+export function removeFieldById({process, fieldId}: {process: IProcess, fieldId: string}): IProcess {
+    const removeField = (form: IForm): IForm => ({
+        ...form,
+        form_fields: (form.form_fields ?? [])
+            .filter(field => field.field_id !== fieldId)
+            .map(field => field.child_form
+                ? { ...field, child_form: removeField(field.child_form) }
+                : field
+            )
+    });
+
+    return {
+        ...process,
+        forms: (process.forms ?? []).map(form => removeField(form))
+    };
+}
+
+
+/**
+ * Inactivates a field by its ID within all forms (including nested child forms) in the process.
+ * Sets the field's `active` property to false if found.
+ * @param process The process to update.
+ * @param fieldId The ID of the field to inactivate.
+ * @returns The updated process.
+ */
+export function inactivateFieldById({process, fieldId}: {process: IProcess, fieldId: string}): IProcess {
+    const inactivateField = (form: IForm): IForm => ({
+        ...form,
+        form_fields: (form.form_fields ?? []).map(field => {
+            if (field.field_id === fieldId) {
+                return { ...field, active: false };
+            }
+            if (field.child_form) {
+                return { ...field, child_form: inactivateField(field.child_form) };
+            }
+            return field;
+        })
+    });
+
+    return {
+        ...process,
+        forms: (process.forms ?? []).map(form => inactivateField(form))
+    };
+}
