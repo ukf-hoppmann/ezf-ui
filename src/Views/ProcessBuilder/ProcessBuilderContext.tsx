@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import logger from "../../General/Logging/logger";
 import {
 	createNewForm,
 	IForm,
@@ -9,11 +10,9 @@ import { initProcess } from "./ProcessBuilderMainView";
 import {
 	attachChildFormToField,
 	findFormById,
-	removeFieldById,
 	removeFormById,
 	replaceFormById
 } from "./ProcessBuilderUtils";
-import logger from "../../General/Logging/logger";
 
 //////////////////////////////////////////////////////////////
 //////// Context and provider for the process builder ////////
