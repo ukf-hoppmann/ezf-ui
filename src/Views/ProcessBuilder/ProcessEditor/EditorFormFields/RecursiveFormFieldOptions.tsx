@@ -37,7 +37,7 @@ export function FormRecursionEdit(props: FormRecursionEditProps) {
 
 function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	const { setBaseContent } = useBaseOutlet();
-	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, setCurFormTemplate, currentFormLocation } =
+	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, currentFormLocation } =
 		useProcessBuilderContext();
 
 
@@ -65,21 +65,12 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 
 
     useEffect(() => {
-		console.log("NavigationStack: ", navigationStack);
         if (navigationStack.length === 0) {
             setBaseContent(null);
         }
 	}, [navigationStack]);
 
 	
-
-
-	const onBackButtonClick = () => {
-		closeCurrentForm();
-
-	};
-
-
 	return (
 		<>
 			<h1>{"Form field: " + displayedField.field_label}</h1>
