@@ -205,7 +205,8 @@ export function ProcessBuilderProvider({
 			targetChildForm = parentField.child_form;
 		} else {
 			// neue Child-Form erzeugen und sofort im Baum verankern
-			const newChildForm = createNewForm();
+			const newChildForm = createNewForm(parentField.field_label + "_child_form", parentField.field_label + "_child_form");
+
 
 			nextProcess = attachChildFormToField({
 				process: persistedProcess,

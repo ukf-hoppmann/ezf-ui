@@ -53,11 +53,11 @@ export interface IForm {
     hasUnsavedChanges?: boolean;
 }
 
-export function createNewForm(): IForm {
+export function createNewForm(formName?: string, formLabel?: string): IForm {
     return {
         form_id: uuidv4(),
-        form_name: null,
-        form_label: null,
+        form_name: formName ?? null,
+        form_label: formLabel ?? null,
         form_position: -1, // Assuming -1 means no specific position yet
         form_fields: [] as IFormField[],
         active: null
