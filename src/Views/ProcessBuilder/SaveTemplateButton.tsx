@@ -24,22 +24,20 @@ export function SaveTemplateButton() {
 
     const handleSave = async () => {
 
-        await persistCurrentForm();
-          
 
         const templateData = setFormAndFieldNames(processTemplate)
         
         console.clear()
         console.log("Saving Template: ", processTemplate);
 
-        processTemplate.forms.filter(
-            form => form.form_fields?.filter(
-                field => {
-                    field.field_type === "form"
-                    console.log("Nested form found: ", field);
-                }
-            )
-        )
+        // processTemplate.forms.filter(
+        //     form => form.form_fields?.filter(
+        //         field => {
+        //             field.field_type === "form"
+        //             console.log("Nested form found: ", field);
+        //         }
+        //     )
+        // )
         
         // console.log(processTemplate.forms.filter(form => form.form_fields?.filter(field => field.field_type === "form")));
         // console.log(curFormTemplate);
@@ -97,16 +95,51 @@ export function SaveTemplateButton() {
 
 
 
-
+/**
+ * This function sets the form_name and field_name for each form and field in the process template.
+ * The form_name is set to the process_name + form_label, and the field_name is set to process_name + form_label + field_label.
+ * This is necessary for the backend to be able to identify the forms and fields correctly when saving the template.
+ * @param processTemplate 
+ * @returns 
+ */
 function setFormAndFieldNames(processTemplate: IProcess): IProcess {
+    const delim = "|$|";
 
-    const delim = "|$|"
-    processTemplate.forms.forEach((form: IForm) => {
-        form.form_name = processTemplate.process_name + delim + form.form_label;
+    const sanitizeLabel = (label: string | null | undefined): string => {
+        return label ?? "";
+    };
+
+    const updateFormNamesRecursively = (form: IForm, parentPath: string[]) => {
+        const currentFormPath = [...parentPath, sanitizeLabel(form.form_label)].filter(Boolean);
+        form.form_name = [processTemplate.process_name, ...currentFormPath].join(delim);
+
         form.form_fields?.forEach((field: IFormField) => {
-            field.field_name = processTemplate.process_name + delim + form.form_label + delim + field.field_label;
+            const currentFieldPath = [...currentFormPath, sanitizeLabel(field.field_label)].filter(Boolean);
+            field.field_name = [processTemplate.process_name, ...currentFieldPath].join(delim);
+
+            if (field.child_form) {
+                updateFormNamesRecursively(field.child_form, currentFieldPath);
+            }
         });
+    };
+
+    processTemplate.forms?.forEach((form: IForm) => {
+        updateFormNamesRecursively(form, []);
     });
 
     return processTemplate;
 }
+
+// function setFormAndFieldNames(processTemplate: IProcess): IProcess {
+
+//     const delim = "|$|"
+
+//     processTemplate.forms.forEach((form: IForm) => {
+//         form.form_name = processTemplate.process_name + delim + form.form_label;
+//         form.form_fields?.forEach((field: IFormField) => {
+//             field.field_name = processTemplate.process_name + delim + form.form_label + delim + field.field_label;
+//         });
+//     });
+
+//     return processTemplate;
+// }
