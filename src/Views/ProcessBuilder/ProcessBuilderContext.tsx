@@ -106,23 +106,23 @@ export function ProcessBuilderProvider({
 
 	//// states for the process builder
 	const [isPreview, setIsPreview] = useState<boolean>(false);
-	const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>(
-		[],
-	);
+	const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
 	const [processTemplate, setProcessTemplate] =
 		useState<IProcess>(initialProcess);
 
-	const [curFormTemplate, _setCurFormTemplate] = useState<IForm | null>(
-		initialProcess.forms?.[0] ?? null,
-	);
+	const [curFormTemplate, _setCurFormTemplate] = useState<IForm | null>(initialProcess.forms?.[0] ?? null);
 
-	const [currentFormLocation, setCurrentFormLocation] =
-		useState<FormLocation | null>(
+	const [currentFormLocation, setCurrentFormLocation] = useState<FormLocation | null>(
 			initialProcess.forms?.[0]
 				? { kind: "root", formId: initialProcess.forms[0].form_id }
 				: null,
 		);
 
+
+	// when updateing the current form template, keep the full process in sync by persisting the changes in the process template
+	useEffect(() => {
+		persistCurrentForm();
+	}, [curFormTemplate]);
 
 
 	//////////////////////////////////////
