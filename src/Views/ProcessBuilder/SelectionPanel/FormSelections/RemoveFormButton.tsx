@@ -16,15 +16,12 @@ export function RemoveForm() {
         if (formToRemove.active === null) {
             console.log("Form is not persisted yet, cannot remove.");
             removeForm(formToRemove);
-            // updateForm({ updatedForm: formToRemove, switchToNewForm: false, removeForm: true });
         } else{
             formToRemove.active = false
             formToRemove.form_position = -1
             formToRemove.form_fields = formToRemove.form_fields?.map(field => ({...field, active: false}))
             
             setCurFormTemplate(formToRemove);
-
-            // updateForm({ updatedForm: formToRemove, switchToNewForm: false, removeForm: false });
         }
     };
 
