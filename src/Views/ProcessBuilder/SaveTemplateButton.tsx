@@ -3,6 +3,7 @@ import { usePostProcessTemplateMutation } from "../../Redux/Api/PatientManager/P
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch } from "../../Redux/ReduxStore";
 import { useProcessBuilderContext } from "./ProcessBuilderContext";
+import { setAlertMessage } from "../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 
 
 
@@ -18,7 +19,7 @@ import { useProcessBuilderContext } from "./ProcessBuilderContext";
  */
 export function SaveTemplateButton() {
 
-    const {processTemplate, persistCurrentForm, curFormTemplate} = useProcessBuilderContext()
+    const {processTemplate} = useProcessBuilderContext()
     const [postProcessTemplate] = usePostProcessTemplateMutation()
     const dispatch = useAppDispatch()
 
@@ -27,59 +28,17 @@ export function SaveTemplateButton() {
 
         const templateData = setFormAndFieldNames(processTemplate)
         
-        console.clear()
         console.log("Saving Template: ", processTemplate);
 
-        // processTemplate.forms.filter(
-        //     form => form.form_fields?.filter(
-        //         field => {
-        //             field.field_type === "form"
-        //             console.log("Nested form found: ", field);
-        //         }
-        //     )
-        // )
-        
-        // console.log(processTemplate.forms.filter(form => form.form_fields?.filter(field => field.field_type === "form")));
-        // console.log(curFormTemplate);
-        
-        
-
-        // const blub = processTemplate.forms?.map(form => form.form_fields?.map(field => field.field_type === 'form' ? field.child_form?.form_id : null))
-
-        // console.log("BLUB", blub);
-        
-        // function getAllFormIdsWithDepth(forms: IForm[] | undefined, depth = 1): { form_id: string; depth: number }[] {
-        //     if (!forms) return [];
-        //     let result: { form_id: string; depth: number }[] = [];
-        //     for (const form of forms) {
-        //         if (form.form_id) {
-        //             result.push({ form_id: form.form_id, depth });
-        //         }
-        //         if (form.form_fields) {
-        //             for (const field of form.form_fields) {
-        //                 if (field.field_type === "form" && field.child_form) {
-        //                     result = result.concat(getAllFormIdsWithDepth([field.child_form], depth + 1));
-        //                 }
-        //             }
-        //         }
-        //     }
-        //     return result;
-        // }
-
-        // const allFormIdsWithDepth = getAllFormIdsWithDepth(processTemplate.forms);
-        // console.log("All form_ids with depth:", allFormIdsWithDepth);
-
-
-        
-        // postProcessTemplate({processTemplate: [templateData]})
-        // .unwrap()
-        // .then((response: any) => {
-        //     if (response) {
-        //     let alertObject = structuredClone(response)
-        //     alertObject.alertType = 'error'
-        //     dispatch(setAlertMessage({ alertObject: alertObject }))
-        //     }
-        // })
+        postProcessTemplate({processTemplate: [templateData]})
+        .unwrap()
+        .then((response: any) => {
+            if (response) {
+            let alertObject = structuredClone(response)
+            alertObject.alertType = 'error'
+            dispatch(setAlertMessage({ alertObject: alertObject }))
+            }
+        })
     }
 
     return (
@@ -129,17 +88,3 @@ function setFormAndFieldNames(processTemplate: IProcess): IProcess {
 
     return processTemplate;
 }
-
-// function setFormAndFieldNames(processTemplate: IProcess): IProcess {
-
-//     const delim = "|$|"
-
-//     processTemplate.forms.forEach((form: IForm) => {
-//         form.form_name = processTemplate.process_name + delim + form.form_label;
-//         form.form_fields?.forEach((field: IFormField) => {
-//             field.field_name = processTemplate.process_name + delim + form.form_label + delim + field.field_label;
-//         });
-//     });
-
-//     return processTemplate;
-// }
