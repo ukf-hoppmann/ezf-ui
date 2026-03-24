@@ -52,28 +52,6 @@ shift $((OPTIND -1))
 # fi
 
 
-deployType=""
-branchName=$(git branch --show-current )
-echo -e "Current branch: \033[32m$branchName\033[0m"
-
-case "$branchName" in
-    development)
-        deployType="test"
-        ;;
-    master)
-        deployType="prod"
-        ;;
-    *)
-        deployType="dev"
-        ;;
-esac
-
-
-
-
-
-
-
 
 
 #### print chosen options
@@ -85,9 +63,7 @@ echo -e "Version Update: \033[32m$versionUpdate\033[0m"
 echo -e "Commit Message: \033[32m$commitMessage\033[0m"
 echo -e "Deploy Only: \033[32m$deployOnly\033[0m"
 echo -e "Build Docker Container: \033[32m$buildContainer\033[0m"
-echo -e "Deploy Type: \033[32m$deployType\033[0m"
 echo "#####################################"
-echo ""
 
 
 
@@ -145,29 +121,26 @@ fi
 run_build_container() {
     echo -e "\n#### Building Docker container"
 
-    # branchName=$(git branch --show-current )
-    # echo -e "Current branch: \033[32m$branchName\033[0m"
+    branchName=$(git branch --show-current )
+    echo -e "Current branch: \033[32m$branchName\033[0m"
 
-    # case "$branchName" in
-    #     development)
-    #         echo "Building container for development branch"
-    #         # Add development-specific build commands here
-    #         bash Docker/Create_docker_image.sh -e test
-    #         ;;
-    #     master)
-    #         echo "Building container for master branch"
-    #         # Add master-specific build commands here
-    #         bash Docker/Create_docker_image.sh -e prod
-    #         ;;
-    #     *)
-    #         echo "Building container for branch: $branchName"
-    #         # Add generic build commands here
-    #         bash Docker/Create_docker_image.sh -e dev
-    #         ;;
-    # esac
-
-    echo "Building container for branch: $branchName with deploy type: $deployType"
-    bash Docker/Create_docker_image.sh -e "$deployType"
+    case "$branchName" in
+        development)
+            echo "Building container for development branch"
+            # Add development-specific build commands here
+            bash Docker/Create_docker_image.sh -e test
+            ;;
+        master)
+            echo "Building container for master branch"
+            # Add master-specific build commands here
+            bash Docker/Create_docker_image.sh -e prod
+            ;;
+        *)
+            echo "Building container for branch: $branchName"
+            # Add generic build commands here
+            bash Docker/Create_docker_image.sh -e dev
+            ;;
+    esac
 
     if [ $? -ne 0 ]; then
         return 1
@@ -221,22 +194,10 @@ run_merge() {
 run_build() {
     echo -e "\n#### Running build script"
     # building 
-
-    case "$deployType" in
-        prod)
-            echo "Running build for master branch"
-            npm run build_prod || return 1
-            ;;
-        *)
-            echo "Running build for branch: $branchName with deploy type: $deployType"
-            npm run build_docker || return 1
-            ;;
-    esac
-
-    # npm run build_${deployType} || return 1
-    # if [ $? -ne 0 ]; then
-    #     return 1
-    # fi
+    npm run build
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
 
     ### copy .env
     echo -e "\n#### Copy .env"
