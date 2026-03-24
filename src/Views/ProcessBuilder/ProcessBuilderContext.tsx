@@ -33,12 +33,9 @@ type NavigationEntry = {
 
 
 
-
-
 type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
 	setProcessTemplate: React.Dispatch<React.SetStateAction<IProcess>>;
-
 
 	// form level management
 	curFormTemplate: IForm | null;
