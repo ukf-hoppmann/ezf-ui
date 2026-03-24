@@ -86,15 +86,6 @@ export function ProcessBuilderProvider({
 }: ProcessBuilderProviderProps) {
 
 
-	useEffect(() => {
-	console.log("ProcessBuilderProvider MOUNT");
-
-	return () => {
-		console.log("ProcessBuilderProvider UNMOUNT");
-	};
-}, []);
-
-
 	initialProcess = initialProcess ?? initProcess();
 
 	// curFormTemplate is the currently edited working copy.
@@ -106,8 +97,7 @@ export function ProcessBuilderProvider({
 	//// states for the process builder
 	const [isPreview, setIsPreview] = useState<boolean>(false);
 	const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
-	const [processTemplate, setProcessTemplate] =
-		useState<IProcess>(initialProcess);
+	const [processTemplate, setProcessTemplate] = useState<IProcess>(initialProcess);
 
 	const [curFormTemplate, _setCurFormTemplate] = useState<IForm | null>(initialProcess.forms?.[0] ?? null);
 
@@ -300,8 +290,6 @@ export function ProcessBuilderProvider({
 
 
 
-
-
 	/////////////////////
 	//// field level ////
 	/////////////////////
@@ -366,8 +354,6 @@ export function ProcessBuilderProvider({
 		});
 
 		if (fieldToRemove.active === null) {
-			console.log("In here sd");
-			
 			curFormCopy.form_fields = curFormCopy.form_fields?.filter(
 				(f) => f.field_id !== fieldToRemove.field_id,
 			);
@@ -384,55 +370,41 @@ export function ProcessBuilderProvider({
 
 
 
-
-
-	
-
-
-
 	// the concrete component used for providing the context values to the children components
-	const value = useMemo<ProcessBuilderContextValue>(() => {
-		return {
-			processTemplate,
-			setProcessTemplate,
+	const value: ProcessBuilderContextValue = {
+		processTemplate,
+		setProcessTemplate,
 
-			curFormTemplate,
-			currentFormLocation,
-			navigationStack,
+		curFormTemplate,
+		currentFormLocation,
+		navigationStack,
 
-			openChildForm,
-			closeCurrentForm,
-			persistCurrentForm,
-			updateFormInTemplate,
+		openChildForm,
+		closeCurrentForm,
+		persistCurrentForm,
+		updateFormInTemplate,
 
-			updateCurrentForm,
-			setCurFormTemplate,
-			removeForm,
-			changeRootForm,
-			
-			// field level functions
-			moveFieldToForm,
-			persistField,
-			removeField,
+		updateCurrentForm,
+		setCurFormTemplate,
+		removeForm,
+		changeRootForm,
+		
+		// field level functions
+		moveFieldToForm,
+		persistField,
+		removeField,
 
-			// preview state management
-			isPreview,
-			setIsPreview,
+		// preview state management
+		isPreview,
+		setIsPreview,
 
 
-		}
-		}, [
-			processTemplate,
-			curFormTemplate,
-			currentFormLocation,
-			navigationStack
-		])
-
-		return (
-			<ProcessBuilderContext.Provider value={value}>
-			{children}
-			</ProcessBuilderContext.Provider>
-		)
+	}
+	return (
+		<ProcessBuilderContext.Provider value={value}>
+		{children}
+		</ProcessBuilderContext.Provider>
+	)
 }
 
 

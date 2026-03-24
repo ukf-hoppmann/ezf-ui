@@ -64,9 +64,7 @@ function ProcessBuilderMainViewElement() {
      */
     useEffect(()=> {
         isPreview 
-        ? setBaseContent(
-            <ProcessPreviewMainView />
-        )
+        ? setBaseContent(<ProcessPreviewMainView />)
         : clearBaseContent()
     }, [isPreview])
 

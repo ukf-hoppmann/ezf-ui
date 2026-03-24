@@ -15,7 +15,11 @@ import { useProcessBuilderContext } from "./ProcessBuilderContext";
             children={
                 isPreview ? "Edit" : "Preview"
             }
-            onClick={() => setIsPreview(!isPreview)}
+            onClick={() => {
+                console.log("Setting preview", !isPreview);
+                
+                setIsPreview(!isPreview)
+            }}
         />
     )
 
