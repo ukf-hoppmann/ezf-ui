@@ -39,13 +39,11 @@ export interface IForm {
     form_name: string | null;
     form_label: string | null;
     form_position: number;
-    form_fields?: IFormField[];
     active: boolean | null;
     
-
     //// additional optional values to be added when recursivve forms are implemented
+    form_fields?: IFormField[];
     form_value_id?: string;
-    // parent_process_value_id?: string;
     parent_form_value_id?: string;
     child_form_values_id?: IForm;
 

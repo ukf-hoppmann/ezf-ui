@@ -35,8 +35,9 @@ type NavigationEntry = {
 
 type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
-	setProcessTemplate: React.Dispatch<React.SetStateAction<IProcess>>;
-
+	// setProcessTemplate: (processTemplate: IProcess) => void;
+	setNewProcessTemplate: (processTemplate: IProcess) => void;
+	modifyProcessTemplate: (processTemplate: IProcess) => void;
 	// form level management
 	curFormTemplate: IForm | null;
 	currentFormLocation: FormLocation | null;
@@ -94,7 +95,7 @@ export function ProcessBuilderProvider({
 	//// states for the process builder
 	const [isPreview, setIsPreview] = useState<boolean>(false);
 	const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
-	const [processTemplate, setProcessTemplate] = useState<IProcess>(initialProcess);
+	const [processTemplate, _setProcessTemplate] = useState<IProcess>(initialProcess);
 
 	const [curFormTemplate, _setCurFormTemplate] = useState<IForm | null>(initialProcess.forms?.[0] ?? null);
 
@@ -111,13 +112,40 @@ export function ProcessBuilderProvider({
 	}, [curFormTemplate]);
 
 
+
+
+	/////////////////////////////////////////
+	//////// process level functions ////////
+	/////////////////////////////////////////
+
+	// if a new process template is set, all form level states get reset to the default values based on the new process template
+	const setNewProcessTemplate = (newProcessTemplate: IProcess) => {
+		_setCurFormTemplate(newProcessTemplate.forms?.[0] ?? null);
+		setNavigationStack([]);
+		setCurrentFormLocation(
+			newProcessTemplate.forms?.[0]
+				? { kind: "root", formId: newProcessTemplate.forms[0].form_id }
+				: null,
+		);
+		_setProcessTemplate(newProcessTemplate);
+	}
+
+	// updating the current proceess template without resetting the form level states, used for example when only a field gets updated and we want to keep the current form in place
+	const modifyProcessTemplate = (process: IProcess) => {
+		_setProcessTemplate(process);
+	}
+
+
+
+
+
 	//////////////////////////////////////
-	//////// form level functions ////////0
+	//////// form level functions ////////
 	//////////////////////////////////////
 
 	// this funciton updates any form in the template
 	const updateFormInTemplate = (updatedForm: IForm) => {
-		setProcessTemplate((prev) =>
+		_setProcessTemplate((prev) =>
 			replaceFormById({
 				process: prev,
 				formToReplace: updatedForm,
@@ -145,7 +173,7 @@ export function ProcessBuilderProvider({
 	const persistCurrentForm = async () => {
 		if (!curFormTemplate) return;
 
-		setProcessTemplate((prev) =>
+		_setProcessTemplate((prev) =>
 			replaceFormById({
 				process: prev,
 				formToReplace: curFormTemplate,
@@ -211,7 +239,7 @@ export function ProcessBuilderProvider({
 			: navigationStack;
 
 		// 6) jetzt erst State committen
-		setProcessTemplate(nextProcess);
+		_setProcessTemplate(nextProcess);
 		setNavigationStack(nextStack);
 		_setCurFormTemplate(targetChildForm);
 		setCurrentFormLocation({
@@ -229,7 +257,7 @@ export function ProcessBuilderProvider({
 	// this function handles the logic for closing the current form and going back to the previous form in the navigation stack
 	const closeCurrentForm = () => {
 		if (curFormTemplate) {
-			setProcessTemplate((prev) =>
+			_setProcessTemplate((prev) =>
 				replaceFormById({
 					process: prev,
 					formToReplace: curFormTemplate,
@@ -272,7 +300,7 @@ export function ProcessBuilderProvider({
 			process: processTemplateCopy,
 			formId: formToRemove.form_id,
 		});
-		setProcessTemplate(processTemplateCopy);
+		_setProcessTemplate(processTemplateCopy);
 	};
 
 	//// This function handles the logic for changing the current form
@@ -280,7 +308,6 @@ export function ProcessBuilderProvider({
 	//// it then changes the current form to the new form
 	const changeRootForm = (nextForm: IForm) => {
 		persistCurrentForm();
-		setNavigationStack([{location: {kind: "root", formId: nextForm.form_id}}])
 		setCurFormTemplate(nextForm);
 	};
 
@@ -308,7 +335,7 @@ export function ProcessBuilderProvider({
 		origFormId: string,
 		curField: IFormField,
 	) => {
-		setProcessTemplate((prev: IProcess) => {
+		_setProcessTemplate((prev: IProcess) => {
 			const next = structuredClone(prev);
 
 			// find forms in process template
@@ -370,7 +397,8 @@ export function ProcessBuilderProvider({
 	// the concrete component used for providing the context values to the children components
 	const value: ProcessBuilderContextValue = {
 		processTemplate,
-		setProcessTemplate,
+		setNewProcessTemplate,
+		modifyProcessTemplate,
 
 		curFormTemplate,
 		currentFormLocation,

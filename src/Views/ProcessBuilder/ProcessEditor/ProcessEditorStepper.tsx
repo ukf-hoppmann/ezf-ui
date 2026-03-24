@@ -17,7 +17,7 @@ import { useProcessBuilderContext } from "../ProcessBuilderContext"
 
 export default function ProcessEditorStepperComponent() {
 
-    const {processTemplate, setProcessTemplate, curFormTemplate} = useProcessBuilderContext()
+    const {processTemplate, modifyProcessTemplate, curFormTemplate} = useProcessBuilderContext()
 
     // Prepare Drag And Drop via DnD-kit
     // on drag end, check if there is a valid drop target, 
@@ -35,7 +35,7 @@ export default function ProcessEditorStepperComponent() {
         let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
         newForms = newForms.map((form, index) => ({...form, form_position: index}))
         
-        setProcessTemplate({...processTemplate, forms: newForms })        
+        modifyProcessTemplate({...processTemplate, forms: newForms })        
     }
 
 

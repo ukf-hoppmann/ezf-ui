@@ -8,9 +8,7 @@ import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 
 export function AddForm() {
 
-    // const {changeForm} = useFormTemplateContext()
-    // const {setProcessTemplate, processTemplate} = useProcessTemplateContext()
-    const {changeRootForm, setProcessTemplate, processTemplate} = useProcessBuilderContext()
+    const {changeRootForm, modifyProcessTemplate, processTemplate, navigationStack} = useProcessBuilderContext()
 
     const handleButtonClick = async () => {
 
@@ -27,13 +25,14 @@ export function AddForm() {
         })
 
         curProcessCopy.forms?.push(newFormTemplate);
-        setProcessTemplate(curProcessCopy);
+        modifyProcessTemplate(curProcessCopy);
         changeRootForm(newFormTemplate);
 
     };
 
     return (
         <Button
+            disabled={navigationStack.length > 0}
             variant="outlined"
             onClick={handleButtonClick}
             fullWidth

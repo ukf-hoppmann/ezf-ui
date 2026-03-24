@@ -25,10 +25,9 @@ export function SaveTemplateButton() {
 
     const handleSave = async () => {
 
-
         const templateData = setFormAndFieldNames(processTemplate)
         
-        console.log("Saving Template: ", processTemplate);
+        console.log("Process Template to save: ", templateData);
 
         postProcessTemplate({processTemplate: [templateData]})
         .unwrap()
@@ -65,7 +64,10 @@ function setFormAndFieldNames(processTemplate: IProcess): IProcess {
     const delim = "|$|";
 
     const sanitizeLabel = (label: string | null | undefined): string => {
-        return label ?? "";
+        if (!label || label.trim() === "") {
+            return "unnamed";
+        }
+        return label
     };
 
     const updateFormNamesRecursively = (form: IForm, parentPath: string[]) => {

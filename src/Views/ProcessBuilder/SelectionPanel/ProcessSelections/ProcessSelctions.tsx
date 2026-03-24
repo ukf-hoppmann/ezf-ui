@@ -6,7 +6,7 @@ import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 
 export default function ProcessSelections() {
 
-    const { setProcessTemplate } = useProcessBuilderContext();
+    const { setNewProcessTemplate } = useProcessBuilderContext();
     
     return (
         <>
@@ -14,7 +14,7 @@ export default function ProcessSelections() {
                 size={12}
                 children={
                     <ProcessTemplateLoader
-                        setProcessTemplate={setProcessTemplate}
+                        setProcessTemplate={setNewProcessTemplate}
                         includeInactives={true}
                         buttonName="Load Process"
                         fullTemplate
@@ -24,7 +24,7 @@ export default function ProcessSelections() {
             <Grid 
                 size={12}
                 children={<NewProcessButton 
-                    setProcessTemplate={setProcessTemplate}
+                    setProcessTemplate={setNewProcessTemplate}
                 />}
             />
 

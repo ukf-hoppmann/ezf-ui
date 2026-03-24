@@ -7,7 +7,7 @@ import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 
 export function RemoveForm() {
     
-    const {curFormTemplate, setCurFormTemplate, processTemplate, removeForm} = useProcessBuilderContext()
+    const {curFormTemplate, setCurFormTemplate, processTemplate, removeForm, navigationStack} = useProcessBuilderContext()
 
     const handleRemoveButtonClick = () => {
         if (!curFormTemplate) return;
@@ -27,6 +27,7 @@ export function RemoveForm() {
 
     return (
         <Button
+            disabled={navigationStack.length > 0}
             variant="outlined"
             onClick={handleRemoveButtonClick}
             fullWidth

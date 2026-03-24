@@ -20,7 +20,7 @@ import { useProcessBuilderContext } from "../ProcessBuilderContext";
 
 
 export default function ProcessEditor() {
-    const {processTemplate, setProcessTemplate} = useProcessBuilderContext()
+    const {processTemplate, modifyProcessTemplate} = useProcessBuilderContext()
 
     return (
         <Stack spacing={2} minHeight={'500px'}>
@@ -29,7 +29,7 @@ export default function ProcessEditor() {
                 label="Process name"
                 onChange={(e) => {
                     const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
-                    setProcessTemplate(procTempCopy)
+                    modifyProcessTemplate(procTempCopy)
                 }}
                 variant="standard"
                 value={processTemplate.process_name}
