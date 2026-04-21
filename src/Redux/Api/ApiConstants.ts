@@ -44,6 +44,8 @@ export const ApiUrls = {
     // get process elements
     getProcessById: "getProcessById",
     getFormByIdParam: "getFormById",
+    getChildFormById: "getRecursiveFormByIdTest",
+    
 
     // get process list by id
     getProcessListById: "getProcessListById",

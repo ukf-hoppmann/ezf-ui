@@ -19,12 +19,12 @@
  */
 
 
-import { Breadcrumbs, Button, Chip, Grid, Stack } from "@mui/material";
+import { Breadcrumbs, Button, Chip, Grid, Popover, Stack } from "@mui/material";
+import React from "react";
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
 import { fetchFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
 import FormComponent from "../FormComponents/FormComponent";
-import React from "react";
 
 
 interface IFieldProps {
@@ -42,15 +42,26 @@ export default function(props: IFieldProps) {
     const {field, recursiveFormApi} = props
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const dispatch = useAppDispatch()
+    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
 
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
     const recursiveFormId = field.field_options?.[0]?.option ?? undefined
     
+    
 
+
+    
     const fetchNextForm = async () => {
+        console.log("CurField", field);
         if (!recursiveFormId || !curProcess?.process_value_id) return
         
+        // fetchChildFormBuilder({
+        //     pid: curProcess.process_value_id,
+        //     fid: field.
+        // })
+
+
         fetchFormBuilder({
             template: false,
             pid: curProcess.process_value_id,
@@ -73,16 +84,55 @@ export default function(props: IFieldProps) {
             <Button
                 variant="outlined"
                 data-seleniumtestid={seleniumId}
-                onClick={() => {
-                    fetchNextForm()
+                onClick={(event) => {
+                    setAnchorEl(event.currentTarget)
                 }}
-            >
-                {field.field_label} 
-            </Button>
+                children={field.field_label}
+            />
+
+            <FormRecursionListPopover
+                anchorEl={anchorEl}
+                setAnchorEl={setAnchorEl}
+            />
+
+            
+
 
         </>
     )
 
+}
+
+
+interface IFormRecursionFieldProps {
+    anchorEl: HTMLElement | null
+    setAnchorEl: (el: HTMLElement | null) => void
+    formList: IForm[]
+}
+
+function FormRecursionListPopover(props: IFormRecursionFieldProps) {
+    const { anchorEl, setAnchorEl, formList } = props
+
+    return (
+        <Popover
+            open={Boolean(anchorEl)}
+            anchorEl={anchorEl}
+            onClose={() => setAnchorEl(null)}
+        >
+            <Stack spacing={2}>
+
+                {formList.map((form) => (
+                    <Button
+                        key={form.form_id}
+                        children={form.form_name}
+                    />
+                ))}
+
+            </Stack>
+
+        </Popover>
+
+    )
 }
 
 

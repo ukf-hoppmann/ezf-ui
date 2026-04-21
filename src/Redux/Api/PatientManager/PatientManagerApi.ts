@@ -103,6 +103,14 @@ export const patientManagerApi = BaseMolgenApi
         }),
 
 
+        getChildFormById: builder.query<IForm, string>({
+            query: (urlParams) => ({
+                url: ApiUrls.getChildFormById + "?param=" + encodeURIComponent(urlParams)
+            }),
+            providesTags: ['Form', 'CleanCache', 'PatienManagerCache'],
+        }),
+
+
         //// get patientList by process
         getPatientListByProcess: builder.query<IPatientByProcess[], string>({
             query: (query) => ({

@@ -45,8 +45,61 @@ export async function fetchProcessBuilder(
 
 
 
+
 /**
- * The FetchFormBuilder is a utility functtion to support an easier fetching of the form.
+ * The FetchFormBuilder is a utility function to support an easier fetching of the form.
+ * As parameters it takes an object with the following properties:
+ * - template: boolean - whether to fetch a template form or a patient form
+ * - pid: string - the id of the process the form belongs to
+ * - fid: string - the id of the form to fetch
+ * - includeInactives: boolean - whether to include inactive fields in the fetched form
+ * 
+ * The function builds the url parameters for fetching the form based on the given parameters.
+ * On success it returns the fetched form, on failure it returns undefined.
+ */
+
+export interface IFetchChildFormBuilder {
+    template: boolean
+    pid: string
+    fid: string
+    pfvid: string
+    cfvid: string
+    includeInactives: boolean
+}
+
+export async function fetchChildFormBuilder(
+    props: IFetchChildFormBuilder,
+    dispatch: AppDispatch
+) : Promise<IForm | undefined> {
+
+    let fetchParams = []
+    props.template ? fetchParams.push("template=true") : fetchParams.push("template=false")
+    props.includeInactives ? fetchParams.push("includeInactives=true") : fetchParams.push("includeInactives=false")
+
+    // pid: processId or processValueId, depending on whether a template or patient form should be fetched
+    if (props.pid) {fetchParams.push("pid=" + props.pid)}
+
+    // fid: formId of the form to fetch
+    if (props.fid) {fetchParams.push("fid=" + props.fid)}
+    
+    // pfvid: parentFormValueId, needed to fetch the correct child form value based on the parent form value
+    if (props.pfvid) {fetchParams.push("pfvid=" + props.pfvid)}
+
+    // cfvid: childFormValueId, needed to fetch the correct child form value based on the parent form value
+    if (props.cfvid) {fetchParams.push("cfvid=" + props.cfvid)}
+
+    try {
+        const response = await dispatch(patientManagerApi.endpoints.getChildFormById.initiate(fetchParams.join("&"))).unwrap()
+        return response
+    } catch {
+        return undefined
+    }
+}
+
+
+
+/**
+ * The FetchFormBuilder is a utility function to support an easier fetching of the form.
  * As parameters it takes an object with the following properties:
  * - template: boolean - whether to fetch a template form or a patient form
  * - pid: string - the id of the process the form belongs to
