@@ -89,7 +89,7 @@ export interface IFormField {
     field_mandatory?: boolean;
     field_options?: IFiledOption[] | null
     enum_options?: IEnumOption[];
-    child_forms?: IForm | null;
+    child_forms?: IForm[] | null;
 
 
     // UI specific enrichment elements

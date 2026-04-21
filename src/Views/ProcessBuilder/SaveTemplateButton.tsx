@@ -79,7 +79,7 @@ function setFormAndFieldNames(processTemplate: IProcess): IProcess {
             field.field_name = [processTemplate.process_name, ...currentFieldPath].join(delim);
 
             if (field.child_forms) {
-                updateFormNamesRecursively(field.child_forms, currentFieldPath);
+                updateFormNamesRecursively(field.child_forms[0], currentFieldPath);
             }
         });
     };
