@@ -119,8 +119,8 @@ export function findFormById(process: IProcess, formId: string): IForm | null {
         }
 
         for (const field of form.form_fields ?? []) {
-            if (field.child_form) {
-                const found = searchForm(field.child_form);
+            if (field.child_forms) {
+                const found = searchForm(field.child_forms);
                 if (found) {
                     return found;
                 }
@@ -152,13 +152,13 @@ export function replaceFormById({process, formToReplace}: {process: IProcess, fo
         return {
             ...form,
             form_fields: form.form_fields?.map(field => {
-                if (!field.child_form) {
+                if (!field.child_forms) {
                     return field;
                 }
 
                 return {
                     ...field,
-                    child_form: replaceInForm(field.child_form)
+                    child_forms: replaceInForm(field.child_forms)
                 };
             })
         };
@@ -185,16 +185,16 @@ export function removeFormById({process, formId}: {process: IProcess, formId: st
             ...form,
             form_fields: form.form_fields
                 ?.map(field => {
-                    if (!field.child_form) {
+                    if (!field.child_forms) {
                         return field;
                     }
 
-                    const updatedChild = removeInForm(field.child_form);
+                    const updatedChild = removeInForm(field.child_forms);
 
                     return {
                         ...field,
                         // wenn child gelöscht wurde → null setzen
-                        child_form: updatedChild
+                        child_forms: updatedChild
                     };
                 })
         };
@@ -230,7 +230,7 @@ export function attachChildFormToField(args: {
         ? field
         : {
             ...field,
-            child_form: childForm
+            child_forms: childForm
         }
         )
     }
@@ -256,8 +256,8 @@ export function findFieldById({process, fieldId}: {process: IProcess, fieldId: s
             if (field.field_id === fieldId) {
                 return field;
             }
-            if (field.child_form) {
-                const found = searchField(field.child_form);
+            if (field.child_forms) {
+                const found = searchField(field.child_forms);
                 if (found) {
                     return found;
                 }
@@ -286,8 +286,8 @@ export function removeFieldById({process, fieldId}: {process: IProcess, fieldId:
         ...form,
         form_fields: (form.form_fields ?? [])
             .filter(field => field.field_id !== fieldId)
-            .map(field => field.child_form
-                ? { ...field, child_form: removeField(field.child_form) }
+            .map(field => field.child_forms
+                ? { ...field, child_forms: removeField(field.child_forms) }
                 : field
             )
     });
@@ -313,8 +313,8 @@ export function inactivateFieldById({process, fieldId}: {process: IProcess, fiel
             if (field.field_id === fieldId) {
                 return { ...field, active: false };
             }
-            if (field.child_form) {
-                return { ...field, child_form: inactivateField(field.child_form) };
+            if (field.child_forms) {
+                return { ...field, child_forms: inactivateField(field.child_forms) };
             }
             return field;
         })

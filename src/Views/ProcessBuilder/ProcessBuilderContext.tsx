@@ -215,9 +215,9 @@ export function ProcessBuilderProvider({
 		let nextProcess = persistedProcess;
 		let targetChildForm: IForm;
 
-		if (parentField.child_form) {
+		if (parentField.child_forms) {
 			// vorhandene Child-Form wieder öffnen
-			targetChildForm = parentField.child_form;
+			targetChildForm = parentField.child_forms;
 		} else {
 			// neue Child-Form erzeugen und sofort im Baum verankern
 			const newChildForm = createNewForm(parentField.field_label + "_child_form", parentField.field_label + "_child_form");
