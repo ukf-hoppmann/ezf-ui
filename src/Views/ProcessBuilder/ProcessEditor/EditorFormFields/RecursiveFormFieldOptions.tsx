@@ -80,7 +80,7 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 			<Stack
 				direction="row"
 				spacing={2}
-				justifyContent="left"
+				sx={{justifyContent: 'left'}}
 				style={{ marginTop: "10px" }}
 			>
 				<Button

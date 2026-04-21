@@ -63,7 +63,7 @@ export default function ConfirmationModal() {
             <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
                 <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation required"}</AlertTitle>
                 
-                <Box marginY={1} />
+                <Box sx={{marginY: 1}} />
                 
                 <PrepareModalBody 
                     bodyElement={bodyElement}
@@ -82,7 +82,7 @@ export default function ConfirmationModal() {
                     <DialogTitle>{confirmationObject.modalHeader ?? "Confirmation required"}</DialogTitle>
 
                     <DialogContent>
-                        <Box marginY={1} />
+                        <Box sx={{marginY: 1}} />
                         <PrepareModalBody 
                             bodyElement={bodyElement}
                             confirmationObject={confirmationObject}
@@ -113,7 +113,7 @@ function PrepareModalBody(props: IPrepareModalBody) {
             {/* Show if a user message is given else show default message */}
             {confirmationObject.userMessage}
             
-            <Box marginY={1} />
+            <Box sx={{marginY: 1}} />
             
             {/* // if an confirmation body is given show it  */}
             {bodyElement ? bodyElement.jsxElement : null}

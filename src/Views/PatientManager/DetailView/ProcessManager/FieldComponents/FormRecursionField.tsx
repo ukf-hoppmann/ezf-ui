@@ -90,10 +90,10 @@ export default function(props: IFieldProps) {
                 children={field.field_label}
             />
 
-            {/* <FormRecursionListPopover
+            <FormRecursionListPopover
                 anchorEl={anchorEl}
                 setAnchorEl={setAnchorEl}
-            /> */}
+            />
 
             
 
@@ -224,6 +224,7 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
                     />
                 }
                 />
+                 
 
                 <Grid
                     marginRight={2}

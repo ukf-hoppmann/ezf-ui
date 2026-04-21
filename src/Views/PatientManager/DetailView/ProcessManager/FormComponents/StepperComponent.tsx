@@ -25,7 +25,7 @@
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 
-import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
+import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
@@ -91,7 +91,7 @@ function StepElements(props: StepElementProps) {
             if (isFormPersisted) {
                 setStepIcon(<CheckCircle color='success'/>)
             } else {
-                setStepIcon(<ErrorOutline color='primary'/>)
+                setStepIcon(<ErrorOutlineOutlined color='primary'/>)
             }
         } else {
             setStepIcon(<Circle color='action'/>)

@@ -62,8 +62,9 @@ export function SingleFormeditor() {
                 items={curFormTemplate?.form_fields?.map((field: IFormField) => field.field_id) || []} 
                 strategy={verticalListSortingStrategy}
             >
-                <Box ref={setNodeRef} 
-                    minHeight={'400px'} 
+                <Box
+                    sx={{minHeight: '400px'}} 
+                    ref={setNodeRef} 
                 >
                     <PreviewFormFields
                         updateFieldValue={updateFieldValue} 

@@ -153,7 +153,14 @@ function EnumOptionListEntry(props: {
         <ListItem>
             <Paper variant="elevation" sx={{ width: '100%', padding: 1 }}>
                 {option.active ? (
-                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                    <Stack
+                        sx={{
+                            alignItems: 'center',
+                            justifyContent: 'space-between'
+                        }}
+                        direction="row"
+                        spacing={1}
+                    >
                         <IconButton children={<Visibility />} onClick={toggleActive} />
                         <TextField
                             label="Active option"
@@ -167,7 +174,14 @@ function EnumOptionListEntry(props: {
                         />
                     </Stack>
                 ) : (
-                    <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
+                    <Stack
+                        direction="row"
+                        spacing={1}
+                        sx={{
+                            alignItems: 'center',
+                            justifyContent: 'space-between'
+                        }}
+                    >
                         <IconButton children={<VisibilityOff />} onClick={toggleActive} />
                         <TextField
                             disabled

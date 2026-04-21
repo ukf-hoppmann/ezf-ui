@@ -23,7 +23,7 @@ export default function ProcessEditor() {
     const {processTemplate, modifyProcessTemplate} = useProcessBuilderContext()
 
     return (
-        <Stack spacing={2} minHeight={'500px'}>
+        <Stack spacing={2} sx={{ minHeight: '500px' }}>
 
             <TextField
                 label="Process name"

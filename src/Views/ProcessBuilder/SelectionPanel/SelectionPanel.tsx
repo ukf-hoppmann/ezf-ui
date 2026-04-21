@@ -14,8 +14,10 @@ export default function SelectionPanel() {
         <Grid
             container
             spacing={1}
-            justifyContent={'center'}
-            alignItems={'center'}
+            sx={{
+                justifyContent: 'center',
+                alignItems: 'center'
+            }}
         >
 
             

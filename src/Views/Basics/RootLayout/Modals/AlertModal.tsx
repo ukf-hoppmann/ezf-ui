@@ -25,7 +25,7 @@ export default function AlertModal() {
                     <AlertTitle>{alertObject?.alertType?.toUpperCase()}</AlertTitle>
                     {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}
 
-                    <Box marginY={2} />
+                    <Box sx={{marginY: 2}} />
 
                     {alertObject?.detailedMessage ? 
                         <Accordion>

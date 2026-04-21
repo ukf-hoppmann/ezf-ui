@@ -301,7 +301,10 @@ export function ProcessTemplateChooserPopover(props: ProcessTemplateChooserProps
             horizontal: 'left',
         }}
     >
-      <Stack spacing={2} width={width}>
+      <Stack 
+        spacing={2} 
+        sx= {{width: width}}
+    >
       {(props.templateList ?? []).map((curProcess: IProcess) => {
         return(
           <Button

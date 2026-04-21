@@ -78,8 +78,10 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
     return (
         <Stack
+            sx={{
+                justifyContent: 'center'
+            }}
             spacing={1}
-            justifyContent='center'
             aria-label="Patient Overview Main View Stack"
         >
             {rightSideView

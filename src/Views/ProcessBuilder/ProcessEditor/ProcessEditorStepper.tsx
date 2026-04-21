@@ -7,7 +7,7 @@
 import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
 import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
+import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper, TextField } from "@mui/material"
 import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
@@ -127,7 +127,7 @@ export function StepElements({
             if (isFormPersisted) {
                 setStepIcon(<CheckCircle color='success'/>)
             } else {
-                setStepIcon(<ErrorOutline color='primary'/>)
+                setStepIcon(<ErrorOutlineOutlined color='primary'/>)
             }
         } else {
             setStepIcon(<Circle color='action'/>)
@@ -138,7 +138,7 @@ export function StepElements({
     
     
     return (
-        <Box alignItems='center' display={"flex"} width={'100%'}
+        <Box sx={{alignItems: 'center', display: 'flex', width: '100%'}}
             ref={setCombinedRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes} {...listeners}
         >
             <StepButton

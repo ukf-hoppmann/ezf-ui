@@ -139,9 +139,8 @@ export default function BaseTable({
     <Box
       ref={gridContainerRef}
       aria-label='Base_table'
-      // sx={{ display:'flex', flexDirection: 'column' }}
       data-ag-theme-mode={mode}
-      height={'80vh'}
+      sx={{height: '80vh'}}
     >
       <AgGridReact
         gridOptions={{

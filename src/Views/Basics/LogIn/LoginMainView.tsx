@@ -9,14 +9,14 @@ import { useAppDispatch } from "../../../Redux/ReduxStore";
 
 export default function loginView() {
     return (
-        <Box 
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            height="50vh"
-            // margin='auto'
+        <Box
+            sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '50vh'
+            }}
         >
-            {/* <h1>Login with LDAP</h1> */}
             <LdapLoginButton small/>
         </Box>
     )

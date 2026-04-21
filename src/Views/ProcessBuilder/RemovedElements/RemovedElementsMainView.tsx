@@ -11,7 +11,13 @@ export default function RemovedElementsView() {
     const {processTemplate} = useProcessBuilderContext()
 
     return (
-        <Stack alignContent={'center'} justifyContent={'center'} spacing={1}>
+        <Stack
+            spacing={1}
+            sx={{
+                alignContent: 'center',
+                justifyContent: 'center'
+            }}
+        >
             <FormControlLabel 
                 control={<Delete />}
                 label="Removed elements"

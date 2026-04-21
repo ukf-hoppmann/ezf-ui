@@ -106,7 +106,7 @@ const PreviewField = (props: PreviewFieldProps) => {
 
     return (
          <div ref={setNodeRef} style={{transform: CSS.Translate.toString(transform), transition: sortableTransition}} {...attributes}>
-            <Grid container spacing={0.1} alignItems={'center'}>
+            <Grid container spacing={0.1} sx={{alignItems: 'center'}}>
                 
                 {/* Reorder */}
                 <Grid >
