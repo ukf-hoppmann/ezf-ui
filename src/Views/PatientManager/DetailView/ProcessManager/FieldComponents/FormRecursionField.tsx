@@ -23,7 +23,7 @@ import { Breadcrumbs, Button, Chip, Grid, Popover, Stack } from "@mui/material";
 import React from "react";
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
-import { fetchFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
+import { fetchChildFormBuilder, fetchFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
 import FormComponent from "../FormComponents/FormComponent";
 
 
@@ -46,37 +46,50 @@ export default function(props: IFieldProps) {
 
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
-    const recursiveFormId = field.field_options?.[0]?.option ?? undefined
+    // const recursiveFormId = field.field_options?.[0]?.option ?? undefined
     
     
+    // console.log("CURField: ", field);
 
-
     
-    const fetchNextForm = async () => {
-        console.log("CurField", field);
-        if (!recursiveFormId || !curProcess?.process_value_id) return
+    const fetchNextForm = async (nextChild: IForm) => {
         
-        // fetchChildFormBuilder({
-        //     pid: curProcess.process_value_id,
-        //     fid: field.
-        // })
+        // console.log("In Here");
+        // console.log(nextChild);
+        // console.log(nextChild.form_id);
+        // console.log(nextChild.parent_form_value_id);
+        // console.log(nextChild.child_form_value_id);
+        // console.log(curProcess);
+        
 
+        // check if all necessary ids are available to fetch the next form, if not return
+        if (
+            !nextChild.form_id
+            || !nextChild.parent_form_value_id
+            || !nextChild.child_form_value_id
+            || !curProcess?.process_value_id
 
-        fetchFormBuilder({
-            template: false,
+        ) return
+        
+        
+        await fetchChildFormBuilder({
             pid: curProcess.process_value_id,
-            fid: recursiveFormId,
+            fid: nextChild.form_id,
+            pfvid: nextChild.parent_form_value_id,
+            cfvid: nextChild.child_form_value_id,
+            template: false, 
             includeInactives: false
-        }, dispatch).then(result => {
-            if (result && recursiveFormApi) {
-                recursiveFormApi.addForm(result)
+        }, dispatch)
+        .then(result => {
+            if (result) {
+                console.log("The winner is: ", result);
             }
         })
-
-        console.log(recursiveFormApi.getCurrentForm());
-        
-
+        console.log("Fetch abgeschossen");
     }
+
+    
+    
 
     // prepare button to open modal with recursive form on click
     return (
@@ -93,11 +106,9 @@ export default function(props: IFieldProps) {
             <FormRecursionListPopover
                 anchorEl={anchorEl}
                 setAnchorEl={setAnchorEl}
+                formList={field.child_forms ?? []}
+                fetchNextForm={fetchNextForm}
             />
-
-            
-
-
         </>
     )
 
@@ -108,23 +119,33 @@ interface IFormRecursionFieldProps {
     anchorEl: HTMLElement | null
     setAnchorEl: (el: HTMLElement | null) => void
     formList: IForm[]
+    fetchNextForm: (nextChild: IForm) => void
 }
 
 function FormRecursionListPopover(props: IFormRecursionFieldProps) {
-    const { anchorEl, setAnchorEl, formList } = props
+    const { anchorEl, setAnchorEl, formList, fetchNextForm } = props
 
     return (
         <Popover
             open={Boolean(anchorEl)}
             anchorEl={anchorEl}
             onClose={() => setAnchorEl(null)}
+            anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'left'
+            }}
         >
             <Stack spacing={2}>
 
                 {formList.map((form) => (
                     <Button
                         key={form.form_id}
-                        children={form.form_name}
+                        children={ form.form_label }
+                        // onClick={() => {fetchNextForm(form) && setAnchorEl(null)}}
+                        onClick={() => {
+                            fetchNextForm(form)
+                            setAnchorEl(null)}
+                        }
                     />
                 ))}
 
@@ -214,7 +235,12 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
                 recursiveFormApi={recursiveFormApi}
             />
 
-            <Grid container spacing={2} justifyContent="flex-end" aria-label="Recursive Form Actions">
+            <Grid 
+                container 
+                spacing={2}
+                sx={{justifyContent: 'flex-end'}}
+                aria-label="Recursive Form Actions"
+            >
                 
                 <Grid
                 children={
@@ -227,7 +253,7 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
                  
 
                 <Grid
-                    marginRight={2}
+                    sx={{ marginRight: 2 }}
                     children={
                         <Button 
                             // variant="outlined"

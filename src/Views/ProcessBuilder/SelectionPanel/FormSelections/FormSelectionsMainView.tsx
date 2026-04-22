@@ -14,7 +14,7 @@ export default function FormSelections () {
     useEffect(() => {
         // only show form selection if we are on root level, otherwise show the field options for the current field
         // this is because the form selection is only relevant for the root level, when we are on a child form, we want to show the options for the current field instead of the form selection
-        console.log(navigationStack);
+        // console.log(navigationStack);
         
     }, [navigationStack])
     return (

@@ -71,7 +71,8 @@ export async function fetchChildFormBuilder(
     props: IFetchChildFormBuilder,
     dispatch: AppDispatch
 ) : Promise<IForm | undefined> {
-
+    console.log("HIAOHNKLNSDFÖKLDSFKJSDÖJKGFJÖKLSDFJKJKL");
+    
     let fetchParams = []
     props.template ? fetchParams.push("template=true") : fetchParams.push("template=false")
     props.includeInactives ? fetchParams.push("includeInactives=true") : fetchParams.push("includeInactives=false")
@@ -88,10 +89,13 @@ export async function fetchChildFormBuilder(
     // cfvid: childFormValueId, needed to fetch the correct child form value based on the parent form value
     if (props.cfvid) {fetchParams.push("cfvid=" + props.cfvid)}
 
+
     try {
         const response = await dispatch(patientManagerApi.endpoints.getChildFormById.initiate(fetchParams.join("&"))).unwrap()
         return response
     } catch {
+        console.log("HI THERE");
+        
         return undefined
     }
 }
@@ -250,6 +254,28 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     }
 
 
+
+
+
+
+
+    // check for nested child forms and fetch them as well
+    const checkForChildForm = (curForm: IForm) => {
+        curForm.form_fields?.forEach(field => {
+            if (field.field_type === 'form') {
+                console.log(field.field_label);
+                
+                // fetchChildFormBuilder()
+            }
+        })
+    }
+
+
+
+
+
+
+    // fetch the root forms for the fetched process template. If no forms are given, return the process template without forms
     let formList = [] as IForm[];
     if (fullProcess.forms && fullProcess.forms.length > 0) {
 
@@ -266,6 +292,9 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
 
     }
     fullProcess.forms = formList
+
+    console.log("Proc: ",fullProcess);
+    
 
     return fullProcess;
 }

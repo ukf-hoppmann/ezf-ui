@@ -45,7 +45,7 @@ export interface IForm {
     form_fields?: IFormField[];
     form_value_id?: string;
     parent_form_value_id?: string;
-    child_form_values_id?: IForm;
+    child_form_value_id?: string;
 
     // custom field to check if form has unsaved changes. Not to be sent to backend
     hasUnsavedChanges?: boolean;
@@ -61,6 +61,8 @@ export function createNewForm(formName?: string, formLabel?: string): IForm {
         active: null
     };
 }
+
+
 
 
 
