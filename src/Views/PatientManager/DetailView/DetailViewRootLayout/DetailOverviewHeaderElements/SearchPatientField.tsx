@@ -76,7 +76,6 @@ export default function SearchPatientField() {
     return (
         <Autocomplete
             fullWidth
-            freeSolo
             filterOptions={x => x}
             options={selectionList}
             isOptionEqualToValue={(option, value) => option.piz === value.piz}
