@@ -201,6 +201,7 @@ function FormStepper(props: FomrStepperProps) {
 
     return (
             <Stack spacing={2}>
+                
                 <StepperComponent
                     curForm={curForm}
                     curProcess={curProcess}
@@ -210,9 +211,19 @@ function FormStepper(props: FomrStepperProps) {
                     disableNavigation={disableNavigation}
                 />
 
+
                 <BaseOutlet
                     fallback={
                         <>
+                            {/* <StepperComponent
+                                curForm={curForm}
+                                curProcess={curProcess}
+                                handleFormChange={handleFormChange}
+                                isFormPersisted={isFormPersisted}
+                                requireActive={true}
+                                disableNavigation={disableNavigation}
+                            /> */}
+
                             <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
     
                             <StepperButtons
