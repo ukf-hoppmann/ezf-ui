@@ -293,7 +293,7 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     }
     fullProcess.forms = formList
 
-    console.log("Proc: ",fullProcess);
+    console.log("Proc: ",fullProcess.forms[1].form_fields[2]);
     
 
     return fullProcess;
