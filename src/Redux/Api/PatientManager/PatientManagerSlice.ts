@@ -10,6 +10,10 @@ interface PatientManagerState {
     isNewProcess: boolean;
     curForm: IForm | null;
     isFormPersisted: boolean
+
+    // add states for recursive form handling
+    childFormList: IForm[];
+    isChildFormPersisted: boolean;
 }
 
 const initialState: PatientManagerState = {
@@ -19,6 +23,8 @@ const initialState: PatientManagerState = {
     isNewProcess: false,
     curForm: null ,
     isFormPersisted: true,
+    childFormList: [],
+    isChildFormPersisted: true,
 };
 
 
@@ -105,6 +111,14 @@ const patientManagerSlice = createSlice({
                 state.curForm.form_fields = newList
                 state.isFormPersisted = false
             }
+        },
+
+        setRecursiveFormList(state, action: PayloadAction<IForm[]>){
+            state.childFormList = action.payload
+        },
+        
+        setIsChildFormPersisted(state, action: PayloadAction<boolean>){
+            state.isChildFormPersisted = action.payload
         }
 
     },
@@ -116,6 +130,8 @@ export const {
     setCurForm,
     setFormField,
     setIsFormPersisted,
+    setRecursiveFormList,
+    setIsChildFormPersisted
 } = patientManagerSlice.actions;
 
 

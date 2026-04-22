@@ -121,7 +121,7 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 props.recursiveFormApi ?
                     <FormRecursionField 
                         field={field}
-                        recursiveFormApi={props.recursiveFormApi}
+                        // recursiveFormApi={props.recursiveFormApi}
                         // updateFieldValue={fieldValueUpdater}
                         // persistField={persistField}
                     />

@@ -71,7 +71,6 @@ export async function fetchChildFormBuilder(
     props: IFetchChildFormBuilder,
     dispatch: AppDispatch
 ) : Promise<IForm | undefined> {
-    console.log("HIAOHNKLNSDFÖKLDSFKJSDÖJKGFJÖKLSDFJKJKL");
     
     let fetchParams = []
     props.template ? fetchParams.push("template=true") : fetchParams.push("template=false")
@@ -94,8 +93,6 @@ export async function fetchChildFormBuilder(
         const response = await dispatch(patientManagerApi.endpoints.getChildFormById.initiate(fetchParams.join("&"))).unwrap()
         return response
     } catch {
-        console.log("HI THERE");
-        
         return undefined
     }
 }

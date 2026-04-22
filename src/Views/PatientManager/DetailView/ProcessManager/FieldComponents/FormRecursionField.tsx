@@ -20,48 +20,51 @@
 
 
 import { Breadcrumbs, Button, Chip, Grid, Popover, Stack } from "@mui/material";
-import React from "react";
+import React, { useEffect } from "react";
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
-import { useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
-import { fetchChildFormBuilder, fetchFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
+import { RootState, useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
+import { fetchChildFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
 import FormComponent from "../FormComponents/FormComponent";
+import { useBaseOutlet } from "../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
+import { setRecursiveFormList } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
 
 
 interface IFieldProps {
   field: IFormField;
-  recursiveFormApi: RecursiveFormApi;
-//   updateFieldValue: (props: UpdateFieldValueProps) => void;
-//   persistField: (field: IFormField) => void;
-//   persistForm: () => void;
 }
 
 
 
 export default function(props: IFieldProps) {
 
-    const {field, recursiveFormApi} = props
+    const {field} = props
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const dispatch = useAppDispatch()
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-
+    const [recursiveFormList, recursiveFormApi] = useRecursiveFormApi()
+    const {setBaseContent} = useBaseOutlet()
+    
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
-    // const recursiveFormId = field.field_options?.[0]?.option ?? undefined
-    
-    
-    // console.log("CURField: ", field);
+    // if there are child forms in recursiveFormList, show the RecursiveFormView in the base outlet, 
+    // otherwise show nothing
+    useEffect(() => {
+        console.log("RecFormList: ", recursiveFormList);
+        
+        if (recursiveFormList.length > 0) {
+            setBaseContent(
+                <RecursiveFormView 
+                    recursionFormsList={recursiveFormList}
+                    recursiveFormApi={recursiveFormApi}
+                />
+            )
+        } 
+    }, [recursiveFormList])
 
-    
+
+    // function to fetch the next form in the recursion and add it to the recursive form list
+   
     const fetchNextForm = async (nextChild: IForm) => {
-        
-        // console.log("In Here");
-        // console.log(nextChild);
-        // console.log(nextChild.form_id);
-        // console.log(nextChild.parent_form_value_id);
-        // console.log(nextChild.child_form_value_id);
-        // console.log(curProcess);
-        
-
         // check if all necessary ids are available to fetch the next form, if not return
         if (
             !nextChild.form_id
@@ -71,7 +74,7 @@ export default function(props: IFieldProps) {
 
         ) return
         
-        
+        // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
         await fetchChildFormBuilder({
             pid: curProcess.process_value_id,
             fid: nextChild.form_id,
@@ -83,9 +86,9 @@ export default function(props: IFieldProps) {
         .then(result => {
             if (result) {
                 console.log("The winner is: ", result);
+                recursiveFormApi.addForm(result)
             }
         })
-        console.log("Fetch abgeschossen");
     }
 
     
@@ -214,6 +217,10 @@ interface IRecursionFieldViewProps {
 export function RecursiveFormView(props: IRecursionFieldViewProps) {
     const {recursionFormsList, recursiveFormApi} = props
 
+
+    console.log(recursionFormsList[0]);
+    
+
     // prepare buttons for navigating the recursive form and saving or canceling changes
     return (
         <Stack spacing={2}>
@@ -246,11 +253,15 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
                 children={
                     <Button
                         children="Close"
-                        onClick={() => recursiveFormApi.clearAllForms()} 
+                        onClick={() => {
+                            console.log("Click Click");
+                            
+                            recursiveFormApi.clearAllForms()
+                        }} 
                     />
                 }
                 />
-                 
+                
 
                 <Grid
                     sx={{ marginRight: 2 }}
@@ -303,26 +314,35 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
     ////////////////////////////////////////////
 
     // definitions needed for recursion in form fields
-    const [recusiveFormList, setRecursiveFormList] = React.useState<IForm[]>([])
+    // const [recusiveFormList, setRecursiveFormList] = React.useState<IForm[]>([])
+
+    const recursiveFormList = useAppSelector((state: RootState) => state.patientManager.childFormList)
+    const dispatch = useAppDispatch()
+
     const addForm = (form: IForm) => {
-        setRecursiveFormList((prev) => [...prev, form])
+        dispatch(setRecursiveFormList([...recursiveFormList, form]))
+        // setRecursiveFormList((prev) => [...prev, form])
     }
     const removeForm = (formId: string) => {
-        setRecursiveFormList((prev) => prev.filter((form) => form.form_id !== formId))
+        dispatch(setRecursiveFormList(recursiveFormList.filter((form) => form.form_id !== formId)))
+        // setRecursiveFormList((prev) => prev.filter((form) => form.form_id !== formId))
     }
     const removeLastForm = () => {
-        setRecursiveFormList((prev) => prev.slice(0, -1))
+        dispatch(setRecursiveFormList(recursiveFormList.slice(0, -1)))
+        // setRecursiveFormList((prev) => prev.slice(0, -1))
     }
     const removeFormsFromIndex = (index: number) => {
-        setRecursiveFormList((prev) => prev.slice(0, index))
+        dispatch(setRecursiveFormList(recursiveFormList.slice(0, index)))
+        // setRecursiveFormList((prev) => prev.slice(0, index))
     }
     const clearAllForms = () => {
-        setRecursiveFormList([])
+        dispatch(setRecursiveFormList([]))
+        // setRecursiveFormList((prev) => [])
     }
 
     const getCurrentForm = (): IForm | null => {
-        if (recusiveFormList.length > 0) {
-            return recusiveFormList[recusiveFormList.length -1]
+        if (recursiveFormList.length > 0) {
+            return recursiveFormList[recursiveFormList.length -1]
         } else {
             return null
         }
@@ -337,7 +357,7 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
         clearAllForms
     }
 
-    return [recusiveFormList, recursiveFormApi]
+    return [recursiveFormList, recursiveFormApi]
 }
 
 

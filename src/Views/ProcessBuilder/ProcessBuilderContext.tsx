@@ -21,10 +21,10 @@ import {
 type FormLocation =
 	| { kind: "root"; formId: string }
 	| {
-			kind: "child";
-			formId: string;
-			parentFieldId: string;
-			parentFormId: string;
+		kind: "child";
+		formId: string;
+		parentFieldId: string;
+		parentFormId: string;
 	  };
 
 type NavigationEntry = {
@@ -35,7 +35,6 @@ type NavigationEntry = {
 
 type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
-	// setProcessTemplate: (processTemplate: IProcess) => void;
 	setNewProcessTemplate: (processTemplate: IProcess) => void;
 	modifyProcessTemplate: (processTemplate: IProcess) => void;
 	// form level management
