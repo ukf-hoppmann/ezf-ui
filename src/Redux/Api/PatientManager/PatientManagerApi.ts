@@ -103,7 +103,7 @@ export const patientManagerApi = BaseMolgenApi
         }),
 
 
-        getChildFormById: builder.query<IForm, string>({
+        getChildFormById: builder.query<IForm[], string>({
             query: (urlParams) => ({
                 url: ApiUrls.getChildFormById + "?param=" + encodeURIComponent(urlParams)
             }),

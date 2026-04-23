@@ -70,7 +70,7 @@ export interface IFetchChildFormBuilder {
 export async function fetchChildFormBuilder(
     props: IFetchChildFormBuilder,
     dispatch: AppDispatch
-) : Promise<IForm | undefined> {
+) : Promise<IForm[] | undefined> {
     
     let fetchParams = []
     props.template ? fetchParams.push("template=true") : fetchParams.push("template=false")

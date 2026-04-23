@@ -83,10 +83,11 @@ export default function(props: IFieldProps) {
             template: false, 
             includeInactives: false
         }, dispatch)
-        .then(result => {
+        .then((result: IForm[] | undefined) => {
             if (result) {
                 console.log("The winner is: ", result);
-                recursiveFormApi.addForm(result)
+                recursiveFormApi.addForm(result[0]) 
+                // recursiveFormApi.addForm(result)
             }
         })
     }
