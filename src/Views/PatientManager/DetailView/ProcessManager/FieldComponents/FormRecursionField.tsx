@@ -246,7 +246,10 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
                     children={
                         <Button 
                             children="Save" 
-                            onClick={() => {}}    
+                            onClick={() => {
+                                console.log();
+                                
+                            }}    
                         />
                     }
                 />
@@ -280,31 +283,23 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
     //////// Recursive form field logic ////////
     ////////////////////////////////////////////
 
-    // definitions needed for recursion in form fields
-    // const [recusiveFormList, setRecursiveFormList] = React.useState<IForm[]>([])
-
     const recursiveFormList = useAppSelector((state: RootState) => state.patientManager.childFormList)
     const dispatch = useAppDispatch()
 
     const addForm = (form: IForm) => {
         dispatch(setRecursiveFormList([...recursiveFormList, form]))
-        // setRecursiveFormList((prev) => [...prev, form])
     }
     const removeForm = (formId: string) => {
         dispatch(setRecursiveFormList(recursiveFormList.filter((form) => form.form_id !== formId)))
-        // setRecursiveFormList((prev) => prev.filter((form) => form.form_id !== formId))
     }
     const removeLastForm = () => {
         dispatch(setRecursiveFormList(recursiveFormList.slice(0, -1)))
-        // setRecursiveFormList((prev) => prev.slice(0, -1))
     }
     const removeFormsFromIndex = (index: number) => {
         dispatch(setRecursiveFormList(recursiveFormList.slice(0, index)))
-        // setRecursiveFormList((prev) => prev.slice(0, index))
     }
     const clearAllForms = () => {
         dispatch(setRecursiveFormList([]))
-        // setRecursiveFormList((prev) => [])
     }
 
     const updateCurrentForm = (updatedForm: IForm) => {
@@ -320,7 +315,7 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
         }
     }
 
-
+    // this function updates the field value and persists the change by updateing the current child form in the recursive form list
     const updateFieldValue = (props: UpdateFieldValueProps) => {
         const { field, newValue } = props;
         
@@ -334,7 +329,11 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
     
 
 
-
+    // this api is a collection of fucntions needed to manage the recursive form state and actions, such as:
+    // - adding a form to the recursive form list
+    // - removing a form from the recursive form list
+    // - getting the current form from the recursive form list
+    // - clearing the entire recursive form list
     const recursiveFormApi: RecursiveFormApi = {
         addForm,
         removeForm,
