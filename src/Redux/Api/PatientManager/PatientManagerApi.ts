@@ -178,6 +178,29 @@ export const patientManagerApi = BaseMolgenApi
         }),
 
 
+        //// persits child form values
+        postChildFormValues: builder.mutation<IError, {processValueId: string | null, patientId: string, processId: string, childForm: IForm, isNew: boolean}>({
+            query: (args) => ({
+                url: ApiUrls.persistChildForm + "/",
+                method: 'POST',
+                body: {
+                    is_new: args.isNew,
+                    process_value_id: args.processValueId,
+                    patient_id: args.patientId,
+                    process_id: args.processId,
+                    child_form: args.childForm
+                }
+            }),
+            invalidatesTags (_, __, args) {
+                if (args.isNew) {
+                    return ['ProcessList']
+                } else {
+                    return ['Form']
+                }
+            },
+        }),
+
+
         
         /////////////////////////
         //// Persist patient data
@@ -214,17 +237,6 @@ export const patientManagerApi = BaseMolgenApi
 
 
 
-
-        getMockData: builder.query<IFormField, void>({
-            queryFn: () => {
-                const mockData = createNewField("form")
-                return { data: mockData };
-            }
-        }),
-
-
-
-        
     }),
 
     overrideExisting: false
@@ -261,5 +273,6 @@ export const {
     usePostProcessFormValuesMutation,
     usePostPatientDataMutation,
     usePostProcessTemplateMutation,
+    usePostChildFormValuesMutation,
 
 } = patientManagerApi;

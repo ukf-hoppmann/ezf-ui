@@ -28,6 +28,7 @@ import { useBaseOutlet } from "../../../../Basics/BasicElements/CustomOultetProv
 import { fetchChildFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
 import FormComponent from "../FormComponents/FormComponent";
 import { UpdateFieldValueProps } from "./FlexibleTypeFields";
+import { usePostChildFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
 
 
 interface IFieldProps {
@@ -183,10 +184,39 @@ interface IRecursionFieldViewProps {
 
 export function RecursiveFormView(props: IRecursionFieldViewProps) {
     const {recursionFormsList, recursiveFormApi} = props
+    const [postChildFormValues] = usePostChildFormValuesMutation()
+    const curProcess = useAppSelector(state => state.patientManager.curProcess)
+    const curPatient = useAppSelector(state => state.patientManager.curPatient)
 
 
-    console.log(recursionFormsList[0]);
-    
+    const handleSave = () => {
+        console.log("Saving form data: ", recursiveFormApi.getCurrentForm());
+
+
+        if (curProcess && curPatient) {
+            const postArgs = {
+                isNew: false,
+                processValueId: curProcess.process_value_id ?? null,
+                patientId: curPatient.id,
+                processId: curProcess.process_id ?? null,
+                childForm: recursiveFormApi.getCurrentForm() as IForm
+            }
+
+            console.log("Posting Data: ", postArgs);
+            
+
+
+            postChildFormValues(postArgs).unwrap()
+            .then((response: any) => {
+                console.log("Form data saved successfully: ", response);
+            })   
+        
+        }
+
+
+    }
+
+
 
     // prepare buttons for navigating the recursive form and saving or canceling changes
     return (
@@ -246,10 +276,7 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
                     children={
                         <Button 
                             children="Save" 
-                            onClick={() => {
-                                console.log();
-                                
-                            }}    
+                            onClick={() => { handleSave() }}  
                         />
                     }
                 />

@@ -54,6 +54,7 @@ export const ApiUrls = {
     persistUiLog: "persistLogFromUi",
     persistProcessTemplate: "persistProcessTemplate",
     persistProcessForm: "persistProcessForm",
+    persistChildForm: "persistRecursiveProcessForm",
     persistPatient: "persistPatient",
 }
 
