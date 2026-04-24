@@ -30,7 +30,9 @@ import { setRecursiveFormList } from "../../../../../Redux/Api/PatientManager/Pa
 
 
 interface IFieldProps {
-  field: IFormField;
+    field: IFormField;
+    // updateFieldValue?: (props: UpdateFieldValueProps) => void;
+    // persistField: (field: IFormField) => void;
 }
 
 
@@ -40,7 +42,7 @@ export default function(props: IFieldProps) {
     const {field} = props
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const dispatch = useAppDispatch()
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+    const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const [recursiveFormList, recursiveFormApi] = useRecursiveFormApi()
     const {setBaseContent} = useBaseOutlet()
     
@@ -49,8 +51,6 @@ export default function(props: IFieldProps) {
     // if there are child forms in recursiveFormList, show the RecursiveFormView in the base outlet, 
     // otherwise show nothing
     useEffect(() => {
-        console.log("RecFormList: ", recursiveFormList);
-        
         if (recursiveFormList.length > 0) {
             setBaseContent(
                 <RecursiveFormView 
@@ -84,10 +84,9 @@ export default function(props: IFieldProps) {
             includeInactives: false
         }, dispatch)
         .then((result: IForm[] | undefined) => {
-            if (result) {
-                console.log("The winner is: ", result);
+            if (result && result.length > 0) {
+                // console.log("The winner is: ", result);
                 recursiveFormApi.addForm(result[0]) 
-                // recursiveFormApi.addForm(result)
             }
         })
     }
@@ -145,51 +144,17 @@ function FormRecursionListPopover(props: IFormRecursionFieldProps) {
                     <Button
                         key={form.form_id}
                         children={ form.form_label }
-                        // onClick={() => {fetchNextForm(form) && setAnchorEl(null)}}
                         onClick={() => {
                             fetchNextForm(form)
                             setAnchorEl(null)}
                         }
                     />
                 ))}
-
             </Stack>
-
         </Popover>
 
     )
 }
-
-
-
-
-
-export interface UpdateFieldValueProps {
-    field: IFormField
-    newValue: string | boolean | number | Date | IFormField[] | null
-    persistField: (field: IFormField) => void
-}
-
-// function updateFieldValue(props: UpdateFieldValueProps) {
-//     const { field, newValue, persistField } = props;
-//     let newField = { ...field }
-
-//         // check if there are input restrictions as regex
-//         // if so do not take value upon violation
-//         // without restrictions store all data
-//         if (newValue === '' || newValue === null || newValue === undefined) {
-//             newField.field_value = null
-//         } else if (field.field_regex_restriction) {
-//             const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
-//             if (isValidInput){
-//                 newField.field_value = newValue
-//             }
-//         } else {
-//             newField.field_value = newValue
-//         }
-//         persistField(newField)
-//     }
-
 
 
 
@@ -240,6 +205,7 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
 
             <FormComponent 
                 curForm={recursionFormsList[recursionFormsList.length - 1]} 
+                updateFieldValue={recursiveFormApi.updateFieldValue}
                 recursiveFormApi={recursiveFormApi}
             />
 
@@ -255,8 +221,6 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
                     <Button
                         children="Close"
                         onClick={() => {
-                            console.log("Click Click");
-                            
                             recursiveFormApi.clearAllForms()
                         }} 
                     />
@@ -296,6 +260,41 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
 
 
 
+export interface UpdateFieldValueProps {
+    field: IFormField
+    newValue: string | boolean | number | Date | IFormField[] | null
+    persistField: (field: IFormField) => void
+}
+
+// function updateFieldValue(props: UpdateFieldValueProps) {
+
+
+//     console.log("Hi");
+    
+
+
+
+//     // const { field, newValue, persistField } = props;
+//     // let newField = { ...field }
+
+//     //     // check if there are input restrictions as regex
+//     //     // if so do not take value upon violation
+//     //     // without restrictions store all data
+//     //     if (newValue === '' || newValue === null || newValue === undefined) {
+//     //         newField.field_value = null
+//     //     } else if (field.field_regex_restriction) {
+//     //         const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
+//     //         if (isValidInput){
+//     //             newField.field_value = newValue
+//     //         }
+//     //     } else {
+//     //         newField.field_value = newValue
+//     //     }
+//     //     persistField(newField)
+// }
+
+
+
 export type RecursiveFormApi = {
     addForm: (form: IForm) => void
     removeForm: (formId: string) => void
@@ -303,6 +302,7 @@ export type RecursiveFormApi = {
     removeFormsFromIndex: (index: number) => void
     getCurrentForm: () => IForm | null
     clearAllForms: () => void
+    updateFieldValue: (props: UpdateFieldValueProps) => void
 }
 
 export type UseRecursiveFormApiReturnType = [IForm[], RecursiveFormApi]
@@ -341,6 +341,11 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
         // setRecursiveFormList((prev) => [])
     }
 
+    const updateCurrentForm = (updatedForm: IForm) => {
+        const newList = recursiveFormList.map((form: IForm) => form.form_id === updatedForm.form_id ? updatedForm : form)
+        dispatch(setRecursiveFormList(newList))
+    }
+
     const getCurrentForm = (): IForm | null => {
         if (recursiveFormList.length > 0) {
             return recursiveFormList[recursiveFormList.length -1]
@@ -349,13 +354,29 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
         }
     }
 
+
+    const updateFieldValue = (props: UpdateFieldValueProps) => {
+        const { field, newValue, persistField } = props;
+        
+        let newField = { ...field, field_value: newValue }
+        let newForm = structuredClone(getCurrentForm())
+        if (newForm) {
+            newForm.form_fields = newForm.form_fields?.map((f) => f.field_id === newField.field_id ? newField : f)
+            updateCurrentForm(newForm)
+        }
+    }
+    
+
+
+
     const recursiveFormApi: RecursiveFormApi = {
         addForm,
         removeForm,
         removeLastForm,
         removeFormsFromIndex,
         getCurrentForm,
-        clearAllForms
+        clearAllForms,
+        updateFieldValue,
     }
 
     return [recursiveFormList, recursiveFormApi]

@@ -33,6 +33,7 @@ const patientManagerSlice = createSlice({
     initialState,
     reducers: {
         
+        // when setting a new patient, reset process and form states. If the patient is new, generate a new uuid for it. If not, just set the patient data.
         setCurPatient(state, action: PayloadAction<IPatientCore | null>) {
             state.curProcess = null;
             state.curForm = null
@@ -57,6 +58,8 @@ const patientManagerSlice = createSlice({
             // check if process is a new process. If so set a new uuid and change state to mark it a new process
             state.curForm = null
             state.isFormPersisted = true
+            state.childFormList = []
+            state.isChildFormPersisted = true
             
             // sort forms by form_position
             let incomeingProcess = structuredClone(action.payload.process)

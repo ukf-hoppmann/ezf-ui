@@ -1,17 +1,3 @@
-// export interface IIdentifier {
-//     value: string;
-//     type: string;
-// }
-
-// export function newIdentifier(): IIdentifier {
-//     return {
-//         value: '',
-//         type: '',
-//     };
-// }
-
-
-
 export class IIdentifier {
     value: string;
     type: string;
@@ -21,28 +7,6 @@ export class IIdentifier {
         this.type = '';
     }
 }
-
-
-// export class IPatientCore {
-//     id: string;
-//     first_name: string;
-//     last_name: string;
-//     date_of_birth: string;
-//     sex: "m" | "f" | "u";
-//     primary_hospital_id: string;
-//     identifiers: IIdentifier[];
-
-//     constructor() {
-//         this.id = '';
-//         this.first_name = '';
-//         this.last_name = '';
-//         this.date_of_birth = '';
-//         this.sex = 'u';
-//         this.primary_hospital_id = '';
-//         this.identifiers = [];
-//     }
-// }
-
 
 
 
