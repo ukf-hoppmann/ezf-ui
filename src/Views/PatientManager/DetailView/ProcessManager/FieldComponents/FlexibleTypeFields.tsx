@@ -156,7 +156,7 @@ export function validateField(field: IFormField): string {
 export interface UpdateFieldValueProps {
     field: IFormField
     newValue: string | boolean | number | Date | IFormField[] | null
-    persistField: (field: IFormField) => void
+    persistField: (field: IFormField) => void | null
 }
 
 function updateFieldValue(props: UpdateFieldValueProps) {

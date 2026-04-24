@@ -21,12 +21,13 @@
 
 import { Breadcrumbs, Button, Chip, Grid, Popover, Stack } from "@mui/material";
 import React, { useEffect } from "react";
+import { setRecursiveFormList } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { RootState, useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
+import { useBaseOutlet } from "../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { fetchChildFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
 import FormComponent from "../FormComponents/FormComponent";
-import { useBaseOutlet } from "../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { setRecursiveFormList } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
+import { UpdateFieldValueProps } from "./FlexibleTypeFields";
 
 
 interface IFieldProps {
@@ -260,41 +261,6 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
 
 
 
-export interface UpdateFieldValueProps {
-    field: IFormField
-    newValue: string | boolean | number | Date | IFormField[] | null
-    persistField: (field: IFormField) => void
-}
-
-// function updateFieldValue(props: UpdateFieldValueProps) {
-
-
-//     console.log("Hi");
-    
-
-
-
-//     // const { field, newValue, persistField } = props;
-//     // let newField = { ...field }
-
-//     //     // check if there are input restrictions as regex
-//     //     // if so do not take value upon violation
-//     //     // without restrictions store all data
-//     //     if (newValue === '' || newValue === null || newValue === undefined) {
-//     //         newField.field_value = null
-//     //     } else if (field.field_regex_restriction) {
-//     //         const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
-//     //         if (isValidInput){
-//     //             newField.field_value = newValue
-//     //         }
-//     //     } else {
-//     //         newField.field_value = newValue
-//     //     }
-//     //     persistField(newField)
-// }
-
-
-
 export type RecursiveFormApi = {
     addForm: (form: IForm) => void
     removeForm: (formId: string) => void
@@ -356,7 +322,7 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
 
 
     const updateFieldValue = (props: UpdateFieldValueProps) => {
-        const { field, newValue, persistField } = props;
+        const { field, newValue } = props;
         
         let newField = { ...field, field_value: newValue }
         let newForm = structuredClone(getCurrentForm())

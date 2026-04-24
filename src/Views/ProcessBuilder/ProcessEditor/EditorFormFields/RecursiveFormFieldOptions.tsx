@@ -5,7 +5,7 @@ import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { findFormById } from "../../ProcessBuilderUtils";
-import { SingleFormeditor } from "../SingleFormEditor";
+import { SingleFormEditor } from "../SingleFormEditor";
 
 interface FormRecursionEditProps {
 	curField: IFormField;
@@ -75,7 +75,7 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 		<>
 			<h1>{"Form field: " + displayedField.field_label}</h1>
 
-			<SingleFormeditor key={curFormTemplate?.form_id} />
+			<SingleFormEditor key={curFormTemplate?.form_id} />
 
 			<Stack
 				direction="row"

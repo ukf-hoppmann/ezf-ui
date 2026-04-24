@@ -24,9 +24,9 @@
 import { RemoveCircle } from "@mui/icons-material";
 import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField";
 import { MoveToFormButton } from "../EditorMoveToFormButton";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {

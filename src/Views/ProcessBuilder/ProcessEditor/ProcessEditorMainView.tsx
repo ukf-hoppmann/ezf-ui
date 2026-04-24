@@ -15,7 +15,7 @@
 import { Divider, Stack, TextField } from "@mui/material";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import PreviewStepperComponent from "./ProcessEditorStepper";
-import { SingleFormeditor } from "./SingleFormEditor";
+import { SingleFormEditor } from "./SingleFormEditor";
 import { useProcessBuilderContext } from "../ProcessBuilderContext";
 
 
@@ -39,7 +39,7 @@ export default function ProcessEditor() {
             
             <Divider />
             
-            <SingleFormeditor />
+            <SingleFormEditor />
         </Stack>
     );
 }

@@ -2,12 +2,12 @@ import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSens
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Box } from "@mui/material"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
-import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FormRecursionField"
 import { useProcessBuilderContext } from "../ProcessBuilderContext"
 import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
+import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 
 
-export function SingleFormeditor() {
+export function SingleFormEditor() {
 
     const {curFormTemplate, persistCurrentForm, setCurFormTemplate} = useProcessBuilderContext()
 
