@@ -76,9 +76,9 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
             <Grid size='grow' />
 
             <Grid size={7} aria-label="Process Forms">
-                <MultiOutletProvider>
+                {/* <MultiOutletProvider> */}
                     <FormStepperMainView />
-                </MultiOutletProvider>
+                {/* </MultiOutletProvider> */}
             </Grid>
 
             <Grid size='grow' />

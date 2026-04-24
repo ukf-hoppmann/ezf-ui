@@ -69,7 +69,6 @@ import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntit
 import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
-import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
 import { RecursiveFormApi, RecursiveFormView, useRecursiveFormApi } from '../FieldComponents/FormRecursionField';
 import FormComponent from './FormComponent';
@@ -84,24 +83,24 @@ import StepperComponent from './StepperComponent';
 
 export function FormStepperMainView() {
 
-    const {setBaseContent, clearBaseContent} = useBaseOutlet()
+    // const {setBaseContent, clearBaseContent} = useBaseOutlet()
     const [recursiveFormList, recursiveFormApi] = useRecursiveFormApi()
 
     // If the recursion list has changes check:
     // - list > 0: set content
     // - list = 0: clear content
-    React.useEffect(() => {
-        if (recursiveFormList.length > 0) {
-            setBaseContent(
-                <RecursiveFormView 
-                    recursionFormsList={recursiveFormList} 
-                    recursiveFormApi={recursiveFormApi} 
-                    />
-            )
-        } else {
-            clearBaseContent()
-        }
-    }, [recursiveFormList])
+    // React.useEffect(() => {
+    //     if (recursiveFormList.length > 0) {
+    //         setBaseContent(
+    //             <RecursiveFormView 
+    //                 recursionFormsList={recursiveFormList} 
+    //                 recursiveFormApi={recursiveFormApi} 
+    //                 />
+    //         )
+    //     } else {
+    //         clearBaseContent()
+    //     }
+    // }, [recursiveFormList])
 
 
     return (
@@ -210,19 +209,21 @@ function FormStepper(props: FomrStepperProps) {
                     requireActive={true}
                     disableNavigation={disableNavigation}
                 />
+                
+                <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
 
+                <StepperButtons
+                    isNewProcess={isNewProcess}
+                    handleFormChange={handleFormChange}
+                    curPatient={curPatient}
+                    curProcess={curProcess}
+                    curForm={curForm}
+                />        
 
-                <BaseOutlet
+            
+                {/* <BaseOutlet
                     fallback={
                         <>
-                            {/* <StepperComponent
-                                curForm={curForm}
-                                curProcess={curProcess}
-                                handleFormChange={handleFormChange}
-                                isFormPersisted={isFormPersisted}
-                                requireActive={true}
-                                disableNavigation={disableNavigation}
-                            /> */}
 
                             <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
     
@@ -236,7 +237,7 @@ function FormStepper(props: FomrStepperProps) {
                         </>
                     }
                 />
-                {/* <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
+                <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
     
                 <StepperButtons
                     isNewProcess={isNewProcess}

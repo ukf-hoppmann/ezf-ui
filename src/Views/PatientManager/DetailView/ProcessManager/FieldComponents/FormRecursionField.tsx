@@ -19,16 +19,15 @@
  */
 
 
-import { Breadcrumbs, Button, Chip, Grid, Popover, Stack } from "@mui/material";
+import { Breadcrumbs, Button, Chip, Grid, MenuItem, Paper, Popover, Select, SelectChangeEvent, Stack } from "@mui/material";
 import React, { useEffect } from "react";
+import { usePostChildFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { setRecursiveFormList } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { RootState, useAppDispatch, useAppSelector } from "../../../../../Redux/ReduxStore";
-import { useBaseOutlet } from "../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { fetchChildFormBuilder } from "../../../../Basics/FunctionalElements/TemplateLoader";
 import FormComponent from "../FormComponents/FormComponent";
 import { UpdateFieldValueProps } from "./FlexibleTypeFields";
-import { usePostChildFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
 
 
 interface IFieldProps {
@@ -38,40 +37,38 @@ interface IFieldProps {
 }
 
 
+// I BREAK
+//     So far we created a list of child elementsLocated. This was needed in order to create the bread crups. 
+//     Now each rec form should hold its own states. No more list is needed.
 
-export default function(props: IFieldProps) {
+
+
+export default function FormRecursionField (props: IFieldProps) {
 
     const {field} = props
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const dispatch = useAppDispatch()
-    const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
-    const [recursiveFormList, recursiveFormApi] = useRecursiveFormApi()
-    const {setBaseContent} = useBaseOutlet()
+    // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
+    const [_, recursiveFormApi] = useRecursiveFormApi()
+    const [selectedChildFormId, setSelectedChildFormId] = React.useState<string | undefined>(undefined)
+    const [selectedChildForm, setSelectedChildForm] = React.useState<IForm | null>(null)
     
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
-    // if there are child forms in recursiveFormList, show the RecursiveFormView in the base outlet, 
-    // otherwise show nothing
-    useEffect(() => {
-        if (recursiveFormList.length > 0) {
-            setBaseContent(
-                <RecursiveFormView 
-                    recursionFormsList={recursiveFormList}
-                    recursiveFormApi={recursiveFormApi}
-                />
-            )
-        } 
-    }, [recursiveFormList])
 
 
     // function to fetch the next form in the recursion and add it to the recursive form list
-   
-    const fetchNextForm = async (nextChild: IForm) => {
+    const fetchNextForm = async (nextChildId: string) => {
+
+        const nextChild = field.child_forms?.find((child) => child.form_id === nextChildId)
+        nextChild ?? console.error("Selected child form not found in field's child forms list")
+
+
         // check if all necessary ids are available to fetch the next form, if not return
         if (
-            !nextChild.form_id
-            || !nextChild.parent_form_value_id
-            || !nextChild.child_form_value_id
+            !nextChild?.form_id
+            || !nextChild?.parent_form_value_id
+            || !nextChild?.child_form_value_id
             || !curProcess?.process_value_id
 
         ) return
@@ -93,13 +90,59 @@ export default function(props: IFieldProps) {
         })
     }
 
-    
-    
+    useEffect(() => {
+        console.log(selectedChildFormId);
+        console.log(recursiveFormApi.getCurrentForm());
+        
+        
+    }, [selectedChildFormId])
+
 
     // prepare button to open modal with recursive form on click
     return (
         <>
-            <Button
+            <Select
+                data-seleniumtestid={seleniumId}
+                fullWidth
+                label={field.field_label}
+                value={selectedChildFormId ?? "No Selection"}
+
+                onChange={(event: SelectChangeEvent) => {
+                    setSelectedChildFormId(event.target.value)
+                    if (event.target.value === "No Selection") {
+                        console.log("Clearing recursive form list", selectedChildFormId);
+                    }
+                    fetchNextForm(event.target.value)
+                }}
+            
+            >
+                {
+                    [...(field.child_forms?.map((childForm) => (
+                        <MenuItem key={childForm.form_id} value={childForm.form_id}>
+                            {childForm.form_label + " : " + childForm.form_id}
+                        </MenuItem> 
+                    ))) ?? [],
+                    <MenuItem key={'none'} value={'No Selection'} >
+                        No Selection
+                    </MenuItem>
+                    ]
+                }
+            </Select>
+            
+            
+            {recursiveFormApi.getCurrentForm()?.form_id === selectedChildFormId
+            ? <Paper>
+                <RecursiveFormView 
+                    recursionFormsList={recursiveFormApi.getCurrentForm() ? [recursiveFormApi.getCurrentForm() as IForm] : []} 
+                    recursiveFormApi={recursiveFormApi}
+                />
+            </Paper>
+            : null
+            }
+
+
+
+            {/* <Button
                 variant="outlined"
                 data-seleniumtestid={seleniumId}
                 onClick={(event) => {
@@ -112,8 +155,8 @@ export default function(props: IFieldProps) {
                 anchorEl={anchorEl}
                 setAnchorEl={setAnchorEl}
                 formList={field.child_forms ?? []}
-                fetchNextForm={fetchNextForm}
-            />
+                fetchNextForm={(nextChild: IForm) => fetchNextForm(nextChild.form_id)}
+            /> */}
         </>
     )
 
@@ -187,6 +230,12 @@ export function RecursiveFormView(props: IRecursionFieldViewProps) {
     const [postChildFormValues] = usePostChildFormValuesMutation()
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
+
+
+
+
+
+
 
 
     const handleSave = () => {
