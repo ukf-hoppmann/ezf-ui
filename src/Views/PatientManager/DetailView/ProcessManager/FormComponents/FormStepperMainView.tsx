@@ -106,7 +106,7 @@ export function FormStepperMainView() {
     return (
         <FormStepper 
             recursiveFormApi={recursiveFormApi}
-            disableNavigation={recursiveFormList.length > 0} // disable navigation in stepper if a recursive form is open
+            // disableNavigation={recursiveFormList.length > 0} // disable navigation in stepper if a recursive form is open
         />
     )
 }
@@ -118,12 +118,12 @@ export function FormStepperMainView() {
 
 interface FomrStepperProps {
     recursiveFormApi: RecursiveFormApi
-    disableNavigation: boolean
+    // disableNavigation: boolean
 }
 
 function FormStepper(props: FomrStepperProps) {
 
-    const {recursiveFormApi, disableNavigation} = props
+    const {recursiveFormApi} = props
 
     const dispatch = useAppDispatch()
 
@@ -207,7 +207,6 @@ function FormStepper(props: FomrStepperProps) {
                     handleFormChange={handleFormChange}
                     isFormPersisted={isFormPersisted}
                     requireActive={true}
-                    disableNavigation={disableNavigation}
                 />
                 
                 <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
