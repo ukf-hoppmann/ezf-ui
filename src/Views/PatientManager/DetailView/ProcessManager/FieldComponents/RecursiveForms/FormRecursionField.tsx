@@ -1,0 +1,155 @@
+/**
+ * Renders a button for a recursive form field, allowing users to open a modal containing a nested form.
+ *
+ * @component
+ * @param {IFieldProps} props - The properties for the field component.
+ * @param {IFormField} props.field - The form field to render.
+ * @param {(field: IFormField) => void} props.persistField - Callback to persist the field value.
+ * @returns {JSX.Element} The rendered button for the recursive form field.
+ */
+
+/**
+ * Opens a confirmation modal containing a nested form component.
+ *
+ * @async
+ * @param {string} formId - The ID of the form to fetch and display.
+ * @param {string} curProcessId - The current process ID.
+ * @param {AppDispatch} dispatch - The Redux dispatch function.
+ * @returns {Promise<void>} Resolves when the modal is opened.
+ */
+
+
+import { MenuItem, Select, SelectChangeEvent } from "@mui/material";
+import React from "react";
+import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
+import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
+import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
+import useRecursiveFormApi from "./RecursiveFormApi";
+import { RecursiveFormView } from "./RecursiveFormChildView";
+
+
+interface IFieldProps {
+    field: IFormField;
+}
+
+
+/****************************************
+ *  Recursive Form Field Component
+ ************************
+ * 
+ * This component renders a button for a recursive form field, allowing users to open a modal containing a nested form.
+ * When the button is clicked, it fetches the child form associated with the selected option and displays it in a modal.
+ * The component also manages the state of the selected child form and provides an API for updating field values within the recursive form.
+ * 
+ * Props:
+ * - field: The form field object containing metadata about the field (type, value, etc.).
+ * - persistField: Callback function to persist the updated field value.
+ * 
+ * State:
+ * - selectedChildFormId: The ID of the currently selected child form to display in the modal.
+ * 
+ * Functions:
+ * - fetchNextForm: Fetches the next child form based on the selected option and adds it to the recursive form list.
+ * - updateFieldValue: Updates the value of a field within the current child form and   persists the change by updating the current child form in the recursive form list.
+ * 
+ * Returns:
+ * - A JSX element that renders a Select component for choosing a child form and conditionally renders the RecursiveFormView component for the selected child form.
+ * 
+ * Note: The component relies on a Redux store to manage the state of the recursive forms and uses Material-UI components for styling.
+ */
+
+export default function FormRecursionField (props: IFieldProps) {
+
+    const {field} = props
+    const curProcess = useAppSelector(state => state.patientManager.curProcess)
+    const dispatch = useAppDispatch()
+    // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
+    const [_, recursiveFormApi] = useRecursiveFormApi()
+    const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
+    
+    const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+
+
+
+    // function to fetch the next form in the recursion and add it to the recursive form list
+    const fetchNextForm = async (nextChildId: string) => {
+
+        const nextChild = field.child_forms?.find((child) => child.child_form_value_id === nextChildId)
+        nextChild ?? console.error("Selected child form not found in field's child forms list")
+        setSelectedChildFormValueId(nextChild?.child_form_value_id)
+
+        // check if all necessary ids are available to fetch the next form, if not return
+        if (
+            !nextChild?.form_id
+            || !nextChild?.parent_form_value_id
+            || !nextChild?.child_form_value_id
+            || !curProcess?.process_value_id
+
+        ) return
+        
+        console.log("HERE");
+        
+
+        // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
+        await fetchChildFormBuilder({
+            pid: curProcess.process_value_id,
+            fid: nextChild.form_id,
+            pfvid: nextChild.parent_form_value_id,
+            cfvid: nextChild.child_form_value_id,
+            template: false, 
+            includeInactives: false
+        }, dispatch)
+        .then((result: IForm[] | undefined) => {
+            if (result && result.length > 0) {
+                // console.log("The winner is: ", result);
+                console.log("WINNER");
+                
+                recursiveFormApi.addForm(result[0]) 
+            } else {
+                console.error("No form returned from fetchChildFormBuilder for the selected child form.")
+            }
+        })
+    }
+
+    // prepare button to open modal with recursive form on click
+    return (
+        <>
+            <Select
+                data-seleniumtestid={seleniumId}
+                fullWidth
+                label={field.field_label}
+                value={selectedChildFormValueId ?? "No Selection"}
+
+                onChange={(event: SelectChangeEvent) => {
+                    // setSelectedChildFormId(event.target.value)
+                    if (event.target.value === "No Selection") {
+                        setSelectedChildFormValueId(undefined)
+                        console.log("Clearing recursive form list", selectedChildFormValueId);
+                    }
+                    fetchNextForm(event.target.value)
+                }}
+            
+            >
+                {
+                    [...(field.child_forms?.map((childForm) => (
+                        <MenuItem key={childForm.child_form_value_id} value={childForm.child_form_value_id}>
+                            {childForm.form_label + " : " + childForm.child_form_value_id}
+                        </MenuItem> 
+                    ))) ?? [],
+                    <MenuItem key={'none'} value={'No Selection'} >
+                        No Selection
+                    </MenuItem>
+                    ]
+                }
+            </Select>
+            
+            {selectedChildFormValueId && selectedChildFormValueId !== "No Selection" && recursiveFormApi.getCurrentForm(selectedChildFormValueId) ? (
+                <RecursiveFormView
+                    childFormValueId={selectedChildFormValueId}
+                />
+            ) : null}
+            
+        </>
+    )
+
+}

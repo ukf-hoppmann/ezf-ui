@@ -21,11 +21,10 @@ import { getPatientById } from "../../../../General/Queries/FetchPatient";
 import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
-import { MultiOutletProvider } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
+import { FormStepperMainView } from "./FormComponents/FormStepperMainView";
 import ProcessList from "./ProcessList";
 import ProcessManagerHeader from "./ProcessManagerHeader";
-import { FormStepperMainView } from "./FormComponents/FormStepperMainView";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
