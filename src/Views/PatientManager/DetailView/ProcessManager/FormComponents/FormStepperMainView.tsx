@@ -70,10 +70,10 @@ import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
-import { RecursiveFormApi, RecursiveFormView, useRecursiveFormApi } from '../FieldComponents/FormRecursionField';
 import FormComponent from './FormComponent';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponent';
+import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 
 
 
@@ -84,7 +84,7 @@ import StepperComponent from './StepperComponent';
 export function FormStepperMainView() {
 
     // const {setBaseContent, clearBaseContent} = useBaseOutlet()
-    const [recursiveFormList, recursiveFormApi] = useRecursiveFormApi()
+    const [_, recursiveFormApi] = useRecursiveFormApi()
 
     // If the recursion list has changes check:
     // - list > 0: set content
