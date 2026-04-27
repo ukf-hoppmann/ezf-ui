@@ -76,9 +76,9 @@ export default function FormRecursionField (props: IFieldProps) {
     // function to fetch the next form in the recursion and add it to the recursive form list
     const fetchNextForm = async (nextChildId: string) => {
 
-        const nextChild = field.child_forms?.find((child) => child.form_id === nextChildId)
+        const nextChild = field.child_forms?.find((child) => child.child_form_value_id === nextChildId)
         nextChild ?? console.error("Selected child form not found in field's child forms list")
-
+        setSelectedChildFormId(nextChild?.child_form_value_id)
 
         // check if all necessary ids are available to fetch the next form, if not return
         if (
@@ -89,6 +89,9 @@ export default function FormRecursionField (props: IFieldProps) {
 
         ) return
         
+        console.log("HERE");
+        
+
         // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
         await fetchChildFormBuilder({
             pid: curProcess.process_value_id,
@@ -101,7 +104,11 @@ export default function FormRecursionField (props: IFieldProps) {
         .then((result: IForm[] | undefined) => {
             if (result && result.length > 0) {
                 // console.log("The winner is: ", result);
+                console.log("WINNER");
+                
                 recursiveFormApi.addForm(result[0]) 
+            } else {
+                console.error("No form returned from fetchChildFormBuilder for the selected child form.")
             }
         })
     }
@@ -116,8 +123,9 @@ export default function FormRecursionField (props: IFieldProps) {
                 value={selectedChildFormId ?? "No Selection"}
 
                 onChange={(event: SelectChangeEvent) => {
-                    setSelectedChildFormId(event.target.value)
+                    // setSelectedChildFormId(event.target.value)
                     if (event.target.value === "No Selection") {
+                        setSelectedChildFormId(undefined)
                         console.log("Clearing recursive form list", selectedChildFormId);
                     }
                     fetchNextForm(event.target.value)
@@ -126,8 +134,8 @@ export default function FormRecursionField (props: IFieldProps) {
             >
                 {
                     [...(field.child_forms?.map((childForm) => (
-                        <MenuItem key={childForm.form_id} value={childForm.form_id}>
-                            {childForm.form_label + " : " + childForm.form_id}
+                        <MenuItem key={childForm.child_form_value_id} value={childForm.child_form_value_id}>
+                            {childForm.form_label + " : " + childForm.child_form_value_id}
                         </MenuItem> 
                     ))) ?? [],
                     <MenuItem key={'none'} value={'No Selection'} >
@@ -295,7 +303,7 @@ export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
 
 
     const addForm = (form: IForm) => {
-        dispatch(setRecursiveFormSet({...recursiveFormSet, [form.form_id]: form}))
+        if (form.child_form_value_id) dispatch(setRecursiveFormSet({...recursiveFormSet, [form.child_form_value_id]: form}))
     }
     const removeForm = (formId: string) => {
         var newSet = structuredClone(recursiveFormSet)

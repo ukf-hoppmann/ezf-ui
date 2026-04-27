@@ -33,7 +33,6 @@ export default function ProcessPreviewMainView() {
                 handleFormChange={handleFormChange}
                 isFormPersisted={true}
                 requireActive={false}
-                disableNavigation={false}
             />
             <FormFields
                 curForm={curFormTemplate}
