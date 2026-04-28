@@ -9,7 +9,7 @@
  * @returns {JSX.Element} The rendered view for the recursive form.
  */
 
-import { Box, Button, Grid, Stack } from "@mui/material"
+import { Box, Breadcrumbs, Button, Chip, Grid, Stack } from "@mui/material"
 import FormComponent from "../../FormComponents/FormComponent"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { useAppSelector } from "../../../../../../Redux/ReduxStore"
@@ -124,7 +124,7 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
     const [postChildFormValues] = usePostChildFormValuesMutation()
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
-    const {recursiveFormApi} = useRecursiveFormApi()
+    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     
 
 
@@ -155,27 +155,6 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
             console.error("Save failed:", error);
         }
         
-        // if (curProcess && curPatient && recursiveFormApi.getCurrentForm(childFormId)) {
-        //     const postArgs = {
-        //         isNew: false,
-        //         processValueId: curProcess.process_value_id ?? null,
-        //         patientId: curPatient.id,
-        //         processId: curProcess.process_id ?? null,
-        //         childForm: recursiveFormApi.getCurrentForm(childFormId)
-        //     }
-
-        //     console.log("Posting Data: ", postArgs);
-            
-
-
-        //     postChildFormValues(postArgs).unwrap()
-        //     .then((response: any) => {
-        //         console.log("Form data saved successfully: ", response);
-        //     })
-        
-        // }
-
-
     }
 
 
@@ -186,6 +165,23 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
             sx={{border: 'red 0.5px dotted', margin: 2}}
         >
             <Stack spacing={2}>
+
+
+                <Breadcrumbs aria-label="Recursive Form Breadcrumbs">
+                    {recursiveFormIdList.map((formValueId, index) => (
+                        <Chip 
+                            key={formValueId}
+                            label={recursiveFormApi.getFormById(formValueId)?.form_label || `Form ${index + 1}`}
+                            onClick={() => {
+                                // remove all forms after the clicked breadcrumb
+                                recursiveFormApi.removeFormsFromIndex(index + 1)
+                            }}
+                        />
+                    ))}
+                
+                </Breadcrumbs>
+
+
                 <FormComponent
                     curForm={recursiveFormApi.getFormById(childFormValueId)} 
                     updateFieldValue={recursiveFormApi.updateFieldValue}
@@ -193,13 +189,21 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
                 />
 
 
-                
+
                 <Grid
                     container 
                     spacing={2}
                     sx={{justifyContent: 'flex-end'}}
                     aria-label="Recursive Form Actions"
                 >
+                    <Grid 
+                        children={
+                            <Button
+                            children="Go Back" 
+                            onClick={recursiveFormApi.removeLastForm}  
+                            />
+                        }
+                    />
                     <Grid size={'grow'} />
                     <Grid
                         children={

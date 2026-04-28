@@ -239,7 +239,9 @@ function FormStepper(props: FomrStepperProps) {
                     }
                 />
 
-                <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
+
+                {/* Uncomment for non outlet version */}
+                {/* <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
     
                 <StepperButtons
                     isNewProcess={isNewProcess}
@@ -247,7 +249,7 @@ function FormStepper(props: FomrStepperProps) {
                     curPatient={curPatient}
                     curProcess={curProcess}
                     curForm={curForm}
-                />
+                /> */}
 
             </Stack>
     );

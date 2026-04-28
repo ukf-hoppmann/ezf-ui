@@ -137,13 +137,6 @@ const patientManagerSlice = createSlice({
             childFormsAdapter.updateOne(state.childForms, {id: form.child_form_value_id, changes: form})
         },
 
-        // // insert or update a form
-        // upsertRecursiveForm(state, action: PayloadAction<IForm>) {
-        //     const form = action.payload
-        //     if (!form.child_form_value_id) return
-        //     childFormsAdapter.upsertOne(state.childForms, form)
-        // },
-
         // remove a form
         removeRecursiveForm(state, action: PayloadAction<string>) {
             const formId = action.payload

@@ -6,11 +6,13 @@ import { UpdateFieldValueProps } from "../FlexibleTypeFields"
 
 export type RecursiveFormApi = {
     addForm: (form: IForm) => void
-    removeForm: (formId: string) => void
+    removeFormById: (formId: string) => void
     getCurrentForm: () => IForm | null
     getFormById: (childFormValueId: string) => IForm | null
     clearAllForms: () => void
     updateFieldValue: (props: UpdateFieldValueProps) => void
+    removeLastForm: () => void
+    removeFormsFromIndex: (index: number) => void
 }
 
 // export type UseRecursiveFormApiReturnType = [Record<string, IForm>, RecursiveFormApi]
@@ -46,7 +48,22 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         dispatch(addRecursiveForm(form))
     }
     
-    const removeForm = (formValueId: string) => {
+
+    //// Remove forms
+
+    const removeFormsFromIndex = (index: number) => {
+        const formIdsToRemove = recursiveFormIdList.slice(index)
+        formIdsToRemove.forEach((formId) => {
+            dispatch(removeRecursiveForm(formId))
+        })
+    }
+
+    const removeLastForm = () => {
+        const lastFormId = recursiveFormIdList[recursiveFormIdList.length - 1]
+        removeFormById(lastFormId)
+    }
+
+    const removeFormById = (formValueId: string) => {
         dispatch(removeRecursiveForm(formValueId))
     }
     
@@ -114,9 +131,9 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     // - clearing the entire recursive form list
     const recursiveFormApi: RecursiveFormApi = {
         addForm,
-        removeForm,
-        // removeLastForm,
-        // removeFormsFromIndex,
+        removeFormById,
+        removeLastForm,
+        removeFormsFromIndex,
         getFormById,
         getCurrentForm,
         clearAllForms,
