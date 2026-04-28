@@ -1,5 +1,5 @@
 import logger from "../../../../../../General/Logging/logger"
-import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
+import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, setChildFormPersisted, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IForm } from "../../../../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
 import { UpdateFieldValueProps } from "../FlexibleTypeFields"
@@ -13,6 +13,8 @@ export type RecursiveFormApi = {
     updateFieldValue: (props: UpdateFieldValueProps) => void
     removeLastForm: () => void
     removeFormsFromIndex: (index: number) => void
+    setChildFormPersistedById: (formValueId: string, isPersisted: boolean) => void
+    setCurChildFormPersisted: (isPersisted: boolean) => void
 }
 
 // export type UseRecursiveFormApiReturnType = [Record<string, IForm>, RecursiveFormApi]
@@ -80,7 +82,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
     // this function returns the current form from the recursive form list by matching the child_form_value_id of the form with the formId in the recursive form list, if there is no match it returns null
     const getCurrentForm = (): IForm | null => {
-        
         const formValueId = recursiveFormIdList[recursiveFormIdList.length - 1]
         return getFormById(formValueId)
     }
@@ -93,6 +94,16 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         }
     }
 
+
+    const setCurChildFormPersisted = ( isPersisted: boolean) => {
+        const formValueId = recursiveFormIdList[recursiveFormIdList.length - 1]
+        setChildFormPersistedById(formValueId, isPersisted)
+    }
+
+    const setChildFormPersistedById = (formValueId: string, isPersisted: boolean) => {
+        dispatch(setChildFormPersisted({ formValueId, isPersisted }))
+    }
+    
 
 
     // this function updates the field value and persists the change by updateing the current child form in the recursive form list
@@ -118,7 +129,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
             updateCurrentForm(newForm)
         }
     }
-    
+
+
 
 
     // this api is a collection of fucntions needed to manage the recursive form state and actions, such as:
@@ -135,6 +147,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         getCurrentForm,
         clearAllForms,
         updateFieldValue,
+        setChildFormPersistedById,
+        setCurChildFormPersisted
     }
 
     return {

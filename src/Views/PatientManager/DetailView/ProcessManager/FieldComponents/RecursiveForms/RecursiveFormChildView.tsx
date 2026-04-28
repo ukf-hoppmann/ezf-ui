@@ -139,12 +139,16 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
             isNew: false,
             processValueId: curProcess.process_value_id ?? null,
             patientId: curPatient.id,
-            processId: curProcess.process_id, // jetzt sicher string
-            childForm: currentForm,           // jetzt sicher IForm
+            processId: curProcess.process_id, 
+            childForm: currentForm,
         };
 
         try {
-            await postChildFormValues(postArgs).unwrap();
+            await postChildFormValues(postArgs).unwrap()
+            .then(() => {
+                // after saving the current form, set cur child form as persisted in the redux state
+                recursiveFormApi.setCurChildFormPersisted(true)
+            })
 
         } catch (error) {
             console.error("Save failed:", error);
