@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createEntityAdapter, createSlice, EntityState, PayloadAction } from '@reduxjs/toolkit';
 import { v4 as uuidv4 } from "uuid";
 import { IPatientCore } from '../../Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../Entities/ProcessManagerEntities';
@@ -12,10 +12,18 @@ interface PatientManagerState {
     isFormPersisted: boolean
 
     // add states for recursive form handling
-    childFormMap: Record<string, IForm>; 
-    // childFormList: IForm[];
+    childForms: EntityState<IForm, string>,
     isChildFormPersisted: boolean;
+    // childFormMap: Record<string, IForm>; 
+    // childFormList: IForm[];
 }
+
+
+const childFormsAdapter = createEntityAdapter<IForm, string>({
+    selectId: (form) => form.child_form_value_id ?? "", 
+    sortComparer: false
+})
+
 
 const initialState: PatientManagerState = {
     curPatient: null,
@@ -24,8 +32,7 @@ const initialState: PatientManagerState = {
     isNewProcess: false,
     curForm: null ,
     isFormPersisted: true,
-    // childFormList: [],
-    childFormMap: {},
+    childForms: childFormsAdapter.getInitialState(),
     isChildFormPersisted: true,
 };
 
@@ -116,18 +123,53 @@ const patientManagerSlice = createSlice({
             }
         },
 
-        // setRecursiveFormList(state, action: PayloadAction<IForm[]>){
-        //     state.childFormList = action.payload
+
+        ///////////////////////////////////////////////////
+        //////// Functionality for recursive forms ////////
+
+        // Add a new form
+        addRecursiveForm(state, action: PayloadAction<IForm>) {
+            const form = action.payload
+            if (!form.child_form_value_id) return
+            childFormsAdapter.addOne(state.childForms, form)
+        },
+
+        // update an existing form
+        updateRecursiveForm(state, action: PayloadAction<IForm>){
+            const form = action.payload
+            if (!form.child_form_value_id) return
+            childFormsAdapter.updateOne(state.childForms, {id: form.child_form_value_id, changes: form})
+        },
+
+        // // insert or update a form
+        // upsertRecursiveForm(state, action: PayloadAction<IForm>) {
+        //     const form = action.payload
+        //     if (!form.child_form_value_id) return
+        //     childFormsAdapter.upsertOne(state.childForms, form)
         // },
 
-        setRecursiveFormSet(state, action: PayloadAction<Record<string, IForm>>){
-            state.childFormMap = action.payload
+        // remove a form
+        removeRecursiveForm(state, action: PayloadAction<string>) {
+            const formId = action.payload
+            childFormsAdapter.removeOne(state.childForms, formId)
         },
-        
-        setIsChildFormPersisted(state, action: PayloadAction<boolean>){
-            state.isChildFormPersisted = action.payload
-        }
 
+        // clear all forms
+        clearRecursiveForms(state) {
+            childFormsAdapter.removeAll(state.childForms)
+        },
+
+        // update the recursive form field
+        updateRecursiveFormField(state, action: PayloadAction<{ formValueId: string; field: IFormField }>) {
+            const { formValueId, field } = action.payload;
+            const form = state.childForms.entities[formValueId];
+            if (!form) return;
+
+            form.form_fields = form.form_fields?.map((existingField) =>
+                existingField.field_id === field.field_id ? field : existingField
+            );
+            state.isChildFormPersisted = false;
+        },
     },
 });
 
@@ -137,10 +179,18 @@ export const {
     setCurForm,
     setFormField,
     setIsFormPersisted,
+    addRecursiveForm,
+    updateRecursiveForm,
+    // upsertRecursiveForm,
+    removeRecursiveForm,
+    clearRecursiveForms,
+    updateRecursiveFormField
     // setRecursiveFormList,
-    setRecursiveFormSet,
-    setIsChildFormPersisted
+    // setRecursiveFormSet,
+    // setIsChildFormPersisted
 } = patientManagerSlice.actions;
 
+
+export const childFormsSelectors = childFormsAdapter.getSelectors((state: { patientManager: PatientManagerState }) => state.patientManager.childForms)
 
 export default patientManagerSlice.reducer;
