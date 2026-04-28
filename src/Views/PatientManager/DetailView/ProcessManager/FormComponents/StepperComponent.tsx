@@ -38,6 +38,7 @@ interface StepperComponentProps {
     handleFormChange: (formId: string) => void
     isFormPersisted: boolean
     requireActive: boolean
+    disableNavigation: boolean
 }
 
 
@@ -52,6 +53,7 @@ export default function StepperComponent(props: StepperComponentProps) {
                 sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
                 
             >
+
                 {props.curProcess?.forms?.map((element) => (
 
                     props.requireActive && !element.active ? null :
@@ -61,6 +63,7 @@ export default function StepperComponent(props: StepperComponentProps) {
                             handleFormChange={props.handleFormChange}
                             isFormPersisted={props.isFormPersisted}
                             curForm={props.curForm}
+                            disableNavigation={props.disableNavigation}
                         />
                 ))}
             </Stepper>
@@ -77,10 +80,11 @@ interface StepElementProps {
     handleFormChange: (formId: string) => void
     isFormPersisted: boolean
     curForm: IForm | null
+    disableNavigation: boolean
 }
 
 function StepElements(props: StepElementProps) {
-    const { element, handleFormChange, isFormPersisted, curForm} = props
+    const { element, handleFormChange, isFormPersisted, curForm, disableNavigation} = props
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
     
 
@@ -103,6 +107,7 @@ function StepElements(props: StepElementProps) {
         <StepButton
             icon={stepIcon}
             onClick={() => handleFormChange(element.form_id)}
+            disabled={disableNavigation}
         >
             {element.form_label}
         </StepButton>

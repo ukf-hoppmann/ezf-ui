@@ -19,7 +19,7 @@ export default function ProcessPreviewMainView() {
 
 
     // Prepare recursive form list and API for handling nested forms
-    const [_, recursiveFormApi] = useRecursiveFormApi()
+    const {recursiveFormApi} = useRecursiveFormApi()
     
 
     console.log("CurFormTemplate", curFormTemplate);

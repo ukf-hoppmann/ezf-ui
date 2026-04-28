@@ -158,7 +158,6 @@ export interface UpdateFieldValueProps {
     field: IFormField
     newValue: string | boolean | number | Date | IFormField[] | null
     persistField: (field: IFormField) => void | null
-    formValueId?: string
 }
 
 function updateFieldValue(props: UpdateFieldValueProps) {

@@ -64,7 +64,7 @@ export default function FormRecursionField (props: IFieldProps) {
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const dispatch = useAppDispatch()
     // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
-    const [_, recursiveFormApi] = useRecursiveFormApi()
+    const {recursiveFormApi} = useRecursiveFormApi()
     const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
     
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
@@ -87,8 +87,6 @@ export default function FormRecursionField (props: IFieldProps) {
 
         ) return
         
-        console.log("HERE");
-        
 
         // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
         await fetchChildFormBuilder({
@@ -101,9 +99,6 @@ export default function FormRecursionField (props: IFieldProps) {
         }, dispatch)
         .then((result: IForm[] | undefined) => {
             if (result && result.length > 0) {
-                // console.log("The winner is: ", result);
-                console.log("WINNER");
-                
                 recursiveFormApi.addForm(result[0]) 
             } else {
                 console.error("No form returned from fetchChildFormBuilder for the selected child form.")
@@ -143,7 +138,7 @@ export default function FormRecursionField (props: IFieldProps) {
                 }
             </Select>
             
-            {selectedChildFormValueId && selectedChildFormValueId !== "No Selection" && recursiveFormApi.getCurrentForm(selectedChildFormValueId) ? (
+            {selectedChildFormValueId && selectedChildFormValueId !== "No Selection" && recursiveFormApi.getFormById(selectedChildFormValueId) ? (
                 <RecursiveFormView
                     childFormValueId={selectedChildFormValueId}
                 />
@@ -153,3 +148,71 @@ export default function FormRecursionField (props: IFieldProps) {
     )
 
 }
+
+
+
+
+
+
+
+// export function FormRecursionFieldOutletVersion (props: IFieldProps) {
+
+//     const {field} = props
+//     const curProcess = useAppSelector(state => state.patientManager.curProcess)
+//     const dispatch = useAppDispatch()
+//     // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
+//     const {recursiveFormApi} = useRecursiveFormApi()
+
+//     // TODO: check if needed
+//     const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
+    
+//     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+
+
+//      // function to fetch the next form in the recursion and add it to the recursive form list
+//     const fetchNextForm = async (nextChildId: string) => {
+
+//         const nextChild = field.child_forms?.find((child) => child.child_form_value_id === nextChildId)
+//         nextChild ?? console.error("Selected child form not found in field's child forms list")
+//         setSelectedChildFormValueId(nextChild?.child_form_value_id)
+
+//         // check if all necessary ids are available to fetch the next form, if not return
+//         if (
+//             !nextChild?.form_id
+//             || !nextChild?.parent_form_value_id
+//             || !nextChild?.child_form_value_id
+//             || !curProcess?.process_value_id
+
+//         ) return
+        
+//         // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
+//         await fetchChildFormBuilder({
+//             pid: curProcess.process_value_id,
+//             fid: nextChild.form_id,
+//             pfvid: nextChild.parent_form_value_id,
+//             cfvid: nextChild.child_form_value_id,
+//             template: false, 
+//             includeInactives: false
+//         }, dispatch)
+//         .then((result: IForm[] | undefined) => {
+//             if (result && result.length > 0) {
+//                 recursiveFormApi.addForm(result[0]) 
+//             } else {
+//                 console.error("No form returned from fetchChildFormBuilder for the selected child form.")
+//             }
+//         })
+
+
+
+
+
+
+
+//     }
+
+
+
+
+// }
+
+

@@ -25,6 +25,7 @@ import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/
 import { FormStepperMainView } from "./FormComponents/FormStepperMainView";
 import ProcessList from "./ProcessList";
 import ProcessManagerHeader from "./ProcessManagerHeader";
+import { MultiOutletProvider } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
@@ -75,9 +76,9 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
             <Grid size='grow' />
 
             <Grid size={7} aria-label="Process Forms">
-                {/* <MultiOutletProvider> */}
+                <MultiOutletProvider>
                     <FormStepperMainView />
-                {/* </MultiOutletProvider> */}
+                </MultiOutletProvider>
             </Grid>
 
             <Grid size='grow' />

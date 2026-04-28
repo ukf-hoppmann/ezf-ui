@@ -13,9 +13,6 @@ interface PatientManagerState {
 
     // add states for recursive form handling
     childForms: EntityState<IForm, string>,
-    isChildFormPersisted: boolean;
-    // childFormMap: Record<string, IForm>; 
-    // childFormList: IForm[];
 }
 
 
@@ -33,7 +30,6 @@ const initialState: PatientManagerState = {
     curForm: null ,
     isFormPersisted: true,
     childForms: childFormsAdapter.getInitialState(),
-    isChildFormPersisted: true,
 };
 
 
@@ -168,7 +164,6 @@ const patientManagerSlice = createSlice({
             form.form_fields = form.form_fields?.map((existingField) =>
                 existingField.field_id === field.field_id ? field : existingField
             );
-            state.isChildFormPersisted = false;
         },
     },
 });

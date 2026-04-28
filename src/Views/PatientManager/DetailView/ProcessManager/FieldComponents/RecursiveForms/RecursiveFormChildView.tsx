@@ -25,7 +25,7 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
     const [postChildFormValues] = usePostChildFormValuesMutation()
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
-    const [_, recursiveFormApi] = useRecursiveFormApi()
+    const {recursiveFormApi} = useRecursiveFormApi()
     
 
 
@@ -36,7 +36,7 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
 
     const handleSave = async () => {
         // console.log("Saving form data: ", recursiveFormApi.getCurrentForm());
-        const currentForm = recursiveFormApi.getCurrentForm(childFormValueId);
+        const currentForm = recursiveFormApi.getFormById(childFormValueId);
 
         if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) {
             return;
@@ -106,7 +106,7 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
                 </Grid>
 
                 <FormComponent
-                    curForm={recursiveFormApi.getCurrentForm(childFormValueId)} 
+                    curForm={recursiveFormApi.getFormById(childFormValueId)} 
                     updateFieldValue={recursiveFormApi.updateFieldValue}
                     recursiveFormApi={recursiveFormApi}
                 />
@@ -119,4 +119,103 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
 }
 
 
+export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFieldViewProps) {
+    // const {recur, recursiveFormApi} = props
+    const [postChildFormValues] = usePostChildFormValuesMutation()
+    const curProcess = useAppSelector(state => state.patientManager.curProcess)
+    const curPatient = useAppSelector(state => state.patientManager.curPatient)
+    const {recursiveFormApi} = useRecursiveFormApi()
+    
 
+
+
+
+
+
+
+    const handleSave = async () => {
+        // console.log("Saving form data: ", recursiveFormApi.getCurrentForm());
+        const currentForm = recursiveFormApi.getFormById(childFormValueId);
+
+        if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) {
+            return;
+        }
+
+        const postArgs: Parameters<typeof postChildFormValues>[0] = {
+            isNew: false,
+            processValueId: curProcess.process_value_id ?? null,
+            patientId: curPatient.id,
+            processId: curProcess.process_id, // jetzt sicher string
+            childForm: currentForm,           // jetzt sicher IForm
+        };
+
+        try {
+            await postChildFormValues(postArgs).unwrap();
+        } catch (error) {
+            console.error("Save failed:", error);
+        }
+        
+        // if (curProcess && curPatient && recursiveFormApi.getCurrentForm(childFormId)) {
+        //     const postArgs = {
+        //         isNew: false,
+        //         processValueId: curProcess.process_value_id ?? null,
+        //         patientId: curPatient.id,
+        //         processId: curProcess.process_id ?? null,
+        //         childForm: recursiveFormApi.getCurrentForm(childFormId)
+        //     }
+
+        //     console.log("Posting Data: ", postArgs);
+            
+
+
+        //     postChildFormValues(postArgs).unwrap()
+        //     .then((response: any) => {
+        //         console.log("Form data saved successfully: ", response);
+        //     })
+        
+        // }
+
+
+    }
+
+
+
+    // prepare buttons for navigating the recursive form and saving or canceling changes
+    return (
+        <Box 
+            sx={{border: 'red 0.5px dotted', margin: 2}}
+        >
+            <Stack spacing={2}>
+                <FormComponent
+                    curForm={recursiveFormApi.getFormById(childFormValueId)} 
+                    updateFieldValue={recursiveFormApi.updateFieldValue}
+                    recursiveFormApi={recursiveFormApi}
+                />
+
+
+                
+                <Grid
+                    container 
+                    spacing={2}
+                    sx={{justifyContent: 'flex-end'}}
+                    aria-label="Recursive Form Actions"
+                >
+                    <Grid size={'grow'} />
+                    <Grid
+                        children={
+                            <Button
+                            children="Save" 
+                            onClick={() => { handleSave() }}  
+                            />
+                        }
+                    />
+                    <Grid size={'grow'} />
+                </Grid>
+
+
+            </Stack>
+        </Box>
+    )
+
+
+}
