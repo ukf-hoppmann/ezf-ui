@@ -21,12 +21,13 @@
 
 import { Button, MenuItem, Popover, Select, SelectChangeEvent, Stack } from "@mui/material";
 import React from "react";
-import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
+import { createNewChildForm, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
 import logger from "../../../../../../General/Logging/logger";
+import { AddCircle, PlusOneOutlined } from "@mui/icons-material";
 
 
 interface IFieldProps {
@@ -197,8 +198,15 @@ function FormRecursionListPopover(props: IFormRecursionFieldProps) {
                 horizontal: 'left'
             }}
         >
-            <Stack spacing={2}>
 
+            {/* I BREAK:
+            ON CLICK THERE SHOUD BE A NEW CHILD VALUE BE CREATED */}
+            <Stack spacing={2}>
+                <Button
+                    startIcon= {<AddCircle />}
+                    children={"New Entry"}
+                    // onClick={() => createNewChildForm()}
+                />
                 {formList.map((form) => (
                     <Button
                         key={form.child_form_value_id}
