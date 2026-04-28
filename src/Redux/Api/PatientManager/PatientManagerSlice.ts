@@ -2,6 +2,7 @@ import { createEntityAdapter, createSlice, EntityState, PayloadAction } from '@r
 import { v4 as uuidv4 } from "uuid";
 import { IPatientCore } from '../../Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../Entities/ProcessManagerEntities';
+import { RootState } from '../../ReduxStore';
 
 interface PatientManagerState {
     curPatient: IPatientCore | null;
@@ -13,6 +14,7 @@ interface PatientManagerState {
 
     // add states for recursive form handling
     childForms: EntityState<IForm, string>,
+    childFormsPersistedMap: Record<string, boolean>
 }
 
 
@@ -30,6 +32,7 @@ const initialState: PatientManagerState = {
     curForm: null ,
     isFormPersisted: true,
     childForms: childFormsAdapter.getInitialState(),
+    childFormsPersistedMap: {}
 };
 
 
@@ -128,6 +131,7 @@ const patientManagerSlice = createSlice({
             const form = action.payload
             if (!form.child_form_value_id) return
             childFormsAdapter.addOne(state.childForms, form)
+            state.childFormsPersistedMap[form.child_form_value_id] = true
         },
 
         // update an existing form
@@ -135,29 +139,28 @@ const patientManagerSlice = createSlice({
             const form = action.payload
             if (!form.child_form_value_id) return
             childFormsAdapter.updateOne(state.childForms, {id: form.child_form_value_id, changes: form})
+            state.childFormsPersistedMap[form.child_form_value_id] = false
         },
 
         // remove a form
         removeRecursiveForm(state, action: PayloadAction<string>) {
             const formId = action.payload
             childFormsAdapter.removeOne(state.childForms, formId)
+            delete state.childFormsPersistedMap[formId]
         },
 
         // clear all forms
         clearRecursiveForms(state) {
             childFormsAdapter.removeAll(state.childForms)
+            state.childFormsPersistedMap = {}
         },
 
-        // update the recursive form field
-        updateRecursiveFormField(state, action: PayloadAction<{ formValueId: string; field: IFormField }>) {
-            const { formValueId, field } = action.payload;
-            const form = state.childForms.entities[formValueId];
-            if (!form) return;
+        setChildFormPersisted(state, action: PayloadAction<{ formValueId: string; isPersisted: boolean }>) {
+            const { formValueId, isPersisted } = action.payload
+            if (!state.childForms.entities[formValueId]) return
+            state.childFormsPersistedMap[formValueId] = isPersisted
+        }
 
-            form.form_fields = form.form_fields?.map((existingField) =>
-                existingField.field_id === field.field_id ? field : existingField
-            );
-        },
     },
 });
 
@@ -169,16 +172,21 @@ export const {
     setIsFormPersisted,
     addRecursiveForm,
     updateRecursiveForm,
-    // upsertRecursiveForm,
     removeRecursiveForm,
     clearRecursiveForms,
-    updateRecursiveFormField
-    // setRecursiveFormList,
-    // setRecursiveFormSet,
-    // setIsChildFormPersisted
+    setChildFormPersisted,
 } = patientManagerSlice.actions;
 
 
 export const childFormsSelectors = childFormsAdapter.getSelectors((state: { patientManager: PatientManagerState }) => state.patientManager.childForms)
+
+export const selectChildFormPersistedMap = (
+    state: RootState
+) => state.patientManager.childFormsPersistedMap
+
+export const selectIsChildFormPersisted = (
+    state: RootState,
+    formValueId: string
+) => state.patientManager.childFormsPersistedMap[formValueId] ?? true
 
 export default patientManagerSlice.reducer;

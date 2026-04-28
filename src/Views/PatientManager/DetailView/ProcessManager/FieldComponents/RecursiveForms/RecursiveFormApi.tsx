@@ -101,9 +101,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         const formValueId = recursiveFormApi.getCurrentForm()?.child_form_value_id
 
 
-        console.log(formValueId);
-        
-
         if (!formValueId) {
             logger({
                 logLevel: "error",

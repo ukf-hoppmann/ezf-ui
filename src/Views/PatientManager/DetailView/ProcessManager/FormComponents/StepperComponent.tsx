@@ -75,6 +75,22 @@ export default function StepperComponent(props: StepperComponentProps) {
 
 
 
+/**
+ * StepperComponent
+ * 
+ * This component renders a stepper navigation for forms within a process. It displays the status of each form (persisted, current, or inactive) using icons and allows users to navigate between forms by clicking on the step buttons.
+ * 
+ * @param props - The properties for the StepperComponent.
+ * @param props.curProcess - The current process object containing form details.
+ * @param props.curForm - The current form object being displayed.
+ * @param props.handleFormChange - Callback function to handle form navigation by form ID.
+ * @param props.isFormPersisted - Indicates whether the current form's data has been persisted.
+ * @param props.requireActive - If true, only active forms are shown in the stepper.
+ * @param props.disableNavigation - If true, navigation between forms is disabled.
+ * 
+ * @returns A React component that renders a stepper for form navigation with status icons.
+ */
+
 interface StepElementProps {
     element: IForm
     handleFormChange: (formId: string) => void
