@@ -199,13 +199,13 @@ function FormRecursionListPopover(props: IFormRecursionFieldProps) {
             }}
         >
 
-            {/* I BREAK:
-            ON CLICK THERE SHOUD BE A NEW CHILD VALUE BE CREATED */}
+            
+            ON CLICK THERE SHOUD BE A NEW CHILD VALUE BE CREATED
             <Stack spacing={2}>
                 <Button
                     startIcon= {<AddCircle />}
                     children={"New Entry"}
-                    // onClick={() => createNewChildForm()}
+                    onClick={() => createNewChildForm()}
                 />
                 {formList.map((form) => (
                     <Button
