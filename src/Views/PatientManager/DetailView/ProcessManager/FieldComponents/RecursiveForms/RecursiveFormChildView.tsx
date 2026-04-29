@@ -165,14 +165,14 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
     return (
         <Stack spacing={2}>
 
-            <Breadcrumbs aria-label="Recursive Form Breadcrumbs">
+            <Breadcrumbs aria-label="Recursive Form Breadcrumbs" >
                 {recursiveFormIdList.map((formValueId) => (
                     <Box
                         onClick={() => recursiveFormApi.removeFormsFromIndex(recursiveFormIdList.indexOf(formValueId) + 1)}
                     >
                         <Stack 
                             sx={{alignItems: 'center'}}
-                            direction="column"
+                            direction="row"
                             spacing={1}
                         >
                             <RecursiveFormBreadcrumbItem formValueId={formValueId} />

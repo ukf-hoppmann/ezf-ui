@@ -64,25 +64,6 @@ export function createNewForm(formName?: string, formLabel?: string): IForm {
 }
 
 
-export function createNewChildForm(parentFormValueId: string, formName?: string, formLabel?: string): IForm {
-    return {
-        form_id: uuidv4(),
-        form_name: formName ?? null,
-        form_label: formLabel ?? null,
-        form_position: -1, // Assuming -1 means no specific position yet
-        form_fields: [] as IFormField[],
-        parent_form_value_id: parentFormValueId,
-        child_form_value_id: uuidv4(),
-        active: null
-    };
-}
-
-
-
-
-
-
-
 
 
 

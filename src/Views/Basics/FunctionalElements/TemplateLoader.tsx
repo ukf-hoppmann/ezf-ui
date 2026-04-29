@@ -1,8 +1,9 @@
 import { Button, Popover, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { patientManagerApi, useGetProcessListByIdQuery } from "../../../Redux/Api/PatientManager/PatientManagerApi";
 import { AppDispatch, useAppDispatch } from "../../../Redux/ReduxStore";
+import { objectLoggerScreen } from "../../../General/Logging/logger";
 
 
 
@@ -62,8 +63,8 @@ export interface IFetchChildFormBuilder {
     template: boolean
     pid: string
     fid: string
-    pfvid: string
-    cfvid: string
+    pfvid: string | undefined
+    cfvid: string | undefined
     includeInactives: boolean
 }
 
@@ -175,6 +176,8 @@ export default function ProcessTemplateLoader({
     const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
     const dispatch = useAppDispatch()
 
+
+    // Decide if the full process template with all forms and child form should be feetched or just the main process
     const chooseTemplateButtonClick= async (process: IProcess) => {
         if (fullTemplate) {
             const fullProcessTemplate = await buildFullProcess({
@@ -187,7 +190,6 @@ export default function ProcessTemplateLoader({
             setProcessTemplate(process)
         }
     }
-
 
     return (
         <>
@@ -234,7 +236,6 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
 
     let fullProcess: IProcess | undefined
     
-
     //// fetch process template with given process id. If no process id is given, return undefined
     if (process.process_id) {
         let fetchProcessParams: IFetchProcessBuilder = {
@@ -252,20 +253,18 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
 
 
 
-
-
-
-
-    // check for nested child forms and fetch them as well
-    const checkForChildForm = (curForm: IForm) => {
-        curForm.form_fields?.forEach(field => {
-            if (field.field_type === 'form') {
-                console.log(field.field_label);
+    // // check for nested child forms and fetch them as well
+    // const checkForChildForm = (curForm: IForm) => {
+    //     console.log("IN HERER");
+        
+    //     curForm.form_fields?.forEach(field => {
+    //         if (field.field_type === 'form') {
+    //             console.log(field.field_label);
                 
-                // fetchChildFormBuilder()
-            }
-        })
-    }
+    //             // fetchChildFormBuilder()
+    //         }
+    //     })
+    // }
 
 
 
@@ -277,23 +276,111 @@ async function buildFullProcess(props: BuildFullProcessProps): Promise<IProcess>
     if (fullProcess.forms && fullProcess.forms.length > 0) {
 
         for (const form of fullProcess.forms) {
-            const formUrlParams: IFetchFormBuilder = {
-                template: true,
-                pid: process.process_id,
-                fid: form.form_id,
-                includeInactives: includeInactives
+            const fetchedForm = await fetchRootForm({ process: fullProcess, form: form, includeInactives: includeInactives, dispatch: dispatch })
+            if (fetchedForm) {
+                formList.push(fetchedForm)
+                // checkForChildForm(fetchedForm)
             }
-            const response = await fetchFormBuilder(formUrlParams, dispatch)
-            if (response) formList.push(structuredClone(response))
         }
 
     }
     fullProcess.forms = formList
 
-    console.log("Proc: ",fullProcess.forms[1].form_fields[2]);
+    console.log("Proc: ", fullProcess.forms);
     
 
     return fullProcess;
+}
+
+
+
+interface FetchChildFormsRecursivelyProps {
+    process: IProcess
+    curForm: IForm
+    includeInactives: boolean
+    dispatch: AppDispatch
+    // curField: IFormField
+    // pid: string
+    // fid: string
+    // pfvid?: string
+    // cfvid?: string
+    // includeInactives: boolean
+    // dispatch: AppDispatch
+}
+
+async function fetchChildFormsRecursively(props: FetchChildFormsRecursivelyProps) {
+
+    const { process, curForm, includeInactives, dispatch } = props
+
+    // console.log("process in child: ", process);
+    // console.log("form in child", curForm);
+    
+    
+
+    if (curForm.form_fields && curForm.form_fields.length > 0) {
+            for (const field of curForm.form_fields) {
+                if (field.field_type === 'form' && field.child_forms && field.child_forms.length > 0) {
+                    const fetchChildFormParams: IFetchChildFormBuilder = {
+                        template: true,
+                        pid: process.process_id,
+                        fid: field.child_forms[0].form_id,
+                        pfvid: undefined,
+                        cfvid: undefined,
+                        includeInactives: includeInactives
+                    }
+
+                    const response = await fetchChildFormBuilder(fetchChildFormParams, dispatch)
+                    if (response && response.length > 0) {
+                        console.log("RESPONSE: ", response);
+                        
+                    }
+
+                    
+                    objectLoggerScreen({
+                        message: "Fetching child form with params: ",
+                        logObject: fetchChildFormParams
+                    })
+                    
+                }
+            }
+        }
+
+
+
+
+
+}
+
+// Helper function to fetch the root form and its child forms recursively
+interface FetchRootFormProps {
+    process: IProcess
+    form: IForm
+    includeInactives: boolean
+    dispatch: AppDispatch
+}
+async function fetchRootForm(props: FetchRootFormProps): Promise<IForm | undefined> {
+    const { process, form, includeInactives, dispatch } = props;
+        const fetchFormParams: IFetchFormBuilder = {
+        template: true,
+        pid: process.process_id,
+        fid: form.form_id,
+        includeInactives: includeInactives
+    }
+    const response = await fetchFormBuilder(fetchFormParams, dispatch)
+    
+    // if the form has child forms, fetch them as well
+    if (response){
+        fetchChildFormsRecursively({
+            process: process,
+            curForm: response,
+            includeInactives: includeInactives,
+            dispatch: dispatch
+        })
+        
+    }
+    return response
+    
+
 }
 
 
