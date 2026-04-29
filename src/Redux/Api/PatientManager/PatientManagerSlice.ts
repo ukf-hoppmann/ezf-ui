@@ -46,6 +46,8 @@ const patientManagerSlice = createSlice({
             state.curProcess = null;
             state.curForm = null
             state.isFormPersisted = true
+            state.childForms = childFormsAdapter.getInitialState()
+            state.childFormsPersistedMap = {}
 
             // console.log("Patient updated");
             // console.log(state.curPatient);
@@ -66,6 +68,8 @@ const patientManagerSlice = createSlice({
             // check if process is a new process. If so set a new uuid and change state to mark it a new process
             state.curForm = null
             state.isFormPersisted = true
+            state.childForms = childFormsAdapter.getInitialState()
+            state.childFormsPersistedMap = {}
             
             // sort forms by form_position
             let incomeingProcess = structuredClone(action.payload.process)
@@ -92,6 +96,8 @@ const patientManagerSlice = createSlice({
         },
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
+            state.childForms = childFormsAdapter.getInitialState()
+            state.childFormsPersistedMap = {}
             
             let incomeingForm = structuredClone(action.payload)
             if (incomeingForm && incomeingForm.form_fields && incomeingForm.form_fields.length > 0){
