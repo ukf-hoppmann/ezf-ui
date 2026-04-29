@@ -138,7 +138,7 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
 
-        <>
+        {/* <>
             <Select
                 data-seleniumtestid={seleniumId}
                 fullWidth
@@ -174,7 +174,7 @@ export default function FormRecursionField (props: IFieldProps) {
                 />
             ) : null}
             
-        </>
+        </> */}
         </>
     )
 
