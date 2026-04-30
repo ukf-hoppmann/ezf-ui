@@ -44,42 +44,42 @@ function RemovedElement({curField}: IRemovedElement) {
     switch (curField.field_type) {
         case "str":
             return(
-                <BuilderStringField dragFunction={drag} lableText={curField.field_label}/>
+                <BuilderStringField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
         case "integer":
             return(
-                <BuilderIntegerField dragFunction={drag} lableText={curField.field_label}/>
+                <BuilderIntegerField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
 
         case "float":
             return(
-                <BuilderFloatField dragFunction={drag} lableText={curField.field_label}/>
+                <BuilderFloatField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
 
         case "date":
             return(
-                <BuilderDateField dragFunction={drag} lableText={curField.field_label}/>
+                <BuilderDateField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
 
         case "datetime":
             return(
-                <BuidlerDateTimeField dragFunction={drag} lableText={curField.field_label}/>
+                <BuidlerDateTimeField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
 
         case "enum":
             return(
-                <BuilderEnumField dragFunction={drag} lableText={curField.field_label}/>
+                <BuilderEnumField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
 
         case "bool":
             return(
-                <BuilderBooleanField dragFunction={drag} lableText={curField.field_label}/>
+                <BuilderBooleanField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
 

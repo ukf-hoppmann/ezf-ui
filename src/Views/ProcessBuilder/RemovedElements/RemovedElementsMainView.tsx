@@ -3,12 +3,14 @@ import { Divider, FormControlLabel, Stack } from "@mui/material";
 import RemovedFields from "./RemovedFields";
 import RemovedForms from "./RemovedForms";
 import { useProcessBuilderContext } from "../ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
 
 
 export default function RemovedElementsView() {
     const {processTemplate} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     return (
         <Stack
@@ -20,13 +22,13 @@ export default function RemovedElementsView() {
         >
             <FormControlLabel 
                 control={<Delete />}
-                label="Removed elements"
+                label={t("builder.removedElements")}
             />
             <Divider />
 
             
             <FormControlLabel
-                label={'Forms'}
+                label={t("builder.forms")}
                 control={<LabelImportant />}
             />
 
@@ -36,7 +38,7 @@ export default function RemovedElementsView() {
 
 
             <FormControlLabel
-                label={'Fields'}
+                label={t("builder.fields")}
                 control={<LabelImportant />}
             />
             <RemovedFields curProcess={processTemplate} />

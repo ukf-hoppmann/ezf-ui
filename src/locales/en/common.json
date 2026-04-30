@@ -1,6 +1,8 @@
 {
   "general": {
     "buttons": {
+      "edit": "Edit",
+      "preview": "Preview",
       "open": "Load",
       "new": "New",
       "remove": "Remove",
@@ -32,6 +34,23 @@
   },
 
   "builder": {
+    "forms": "Forms",
+    "fields": "Fields",
+    "removedElements": "Removed Elements",
+
+    "fieldTypes": {
+      "text": "Text",
+      "integer": "Integer",
+      "float": "Float",
+      "boolean": "Switch",
+      "date": "Date",
+      "datetime": "Date & Time",
+      "enum": "Dropdown",
+      "multiEnum": "Multi Select Dropdown",
+      "form": "Form"
+    },
+
+
     "formName": "Form Name",
     "formPosition": "Form Position",
     "addForm": "Add Form",

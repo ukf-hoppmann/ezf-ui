@@ -4,6 +4,7 @@ import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManager
 import { useAppDispatch } from "../../Redux/ReduxStore";
 import { useProcessBuilderContext } from "./ProcessBuilderContext";
 import { setAlertMessage } from "../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
+import { useTranslation } from "react-i18next";
 
 
 
@@ -22,6 +23,7 @@ export function SaveTemplateButton() {
     const {processTemplate} = useProcessBuilderContext()
     const [postProcessTemplate] = usePostProcessTemplateMutation()
     const dispatch = useAppDispatch()
+    const { t } = useTranslation();
 
     const handleSave = async () => {
 
@@ -45,7 +47,7 @@ export function SaveTemplateButton() {
             variant="outlined"
             onClick={handleSave}
             fullWidth
-            children={"Save Process"}
+            children={t("general.buttons.save")}
         />
     );
 }

@@ -1,6 +1,7 @@
 {
   "general": {
     "buttons": {
+      "edit": "Bearbeiten",
       "preview": "Vorschau",
       "open": "Öffnen",
       "new": "Neu",
@@ -31,7 +32,22 @@
     "newProcess": "Neuer Prozess"
   },
   "builder": {
+    "removedElements": "Entfernte Elemente",
     "forms": "Formulare",
+    "fields": "Felder",
+    "fieldTypes": {
+      "text": "Text",
+      "integer": "Ganzzahl",
+      "float": "Dezimalzahl",
+      "boolean": "Schalter",
+      "date": "Datum",
+      "datetime": "Datum & Uhrzeit",
+      "enum": "Dropdown",
+      "multiEnum": "Mehrfachauswahl Dropdown",
+      "form": "Formular"
+    },
+
+
     "formName": "Formularname",
     "formPosition": "Formularposition",
     "addForm": "Formular hinzufügen",

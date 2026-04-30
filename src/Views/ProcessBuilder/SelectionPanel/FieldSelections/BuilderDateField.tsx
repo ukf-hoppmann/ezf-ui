@@ -5,15 +5,17 @@ import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { IDragNDropActiveData } from "../../ProcessBuilderUtils";
+import { useTranslation } from "react-i18next";
 
 
 interface IBuilderFieldProps {
     dragFunction?: ReturnType<typeof useDraggable>
-    lableText?: string
+    labelText?: string
 }
 
 export default function BuilderDateField(props: IBuilderFieldProps) {
     
+    const { t } = useTranslation();
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? useDraggable({
         id: "NewField_Date",
         data: {
@@ -33,7 +35,7 @@ export default function BuilderDateField(props: IBuilderFieldProps) {
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Date'}                
+            label={props.labelText ?? t("builder.fieldTypes.date")}                
         />
     );
 }

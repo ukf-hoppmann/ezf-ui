@@ -1,10 +1,12 @@
 import { Button } from "@mui/material";
 import { useProcessBuilderContext } from "./ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
     export function PreviewTemplateButton() {
 
     const {isPreview, setIsPreview} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     return (
             
@@ -13,7 +15,7 @@ import { useProcessBuilderContext } from "./ProcessBuilderContext";
             color="primary"
             fullWidth
             children={
-                isPreview ? "Edit" : "Preview"
+                isPreview ? t("general.buttons.edit") : t("general.buttons.preview")
             }
             onClick={() => {
                 console.log("Setting preview", !isPreview);
