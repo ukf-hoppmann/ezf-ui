@@ -9,14 +9,13 @@
  * @returns {JSX.Element} The rendered view for the recursive form.
  */
 
-import { Box, Breadcrumbs, Button, ButtonBase, Chip, Grid, IconButton, Stack, StepButton, Typography } from "@mui/material"
-import FormComponent from "../../FormComponents/FormComponent"
+import { CheckCircle, ErrorOutlineOutlined } from "@mui/icons-material"
+import { Box, Breadcrumbs, Button, Grid, Stack, Typography } from "@mui/material"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
-import { useAppSelector } from "../../../../../../Redux/ReduxStore"
-import useRecursiveFormApi from "./RecursiveFormApi"
-import { CheckCircle, CheckOutlined, ErrorOutlineOutlined, HomeRepairServiceOutlined } from "@mui/icons-material"
-import React, { useEffect } from "react"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
+import { useAppSelector } from "../../../../../../Redux/ReduxStore"
+import FormComponent from "../../FormComponents/FormComponent"
+import useRecursiveFormApi from "./RecursiveFormApi"
 
 interface IRecursionFieldViewProps {
     childFormValueId: string

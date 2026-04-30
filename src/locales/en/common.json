@@ -1,0 +1,11 @@
+{
+  "actions": {
+    "save": "Save",
+    "goBack": "Go Back",
+    "newEntry": "New Entry"
+  },
+  "recursiveForms": {
+    "open": "Open",
+    "newChildInfo": "Clicking should create a new child entry."
+  }
+}

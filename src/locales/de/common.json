@@ -1,0 +1,11 @@
+{
+  "actions": {
+    "save": "Speichern",
+    "goBack": "Zurück",
+    "newEntry": "Neuer Eintrag"
+  },
+  "recursiveForms": {
+    "open": "Öffnen",
+    "newChildInfo": "Beim Klick soll ein neuer untergeordneter Eintrag erstellt werden."
+  }
+}

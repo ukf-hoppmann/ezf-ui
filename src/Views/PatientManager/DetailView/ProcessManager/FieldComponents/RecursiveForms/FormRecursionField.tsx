@@ -20,14 +20,13 @@
 
 
 import { AddCircle } from "@mui/icons-material";
-import { Button, MenuItem, Popover, Select, SelectChangeEvent, Stack } from "@mui/material";
+import { Button, Popover, Stack } from "@mui/material";
 import React from "react";
 import logger from "../../../../../../General/Logging/logger";
 import { IForm, IFormField, IProcess } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
-import { fetchChildFormBuilder, IFetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
+import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
-import { RecursiveFormView } from "./RecursiveFormChildView";
 
 
 /****************************************
@@ -69,7 +68,7 @@ export default function FormRecursionField (props: IFieldProps) {
     const {recursiveFormApi} = useRecursiveFormApi()
     
     
-    const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
+    // const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
     
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
@@ -80,7 +79,7 @@ export default function FormRecursionField (props: IFieldProps) {
 
         const nextChild = field.child_forms?.find((child) => child.child_form_value_id === nextChildId)
         nextChild ?? console.error("Selected child form not found in field's child forms list")
-        setSelectedChildFormValueId(nextChild?.child_form_value_id)
+        // setSelectedChildFormValueId(nextChild?.child_form_value_id)
 
         // check if all necessary ids are available to fetch the next form, if not return
         if (
@@ -206,13 +205,13 @@ function FormRecursionListPopover(props: IFormRecursionFieldProps) {
         
         if (!curField || !parentForm || !curProcess) return
 
-        const fetchArgs: IFetchChildFormBuilder = {
-            template: true,
-            pid: curProcess.process_id,
-            fid: curField.child_forms && curField.child_forms.length > 0 ? curField.child_forms[0].form_id : '',
-            pfvid: parentForm.form_value_id,
-            cfvid: '' // no child form value id yet since this is a new form, backend should handle this case and generate a new id
-        }
+        // const fetchArgs: IFetchChildFormBuilder = {
+        //     template: true,
+        //     pid: curProcess.process_id,
+        //     fid: curField.child_forms && curField.child_forms.length > 0 ? curField.child_forms[0].form_id : '',
+        //     pfvid: parentForm.form_value_id,
+        //     cfvid: '' // no child form value id yet since this is a new form, backend should handle this case and generate a new id
+        // }
 
 
         // fetchChildFormBuilder({

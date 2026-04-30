@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 import App from './App.tsx';
 import store from './Redux/ReduxStore.ts';
+import './i18n.ts';
 
 
 
