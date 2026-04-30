@@ -30,9 +30,9 @@
  *
  * @returns {JSX.Element} The rendered sidebar item.
  */
-import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material"
-import React, { ReactNode, useEffect, useState } from "react"
-import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps"
+import { ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Stack } from "@mui/material";
+import React, { ReactNode, useEffect, useState } from "react";
+import { slotPropsChoices, sxBuilder } from "../../../../Redux/Styling/SlotProps";
 
 
 export interface ElementToRender {
@@ -128,7 +128,7 @@ function SideBarItem (props: SideBarItemProps) {
                         
                     <ListItemText 
                         primary={element.itemText}
-                        slotProps={slotPropsBuilder([slotPropsChoices.getHiddenOverflow])}
+                        sx={sxBuilder([slotPropsChoices.getHiddenOverflow])}
                     />
                 </ListItemButton>
             </Paper>

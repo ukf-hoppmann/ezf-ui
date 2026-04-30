@@ -24,7 +24,7 @@ export default function NavigationMenu() {
     return (
         <>
             <IconButton
-                size="large"
+                size="small"
                 sx={sxBuilder([slotPropsChoices.disableOutline])}
                 onClick={(event) => setAnchorEl(event.currentTarget)}
             >

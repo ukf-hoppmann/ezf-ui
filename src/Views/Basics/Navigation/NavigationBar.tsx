@@ -28,12 +28,13 @@
 
 
 import { DarkMode, LightMode } from "@mui/icons-material";
-import { Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/material";
+import { FormControl, Grid, MenuItem, Select, Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/material";
 import React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import NavigationMenu from "./Menu/NavigationMenu";
 import { getRouteList } from "./Routes";
+import { useTranslation } from "react-i18next";
 
 
 
@@ -49,7 +50,7 @@ export default function NavigationBar() {
     };
 
 
-    const ColorSwitch = () => (
+    const ThemeSwitch = () => (
         <Stack spacing={0.5} direction='row' sx={{ alignItems: 'center' }}>
             <LightMode />
             <Switch
@@ -71,33 +72,82 @@ export default function NavigationBar() {
 
 
     return (
-        <Stack spacing={2} direction='row' >
-            <NavigationMenu />
-            <ColorSwitch />
-            <Tabs
-                value={routePaths.includes(location.pathname) ? location.pathname : false}
-                variant="scrollable"
-                scrollButtons="auto"
-                onChange={handleTabChange}
+        <Grid container>
+            <Grid>
+                <NavigationMenu />
+            </Grid>
 
-            >
-                {getRouteList().map((element) => {
-                    if (element.isNavlink) {
-                        return (
-                            <Tab
-                                disabled = {element.disabled}
-                                label={element.name}
-                                key={element.path}
-                                value={"/" + element.path}
-                                sx={sxBuilder([slotPropsChoices.disableOutline])}
-                            />
-                        )
-                    }
-                })}
-            </Tabs>
-            
-        </Stack>
+            <Grid size={0.2} />
+
+            <Grid>
+                <LanguageSwitcher />
+            </Grid>
+
+            <Grid size={0.2} />
+
+            <Grid>
+                <ThemeSwitch />
+            </Grid>
+
+            <Grid size={0.2} />
+
+            <Grid>  
+                <Tabs
+                    value={routePaths.includes(location.pathname) ? location.pathname : false}
+                    variant="scrollable"
+                    scrollButtons="auto"
+                    onChange={handleTabChange}
+                >
+                    {getRouteList().map((element) => {
+                        if (element.isNavlink) {
+                            return (
+                                <Tab
+                                    disabled = {element.disabled}
+                                    label={element.name}
+                                    key={element.path}
+                                    value={"/" + element.path}
+                                    sx={sxBuilder([slotPropsChoices.disableOutline])}
+                                />
+                            )
+                        }
+                    })}
+                </Tabs>
+            </Grid>
+
+        </Grid>
     )
 }
 
 
+
+
+
+
+function LanguageSwitcher() {
+
+    const { i18n } = useTranslation();
+    const [language, setLanguage] = React.useState(i18n.language)
+    console.log(i18n.language);
+    
+    
+    return (
+        <FormControl size="small" sx={{minWidth: 80, maxHeight: 10}}>
+            <Select
+                variant="standard"
+                value={language}
+                onChange={(event) => {
+                    setLanguage(event.target.value);
+                    i18n.changeLanguage(event.target.value);
+                }}
+            >
+                <MenuItem value="de" children="🇩🇪 DE" />
+                <MenuItem value="en" children="🇬🇧 EN" />
+
+            </Select>
+
+        </FormControl>
+
+    );
+
+
+}
