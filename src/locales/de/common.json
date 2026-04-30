@@ -1,11 +1,41 @@
 {
-  "actions": {
-    "save": "Speichern",
-    "goBack": "Zurück",
-    "newEntry": "Neuer Eintrag"
+  "general": {
+    "buttons": {
+      "preview": "Vorschau",
+      "open": "Öffnen",
+      "new": "Neu",
+      "remove": "Entfernen",
+      "cancel": "Abbrechen",
+      "confirm": "Bestätigen",
+      "save": "Speichern",
+      "saveNext": "Speichern & Weiter",
+      "goBack": "Zurück",
+      "newEntry": "Neuer Eintrag"
+    }
   },
-  "recursiveForms": {
-    "open": "Öffnen",
-    "newChildInfo": "Beim Klick soll ein neuer untergeordneter Eintrag erstellt werden."
+
+  "smallElements": {
+    "currentPatient":"Aktueller Patient / PIZ",
+    "searchPatient": "Suche nach Name oder Identifikator"
+  },
+
+  "patientTable": {
+    "primaryHospitalId": "PIZ",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "dateOfBirth": "Geburtsdatum",
+    "sex": "Geschlecht"
+  },
+
+  "processList": {
+    "newProcess": "Neuer Prozess"
+  },
+  "builder": {
+    "forms": "Formulare",
+    "formName": "Formularname",
+    "formPosition": "Formularposition",
+    "addForm": "Formular hinzufügen",
+    "removeForm": "Formular entfernen",
+    "saveProcessTemplate": "Prozessvorlage speichern"
   }
 }

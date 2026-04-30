@@ -11,6 +11,7 @@ import { routeInformations } from "../../../Basics/Navigation/Routes";
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 import logger from "../../../../General/Logging/logger";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
+import { useTranslation } from "react-i18next";
 
 
 
@@ -84,7 +85,7 @@ interface GetColDefsProps {
 
 
 const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
-    
+    const { t } = useTranslation();
 	const colDefs: ColDef[] = [
 		{
 			headerName: '',
@@ -100,7 +101,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       }
     },
     {
-			headerName: 'PIZ',
+			headerName: t("patientTable.primaryHospitalId"),
 			field: 'primary_hospital_id',
       colId: 'primary_hospital_id',
 			filter: true,
@@ -111,7 +112,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: 'First Name',
+      headerName: t("patientTable.firstName"),
       field: 'first_name',
       colId: 'first_name',
       filter: true,
@@ -122,7 +123,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: 'Last Name',
+      headerName: t("patientTable.lastName"),
       field: 'last_name',
       colId: 'last_name',
       filter: true,
@@ -133,7 +134,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: 'Date of Birth',
+      headerName: t("patientTable.dateOfBirth"),
       field: 'date_of_birth',
       colId: 'date_of_birth',
       filter: true,
@@ -145,7 +146,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: 'Sex',
+      headerName: t("patientTable.sex"),
       field: 'sex',
       colId: 'sex',
       filter: true,

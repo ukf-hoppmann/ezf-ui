@@ -4,11 +4,13 @@ import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../General/Logging/logger";
 import { createNewForm } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
 export function AddForm() {
 
     const {changeRootForm, modifyProcessTemplate, processTemplate, navigationStack} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     const handleButtonClick = async () => {
 
@@ -36,7 +38,7 @@ export function AddForm() {
             variant="outlined"
             onClick={handleButtonClick}
             fullWidth
-            children={"New"}
+            children={t("general.buttons.new")}
             startIcon={<AddCircle />}
         />
     );

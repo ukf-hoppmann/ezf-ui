@@ -27,6 +27,7 @@ import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { stringToDateTimeFormatter } from '../../../Basics/BasicElements/BaseTable/ValueFormatter';
 import ProcessTemplateLoader, { fetchProcessBuilder, IFetchProcessBuilder } from '../../../Basics/FunctionalElements/TemplateLoader';
 import { setCurProcess } from '../../../../Redux/Api/PatientManager/PatientManagerSlice';
+import { useTranslation } from 'react-i18next';
 
 
 
@@ -36,6 +37,7 @@ export default function ProcessList() {
 
   const curPatient = useSelector((state: RootState) => state.patientManager.curPatient)
   const dispatch = useAppDispatch()
+  const { t } = useTranslation();
   const { data: fetchedProcessListData } = useGetProcessListByIdQuery( "template=false&pid=" + curPatient?.id, {skip: curPatient == null});
   const [processList, setProcessList] = useState<IProcess[]>([])
 
@@ -46,7 +48,7 @@ export default function ProcessList() {
     if !isNew -> fetch patientProcess and set curProcess to pateintProcess
   */
   const fetchAndSetProcess = (selectedProcess: IProcess) => {
-    
+
     if (!selectedProcess)
       return
     
@@ -101,7 +103,7 @@ export default function ProcessList() {
         includeInactives={false}
         setProcessTemplate={fetchAndSetProcess}
         startIcon={<AddCircle />}
-        buttonName={'New Process'}
+        buttonName={t('processList.newProcess')}
         variant='contained'
       />
 

@@ -6,6 +6,7 @@ import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientMa
 import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { createTableFilterQueryObject, tableFilterQueryObjectToString } from "../../../../Basics/BasicElements/BaseTable/JsonFilterBuilder";
 import { Filtering, Column, Startrow, Endrow } from "../../../../../Redux/Entities/FilterInterface"
+import { useTranslation } from "react-i18next";
 
 
 
@@ -18,6 +19,7 @@ interface SelectionOption {
 }
 
 export default function SearchPatientField() {
+    const { t } = useTranslation();
     const { data: patientList } = useGetPatientListWithParametersQuery("")
     const [fetchRowsWithParamsQuery] = useLazyGetPatientViewQuery()
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
@@ -40,7 +42,6 @@ export default function SearchPatientField() {
 
 
     const handleSelectionActionQuery = (searchString: string) => {
-
         var firstnameColumn: Column = { "type": "name", "table": "patients", "pivot": "first_name", "expression": "contains+" + searchString }
         var lastNameColumn: Column = { "type": "name", "table": "patients", "pivot": "last_name", "expression": "contains+" + searchString }
         var pizColumn: Column = { "type": "name", "table": "patients", "pivot": "primary_hospital_id", "expression": "contains+" + searchString }
@@ -84,7 +85,7 @@ export default function SearchPatientField() {
             renderInput={(params) =>
                 <TextField
                     {...params}
-                    label="Search by name or identifier"
+                    label={t("smallElements.searchPatient")}
                     size="small"
                     variant="standard"
                 />}

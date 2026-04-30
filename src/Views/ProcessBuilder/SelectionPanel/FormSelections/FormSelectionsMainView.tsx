@@ -4,12 +4,14 @@ import { AddForm } from "./AddFormButton";
 import { RemoveForm } from "./RemoveFormButton";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 
 
 export default function FormSelections () {
 
     const {navigationStack} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     useEffect(() => {
         // only show form selection if we are on root level, otherwise show the field options for the current field
@@ -21,7 +23,7 @@ export default function FormSelections () {
         <>
             <Grid size={12}>
                     <FormControlLabel 
-                        label={'Forms'}
+                        label={t("builder.forms")}
                         control={<LabelImportant />}
                     />
 

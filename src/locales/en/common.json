@@ -1,11 +1,41 @@
 {
-  "actions": {
-    "save": "Save",
-    "goBack": "Go Back",
-    "newEntry": "New Entry"
+  "general": {
+    "buttons": {
+      "open": "Load",
+      "new": "New",
+      "remove": "Remove",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "save": "Save",
+      "saveNext": "Save & Next",
+      "goBack": "Back",
+      "newEntry": "New Entry"
+    }
   },
-  "recursiveForms": {
-    "open": "Open",
-    "newChildInfo": "Clicking should create a new child entry."
+
+  "smallElements": {
+    "currentPatient":"Current Patient / PIZ",
+    "searchPatient": "Search by name or identifier"
+  },
+  
+
+  "patientTable": {
+    "primaryHospitalId": "PIZ",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "dateOfBirth": "Date of Birth",
+    "sex": "Sex"
+  },
+
+  "processList": {
+    "newProcess": "New Process"
+  },
+
+  "builder": {
+    "formName": "Form Name",
+    "formPosition": "Form Position",
+    "addForm": "Add Form",
+    "removeForm": "Remove Form",
+    "saveProcessTemplate": "Save Process Template"
   }
 }

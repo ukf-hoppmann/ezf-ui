@@ -1,12 +1,13 @@
 import { RemoveCircle } from "@mui/icons-material";
 import { Button } from "@mui/material";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
 
 
 export function RemoveForm() {
-    
+    const { t } = useTranslation();
     const {curFormTemplate, setCurFormTemplate, processTemplate, removeForm, navigationStack} = useProcessBuilderContext()
 
     const handleRemoveButtonClick = () => {
@@ -31,7 +32,7 @@ export function RemoveForm() {
             variant="outlined"
             onClick={handleRemoveButtonClick}
             fullWidth
-            children={"Remove"}
+            children={t("general.buttons.remove")}
             startIcon={<RemoveCircle />}
         />
     );

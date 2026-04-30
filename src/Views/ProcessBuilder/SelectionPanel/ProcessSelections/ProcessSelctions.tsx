@@ -2,11 +2,13 @@ import { Grid } from "@mui/material";
 import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
 import NewProcessButton from "./NewProcessButton";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
 export default function ProcessSelections() {
 
     const { setNewProcessTemplate } = useProcessBuilderContext();
+    const { t } = useTranslation();
     
     return (
         <>
@@ -16,7 +18,7 @@ export default function ProcessSelections() {
                     <ProcessTemplateLoader
                         setProcessTemplate={setNewProcessTemplate}
                         includeInactives={true}
-                        buttonName="Load Process"
+                        buttonName={t("general.buttons.open")}
                         fullTemplate
                     />}
             />

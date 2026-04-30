@@ -8,6 +8,7 @@ import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions
 import { usePostProcessFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { setIsFormPersisted } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
+import { useTranslation } from "react-i18next"
 
 /**
  * Props for the StepperButtons component.
@@ -32,6 +33,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
     const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
+    const { t } = useTranslation();
     
     React.useEffect(() => {
         setIsLastForm(props.curForm?.form_position === (props.curProcess?.forms?.length ?? 0) - 1)
@@ -125,7 +127,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
                 onClick={handleBack}
                 sx={{ mr: 1 }}
             >
-                Back
+                {t('general.buttons.goBack')}
             </Button>
 
             <Box sx={{ flex: '1 1 auto' }} />
@@ -133,7 +135,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
             <Button
                 onClick={handleSave}
             >
-                Save
+                {t('general.buttons.save')}
             </Button>
 
             <Box sx={{ flex: '1 1 auto' }} />
@@ -148,7 +150,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
                     }
                 }}
             >
-                {isLastForm ? 'Save' : 'Save & Next'}
+                {!isLastForm ? t('general.buttons.saveNext') : null}
             </Button>
         </Box>
     )

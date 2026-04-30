@@ -127,8 +127,6 @@ function LanguageSwitcher() {
 
     const { i18n } = useTranslation();
     const [language, setLanguage] = React.useState(i18n.language)
-    console.log(i18n.language);
-    
     
     return (
         <FormControl size="small" sx={{minWidth: 80, maxHeight: 10}}>

@@ -2,6 +2,7 @@ import { AddCircle } from "@mui/icons-material";
 import { Button } from "@mui/material";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { initProcess } from "../../ProcessBuilderMainView";
+import { useTranslation } from "react-i18next";
 
 interface NewProcessButtonProps {
     setProcessTemplate: (template: IProcess) => void;
@@ -9,6 +10,7 @@ interface NewProcessButtonProps {
 
 export default function NewProcessButton(props: NewProcessButtonProps) {
     const { setProcessTemplate } = props;
+    const { t } = useTranslation();
 
 
     return (
@@ -16,7 +18,7 @@ export default function NewProcessButton(props: NewProcessButtonProps) {
             variant="outlined" 
             onClick={() => setProcessTemplate(initProcess())}
             fullWidth
-            children={"New"}
+            children={t("general.buttons.new")}
             startIcon={<AddCircle />}
         />
     );
