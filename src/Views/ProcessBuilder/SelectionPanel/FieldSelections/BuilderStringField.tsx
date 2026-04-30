@@ -34,7 +34,7 @@ export default function BuilderStringField(props: IBuilderFieldProps) {
             {...listeners}
             {...attributes}
             style={style}
-            label={props.labelText ?? t("builder.fieldTypes.string")}                
+            label={props.labelText ?? t("builder.fieldTypes.text")}                
         />
     );
 }

@@ -17,16 +17,18 @@ import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import PreviewStepperComponent from "./ProcessEditorStepper";
 import { SingleFormEditor } from "./SingleFormEditor";
 import { useProcessBuilderContext } from "../ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
 export default function ProcessEditor() {
     const {processTemplate, modifyProcessTemplate} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     return (
         <Stack spacing={2} sx={{ minHeight: '500px' }}>
 
             <TextField
-                label="Process name"
+                label={t("builder.fieldTypes.text")}
                 onChange={(e) => {
                     const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
                     modifyProcessTemplate(procTempCopy)

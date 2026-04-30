@@ -32,9 +32,11 @@
     "newProcess": "Neuer Prozess"
   },
   "builder": {
-    "removedElements": "Entfernte Elemente",
     "forms": "Formulare",
     "fields": "Felder",
+    "removedElements": "Entfernte Elemente",
+    "processName": "Prozessname",
+
     "fieldTypes": {
       "text": "Text",
       "integer": "Ganzzahl",
@@ -45,13 +47,7 @@
       "enum": "Dropdown",
       "multiEnum": "Mehrfachauswahl Dropdown",
       "form": "Formular"
-    },
+    }
 
-
-    "formName": "Formularname",
-    "formPosition": "Formularposition",
-    "addForm": "Formular hinzufügen",
-    "removeForm": "Formular entfernen",
-    "saveProcessTemplate": "Prozessvorlage speichern"
   }
 }

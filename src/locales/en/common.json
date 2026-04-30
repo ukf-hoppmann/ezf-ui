@@ -37,6 +37,7 @@
     "forms": "Forms",
     "fields": "Fields",
     "removedElements": "Removed Elements",
+    "processName": "Process Name",
 
     "fieldTypes": {
       "text": "Text",
@@ -48,13 +49,6 @@
       "enum": "Dropdown",
       "multiEnum": "Multi Select Dropdown",
       "form": "Form"
-    },
-
-
-    "formName": "Form Name",
-    "formPosition": "Form Position",
-    "addForm": "Add Form",
-    "removeForm": "Remove Form",
-    "saveProcessTemplate": "Save Process Template"
+    }
   }
 }
