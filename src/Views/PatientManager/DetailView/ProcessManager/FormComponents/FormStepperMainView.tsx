@@ -96,17 +96,30 @@ export function FormStepperMainView() {
     React.useEffect(() => {
         const lastRecursiveFormId = recursiveFormIdList[recursiveFormIdList.length - 1]
 
+        console.log(recursiveFormIdList);
+        
 
-        if (!lastRecursiveFormId) {
+        if (recursiveFormIdList.length === 0) {
             clearBaseContent()
-            return
-        } else {
+        } else if (lastRecursiveFormId) {
             setBaseContent(
                 <RecursiveFormViewOutletVersion
                     childFormValueId={lastRecursiveFormId}
                 />
             )
         }
+
+
+        // if (!lastRecursiveFormId) {
+        //     clearBaseContent()
+        //     return
+        // } else {
+        //     setBaseContent(
+        //         <RecursiveFormViewOutletVersion
+        //             childFormValueId={lastRecursiveFormId}
+        //         />
+        //     )
+        // }
 
         // const lastViewMode = childFormsViewMode[lastRecursiveFormId]
 

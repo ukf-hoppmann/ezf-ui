@@ -22,13 +22,14 @@
 import { AddCircle } from "@mui/icons-material";
 import { Button, Grid, MenuItem, Popover, Select, SelectChangeEvent, Stack } from "@mui/material";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import logger from "../../../../../../General/Logging/logger";
 import { IForm, IFormField, IProcess } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
-import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
+import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
-import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from 'uuid';
 
 
 /****************************************
@@ -66,7 +67,7 @@ export default function FormRecursionField (props: IFieldProps) {
     const {field} = props
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const dispatch = useAppDispatch()
-    const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
+    // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const {recursiveFormApi} = useRecursiveFormApi()
     const { t } = useTranslation();
     
@@ -77,12 +78,45 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
 
+
+    const fetchEmptyTemplateForm = async (formId: string | undefined) => {
+        if (!formId) return;
+
+        const fetchParams: IFetchFormBuilder = {
+            template: true,
+            pid: curProcess?.process_value_id ?? '',
+            fid: formId,
+            includeInactives: false
+        }
+
+        await fetchFormBuilder(fetchParams, dispatch).then((result) => {
+            if (result) {
+                console.log(result)
+
+                let newForm: IForm = structuredClone(result)
+                
+                newForm.child_form_value_id = uuidv4()
+                
+                recursiveFormApi.addForm(newForm)
+            } else {
+                logger({action: "FormRecursionField - fetchEmptyTemplateForm", message: "No form returned from fetchFormBuilder when fetching empty template form for new child form entry. ID: " + formId, element: "FormRecursionField", logLevel: "error"})
+            }
+            
+        })
+
+
+    }
+
+
+
+
     // function to fetch the next form in the recursion and add it to the recursive form list
     const fetchNextForm = async (nextChildId: string) => {
 
         const nextChild = field.child_forms?.find((child) => child.child_form_value_id === nextChildId)
         nextChild ?? console.error("Selected child form not found in field's child forms list")
         setSelectedChildFormValueId(nextChild?.child_form_value_id)
+
 
         // check if all necessary ids are available to fetch the next form, if not return
         if (
@@ -150,8 +184,11 @@ export default function FormRecursionField (props: IFieldProps) {
                 onChange={(event: SelectChangeEvent) => {
                     if (event.target.value === "No Selection") {
                         setSelectedChildFormValueId(undefined)
+                    } else if (event.target.value === "add-new") {
+                        fetchEmptyTemplateForm(field.child_form_id ?? undefined)
+                    } else {
+                        fetchNextForm(event.target.value)
                     }
-                    fetchNextForm(event.target.value)
                 }}
             
             >
