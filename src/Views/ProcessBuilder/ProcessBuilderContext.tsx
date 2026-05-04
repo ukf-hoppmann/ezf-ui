@@ -46,7 +46,7 @@ type ProcessBuilderContextValue = {
 	closeCurrentForm: () => void;
 	persistCurrentForm: () => Promise<void>;
 
-	updateCurrentForm: (updater: (form: IForm) => IForm) => void;
+	updateCurrentFormTemplate: (updater: (form: IForm) => IForm) => void;
 	setCurFormTemplate: (form: IForm | null) => void;
 
 	removeForm: (formToRemove: IForm) => void;

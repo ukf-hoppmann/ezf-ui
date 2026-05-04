@@ -64,6 +64,7 @@ export function SaveTemplateButton() {
  */
 function setFormAndFieldNames(processTemplate: IProcess): IProcess {
     const delim = "|$|";
+    let processTemplateCopy = structuredClone(processTemplate)
 
     const sanitizeLabel = (label: string | null | undefined): string => {
         if (!label || label.trim() === "") {
@@ -86,9 +87,9 @@ function setFormAndFieldNames(processTemplate: IProcess): IProcess {
         });
     };
 
-    processTemplate.forms?.forEach((form: IForm) => {
+    processTemplateCopy.forms?.forEach((form: IForm) => {
         updateFormNamesRecursively(form, []);
     });
 
-    return processTemplate;
+    return processTemplateCopy;
 }

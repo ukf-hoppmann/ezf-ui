@@ -3,7 +3,16 @@ import { v4 as uuidv4 } from "uuid";
 import { IPatientCore } from '../../Entities/CorePatientEntities';
 import { IForm, IFormField, IProcess } from '../../Entities/ProcessManagerEntities';
 import { RootState } from '../../ReduxStore';
-import { get } from 'selenium-webdriver/http';
+import { act } from 'react';
+
+
+
+export interface ChildFormEntity extends IForm {
+   isPersisted: boolean
+}
+
+
+
 
 interface PatientManagerState {
     curPatient: IPatientCore | null;
@@ -14,14 +23,11 @@ interface PatientManagerState {
     isFormPersisted: boolean
 
     // add states for recursive form handling
-    childForms: EntityState<IForm, string>,
-    childFormsPersistedMap: Record<string, boolean>
-    childFormsViewMode: Record<string, 'overlay' | 'inline' > // to manage if a child form is displayed as overlay or inline in the stepper
-    // overlayChildFormStack: string[]
+    childForms: EntityState<ChildFormEntity, string>,
 }
 
 
-const childFormsAdapter = createEntityAdapter<IForm, string>({
+const childFormsAdapter = createEntityAdapter<ChildFormEntity, string>({
     selectId: (form) => form.child_form_value_id ?? "", 
     sortComparer: false
 })
@@ -35,9 +41,6 @@ const initialState: PatientManagerState = {
     curForm: null ,
     isFormPersisted: true,
     childForms: childFormsAdapter.getInitialState(),
-    childFormsPersistedMap: {},
-    childFormsViewMode: {},
-    // overlayChildFormStack: []
 };
 
 
@@ -52,11 +55,6 @@ const patientManagerSlice = createSlice({
             state.curForm = null
             state.isFormPersisted = true
             state.childForms = childFormsAdapter.getInitialState()
-            state.childFormsPersistedMap = {}
-            state.childFormsViewMode = {}
-            // console.log("Patient updated");
-            // console.log(state.curPatient);
-            
             
             if (!action.payload) {
                 state.curPatient = null
@@ -74,8 +72,6 @@ const patientManagerSlice = createSlice({
             state.curForm = null
             state.isFormPersisted = true
             state.childForms = childFormsAdapter.getInitialState()
-            state.childFormsPersistedMap = {}
-            state.childFormsViewMode = {}
             
             // sort forms by form_position
             let incomeingProcess = structuredClone(action.payload.process)
@@ -102,9 +98,10 @@ const patientManagerSlice = createSlice({
         },
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
+
+            console.log(action.payload);
+            
             state.childForms = childFormsAdapter.getInitialState()
-            state.childFormsPersistedMap = {}
-            state.childFormsViewMode = {}
             
             let incomeingForm = structuredClone(action.payload)
             if (incomeingForm && incomeingForm.form_fields && incomeingForm.form_fields.length > 0){
@@ -143,52 +140,40 @@ const patientManagerSlice = createSlice({
         addRecursiveForm(state, action: PayloadAction<IForm>) {
             const form = action.payload
             if (!form.child_form_value_id) return
-            childFormsAdapter.addOne(state.childForms, form)
-            state.childFormsPersistedMap[form.child_form_value_id] = true
+            const newChildForm: ChildFormEntity = {...form, isPersisted: true}
 
-            // check if parent form is root if so add inline
-            // else check if parent view mnode is inline or overlay and set new form to the opposite view mode
-
-            console.log(form);
-
-            const parentIsRoot = state.childForms.ids.filter(id => id === form.parent_form_value_id).length === 0
-            if (parentIsRoot){
-                state.childFormsViewMode[form.child_form_value_id] = 'inline'
-            } else if (state.childFormsViewMode[form.parent_form_value_id ?? ""] === 'overlay'){
-                state.childFormsViewMode[form.child_form_value_id] = 'inline'
-            } else {
-                state.childFormsViewMode[form.child_form_value_id] = 'overlay'
-            }
-
+            childFormsAdapter.addOne(state.childForms, newChildForm)
         },
 
         // update an existing form
         updateRecursiveForm(state, action: PayloadAction<IForm>){
             const form = action.payload
             if (!form.child_form_value_id) return
-            childFormsAdapter.updateOne(state.childForms, {id: form.child_form_value_id, changes: form})
-            state.childFormsPersistedMap[form.child_form_value_id] = false
+
+            const newChildForm: ChildFormEntity = {...form, isPersisted: false}
+
+            childFormsAdapter.updateOne(state.childForms, {id: form.child_form_value_id, changes: newChildForm})
+            // state.childFormsPersistedMap[form.child_form_value_id] = false
         },
 
         // remove a form
         removeRecursiveForm(state, action: PayloadAction<string>) {
             const formId = action.payload
             childFormsAdapter.removeOne(state.childForms, formId)
-            delete state.childFormsPersistedMap[formId]
-            delete state.childFormsViewMode[formId]
         },
 
         // clear all forms
         clearRecursiveForms(state) {
             childFormsAdapter.removeAll(state.childForms)
-            state.childFormsPersistedMap = {}
-            state.childFormsViewMode = {}
         },
 
         setChildFormPersisted(state, action: PayloadAction<{ formValueId: string; isPersisted: boolean }>) {
             const { formValueId, isPersisted } = action.payload
             if (!state.childForms.entities[formValueId]) return
-            state.childFormsPersistedMap[formValueId] = isPersisted
+            state.childForms.entities[formValueId] = {
+                ...state.childForms.entities[formValueId]!,
+                isPersisted: isPersisted
+            }
         },
 
     },
@@ -211,21 +196,8 @@ export default patientManagerSlice.reducer;
 
 export const childFormsSelectors = childFormsAdapter.getSelectors((state: { patientManager: PatientManagerState }) => state.patientManager.childForms)
 
-export const selectChildFormPersistedMap = (
-    state: RootState
-) => state.patientManager.childFormsPersistedMap
 
 export const selectIsChildFormPersisted = (
     state: RootState,
     formValueId: string
-) => state.patientManager.childFormsPersistedMap[formValueId] ?? true
-
-
-export const selectChildFormsViewMode = (
-    state: RootState
-) => state.patientManager.childFormsViewMode
-
-export const selectChildFormViewMode = (
-    state: RootState,
-    formValueId: string
-) => state.patientManager.childFormsViewMode[formValueId]
+) => state.patientManager.childForms.entities[formValueId]?.isPersisted
