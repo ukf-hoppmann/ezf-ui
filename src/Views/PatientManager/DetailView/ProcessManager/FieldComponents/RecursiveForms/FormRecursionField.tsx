@@ -20,16 +20,18 @@
 
 
 import { AddCircle } from "@mui/icons-material";
-import { Button, Grid, MenuItem, Popover, Select, SelectChangeEvent, Stack } from "@mui/material";
+import { Grid, MenuItem, Select, SelectChangeEvent } from "@mui/material";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
-import { IForm, IFormField, IProcess } from "../../../../../../Redux/Entities/ProcessManagerEntities";
+import { IConfirmationModalInfo } from "../../../../../../Redux/Entities/ModalEntities";
+import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
+import { confirmationModalThunk } from "../../../../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
-import { v4 as uuidv4 } from 'uuid';
 
 
 /****************************************
@@ -71,16 +73,46 @@ export default function FormRecursionField (props: IFieldProps) {
     const {recursiveFormApi} = useRecursiveFormApi()
     const { t } = useTranslation();
     
-    
     const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
-    
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+    
+    const checkForUnsavedChanges = async (formId: string) => {
+
+        const isChildPersisted = recursiveFormApi.isChildPersistedById(formId)
+        if (!isChildPersisted) {
+
+            const confirmationObject = {
+                alertType: 'warning',
+                modalHeader: t('modalChoices.unsavedChanges.modalHeader'),
+                userMessage: t('modalChoices.unsavedChanges.userMessage'),
+                cancelButtonText: t('modalChoices.unsavedChanges.cancelButtonText'),
+                confirmButtonText: t('modalChoices.unsavedChanges.confirmButtonText'),
+            } as IConfirmationModalInfo
+
+            const result = await dispatch(confirmationModalThunk(confirmationObject))
+            
+            console.log("Modal result", result.buttonSelection);
+            
+            
+            if (result.buttonSelection === false) {
+                return false
+            }
+        }
+        return true
+    }
 
 
 
 
     const fetchEmptyTemplateForm = async (formId: string | undefined) => {
         if (!formId) return;
+
+
+
+        const canProceed = await checkForUnsavedChanges(formId)
+        if (!canProceed) return
+
+
 
         const fetchParams: IFetchFormBuilder = {
             template: true,
@@ -97,14 +129,12 @@ export default function FormRecursionField (props: IFieldProps) {
                 
                 newForm.child_form_value_id = uuidv4()
                 
-                recursiveFormApi.addForm(newForm)
+                // add the new form but set it as not persisted since it is a new unsaved form 
+                recursiveFormApi.addForm(newForm, false) 
             } else {
                 logger({action: "FormRecursionField - fetchEmptyTemplateForm", message: "No form returned from fetchFormBuilder when fetching empty template form for new child form entry. ID: " + formId, element: "FormRecursionField", logLevel: "error"})
             }
-            
         })
-
-
     }
 
 
@@ -237,99 +267,99 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
 
-interface IFormRecursionFieldProps {
-    anchorEl: HTMLElement | null
-    setAnchorEl: (el: HTMLElement | null) => void
-    formList: IForm[]
-    fetchNextForm:  (form: string) => Promise<void>
-    curField: IFormField | undefined
-    parentForm: IForm | null
-    curProcess: IProcess | null
-}
+// interface IFormRecursionFieldProps {
+//     anchorEl: HTMLElement | null
+//     setAnchorEl: (el: HTMLElement | null) => void
+//     formList: IForm[]
+//     fetchNextForm:  (form: string) => Promise<void>
+//     curField: IFormField | undefined
+//     parentForm: IForm | null
+//     curProcess: IProcess | null
+// }
 
-function FormRecursionListPopover(props: IFormRecursionFieldProps) {
-    const { anchorEl, setAnchorEl, formList, fetchNextForm, curField, parentForm, curProcess } = props
+// function FormRecursionListPopover(props: IFormRecursionFieldProps) {
+//     const { anchorEl, setAnchorEl, formList, fetchNextForm, curField, parentForm, curProcess } = props
 
 
 
-    const fetchNewChildTemplate = async () => {
+//     const fetchNewChildTemplate = async () => {
         
-        console.log(curProcess);
-        console.log(curField);
-        console.log(parentForm);
+//         console.log(curProcess);
+//         console.log(curField);
+//         console.log(parentForm);
         
-        if (!curField || !parentForm || !curProcess) return
+//         if (!curField || !parentForm || !curProcess) return
 
-        // const fetchArgs: IFetchChildFormBuilder = {
-        //     template: true,
-        //     pid: curProcess.process_id,
-        //     fid: curField.child_forms && curField.child_forms.length > 0 ? curField.child_forms[0].form_id : '',
-        //     pfvid: parentForm.form_value_id,
-        //     cfvid: '' // no child form value id yet since this is a new form, backend should handle this case and generate a new id
-        // }
+//         // const fetchArgs: IFetchChildFormBuilder = {
+//         //     template: true,
+//         //     pid: curProcess.process_id,
+//         //     fid: curField.child_forms && curField.child_forms.length > 0 ? curField.child_forms[0].form_id : '',
+//         //     pfvid: parentForm.form_value_id,
+//         //     cfvid: '' // no child form value id yet since this is a new form, backend should handle this case and generate a new id
+//         // }
 
 
-        // fetchChildFormBuilder({
-        //     template: true,
-        //     pid: curProcess.process_id,
-        //     fid: curField.ch
+//         // fetchChildFormBuilder({
+//         //     template: true,
+//         //     pid: curProcess.process_id,
+//         //     fid: curField.ch
 
-        // })
+//         // })
         
 
-    }
+//     }
 
 
 
 
 
 
-    return (
-        <Popover
-            open={Boolean(anchorEl)}
-            anchorEl={anchorEl}
-            onClose={() => setAnchorEl(null)}
-            anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'left'
-            }}
-        >
+//     return (
+//         <Popover
+//             open={Boolean(anchorEl)}
+//             anchorEl={anchorEl}
+//             onClose={() => setAnchorEl(null)}
+//             anchorOrigin={{
+//                 vertical: 'bottom',
+//                 horizontal: 'left'
+//             }}
+//         >
 
-            <p>
-                ON CLICK THERE SHOUD BE A NEW CHILD VALUE BE CREATED
-            </p>
-            <p>
-                The new child form should be fetched as empty template form and added to the recursive form list. The new child form should then be opened in the RecursiveFormView.
-            </p>
-            <p>
-                So far for fetching some data is missing.
-                - child form id only exists if there are already child form values availabe.
+//             <p>
+//                 ON CLICK THERE SHOUD BE A NEW CHILD VALUE BE CREATED
+//             </p>
+//             <p>
+//                 The new child form should be fetched as empty template form and added to the recursive form list. The new child form should then be opened in the RecursiveFormView.
+//             </p>
+//             <p>
+//                 So far for fetching some data is missing.
+//                 - child form id only exists if there are already child form values availabe.
                 
-            </p>
+//             </p>
 
-            <Stack spacing={2}>
-                <Button
-                    startIcon= {<AddCircle />}
-                    children={"New Entry"}
-                    onClick={() => fetchNewChildTemplate()}
-                />
-                {formList.map((form) => (
-                    <Button
-                        key={form.child_form_value_id}
-                        sx={{minWidth: '100px'}}
-                        onClick={async () =>{
-                            if (!form.child_form_value_id) {
-                                logger({action: "FormRecursionField - FormRecursionListPopover - onClick", message: "Selected form does not have a child_form_value_id, cannot fetch next form in recursion.", element: "FormRecursionListPopover"})
-                                return
-                            }
-                            await fetchNextForm(form.child_form_value_id)
-                            setAnchorEl(null)}
-                        }
-                        children={ form.form_label + " : " + form.child_form_value_id }
-                    />
-                ))}
-            </Stack>
-        </Popover>
+//             <Stack spacing={2}>
+//                 <Button
+//                     startIcon= {<AddCircle />}
+//                     children={"New Entry"}
+//                     onClick={() => fetchNewChildTemplate()}
+//                 />
+//                 {formList.map((form) => (
+//                     <Button
+//                         key={form.child_form_value_id}
+//                         sx={{minWidth: '100px'}}
+//                         onClick={async () =>{
+//                             if (!form.child_form_value_id) {
+//                                 logger({action: "FormRecursionField - FormRecursionListPopover - onClick", message: "Selected form does not have a child_form_value_id, cannot fetch next form in recursion.", element: "FormRecursionListPopover"})
+//                                 return
+//                             }
+//                             await fetchNextForm(form.child_form_value_id)
+//                             setAnchorEl(null)}
+//                         }
+//                         children={ form.form_label + " : " + form.child_form_value_id }
+//                     />
+//                 ))}
+//             </Stack>
+//         </Popover>
 
-    )
-}
+//     )
+// }

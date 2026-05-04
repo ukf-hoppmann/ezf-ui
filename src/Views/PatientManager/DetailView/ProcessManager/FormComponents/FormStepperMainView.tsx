@@ -76,6 +76,7 @@ import StepperComponent from './StepperComponent';
 import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { RecursiveFormViewOutletVersion } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
+import { useTranslation } from 'react-i18next';
 
 
 
@@ -167,6 +168,7 @@ function FormStepper(props: FomrStepperProps) {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
+    const { t } = useTranslation()
 
 
     
@@ -200,9 +202,10 @@ function FormStepper(props: FomrStepperProps) {
             // if form is persisted, do not fetch new form
             const confirmationObject: IConfirmationModalInfo = {
                 alertType: 'info',
-                userMessage: 'You have unsaved changes. If you continue, your unsaved changes will be lost. Do you want to continue?',
-                cancelButtonText: "Stay",
-                confirmationButtonText: 'Continue'
+                modalHeader: t('modalChoices.unsavedChanges.modalHeader'),
+                userMessage: t('modalChoices.unsavedChanges.userMessage'),
+                cancelButtonText: t('modalChoices.unsavedChanges.cancelButtonText'),
+                confirmationButtonText: t('modalChoices.unsavedChanges.confirmButtonText')
             }
             const result = await dispatch(confirmationModalThunk(confirmationObject))
             if (result.buttonSelection === false) return

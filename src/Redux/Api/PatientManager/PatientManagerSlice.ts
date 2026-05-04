@@ -136,11 +136,10 @@ const patientManagerSlice = createSlice({
         //////// Functionality for recursive forms ////////
 
         // Add a new form
-        addRecursiveForm(state, action: PayloadAction<IForm>) {
-            const form = action.payload
+        addRecursiveForm(state, action: PayloadAction<{ form: IForm, isPersisted?: boolean}>) {
+            const { form, isPersisted = true } = action.payload
             if (!form.child_form_value_id) return
-            const newChildForm: ChildFormEntity = {...form, isPersisted: true}
-
+            const newChildForm: ChildFormEntity = {...form, isPersisted }
             childFormsAdapter.addOne(state.childForms, newChildForm)
         },
 
@@ -174,7 +173,6 @@ const patientManagerSlice = createSlice({
                 isPersisted: isPersisted
             }
         },
-
     },
 });
 
@@ -196,7 +194,4 @@ export default patientManagerSlice.reducer;
 export const childFormsSelectors = childFormsAdapter.getSelectors((state: { patientManager: PatientManagerState }) => state.patientManager.childForms)
 
 
-export const selectIsChildFormPersisted = (
-    state: RootState,
-    formValueId: string
-) => state.patientManager.childForms.entities[formValueId]?.isPersisted
+export const selectIsChildFormPersisted = (state: RootState,formValueId: string) => state.patientManager.childForms.entities[formValueId]?.isPersisted

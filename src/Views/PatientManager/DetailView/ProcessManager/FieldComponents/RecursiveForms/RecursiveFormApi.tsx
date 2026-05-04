@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxSto
 import { UpdateFieldValueProps } from "../FlexibleTypeFields"
 
 export type RecursiveFormApi = {
-    addForm: (form: IForm) => void
+    addForm: (form: IForm, isPersisted?: boolean) => void
     removeFormById: (formId: string) => void
     getCurrentForm: () => IForm | null
     getFormById: (childFormValueId: string) => IForm | null
@@ -15,6 +15,7 @@ export type RecursiveFormApi = {
     removeFormsFromIndex: (index: number) => void
     setChildFormPersistedById: (formValueId: string, isPersisted: boolean) => void
     setCurChildFormPersisted: (isPersisted: boolean) => void
+    isChildPersistedById: (formValueId: string) => boolean
 }
 
 // export type UseRecursiveFormApiReturnType = [Record<string, IForm>, RecursiveFormApi]
@@ -40,14 +41,11 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     const recursiveFormIdList = useAppSelector(childFormsSelectors.selectIds)
     const recursiveFormSet: Record<string, IForm>   = useAppSelector(childFormsSelectors.selectEntities)
     const dispatch = useAppDispatch()
-
-    // const setHasKey = (formValueId: string): boolean => {
-    //     return Boolean(recursiveFormSet[formValueId])
-    // }
+    const chidlForms = useAppSelector(childFormsSelectors.selectEntities)
 
 
-    const addForm = (form: IForm) => {
-        dispatch(addRecursiveForm(form))
+    const addForm = (form: IForm, isPersisted: boolean = true) => {
+        dispatch(addRecursiveForm({ form, isPersisted }))
     }
     
 
@@ -103,7 +101,12 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     const setChildFormPersistedById = (formValueId: string, isPersisted: boolean) => {
         dispatch(setChildFormPersisted({ formValueId, isPersisted }))
     }
-    
+
+
+    const isChildPersistedById = (formValueId: string) : boolean => {
+        return chidlForms[formValueId]?.isPersisted ?? false
+    }
+
 
 
     // this function updates the field value and persists the change by updateing the current child form in the recursive form list
@@ -148,7 +151,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         clearAllForms,
         updateFieldValue,
         setChildFormPersistedById,
-        setCurChildFormPersisted
+        setCurChildFormPersisted,
+        isChildPersistedById
     }
 
     return {
