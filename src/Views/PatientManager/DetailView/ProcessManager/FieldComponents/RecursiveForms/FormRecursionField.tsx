@@ -20,13 +20,15 @@
 
 
 import { AddCircle } from "@mui/icons-material";
-import { Button, Popover, Stack } from "@mui/material";
+import { Button, Grid, MenuItem, Popover, Select, SelectChangeEvent, Stack } from "@mui/material";
 import React from "react";
 import logger from "../../../../../../General/Logging/logger";
 import { IForm, IFormField, IProcess } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
+import { RecursiveFormView } from "./RecursiveFormChildView";
+import { useTranslation } from "react-i18next";
 
 
 /****************************************
@@ -66,9 +68,10 @@ export default function FormRecursionField (props: IFieldProps) {
     const dispatch = useAppDispatch()
     const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const {recursiveFormApi} = useRecursiveFormApi()
+    const { t } = useTranslation();
     
     
-    // const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
+    const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
     
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
@@ -79,7 +82,7 @@ export default function FormRecursionField (props: IFieldProps) {
 
         const nextChild = field.child_forms?.find((child) => child.child_form_value_id === nextChildId)
         nextChild ?? console.error("Selected child form not found in field's child forms list")
-        // setSelectedChildFormValueId(nextChild?.child_form_value_id)
+        setSelectedChildFormValueId(nextChild?.child_form_value_id)
 
         // check if all necessary ids are available to fetch the next form, if not return
         if (
@@ -113,7 +116,7 @@ export default function FormRecursionField (props: IFieldProps) {
     return (
         <>
         
-        <>
+        {/* <>
             <Button
                 sx={{minWidth: '200px'}}
                 variant="outlined"
@@ -133,11 +136,11 @@ export default function FormRecursionField (props: IFieldProps) {
                 curField={field}
                 curProcess={curProcess}
             />
-        </>
+        </> */}
 
 
 
-        {/* <>
+        <>
             <Select
                 data-seleniumtestid={seleniumId}
                 fullWidth
@@ -145,24 +148,39 @@ export default function FormRecursionField (props: IFieldProps) {
                 value={selectedChildFormValueId ?? "No Selection"}
 
                 onChange={(event: SelectChangeEvent) => {
-                    // setSelectedChildFormId(event.target.value)
                     if (event.target.value === "No Selection") {
                         setSelectedChildFormValueId(undefined)
-                        console.log("Clearing recursive form list", selectedChildFormValueId);
                     }
                     fetchNextForm(event.target.value)
                 }}
             
             >
                 {
-                    [...(field.child_forms?.map((childForm) => (
+                    [
+                    <MenuItem key={'none'} value={'No Selection'} >
+                        {t('builder.fieldTypes.form.emptyOption')}
+                    </MenuItem>,
+
+                    <MenuItem key={'add-new'} value={'add-new'} >
+                        <Grid container sx={{alignItems: 'center'}} spacing={1}>
+                            <Grid>
+                                <AddCircle />
+                            </Grid>
+                            <Grid>
+                                {t('builder.fieldTypes.form.addNewOption')}
+                            </Grid>
+                        </Grid>
+                    </MenuItem>,
+
+                    ...(field.child_forms?.map((childForm) => (
                         <MenuItem key={childForm.child_form_value_id} value={childForm.child_form_value_id}>
                             {childForm.form_label + " : " + childForm.child_form_value_id}
                         </MenuItem> 
                     ))) ?? [],
-                    <MenuItem key={'none'} value={'No Selection'} >
-                        No Selection
-                    </MenuItem>
+
+
+
+
                     ]
                 }
             </Select>
@@ -173,7 +191,7 @@ export default function FormRecursionField (props: IFieldProps) {
                 />
             ) : null}
             
-        </> */}
+        </>
         </>
     )
 

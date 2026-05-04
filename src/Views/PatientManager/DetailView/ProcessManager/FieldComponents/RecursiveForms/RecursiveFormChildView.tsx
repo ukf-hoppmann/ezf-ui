@@ -16,6 +16,7 @@ import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientM
 import { useAppSelector } from "../../../../../../Redux/ReduxStore"
 import FormComponent from "../../FormComponents/FormComponent"
 import useRecursiveFormApi from "./RecursiveFormApi"
+import { useTranslation } from "react-i18next"
 
 interface IRecursionFieldViewProps {
     childFormValueId: string
@@ -127,11 +128,11 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
 
 
 export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFieldViewProps) {
-    // const {recur, recursiveFormApi} = props
     const [postChildFormValues] = usePostChildFormValuesMutation()
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const { t } = useTranslation()
 
 
     const handleSave = async () => {
@@ -202,7 +203,7 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
                 <Grid 
                     children={
                         <Button
-                        children="Go Back" 
+                        children={t("general.goBack")} 
                         onClick={recursiveFormApi.removeLastForm}  
                         />
                     }
@@ -211,7 +212,7 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
                 <Grid
                     children={
                         <Button
-                        children="Save" 
+                        children={t("general.save")} 
                         onClick={() => { handleSave() }}  
                         />
                     }

@@ -48,7 +48,11 @@
       "datetime": "Date & Time",
       "enum": "Dropdown",
       "multiEnum": "Multi Select Dropdown",
-      "form": "Form"
+      "form": {
+        "label": "Form",
+        "emptyOption": "No Form Selected",
+        "addNewOption": "Add New Form"
+      }
     }
   }
 }

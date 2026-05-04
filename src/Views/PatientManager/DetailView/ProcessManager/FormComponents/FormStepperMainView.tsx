@@ -87,21 +87,36 @@ export function FormStepperMainView() {
 
     const {setBaseContent, clearBaseContent} = useBaseOutlet()
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const {childFormsViewMode} = useSelector((state: RootState) => state.patientManager)
 
     // If the recursion list has changes check:
     // - list > 0: set content
     // - list = 0: clear content
+
     React.useEffect(() => {
-        if (recursiveFormIdList.length > 0) {
+        const lastRecursiveFormId =
+            recursiveFormIdList[recursiveFormIdList.length - 1]
+
+        if (!lastRecursiveFormId) {
+            clearBaseContent()
+            return
+        }
+
+        const lastViewMode = childFormsViewMode[lastRecursiveFormId]
+
+        if (lastViewMode === 'overlay') {
             setBaseContent(
                 <RecursiveFormViewOutletVersion
-                    childFormValueId={recursiveFormIdList[recursiveFormIdList.length - 1]}
+                    childFormValueId={lastRecursiveFormId}
                 />
             )
         } else {
             clearBaseContent()
         }
-    }, [recursiveFormIdList])
+    }, [
+        recursiveFormIdList,
+        childFormsViewMode,
+    ])
 
 
     return (
@@ -133,6 +148,7 @@ function FormStepper(props: FomrStepperProps) {
     const isNewProcess = useSelector((state: RootState) => state.patientManager.isNewProcess)
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
+
 
     
 

@@ -46,7 +46,11 @@
       "datetime": "Datum & Uhrzeit",
       "enum": "Dropdown",
       "multiEnum": "Mehrfachauswahl Dropdown",
-      "form": "Formular"
+      "form": {
+        "label": "Formular",
+        "emptyOption": "Kein Formular ausgewählt",
+        "addNewOption": "Neues Formular hinzufügen"
+      }
     }
 
   }
