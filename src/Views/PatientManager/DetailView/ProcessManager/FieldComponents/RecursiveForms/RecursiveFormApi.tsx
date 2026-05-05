@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react"
 import logger from "../../../../../../General/Logging/logger"
 import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, setChildFormPersisted, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IForm } from "../../../../../../Redux/Entities/ProcessManagerEntities"
@@ -38,8 +39,52 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     // const recursiveFormSet = useAppSelector((state: RootState) => state.patientManager.childFormMap)
     const recursiveFormIdList = useAppSelector(childFormsSelectors.selectIds)
     const recursiveFormSet: Record<string, IForm>   = useAppSelector(childFormsSelectors.selectEntities)
+    const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const dispatch = useAppDispatch()
-    const chidlForms = useAppSelector(childFormsSelectors.selectEntities)
+    const childForms = useAppSelector(childFormsSelectors.selectEntities)
+    const shouldRefetchCurChild = useRef(false)
+
+
+    // refetch the current child after moving back 
+    // useEffect(() => {
+    //     if (!shouldRefetchCurChild) return
+    //     shouldRefetchCurChild.current = false
+
+    //     const curForm = getCurrentForm()
+    //     console.log("HALLO DU: ", curForm);
+
+
+
+
+    // }, [recursiveFormIdList])
+
+
+
+
+    const refetchChildForm = (curForm: IForm | null) => {
+
+
+        if (recursiveFormIdList.length == 0) return
+        if (!curForm) {
+            curForm = getCurrentForm()
+            if (!curForm) return
+        }
+        curForm ?? console.error("Current form not found for refetching in recursive form api")
+    
+
+        // check if all necessary ids are available to fetch the next form, if not return
+        if (
+            !curForm?.form_id
+            || !curForm?.parent_form_value_id
+            || !curForm?.child_form_value_id
+            || !curProcess?.process_value_id
+
+        ) return
+
+        console.log("HIER: ", curForm.child_form_value_id);
+        
+    }
+
 
 
     const addForm = (form: IForm, isPersisted: boolean = true) => {
@@ -47,12 +92,13 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     }
     
 
+
     //// Remove forms
 
     const removeFormsFromIndex = (index: number) => {
         const formIdsToRemove = recursiveFormIdList.slice(index)
         formIdsToRemove.forEach((formId) => {
-            dispatch(removeRecursiveForm(formId))
+            removeFormById(formId)
         })
     }
 
@@ -63,6 +109,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
     const removeFormById = (formValueId: string) => {
         dispatch(removeRecursiveForm(formValueId))
+        refetchChildForm(null)
     }
     
     const clearAllForms = () => {
@@ -102,7 +149,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
 
     const isChildPersistedById = (formValueId: string) : boolean => {
-        return chidlForms[formValueId]?.isPersisted ?? false
+        return childForms[formValueId]?.isPersisted ?? false
     }
 
 

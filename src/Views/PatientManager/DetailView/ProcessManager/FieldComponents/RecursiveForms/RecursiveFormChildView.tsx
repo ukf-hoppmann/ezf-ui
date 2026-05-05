@@ -203,7 +203,7 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
                 <Grid 
                     children={
                         <Button
-                        children={t("general.goBack")} 
+                        children={t("general.buttons.goBack")} 
                         onClick={recursiveFormApi.removeLastForm}  
                         />
                     }
@@ -212,7 +212,7 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
                 <Grid
                     children={
                         <Button
-                        children={t("general.save")} 
+                        children={t("general.buttons.save")} 
                         onClick={() => { handleSave() }}  
                         />
                     }
