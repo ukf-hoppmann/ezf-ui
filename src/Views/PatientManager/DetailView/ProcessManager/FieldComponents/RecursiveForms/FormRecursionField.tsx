@@ -109,7 +109,7 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
 
-    const fetchEmptyTemplateForm = async (formId: string | undefined) => {
+    const fetchEmptyTemplateForm = async (formId: string | undefined, parentFormValueId: string | null) => {
         if (!formId) return;
 
         const fetchParams: IFetchFormBuilder = {
@@ -120,12 +120,15 @@ export default function FormRecursionField (props: IFieldProps) {
         }
 
         await fetchFormBuilder(fetchParams, dispatch).then((result) => {
-            if (result) {
+            if (result && parentFormValueId) {
                 console.log(result)
 
                 let newForm: IForm = structuredClone(result)
                 
                 newForm.child_form_value_id = uuidv4()
+                newForm.parent_form_value_id = parentFormValueId
+                console.log(newForm);
+                
                 
                 // add the new form but set it as not persisted since it is a new unsaved form 
                 recursiveFormApi.addForm(newForm, false) 
@@ -182,7 +185,8 @@ export default function FormRecursionField (props: IFieldProps) {
             setSelectedChildFormValueId(undefined)
         } else if (selection === "add-new") {
             if (!isParentSaved) return
-            fetchEmptyTemplateForm(field.child_form_id ?? undefined)
+            const parentValueId = recursiveFormApi.getCurrentFormValueId()
+            fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentValueId)
         } else {
             if (!isParentSaved) return
             fetchNextForm(selection)
@@ -228,15 +232,6 @@ export default function FormRecursionField (props: IFieldProps) {
 
                 onChange={(event: SelectChangeEvent) => {
                     handleChange(event.target.value)
-                    // if (event.target.value === "No Selection") {
-                    //     setSelectedChildFormValueId(undefined)
-                    // } else if (event.target.value === "add-new") {
-                    //     const canProceed = await checkForUnsavedChanges(formId)
-                    //     if (!canProceed) return
-                    //     fetchEmptyTemplateForm(field.child_form_id ?? undefined)
-                    // } else {
-                    //     fetchNextForm(event.target.value)
-                    // }
                 }}
             
             >

@@ -10,6 +10,7 @@ export type RecursiveFormApi = {
     addForm: (form: IForm, isPersisted?: boolean) => void
     removeFormById: (formId: string) => void
     getCurrentForm: () => IForm | null
+    getCurrentFormValueId: () => string | null
     getFormById: (childFormValueId: string) => IForm | null
     clearAllForms: () => void
     updateFieldValue: (props: UpdateFieldValueProps) => void
@@ -144,7 +145,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
     // this function returns the current form from the recursive form list by matching the child_form_value_id of the form with the formId in the recursive form list, if there is no match it returns null
     const getCurrentForm = (): IForm | null => {
-        const formValueId = recursiveFormIdList[recursiveFormIdList.length - 1]
+        // const formValueId = recursiveFormIdList[recursiveFormIdList.length - 1]
+        const formValueId = getCurrentFormValueId()
         return getFormById(formValueId)
     }
 
@@ -155,6 +157,11 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
             return null
         }
     }
+
+    const getCurrentFormValueId = () => {
+        return recursiveFormIdList[recursiveFormIdList.length - 1]
+    }
+
 
 
     const setCurChildFormPersisted = ( isPersisted: boolean) => {
@@ -213,6 +220,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         removeFormsFromIndex,
         getFormById,
         getCurrentForm,
+        getCurrentFormValueId,
         clearAllForms,
         updateFieldValue,
         setChildFormPersistedById,
