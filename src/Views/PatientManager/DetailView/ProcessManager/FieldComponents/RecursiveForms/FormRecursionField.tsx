@@ -25,13 +25,14 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
-import { IConfirmationModalInfo } from "../../../../../../Redux/Entities/ModalEntities";
+import { IAlertInfo, IConfirmationModalInfo } from "../../../../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { confirmationModalThunk } from "../../../../../../Redux/LoggingAndUserinteractions/ModalThunk";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
+import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 
 
 /****************************************
@@ -83,7 +84,6 @@ export default function FormRecursionField (props: IFieldProps) {
 
     const checkForUnsavedChanges = async () => {
 
-        // let curFormId: string | null = null
 
         let isPersisted = false
 
@@ -94,26 +94,15 @@ export default function FormRecursionField (props: IFieldProps) {
             isPersisted = patManagerState.isFormPersisted
         }
 
-
-        // const isChildPersisted = recursiveFormApi.isChildPersistedById(formId)
+        // Make modal to inform of non saved forms
         if (!isPersisted) {
-
-            const confirmationObject = {
-                alertType: 'warning',
+            const alertObject = {
+                alertType: "warning",
                 modalHeader: t('modalChoices.unsavedChanges.modalHeader'),
                 userMessage: t('modalChoices.unsavedChanges.userMessage'),
-                cancelButtonText: t('modalChoices.unsavedChanges.cancelButtonText'),
-                confirmButtonText: t('modalChoices.unsavedChanges.confirmButtonText'),
-            } as IConfirmationModalInfo
-
-            const result = await dispatch(confirmationModalThunk(confirmationObject))
-            
-            console.log("Modal result", result.buttonSelection);
-            
-            
-            if (result.buttonSelection === false) {
-                return false
-            }
+            } as IAlertInfo
+            dispatch(setAlertMessage({ alertObject: alertObject }))
+            return false
         }
         return true
     }
@@ -181,7 +170,7 @@ export default function FormRecursionField (props: IFieldProps) {
             if (result && result.length > 0) {
                 recursiveFormApi.addForm(result[0]) 
             } else {
-                console.error("No form returned from fetchChildFormBuilder for the selected child form.")
+                logger({action: "FormRecursionField - fetchNextForm", message: "No form returned from fetchChildFormBuilder for the selected child form. IDs - pid: " + curProcess?.process_value_id + ", fid: " + nextChild?.form_id + ", pfvid: " + nextChild?.parent_form_value_id + ", cfvid: " + nextChild?.child_form_value_id, element: "FormRecursionField", logLevel: "error"})
             }
         })
     }
