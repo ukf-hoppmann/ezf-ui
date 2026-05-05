@@ -49,8 +49,8 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
             isNew: false,
             processValueId: curProcess.process_value_id ?? null,
             patientId: curPatient.id,
-            processId: curProcess.process_id, // jetzt sicher string
-            childForm: currentForm,           // jetzt sicher IForm
+            processId: curProcess.process_id,
+            childForm: currentForm,
         };
 
         try {

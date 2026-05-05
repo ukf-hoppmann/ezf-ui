@@ -25,14 +25,13 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
-import { IAlertInfo, IConfirmationModalInfo } from "../../../../../../Redux/Entities/ModalEntities";
+import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
-import { confirmationModalThunk } from "../../../../../../Redux/LoggingAndUserinteractions/ModalThunk";
+import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
-import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 
 
 /****************************************

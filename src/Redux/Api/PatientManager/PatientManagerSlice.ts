@@ -98,8 +98,6 @@ const patientManagerSlice = createSlice({
 
         setCurForm(state, action: PayloadAction<IForm | null>) {
 
-            console.log(action.payload);
-            
             state.childForms = childFormsAdapter.getInitialState()
             
             let incomeingForm = structuredClone(action.payload)
