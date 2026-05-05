@@ -62,24 +62,41 @@ import { RecursiveFormView } from "./RecursiveFormChildView";
  interface IFieldProps {
     field: IFormField;
 }
+ 
 
 
 export default function FormRecursionField (props: IFieldProps) {
 
     const {field} = props
-    const curProcess = useAppSelector(state => state.patientManager.curProcess)
+    const patManagerState = useAppSelector(state => state.patientManager)
+    const curProcess = patManagerState.curProcess
     const dispatch = useAppDispatch()
     // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
-    const {recursiveFormApi} = useRecursiveFormApi()
+    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     const { t } = useTranslation();
     
+
     const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
     
-    const checkForUnsavedChanges = async (formId: string) => {
 
-        const isChildPersisted = recursiveFormApi.isChildPersistedById(formId)
-        if (!isChildPersisted) {
+
+    const checkForUnsavedChanges = async () => {
+
+        // let curFormId: string | null = null
+
+        let isPersisted = false
+
+        if (recursiveFormIdList.length > 0) {
+            const curFormId = recursiveFormIdList[recursiveFormIdList.length - 1]
+            isPersisted = recursiveFormApi.isChildPersistedById(curFormId)
+        } else {
+            isPersisted = patManagerState.isFormPersisted
+        }
+
+
+        // const isChildPersisted = recursiveFormApi.isChildPersistedById(formId)
+        if (!isPersisted) {
 
             const confirmationObject = {
                 alertType: 'warning',
@@ -106,13 +123,6 @@ export default function FormRecursionField (props: IFieldProps) {
 
     const fetchEmptyTemplateForm = async (formId: string | undefined) => {
         if (!formId) return;
-
-
-
-        const canProceed = await checkForUnsavedChanges(formId)
-        if (!canProceed) return
-
-
 
         const fetchParams: IFetchFormBuilder = {
             template: true,
@@ -176,6 +186,23 @@ export default function FormRecursionField (props: IFieldProps) {
         })
     }
 
+
+    const handleChange = async (selection: string) => {
+        
+        const isParentSaved = await checkForUnsavedChanges()
+        if (selection === "No Selection") {
+            setSelectedChildFormValueId(undefined)
+        } else if (selection === "add-new") {
+            if (!isParentSaved) return
+            fetchEmptyTemplateForm(field.child_form_id ?? undefined)
+        } else {
+            if (!isParentSaved) return
+            fetchNextForm(selection)
+        }
+
+
+    }
+
     // prepare button to open modal with recursive form on click
     return (
         <>
@@ -212,13 +239,16 @@ export default function FormRecursionField (props: IFieldProps) {
                 value={selectedChildFormValueId ?? "No Selection"}
 
                 onChange={(event: SelectChangeEvent) => {
-                    if (event.target.value === "No Selection") {
-                        setSelectedChildFormValueId(undefined)
-                    } else if (event.target.value === "add-new") {
-                        fetchEmptyTemplateForm(field.child_form_id ?? undefined)
-                    } else {
-                        fetchNextForm(event.target.value)
-                    }
+                    handleChange(event.target.value)
+                    // if (event.target.value === "No Selection") {
+                    //     setSelectedChildFormValueId(undefined)
+                    // } else if (event.target.value === "add-new") {
+                    //     const canProceed = await checkForUnsavedChanges(formId)
+                    //     if (!canProceed) return
+                    //     fetchEmptyTemplateForm(field.child_form_id ?? undefined)
+                    // } else {
+                    //     fetchNextForm(event.target.value)
+                    // }
                 }}
             
             >

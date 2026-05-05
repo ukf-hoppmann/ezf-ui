@@ -30,9 +30,7 @@ export type UseRecursiveFormApiReturnType = {
 
 export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
-// export const useRecursiveFormApi = (): UseRecursiveFormApiReturnType => {
-
-     ////////////////////////////////////////////
+    ////////////////////////////////////////////
     //////// Recursive form field logic ////////
     ////////////////////////////////////////////
 
@@ -160,7 +158,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         recursiveFormIdList,
         recursiveFormApi
     }
-    // return [recursiveFormSet, recursiveFormApi]
 }
 
 
