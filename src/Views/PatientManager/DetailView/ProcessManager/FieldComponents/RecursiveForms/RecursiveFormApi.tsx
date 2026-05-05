@@ -45,11 +45,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     // const shouldRefetchCurChild = useRef(false)
 
 
-    // refetch the current child after moving back 
-    useEffect(() => {
-        console.log("RecFormList: ", recursiveFormIdList);
-    }, [recursiveFormIdList])
-
 
     // helper to get the parent ID
     const getParentValueId = (childFormValueId: string) => {
@@ -81,9 +76,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
             || !curProcess?.process_value_id
 
         ) return
-
-        console.log("HOLLA CHICA.");
-        console.log("HIER: ", curForm.child_form_value_id);
 
         fetchChildFormBuilder({
             pid: curProcess.process_value_id,

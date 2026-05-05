@@ -140,6 +140,9 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
 
         if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) return
 
+        console.log(currentForm);
+        
+
         const postArgs: Parameters<typeof postChildFormValues>[0] = {
             isNew: false,
             processValueId: curProcess.process_value_id ?? null,
