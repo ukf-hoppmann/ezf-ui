@@ -1,10 +1,9 @@
-import { useEffect } from "react"
 import logger from "../../../../../../General/Logging/logger"
 import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, setChildFormPersisted, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IForm } from "../../../../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
-import { UpdateFieldValueProps } from "../FlexibleTypeFields"
 import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader"
+import { UpdateFieldValueProps } from "../FlexibleTypeFields"
 
 export type RecursiveFormApi = {
     refetchChildForm: (formId: string | null) => void
@@ -140,10 +139,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     // updates the current form in the recursive form list by matching the child_form_value_id of the updated form with the formId in the recursive form list, then replacing it with the updated form
     const updateChildForm = (updatedForm: IForm) => {
         dispatch(updateRecursiveForm(updatedForm))
-    }
-
-    const updateFormById = () => {
-
     }
 
 
