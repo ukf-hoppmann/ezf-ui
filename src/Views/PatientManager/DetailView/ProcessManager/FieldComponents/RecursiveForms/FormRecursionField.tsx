@@ -123,6 +123,10 @@ export default function FormRecursionField (props: IFieldProps) {
 
         await fetchFormBuilder(fetchParams, dispatch).then((result) => {
             
+
+            console.log("result", result);
+            console.log("ParValId: ", parentFormValueId)
+
             if (result && parentFormValueId) {
                 let newForm: IForm = structuredClone(result)
                 newForm.form_value_id = uuidv4()
