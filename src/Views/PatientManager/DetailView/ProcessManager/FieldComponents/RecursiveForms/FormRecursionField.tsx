@@ -121,13 +121,13 @@ export default function FormRecursionField (props: IFieldProps) {
 
         await fetchFormBuilder(fetchParams, dispatch).then((result) => {
             if (result && parentFormValueId) {
-                console.log(result)
+                console.log("Fetched ", result)
 
                 let newForm: IForm = structuredClone(result)
                 
                 newForm.child_form_value_id = uuidv4()
                 newForm.parent_form_value_id = parentFormValueId
-                console.log(newForm);
+                console.log("NewForm ", newForm);
                 
                 
                 // add the new form but set it as not persisted since it is a new unsaved form 
