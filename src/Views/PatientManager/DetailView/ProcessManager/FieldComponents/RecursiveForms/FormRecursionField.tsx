@@ -125,7 +125,7 @@ export default function FormRecursionField (props: IFieldProps) {
             
             if (result && parentFormValueId) {
                 let newForm: IForm = structuredClone(result)
-                newForm.child_form_value_id = uuidv4()
+                newForm.form_value_id = uuidv4()
                 newForm.parent_form_value_id = parentFormValueId
                 
                 // add the new form but set it as not persisted since it is a new unsaved form 
@@ -142,16 +142,16 @@ export default function FormRecursionField (props: IFieldProps) {
     // function to fetch the next form in the recursion and add it to the recursive form list
     const fetchNextForm = async (nextChildId: string) => {
 
-        const nextChild = field.child_forms?.find((child) => child.child_form_value_id === nextChildId)
+        const nextChild = field.child_forms?.find((child) => child.form_value_id === nextChildId)
         nextChild ?? console.error("Selected child form not found in field's child forms list")
-        setSelectedChildFormValueId(nextChild?.child_form_value_id)
+        setSelectedChildFormValueId(nextChild?.form_value_id)
 
 
         // check if all necessary ids are available to fetch the next form, if not return
         if (
             !nextChild?.form_id
             || !nextChild?.parent_form_value_id
-            || !nextChild?.child_form_value_id
+            || !nextChild?.form_value_id
             || !curProcess?.process_value_id
 
         ) return
@@ -162,7 +162,7 @@ export default function FormRecursionField (props: IFieldProps) {
             pid: curProcess.process_value_id,
             fid: nextChild.form_id,
             pfvid: nextChild.parent_form_value_id,
-            cfvid: nextChild.child_form_value_id,
+            cfvid: nextChild.form_value_id,
             template: false, 
             includeInactives: false
         }, dispatch)
@@ -170,7 +170,7 @@ export default function FormRecursionField (props: IFieldProps) {
             if (result && result.length > 0) {
                 recursiveFormApi.addForm(result[0]) 
             } else {
-                logger({action: "FormRecursionField - fetchNextForm", message: "No form returned from fetchChildFormBuilder for the selected child form. IDs - pid: " + curProcess?.process_value_id + ", fid: " + nextChild?.form_id + ", pfvid: " + nextChild?.parent_form_value_id + ", cfvid: " + nextChild?.child_form_value_id, element: "FormRecursionField", logLevel: "error"})
+                logger({action: "FormRecursionField - fetchNextForm", message: "No form returned from fetchChildFormBuilder for the selected child form. IDs - pid: " + curProcess?.process_value_id + ", fid: " + nextChild?.form_id + ", pfvid: " + nextChild?.parent_form_value_id + ", cfvid: " + nextChild?.form_value_id, element: "FormRecursionField", logLevel: "error"})
             }
         })
     }
@@ -262,8 +262,8 @@ export default function FormRecursionField (props: IFieldProps) {
                     </MenuItem>,
 
                     ...(field.child_forms?.map((childForm) => (
-                        <MenuItem key={childForm.child_form_value_id} value={childForm.child_form_value_id}>
-                            {childForm.form_label + " : " + childForm.child_form_value_id}
+                        <MenuItem key={childForm.form_value_id} value={childForm.form_value_id}>
+                            {childForm.form_label + " : " + childForm.form_value_id}
                         </MenuItem> 
                     ))) ?? [],
 

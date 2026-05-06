@@ -72,7 +72,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         if (
             !curForm?.form_id
             || !curForm?.parent_form_value_id
-            || !curForm?.child_form_value_id
+            || !curForm?.form_value_id
             || !curProcess?.process_value_id
 
         ) return
@@ -81,7 +81,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
             pid: curProcess.process_value_id,
             fid: curForm.form_id,
             pfvid: curForm.parent_form_value_id,
-            cfvid: curForm.child_form_value_id,
+            cfvid: curForm.form_value_id,
             template: false, 
             includeInactives: false
         }, dispatch)
@@ -183,7 +183,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     // this function updates the field value and persists the change by updateing the current child form in the recursive form list
     const updateFieldValue = (props: UpdateFieldValueProps) => {
         const { field, newValue } = props;
-        const formValueId = recursiveFormApi.getCurrentForm()?.child_form_value_id
+        const formValueId = recursiveFormApi.getCurrentForm()?.form_value_id
 
 
         if (!formValueId) {

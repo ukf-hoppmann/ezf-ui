@@ -139,7 +139,7 @@ const patientManagerSlice = createSlice({
         // Add a new form
         addRecursiveForm(state, action: PayloadAction<{ form: IForm, isPersisted?: boolean}>) {
             const { form, isPersisted = true } = action.payload
-            if (!form.child_form_value_id) return
+            if (!form.form_value_id) return
             const newChildForm: ChildFormEntity = {...form, isPersisted }
             childFormsAdapter.addOne(state.childForms, newChildForm)
         },
@@ -147,11 +147,11 @@ const patientManagerSlice = createSlice({
         // update an existing form
         updateRecursiveForm(state, action: PayloadAction<IForm>){
             const form = action.payload
-            if (!form.child_form_value_id) return
+            if (!form.form_value_id) return
 
             const newChildForm: ChildFormEntity = {...form, isPersisted: false}
 
-            childFormsAdapter.updateOne(state.childForms, {id: form.child_form_value_id, changes: newChildForm})
+            childFormsAdapter.updateOne(state.childForms, {id: form.form_value_id, changes: newChildForm})
             // state.childFormsPersistedMap[form.child_form_value_id] = false
         },
 
