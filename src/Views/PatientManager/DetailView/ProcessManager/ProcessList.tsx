@@ -26,7 +26,7 @@ import { useGetProcessListByIdQuery } from '../../../../Redux/Api/PatientManager
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { stringToDateTimeFormatter } from '../../../Basics/BasicElements/BaseTable/ValueFormatter';
 import ProcessTemplateLoader, { fetchProcessBuilder, IFetchProcessBuilder } from '../../../Basics/FunctionalElements/TemplateLoader';
-import { setCurProcess } from '../../../../Redux/Api/PatientManager/PatientManagerSlice';
+import { setCurProcess, setIsFormPersisted } from '../../../../Redux/Api/PatientManager/PatientManagerSlice';
 import { useTranslation } from 'react-i18next';
 
 

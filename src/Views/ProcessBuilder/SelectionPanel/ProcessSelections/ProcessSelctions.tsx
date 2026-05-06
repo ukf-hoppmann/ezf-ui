@@ -1,6 +1,6 @@
 import { Grid } from "@mui/material";
 import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
-import NewProcessButton from "./NewProcessButton";
+import {NewProcessButton} from "./NewProcessButton";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { useTranslation } from "react-i18next";
 

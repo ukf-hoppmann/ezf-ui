@@ -8,15 +8,21 @@ interface NewProcessButtonProps {
     setProcessTemplate: (template: IProcess) => void;
 }
 
-export default function NewProcessButton(props: NewProcessButtonProps) {
+export function NewProcessButton(props: NewProcessButtonProps) {
     const { setProcessTemplate } = props;
     const { t } = useTranslation();
+
+
+    const handleNewProcess = () => {
+        setProcessTemplate(initProcess())
+    }
+
 
 
     return (
         <Button
             variant="outlined" 
-            onClick={() => setProcessTemplate(initProcess())}
+            onClick={handleNewProcess}
             fullWidth
             children={t("general.buttons.new")}
             startIcon={<AddCircle />}

@@ -122,17 +122,11 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
         await fetchFormBuilder(fetchParams, dispatch).then((result) => {
-            console.log(parentFormValueId);
             
             if (result && parentFormValueId) {
-                console.log("Fetched ", result)
-
                 let newForm: IForm = structuredClone(result)
-                
                 newForm.child_form_value_id = uuidv4()
                 newForm.parent_form_value_id = parentFormValueId
-                console.log("NewForm ", newForm);
-                
                 
                 // add the new form but set it as not persisted since it is a new unsaved form 
                 recursiveFormApi.addForm(newForm, false) 
@@ -191,13 +185,15 @@ export default function FormRecursionField (props: IFieldProps) {
             if (!isParentSaved) return
 
             console.log(recursiveFormIdList);
+            console.log(curForm);
+            
             
 
             let parentFormValueId: string | null
             if (recursiveFormIdList.length > 0) {
                 parentFormValueId = recursiveFormApi.getCurrentFormValueId()
             } else {
-                parentFormValueId = curForm?.form_id ?? null
+                parentFormValueId = curForm?.form_value_id ?? null
             }
             fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId)
         } else {
