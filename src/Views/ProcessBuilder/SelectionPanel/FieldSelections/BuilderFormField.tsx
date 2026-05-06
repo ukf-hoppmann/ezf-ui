@@ -36,7 +36,7 @@ export default function BuilderFormField(props: IBuilderFieldProps) {
                 {...listeners}
                 {...attributes}
                 style={style}
-                label={props.labelText ?? t("builder.fieldTypes.form")}
+                label={props.labelText ?? t("builder.fieldTypes.form.label")}
             />
         )
 }
