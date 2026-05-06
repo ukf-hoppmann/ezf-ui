@@ -1,5 +1,5 @@
 import { MenuItem } from "@mui/material";
-import config from "../../../../General/Config/Config.ts.tmp";
+import config from "../../../../General/Config/Config.ts";
 import { useGetBackendVersionQuery } from "../../../../Redux/MiscAccess/MiscApi";
 
 

@@ -1,5 +1,5 @@
 import { MenuItem } from "@mui/material"
-import Config from "../../../../General/Config/Config.ts.tmp"
+import Config from "../../../../General/Config/Config.ts"
 
 
 
