@@ -176,9 +176,10 @@ function FormStepper(props: FomrStepperProps) {
 
 
     // this function is called when the user clicks on a step in the stepper or the next/back buttons
+    // it is also called upon automated change due to process change
     const handleFormChange = async (newFormId: string) => {
+        
         // if process is new fetch template else fetch by processValueId
-
         if (!isFormPersisted) {
             // if form is persisted, do not fetch new form
             const confirmationObject: IConfirmationModalInfo = {
@@ -213,7 +214,7 @@ function FormStepper(props: FomrStepperProps) {
             fetchFormBuilder(formUrlParams, dispatch).then( result => {
                     if (result) {
                         if (isNewProcess) {
-                            dispatch(setCurForm({form: result, newForm: true}))    
+                            dispatch(setCurForm({form: result, newForm: false}))    
                         } else {
                             dispatch(setCurForm({form: result, newForm: true}))
                         }
