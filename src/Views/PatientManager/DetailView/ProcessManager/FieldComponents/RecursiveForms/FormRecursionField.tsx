@@ -179,6 +179,7 @@ export default function FormRecursionField (props: IFieldProps) {
     const handleChange = async (selection: string) => {
         
         const isParentSaved = await checkForUnsavedChanges()
+        
         if (selection === "No Selection") {
             setSelectedChildFormValueId(undefined)
         } else if (selection === "add-new") {

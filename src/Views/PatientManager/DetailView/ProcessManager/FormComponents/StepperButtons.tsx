@@ -29,7 +29,7 @@ interface StepperButtonsProps{
 }
 
 export default function StepperButtons(props: StepperButtonsProps) {
-    const { curPatient, curProcess, curForm } = props
+    const { curPatient, curProcess, curForm, isNewProcess } = props
     const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
@@ -48,49 +48,58 @@ export default function StepperButtons(props: StepperButtonsProps) {
 
 
     const handleSave = () => {
+
+        saveForm({
+            curForm: curForm,
+            curProcess: curProcess,
+            curPatient: curPatient,
+            isNewProcess: isNewProcess,
+            dispatch,
+            postFormValues
+        })
         
-        // handle not initialized boolean values
-        // Set all boolean fields with null field_value to false
+        // // handle not initialized boolean values
+        // // Set all boolean fields with null field_value to false
 
-        let curFormCopy = structuredClone(curForm)
+        // let curFormCopy = structuredClone(curForm)
 
-        if (curFormCopy && curFormCopy.form_fields) {
-            curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
-            if (field.field_type === "bool" && field.field_value === null) {
-                return { ...field, field_value: false }
-            }
-            return field
-            })
-        }
+        // if (curFormCopy && curFormCopy.form_fields) {
+        //     curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
+        //     if (field.field_type === "bool" && field.field_value === null) {
+        //         return { ...field, field_value: false }
+        //     }
+        //     return field
+        //     })
+        // }
         
-        // persists the current form
-        // If error print to scree via Alert modal
-        // else if form update cur form
-        if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
-            const postArgs = {
-                isNew: props.isNewProcess,
-                processValueId: curProcess.process_value_id ?? null,
-                patientId: curPatient.id,
-                processId: curProcess.process_id,
-                form: curFormCopy
-            }
+        // // persists the current form
+        // // If error print to scree via Alert modal
+        // // else if form update cur form
+        // if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
+        //     const postArgs = {
+        //         isNew: props.isNewProcess,
+        //         processValueId: curProcess.process_value_id ?? null,
+        //         patientId: curPatient.id,
+        //         processId: curProcess.process_id,
+        //         form: curFormCopy
+        //     }
 
-            postFormValues(postArgs).unwrap()
-            .then((response: any) => {
-                if (response) {
-                    logger({
-                        logLevel: 'info',
-                        element: "stepper_buttons",
-                        action: "Persisting Form: " + postArgs.processValueId,
-                        message: response.userMessage
-                    })
+        //     postFormValues(postArgs).unwrap()
+        //     .then((response: any) => {
+        //         if (response) {
+        //             logger({
+        //                 logLevel: 'info',
+        //                 element: "stepper_buttons",
+        //                 action: "Persisting Form: " + postArgs.processValueId,
+        //                 message: response.userMessage
+        //             })
    
-                    let alertObject: IAlertInfo = structuredClone(response)
-                    alertObject.alertType = "error"
-                    dispatch(setAlertMessage({alertObject}))
-                }
-            })
-        }
+        //             let alertObject: IAlertInfo = structuredClone(response)
+        //             alertObject.alertType = "error"
+        //             dispatch(setAlertMessage({alertObject}))
+        //         }
+        //     })
+        // }
     }
 
 
@@ -159,4 +168,58 @@ export default function StepperButtons(props: StepperButtonsProps) {
 
 
 
+interface handleSaveProps {
+    curForm: IForm | null
+    curProcess: IProcess | null
+    curPatient: IPatientCore | null
+    isNewProcess: boolean
+    dispatch: any
+    postFormValues: any
+}
 
+export function saveForm (props: handleSaveProps) {
+        
+    const { curForm, curProcess, curPatient, dispatch, postFormValues } = props
+        // handle not initialized boolean values
+        // Set all boolean fields with null field_value to false
+
+        let curFormCopy = structuredClone(curForm)
+
+        if (curFormCopy && curFormCopy.form_fields) {
+            curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
+            if (field.field_type === "bool" && field.field_value === null) {
+                return { ...field, field_value: false }
+            }
+            return field
+            })
+        }
+        
+        // persists the current form
+        // If error print to scree via Alert modal
+        // else if form update cur form
+        if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
+            const postArgs = {
+                isNew: props.isNewProcess,
+                processValueId: curProcess.process_value_id ?? null,
+                patientId: curPatient.id,
+                processId: curProcess.process_id,
+                form: curFormCopy
+            }
+
+            postFormValues(postArgs).unwrap()
+            .then((response: any) => {
+                if (response) {
+                    logger({
+                        logLevel: 'info',
+                        element: "stepper_buttons",
+                        action: "Persisting Form: " + postArgs.processValueId,
+                        message: response.userMessage
+                    })
+   
+                    let alertObject: IAlertInfo = structuredClone(response)
+                    alertObject.alertType = "error"
+                    dispatch(setAlertMessage({alertObject}))
+                }
+            })
+        }
+    }
