@@ -42,7 +42,7 @@ export const patientManagerApi = BaseMolgenApi
             'PatientList',
             'Process',
             'Form',
-    ],
+        ],
     })
     .injectEndpoints({
     endpoints: (builder) => ({

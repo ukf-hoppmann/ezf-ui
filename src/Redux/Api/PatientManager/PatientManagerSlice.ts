@@ -27,7 +27,7 @@ interface PatientManagerState {
 
 
 const childFormsAdapter = createEntityAdapter<ChildFormEntity, string>({
-    selectId: (form) => form.child_form_value_id ?? "", 
+    selectId: (form) => form.form_value_id ?? "", 
     sortComparer: false
 })
 
@@ -96,11 +96,14 @@ const patientManagerSlice = createSlice({
             
         },
 
-        setCurForm(state, action: PayloadAction<IForm | null>) {
+        setCurForm(state, action: PayloadAction<{ form: IForm | null, newForm: boolean}>) {
 
             state.childForms = childFormsAdapter.getInitialState()
             
-            let incomeingForm = structuredClone(action.payload)
+            console.log("Helper: ", action.payload.newForm);
+            
+
+            let incomeingForm = structuredClone(action.payload.form)
             if (incomeingForm && incomeingForm.form_fields && incomeingForm.form_fields.length > 0){
                 incomeingForm.form_fields = incomeingForm.form_fields.sort((a, b) => {
                     if (a.field_order === -1 && b.field_order !== -1) return 1;
@@ -109,7 +112,7 @@ const patientManagerSlice = createSlice({
                 })
             }
             state.curForm = incomeingForm;
-            state.isFormPersisted = true
+            state.isFormPersisted = action.payload.newForm
             // console.log("Form Updated");
             // console.log(state.curForm);
             

@@ -20,14 +20,14 @@ import {
 } from '@mui/material';
 import { ValueFormatterParams } from 'ag-grid-community';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { useGetProcessListByIdQuery } from '../../../../Redux/Api/PatientManager/PatientManagerApi';
+import { setCurProcess } from '../../../../Redux/Api/PatientManager/PatientManagerSlice';
+import { IProcess } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { RootState, useAppDispatch } from '../../../../Redux/ReduxStore';
 import { stringToDateTimeFormatter } from '../../../Basics/BasicElements/BaseTable/ValueFormatter';
 import ProcessTemplateLoader, { fetchProcessBuilder, IFetchProcessBuilder } from '../../../Basics/FunctionalElements/TemplateLoader';
-import { setCurProcess, setIsFormPersisted } from '../../../../Redux/Api/PatientManager/PatientManagerSlice';
-import { useTranslation } from 'react-i18next';
 
 
 

@@ -109,29 +109,6 @@ export function FormStepperMainView() {
             )
         }
 
-
-        // if (!lastRecursiveFormId) {
-        //     clearBaseContent()
-        //     return
-        // } else {
-        //     setBaseContent(
-        //         <RecursiveFormViewOutletVersion
-        //             childFormValueId={lastRecursiveFormId}
-        //         />
-        //     )
-        // }
-
-        // const lastViewMode = childFormsViewMode[lastRecursiveFormId]
-
-        // if (lastViewMode === 'overlay') {
-        //     setBaseContent(
-        //         <RecursiveFormViewOutletVersion
-        //             childFormValueId={lastRecursiveFormId}
-        //         />
-        //     )
-        // } else {
-        //     clearBaseContent()
-        //    }
     }, [
         recursiveFormIdList,
         // childFormsViewMode,
@@ -179,6 +156,11 @@ function FormStepper(props: FomrStepperProps) {
     // if yes set it as current form, 
     // if not set the first active form as current form
     React.useEffect(() => {
+
+
+        console.log("", curProcess);
+        
+
         const isCurrentStepActive = curProcess?.forms.find((form: IForm) => form.form_position === curProcess.current_step -1)?.active === true
 
         if (curProcess?.forms && curProcess?.current_step && isCurrentStepActive){
@@ -229,7 +211,13 @@ function FormStepper(props: FomrStepperProps) {
 
         if (formUrlParams) {
             fetchFormBuilder(formUrlParams, dispatch).then( result => {
-                    if (result) dispatch(setCurForm(result))
+                    if (result) {
+                        if (isNewProcess) {
+                            dispatch(setCurForm({form: result, newForm: true}))    
+                        } else {
+                            dispatch(setCurForm({form: result, newForm: true}))
+                        }
+                    }
             })
 
         }
