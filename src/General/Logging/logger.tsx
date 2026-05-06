@@ -38,7 +38,7 @@
 
 import { IUiLog, loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
 import store from '../../Redux/ReduxStore';
-import Config from '../Config/Config';
+import Config from '../Config/Config.ts.tmp';
 
 export type LogLevels = 'debug' | 'info' | 'warn' | 'error';
 

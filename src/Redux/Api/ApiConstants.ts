@@ -1,4 +1,4 @@
-import Config from "../../General/Config/Config";
+import Config from "../../General/Config/Config.ts.tmp";
 
 export const ApiUrls = {
     baseUrl: Config.apiConfig.apiBaseUrl,
