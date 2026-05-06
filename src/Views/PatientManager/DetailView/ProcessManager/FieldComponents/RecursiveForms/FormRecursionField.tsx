@@ -70,6 +70,7 @@ export default function FormRecursionField (props: IFieldProps) {
     const {field} = props
     const patManagerState = useAppSelector(state => state.patientManager)
     const curProcess = patManagerState.curProcess
+    const curForm = patManagerState.curForm
     const dispatch = useAppDispatch()
     // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
@@ -119,7 +120,10 @@ export default function FormRecursionField (props: IFieldProps) {
             includeInactives: false
         }
 
+
         await fetchFormBuilder(fetchParams, dispatch).then((result) => {
+            console.log(parentFormValueId);
+            
             if (result && parentFormValueId) {
                 console.log("Fetched ", result)
 
@@ -185,8 +189,17 @@ export default function FormRecursionField (props: IFieldProps) {
             setSelectedChildFormValueId(undefined)
         } else if (selection === "add-new") {
             if (!isParentSaved) return
-            const parentValueId = recursiveFormApi.getCurrentFormValueId()
-            fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentValueId)
+
+            console.log(recursiveFormIdList);
+            
+
+            let parentFormValueId: string | null
+            if (recursiveFormIdList.length > 0) {
+                parentFormValueId = recursiveFormApi.getCurrentFormValueId()
+            } else {
+                parentFormValueId = curForm?.form_id ?? null
+            }
+            fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId)
         } else {
             if (!isParentSaved) return
             fetchNextForm(selection)
