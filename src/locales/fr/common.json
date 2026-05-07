@@ -12,7 +12,7 @@
       "processes": "Processus"
     }
   },
-  
+
 
   "modalChoices": {
     "general": {
@@ -81,8 +81,7 @@
       "boolean": "Interrupteur",
       "date": "Date",
       "datetime": "Date et heure",
-      "enum": "Liste déroulante",
-      "multiEnum": "Liste déroulante à sélection multiple",
+      "enum": "Choix",
       "form": {
         "label": "Formulaire",
         "emptyOption": "Aucun formulaire sélectionné",

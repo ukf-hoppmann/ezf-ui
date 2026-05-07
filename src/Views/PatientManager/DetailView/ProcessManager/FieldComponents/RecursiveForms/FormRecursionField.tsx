@@ -20,12 +20,11 @@
 
 
 import { AddCircle } from "@mui/icons-material";
-import { Grid, MenuItem, Select, SelectChangeEvent } from "@mui/material";
+import { Grid, MenuItem, Select, SelectChangeEvent, TextField } from "@mui/material";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
-import { usePostProcessFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
@@ -205,45 +204,18 @@ export default function FormRecursionField (props: IFieldProps) {
 
     }
 
+
     // prepare button to open modal with recursive form on click
     return (
         <>
-        
-        {/* <>
-            <Button
-                sx={{minWidth: '200px'}}
-                variant="outlined"
-                data-seleniumtestid={seleniumId}
-                onClick={(event) => {
-                    setAnchorEl(event.currentTarget)
-                }}
-                children={field.field_label}
-            />
-
-            <FormRecursionListPopover
-                anchorEl={anchorEl}
-                setAnchorEl={setAnchorEl}
-                formList={field.child_forms ?? []}
-                fetchNextForm={fetchNextForm}
-                parentForm={recursiveFormApi.getCurrentForm()}
-                curField={field}
-                curProcess={curProcess}
-            />
-        </> */}
-
-
-
-        <>
-            <Select
-                data-seleniumtestid={seleniumId}
+            <TextField
+                select
                 fullWidth
                 label={field.field_label}
                 value={selectedChildFormValueId ?? "No Selection"}
-
-                onChange={(event: SelectChangeEvent) => {
-                    handleChange(event.target.value)
+                onChange={(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+                    handleChange(event.target.value);
                 }}
-            
             >
                 {
                     [
@@ -267,14 +239,11 @@ export default function FormRecursionField (props: IFieldProps) {
                             {childForm.form_label + " : " + childForm.form_value_id}
                         </MenuItem> 
                     ))) ?? [],
-
-
-
-
                     ]
                 }
-            </Select>
-            
+
+            </TextField>
+
             {selectedChildFormValueId && selectedChildFormValueId !== "No Selection" && recursiveFormApi.getFormById(selectedChildFormValueId) ? (
                 <RecursiveFormView
                     childFormValueId={selectedChildFormValueId}
@@ -282,107 +251,6 @@ export default function FormRecursionField (props: IFieldProps) {
             ) : null}
             
         </>
-        </>
     )
 
 }
-
-
-
-
-// interface IFormRecursionFieldProps {
-//     anchorEl: HTMLElement | null
-//     setAnchorEl: (el: HTMLElement | null) => void
-//     formList: IForm[]
-//     fetchNextForm:  (form: string) => Promise<void>
-//     curField: IFormField | undefined
-//     parentForm: IForm | null
-//     curProcess: IProcess | null
-// }
-
-// function FormRecursionListPopover(props: IFormRecursionFieldProps) {
-//     const { anchorEl, setAnchorEl, formList, fetchNextForm, curField, parentForm, curProcess } = props
-
-
-
-//     const fetchNewChildTemplate = async () => {
-        
-//         console.log(curProcess);
-//         console.log(curField);
-//         console.log(parentForm);
-        
-//         if (!curField || !parentForm || !curProcess) return
-
-//         // const fetchArgs: IFetchChildFormBuilder = {
-//         //     template: true,
-//         //     pid: curProcess.process_id,
-//         //     fid: curField.child_forms && curField.child_forms.length > 0 ? curField.child_forms[0].form_id : '',
-//         //     pfvid: parentForm.form_value_id,
-//         //     cfvid: '' // no child form value id yet since this is a new form, backend should handle this case and generate a new id
-//         // }
-
-
-//         // fetchChildFormBuilder({
-//         //     template: true,
-//         //     pid: curProcess.process_id,
-//         //     fid: curField.ch
-
-//         // })
-        
-
-//     }
-
-
-
-
-
-
-//     return (
-//         <Popover
-//             open={Boolean(anchorEl)}
-//             anchorEl={anchorEl}
-//             onClose={() => setAnchorEl(null)}
-//             anchorOrigin={{
-//                 vertical: 'bottom',
-//                 horizontal: 'left'
-//             }}
-//         >
-
-//             <p>
-//                 ON CLICK THERE SHOUD BE A NEW CHILD VALUE BE CREATED
-//             </p>
-//             <p>
-//                 The new child form should be fetched as empty template form and added to the recursive form list. The new child form should then be opened in the RecursiveFormView.
-//             </p>
-//             <p>
-//                 So far for fetching some data is missing.
-//                 - child form id only exists if there are already child form values availabe.
-                
-//             </p>
-
-//             <Stack spacing={2}>
-//                 <Button
-//                     startIcon= {<AddCircle />}
-//                     children={"New Entry"}
-//                     onClick={() => fetchNewChildTemplate()}
-//                 />
-//                 {formList.map((form) => (
-//                     <Button
-//                         key={form.child_form_value_id}
-//                         sx={{minWidth: '100px'}}
-//                         onClick={async () =>{
-//                             if (!form.child_form_value_id) {
-//                                 logger({action: "FormRecursionField - FormRecursionListPopover - onClick", message: "Selected form does not have a child_form_value_id, cannot fetch next form in recursion.", element: "FormRecursionListPopover"})
-//                                 return
-//                             }
-//                             await fetchNextForm(form.child_form_value_id)
-//                             setAnchorEl(null)}
-//                         }
-//                         children={ form.form_label + " : " + form.child_form_value_id }
-//                     />
-//                 ))}
-//             </Stack>
-//         </Popover>
-
-//     )
-// }

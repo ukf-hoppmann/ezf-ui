@@ -84,8 +84,7 @@
       "boolean": "Switch",
       "date": "Date",
       "datetime": "Date & Time",
-      "enum": "Dropdown",
-      "multiEnum": "Multi Select Dropdown",
+      "enum": "Choice",
       "form": {
         "label": "Form",
         "emptyOption": "No Form Selected",

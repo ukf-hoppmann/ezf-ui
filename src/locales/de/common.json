@@ -80,8 +80,7 @@
       "boolean": "Schalter",
       "date": "Datum",
       "datetime": "Datum & Uhrzeit",
-      "enum": "Dropdown",
-      "multiEnum": "Mehrfachauswahl Dropdown",
+      "enum": "Auswahl",
       "form": {
         "label": "Formular",
         "emptyOption": "Kein Formular ausgewählt",
