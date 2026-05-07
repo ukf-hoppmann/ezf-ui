@@ -127,6 +127,7 @@ interface IPrepareModalBody {
 function PrepareModalBody(props: IPrepareModalBody) {
 
     const {confirmationObject, bodyElement, onClickEventHandler} = props
+    const {t} = useTranslation()
 
 
     return (
