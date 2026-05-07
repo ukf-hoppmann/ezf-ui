@@ -1,0 +1,78 @@
+{
+  "modalChoices": {
+    "general": {
+      "modalTypes": {
+        "warning": "Avertissement",
+        "error": "Erreur",
+        "info": "Information",
+        "success": "Succès"
+      },
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "confirmationRequirement": "Confirmation requise"
+    },
+    "unsavedChanges": {
+      "modalHeader": "Modifications non enregistrées",
+      "userMessage": "Vous avez des modifications non enregistrées dans le formulaire actuel. Vous devez les enregistrer avant de passer à un autre formulaire afin d’éviter la perte de vos modifications.",
+      "userMessageNoChoice": "Vous avez des modifications non enregistrées dans le formulaire actuel. Veuillez les enregistrer afin d’éviter la perte de vos modifications.",
+      "cancelButtonText": "Rester",
+      "confirmButtonText": "Enregistrer et continuer"
+    }
+  },
+
+  "general": {
+    "buttons": {
+      "edit": "Modifier",
+      "preview": "Aperçu",
+      "open": "Ouvrir",
+      "new": "Nouveau",
+      "remove": "Supprimer",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "save": "Enregistrer",
+      "saveNext": "Enregistrer et continuer",
+      "goBack": "Retour",
+      "newEntry": "Nouvelle entrée"
+    }
+  },
+
+  "smallElements": {
+    "currentPatient": "Patient actuel / PIZ",
+    "searchPatient": "Rechercher par nom ou identifiant"
+  },
+
+  "patientTable": {
+    "primaryHospitalId": "PIZ",
+    "firstName": "Prénom",
+    "lastName": "Nom de famille",
+    "dateOfBirth": "Date de naissance",
+    "sex": "Sexe"
+  },
+
+  "processList": {
+    "newProcess": "Nouveau processus"
+  },
+
+  "builder": {
+    "forms": "Formulaires",
+    "fields": "Champs",
+    "removedElements": "Éléments supprimés",
+    "processName": "Nom du processus",
+
+    "fieldTypes": {
+      "text": "Texte",
+      "integer": "Nombre entier",
+      "float": "Nombre décimal",
+      "boolean": "Interrupteur",
+      "date": "Date",
+      "datetime": "Date et heure",
+      "enum": "Liste déroulante",
+      "multiEnum": "Liste déroulante à sélection multiple",
+      "form": {
+        "label": "Formulaire",
+        "emptyOption": "Aucun formulaire sélectionné",
+        "addNewOption": "Ajouter un nouveau formulaire"
+      }
+    }
+  }
+}
