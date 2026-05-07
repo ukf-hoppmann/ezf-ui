@@ -4,6 +4,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 
 import de from "./locales/de/common.json";
 import en from "./locales/en/common.json";
+import fr from "./locales/fr/common.json";
 
 i18n
   .use(LanguageDetector)
@@ -12,9 +13,10 @@ i18n
     resources: {
       de: { common: de },
       en: { common: en },
+      fr: { common: fr }
     },
     fallbackLng: "de",
-    supportedLngs: ["de", "en"],
+    supportedLngs: ["de", "en", "fr"],
     defaultNS: "common",
     interpolation: {
       escapeValue: false,

@@ -35,6 +35,7 @@ import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import NavigationMenu from "./Menu/NavigationMenu";
 import { getRouteList } from "./Routes";
 import { useTranslation } from "react-i18next";
+import { LanguageSwitcher } from "../../../locales/LanguageSwitcher";
 
 
 
@@ -116,36 +117,4 @@ export default function NavigationBar() {
 
         </Grid>
     )
-}
-
-
-
-
-
-
-function LanguageSwitcher() {
-
-    const { i18n } = useTranslation();
-    const [language, setLanguage] = React.useState(i18n.language)
-    
-    return (
-        <FormControl size="small" sx={{minWidth: 80, maxHeight: 10}}>
-            <Select
-                variant="standard"
-                value={language}
-                onChange={(event) => {
-                    setLanguage(event.target.value);
-                    i18n.changeLanguage(event.target.value);
-                }}
-            >
-                <MenuItem value="de" children="🇩🇪 DE" />
-                <MenuItem value="en" children="🇬🇧 EN" />
-
-            </Select>
-
-        </FormControl>
-
-    );
-
-
 }
