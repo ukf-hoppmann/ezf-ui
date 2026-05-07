@@ -25,6 +25,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
+import { usePostProcessFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
@@ -72,7 +73,6 @@ export default function FormRecursionField (props: IFieldProps) {
     const curProcess = patManagerState.curProcess
     const curForm = patManagerState.curForm
     const dispatch = useAppDispatch()
-    // const [anchorEl, setAnchorEl] = React.useState<HTMLElement | null>(null);
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     const { t } = useTranslation();
     
@@ -96,11 +96,12 @@ export default function FormRecursionField (props: IFieldProps) {
 
         // Make modal to inform of non saved forms
         if (!isPersisted) {
-            const alertObject = {
+
+            const alertObject: IAlertInfo = {
                 alertType: "warning",
                 modalHeader: t('modalChoices.unsavedChanges.modalHeader'),
                 userMessage: t('modalChoices.unsavedChanges.userMessage'),
-            } as IAlertInfo
+            }
             dispatch(setAlertMessage({ alertObject: alertObject }))
             return false
         }

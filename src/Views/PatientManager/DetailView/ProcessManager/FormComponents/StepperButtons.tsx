@@ -125,7 +125,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
 
 
 
-interface handleSaveProps {
+export interface saveFormProps {
     curForm: IForm | null
     curProcess: IProcess | null
     curPatient: IPatientCore | null
@@ -134,7 +134,10 @@ interface handleSaveProps {
     postFormValues: any
 }
 
-export function saveForm (props: handleSaveProps) {
+export function saveForm (props: saveFormProps) {
+
+    console.log("COOL STUFF HERE");
+    
         
     const { curForm, curProcess, curPatient, dispatch, postFormValues } = props
         // handle not initialized boolean values

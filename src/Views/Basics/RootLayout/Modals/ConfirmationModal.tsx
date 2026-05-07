@@ -1,9 +1,9 @@
-import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid } from "@mui/material";
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
 // import { getCallback } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
+import { getConfirmationBodyElement, IBodyElement } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
 import { IConfirmationResponse, respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
-import { getConfirmationBodyElement, IBodyElement } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
 
 /**
  * ConfirmationModal is a reusable modal dialog component that displays a confirmation message to the user.
@@ -59,7 +59,7 @@ export default function ConfirmationModal() {
     /// Check if the an alert type is given if so use the alert UI else use a genreic UI
     if (confirmationObject.alertType) {
         return (
-        <Dialog open={isOpen}>
+        <Dialog open={isOpen} >
             <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
                 <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation required"}</AlertTitle>
                 
@@ -77,7 +77,7 @@ export default function ConfirmationModal() {
 
     } else {
         return (
-            <Dialog open={isOpen}>
+            <Dialog open={isOpen} >
                 <Box >
                     <DialogTitle>{confirmationObject.modalHeader ?? "Confirmation required"}</DialogTitle>
 
@@ -122,9 +122,24 @@ function PrepareModalBody(props: IPrepareModalBody) {
             {/* If a detailed message is given show it in an accordeon */}
             {confirmationObject.detailedMessage ? prepareDetailAccordion(confirmationObject) : null}
 
-            <DialogActions>
-                <Button onClick={() => onClickEventHandler(false)}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
-                <Button onClick={() => onClickEventHandler(true)}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
+            <DialogActions sx={{justifyContent: 'left'}}>
+                    <Grid container sx={{width: "100%"}} >
+                        <Grid size={'auto'}>
+                            <Button onClick={() => onClickEventHandler(false)}>
+                                {confirmationObject?.cancelButtonText || "Cancel"}
+                            </Button>
+
+                        </Grid>
+                        
+                        <Grid size={'grow'} />
+
+                        <Grid size={'auto'}>
+                            <Button onClick={() => onClickEventHandler(true)}>{
+                                confirmationObject?.confirmationButtonText || "Confirm"}
+                            </Button>
+                        </Grid>
+
+                    </Grid>
             </DialogActions>
         </>
     )

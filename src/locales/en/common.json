@@ -2,6 +2,12 @@
 
   "modalChoices": {
     "general": {
+      "modalTypes": {
+        "warning": "Warning",
+        "error": "Error",
+        "info": "Information",
+        "success": "Success"
+      },
       "confirm": "Confirm",
       "cancel": "Cancel"
     }, 

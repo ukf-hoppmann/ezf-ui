@@ -22,10 +22,10 @@ export function MoveToFormButton(props: MoveToFormButtonProps) {
 
     const onMoveToOtherFormButtonClick = async (): Promise<void> => {
 
-        const confirmationObject = {
+        const confirmationObject: IConfirmationModalInfo = {
             modalHeader: "Move field to another form.",
             alertType: undefined
-        } as IConfirmationModalInfo
+        }
 
 
         interface IReturnData {
