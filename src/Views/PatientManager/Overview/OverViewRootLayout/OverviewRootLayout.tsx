@@ -4,6 +4,7 @@ import SidebarRootLayout from "../../../Basics/BasicElements/SidebarLayout/Sideb
 import PatientOverviewMainView from "../PatientOverview/PatientOverviewMainView";
 import ProcessOverviewMainView from "../ProcessOverview/ProcessOverviewMainView";
 import { ElementToRender } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
+import { useTranslation } from "react-i18next";
 
 
 
@@ -20,14 +21,17 @@ export default function OverviewMainView() {
 
 
 const sidebarElements = (setHeaderView: (header: React.ReactNode) => void): ElementToRender[] => {
+
+    const {t} = useTranslation()
+
     return [
         {
-            itemText: "Patient Overview",
+            itemText: t('overviewView.sideNavigation.patients'),
             icon: Groups,
             component: () => <PatientOverviewMainView setHeaderView={setHeaderView} />
         },
         {
-            itemText: "Process Overview",
+            itemText: t('overviewView.sideNavigation.processes'),
             icon: AccountTree,
             component: () => <ProcessOverviewMainView setHeaderView={setHeaderView} />
         },

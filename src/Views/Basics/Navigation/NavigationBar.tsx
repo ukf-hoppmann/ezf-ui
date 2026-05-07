@@ -28,14 +28,13 @@
 
 
 import { DarkMode, LightMode } from "@mui/icons-material";
-import { FormControl, Grid, MenuItem, Select, Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/material";
+import { Grid, Stack, Switch, Tab, Tabs, useColorScheme, useMediaQuery } from "@mui/material";
 import React from "react";
 import { useLocation, useNavigate } from "react-router";
+import { LanguageSwitcher } from "../../../locales/LanguageSwitcher";
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps";
 import NavigationMenu from "./Menu/NavigationMenu";
 import { getRouteList } from "./Routes";
-import { useTranslation } from "react-i18next";
-import { LanguageSwitcher } from "../../../locales/LanguageSwitcher";
 
 
 

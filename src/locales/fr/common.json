@@ -1,4 +1,19 @@
 {
+
+    "overviewView": {
+    "sideNavigation": {
+      "processes": "Processus",
+      "patients": "Patients"
+    }
+  },
+
+  "detailView": {
+    "sideNavigation": {
+      "processes": "Processus"
+    }
+  },
+  
+
   "modalChoices": {
     "general": {
       "modalTypes": {

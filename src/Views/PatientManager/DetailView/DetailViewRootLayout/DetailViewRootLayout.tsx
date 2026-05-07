@@ -10,16 +10,19 @@ import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { ElementToRender } from '../../../Basics/BasicElements/SidebarLayout/SideBar';
 import SidebarRootLayout from "../../../Basics/BasicElements/SidebarLayout/SidebarRootLayout";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
+import { useTranslation } from 'react-i18next';
 
 
 
 export default function DetailViewRootLayout() {
 
+    const {t} = useTranslation()
+
     // collection of all elements for the sidebar
     const sidebarElements = (setHeaderView: (header: React.ReactNode) => void): ElementToRender[] => {
         return [
             {
-                itemText: "Process Manager",
+                itemText: t('detailView.sideNavigation.processes'),
                 icon: AccountTreeIcon,
                 component: () => <ProcessManagerMainView setHeaderView={setHeaderView} />
             }
