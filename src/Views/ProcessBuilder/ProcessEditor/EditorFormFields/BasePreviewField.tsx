@@ -40,60 +40,89 @@ interface BasePreviewFieldProps {
 // this component is responsible for rendering the preview of a single form field and providing buttons for editing and deleting the field. It also provides drag-and-drop functionality to reorder fields within the form and move fields between forms.
 export function BasePreviewField(props: BasePreviewFieldProps) {
     const { curField } = props
-    const {removeField, persistField} = useProcessBuilderContext()
-    const {t} = useTranslation()
 
     return (
         <>
-            {/* Remove button */}
-            <Grid >
-                <Tooltip title={t("builder.editorButtons.removeField.tooltip")} arrow>
-                    <IconButton
-                        children={<RemoveCircle fontSize="large" />}
-                        onClick={() => removeField(curField)}
-                    />
-                </Tooltip>
-            </Grid>
-
-            {/* Mandatory toggle */}
-            <Grid >
-                <Tooltip title={t("builder.editorButtons.mandatoryButton.tooltip")} arrow>
-                    <Chip
-                        color="primary"
-                        variant={curField.field_mandatory ? "filled" : "outlined"}
-                        label={t("builder.editorButtons.mandatoryButton.label")}
-                        onClick={() => {
-                            const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
-                            persistField(updatedField)
-                        }}
-                    />
-                </Tooltip>
-            </Grid>
-                    
-            {/* Move to form button */}
-            <Grid >
-                <MoveToFormButton 
-                    curField={curField}
-                />
-            </Grid>
-
             
-            {/* Edit field name */}
-            <Grid >
-                <Tooltip title={t("builder.editorButtons.editFieldName.tooltip")} arrow>
-                    <TextField
-                        label={t("builder.editorButtons.editFieldName.label")}
-                        value={curField.field_label}
-                        onChange={(e) => {
-                            const updatedField = { ...curField, field_label: e.target.value }
-                            persistField(updatedField)
-                        }}
-                        variant="standard"
-                        fullWidth
-                    />
-                </Tooltip>
-            </Grid>
+            <RemoveField curField={curField} />
 
+            <MandatoryToggle curField={curField} />
+
+            <MoveToFormButton curField={curField} />
+
+            <EditFieldName curField={curField} />
+            
         </>
+    )
+}
+
+
+
+
+// Edit field name text field
+function EditFieldName(props: {curField: IFormField, }) {
+    const {curField} = props
+    const {t} = useTranslation()
+    const {persistField} = useProcessBuilderContext()
+
+    return(
+        <Grid >
+            <Tooltip title={t("builder.editorButtons.editFieldName.tooltip")} arrow>
+                <TextField
+                    label={t("builder.editorButtons.editFieldName.label")}
+                    value={curField.field_label}
+                    onChange={(e) => {
+                        const updatedField = { ...curField, field_label: e.target.value }
+                        persistField(updatedField)
+                    }}
+                    variant="standard"
+                    fullWidth
+                />
+            </Tooltip>
+        </Grid>
+    )
+}
+
+
+
+// Mandatory toggle button
+function MandatoryToggle({curField}: {curField: IFormField}) {
+    const {t} = useTranslation()
+    const {persistField} = useProcessBuilderContext()
+    return(
+        <Grid >
+            <Tooltip title={t("builder.editorButtons.mandatoryButton.tooltip")} arrow>
+                <Chip
+                    color="primary"
+                    variant={curField.field_mandatory ? "filled" : "outlined"}
+                    label={t("builder.editorButtons.mandatoryButton.label")}
+                    onClick={() => {
+                        const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
+                        persistField(updatedField)
+                    }}
+                />
+            </Tooltip>
+        </Grid>
+    )
+}
+
+
+
+
+// Remove fileld from form button
+function RemoveField({curField}: {curField: IFormField}) {
+    const {t} = useTranslation()
+    const {removeField} = useProcessBuilderContext()
+
+    {/* Remove button */}
+    return (
+        <Grid >
+            <Tooltip title={t("builder.editorButtons.removeField.tooltip")} arrow>
+                <IconButton
+                    children={<RemoveCircle fontSize="large" />}
+                    onClick={() => removeField(curField)}
+                />
+            </Tooltip>
+        </Grid>
     )
 }

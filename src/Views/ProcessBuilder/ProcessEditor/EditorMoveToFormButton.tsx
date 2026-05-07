@@ -1,4 +1,4 @@
-import { IconButton, MenuItem, TextField, Tooltip } from "@mui/material"
+import { Grid, IconButton, MenuItem, TextField, Tooltip } from "@mui/material"
 import { IConfirmationModalInfo } from "../../../Redux/Entities/ModalEntities"
 import { slotPropsBuilder, slotPropsChoices } from "../../../Redux/Styling/SlotProps"
 import { useAppDispatch } from "../../../Redux/ReduxStore"
@@ -38,25 +38,27 @@ export function MoveToFormButton(props: MoveToFormButtonProps) {
         const moveFieldModalBody = (returnValues: IReturnData) => {
 
             return (
-                <TextField
-                    select
-                    fullWidth
-                    label={t("builder.editorButtons.moveFieldToFormButton.label")}
-                    slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
-                    defaultValue={''}
-                    onChange={(e) => returnValues.selectedForm = e.target.value as string}
-                    children={
-                        processTemplate.forms.map((form: IForm) => {
-                            return(
-                                <MenuItem
-                                    value={form.form_id}
-                                    key={form.form_id}
-                                    children={form.form_label}
-                                />
-                            )
-                        })
-                    }   
-                />
+                <Grid>
+                    <TextField
+                        select
+                        fullWidth
+                        label={t("builder.editorButtons.moveFieldToFormButton.label")}
+                        slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
+                        defaultValue={''}
+                        onChange={(e) => returnValues.selectedForm = e.target.value as string}
+                        children={
+                            processTemplate.forms.map((form: IForm) => {
+                                return(
+                                    <MenuItem
+                                        value={form.form_id}
+                                        key={form.form_id}
+                                        children={form.form_label}
+                                    />
+                                )
+                            })
+                        }   
+                    />
+                </Grid>
             )
         }
 
