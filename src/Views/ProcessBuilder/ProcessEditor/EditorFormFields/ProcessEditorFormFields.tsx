@@ -54,6 +54,7 @@ import { BasePreviewField } from "./BasePreviewField";
 import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 import { FormRecursionEdit } from "./RecursiveFormFieldOptions";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
 interface PreviewFormFieldsProps {
@@ -95,6 +96,7 @@ interface PreviewFieldProps {
 const PreviewField = (props: PreviewFieldProps) => {
     
     const { curField, updateFieldValue} = props
+    const {t} = useTranslation()
 
     // DnD kit requirements
     const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
@@ -110,7 +112,7 @@ const PreviewField = (props: PreviewFieldProps) => {
                 
                 {/* Reorder */}
                 <Grid >
-                    <Tooltip title="Klick and drag to reorder this field" arrow>
+                    <Tooltip title={t("builder.editorButtons.reorderField.tooltip")} arrow>
                         <div {...listeners}>
                             <GetFieldIcon fieldType={curField.field_type} />
                         </div>

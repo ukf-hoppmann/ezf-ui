@@ -72,6 +72,30 @@
   },
 
   "builder": {
+
+    "editorButtons": {
+      "editFieldName": {
+        "label": "Edit Field Name",
+        "tooltip": "Edit the name of the field shown to users in the form"
+      },
+      "mandatoryButton": {
+        "label": "Mandatory",
+        "tooltip": "Toggle if field is mandatory or not"
+      },
+      "removeField": {
+        "tooltip": "Remove this field from the form. You can find removed fields in the 'Removed Elements' section and restore them if needed.",
+        "label": "Remove Field"
+      },
+      "moveFieldToFormButton": {
+        "tooltip": "Move this field to another form. You can choose the target form in the appearing dialog.",
+        "label": "Move to Form",
+        "modalHeader": "Move field to another form"
+      },
+      "reorderField": {
+        "tooltip": "Reorder fields within the form by dragging and dropping this button."
+      }
+    },
+
     "forms": "Forms",
     "fields": "Fields",
     "removedElements": "Removed Elements",

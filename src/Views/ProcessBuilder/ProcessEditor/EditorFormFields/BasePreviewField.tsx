@@ -27,6 +27,7 @@ import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { MoveToFormButton } from "../EditorMoveToFormButton";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { useTranslation } from "react-i18next";
 
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {
@@ -40,11 +41,13 @@ interface BasePreviewFieldProps {
 export function BasePreviewField(props: BasePreviewFieldProps) {
     const { curField } = props
     const {removeField, persistField} = useProcessBuilderContext()
+    const {t} = useTranslation()
 
     return (
         <>
+            {/* Remove button */}
             <Grid >
-                <Tooltip title="Remove field from form" arrow>
+                <Tooltip title={t("builder.editorButtons.removeField.tooltip")} arrow>
                     <IconButton
                         children={<RemoveCircle fontSize="large" />}
                         onClick={() => removeField(curField)}
@@ -52,12 +55,13 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
                 </Tooltip>
             </Grid>
 
+            {/* Mandatory toggle */}
             <Grid >
-                <Tooltip title="Choose if field is mandatory" arrow>
+                <Tooltip title={t("builder.editorButtons.mandatoryButton.tooltip")} arrow>
                     <Chip
                         color="primary"
                         variant={curField.field_mandatory ? "filled" : "outlined"}
-                        label="Mandatory"
+                        label={t("builder.editorButtons.mandatoryButton.label")}
                         onClick={() => {
                             const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
                             persistField(updatedField)
@@ -66,18 +70,19 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
                 </Tooltip>
             </Grid>
                     
-
+            {/* Move to form button */}
             <Grid >
                 <MoveToFormButton 
                     curField={curField}
                 />
             </Grid>
 
-
+            
+            {/* Edit field name */}
             <Grid >
-                <Tooltip title="Edit field name" arrow>
+                <Tooltip title={t("builder.editorButtons.editFieldName.tooltip")} arrow>
                     <TextField
-                        label="Edit name"
+                        label={t("builder.editorButtons.editFieldName.label")}
                         value={curField.field_label}
                         onChange={(e) => {
                             const updatedField = { ...curField, field_label: e.target.value }

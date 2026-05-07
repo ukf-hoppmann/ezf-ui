@@ -68,6 +68,31 @@
     "newProcess": "Neuer Prozess"
   },
   "builder": {
+
+    "editorButtons": {
+      "editFieldName": {
+        "label": "Feldname bearbeiten",
+        "tooltip": "Bearbeiten Sie den Namen des Feldes, der den Benutzern im Formular angezeigt wird"
+      },
+      "mandatoryButton": {
+        "label": "Pflichtfeld",
+        "tooltip": "Umschalten, ob das Feld Pflichtfeld ist oder nicht. Pflichtfelder müssen von Benutzern ausgefüllt werden, bevor sie das Formular absenden können."
+      },
+      "removeField": {
+        "tooltip": "Entfernen Sie dieses Feld aus dem Formular. Sie können entfernte Felder im Abschnitt 'Entfernte Elemente' finden und bei Bedarf wiederherstellen.",
+        "label": "Feld entfernen"
+      },
+      "moveFieldToFormButton": {
+        "tooltip": "Verschieben Sie dieses Feld in ein anderes Formular. Sie können das Zielformular im erscheinenden Dialog auswählen.",
+        "label": "In Formular verschieben",
+        "modalHeader": "Feld in ein anderes Formular verschieben"
+      },
+      "reorderField": {
+        "tooltip": "Felder innerhalb des Formulars durch Ziehen und Ablegen dieser Schaltfläche neu anordnen."
+      }
+    },
+
+    "editButtonLabel": "Name bearbeiten",
     "forms": "Formulare",
     "fields": "Felder",
     "removedElements": "Entfernte Elemente",

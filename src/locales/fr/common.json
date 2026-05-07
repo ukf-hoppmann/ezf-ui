@@ -69,6 +69,31 @@
   },
 
   "builder": {
+    
+    "editorButtons": {
+      "editFieldName": {
+        "label": "Modifier le nom du champ",
+        "tooltip": "Modifier le nom du champ affiché aux utilisateurs dans le formulaire"
+      },
+      "mandatoryButton": {
+        "label": "Champ obligatoire",
+        "tooltip": "Basculer si le champ est obligatoire ou non. Les champs obligatoires doivent être remplis par les utilisateurs avant de pouvoir soumettre le formulaire."
+      },
+      "removeField": {
+        "tooltip": "Supprimer ce champ du formulaire. Vous pouvez trouver les champs supprimés dans la section 'Éléments supprimés' et les restaurer si nécessaire.",
+        "label": "Supprimer le champ"
+      },
+      "moveFieldToFormButton": {
+        "tooltip": "Déplacer ce champ vers un autre formulaire. Vous pouvez choisir le formulaire cible dans la boîte de dialogue qui apparaît.",
+        "label": "Déplacer vers le formulaire",
+        "modalHeader": "Déplacer le champ vers un autre formulaire"
+      },
+      "reorderField": {
+        "tooltip": "Réorganiser les champs dans le formulaire en faisant glisser et en déposant ce bouton."
+      }
+    },
+
+    "editButtonLabel": "Modifier le nom",
     "forms": "Formulaires",
     "fields": "Champs",
     "removedElements": "Éléments supprimés",

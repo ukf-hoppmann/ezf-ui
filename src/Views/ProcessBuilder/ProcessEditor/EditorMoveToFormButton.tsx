@@ -6,6 +6,7 @@ import { confirmationModalThunkWithBodyRenderer } from "../../../Redux/LoggingAn
 import { IForm } from "../../../Redux/Entities/ProcessManagerEntities"
 import { DriveFileMove } from "@mui/icons-material"
 import { useProcessBuilderContext } from "../ProcessBuilderContext"
+import { useTranslation } from "react-i18next"
 
 
 interface MoveToFormButtonProps {
@@ -18,12 +19,13 @@ export function MoveToFormButton(props: MoveToFormButtonProps) {
     const {curField} = props
     const {processTemplate, curFormTemplate, moveFieldToForm} = useProcessBuilderContext()
     const dispatch = useAppDispatch()
+    const {t} = useTranslation()
 
 
     const onMoveToOtherFormButtonClick = async (): Promise<void> => {
 
         const confirmationObject: IConfirmationModalInfo = {
-            modalHeader: "Move field to another form.",
+            modalHeader: t("builder.editorButtons.moveFieldToFormButton.modalHeader"),
             alertType: undefined
         }
 
@@ -39,7 +41,7 @@ export function MoveToFormButton(props: MoveToFormButtonProps) {
                 <TextField
                     select
                     fullWidth
-                    label={"Choose the target form."}
+                    label={t("builder.editorButtons.moveFieldToFormButton.label")}
                     slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
                     defaultValue={''}
                     onChange={(e) => returnValues.selectedForm = e.target.value as string}
@@ -71,7 +73,7 @@ export function MoveToFormButton(props: MoveToFormButtonProps) {
 
 
     return (
-        <Tooltip title="Move field to another form" arrow>
+        <Tooltip title={t("builder.editorButtons.moveFieldToFormButton.tooltip")} arrow>
             <IconButton
                 children={
                     <DriveFileMove fontSize="large" />}
