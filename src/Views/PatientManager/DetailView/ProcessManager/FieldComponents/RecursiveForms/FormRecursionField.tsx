@@ -20,7 +20,7 @@
 
 
 import { AddCircle } from "@mui/icons-material";
-import { Grid, MenuItem, Select, SelectChangeEvent, TextField } from "@mui/material";
+import { Grid, MenuItem, TextField } from "@mui/material";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
@@ -29,6 +29,7 @@ import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities";
 import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
+import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
@@ -209,6 +210,7 @@ export default function FormRecursionField (props: IFieldProps) {
     return (
         <>
             <TextField
+                slotProps={slotPropsBuilder([slotPropsChoices.addSeleniumId(seleniumId)])}
                 select
                 fullWidth
                 label={field.field_label}
