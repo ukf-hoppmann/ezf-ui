@@ -7,6 +7,7 @@ import BuilderEnumField from "../SelectionPanel/FieldSelections/BuilderEnumField
 import BuilderFloatField from "../SelectionPanel/FieldSelections/BuilderFloatField";
 import BuilderIntegerField from "../SelectionPanel/FieldSelections/BuilderIntegerField";
 import BuilderStringField from "../SelectionPanel/FieldSelections/BuilderStringField";
+import BuilderFormField from "../SelectionPanel/FieldSelections/BuilderFormField";
 
 interface IRemovedFormFieldProps {
     curProcess: IProcess
@@ -82,6 +83,11 @@ function RemovedElement({curField}: IRemovedElement) {
                 <BuilderBooleanField dragFunction={drag} labelText={curField.field_label}/>
             )
             break
+
+        case "form":
+            return(
+                <BuilderFormField dragFunction={drag} labelText={curField.field_label}/>
+            )
 
         case "fieldList":
             return(

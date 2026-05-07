@@ -387,6 +387,7 @@ export function ProcessBuilderProvider({
 				}
 			});
 		}
+
 		setCurFormTemplate(curFormCopy);
 	};
 
