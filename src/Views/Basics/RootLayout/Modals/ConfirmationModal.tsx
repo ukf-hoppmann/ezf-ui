@@ -4,6 +4,7 @@ import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities
 import { getConfirmationBodyElement, IBodyElement } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
 import { IConfirmationResponse, respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
+import { useTranslation } from "react-i18next";
 
 /**
  * ConfirmationModal is a reusable modal dialog component that displays a confirmation message to the user.
@@ -31,6 +32,7 @@ export default function ConfirmationModal() {
     const isOpen = useAppSelector(state => state.confirmationMessage.isOpen);
     const confirmationObject = useAppSelector(state => state.confirmationMessage.confirmationObject);
     const bodyId = useAppSelector(state => state.confirmationMessage.bodyId);
+    const {t} = useTranslation()
 
 
     // Retrieve the body elements callback if it exists
@@ -52,6 +54,25 @@ export default function ConfirmationModal() {
     }
 
 
+    let alertTitle: string
+    switch (confirmationObject.alertType) {
+        case 'error':
+            alertTitle = t('modalChoices.general.modalTypes.error')
+            break
+        case 'warning':
+            alertTitle = t('modalChoices.general.modalTypes.warning')
+            break
+        case 'info':
+            alertTitle = t('modalChoices.general.modalTypes.info')
+            break
+        case 'success':
+            alertTitle = t('modalChoices.general.modalTypes.success')
+            break
+        default:
+            alertTitle = "Alert"
+    }
+
+
 
     
 
@@ -61,7 +82,7 @@ export default function ConfirmationModal() {
         return (
         <Dialog open={isOpen} >
             <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
-                <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation required"}</AlertTitle>
+                <AlertTitle>{alertTitle.toUpperCase() || t('modalChoices.general.confirmationRequirement')}</AlertTitle>
                 
                 <Box sx={{marginY: 1}} />
                 
@@ -79,7 +100,7 @@ export default function ConfirmationModal() {
         return (
             <Dialog open={isOpen} >
                 <Box >
-                    <DialogTitle>{confirmationObject.modalHeader ?? "Confirmation required"}</DialogTitle>
+                    <DialogTitle>{confirmationObject.modalHeader ?? t('modalChoices.general.confirmationRequirement')}</DialogTitle>
 
                     <DialogContent>
                         <Box sx={{marginY: 1}} />
@@ -126,7 +147,7 @@ function PrepareModalBody(props: IPrepareModalBody) {
                     <Grid container sx={{width: "100%"}} >
                         <Grid size={'auto'}>
                             <Button onClick={() => onClickEventHandler(false)}>
-                                {confirmationObject?.cancelButtonText || "Cancel"}
+                                {confirmationObject?.cancelButtonText || t('modalChoices.general.cancel')}
                             </Button>
 
                         </Grid>
@@ -135,8 +156,8 @@ function PrepareModalBody(props: IPrepareModalBody) {
 
                         <Grid size={'auto'}>
                             <Button onClick={() => onClickEventHandler(true)}>{
-                                confirmationObject?.confirmationButtonText || "Confirm"}
-                            </Button>
+                                confirmationObject?.confirmationButtonText || t('modalChoices.general.confirm')
+                            }</Button>
                         </Grid>
 
                     </Grid>
