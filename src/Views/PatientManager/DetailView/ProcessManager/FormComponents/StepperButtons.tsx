@@ -57,49 +57,6 @@ export default function StepperButtons(props: StepperButtonsProps) {
             dispatch,
             postFormValues
         })
-        
-        // // handle not initialized boolean values
-        // // Set all boolean fields with null field_value to false
-
-        // let curFormCopy = structuredClone(curForm)
-
-        // if (curFormCopy && curFormCopy.form_fields) {
-        //     curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
-        //     if (field.field_type === "bool" && field.field_value === null) {
-        //         return { ...field, field_value: false }
-        //     }
-        //     return field
-        //     })
-        // }
-        
-        // // persists the current form
-        // // If error print to scree via Alert modal
-        // // else if form update cur form
-        // if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
-        //     const postArgs = {
-        //         isNew: props.isNewProcess,
-        //         processValueId: curProcess.process_value_id ?? null,
-        //         patientId: curPatient.id,
-        //         processId: curProcess.process_id,
-        //         form: curFormCopy
-        //     }
-
-        //     postFormValues(postArgs).unwrap()
-        //     .then((response: any) => {
-        //         if (response) {
-        //             logger({
-        //                 logLevel: 'info',
-        //                 element: "stepper_buttons",
-        //                 action: "Persisting Form: " + postArgs.processValueId,
-        //                 message: response.userMessage
-        //             })
-   
-        //             let alertObject: IAlertInfo = structuredClone(response)
-        //             alertObject.alertType = "error"
-        //             dispatch(setAlertMessage({alertObject}))
-        //         }
-        //     })
-        // }
     }
 
 

@@ -189,11 +189,6 @@ export default function FormRecursionField (props: IFieldProps) {
         } else if (selection === "add-new") {
             if (!isParentSaved) return
 
-            console.log(recursiveFormIdList);
-            console.log(curForm);
-            
-            
-
             let parentFormValueId: string | null
             if (recursiveFormIdList.length > 0) {
                 parentFormValueId = recursiveFormApi.getCurrentFormValueId()
