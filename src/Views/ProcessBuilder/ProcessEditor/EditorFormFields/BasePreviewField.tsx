@@ -24,7 +24,7 @@
 import { RemoveCircle } from "@mui/icons-material";
 import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { MoveToFormButton } from "../EditorMoveToFormButton";
+import { MoveToFormButton } from "./EditorMoveToFormButton";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useTranslation } from "react-i18next";
@@ -43,18 +43,90 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
 
     return (
         <>
-            
+            <MoveToFormButton curField={curField} />
+
             <RemoveField curField={curField} />
+            
+            <EditFieldName curField={curField} />
 
             <MandatoryToggle curField={curField} />
 
-            <MoveToFormButton curField={curField} />
-
-            <EditFieldName curField={curField} />
+            <ChildFormValueLableField curField={curField} />
             
         </>
     )
 }
+
+
+
+
+// a selection for optionally set a user chosen field to be shown for recursive form field field value naming
+function ChildFormValueLableField({curField}: {curField: IFormField, }) {
+    const {t} = useTranslation()
+    const {findParentToField} = useProcessBuilderContext()
+    
+    const parentFormField = findParentToField(curField.field_id)
+    console.log("Parent form field: ", parentFormField);
+    
+
+
+
+
+
+
+    const ValueLableField = () => {
+        return (
+            <Grid>
+                <Tooltip title={t("builder.editorButtons.childFormLabelField.tooltip")} arrow>
+                    <Chip
+                        color='primary'
+                        onClick={() => console.log("LOG in Here")
+                        }
+                    >
+
+                    </Chip>
+                </Tooltip>
+            </Grid>
+        )
+    }
+
+
+
+    return(
+        <>
+            {parentFormField ? <ValueLableField /> : null}
+        </>
+    )
+
+
+
+}
+
+
+
+
+
+// Mandatory toggle button
+function MandatoryToggle({curField}: {curField: IFormField}) {
+    const {t} = useTranslation()
+    const {persistField} = useProcessBuilderContext()
+    return(
+        <Grid >
+            <Tooltip title={t("builder.editorButtons.mandatoryButton.tooltip")} arrow>
+                <Chip
+                    color="primary"
+                    variant={curField.field_mandatory ? "filled" : "outlined"}
+                    label={t("builder.editorButtons.mandatoryButton.label")}
+                    onClick={() => {
+                        const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
+                        persistField(updatedField)
+                    }}
+                />
+            </Tooltip>
+        </Grid>
+    )
+}
+
 
 
 
@@ -82,30 +154,6 @@ function EditFieldName(props: {curField: IFormField, }) {
         </Grid>
     )
 }
-
-
-
-// Mandatory toggle button
-function MandatoryToggle({curField}: {curField: IFormField}) {
-    const {t} = useTranslation()
-    const {persistField} = useProcessBuilderContext()
-    return(
-        <Grid >
-            <Tooltip title={t("builder.editorButtons.mandatoryButton.tooltip")} arrow>
-                <Chip
-                    color="primary"
-                    variant={curField.field_mandatory ? "filled" : "outlined"}
-                    label={t("builder.editorButtons.mandatoryButton.label")}
-                    onClick={() => {
-                        const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
-                        persistField(updatedField)
-                    }}
-                />
-            </Tooltip>
-        </Grid>
-    )
-}
-
 
 
 

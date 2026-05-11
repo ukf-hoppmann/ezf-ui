@@ -54,6 +54,7 @@ type ProcessBuilderContextValue = {
 	updateFormInTemplate: (updatedForm: IForm) => void;
 
 	// field level functions
+	findParentToField: (fieldId: string) => IFormField | null;
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
 	removeField: (fieldToRemove: IFormField) => void;
@@ -320,6 +321,56 @@ export function ProcessBuilderProvider({
 	//// field level ////
 	/////////////////////
 
+
+	// TODO: for a given field (fieldId) add an option to the fieldOption list.
+	// if option is already available overwrite
+	// else create a new one.
+
+	const setFieldOption = (fieldId: string) =>  {
+
+	}
+
+
+
+
+	// this function finds the parent field to a given field id by traversing the process template tree, it returns null if no parent field is found, which means the field is directly on the root form level
+	const findParentToField = (fieldId: string): IFormField | null => {
+		if (!curFormTemplate) return null;
+
+		const stack: { form: IForm; parentField: IFormField }[] = [];
+
+		for (const field of curFormTemplate.form_fields ?? []) {
+			if (field.field_id === fieldId) {
+				if (currentFormLocation?.kind !== "child") return null;
+
+				const parentForm = findFormById(processTemplate, currentFormLocation.parentFormId);
+				return (
+					(parentForm?.form_fields ?? []).find(
+						(parentField) => parentField.field_id === currentFormLocation.parentFieldId,
+					) ?? null
+				);
+			}
+
+			for (const childForm of field.child_forms ?? []) {
+				stack.push({ form: childForm, parentField: field });
+			}
+		}
+
+		while (stack.length > 0) {
+			const { form, parentField } = stack.pop()!;
+
+			for (const field of form.form_fields ?? []) {
+				if (field.field_id === fieldId) return parentField;
+
+				for (const childForm of field.child_forms ?? []) {
+					stack.push({ form: childForm, parentField: field });
+				}
+			}
+		}
+
+		return null;
+	}
+
 	// function for persisting a field in the current form
 	const persistField = (newField: IFormField) => {
 		if (!curFormTemplate) return;
@@ -418,6 +469,7 @@ export function ProcessBuilderProvider({
 		changeRootForm,
 		
 		// field level functions
+		findParentToField,
 		moveFieldToForm,
 		persistField,
 		removeField,

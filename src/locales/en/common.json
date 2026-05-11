@@ -61,6 +61,9 @@
 	"processList": {
 		"newProcess": "New Process"
 	},
+
+
+
 	"builder": {
 		"general": {
 			"formFieldName": "Form field",
@@ -71,6 +74,8 @@
 			"forms": "Forms",
 			"fields": "Fields"
 		},
+
+
 		"editorLabelFields": {
 			"process": {
 				"label": "Edit process name",
@@ -81,7 +86,16 @@
 				"tooltip": "Edit the name of the form. The form name must be unique within the process."
 			}
 		},
+
+
+
 		"editorButtons": {
+			
+			"childFormLabelField": {
+				"label": "Edit child form name",
+				"tooltip": "If selected uses the value of this field as label for the child form. Otherwise, the form's name and date is used as label."
+			},
+			
 			"editFieldName": {
 				"label": "Edit Field Name",
 				"tooltip": "Edit the name of the field shown to users in the form"
