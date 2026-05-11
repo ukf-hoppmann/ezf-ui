@@ -80,11 +80,11 @@
 
     "editorLabelFields": {
       "process": {
-        "label": "Prozessname eingeben",
+        "label": "Prozessname bearbeiten",
         "tooltip": "Bearbeiten Sie den Namen des Prozesses. Der Prozessname muss im gesamten System eindeutig sein."
       },
       "form": {
-        "label": "Formularname eingeben",
+        "label": "Formularname bearbeiten",
         "tooltip": "Bearbeiten Sie den Namen des Formulars. Der Formularname muss innerhalb des Prozesses eindeutig sein."
       }
     },

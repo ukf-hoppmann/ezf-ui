@@ -79,11 +79,11 @@
 
       "editorLabelFields": {
         "process": {
-          "label": "Entrez le nom du processus",
+          "label": "Modifier le nom du processus",
           "tooltip": "Modifiez le nom du processus. Le nom du processus doit être unique dans tout le système."
         },
         "form": {
-          "label": "Entrez le nom du formulaire",
+          "label": "Modifier le nom du formulaire",
           "tooltip": "Modifiez le nom du formulaire. Le nom du formulaire doit être unique dans le processus."
         }
       },
