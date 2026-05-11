@@ -12,7 +12,7 @@
  */
 
 
-import { Divider, Stack, TextField } from "@mui/material";
+import { Divider, Stack, TextField, Tooltip } from "@mui/material";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import PreviewStepperComponent from "./ProcessEditorStepper";
 import { SingleFormEditor } from "./SingleFormEditor";
@@ -26,16 +26,17 @@ export default function ProcessEditor() {
 
     return (
         <Stack spacing={2} sx={{ minHeight: '500px' }}>
-
-            <TextField
-                label={t("builder.fieldTypes.text")}
-                onChange={(e) => {
-                    const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
-                    modifyProcessTemplate(procTempCopy)
-                }}
-                variant="standard"
-                value={processTemplate.process_name}
-            />
+            <Tooltip title={t("builder.editorLabelFields.process.tooltip")} placement="bottom-start" arrow>
+                <TextField
+                    label={t("builder.editorLabelFields.process.label")}
+                    onChange={(e) => {
+                        const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
+                        modifyProcessTemplate(procTempCopy)
+                    }}
+                    variant="standard"
+                    value={processTemplate.process_name}
+                />
+            </Tooltip>
             
             <PreviewStepperComponent />
             

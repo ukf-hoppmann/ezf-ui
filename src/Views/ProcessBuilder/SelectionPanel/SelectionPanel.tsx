@@ -5,10 +5,13 @@ import { SaveTemplateButton } from "../SaveTemplateButton";
 import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
 import FormSelections from "./FormSelections/FormSelectionsMainView";
 import ProcessSelections from "./ProcessSelections/ProcessSelctions";
+import { useTranslation } from "react-i18next";
 
 
 
 export default function SelectionPanel() {
+
+    const { t } = useTranslation();
 
     return (
         <Grid
@@ -24,7 +27,7 @@ export default function SelectionPanel() {
 
             <Grid size={12}
                 children={<FormControlLabel
-                    label={'Process'}
+                    label={t("builder.general.process")}
                     control={<LabelImportant />}
                 />}
             />

@@ -67,7 +67,27 @@
   "processList": {
     "newProcess": "Neuer Prozess"
   },
+  
+  
   "builder": {
+
+    "general": {
+      "removedElements": "Entfernte Elemente",
+      "process": "Prozess",
+      "forms": "Formulare",
+      "fields": "Felder"
+    },
+
+    "editorLabelFields": {
+      "process": {
+        "label": "Prozessname eingeben",
+        "tooltip": "Bearbeiten Sie den Namen des Prozesses. Der Prozessname muss im gesamten System eindeutig sein."
+      },
+      "form": {
+        "label": "Formularname eingeben",
+        "tooltip": "Bearbeiten Sie den Namen des Formulars. Der Formularname muss innerhalb des Prozesses eindeutig sein."
+      }
+    },
 
     "editorButtons": {
       "editFieldName": {
@@ -91,12 +111,6 @@
         "tooltip": "Felder innerhalb des Formulars durch Ziehen und Ablegen dieser Schaltfläche neu anordnen."
       }
     },
-
-    "editButtonLabel": "Name bearbeiten",
-    "forms": "Formulare",
-    "fields": "Felder",
-    "removedElements": "Entfernte Elemente",
-    "processName": "Prozessname",
 
     "fieldTypes": {
       "text": "Text",

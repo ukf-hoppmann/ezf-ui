@@ -23,7 +23,7 @@ export default function FormSelections () {
         <>
             <Grid size={12}>
                     <FormControlLabel 
-                        label={t("builder.forms")}
+                        label={t("builder.general.forms")}
                         control={<LabelImportant />}
                     />
 

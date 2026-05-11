@@ -22,13 +22,13 @@ export default function RemovedElementsView() {
         >
             <FormControlLabel 
                 control={<Delete />}
-                label={t("builder.removedElements")}
+                label={t("builder.general.removedElements")}
             />
             <Divider />
 
             
             <FormControlLabel
-                label={t("builder.forms")}
+                label={t("builder.general.forms")}
                 control={<LabelImportant />}
             />
 
@@ -38,7 +38,7 @@ export default function RemovedElementsView() {
 
 
             <FormControlLabel
-                label={t("builder.fields")}
+                label={t("builder.general.fields")}
                 control={<LabelImportant />}
             />
             <RemovedFields curProcess={processTemplate} />

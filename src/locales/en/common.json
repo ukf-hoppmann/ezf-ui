@@ -73,6 +73,26 @@
 
   "builder": {
 
+    "general": {
+      "removedElements": "Removed Elements",
+      "removedForms": "Removed Forms",
+      "removedFields": "Removed Fields",
+      "process": "Process",
+      "forms": "Forms",
+      "fields": "Fields"
+    },
+
+    "editorLabelFields": {
+      "process": {
+        "label": "Enter process name",
+        "tooltip": "Edit the name of the process. The process name must be unique across the system."
+      },
+      "form": {
+        "label": "Enter form name",
+        "tooltip": "Edit the name of the form. The form name must be unique within the process."
+      }
+    },
+
     "editorButtons": {
       "editFieldName": {
         "label": "Edit Field Name",
@@ -95,11 +115,6 @@
         "tooltip": "Reorder fields within the form by dragging and dropping this button."
       }
     },
-
-    "forms": "Forms",
-    "fields": "Fields",
-    "removedElements": "Removed Elements",
-    "processName": "Process Name",
 
     "fieldTypes": {
       "text": "Text",

@@ -13,6 +13,7 @@ import React from "react"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 import { useProcessBuilderContext } from "../ProcessBuilderContext"
+import { useTranslation } from "react-i18next"
 
 
 export default function ProcessEditorStepperComponent() {
@@ -106,6 +107,7 @@ export function StepElements({
 }: StepElementProps) {
     const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
     const {curFormTemplate, changeRootForm, updateFormInTemplate} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
         id: element.form_id,
@@ -150,7 +152,6 @@ export function StepElements({
                     const newForm = processTemplate?.forms.find(f => f.form_id === element.form_id)
                     if (newForm) {
                         changeRootForm(newForm)
-                        // updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
                     }
                 }}
                 sx={sxBuilder([slotPropsChoices.disableOutline])}
@@ -159,7 +160,7 @@ export function StepElements({
                     size="small"
                     variant="standard"
                     value={element.form_label ?? ''}
-                    label="Form name"
+                    label={t("builder.editorLabelFields.form.label")}
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
                         updateFormInTemplate(updatedForm);

@@ -19,7 +19,7 @@ export default function FieldChooser() {
         <>
             <Grid size={11}
                 children={<FormControlLabel 
-                    label={t("builder.fields")}
+                    label={t("builder.general.fields")}
                     control={<LabelImportant />}
                 />}
             />
