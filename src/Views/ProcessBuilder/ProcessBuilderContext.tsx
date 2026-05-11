@@ -46,7 +46,7 @@ type ProcessBuilderContextValue = {
 	closeCurrentForm: () => void;
 	persistCurrentForm: () => Promise<void>;
 
-	updateCurrentForm: (updater: (form: IForm) => IForm) => void;
+	// updateCurrentForm: (updater: (form: IForm) => IForm) => void;
 	setCurFormTemplate: (form: IForm | null) => void;
 
 	removeForm: (formToRemove: IForm) => void;
@@ -160,13 +160,13 @@ export function ProcessBuilderProvider({
 		_setCurFormTemplate(form);
 	};
 
-	// this function handles the logic for changing the current form
-	const updateCurrentForm = (updater: (form: IForm) => IForm) => {
-		_setCurFormTemplate((prev) => {
-			if (!prev) return prev;
-			return updater(prev);
-		});
-	};
+	// // this function handles the logic for changing the current form
+	// const updateCurrentForm = (updater: (form: IForm) => IForm) => {
+	// 	_setCurFormTemplate((prev) => {
+	// 		if (!prev) return prev;
+	// 		return updater(prev);
+	// 	});
+	// };
 
 	// this function only persists the form in the process template, but does not change the current form
 	const persistCurrentForm = async () => {
@@ -299,6 +299,9 @@ export function ProcessBuilderProvider({
 			process: processTemplateCopy,
 			formId: formToRemove.form_id,
 		});
+
+		console.log(processTemplateCopy);
+		
 		_setProcessTemplate(processTemplateCopy);
 	};
 
@@ -409,7 +412,7 @@ export function ProcessBuilderProvider({
 		persistCurrentForm,
 		updateFormInTemplate,
 
-		updateCurrentForm,
+		// updateCurrentForm,
 		setCurFormTemplate,
 		removeForm,
 		changeRootForm,

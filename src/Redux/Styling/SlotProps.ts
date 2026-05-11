@@ -111,13 +111,32 @@ const addSeleniumIdSelect: (seleniumId: string) => object = (seleniumId: string)
 }
 
 
+
+const addCustom: (slotName: string , propName: string, propValue: any) => object = (propName: string, propValue: any, slotName?: string) => {
+    
+    if (!slotName) {
+        return {
+            [propName]: propValue
+        }
+    } else {
+        return {
+
+            [slotName]: {
+                [propName]: propValue
+            }
+        }
+    }
+}
+
+
 export const slotPropsChoices = {
     getHiddenOverflow,
     removeUnderline,
     disableOutline,
     shrinkLable,
     addSeleniumId,
-    addSeleniumIdSelect
+    addSeleniumIdSelect,
+    addCustom
 }
 
 export const slotChoices = {

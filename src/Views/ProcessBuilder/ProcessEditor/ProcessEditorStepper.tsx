@@ -60,7 +60,7 @@ export default function ProcessEditorStepperComponent() {
                     nonLinear
                     activeStep={curFormTemplate?.form_position}
                     alternativeLabel
-                    sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
+                    sx={sxBuilder([slotPropsChoices.getHiddenOverflow(), {minHeight: "90px"}])}
                 >
                     <SortableContext
                         items={processTemplate?.forms.map(form => form.form_id) || []}
@@ -136,6 +136,9 @@ export function StepElements({
     }, [isFormPersisted, curFormTemplate])
 
     
+
+    // I BREAK:
+    // Upon removing last form from editor a maximum update depth exceeded error occures.
     
     return (
         <Box sx={{alignItems: 'center', display: 'flex', width: '100%'}}

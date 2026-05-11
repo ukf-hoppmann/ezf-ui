@@ -15,7 +15,6 @@ export function RemoveForm() {
 
         let formToRemove = structuredClone((processTemplate).forms.filter((form) => form.form_id === curFormTemplate.form_id)[0])
         if (formToRemove.active === null) {
-            console.log("Form is not persisted yet, cannot remove.");
             removeForm(formToRemove);
         } else{
             formToRemove.active = false

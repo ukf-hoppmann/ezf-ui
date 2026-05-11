@@ -55,7 +55,7 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { processTemplate, curFormTemplate, setCurFormTemplate, moveFieldToForm, isPreview } = useProcessBuilderContext()
+    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate } = useProcessBuilderContext()
 
     /*
      * check if view is preview or editor and render accordingly
@@ -81,7 +81,7 @@ function ProcessBuilderMainViewElement() {
             if (firstActiveForm) {
                 setCurFormTemplate(firstActiveForm);
             } else {
-                setCurFormTemplate({} as IForm);
+                setCurFormTemplate(null);
             }
         }   
     }, [processTemplate, curFormTemplate?.active]);
