@@ -13,10 +13,12 @@ import { CheckCircle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, Breadcrumbs, Button, Grid, Stack, Typography } from "@mui/material"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
-import { useAppSelector } from "../../../../../../Redux/ReduxStore"
+import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
 import FormComponent from "../../FormComponents/FormComponent"
 import useRecursiveFormApi from "./RecursiveFormApi"
 import { useTranslation } from "react-i18next"
+import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
+import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 
 interface IRecursionFieldViewProps {
     childFormValueId: string
@@ -29,11 +31,11 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
     const {recursiveFormApi} = useRecursiveFormApi()
+    const dispatch = useAppDispatch()
     
 
 
     const handleSave = async () => {
-        // console.log("Saving form data: ", recursiveFormApi.getCurrentForm());
         const currentForm = recursiveFormApi.getFormById(childFormValueId);
 
         if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) {
@@ -48,11 +50,12 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
             childForm: currentForm,
         };
 
-        try {
-            await postChildFormValues(postArgs).unwrap();
-        } catch (error) {
-            console.error("Save failed:", error);
-        }
+        await postChildFormValues(postArgs).unwrap()
+        .then((response: any) => {
+            let alertObject: IAlertInfo = structuredClone(response)
+            alertObject.alertType = 'error'
+            dispatch(setAlertMessage({ alertObject: alertObject }))
+        });
     }
 
 

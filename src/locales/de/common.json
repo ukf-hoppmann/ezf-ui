@@ -1,131 +1,117 @@
 {
-
-
-  "overviewView": {
-    "sideNavigation": {
-      "processes": "Prozesse",
-      "patients": "Patienten"
-    }
-  },
-
-  "detailView": {
-    "sideNavigation": {
-      "processes": "Prozesse"
-    }
-  },
-
-  "modalChoices": {
-    "general": {
-      "modalTypes": {
-        "warning": "Warnung",
-        "error": "Fehler",
-        "info": "Information",
-        "success": "Erfolg"
-      },
-      "confirm": "Bestätigen",
-      "cancel": "Abbrechen",
-      "confirmationRequirement": "Bestätigung erforderlich"
-    }, 
-    "unsavedChanges": {
-      "modalHeader": "Ungespeicherte Änderungen",
-      "userMessage": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Sie müssen diese speichern, bevor Sie zu einem anderen Formular wechseln, um den Verlust Ihrer Änderungen zu vermeiden.",
-      "userMessageNoChoice": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Bitte speichern Sie diese, um den Verlust Ihrer Änderungen zu vermeiden.",
-      "cancelButtonText": "Bleiben",
-      "confirmButtonText": "Speichern und Fortfahren"
-    }
-  },
-
-  "general": {
-    "buttons": {
-      "edit": "Bearbeiten",
-      "preview": "Vorschau",
-      "open": "Öffnen",
-      "new": "Neu",
-      "remove": "Entfernen",
-      "cancel": "Abbrechen",
-      "confirm": "Bestätigen",
-      "save": "Speichern",
-      "saveNext": "Speichern & Weiter",
-      "goBack": "Zurück",
-      "newEntry": "Neuer Eintrag"
-    }
-  },
-
-  "smallElements": {
-    "currentPatient":"Aktueller Patient / PIZ",
-    "searchPatient": "Suche nach Name oder Identifikator"
-  },
-
-  "patientTable": {
-    "primaryHospitalId": "PIZ",
-    "firstName": "Vorname",
-    "lastName": "Nachname",
-    "dateOfBirth": "Geburtsdatum",
-    "sex": "Geschlecht"
-  },
-
-  "processList": {
-    "newProcess": "Neuer Prozess"
-  },
-  
-  
-  "builder": {
-
-    "general": {
-      "removedElements": "Entfernte Elemente",
-      "process": "Prozess",
-      "forms": "Formulare",
-      "fields": "Felder"
-    },
-
-    "editorLabelFields": {
-      "process": {
-        "label": "Prozessname bearbeiten",
-        "tooltip": "Bearbeiten Sie den Namen des Prozesses. Der Prozessname muss im gesamten System eindeutig sein."
-      },
-      "form": {
-        "label": "Formularname bearbeiten",
-        "tooltip": "Bearbeiten Sie den Namen des Formulars. Der Formularname muss innerhalb des Prozesses eindeutig sein."
-      }
-    },
-
-    "editorButtons": {
-      "editFieldName": {
-        "label": "Feldname bearbeiten",
-        "tooltip": "Bearbeiten Sie den Namen des Feldes, der den Benutzern im Formular angezeigt wird"
-      },
-      "mandatoryButton": {
-        "label": "Pflichtfeld",
-        "tooltip": "Umschalten, ob das Feld Pflichtfeld ist oder nicht. Pflichtfelder müssen von Benutzern ausgefüllt werden, bevor sie das Formular absenden können."
-      },
-      "removeField": {
-        "tooltip": "Entfernen Sie dieses Feld aus dem Formular. Sie können entfernte Felder im Abschnitt 'Entfernte Elemente' finden und bei Bedarf wiederherstellen.",
-        "label": "Feld entfernen"
-      },
-      "moveFieldToFormButton": {
-        "tooltip": "Verschieben Sie dieses Feld in ein anderes Formular. Sie können das Zielformular im erscheinenden Dialog auswählen.",
-        "label": "In Formular verschieben",
-        "modalHeader": "Feld in ein anderes Formular verschieben"
-      },
-      "reorderField": {
-        "tooltip": "Felder innerhalb des Formulars durch Ziehen und Ablegen dieser Schaltfläche neu anordnen."
-      }
-    },
-
-    "fieldTypes": {
-      "text": "Text",
-      "integer": "Ganzzahl",
-      "float": "Dezimalzahl",
-      "boolean": "Schalter",
-      "date": "Datum",
-      "datetime": "Datum & Uhrzeit",
-      "enum": "Auswahl",
-      "form": {
-        "label": "Formular",
-        "emptyOption": "Kein Formular ausgewählt",
-        "addNewOption": "Neues Formular hinzufügen"
-      }
-    }
-
-  }
+	"overviewView": {
+		"sideNavigation": {
+			"processes": "Prozesse",
+			"patients": "Patienten"
+		}
+	},
+	"detailView": {
+		"sideNavigation": {
+			"processes": "Prozesse"
+		}
+	},
+	"modalChoices": {
+		"general": {
+			"modalTypes": {
+				"warning": "Warnung",
+				"error": "Fehler",
+				"info": "Information",
+				"success": "Erfolg"
+			},
+			"confirm": "Bestätigen",
+			"cancel": "Abbrechen",
+			"confirmationRequirement": "Bestätigung erforderlich"
+		},
+		"unsavedChanges": {
+			"modalHeader": "Ungespeicherte Änderungen",
+			"userMessage": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Sie müssen diese speichern, bevor Sie zu einem anderen Formular wechseln, um den Verlust Ihrer Änderungen zu vermeiden.",
+			"userMessageNoChoice": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Bitte speichern Sie diese, um den Verlust Ihrer Änderungen zu vermeiden.",
+			"cancelButtonText": "Bleiben",
+			"confirmButtonText": "Speichern und Fortfahren"
+		}
+	},
+	"general": {
+		"buttons": {
+			"edit": "Bearbeiten",
+			"preview": "Vorschau",
+			"open": "Öffnen",
+			"new": "Neu",
+			"remove": "Entfernen",
+			"cancel": "Abbrechen",
+			"confirm": "Bestätigen",
+			"save": "Speichern",
+			"saveNext": "Speichern & Weiter",
+			"goBack": "Zurück",
+			"newEntry": "Neuer Eintrag"
+		}
+	},
+	"smallElements": {
+		"currentPatient": "Aktueller Patient / PIZ",
+		"searchPatient": "Suche nach Name oder Identifikator"
+	},
+	"patientTable": {
+		"primaryHospitalId": "PIZ",
+		"firstName": "Vorname",
+		"lastName": "Nachname",
+		"dateOfBirth": "Geburtsdatum",
+		"sex": "Geschlecht"
+	},
+	"processList": {
+		"newProcess": "Neuer Prozess"
+	},
+	"builder": {
+		"general": {
+			"formFieldName": "Formularfeld",
+			"removedElements": "Entfernte Elemente",
+			"process": "Prozess",
+			"forms": "Formulare",
+			"fields": "Felder"
+		},
+		"editorLabelFields": {
+			"process": {
+				"label": "Prozessname bearbeiten",
+				"tooltip": "Bearbeiten Sie den Namen des Prozesses. Der Prozessname muss im gesamten System eindeutig sein."
+			},
+			"form": {
+				"label": "Formularname bearbeiten",
+				"tooltip": "Bearbeiten Sie den Namen des Formulars. Der Formularname muss innerhalb des Prozesses eindeutig sein."
+			}
+		},
+		"editorButtons": {
+			"editFieldName": {
+				"label": "Feldname bearbeiten",
+				"tooltip": "Bearbeiten Sie den Namen des Feldes, der den Benutzern im Formular angezeigt wird"
+			},
+			"mandatoryButton": {
+				"label": "Pflichtfeld",
+				"tooltip": "Umschalten, ob das Feld Pflichtfeld ist oder nicht. Pflichtfelder müssen von Benutzern ausgefüllt werden, bevor sie das Formular absenden können."
+			},
+			"removeField": {
+				"tooltip": "Entfernen Sie dieses Feld aus dem Formular. Sie können entfernte Felder im Abschnitt 'Entfernte Elemente' finden und bei Bedarf wiederherstellen.",
+				"label": "Feld entfernen"
+			},
+			"moveFieldToFormButton": {
+				"tooltip": "Verschieben Sie dieses Feld in ein anderes Formular. Sie können das Zielformular im erscheinenden Dialog auswählen.",
+				"label": "In Formular verschieben",
+				"modalHeader": "Feld in ein anderes Formular verschieben"
+			},
+			"reorderField": {
+				"tooltip": "Felder innerhalb des Formulars durch Ziehen und Ablegen dieser Schaltfläche neu anordnen."
+			}
+		},
+		"fieldTypes": {
+			"text": "Text",
+			"integer": "Ganzzahl",
+			"float": "Dezimalzahl",
+			"boolean": "Schalter",
+			"date": "Datum",
+			"datetime": "Datum & Uhrzeit",
+			"enum": "Auswahl",
+			"form": {
+				"label": "Formular",
+				"emptyOption": "Kein Formular ausgewählt",
+				"addNewOption": "Neues Formular hinzufügen"
+			}
+		}
+	}
 }

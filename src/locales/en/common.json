@@ -1,134 +1,121 @@
 {
 
 
-
-  "overviewView": {
-    "sideNavigation": {
-      "processes": "Processes",
-      "patients": "Patients"
-    }
-  },
-
-  "detailView": {
-    "sideNavigation": {
-      "processes": "Processes"
-    }
-  },
-
-
-  "modalChoices": {
-    "general": {
-      "modalTypes": {
-        "warning": "Warning",
-        "error": "Error",
-        "info": "Information",
-        "success": "Success"
-      },
-      "confirm": "Confirm",
-      "cancel": "Cancel",
-      "confirmationRequirement": "Confirmation required"
-    }, 
-    "unsavedChanges": {
-      "modalHeader": "Unsaved changes",
-      "userMessage": "You have unsaved changes in the current form. You need to save them before navigating to another form to avoid losing your changes.",
-      "userMessageNoChoice": "You have unsaved changes in the current form. Please save them to avoid losing your changes.",
-      "cancelButtonText": "Stay",
-      "confirmButtonText": "Save and Continue"
-  }
-  },
-
-  "general": {
-    "buttons": {
-      "edit": "Edit",
-      "preview": "Preview",
-      "open": "Load",
-      "new": "New",
-      "remove": "Remove",
-      "cancel": "Cancel",
-      "confirm": "Confirm",
-      "save": "Save",
-      "saveNext": "Save & Next",
-      "goBack": "Back",
-      "newEntry": "New Entry"
-    }
-  },
-
-  "smallElements": {
-    "currentPatient":"Current Patient / PIZ",
-    "searchPatient": "Search by name or identifier"
-  },
-  
-
-  "patientTable": {
-    "primaryHospitalId": "PIZ",
-    "firstName": "First Name",
-    "lastName": "Last Name",
-    "dateOfBirth": "Date of Birth",
-    "sex": "Sex"
-  },
-
-  "processList": {
-    "newProcess": "New Process"
-  },
-
-  "builder": {
-
-    "general": {
-      "removedElements": "Removed Elements",
-      "removedForms": "Removed Forms",
-      "removedFields": "Removed Fields",
-      "process": "Process",
-      "forms": "Forms",
-      "fields": "Fields"
-    },
-
-    "editorLabelFields": {
-      "process": {
-        "label": "Edit process name",
-        "tooltip": "Edit the name of the process. The process name must be unique across the system."
-      },
-      "form": {
-        "label": "Edit form name",
-        "tooltip": "Edit the name of the form. The form name must be unique within the process."
-      }
-    },
-
-    "editorButtons": {
-      "editFieldName": {
-        "label": "Edit Field Name",
-        "tooltip": "Edit the name of the field shown to users in the form"
-      },
-      "mandatoryButton": {
-        "label": "Mandatory",
-        "tooltip": "Toggle if field is mandatory or not"
-      },
-      "removeField": {
-        "tooltip": "Remove this field from the form. You can find removed fields in the 'Removed Elements' section and restore them if needed.",
-        "label": "Remove Field"
-      },
-      "moveFieldToFormButton": {
-        "tooltip": "Move this field to another form. You can choose the target form in the appearing dialog.",
-        "label": "Move to Form",
-        "modalHeader": "Move field to another form"
-      },
-      "reorderField": {
-        "tooltip": "Reorder fields within the form by dragging and dropping this button."
-      }
-    },
-
-    "fieldTypes": {
-      "text": "Text",
-      "integer": "Integer",
-      "float": "Float",
-      "boolean": "Switch",
-      "date": "Date",
-      "datetime": "Date & Time",
-      "enum": "Choice",
-      "form": {
-        "label": "Form",
-        "emptyOption": "No Form Selected",
-        "addNewOption": "Add New Form"
-      }
-    }
-  }
+	"overviewView": {
+		"sideNavigation": {
+			"processes": "Processes",
+			"patients": "Patients"
+		}
+	},
+	"detailView": {
+		"sideNavigation": {
+			"processes": "Processes"
+		}
+	},
+	"modalChoices": {
+		"general": {
+			"modalTypes": {
+				"warning": "Warning",
+				"error": "Error",
+				"info": "Information",
+				"success": "Success"
+			},
+			"confirm": "Confirm",
+			"cancel": "Cancel",
+			"confirmationRequirement": "Confirmation required"
+		},
+		"unsavedChanges": {
+			"modalHeader": "Unsaved changes",
+			"userMessage": "You have unsaved changes in the current form. You need to save them before navigating to another form to avoid losing your changes.",
+			"userMessageNoChoice": "You have unsaved changes in the current form. Please save them to avoid losing your changes.",
+			"cancelButtonText": "Stay",
+			"confirmButtonText": "Save and Continue"
+		}
+	},
+	"general": {
+		"buttons": {
+			"edit": "Edit",
+			"preview": "Preview",
+			"open": "Load",
+			"new": "New",
+			"remove": "Remove",
+			"cancel": "Cancel",
+			"confirm": "Confirm",
+			"save": "Save",
+			"saveNext": "Save & Next",
+			"goBack": "Back",
+			"newEntry": "New Entry"
+		}
+	},
+	"smallElements": {
+		"currentPatient": "Current Patient / PIZ",
+		"searchPatient": "Search by name or identifier"
+	},
+	"patientTable": {
+		"primaryHospitalId": "PIZ",
+		"firstName": "First Name",
+		"lastName": "Last Name",
+		"dateOfBirth": "Date of Birth",
+		"sex": "Sex"
+	},
+	"processList": {
+		"newProcess": "New Process"
+	},
+	"builder": {
+		"general": {
+			"formFieldName": "Form field",
+			"removedElements": "Removed Elements",
+			"removedForms": "Removed Forms",
+			"removedFields": "Removed Fields",
+			"process": "Process",
+			"forms": "Forms",
+			"fields": "Fields"
+		},
+		"editorLabelFields": {
+			"process": {
+				"label": "Edit process name",
+				"tooltip": "Edit the name of the process. The process name must be unique across the system."
+			},
+			"form": {
+				"label": "Edit form name",
+				"tooltip": "Edit the name of the form. The form name must be unique within the process."
+			}
+		},
+		"editorButtons": {
+			"editFieldName": {
+				"label": "Edit Field Name",
+				"tooltip": "Edit the name of the field shown to users in the form"
+			},
+			"mandatoryButton": {
+				"label": "Mandatory",
+				"tooltip": "Toggle if field is mandatory or not"
+			},
+			"removeField": {
+				"tooltip": "Remove this field from the form. You can find removed fields in the 'Removed Elements' section and restore them if needed.",
+				"label": "Remove Field"
+			},
+			"moveFieldToFormButton": {
+				"tooltip": "Move this field to another form. You can choose the target form in the appearing dialog.",
+				"label": "Move to Form",
+				"modalHeader": "Move field to another form"
+			},
+			"reorderField": {
+				"tooltip": "Reorder fields within the form by dragging and dropping this button."
+			}
+		},
+		"fieldTypes": {
+			"text": "Text",
+			"integer": "Integer",
+			"float": "Float",
+			"boolean": "Switch",
+			"date": "Date",
+			"datetime": "Date & Time",
+			"enum": "Choice",
+			"form": {
+				"label": "Form",
+				"emptyOption": "No Form Selected",
+				"addNewOption": "Add New Form"
+			}
+		}
+	}
 }

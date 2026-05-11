@@ -1,11 +1,12 @@
 import { AccountTree } from "@mui/icons-material";
-import { Button, IconButton, Stack } from "@mui/material";
+import { Button, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { findFormById } from "../../ProcessBuilderUtils";
 import { SingleFormEditor } from "../SingleFormEditor";
+import { useTranslation } from "react-i18next";
 
 interface FormRecursionEditProps {
 	curField: IFormField;
@@ -39,6 +40,7 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	const { setBaseContent } = useBaseOutlet();
 	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, currentFormLocation } =
 		useProcessBuilderContext();
+	const {t} = useTranslation();
 
 
     // manage the displayed name for the recursive field form
@@ -73,7 +75,9 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	
 	return (
 		<>
-			<h1>{"Form field: " + displayedField.field_label}</h1>
+			<Typography variant="h5" >
+				{t('builder.general.formFieldName') + ": " + displayedField.field_label}
+			</Typography>
 
 			<SingleFormEditor key={curFormTemplate?.form_id} />
 

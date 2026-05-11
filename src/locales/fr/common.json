@@ -1,129 +1,117 @@
 {
-
-    "overviewView": {
-    "sideNavigation": {
-      "processes": "Processus",
-      "patients": "Patients"
-    }
-  },
-
-  "detailView": {
-    "sideNavigation": {
-      "processes": "Processus"
-    }
-  },
-
-
-  "modalChoices": {
-    "general": {
-      "modalTypes": {
-        "warning": "Avertissement",
-        "error": "Erreur",
-        "info": "Information",
-        "success": "Succès"
-      },
-      "confirm": "Confirmer",
-      "cancel": "Annuler",
-      "confirmationRequirement": "Confirmation requise"
-    },
-    "unsavedChanges": {
-      "modalHeader": "Modifications non enregistrées",
-      "userMessage": "Vous avez des modifications non enregistrées dans le formulaire actuel. Vous devez les enregistrer avant de passer à un autre formulaire afin d’éviter la perte de vos modifications.",
-      "userMessageNoChoice": "Vous avez des modifications non enregistrées dans le formulaire actuel. Veuillez les enregistrer afin d’éviter la perte de vos modifications.",
-      "cancelButtonText": "Rester",
-      "confirmButtonText": "Enregistrer et continuer"
-    }
-  },
-
-  "general": {
-    "buttons": {
-      "edit": "Modifier",
-      "preview": "Aperçu",
-      "open": "Ouvrir",
-      "new": "Nouveau",
-      "remove": "Supprimer",
-      "cancel": "Annuler",
-      "confirm": "Confirmer",
-      "save": "Enregistrer",
-      "saveNext": "Enregistrer et continuer",
-      "goBack": "Retour",
-      "newEntry": "Nouvelle entrée"
-    }
-  },
-
-  "smallElements": {
-    "currentPatient": "Patient actuel / PIZ",
-    "searchPatient": "Rechercher par nom ou identifiant"
-  },
-
-  "patientTable": {
-    "primaryHospitalId": "PIZ",
-    "firstName": "Prénom",
-    "lastName": "Nom de famille",
-    "dateOfBirth": "Date de naissance",
-    "sex": "Sexe"
-  },
-
-  "processList": {
-    "newProcess": "Nouveau processus"
-  },
-
-  "builder": {
-
-      "general": {
-          "removedElements": "Éléments supprimés",
-          "process": "Processus",
-          "forms": "Formulaires",
-          "fields": "Champs"
-      },
-
-      "editorLabelFields": {
-        "process": {
-          "label": "Modifier le nom du processus",
-          "tooltip": "Modifiez le nom du processus. Le nom du processus doit être unique dans tout le système."
-        },
-        "form": {
-          "label": "Modifier le nom du formulaire",
-          "tooltip": "Modifiez le nom du formulaire. Le nom du formulaire doit être unique dans le processus."
-        }
-      },
-    
-    "editorButtons": {
-      "editFieldName": {
-        "label": "Modifier le nom du champ",
-        "tooltip": "Modifier le nom du champ affiché aux utilisateurs dans le formulaire"
-      },
-      "mandatoryButton": {
-        "label": "Champ obligatoire",
-        "tooltip": "Basculer si le champ est obligatoire ou non. Les champs obligatoires doivent être remplis par les utilisateurs avant de pouvoir soumettre le formulaire."
-      },
-      "removeField": {
-        "tooltip": "Supprimer ce champ du formulaire. Vous pouvez trouver les champs supprimés dans la section 'Éléments supprimés' et les restaurer si nécessaire.",
-        "label": "Supprimer le champ"
-      },
-      "moveFieldToFormButton": {
-        "tooltip": "Déplacer ce champ vers un autre formulaire. Vous pouvez choisir le formulaire cible dans la boîte de dialogue qui apparaît.",
-        "label": "Déplacer vers le formulaire",
-        "modalHeader": "Déplacer le champ vers un autre formulaire"
-      },
-      "reorderField": {
-        "tooltip": "Réorganiser les champs dans le formulaire en faisant glisser et en déposant ce bouton."
-      }
-    },
-
-    "fieldTypes": {
-      "text": "Texte",
-      "integer": "Nombre entier",
-      "float": "Nombre décimal",
-      "boolean": "Interrupteur",
-      "date": "Date",
-      "datetime": "Date et heure",
-      "enum": "Choix",
-      "form": {
-        "label": "Formulaire",
-        "emptyOption": "Aucun formulaire sélectionné",
-        "addNewOption": "Ajouter un nouveau formulaire"
-      }
-    }
-  }
+	"overviewView": {
+		"sideNavigation": {
+			"processes": "Processus",
+			"patients": "Patients"
+		}
+	},
+	"detailView": {
+		"sideNavigation": {
+			"processes": "Processus"
+		}
+	},
+	"modalChoices": {
+		"general": {
+			"modalTypes": {
+				"warning": "Avertissement",
+				"error": "Erreur",
+				"info": "Information",
+				"success": "Succès"
+			},
+			"confirm": "Confirmer",
+			"cancel": "Annuler",
+			"confirmationRequirement": "Confirmation requise"
+		},
+		"unsavedChanges": {
+			"modalHeader": "Modifications non enregistrées",
+			"userMessage": "Vous avez des modifications non enregistrées dans le formulaire actuel. Vous devez les enregistrer avant de passer à un autre formulaire afin d’éviter la perte de vos modifications.",
+			"userMessageNoChoice": "Vous avez des modifications non enregistrées dans le formulaire actuel. Veuillez les enregistrer afin d’éviter la perte de vos modifications.",
+			"cancelButtonText": "Rester",
+			"confirmButtonText": "Enregistrer et continuer"
+		}
+	},
+	"general": {
+		"buttons": {
+			"edit": "Modifier",
+			"preview": "Aperçu",
+			"open": "Ouvrir",
+			"new": "Nouveau",
+			"remove": "Supprimer",
+			"cancel": "Annuler",
+			"confirm": "Confirmer",
+			"save": "Enregistrer",
+			"saveNext": "Enregistrer et continuer",
+			"goBack": "Retour",
+			"newEntry": "Nouvelle entrée"
+		}
+	},
+	"smallElements": {
+		"currentPatient": "Patient actuel / PIZ",
+		"searchPatient": "Rechercher par nom ou identifiant"
+	},
+	"patientTable": {
+		"primaryHospitalId": "PIZ",
+		"firstName": "Prénom",
+		"lastName": "Nom de famille",
+		"dateOfBirth": "Date de naissance",
+		"sex": "Sexe"
+	},
+	"processList": {
+		"newProcess": "Nouveau processus"
+	},
+	"builder": {
+		"general": {
+			"formFieldName": "Champ de formulaire",
+			"removedElements": "Éléments supprimés",
+			"process": "Processus",
+			"forms": "Formulaires",
+			"fields": "Champs"
+		},
+		"editorLabelFields": {
+			"process": {
+				"label": "Modifier le nom du processus",
+				"tooltip": "Modifiez le nom du processus. Le nom du processus doit être unique dans tout le système."
+			},
+			"form": {
+				"label": "Modifier le nom du formulaire",
+				"tooltip": "Modifiez le nom du formulaire. Le nom du formulaire doit être unique dans le processus."
+			}
+		},
+		"editorButtons": {
+			"editFieldName": {
+				"label": "Modifier le nom du champ",
+				"tooltip": "Modifier le nom du champ affiché aux utilisateurs dans le formulaire"
+			},
+			"mandatoryButton": {
+				"label": "Champ obligatoire",
+				"tooltip": "Basculer si le champ est obligatoire ou non. Les champs obligatoires doivent être remplis par les utilisateurs avant de pouvoir soumettre le formulaire."
+			},
+			"removeField": {
+				"tooltip": "Supprimer ce champ du formulaire. Vous pouvez trouver les champs supprimés dans la section 'Éléments supprimés' et les restaurer si nécessaire.",
+				"label": "Supprimer le champ"
+			},
+			"moveFieldToFormButton": {
+				"tooltip": "Déplacer ce champ vers un autre formulaire. Vous pouvez choisir le formulaire cible dans la boîte de dialogue qui apparaît.",
+				"label": "Déplacer vers le formulaire",
+				"modalHeader": "Déplacer le champ vers un autre formulaire"
+			},
+			"reorderField": {
+				"tooltip": "Réorganiser les champs dans le formulaire en faisant glisser et en déposant ce bouton."
+			}
+		},
+		"fieldTypes": {
+			"text": "Texte",
+			"integer": "Nombre entier",
+			"float": "Nombre décimal",
+			"boolean": "Interrupteur",
+			"date": "Date",
+			"datetime": "Date et heure",
+			"enum": "Choix",
+			"form": {
+				"label": "Formulaire",
+				"emptyOption": "Aucun formulaire sélectionné",
+				"addNewOption": "Ajouter un nouveau formulaire"
+			}
+		}
+	}
 }
