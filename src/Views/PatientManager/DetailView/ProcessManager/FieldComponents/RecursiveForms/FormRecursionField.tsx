@@ -205,7 +205,6 @@ export default function FormRecursionField (props: IFieldProps) {
 
     }
 
-
     // prepare button to open modal with recursive form on click
     return (
         <>
@@ -235,10 +234,9 @@ export default function FormRecursionField (props: IFieldProps) {
                             </Grid>
                         </Grid>
                     </MenuItem>,
-
                     ...(field.child_forms?.map((childForm) => (
                         <MenuItem key={childForm.form_value_id} value={childForm.form_value_id}>
-                            {childForm.form_label + " : " + childForm.form_value_id}
+                            {field.field_label + " : " + childForm.initial_created_at?.split(".")[0]}
                         </MenuItem> 
                     ))) ?? [],
                     ]

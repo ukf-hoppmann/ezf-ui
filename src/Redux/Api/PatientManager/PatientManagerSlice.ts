@@ -100,9 +100,6 @@ const patientManagerSlice = createSlice({
 
             state.childForms = childFormsAdapter.getInitialState()
             
-            console.log("Helper: ", action.payload.newForm);
-            
-
             let incomeingForm = structuredClone(action.payload.form)
             if (incomeingForm && incomeingForm.form_fields && incomeingForm.form_fields.length > 0){
                 incomeingForm.form_fields = incomeingForm.form_fields.sort((a, b) => {

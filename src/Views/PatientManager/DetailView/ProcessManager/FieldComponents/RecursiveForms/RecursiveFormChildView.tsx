@@ -32,11 +32,6 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
     
 
 
-
-
-
-
-
     const handleSave = async () => {
         // console.log("Saving form data: ", recursiveFormApi.getCurrentForm());
         const currentForm = recursiveFormApi.getFormById(childFormValueId);
@@ -58,28 +53,6 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
         } catch (error) {
             console.error("Save failed:", error);
         }
-        
-        // if (curProcess && curPatient && recursiveFormApi.getCurrentForm(childFormId)) {
-        //     const postArgs = {
-        //         isNew: false,
-        //         processValueId: curProcess.process_value_id ?? null,
-        //         patientId: curPatient.id,
-        //         processId: curProcess.process_id ?? null,
-        //         childForm: recursiveFormApi.getCurrentForm(childFormId)
-        //     }
-
-        //     console.log("Posting Data: ", postArgs);
-            
-
-
-        //     postChildFormValues(postArgs).unwrap()
-        //     .then((response: any) => {
-        //         console.log("Form data saved successfully: ", response);
-        //     })
-        
-        // }
-
-
     }
 
 

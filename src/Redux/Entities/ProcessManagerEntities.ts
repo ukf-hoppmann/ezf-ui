@@ -43,7 +43,7 @@ export interface IForm {
     active: boolean | null;
     
     //// additional optional values to be added when recursivve forms are implemented
-    inital_created_at?: string; // this keeps track of the very first creation date of the form
+    initial_created_at?: string; // this keeps track of the very first creation date of the form
     form_fields?: IFormField[];
     form_value_id?: string;
     parent_form_value_id?: string;
