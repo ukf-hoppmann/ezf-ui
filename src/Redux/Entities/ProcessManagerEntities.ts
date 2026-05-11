@@ -12,6 +12,7 @@ export interface IProcess {
     current_step: number;
     changed_at: string;
     created_at: string;
+    initial_created_at?: string; // this keeps track of the very first creation date of the process, 
     forms: IForm[];
 }
 
@@ -42,10 +43,10 @@ export interface IForm {
     active: boolean | null;
     
     //// additional optional values to be added when recursivve forms are implemented
+    inital_created_at?: string; // this keeps track of the very first creation date of the form
     form_fields?: IFormField[];
     form_value_id?: string;
     parent_form_value_id?: string;
-    // child_form_value_id?: string;
 }
 
 export function createNewForm(formName?: string, formLabel?: string): IForm {

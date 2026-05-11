@@ -96,9 +96,6 @@ export function FormStepperMainView() {
 
     React.useEffect(() => {
         const lastRecursiveFormId = recursiveFormIdList[recursiveFormIdList.length - 1]
-        // const lastRecursiveForm = recursiveFormApi.getCurrentForm()
-        // if (!lastRecursiveForm) return
-        
         if (recursiveFormIdList.length === 0) {
             clearBaseContent()
         } else if (lastRecursiveFormId) {
@@ -111,7 +108,6 @@ export function FormStepperMainView() {
 
     }, [
         recursiveFormIdList,
-        // childFormsViewMode,
     ])
 
 
@@ -156,11 +152,6 @@ function FormStepper(props: FomrStepperProps) {
     // if yes set it as current form, 
     // if not set the first active form as current form
     React.useEffect(() => {
-
-
-        console.log("", curProcess);
-        
-
         const isCurrentStepActive = curProcess?.forms.find((form: IForm) => form.form_position === curProcess.current_step -1)?.active === true
 
         if (curProcess?.forms && curProcess?.current_step && isCurrentStepActive){
@@ -237,23 +228,10 @@ function FormStepper(props: FomrStepperProps) {
                     disableNavigation={props.disableNavigation}
                 />
                 
-                {/* <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
-
-                <StepperButtons
-                    isNewProcess={isNewProcess}
-                    handleFormChange={handleFormChange}
-                    curPatient={curPatient}
-                    curProcess={curProcess}
-                    curForm={curForm}
-                />         */}
-
-            
                 <BaseOutlet
                     fallback={
                         <>
-
                             <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
-    
                             <StepperButtons
                                 isNewProcess={isNewProcess}
                                 handleFormChange={handleFormChange}
@@ -264,19 +242,6 @@ function FormStepper(props: FomrStepperProps) {
                         </>
                     }
                 />
-
-
-                {/* Uncomment for non outlet version */}
-                {/* <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
-    
-                <StepperButtons
-                    isNewProcess={isNewProcess}
-                    handleFormChange={handleFormChange}
-                    curPatient={curPatient}
-                    curProcess={curProcess}
-                    curForm={curForm}
-                /> */}
-
             </Stack>
     );
 }
