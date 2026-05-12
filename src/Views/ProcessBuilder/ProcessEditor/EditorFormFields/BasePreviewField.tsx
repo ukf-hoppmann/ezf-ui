@@ -23,11 +23,11 @@
 
 import { RemoveCircle } from "@mui/icons-material";
 import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
-import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { MoveToFormButton } from "./EditorMoveToFormButton";
-import { useProcessBuilderContext } from "../../ProcessBuilderContext";
-import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useTranslation } from "react-i18next";
+import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { MoveToFormButton } from "./EditorMoveToFormButton";
 
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {
@@ -58,32 +58,43 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
 }
 
 
-
-
 // a selection for optionally set a user chosen field to be shown for recursive form field field value naming
-function ChildFormValueLableField({curField}: {curField: IFormField, }) {
+function ChildFormValueLableField({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
-    const {findParentToField} = useProcessBuilderContext()
-    
+    const {findParentToField, setFieldOption} = useProcessBuilderContext()
+
+
     const parentFormField = findParentToField(curField.field_id)
-    console.log("Parent form field: ", parentFormField);
-    
 
-
-
+    const isSelected = () => {
+        return parentFormField?.field_options?.some(
+            (curFieldOption: IFieldOption) =>
+                curFieldOption.option === 'childFormValueLable' &&
+                curFieldOption.value === curField.field_id
+        ) ?? false;
+    }
 
 
 
     const ValueLableField = () => {
+        if (!parentFormField) return
         return (
             <Grid>
-                <Tooltip title={t("builder.editorButtons.childFormLabelField.tooltip")} arrow>
+                <Tooltip 
+                    title={t("builder.editorButtons.childFormLabelField.tooltip")} 
+                    arrow
+                    enterDelay={1000}
+                    enterNextDelay={1000}
+                >
                     <Chip
                         color='primary'
-                        onClick={() => console.log("LOG in Here")
-                        }
+                        onClick={() => 
+                            isSelected() 
+                                ? setFieldOption(parentFormField.field_id, 'childFormValueLable', null)
+                                : setFieldOption(parentFormField.field_id, 'childFormValueLable', curField.field_id)}
+                        variant={isSelected() ? 'filled' : 'outlined'}
+                        label={t("builder.editorButtons.childFormLabelField.label")}
                     >
-
                     </Chip>
                 </Tooltip>
             </Grid>
@@ -112,7 +123,12 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
     const {persistField} = useProcessBuilderContext()
     return(
         <Grid >
-            <Tooltip title={t("builder.editorButtons.mandatoryButton.tooltip")} arrow>
+            <Tooltip 
+                title={t("builder.editorButtons.mandatoryButton.tooltip")} 
+                arrow
+                enterDelay={1000}
+                enterNextDelay={1000}
+            >
                 <Chip
                     color="primary"
                     variant={curField.field_mandatory ? "filled" : "outlined"}
@@ -139,7 +155,12 @@ function EditFieldName(props: {curField: IFormField, }) {
 
     return(
         <Grid >
-            <Tooltip title={t("builder.editorButtons.editFieldName.tooltip")} arrow>
+            <Tooltip 
+                title={t("builder.editorButtons.editFieldName.tooltip")} 
+                arrow
+                enterDelay={1000}
+                enterNextDelay={1000}
+            >
                 <TextField
                     label={t("builder.editorButtons.editFieldName.label")}
                     value={curField.field_label}
@@ -165,7 +186,12 @@ function RemoveField({curField}: {curField: IFormField}) {
     {/* Remove button */}
     return (
         <Grid >
-            <Tooltip title={t("builder.editorButtons.removeField.tooltip")} arrow>
+            <Tooltip 
+                title={t("builder.editorButtons.removeField.tooltip")} 
+                arrow
+                enterDelay={1000}
+                enterNextDelay={1000}
+            >
                 <IconButton
                     children={<RemoveCircle fontSize="large" />}
                     onClick={() => removeField(curField)}

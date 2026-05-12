@@ -1,7 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import logger from "../../General/Logging/logger";
 import {
+	createNewFieldOption,
 	createNewForm,
+	FieldOptionTypes,
+	IFieldOption,
 	IForm,
 	IFormField,
 	IProcess,
@@ -55,6 +58,7 @@ type ProcessBuilderContextValue = {
 
 	// field level functions
 	findParentToField: (fieldId: string) => IFormField | null;
+	setFieldOption: (fieldId: string, optionId: FieldOptionTypes, optionValue: string | null) => void;
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
 	removeField: (fieldToRemove: IFormField) => void;
@@ -322,12 +326,51 @@ export function ProcessBuilderProvider({
 	/////////////////////
 
 
-	// TODO: for a given field (fieldId) add an option to the fieldOption list.
-	// if option is already available overwrite
-	// else create a new one.
+	const getFieldById = (fieldId: string) : IFormField => {
+		const stack: IForm[] = [...(processTemplate.forms ?? [])];
 
-	const setFieldOption = (fieldId: string) =>  {
+		while (stack.length > 0) {
+			const currentForm = stack.pop()!;
 
+			for (const field of currentForm.form_fields ?? []) {
+				if (field.field_id === fieldId) return field;
+
+				for (const childForm of field.child_forms ?? []) {
+					stack.push(childForm);
+				}
+			}
+		}
+
+		logger({
+			element: "ProcessBuilderContext.getFieldById",
+			message: "Could not find field with id: " + fieldId,
+		});
+		throw new Error("Field not found");
+	}
+
+
+
+
+
+	const setFieldOption = (fieldId: string, option: FieldOptionTypes, value: string | null) =>  {
+
+		const curField = structuredClone(getFieldById(fieldId))
+		const existingOptions = curField.field_options ?? []
+		const optionExists = existingOptions.some((curOption: IFieldOption) => curOption.option === option)
+
+		curField.field_options = optionExists
+			? existingOptions.map((curOption: IFieldOption) =>
+				curOption.option === option
+					? { ...curOption, value: value }
+					: curOption
+			)
+			: [...existingOptions, createNewFieldOption(option, value)];
+
+
+
+		console.log("Setting Field Options", curField);
+		
+		persistField(curField);
 	}
 
 
@@ -371,13 +414,37 @@ export function ProcessBuilderProvider({
 		return null;
 	}
 
+
+	const findFormToField = (fieldId: string): IForm | null => {
+		const stack: IForm[] = [...(processTemplate.forms ?? [])];
+
+		while (stack.length > 0) {
+			const currentForm = stack.pop()!;
+
+			for (const field of currentForm.form_fields ?? []) {
+				if (field.field_id === fieldId) return currentForm;
+
+				for (const childForm of field.child_forms ?? []) {
+					stack.push(childForm);
+				}
+			}
+		}
+		return null;
+	}
+
+
 	// function for persisting a field in the current form
 	const persistField = (newField: IFormField) => {
-		if (!curFormTemplate) return;
-		const curFormCopy = { ...curFormTemplate };
-		curFormCopy.form_fields = curFormCopy.form_fields?.map((field) =>
-			field.field_id === newField.field_id ? newField : field,
-		);
+		let curForm = findFormToField(newField.field_id)
+			if (!curForm) return;
+			
+			const curFormCopy = structuredClone(curForm);
+			curFormCopy.form_fields = curFormCopy.form_fields?.map((field) =>
+				field.field_id === newField.field_id ? newField : field,
+			);
+
+		console.log("Setting Form template", curFormCopy);
+		
 		setCurFormTemplate(curFormCopy);
 	};
 
@@ -470,6 +537,7 @@ export function ProcessBuilderProvider({
 		
 		// field level functions
 		findParentToField,
+		setFieldOption,
 		moveFieldToForm,
 		persistField,
 		removeField,

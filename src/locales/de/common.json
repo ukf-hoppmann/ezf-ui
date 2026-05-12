@@ -78,6 +78,11 @@
 			}
 		},
 		"editorButtons": {
+			"childFormLabelField": {
+				"label": "Als Label wählen",
+				"tooltip": "Wenn ausgewählt, wird der Wert dieses Feldes als Label für die Kindformularwerte verwendet. Andernfalls werden der Name und das Datum des Formulars als Label verwendet."
+			},
+
 			"editFieldName": {
 				"label": "Feldname bearbeiten",
 				"tooltip": "Bearbeiten Sie den Namen des Feldes, der den Benutzern im Formular angezeigt wird"

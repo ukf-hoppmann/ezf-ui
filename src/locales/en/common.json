@@ -92,7 +92,7 @@
 		"editorButtons": {
 			
 			"childFormLabelField": {
-				"label": "Edit child form name",
+				"label": "Choose as lable",
 				"tooltip": "If selected uses the value of this field as label for the child form. Otherwise, the form's name and date is used as label."
 			},
 			

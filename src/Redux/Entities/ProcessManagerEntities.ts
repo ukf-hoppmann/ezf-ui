@@ -82,7 +82,7 @@ export interface IFormField {
     /////////////////////////////
     // additional optional values
     field_mandatory?: boolean;
-    field_options?: IFiledOption[] | null
+    field_options?: IFieldOption[] | null
     enum_options?: IEnumOption[];
     child_forms?: IForm[] | null;
     child_form_id?: string
@@ -131,9 +131,21 @@ export function createNewEnumOption(): IEnumOption {
 
 
 
-export interface IFiledOption{
+export type FieldOptionTypes = 'childFormValueLable' | 'isList'
+
+export interface IFieldOption{
     id: string
-    filed_id: string
-    option: string
+    option: FieldOptionTypes   
+    value: string | null
     active: boolean
+}
+
+export function createNewFieldOption(option: FieldOptionTypes, value: string | null
+): IFieldOption {
+    return {
+        id: uuidv4(),
+        option,
+        value,
+        active: true
+    } as IFieldOption;
 }

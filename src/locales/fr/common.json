@@ -78,6 +78,10 @@
 			}
 		},
 		"editorButtons": {
+			"childFormLabelField": {
+				"label": "Choisir comme étiquette",
+				"tooltip": "Si sélectionné, utilise la valeur de ce champ comme étiquette pour le formulaire enfant. Sinon, le nom et la date du formulaire sont utilisés comme étiquette."
+			},
 			"editFieldName": {
 				"label": "Modifier le nom du champ",
 				"tooltip": "Modifier le nom du champ affiché aux utilisateurs dans le formulaire"

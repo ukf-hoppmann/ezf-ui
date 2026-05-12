@@ -75,7 +75,12 @@ export function MoveToFormButton (props: MoveToFormButtonProps) {
 
 
     return (
-        <Tooltip title={t("builder.editorButtons.moveFieldToFormButton.tooltip")} arrow>
+        <Tooltip 
+            title={t("builder.editorButtons.moveFieldToFormButton.tooltip")}
+            arrow
+            enterDelay={1000}
+            enterNextDelay={1000}
+        >
             <IconButton
                 children={
                     <DriveFileMove fontSize="large" />}
