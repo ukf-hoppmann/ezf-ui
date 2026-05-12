@@ -49,8 +49,6 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
             <RemoveField curField={curField} />
             
             <EditFieldName curField={curField} />
-            
-            <AdditionalOptions curField={curField} />
 
             <MandatoryToggle curField={curField} />
 
@@ -63,72 +61,6 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
 }
 
 
-// a view containing additional options to not overwhlem the editor
-
-function AdditionalOptions({curField}: {curField: IFormField}) {
-
-    const {t} = useTranslation()
-    const {setContent} = useNamedOutlet('sideView')
-    // const dispatch = useAppDispatch()
-
-    const optionCollection = () => {
-        return (
-            <>
-                <Stack sx={{margin: '1px'}}>
-                    <MandatoryToggle curField={curField} />
-
-                    <ChildFormValueLabelField curField={curField} />
-
-
-
-                    <Button 
-                        children="LEt Musik play"
-                        variant="outlined"
-                    />
-
-                    {/* <AdditionalOptions curField={curField} /> */}
-                    
-                </Stack>
-            
-            </>
-        )
-    }
-
-    const showOptions = async () => {
-        setContent(optionCollection())
-    }
-
-
-
-    return (
-        <Grid>
-            <Tooltip 
-                title={t("builder.editorButtons.childFormLabelField.tooltip")} 
-                arrow
-                enterDelay={1000}
-                enterNextDelay={1000}
-            >
-                <IconButton 
-                    children={
-                        <MoreVertOutlined />
-                    }
-                    onClick={showOptions}
-                />
-                {/* <Chip
-                    color='primary'
-                    onClick={() => console.log("HI")}
-                    variant={'outlined'}
-                    label={'other options'}
-                >
-                </Chip> */}
-            </Tooltip>
-        </Grid>
-    )
-
-
-}
-
-
 
 // a selection for optionally set a user chosen field to be shown for recursive form field field value naming
 function ChildFormValueLabelField({curField}: {curField: IFormField}) {
@@ -138,14 +70,6 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 
     const parentFormField = findParentToField(curField.field_id)
 
-    // const isSelected = () => {
-    //     return parentFormField?.field_options?.some(
-    //         (curFieldOption: IFieldOption) =>
-    //             curFieldOption.option === 'childFormValueLable' &&
-    //             curFieldOption.value === curField.field_id
-    //     ) ?? false;
-    // }
-
     const isSelected = parentFormField?.field_options?.some(
             (curFieldOption: IFieldOption) =>
                 curFieldOption.option === 'childFormValueLable' &&
@@ -153,13 +77,19 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
         ) ?? false;
 
 
+    const toolTipText = prepareTooltipText(
+        t("builder.editorButtons.childFormLabelField.label"), 
+        t("builder.editorButtons.childFormLabelField.tooltip")
+    )
+
+    // function to handle the selection of the field as label for the recursive form field values. If selected, the field option 'childFormValueLable' is set with the value of the current field id, if deselected, the field option is set to null. This way we can easily identify in the recursive form field rendering if a specific field is selected as label or if we should use the default naming (form name + date)
 
     const ValueLabelField = () => {
         if (!parentFormField) return
         return (
             <Grid>
                 <Tooltip 
-                    title={t("builder.editorButtons.childFormLabelField.tooltip")} 
+                    title={toolTipText} 
                     arrow
                     enterDelay={1000}
                     enterNextDelay={1000}
@@ -175,16 +105,6 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
                             : <FontDownloadOff color="disabled" />
                         }
                     </IconButton>
-                    {/* <Chip
-                        color='primary'
-                        onClick={() => 
-                            isSelected() 
-                                ? setFieldOption(parentFormField.field_id, 'childFormValueLable', null)
-                                : setFieldOption(parentFormField.field_id, 'childFormValueLable', curField.field_id)}
-                        variant={isSelected() ? 'filled' : 'outlined'}
-                        label={t("builder.editorButtons.childFormLabelField.label")}
-                    > */}
-                    {/* </Chip> */}
                 </Tooltip>
             </Grid>
         )
@@ -210,10 +130,11 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {persistField} = useProcessBuilderContext()
+    const tooltipText = prepareTooltipText(t('builder.editorButtons.mandatoryButton.label'), t("builder.editorButtons.mandatoryButton.tooltip"))
     return(
         <Grid >
             <Tooltip 
-                title={<><h3>{t('builder.editorButtons.mandatoryButton.label')}</h3><p>{t("builder.editorButtons.mandatoryButton.tooltip")}</p></>} 
+                title={tooltipText} 
                 arrow
                 enterDelay={1000}
                 enterNextDelay={1000}
@@ -243,7 +164,7 @@ function EditFieldName(props: {curField: IFormField, }) {
     const {curField} = props
     const {t} = useTranslation()
     const {persistField} = useProcessBuilderContext()
-
+    
     return(
         <Grid >
             <Tooltip 
@@ -289,5 +210,15 @@ function RemoveField({curField}: {curField: IFormField}) {
                 />
             </Tooltip>
         </Grid>
+    )
+}
+
+
+function prepareTooltipText(header: string, body: string) {
+    return (
+        <>
+            <h3>{header}</h3>
+            <p>{body}</p>
+        </>
     )
 }
