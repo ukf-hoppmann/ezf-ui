@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import logger from "../../General/Logging/logger";
 import {
 	createNewFieldOption,
@@ -110,14 +110,6 @@ export function ProcessBuilderProvider({
 		);
 
 
-	// when updateing the current form template, keep the full process in sync by persisting the changes in the process template
-	useEffect(() => {
-		persistCurrentForm();
-	}, [curFormTemplate]);
-
-
-
-
 	/////////////////////////////////////////
 	//////// process level functions ////////
 	/////////////////////////////////////////
@@ -164,14 +156,6 @@ export function ProcessBuilderProvider({
 	const setCurFormTemplate = (form: IForm | null) => {
 		_setCurFormTemplate(form);
 	};
-
-	// // this function handles the logic for changing the current form
-	// const updateCurrentForm = (updater: (form: IForm) => IForm) => {
-	// 	_setCurFormTemplate((prev) => {
-	// 		if (!prev) return prev;
-	// 		return updater(prev);
-	// 	});
-	// };
 
 	// this function only persists the form in the process template, but does not change the current form
 	const persistCurrentForm = async () => {
@@ -365,11 +349,6 @@ export function ProcessBuilderProvider({
 					: curOption
 			)
 			: [...existingOptions, createNewFieldOption(option, value)];
-
-
-
-		console.log("Setting Field Options", curField);
-		
 		persistField(curField);
 	}
 
@@ -436,11 +415,11 @@ export function ProcessBuilderProvider({
 	// function for persisting a field in the current form
 	const persistField = (newField: IFormField) => {
 		// persist field in form 
-		let curFormCopy = structuredClone(findFormToField(newField.field_id))
-		if (!curFormCopy) return;
+		let fetchedFormCopy = structuredClone(findFormToField(newField.field_id))
 		
-		// const curFormCopy = structuredClone(updatedForm);
-		curFormCopy.form_fields = curFormCopy.form_fields?.map((field) =>
+		if (!fetchedFormCopy) return;
+		
+		fetchedFormCopy.form_fields = fetchedFormCopy.form_fields?.map((field) =>
 			field.field_id === newField.field_id ? newField : field,
 		);
 
@@ -448,9 +427,15 @@ export function ProcessBuilderProvider({
 		_setProcessTemplate((prev) =>
 			replaceFormById({
 				process: prev,
-				formToReplace: curFormCopy,
+				formToReplace: fetchedFormCopy,
 			})
 		);
+
+		if (curFormTemplate?.form_id === fetchedFormCopy.form_id) {
+			_setCurFormTemplate(fetchedFormCopy)
+		}
+
+
 
 	};
 

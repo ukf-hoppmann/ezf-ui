@@ -9,11 +9,10 @@ import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper, TextField } from "@mui/material"
-import React from "react"
+import { useTranslation } from "react-i18next"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 import { useProcessBuilderContext } from "../ProcessBuilderContext"
-import { useTranslation } from "react-i18next"
 
 
 export default function ProcessEditorStepperComponent() {
@@ -105,7 +104,7 @@ export function StepElements({
     processTemplate,
     isFormPersisted,
 }: StepElementProps) {
-    const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
+    // const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
     const {curFormTemplate, changeRootForm, updateFormInTemplate} = useProcessBuilderContext()
     const { t } = useTranslation();
 
@@ -123,24 +122,14 @@ export function StepElements({
         setDroppableNodeRef(node);
     };
     
+    // choose correct icon
+    const stepIcon =
+        curFormTemplate?.form_id === element.form_id
+            ? isFormPersisted
+                ? <CheckCircle color="success" />
+                : <ErrorOutlineOutlined color="primary" />
+            : <Circle color="action" />;
 
-    React.useEffect(() => {
-        if (curFormTemplate && curFormTemplate.form_id === element.form_id) {
-            if (isFormPersisted) {
-                setStepIcon(<CheckCircle color='success'/>)
-            } else {
-                setStepIcon(<ErrorOutlineOutlined color='primary'/>)
-            }
-        } else {
-            setStepIcon(<Circle color='action'/>)
-        }
-
-    }, [isFormPersisted, curFormTemplate])
-
-    
-
-    // I BREAK:
-    // Upon removing last form from editor a maximum update depth exceeded error occures.
     
     return (
         <Box sx={{alignItems: 'center', display: 'flex', width: '100%'}}
