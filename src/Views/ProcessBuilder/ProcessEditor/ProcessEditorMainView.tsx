@@ -12,12 +12,13 @@
  */
 
 
-import { Divider, Stack, TextField, Tooltip } from "@mui/material";
+import { Divider, Grid, Stack, TextField, Tooltip } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useProcessBuilderContext } from "../ProcessBuilderContext";
 import PreviewStepperComponent from "./ProcessEditorStepper";
 import { SingleFormEditor } from "./SingleFormEditor";
-import { useProcessBuilderContext } from "../ProcessBuilderContext";
-import { useTranslation } from "react-i18next";
+import { NamedOutlet } from "../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 
 
 export default function ProcessEditor() {
@@ -25,25 +26,39 @@ export default function ProcessEditor() {
     const { t } = useTranslation();
 
     return (
-        <Stack spacing={2} sx={{ minHeight: '500px' }}>
-            <Tooltip title={t("builder.editorLabelFields.process.tooltip")} placement="bottom-start" arrow>
-                <TextField
-                    label={t("builder.editorLabelFields.process.label")}
-                    onChange={(e) => {
-                        const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
-                        modifyProcessTemplate(procTempCopy)
-                    }}
-                    variant="standard"
-                    value={processTemplate.process_name}
-                />
-            </Tooltip>
-            
-            <PreviewStepperComponent />
-            
-            <Divider />
-            
-            <SingleFormEditor />
-        </Stack>
+            <Stack spacing={2} sx={{ minHeight: '500px' }}>
+                <Tooltip title={t("builder.editorLabelFields.process.tooltip")} placement="bottom-start" arrow>
+                    <TextField
+                        label={t("builder.editorLabelFields.process.label")}
+                        onChange={(e) => {
+                            const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
+                            modifyProcessTemplate(procTempCopy)
+                        }}
+                        variant="standard"
+                        value={processTemplate.process_name}
+                    />
+                </Tooltip>
+                
+                <PreviewStepperComponent />
+                
+                <Divider />
+                <Grid container>
+                    <Grid size={6}>
+                        <SingleFormEditor />
+                    </Grid>
+
+
+                    <Grid size={5}>
+                        <NamedOutlet 
+                            name="sideView" 
+                            fallback={null}
+                        />
+
+                        
+                    </Grid>
+
+                </Grid>
+            </Stack>
     );
 }
 

@@ -77,7 +77,14 @@
 				"tooltip": "Modifiez le nom du formulaire. Le nom du formulaire doit être unique dans le processus."
 			}
 		},
+
 		"editorButtons": {
+
+			"moreOptions": {
+				"label": "Plus d'options",
+				"tooltip": "Cliquez pour ouvrir plus d'options pour cet élément"
+			},
+
 			"childFormLabelField": {
 				"label": "Choisir comme étiquette",
 				"tooltip": "Si sélectionné, utilise la valeur de ce champ comme étiquette pour le formulaire enfant. Sinon, le nom et la date du formulaire sont utilisés comme étiquette."

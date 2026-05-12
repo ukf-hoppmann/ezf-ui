@@ -20,7 +20,7 @@
  * - OutletState: Partial<Record<OutletName, React.ReactNode>>
  */
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useMemo, useState } from "react";
 
 type OutletName = string
 
@@ -51,9 +51,6 @@ export function MultiOutletProvider({ children }: MultiOutletProviderProps) {
       "Nested MultiOutletProvider detected. Pass allowNesting={true} if this is intentional."
     );
   }
-
-  useEffect(() => {
-  }, [content]);
 
   const value = useMemo<MultiOutletContextType>(
     () => ({

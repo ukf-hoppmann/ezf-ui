@@ -75,6 +75,7 @@ export const confirmationModalThunkWithBody = <T>(
 
 
 // Convenience helper for the old call-site style
+// This allows call sites to just provide a renderer function without having to construct the bodyInput object themselves.
 export const confirmationModalThunkWithBodyRenderer = <T>(
   confirmationObject: IConfirmationModalInfo,
   bodyElementCallback: (bodyData: T) => JSX.Element,

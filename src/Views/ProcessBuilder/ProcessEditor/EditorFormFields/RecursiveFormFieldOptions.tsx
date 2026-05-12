@@ -1,8 +1,8 @@
 import { AccountTree } from "@mui/icons-material";
-import { Button, IconButton, Stack, Typography } from "@mui/material";
+import { Button, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
+import { NamedOutlet, useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { findFormById } from "../../ProcessBuilderUtils";
 import { SingleFormEditor } from "../SingleFormEditor";
@@ -36,6 +36,15 @@ export function FormRecursionEdit(props: FormRecursionEditProps) {
 	);
 }
 
+
+/**
+ * This component is responsible for rendering the options for a recursive form field, which includes rendering the child form editor and providing a button to close the child form and return to the parent form. It also manages the displayed name for the recursive field form based on the current navigation location in the process builder.
+ * 
+ * @param props - The properties for the RecursiveFormFieldOptions component.
+ * @param props.curField - The current form field that is being edited, which is a recursive field containing a child form.
+ * @param param0 
+ * @returns 
+ */
 function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	const { setBaseContent } = useBaseOutlet();
 	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, currentFormLocation } =
@@ -79,7 +88,15 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 				{t('builder.general.formFieldName') + ": " + displayedField.field_label}
 			</Typography>
 
-			<SingleFormEditor key={curFormTemplate?.form_id} />
+			<Grid container>
+				<Grid size={6}>
+					<SingleFormEditor key={curFormTemplate?.form_id} />
+				</Grid>
+
+				<Grid size={6}>
+					<NamedOutlet name="sideView" fallback={null} />
+				</Grid>
+			</Grid>
 
 			<Stack
 				direction="row"

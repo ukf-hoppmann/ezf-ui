@@ -21,10 +21,11 @@
  */
 
 
-import { RemoveCircle } from "@mui/icons-material";
-import { Chip, Grid, IconButton, TextField, Tooltip } from "@mui/material";
+import { Emergency, EmergencyOutlined, FontDownload, FontDownloadOff, MoreVertOutlined, RemoveCircle, Subtitles } from "@mui/icons-material";
+import { Button, Chip, Grid, IconButton, Stack, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { useNamedOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { MoveToFormButton } from "./EditorMoveToFormButton";
@@ -48,35 +49,112 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
             <RemoveField curField={curField} />
             
             <EditFieldName curField={curField} />
+            
+            <AdditionalOptions curField={curField} />
 
             <MandatoryToggle curField={curField} />
 
-            <ChildFormValueLableField curField={curField} />
+            <ChildFormValueLabelField curField={curField} />
+
+            
             
         </>
     )
 }
 
 
+// a view containing additional options to not overwhlem the editor
+
+function AdditionalOptions({curField}: {curField: IFormField}) {
+
+    const {t} = useTranslation()
+    const {setContent} = useNamedOutlet('sideView')
+    // const dispatch = useAppDispatch()
+
+    const optionCollection = () => {
+        return (
+            <>
+                <Stack sx={{margin: '1px'}}>
+                    <MandatoryToggle curField={curField} />
+
+                    <ChildFormValueLabelField curField={curField} />
+
+
+
+                    <Button 
+                        children="LEt Musik play"
+                        variant="outlined"
+                    />
+
+                    {/* <AdditionalOptions curField={curField} /> */}
+                    
+                </Stack>
+            
+            </>
+        )
+    }
+
+    const showOptions = async () => {
+        setContent(optionCollection())
+    }
+
+
+
+    return (
+        <Grid>
+            <Tooltip 
+                title={t("builder.editorButtons.childFormLabelField.tooltip")} 
+                arrow
+                enterDelay={1000}
+                enterNextDelay={1000}
+            >
+                <IconButton 
+                    children={
+                        <MoreVertOutlined />
+                    }
+                    onClick={showOptions}
+                />
+                {/* <Chip
+                    color='primary'
+                    onClick={() => console.log("HI")}
+                    variant={'outlined'}
+                    label={'other options'}
+                >
+                </Chip> */}
+            </Tooltip>
+        </Grid>
+    )
+
+
+}
+
+
+
 // a selection for optionally set a user chosen field to be shown for recursive form field field value naming
-function ChildFormValueLableField({curField}: {curField: IFormField}) {
+function ChildFormValueLabelField({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {findParentToField, setFieldOption} = useProcessBuilderContext()
 
 
     const parentFormField = findParentToField(curField.field_id)
 
-    const isSelected = () => {
-        return parentFormField?.field_options?.some(
+    // const isSelected = () => {
+    //     return parentFormField?.field_options?.some(
+    //         (curFieldOption: IFieldOption) =>
+    //             curFieldOption.option === 'childFormValueLable' &&
+    //             curFieldOption.value === curField.field_id
+    //     ) ?? false;
+    // }
+
+    const isSelected = parentFormField?.field_options?.some(
             (curFieldOption: IFieldOption) =>
                 curFieldOption.option === 'childFormValueLable' &&
                 curFieldOption.value === curField.field_id
         ) ?? false;
-    }
 
 
 
-    const ValueLableField = () => {
+    const ValueLabelField = () => {
         if (!parentFormField) return
         return (
             <Grid>
@@ -86,7 +164,18 @@ function ChildFormValueLableField({curField}: {curField: IFormField}) {
                     enterDelay={1000}
                     enterNextDelay={1000}
                 >
-                    <Chip
+                    <IconButton
+                        onClick={() => 
+                            isSelected 
+                                ? setFieldOption(parentFormField.field_id, 'childFormValueLable', null)
+                                : setFieldOption(parentFormField.field_id, 'childFormValueLable', curField.field_id)}
+                    > 
+                        {isSelected 
+                            ? <FontDownload color="primary" />
+                            : <FontDownloadOff color="disabled" />
+                        }
+                    </IconButton>
+                    {/* <Chip
                         color='primary'
                         onClick={() => 
                             isSelected() 
@@ -94,8 +183,8 @@ function ChildFormValueLableField({curField}: {curField: IFormField}) {
                                 : setFieldOption(parentFormField.field_id, 'childFormValueLable', curField.field_id)}
                         variant={isSelected() ? 'filled' : 'outlined'}
                         label={t("builder.editorButtons.childFormLabelField.label")}
-                    >
-                    </Chip>
+                    > */}
+                    {/* </Chip> */}
                 </Tooltip>
             </Grid>
         )
@@ -105,7 +194,7 @@ function ChildFormValueLableField({curField}: {curField: IFormField}) {
 
     return(
         <>
-            {parentFormField ? <ValueLableField /> : null}
+            {parentFormField ? <ValueLabelField /> : null}
         </>
     )
 
@@ -124,20 +213,22 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
     return(
         <Grid >
             <Tooltip 
-                title={t("builder.editorButtons.mandatoryButton.tooltip")} 
+                title={<><h3>{t('builder.editorButtons.mandatoryButton.label')}</h3><p>{t("builder.editorButtons.mandatoryButton.tooltip")}</p></>} 
                 arrow
                 enterDelay={1000}
                 enterNextDelay={1000}
             >
-                <Chip
-                    color="primary"
-                    variant={curField.field_mandatory ? "filled" : "outlined"}
-                    label={t("builder.editorButtons.mandatoryButton.label")}
-                    onClick={() => {
+                <IconButton
+                    onClick = {() => {
                         const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
                         persistField(updatedField)
                     }}
-                />
+                >
+                    {curField.field_mandatory 
+                        ? <Emergency color="primary" />
+                        : <EmergencyOutlined color="disabled" />
+                    }
+                </IconButton>
             </Tooltip>
         </Grid>
     )
