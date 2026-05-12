@@ -435,17 +435,23 @@ export function ProcessBuilderProvider({
 
 	// function for persisting a field in the current form
 	const persistField = (newField: IFormField) => {
-		let curForm = findFormToField(newField.field_id)
-			if (!curForm) return;
-			
-			const curFormCopy = structuredClone(curForm);
-			curFormCopy.form_fields = curFormCopy.form_fields?.map((field) =>
-				field.field_id === newField.field_id ? newField : field,
-			);
-
-		console.log("Setting Form template", curFormCopy);
+		// persist field in form 
+		let curFormCopy = structuredClone(findFormToField(newField.field_id))
+		if (!curFormCopy) return;
 		
-		setCurFormTemplate(curFormCopy);
+		// const curFormCopy = structuredClone(updatedForm);
+		curFormCopy.form_fields = curFormCopy.form_fields?.map((field) =>
+			field.field_id === newField.field_id ? newField : field,
+		);
+
+		// persist form in process
+		_setProcessTemplate((prev) =>
+			replaceFormById({
+				process: prev,
+				formToReplace: curFormCopy,
+			})
+		);
+
 	};
 
 
