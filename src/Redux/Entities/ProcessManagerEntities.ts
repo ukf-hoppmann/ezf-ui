@@ -131,7 +131,7 @@ export function createNewEnumOption(): IEnumOption {
 
 
 
-export type FieldOptionTypes = 'childFormValueLable' | 'singleChildFormValue' | 'uniqueFieldValue' | 'requiredField'
+export type FieldOptionTypes = 'childFormValueLabel' | 'singleChildFormValue' | 'uniqueFieldValue' | 'requiredField'
 
 export interface IFieldOption{
     id: string

@@ -134,7 +134,7 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 
     const isSelected = parentFormField?.field_options?.some(
             (curFieldOption: IFieldOption) =>
-                curFieldOption.option === 'childFormValueLable' &&
+                curFieldOption.option === 'childFormValueLabel' &&
                 curFieldOption.value === curField.field_id
         ) ?? false;
 
@@ -155,8 +155,8 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
                     <IconButton
                         onClick={() => 
                             isSelected 
-                                ? setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLable', value: null})
-                                : setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLable', value: curField.field_id})}
+                                ? setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLabel', value: null})
+                                : setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLabel', value: curField.field_id})}
                     > 
                         {isSelected 
                             ? <FontDownload color="primary" />
