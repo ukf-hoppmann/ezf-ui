@@ -58,7 +58,7 @@ type ProcessBuilderContextValue = {
 
 	// field level functions
 	findParentToField: (fieldId: string) => IFormField | null;
-	setFieldOption: (fieldId: string, optionId: FieldOptionTypes, optionValue: string | null) => void;
+	setFieldOption: ({fieldId, option, value}: {fieldId: string, option: FieldOptionTypes, value: string | null}) => void;
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
 	removeField: (fieldToRemove: IFormField) => void;
@@ -336,7 +336,7 @@ export function ProcessBuilderProvider({
 
 
 
-	const setFieldOption = (fieldId: string, option: FieldOptionTypes, value: string | null) =>  {
+	const setFieldOption = ({fieldId, option, value}: {fieldId: string, option: FieldOptionTypes, value: string | null}) =>  {
 
 		const curField = structuredClone(getFieldById(fieldId))
 		const existingOptions = curField.field_options ?? []

@@ -88,6 +88,11 @@
 				"label": "Weitere Optionen",
 				"tooltip": "Klicken Sie, um weitere Optionen für dieses Element zu öffnen"
 			},
+
+			"uniqueValueField": {
+				"label": "Als eindeutigen Wert wählen",
+				"tooltip": "Wenn ausgewählt, müssen die Werte dieses Feldes in allen Prozessen eindeutig sein. Dies kann nützlich sein, wenn Sie den Wert dieses Feldes als Identifikator verwenden möchten."
+			},
 			
 			"childFormLabelField": {
 				"label": "Als Label wählen",

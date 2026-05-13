@@ -85,6 +85,11 @@
 				"tooltip": "Cliquez pour ouvrir plus d'options pour cet élément"
 			},
 
+			"uniqueValueField": {
+				"label": "Choisir comme valeur unique",
+				"tooltip": "Si sélectionné, les valeurs de ce champ doivent être uniques dans tous les processus. Par exemple, cela peut être utile si vous souhaitez utiliser la valeur de ce champ comme identifiant."
+			},
+
 			"childFormLabelField": {
 				"label": "Choisir comme étiquette",
 				"tooltip": "Si sélectionné, utilise la valeur de ce champ comme étiquette pour le formulaire enfant. Sinon, le nom et la date du formulaire sont utilisés comme étiquette."

@@ -21,11 +21,10 @@
  */
 
 
-import { Emergency, EmergencyOutlined, FontDownload, FontDownloadOff, MoreVertOutlined, RemoveCircle, Subtitles } from "@mui/icons-material";
-import { Button, Chip, Grid, IconButton, Stack, TextField, Tooltip } from "@mui/material";
+import { Emergency, EmergencyOutlined, FontDownload, FontDownloadOff, Key, KeyOffOutlined, RemoveCircle } from "@mui/icons-material";
+import { Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { useNamedOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext";
 import { MoveToFormButton } from "./EditorMoveToFormButton";
@@ -52,23 +51,86 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
 
             <MandatoryToggle curField={curField} />
 
+            <UniqueFieldToggle curField={curField} />
+
             <ChildFormValueLabelField curField={curField} />
 
-            
-            
         </>
     )
 }
 
 
+/**
+ * UniqueFieldToggle
+ * 
+ * This sub-component renders a toggle button to mark a form field as unique, which indicates that the value of this field should be unique across all form entries. It uses a key icon to represent the unique status and provides a tooltip for additional information.
+ * 
+ * @param props - The properties for the UniqueFieldToggle component.
+ * @param props.curField - The current form field being edited, which contains the unique status in its options.
+ * 
+ * @returns A React component that renders a toggle button for marking a field as unique.
+ */
 
-// a selection for optionally set a user chosen field to be shown for recursive form field field value naming
+function UniqueFieldToggle({curField}: {curField: IFormField}) {
+
+    
+    const {t} = useTranslation()
+    const {setFieldOption} = useProcessBuilderContext()
+
+    const tooltipText = prepareTooltipText(
+        t("builder.editorButtons.uniqueValueField.label"), 
+        t("builder.editorButtons.uniqueValueField.tooltip")
+    )
+
+    const isUnique: boolean = curField.field_options?.some(
+        (option: IFieldOption) => option.option === 'uniqueFieldValue' && option.value === "true"
+    ) ?? false;
+
+    return(
+        <Grid>
+            <Tooltip
+                title={tooltipText}
+                arrow
+                enterDelay={1000}
+                enterNextDelay={1000}
+            >
+                <IconButton
+                    onClick={() => {
+                        isUnique
+                            ? setFieldOption({fieldId: curField.field_id, option: 'uniqueFieldValue', value: false.toString()})
+                            : setFieldOption({fieldId: curField.field_id, option: 'uniqueFieldValue', value: "true"})
+                    }}
+                >
+                    {isUnique
+                        ? <Key color="primary" />
+                        : <KeyOffOutlined color="disabled" />
+                    }
+                </IconButton>
+
+            </Tooltip>
+        </Grid>
+    )
+}
+
+
+
+/**
+ * ChildFormValueLabelField
+ * 
+ * This sub-component renders a button to select a form field as the label for the values of a recursive child form. When selected, the value of this field will be used as the label for entries in the child form instead of the default label (which is usually the form name and date). It provides visual feedback on whether the field is currently selected as the label and includes a tooltip for additional information.
+ * 
+ * @param props - The properties for the ChildFormValueLabelField component.
+ * @param props.curField - The current form field being edited, which can be selected as the label for a recursive child form.
+ * 
+ * @returns A React component that renders a button for selecting a field as the label for recursive child form values.
+ */
 function ChildFormValueLabelField({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {findParentToField, setFieldOption} = useProcessBuilderContext()
 
 
     const parentFormField = findParentToField(curField.field_id)
+    if (!parentFormField) return
 
     const isSelected = parentFormField?.field_options?.some(
             (curFieldOption: IFieldOption) =>
@@ -82,12 +144,8 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
         t("builder.editorButtons.childFormLabelField.tooltip")
     )
 
-    // function to handle the selection of the field as label for the recursive form field values. If selected, the field option 'childFormValueLable' is set with the value of the current field id, if deselected, the field option is set to null. This way we can easily identify in the recursive form field rendering if a specific field is selected as label or if we should use the default naming (form name + date)
-
-    const ValueLabelField = () => {
-        if (!parentFormField) return
-        return (
-            <Grid>
+    return(
+        <Grid>
                 <Tooltip 
                     title={toolTipText} 
                     arrow
@@ -97,8 +155,8 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
                     <IconButton
                         onClick={() => 
                             isSelected 
-                                ? setFieldOption(parentFormField.field_id, 'childFormValueLable', null)
-                                : setFieldOption(parentFormField.field_id, 'childFormValueLable', curField.field_id)}
+                                ? setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLable', value: null})
+                                : setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLable', value: curField.field_id})}
                     > 
                         {isSelected 
                             ? <FontDownload color="primary" />
@@ -107,15 +165,6 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
                     </IconButton>
                 </Tooltip>
             </Grid>
-        )
-    }
-
-
-
-    return(
-        <>
-            {parentFormField ? <ValueLabelField /> : null}
-        </>
     )
 
 
@@ -126,11 +175,24 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 
 
 
-// Mandatory toggle button
+
+
+/**
+ * MandatoryToggle
+ * 
+ * This sub-component renders a toggle button for marking a field as mandatory. It provides visual feedback on whether the field is currently mandatory and includes a tooltip for additional information.
+ * 
+ * @param props - The properties for the MandatoryToggle component.
+ * @param props.curField - The current form field being edited, which can be marked as mandatory.
+ * 
+ * @returns A React component that renders a toggle button for marking a field as mandatory.
+ */
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {persistField} = useProcessBuilderContext()
     const tooltipText = prepareTooltipText(t('builder.editorButtons.mandatoryButton.label'), t("builder.editorButtons.mandatoryButton.tooltip"))
+    const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === 'mandatoryField' && option.value === "true") ?? false
+
     return(
         <Grid >
             <Tooltip 
@@ -141,10 +203,16 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
             >
                 <IconButton
                     onClick = {() => {
+
+
                         const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
                         persistField(updatedField)
                     }}
                 >
+                    {/* {isMandatory 
+                        ? <Emergency color="primary" />
+                        : <EmergencyOutlined color="disabled" />
+                    } */}
                     {curField.field_mandatory 
                         ? <Emergency color="primary" />
                         : <EmergencyOutlined color="disabled" />
@@ -158,8 +226,14 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
 
 
 
-
-// Edit field name text field
+/**
+ * EditFieldName
+ * 
+ * This sub-component renders a text field for editing the name of a form field. It integrates with the process builder context to persist changes to the field name. A tooltip provides additional information about the purpose of this control.
+ * @param props - The properties for the EditFieldName component.
+ * @param props.curField - The current form field being edited, which can have its name changed.
+ * @returns A React component that renders a text field for editing the name of a form field.
+ */
 function EditFieldName(props: {curField: IFormField, }) {
     const {curField} = props
     const {t} = useTranslation()
@@ -190,7 +264,14 @@ function EditFieldName(props: {curField: IFormField, }) {
 
 
 
-// Remove fileld from form button
+/**
+ * RemoveField
+ * 
+ * This sub-component renders a button for removing a form field. It integrates with the process builder context to persist the removal of the field. A tooltip provides additional information about the purpose of this control.
+ * @param props - The properties for the RemoveField component.
+ * @param props.curField - The current form field being edited, which can be removed.
+ * @returns A React component that renders a button for removing a form field.
+ */
 function RemoveField({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {removeField} = useProcessBuilderContext()
