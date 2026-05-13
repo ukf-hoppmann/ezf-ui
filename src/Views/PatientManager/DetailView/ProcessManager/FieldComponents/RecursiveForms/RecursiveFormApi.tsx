@@ -1,6 +1,6 @@
 import logger from "../../../../../../General/Logging/logger"
 import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, setChildFormPersisted, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
-import { IForm } from "../../../../../../Redux/Entities/ProcessManagerEntities"
+import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
 import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader"
 import { UpdateFieldValueProps } from "../FlexibleTypeFields"
@@ -9,6 +9,7 @@ export type RecursiveFormApi = {
     refetchChildForm: (formId: string | null) => void
     addForm: (form: IForm, isPersisted?: boolean) => void
     removeFormById: (formId: string) => void
+    getParentFieldByFormValueId: (formValueId: string) => IFormField | null
     getCurrentForm: () => IForm | null
     getCurrentFormValueId: () => string | null
     getFormById: (childFormValueId: string) => IForm | null
@@ -24,7 +25,7 @@ export type RecursiveFormApi = {
 export type UseRecursiveFormApiReturnType = {
     recursiveFormSet: Record<string, IForm>,
     recursiveFormIdList: string[],
-    recursiveFormApi: RecursiveFormApi
+    recursiveFormApi: RecursiveFormApi,
 }
 
 
@@ -40,9 +41,99 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     const recursiveFormIdList = useAppSelector(childFormsSelectors.selectIds)
     const recursiveFormSet: Record<string, IForm>   = useAppSelector(childFormsSelectors.selectEntities)
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
+    const curForm = useAppSelector(state => state.patientManager.curForm)
     const dispatch = useAppDispatch()
     const childForms = useAppSelector(childFormsSelectors.selectEntities)
-    // const shouldRefetchCurChild = useRef(false)
+
+
+
+    /**
+     * Retruns the parent field based on the childs form value
+     * @param formValueId the form value id of the child form, which is used to find the parent form and field
+     * @returns the parent form field of the child form, or null if not found
+     * 
+     */
+
+    const getParentFieldByFormValueId = (formValueId: string): IFormField | null => {
+        const childForm = recursiveFormSet[formValueId]
+        if (!childForm?.form_id) return null
+
+        const parentFormValueId = childForm.parent_form_value_id
+        let parentForm: IForm | null = null
+
+        // 1) Parent aus childForms (tiefer als 1. Ebene)
+        if (parentFormValueId) {
+            parentForm = recursiveFormSet[parentFormValueId] ?? null
+        }
+
+        // 2) Fallback: aktuelle Root-Form
+        if (!parentForm && parentFormValueId && curForm?.form_value_id === parentFormValueId) {
+            parentForm = curForm
+        }
+
+        // // 3) Fallback: Root-Forms in curProcess
+        // if (!parentForm && parentFormValueId && curProcess?.forms?.length) {
+        //     parentForm =
+        //         curProcess.forms.find(f => f.form_value_id === parentFormValueId) ??
+        //         null
+        // }
+
+        // Optionaler Spezialfall:
+        // Falls parent_form_value_id fehlt, versuche direkte Suche in Root-Forms
+        if (!parentForm && curProcess?.forms?.length) {
+            parentForm =
+                curProcess.forms.find(f =>
+                    f.form_fields?.some(field => field.child_form_id === childForm.form_id)
+                ) ?? null
+        }
+
+        if (!parentForm) return null
+
+        return parentForm.form_fields?.find(field => field.child_form_id === childForm.form_id) ?? null
+    }
+
+
+    // fetches the parent form field by the corresponding child field
+    // const getParentFormFieldByChildFieldId = (childFormValueId: string): IFormField | null => {
+    //     console.log("ChildFiledId: ", childFormValueId);
+    //     console.log("List: ", recursiveFormIdList);
+    //     console.log("SET: ", recursiveFormSet);
+
+    //     const parentForm = recursiveFormSet[childFormValueId]
+    //     console.log("parentForm ", parentForm);
+        
+
+    //     const parentFormField = getParentFieldByFormValueId(childFormValueId)
+    //     console.log("parentFormField", parentFormField);
+        
+        
+    //     return parentFormField
+    // }
+
+
+    // // fetches the parent form field by the corresponding child field
+    // const getParentFormFieldByChildFieldId = (childFieldId: string) => {
+
+    //     const parentForm = getParentValueId(childFieldId)
+    //     if (!parentForm) return null
+
+    //     console.log("PARFOR", getFormById(parentForm));
+        
+    //     // const paretnFormField = 
+
+    //     // const parentForm = Object.values(recursiveFormSet).find(form => form.form_fields?.some(field => field.field_id === childFieldId))
+    //     // if (!parentForm) {
+    //     //     logger({
+    //     //         logLevel: "error",
+    //     //         message: `Parent form not found for child field ID: ${childFieldId}`,
+    //     //         element: "RecursiveFormApi - getParentFormFieldByChildFieldId",
+    //     //         action: "getParentFormFieldByChildFieldId",
+    //     //     })
+    //     //     return null
+    //     // }
+    //     // const parentField = parentForm.form_fields?.find(field => field.field_id === childFieldId) ?? null
+    //     return null
+    // }
 
 
 
@@ -221,6 +312,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         getFormById,
         getCurrentForm,
         getCurrentFormValueId,
+        getParentFieldByFormValueId,
         clearAllForms,
         updateFieldValue,
         setChildFormPersistedById,

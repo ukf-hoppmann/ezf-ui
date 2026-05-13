@@ -11,14 +11,14 @@
 
 import { CheckCircle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, Breadcrumbs, Button, Grid, Stack, Typography } from "@mui/material"
+import { useTranslation } from "react-i18next"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
+import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
+import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
 import FormComponent from "../../FormComponents/FormComponent"
 import useRecursiveFormApi from "./RecursiveFormApi"
-import { useTranslation } from "react-i18next"
-import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
-import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 
 interface IRecursionFieldViewProps {
     childFormValueId: string
@@ -110,14 +110,10 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     const { t } = useTranslation()
 
-
     const handleSave = async () => {
         const currentForm = recursiveFormApi.getFormById(childFormValueId);
 
         if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) return
-
-        console.log(currentForm);
-        
 
         const postArgs: Parameters<typeof postChildFormValues>[0] = {
             isNew: false,
@@ -157,7 +153,7 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
                             <RecursiveFormBreadcrumbItem formValueId={formValueId} />
                             <Typography 
                                 variant="caption"
-                                children={recursiveFormApi.getFormById(formValueId)?.form_label}
+                                children={recursiveFormApi.getParentFieldByFormValueId(formValueId)?.field_label ?? recursiveFormApi.getFormById(formValueId)?.form_label}
                             />
                         </Stack>
                     </Box>
