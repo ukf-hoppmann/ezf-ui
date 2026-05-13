@@ -16,6 +16,7 @@ export default function FloatField(props: IFieldProps) {
     const {field, updateFieldValue, persistField} = props
 
     const [validField, setValidField] = useState(true)
+    const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
     useEffect(() => {
         setValidField(!Boolean(validateField(field)))
     }, [field.field_value])
@@ -30,7 +31,7 @@ export default function FloatField(props: IFieldProps) {
                 slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable(), slotPropsChoices.addSeleniumId(seleniumId)])}
                 value={field.field_value ?? ""}
                 fullWidth
-                required={field.field_mandatory}
+                required={isMandatory}
                 error={!validField}
                 onChange={(e) => {
                     let parsVal = parseFloat(e.target.value)

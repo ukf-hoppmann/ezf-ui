@@ -16,6 +16,7 @@ export default function IntegerField(props: IFieldProps) {
   const { field, updateFieldValue, persistField } = props;
 
   const [validField, setValidField] = useState(true);
+  const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
   useEffect(() => {
     setValidField(!Boolean(validateField(field)));
   }, [field.field_value]);
@@ -27,7 +28,7 @@ export default function IntegerField(props: IFieldProps) {
       value={field.field_value ?? ''}
       fullWidth
       error={!validField}
-      required={field.field_mandatory}
+      required={isMandatory}
       slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
       onChange={(e) => {
         let parsVal = parseInt(e.target.value);

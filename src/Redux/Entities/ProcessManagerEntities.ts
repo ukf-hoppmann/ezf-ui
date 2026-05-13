@@ -81,7 +81,7 @@ export interface IFormField {
     
     /////////////////////////////
     // additional optional values
-    field_mandatory?: boolean;
+    // field_mandatory?: boolean;
     field_options?: IFieldOption[] | null
     enum_options?: IEnumOption[];
     child_forms?: IForm[] | null;
@@ -106,7 +106,7 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_type: type,
         field_value: null,
         field_order: -1,
-        field_mandatory: false,
+        // field_mandatory: false,
         active: null
     } as IFormField;
 }
@@ -131,7 +131,7 @@ export function createNewEnumOption(): IEnumOption {
 
 
 
-export type FieldOptionTypes = 'childFormValueLable' | 'singleChildFormValue' | 'uniqueFieldValue' | 'mandatoryField'
+export type FieldOptionTypes = 'childFormValueLable' | 'singleChildFormValue' | 'uniqueFieldValue' | 'requiredField'
 
 export interface IFieldOption{
     id: string

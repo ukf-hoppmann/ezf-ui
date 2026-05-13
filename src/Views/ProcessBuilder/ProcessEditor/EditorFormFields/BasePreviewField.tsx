@@ -189,9 +189,9 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
  */
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
-    const {persistField} = useProcessBuilderContext()
+    const {setFieldOption} = useProcessBuilderContext()
     const tooltipText = prepareTooltipText(t('builder.editorButtons.mandatoryButton.label'), t("builder.editorButtons.mandatoryButton.tooltip"))
-    const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === 'mandatoryField' && option.value === "true") ?? false
+    const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === 'requiredField' && option.value === "true") ?? false
 
     return(
         <Grid >
@@ -204,19 +204,21 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
                 <IconButton
                     onClick = {() => {
 
+                        setFieldOption({fieldId: curField.field_id, option: 'requiredField', value: (!isMandatory).toString()})
 
-                        const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
-                        persistField(updatedField)
+                        // const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
+
+                        // persistField(updatedField)
                     }}
                 >
-                    {/* {isMandatory 
-                        ? <Emergency color="primary" />
-                        : <EmergencyOutlined color="disabled" />
-                    } */}
-                    {curField.field_mandatory 
+                    {isMandatory 
                         ? <Emergency color="primary" />
                         : <EmergencyOutlined color="disabled" />
                     }
+                    {/* {curField.field_mandatory 
+                        ? <Emergency color="primary" />
+                        : <EmergencyOutlined color="disabled" />
+                    } */}
                 </IconButton>
             </Tooltip>
         </Grid>
