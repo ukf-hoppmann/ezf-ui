@@ -34,6 +34,7 @@ let fieldOptions: IFieldOption[] = [
 ]
 
 
+
 let initialFieldList: IFormField[] = [
     {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$') , field_label: fieldNames.firstName, active: true, field_order: 0, field_options: fieldOptions},
     {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$'), field_label: fieldNames.lastName, active: true, field_order: 1, field_options: fieldOptions},
