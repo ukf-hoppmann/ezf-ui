@@ -136,9 +136,6 @@ export interface saveFormProps {
 
 export function saveForm (props: saveFormProps) {
 
-    console.log("COOL STUFF HERE");
-    
-        
     const { curForm, curProcess, curPatient, dispatch, postFormValues } = props
         // handle not initialized boolean values
         // Set all boolean fields with null field_value to false

@@ -1,15 +1,15 @@
+import { v4 as uuidv4 } from 'uuid'
 import logger from "../../../../../../General/Logging/logger"
-import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, setChildFormPersisted, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
+import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, setChildFormPersisted, setCurForm, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
-import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader"
+import { fetchChildFormBuilder, fetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader"
 import { UpdateFieldValueProps } from "../FlexibleTypeFields"
-import { v4 as uuidv4 } from 'uuid'
 
 export type RecursiveFormApi = {
     refetchChildForm: (formId: string | null) => void
     addForm: (form: IForm, isPersisted?: boolean) => void
-    removeFormById: (formId: string) => void
+    removeFormById: ({formValueId, refetch}: {formValueId: string, refetch?: boolean}) => void
     getParentFieldByFormValueId: (formValueId: string) => IFormField | null
     getCurrentForm: () => IForm | null
     getCurrentFormValueId: () => string | null
@@ -39,12 +39,10 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
     //////// Recursive form field logic ////////
     ////////////////////////////////////////////
 
-    // const recursiveFormList = useAppSelector((state: RootState) => state.patientManager.childFormList)
-    // const recursiveFormSet = useAppSelector((state: RootState) => state.patientManager.childFormMap)
     const recursiveFormIdList = useAppSelector(childFormsSelectors.selectIds)
     const recursiveFormSet: Record<string, IForm>   = useAppSelector(childFormsSelectors.selectEntities)
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
-    const curForm = useAppSelector(state => state.patientManager.curForm)
+    const curRootForm = useAppSelector(state => state.patientManager.curForm)
     const dispatch = useAppDispatch()
     const childForms = useAppSelector(childFormsSelectors.selectEntities)
 
@@ -70,8 +68,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         }
 
         // 2) Fallback: aktuelle Root-Form
-        if (!parentForm && parentFormValueId && curForm?.form_value_id === parentFormValueId) {
-            parentForm = curForm
+        if (!parentForm && parentFormValueId && curRootForm?.form_value_id === parentFormValueId) {
+            parentForm = curRootForm
         }
 
         // // 3) Fallback: Root-Forms in curProcess
@@ -94,50 +92,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
         return parentForm.form_fields?.find(field => field.child_form_id === childForm.form_id) ?? null
     }
-
-
-    // fetches the parent form field by the corresponding child field
-    // const getParentFormFieldByChildFieldId = (childFormValueId: string): IFormField | null => {
-    //     console.log("ChildFiledId: ", childFormValueId);
-    //     console.log("List: ", recursiveFormIdList);
-    //     console.log("SET: ", recursiveFormSet);
-
-    //     const parentForm = recursiveFormSet[childFormValueId]
-    //     console.log("parentForm ", parentForm);
-        
-
-    //     const parentFormField = getParentFieldByFormValueId(childFormValueId)
-    //     console.log("parentFormField", parentFormField);
-        
-        
-    //     return parentFormField
-    // }
-
-
-    // // fetches the parent form field by the corresponding child field
-    // const getParentFormFieldByChildFieldId = (childFieldId: string) => {
-
-    //     const parentForm = getParentValueId(childFieldId)
-    //     if (!parentForm) return null
-
-    //     console.log("PARFOR", getFormById(parentForm));
-        
-    //     // const paretnFormField = 
-
-    //     // const parentForm = Object.values(recursiveFormSet).find(form => form.form_fields?.some(field => field.field_id === childFieldId))
-    //     // if (!parentForm) {
-    //     //     logger({
-    //     //         logLevel: "error",
-    //     //         message: `Parent form not found for child field ID: ${childFieldId}`,
-    //     //         element: "RecursiveFormApi - getParentFormFieldByChildFieldId",
-    //     //         action: "getParentFormFieldByChildFieldId",
-    //     //     })
-    //     //     return null
-    //     // }
-    //     // const parentField = parentForm.form_fields?.find(field => field.field_id === childFieldId) ?? null
-    //     return null
-    // }
-
 
 
     // helper to get the parent ID
@@ -186,6 +140,22 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         })
     }
 
+    const refetchRootForm = () => {
+        if (!curRootForm?.form_id || !curProcess?.process_value_id) return
+
+        fetchFormBuilder({
+            pid: curProcess.process_value_id,
+            fid: curRootForm.form_id,
+            template: false,
+            includeInactives: false
+        }, dispatch)
+        .then((result: IForm | undefined) => {
+            if (result) {
+                dispatch(setCurForm({ form: result, newForm: true }))
+            }
+        })
+    }
+
 
 
     const addForm = (form: IForm, isPersisted: boolean = true) => {
@@ -198,28 +168,39 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
     const removeFormsFromIndex = (index: number) => {
         const formIdsToRemove = recursiveFormIdList.slice(index)
+        const firstFormIdToRemove = formIdsToRemove[0]
+        if (!firstFormIdToRemove) return
         
-        // get parent to refetch parent
-        const parentFormValueId = getParentValueId(formIdsToRemove[0])
-        if (parentFormValueId) refetchChildForm(parentFormValueId)
-
-        // todo if parent is root form, refetch root form from curProcess
-        
+        // remove all forms from the index onwards
         formIdsToRemove.forEach((formId) => {
-            removeFormById(formId, false)
+            removeFormById({formValueId: formId, refetch: false})
         })
+        
+        // get parent to refetch parent of the first removed form, which is the form before the index, to update the child forms of the parent form after the removal
+        const parentFormValueId = getParentValueId(firstFormIdToRemove)
+        if (parentFormValueId) refetchChildForm(parentFormValueId)
+        else refetchRootForm()
+
     }
 
     const removeLastForm = () => {
         const lastFormId = recursiveFormIdList[recursiveFormIdList.length - 1]
-        removeFormById(lastFormId)
+        removeFormById({formValueId: lastFormId, refetch: true})
     }
 
-    const removeFormById = (formValueId: string, refetch: boolean = true) => {
+    const removeFormById = ({formValueId, refetch = true}: {formValueId: string, refetch?: boolean}) => {
         // refetch the last form 
         if (refetch) {
+            
             const parentValueId = getParentValueId(formValueId)
-            if (parentValueId) refetchChildForm(parentValueId)
+            console.log("REFETCH", parentValueId);
+            if (parentValueId) {
+                console.log("Child form exists, refetching child form");
+                refetchChildForm(parentValueId)
+            } else {
+                console.log("No child form, refetching root form");
+                refetchRootForm()
+            }
         }
 
         dispatch(removeRecursiveForm(formValueId))
@@ -264,7 +245,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
         // check that form has value id
         if (!replacementForm.form_value_id || !replacementForm.parent_form_value_id) return null
-        removeFormById(currentId, false)
+        removeFormById({formValueId: currentId, refetch: false})
 
         // Kopie als "nicht persistiert" einfügen
         addForm(replacementForm, false)
@@ -371,5 +352,4 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         recursiveFormApi
     }
 }
-
 
