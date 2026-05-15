@@ -72,13 +72,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
             parentForm = curRootForm
         }
 
-        // // 3) Fallback: Root-Forms in curProcess
-        // if (!parentForm && parentFormValueId && curProcess?.forms?.length) {
-        //     parentForm =
-        //         curProcess.forms.find(f => f.form_value_id === parentFormValueId) ??
-        //         null
-        // }
-
         // Optionaler Spezialfall:
         // Falls parent_form_value_id fehlt, versuche direkte Suche in Root-Forms
         if (!parentForm && curProcess?.forms?.length) {
@@ -192,13 +185,12 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         // refetch the last form 
         if (refetch) {
             
+            // get parent value id. If there is one update corresponding child form value
+            // if ther is none update root form
             const parentValueId = getParentValueId(formValueId)
-            console.log("REFETCH", parentValueId);
             if (parentValueId) {
-                console.log("Child form exists, refetching child form");
                 refetchChildForm(parentValueId)
             } else {
-                console.log("No child form, refetching root form");
                 refetchRootForm()
             }
         }
