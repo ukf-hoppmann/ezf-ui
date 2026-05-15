@@ -37,8 +37,6 @@ export default function StringField(props: IFieldProps) {
       error={!validField}
       multiline
       onChange={(e) => {
-          // console.log(field, e.target.value);
-          
         if (e.target.value === '') {
           updateFieldValue({ field, newValue: null, persistField });
         } else {
@@ -48,3 +46,11 @@ export default function StringField(props: IFieldProps) {
     />
   );
 }
+
+
+
+// function checkForNull(fieldValue: string) {
+
+//   if ()
+
+// }

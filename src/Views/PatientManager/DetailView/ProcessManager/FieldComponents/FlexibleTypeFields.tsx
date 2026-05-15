@@ -137,8 +137,7 @@ export function validateField(field: IFormField): string {
     const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
 
     // check for mandatory fields
-    if (isMandatory && field.field_value === '') {
-        
+    if (isMandatory && (field.field_value === '' || field.field_value === null)) {
         errors.add(field.field_label)
     }
     

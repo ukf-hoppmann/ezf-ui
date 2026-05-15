@@ -206,19 +206,12 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
 
                         setFieldOption({fieldId: curField.field_id, option: 'requiredField', value: (!isMandatory).toString()})
 
-                        // const updatedField = { ...curField, field_mandatory: !curField.field_mandatory }
-
-                        // persistField(updatedField)
                     }}
                 >
                     {isMandatory 
                         ? <Emergency color="primary" />
                         : <EmergencyOutlined color="disabled" />
                     }
-                    {/* {curField.field_mandatory 
-                        ? <Emergency color="primary" />
-                        : <EmergencyOutlined color="disabled" />
-                    } */}
                 </IconButton>
             </Tooltip>
         </Grid>
