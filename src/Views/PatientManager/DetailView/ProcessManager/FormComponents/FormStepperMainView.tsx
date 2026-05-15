@@ -75,8 +75,8 @@ import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponent';
 import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
-import { RecursiveFormViewOutletVersion } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 import { useTranslation } from 'react-i18next';
+import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 
 
 
@@ -100,7 +100,7 @@ export function FormStepperMainView() {
             clearBaseContent()
         } else if (lastRecursiveFormId) {
             setBaseContent(
-                <RecursiveFormViewOutletVersion
+                <RecursiveFormView
                     childFormValueId={lastRecursiveFormId}
                 />
             )

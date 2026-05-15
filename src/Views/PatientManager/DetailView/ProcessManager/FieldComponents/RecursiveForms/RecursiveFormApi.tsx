@@ -4,6 +4,7 @@ import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManag
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
 import { fetchChildFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader"
 import { UpdateFieldValueProps } from "../FlexibleTypeFields"
+import { v4 as uuidv4 } from 'uuid'
 
 export type RecursiveFormApi = {
     refetchChildForm: (formId: string | null) => void
@@ -17,7 +18,9 @@ export type RecursiveFormApi = {
     updateFieldValue: (props: UpdateFieldValueProps) => void
     removeLastForm: () => void
     removeFormsFromIndex: (index: number) => void
-    setChildFormPersistedById: (formValueId: string, isPersisted: boolean) => void
+    setChildFormPersistedById: ({formValueId, isPersisted}: {formValueId: string, isPersisted: boolean}) => void
+    copyCurrentForm: () => IForm | null
+    replaceCurrentChildForm: ({newForm}: { newForm: IForm}) => string | null
     setCurChildFormPersisted: (isPersisted: boolean) => void
     isChildPersistedById: (formValueId: string) => boolean
 }
@@ -181,9 +184,6 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
                 updateChildForm(result[0])
             }
         })
-
-
-
     }
 
 
@@ -202,6 +202,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         // get parent to refetch parent
         const parentFormValueId = getParentValueId(formIdsToRemove[0])
         if (parentFormValueId) refetchChildForm(parentFormValueId)
+
+        // todo if parent is root form, refetch root form from curProcess
         
         formIdsToRemove.forEach((formId) => {
             removeFormById(formId, false)
@@ -249,6 +251,47 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         }
     }
 
+
+    const replaceCurrentChildForm = ({newForm}: { newForm: IForm}): string | null => {
+        const currentId = getCurrentFormValueId()
+        if (!currentId) return null
+
+        const originalForm = recursiveFormSet[currentId]
+        if (!originalForm) return null
+
+
+        const replacementForm: IForm = structuredClone(newForm)
+
+        // check that form has value id
+        if (!replacementForm.form_value_id || !replacementForm.parent_form_value_id) return null
+        removeFormById(currentId, false)
+
+        // Kopie als "nicht persistiert" einfügen
+        addForm(replacementForm, false)
+
+        return replacementForm.form_value_id
+    }
+
+
+    const copyCurrentForm = () => {
+        const curForm = getCurrentForm()
+        if (!curForm || !curForm.form_value_id) return null
+        
+        let copiedForm = structuredClone(curForm)
+        copiedForm.form_value_id = uuidv4()
+
+        // remove child form values
+        copiedForm.form_fields = copiedForm.form_fields?.map((field: IFormField) => {
+            if (field.field_type === 'form') {
+                field.child_forms = []
+            }
+            return field
+        })
+
+        return copiedForm
+    }
+
+
     const getCurrentFormValueId = () => {
         return recursiveFormIdList[recursiveFormIdList.length - 1]
     }
@@ -257,10 +300,10 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
     const setCurChildFormPersisted = ( isPersisted: boolean) => {
         const formValueId = recursiveFormIdList[recursiveFormIdList.length - 1]
-        setChildFormPersistedById(formValueId, isPersisted)
+        setChildFormPersistedById({ formValueId, isPersisted })
     }
 
-    const setChildFormPersistedById = (formValueId: string, isPersisted: boolean) => {
+    const setChildFormPersistedById = ({formValueId, isPersisted}: {formValueId: string, isPersisted: boolean}) => {
         dispatch(setChildFormPersisted({ formValueId, isPersisted }))
     }
 
@@ -317,6 +360,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         updateFieldValue,
         setChildFormPersistedById,
         setCurChildFormPersisted,
+        replaceCurrentChildForm,
+        copyCurrentForm,
         isChildPersistedById
     }
 

@@ -32,6 +32,7 @@
 	},
 	"general": {
 		"buttons": {
+			"copy": "Kopieren",
 			"edit": "Bearbeiten",
 			"preview": "Vorschau",
 			"open": "Öffnen",

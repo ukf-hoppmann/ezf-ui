@@ -9,89 +9,37 @@
  * @returns {JSX.Element} The rendered view for the recursive form.
  */
 
-import { CheckCircle, ErrorOutlineOutlined } from "@mui/icons-material"
-import { Box, Breadcrumbs, Button, Grid, Stack, Typography } from "@mui/material"
+import { CheckCircle, ContentCopy, ErrorOutlineOutlined, MoreVert } from "@mui/icons-material"
+import { Box, Breadcrumbs, Button, Grid, IconButton, Menu, MenuItem, Stack, Typography } from "@mui/material"
+import React, { MouseEvent, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
-import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
-import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
-import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
+import { useAppSelector } from "../../../../../../Redux/ReduxStore"
 import FormComponent from "../../FormComponents/FormComponent"
 import useRecursiveFormApi from "./RecursiveFormApi"
-
 interface IRecursionFieldViewProps {
     childFormValueId: string
 
 }
 
 export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) {
-    // const {recur, recursiveFormApi} = props
-    const [postChildFormValues] = usePostChildFormValuesMutation()
-    const curProcess = useAppSelector(state => state.patientManager.curProcess)
-    const curPatient = useAppSelector(state => state.patientManager.curPatient)
     const {recursiveFormApi} = useRecursiveFormApi()
-    const dispatch = useAppDispatch()
-    
 
-
-    const handleSave = async () => {
-        const currentForm = recursiveFormApi.getFormById(childFormValueId);
-
-        if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) {
-            return;
-        }
-
-        const postArgs: Parameters<typeof postChildFormValues>[0] = {
-            isNew: false,
-            processValueId: curProcess.process_value_id ?? null,
-            patientId: curPatient.id,
-            processId: curProcess.process_id,
-            childForm: currentForm,
-        };
-
-        await postChildFormValues(postArgs).unwrap()
-        .then((response: any) => {
-            let alertObject: IAlertInfo = structuredClone(response)
-            alertObject.alertType = 'error'
-            dispatch(setAlertMessage({ alertObject: alertObject }))
-        });
-    }
-
-
-
-    // prepare buttons for navigating the recursive form and saving or canceling changes
     return (
-        <Box 
-            sx={{border: 'red 0.5px dotted', margin: 2}}
-        >
-            <Stack spacing={2}>
-                <Grid
-                    container 
-                    spacing={2}
-                    sx={{justifyContent: 'flex-end'}}
-                    aria-label="Recursive Form Actions"
-                >
-                    <Grid size={'grow'} />
-                    <Grid
-                        children={
-                            <Button
-                            children="Save" 
-                            onClick={() => { handleSave() }}  
-                            />
-                        }
-                    />
-                    <Grid size={'grow'} />
-                </Grid>
+        <Stack spacing={2}>
+            
+            <ChildListBreadcrumbs />
 
-                <FormComponent
-                    curForm={recursiveFormApi.getFormById(childFormValueId)} 
-                    updateFieldValue={recursiveFormApi.updateFieldValue}
-                    recursiveFormApi={recursiveFormApi}
-                />
+            <FormComponent
+                curForm={recursiveFormApi.getFormById(childFormValueId)} 
+                updateFieldValue={recursiveFormApi.updateFieldValue}
+                recursiveFormApi={recursiveFormApi}
+            />
 
-            </Stack>
-        </Box>
+            <FormButtons childFormValueId={childFormValueId} />
+
+        </Stack>
     )
 
 
@@ -100,19 +48,147 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
 
 
 
+/**
+ * This component renders breadcrumbs for navigating through a hierarchy of child forms in a recursive form view. Each breadcrumb represents a child form, and clicking on a breadcrumb allows the user to navigate back to that form. The breadcrumbs also indicate whether each child form has been persisted (saved) or not.
+ * It also includes an more menu for copying the current form value
+ * @returns A React component that renders the breadcrumbs for the recursive form view.
+ */
+function ChildListBreadcrumbs () {
+
+    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null)
+
+
+    function RecursiveFormBreadcrumbItem({ formValueId }: { formValueId: string }) {
+        const isPersisted = useAppSelector(state => selectIsChildFormPersisted(state, formValueId))
+        return isPersisted
+            ? <CheckCircle color="success" />
+            : <ErrorOutlineOutlined color="primary" />
+    }
+
+
+    return (
+		<Grid container>
+			<Grid>
+				<Breadcrumbs aria-label="Recursive Form Breadcrumbs">
+					{recursiveFormIdList.map((formValueId) => (
+						<Box
+							onClick={() =>
+								recursiveFormApi.removeFormsFromIndex(
+									recursiveFormIdList.indexOf(formValueId) +
+										1,
+								)
+							}
+						>
+							<Stack
+								sx={{ alignItems: "center" }}
+								direction="row"
+								spacing={1}
+							>
+								<RecursiveFormBreadcrumbItem
+									formValueId={formValueId}
+								/>
+
+
+								<Typography
+									variant="caption"
+									children={
+										recursiveFormApi.getParentFieldByFormValueId(
+											formValueId,
+										)?.field_label ??
+										recursiveFormApi.getFormById(
+											formValueId,
+										)?.form_label
+									}
+								/>
+							</Stack>
+						</Box>
+					))}
+				</Breadcrumbs>
+			</Grid>
+
+			<Grid size="grow" />
+
+			<Grid>
+				<IconButton
+                    onClick={(event: MouseEvent<HTMLElement>) => setMenuAnchor(event.currentTarget)}
+                >
+					<MoreVert />
+				</IconButton>
+                <MoreMenu menuAnchor={menuAnchor} setMenuAnchor={setMenuAnchor} />
+			</Grid>
+		</Grid>
+	);
+}
 
 
 
-export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFieldViewProps) {
+
+
+function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, setMenuAnchor: React.Dispatch<React.SetStateAction<null | HTMLElement>>}) {
+
+    const {t} = useTranslation()
+    const {recursiveFormApi} = useRecursiveFormApi()
+
+
+    const onCopy = () => {
+
+        const copiedForm = recursiveFormApi.copyCurrentForm()
+        if (!copiedForm) return
+        recursiveFormApi.replaceCurrentChildForm({newForm: copiedForm})
+
+        setMenuAnchor(null)
+        
+    }
+
+    return (
+        <Menu
+            anchorEl={menuAnchor}
+            open={Boolean(menuAnchor)}
+            onClose={() => setMenuAnchor(null)}
+            anchorOrigin={{
+                vertical: 'bottom',
+                horizontal: 'right',
+            }}
+            transformOrigin={{
+                vertical: 'top',
+                horizontal: 'right',
+            }}
+        >
+            <MenuItem
+                onClick={onCopy}
+            >
+                <ContentCopy sx={{mr: 1}}/>
+                {t('general.buttons.copy')}
+            </MenuItem>
+        </Menu>
+    )
+
+
+
+}
+
+
+
+
+/**
+ * This component renders the action buttons for a recursive form, allowing users to save the current form values or navigate back to the previous form in the hierarchy.
+ *
+ * @param props - The properties for the FormButtons component.
+ * @param props.childFormValueId - The unique identifier for the current child form whose values are being managed.
+ * @returns A React component that renders the action buttons for the recursive form.
+ */
+function FormButtons({childFormValueId}: {childFormValueId: string}) {
+
     const [postChildFormValues] = usePostChildFormValuesMutation()
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
-    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const {recursiveFormApi} = useRecursiveFormApi()
     const { t } = useTranslation()
-
+    
     const handleSave = async () => {
+        
         const currentForm = recursiveFormApi.getFormById(childFormValueId);
-
         if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) return
 
         const postArgs: Parameters<typeof postChildFormValues>[0] = {
@@ -136,40 +212,8 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
         
     }
 
-    // prepare buttons for navigating the recursive form and saving or canceling changes
     return (
-        <Stack spacing={2}>
-
-            <Breadcrumbs aria-label="Recursive Form Breadcrumbs" >
-                {recursiveFormIdList.map((formValueId) => (
-                    <Box
-                        onClick={() => recursiveFormApi.removeFormsFromIndex(recursiveFormIdList.indexOf(formValueId) + 1)}
-                    >
-                        <Stack 
-                            sx={{alignItems: 'center'}}
-                            direction="row"
-                            spacing={1}
-                        >
-                            <RecursiveFormBreadcrumbItem formValueId={formValueId} />
-                            <Typography 
-                                variant="caption"
-                                children={recursiveFormApi.getParentFieldByFormValueId(formValueId)?.field_label ?? recursiveFormApi.getFormById(formValueId)?.form_label}
-                            />
-                        </Stack>
-                    </Box>
-
-                ))}
-            
-            </Breadcrumbs>
-
-
-            <FormComponent
-                curForm={recursiveFormApi.getFormById(childFormValueId)} 
-                updateFieldValue={recursiveFormApi.updateFieldValue}
-                recursiveFormApi={recursiveFormApi}
-            />
-
-            <Grid
+        <Grid
                 container 
                 spacing={2}
                 sx={{justifyContent: 'flex-end'}}
@@ -187,28 +231,16 @@ export function RecursiveFormViewOutletVersion({childFormValueId}: IRecursionFie
                 <Grid
                     children={
                         <Button
-                        children={t("general.buttons.save")} 
-                        onClick={() => { handleSave() }}  
+                            children={t("general.buttons.save")} 
+                            onClick={() => { handleSave()}}
                         />
                     }
                 />
                 <Grid size={'grow'} />
             </Grid>
-
-
-        </Stack>
     )
-
-
 }
 
 
-function RecursiveFormBreadcrumbItem({ formValueId }: { formValueId: string }) {
-    const isPersisted = useAppSelector(state =>
-        selectIsChildFormPersisted(state, formValueId)
-    )
 
-    return isPersisted
-        ? <CheckCircle color="success" />
-        : <ErrorOutlineOutlined color="primary" />
-}
+
