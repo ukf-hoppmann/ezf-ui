@@ -46,11 +46,3 @@ export default function StringField(props: IFieldProps) {
     />
   );
 }
-
-
-
-// function checkForNull(fieldValue: string) {
-
-//   if ()
-
-// }
