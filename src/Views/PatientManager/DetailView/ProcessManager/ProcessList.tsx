@@ -142,7 +142,7 @@ function ListElement(props: ListElementProps) {
 						<Box children={props.element.process_name} />
 						<Box
 							children={stringToDateTimeFormatter({
-								value: props.element.initial_created_at,
+								value: props.element.created_at,
 							} as ValueFormatterParams)}
 						/>
 					</Stack>

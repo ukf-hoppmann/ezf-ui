@@ -12,7 +12,6 @@ export interface IProcess {
     current_step: number;
     changed_at: string;
     created_at: string;
-    initial_created_at?: string; // this keeps track of the very first creation date of the process, 
     forms: IForm[];
 }
 
@@ -41,9 +40,9 @@ export interface IForm {
     form_label: string | null;
     form_position: number;
     active: boolean | null;
+    created_at: string;
     
     //// additional optional values to be added when recursivve forms are implemented
-    initial_created_at?: string; // this keeps track of the very first creation date of the form
     form_fields?: IFormField[];
     form_value_id?: string;
     parent_form_value_id?: string;
@@ -56,6 +55,7 @@ export function createNewForm(formName?: string, formLabel?: string): IForm {
         form_label: formLabel ?? null,
         form_position: -1, // Assuming -1 means no specific position yet
         form_fields: [] as IFormField[],
+        created_at: getCurrentDateOnly().toString(),
         active: null
     };
 }
