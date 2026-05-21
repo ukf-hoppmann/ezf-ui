@@ -4,7 +4,7 @@ import { DndContext, DragEndEvent } from "@dnd-kit/core";
 import { Grid, Paper } from "@mui/material";
 import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
-import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { addNewField, findFormById, reactivateField, reactivateForm } from "./ProcessBuilderContext/ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
@@ -111,7 +111,7 @@ function ProcessBuilderMainViewElement() {
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
             await reactivateField({
-                active,
+                curFormFiled: active.data.current as IFormField,
                 setCurFormTemplate,
                 curFormTemplate,
                 curProcess: processTemplate,

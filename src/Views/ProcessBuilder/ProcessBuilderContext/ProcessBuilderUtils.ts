@@ -38,32 +38,31 @@ export async function addNewField(props: IAddNewField) {
 interface IReactiveField{
     curFormTemplate: IForm
     curProcess: IProcess
-    active: DragEndEvent['active']
+    curFormFiled: IFormField
     setCurFormTemplate: (form: IForm) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 export async function reactivateField(props: IReactiveField) {
-    const {curFormTemplate, active, setCurFormTemplate, curProcess, moveFieldToForm} = props
+    const {curFormTemplate, curFormFiled, setCurFormTemplate, curProcess, moveFieldToForm} = props
 
-    const activeData = active.data.current as IFormField
     let curFormCopy: IForm = {...curFormTemplate}
 
 
     // check if field already exists in current form if so just set active to true
     // if it does not exist in current form, move it from another form to the current form and set active to true
-    const inForm = curFormTemplate.form_fields?.some(f => f.field_id === activeData.field_id);
+    const inForm = curFormTemplate.form_fields?.some(f => f.field_id === curFormFiled.field_id);
     if (inForm) {
 
         // reactivate field
-        curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
+        curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== curFormFiled.field_id ? f : {...f, active: true})
         curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
         setCurFormTemplate(curFormCopy);
         return
     } else {
         
-        let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(activeData))
+        let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(curFormFiled))
         if (otherForm){
-            moveFieldToForm(curFormTemplate.form_id, otherForm?.form_id, {...activeData, active: true})
+            moveFieldToForm(curFormTemplate.form_id, otherForm?.form_id, {...curFormFiled, active: true})
         }
         return
     }
