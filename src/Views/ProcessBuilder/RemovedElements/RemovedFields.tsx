@@ -11,20 +11,6 @@ import BuilderIntegerField from "../SelectionPanel/FieldSelections/BuilderIntege
 import BuilderStringField from "../SelectionPanel/FieldSelections/BuilderStringField";
 
 
-// export default function RemovedFields() {
-//     const {processTemplate} = useProcessBuilderContext()
-//     return (
-//         <>
-//             {processTemplate.forms?.map(form => 
-//                 form.form_fields?.map(curField => 
-//                     (curField.active === false ) ? <RemovedElement curField={curField} key={curField.field_id} /> : <h3>{curField.field_label}</h3>
-//                 )
-//             )}
-//         </>
-//     );
-
-// }
-
 export default function RemovedFields() {
 	const { processTemplate } = useProcessBuilderContext();
 
