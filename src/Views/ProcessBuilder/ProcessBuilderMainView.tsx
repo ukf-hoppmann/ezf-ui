@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { addNewField, findFormById, reactivateField } from "./ProcessBuilderContext/ProcessBuilderUtils";
+import { addNewField, findFormById, reactivateField, reactivateForm } from "./ProcessBuilderContext/ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
@@ -55,7 +55,7 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate } = useProcessBuilderContext()
+    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate, updateFormInTemplate} = useProcessBuilderContext()
 
     /*
      * check if view is preview or editor and render accordingly
@@ -118,15 +118,10 @@ function ProcessBuilderMainViewElement() {
                 moveFieldToForm
             })
         } else if (active.id.toString().startsWith("RemovedForm_")) {
-            // Reactivate entire form
-            const activeData = active.data.current as IForm;
-            const formToReactivate = processTemplate.forms.find(f => f.form_id === activeData.form_id);
-            if (formToReactivate) {
-                const updatedForm = { ...formToReactivate, active: true };
-                // reactivate all fields in the form as well
-                updatedForm.form_fields = updatedForm.form_fields?.map(field => ({ ...field, active: true })) || [];
-                setCurFormTemplate(updatedForm);
-            }
+            await reactivateForm({
+                formTemplate: active.data.current as IForm,
+                updateFormInTemplate: updateFormInTemplate
+            })
         }
     }
 

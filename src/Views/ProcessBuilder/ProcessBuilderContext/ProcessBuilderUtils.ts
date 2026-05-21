@@ -46,7 +46,6 @@ export async function reactivateField(props: IReactiveField) {
     const {curFormTemplate, active, setCurFormTemplate, curProcess, moveFieldToForm} = props
 
     const activeData = active.data.current as IFormField
-
     let curFormCopy: IForm = {...curFormTemplate}
 
 
@@ -69,6 +68,23 @@ export async function reactivateField(props: IReactiveField) {
         return
     }
 }
+
+interface IReactiveForm {
+    formTemplate: IForm
+    updateFormInTemplate: (updatedForm: IForm) => void;
+}
+
+export function reactivateForm(props: IReactiveForm) {
+    const {formTemplate, updateFormInTemplate} = props
+    
+    // set form to active
+    const updatedForm = {...formTemplate, active: true, form_fields: formTemplate.form_fields?.map(field => ({...field, active: true}))}
+
+    // update process template with the reactivated form
+    updateFormInTemplate(updatedForm);
+}
+
+
 
 
 
