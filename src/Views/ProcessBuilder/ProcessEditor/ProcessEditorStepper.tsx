@@ -54,32 +54,33 @@ export default function ProcessEditorStepperComponent() {
 
 
     return (
-        <DndContext onDragEnd={onDragEnd} sensors={sensors}>
-            <Box ref={setNodeRef}>
-                <Stepper
-                    nonLinear
-                    activeStep={curFormTemplate?.form_position}
-                    alternativeLabel
-                    sx={sxBuilder([slotPropsChoices.getHiddenOverflow(), {minHeight: "90px"}])}
-                >
-                    <SortableContext
-                        items={processTemplate?.forms.map(form => form.form_id) || []}
-                        strategy={verticalListSortingStrategy}
+            <DndContext onDragEnd={onDragEnd} sensors={sensors}>
+                <Box ref={setNodeRef} sx={{minHeight: '90px'}}>
+                    <Stepper
+                        nonLinear
+                        activeStep={curFormTemplate?.form_position}
+                        alternativeLabel
+                        sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
                     >
-                        {processTemplate?.forms?.map((form: IForm) => (
-                                (form.active || form.active === null) 
-                                ? <StepElements
-                                    key={form.form_id}
-                                    element={form}
-                                    processTemplate={processTemplate}
-                                    isFormPersisted={true}
-                                /> : null
-                        ))}
+                        <SortableContext
+                            items={processTemplate?.forms.map(form => form.form_id) || []}
+                            strategy={verticalListSortingStrategy}
+                        >
+                            {processTemplate?.forms?.map((form: IForm) => (
+                                    (form.active || form.active === null) 
+                                    ? <StepElements
+                                        key={form.form_id}
+                                        element={form}
+                                        processTemplate={processTemplate}
+                                        isFormPersisted={true}
+                                    /> : null
+                            ))}
 
-                    </SortableContext>
-                </Stepper>
-            </Box>
-        </DndContext>
+                        </SortableContext>
+                    </Stepper>
+                </Box>
+            </DndContext>
+
     )
 }
 

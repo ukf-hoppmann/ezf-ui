@@ -95,21 +95,22 @@ function ProcessBuilderMainViewElement() {
         const { active, over } = event;
 
         // check that we have a valid form and over element
-        if (!curFormTemplate || !over ) {
+        if (!over) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
 
 
         //// check what type of drag event it is
-
         if (active.id.toString().startsWith("NewField_")){
+            if (!curFormTemplate) return
             await addNewField({
                 active,
                 curFormTemplate,
                 setCurFormTemplate
             })
         } else if (active.id.toString().startsWith("RemovedField_")) {
+            if (!curFormTemplate) return
             await reactivateField({
                 curFormFiled: active.data.current as IFormField,
                 setCurFormTemplate,

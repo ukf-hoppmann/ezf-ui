@@ -26,7 +26,7 @@ export default function ProcessEditor() {
     const { t } = useTranslation();
 
     return (
-            <Stack spacing={2} sx={{ minHeight: '500px' }}>
+            <Stack spacing={2} sx={{ minHeight: '500px'}}>
                 <Tooltip title={t("builder.editorLabelFields.process.tooltip")} placement="bottom-start" arrow>
                     <TextField
                         label={t("builder.editorLabelFields.process.label")}
