@@ -159,10 +159,6 @@ function ProcessBuilderMainViewElement() {
                 break;
             case "RearrangeForms":
                 if (active.id === over.id || !!!processTemplate) return
-
-                console.log(active.id.toString());
-                
-
                 await rearrangeForms({
                     processTemplate: processTemplate,
                     activeId: active.id.toString().replace("RearrangeForms_", ""),
