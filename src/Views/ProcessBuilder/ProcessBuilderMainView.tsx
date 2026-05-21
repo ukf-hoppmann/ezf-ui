@@ -6,12 +6,12 @@ import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewForm, createNewProcess, IForm, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { addNewField, findFormById, reactivateField } from "./ProcessBuilderUtils";
+import { addNewField, findFormById, reactivateField } from "./ProcessBuilderContext/ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import { ProcessBuilderProvider, useProcessBuilderContext } from "./ProcessBuilderContext";
+import { ProcessBuilderProvider, useProcessBuilderContext } from "./ProcessBuilderContext/ProcessBuilderContext";
 
 
 /**

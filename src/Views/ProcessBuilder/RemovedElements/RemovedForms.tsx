@@ -1,17 +1,16 @@
 import { useDraggable } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
 import { Tab } from "@mui/icons-material";
 import { FormControlLabel } from "@mui/material";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { CSS } from "@dnd-kit/utilities";
+import { IForm } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
 
-interface IRemovedFormFieldProps {
-    curProcess: IProcess
-}
+export default function RemovedForms() {
 
-export default function RemovedForms({ curProcess }: IRemovedFormFieldProps) {
+    const {processTemplate} = useProcessBuilderContext()
 
     return (
-        curProcess.forms?.map((form: IForm) =>
+        processTemplate.forms?.map((form: IForm) =>
             (form.active || form.active === null) ? null : <RemovedElement curForm={form} key={form.form_id} />
         )   
     )

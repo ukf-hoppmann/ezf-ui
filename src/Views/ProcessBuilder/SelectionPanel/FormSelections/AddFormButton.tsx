@@ -3,7 +3,7 @@ import { Button } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../General/Logging/logger";
 import { createNewForm } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { useTranslation } from "react-i18next";
 
 

@@ -1,25 +1,39 @@
 import { useDraggable } from "@dnd-kit/core";
-import { IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useEffect } from "react";
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
 import BuilderBooleanField from "../SelectionPanel/FieldSelections/BuilderBooleanField";
 import BuilderDateField from "../SelectionPanel/FieldSelections/BuilderDateField";
 import BuidlerDateTimeField from "../SelectionPanel/FieldSelections/BuilderDateTimeField";
 import BuilderEnumField from "../SelectionPanel/FieldSelections/BuilderEnumField";
 import BuilderFloatField from "../SelectionPanel/FieldSelections/BuilderFloatField";
+import BuilderFormField from "../SelectionPanel/FieldSelections/BuilderFormField";
 import BuilderIntegerField from "../SelectionPanel/FieldSelections/BuilderIntegerField";
 import BuilderStringField from "../SelectionPanel/FieldSelections/BuilderStringField";
-import BuilderFormField from "../SelectionPanel/FieldSelections/BuilderFormField";
 
-interface IRemovedFormFieldProps {
-    curProcess: IProcess
-}
 
-export default function RemovedFields({ curProcess }: IRemovedFormFieldProps) {
+export default function RemovedFields() {
+    const {processTemplate} = useProcessBuilderContext()
+    // TODO:
+    // console.log("HERE IT ONLY CHECKS FOR ROOT FORMS AND NOT YET FOR NESTED FORMS");
     
+
+    useEffect(() => {
+            console.log("HERE IT ONLY CHECKS FOR ROOT FORMS AND NOT YET FOR NESTED FORMS");
+            processTemplate.forms?.forEach(form => {
+                form.form_fields?.forEach(curField => {
+                    if (curField.active === false) {
+                        console.log("Removed Field: " + curField.field_label);
+                    }
+                })
+            })
+    }, [processTemplate])
+
     return (
         <>
-            {curProcess.forms?.map(form => 
+            {processTemplate.forms?.map(form => 
                 form.form_fields?.map(curField => 
-                    (curField.active === false ) ? <RemovedElement curField={curField} key={curField.field_id} /> : null
+                    (curField.active === false ) ? <RemovedElement curField={curField} key={curField.field_id} /> : <h3>{curField.field_label}</h3>
                 )
             )}
         </>

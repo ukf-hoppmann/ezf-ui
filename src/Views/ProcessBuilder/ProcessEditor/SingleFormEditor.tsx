@@ -2,7 +2,7 @@ import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSens
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Box } from "@mui/material"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
-import { useProcessBuilderContext } from "../ProcessBuilderContext"
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
 import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 

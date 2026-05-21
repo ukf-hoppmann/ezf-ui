@@ -15,7 +15,7 @@
 import { Divider, Grid, Stack, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { useProcessBuilderContext } from "../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
 import PreviewStepperComponent from "./ProcessEditorStepper";
 import { SingleFormEditor } from "./SingleFormEditor";
 import { NamedOutlet } from "../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";

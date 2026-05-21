@@ -2,7 +2,7 @@ import { LabelImportant } from "@mui/icons-material";
 import { FormControlLabel, Grid } from "@mui/material";
 import { AddForm } from "./AddFormButton";
 import { RemoveForm } from "./RemoveFormButton";
-import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 

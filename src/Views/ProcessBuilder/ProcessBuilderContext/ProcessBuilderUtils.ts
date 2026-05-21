@@ -1,5 +1,5 @@
 import { DragEndEvent } from "@dnd-kit/core";
-import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
 

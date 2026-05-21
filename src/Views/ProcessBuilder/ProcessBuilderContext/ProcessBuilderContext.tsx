@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from "react";
-import logger from "../../General/Logging/logger";
+import logger from "../../../General/Logging/logger";
 import {
 	createNewFieldOption,
 	createNewForm,
@@ -8,8 +8,8 @@ import {
 	IForm,
 	IFormField,
 	IProcess,
-} from "../../Redux/Entities/ProcessManagerEntities";
-import { initProcess } from "./ProcessBuilderMainView";
+} from "../../../Redux/Entities/ProcessManagerEntities";
+import { initProcess } from "../ProcessBuilderMainView";
 import {
 	attachChildFormToField,
 	findFormById,

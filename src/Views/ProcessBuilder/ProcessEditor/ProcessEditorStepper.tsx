@@ -12,7 +12,7 @@ import { Box, StepButton, Stepper, TextField } from "@mui/material"
 import { useTranslation } from "react-i18next"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
-import { useProcessBuilderContext } from "../ProcessBuilderContext"
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
 
 
 export default function ProcessEditorStepperComponent() {
