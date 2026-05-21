@@ -147,7 +147,7 @@ export function ProcessBuilderProvider({
 				formToReplace: updatedForm,
 			}),
 		);
-		setCurFormTemplate(updatedForm);
+		_setCurFormTemplate(updatedForm);
 	}
 
 
@@ -299,7 +299,7 @@ export function ProcessBuilderProvider({
 	//// it then changes the current form to the new form
 	const changeRootForm = (nextForm: IForm) => {
 		persistCurrentForm();
-		setCurFormTemplate(nextForm);
+		_setCurFormTemplate(nextForm);
 	};
 
 
@@ -499,8 +499,7 @@ export function ProcessBuilderProvider({
 				}
 			});
 		}
-
-		setCurFormTemplate(curFormCopy);
+		updateFormInTemplate(curFormCopy);
 	};
 
 
