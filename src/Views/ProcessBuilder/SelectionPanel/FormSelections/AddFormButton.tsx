@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 export function AddForm() {
 
-    const {changeRootForm, modifyProcessTemplate, processTemplate, navigationStack} = useProcessBuilderContext()
+    const {changeRootForm, setProcessTemplate, processTemplate, navigationStack} = useProcessBuilderContext()
     const { t } = useTranslation();
 
     const handleButtonClick = async () => {
@@ -27,7 +27,7 @@ export function AddForm() {
         })
 
         curProcessCopy.forms?.push(newFormTemplate);
-        modifyProcessTemplate(curProcessCopy);
+        setProcessTemplate(curProcessCopy);
         changeRootForm(newFormTemplate);
 
     };

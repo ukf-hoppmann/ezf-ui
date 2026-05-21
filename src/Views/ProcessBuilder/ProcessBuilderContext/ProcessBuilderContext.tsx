@@ -39,7 +39,7 @@ type NavigationEntry = {
 type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
 	setNewProcessTemplate: (processTemplate: IProcess) => void;
-	modifyProcessTemplate: (processTemplate: IProcess) => void;
+	setProcessTemplate: (processTemplate: IProcess) => void;
 	// form level management
 	curFormTemplate: IForm | null;
 	currentFormLocation: FormLocation | null;
@@ -127,7 +127,7 @@ export function ProcessBuilderProvider({
 	}
 
 	// updating the current proceess template without resetting the form level states, used for example when only a field gets updated and we want to keep the current form in place
-	const modifyProcessTemplate = (process: IProcess) => {
+	const setProcessTemplate = (process: IProcess) => {
 		_setProcessTemplate(process);
 	}
 
@@ -509,7 +509,7 @@ export function ProcessBuilderProvider({
 	const value: ProcessBuilderContextValue = {
 		processTemplate,
 		setNewProcessTemplate,
-		modifyProcessTemplate,
+		setProcessTemplate,
 
 		curFormTemplate,
 		currentFormLocation,

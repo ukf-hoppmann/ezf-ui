@@ -1,17 +1,21 @@
 
 
-import { DndContext, DragEndEvent } from "@dnd-kit/core";
+import { DndContext, DragEndEvent, MouseSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { Grid, Paper } from "@mui/material";
 import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { addNewField, findFormById, reactivateField, reactivateForm } from "./ProcessBuilderContext/ProcessBuilderUtils";
+import { ProcessBuilderProvider, useProcessBuilderContext } from "./ProcessBuilderContext/ProcessBuilderContext";
+import { addNewField, findFormById, reactivateField, reactivateForm, rearrangeForms } from "./ProcessBuilderContext/ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import { ProcessBuilderProvider, useProcessBuilderContext } from "./ProcessBuilderContext/ProcessBuilderContext";
+import { arrayMove } from "@dnd-kit/sortable";
+
+
+export type ProcessBuilderDndPrefixes = "NewField" | "RemovedField" | "RemovedForm" | "RearrangeForms"
 
 
 /**
@@ -55,7 +59,7 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate, updateFormInTemplate} = useProcessBuilderContext()
+    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate, updateFormInTemplate, setProcessTemplate} = useProcessBuilderContext()
 
     /*
      * check if view is preview or editor and render accordingly
@@ -87,51 +91,104 @@ function ProcessBuilderMainViewElement() {
     }, [processTemplate, curFormTemplate?.active]);
 
 
+
+    
+
+
+
     // Handle drag and drop events
     // On drag release the createFiledRelease will be executed in order to generate a new field
     // further the ConfirmationModal is used in order to gather the missing informations
-
     const onDragEnd = async (event: DragEndEvent) => {
-        const { active, over } = event;
-
         // check that we have a valid form and over element
+        const { active, over } = event;
         if (!over) {
             console.warn("Drag ended without a valid form or over element.");
             return;
         }
 
 
-        //// check what type of drag event it is
-        if (active.id.toString().startsWith("NewField_")){
-            if (!curFormTemplate) return
-            await addNewField({
-                active,
-                curFormTemplate,
-                setCurFormTemplate
-            })
-        } else if (active.id.toString().startsWith("RemovedField_")) {
-            if (!curFormTemplate) return
-            await reactivateField({
-                curFormFiled: active.data.current as IFormField,
-                setCurFormTemplate,
-                curFormTemplate,
-                curProcess: processTemplate,
-                moveFieldToForm
-            })
-        } else if (active.id.toString().startsWith("RemovedForm_")) {
-            await reactivateForm({
-                formTemplate: active.data.current as IForm,
-                updateFormInTemplate: updateFormInTemplate
-            })
+        // function rearrangeForms() {
+        //     if (!!!over || active.id === over.id || !!!processTemplate) return
+    
+        //     const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
+        //     const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
+        //     if (oldIndex < 0 || newIndex < 0) return
+        //     let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
+        //     newForms = newForms.map((form, index) => ({...form, form_position: index}))
+            
+        //     modifyProcessTemplate({...processTemplate, forms: newForms })
+        // }
+
+
+
+        console.log(active.id.toString());
+        
+
+        //// Handle if fields or form are added. Either new  or removed once.
+        const rawPrefix = active.id.toString().split("_")[0];
+        if (!["NewField", "RemovedField", "RemovedForm", "RearrangeForms"].includes(rawPrefix)) {
+            return;
+        }
+
+
+        switch (rawPrefix) {
+            case "NewField":
+                if (!curFormTemplate) return;
+                await addNewField({
+                    active,
+                    curFormTemplate,
+                    setCurFormTemplate
+                });
+                break;
+            case "RemovedField":
+                if (!curFormTemplate) return;
+                await reactivateField({
+                    curFormFiled: active.data.current as IFormField,
+                    setCurFormTemplate,
+                    curFormTemplate,
+                    curProcess: processTemplate,
+                    moveFieldToForm
+                });
+                break;
+            case "RemovedForm":
+                await reactivateForm({
+                    formTemplate: active.data.current as IForm,
+                    updateFormInTemplate: updateFormInTemplate
+                });
+                break;
+            case "RearrangeForms":
+                if (active.id === over.id || !!!processTemplate) return
+
+                console.log(active.id.toString());
+                
+
+                await rearrangeForms({
+                    processTemplate: processTemplate,
+                    activeId: active.id.toString().replace("RearrangeForms_", ""),
+                    overId: over.id.toString().replace("RearrangeForms_", ""),
+                    setProcessTemplate: setProcessTemplate
+                })
+                break;
         }
     }
 
+
+    // set an delay on the drag. This way you can click the switch between from or click and drag
+    const mouseSensor = useSensor(MouseSensor, {
+        activationConstraint: {
+            delay: 250,
+            tolerance: 5
+        }
+    })
+    const sensors = useSensors(mouseSensor)
 
 
 
     return (
         <DndContext 
             onDragEnd={onDragEnd}
+            sensors={sensors}
         >
             <Grid container spacing={2} sx={{ my: 5 }}>
 
@@ -164,3 +221,6 @@ function ProcessBuilderMainViewElement() {
         </DndContext>
     );
 }
+
+
+

@@ -22,7 +22,7 @@ import { NamedOutlet } from "../../Basics/BasicElements/CustomOultetProvider/Mul
 
 
 export default function ProcessEditor() {
-    const {processTemplate, modifyProcessTemplate} = useProcessBuilderContext()
+    const {processTemplate, setProcessTemplate} = useProcessBuilderContext()
     const { t } = useTranslation();
 
     return (
@@ -32,7 +32,7 @@ export default function ProcessEditor() {
                         label={t("builder.editorLabelFields.process.label")}
                         onChange={(e) => {
                             const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
-                            modifyProcessTemplate(procTempCopy)
+                            setProcessTemplate(procTempCopy)
                         }}
                         variant="standard"
                         value={processTemplate.process_name}

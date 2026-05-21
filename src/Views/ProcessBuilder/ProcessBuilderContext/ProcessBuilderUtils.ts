@@ -1,5 +1,6 @@
 import { DragEndEvent } from "@dnd-kit/core";
 import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { arrayMove } from "@dnd-kit/sortable";
 
 
 
@@ -73,7 +74,7 @@ interface IReactiveForm {
     updateFormInTemplate: (updatedForm: IForm) => void;
 }
 
-export function reactivateForm(props: IReactiveForm) {
+export async function reactivateForm(props: IReactiveForm) {
     const {formTemplate, updateFormInTemplate} = props
     
     // set form to active
@@ -343,4 +344,18 @@ export function inactivateFieldById({process, fieldId}: {process: IProcess, fiel
         ...process,
         forms: (process.forms ?? []).map(form => inactivateField(form))
     };
+}
+
+
+
+export async function rearrangeForms({processTemplate, activeId, overId, setProcessTemplate}: {processTemplate: IProcess | null, activeId: string, overId: string, setProcessTemplate: (process: IProcess) => void}) {
+    if (!processTemplate) return
+
+    const oldIndex = processTemplate.forms?.findIndex(f => f.form_id === activeId) ?? -1
+    const newIndex = processTemplate.forms?.findIndex(f => f.form_id === overId) ?? -1
+    let newForms = arrayMove(processTemplate.forms!, oldIndex, newIndex)
+    newForms = newForms.map((form, index) => ({...form, form_position: index}))
+    console.log(newForms);
+    
+    setProcessTemplate({...processTemplate, forms: newForms })
 }
