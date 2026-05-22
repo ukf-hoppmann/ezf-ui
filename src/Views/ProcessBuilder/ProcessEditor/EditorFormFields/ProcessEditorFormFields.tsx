@@ -100,7 +100,7 @@ const PreviewField = (props: PreviewFieldProps) => {
 
     // DnD kit requirements
     const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
-        id: curField.field_id,
+        id: "RearrangeFormFields_" + curField.field_id,
         data: curField
     })
 

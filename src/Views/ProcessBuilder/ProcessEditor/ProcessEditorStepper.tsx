@@ -4,8 +4,8 @@
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 
-import { DragEndEvent, useDroppable } from "@dnd-kit/core"
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { useDroppable } from "@dnd-kit/core"
+import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper, TextField } from "@mui/material"
@@ -15,7 +15,7 @@ import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
 import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
 
 
-export default function ProcessEditorStepperComponent() {
+export function ProcessEditorStepperComponent() {
 
     const {processTemplate, curFormTemplate} = useProcessBuilderContext()
 

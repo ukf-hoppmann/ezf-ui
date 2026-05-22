@@ -4,6 +4,7 @@ import { DndContext, DragEndEvent, MouseSensor, useSensor, useSensors } from "@d
 import { Grid, Paper } from "@mui/material";
 import { useEffect } from "react";
 import { v4 as uuidv4 } from 'uuid';
+import logger from "../../General/Logging/logger";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { ProcessBuilderProvider, useProcessBuilderContext } from "./ProcessBuilderContext/ProcessBuilderContext";
@@ -12,10 +13,9 @@ import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
 import SelectionPanel from "./SelectionPanel/SelectionPanel";
-import { arrayMove } from "@dnd-kit/sortable";
 
 
-export type ProcessBuilderDndPrefixes = "NewField" | "RemovedField" | "RemovedForm" | "RearrangeForms"
+export type ProcessBuilderDndPrefixes = "NewField" | "RemovedField" | "RemovedForm" | "RearrangeForms" | 'RearrangeFormFields'
 
 
 /**
@@ -103,27 +103,15 @@ function ProcessBuilderMainViewElement() {
         // check that we have a valid form and over element
         const { active, over } = event;
         if (!over) {
-            console.warn("Drag ended without a valid form or over element.");
+            logger({
+                logLevel: "warn",
+                message: "Drag ended without a valid drop target.",
+                screen: true,
+                element: "ProcessBuilderMainView",
+                action: "onDragEnd",
+            })
             return;
         }
-
-
-        // function rearrangeForms() {
-        //     if (!!!over || active.id === over.id || !!!processTemplate) return
-    
-        //     const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
-        //     const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
-        //     if (oldIndex < 0 || newIndex < 0) return
-        //     let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
-        //     newForms = newForms.map((form, index) => ({...form, form_position: index}))
-            
-        //     modifyProcessTemplate({...processTemplate, forms: newForms })
-        // }
-
-
-
-        console.log(active.id.toString());
-        
 
         //// Handle if fields or form are added. Either new  or removed once.
         const rawPrefix = active.id.toString().split("_")[0];
@@ -170,14 +158,9 @@ function ProcessBuilderMainViewElement() {
     }
 
 
+    //// Set mouse sensors with delay based on the element to drag.
     // set an delay on the drag. This way you can click the switch between from or click and drag
-    const mouseSensor = useSensor(MouseSensor, {
-        activationConstraint: {
-            delay: 250,
-            tolerance: 5
-        }
-    })
-    const sensors = useSensors(mouseSensor)
+    const sensors = useSensors(useSensor(DynamicMouseSensor))
 
 
 
@@ -220,3 +203,35 @@ function ProcessBuilderMainViewElement() {
 
 
 
+//// create custom mouseSensor in order to be able to use differentiated delay
+export class DynamicMouseSensor extends MouseSensor {
+	constructor(props: any) {
+		// const delay = getDelayFromElement(props.event.target);
+        console.log("Dynamic: ", props.active);
+
+        var delay: number
+        switch (props.active.split("_")[0] as ProcessBuilderDndPrefixes) {
+            case "NewField": 
+            case 'RemovedField': 
+            case 'RemovedForm': 
+                delay = 0
+                break
+
+            case 'RearrangeForms':
+            case 'RearrangeFormFields':
+                delay = 150
+                break
+        }
+        
+		super({
+			...props,
+			options: {
+				...props.options,
+				activationConstraint: {
+					delay,
+					tolerance: 5,
+				},
+			},
+		});
+	}
+}

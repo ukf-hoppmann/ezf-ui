@@ -16,9 +16,9 @@ import { Divider, Grid, Stack, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
-import PreviewStepperComponent from "./ProcessEditorStepper";
 import { SingleFormEditor } from "./SingleFormEditor";
 import { NamedOutlet } from "../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
+import { ProcessEditorStepperComponent } from "./ProcessEditorStepper";
 
 
 export default function ProcessEditor() {
@@ -39,7 +39,7 @@ export default function ProcessEditor() {
                     />
                 </Tooltip>
                 
-                <PreviewStepperComponent />
+                <ProcessEditorStepperComponent />
                 
                 <Divider />
                 <Grid container>
@@ -53,7 +53,6 @@ export default function ProcessEditor() {
                             name="sideView" 
                             fallback={null}
                         />
-
                         
                     </Grid>
 
