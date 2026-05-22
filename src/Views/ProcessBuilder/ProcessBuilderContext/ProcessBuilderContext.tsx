@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from "react";
-import logger from "../../General/Logging/logger";
+import logger from "../../../General/Logging/logger";
 import {
 	createNewFieldOption,
 	createNewForm,
@@ -8,8 +8,8 @@ import {
 	IForm,
 	IFormField,
 	IProcess,
-} from "../../Redux/Entities/ProcessManagerEntities";
-import { initProcess } from "./ProcessBuilderMainView";
+} from "../../../Redux/Entities/ProcessManagerEntities";
+import { initProcess } from "../ProcessBuilderMainView";
 import {
 	attachChildFormToField,
 	findFormById,
@@ -39,7 +39,7 @@ type NavigationEntry = {
 type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
 	setNewProcessTemplate: (processTemplate: IProcess) => void;
-	modifyProcessTemplate: (processTemplate: IProcess) => void;
+	setProcessTemplate: (processTemplate: IProcess) => void;
 	// form level management
 	curFormTemplate: IForm | null;
 	currentFormLocation: FormLocation | null;
@@ -127,7 +127,7 @@ export function ProcessBuilderProvider({
 	}
 
 	// updating the current proceess template without resetting the form level states, used for example when only a field gets updated and we want to keep the current form in place
-	const modifyProcessTemplate = (process: IProcess) => {
+	const setProcessTemplate = (process: IProcess) => {
 		_setProcessTemplate(process);
 	}
 
@@ -147,7 +147,7 @@ export function ProcessBuilderProvider({
 				formToReplace: updatedForm,
 			}),
 		);
-		setCurFormTemplate(updatedForm);
+		_setCurFormTemplate(updatedForm);
 	}
 
 
@@ -299,7 +299,7 @@ export function ProcessBuilderProvider({
 	//// it then changes the current form to the new form
 	const changeRootForm = (nextForm: IForm) => {
 		persistCurrentForm();
-		setCurFormTemplate(nextForm);
+		_setCurFormTemplate(nextForm);
 	};
 
 
@@ -499,8 +499,7 @@ export function ProcessBuilderProvider({
 				}
 			});
 		}
-
-		setCurFormTemplate(curFormCopy);
+		updateFormInTemplate(curFormCopy);
 	};
 
 
@@ -510,7 +509,7 @@ export function ProcessBuilderProvider({
 	const value: ProcessBuilderContextValue = {
 		processTemplate,
 		setNewProcessTemplate,
-		modifyProcessTemplate,
+		setProcessTemplate,
 
 		curFormTemplate,
 		currentFormLocation,

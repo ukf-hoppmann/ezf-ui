@@ -6,7 +6,7 @@ import { createNewEnumOption, IEnumOption, IFormField } from "../../../../Redux/
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
 import { useAppDispatch } from "../../../../Redux/ReduxStore"
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
-import { useProcessBuilderContext } from "../../ProcessBuilderContext"
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
 
 
 interface EditorChooseEnumOptionsProps {

@@ -53,7 +53,7 @@ import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
 import { BasePreviewField } from "./BasePreviewField";
 import { EditorChooseEnumOptions } from "./EditorChooseEnumOptions";
 import { FormRecursionEdit } from "./RecursiveFormFieldOptions";
-import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { useTranslation } from "react-i18next";
 
 
@@ -100,7 +100,7 @@ const PreviewField = (props: PreviewFieldProps) => {
 
     // DnD kit requirements
     const {attributes, listeners, setNodeRef, transform, transition: sortableTransition} = useSortable({
-        id: curField.field_id,
+        id: "RearrangeFormFields_" + curField.field_id,
         data: curField
     })
 

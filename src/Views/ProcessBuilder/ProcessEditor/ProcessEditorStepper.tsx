@@ -4,86 +4,85 @@
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 
-import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { useDroppable } from "@dnd-kit/core"
+import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper, TextField } from "@mui/material"
 import { useTranslation } from "react-i18next"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
-import { useProcessBuilderContext } from "../ProcessBuilderContext"
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
 
 
-export default function ProcessEditorStepperComponent() {
+export function ProcessEditorStepperComponent() {
 
-    const {processTemplate, modifyProcessTemplate, curFormTemplate} = useProcessBuilderContext()
+    const {processTemplate, curFormTemplate} = useProcessBuilderContext()
 
     // Prepare Drag And Drop via DnD-kit
     // on drag end, check if there is a valid drop target, 
     // if yes: 
     //     - update the form order in forms list
     //     - update the form position in each form based on the new order
-    const onDragEnd = (event: DragEndEvent) => {
-        const {active, over} = event
+    // const onDragEnd = (event: DragEndEvent) => {
+    //     const {active, over} = event
 
-        if (!!!over || active.id === over.id || !!!processTemplate) return
+    //     if (!!!over || active.id === over.id || !!!processTemplate) return
 
-        const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
-        const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
-        if (oldIndex < 0 || newIndex < 0) return
-        let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
-        newForms = newForms.map((form, index) => ({...form, form_position: index}))
+    //     const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
+    //     const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
+    //     if (oldIndex < 0 || newIndex < 0) return
+    //     let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
+    //     newForms = newForms.map((form, index) => ({...form, form_position: index}))
         
-        modifyProcessTemplate({...processTemplate, forms: newForms })        
-    }
+    //     setProcessTemplate({...processTemplate, forms: newForms })        
+    // }
 
 
     const {setNodeRef} = useDroppable({
         id: 'PreviewStepperDropZone',
     })
 
-    // set an delay on the drag. This way you can click the switch between from or click and drag
-    const mouseSensor = useSensor(MouseSensor, {
-        activationConstraint: {
-            delay: 250,
-            tolerance: 5
-        }
-    })
-    const sensors = useSensors(mouseSensor)
+    // // set an delay on the drag. This way you can click the switch between from or click and drag
+    // const mouseSensor = useSensor(MouseSensor, {
+    //     activationConstraint: {
+    //         delay: 250,
+    //         tolerance: 5
+    //     }
+    // })
+    // const sensors = useSensors(mouseSensor)
 
 
     return (
-        <DndContext onDragEnd={onDragEnd} sensors={sensors}>
-            <Box ref={setNodeRef}>
-                <Stepper
-                    nonLinear
-                    activeStep={curFormTemplate?.form_position}
-                    alternativeLabel
-                    sx={sxBuilder([slotPropsChoices.getHiddenOverflow(), {minHeight: "90px"}])}
-                >
-                    <SortableContext
-                        items={processTemplate?.forms.map(form => form.form_id) || []}
-                        strategy={verticalListSortingStrategy}
+            // <DndContext onDragEnd={onDragEnd} sensors={sensors}>
+                <Box ref={setNodeRef} sx={{minHeight: '90px'}}>
+                    <Stepper
+                        nonLinear
+                        activeStep={curFormTemplate?.form_position}
+                        alternativeLabel
+                        sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
                     >
-                        {processTemplate?.forms?.map((form: IForm) => (
-                                (form.active || form.active === null) 
-                                ? <StepElements
-                                    key={form.form_id}
-                                    element={form}
-                                    processTemplate={processTemplate}
-                                    isFormPersisted={true}
-                                /> : null
-                        ))}
+                        <SortableContext
+                            items={processTemplate?.forms.map(form => "RearrangeForms" + "_" + form.form_id) || []}
+                            strategy={verticalListSortingStrategy}
+                        >
+                            {processTemplate?.forms?.map((form: IForm) => (
+                                    (form.active || form.active === null) 
+                                    ? <StepElements
+                                        key={form.form_id}
+                                        element={form}
+                                        processTemplate={processTemplate}
+                                        isFormPersisted={true}
+                                    /> : null
+                            ))}
 
-                    </SortableContext>
-                </Stepper>
-            </Box>
-        </DndContext>
+                        </SortableContext>
+                    </Stepper>
+                </Box>
+            // </DndContext>
+
     )
 }
-
-
 
 
 
@@ -109,7 +108,7 @@ export function StepElements({
     const { t } = useTranslation();
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
-        id: element.form_id,
+        id: "RearrangeForms_" + element.form_id,
         data: curFormTemplate || undefined
     })
     

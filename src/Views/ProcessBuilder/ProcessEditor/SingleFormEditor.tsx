@@ -1,10 +1,11 @@
-import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
+import { DndContext, DragEndEvent, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Box } from "@mui/material"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
-import { useProcessBuilderContext } from "../ProcessBuilderContext"
-import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
+import { DynamicMouseSensor } from "../ProcessBuilderMainView"
+import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 
 
 export function SingleFormEditor() {
@@ -28,13 +29,14 @@ export function SingleFormEditor() {
     // resort the elements
     const onDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
+        
         if (!curFormTemplate) return;
+        const activeId = active.id.toString().replace("RearrangeFormFields_", "")
+        const overId = over?.id.toString().replace("RearrangeFormFields_", "")
 
-
-
-        if (!over || active.id === over.id) return;
-        const oldIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
-        const newIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;
+        if (!over || activeId === over.id) return;
+        const oldIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === activeId) ?? -1;
+        const newIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === overId) ?? -1;
 
         if (oldIndex < 0 || newIndex < 0) return;
         const newFields = arrayMove(curFormTemplate.form_fields!, oldIndex, newIndex);
@@ -45,26 +47,18 @@ export function SingleFormEditor() {
     }
 
 
-    // causes a delay of selecting for a movent
-    const mouseSensor = useSensor(MouseSensor, {
-        activationConstraint: {
-            delay: 250,
-            tolerance: 5
-        }
-    })
-    const sensors = useSensors(mouseSensor)
-    
-
+    // causes a delay of selecting for a movent delay is controlled by custom DynamicMouseSensor
+    const sensors = useSensors(useSensor(DynamicMouseSensor))
 
     return (
         <DndContext onDragEnd={onDragEnd} sensors={sensors}>
             <SortableContext 
-                items={curFormTemplate?.form_fields?.map((field: IFormField) => field.field_id) || []} 
+                items={curFormTemplate?.form_fields?.map((field: IFormField) => "RearrangeFormFields_" + field.field_id) || []} 
                 strategy={verticalListSortingStrategy}
             >
                 <Box
                     sx={{minHeight: '400px'}} 
-                    ref={setNodeRef} 
+                    ref={setNodeRef}
                 >
                     <PreviewFormFields
                         updateFieldValue={updateFieldValue} 

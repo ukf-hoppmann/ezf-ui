@@ -26,7 +26,7 @@ import { Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
-import { useProcessBuilderContext } from "../../ProcessBuilderContext";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { MoveToFormButton } from "./EditorMoveToFormButton";
 
 // enhance fields with buttons for deleting and editing these fields

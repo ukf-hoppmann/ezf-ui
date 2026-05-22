@@ -5,7 +5,7 @@ import { useAppDispatch } from "../../../../Redux/ReduxStore"
 import { confirmationModalThunkWithBodyRenderer } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
 import { IForm } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { DriveFileMove } from "@mui/icons-material"
-import { useProcessBuilderContext } from "../../ProcessBuilderContext"
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
 import { useTranslation } from "react-i18next"
 
 

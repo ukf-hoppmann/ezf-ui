@@ -3,8 +3,8 @@ import { Button, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { NamedOutlet, useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
-import { useProcessBuilderContext } from "../../ProcessBuilderContext";
-import { findFormById } from "../../ProcessBuilderUtils";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
+import { findFormById } from "../../ProcessBuilderContext/ProcessBuilderUtils";
 import { SingleFormEditor } from "../SingleFormEditor";
 import { useTranslation } from "react-i18next";
 

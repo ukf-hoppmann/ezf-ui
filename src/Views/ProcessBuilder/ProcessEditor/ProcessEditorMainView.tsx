@@ -15,31 +15,31 @@
 import { Divider, Grid, Stack, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { useProcessBuilderContext } from "../ProcessBuilderContext";
-import PreviewStepperComponent from "./ProcessEditorStepper";
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
 import { SingleFormEditor } from "./SingleFormEditor";
 import { NamedOutlet } from "../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
+import { ProcessEditorStepperComponent } from "./ProcessEditorStepper";
 
 
 export default function ProcessEditor() {
-    const {processTemplate, modifyProcessTemplate} = useProcessBuilderContext()
+    const {processTemplate, setProcessTemplate} = useProcessBuilderContext()
     const { t } = useTranslation();
 
     return (
-            <Stack spacing={2} sx={{ minHeight: '500px' }}>
+            <Stack spacing={2} sx={{ minHeight: '500px'}}>
                 <Tooltip title={t("builder.editorLabelFields.process.tooltip")} placement="bottom-start" arrow>
                     <TextField
                         label={t("builder.editorLabelFields.process.label")}
                         onChange={(e) => {
                             const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
-                            modifyProcessTemplate(procTempCopy)
+                            setProcessTemplate(procTempCopy)
                         }}
                         variant="standard"
                         value={processTemplate.process_name}
                     />
                 </Tooltip>
                 
-                <PreviewStepperComponent />
+                <ProcessEditorStepperComponent />
                 
                 <Divider />
                 <Grid container>
@@ -53,7 +53,6 @@ export default function ProcessEditor() {
                             name="sideView" 
                             fallback={null}
                         />
-
                         
                     </Grid>
 

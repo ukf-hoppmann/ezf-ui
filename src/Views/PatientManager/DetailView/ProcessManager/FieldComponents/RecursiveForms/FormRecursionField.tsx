@@ -231,7 +231,7 @@ export default function FormRecursionField (props: IFieldProps) {
                     </MenuItem>,
                     ...(field.child_forms?.map((childForm) => (
                         <MenuItem key={childForm.form_value_id} value={childForm.form_value_id}>
-                            {field.field_label + " : " + childForm.initial_created_at?.split(".")[0]}
+                            {field.field_label + " : " + childForm.created_at?.split(".")[0]}
                         </MenuItem> 
                     ))) ?? [],
                     ]

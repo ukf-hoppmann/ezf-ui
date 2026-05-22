@@ -1,30 +1,46 @@
 import { useDraggable } from "@dnd-kit/core";
-import { IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
 import BuilderBooleanField from "../SelectionPanel/FieldSelections/BuilderBooleanField";
 import BuilderDateField from "../SelectionPanel/FieldSelections/BuilderDateField";
 import BuidlerDateTimeField from "../SelectionPanel/FieldSelections/BuilderDateTimeField";
 import BuilderEnumField from "../SelectionPanel/FieldSelections/BuilderEnumField";
 import BuilderFloatField from "../SelectionPanel/FieldSelections/BuilderFloatField";
+import BuilderFormField from "../SelectionPanel/FieldSelections/BuilderFormField";
 import BuilderIntegerField from "../SelectionPanel/FieldSelections/BuilderIntegerField";
 import BuilderStringField from "../SelectionPanel/FieldSelections/BuilderStringField";
-import BuilderFormField from "../SelectionPanel/FieldSelections/BuilderFormField";
 
-interface IRemovedFormFieldProps {
-    curProcess: IProcess
-}
 
-export default function RemovedFields({ curProcess }: IRemovedFormFieldProps) {
-    
-    return (
-        <>
-            {curProcess.forms?.map(form => 
-                form.form_fields?.map(curField => 
-                    (curField.active === false ) ? <RemovedElement curField={curField} key={curField.field_id} /> : null
-                )
-            )}
-        </>
-    );
+export default function RemovedFields() {
+	const { processTemplate } = useProcessBuilderContext();
 
+    // extract all removed field from the entire form template, including child forms
+    const getRemovedFields = (fields: IFormField[]): IFormField[] => {
+		return fields.flatMap((field) => {
+			const removedChildFields =
+				field.child_forms?.flatMap((childForm) =>
+					getRemovedFields(childForm.form_fields ?? []),
+				) ?? [];
+
+			return field.active === false
+				? [field, ...removedChildFields]
+				: removedChildFields;
+		});
+	};
+
+	const removedFields =
+		processTemplate.forms?.flatMap((form) =>
+			getRemovedFields(form.form_fields ?? []),
+		) ?? [];
+
+    // Show the removed fields in the UI, allowing them to be draggable
+	return (
+		<>
+			{removedFields.map((curField) => (
+				<RemovedElement curField={curField} key={curField.field_id} />
+			))}
+		</>
+	);
 }
 
 

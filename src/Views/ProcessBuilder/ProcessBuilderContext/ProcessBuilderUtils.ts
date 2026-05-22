@@ -1,5 +1,6 @@
 import { DragEndEvent } from "@dnd-kit/core";
-import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
+import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { arrayMove } from "@dnd-kit/sortable";
 
 
 
@@ -38,37 +39,52 @@ export async function addNewField(props: IAddNewField) {
 interface IReactiveField{
     curFormTemplate: IForm
     curProcess: IProcess
-    active: DragEndEvent['active']
+    curFormFiled: IFormField
     setCurFormTemplate: (form: IForm) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 export async function reactivateField(props: IReactiveField) {
-    const {curFormTemplate, active, setCurFormTemplate, curProcess, moveFieldToForm} = props
-
-    const activeData = active.data.current as IFormField
+    const {curFormTemplate, curFormFiled, setCurFormTemplate, curProcess, moveFieldToForm} = props
 
     let curFormCopy: IForm = {...curFormTemplate}
 
 
     // check if field already exists in current form if so just set active to true
     // if it does not exist in current form, move it from another form to the current form and set active to true
-    const inForm = curFormTemplate.form_fields?.some(f => f.field_id === activeData.field_id);
+    const inForm = curFormTemplate.form_fields?.some(f => f.field_id === curFormFiled.field_id);
     if (inForm) {
 
         // reactivate field
-        curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== activeData.field_id ? f : {...f, active: true})
+        curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== curFormFiled.field_id ? f : {...f, active: true})
         curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
         setCurFormTemplate(curFormCopy);
         return
     } else {
         
-        let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(activeData))
+        let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(curFormFiled))
         if (otherForm){
-            moveFieldToForm(curFormTemplate.form_id, otherForm?.form_id, {...activeData, active: true})
+            moveFieldToForm(curFormTemplate.form_id, otherForm?.form_id, {...curFormFiled, active: true})
         }
         return
     }
 }
+
+interface IReactiveForm {
+    formTemplate: IForm
+    updateFormInTemplate: (updatedForm: IForm) => void;
+}
+
+export async function reactivateForm(props: IReactiveForm) {
+    const {formTemplate, updateFormInTemplate} = props
+    
+    // set form to active
+    const updatedForm = {...formTemplate, active: true, form_fields: formTemplate.form_fields?.map(field => ({...field, active: true}))}
+
+    // update process template with the reactivated form
+    updateFormInTemplate(updatedForm);
+}
+
+
 
 
 
@@ -328,4 +344,18 @@ export function inactivateFieldById({process, fieldId}: {process: IProcess, fiel
         ...process,
         forms: (process.forms ?? []).map(form => inactivateField(form))
     };
+}
+
+
+
+export async function rearrangeForms({processTemplate, activeId, overId, setProcessTemplate}: {processTemplate: IProcess | null, activeId: string, overId: string, setProcessTemplate: (process: IProcess) => void}) {
+    if (!processTemplate) return
+
+    const oldIndex = processTemplate.forms?.findIndex(f => f.form_id === activeId) ?? -1
+    const newIndex = processTemplate.forms?.findIndex(f => f.form_id === overId) ?? -1
+    let newForms = arrayMove(processTemplate.forms!, oldIndex, newIndex)
+    newForms = newForms.map((form, index) => ({...form, form_position: index}))
+    console.log(newForms);
+    
+    setProcessTemplate({...processTemplate, forms: newForms })
 }

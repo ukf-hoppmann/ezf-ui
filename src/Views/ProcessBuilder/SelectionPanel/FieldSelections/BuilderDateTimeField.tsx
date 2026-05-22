@@ -4,7 +4,7 @@ import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
 import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IDragNDropActiveData } from "../../ProcessBuilderUtils";
+import { IDragNDropActiveData } from "../../ProcessBuilderContext/ProcessBuilderUtils";
 import { useTranslation } from "react-i18next";
 
 
