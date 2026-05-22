@@ -59,7 +59,7 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate, updateFormInTemplate, setProcessTemplate} = useProcessBuilderContext()
+    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate, setProcessTemplate} = useProcessBuilderContext()
 
     /*
      * check if view is preview or editor and render accordingly
@@ -143,7 +143,7 @@ function ProcessBuilderMainViewElement() {
             case "RemovedForm":
                 await reactivateForm({
                     formTemplate: active.data.current as IForm,
-                    updateFormInTemplate: updateFormInTemplate
+                    updateFormInTemplate: setCurFormTemplate
                 });
                 break;
 
@@ -208,8 +208,6 @@ function ProcessBuilderMainViewElement() {
 //// create custom mouseSensor in order to be able to use differentiated delay
 export class DynamicMouseSensor extends MouseSensor {
 	constructor(props: any) {
-		// const delay = getDelayFromElement(props.event.target);
-        console.log("Dynamic: ", props.active);
 
         var delay: number
         switch (props.active.split("_")[0] as ProcessBuilderDndPrefixes) {

@@ -40,6 +40,7 @@ type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
 	setNewProcessTemplate: (processTemplate: IProcess) => void;
 	setProcessTemplate: (processTemplate: IProcess) => void;
+
 	// form level management
 	curFormTemplate: IForm | null;
 	currentFormLocation: FormLocation | null;
@@ -51,10 +52,9 @@ type ProcessBuilderContextValue = {
 
 	// updateCurrentForm: (updater: (form: IForm) => IForm) => void;
 	setCurFormTemplate: (form: IForm | null) => void;
-
 	removeForm: (formToRemove: IForm) => void;
 	changeRootForm: (nextForm: IForm) => void;
-	updateFormInTemplate: (updatedForm: IForm) => void;
+	// updateFormInTemplate: (updatedForm: IForm) => void;
 
 	// field level functions
 	findParentToField: (fieldId: string) => IFormField | null;
@@ -140,22 +140,22 @@ export function ProcessBuilderProvider({
 	//////////////////////////////////////
 
 	// this funciton updates any form in the template
-	const updateFormInTemplate = (updatedForm: IForm) => {
-		_setProcessTemplate((prev) =>
-			replaceFormById({
-				process: prev,
-				formToReplace: updatedForm,
-			}),
-		);
-		_setCurFormTemplate(updatedForm);
+	const setCurFormTemplate = (updatedForm: IForm | null) => {
+		
+		if (updatedForm === null) {
+			_setCurFormTemplate(null)
+		} else {
+			_setProcessTemplate((prev) =>
+				replaceFormById({
+					process: prev,
+					formToReplace: updatedForm,
+				}),
+			);
+			_setCurFormTemplate(updatedForm);
+		}
+
 	}
 
-
-	// this function is used to set the current form template,
-	// it does not persist the form in the process template
-	const setCurFormTemplate = (form: IForm | null) => {
-		_setCurFormTemplate(form);
-	};
 
 	// this function only persists the form in the process template, but does not change the current form
 	const persistCurrentForm = async () => {
@@ -288,9 +288,6 @@ export function ProcessBuilderProvider({
 			process: processTemplateCopy,
 			formId: formToRemove.form_id,
 		});
-
-		console.log(processTemplateCopy);
-		
 		_setProcessTemplate(processTemplateCopy);
 	};
 
@@ -418,7 +415,7 @@ export function ProcessBuilderProvider({
 		let fetchedFormCopy = structuredClone(findFormToField(newField.field_id))
 		
 		if (!fetchedFormCopy) return;
-		
+
 		fetchedFormCopy.form_fields = fetchedFormCopy.form_fields?.map((field) =>
 			field.field_id === newField.field_id ? newField : field,
 		);
@@ -463,9 +460,9 @@ export function ProcessBuilderProvider({
 
 			// 
 			if (curFormTemplate?.form_id === destFormId) {
-				setCurFormTemplate(destForm);
+				_setCurFormTemplate(destForm);
 			} else if (curFormTemplate?.form_id === origFormId) {
-				setCurFormTemplate(origForm);
+				_setCurFormTemplate(origForm);
 			}
 			return next;
 		});
@@ -499,7 +496,7 @@ export function ProcessBuilderProvider({
 				}
 			});
 		}
-		updateFormInTemplate(curFormCopy);
+		setCurFormTemplate(curFormCopy);
 	};
 
 
@@ -518,10 +515,10 @@ export function ProcessBuilderProvider({
 		openChildForm,
 		closeCurrentForm,
 		persistCurrentForm,
-		updateFormInTemplate,
+		setCurFormTemplate,
 
 		// updateCurrentForm,
-		setCurFormTemplate,
+		// setCurFormTemplate,
 		removeForm,
 		changeRootForm,
 		

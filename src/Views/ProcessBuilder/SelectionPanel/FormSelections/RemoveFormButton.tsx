@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 export function RemoveForm() {
     const { t } = useTranslation();
-    const {curFormTemplate, updateFormInTemplate, processTemplate, removeForm, navigationStack} = useProcessBuilderContext()
+    const {curFormTemplate, setCurFormTemplate, processTemplate, removeForm, navigationStack} = useProcessBuilderContext()
 
     const handleRemoveButtonClick = () => {
         if (!curFormTemplate) return;
@@ -21,7 +21,7 @@ export function RemoveForm() {
             formToRemove.form_position = -1
             formToRemove.form_fields = formToRemove.form_fields?.map(field => ({...field, active: false}))
             
-            updateFormInTemplate(formToRemove);
+            setCurFormTemplate(formToRemove);
         }
     };
 

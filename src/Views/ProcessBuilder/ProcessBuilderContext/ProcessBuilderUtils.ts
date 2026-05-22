@@ -26,6 +26,10 @@ export async function addNewField(props: IAddNewField) {
     const curFormCopy = { ...curFormTemplate };
     curFormCopy.form_fields?.push(activeData.curField);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
+
+    console.log(curFormCopy.form_fields);
+    
+
     setCurFormTemplate(curFormCopy);
 }
 

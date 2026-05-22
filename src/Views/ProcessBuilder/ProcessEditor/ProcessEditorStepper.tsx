@@ -74,7 +74,7 @@ export function StepElements({
     isFormPersisted,
 }: StepElementProps) {
     // const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
-    const {curFormTemplate, changeRootForm, updateFormInTemplate} = useProcessBuilderContext()
+    const {curFormTemplate, changeRootForm, setCurFormTemplate} = useProcessBuilderContext()
     const { t } = useTranslation();
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
@@ -121,7 +121,7 @@ export function StepElements({
                     label={t("builder.editorLabelFields.form.label")}
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
-                        updateFormInTemplate(updatedForm);
+                        setCurFormTemplate(updatedForm);
                     }}
                 />
             </StepButton>
