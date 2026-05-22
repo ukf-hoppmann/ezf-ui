@@ -81,7 +81,6 @@ function filterObjectToSearchParameter(columnFilter: any): string {
   // => more than one filter on this column (e.g. "contains 'test' OR blank")
   if (columnFilter.operator) {
     let conditions: any[] = columnFilter.conditions
-    // let condition: string
 
     if (columnFilter.filterType == "date") {
       filterConditions = dateCondition(conditions, columnFilter.operator)
@@ -90,15 +89,12 @@ function filterObjectToSearchParameter(columnFilter: any): string {
     else {
       filterConditions = conditions.flatMap(
         con => con.filter ? [con.type, con.filter].join("+") : [con.type]).join("+" + columnFilter.operator + "+")
-      // console.log("condition", condition);
     }
-    // console.log("filterConditions", filterConditions)
     return filterConditions
   }
   // no operator 
   // => only one type and one filter (e.g. "not contains 'test'")
   else {
-    // console.log("operator no")
     let condition
     if (columnFilter.filterType == "date") {
       condition = dateCondition([columnFilter])
@@ -121,8 +117,6 @@ function dateCondition(conditions: any, operator = null): string {
   let con: any
   for (con in conditions) {
     let conditionObject = conditions[con]
-    // console.log("FORLOOP")
-    // console.log(conditionObject)
     if (conditionObject.dateFrom) {
       if (conditionObject.dateTo) {
         // if theres a dateTo -> between 2 dates (dateFrom & dateTo)
@@ -130,7 +124,6 @@ function dateCondition(conditions: any, operator = null): string {
           "lessThanOrEqual", conditionObject.dateTo.split(" ")[0]].join("+"))
       }
       else {
-        // console.log(conditionObject.dateFrom.split(" ")[0])
         columnCondition.push([conditionObject.type, conditionObject.dateFrom.split(" ")[0]].join("+"))
       }
     }
