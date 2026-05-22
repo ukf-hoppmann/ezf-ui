@@ -1,5 +1,5 @@
 import { AccountTree } from "@mui/icons-material";
-import { Button, Grid, IconButton, Stack, Typography } from "@mui/material";
+import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { NamedOutlet, useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
@@ -84,9 +84,20 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	
 	return (
 		<>
-			<Typography variant="h5" >
-				{t('builder.general.formFieldName') + ": " + displayedField.field_label}
+			<Typography 
+				variant="h5" 
+				sx={{
+					display: "flex",
+					alignItems: "center",
+					gap: 1,
+				}}
+			>
+				<AccountTree fontSize="large"/>
+				{displayedField.field_label}
+				{/* {t('builder.general.originField') + ": " + displayedField.field_label} */}
 			</Typography>
+
+			<Divider sx={{my: 2}}/>
 
 			<Grid container>
 				<Grid size={6}>
