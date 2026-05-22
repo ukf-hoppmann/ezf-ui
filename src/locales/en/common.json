@@ -67,7 +67,6 @@
 
 	"builder": {
 		"general": {
-			"originField": "Origin field",
 			"formFieldName": "Form field",
 			"removedElements": "Removed Elements",
 			"removedForms": "Removed Forms",

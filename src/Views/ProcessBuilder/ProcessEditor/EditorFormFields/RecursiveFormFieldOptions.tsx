@@ -6,7 +6,6 @@ import { NamedOutlet, useBaseOutlet } from "../../../Basics/BasicElements/Custom
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { findFormById } from "../../ProcessBuilderContext/ProcessBuilderUtils";
 import { SingleFormEditor } from "../SingleFormEditor";
-import { useTranslation } from "react-i18next";
 
 interface FormRecursionEditProps {
 	curField: IFormField;
@@ -49,8 +48,6 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	const { setBaseContent } = useBaseOutlet();
 	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, currentFormLocation } =
 		useProcessBuilderContext();
-	const {t} = useTranslation();
-
 
     // manage the displayed name for the recursive field form
     const displayedField = useMemo(() => {

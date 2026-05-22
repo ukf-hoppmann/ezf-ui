@@ -62,7 +62,6 @@
 	},
 	"builder": {
 		"general": {
-			"originField": "Champ d'origine",
 			"formFieldName": "Champ de formulaire",
 			"removedElements": "Éléments supprimés",
 			"process": "Processus",

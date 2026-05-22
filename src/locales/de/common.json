@@ -65,7 +65,6 @@
 
 	"builder": {
 		"general": {
-			"originField": "Ursprungsfeld",
 			"formFieldName": "Formularfeld",
 			"removedElements": "Entfernte Elemente",
 			"process": "Prozess",
