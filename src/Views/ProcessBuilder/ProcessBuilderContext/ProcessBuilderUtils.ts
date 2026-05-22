@@ -39,31 +39,30 @@ export async function addNewField(props: IAddNewField) {
 interface IReactiveField{
     curFormTemplate: IForm
     curProcess: IProcess
-    curFormFiled: IFormField
+    curFormField: IFormField
     setCurFormTemplate: (form: IForm) => void
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 export async function reactivateField(props: IReactiveField) {
-    const {curFormTemplate, curFormFiled, setCurFormTemplate, curProcess, moveFieldToForm} = props
+    const {curFormTemplate, curFormField, setCurFormTemplate, curProcess, moveFieldToForm} = props
 
     let curFormCopy: IForm = {...curFormTemplate}
 
-
     // check if field already exists in current form if so just set active to true
     // if it does not exist in current form, move it from another form to the current form and set active to true
-    const inForm = curFormTemplate.form_fields?.some(f => f.field_id === curFormFiled.field_id);
-    if (inForm) {
+    const inCurrentForm = curFormTemplate.form_fields?.some(f => f.field_id === curFormField.field_id);
+    if (inCurrentForm) {
 
         // reactivate field
-        curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== curFormFiled.field_id ? f : {...f, active: true})
+        curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== curFormField.field_id ? f : {...f, active: true})
         curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
         setCurFormTemplate(curFormCopy);
         return
     } else {
         
-        let otherForm = curProcess.forms?.find(form => form.form_fields?.includes(curFormFiled))
-        if (otherForm){
-            moveFieldToForm(curFormTemplate.form_id, otherForm?.form_id, {...curFormFiled, active: true})
+        let originForm = findFormContainingFieldById(curProcess, curFormField.field_id)
+        if (originForm){
+            moveFieldToForm(curFormTemplate.form_id, originForm?.form_id, {...curFormField, active: true})
         }
         return
     }
@@ -121,6 +120,34 @@ export function sortAndReassignForms(forms: IForm[]): IForm[] {
 
 
 
+
+
+
+
+//// find the form in the process template depending on the fieldId
+export function findFormContainingFieldById(process: IProcess, fieldId: string): IForm | null {
+
+    const searchForm = (form: IForm): IForm | null => {
+        if (form.form_fields?.some(field => field.field_id === fieldId)) {
+            return form;
+        }
+
+        for (const field of form.form_fields ?? []) {
+            for (const childForm of field.child_forms ?? []) {
+                const found = searchForm(childForm);
+                if (found) return found;
+            }
+        }
+        return null;
+    };
+
+    for (const form of process.forms ?? []) {
+        const found = searchForm(form);
+        if (found) return found;
+    }
+
+    return null;
+}
 
 
 

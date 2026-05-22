@@ -119,7 +119,6 @@ function ProcessBuilderMainViewElement() {
             return;
         }
 
-
         switch (rawPrefix) {
             case "NewField":
                 if (!curFormTemplate) return;
@@ -129,22 +128,25 @@ function ProcessBuilderMainViewElement() {
                     setCurFormTemplate
                 });
                 break;
+
             case "RemovedField":
                 if (!curFormTemplate) return;
                 await reactivateField({
-                    curFormFiled: active.data.current as IFormField,
+                    curFormField: active.data.current as IFormField,
                     setCurFormTemplate,
                     curFormTemplate,
                     curProcess: processTemplate,
                     moveFieldToForm
                 });
                 break;
+
             case "RemovedForm":
                 await reactivateForm({
                     formTemplate: active.data.current as IForm,
                     updateFormInTemplate: updateFormInTemplate
                 });
                 break;
+
             case "RearrangeForms":
                 if (active.id === over.id || !!!processTemplate) return
                 await rearrangeForms({

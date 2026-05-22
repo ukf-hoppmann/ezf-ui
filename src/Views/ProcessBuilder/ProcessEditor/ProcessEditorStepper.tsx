@@ -19,39 +19,9 @@ export function ProcessEditorStepperComponent() {
 
     const {processTemplate, curFormTemplate} = useProcessBuilderContext()
 
-    // Prepare Drag And Drop via DnD-kit
-    // on drag end, check if there is a valid drop target, 
-    // if yes: 
-    //     - update the form order in forms list
-    //     - update the form position in each form based on the new order
-    // const onDragEnd = (event: DragEndEvent) => {
-    //     const {active, over} = event
-
-    //     if (!!!over || active.id === over.id || !!!processTemplate) return
-
-    //     const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
-    //     const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
-    //     if (oldIndex < 0 || newIndex < 0) return
-    //     let newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
-    //     newForms = newForms.map((form, index) => ({...form, form_position: index}))
-        
-    //     setProcessTemplate({...processTemplate, forms: newForms })        
-    // }
-
-
     const {setNodeRef} = useDroppable({
         id: 'PreviewStepperDropZone',
     })
-
-    // // set an delay on the drag. This way you can click the switch between from or click and drag
-    // const mouseSensor = useSensor(MouseSensor, {
-    //     activationConstraint: {
-    //         delay: 250,
-    //         tolerance: 5
-    //     }
-    // })
-    // const sensors = useSensors(mouseSensor)
-
 
     return (
             // <DndContext onDragEnd={onDragEnd} sensors={sensors}>

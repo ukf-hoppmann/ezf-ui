@@ -14,7 +14,8 @@ export function SingleFormEditor() {
 
 
     const {setNodeRef} = useDroppable({
-        id: 'newFieldDropZone',
+        // id: 'newFieldDropZone',
+        id: "FormDropZone_" + curFormTemplate?.form_id
     })
 
 
