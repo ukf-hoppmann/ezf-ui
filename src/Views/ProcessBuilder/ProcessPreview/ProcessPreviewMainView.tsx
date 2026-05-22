@@ -17,12 +17,8 @@ export default function ProcessPreviewMainView() {
         changeRootForm(newForm)
     }
 
-
     // Prepare recursive form list and API for handling nested forms
     const {recursiveFormApi} = useRecursiveFormApi()
-    
-
-    console.log("CurFormTemplate", curFormTemplate);
     
     return (
         (!processTemplate || !curFormTemplate) ? <></> :

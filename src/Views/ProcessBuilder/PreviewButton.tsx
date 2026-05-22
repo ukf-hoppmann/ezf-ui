@@ -18,8 +18,6 @@ import { useTranslation } from "react-i18next";
                 isPreview ? t("general.buttons.edit") : t("general.buttons.preview")
             }
             onClick={() => {
-                console.log("Setting preview", !isPreview);
-                
                 setIsPreview(!isPreview)
             }}
         />

@@ -27,9 +27,6 @@ export async function addNewField(props: IAddNewField) {
     curFormCopy.form_fields?.push(activeData.curField);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
 
-    console.log(curFormCopy.form_fields);
-    
-
     setCurFormTemplate(curFormCopy);
 }
 
@@ -386,7 +383,6 @@ export async function rearrangeForms({processTemplate, activeId, overId, setProc
     const newIndex = processTemplate.forms?.findIndex(f => f.form_id === overId) ?? -1
     let newForms = arrayMove(processTemplate.forms!, oldIndex, newIndex)
     newForms = newForms.map((form, index) => ({...form, form_position: index}))
-    console.log(newForms);
     
     setProcessTemplate({...processTemplate, forms: newForms })
 }

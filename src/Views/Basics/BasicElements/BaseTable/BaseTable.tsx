@@ -105,8 +105,6 @@ export default function BaseTable({
             // if empty filter => null set total number to 0
             totalNumberOfPatients = response
           
-            // console.log("TotalNumberOfLines", totalNumberOfPatients);
-
             if (!totalNumberOfPatients || totalNumberOfPatients === 0) {
               params.successCallback([], 0)
             } else {

@@ -25,18 +25,6 @@ export function createUrlWithSearchParameters(params: UrlSearchParameterBuilderP
   addFilterParameters(urlParameters, filterModel)
   !filterOnly && addRowParameters(urlParameters, startRow, endRow)
 
-  // encode url string
-  // let urlencoding = encodeURIComponent(urlParameters.join("&"));  // important for running correctly !!(added from GKO)
-  // let UrlParameterQuery = urlParameterQuery.concat(urlencoding)
-  // console.log(UrlParameterQuery);
-
-  // console.log(urlParameters.join("&"));
-  // let urlNoEncoding = urlParameters.join("&")
-  // let UrlParameterQueryNotEncoded = urlParameterQuery.concat(urlNoEncoding)
-  // console.log("URL >>>>>>>>>>>");
-  // console.log(UrlParameterQueryNotEncoded);
-  // console.log("<<<<<<<<<<<<<<<<");
-
   return urlParameters.join("&")
 
 }
@@ -92,9 +80,8 @@ function filterObjectToSearchParameter(columnFilter: any): string {
   // operator exists 
   // => more than one filter on this column (e.g. "contains 'test' OR blank")
   if (columnFilter.operator) {
-    console.log("operator exists")
     let conditions: any[] = columnFilter.conditions
-    let condition
+    // let condition: string
 
     if (columnFilter.filterType == "date") {
       filterConditions = dateCondition(conditions, columnFilter.operator)
@@ -103,15 +90,15 @@ function filterObjectToSearchParameter(columnFilter: any): string {
     else {
       filterConditions = conditions.flatMap(
         con => con.filter ? [con.type, con.filter].join("+") : [con.type]).join("+" + columnFilter.operator + "+")
-      console.log("condition", condition);
+      // console.log("condition", condition);
     }
-    console.log("filterConditions", filterConditions)
+    // console.log("filterConditions", filterConditions)
     return filterConditions
   }
   // no operator 
   // => only one type and one filter (e.g. "not contains 'test'")
   else {
-    console.log("operator no")
+    // console.log("operator no")
     let condition
     if (columnFilter.filterType == "date") {
       condition = dateCondition([columnFilter])
@@ -134,8 +121,8 @@ function dateCondition(conditions: any, operator = null): string {
   let con: any
   for (con in conditions) {
     let conditionObject = conditions[con]
-    console.log("FORLOOP")
-    console.log(conditionObject)
+    // console.log("FORLOOP")
+    // console.log(conditionObject)
     if (conditionObject.dateFrom) {
       if (conditionObject.dateTo) {
         // if theres a dateTo -> between 2 dates (dateFrom & dateTo)
@@ -143,7 +130,7 @@ function dateCondition(conditions: any, operator = null): string {
           "lessThanOrEqual", conditionObject.dateTo.split(" ")[0]].join("+"))
       }
       else {
-        console.log(conditionObject.dateFrom.split(" ")[0])
+        // console.log(conditionObject.dateFrom.split(" ")[0])
         columnCondition.push([conditionObject.type, conditionObject.dateFrom.split(" ")[0]].join("+"))
       }
     }

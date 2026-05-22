@@ -33,9 +33,6 @@ export class SeleniumPatientOverview extends BasePage {
         // Add patient last name by data-seleniumtestid
         await this.driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-Last-Name]')).sendKeys(lastName)
     
-        console.log(dob);
-        
-        
         // Add patient Date of Birth by data-seleniumtestid
         // firefox needs the date as iso, while chrome can handle the dd-mm-yyyy format.
         // => check for browser and transform date to iso if browser is firefox

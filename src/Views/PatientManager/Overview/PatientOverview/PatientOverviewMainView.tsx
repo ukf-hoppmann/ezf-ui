@@ -47,7 +47,6 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
                     })
                 }
 
-
                 // if piz is already used give waring and do not create new patient
                 // var newPat: IPatientCore 
                 if (! newPat) {
@@ -60,11 +59,6 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
                     dispatch(setAlertMessage({alertObject}))
                 }
-
-                
-                
-                
-                // console.log(newPat);
                 dispatch(setCurPatient(newPat ?? null))
                 setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
             }

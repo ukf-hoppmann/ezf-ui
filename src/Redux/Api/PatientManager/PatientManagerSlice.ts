@@ -90,10 +90,6 @@ const patientManagerSlice = createSlice({
                 state.curProcess = incomeingProcess;
             }
             
-            // console.log("Process updated");
-            // console.log(state.curProcess);
-            
-            
         },
 
         setCurForm(state, action: PayloadAction<{ form: IForm | null, newForm: boolean}>) {
@@ -110,9 +106,6 @@ const patientManagerSlice = createSlice({
             }
             state.curForm = incomeingForm;
             state.isFormPersisted = action.payload.newForm
-            // console.log("Form Updated");
-            // console.log(state.curForm);
-            
         },
 
         setIsFormPersisted(state, action: PayloadAction<boolean>){
