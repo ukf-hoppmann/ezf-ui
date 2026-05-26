@@ -120,17 +120,12 @@ const addSeleniumIdSelect: (seleniumId: string) => object = (seleniumId: string)
 
 const addCustom: (slotName: string , propName: string, propValue: any) => object = (propName: string, propValue: any, slotName?: string) => {
     
-    if (!slotName) {
-        return {
+    return slotName ? {
+        [slotName]: {
             [propName]: propValue
         }
-    } else {
-        return {
-
-            [slotName]: {
-                [propName]: propValue
-            }
-        }
+    } : {
+        [propName]: propValue
     }
 }
 
