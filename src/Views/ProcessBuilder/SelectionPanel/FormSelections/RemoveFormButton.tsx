@@ -1,7 +1,8 @@
 import { RemoveCircle } from "@mui/icons-material";
-import { Button } from "@mui/material";
-import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
+import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { slotPropsChoices, sxBuilder } from "../../../../Redux/Styling/SlotProps";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 
 
 
@@ -25,13 +26,22 @@ export function RemoveForm() {
         }
     };
 
+
     return (
         <Button
+            sx={{justifyContent: "flex-start",
+                minWidth: 0,}}
+            // sx={{overflowX: 'clip', textOverflow: 'ellipsis'}}
             disabled={navigationStack.length > 0}
             variant="outlined"
             onClick={handleRemoveButtonClick}
             fullWidth
-            children={t("general.buttons.remove")}
+            children={
+                // t("general.buttons.remove")
+                <Box
+                    sx={sxBuilder([slotPropsChoices.getHiddenOverflow])}
+                >{t("general.buttons.remove")}</Box>
+            }
             startIcon={<RemoveCircle />}
         />
     );
