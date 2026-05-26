@@ -77,39 +77,45 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {setFieldOption} = useProcessBuilderContext()
 
-    const tooltipText = prepareTooltipText(
-        t("builder.editorButtons.uniqueValueField.label"), 
-        t("builder.editorButtons.uniqueValueField.tooltip")
-    )
+    // const tooltipText = prepareTooltipText(
+    //     t("builder.editorButtons.uniqueValueField.label"), 
+    //     t("builder.editorButtons.uniqueValueField.tooltip")
+    // )
 
     const isUnique: boolean = curField.field_options?.some(
         (option: IFieldOption) => option.option === 'uniqueFieldValue' && option.value === "true"
     ) ?? false;
 
-    return(
-        <Grid>
-            <Tooltip
-                title={tooltipText}
-                arrow
-                enterDelay={1000}
-                enterNextDelay={1000}
-            >
-                <IconButton
-                    onClick={() => {
-                        isUnique
-                            ? setFieldOption({fieldId: curField.field_id, option: 'uniqueFieldValue', value: false.toString()})
-                            : setFieldOption({fieldId: curField.field_id, option: 'uniqueFieldValue', value: "true"})
-                    }}
-                >
-                    {isUnique
-                        ? <Key color="primary" />
-                        : <KeyOffOutlined color="disabled" />
-                    }
-                </IconButton>
-
-            </Tooltip>
-        </Grid>
-    )
+    return (
+		<Grid>
+			<EditorToolTip
+				header={t("builder.editorButtons.uniqueValueField.label")}
+				body={t("builder.editorButtons.uniqueValueField.tooltip")}
+			>
+				<IconButton
+					onClick={() => {
+						isUnique
+							? setFieldOption({
+									fieldId: curField.field_id,
+									option: "uniqueFieldValue",
+									value: false.toString(),
+								})
+							: setFieldOption({
+									fieldId: curField.field_id,
+									option: "uniqueFieldValue",
+									value: "true",
+								});
+					}}
+				>
+					{isUnique ? (
+						<Key color="primary" />
+					) : (
+						<KeyOffOutlined color="disabled" />
+					)}
+				</IconButton>
+			</EditorToolTip>
+		</Grid>
+	);
 }
 
 
@@ -139,33 +145,37 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
         ) ?? false;
 
 
-    const toolTipText = prepareTooltipText(
-        t("builder.editorButtons.childFormLabelField.label"), 
-        t("builder.editorButtons.childFormLabelField.tooltip")
-    )
 
-    return(
-        <Grid>
-                <Tooltip 
-                    title={toolTipText} 
-                    arrow
-                    enterDelay={1000}
-                    enterNextDelay={1000}
-                >
-                    <IconButton
-                        onClick={() => 
-                            isSelected 
-                                ? setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLabel', value: null})
-                                : setFieldOption({fieldId: parentFormField.field_id, option: 'childFormValueLabel', value: curField.field_id})}
-                    > 
-                        {isSelected 
-                            ? <FontDownload color="primary" />
-                            : <FontDownloadOff color="disabled" />
-                        }
-                    </IconButton>
-                </Tooltip>
-            </Grid>
-    )
+    return (
+		<Grid>
+			<EditorToolTip
+				header={t("builder.editorButtons.childFormValueLabel.label")}
+				body={t("builder.editorButtons.childFormValueLabel.tooltip")}
+			>
+				<IconButton
+					onClick={() =>
+						isSelected
+							? setFieldOption({
+									fieldId: parentFormField.field_id,
+									option: "childFormValueLabel",
+									value: null,
+								})
+							: setFieldOption({
+									fieldId: parentFormField.field_id,
+									option: "childFormValueLabel",
+									value: curField.field_id,
+								})
+					}
+				>
+					{isSelected ? (
+						<FontDownload color="primary" />
+					) : (
+						<FontDownloadOff color="disabled" />
+					)}
+				</IconButton>
+			</EditorToolTip>
+		</Grid>
+	);
 
 
 
@@ -190,16 +200,14 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {setFieldOption} = useProcessBuilderContext()
-    const tooltipText = prepareTooltipText(t('builder.editorButtons.mandatoryButton.label'), t("builder.editorButtons.mandatoryButton.tooltip"))
+    // const tooltipText = prepareTooltipText(t('builder.editorButtons.mandatoryButton.label'), t("builder.editorButtons.mandatoryButton.tooltip"))
     const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === 'requiredField' && option.value === "true") ?? false
 
     return(
         <Grid >
-            <Tooltip 
-                title={tooltipText} 
-                arrow
-                enterDelay={1000}
-                enterNextDelay={1000}
+            <EditorToolTip
+                header={t('builder.editorButtons.mandatoryButton.label')}
+                body={t("builder.editorButtons.mandatoryButton.tooltip")}
             >
                 <IconButton
                     onClick = {() => {
@@ -213,7 +221,7 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
                         : <EmergencyOutlined color="disabled" />
                     }
                 </IconButton>
-            </Tooltip>
+            </EditorToolTip>
         </Grid>
     )
 }
@@ -290,11 +298,40 @@ function RemoveField({curField}: {curField: IFormField}) {
 }
 
 
-function prepareTooltipText(header: string, body: string) {
-    return (
+interface IEditorToolTip {
+    header: string,
+    body: string,
+    children: React.ReactElement
+}
+export function EditorToolTip(props: IEditorToolTip) {
+    const {header, body, children} = props
+    const toolTipText = (
         <>
             <h3>{header}</h3>
             <p>{body}</p>
         </>
     )
+
+
+    return (
+        <Tooltip
+            title = {toolTipText}
+            arrow
+            enterDelay={1000}
+            enterNextDelay={1000}
+        >
+            {children}
+        </Tooltip>
+    )
+
+
+
 }
+// export function prepareTooltipText(header: string, body: string) {
+//     return (
+//         <>
+//             <h3>{header}</h3>
+//             <p>{body}</p>
+//         </>
+//     )
+// }

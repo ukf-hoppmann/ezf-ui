@@ -85,6 +85,11 @@
 
 		"editorButtons": {
 			
+			"singleChildForm": {
+				"label": "Einzelnes Kindformular",
+				"tooltip": "Wenn ausgewählt, wird nur ein Kindwert für dieses Feld erlaubt, anstatt einer Liste von Werten. Dies kann nützlich sein, wenn Sie ein Formular erweitern möchten, ohne mehrere Einträge für dasselbe Formular zu haben."
+			},
+
 			"moreOptions": {
 				"label": "Weitere Optionen",
 				"tooltip": "Klicken Sie, um weitere Optionen für dieses Element zu öffnen"

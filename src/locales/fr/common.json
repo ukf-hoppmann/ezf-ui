@@ -81,6 +81,11 @@
 
 		"editorButtons": {
 
+			"singleChildForm": {
+				"label": "Formulaire enfant unique",
+				"tooltip": "Si sélectionné, une seule valeur enfant sera autorisée pour ce champ au lieu d'une liste de valeurs. Cela peut être utile si vous souhaitez étendre un formulaire sans avoir besoin d'avoir plusieurs entrées pour le même formulaire."
+			},
+
 			"moreOptions": {
 				"label": "Plus d'options",
 				"tooltip": "Cliquez pour ouvrir plus d'options pour cet élément"
