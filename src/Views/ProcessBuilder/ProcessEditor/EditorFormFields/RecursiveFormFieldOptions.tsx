@@ -1,4 +1,4 @@
-import { AccountTree, FormatListBulleted, LooksOne } from "@mui/icons-material";
+import { AccountTree, FormatListBulleted, ListAlt, LooksOne } from "@mui/icons-material";
 import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -151,8 +151,8 @@ function SingelFormOption({curField}: {curField: IFormField}) {
 						}}
 					>
 						{isSingelForm 
-							? <LooksOne color="primary" /> 
-							: <FormatListBulleted color="disabled" />
+							? <LooksOne color="primary" fontSize="large" /> 
+							: <ListAlt color="disabled" fontSize="large" />
 						}
 						
 					</IconButton>
