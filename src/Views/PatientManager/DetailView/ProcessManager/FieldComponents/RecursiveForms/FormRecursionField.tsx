@@ -21,7 +21,7 @@
 
 import { AddCircle } from "@mui/icons-material";
 import { Grid, MenuItem, TextField } from "@mui/material";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
@@ -336,37 +336,4 @@ export default function FormRecursionField (props: IFieldProps) {
 			) : null}
 		</>
 	);
-}
-
-
-interface IFormRecFieldValuesProps {
-    curField: IFormField
-    childFormValueMap: Map<string, IFieldValueTypes>
-}
-
-function FormRecFieldValues({curField, childFormValueMap}: IFormRecFieldValuesProps) {
-
-    const label = (childForm: IForm ) => {
-        if (childForm.form_value_id) {
-            return childFormValueMap.get(childForm.form_value_id)
-        } else {
-            return curField.field_label + " : " + childForm.created_at?.split(".")[0]
-        }
-    }
-
-    // I BREAK SINCE NO MORE FETCHING FROM CHOSEN ALIQUOTS
-
-    return (
-        <>
-
-            {...(curField.child_forms?.map((childForm) => (
-                <MenuItem key={childForm.form_value_id} value={childForm.form_value_id}>
-                    {childForm ? label(childForm)?.toString(): null}
-                </MenuItem> 
-            ))) ?? [] }
-
-        </>
-    )
-
-
 }
