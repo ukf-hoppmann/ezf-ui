@@ -1,4 +1,4 @@
-import { AccountTree, FormatListBulleted, ListAlt, LooksOne } from "@mui/icons-material";
+import { AccountTree, ListAlt, LooksOne } from "@mui/icons-material";
 import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
