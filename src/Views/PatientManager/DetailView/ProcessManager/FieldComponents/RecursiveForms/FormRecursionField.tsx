@@ -21,12 +21,12 @@
 
 import { AddCircle } from "@mui/icons-material";
 import { Grid, MenuItem, TextField } from "@mui/material";
-import React from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
 import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities";
-import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
+import { IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
@@ -140,12 +140,10 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
     // function to fetch the next form in the recursion and add it to the recursive form list
-    const fetchNextForm = async (nextChildId: string) => {
+    const fetchNextForm = async (nextChildId: string, addFormToApi: boolean) => {
 
         const nextChild = field.child_forms?.find((child) => child.form_value_id === nextChildId)
         nextChild ?? console.error("Selected child form not found in field's child forms list")
-        setSelectedChildFormValueId(nextChild?.form_value_id)
-
 
         // check if all necessary ids are available to fetch the next form, if not return
         if (
@@ -158,6 +156,7 @@ export default function FormRecursionField (props: IFieldProps) {
         
 
         // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
+        let fetchedForm: IForm | undefined
         await fetchChildFormBuilder({
             pid: curProcess.process_value_id,
             fid: nextChild.form_id,
@@ -167,13 +166,22 @@ export default function FormRecursionField (props: IFieldProps) {
             includeInactives: false
         }, dispatch)
         .then((result: IForm[] | undefined) => {
-            if (result && result.length > 0) {
-                recursiveFormApi.addForm(result[0]) 
+            if (result && result.length > 0 ) {
+                fetchedForm = result[0]
+                if (addFormToApi) {
+                    setSelectedChildFormValueId(nextChild?.form_value_id)
+                    recursiveFormApi.addForm(result[0])
+                }
             } else {
                 logger({action: "FormRecursionField - fetchNextForm", message: "No form returned from fetchChildFormBuilder for the selected child form. IDs - pid: " + curProcess?.process_value_id + ", fid: " + nextChild?.form_id + ", pfvid: " + nextChild?.parent_form_value_id + ", cfvid: " + nextChild?.form_value_id, element: "FormRecursionField", logLevel: "error"})
             }
         })
+
+        return(fetchedForm ?? undefined)
+        
     }
+
+    
 
 
     const handleChange = async (selection: string) => {
@@ -194,58 +202,171 @@ export default function FormRecursionField (props: IFieldProps) {
             fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId)
         } else {
             if (!isParentSaved) return
-            fetchNextForm(selection)
+            fetchNextForm(selection, true)
         }
 
 
     }
 
+
+    /**
+     * in case that the childFormValueLabel option is chosen.
+     * - for each child value fetch its form
+     * - for each form extract the value form the field and save in map
+     * - use the map in order to show the field values rather then label + date
+     */
+
+    // in case that the childFormValueLabel option is chosen
+    const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => option.option === "childFormValueLabel" && option.value && option.value !== 'null')?.value ?? null
+
+    const [childFormValueMap, setChildFormValueMap] = useState<Map<string, IFieldValueTypes>>(new Map());
+
+	const fetchedIdsRef = useRef<Set<string>>(new Set());
+
+	useEffect(() => {
+		const loadChildForms = async () => {
+			if (!childFormValueLabelId) return;
+
+			const nextMap = new Map(childFormValueMap);
+
+			await Promise.all(
+				field.child_forms?.map(async (curChild: IForm) => {
+					const formValueId = curChild.form_value_id;
+
+					if (!formValueId) return;
+
+					// Bereits geladen -> skip
+					if (fetchedIdsRef.current.has(formValueId)) return;					fetchedIdsRef.current.add(formValueId);
+
+					const nextForm = await fetchNextForm(formValueId, false);
+
+					const matchingField = nextForm?.form_fields?.find(
+						(curField: IFormField) =>
+							curField.field_id === childFormValueLabelId,
+					);
+
+					if (matchingField) {
+                        console.log("We've got a match", matchingField);
+                        
+						nextMap.set(formValueId, matchingField.field_value);
+					}
+				}) ?? [],
+			);
+			setChildFormValueMap(nextMap);
+		};
+
+		loadChildForms();
+	}, [field.child_forms, childFormValueLabelId]);
+
+
+
+
     // prepare button to open modal with recursive form on click
     return (
+		<>
+			<TextField
+				slotProps={slotPropsBuilder([
+					slotPropsChoices.addSeleniumId(seleniumId),
+				])}
+				select
+				fullWidth
+				label={field.field_label}
+				value={selectedChildFormValueId ?? "No Selection"}
+				onChange={(
+					event: React.ChangeEvent<
+						HTMLInputElement | HTMLTextAreaElement
+					>,
+				) => {
+					console.log(event.target.value);
+
+					handleChange(event.target.value);
+				}}
+			>
+				{[
+					<MenuItem key={"none"} value={"No Selection"}>
+						{t("builder.fieldTypes.form.emptyOption")}
+					</MenuItem>,
+
+					<MenuItem key={"add-new"} value={"add-new"}>
+						<Grid
+							container
+							sx={{ alignItems: "center" }}
+							spacing={1}
+						>
+							<Grid>
+								<AddCircle />
+							</Grid>
+							<Grid>
+								{t("builder.fieldTypes.form.addNewOption")}
+							</Grid>
+						</Grid>
+					</MenuItem>,
+
+                    /**
+                     * prepare for each child form value an MenuItem entry
+                     * if childFieldValueLabel option is chosen extract the corresponding value,
+                     * else use combination of label and date
+                     */
+                    field.child_forms?.map((childForm) => {
+                        const formValueId = childForm.form_value_id;
+
+                        return (
+                            <MenuItem
+                            key={formValueId}
+                            value={formValueId}
+                            >
+                            {formValueId && childFormValueMap.get(formValueId)
+                                ? childFormValueMap.get(formValueId)?.toString()
+                                : field.field_label +
+                                " : " +
+                                childForm.created_at?.split(".")[0]}
+                            </MenuItem>
+                        );
+                        }) ?? [],
+
+                    ]}
+			</TextField>
+
+			{selectedChildFormValueId &&
+			selectedChildFormValueId !== "No Selection" &&
+			recursiveFormApi.getFormById(selectedChildFormValueId) ? (
+				<RecursiveFormView
+					childFormValueId={selectedChildFormValueId}
+				/>
+			) : null}
+		</>
+	);
+}
+
+
+interface IFormRecFieldValuesProps {
+    curField: IFormField
+    childFormValueMap: Map<string, IFieldValueTypes>
+}
+
+function FormRecFieldValues({curField, childFormValueMap}: IFormRecFieldValuesProps) {
+
+    const label = (childForm: IForm ) => {
+        if (childForm.form_value_id) {
+            return childFormValueMap.get(childForm.form_value_id)
+        } else {
+            return curField.field_label + " : " + childForm.created_at?.split(".")[0]
+        }
+    }
+
+    // I BREAK SINCE NO MORE FETCHING FROM CHOSEN ALIQUOTS
+
+    return (
         <>
-            <TextField
-                slotProps={slotPropsBuilder([slotPropsChoices.addSeleniumId(seleniumId)])}
-                select
-                fullWidth
-                label={field.field_label}
-                value={selectedChildFormValueId ?? "No Selection"}
-                onChange={(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-                    handleChange(event.target.value);
-                }}
-            >
-                {
-                    [
-                    <MenuItem key={'none'} value={'No Selection'} >
-                        {t('builder.fieldTypes.form.emptyOption')}
-                    </MenuItem>,
 
-                    <MenuItem key={'add-new'} value={'add-new'} >
-                        <Grid container sx={{alignItems: 'center'}} spacing={1}>
-                            <Grid>
-                                <AddCircle />
-                            </Grid>
-                            <Grid>
-                                {t('builder.fieldTypes.form.addNewOption')}
-                            </Grid>
-                        </Grid>
-                    </MenuItem>,
-                    ...(field.child_forms?.map((childForm) => (
-                        <MenuItem key={childForm.form_value_id} value={childForm.form_value_id}>
-                            {field.field_label + " : " + childForm.created_at?.split(".")[0]}
-                        </MenuItem> 
-                    ))) ?? [],
-                    ]
-                }
+            {...(curField.child_forms?.map((childForm) => (
+                <MenuItem key={childForm.form_value_id} value={childForm.form_value_id}>
+                    {childForm ? label(childForm)?.toString(): null}
+                </MenuItem> 
+            ))) ?? [] }
 
-            </TextField>
-
-            {selectedChildFormValueId && selectedChildFormValueId !== "No Selection" && recursiveFormApi.getFormById(selectedChildFormValueId) ? (
-                <RecursiveFormView
-                    childFormValueId={selectedChildFormValueId}
-                />
-            ) : null}
-            
         </>
     )
+
 
 }

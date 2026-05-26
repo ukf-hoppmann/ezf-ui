@@ -63,9 +63,6 @@ export function createNewForm(formName?: string, formLabel?: string): IForm {
 
 
 
-
-
-
 export type IFieldTypes = 'str' | 'integer' | 'float' | 'date' | 'datetime' | 'enum' | 'bool' | 'fieldList' | 'form';
 export type IFieldValueTypes = string | number | boolean | Date | IFormField[] | null
 
