@@ -32,49 +32,55 @@ const mergeObjects = (...objects: Record<string, any>[]) => {
 
 
 const getHiddenOverflow: (sx?: boolean) => object = (sx?: boolean) =>  {
+
+    const style = {
+        minWidth: 0,
+        overflowX: "auto",
+        // overflowY: "hidden",
+        whiteSpace: "nowrap",
+        textOverflow: "ellipsis"
+    };
+
     if (sx) {
-        return {
-            overflow: 'hidden',
-            textOverflow: 'ellipsis'
-        }
+        return style;
     } else {
         return {
-            primary: {
-                overflow: 'hidden',
-                textOverflow: 'ellipsis'
-            }    
-        }
+            primary: style
+        };
     }
+
 }    
 
 
 const removeUnderline: (sx?: boolean) => object = (sx?: boolean) => {
+    
+    const style = {
+        disableUnderline: true
+    }
+
+    
     if (sx) {
-        return{
-            disableUnderline: true
-        }
+        return style
     } else {
         return {
-            input: {
-                disableUnderline: true
-            }    
+            input: style
         }
     }
 }
 
 
 const disableOutline: (sx?: boolean) => object = (sx?: boolean) => {
+    
+    const style = {
+        outline: 'none',
+        border: 'none'
+    }
+    
     if (sx) {
-        return {
-            outline: 'none',
-            border: 'none'
-        }
+        return style
     } else {
         return {
-            focus: {
-                outline: 'none',
-                border: 'none'
-            }
+            focus: style
         }
     }
 }
@@ -114,17 +120,12 @@ const addSeleniumIdSelect: (seleniumId: string) => object = (seleniumId: string)
 
 const addCustom: (slotName: string , propName: string, propValue: any) => object = (propName: string, propValue: any, slotName?: string) => {
     
-    if (!slotName) {
-        return {
+    return slotName ? {
+        [slotName]: {
             [propName]: propValue
         }
-    } else {
-        return {
-
-            [slotName]: {
-                [propName]: propValue
-            }
-        }
+    } : {
+        [propName]: propValue
     }
 }
 
@@ -137,10 +138,6 @@ export const slotPropsChoices = {
     addSeleniumId,
     addSeleniumIdSelect,
     addCustom
-}
-
-export const slotChoices = {
-    
 }
 
 
@@ -172,16 +169,16 @@ export function slotPropsBuilder(probsList: ((() => object) | object)[]){
  * @param probsList 
  * @returns 
  */
-export function sxBuilder(probsList: ((() => object) | object)[]) {
+export function sxBuilder(probsList: (((sx?: boolean) => object) | object)[]) {
 
     const modifiedPropsList = probsList.map((element) => {
         if (typeof element === 'object') {
             return element
         }
         
-        let originalObject: object = element();
+        let originalObject: object = element(true);
         const modObject = Object.entries(originalObject).map(([key, value]: [string, any]) => {
-            let newKey = ":" + String(key)
+            let newKey = String(key)
             return {
                 
                 [newKey]: value

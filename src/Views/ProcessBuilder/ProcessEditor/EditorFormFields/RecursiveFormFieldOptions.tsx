@@ -1,12 +1,13 @@
-import { AccountTree } from "@mui/icons-material";
-import { Button, Grid, IconButton, Stack, Typography } from "@mui/material";
+import { AccountTree, ListAlt, LooksOne } from "@mui/icons-material";
+import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
-import { IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { useTranslation } from "react-i18next";
+import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { NamedOutlet, useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { findFormById } from "../../ProcessBuilderContext/ProcessBuilderUtils";
 import { SingleFormEditor } from "../SingleFormEditor";
-import { useTranslation } from "react-i18next";
+import { EditorToolTip } from "./BasePreviewField";
 
 interface FormRecursionEditProps {
 	curField: IFormField;
@@ -19,6 +20,7 @@ export function FormRecursionEdit(props: FormRecursionEditProps) {
 
 	return (
 		<>
+			<SingelFormOption curField={curField} />
 			<IconButton
 				onClick={() => {
 					openChildForm({
@@ -49,8 +51,6 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	const { setBaseContent } = useBaseOutlet();
 	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, currentFormLocation } =
 		useProcessBuilderContext();
-	const {t} = useTranslation();
-
 
     // manage the displayed name for the recursive field form
     const displayedField = useMemo(() => {
@@ -84,9 +84,20 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	
 	return (
 		<>
-			<Typography variant="h5" >
-				{t('builder.general.formFieldName') + ": " + displayedField.field_label}
+			<Typography 
+				variant="h5" 
+				sx={{
+					display: "flex",
+					alignItems: "center",
+					gap: 1,
+				}}
+			>
+				<AccountTree fontSize="large"/>
+				{displayedField.field_label}
+				{/* {t('builder.general.originField') + ": " + displayedField.field_label} */}
 			</Typography>
+
+			<Divider sx={{my: 2}}/>
 
 			<Grid container>
 				<Grid size={6}>
@@ -116,4 +127,36 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 			</Stack>
 		</>
 	);
+}
+
+
+
+
+
+
+function SingelFormOption({curField}: {curField: IFormField}) {
+	const {t} = useTranslation()
+	const {setFieldOption} = useProcessBuilderContext()
+	const isSingelForm = curField.field_options?.some((option: IFieldOption) => option.option === 'singleChildFormValue' && option.value === "true") ?? false
+
+	return(
+		<Grid>
+			<EditorToolTip
+				header={t("builder.editorButtons.singleChildForm.label")}
+				body={t("builder.editorButtons.singleChildForm.tooltip")}
+			>
+				<IconButton
+						onClick={() => {
+							setFieldOption({fieldId: curField.field_id, option: 'singleChildFormValue', value: (!isSingelForm).toString()})
+						}}
+					>
+						{isSingelForm 
+							? <LooksOne color="primary" fontSize="large" /> 
+							: <ListAlt color="disabled" fontSize="large" />
+						}
+						
+					</IconButton>
+			</EditorToolTip>
+		</Grid>
+	)
 }

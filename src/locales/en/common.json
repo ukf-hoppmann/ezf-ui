@@ -91,6 +91,11 @@
 
 
 		"editorButtons": {
+
+			"singleChildForm": {
+				"label": "Single Child Form",
+				"tooltip": "If selected, only one child value will be allowed for this field instead of a list of values. This can be useful if you want to extend a form without the need of having multiple entries for the same form."
+			},
 			
 			"moreOptions": {
 				"label": "More options",

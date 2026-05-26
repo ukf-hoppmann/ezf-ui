@@ -25,7 +25,6 @@ export const checkAuthMiddleware: Middleware = storeApi => next => (action: any)
     // Check response status for authorization errors.
     const status = action?.meta?.baseQueryMeta?.response?.status;
     if ([401, 407].includes(status)) {
-        console.log("Authorization Middleware: " + status + ". Logout.");
         storeApi.dispatch(setIsLoggedIn(false));
     }
 
