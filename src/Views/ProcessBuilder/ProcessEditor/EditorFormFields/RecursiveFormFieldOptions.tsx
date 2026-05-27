@@ -1,4 +1,4 @@
-import { AccountTree, ListAlt, LooksOneRounded } from "@mui/icons-material";
+import { AccountTree, EditNote, ListAlt, LooksOneRounded } from "@mui/icons-material";
 import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +17,7 @@ export function FormRecursionEdit(props: FormRecursionEditProps) {
 	const { curField } = props;
 	const { setBaseContent } = useBaseOutlet();
 	const { openChildForm, curFormTemplate } = useProcessBuilderContext();
+	const {t} = useTranslation()
 
 	return (
 		<>
@@ -32,7 +33,13 @@ export function FormRecursionEdit(props: FormRecursionEditProps) {
 					);
 				}}
 			>
-				<AccountTree fontSize="large" />
+				<EditorToolTip
+					header={t('builder.editorButtons.editChildForm.label')}
+					body={t('builder.editorButtons.editChildForm.tooltip')}
+				>
+					<EditNote fontSize="large"  />
+				</EditorToolTip>
+
 			</IconButton>
 		</>
 	);
@@ -63,9 +70,7 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 			currentFormLocation.parentFormId,
 		);
 
-		if (!parentForm) {
-			return curField;
-		}
+		if (!parentForm) return curField;
 
 		return (
 			(parentForm.form_fields ?? []).find(

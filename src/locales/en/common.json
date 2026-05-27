@@ -115,6 +115,12 @@
 
 		"editorButtons": {
 
+
+			"editChildForm": {
+				"label": "Edit child form",
+				"tooltip": "Edit the child form assigned to this field. This will open the child form in the editor where you can make changes to it."
+			},
+
 			"singleChildForm": {
 				"label": "Single Child Form",
 				"tooltip": "If selected, only one child value will be allowed for this field instead of a list of values. This can be useful if you want to extend a form without the need of having multiple entries for the same form."
@@ -156,6 +162,8 @@
 				"tooltip": "Reorder fields within the form by dragging and dropping this button."
 			}
 		},
+
+
 		"fieldTypes": {
 			"text": "Text",
 			"integer": "Integer",
