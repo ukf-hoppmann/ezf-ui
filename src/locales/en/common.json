@@ -23,8 +23,8 @@
 
 
 		"processList": {
-		"newProcess": "New Process"
-	}
+			"newProcess": "New Process"
+		}
 
 
 
@@ -54,6 +54,14 @@
 
 
 	"general": {
+
+		"smallElements": {
+			"currentPatient": "Current patient / PIZ",
+			"searchPatient": "Search by name or identifier"
+		},
+
+
+
 		"buttons": {
 			"copy": "Copy",
 			"edit": "Edit",
@@ -71,10 +79,7 @@
 	},
 
 
-	"smallElements": {
-		"currentPatient": "Current Patient / PIZ",
-		"searchPatient": "Search by name or identifier"
-	},
+	
 
 
 	

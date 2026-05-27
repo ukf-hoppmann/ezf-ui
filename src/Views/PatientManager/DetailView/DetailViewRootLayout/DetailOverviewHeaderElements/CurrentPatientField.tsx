@@ -17,7 +17,7 @@ export default function CurrentPatient() {
                 variant="standard"
                 value={patValue}
                 disabled
-                label={t("smallElements.currentPatient")}
+                label={t("general.smallElements.currentPatient")}
                 slotProps={slotPropsBuilder([slotPropsChoices.removeUnderline])}
                 fullWidth
             />

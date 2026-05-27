@@ -22,6 +22,7 @@ export default function DetailViewRootLayout() {
     const sidebarElements = (setHeaderView: (header: React.ReactNode) => void): ElementToRender[] => {
         return [
             {
+                elementId: "1",
                 itemText: t('detailView.sideNavigation.processes'),
                 icon: AccountTreeIcon,
                 component: () => <ProcessManagerMainView setHeaderView={setHeaderView} />
@@ -29,11 +30,9 @@ export default function DetailViewRootLayout() {
         ];
     };
 
-
     return(
         <SidebarRootLayout sidebarElements={sidebarElements} />
     )
-
 
 }
 

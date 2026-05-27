@@ -85,7 +85,7 @@ export default function SearchPatientField() {
             renderInput={(params) =>
                 <TextField
                     {...params}
-                    label={t("smallElements.searchPatient")}
+                    label={t("general.smallElements.searchPatient")}
                     size="small"
                     variant="standard"
                 />}

@@ -51,6 +51,13 @@
 
 
 	"general": {
+
+		"smallElements": {
+			"currentPatient": "Patient actuel / PIZ",
+			"searchPatient": "Rechercher par nom ou identifiant"
+		},
+
+
 		"buttons": {
 			"copy": "Copier",
 			"edit": "Modifier",
@@ -68,10 +75,7 @@
 	},
 
 
-	"smallElements": {
-		"currentPatient": "Patient actuel / PIZ",
-		"searchPatient": "Rechercher par nom ou identifiant"
-	},
+	
 	
 
 	
