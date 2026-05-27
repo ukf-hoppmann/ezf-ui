@@ -135,14 +135,13 @@ const patientManagerSlice = createSlice({
         },
 
         // update an existing form
-        updateRecursiveForm(state, action: PayloadAction<IForm>){
-            const form = action.payload
+        updateRecursiveForm(state, action: PayloadAction<{form: IForm, isPersisted: boolean}>){
+            const {form, isPersisted} = action.payload
             if (!form.form_value_id) return
 
-            const newChildForm: ChildFormEntity = {...form, isPersisted: false}
+            const newChildForm: ChildFormEntity = {...form, isPersisted: isPersisted}
 
             childFormsAdapter.updateOne(state.childForms, {id: form.form_value_id, changes: newChildForm})
-            // state.childFormsPersistedMap[form.child_form_value_id] = false
         },
 
         // remove a form

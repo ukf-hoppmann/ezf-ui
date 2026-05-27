@@ -178,7 +178,6 @@ export default function FormRecursionField (props: IFieldProps) {
         })
 
         return(fetchedForm ?? undefined)
-        
     }
 
     

@@ -13,6 +13,7 @@ import { CheckCircle, ContentCopy, ErrorOutlineOutlined, MoreVert } from "@mui/i
 import { Box, Breadcrumbs, Button, Grid, IconButton, Menu, MenuItem, Stack, Typography } from "@mui/material"
 import React, { MouseEvent, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { objectLogger } from "../../../../../../General/Logging/logger"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppSelector } from "../../../../../../Redux/ReduxStore"
@@ -41,8 +42,6 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
 
         </Stack>
     )
-
-
 }
 
 
@@ -66,7 +65,6 @@ function ChildListBreadcrumbs () {
             : <ErrorOutlineOutlined color="primary" />
     }
 
-
     return (
 		<Grid container>
 			<Grid>
@@ -89,7 +87,6 @@ function ChildListBreadcrumbs () {
 									formValueId={formValueId}
 								/>
 
-
 								<Typography
 									variant="caption"
 									children={
@@ -111,11 +108,16 @@ function ChildListBreadcrumbs () {
 
 			<Grid>
 				<IconButton
-                    onClick={(event: MouseEvent<HTMLElement>) => setMenuAnchor(event.currentTarget)}
-                >
+					onClick={(event: MouseEvent<HTMLElement>) =>
+						setMenuAnchor(event.currentTarget)
+					}
+				>
 					<MoreVert />
 				</IconButton>
-                <MoreMenu menuAnchor={menuAnchor} setMenuAnchor={setMenuAnchor} />
+				<MoreMenu
+					menuAnchor={menuAnchor}
+					setMenuAnchor={setMenuAnchor}
+				/>
 			</Grid>
 		</Grid>
 	);
@@ -129,7 +131,6 @@ function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, 
 
     const {t} = useTranslation()
     const {recursiveFormApi} = useRecursiveFormApi()
-
 
     const onCopy = () => {
 
@@ -207,7 +208,13 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
             })
 
         } catch (error) {
-            console.error("Save failed:", error);
+            objectLogger({
+                logLevel: 'error',
+                element: 'RecursiveFormView - handleSave',
+                action: 'Saving child form values failed',
+                logObject: postArgs,
+                message: 'An error occurred while saving child form values',
+            })
         }
         
     }

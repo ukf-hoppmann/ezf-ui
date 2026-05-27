@@ -128,7 +128,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         }, dispatch)
         .then((result: IForm[] | undefined) => {
             if (result && result.length > 0){
-                updateChildForm(result[0])
+                updateChildForm({ updatedForm: result[0], isPersisted: true })
             }
         })
     }
@@ -204,8 +204,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
 
 
     // updates the current form in the recursive form list by matching the child_form_value_id of the updated form with the formId in the recursive form list, then replacing it with the updated form
-    const updateChildForm = (updatedForm: IForm) => {
-        dispatch(updateRecursiveForm(updatedForm))
+    const updateChildForm = ({updatedForm, isPersisted}: {updatedForm: IForm, isPersisted: boolean}) => {
+        dispatch(updateRecursiveForm({ form: updatedForm, isPersisted: isPersisted }))
     }
 
 
@@ -307,7 +307,7 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
         let newForm = structuredClone(recursiveFormSet[formValueId])
         if (newForm) {
             newForm.form_fields = newForm.form_fields?.map((f) => f.field_id === newField.field_id ? newField : f)
-            updateChildForm(newForm)
+            updateChildForm({updatedForm: newForm, isPersisted: false})
         }
     }
 
