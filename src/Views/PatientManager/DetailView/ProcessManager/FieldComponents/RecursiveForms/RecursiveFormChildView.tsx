@@ -185,7 +185,7 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
     const { t } = useTranslation()
     
     const handleSave = async () => {
-        
+
         const currentForm = recursiveFormApi.getFormById(childFormValueId);
         if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) return
 

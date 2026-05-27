@@ -85,7 +85,7 @@ interface GetColDefsProps {
 
 
 const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
-    const { t } = useTranslation();
+  const { t } = useTranslation();
 	const colDefs: ColDef[] = [
 		{
 			headerName: '',

@@ -1,11 +1,12 @@
 import { TextField } from "@mui/material";
 import { useEffect, useState } from "react";
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
-import { UpdateFieldValueProps, validateField } from "./FlexibleTypeFields";
+import { UpdateFieldValueProps } from "./FlexibleTypeFields";
 import {
 	slotPropsBuilder,
 	slotPropsChoices,
 } from "../../../../../Redux/Styling/SlotProps";
+import { validateField } from "../Utils/validateEntries";
 
 interface IFieldProps {
 	field: IFormField;
@@ -22,8 +23,11 @@ export default function IntegerField(props: IFieldProps) {
 			(option) =>
 				option.option === "requiredField" && option.value === "true",
 		) ?? false;
+		
 	useEffect(() => {
-		setValidField(!Boolean(validateField(field)));
+		console.log(validateField(field));
+		
+		setValidField(validateField(field).isValid);
 	}, [field.field_value]);
 
 	return (

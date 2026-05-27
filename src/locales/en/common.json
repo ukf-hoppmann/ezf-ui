@@ -63,6 +63,8 @@
 
 
 		"buttons": {
+			"apply": "Apply",
+			"reset": "Reset",
 			"copy": "Copy",
 			"edit": "Edit",
 			"preview": "Preview",

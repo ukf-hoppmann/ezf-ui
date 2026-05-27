@@ -5,7 +5,8 @@ import {
     slotPropsBuilder,
     slotPropsChoices,
 } from '../../../../../Redux/Styling/SlotProps';
-import { UpdateFieldValueProps, validateField } from './FlexibleTypeFields';
+import { UpdateFieldValueProps } from './FlexibleTypeFields';
+import { validateField } from '../Utils/validateEntries';
 
 interface IFieldProps {
   field: IFormField;
@@ -20,7 +21,8 @@ export default function StringField(props: IFieldProps) {
   const [validField, setValidField] = useState(true);
   const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
   useEffect(() => {
-    setValidField(!Boolean(validateField(field)));
+    console.log(validateField(field));
+    setValidField(validateField(field).isValid);
   }, [field.field_value]);
 
   

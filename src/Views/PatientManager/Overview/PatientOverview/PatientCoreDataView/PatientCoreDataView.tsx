@@ -9,8 +9,9 @@ import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions
 import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
-import FlexibleTypeField, { validateField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
+import FlexibleTypeField from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
+import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
 
 
 
@@ -145,9 +146,9 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
 
         let errors = new Set<string>()
         props.fieldList.forEach((field) => {
-            const hasError = validateField(field)
-            if (hasError) {
-                errors.add(hasError)
+            const {isValid, errorSet} = validateField(field)
+            if (!isValid) {
+                errorSet.forEach((e: string) => errors.add(e))
             }
         })
 

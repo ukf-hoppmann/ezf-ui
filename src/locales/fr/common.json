@@ -59,6 +59,8 @@
 
 
 		"buttons": {
+			"apply": "Appliquer",
+			"reset": "Réinitialiser",
 			"copy": "Copier",
 			"edit": "Modifier",
 			"preview": "Aperçu",
