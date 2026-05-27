@@ -22,18 +22,22 @@ export default function IntegerField(props: IFieldProps) {
   }, [field.field_value]);
 
   return (
-    <TextField
-      type='number'
-      label={field.field_label}
-      value={field.field_value ?? ''}
-      fullWidth
-      error={!validField}
-      required={isMandatory}
-      slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
-      onChange={(e) => {
-        let parsVal = parseInt(e.target.value);
-        updateFieldValue({ field, newValue: isNaN(parsVal) ? null : parsVal, persistField });
-      }}
-    />
+    <>
+      <TextField
+        type='number'
+        label={field.field_label}
+        value={field.field_value ?? ''}
+        fullWidth
+        error={!validField}
+        required={isMandatory}
+        slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
+        onChange={(e) => {
+          let parsVal = parseInt(e.target.value);
+          updateFieldValue({ field, newValue: isNaN(parsVal) ? null : parsVal, persistField });
+        }}
+      />
+
+    
+    </>
   );
 }
