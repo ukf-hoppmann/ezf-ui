@@ -28,7 +28,7 @@
 	},
 
 
-	"modalChoices": {
+	"errors": {
 		"general": {
 			"modalTypes": {
 				"warning": "Avertissement",
@@ -46,6 +46,11 @@
 			"userMessageNoChoice": "Vous avez des modifications non enregistrées dans le formulaire actuel. Veuillez les enregistrer afin d’éviter la perte de vos modifications.",
 			"cancelButtonText": "Rester",
 			"confirmButtonText": "Enregistrer et continuer"
+		},
+
+		"validationErrors": {
+			"modalHeader": "Erreurs de validation",
+			"userMessage": "Il y a des erreurs dans le formulaire actuel. Veuillez les corriger avant de sauvegarder."
 		}
 	},
 

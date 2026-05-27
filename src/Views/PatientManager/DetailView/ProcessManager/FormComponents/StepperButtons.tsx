@@ -1,14 +1,15 @@
 import { Box, Button } from "@mui/material"
 import React from "react"
+import { useTranslation } from "react-i18next"
 import logger from "../../../../../General/Logging/logger"
+import { usePostProcessFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
+import { setIsFormPersisted } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
-import { usePostProcessFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
-import { setIsFormPersisted } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
-import { useTranslation } from "react-i18next"
+import { validateForm } from "../Utils/validateEntries"
 
 /**
  * Props for the StepperButtons component.
@@ -55,7 +56,8 @@ export default function StepperButtons(props: StepperButtonsProps) {
             curPatient: curPatient,
             isNewProcess: isNewProcess,
             dispatch,
-            postFormValues
+            postFormValues,
+            translation: t
         })
     }
 
@@ -132,15 +134,44 @@ export interface saveFormProps {
     isNewProcess: boolean
     dispatch: any
     postFormValues: any
+    translation: (key: string) => string
 }
 
 export function saveForm (props: saveFormProps) {
 
-    const { curForm, curProcess, curPatient, dispatch, postFormValues } = props
+    const { curForm, curProcess, curPatient, dispatch, postFormValues, translation } = props
         // handle not initialized boolean values
         // Set all boolean fields with null field_value to false
 
         let curFormCopy = structuredClone(curForm)
+        if (!curFormCopy) return
+
+        // validate if all field meet all requirements 
+        // if not give feedback
+        const formValidationResult = validateForm(curFormCopy)
+        const userMessage = () => {
+            const bulletPoints = [...formValidationResult.errorSet]
+                .map((error) => `• ${error}`)
+                .join('\n');
+            return (
+                translation('errors.validationErrors.userMessage') +
+                '\n\n' +
+                bulletPoints
+            );
+        }
+        if (!formValidationResult.isValid) {
+            
+            const alertObject: IAlertInfo = {
+                alertType: "error",
+                modalHeader: translation('errors.validationErrors.modalHeader'),
+                userMessage: userMessage()
+            }
+            dispatch(setAlertMessage({ alertObject: alertObject }))
+            return
+        }
+
+
+        
 
         if (curFormCopy && curFormCopy.form_fields) {
             curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {

@@ -99,8 +99,8 @@ export default function FormRecursionField (props: IFieldProps) {
 
             const alertObject: IAlertInfo = {
                 alertType: "warning",
-                modalHeader: t('modalChoices.unsavedChanges.modalHeader'),
-                userMessage: t('modalChoices.unsavedChanges.userMessage'),
+                modalHeader: t('errors.unsavedChanges.modalHeader'),
+                userMessage: t('errors.unsavedChanges.userMessage'),
             }
             dispatch(setAlertMessage({ alertObject: alertObject }))
             return false

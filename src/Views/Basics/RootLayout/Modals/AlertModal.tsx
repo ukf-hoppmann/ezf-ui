@@ -16,16 +16,16 @@ export default function AlertModal() {
     let alertTitle: string
     switch (alertObject.alertType) {
         case 'error':
-            alertTitle = t('modalChoices.general.modalTypes.error')
+            alertTitle = t('errors.general.modalTypes.error')
             break
         case 'warning':
-            alertTitle = t('modalChoices.general.modalTypes.warning')
+            alertTitle = t('errors.general.modalTypes.warning')
             break
         case 'info':
-            alertTitle = t('modalChoices.general.modalTypes.info')
+            alertTitle = t('errors.general.modalTypes.info')
             break
         case 'success':
-            alertTitle = t('modalChoices.general.modalTypes.success')
+            alertTitle = t('errors.general.modalTypes.success')
             break
         default:
             alertTitle = "Alert"

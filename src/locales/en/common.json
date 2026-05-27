@@ -31,7 +31,7 @@
 	},
 
 
-	"modalChoices": {
+	"errorsd": {
 		"general": {
 			"modalTypes": {
 				"warning": "Warning",
@@ -49,6 +49,10 @@
 			"userMessageNoChoice": "You have unsaved changes in the current form. Please save them to avoid losing your changes.",
 			"cancelButtonText": "Stay",
 			"confirmButtonText": "Save and Continue"
+		},
+		"validationErrors": {
+			"modalHeader": "Validation Errors",
+			"userMessage": "There are errors in the current form. Please fix them before saving."
 		}
 	},
 

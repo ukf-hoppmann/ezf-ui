@@ -57,16 +57,16 @@ export default function ConfirmationModal() {
     let alertTitle: string
     switch (confirmationObject.alertType) {
         case 'error':
-            alertTitle = t('modalChoices.general.modalTypes.error')
+            alertTitle = t('errors.general.modalTypes.error')
             break
         case 'warning':
-            alertTitle = t('modalChoices.general.modalTypes.warning')
+            alertTitle = t('errors.general.modalTypes.warning')
             break
         case 'info':
-            alertTitle = t('modalChoices.general.modalTypes.info')
+            alertTitle = t('errors.general.modalTypes.info')
             break
         case 'success':
-            alertTitle = t('modalChoices.general.modalTypes.success')
+            alertTitle = t('errors.general.modalTypes.success')
             break
         default:
             alertTitle = "Alert"
@@ -82,7 +82,7 @@ export default function ConfirmationModal() {
         return (
         <Dialog open={isOpen} >
             <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
-                <AlertTitle>{alertTitle.toUpperCase() || t('modalChoices.general.confirmationRequirement')}</AlertTitle>
+                <AlertTitle>{alertTitle.toUpperCase() || t('errors.general.confirmationRequirement')}</AlertTitle>
                 
                 <Box sx={{marginY: 1}} />
                 
@@ -100,7 +100,7 @@ export default function ConfirmationModal() {
         return (
             <Dialog open={isOpen} >
                 <Box >
-                    <DialogTitle>{confirmationObject.modalHeader ?? t('modalChoices.general.confirmationRequirement')}</DialogTitle>
+                    <DialogTitle>{confirmationObject.modalHeader ?? t('errors.general.confirmationRequirement')}</DialogTitle>
 
                     <DialogContent>
                         <Box sx={{marginY: 1}} />
@@ -148,7 +148,7 @@ function PrepareModalBody(props: IPrepareModalBody) {
                     <Grid container sx={{width: "100%"}} >
                         <Grid size={'auto'}>
                             <Button onClick={() => onClickEventHandler(false)}>
-                                {confirmationObject?.cancelButtonText || t('modalChoices.general.cancel')}
+                                {confirmationObject?.cancelButtonText || t('errors.general.cancel')}
                             </Button>
 
                         </Grid>
@@ -157,7 +157,7 @@ function PrepareModalBody(props: IPrepareModalBody) {
 
                         <Grid size={'auto'}>
                             <Button onClick={() => onClickEventHandler(true)}>{
-                                confirmationObject?.confirmationButtonText || t('modalChoices.general.confirm')
+                                confirmationObject?.confirmationButtonText || t('errors.general.confirm')
                             }</Button>
                         </Grid>
 

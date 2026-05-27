@@ -16,9 +16,12 @@ import { useTranslation } from "react-i18next"
 import { objectLogger } from "../../../../../../General/Logging/logger"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
-import { useAppSelector } from "../../../../../../Redux/ReduxStore"
+import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
 import FormComponent from "../../FormComponents/FormComponent"
 import useRecursiveFormApi from "./RecursiveFormApi"
+import { validateForm } from "../../Utils/validateEntries"
+import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
+import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 interface IRecursionFieldViewProps {
     childFormValueId: string
 
@@ -183,11 +186,40 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
     const {recursiveFormApi} = useRecursiveFormApi()
     const { t } = useTranslation()
+    const dispatch = useAppDispatch()
     
     const handleSave = async () => {
 
+        
+        
+
         const currentForm = recursiveFormApi.getFormById(childFormValueId);
         if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) return
+
+        // validate if all field meet all requirements 
+        // if not give feedback
+        const formValidationResult = validateForm(currentForm)
+        const userMessage = () => {
+            const bulletPoints = [...formValidationResult.errorSet]
+                .map((error) => `• ${error}`)
+                .join('\n');
+            return (
+                t('errors.validationErrors.userMessage') +
+                '\n\n' +
+                bulletPoints
+            );
+        }
+        if (!formValidationResult.isValid) {
+            
+            const alertObject: IAlertInfo = {
+                alertType: "error",
+                modalHeader: t('errors.validationErrors.modalHeader'),
+                userMessage: userMessage()
+            }
+            dispatch(setAlertMessage({ alertObject: alertObject }))
+            return
+        }
+
 
         const postArgs: Parameters<typeof postChildFormValues>[0] = {
             isNew: false,

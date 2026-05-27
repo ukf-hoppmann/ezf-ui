@@ -30,7 +30,7 @@
 	},
 
 
-	"modalChoices": {
+	"errors": {
 		"general": {
 			"modalTypes": {
 				"warning": "Warnung",
@@ -50,6 +50,11 @@
 			"userMessageNoChoice": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Bitte speichern Sie diese, um den Verlust Ihrer Änderungen zu vermeiden.",
 			"cancelButtonText": "Bleiben",
 			"confirmButtonText": "Speichern und Fortfahren"
+		},
+
+		"validationErrors": {
+			"modalHeader": "Validierungsfehler",
+			"userMessage": "Es gibt Fehler im aktuellen Formular. Bitte beheben Sie diese, bevor Sie speichern."
 		}
 	},
 

@@ -175,10 +175,10 @@ function FormStepper(props: FomrStepperProps) {
             // if form is persisted, do not fetch new form
             const confirmationObject: IConfirmationModalInfo = {
                 alertType: 'info',
-                modalHeader: t('modalChoices.unsavedChanges.modalHeader'),
-                userMessage: t('modalChoices.unsavedChanges.userMessage'),
-                cancelButtonText: t('modalChoices.unsavedChanges.cancelButtonText'),
-                confirmationButtonText: t('modalChoices.unsavedChanges.confirmButtonText')
+                modalHeader: t('errors.unsavedChanges.modalHeader'),
+                userMessage: t('errors.unsavedChanges.userMessage'),
+                cancelButtonText: t('errors.unsavedChanges.cancelButtonText'),
+                confirmationButtonText: t('errors.unsavedChanges.confirmButtonText')
             }
             const result = await dispatch(confirmationModalThunk(confirmationObject))
             if (result.buttonSelection === false) return
