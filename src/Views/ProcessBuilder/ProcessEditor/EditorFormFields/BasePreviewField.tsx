@@ -107,11 +107,10 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
 								});
 					}}
 				>
-					{isUnique ? (
-						<Key color="primary" />
-					) : (
-						<KeyOffOutlined color="disabled" />
-					)}
+					{isUnique 
+                        ? <Key color="primary" fontSize="medium" />
+                        : <KeyOffOutlined color="disabled" fontSize="medium" />
+                        }
 				</IconButton>
 			</EditorToolTip>
 		</Grid>
@@ -168,9 +167,9 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 					}
 				>
 					{isSelected ? (
-						<FontDownload color="primary" />
+						<FontDownload color="primary" fontSize="medium" />
 					) : (
-						<FontDownloadOff color="disabled" />
+						<FontDownloadOff color="disabled" fontSize="medium" />
 					)}
 				</IconButton>
 			</EditorToolTip>
@@ -217,8 +216,8 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
                     }}
                 >
                     {isMandatory 
-                        ? <Emergency color="primary" />
-                        : <EmergencyOutlined color="disabled" />
+                        ? <Emergency color="primary" fontSize="medium" />
+                        : <EmergencyOutlined color="disabled" fontSize="medium" />
                     }
                 </IconButton>
             </EditorToolTip>

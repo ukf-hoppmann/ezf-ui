@@ -1,4 +1,4 @@
-import { AccountTree, ListAlt, LooksOne } from "@mui/icons-material";
+import { AccountTree, ListAlt, LooksOneRounded } from "@mui/icons-material";
 import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -142,8 +142,8 @@ function SingelFormOption({curField}: {curField: IFormField}) {
 						}}
 					>
 						{isSingelForm 
-							? <LooksOne color="primary" fontSize="large" /> 
-							: <ListAlt color="disabled" fontSize="large" />
+							? <LooksOneRounded color="primary" fontSize="medium" /> 
+							: <ListAlt color="disabled" fontSize="medium" />
 						}
 						
 					</IconButton>

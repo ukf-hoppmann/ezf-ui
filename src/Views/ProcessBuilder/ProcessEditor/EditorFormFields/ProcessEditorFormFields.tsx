@@ -114,7 +114,7 @@ const PreviewField = (props: PreviewFieldProps) => {
                 <Grid >
                     <Tooltip title={t("builder.editorButtons.reorderField.tooltip")} arrow>
                         <div {...listeners}>
-                            <GetFieldIcon fieldType={curField.field_type} />
+                            <GetFieldIcon fieldType={curField.field_type} size="large"/>
                         </div>
                     </Tooltip>
                 </Grid>
