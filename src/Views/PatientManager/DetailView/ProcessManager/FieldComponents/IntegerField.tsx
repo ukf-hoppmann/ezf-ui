@@ -25,8 +25,6 @@ export default function IntegerField(props: IFieldProps) {
 		) ?? false;
 		
 	useEffect(() => {
-		console.log(validateField(field));
-		
 		setValidField(validateField(field).isValid);
 	}, [field.field_value]);
 

@@ -131,26 +131,6 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
 
 
-// // This function checks if the field is valid or not. It returns a string with the name of the field that is invalid.
-// export function validateField(field: IFormField): string {
-//     let errors = new Set<string>()
-//     const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
-
-//     // check for mandatory fields
-//     if (isMandatory && (field.field_value === '' || field.field_value === null)) {
-//         errors.add(field.field_label)
-//     }
-    
-//     // check for regex restrictions
-//     if (field.field_regex_validation && !field.field_regex_validation.test(field.field_value as string)) {
-//         errors.add(field.field_label)
-//     }
-//     return Array.from(errors).join(', ')
-// }
-
-
-
-
 export interface UpdateFieldValueProps {
     field: IFormField
     newValue: string | boolean | number | Date | IFormField[] | null
