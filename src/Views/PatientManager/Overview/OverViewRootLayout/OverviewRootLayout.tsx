@@ -26,11 +26,13 @@ const sidebarElements = (setHeaderView: (header: React.ReactNode) => void): Elem
 
     return [
         {
+            elementId: "1",
             itemText: t('overviewView.sideNavigation.patients'),
             icon: Groups,
             component: () => <PatientOverviewMainView setHeaderView={setHeaderView} />
         },
         {
+            elementId: "2",
             itemText: t('overviewView.sideNavigation.processes'),
             icon: AccountTree,
             component: () => <ProcessOverviewMainView setHeaderView={setHeaderView} />

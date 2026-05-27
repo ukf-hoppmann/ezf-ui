@@ -36,6 +36,7 @@ import { slotPropsChoices, sxBuilder } from "../../../../Redux/Styling/SlotProps
 
 
 export interface ElementToRender {
+    elementId: string,
     itemText: string,
     icon: React.ElementType,
     component: React.ComponentType
@@ -116,7 +117,7 @@ function SideBarItem (props: SideBarItemProps) {
             <Paper
                 sx={{
                     width: '100%',
-                    bgcolor: (currentSelected?.itemText === element?.itemText) ? 'secondary.main' : 'inherit'
+                    bgcolor: (currentSelected?.elementId === element?.elementId) ? 'secondary.main' : 'inherit'
                 }}
             >
                 <ListItemButton
