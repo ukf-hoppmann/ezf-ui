@@ -21,7 +21,6 @@ export default function StringField(props: IFieldProps) {
   const [validField, setValidField] = useState(true);
   const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
   useEffect(() => {
-    console.log(validateField(field));
     setValidField(validateField(field).isValid);
   }, [field.field_value]);
 
