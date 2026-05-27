@@ -3,7 +3,7 @@ import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/mater
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
-import { NamedOutlet, useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
+import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { findFormById } from "../../ProcessBuilderContext/ProcessBuilderUtils";
 import { SingleFormEditor } from "../SingleFormEditor";
@@ -94,20 +94,11 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 			>
 				<AccountTree fontSize="large"/>
 				{displayedField.field_label}
-				{/* {t('builder.general.originField') + ": " + displayedField.field_label} */}
 			</Typography>
 
 			<Divider sx={{my: 2}}/>
 
-			<Grid container>
-				<Grid size={6}>
-					<SingleFormEditor key={curFormTemplate?.form_id} />
-				</Grid>
-
-				<Grid size={6}>
-					<NamedOutlet name="sideView" fallback={null} />
-				</Grid>
-			</Grid>
+			<SingleFormEditor key={curFormTemplate?.form_id} />
 
 			<Stack
 				direction="row"

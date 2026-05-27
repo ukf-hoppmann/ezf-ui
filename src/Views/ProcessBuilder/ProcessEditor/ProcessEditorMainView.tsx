@@ -12,13 +12,12 @@
  */
 
 
-import { Divider, Grid, Stack, TextField, Tooltip } from "@mui/material";
+import { Divider, Stack, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
 import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
-import { SingleFormEditor } from "./SingleFormEditor";
-import { NamedOutlet } from "../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { ProcessEditorStepperComponent } from "./ProcessEditorStepper";
+import { SingleFormEditor } from "./SingleFormEditor";
 
 
 export default function ProcessEditor() {
@@ -42,21 +41,9 @@ export default function ProcessEditor() {
                 <ProcessEditorStepperComponent />
                 
                 <Divider />
-                <Grid container>
-                    <Grid size={6}>
-                        <SingleFormEditor />
-                    </Grid>
+                
+                <SingleFormEditor />
 
-
-                    <Grid size={5}>
-                        <NamedOutlet 
-                            name="sideView" 
-                            fallback={null}
-                        />
-                        
-                    </Grid>
-
-                </Grid>
             </Stack>
     );
 }
