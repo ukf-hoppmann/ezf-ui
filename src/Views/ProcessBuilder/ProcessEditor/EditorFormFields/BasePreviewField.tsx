@@ -77,11 +77,6 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {setFieldOption} = useProcessBuilderContext()
 
-    // const tooltipText = prepareTooltipText(
-    //     t("builder.editorButtons.uniqueValueField.label"), 
-    //     t("builder.editorButtons.uniqueValueField.tooltip")
-    // )
-
     const isUnique: boolean = curField.field_options?.some(
         (option: IFieldOption) => option.option === 'uniqueFieldValue' && option.value === "true"
     ) ?? false;
@@ -199,7 +194,6 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {setFieldOption} = useProcessBuilderContext()
-    // const tooltipText = prepareTooltipText(t('builder.editorButtons.mandatoryButton.label'), t("builder.editorButtons.mandatoryButton.tooltip"))
     const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === 'requiredField' && option.value === "true") ?? false
 
     return(
@@ -297,6 +291,10 @@ function RemoveField({curField}: {curField: IFormField}) {
 }
 
 
+
+/**
+ * Prepare the general tooltip as to be used in the editor
+ */
 interface IEditorToolTip {
     header: string,
     body: string,
@@ -311,7 +309,6 @@ export function EditorToolTip(props: IEditorToolTip) {
         </>
     )
 
-
     return (
         <Tooltip
             title = {toolTipText}
@@ -322,15 +319,4 @@ export function EditorToolTip(props: IEditorToolTip) {
             {children}
         </Tooltip>
     )
-
-
-
 }
-// export function prepareTooltipText(header: string, body: string) {
-//     return (
-//         <>
-//             <h3>{header}</h3>
-//             <p>{body}</p>
-//         </>
-//     )
-// }
