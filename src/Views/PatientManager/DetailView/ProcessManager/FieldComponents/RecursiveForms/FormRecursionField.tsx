@@ -245,8 +245,6 @@ export default function FormRecursionField (props: IFieldProps) {
 					);
 
 					if (matchingField) {
-                        console.log("We've got a match", matchingField);
-                        
 						nextMap.set(formValueId, matchingField.field_value);
 					}
 				}) ?? [],
