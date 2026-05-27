@@ -3,13 +3,33 @@
 		"sideNavigation": {
 			"processes": "Prozesse",
 			"patients": "Patienten"
+		},
+		"patientTable": {
+			"primaryHospitalId": "PIZ",
+			"firstName": "Vorname",
+			"lastName": "Nachname",
+			"dateOfBirth": "Geburtsdatum",
+			"sex": "Geschlecht"
 		}
 	},
+
+
 	"detailView": {
 		"sideNavigation": {
 			"processes": "Prozesse"
+		},
+
+
+		"processList": {
+			"newProcess": "Neuer Prozess"
 		}
+
+
+
+
 	},
+
+
 	"modalChoices": {
 		"general": {
 			"modalTypes": {
@@ -22,6 +42,8 @@
 			"cancel": "Abbrechen",
 			"confirmationRequirement": "Bestätigung erforderlich"
 		},
+
+
 		"unsavedChanges": {
 			"modalHeader": "Ungespeicherte Änderungen",
 			"userMessage": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Sie müssen diese speichern, bevor Sie zu einem anderen Formular wechseln, um den Verlust Ihrer Änderungen zu vermeiden.",
@@ -30,6 +52,8 @@
 			"confirmButtonText": "Speichern und Fortfahren"
 		}
 	},
+
+
 	"general": {
 		"buttons": {
 			"copy": "Kopieren",
@@ -46,21 +70,16 @@
 			"newEntry": "Neuer Eintrag"
 		}
 	},
+
+
 	"smallElements": {
 		"currentPatient": "Aktueller Patient / PIZ",
 		"searchPatient": "Suche nach Name oder Identifikator"
 	},
-	"patientTable": {
-		"primaryHospitalId": "PIZ",
-		"firstName": "Vorname",
-		"lastName": "Nachname",
-		"dateOfBirth": "Geburtsdatum",
-		"sex": "Geschlecht"
-	},
-	"processList": {
-		"newProcess": "Neuer Prozess"
-	},
 
+
+
+	
 
 
 	"builder": {

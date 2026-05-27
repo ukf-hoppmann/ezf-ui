@@ -83,7 +83,7 @@ export function MoveToFormButton (props: MoveToFormButtonProps) {
         >
             <IconButton
                 children={
-                    <DriveFileMove fontSize="large" />}
+                    <DriveFileMove fontSize="medium" />}
                 onClick={onMoveToOtherFormButtonClick}
             />
         </Tooltip>

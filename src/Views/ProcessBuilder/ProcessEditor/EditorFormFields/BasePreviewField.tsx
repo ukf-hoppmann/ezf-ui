@@ -282,7 +282,7 @@ function RemoveField({curField}: {curField: IFormField}) {
                 enterNextDelay={1000}
             >
                 <IconButton
-                    children={<RemoveCircle fontSize="large" />}
+                    children={<RemoveCircle fontSize="medium" />}
                     onClick={() => removeField(curField)}
                 />
             </Tooltip>

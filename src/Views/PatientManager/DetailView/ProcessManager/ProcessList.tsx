@@ -96,7 +96,7 @@ export default function ProcessList() {
 				includeInactives={false}
 				setProcessTemplate={fetchAndSetProcess}
 				startIcon={<AddCircle />}
-				buttonName={t("processList.newProcess")}
+				buttonName={t("detailView.processList.newProcess")}
 				variant="contained"
 			/>
 

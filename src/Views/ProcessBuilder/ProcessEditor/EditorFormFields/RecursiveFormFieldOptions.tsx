@@ -49,8 +49,8 @@ export function FormRecursionEdit(props: FormRecursionEditProps) {
  */
 function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 	const { setBaseContent } = useBaseOutlet();
-	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, currentFormLocation } =
-		useProcessBuilderContext();
+	const {processTemplate, curFormTemplate, closeCurrentForm, navigationStack, currentFormLocation } = useProcessBuilderContext();
+	const {t} = useTranslation()
 
     // manage the displayed name for the recursive field form
     const displayedField = useMemo(() => {
@@ -112,7 +112,7 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 					onClick={() => {
 						closeCurrentForm()
 					}}
-					children={"Close Child Form"}
+					children={t('general.buttons.goBack')}
 				/>
 
 			</Stack>

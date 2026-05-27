@@ -1,17 +1,36 @@
 {
-
-
 	"overviewView": {
 		"sideNavigation": {
 			"processes": "Processes",
 			"patients": "Patients"
+		},
+
+		"patientTable": {
+			"primaryHospitalId": "PIZ",
+			"firstName": "First Name",
+			"lastName": "Last Name",
+			"dateOfBirth": "Date of Birth",
+			"sex": "Sex"
 		}
+
 	},
+
+
 	"detailView": {
 		"sideNavigation": {
 			"processes": "Processes"
-		}
+		},
+
+
+		"processList": {
+		"newProcess": "New Process"
+	}
+
+
+
 	},
+
+
 	"modalChoices": {
 		"general": {
 			"modalTypes": {
@@ -32,6 +51,8 @@
 			"confirmButtonText": "Save and Continue"
 		}
 	},
+
+
 	"general": {
 		"buttons": {
 			"copy": "Copy",
@@ -48,23 +69,20 @@
 			"newEntry": "New Entry"
 		}
 	},
+
+
 	"smallElements": {
 		"currentPatient": "Current Patient / PIZ",
 		"searchPatient": "Search by name or identifier"
 	},
-	"patientTable": {
-		"primaryHospitalId": "PIZ",
-		"firstName": "First Name",
-		"lastName": "Last Name",
-		"dateOfBirth": "Date of Birth",
-		"sex": "Sex"
-	},
-	"processList": {
-		"newProcess": "New Process"
-	},
+
+
+	
 
 
 
+
+	
 	"builder": {
 		"general": {
 			"formFieldName": "Form field",

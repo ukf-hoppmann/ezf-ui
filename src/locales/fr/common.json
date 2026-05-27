@@ -3,13 +3,32 @@
 		"sideNavigation": {
 			"processes": "Processus",
 			"patients": "Patients"
+		},
+		"patientTable": {
+			"primaryHospitalId": "PIZ",
+			"firstName": "Prénom",
+			"lastName": "Nom de famille",
+			"dateOfBirth": "Date de naissance",
+			"sex": "Sexe"
 		}
 	},
+
+
 	"detailView": {
 		"sideNavigation": {
 			"processes": "Processus"
+		},
+
+
+		"processList": {
+			"newProcess": "Nouveau processus"
 		}
+
+
+
 	},
+
+
 	"modalChoices": {
 		"general": {
 			"modalTypes": {
@@ -30,6 +49,8 @@
 			"confirmButtonText": "Enregistrer et continuer"
 		}
 	},
+
+
 	"general": {
 		"buttons": {
 			"copy": "Copier",
@@ -46,20 +67,19 @@
 			"newEntry": "Nouvelle entrée"
 		}
 	},
+
+
 	"smallElements": {
 		"currentPatient": "Patient actuel / PIZ",
 		"searchPatient": "Rechercher par nom ou identifiant"
 	},
-	"patientTable": {
-		"primaryHospitalId": "PIZ",
-		"firstName": "Prénom",
-		"lastName": "Nom de famille",
-		"dateOfBirth": "Date de naissance",
-		"sex": "Sexe"
-	},
-	"processList": {
-		"newProcess": "Nouveau processus"
-	},
+	
+
+	
+
+
+
+
 	"builder": {
 		"general": {
 			"formFieldName": "Champ de formulaire",
