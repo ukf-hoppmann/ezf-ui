@@ -51,7 +51,7 @@ export function validateField(field: IFormField): ValidationReturnType {
     }
 
     // check for regex validation
-    if (checkRegexValidation(field)) {
+    if (hasRegexError(field)) {
         validationResult.isValid = false
         validationResult.errorSet.add(field.field_label)
     }
@@ -72,14 +72,13 @@ export function validateField(field: IFormField): ValidationReturnType {
 
 
 
-function checkRegexValidation(field: IFormField): boolean {
+function hasRegexError(field: IFormField): boolean {
+    
     // check if there are regex validation criteria
-    if (!field.field_regex_validation) return true
+    if (!field.field_regex_validation) return false
 
     // check if entry meets regex validation criteria
-    const isValid = (field.field_regex_validation.test(field.field_value as string))
-    
-    return isValid
+     return !(field.field_regex_validation.test(field.field_value as string))
 }
 
 
