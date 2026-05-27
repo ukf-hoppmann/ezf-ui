@@ -133,13 +133,10 @@ function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, 
     const {recursiveFormApi} = useRecursiveFormApi()
 
     const onCopy = () => {
-
         const copiedForm = recursiveFormApi.copyCurrentForm()
         if (!copiedForm) return
         recursiveFormApi.replaceCurrentChildForm({newForm: copiedForm})
-
         setMenuAnchor(null)
-        
     }
 
     return (

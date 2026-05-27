@@ -269,15 +269,7 @@ export default function FormRecursionField (props: IFieldProps) {
 				fullWidth
 				label={field.field_label}
 				value={selectedChildFormValueId ?? "No Selection"}
-				onChange={(
-					event: React.ChangeEvent<
-						HTMLInputElement | HTMLTextAreaElement
-					>,
-				) => {
-					console.log(event.target.value);
-
-					handleChange(event.target.value);
-				}}
+				onChange={(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {handleChange(event.target.value)}}
 			>
 				{[
 					<MenuItem key={"none"} value={"No Selection"}>
