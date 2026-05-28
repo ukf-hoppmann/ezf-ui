@@ -9,8 +9,8 @@ import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/Api/
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
-import PatientOverviewHeader from "./PatientOverviewHeader";
+import {PatientCoreDataView} from "./PatientCoreDataView/PatientCoreDataView";
+import {PatientOverviewHeader} from "./PatientOverviewHeader";
 const PatientTable = React.lazy(() => import('./PatientTable'))
 
 

@@ -5,7 +5,7 @@ import { newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import {PatientCoreDataView} from "./PatientCoreDataView/PatientCoreDataView";
 import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
 import { useTranslation } from "react-i18next";
 
@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 interface IPatientOverViewHeaderProps {
     setRightSideView: (SideView: ReactNode) => void
 }
-export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
+export function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
         const sxParams = {
         px: 2
     }
@@ -51,6 +51,10 @@ function NewPatientButton(props: INewPatientProps) {
     const dispatch = useAppDispatch()
     const {t} = useTranslation()
     
+    console.log(newPatientCore());
+    
+
+
     const handleNewPatientButtonClick = () => {
         dispatch(setCurPatient(newPatientCore()))
         props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} />)

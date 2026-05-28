@@ -8,7 +8,7 @@ import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManag
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { routeInformations } from "../../../Basics/Navigation/Routes";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import {PatientCoreDataView} from "./PatientCoreDataView/PatientCoreDataView";
 import logger from "../../../../General/Logging/logger";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
 import { useTranslation } from "react-i18next";

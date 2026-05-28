@@ -62,7 +62,8 @@ let initialFieldList: IFormField[] = [
 interface IPatientCoreDataViewProps {
     setView: (view: ReactNode) => void
 }
-export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
+
+export function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
 
