@@ -4,12 +4,23 @@
 			"processes": "Prozesse",
 			"patients": "Patienten"
 		},
-		"patientTable": {
-			"primaryHospitalId": "PIZ",
-			"firstName": "Vorname",
-			"lastName": "Nachname",
-			"dateOfBirth": "Geburtsdatum",
-			"sex": "Geschlecht"
+
+
+		"patientOverview" :{
+
+			"patientOverviewHeader": {
+				"newPatientButton": {
+					"label": "Neuer Patient"
+				}
+			},
+
+			"patientTable": {
+				"primaryHospitalId": "PIZ",
+				"firstName": "Vorname",
+				"lastName": "Nachname",
+				"dateOfBirth": "Geburtsdatum",
+				"sex": "Geschlecht"
+			}
 		}
 	},
 

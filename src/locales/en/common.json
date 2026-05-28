@@ -5,12 +5,22 @@
 			"patients": "Patients"
 		},
 
-		"patientTable": {
-			"primaryHospitalId": "PIZ",
-			"firstName": "First Name",
-			"lastName": "Last Name",
-			"dateOfBirth": "Date of Birth",
-			"sex": "Sex"
+		"patientOverview" :{
+
+			"patientOverviewHeader": {
+				"newPatientButton": {
+					"label": "New Patient"
+				}
+			},
+			
+			"patientTable": {
+				"primaryHospitalId": "PIZ",
+				"firstName": "First Name",
+				"lastName": "Last Name",
+				"dateOfBirth": "Date of Birth",
+				"sex": "Sex"
+			}
+
 		}
 
 	},

@@ -101,7 +101,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       }
     },
     {
-			headerName: t("overviewView.patientTable.primaryHospitalId"),
+			headerName: t("overviewView.patientOverview.patientTable.primaryHospitalId"),
 			field: 'primary_hospital_id',
       colId: 'primary_hospital_id',
 			filter: true,
@@ -112,7 +112,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: t("overviewView.patientTable.firstName"),
+      headerName: t("overviewView.patientOverview.patientTable.firstName"),
       field: 'first_name',
       colId: 'first_name',
       filter: true,
@@ -123,7 +123,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: t("overviewView.patientTable.lastName"),
+      headerName: t("overviewView.patientOverview.patientTable.lastName"),
       field: 'last_name',
       colId: 'last_name',
       filter: true,
@@ -134,7 +134,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: t("overviewView.patientTable.dateOfBirth"),
+      headerName: t("overviewView.patientOverview.patientTable.dateOfBirth"),
       field: 'date_of_birth',
       colId: 'date_of_birth',
       filter: true,
@@ -146,7 +146,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       },
     },
     {
-      headerName: t("overviewView.patientTable.sex"),
+      headerName: t("overviewView.patientOverview.patientTable.sex"),
       field: 'sex',
       colId: 'sex',
       filter: true,

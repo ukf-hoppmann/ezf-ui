@@ -7,6 +7,7 @@ import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
 import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
+import { useTranslation } from "react-i18next";
 
 
 
@@ -48,6 +49,7 @@ interface INewPatientProps {
 function NewPatientButton(props: INewPatientProps) {
     
     const dispatch = useAppDispatch()
+    const {t} = useTranslation()
     
     const handleNewPatientButtonClick = () => {
         dispatch(setCurPatient(newPatientCore()))
@@ -63,7 +65,7 @@ function NewPatientButton(props: INewPatientProps) {
             startIcon={<PersonAdd />}
             sx={{m: 1}}
             onClick={handleNewPatientButtonClick}
-            children={'New Patient'}
+            children={t("overviewView.patientOverview.patientOverviewHeader.newPatientButton.label")}
         />
     )
 }
