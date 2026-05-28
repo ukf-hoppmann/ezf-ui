@@ -9,9 +9,9 @@ import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions
 import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
-import FlexibleTypeField from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
 import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
+import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 
 
 

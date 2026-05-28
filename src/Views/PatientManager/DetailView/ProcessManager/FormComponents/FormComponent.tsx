@@ -13,7 +13,7 @@ import { Grid } from "@mui/material"
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setFormField } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
-import FlexibleTypeField, { UpdateFieldValueProps } from "../FieldComponents/FlexibleTypeFields"
+import { FlexibleTypeField, UpdateFieldValueProps } from "../FieldComponents/FlexibleTypeFields"
 import { RecursiveFormApi } from "../FieldComponents/RecursiveForms/RecursiveFormApi"
 
 
@@ -38,7 +38,10 @@ export default function FormComponent (props: IFormComponentProps) {
     return (
         <Grid container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
-               <Grid size={12} key={curField.field_id}>
+               <Grid 
+                size={12} 
+                key={curField.field_id}
+            >
                     <FlexibleTypeField
                         field={curField}
                         persistField={persistField}

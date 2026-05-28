@@ -173,14 +173,15 @@ function ProcessBuilderMainViewElement() {
         >
             <Grid container spacing={2} sx={{ my: 5 }}>
 
-                <Grid size={2} >
+                <Grid size={2.5
+                } >
                     <Paper sx={{p: 2, height: "100%"}} >
                         <SelectionPanel />
                     </Paper>
                 </Grid>
 
 
-                <Grid size={8}>
+                <Grid size={7}>
                     <Paper sx={{p: 2, height: "100%"}}>
                         {<BaseOutlet 
                             fallback={
@@ -191,7 +192,7 @@ function ProcessBuilderMainViewElement() {
                 </Grid>
 
 
-                <Grid size={2}>
+                <Grid size={2.5}>
                     <Paper sx={{p: 2, height: "100%"}}>
                         <RemovedElementsView />
                     </Paper>

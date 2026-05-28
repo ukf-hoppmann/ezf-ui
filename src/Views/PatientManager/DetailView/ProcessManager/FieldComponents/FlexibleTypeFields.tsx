@@ -34,7 +34,7 @@ interface FlexibleTypeFieldProps {
     recursiveFormApi?: RecursiveFormApi
 }
 
-export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
+export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
     const { field, persistField } = props
     const fieldValueUpdater = props.updateFieldValue || updateFieldValue

@@ -29,15 +29,11 @@ export function RemoveForm() {
 
     return (
         <Button
-            sx={{justifyContent: "flex-start",
-                minWidth: 0,}}
-            // sx={{overflowX: 'clip', textOverflow: 'ellipsis'}}
             disabled={navigationStack.length > 0}
             variant="outlined"
             onClick={handleRemoveButtonClick}
             fullWidth
             children={
-                // t("general.buttons.remove")
                 <Box
                     sx={sxBuilder([slotPropsChoices.getHiddenOverflow])}
                 >{t("general.buttons.remove")}</Box>
