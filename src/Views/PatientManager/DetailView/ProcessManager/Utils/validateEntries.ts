@@ -94,11 +94,4 @@ function hasRequiredError(field: IFormField): boolean {
         field.field_value === null ||
         field.field_value === undefined
     );
-
-    return (
-        field.field_value !== "" &&
-        field.field_value !== null &&
-        field.field_value !== undefined
-    )
-    
 }

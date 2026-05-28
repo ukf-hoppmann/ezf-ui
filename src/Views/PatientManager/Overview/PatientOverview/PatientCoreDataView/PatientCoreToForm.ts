@@ -76,33 +76,36 @@ export function patientFormToPatientCore(patientFormList: IFormField[], curPatie
 
 
 
-export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList: IFormField[]): IFormField[] {
+export function patientCoreToPatientForm(patientCore: IPatientCore, initialFieldList: IFormField[]): IFormField[] {
     let newFieldList: IFormField[] = []
+
+    console.log("patient: ", patientCore);
+    
 
     initialFieldList.forEach((field) => {
         field = structuredClone(field)  // copy to avoid mutation
 
         switch (field.field_label) {
             case fieldNames.firstName:
-                field.field_value = patient.first_name
+                field.field_value = patientCore.first_name
                 newFieldList.push(field)
                 break
 
             case fieldNames.lastName:
-                field.field_value = patient.last_name
+                field.field_value = patientCore.last_name
                 newFieldList.push(field)
                 break
 
             case fieldNames.dob:    
-                field.field_value = patient.date_of_birth
+                field.field_value = patientCore.date_of_birth
                 // try {
-                //     const dateObj = new Date(patient.date_of_birth);
+                //     const dateObj = new Date(patientCore.date_of_birth);
                 //     field.field_value = dateObj.toISOString().split('T')[0]
                 // } catch (error) {
                 //     field.field_value = ''
                 // }
 
-                // field.field_value ? Date.parse(patient.date_of_birth.toString()) : '';
+                // field.field_value ? Date.parse(patientCore.date_of_birth.toString()) : '';
 
 
                 // field.field_value = isNaN(dateObj.getTime()) ? '' : dateObj.toISOString().split('T')[0];
@@ -110,7 +113,7 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                 break
 
             case fieldNames.sex:
-                switch (patient.sex) {
+                switch (patientCore.sex) {
                     case 'm':
                         field.field_value = 'male';
                         break;
@@ -126,13 +129,13 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
                 break
 
             case fieldNames.piz:
-                field.field_value = patient.primary_hospital_id
+                field.field_value = patientCore.primary_hospital_id
                 newFieldList.push(field)
                 break
 
             case fieldNames.identifier:
                 let newIdentifierList: IFormField[] = []
-                patient.identifiers.map((identifier: IIdentifier, index) => {
+                patientCore.identifiers.map((identifier: IIdentifier, index) => {
                     let template = field.field_list_values?.find((curField) => curField.field_label == identifier.type)
 
                     if (template) {
@@ -163,7 +166,8 @@ export function patientCoreToPatientForm(patient: IPatientCore, initialFieldList
 
     })
 
-
+    console.log(newFieldList);
+    
     return newFieldList
 }    
 

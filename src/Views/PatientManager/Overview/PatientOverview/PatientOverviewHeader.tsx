@@ -46,7 +46,7 @@ interface INewPatientProps {
     setRightSideView: (SideView: ReactNode) => void
 }
 
-function NewPatientButton(props: INewPatientProps) {
+function NewPatientButton({setRightSideView}: INewPatientProps) {
     
     const dispatch = useAppDispatch()
     const {t} = useTranslation()
@@ -57,7 +57,7 @@ function NewPatientButton(props: INewPatientProps) {
 
     const handleNewPatientButtonClick = () => {
         dispatch(setCurPatient(newPatientCore()))
-        props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} />)
+        setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
     }
 
     

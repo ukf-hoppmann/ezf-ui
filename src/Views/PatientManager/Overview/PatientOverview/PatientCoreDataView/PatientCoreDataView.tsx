@@ -24,6 +24,17 @@ export let fieldNames = {
     piz: 'PIZ'
 }
 
+// function getFieldMap({translation}: {translation: (key: string) => string}){
+//     return {
+//         firstName: {key: 'firstName', label: translation('overviewView.patientOverview.patientTable.firstName')},
+//         lastName: {key: 'lastName', label: translation('overviewView.patientOverview.patientTable.lastName')},
+//         dob: {key: 'dob', label: translation('overviewView.patientOverview.patientTable.dob')},
+//         sex: {key: 'sex', label: translation('overviewView.patientOverview.patientTable.sex')},
+//         // identifier: {key: 'identifier', label: translation('overviewView.patientOverview.patientTable.identifier')},
+//         piz: {key: 'piz', label: translation('overviewView.patientOverview.patientTable.piz')}
+//     }
+// }
+
 let sexOptions: IEnumOption[] = [
     {id: "male", active: true, option: "male", position: 0},
     {id: "female", active: true, option: "female", position: 0},

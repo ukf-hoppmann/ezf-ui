@@ -1,3 +1,5 @@
+import { v4 as uuidv4, v4 } from "uuid";
+
 export class IIdentifier {
     value: string;
     type: string;
@@ -22,7 +24,7 @@ export interface IPatientCore {
 
 export function newPatientCore(): IPatientCore {
     return {
-        id: '',
+        id: uuidv4(),
         first_name: '',
         last_name: '',
         date_of_birth: '',
