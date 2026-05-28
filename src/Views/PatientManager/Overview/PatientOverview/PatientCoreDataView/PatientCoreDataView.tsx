@@ -1,60 +1,19 @@
 import { Box, Button, Grid, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useSelector } from "react-redux"
 import logger, { objectLogger } from "../../../../../General/Logging/logger"
-import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
-import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
-import { createNewFieldOption, IEnumOption, IFieldOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
+import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
+import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
+import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
-import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
-import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
 import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
-
-
-
-export let fieldNames = {
-    firstName: 'First Name',
-    lastName: 'Last Name',
-    dob: 'Date of Birth',
-    sex: 'Sex',
-    identifier: 'Identifier',
-    piz: 'PIZ'
-}
-
-// function getFieldMap({translation}: {translation: (key: string) => string}){
-//     return {
-//         firstName: {key: 'firstName', label: translation('overviewView.patientOverview.patientTable.firstName')},
-//         lastName: {key: 'lastName', label: translation('overviewView.patientOverview.patientTable.lastName')},
-//         dob: {key: 'dob', label: translation('overviewView.patientOverview.patientTable.dob')},
-//         sex: {key: 'sex', label: translation('overviewView.patientOverview.patientTable.sex')},
-//         // identifier: {key: 'identifier', label: translation('overviewView.patientOverview.patientTable.identifier')},
-//         piz: {key: 'piz', label: translation('overviewView.patientOverview.patientTable.piz')}
-//     }
-// }
-
-let sexOptions: IEnumOption[] = [
-    {id: "male", active: true, option: "male", position: 0},
-    {id: "female", active: true, option: "female", position: 0},
-    {id: "unknown", active: true, option: "unknown", position: 0}
-]
-
-let fieldOptions: IFieldOption[] = [
-    createNewFieldOption('requiredField', 'true')
-]
-
-
-
-let initialFieldList: IFormField[] = [
-    {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$') , field_label: fieldNames.firstName, active: true, field_order: 0, field_options: fieldOptions},
-    {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$'), field_label: fieldNames.lastName, active: true, field_order: 1, field_options: fieldOptions},
-    {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: '', restriction_dateField_min_date: 'today', field_label: fieldNames.dob, active: true, field_order: 2, field_options: fieldOptions},
-    {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_options: sexOptions, field_label: fieldNames.sex, active: true, field_order: 3, field_options: fieldOptions},
-    {field_id: '5', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_regex_restriction: new RegExp('^\\d*$'), field_label: fieldNames.piz, active: true, field_order: 4, field_options: fieldOptions},
-]
-
+import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
+import { initialFieldList, patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
+import i18n from "../../../../../i18n"
 
 
 /**
@@ -77,16 +36,17 @@ interface IPatientCoreDataViewProps {
 export function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
+    const {t} = useTranslation()
 
     const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
 
 
     useEffect(() => {
         if (patientData) {
-            const filledFieldList = patientCoreToPatientForm(patientData, initialFieldList)
+            const filledFieldList = patientCoreToPatientForm({patientCore: patientData, initialFieldList, translation: t})
             setFieldList(filledFieldList)
         }
-    }, [patientData])
+    }, [patientData, i18n.language])
     
 
     return(
