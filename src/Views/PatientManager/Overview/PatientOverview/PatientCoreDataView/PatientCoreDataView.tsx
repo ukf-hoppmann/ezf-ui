@@ -109,6 +109,7 @@ interface ICoreDataViewButtonsProps {
 function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
+    const {t} = useTranslation()
 
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
@@ -189,7 +190,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                     props.setView(null)
                 }}
             >
-                Cancel
+                {t('general.buttons.cancel')}
             </Button>
 
             <Box sx={{ flex: '1 1 auto' }} />
@@ -201,7 +202,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                     saveButtonAction()
                 }}
             >
-                Save
+                {t('general.buttons.save')}
             </Button>
         </Box>
     )
