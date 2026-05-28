@@ -31,7 +31,7 @@
 	},
 
 
-	"errorsd": {
+	"errors": {
 		"general": {
 			"modalTypes": {
 				"warning": "Warning",

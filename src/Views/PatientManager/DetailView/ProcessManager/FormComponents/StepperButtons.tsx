@@ -163,7 +163,7 @@ export function saveForm (props: saveFormProps) {
             
             const alertObject: IAlertInfo = {
                 alertType: "error",
-                modalHeader: translation('errors.validationErrors.modalHeader'),
+                // modalHeader: translation('errors.validationErrors.modalHeader'),
                 userMessage: userMessage()
             }
             dispatch(setAlertMessage({ alertObject: alertObject }))

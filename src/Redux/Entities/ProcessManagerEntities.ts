@@ -33,7 +33,6 @@ export function createNewProcess(): IProcess {
     };
 }
 
-
 export interface IForm {
     form_id: string;
     form_name: string | null;
