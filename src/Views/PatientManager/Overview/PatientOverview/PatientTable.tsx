@@ -93,8 +93,8 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       colId: "",
 			cellRenderer: (row: any) => <EditButton setRightSideView={setRightSideView} row={row} setNextPatient={setNextPatient} />,
 			resizable: false,
-			minWidth: 80,
-			maxWidth: 80,
+			minWidth: 90,
+			maxWidth: 90,
 			cellDataType: 'text',
       context: {
         backendFieldType: 'str'
