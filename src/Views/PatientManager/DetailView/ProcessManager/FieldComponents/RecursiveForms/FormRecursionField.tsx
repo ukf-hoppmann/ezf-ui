@@ -26,7 +26,7 @@ import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
 import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities";
-import { IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
@@ -216,7 +216,7 @@ export default function FormRecursionField (props: IFieldProps) {
      */
 
     // in case that the childFormValueLabel option is chosen
-    const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => option.option === "childFormValueLabel" && option.value && option.value !== 'null')?.value ?? null
+    const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => option.option === FieldOptionTypes.ChildFormValueLabel && option.value && option.value !== 'null')?.value ?? null
 
     const [childFormValueMap, setChildFormValueMap] = useState<Map<string, IFieldValueTypes>>(new Map());
 

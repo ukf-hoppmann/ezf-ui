@@ -1,6 +1,6 @@
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { FieldOptionTypes, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import {
     slotPropsBuilder,
     slotPropsChoices,
@@ -19,7 +19,7 @@ interface IFieldProps {
 export default function StringField(props: IFieldProps) {
   const { field, updateFieldValue, persistField } = props;
   const [validField, setValidField] = useState(true);
-  const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
+  const isMandatory = field.field_options?.some(option => option.option === FieldOptionTypes.RequiredField && option.value === "true") ?? false
   useEffect(() => {
     setValidField(validateField(field).isValid);
     

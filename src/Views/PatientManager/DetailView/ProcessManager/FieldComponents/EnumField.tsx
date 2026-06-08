@@ -1,7 +1,7 @@
 import { JSX } from '@emotion/react/jsx-runtime';
 import { MenuItem, TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { IEnumOption, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { FieldOptionTypes, IEnumOption, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import {
   slotPropsBuilder,
   slotPropsChoices,
@@ -20,7 +20,7 @@ export default function EnumField(props: IFieldProps) {
   const { field, updateFieldValue, persistField } = props;
 
   const [validField, setValidField] = useState(true);
-  const isMandatory = field.field_options?.some(option => option.option === 'requiredField' && option.value === "true") ?? false
+  const isMandatory = field.field_options?.some(option => option.option === FieldOptionTypes.RequiredField && option.value === "true") ?? false
 
 
   useEffect(() => {

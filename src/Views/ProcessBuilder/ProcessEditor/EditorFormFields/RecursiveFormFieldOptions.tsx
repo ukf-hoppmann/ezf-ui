@@ -2,7 +2,7 @@ import { AccountTree, EditNote, ListAlt, LooksOneRounded } from "@mui/icons-mate
 import { Button, Divider, Grid, IconButton, Stack, Typography } from "@mui/material";
 import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { useBaseOutlet } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { findFormById } from "../../ProcessBuilderContext/ProcessBuilderUtils";
@@ -133,7 +133,7 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 function SingelFormOption({curField}: {curField: IFormField}) {
 	const {t} = useTranslation()
 	const {setFieldOption} = useProcessBuilderContext()
-	const isSingelForm = curField.field_options?.some((option: IFieldOption) => option.option === 'singleChildFormValue' && option.value === "true") ?? false
+	const isSingelForm = curField.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.SingleChildFormValue && option.value === "true") ?? false
 
 	return(
 		<Grid>
@@ -143,7 +143,7 @@ function SingelFormOption({curField}: {curField: IFormField}) {
 			>
 				<IconButton
 						onClick={() => {
-							setFieldOption({fieldId: curField.field_id, option: 'singleChildFormValue', value: (!isSingelForm).toString()})
+							setFieldOption({fieldId: curField.field_id, option: FieldOptionTypes.SingleChildFormValue, value: (!isSingelForm).toString()})
 						}}
 					>
 						{isSingelForm 

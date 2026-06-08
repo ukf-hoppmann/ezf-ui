@@ -1,6 +1,6 @@
 import { TextField } from "@mui/material";
 import { useEffect, useState } from "react";
-import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "./FlexibleTypeFields";
 import {
 	slotPropsBuilder,
@@ -21,7 +21,7 @@ export default function IntegerField(props: IFieldProps) {
 	const isMandatory =
 		field.field_options?.some(
 			(option) =>
-				option.option === "requiredField" && option.value === "true",
+				option.option === FieldOptionTypes.RequiredField && option.value === "true",
 		) ?? false;
 		
 	useEffect(() => {

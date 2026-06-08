@@ -1,4 +1,4 @@
-import { IFieldOption, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { FieldOptionTypes, IFieldOption, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 
 
 export interface ValidationReturnType {
@@ -85,7 +85,7 @@ function hasRegexError(field: IFormField): boolean {
 
 function hasRequiredError(field: IFormField): boolean {
 
-    const isRequired = (field.field_options?.some((option: IFieldOption) => option.option === 'requiredField' && option.value === "true")) ?? false
+    const isRequired = (field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.RequiredField && option.value === "true")) ?? false
     
     if (!isRequired) return false
     

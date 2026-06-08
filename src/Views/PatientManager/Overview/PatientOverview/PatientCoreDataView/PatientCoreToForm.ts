@@ -1,5 +1,5 @@
 import { IPatientCore, newPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
-import { createNewFieldOption, IEnumOption, IFieldOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
+import { createNewFieldOption, FieldOptionTypes, IEnumOption, IFieldOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 
 interface PatientCoreToPatientFormProps {
     patientCore: IPatientCore,
@@ -108,7 +108,7 @@ const sexOptions: IEnumOption[] = [
 ]
 
 const fieldOptions: IFieldOption[] = [
-    createNewFieldOption('requiredField', 'true')
+    createNewFieldOption(FieldOptionTypes.RequiredField, 'true')
 ]
 
 

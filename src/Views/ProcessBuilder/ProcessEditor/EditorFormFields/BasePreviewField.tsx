@@ -24,7 +24,7 @@
 import { Emergency, EmergencyOutlined, FontDownload, FontDownloadOff, Key, KeyOffOutlined, RemoveCircle } from "@mui/icons-material";
 import { Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { MoveToFormButton } from "./EditorMoveToFormButton";
@@ -78,7 +78,7 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
     const {setFieldOption} = useProcessBuilderContext()
 
     const isUnique: boolean = curField.field_options?.some(
-        (option: IFieldOption) => option.option === 'uniqueFieldValue' && option.value === "true"
+        (option: IFieldOption) => option.option === FieldOptionTypes.UniqueFieldValue && option.value === "true"
     ) ?? false;
 
     return (
@@ -92,12 +92,12 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
 						isUnique
 							? setFieldOption({
 									fieldId: curField.field_id,
-									option: "uniqueFieldValue",
+									option: FieldOptionTypes.UniqueFieldValue,
 									value: false.toString(),
 								})
 							: setFieldOption({
 									fieldId: curField.field_id,
-									option: "uniqueFieldValue",
+									option: FieldOptionTypes.UniqueFieldValue,
 									value: "true",
 								});
 					}}
@@ -134,7 +134,7 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 
     const isSelected = parentFormField?.field_options?.some(
             (curFieldOption: IFieldOption) =>
-                curFieldOption.option === 'childFormValueLabel' &&
+                curFieldOption.option === FieldOptionTypes.ChildFormValueLabel &&
                 curFieldOption.value === curField.field_id
         ) ?? false;
 
@@ -151,12 +151,12 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 						isSelected
 							? setFieldOption({
 									fieldId: parentFormField.field_id,
-									option: "childFormValueLabel",
+									option: FieldOptionTypes.ChildFormValueLabel,
 									value: null,
 								})
 							: setFieldOption({
 									fieldId: parentFormField.field_id,
-									option: "childFormValueLabel",
+									option: FieldOptionTypes.ChildFormValueLabel,
 									value: curField.field_id,
 								})
 					}
@@ -194,7 +194,7 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {setFieldOption} = useProcessBuilderContext()
-    const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === 'requiredField' && option.value === "true") ?? false
+    const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.RequiredField && option.value === "true") ?? false
 
     return(
         <Grid >
@@ -205,7 +205,7 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
                 <IconButton
                     onClick = {() => {
 
-                        setFieldOption({fieldId: curField.field_id, option: 'requiredField', value: (!isMandatory).toString()})
+                        setFieldOption({fieldId: curField.field_id, option: FieldOptionTypes.RequiredField, value: (!isMandatory).toString()})
 
                     }}
                 >
