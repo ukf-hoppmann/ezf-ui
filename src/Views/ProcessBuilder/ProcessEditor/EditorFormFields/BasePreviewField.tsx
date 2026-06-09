@@ -184,7 +184,6 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
     const {setFieldOptionActiveStatus} = useProcessBuilderContext()
-    console.log(curField.field_options);
     
     const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.RequiredField && option.active === true) ?? false
 

@@ -223,7 +223,7 @@ export default function FormRecursionField (props: IFieldProps) {
         && option.active === true 
         && option.value 
         // && option.value.active.length > 0
-    )?.value?.active[0]
+    )?.value?.active
 
     console.log(childFormValueLabelId);
     console.log("Not yet functional. Check childFormValueLable after fixing in builder");
