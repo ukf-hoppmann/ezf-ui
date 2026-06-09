@@ -145,7 +145,7 @@
 				"tooltip": "Wenn ausgewählt, müssen die Werte dieses Feldes in allen Prozessen eindeutig sein. Dies kann nützlich sein, wenn Sie den Wert dieses Feldes als Identifikator verwenden möchten."
 			},
 			
-			"childFormLabelField": {
+			"childFormValueLabelField": {
 				"label": "Als Label wählen",
 				"tooltip": "Wenn ausgewählt, wird der Wert dieses Feldes als Label für die Kindformularwerte verwendet. Andernfalls werden der Name und das Datum des Formulars als Label verwendet."
 			},
