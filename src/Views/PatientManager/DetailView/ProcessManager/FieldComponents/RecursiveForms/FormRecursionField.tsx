@@ -214,20 +214,12 @@ export default function FormRecursionField (props: IFieldProps) {
      * - use the map in order to show the field values rather then label + date
      */
 
-    console.log("HERER");
-    
     const childFormValueLabelIdList = field.field_options?.find((option: IFieldOption) => 
         option.option === FieldOptionTypes.ChildFormValueLabel 
-        && option.active === true 
+        // && option.active === true 
         && option.value 
-        // && option.value.active.length > 0
+        && option.value.active.length > 0
     )?.value?.active
-
-    console.log(childFormValueLabelIdList);
-    console.log("Not yet functional. Check childFormValueLable after fixing in builder");
-    
-    
-
 
     const [childFormValueMap, setChildFormValueMap] = useState<Map<string, IFieldValueTypes>>(new Map());
 
@@ -258,23 +250,15 @@ export default function FormRecursionField (props: IFieldProps) {
                         (curField: IFormField) => {
                             if (childFormValueLabelIdList.includes(curField.field_id)) {
                                 matchingFields.push(curField)
-                                labelStrings.push(curField.field_label)
+                                if (curField.field_value) {
+                                    labelStrings.push(curField.field_value.toString())
+                                }
                             }
                         }
                     )
 
+                    nextMap.set(formValueId, labelStrings.join(" - "))
                     console.log(labelStrings.join(" - "));
-                    
-
-					// const matchingField: IFormField[] = nextForm?.form_fields?.find(
-					// 	(curField: IFormField) =>
-                    //         childFormValueLabelIdSet.has(curField.field_id) 
-					// 		// curField.field_id === childFormValueLabelId,
-					// );
-
-					// if (matchingField) {
-					// 	nextMap.set(formValueId, matchingField.field_value);
-					// }
 				}) ?? [],
 			);
 			setChildFormValueMap(nextMap);
