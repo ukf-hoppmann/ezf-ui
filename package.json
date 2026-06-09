@@ -1,7 +1,7 @@
 {
   "name": "ezf-ui",
   "private": true,
-  "version": "1.6.6",
+  "version": "1.6.7",
   "type": "module",
   "scripts": {
     "docker": "vite --config configs/vite/vite_docker.config.ts",
