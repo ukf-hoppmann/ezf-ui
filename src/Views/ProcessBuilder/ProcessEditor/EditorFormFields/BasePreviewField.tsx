@@ -24,7 +24,7 @@
 import { Emergency, EmergencyOutlined, FontDownload, FontDownloadOff, Key, KeyOffOutlined, RemoveCircle } from "@mui/icons-material";
 import { Grid, IconButton, TextField, Tooltip } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { FieldOptionTypes, IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, FieldTypes, IFieldOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { MoveToFormButton } from "./EditorMoveToFormButton";
@@ -41,6 +41,17 @@ interface BasePreviewFieldProps {
 export function BasePreviewField(props: BasePreviewFieldProps) {
     const { curField } = props
 
+
+    const nonFormToggles = (
+        <>
+            <MandatoryToggle curField={curField} />
+
+            <UniqueFieldToggle curField={curField} />
+
+            <ChildFormValueLabelField curField={curField} />
+        </>
+    )
+
     return (
         <>
             <MoveToFormButton curField={curField} />
@@ -49,11 +60,11 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
             
             <EditFieldName curField={curField} />
 
-            <MandatoryToggle curField={curField} />
-
-            <UniqueFieldToggle curField={curField} />
-
-            <ChildFormValueLabelField curField={curField} />
+            {
+                (curField.field_type !== FieldTypes.Form) 
+                    ? nonFormToggles
+                    : null
+            }
 
         </>
     )
