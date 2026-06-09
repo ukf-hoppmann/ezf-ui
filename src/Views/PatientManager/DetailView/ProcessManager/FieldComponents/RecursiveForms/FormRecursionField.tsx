@@ -20,7 +20,7 @@
 
 
 import { AddCircle } from "@mui/icons-material";
-import { Grid, MenuItem, TextField } from "@mui/material";
+import { Grid, List, MenuItem, TextField } from "@mui/material";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
@@ -214,18 +214,16 @@ export default function FormRecursionField (props: IFieldProps) {
      * - use the map in order to show the field values rather then label + date
      */
 
-    // in case that the childFormValueLabel option is chosen
-    // const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => option.option === FieldOptionTypes.ChildFormValueLabel && option.value && option.value !== 'null')?.value ?? null
     console.log("HERER");
     
-    const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => 
+    const childFormValueLabelIdList = field.field_options?.find((option: IFieldOption) => 
         option.option === FieldOptionTypes.ChildFormValueLabel 
         && option.active === true 
         && option.value 
         // && option.value.active.length > 0
     )?.value?.active
 
-    console.log(childFormValueLabelId);
+    console.log(childFormValueLabelIdList);
     console.log("Not yet functional. Check childFormValueLable after fixing in builder");
     
     
@@ -237,7 +235,7 @@ export default function FormRecursionField (props: IFieldProps) {
 
 	useEffect(() => {
 		const loadChildForms = async () => {
-			if (!childFormValueLabelId) return;
+			if (!childFormValueLabelIdList) return;
 
 			const nextMap = new Map(childFormValueMap);
 
@@ -253,22 +251,37 @@ export default function FormRecursionField (props: IFieldProps) {
                     fetchedIdsRef.current.add(formValueId);
 
 					const nextForm = await fetchNextForm(formValueId, false);
+                    
+                    const matchingFields: IFormField[] = []
+                    const labelStrings: string[] = []
+                    nextForm?.form_fields?.forEach(
+                        (curField: IFormField) => {
+                            if (childFormValueLabelIdList.includes(curField.field_id)) {
+                                matchingFields.push(curField)
+                                labelStrings.push(curField.field_label)
+                            }
+                        }
+                    )
 
-					const matchingField = nextForm?.form_fields?.find(
-						(curField: IFormField) =>
-							curField.field_id === childFormValueLabelId,
-					);
+                    console.log(labelStrings.join(" - "));
+                    
 
-					if (matchingField) {
-						nextMap.set(formValueId, matchingField.field_value);
-					}
+					// const matchingField: IFormField[] = nextForm?.form_fields?.find(
+					// 	(curField: IFormField) =>
+                    //         childFormValueLabelIdSet.has(curField.field_id) 
+					// 		// curField.field_id === childFormValueLabelId,
+					// );
+
+					// if (matchingField) {
+					// 	nextMap.set(formValueId, matchingField.field_value);
+					// }
 				}) ?? [],
 			);
 			setChildFormValueMap(nextMap);
 		};
 
 		loadChildForms();
-	}, [field.child_forms, childFormValueLabelId]);
+	}, [field.child_forms, childFormValueLabelIdList]);
 
 
 

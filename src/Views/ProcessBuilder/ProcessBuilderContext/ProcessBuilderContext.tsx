@@ -56,7 +56,7 @@ type ProcessBuilderContextValue = {
 
 	// field level functions
 	findParentToField: (fieldId: string) => IFormField | null;
-	setFieldOptionValue: ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: String, isActive: boolean, hasSingleOptionValue: boolean}) => void;
+	setFieldOptionValue: ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: string, isActive: boolean, hasSingleOptionValue: boolean}) => void;
 	setFieldOptionActiveStatus: ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => void;
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
@@ -351,7 +351,7 @@ export function ProcessBuilderProvider({
 
 
 	// this function adds or updates a field option with value for a given field, it is used for example for setting the value of the single form option
-	const setFieldOptionValue = ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: String, isActive: boolean, hasSingleOptionValue: boolean}) =>  {
+	const setFieldOptionValue = ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: string, isActive: boolean, hasSingleOptionValue: boolean}) =>  {
 
 		const curField = structuredClone(getFieldById(fieldId))
 		const existingOptions = curField.field_options ?? []
@@ -377,7 +377,7 @@ export function ProcessBuilderProvider({
 			}
 			return {
 				...curOption,
-				value: { active, inactive },
+				value: { active: Array.from(active), inactive: Array.from(inactive) },
 			};
 		};
 

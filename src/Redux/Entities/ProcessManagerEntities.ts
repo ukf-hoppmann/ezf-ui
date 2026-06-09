@@ -136,15 +136,14 @@ export enum FieldOptionTypes {
 export interface IFieldOption{
     id: string
     option: FieldOptionTypes   
-    // value: string | null
     value?: IFieldOptionValues
     active: boolean
 }
 
 
 export interface IFieldOptionValues {
-    active: Set<String>
-    inactive: Set<String>
+    active: string[]
+    inactive: string[]
 }
 
 export function createNewFieldOption(option: FieldOptionTypes,

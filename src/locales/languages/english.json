@@ -152,7 +152,7 @@
 				"tooltip": "If selected, the values of this field must be unique across all processes. E.g. this can be useful if you want to use the value of this field as an identifier."
 			},
 
-			"childFormLabelField": {
+			"childFormValueLabelField": {
 				"label": "Choose as label",
 				"tooltip": "If selected uses the value of this field as label for the child form. Otherwise, the form's name and date is used as label."
 			},

@@ -129,7 +129,7 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
     const isSelected = parentFormField?.field_options?.some(
         (curFieldOption: IFieldOption) =>
             curFieldOption.option === FieldOptionTypes.ChildFormValueLabel &&
-            curFieldOption.value?.active?.has(curField.field_id)
+            curFieldOption.value?.active?.includes(curField.field_id)
     ) ?? false;
 
 
