@@ -21,7 +21,7 @@ export default function IntegerField(props: IFieldProps) {
 	const isMandatory =
 		field.field_options?.some(
 			(option) =>
-				option.option === FieldOptionTypes.RequiredField && option.value === "true",
+				option.option === FieldOptionTypes.RequiredField && option.active === true,
 		) ?? false;
 		
 	useEffect(() => {

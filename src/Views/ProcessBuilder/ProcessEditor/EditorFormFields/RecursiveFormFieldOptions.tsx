@@ -132,8 +132,8 @@ function RecursiveFormFieldOptions({ curField }: FormRecursionEditProps) {
 
 function SingelFormOption({curField}: {curField: IFormField}) {
 	const {t} = useTranslation()
-	const {setFieldOption} = useProcessBuilderContext()
-	const isSingelForm = curField.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.SingleChildFormValue && option.value === "true") ?? false
+	const {setFieldOptionActiveStatus} = useProcessBuilderContext()
+	const isSingelForm = curField.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.SingleChildFormValue && option.active === true) ?? false
 
 	return(
 		<Grid>
@@ -143,7 +143,7 @@ function SingelFormOption({curField}: {curField: IFormField}) {
 			>
 				<IconButton
 						onClick={() => {
-							setFieldOption({fieldId: curField.field_id, option: FieldOptionTypes.SingleChildFormValue, value: (!isSingelForm).toString()})
+							setFieldOptionActiveStatus({fieldId: curField.field_id, option: FieldOptionTypes.SingleChildFormValue, activeStatus: !isSingelForm})
 						}}
 					>
 						{isSingelForm 

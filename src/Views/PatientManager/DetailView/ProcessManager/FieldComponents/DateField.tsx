@@ -18,7 +18,7 @@ export default function DateField(props: IFieldProps) {
   const { field, updateFieldValue, persistField } = props;
   const [validField, setValidField] = useState(true);
   
-  const isMandatory = field.field_options?.some(option => option.option === FieldOptionTypes.RequiredField && option.value === "true") ?? false
+  const isMandatory = field.field_options?.some(option => option.option === FieldOptionTypes.RequiredField && option.active === true) ?? false
   
   useEffect(() => {
     setValidField(validateField(field).isValid);

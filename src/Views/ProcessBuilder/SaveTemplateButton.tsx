@@ -29,17 +29,17 @@ export function SaveTemplateButton() {
 
         const templateData = setFormAndFieldNames(processTemplate)
         
-        // console.log("Process Template to save: ", templateData);
+        console.log("Process Template to save: ", templateData);
 
-        postProcessTemplate({processTemplate: [templateData]})
-        .unwrap()
-        .then((response: any) => {
-            if (response) {
-            let alertObject = structuredClone(response)
-            alertObject.alertType = 'error'
-            dispatch(setAlertMessage({ alertObject: alertObject }))
-            }
-        })
+        // postProcessTemplate({processTemplate: [templateData]})
+        // .unwrap()
+        // .then((response: any) => {
+        //     if (response) {
+        //     let alertObject = structuredClone(response)
+        //     alertObject.alertType = 'error'
+        //     dispatch(setAlertMessage({ alertObject: alertObject }))
+        //     }
+        // })
     }
 
     return (

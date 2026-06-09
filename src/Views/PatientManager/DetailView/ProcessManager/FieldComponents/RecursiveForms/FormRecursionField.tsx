@@ -151,7 +151,6 @@ export default function FormRecursionField (props: IFieldProps) {
             || !nextChild?.parent_form_value_id
             || !nextChild?.form_value_id
             || !curProcess?.process_value_id
-
         ) return
         
 
@@ -216,7 +215,21 @@ export default function FormRecursionField (props: IFieldProps) {
      */
 
     // in case that the childFormValueLabel option is chosen
-    const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => option.option === FieldOptionTypes.ChildFormValueLabel && option.value && option.value !== 'null')?.value ?? null
+    // const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => option.option === FieldOptionTypes.ChildFormValueLabel && option.value && option.value !== 'null')?.value ?? null
+    console.log("HERER");
+    
+    const childFormValueLabelId = field.field_options?.find((option: IFieldOption) => 
+        option.option === FieldOptionTypes.ChildFormValueLabel 
+        && option.active === true 
+        && option.value 
+        // && option.value.active.length > 0
+    )?.value?.active[0]
+
+    console.log(childFormValueLabelId);
+    console.log("Not yet functional. Check childFormValueLable after fixing in builder");
+    
+    
+
 
     const [childFormValueMap, setChildFormValueMap] = useState<Map<string, IFieldValueTypes>>(new Map());
 
@@ -234,8 +247,10 @@ export default function FormRecursionField (props: IFieldProps) {
 
 					if (!formValueId) return;
 
-					// Bereits geladen -> skip
-					if (fetchedIdsRef.current.has(formValueId)) return;					fetchedIdsRef.current.add(formValueId);
+					// Already fetched -> skip
+					if (fetchedIdsRef.current.has(formValueId)) return;
+                    
+                    fetchedIdsRef.current.add(formValueId);
 
 					const nextForm = await fetchNextForm(formValueId, false);
 

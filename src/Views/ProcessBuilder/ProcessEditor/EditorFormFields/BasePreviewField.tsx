@@ -75,10 +75,10 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
 
     
     const {t} = useTranslation()
-    const {setFieldOption} = useProcessBuilderContext()
+    const {setFieldOptionActiveStatus} = useProcessBuilderContext()
 
     const isUnique: boolean = curField.field_options?.some(
-        (option: IFieldOption) => option.option === FieldOptionTypes.UniqueFieldValue && option.value === "true"
+        (option: IFieldOption) => option.option === FieldOptionTypes.UniqueFieldValue && option.active === true
     ) ?? false;
 
     return (
@@ -89,17 +89,11 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
 			>
 				<IconButton
 					onClick={() => {
-						isUnique
-							? setFieldOption({
-									fieldId: curField.field_id,
-									option: FieldOptionTypes.UniqueFieldValue,
-									value: false.toString(),
-								})
-							: setFieldOption({
-									fieldId: curField.field_id,
-									option: FieldOptionTypes.UniqueFieldValue,
-									value: "true",
-								});
+                        setFieldOptionActiveStatus({
+                            fieldId: curField.field_id,
+                            option: FieldOptionTypes.UniqueFieldValue,
+                            activeStatus: !isUnique
+                        })
 					}}
 				>
 					{isUnique 
@@ -126,17 +120,17 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
  */
 function ChildFormValueLabelField({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
-    const {findParentToField, setFieldOption} = useProcessBuilderContext()
+    const {findParentToField, setFieldOptionValue} = useProcessBuilderContext()
 
 
     const parentFormField = findParentToField(curField.field_id)
     if (!parentFormField) return
 
     const isSelected = parentFormField?.field_options?.some(
-            (curFieldOption: IFieldOption) =>
-                curFieldOption.option === FieldOptionTypes.ChildFormValueLabel &&
-                curFieldOption.value === curField.field_id
-        ) ?? false;
+        (curFieldOption: IFieldOption) =>
+            curFieldOption.option === FieldOptionTypes.ChildFormValueLabel &&
+            curFieldOption.value?.active?.has(curField.field_id)
+    ) ?? false;
 
 
 
@@ -148,17 +142,13 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
 			>
 				<IconButton
 					onClick={() =>
-						isSelected
-							? setFieldOption({
-									fieldId: parentFormField.field_id,
-									option: FieldOptionTypes.ChildFormValueLabel,
-									value: null,
-								})
-							: setFieldOption({
-									fieldId: parentFormField.field_id,
-									option: FieldOptionTypes.ChildFormValueLabel,
-									value: curField.field_id,
-								})
+                        setFieldOptionValue({
+                            fieldId: parentFormField.field_id,
+                            option: FieldOptionTypes.ChildFormValueLabel,
+                            value: curField.field_id,
+                            isActive: !isSelected,
+                            hasSingleOptionValue: false
+                        })
 					}
 				>
 					{isSelected ? (
@@ -193,8 +183,10 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
  */
 function MandatoryToggle({curField}: {curField: IFormField}) {
     const {t} = useTranslation()
-    const {setFieldOption} = useProcessBuilderContext()
-    const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.RequiredField && option.value === "true") ?? false
+    const {setFieldOptionActiveStatus} = useProcessBuilderContext()
+    console.log(curField.field_options);
+    
+    const isMandatory = curField.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.RequiredField && option.active === true) ?? false
 
     return(
         <Grid >
@@ -204,9 +196,11 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
             >
                 <IconButton
                     onClick = {() => {
-
-                        setFieldOption({fieldId: curField.field_id, option: FieldOptionTypes.RequiredField, value: (!isMandatory).toString()})
-
+                        setFieldOptionActiveStatus({
+                            fieldId: curField.field_id,
+                            option: FieldOptionTypes.RequiredField,
+                            activeStatus: !isMandatory
+                        })
                     }}
                 >
                     {isMandatory 

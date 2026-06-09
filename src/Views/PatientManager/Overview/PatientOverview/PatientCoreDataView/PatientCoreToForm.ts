@@ -108,7 +108,7 @@ const sexOptions: IEnumOption[] = [
 ]
 
 const fieldOptions: IFieldOption[] = [
-    createNewFieldOption(FieldOptionTypes.RequiredField, 'true')
+    createNewFieldOption(FieldOptionTypes.RequiredField)
 ]
 
 

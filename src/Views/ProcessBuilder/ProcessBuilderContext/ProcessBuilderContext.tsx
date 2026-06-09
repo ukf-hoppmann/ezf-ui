@@ -50,15 +50,14 @@ type ProcessBuilderContextValue = {
 	closeCurrentForm: () => void;
 	persistCurrentForm: () => Promise<void>;
 
-	// updateCurrentForm: (updater: (form: IForm) => IForm) => void;
 	setCurFormTemplate: (form: IForm | null) => void;
 	removeForm: (formToRemove: IForm) => void;
 	changeRootForm: (nextForm: IForm) => void;
-	// updateFormInTemplate: (updatedForm: IForm) => void;
 
 	// field level functions
 	findParentToField: (fieldId: string) => IFormField | null;
-	setFieldOption: ({fieldId, option, value}: {fieldId: string, option: FieldOptionTypes, value: string | null}) => void;
+	setFieldOptionValue: ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: String, isActive: boolean, hasSingleOptionValue: boolean}) => void;
+	setFieldOptionActiveStatus: ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => void;
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
 	removeField: (fieldToRemove: IFormField) => void;
@@ -333,19 +332,63 @@ export function ProcessBuilderProvider({
 
 
 
-	const setFieldOption = ({fieldId, option, value}: {fieldId: string, option: FieldOptionTypes, value: string | null}) =>  {
+	// this function sets the active status of a field option for a given field, it is used for activating and deactivating options
+	const setFieldOptionActiveStatus = ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => {
+		const curField = structuredClone(getFieldById(fieldId))
+		const existingOptions = curField.field_options ?? []
+
+		const optionExists = existingOptions.some((curOption: IFieldOption) => curOption.option === option)
+
+		curField.field_options = optionExists
+			? existingOptions.map((curOption: IFieldOption) => 
+				curOption.option === option
+					? { ...curOption, active: activeStatus}
+					: curOption
+			) : [...existingOptions, createNewFieldOption(option)]
+		persistField(curField)
+	}
+
+
+
+	// this function adds or updates a field option with value for a given field, it is used for example for setting the value of the single form option
+	const setFieldOptionValue = ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: String, isActive: boolean, hasSingleOptionValue: boolean}) =>  {
 
 		const curField = structuredClone(getFieldById(fieldId))
 		const existingOptions = curField.field_options ?? []
 		const optionExists = existingOptions.some((curOption: IFieldOption) => curOption.option === option)
 
+
+		const updateOptionValue = (curOption: IFieldOption): IFieldOption => {
+			const active = new Set(curOption.value?.active ?? []);
+			const inactive = new Set(curOption.value?.inactive ?? []);
+			if (isActive) {
+				// Move all currently active values to inactive, then set only the new value as active
+				if (hasSingleOptionValue) {
+					for (const v of active) {
+						inactive.add(v);
+					}
+					active.clear();
+				}
+				active.add(value);
+				inactive.delete(value);
+			} else {
+				inactive.add(value);
+				active.delete(value);
+			}
+			return {
+				...curOption,
+				value: { active, inactive },
+			};
+		};
+
+
 		curField.field_options = optionExists
 			? existingOptions.map((curOption: IFieldOption) =>
 				curOption.option === option
-					? { ...curOption, value: value }
+					? updateOptionValue(curOption)
 					: curOption
 			)
-			: [...existingOptions, createNewFieldOption(option, value)];
+			: [...existingOptions, updateOptionValue(createNewFieldOption(option))];
 		persistField(curField);
 	}
 
@@ -517,14 +560,13 @@ export function ProcessBuilderProvider({
 		persistCurrentForm,
 		setCurFormTemplate,
 
-		// updateCurrentForm,
-		// setCurFormTemplate,
 		removeForm,
 		changeRootForm,
 		
 		// field level functions
 		findParentToField,
-		setFieldOption,
+		setFieldOptionValue,
+		setFieldOptionActiveStatus,
 		moveFieldToForm,
 		persistField,
 		removeField,

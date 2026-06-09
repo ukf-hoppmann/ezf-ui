@@ -85,7 +85,7 @@ function hasRegexError(field: IFormField): boolean {
 
 function hasRequiredError(field: IFormField): boolean {
 
-    const isRequired = (field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.RequiredField && option.value === "true")) ?? false
+    const isRequired = (field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.RequiredField && option.active === true)) ?? false
     
     if (!isRequired) return false
     
