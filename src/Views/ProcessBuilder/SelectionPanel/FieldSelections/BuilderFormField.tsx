@@ -2,7 +2,7 @@ import { useDraggable } from "@dnd-kit/core"
 import { CSS } from "@dnd-kit/utilities"
 import { FormControlLabel } from "@mui/material"
 import { v4 as uuidv4 } from 'uuid'
-import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { createNewField, FieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
 import { IDragNDropActiveData } from "../../ProcessBuilderContext/ProcessBuilderUtils"
 import { useTranslation } from "react-i18next"
@@ -20,7 +20,7 @@ export default function BuilderFormField(props: IBuilderFieldProps) {
         id: "NewField_Form",
         data: {
             curField: {
-                ...createNewField('form'),
+                ...createNewField(FieldTypes.Form),
                 field_name: "Builder_form_field_" + uuidv4(),
             },
         } as IDragNDropActiveData,
@@ -31,7 +31,7 @@ export default function BuilderFormField(props: IBuilderFieldProps) {
     }
         return (
             <FormControlLabel
-                control={<GetFieldIcon fieldType={"form"} />}
+                control={<GetFieldIcon fieldType={FieldTypes.Form} />}
                 ref={setNodeRef}
                 {...listeners}
                 {...attributes}

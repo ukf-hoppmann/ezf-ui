@@ -6,43 +6,43 @@ import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import NumbersIcon from '@mui/icons-material/Numbers';
 import TextFieldsIcon from '@mui/icons-material/TextFields';
 import ToggleOnIcon from '@mui/icons-material/ToggleOn';
-import { IFieldTypes } from "../../../Redux/Entities/ProcessManagerEntities";
+import { FieldTypes } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
 
-export function GetFieldIcon({ fieldType, size }: { fieldType: IFieldTypes, size?: "small" | "medium" | "large" }): JSX.Element {
+export function GetFieldIcon({ fieldType, size }: { fieldType: FieldTypes, size?: "small" | "medium" | "large" }): JSX.Element {
 
     const iconSize = size ?? "medium"
 
     switch (fieldType) {
-        case 'datetime':
+        case FieldTypes.DateTime:
             return <AccessTimeIcon fontSize={iconSize} />
             // return <>🕒</>
         
-        case 'date':
+        case FieldTypes.Date:
             return <CalendarMonthIcon fontSize={iconSize} />
             // return <>📅</>
         
-        case 'bool':
+        case FieldTypes.Bool:
             return <ToggleOnIcon fontSize={iconSize} />
             // return <>✅</>
 
-        case 'integer':
+        case FieldTypes.Integer:
             return <LooksOne fontSize={iconSize} />
             // return <>#️⃣</>
             
-        case 'float':
+        case FieldTypes.Float:
             return <NumbersIcon fontSize={iconSize} />  
 
-        case 'enum':
+        case FieldTypes.Enum:
             return <ArrowDropDownCircleIcon fontSize={iconSize} />
             // return <>🔽</>
 
-        case 'str':
+        case FieldTypes.String:
             return <TextFieldsIcon fontSize={iconSize} />
             // return <>🅰️</>
         
-        case 'form':
+        case FieldTypes.Form:
             return <AccountTree fontSize={iconSize} />
             // return <>🔁</>
 

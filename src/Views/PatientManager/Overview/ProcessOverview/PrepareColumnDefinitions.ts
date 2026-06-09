@@ -1,4 +1,4 @@
-import { IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldTypes, IForm, IFormField, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { ColDef, ICustomColAnnotations } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { CustomCheckBox } from "../../../Basics/BasicElements/BaseTable/CustomComponents";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
@@ -125,7 +125,7 @@ const getPatientColDefs = (): ColDef[] => {
 			minWidth: 100,
 			cellDataType: "text",
 			context: {
-				backendFieldType: "str"
+				backendFieldType: FieldTypes.String
 			}
 		},
 		{
@@ -136,7 +136,7 @@ const getPatientColDefs = (): ColDef[] => {
 			filterParams: { buttons: ['apply', 'reset' ] },
 			cellDataType: "text",
 			context: {
-				backendFieldType: "str"
+				backendFieldType: FieldTypes.String
 			}
 		},
 		{
@@ -147,7 +147,7 @@ const getPatientColDefs = (): ColDef[] => {
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
 			context: {
-				backendFieldType: "str"
+				backendFieldType: FieldTypes.String
 			}
 		},
 		{
@@ -159,7 +159,7 @@ const getPatientColDefs = (): ColDef[] => {
 			valueFormatter: stringToDateFormatter,
 			filterParams: { buttons: ['apply', 'reset'] },
 			context: {
-				backendFieldType: "date"
+				backendFieldType: FieldTypes.Date
 			}
 		},
 		{
@@ -170,7 +170,7 @@ const getPatientColDefs = (): ColDef[] => {
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
 			context: {
-				backendFieldType: "str"
+				backendFieldType: FieldTypes.String
 			}
 		},
     ]

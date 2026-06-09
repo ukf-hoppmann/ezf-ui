@@ -1,5 +1,5 @@
 import { IPatientCore, newPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
-import { createNewFieldOption, FieldOptionTypes, IEnumOption, IFieldOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
+import { createNewFieldOption, FieldOptionTypes, FieldTypes, IEnumOption, IFieldOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 
 interface PatientCoreToPatientFormProps {
     patientCore: IPatientCore,
@@ -117,7 +117,7 @@ export const initialFieldList: IFormField[] = [
 	{
 		field_id: "firstName",
 		field_name: "",
-		field_type: "str",
+		field_type: FieldTypes.String,
 		field_value: "",
 		field_regex_validation: new RegExp("^\\S.*$"),
 		field_label: "",
@@ -128,7 +128,7 @@ export const initialFieldList: IFormField[] = [
 	{
 		field_id: "lastName",
 		field_name: "",
-		field_type: "str",
+		field_type: FieldTypes.String,
 		field_value: "",
 		field_regex_validation: new RegExp("^\\S.*$"),
 		field_label: "",
@@ -139,7 +139,7 @@ export const initialFieldList: IFormField[] = [
 	{
 		field_id: "dob",
 		field_name: "",
-		field_type: "date",
+		field_type: FieldTypes.Date,
 		field_value: "",
 		restriction_dateField_min_date: "today",
 		field_label: "",
@@ -150,7 +150,7 @@ export const initialFieldList: IFormField[] = [
 	{
 		field_id: "sex",
 		field_name: "",
-		field_type: "enum",
+		field_type: FieldTypes.Enum,
 		field_value: "",
 		enum_options: sexOptions,
 		field_label: "",
@@ -161,7 +161,7 @@ export const initialFieldList: IFormField[] = [
 	{
 		field_id: "piz",
 		field_name: "",
-		field_type: "str",
+		field_type: FieldTypes.String,
 		field_value: "",
 		field_regex_validation: new RegExp("^\\d{8}$"),
 		field_regex_restriction: new RegExp("^\\d*$"),

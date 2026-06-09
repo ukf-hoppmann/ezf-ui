@@ -2,7 +2,7 @@ import { AddCircle, Visibility, VisibilityOff } from "@mui/icons-material"
 import { Chip, IconButton, List, ListItem, Paper, Stack, TextField, Tooltip } from "@mui/material"
 import { useEffect, useState } from "react"
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities"
-import { createNewEnumOption, IEnumOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { createNewEnumOption, FieldTypes, IEnumOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
 import { useAppDispatch } from "../../../../Redux/ReduxStore"
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
@@ -101,7 +101,7 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
     return (
         <Tooltip title="Add options for selection fields" arrow>
             <IconButton
-                children={<GetFieldIcon fieldType="enum" size="large"/>}
+                children={<GetFieldIcon fieldType={FieldTypes.Enum} size="large"/>}
                 onClick={() => addOptionsToEnumField()}
             />
         </Tooltip>

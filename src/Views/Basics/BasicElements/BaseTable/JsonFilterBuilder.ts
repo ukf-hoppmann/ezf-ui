@@ -1,7 +1,7 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
 import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
-import { IFieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { ColDef } from "./BaseTable"
+import { FieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 
 interface UrlFilterJsonBuilderProps {
     rowParams: IGetRowsParams
@@ -199,7 +199,7 @@ function createSorting(searchPrefix: string, sortModel: SortModelItem[]): Sortin
 
 // type IFilterType = 'text' | 'number' | 'date' | 'set';
 interface IBaseCondition {
-    filterType: IFieldTypes, 
+    filterType: FieldTypes, 
     type: string, 
     filter: string | number
 }
@@ -214,7 +214,7 @@ interface INumberCondition extends IBaseCondition {
 
 
 
-function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldType: IFieldTypes): string {
+function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldType: FieldTypes): string {
 
     // compose a string from the column's filter(s) 
     // return example: contains+test+AND+contains+west
@@ -241,7 +241,7 @@ function filterObjectToSearchParameter(columnFilter: FilterModel, backendFieldTy
 
 
 
-function prepareCondition(condition: IBaseCondition, backendFieldType: IFieldTypes): string {
+function prepareCondition(condition: IBaseCondition, backendFieldType: FieldTypes): string {
 
 
     // // handle for all cases if is BLANK or is NOT BLANK
@@ -249,20 +249,20 @@ function prepareCondition(condition: IBaseCondition, backendFieldType: IFieldTyp
 
     // generate filter according to the fieldType they are origin from
     switch (backendFieldType) {
-        case "bool":
+        case FieldTypes.Bool:
             return boolCondition(condition)
 
-        case 'date':
-        case 'datetime':
+        case FieldTypes.Date:
+        case FieldTypes.DateTime:
             return dateCondition(condition as IDateCondition)
 
             
-        case 'float':
-        case 'integer':
+        case FieldTypes.Float:
+        case FieldTypes.Integer:
             return numberCondition(condition as INumberCondition)  
                     
-        case 'enum':
-        case "str":
+        case FieldTypes.Enum:
+        case FieldTypes.String:
         default:
             return baseCondition(condition)
     }

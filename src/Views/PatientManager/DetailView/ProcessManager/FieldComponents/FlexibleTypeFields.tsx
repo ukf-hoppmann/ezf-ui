@@ -15,7 +15,7 @@
  */
 
 // import { Stack, TextField } from "@mui/material"
-import { IFieldTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { FieldTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -47,11 +47,11 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
     // this switch statement checks the field type and renders the appropriate field component
     // it also passes the field and persistField function to the component
     // if the field type is not recognized, it returns a message indicating that the field type
-    const fieldType: IFieldTypes = field.field_type
+    const fieldType: FieldTypes = field.field_type
     
     switch (fieldType) {
         
-        case "datetime": {
+        case FieldTypes.DateTime: {
             return(
                 <DateTimeField 
                     field={field}
@@ -60,7 +60,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 />
             )
         }
-        case "date": {
+        case FieldTypes.Date: {
             return (
                 <DateField 
                     field={field}
@@ -69,7 +69,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 />
             )
         }
-        case "bool": {
+        case FieldTypes.Bool: {
             return (
                 <BoolField 
                     field={field}
@@ -79,7 +79,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
 
         }
-        case "integer": {
+        case FieldTypes.Integer: {
             return (
                 <IntegerField 
                     field={field}
@@ -88,7 +88,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 />
             )
         }
-        case "float": {
+        case FieldTypes.Float: {
             return(
                 <FloatField 
                     field={field}
@@ -97,7 +97,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 />
             )
         }
-        case "enum": {
+        case FieldTypes.Enum: {
             return(
                 <EnumField 
                     field={field}
@@ -106,7 +106,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
                 />
             )
         }
-        case "str": {
+        case FieldTypes.String: {
             return(
                 <StringField
                     field={field}
@@ -116,7 +116,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
         }
 
-        case 'form': {
+        case FieldTypes.Form: {
             return (
                 props.recursiveFormApi ?
                     <FormRecursionField 

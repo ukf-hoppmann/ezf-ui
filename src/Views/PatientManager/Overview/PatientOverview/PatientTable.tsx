@@ -12,6 +12,7 @@ import {PatientCoreDataView} from "./PatientCoreDataView/PatientCoreDataView";
 import logger from "../../../../General/Logging/logger";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
 import { useTranslation } from "react-i18next";
+import { FieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities";
 
 
 
@@ -97,7 +98,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			maxWidth: 90,
 			cellDataType: 'text',
       context: {
-        backendFieldType: 'str'
+        backendFieldType: FieldTypes.String
       }
     },
     {
@@ -108,7 +109,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
       context: {
-        backendFieldType: 'str'
+        backendFieldType: FieldTypes.String
       },
     },
     {
@@ -119,7 +120,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       filterParams: { buttons: ['apply', 'reset' ] },
       cellDataType: "text",
       context: {
-        backendFieldType: 'str'
+        backendFieldType: FieldTypes.String
       },
     },
     {
@@ -130,7 +131,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       filterParams: { buttons: ['apply', 'reset'] },
       cellDataType: "text",
       context: {
-        backendFieldType: 'str'
+        backendFieldType: FieldTypes.String
       },
     },
     {
@@ -142,7 +143,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       valueFormatter: stringToDateFormatter,
       filterParams: { buttons: ['apply', 'reset'] },
       context: {
-        backendFieldType: 'date'
+        backendFieldType: FieldTypes.Date
       },
     },
     {
@@ -153,7 +154,7 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       filterParams: { buttons: ['apply', 'reset'] },
       cellDataType: "text",
       context: {
-        backendFieldType: 'enum'
+        backendFieldType: FieldTypes.Enum
       },
     },
 	]

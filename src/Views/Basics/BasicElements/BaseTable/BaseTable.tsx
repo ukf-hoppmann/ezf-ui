@@ -8,16 +8,16 @@ import {
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
-import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createFilterJSON } from './JsonFilterBuilder';
+import { FieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
 
 export interface ICustomColAnnotations {
   // the type of data used in the backend.
-  backendFieldType: IFieldTypes
+  backendFieldType: FieldTypes
 }
 
 export interface ColDef {

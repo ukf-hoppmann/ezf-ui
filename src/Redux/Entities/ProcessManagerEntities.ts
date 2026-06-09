@@ -62,7 +62,18 @@ export function createNewForm(formName?: string, formLabel?: string): IForm {
 
 
 
-export type IFieldTypes = 'str' | 'integer' | 'float' | 'date' | 'datetime' | 'enum' | 'bool' | 'fieldList' | 'form';
+
+export enum FieldTypes {
+    String = 'str',
+    Integer = 'integer',
+    Float = 'float',
+    Date = 'date',
+    DateTime = 'datetime',
+    Enum = 'enum',
+    Bool = 'bool',
+    FieldList = 'fieldList',
+    Form = 'form'
+}
 export type IFieldValueTypes = string | number | boolean | Date | IFormField[] | null
 
 export interface IFormField {
@@ -70,7 +81,7 @@ export interface IFormField {
     field_id: string;
     field_name: string;
     field_label: string;
-    field_type: IFieldTypes;
+    field_type: FieldTypes;
     field_order: number
     field_value: IFieldValueTypes;
     active: boolean | null
@@ -93,7 +104,7 @@ export interface IFormField {
 
 }
 
-export function createNewField(type: IFieldTypes): IFormField {
+export function createNewField(type: FieldTypes): IFormField {
 
     return {
         field_id: uuidv4(),
