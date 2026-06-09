@@ -137,8 +137,8 @@ function ChildFormValueLabelField({curField}: {curField: IFormField}) {
     return (
 		<Grid>
 			<EditorToolTip
-				header={t("builder.editorButtons.childFormValueLabel.label")}
-				body={t("builder.editorButtons.childFormValueLabel.tooltip")}
+				header={t("builder.editorButtons.childFormValueLabelField.label")}
+				body={t("builder.editorButtons.childFormValueLabelField.tooltip")}
 			>
 				<IconButton
 					onClick={() =>
