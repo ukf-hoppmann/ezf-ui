@@ -37,7 +37,7 @@ import { RecursiveFormView } from "./RecursiveFormChildView";
 
 /****************************************
  *  Recursive Form Field Component
- ************************
+ ****************************************
  * 
  * This component renders a button for a recursive form field, allowing users to open a modal containing a nested form.
  * When the button is clicked, it fetches the child form associated with the selected option and displays it in a modal.
@@ -185,11 +185,6 @@ export default function FormRecursionField (props: IFieldProps) {
     
 
 
-    
-
-
-    
-
 
     return (
         <>
@@ -282,7 +277,7 @@ function SingleValueRecursion(props: ISingleValueRecursion) {
             onClick={async () => {
                 handelClick()
             }}
-		></TextField>
+		/>
 	);
 
 
