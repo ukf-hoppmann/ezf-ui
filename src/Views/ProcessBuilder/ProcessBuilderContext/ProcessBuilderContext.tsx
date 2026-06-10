@@ -159,20 +159,6 @@ export function ProcessBuilderProvider({
 	}
 
 
-	// // this function only persists the form in the process template, but does not change the current form
-	// const persistCurrentForm = async () => {
-	// 	if (!curFormTemplate) return;
-
-	// 	_setProcessTemplate((prev) =>
-	// 		replaceFormById({
-	// 			process: prev,
-	// 			formToReplace: curFormTemplate,
-	// 		}),
-	// 	);
-	// };
-
-
-
 	// This function persists a form depending on its id
 	// if curForm is chosen it will set it as current form
 
@@ -315,7 +301,7 @@ export function ProcessBuilderProvider({
 	//// first it persists the current form in the process template
 	//// it then changes the current form to the new form
 	const changeRootForm = (nextForm: IForm) => {
-		persistForm({updatedForm: curFormTemplate!, setAsCurrentForm: false})
+		if (curFormTemplate) persistForm({updatedForm: curFormTemplate, setAsCurrentForm: false})
 		_setCurFormTemplate(nextForm);
 	};
 
