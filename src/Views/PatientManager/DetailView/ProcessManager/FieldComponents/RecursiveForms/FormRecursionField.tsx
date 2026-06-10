@@ -19,7 +19,7 @@
  */
 
 
-import { AddCircle } from "@mui/icons-material";
+import { AddCircle, } from "@mui/icons-material";
 import { Grid, MenuItem, TextField } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -71,13 +71,12 @@ export default function FormRecursionField (props: IFieldProps) {
     const {field} = props
     const patManagerState = useAppSelector(state => state.patientManager)
     const curProcess = patManagerState.curProcess
-    const curForm = patManagerState.curForm
     const dispatch = useAppDispatch()
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     const { t } = useTranslation();
     
 
-        const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
+    const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
 
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
     
@@ -178,6 +177,11 @@ export default function FormRecursionField (props: IFieldProps) {
         return(fetchedForm ?? undefined)
     }
 
+
+    const isSingleChildForm = field.field_options?.some(
+        (option: IFieldOption) =>
+            option.option === FieldOptionTypes.SingleChildFormValue
+    ) ?? false;
     
 
 
@@ -188,15 +192,31 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
     return (
-        <MultiValueRecursion 
-            field={field}
-            seleniumId={seleniumId}
-            checkForUnsavedChanges={checkForUnsavedChanges}
-            fetchEmptyTemplateForm={fetchEmptyTemplateForm}
-            fetchNextForm={fetchNextForm}
-            setSelectedChildFormValueId={setSelectedChildFormValueId}
-            selectedChildFormValueId={selectedChildFormValueId}
-        />
+        <>
+            {
+                isSingleChildForm  
+                    ? <SingleValueRecursion 
+                        field={field}
+                        seleniumId={seleniumId}
+                        selectedChildFormValueId={selectedChildFormValueId}
+                        checkForUnsavedChanges={checkForUnsavedChanges}
+                        fetchEmptyTemplateForm={fetchEmptyTemplateForm}
+                        fetchNextForm={fetchNextForm}
+                    />
+
+                    : <MultiValueRecursion 
+                        field={field}
+                        seleniumId={seleniumId}
+                        checkForUnsavedChanges={checkForUnsavedChanges}
+                        fetchEmptyTemplateForm={fetchEmptyTemplateForm}
+                        fetchNextForm={fetchNextForm}
+                        setSelectedChildFormValueId={setSelectedChildFormValueId}
+                        selectedChildFormValueId={selectedChildFormValueId}
+                    />
+            }
+        
+        </>
+
     )
 }
 
@@ -204,21 +224,78 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
 
-// Sort array by creation date
-const sortChildFormsByCreatedAt = (childForms: IForm[] | null | undefined): IForm[] => {
-    return [...(childForms ?? [])].sort((b, a) => {
-        return (
-            new Date(a.created_at).getTime() -
-            new Date(b.created_at).getTime()
-        );
-    });
-};
+interface ISingleValueRecursion {
+    field: IFormField
+    seleniumId: string
+    selectedChildFormValueId: string | undefined
+    checkForUnsavedChanges: () => Promise<boolean>
+    fetchNextForm: (nextChildId: string, addFormToApi: boolean) => Promise<IForm | undefined>
+    fetchEmptyTemplateForm: (formId: string | undefined, parentFormValueId: string | null) => Promise<void>
+}
+
+
+function SingleValueRecursion(props: ISingleValueRecursion) {
+
+    const {field, seleniumId, checkForUnsavedChanges, fetchNextForm, fetchEmptyTemplateForm} = props
+
+    const curForm =  useAppSelector(state => state.patientManager.curForm)
+    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+
+
+    const handelClick = async () => {
+        const isParentSaved = await checkForUnsavedChanges()
+        if (!isParentSaved) return
+
+        if (field.child_forms && field.child_forms?.length > 0){
+            if (!field.child_forms[0].form_value_id) return
+            fetchNextForm(field.child_forms[0].form_value_id, true)
+        } else {
+            let parentFormValueId: string | null
+            if (recursiveFormIdList.length > 0) {
+                parentFormValueId = recursiveFormApi.getCurrentFormValueId()
+            } else {
+                parentFormValueId = curForm?.form_value_id ?? null
+            }
+            fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId)
+        }
+        
+
+    }
+
+
+
+    return (
+
+		<TextField
+			slotProps={slotPropsBuilder([
+				slotPropsChoices.addSeleniumId(seleniumId),
+                slotPropsChoices.addCustom({
+                    slotName: "input",
+                    propObjects: [
+                        {key: "readOnly", value: true},
+                    ]
+                })
+			])}
+			fullWidth
+			label={field.field_label}
+			value={field.field_label}
+            onClick={async () => {
+                handelClick()
+            }}
+		></TextField>
+	);
+
+
+
+}
 
 
 
 
 
-interface IFieldRendererProps {
+
+
+interface IMultiValueRecursion {
     field: IFormField
     seleniumId: string
     checkForUnsavedChanges: () => Promise<boolean>
@@ -227,7 +304,7 @@ interface IFieldRendererProps {
     setSelectedChildFormValueId: React.Dispatch<React.SetStateAction<string | undefined>>
     selectedChildFormValueId: string | undefined
 }
-function MultiValueRecursion (props: IFieldRendererProps) {
+function MultiValueRecursion (props: IMultiValueRecursion) {
     
     const {field, seleniumId, checkForUnsavedChanges, fetchEmptyTemplateForm, fetchNextForm, setSelectedChildFormValueId, selectedChildFormValueId} = props
 
@@ -262,8 +339,6 @@ function MultiValueRecursion (props: IFieldRendererProps) {
             if (!isParentSaved) return
             fetchNextForm(selection, true)
         }
-
-
     }
 
 
@@ -284,23 +359,20 @@ function MultiValueRecursion (props: IFieldRendererProps) {
 
     const [childFormValueMap, setChildFormValueMap] = useState<Map<string, IFieldValueTypes>>(new Map());
 
+
     useEffect(() => {
         if (!childFormValueLabelIdList) return;
         const nextchildFormValueMap: Map<string, string> = new Map()
 
-
         const loadChildForms = async () => {
-
             const childFormList: IForm[] = []
     
             // for each child fetch its form
             await Promise.all(
-
                 (field.child_forms ?? []).map(async (curChild: IForm) => {
                     if (!curChild.form_value_id) return
                     const fetchedForm = await fetchNextForm(curChild.form_value_id, false)
                     if (fetchedForm) childFormList.push(fetchedForm)
-        
                 })
             )
 
@@ -315,6 +387,7 @@ function MultiValueRecursion (props: IFieldRendererProps) {
                         }
                     })
                 })
+
                 if (!curChild.form_value_id) return
                 nextchildFormValueMap.set(curChild.form_value_id, labelExtract.join(' - '))
                 
@@ -322,15 +395,11 @@ function MultiValueRecursion (props: IFieldRendererProps) {
             setChildFormValueMap(nextchildFormValueMap)
         }
         
-        
         // execute function
         // this is needed to be able to use await Promise.all
         loadChildForms()
         
     }, [field.child_forms])
-
-
-
 
 
 
@@ -409,3 +478,18 @@ function MultiValueRecursion (props: IFieldRendererProps) {
 		</>
 	);
 }
+
+
+
+
+
+
+// Sort array by creation date
+const sortChildFormsByCreatedAt = (childForms: IForm[] | null | undefined): IForm[] => {
+    return [...(childForms ?? [])].sort((b, a) => {
+        return (
+            new Date(a.created_at).getTime() -
+            new Date(b.created_at).getTime()
+        );
+    });
+};

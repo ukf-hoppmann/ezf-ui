@@ -118,15 +118,28 @@ const addSeleniumIdSelect: (seleniumId: string) => object = (seleniumId: string)
 
 
 
-const addCustom: (slotName: string , propName: string, propValue: any) => object = (propName: string, propValue: any, slotName?: string) => {
-    
+interface ICustomSlotProps {
+    slotName: string
+    propObjects: PropObject[]
+}
+
+interface PropObject {
+    key: string
+    value: any
+}
+
+const addCustom: (props: ICustomSlotProps) => object = (props: ICustomSlotProps) => {
+    const { slotName, propObjects } = props;
+
     return slotName ? {
-        [slotName]: {
-            [propName]: propValue
-        }
-    } : {
-        [propName]: propValue
-    }
+        [slotName]: propObjects.reduce((acc, cur) => {
+            acc[cur.key] = cur.value;
+            return acc;
+        }, {} as Record<string, any>)
+    } : propObjects.reduce((acc, cur) => {
+        acc[cur.key] = cur.value;
+        return acc;
+    }, {} as Record<string, any>);
 }
 
 
