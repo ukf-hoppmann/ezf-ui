@@ -21,7 +21,7 @@
 
 import { AddCircle } from "@mui/icons-material";
 import { Grid, MenuItem, TextField } from "@mui/material";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
@@ -216,58 +216,60 @@ export default function FormRecursionField (props: IFieldProps) {
 
     const childFormValueLabelIdList = field.field_options?.find((option: IFieldOption) => 
         option.option === FieldOptionTypes.ChildFormValueLabel 
-        // && option.active === true 
         && option.value 
         && option.value.active.length > 0
     )?.value?.active
 
     const [childFormValueMap, setChildFormValueMap] = useState<Map<string, IFieldValueTypes>>(new Map());
 
-	const fetchedIdsRef = useRef<Set<string>>(new Set());
+    useEffect(() => {
+        if (!childFormValueLabelIdList) return;
+        const nextchildFormValueMap: Map<string, string> = new Map()
 
-	useEffect(() => {
-		const loadChildForms = async () => {
-			if (!childFormValueLabelIdList) return;
 
-			const nextMap = new Map(childFormValueMap);
+        const loadChildForms = async () => {
 
-			await Promise.all(
-				field.child_forms?.map(async (curChild: IForm) => {
-					const formValueId = curChild.form_value_id;
+            const childFormList: IForm[] = []
+    
+            // for each child fetch its form
+            await Promise.all(
 
-					if (!formValueId) return;
+                (field.child_forms ?? []).map(async (curChild: IForm) => {
+                    if (!curChild.form_value_id) return
+                    const fetchedForm = await fetchNextForm(curChild.form_value_id, false)
+                    if (fetchedForm) childFormList.push(fetchedForm)
+        
+                })
+            )
 
-					// Already fetched -> skip
-					if (fetchedIdsRef.current.has(formValueId)) return;
-                    
-                    fetchedIdsRef.current.add(formValueId);
+            // for each fetched form extract all labels according to the order in chidlFormLabelIdList and add the concatenated labels to the map
+            childFormList.forEach((curChild: IForm) => {
+                let labelExtract: string[] = []
 
-					const nextForm = await fetchNextForm(formValueId, false);
-                    
-                    const matchingFields: IFormField[] = []
-                    const labelStrings: string[] = []
-                    nextForm?.form_fields?.forEach(
-                        (curField: IFormField) => {
-                            if (childFormValueLabelIdList.includes(curField.field_id)) {
-                                matchingFields.push(curField)
-                                if (curField.field_value) {
-                                    labelStrings.push(curField.field_value.toString())
-                                }
-                            }
+                childFormValueLabelIdList.forEach((curFieldId: string) => {
+                    curChild.form_fields?.map((curChildField: IFormField) => {
+                        if (curChildField.field_id === curFieldId && curChildField.field_value) {
+                            labelExtract.push(curChildField.field_value.toString())
                         }
-                    )
+                    })
+                })
+                if (!curChild.form_value_id) return
+                nextchildFormValueMap.set(curChild.form_value_id, labelExtract.join(' - '))
+                
+            })
+            setChildFormValueMap(nextchildFormValueMap)
+        }
+        
+        
+        // execute function
+        // this is needed to be able to use await Promise.all
+        loadChildForms()
+        
+    }, [field.child_forms])
 
-                    nextMap.set(formValueId, labelStrings.join(" - "))
-                    console.log(labelStrings.join(" - "));
-				}) ?? [],
-			);
-			setChildFormValueMap(nextMap);
-		};
-
-		loadChildForms();
-	}, [field.child_forms, childFormValueLabelIdList]);
 
 
+    
 
 
     // prepare button to open modal with recursive form on click
@@ -308,7 +310,7 @@ export default function FormRecursionField (props: IFieldProps) {
                      * if childFieldValueLabel option is chosen extract the corresponding value,
                      * else use combination of label and date
                      */
-                    field.child_forms?.map((childForm) => {
+                    sortChildFormsByCreatedAt(field.child_forms).map((childForm) => {
                         const formValueId = childForm.form_value_id;
 
                         return (
@@ -338,3 +340,17 @@ export default function FormRecursionField (props: IFieldProps) {
 		</>
 	);
 }
+
+
+
+
+
+// Sort array by creation date
+    const sortChildFormsByCreatedAt = (childForms: IForm[] | null | undefined): IForm[] => {
+        return [...(childForms ?? [])].sort((b, a) => {
+            return (
+                new Date(a.created_at).getTime() -
+                new Date(b.created_at).getTime()
+            );
+        });
+    };
