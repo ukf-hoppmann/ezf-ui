@@ -60,6 +60,8 @@ function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null)
 
+    const isSingleChildFormValue = recursiveFormApi.getParentFieldByFormValueId(chidlFormValueId)?.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.SingleChildFormValue) ?? false
+
 
     function RecursiveFormBreadcrumbItem({ formValueId }: { formValueId: string }) {
         const isPersisted = useAppSelector(state => selectIsChildFormPersisted(state, formValueId))
@@ -110,17 +112,19 @@ function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
 			<Grid size="grow" />
 
 			<Grid>
-				<IconButton
-					onClick={(event: MouseEvent<HTMLElement>) =>
-						setMenuAnchor(event.currentTarget)
-					}
-				>
-					<MoreVert />
-				</IconButton>
+                {isSingleChildFormValue
+                    ? null
+                    : <IconButton
+                        onClick={(event: MouseEvent<HTMLElement>) =>
+                            setMenuAnchor(event.currentTarget)
+                        }
+                        children={<MoreVert />}
+                    />
+                }
+				
 				<MoreMenu
 					menuAnchor={menuAnchor}
 					setMenuAnchor={setMenuAnchor}
-                    chidlFormValueId={chidlFormValueId}
 				/>
 			</Grid>
 		</Grid>
@@ -130,7 +134,7 @@ function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
 
 
 
-function MoreMenu({menuAnchor, setMenuAnchor, chidlFormValueId}: {menuAnchor: null | HTMLElement, setMenuAnchor: React.Dispatch<React.SetStateAction<null | HTMLElement>>, chidlFormValueId: string}) {
+function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, setMenuAnchor: React.Dispatch<React.SetStateAction<null | HTMLElement>>}) {
 
     const {t} = useTranslation()
     const {recursiveFormApi} = useRecursiveFormApi()
@@ -140,20 +144,6 @@ function MoreMenu({menuAnchor, setMenuAnchor, chidlFormValueId}: {menuAnchor: nu
         if (!copiedForm) return
         recursiveFormApi.replaceCurrentChildForm({newForm: copiedForm})
         setMenuAnchor(null)
-    }
-
-    const isSingleChildFormValue = recursiveFormApi.getParentFieldByFormValueId(chidlFormValueId)?.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.SingleChildFormValue) ?? false
-
-    function CopyMenuItem() {
-        return(
-            isSingleChildFormValue 
-            ? null
-            :
-            <MenuItem onClick={onCopy}>
-                <ContentCopy sx={{ mr: 1 }} />
-                {t("general.buttons.copy")}
-            </MenuItem>
-        )
     }
 
     return (
@@ -170,8 +160,11 @@ function MoreMenu({menuAnchor, setMenuAnchor, chidlFormValueId}: {menuAnchor: nu
                 horizontal: 'right',
             }}
         >
-           
-           <CopyMenuItem />
+        
+        <MenuItem onClick={onCopy}>
+                <ContentCopy sx={{ mr: 1 }} />
+                {t("general.buttons.copy")}
+            </MenuItem>
         </Menu>
     )
 
