@@ -77,14 +77,13 @@ export default function FormRecursionField (props: IFieldProps) {
     const { t } = useTranslation();
     
 
-    const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
+        const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
+
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
     
 
 
     const checkForUnsavedChanges = async () => {
-
-
         let isPersisted = false
 
         if (recursiveFormIdList.length > 0) {
@@ -182,6 +181,67 @@ export default function FormRecursionField (props: IFieldProps) {
     
 
 
+    
+
+
+    
+
+
+    return (
+        <MultiValueRecursion 
+            field={field}
+            seleniumId={seleniumId}
+            checkForUnsavedChanges={checkForUnsavedChanges}
+            fetchEmptyTemplateForm={fetchEmptyTemplateForm}
+            fetchNextForm={fetchNextForm}
+            setSelectedChildFormValueId={setSelectedChildFormValueId}
+            selectedChildFormValueId={selectedChildFormValueId}
+        />
+    )
+}
+
+
+
+
+
+// Sort array by creation date
+const sortChildFormsByCreatedAt = (childForms: IForm[] | null | undefined): IForm[] => {
+    return [...(childForms ?? [])].sort((b, a) => {
+        return (
+            new Date(a.created_at).getTime() -
+            new Date(b.created_at).getTime()
+        );
+    });
+};
+
+
+
+
+
+interface IFieldRendererProps {
+    field: IFormField
+    seleniumId: string
+    checkForUnsavedChanges: () => Promise<boolean>
+    fetchEmptyTemplateForm: (formId: string | undefined, parentFormValueId: string | null) => Promise<void>
+    fetchNextForm: (nextChildId: string, addFormToApi: boolean) => Promise<IForm | undefined>
+    setSelectedChildFormValueId: React.Dispatch<React.SetStateAction<string | undefined>>
+    selectedChildFormValueId: string | undefined
+}
+function MultiValueRecursion (props: IFieldRendererProps) {
+    
+    const {field, seleniumId, checkForUnsavedChanges, fetchEmptyTemplateForm, fetchNextForm, setSelectedChildFormValueId, selectedChildFormValueId} = props
+
+    const patManagerState = useAppSelector(state => state.patientManager)
+    const curForm = patManagerState.curForm
+    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const { t } = useTranslation();
+
+
+
+
+
+
+
     const handleChange = async (selection: string) => {
         
         const isParentSaved = await checkForUnsavedChanges()
@@ -205,6 +265,8 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
     }
+
+
 
 
     /**
@@ -269,10 +331,10 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
 
-    
 
 
-    // prepare button to open modal with recursive form on click
+
+
     return (
 		<>
 			<TextField
@@ -283,7 +345,13 @@ export default function FormRecursionField (props: IFieldProps) {
 				fullWidth
 				label={field.field_label}
 				value={selectedChildFormValueId ?? "No Selection"}
-				onChange={(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {handleChange(event.target.value)}}
+				onChange={(
+					event: React.ChangeEvent<
+						HTMLInputElement | HTMLTextAreaElement
+					>,
+				) => {
+					handleChange(event.target.value);
+				}}
 			>
 				{[
 					<MenuItem key={"none"} value={"No Selection"}>
@@ -305,29 +373,30 @@ export default function FormRecursionField (props: IFieldProps) {
 						</Grid>
 					</MenuItem>,
 
-                    /**
-                     * prepare for each child form value an MenuItem entry
-                     * if childFieldValueLabel option is chosen extract the corresponding value,
-                     * else use combination of label and date
-                     */
-                    sortChildFormsByCreatedAt(field.child_forms).map((childForm) => {
-                        const formValueId = childForm.form_value_id;
+					/**
+					 * prepare for each child form value an MenuItem entry
+					 * if childFieldValueLabel option is chosen extract the corresponding value,
+					 * else use combination of label and date
+					 */
+					sortChildFormsByCreatedAt(field.child_forms).map(
+						(childForm) => {
+							const formValueId = childForm.form_value_id;
 
-                        return (
-                            <MenuItem
-                            key={formValueId}
-                            value={formValueId}
-                            >
-                            {formValueId && childFormValueMap.get(formValueId)
-                                ? childFormValueMap.get(formValueId)?.toString()
-                                : field.field_label +
-                                " : " +
-                                childForm.created_at?.split(".")[0]}
-                            </MenuItem>
-                        );
-                        }) ?? [],
-
-                    ]}
+							return (
+								<MenuItem key={formValueId} value={formValueId}>
+									{formValueId &&
+									childFormValueMap.get(formValueId)
+										? childFormValueMap
+												.get(formValueId)
+												?.toString()
+										: field.field_label +
+											" : " +
+											childForm.created_at?.split(".")[0]}
+								</MenuItem>
+							);
+						},
+					) ?? [],
+				]}
 			</TextField>
 
 			{selectedChildFormValueId &&
@@ -340,17 +409,3 @@ export default function FormRecursionField (props: IFieldProps) {
 		</>
 	);
 }
-
-
-
-
-
-// Sort array by creation date
-    const sortChildFormsByCreatedAt = (childForms: IForm[] | null | undefined): IForm[] => {
-        return [...(childForms ?? [])].sort((b, a) => {
-            return (
-                new Date(a.created_at).getTime() -
-                new Date(b.created_at).getTime()
-            );
-        });
-    };
