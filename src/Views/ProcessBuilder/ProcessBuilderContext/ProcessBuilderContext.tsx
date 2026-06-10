@@ -141,9 +141,6 @@ export function ProcessBuilderProvider({
 	// this funciton updates any form in the template
 	const setCurFormTemplate = (updatedForm: IForm | null) => {
 		
-		console.log("updated", updatedForm);
-		
-
 		if (updatedForm === null) {
 			_setCurFormTemplate(null)
 		} else {
