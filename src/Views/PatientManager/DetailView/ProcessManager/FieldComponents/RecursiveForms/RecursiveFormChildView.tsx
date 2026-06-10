@@ -22,9 +22,9 @@ import useRecursiveFormApi from "./RecursiveFormApi"
 import { validateForm } from "../../Utils/validateEntries"
 import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
 import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { FieldOptionTypes, IFieldOption } from "../../../../../../Redux/Entities/ProcessManagerEntities"
 interface IRecursionFieldViewProps {
     childFormValueId: string
-
 }
 
 export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) {
@@ -33,7 +33,7 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
     return (
         <Stack spacing={2}>
             
-            <ChildListBreadcrumbs />
+            <ChildListBreadcrumbs chidlFormValueId={childFormValueId} />
 
             <FormComponent
                 curForm={recursiveFormApi.getFormById(childFormValueId)} 
@@ -55,7 +55,7 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
  * It also includes an more menu for copying the current form value
  * @returns A React component that renders the breadcrumbs for the recursive form view.
  */
-function ChildListBreadcrumbs () {
+function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
 
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null)
@@ -120,6 +120,7 @@ function ChildListBreadcrumbs () {
 				<MoreMenu
 					menuAnchor={menuAnchor}
 					setMenuAnchor={setMenuAnchor}
+                    chidlFormValueId={chidlFormValueId}
 				/>
 			</Grid>
 		</Grid>
@@ -129,8 +130,7 @@ function ChildListBreadcrumbs () {
 
 
 
-
-function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, setMenuAnchor: React.Dispatch<React.SetStateAction<null | HTMLElement>>}) {
+function MoreMenu({menuAnchor, setMenuAnchor, chidlFormValueId}: {menuAnchor: null | HTMLElement, setMenuAnchor: React.Dispatch<React.SetStateAction<null | HTMLElement>>, chidlFormValueId: string}) {
 
     const {t} = useTranslation()
     const {recursiveFormApi} = useRecursiveFormApi()
@@ -140,6 +140,20 @@ function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, 
         if (!copiedForm) return
         recursiveFormApi.replaceCurrentChildForm({newForm: copiedForm})
         setMenuAnchor(null)
+    }
+
+    const isSingleChildFormValue = recursiveFormApi.getParentFieldByFormValueId(chidlFormValueId)?.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.SingleChildFormValue) ?? false
+
+    function CopyMenuItem() {
+        return(
+            isSingleChildFormValue 
+            ? null
+            :
+            <MenuItem onClick={onCopy}>
+                <ContentCopy sx={{ mr: 1 }} />
+                {t("general.buttons.copy")}
+            </MenuItem>
+        )
     }
 
     return (
@@ -156,12 +170,8 @@ function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, 
                 horizontal: 'right',
             }}
         >
-            <MenuItem
-                onClick={onCopy}
-            >
-                <ContentCopy sx={{mr: 1}}/>
-                {t('general.buttons.copy')}
-            </MenuItem>
+           
+           <CopyMenuItem />
         </Menu>
     )
 
