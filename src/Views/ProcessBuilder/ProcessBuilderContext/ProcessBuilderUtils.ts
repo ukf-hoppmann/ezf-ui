@@ -13,21 +13,21 @@ export interface IDragNDropActiveData {
 export interface IAddNewField {
     active: DragEndEvent['active']
     curFormTemplate: IForm
-    setCurFormTemplate: (form: IForm) => void
-    // updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
+    // setCurFormTemplate: (form: IForm) => void
+    persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>
 }
 
 // this method adds a new field to the current form based on the drag-and-drop event data
 export async function addNewField(props: IAddNewField) {
 
-    const {active, curFormTemplate, setCurFormTemplate} = props
+    const {active, curFormTemplate, persistForm} = props
     const activeData = active.data.current as IDragNDropActiveData;
     
     const curFormCopy = { ...curFormTemplate };
     curFormCopy.form_fields?.push(activeData.curField);
     curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
 
-    setCurFormTemplate(curFormCopy);
+    await persistForm({updatedForm: curFormCopy, setAsCurrentForm: true});
 }
 
 
@@ -41,11 +41,11 @@ interface IReactiveField{
     curFormTemplate: IForm
     curProcess: IProcess
     curFormField: IFormField
-    setCurFormTemplate: (form: IForm) => void
+    persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>
     moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
 }
 export async function reactivateField(props: IReactiveField) {
-    const {curFormTemplate, curFormField, setCurFormTemplate, curProcess, moveFieldToForm} = props
+    const {curFormTemplate, curFormField, persistForm, curProcess, moveFieldToForm} = props
 
     let curFormCopy: IForm = {...curFormTemplate}
 
@@ -57,7 +57,7 @@ export async function reactivateField(props: IReactiveField) {
         // reactivate field
         curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== curFormField.field_id ? f : {...f, active: true})
         curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
-        setCurFormTemplate(curFormCopy);
+        await persistForm({updatedForm: curFormCopy, setAsCurrentForm: true});
         return
     } else {
         
@@ -71,17 +71,17 @@ export async function reactivateField(props: IReactiveField) {
 
 interface IReactiveForm {
     formTemplate: IForm
-    updateFormInTemplate: (updatedForm: IForm) => void;
+    persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>
 }
 
 export async function reactivateForm(props: IReactiveForm) {
-    const {formTemplate, updateFormInTemplate} = props
+    const {formTemplate, persistForm} = props
     
     // set form to active
     const updatedForm = {...formTemplate, active: true, form_fields: formTemplate.form_fields?.map(field => ({...field, active: true}))}
 
     // update process template with the reactivated form
-    updateFormInTemplate(updatedForm);
+    await persistForm({updatedForm, setAsCurrentForm: false});
 }
 
 

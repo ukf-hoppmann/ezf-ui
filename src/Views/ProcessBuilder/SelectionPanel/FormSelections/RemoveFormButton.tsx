@@ -9,7 +9,7 @@ import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBui
 
 export function RemoveForm() {
     const { t } = useTranslation();
-    const {curFormTemplate, setCurFormTemplate, processTemplate, removeForm, navigationStack} = useProcessBuilderContext()
+    const {curFormTemplate, persistForm, processTemplate, removeForm, navigationStack} = useProcessBuilderContext()
 
     const handleRemoveButtonClick = () => {
         if (!curFormTemplate) return;
@@ -21,8 +21,7 @@ export function RemoveForm() {
             formToRemove.active = false
             formToRemove.form_position = -1
             formToRemove.form_fields = formToRemove.form_fields?.map(field => ({...field, active: false}))
-            
-            setCurFormTemplate(formToRemove);
+            persistForm({updatedForm: formToRemove, setAsCurrentForm: true})
         }
     };
 

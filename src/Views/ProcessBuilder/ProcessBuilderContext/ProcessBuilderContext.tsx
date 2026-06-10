@@ -48,7 +48,7 @@ type ProcessBuilderContextValue = {
 
 	openChildForm: ({parentFormId, parentFieldId}: {parentFormId: string, parentFieldId: string}) => void;
 	closeCurrentForm: () => void;
-	persistCurrentForm: () => Promise<void>;
+	persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>;
 
 	setCurFormTemplate: (form: IForm | null) => void;
 	removeForm: (formToRemove: IForm) => void;
@@ -141,6 +141,9 @@ export function ProcessBuilderProvider({
 	// this funciton updates any form in the template
 	const setCurFormTemplate = (updatedForm: IForm | null) => {
 		
+		console.log("updated", updatedForm);
+		
+
 		if (updatedForm === null) {
 			_setCurFormTemplate(null)
 		} else {
@@ -156,17 +159,35 @@ export function ProcessBuilderProvider({
 	}
 
 
-	// this function only persists the form in the process template, but does not change the current form
-	const persistCurrentForm = async () => {
-		if (!curFormTemplate) return;
+	// // this function only persists the form in the process template, but does not change the current form
+	// const persistCurrentForm = async () => {
+	// 	if (!curFormTemplate) return;
 
-		_setProcessTemplate((prev) =>
+	// 	_setProcessTemplate((prev) =>
+	// 		replaceFormById({
+	// 			process: prev,
+	// 			formToReplace: curFormTemplate,
+	// 		}),
+	// 	);
+	// };
+
+
+
+	// This function persists a form depending on its id
+	// if curForm is chosen it will set it as current form
+
+	const persistForm = async ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => {
+		_setProcessTemplate((prev) => 
 			replaceFormById({
 				process: prev,
-				formToReplace: curFormTemplate,
-			}),
-		);
-	};
+				formToReplace: updatedForm
+			})
+		)
+
+		if (setAsCurrentForm) {
+			_setCurFormTemplate(updatedForm)
+		}
+	}
 
 
 	const openChildForm = ({
@@ -294,7 +315,7 @@ export function ProcessBuilderProvider({
 	//// first it persists the current form in the process template
 	//// it then changes the current form to the new form
 	const changeRootForm = (nextForm: IForm) => {
-		persistCurrentForm();
+		persistForm({updatedForm: curFormTemplate!, setAsCurrentForm: false})
 		_setCurFormTemplate(nextForm);
 	};
 
@@ -557,8 +578,8 @@ export function ProcessBuilderProvider({
 
 		openChildForm,
 		closeCurrentForm,
-		persistCurrentForm,
 		setCurFormTemplate,
+		persistForm,
 
 		removeForm,
 		changeRootForm,

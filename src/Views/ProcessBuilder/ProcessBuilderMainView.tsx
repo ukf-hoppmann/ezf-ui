@@ -59,7 +59,7 @@ function ProcessBuilderMainViewElement() {
 
 
     const { setBaseContent, clearBaseContent } = useBaseOutlet()
-    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate, setProcessTemplate} = useProcessBuilderContext()
+    const { processTemplate, curFormTemplate, moveFieldToForm, isPreview, setCurFormTemplate, persistForm, setProcessTemplate} = useProcessBuilderContext()
 
     /*
      * check if view is preview or editor and render accordingly
@@ -125,7 +125,7 @@ function ProcessBuilderMainViewElement() {
                 await addNewField({
                     active,
                     curFormTemplate,
-                    setCurFormTemplate
+                    persistForm
                 });
                 break;
 
@@ -133,7 +133,7 @@ function ProcessBuilderMainViewElement() {
                 if (!curFormTemplate) return;
                 await reactivateField({
                     curFormField: active.data.current as IFormField,
-                    setCurFormTemplate,
+                    persistForm,
                     curFormTemplate,
                     curProcess: processTemplate,
                     moveFieldToForm
@@ -143,7 +143,7 @@ function ProcessBuilderMainViewElement() {
             case "RemovedForm":
                 await reactivateForm({
                     formTemplate: active.data.current as IForm,
-                    updateFormInTemplate: setCurFormTemplate
+                    persistForm: persistForm,
                 });
                 break;
 

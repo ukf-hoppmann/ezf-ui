@@ -10,7 +10,7 @@ import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 
 export function SingleFormEditor() {
 
-    const {curFormTemplate, persistCurrentForm, setCurFormTemplate} = useProcessBuilderContext()
+    const {curFormTemplate, persistForm} = useProcessBuilderContext()
 
 
     const {setNodeRef} = useDroppable({
@@ -42,8 +42,7 @@ export function SingleFormEditor() {
         const newFields = arrayMove(curFormTemplate.form_fields!, oldIndex, newIndex);
         const curFormCopy = { ...curFormTemplate, form_fields: newFields }
         
-        setCurFormTemplate(curFormCopy)
-        persistCurrentForm()
+        persistForm({updatedForm: curFormCopy, setAsCurrentForm: true})
     }
 
 
