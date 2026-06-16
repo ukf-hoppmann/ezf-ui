@@ -29,7 +29,7 @@ export function SaveTemplateButton() {
 
         const templateData = setFormAndFieldNames(processTemplate)
         
-        // console.log("Process Template to save: ", templateData);
+        console.log("Process Template to save: ", templateData);
 
         postProcessTemplate({processTemplate: [templateData]})
         .unwrap()

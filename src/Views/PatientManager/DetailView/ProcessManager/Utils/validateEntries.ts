@@ -62,9 +62,30 @@ export function validateField(field: IFormField): ValidationReturnType {
         validationResult.errorSet.add(field.field_label)
     }
 
+    if (hasUniqueFieldValuesError(field)) {
+        validationResult.isValid = false
+        validationResult.errorSet.add(field.field_label)
+    }
+
+
 
 
     return validationResult
+}
+
+
+
+
+// check if the current value is already in the list of uniqe field values if so return error
+function hasUniqueFieldValuesError(field: IFormField) {
+
+    if (field.field_extensions) console.log("Field: ", field.field_label);
+    
+    if (!field.field_extensions || !field.field_extensions?.unique_field_values) return false
+    
+    
+    
+    return (field.field_extensions.unique_field_values.includes(field.field_value))
 }
 
 

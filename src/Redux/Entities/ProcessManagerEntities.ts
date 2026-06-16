@@ -90,6 +90,7 @@ export interface IFormField {
     // additional optional values
     // field_mandatory?: boolean;
     field_options?: IFieldOption[] | null
+    field_extensions?: IFieldExtention
     enum_options?: IEnumOption[];
     child_forms?: IForm[] | null;
     child_form_id?: string
@@ -103,6 +104,13 @@ export interface IFormField {
     add_new_field_button?: string;
 
 }
+
+
+export interface IFieldExtention {
+    unique_field_values?: any[];
+}
+
+
 
 export function createNewField(type: FieldTypes): IFormField {
 

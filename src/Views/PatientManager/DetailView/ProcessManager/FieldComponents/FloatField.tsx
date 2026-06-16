@@ -25,6 +25,16 @@ export default function FloatField(props: IFieldProps) {
     // Add seleniumId for testing purposes
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
     
+    // console.log("Float label", field.field_label);
+    // console.log("Float extension", field.field_extensions);
+    
+    
+    // const handleOnChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     let parsVal = parseFloat(e.target.value)
+    //     updateFieldValue({ field, newValue: isNaN(parsVal) ? null : parsVal, persistField })
+    // }
+
+
     return (
             <TextField
                 type="number"
