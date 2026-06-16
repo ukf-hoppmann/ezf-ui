@@ -50,25 +50,24 @@ export function validateField(field: IFormField): ValidationReturnType {
         errorSet: new Set()
     }
 
-    // check for regex validation
-    if (hasRegexError(field)) {
+    function setValidationResultFalse(field: IFormField) {
         validationResult.isValid = false
         validationResult.errorSet.add(field.field_label)
+    }
+
+    // check for regex validation
+    if (hasRegexError(field)) {
+        setValidationResultFalse(field)
     }
 
     // check if field is labeled as mandatory but has no entry
     if (hasRequiredError(field)){
-        validationResult.isValid = false
-        validationResult.errorSet.add(field.field_label)
+        setValidationResultFalse(field)
     }
 
     if (hasUniqueFieldValuesError(field)) {
-        validationResult.isValid = false
-        validationResult.errorSet.add(field.field_label)
+        setValidationResultFalse(field)
     }
-
-
-
 
     return validationResult
 }
@@ -82,9 +81,6 @@ function hasUniqueFieldValuesError(field: IFormField) {
     if (field.field_extensions) console.log("Field: ", field.field_label);
     
     if (!field.field_extensions || !field.field_extensions?.unique_field_values) return false
-    
-    
-    
     return (field.field_extensions.unique_field_values.includes(field.field_value))
 }
 
