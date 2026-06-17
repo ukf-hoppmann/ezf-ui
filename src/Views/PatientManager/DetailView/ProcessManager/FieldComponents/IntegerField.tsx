@@ -28,6 +28,8 @@ export default function IntegerField(props: IFieldProps) {
 		setValidField(validateField(field).isValid);
 	}, [field.field_value]);
 
+	const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, "-")}`;
+
 	return (
 		<TextField
 			type="number"
@@ -36,7 +38,10 @@ export default function IntegerField(props: IFieldProps) {
 			fullWidth
 			error={!validField}
 			required={isMandatory}
-			slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
+			slotProps={slotPropsBuilder([
+				slotPropsChoices.shrinkLable,
+				slotPropsChoices.addSeleniumId(seleniumId),
+			])}
 			onChange={(e) => {
 				let parsVal = parseInt(e.target.value);
 				updateFieldValue({
