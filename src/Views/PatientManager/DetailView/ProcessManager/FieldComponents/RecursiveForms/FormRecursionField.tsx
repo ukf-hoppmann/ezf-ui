@@ -402,7 +402,7 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
 		<>
 			<TextField
 				slotProps={slotPropsBuilder([
-					slotPropsChoices.addSeleniumId(seleniumId),
+					slotPropsChoices.addSeleniumIdSelect(seleniumId),
 				])}
 				select
 				fullWidth
