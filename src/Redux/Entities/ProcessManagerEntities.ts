@@ -90,7 +90,7 @@ export interface IFormField {
     // additional optional values
     // field_mandatory?: boolean;
     field_options?: IFieldOption[] | null
-    field_extensions?: IFieldExtention
+    field_extensions?: IFieldExtension
     enum_options?: IEnumOption[];
     child_forms?: IForm[] | null;
     child_form_id?: string
@@ -106,7 +106,7 @@ export interface IFormField {
 }
 
 
-export interface IFieldExtention {
+export interface IFieldExtension {
     unique_field_values?: any[];
 }
 

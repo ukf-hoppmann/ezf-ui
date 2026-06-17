@@ -1,6 +1,6 @@
 import { IPatientCore } from "../../Entities/CorePatientEntities";
 import { IError } from "../../Entities/ModalEntities";
-import { IForm, IProcess } from "../../Entities/ProcessManagerEntities";
+import { IFieldExtension, IForm, IProcess } from "../../Entities/ProcessManagerEntities";
 import { IPatientByProcess } from "../../Entities/SpecialEntities/ProcessOverview";
 import { ApiUrls } from "../ApiConstants";
 import { BaseMolgenApi } from "../BaseApis";
@@ -210,6 +210,18 @@ export const patientManagerApi = BaseMolgenApi
                     }
                 },
             }),
+
+
+            //////////////////////////////////
+            //////// Field endpoints
+
+            getFieldExtensions: builder.query<IFieldExtension, string>({
+                query: (urlParams) => ({
+                    url: ApiUrls.getFieldExtension + "?param=" + encodeURIComponent(urlParams)
+                }),
+                providesTags: ['Form', 'CleanCache', 'PatienManagerCache']
+            }),
+
 
         }),
 

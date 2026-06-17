@@ -13,49 +13,68 @@ export const ApiUrls = {
 
     //////////
     //// Login
+
     getLoginUrl: "getLoginUrl",
     getLogoutUrl: "getLogoutUrl",
     getLogout: "getlogout",
 
-    //// Misc 
+    /////////
+    //// Misc
+
     getBackendVersion: "version",
 
+
     ////////////////////
-    //// patient manager
+    //// Patient endpoints
+
     loadPatientListByParam: "getPatientList",
     loadPatientCount: "getTableRowCount",
 
-    //////////////////
-    //// TEST --- table filter json TODO: change to productive endpoint url
-    //// process table
-    getViewByFilterJsonCount: "getViewByProcessIdRowCountTest",
-    getViewByFilterJson: "getViewByProcessIdTest",
-    //// patient table
-    getPatientViewByFilterJson: "getPatientListTest",
-    getPatientViewByFilterJsonCount: "getTableRowCountTest",
-
-    ////////////////////
-    //// process manager
-
-    // patientList by process
+    // patient list by process
     getPatientListByProcess: 'getViewByProcessId',
     getPatientListByProcessRowCount: 'getViewByProcessIdRowCount',
 
-    // get process elements
-    getProcessById: "getProcessById",
-    getFormByIdParam: "getFormById",
-    getChildFormById: "getRecursiveFormById",
-    
+    // patient table
+    getPatientViewByFilterJson: "getPatientListTest",
+    getPatientViewByFilterJsonCount: "getTableRowCountTest",
 
-    // get process list by id
+    // persist patient
+    persistPatient: "persistPatient",
+
+
+    ////////////////////
+    //// Process endpoints
+
+    // process list
     getProcessListById: "getProcessListById",
 
-    // save data
-    persistUiLog: "persistLogFromUi",
+    // process
+    getProcessById: "getProcessById",
+
+    // process table
+    getViewByFilterJsonCount: "getViewByProcessIdRowCountTest",
+    getViewByFilterJson: "getViewByProcessIdTest",
+
+    // persist process data
     persistProcessTemplate: "persistProcessTemplate",
     persistProcessForm: "persistProcessForm",
+
+    // logging
+    persistUiLog: "persistLogFromUi",
+
+
+    ////////////////////
+    //// Form endpoints
+
+    getFormByIdParam: "getFormById",
+    getChildFormById: "getRecursiveFormById",
+
+    // persist form data
     persistChildForm: "persistRecursiveProcessForm",
-    persistPatient: "persistPatient",
+
+    ////////////////////
+    //// Field endpoints
+    getFieldExtension: "getFieldExtension",
 }
 
 ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}/${ApiUrls.baseUrlExtention}`;
