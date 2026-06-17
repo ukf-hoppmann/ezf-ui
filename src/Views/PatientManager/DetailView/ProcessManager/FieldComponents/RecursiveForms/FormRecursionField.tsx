@@ -94,7 +94,6 @@ export default function FormRecursionField (props: IFieldProps) {
 
         // Make modal to inform of non saved forms
         if (!isPersisted) {
-
             const alertObject: IAlertInfo = {
                 alertType: "warning",
                 modalHeader: t('errors.unsavedChanges.modalHeader'),
