@@ -1,13 +1,13 @@
 import assert from "assert";
-import { Builder, Browser, By, until } from "selenium-webdriver";
-import * as firefox from "selenium-webdriver/firefox.js";
-
-
+import { Browser, By, until } from "selenium-webdriver";
+import { TestHelper } from "./GeneralHelper/TestHelper.ts";
 
 const BASE_URL = process.env.EZF_UI_BASE_URL ?? "http://localhost:5173";
 const PATIENT_PIZ = "30116626";
 const ALIQUOTS_SELECTOR =
 	'[data-seleniumtestid="seleniumId-form-Aliquots"], [data-seleniumtestid^="seleniumId-form-"][data-seleniumtestid$="Aliquots"]';
+const browser = Browser.FIREFOX;
+const testHelper = new TestHelper();
 
 describe("Patient aliquots", function () {
 	this.timeout(90000);
@@ -15,17 +15,7 @@ describe("Patient aliquots", function () {
 	let driver;
 
 	beforeEach(async function () {
-		driver = await testHelper.prepareBrowser({browser, headless: false})
-		const options = new firefox.Options();
-		options.addArguments("--headless");
-		options.addArguments("--width=1720");
-		options.addArguments("--height=1410");
-
-		driver = await new Builder()
-			.forBrowser(Browser.FIREFOX)
-			.setFirefoxOptions(options)
-			.build();
-
+		driver = await testHelper.prepareBrowser({browser});
 		await driver.manage().setTimeouts({
 			implicit: 0,
 			pageLoad: 30000,
@@ -35,7 +25,8 @@ describe("Patient aliquots", function () {
 
 	afterEach(async function () {
 		if (driver) {
-			await driver.quit();
+			await testHelper.closeBrowser(driver);
+			driver = null;
 		}
 	});
 

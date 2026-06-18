@@ -29,7 +29,7 @@ import StringField from "./TextField"
 
 interface FlexibleTypeFieldProps {
     field: IFormField
-    parentForm: IForm
+    parentForm: IForm | null
     persistField: (field: IFormField) => void
     updateFieldValue?: (props: UpdateFieldValueProps) => void
     recursiveFormApi?: RecursiveFormApi

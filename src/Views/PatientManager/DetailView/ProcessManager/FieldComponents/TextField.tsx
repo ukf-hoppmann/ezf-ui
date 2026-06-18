@@ -11,7 +11,7 @@ import { UpdateFieldValueProps } from './FlexibleTypeFields';
 
 interface IFieldProps {
 	field: IFormField;
-	parentForm: IForm
+	parentForm: IForm | null
 	updateFieldValue: (props: UpdateFieldValueProps) => void;
 	persistField: (field: IFormField) => void;
 }
@@ -43,7 +43,7 @@ export default function StringField(props: IFieldProps) {
     // console.log("String extension", field.field_extensions);
 
 	const handelOnFocus = async () => {
-		console.log("Jippiayehh Schweinebacke");
+		if (!parentForm) return
 
 		if (field.field_options?.some(
 			(option) =>

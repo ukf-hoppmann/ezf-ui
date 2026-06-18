@@ -8,10 +8,17 @@ interface IBrowserOptions {
     headless?: boolean
 }
 
+interface ITestHelperOptions {
+    headless?: boolean
+}
+
 
 export class TestHelper {
+    private readonly defaultHeadless: boolean
 
-
+    public constructor({headless = false}: ITestHelperOptions = {}) {
+        this.defaultHeadless = headless
+    }
 
     public getConstans() {
         return {
@@ -29,7 +36,7 @@ export class TestHelper {
 
 
     public async prepareBrowser(
-        {browser, headless = false}: IBrowserOptions
+        {browser, headless = this.defaultHeadless}: IBrowserOptions
         ): Promise<WebDriver> {
 
         let driver: WebDriver

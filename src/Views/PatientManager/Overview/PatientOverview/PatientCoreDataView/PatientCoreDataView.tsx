@@ -7,7 +7,7 @@ import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientMana
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
-import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
@@ -87,6 +87,7 @@ function EntryFields(props: IEntryFields) {
                 return (
                     <Grid size= {12} sx={{p:1}} key={element.field_id}>
                         <FlexibleTypeField
+                            parentForm={null}
                             field={element}
                             persistField={persistField}
                         />
