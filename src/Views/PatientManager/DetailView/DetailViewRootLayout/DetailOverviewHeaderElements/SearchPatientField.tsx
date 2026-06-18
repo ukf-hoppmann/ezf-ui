@@ -10,13 +10,13 @@ import { useTranslation } from "react-i18next";
 
 
 
-
-
 interface SelectionOption {
     piz: string
     label: string
     data: IPatientCore
 }
+
+
 
 export default function SearchPatientField() {
     const { t } = useTranslation();

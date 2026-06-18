@@ -34,7 +34,6 @@ export default function FormComponent (props: IFormComponentProps) {
     }
     const persistField = props.persistField || defaultPersistField
 
-
     return (
         <Grid container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
@@ -43,6 +42,7 @@ export default function FormComponent (props: IFormComponentProps) {
                 key={curField.field_id}
             >
                     <FlexibleTypeField
+                        parentForm={props.curForm!}
                         field={curField}
                         persistField={persistField}
                         {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}

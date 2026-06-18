@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import logger from "../../../../General/Logging/logger";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
-// import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
 import { useLazyGetProcessViewCountQuery, useLazyGetProcessViewQuery } from "../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
@@ -18,8 +17,6 @@ import ProcessOverviewHeader from "./ProcessOverviewHeader";
 export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInjections) {
 
 
-    // const [fetchRowCountQuery] = useLazyGetPatientListByProcessRowCountQuery()
-    // const [fetchRowsWithParamsQuery] = useLazyGetPatientListByProcessQuery()
     const [fetchRowCountQuery] = useLazyGetProcessViewCountQuery()
     const [fetchRowsWithParamsQuery] = useLazyGetProcessViewQuery()
     const [formsToHide, setFormsToHide] = useState<Set<string>>(new Set())

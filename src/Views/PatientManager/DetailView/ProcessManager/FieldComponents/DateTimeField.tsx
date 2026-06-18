@@ -35,6 +35,12 @@ export default function DateTimeField(props: IFieldProps) {
       value={field.field_value ?? ''}
       required={isMandatory}
       error={!validField}
+
+      onFocus={() => {
+        console.log("Jippiayehh Schweinebacke");
+        
+      }}
+
       onChange={(e) => {
         if (e.target.value === '') {
           updateFieldValue({ field, newValue: null, persistField });

@@ -11,7 +11,24 @@ interface IBrowserOptions {
 
 export class TestHelper {
 
-        public async prepareBrowser(
+
+
+    public getConstans() {
+        return {
+            piz_to_fetch: "30116626",
+            
+            seleniumIds: {
+                aliquotIdFormField: 'data-seleniumtestid="seleniumId-form-Aliquots"]',
+                // [data-seleniumtestid="seleniumId-form-"]
+                // [data-seleniumtestid="Aliquots"]
+
+
+            }
+        }
+    }
+
+
+    public async prepareBrowser(
         {browser, headless = false}: IBrowserOptions
         ): Promise<WebDriver> {
 

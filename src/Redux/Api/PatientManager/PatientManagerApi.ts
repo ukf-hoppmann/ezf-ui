@@ -254,6 +254,9 @@ export const {
     useLazyGetProcessViewCountQuery,
     useLazyGetProcessViewQuery,
 
+    // Field endpoints
+    useLazyGetFieldExtensionsQuery,
+
 
     // persisting data
     usePostProcessFormValuesMutation,

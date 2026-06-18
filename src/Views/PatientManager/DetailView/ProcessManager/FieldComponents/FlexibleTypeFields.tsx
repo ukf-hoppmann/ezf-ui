@@ -15,7 +15,7 @@
  */
 
 // import { Stack, TextField } from "@mui/material"
-import { FieldTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { FieldTypes, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -29,6 +29,7 @@ import StringField from "./TextField"
 
 interface FlexibleTypeFieldProps {
     field: IFormField
+    parentForm: IForm
     persistField: (field: IFormField) => void
     updateFieldValue?: (props: UpdateFieldValueProps) => void
     recursiveFormApi?: RecursiveFormApi
@@ -36,7 +37,7 @@ interface FlexibleTypeFieldProps {
 
 export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
-    const { field, persistField } = props
+    const { field, parentForm, persistField } = props
     const fieldValueUpdater = props.updateFieldValue || updateFieldValue
 
 
@@ -110,6 +111,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return(
                 <StringField
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
