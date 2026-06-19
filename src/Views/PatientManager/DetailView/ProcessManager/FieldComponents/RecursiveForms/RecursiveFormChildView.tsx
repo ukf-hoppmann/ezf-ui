@@ -17,7 +17,7 @@ import { objectLogger } from "../../../../../../General/Logging/logger"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
-import FormComponent from "../../FormComponents/FormComponent"
+import {FormComponent} from "../../FormComponents/FormComponent"
 import useRecursiveFormApi from "./RecursiveFormApi"
 import { validateForm } from "../../Utils/validateEntries"
 import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
@@ -39,6 +39,7 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
                 curForm={recursiveFormApi.getFormById(childFormValueId)} 
                 updateFieldValue={recursiveFormApi.updateFieldValue}
                 recursiveFormApi={recursiveFormApi}
+                persistField={recursiveFormApi.persistField}
             />
 
             <FormButtons childFormValueId={childFormValueId} />

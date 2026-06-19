@@ -20,18 +20,19 @@ import { RecursiveFormApi } from "../FieldComponents/RecursiveForms/RecursiveFor
 
 interface IFormComponentProps {
     curForm: IForm | null
-    persistField?: (newField: IFormField) => void;
-    updateFieldValue?: (props: UpdateFieldValueProps) => void;
-    recursiveFormApi?: RecursiveFormApi
+    persistField: ((newField: IFormField) => void) | null
+    updateFieldValue: ((props: UpdateFieldValueProps) => void) | null
+    recursiveFormApi: RecursiveFormApi
 }
 
 
-export default function FormComponent (props: IFormComponentProps) {
+export function FormComponent (props: IFormComponentProps) {
     
     const dispatch = useAppDispatch()
     const defaultPersistField = (newField: IFormField, ) => {
         dispatch(setFormField(newField))
     }
+
     const persistField = props.persistField || defaultPersistField
 
     return (

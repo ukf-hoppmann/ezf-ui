@@ -1,5 +1,5 @@
 import { Stack } from "@mui/material"
-import FormFields from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormComponent"
+import {FormComponent} from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormComponent"
 import StepperComponent from "../../PatientManager/DetailView/ProcessManager/FormComponents/StepperComponent"
 import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
 import useRecursiveFormApi from "../../PatientManager/DetailView/ProcessManager/FieldComponents/RecursiveForms/RecursiveFormApi"
@@ -31,10 +31,11 @@ export default function ProcessPreviewMainView() {
                 requireActive={false}
                 disableNavigation={false}
             />
-            <FormFields
+            <FormComponent
                 curForm={curFormTemplate}
                 recursiveFormApi={recursiveFormApi}
-                
+                persistField={null}
+                updateFieldValue={null}
             />
         </Stack>
     );

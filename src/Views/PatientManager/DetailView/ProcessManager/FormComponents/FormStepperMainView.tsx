@@ -70,7 +70,7 @@ import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
-import FormComponent from './FormComponent';
+import {FormComponent} from './FormComponent';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponent';
 import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
@@ -231,7 +231,7 @@ function FormStepper(props: FomrStepperProps) {
                 <BaseOutlet
                     fallback={
                         <>
-                            <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi}/>
+                            <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi} persistField={null} updateFieldValue={null} />
                             <StepperButtons
                                 isNewProcess={isNewProcess}
                                 handleFormChange={handleFormChange}

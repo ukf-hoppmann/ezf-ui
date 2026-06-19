@@ -207,6 +207,17 @@ export function saveForm (props: saveFormProps) {
                     let alertObject: IAlertInfo = structuredClone(response)
                     alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
+                } else {
+                    // Check field_extensions and set to undefined, then dispatch to Redux
+                    if (curFormCopy && curFormCopy.form_fields) {
+                        curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
+                            if (field.field_extensions) {
+                                return { ...field, field_extensions: undefined }
+                            }
+                            return field
+                        })
+                    }
+                    dispatch(setIsFormPersisted(true))
                 }
             })
         }
