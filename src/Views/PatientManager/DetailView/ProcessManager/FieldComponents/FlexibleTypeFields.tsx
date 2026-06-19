@@ -15,7 +15,7 @@
  */
 
 // import { Stack, TextField } from "@mui/material"
-import { FieldTypes, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { FieldOptionTypes, FieldTypes, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
@@ -157,4 +157,43 @@ function updateFieldValue(props: UpdateFieldValueProps) {
             newField.field_value = newValue
         }
         persistField(newField)
-    }
+}
+
+
+
+
+
+// export interface HandleOnFocusProps {
+//     field: IFormField
+//     parentForm: IForm | null
+//     persistField: (field: IFormField) => void
+//     // fetchFieldExtensions: (params: string) => Promise<any>
+// }
+// export async function handleOnFocus (props: HandleOnFocusProps) {
+//     const { field, parentForm, persistField, fetchFieldExtensions } = props;
+//     if (!parentForm) return
+
+//         if (field.field_options?.some(
+//             (option) =>
+//                 option.option === FieldOptionTypes.UniqueFieldValue &&
+//                 option.active === true,
+//         )) {
+
+//             if (field.field_extensions) return
+            
+//             const fetchParamList = []
+//             fetchParamList.push("fieldId=" + field.field_id)
+//             fetchParamList.push("formId=" + parentForm.form_id)
+//             fetchParamList.push("optionNames=" + FieldOptionTypes.UniqueFieldValue)
+//             fetchParamList.push("value=" + field.field_value)
+            
+
+//             fetchFieldExtensions(fetchParamList.join("&"))
+//                 .then((response) => {
+//                     if (response.data) {
+//                         const fieldCopy = {...field, field_extensions: response.data}
+//                         persistField(fieldCopy)
+//                     }
+//                 })
+//         }
+//     }

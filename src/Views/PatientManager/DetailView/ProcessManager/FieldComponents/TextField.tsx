@@ -1,6 +1,5 @@
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { useLazyGetFieldExtensionsQuery } from '../../../../../Redux/Api/PatientManager/PatientManagerApi';
 import { FieldOptionTypes, IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import {
 	slotPropsBuilder,
@@ -8,6 +7,7 @@ import {
 } from '../../../../../Redux/Styling/SlotProps';
 import { validateField } from '../Utils/validateEntries';
 import { UpdateFieldValueProps } from './FlexibleTypeFields';
+import { useHandleOnFocus } from './FieldComponentsHelper';
 
 interface IFieldProps {
 	field: IFormField;
@@ -21,7 +21,8 @@ interface IFieldProps {
 export default function StringField(props: IFieldProps) {
 	const { field, parentForm, updateFieldValue, persistField } = props;
 	const [validField, setValidField] = useState(true);
-	const [fetchFieldExtensions] = useLazyGetFieldExtensionsQuery()
+	const {fetchUniqueFieldValue} = useHandleOnFocus();
+	
 
 	const isMandatory =
 		field.field_options?.some(
@@ -41,38 +42,6 @@ export default function StringField(props: IFieldProps) {
 
 	const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, "-")}`;
 
-  
-	// console.log("String label", field.field_label);
-    // console.log("String extension", field.field_extensions);
-
-	const handelOnFocus = async () => {
-		if (!parentForm) return
-
-		if (field.field_options?.some(
-			(option) =>
-				option.option === FieldOptionTypes.UniqueFieldValue &&
-				option.active === true,
-		)) {
-
-			if (field.field_extensions) return
-			
-			const fetchParamList = []
-			fetchParamList.push("fieldId=" + field.field_id)
-			fetchParamList.push("formId=" + parentForm.form_id)
-			fetchParamList.push("optionNames=" + FieldOptionTypes.UniqueFieldValue)
-			fetchParamList.push("value=" + field.field_value)
-			
-
-			fetchFieldExtensions(fetchParamList.join("&"))
-				.then((response) => {
-					if (response.data) {
-						const fieldCopy = {...field, field_extensions: response.data}
-						persistField(fieldCopy)
-					}
-				})
-		}
-	}
-
 	return (
 		<TextField
 			label={field.field_label}
@@ -86,7 +55,7 @@ export default function StringField(props: IFieldProps) {
 			error={!validField}
 			multiline
 			onFocus={() => {
-				handelOnFocus()
+				fetchUniqueFieldValue({ field, parentForm, persistField });
 			}}
 			onChange={(e) => {
 				if (e.target.value === "") {
