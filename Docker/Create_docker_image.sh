@@ -92,7 +92,6 @@ build_image() {
     docker \
     buildx \
     build \
-    --platform linux/arm64 \
     --platform linux/amd64/v4 \
     . \
     -f Docker/$DOCKERFILE \
