@@ -74,7 +74,7 @@ export const ApiUrls = {
 
     ////////////////////
     //// Field endpoints
-    getFieldExtension: "getFieldExtensionTest",
+    getFieldExtension: "getFieldExtension",
 }
 
 ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}/${ApiUrls.baseUrlExtention}`;

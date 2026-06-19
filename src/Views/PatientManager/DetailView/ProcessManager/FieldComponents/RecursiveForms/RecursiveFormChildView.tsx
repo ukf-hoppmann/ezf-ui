@@ -66,7 +66,10 @@ function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
     function RecursiveFormBreadcrumbItem({ formValueId }: { formValueId: string }) {
         const isPersisted = useAppSelector(state => selectIsChildFormPersisted(state, formValueId))
         return isPersisted
-            ? <CheckCircle color="success" />
+            ? <CheckCircle
+                color="success"
+                data-seleniumtestid="seleniumId-RecursiveFormSavedIndicator"
+            />
             : <ErrorOutlineOutlined color="primary" />
     }
 
@@ -257,10 +260,12 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
                 spacing={2}
                 sx={{justifyContent: 'flex-end'}}
                 aria-label="Recursive Form Actions"
+                data-seleniumtestid="seleniumId-RecursiveFormActions"
             >
                 <Grid 
                     children={
                         <Button
+                        data-seleniumtestid="seleniumId-RecursiveFormBackButton"
                         children={t("general.buttons.goBack")} 
                         onClick={recursiveFormApi.removeLastForm}  
                         />
@@ -270,6 +275,7 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
                 <Grid
                     children={
                         <Button
+                            data-seleniumtestid="seleniumId-RecursiveFormSaveButton"
                             children={t("general.buttons.save")} 
                             onClick={() => { handleSave()}}
                         />
@@ -279,7 +285,4 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
             </Grid>
     )
 }
-
-
-
 

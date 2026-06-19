@@ -2,111 +2,109 @@ import assert from "assert";
 import { Browser, By, until } from "selenium-webdriver";
 import { TestHelper } from "./GeneralHelper/TestHelper.ts";
 
-const BASE_URL = process.env.EZF_UI_BASE_URL ?? "http://localhost:5173";
-const PATIENT_PIZ = "30116626";
-const ALIQUOTS_SELECTOR =
-	'[data-seleniumtestid="seleniumId-form-Aliquots"], [data-seleniumtestid^="seleniumId-form-"][data-seleniumtestid$="Aliquots"]';
-const browser = Browser.FIREFOX;
+const browsersToTest = [Browser.FIREFOX];
 const testHelper = new TestHelper();
+const testConstants = testHelper.getConstants();
+const BASE_URL = testConstants.baseUrl;
+const PATIENT_PIZ = testConstants.piz_to_fetch;
+const SELENIUM_IDS = testConstants.seleniumIds;
 
-describe("Patient aliquots", function () {
-	this.timeout(90000);
+browsersToTest.forEach((browser) => {
+	describe("Patient aliquots", function () {
+		this.timeout(90000);
 
-	let driver;
+		let driver;
 
-	beforeEach(async function () {
-		driver = await testHelper.prepareBrowser({browser});
-		await driver.manage().setTimeouts({
-			implicit: 0,
-			pageLoad: 30000,
-			script: 30000,
+		beforeEach(async function () {
+			driver = await testHelper.prepareBrowser({
+				browser,
+				headless: testConstants.headless,
+			});
+			await driver.manage().setTimeouts({
+				implicit: 0,
+				pageLoad: 30000,
+				script: 30000,
+			});
+		});
+
+		afterEach(async function () {
+			await testHelper.closeBrowser(driver);
+		});
+
+		it(`adds a new aliquot entry for PIZ ${PATIENT_PIZ}`, async function () {
+			const aliquotName = buildAliquotName();
+			const aliquotCount = Math.floor(Math.random() * 100) + 1;
+
+			await driver.get(`${BASE_URL}/Overview`);
+
+			await filterPatientByPiz(driver, PATIENT_PIZ);
+			const patientRow = await findPatientRowByPiz(driver, PATIENT_PIZ);
+			await driver.actions({ bridge: true }).doubleClick(patientRow).perform();
+
+			await driver.wait(
+				async () => (await driver.getCurrentUrl()).includes("/Details"),
+				10000,
+				"Expected double-clicking the patient row to navigate to /Details",
+			);
+
+			await waitForProcessLoaded(driver);
+			await openAliquotsAddForm(driver);
+			await waitVisibleBySeleniumId(driver, SELENIUM_IDS.recursiveFormActions);
+
+			await setFieldValueBySeleniumId(
+				driver,
+				SELENIUM_IDS.aliquotIdFormField,
+				aliquotName,
+			);
+			await setFieldValueBySeleniumId(
+				driver,
+				SELENIUM_IDS.aliquotCountFormField,
+				String(aliquotCount),
+			);
+
+			await clickVisibleBySeleniumId(
+				driver,
+				SELENIUM_IDS.recursiveFormSaveButton,
+			);
+			await waitVisibleBySeleniumId(
+				driver,
+				SELENIUM_IDS.recursiveFormSavedIndicator,
+				15000,
+			);
+			await clickVisibleBySeleniumId(
+				driver,
+				SELENIUM_IDS.recursiveFormBackButton,
+			);
+
+			await driver.wait(
+				async () =>
+					(
+						await driver.findElements(
+							bySeleniumId(SELENIUM_IDS.recursiveFormActions),
+						)
+					).length === 0,
+				10000,
+				"Expected recursive aliquot form to close after Back",
+			);
+
+			await openAliquotsMenu(driver);
+			const createdAliquotOption = await waitForCreatedAliquotOption(
+				driver,
+				aliquotName,
+			);
+
+			assert(
+				await createdAliquotOption.isDisplayed(),
+				`Expected ${aliquotName} to be visible under Aliquots`,
+			);
 		});
 	});
-
-	afterEach(async function () {
-		if (driver) {
-			await testHelper.closeBrowser(driver);
-			driver = null;
-		}
-	});
-
-	it("adds a new aliquot entry for PIZ 30116626", async function () {
-		const randomSuffix = Math.random().toString(36).slice(2, 8);
-		const aliquotName = `e2e-aliquot-${Date.now()}-${randomSuffix}`;
-		const aliquotCount = Math.floor(Math.random() * 101);
-
-		await driver.get(`${BASE_URL}/Overview`);
-
-		await filterPatientByPiz(driver, PATIENT_PIZ);
-		const patientRow = await findPatientRowByPiz(driver, PATIENT_PIZ);
-		await driver.actions({ bridge: true }).doubleClick(patientRow).perform();
-
-		await driver.wait(
-			async () => (await driver.getCurrentUrl()).includes("/Details"),
-			10000,
-			"Expected double-clicking the patient row to navigate to /Details",
-		);
-
-		await waitForProcessLoaded(driver);
-		await openAliquotsAddForm(driver);
-		await waitVisible(
-			driver,
-			By.css('[aria-label="Recursive Form Actions"]'),
-			10000,
-		);
-
-		await setFieldValue(
-			driver,
-			{
-				seleniumIds: [
-					"seleniumId-str-Aliquot-Id",
-					"seleniumId-str-Aliquot-ID",
-					"seleniumId-str-Aliquot-id",
-				],
-				labels: ["Aliquot Id", "Aliquot ID", "Aliquot id"],
-			},
-			aliquotName,
-		);
-
-		await setFieldValue(
-			driver,
-			{
-				seleniumIds: ["seleniumId-integer-Number-of-Aliquots"],
-				labels: ["Number of Aliquots"],
-			},
-			String(aliquotCount),
-		);
-
-		await clickRecursiveAction(driver, ["Save", "Speichern"]);
-		await waitRecursiveFormSaved(driver);
-		await clickRecursiveAction(driver, ["Back", "Zur\u00fcck"]);
-
-		await driver.wait(
-			async () =>
-				(await driver.findElements(
-					By.css('[aria-label="Recursive Form Actions"]'),
-				)).length === 0,
-			10000,
-			"Expected recursive aliquot form to close after Back",
-		);
-
-		await openAliquotsMenu(driver);
-		const createdAliquotOption = await waitVisible(
-			driver,
-			By.xpath(
-				`//li[contains(normalize-space(.), ${xpathLiteral(
-					aliquotName,
-				)})]`,
-			),
-			15000,
-		);
-
-		assert(
-			await createdAliquotOption.isDisplayed(),
-			`Expected ${aliquotName} to be visible under Aliquots`,
-		);
-	});
 });
+
+function buildAliquotName() {
+	const randomSuffix = Math.random().toString(36).slice(2, 8);
+	return `e2e-aliquot-${Date.now()}-${randomSuffix}`;
+}
 
 async function filterPatientByPiz(driver, piz) {
 	const colId = "primary_hospital_id";
@@ -148,9 +146,7 @@ async function findPatientRowByPiz(driver, piz) {
 
 			for (const row of rows) {
 				try {
-					const cell = await row.findElement(
-						By.css(`[col-id="${colId}"]`),
-					);
+					const cell = await row.findElement(By.css(`[col-id="${colId}"]`));
 					if ((await cell.getText()).trim() === piz) {
 						return row;
 					}
@@ -167,68 +163,40 @@ async function findPatientRowByPiz(driver, piz) {
 }
 
 async function waitForProcessLoaded(driver) {
-	await waitVisible(
-		driver,
-		By.css('[aria-label="Process Manager Main View"]'),
-		15000,
-	);
-	await waitVisible(driver, By.css('[aria-label="Process List"]'), 15000);
-	await waitVisible(driver, By.css('[aria-label="Process Forms"]'), 15000);
-	await waitVisible(driver, By.css('[aria-label="Form Fields"]'), 15000);
-
-	await driver.wait(
-		async () => {
-			const buttons = await driver.findElements(
-				By.css('[aria-label="Process List"] button'),
-			);
-			const visibleButtons = await Promise.all(
-				buttons.map((button) => safeIsDisplayed(button)),
-			);
-			return visibleButtons.filter(Boolean).length > 1;
-		},
-		15000,
-		"Expected at least one existing process to be loaded for the patient",
-	);
-
+	await waitVisibleBySeleniumId(driver, SELENIUM_IDS.processFormStep, 15000);
 	await findAliquotsField(driver);
 }
 
 async function openAliquotsAddForm(driver) {
 	await openAliquotsMenu(driver);
-
-	const addNewOption = await waitVisible(
-		driver,
-		By.xpath(
-			"//li[contains(normalize-space(.), 'Add New Form') or contains(normalize-space(.), 'Neues Formular hinzuf\u00fcgen')]",
-		),
-		10000,
-	);
-
-	await addNewOption.click();
+	await clickVisibleBySeleniumId(driver, SELENIUM_IDS.aliquotsAddNewOption);
 }
 
 async function openAliquotsMenu(driver) {
 	const field = await findAliquotsField(driver);
-	const clickableField = await getClickableFieldElement(field);
-	await clickableField.click();
+	await field.click();
 	await waitVisible(driver, By.css('[role="listbox"]'), 10000);
 }
 
 async function findAliquotsField(driver) {
-	const field = await findPresent(driver, By.css(ALIQUOTS_SELECTOR));
-	if (field) {
-		return field;
+	const visibleField = await waitOptionalVisibleBySeleniumId(
+		driver,
+		SELENIUM_IDS.aliquotsFormField,
+		1000,
+	);
+	if (visibleField) {
+		return visibleField;
 	}
 
-	const initialSteps = await driver.findElements(
-		By.css('[aria-label="Process Forms"] .MuiStepButton-root'),
+	const stepButtons = await driver.findElements(
+		bySeleniumId(SELENIUM_IDS.processFormStep),
 	);
 
-	for (let index = 0; index < initialSteps.length; index += 1) {
-		const stepButtons = await driver.findElements(
-			By.css('[aria-label="Process Forms"] .MuiStepButton-root'),
+	for (let index = 0; index < stepButtons.length; index += 1) {
+		const freshStepButtons = await driver.findElements(
+			bySeleniumId(SELENIUM_IDS.processFormStep),
 		);
-		const stepButton = stepButtons[index];
+		const stepButton = freshStepButtons[index];
 
 		if (
 			!stepButton ||
@@ -240,9 +208,9 @@ async function findAliquotsField(driver) {
 
 		await stepButton.click();
 
-		const fieldOnStep = await waitOptionalPresent(
+		const fieldOnStep = await waitOptionalVisibleBySeleniumId(
 			driver,
-			By.css(ALIQUOTS_SELECTOR),
+			SELENIUM_IDS.aliquotsFormField,
 			5000,
 		);
 		if (fieldOnStep) {
@@ -251,23 +219,14 @@ async function findAliquotsField(driver) {
 	}
 
 	throw new Error(
-		`Expected to find Aliquots field via ${ALIQUOTS_SELECTOR}`,
+		`Expected to find Aliquots field via ${selectorForSeleniumId(
+			SELENIUM_IDS.aliquotsFormField,
+		)}`,
 	);
 }
 
-async function getClickableFieldElement(field) {
-	const comboboxes = await field.findElements(
-		By.xpath(
-			"./ancestor::*[contains(@class, 'MuiFormControl-root') or contains(@class, 'MuiTextField-root')][1]//*[@role='combobox']",
-		),
-	);
-	const visibleCombobox = await firstDisplayed(comboboxes);
-
-	return visibleCombobox ?? field;
-}
-
-async function setFieldValue(driver, fieldTarget, value) {
-	const field = await findField(driver, fieldTarget);
+async function setFieldValueBySeleniumId(driver, seleniumId, value) {
+	const field = await waitVisibleBySeleniumId(driver, seleniumId);
 	await field.clear();
 	await field.sendKeys(value);
 
@@ -278,100 +237,49 @@ async function setFieldValue(driver, fieldTarget, value) {
 	);
 }
 
-async function findField(driver, { seleniumIds, labels }) {
-	for (const seleniumId of seleniumIds) {
-		const field = await findFieldBySeleniumId(driver, seleniumId);
-		if (field) {
-			return field;
-		}
-	}
+async function waitForCreatedAliquotOption(driver, aliquotName) {
+	return driver.wait(
+		async () => {
+			const options = await driver.findElements(
+				bySeleniumId(SELENIUM_IDS.aliquotsChildOption),
+			);
 
-	for (const label of labels) {
-		const field = await findDisplayed(
-			driver,
-			By.xpath(
-				`(//label[contains(normalize-space(.), ${xpathLiteral(
-					label,
-				)})]/following::*[self::input or self::textarea][1])[1]`,
-			),
-		);
-		if (field) {
-			return field;
-		}
-	}
+			for (const option of options) {
+				if (
+					(await safeIsDisplayed(option)) &&
+					(await option.getText()).includes(aliquotName)
+				) {
+					return option;
+				}
+			}
 
-	throw new Error(
-		`Expected to find field by selenium ids ${seleniumIds.join(
-			", ",
-		)} or labels ${labels.join(", ")}`,
+			return false;
+		},
+		15000,
+		`Expected aliquot option ${aliquotName} to be visible`,
 	);
 }
 
-async function findFieldBySeleniumId(driver, seleniumId) {
-	const exactField = await findDisplayed(
-		driver,
-		By.css(`[data-seleniumtestid="${seleniumId}"]`),
-	);
-	if (exactField) {
-		return exactField;
-	}
+async function waitVisibleBySeleniumId(driver, seleniumId, timeout = 10000) {
+	return waitVisible(driver, bySeleniumId(seleniumId), timeout);
+}
 
-	const idParts = seleniumId.match(/^(seleniumId-[^-]+-)(.+)$/);
-	if (!idParts) {
+async function waitOptionalVisibleBySeleniumId(driver, seleniumId, timeout = 1000) {
+	try {
+		return await waitVisibleBySeleniumId(driver, seleniumId, timeout);
+	} catch {
 		return null;
 	}
-
-	const [, typePrefix, fieldNameSuffix] = idParts;
-	return findDisplayed(
-		driver,
-		By.css(
-			`[data-seleniumtestid^="${typePrefix}"][data-seleniumtestid$="${fieldNameSuffix}"]`,
-		),
-	);
 }
 
-async function clickRecursiveAction(driver, labels) {
-	const actions = await waitVisible(
-		driver,
-		By.css('[aria-label="Recursive Form Actions"]'),
-		10000,
-	);
-	const button = await actions.findElement(
-		By.xpath(
-			`.//button[${labels
-				.map((label) => `normalize-space(.) = ${xpathLiteral(label)}`)
-				.join(" or ")}]`,
-		),
-	);
-
-	await button.click();
-}
-
-async function waitRecursiveFormSaved(driver) {
-	await driver.wait(
-		async () =>
-			(await driver.findElements(
-				By.css(
-					'[aria-label="Recursive Form Breadcrumbs"] [data-testid="CheckCircleIcon"]',
-				),
-			)).length > 0,
-		15000,
-		"Expected recursive form breadcrumb to show a saved state",
-	);
+async function clickVisibleBySeleniumId(driver, seleniumId) {
+	return clickVisible(driver, bySeleniumId(seleniumId));
 }
 
 async function waitVisible(driver, locator, timeout = 10000) {
 	const element = await driver.wait(until.elementLocated(locator), timeout);
 	await driver.wait(until.elementIsVisible(element), timeout);
 	return element;
-}
-
-async function waitOptionalPresent(driver, locator, timeout = 1000) {
-	try {
-		return await driver.wait(until.elementLocated(locator), timeout);
-	} catch {
-		return null;
-	}
 }
 
 async function clickVisible(driver, locator) {
@@ -389,16 +297,6 @@ async function clickVisible(driver, locator) {
 	}
 
 	throw lastError;
-}
-
-async function findDisplayed(driver, locator) {
-	const elements = await driver.findElements(locator);
-	return firstDisplayed(elements);
-}
-
-async function findPresent(driver, locator) {
-	const elements = await driver.findElements(locator);
-	return elements[0] ?? null;
 }
 
 async function firstDisplayed(elements) {
@@ -426,17 +324,10 @@ async function safeIsEnabled(element) {
 	}
 }
 
-function xpathLiteral(value) {
-	if (!value.includes("'")) {
-		return `'${value}'`;
-	}
+function bySeleniumId(seleniumId) {
+	return By.css(selectorForSeleniumId(seleniumId));
+}
 
-	if (!value.includes('"')) {
-		return `"${value}"`;
-	}
-
-	return `concat(${value
-		.split("'")
-		.map((part) => `'${part}'`)
-		.join(`, "'", `)})`;
+function selectorForSeleniumId(seleniumId) {
+	return `[data-seleniumtestid="${seleniumId}"]`;
 }

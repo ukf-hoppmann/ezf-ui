@@ -8,35 +8,51 @@ interface IBrowserOptions {
     headless?: boolean
 }
 
-interface ITestHelperOptions {
-    headless?: boolean
+interface IConstants {
+    baseUrl: string,
+    headless: boolean,
+    piz_to_fetch: string,
+    seleniumIds: {
+        aliquotsFormField: string,
+        aliquotsAddNewOption: string,
+        aliquotsChildOption: string,
+        aliquotIdFormField: string,
+        aliquotCountFormField: string,
+        recursiveFormActions: string,
+        recursiveFormBackButton: string,
+        recursiveFormSaveButton: string,
+        recursiveFormSavedIndicator: string,
+        processFormStep: string,
+    }
 }
 
-
 export class TestHelper {
-    private readonly defaultHeadless: boolean
 
-    public constructor({headless = false}: ITestHelperOptions = {}) {
-        this.defaultHeadless = headless
-    }
-
-    public getConstans() {
+    public getConstants(): IConstants {
         return {
+            baseUrl: "http://localhost:5173",
+            headless: false,
             piz_to_fetch: "30116626",
             
             seleniumIds: {
-                aliquotIdFormField: 'data-seleniumtestid="seleniumId-form-Aliquots"]',
-                // [data-seleniumtestid="seleniumId-form-"]
-                // [data-seleniumtestid="Aliquots"]
-
-
+                aliquotsFormField: "seleniumId-form-Aliquots",
+                aliquotsAddNewOption: "seleniumId-form-Aliquots-Option-Add-New-Form",
+                aliquotsChildOption: "seleniumId-form-Aliquots-Option-Child-Form",
+                aliquotIdFormField: "seleniumId-str-Aliquot-Id",
+                aliquotCountFormField: "seleniumId-integer-Number-of-Aliquots",
+                recursiveFormActions: "seleniumId-RecursiveFormActions",
+                recursiveFormBackButton: "seleniumId-RecursiveFormBackButton",
+                recursiveFormSaveButton: "seleniumId-RecursiveFormSaveButton",
+                recursiveFormSavedIndicator: "seleniumId-RecursiveFormSavedIndicator",
+                processFormStep: "seleniumId-process-form-step",
             }
         }
     }
 
 
+
     public async prepareBrowser(
-        {browser, headless = this.defaultHeadless}: IBrowserOptions
+        {browser, headless = this.getConstants().headless}: IBrowserOptions
         ): Promise<WebDriver> {
 
         let driver: WebDriver
@@ -67,6 +83,14 @@ export class TestHelper {
 
         return driver
     }
+
+    // private getEnvValue(key: string): string | undefined {
+    //     return TestHelper.getEnvValue(key)
+    // }
+
+    // private static getEnvValue(key: string): string | undefined {
+    //     return (globalThis as ProcessEnv).process?.env?.[key]
+    // }
 
 
 

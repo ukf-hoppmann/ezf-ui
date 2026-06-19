@@ -127,6 +127,7 @@ export default function FormRecursionField (props: IFieldProps) {
                 
                 // add the new form but set it as not persisted since it is a new unsaved form 
                 recursiveFormApi.addForm(newForm, false) 
+                setSelectedChildFormValueId(newForm.form_value_id)
             } else {
                 logger({action: "FormRecursionField - fetchEmptyTemplateForm", message: "No form returned from fetchFormBuilder when fetching empty template form for new child form entry. ID: " + formId, element: "FormRecursionField", logLevel: "error"})
             }
@@ -421,7 +422,11 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
 						{t("builder.fieldTypes.form.emptyOption")}
 					</MenuItem>,
 
-					<MenuItem key={"add-new"} value={"add-new"}>
+					<MenuItem
+						key={"add-new"}
+						value={"add-new"}
+						data-seleniumtestid={`${seleniumId}-Option-Add-New-Form`}
+					>
 						<Grid
 							container
 							sx={{ alignItems: "center" }}
@@ -446,7 +451,12 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
 							const formValueId = childForm.form_value_id;
 
 							return (
-								<MenuItem key={formValueId} value={formValueId}>
+								<MenuItem
+									key={formValueId}
+									value={formValueId}
+									data-seleniumtestid={`${seleniumId}-Option-Child-Form`}
+									data-child-form-value-id={formValueId}
+								>
 									{formValueId &&
 									childFormValueMap.get(formValueId)
 										? childFormValueMap

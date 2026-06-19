@@ -1,7 +1,9 @@
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { useLazyGetFieldExtensionsQuery } from '../../../../../Redux/Api/PatientManager/PatientManagerApi';
+import { setFormField } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
 import { FieldOptionTypes, IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { useAppDispatch } from '../../../../../Redux/ReduxStore';
 import {
 	slotPropsBuilder,
 	slotPropsChoices,
@@ -22,7 +24,7 @@ export default function StringField(props: IFieldProps) {
 	const { field, parentForm, updateFieldValue, persistField } = props;
 	const [validField, setValidField] = useState(true);
 	const [fetchFieldExtensions] = useLazyGetFieldExtensionsQuery()
-
+	const dispatch = useAppDispatch()
 
 	const isMandatory =
 		field.field_options?.some(
@@ -33,8 +35,18 @@ export default function StringField(props: IFieldProps) {
 
 
 	useEffect(() => {
+		console.log("HI", field.field_extensions);
+		
 		setValidField(validateField(field).isValid);
 	}, [field.field_value]);
+
+	useEffect(() => {
+		console.log("Ohlala", field.field_extensions);
+		
+	}, [field.field_extensions]);
+
+
+
 
 	const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, "-")}`;
 
@@ -56,12 +68,15 @@ export default function StringField(props: IFieldProps) {
 			fetchParamList.push("optionNames=" + FieldOptionTypes.UniqueFieldValue)
 			fetchParamList.push("value=" + field.field_value)
 
-			console.log(encodeURIComponent(fetchParamList.join("&")))
-			
 			fetchFieldExtensions(fetchParamList.join("&"))
 				.then((response) => {
-					console.log(response);
-					
+					if (response.data) {
+						const fieldCopy = {...field, field_extensions: response.data}
+						console.log(fieldCopy);
+						
+						dispatch(setFormField(fieldCopy))
+
+					}
 				})
 		}
 	}

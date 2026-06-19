@@ -121,6 +121,8 @@ function StepElements(props: StepElementProps) {
     
     return (
         <StepButton
+            data-seleniumtestid="seleniumId-process-form-step"
+            data-form-id={element.form_id}
             icon={stepIcon}
             onClick={() => handleFormChange(element.form_id)}
             disabled={disableNavigation}
@@ -129,4 +131,3 @@ function StepElements(props: StepElementProps) {
         </StepButton>
     )
 }
-
