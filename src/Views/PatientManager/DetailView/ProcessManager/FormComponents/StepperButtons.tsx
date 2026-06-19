@@ -193,7 +193,8 @@ export function saveForm (props: saveFormProps) {
                 processId: curProcess.process_id,
                 form: curFormCopy
             }
-
+            console.log("HIN HIOINÖO");
+            
             postFormValues(postArgs).unwrap()
             .then((response: any) => {
                 if (response) {
@@ -208,6 +209,9 @@ export function saveForm (props: saveFormProps) {
                     alertObject.alertType = "error"
                     dispatch(setAlertMessage({alertObject}))
                 } else {
+
+                    console.log("§65 A");
+                    
                     // Check field_extensions and set to undefined, then dispatch to Redux
                     if (curFormCopy && curFormCopy.form_fields) {
                         curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
@@ -217,6 +221,7 @@ export function saveForm (props: saveFormProps) {
                             return field
                         })
                     }
+
                     dispatch(setIsFormPersisted(true))
                 }
             })

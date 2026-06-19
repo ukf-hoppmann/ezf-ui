@@ -33,8 +33,6 @@ export default function StringField(props: IFieldProps) {
 
 
 	useEffect(() => {
-		console.log("HI", field.field_extensions);
-		
 		setValidField(validateField(field).isValid);
 	}, [field.field_value, field.field_extensions]);
 
@@ -55,6 +53,8 @@ export default function StringField(props: IFieldProps) {
 			error={!validField}
 			multiline
 			onFocus={() => {
+				console.log("Has Extension", field.field_extensions);
+				
 				fetchUniqueFieldValue({ field, parentForm, persistField });
 			}}
 			onChange={(e) => {
