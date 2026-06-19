@@ -93,6 +93,7 @@ build_image() {
     buildx \
     build \
     --platform linux/arm64 \
+    --platform linux/amd64/v4 \
     . \
     -f Docker/$DOCKERFILE \
     -t ${IMAGE_NAME}:local
