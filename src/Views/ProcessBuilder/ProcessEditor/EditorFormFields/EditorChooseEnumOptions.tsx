@@ -1,6 +1,6 @@
 import { AddCircle, Visibility, VisibilityOff } from "@mui/icons-material"
 import { Chip, IconButton, List, ListItem, Paper, Stack, TextField, Tooltip } from "@mui/material"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities"
 import { createNewEnumOption, FieldTypes, IEnumOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
@@ -40,6 +40,7 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
         function EditEnumOptionsModalBody({curField}: IEditEnumOptionsModalBody) {
 
             const [optionList, setOptionList] = useState<IEnumOption[]>(curField.enum_options ?? [])
+            const [pendingFocusOptionId, setPendingFocusOptionId] = useState<string | null>(null)
             
 
             // update the field's enum options with the current option list whenever it changes
@@ -54,8 +55,7 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
                     ? Math.max(...optionList.map(opt => opt.position ?? 0)) + 1
                     : 0;
                 setOptionList(prev => [...prev, newOption])
-                
-                //ToDo after setting the new option the new option field should be selected and focused
+                setPendingFocusOptionId(newOption.id)
             }
 
             // function to update an existing enum option
@@ -72,6 +72,8 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
                             key={option.id}
                             option={option}
                             onChange={updateOption}
+                            shouldFocus={pendingFocusOptionId === option.id}
+                            onFocused={() => setPendingFocusOptionId(null)}
                         />
                     ))}
                     <EnumOptionListEntry
@@ -122,8 +124,21 @@ function EnumOptionListEntry(props: {
     onChange: (updated: IEnumOption) => void;
     onAddNew?: () => void;
     isAddNewRow?: boolean;
+    shouldFocus?: boolean;
+    onFocused?: () => void;
 }) {
-    const { option, onChange, onAddNew, isAddNewRow } = props;
+    const { option, onChange, onAddNew, isAddNewRow, shouldFocus, onFocused } = props;
+    const optionInputRef = useRef<HTMLInputElement | null>(null);
+
+    useEffect(() => {
+        if (!shouldFocus || !option.active) {
+            return;
+        }
+
+        optionInputRef.current?.focus();
+        optionInputRef.current?.select();
+        onFocused?.();
+    }, [onFocused, option.active, shouldFocus]);
 
     if (isAddNewRow) {
         return (
@@ -170,6 +185,7 @@ function EnumOptionListEntry(props: {
                             variant="standard"
                             size="small"
                             fullWidth
+                            inputRef={optionInputRef}
                             onChange={(e) => {
                                 onChange({ ...option, option: e.target.value });
                             }}
