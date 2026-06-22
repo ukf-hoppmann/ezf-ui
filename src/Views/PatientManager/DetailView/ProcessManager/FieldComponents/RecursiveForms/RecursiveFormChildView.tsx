@@ -240,13 +240,15 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
             await postChildFormValues(postArgs).unwrap()
             .then(() => {
                 // after saving the current form, set cur child form as persisted in the redux state
-
-                I BREAK
-                Here the field extensions should be removed for the child form views then set in currentForm.
-                This needs also be done for root forms
-
-
-
+                
+                // Remove field_extensions from all fields and set it in currentForm
+                let curFormCopy = structuredClone(currentForm)
+                curFormCopy.form_fields?.forEach(field => {
+                    if (field.field_extensions) {
+                        delete field.field_extensions;
+                    }
+                });
+                recursiveFormApi.replaceCurrentChildForm({newForm: curFormCopy})
                 recursiveFormApi.setCurChildFormPersisted(true)
             })
 
