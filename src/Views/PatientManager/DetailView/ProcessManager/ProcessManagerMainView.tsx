@@ -50,7 +50,13 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
     // ToDo: The piz searchParam does not work currently. Check why?
     useEffect(() => {
         if (paramPiz) {
+
+            console.log(paramPiz);
+            
+
            getPatientById(paramPiz, fetchPatientListWithQuery).then((newPatient) => {
+            console.log(newPatient);
+            
                 if (newPatient) {
                     dispatch(setCurPatient(newPatient));
                 }
