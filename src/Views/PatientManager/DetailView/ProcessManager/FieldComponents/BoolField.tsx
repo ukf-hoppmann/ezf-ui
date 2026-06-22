@@ -7,7 +7,7 @@ import { UpdateFieldValueProps } from "./FlexibleTypeFields";
 interface IFieldProps {
   field: IFormField;
   updateFieldValue: (props: UpdateFieldValueProps) => void;
-  persistField: (field: IFormField) => void;
+  persistField: (field: IFormField, setIsPersisted: boolean) => void;
 }
 
 

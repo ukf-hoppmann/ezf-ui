@@ -13,7 +13,7 @@ interface IFieldProps {
 	field: IFormField;
 	parentForm: IForm | null
 	updateFieldValue: (props: UpdateFieldValueProps) => void;
-	persistField: (field: IFormField) => void;
+	persistField: (field: IFormField, setIsPersisted: boolean) => void;
 }
 
 

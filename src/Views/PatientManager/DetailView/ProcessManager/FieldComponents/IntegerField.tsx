@@ -11,7 +11,7 @@ import { validateField } from "../Utils/validateEntries";
 interface IFieldProps {
 	field: IFormField;
 	updateFieldValue: (props: UpdateFieldValueProps) => void;
-	persistField: (field: IFormField) => void;
+	persistField: (field: IFormField, setIsPersisted: boolean) => void;
 }
 
 export default function IntegerField(props: IFieldProps) {

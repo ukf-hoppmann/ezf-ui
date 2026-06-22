@@ -16,7 +16,7 @@ export type RecursiveFormApi = {
     getFormById: (childFormValueId: string) => IForm | null
     clearAllForms: () => void
     updateFieldValue: (props: UpdateFieldValueProps) => void
-    persistField: (newField: IFormField) => void
+    persistField: (newField: IFormField, setIsPersisted: boolean) => void
     removeLastForm: () => void
     removeFormsFromIndex: (index: number) => void
     setChildFormPersistedById: ({formValueId, isPersisted}: {formValueId: string, isPersisted: boolean}) => void
@@ -318,7 +318,8 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
      * @param newField The updated field with new values.
      * @param formValueId The ID of the form containing the field. Defaults to the current form.
      */
-    const persistField = (newField: IFormField, formValueId = getCurrentFormValueId()) => {
+    const persistField = (newField: IFormField,  setIsPersisted: boolean) => {
+        const formValueId = getCurrentFormValueId()
         if (!formValueId) return
 
         const currentForm = recursiveFormSet[formValueId]
@@ -331,8 +332,15 @@ export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
             ),
         }
 
-        updateChildForm({ updatedForm: newForm, isPersisted: false })
+        if (setIsPersisted) {
+            updateChildForm({ updatedForm: newForm, isPersisted: false })
+        } else {
+            updateChildForm({ updatedForm: newForm, isPersisted: true })
+        }
     }
+
+
+
 
     // this api is a collection of fucntions needed to manage the recursive form state and actions, such as:
     // - adding a form to the recursive form list

@@ -50,7 +50,6 @@ export default function StepperButtons(props: StepperButtonsProps) {
 
     const handleSave = () => {
 
-        // ToDo after saving remove all extentions from field 
         // IBREAK
         // SAVE DONT WORK NEED TO REMOVE EXTENTIONS PRIOR SAVING
         saveForm({
@@ -166,7 +165,6 @@ export function saveForm (props: saveFormProps) {
             
             const alertObject: IAlertInfo = {
                 alertType: "error",
-                // modalHeader: translation('errors.validationErrors.modalHeader'),
                 userMessage: userMessage()
             }
             dispatch(setAlertMessage({ alertObject: alertObject }))
@@ -187,7 +185,7 @@ export function saveForm (props: saveFormProps) {
         
         // persists the current form
         // If error print to scree via Alert modal
-        // else if form update cur form
+        // else if form update cur form && remove extensions
         if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
             const postArgs = {
                 isNew: props.isNewProcess,
@@ -196,7 +194,6 @@ export function saveForm (props: saveFormProps) {
                 processId: curProcess.process_id,
                 form: curFormCopy
             }
-            console.log("HIN HIOINÖO");
             
             postFormValues(postArgs).unwrap()
             .then((response: any) => {
@@ -213,8 +210,6 @@ export function saveForm (props: saveFormProps) {
                     dispatch(setAlertMessage({alertObject}))
                 } else {
 
-                    console.log("§65 A");
-                    
                     // Check field_extensions and set to undefined, then dispatch to Redux
                     if (curFormCopy && curFormCopy.form_fields) {
                         curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {

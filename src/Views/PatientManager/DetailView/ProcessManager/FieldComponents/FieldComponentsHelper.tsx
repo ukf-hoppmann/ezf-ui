@@ -5,7 +5,7 @@ import { FieldOptionTypes, IForm, IFormField } from "../../../../../Redux/Entiti
 export interface HandleOnFocusProps {
     field: IFormField
     parentForm: IForm | null
-    persistField: (field: IFormField) => void
+    persistField: (field: IFormField, setIsPersisted: boolean) => void
 }
 
 export function useHandleOnFocus() {
@@ -35,21 +35,11 @@ export function useHandleOnFocus() {
                     .then((response) => {
                         if (response.data) {
                             const fieldCopy = {...field, field_extensions: response.data}
-                            persistField(fieldCopy)
+                            persistField(fieldCopy, false)
                         }
                     })
             }
         }
-
-
-
-
-
-
-
-
-
-
     
     return {
         fetchUniqueFieldValue

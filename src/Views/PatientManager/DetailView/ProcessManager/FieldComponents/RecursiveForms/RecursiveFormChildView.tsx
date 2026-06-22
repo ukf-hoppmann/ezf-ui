@@ -49,8 +49,6 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
 }
 
 
-
-
 /**
  * This component renders breadcrumbs for navigating through a hierarchy of child forms in a recursive form view. Each breadcrumb represents a child form, and clicking on a breadcrumb allows the user to navigate back to that form. The breadcrumbs also indicate whether each child form has been persisted (saved) or not.
  * It also includes an more menu for copying the current form value

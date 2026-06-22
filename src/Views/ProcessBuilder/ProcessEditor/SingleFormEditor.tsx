@@ -21,7 +21,7 @@ export function SingleFormEditor() {
     const updateFieldValue = (props: UpdateFieldValueProps) => {
         const { field, newValue, persistField } = props;
         const updatedField = { ...field, field_value: newValue };
-        persistField(updatedField);
+        persistField(updatedField, true);
     }
 
 
