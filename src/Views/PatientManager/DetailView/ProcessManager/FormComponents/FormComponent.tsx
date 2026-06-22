@@ -29,8 +29,11 @@ interface IFormComponentProps {
 export function FormComponent (props: IFormComponentProps) {
     
     const dispatch = useAppDispatch()
-    const defaultPersistField = (newField: IFormField) => {
-        dispatch(setFormField(newField))
+    const defaultPersistField = (newField: IFormField, setIsPersisted: boolean) => {
+        dispatch(setFormField({
+            form: newField,
+            isFormPersisted: !setIsPersisted
+        }))
     }
 
     const persistField = props.persistField || defaultPersistField

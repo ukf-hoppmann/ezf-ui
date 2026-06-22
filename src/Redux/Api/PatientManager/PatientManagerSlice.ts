@@ -112,13 +112,13 @@ const patientManagerSlice = createSlice({
             state.isFormPersisted = action.payload
         },
 
-        setFormField(state, action: PayloadAction<IFormField>) {
+        setFormField(state, action: PayloadAction<{form: IFormField, isFormPersisted: boolean}>) {
             const newList = state.curForm?.form_fields?.map(obj => 
-                obj.field_id == action.payload.field_id ? action.payload : obj
+                obj.field_id == action.payload.form.field_id ? action.payload.form : obj
             )
             if (state.curForm != null && newList != null){
                 state.curForm.form_fields = newList
-                state.isFormPersisted = false
+                state.isFormPersisted = action.payload.isFormPersisted
             }
         },
 
