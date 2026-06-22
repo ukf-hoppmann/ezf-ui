@@ -1,7 +1,6 @@
 import { Divider, Grid, Stack } from "@mui/material";
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { getPatientById } from "../../../../General/Queries/FetchPatient";
 import { IPatientCore, newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { IAlertInfo } from "../../../../Redux/Entities/ModalEntities";
 import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
@@ -27,44 +26,47 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
 
 
+    // TODO: URL Params do not work currently
+    // check for new url and adopt query.
+    
     // Enable URL search params
     // These search parameters then allow us to open the new patient view with prefilled data
     // This is meant as entry point for external tools
-    const [searchParams] = useSearchParams();
-    const searchKey = useMemo(() => searchParams.toString(), [searchParams]);
-    useEffect(() => {
-        const run = async () => {
-            const { newPatient, firstName, lastName, piz, sex, dob } = Object.fromEntries(searchParams.entries());
-            if (newPatient == "true") {
-                var newPat: IPatientCore | undefined = undefined
-                if (piz) {
-                    // test if piz is already used
-                    // if so load patient instead of creating new one
-                    await getPatientById(piz, fetchPatientListWithQuery).then((fetchedPatient) => {
-                        if (fetchedPatient) {
-                            newPat = fetchedPatient
-                        }
-                    })
-                }
+    // const [searchParams] = useSearchParams();
+    // const searchKey = useMemo(() => searchParams.toString(), [searchParams]);
+    // useEffect(() => {
+    //     const run = async () => {
+    //         const { newPatient, firstName, lastName, piz, sex, dob } = Object.fromEntries(searchParams.entries());
+    //         if (newPatient == "true") {
+    //             var newPat: IPatientCore | undefined = undefined
+    //             if (piz) {
+    //                 // test if piz is already used
+    //                 // if so load patient instead of creating new one
+    //                 await getPatientById(piz, fetchPatientListWithQuery).then((fetchedPatient) => {
+    //                     if (fetchedPatient) {
+    //                         newPat = fetchedPatient
+    //                     }
+    //                 })
+    //             }
 
-                // if piz is already used give waring and do not create new patient
-                // var newPat: IPatientCore 
-                if (! newPat) {
-                    newPat = prepareNewPatient({ newPatient, firstName, lastName, piz, sex, dob });
-                } else {
-                    const alertObject: IAlertInfo ={
-                        userMessage: `Patient already exists.\n\nA patient with the identifier ${piz} already exists. The existing patient will be opened instead.`,
-                        alertType: "warning",
-                    }
+    //             // if piz is already used give waring and do not create new patient
+    //             // var newPat: IPatientCore 
+    //             if (! newPat) {
+    //                 newPat = prepareNewPatient({ newPatient, firstName, lastName, piz, sex, dob });
+    //             } else {
+    //                 const alertObject: IAlertInfo ={
+    //                     userMessage: `Patient already exists.\n\nA patient with the identifier ${piz} already exists. The existing patient will be opened instead.`,
+    //                     alertType: "warning",
+    //                 }
 
-                    dispatch(setAlertMessage({alertObject}))
-                }
-                dispatch(setCurPatient(newPat ?? null))
-                setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
-            }
-        }
-        run();
-    }, [searchKey])
+    //                 dispatch(setAlertMessage({alertObject}))
+    //             }
+    //             dispatch(setCurPatient(newPat ?? null))
+    //             setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
+    //         }
+    //     }
+    //     run();
+    // }, [searchKey])
 
     
 

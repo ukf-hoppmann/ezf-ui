@@ -82,13 +82,13 @@ export const patientManagerApi = BaseMolgenApi
 
             getPatientView: builder.query<IPatientCore[], string>({
                 query: (query) => ({
-                    url: ApiUrls.getPatientViewByFilterJson + "?testparams=" + encodeURIComponent(query)
+                    url: ApiUrls.getPatientViewByFilterJson + "?query=" + encodeURIComponent(query)
                 })
             }),
 
             getPatientViewCount: builder.query<number, string>({
                 query: (query) => ({
-                    url: ApiUrls.getPatientViewByFilterJsonCount + "?testparams=" + encodeURIComponent(query)
+                    url: ApiUrls.getPatientViewByFilterJsonCount + "?query=" + encodeURIComponent(query)
                 })
             }),
 
@@ -132,13 +132,13 @@ export const patientManagerApi = BaseMolgenApi
 
             getProcessViewCount: builder.query<number, string>({
                 query: (query) => ({
-                    url: ApiUrls.getViewByFilterJsonCount + "?testparams=" + encodeURIComponent(query)
+                    url: ApiUrls.getProcessViewByFilterJsonCount + "?query=" + encodeURIComponent(query)
                 })
             }),
 
             getProcessView: builder.query<IPatientByProcess[], string>({
                 query: (query) => ({
-                    url: ApiUrls.getViewByFilterJson + "?testparams=" + encodeURIComponent(query)
+                    url: ApiUrls.getProcessViewByFilterJson + "?query=" + encodeURIComponent(query)
                 })
             }),
 

@@ -35,8 +35,8 @@ export const ApiUrls = {
     getPatientListByProcessRowCount: 'getViewByProcessIdRowCount',
 
     // patient table
-    getPatientViewByFilterJson: "getPatientListTest",
-    getPatientViewByFilterJsonCount: "getTableRowCountTest",
+    getPatientViewByFilterJson: "getPatientList",
+    getPatientViewByFilterJsonCount: "getTableRowCount",
 
     // persist patient
     persistPatient: "persistPatient",
@@ -52,8 +52,8 @@ export const ApiUrls = {
     getProcessById: "getProcessById",
 
     // process table
-    getViewByFilterJsonCount: "getViewByProcessIdRowCountTest",
-    getViewByFilterJson: "getViewByProcessIdTest",
+    getProcessViewByFilterJsonCount: "getViewByProcessIdRowCount",
+    getProcessViewByFilterJson: "getViewByProcessId",
 
     // persist process data
     persistProcessTemplate: "persistProcessTemplate",

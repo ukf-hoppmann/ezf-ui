@@ -17,7 +17,7 @@ import { Divider, Grid } from "@mui/material";
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
-import { getPatientById } from "../../../../General/Queries/FetchPatient";
+import { useGetPatientById } from "../../../../General/Queries/FetchPatient";
 import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
@@ -38,7 +38,8 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
     // These search parameters then allow us to fetch the patient data based on the selected piz.
     // This is meant as entry point for external tools
     const dispatch = useAppDispatch();
-    const [fetchPatientListWithQuery] = useLazyGetPatientListWithParametersQuery()
+    // const [getPatientListWithParameters] = useLazyGetPatientListWithParametersQuery()
+    const {getPatientById} = useGetPatientById()
     const curPat = useSelector((state: RootState) => state.patientManager.curPatient)
     
 
@@ -50,17 +51,17 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
     // ToDo: The piz searchParam does not work currently. Check why?
     useEffect(() => {
         if (paramPiz) {
-
-            console.log(paramPiz);
+            getPatientById(paramPiz).then((newPatient) => {
+                console.log(newPatient);
+                if (newPatient) dispatch(setCurPatient(newPatient))
+            })
+        //    getPatientById(paramPiz, getPatientListWithParameters).then((newPatient) => {
+        //     console.log(newPatient);
             
-
-           getPatientById(paramPiz, fetchPatientListWithQuery).then((newPatient) => {
-            console.log(newPatient);
-            
-                if (newPatient) {
-                    dispatch(setCurPatient(newPatient));
-                }
-            });
+        //         if (newPatient) {
+        //             dispatch(setCurPatient(newPatient));
+        //         }
+        //     });
         }
     }, [paramPiz])
 
