@@ -1,27 +1,29 @@
 import { JSX } from '@emotion/react/jsx-runtime';
 import { MenuItem, TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { FieldOptionTypes, IEnumOption, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { FieldOptionTypes, IEnumOption, IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import {
   slotPropsBuilder,
   slotPropsChoices,
 } from '../../../../../Redux/Styling/SlotProps';
 import { UpdateFieldValueProps } from './FlexibleTypeFields';
 import { validateField } from '../Utils/validateEntries';
+import { useHandleOnFocus } from './FieldComponentsHelper';
 
 interface IFieldProps {
   field: IFormField;
+  parentForm: IForm | null
   updateFieldValue: (props: UpdateFieldValueProps) => void;
   persistField: (field: IFormField, setIsPersisted: boolean) => void;
 }
 
 
 export default function EnumField(props: IFieldProps) {
-  const { field, updateFieldValue, persistField } = props;
+  const { field, updateFieldValue, persistField, parentForm } = props;
 
   const [validField, setValidField] = useState(true);
   const isMandatory = field.field_options?.some(option => option.option === FieldOptionTypes.RequiredField && option.active === true) ?? false
-
+  const {fetchUniqueFieldValue} = useHandleOnFocus()
 
   useEffect(() => {
     setValidField(validateField(field).isValid);
@@ -40,6 +42,10 @@ export default function EnumField(props: IFieldProps) {
       value={field.field_value ?? ''}
       required={isMandatory}
       error={!validField}
+      onFocus={() => {
+        fetchUniqueFieldValue({ field, parentForm, persistField });
+      }}
+      
       onChange={(e) => {
         updateFieldValue({ field, newValue: e.target.value, persistField });
       }}

@@ -53,8 +53,6 @@ export default function StringField(props: IFieldProps) {
 			error={!validField}
 			multiline
 			onFocus={() => {
-				console.log("Has Extension", field.field_extensions);
-				
 				fetchUniqueFieldValue({ field, parentForm, persistField });
 			}}
 			onChange={(e) => {

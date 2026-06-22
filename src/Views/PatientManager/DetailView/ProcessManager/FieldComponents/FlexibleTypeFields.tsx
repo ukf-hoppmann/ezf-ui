@@ -56,6 +56,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return(
                 <DateTimeField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
@@ -65,6 +66,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return (
                 <DateField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
@@ -82,8 +84,9 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
         }
         case FieldTypes.Integer: {
             return (
-                <IntegerField 
+                <IntegerField
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
@@ -93,6 +96,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return(
                 <FloatField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
@@ -102,6 +106,7 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             return(
                 <EnumField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />

@@ -1,22 +1,26 @@
 import { TextField } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { FieldOptionTypes, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { FieldOptionTypes, IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import {
     slotPropsBuilder,
     slotPropsChoices,
 } from '../../../../../Redux/Styling/SlotProps';
 import { UpdateFieldValueProps } from './FlexibleTypeFields';
 import { validateField } from '../Utils/validateEntries';
+import { useHandleOnFocus } from './FieldComponentsHelper';
 
 interface IFieldProps {
   field: IFormField;
+  parentForm: IForm | null
   updateFieldValue: (props: UpdateFieldValueProps) => void;
   persistField: (field: IFormField, setIsPersisted: boolean) => void;
 }
 
 export default function DateTimeField(props: IFieldProps) {
-  const { field, updateFieldValue, persistField } = props;
+  const { field, updateFieldValue, persistField, parentForm } = props;
   const [validField, setValidField] = useState(true);
+  const {fetchUniqueFieldValue} = useHandleOnFocus()
+
   const isMandatory = field.field_options?.some(option => option.option === FieldOptionTypes.RequiredField && option.active === true) ?? false
   useEffect(() => {
     setValidField(validateField(field).isValid);
@@ -37,8 +41,7 @@ export default function DateTimeField(props: IFieldProps) {
       error={!validField}
 
       onFocus={() => {
-        console.log("Jippiayehh Schweinebacke");
-        
+        fetchUniqueFieldValue({ field, parentForm, persistField });
       }}
 
       onChange={(e) => {

@@ -1,21 +1,24 @@
 import { TextField } from "@mui/material";
 import { useEffect, useState } from "react";
-import { FieldOptionTypes, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { UpdateFieldValueProps } from "./FlexibleTypeFields";
 import {
 	slotPropsBuilder,
 	slotPropsChoices,
 } from "../../../../../Redux/Styling/SlotProps";
 import { validateField } from "../Utils/validateEntries";
+import { useHandleOnFocus } from "./FieldComponentsHelper";
 
 interface IFieldProps {
 	field: IFormField;
+	parentForm: IForm | null
 	updateFieldValue: (props: UpdateFieldValueProps) => void;
 	persistField: (field: IFormField, setIsPersisted: boolean) => void;
 }
 
 export default function IntegerField(props: IFieldProps) {
-	const { field, updateFieldValue, persistField } = props;
+	const { field, updateFieldValue, persistField, parentForm } = props;
+	const {fetchUniqueFieldValue} = useHandleOnFocus()
 
 	const [validField, setValidField] = useState(true);
 	const isMandatory =
@@ -42,6 +45,9 @@ export default function IntegerField(props: IFieldProps) {
 				slotPropsChoices.shrinkLable,
 				slotPropsChoices.addSeleniumId(seleniumId),
 			])}
+			onFocus={() => {
+				fetchUniqueFieldValue({ field, parentForm, persistField });
+			}}
 			onChange={(e) => {
 				let parsVal = parseInt(e.target.value);
 				updateFieldValue({
