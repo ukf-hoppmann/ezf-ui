@@ -35,6 +35,8 @@ export function useHandleOnFocus() {
                     .then((response) => {
                         if (response.data) {
                             const fieldCopy = {...field, field_extensions: response.data}
+                            console.log("FieldExtensions: ", fieldCopy.field_extensions);
+                            
                             persistField(fieldCopy, false)
                         }
                     })

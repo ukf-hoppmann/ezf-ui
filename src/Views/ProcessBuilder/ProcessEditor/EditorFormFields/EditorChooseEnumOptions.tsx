@@ -54,6 +54,8 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
                     ? Math.max(...optionList.map(opt => opt.position ?? 0)) + 1
                     : 0;
                 setOptionList(prev => [...prev, newOption])
+                
+                //ToDo after setting the new option the new option field should be selected and focused
             }
 
             // function to update an existing enum option
