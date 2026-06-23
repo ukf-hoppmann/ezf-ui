@@ -1,5 +1,5 @@
 import { FilterModel, IGetRowsParams, SortModelItem } from "ag-grid-community"
-import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterInterface"
+import { Column, Endrow, Filtering, Sorting, Startrow, TableFilterQuery, TableFilterRoot } from "../../../../Redux/Entities/FilterEntities"
 import { ColDef } from "./BaseTable"
 import { FieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities"
 
@@ -9,6 +9,7 @@ interface UrlFilterJsonBuilderProps {
     searchPrefix: string,
     colDefs: ColDef[]
 }
+
 
 export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     /** 
@@ -24,7 +25,6 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     */
 
     const { rowParams, isCount, searchPrefix, colDefs } = params
-
     let searchedTable: string = "table=patients"
     // searchPrefix == "table=patients" -> patient table -> no pid
     // searchPrefix == "pid={process_id}" -> process table -> pid 
@@ -52,6 +52,8 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
 
+    console.log("Filter IINT: ", tableFilterQuery);
+    
     return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 }
 

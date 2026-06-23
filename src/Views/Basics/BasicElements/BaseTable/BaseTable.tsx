@@ -9,8 +9,10 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
-import { createFilterJSON } from './JsonFilterBuilder';
+// import { createFilterJSON } from './JsonFilterBuilder';
 import { FieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { createJsonFilterFromAgGridParams } from './Filter/AgGridFilterAdapter';
+import { createFilterJSON } from './JsonFilterBuilder';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
@@ -83,19 +85,59 @@ export default function BaseTable({
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
-        const urlWithJsonFilter = createFilterJSON({
-          searchPrefix: searchPrefix,
-          isCount: false,
-          rowParams: params,
-          colDefs: colDefs,
-        });
 
-        const urlForCount = createFilterJSON({
-          searchPrefix: searchPrefix,
-          isCount: true,
-          rowParams: params,
-          colDefs: colDefs,
-        });
+        
+
+        const urlWithJsonFilter = createJsonFilterFromAgGridParams({
+            searchPrefix: searchPrefix,
+            isCount: false,
+            rowParams: params,
+            colDefs: colDefs,
+          });
+  
+        const urlForCount = createJsonFilterFromAgGridParams({
+            searchPrefix: searchPrefix,
+            isCount: true,
+            rowParams: params,
+            colDefs: colDefs,
+          });
+
+
+        // const newFilter = false
+        // let urlWithJsonFilter = ""
+        // let urlForCount = ""
+        // if (newFilter) {
+        //   urlWithJsonFilter = createJsonFilterFromAgGridParams({
+        //     searchPrefix: searchPrefix,
+        //     isCount: false,
+        //     rowParams: params,
+        //     colDefs: colDefs,
+        //   });
+  
+        //   urlForCount = createJsonFilterFromAgGridParams({
+        //     searchPrefix: searchPrefix,
+        //     isCount: true,
+        //     rowParams: params,
+        //     colDefs: colDefs,
+        //   });
+        // } else {
+        //   urlWithJsonFilter = createFilterJSON({
+        //     searchPrefix: searchPrefix,
+        //     isCount: false,
+        //     rowParams: params,
+        //     colDefs: colDefs,
+        //   });
+  
+        //   urlForCount = createFilterJSON({
+        //     searchPrefix: searchPrefix,
+        //     isCount: true,
+        //     rowParams: params,
+        //     colDefs: colDefs,
+        //   });
+
+        // }
+
+
 
         let totalNumberOfPatients: number | undefined = undefined;
 

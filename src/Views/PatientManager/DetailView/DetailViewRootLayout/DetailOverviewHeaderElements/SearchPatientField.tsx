@@ -5,7 +5,7 @@ import { useAppDispatch } from "../../../../../Redux/ReduxStore";
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { createTableFilterQueryObject, tableFilterQueryObjectToString } from "../../../../Basics/BasicElements/BaseTable/JsonFilterBuilder";
-import { Filtering, Column, Startrow, Endrow } from "../../../../../Redux/Entities/FilterInterface"
+import { Filtering, Column, Startrow, Endrow } from "../../../../../Redux/Entities/FilterEntities"
 import { useTranslation } from "react-i18next";
 
 
