@@ -20,9 +20,9 @@ show_help() {
 }
 
 
+pushDocker=true
 
-
-while getopts "b:v:h:m:dc" opt; do
+while getopts "b:v:h:m:dcp" opt; do
     case $opt in
         b)
             originBranch="$OPTARG"
@@ -39,6 +39,11 @@ while getopts "b:v:h:m:dc" opt; do
             ;;
         c)
             buildContainer=true
+            pushDocker=true
+            ;;
+        p)  
+            buildContainer=true
+            pushDocker=false
             ;;
         h|*)
             show_help
@@ -50,6 +55,8 @@ shift $((OPTIND -1))
 #     show_help
 #     exit 1
 # fi
+
+
 
 
 
@@ -121,6 +128,8 @@ fi
 run_build_container() {
     echo -e "\n#### Building Docker container"
 
+
+
     branchName=$(git branch --show-current )
     echo -e "Current branch: \033[32m$branchName\033[0m"
 
@@ -128,17 +137,17 @@ run_build_container() {
         development)
             echo "Building container for development branch"
             # Add development-specific build commands here
-            bash Docker/Create_docker_image.sh -e test
+            bash Docker/Create_docker_image.sh -e test -p $pushDocker
             ;;
         master)
             echo "Building container for master branch"
             # Add master-specific build commands here
-            bash Docker/Create_docker_image.sh -e prod
+            bash Docker/Create_docker_image.sh -e prod -p $pushDocker
             ;;
         *)
             echo "Building container for branch: $branchName"
             # Add generic build commands here
-            bash Docker/Create_docker_image.sh -e dev
+            bash Docker/Create_docker_image.sh -e dev -p $pushDocker
             ;;
     esac
 
@@ -198,32 +207,7 @@ run_build() {
     if [ $? -ne 0 ]; then
         return 1
     fi
-
-    ### copy .env
-    # echo -e "\n#### Copy .env"
-    #  case "$branchName" in
-    #     development)
-    #         cp .env.test dist/.env
-    #         ;;
-    #     master)
-    #         cp .env.prod dist/.env
-    #         ;;
-    #     *)
-    #         cp .env.dev dist/.env
-    #         ;;
-    # esac
-
-    case "$branchName" in
-        master)
-            envFile=".env.prod"
-            ;;
-        test)
-            envFile=".env.test"
-            ;;
-        *)
-            envFile=".env.dev"
-            ;;
-    esac
+    
 
     echo -e "\n#### Copy $envFile to dist/.env for branch $branchName"
     cp "$envFile" dist/.env

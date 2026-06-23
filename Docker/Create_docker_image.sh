@@ -59,22 +59,6 @@ while getopts "be:nu:t:p" opt; do
 done
 
 
-case "$branchName" in
-    master)
-        envFile=".env.prod"
-        ;;
-    test)
-        envFile=".env.test"
-        ;;
-    *)
-        envFile=".env.dev"
-        ;;
-esac
-
-echo -e "\n#### Copy $envFile to dist/.env for branch $branchName"
-cp "$envFile" dist/.env
-
-
 
 
 IMAGE_NAME="ezf-frontend_${BUILD_ENV}"
@@ -92,8 +76,6 @@ run_and_check() {
 
 
 
-
-
 build_image() {
 
     echo "Building Docker image for environment: $BUILD_ENV"
@@ -105,7 +87,25 @@ build_image() {
         DOCKERFILE="Dockerfile_dev"
     fi
 
+
+case "$BUILD_ENV" in
+    prod)
+        ENV_FILE=".env.prod"
+        ;;
+    test)
+        ENV_FILE=".env.test"
+        ;;
+    *)
+        ENV_FILE=".env.dev"
+        ;;
+esac
+
+echo -e "\n#### Copy $ENV_FILE to dist/.env for branch $branchName"
+cp "$ENV_FILE" dist/.env
+
+
     echo "Using Dockerfile: $DOCKERFILE"
+    echo "Using .env-file: $ENV_FILE"
 
     run_and_check \
     docker \
