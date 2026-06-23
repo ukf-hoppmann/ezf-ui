@@ -1,12 +1,8 @@
+import { FieldTypes } from "../../../../../Redux/Entities/ProcessManagerEntities";
 
-
-
-
-
-
-
-
-
+/* ==========================================================================
+ * Filter operators / primitive filter types
+ * ========================================================================== */
 
 export type EmptyFilterType = "blank" | "notBlank";
 
@@ -42,10 +38,9 @@ export type BooleanFilterType =
   | "notEqual"
   | EmptyFilterType;
 
-
-
-
-
+/* ==========================================================================
+ * Filter conditions
+ * ========================================================================== */
 
 export type TextFilterCondition =
   | { type: Exclude<TextFilterType, EmptyFilterType>; filter: string }
@@ -64,3 +59,63 @@ export type DateFilterCondition =
 export type BooleanFilterCondition =
   | { type: Exclude<BooleanFilterType, EmptyFilterType>; filter: boolean }
   | { type: EmptyFilterType };
+
+export type FilterConditionInput =
+  | TextFilterCondition
+  | NumberFilterCondition
+  | DateFilterCondition
+  | BooleanFilterCondition;
+
+/* ==========================================================================
+ * Column filter model
+ * ========================================================================== */
+
+export type FilterJoinOperator = "AND" | "OR";
+
+export interface CompoundColumnFilterInput {
+  operator: FilterJoinOperator;
+  conditions: FilterConditionInput[];
+}
+
+export type ColumnFilterInput =
+  | FilterConditionInput
+  | CompoundColumnFilterInput;
+
+/**
+ * Matches filters by the same columnId used in FilterColumnDefinition.columnId.
+ */
+export type FilterInputModel = Record<string, ColumnFilterInput | undefined>;
+
+/* ==========================================================================
+ * Sorting
+ * ========================================================================== */
+
+export type SortDirection = "asc" | "desc";
+
+export interface SortInput {
+  columnId: string;
+  direction: SortDirection;
+}
+
+/* ==========================================================================
+ * Pagination / row range
+ * ========================================================================== */
+
+export interface RowRangeInput {
+  startRow: number;
+  endRow: number;
+}
+
+/* ==========================================================================
+ * Column metadata
+ * ========================================================================== */
+
+export type FilterColumnQueryType = "name" | "id";
+
+export interface FilterColumnDefinition {
+  columnId: string;
+  queryType: FilterColumnQueryType;
+  queryTable: string;
+  queryPivot: string;
+  backendFieldType: FieldTypes;
+}
