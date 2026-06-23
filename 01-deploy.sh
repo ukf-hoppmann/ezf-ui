@@ -137,19 +137,26 @@ run_build_container() {
         development)
             echo "Building container for development branch"
             # Add development-specific build commands here
-            bash Docker/Create_docker_image.sh -e test -p $pushDocker
+            CMD="Docker/Create_docker_image.sh -e test"
             ;;
         master)
             echo "Building container for master branch"
             # Add master-specific build commands here
-            bash Docker/Create_docker_image.sh -e prod -p $pushDocker
+            CMD="Docker/Create_docker_image.sh -e prod"
             ;;
         *)
             echo "Building container for branch: $branchName"
             # Add generic build commands here
-            bash Docker/Create_docker_image.sh -e dev -p $pushDocker
+            CMD="Docker/Create_docker_image.sh -e dev"
             ;;
+
     esac
+    
+    if [ "$pushDocker" = false ]; then
+        CMD="$CMD -p"
+    fi
+    
+    bash $CMD
 
     if [ $? -ne 0 ]; then
         return 1
