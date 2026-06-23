@@ -42,9 +42,6 @@ export default function SearchPatientField() {
 
 
     const handleSelectionActionQuery = (searchString: string) => {
-        // const firstnameColumn: Column = { "type": "name", "table": "patients", "pivot": "first_name", "expression": "contains+" + searchString }
-        // const lastNameColumn: Column = { "type": "name", "table": "patients", "pivot": "last_name", "expression": "contains+" + searchString }
-        // const pizColumn: Column = { "type": "name", "table": "patients", "pivot": "primary_hospital_id", "expression": "contains+" + searchString }
         const patientSearchFilterColumns: FilterColumnDefinition[] = [
             {
                 columnId: "first_name",
@@ -72,7 +69,7 @@ export default function SearchPatientField() {
 
         const filterURIString = buildJsonFilterUrl({
             tableParam: "table=patients",
-            filters: {
+            filtersByColumnId: {
                 first_name: { type: "contains", filter: searchString },
                 last_name: { type: "contains", filter: searchString },
                 primary_hospital_id: { type: "contains", filter: searchString },

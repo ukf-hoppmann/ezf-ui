@@ -24,7 +24,7 @@ export function adaptAgGridParamsToJsonFilterInput({
   return {
     tableParam: "table=patients",
     contextParams: searchPrefix === "table=patients" ? [] : [searchPrefix],
-    filters: rowParams.filterModel as FilterInputModel,
+    filtersByColumnId: rowParams.filterModel as FilterInputModel,
     sorts: isCount
       ? []
       : rowParams.sortModel.map((sort) => ({

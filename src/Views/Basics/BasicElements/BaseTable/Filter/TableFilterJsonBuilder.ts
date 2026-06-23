@@ -27,6 +27,7 @@ export interface ColumnFilterInput extends FilterConditionInput {
   conditions?: FilterConditionInput[];
 }
 
+/** Matches filters by the same columnId used in FilterColumnDefinition.columnId. */
 export type FilterInputModel = Record<string, ColumnFilterInput | undefined>;
 
 export interface SortInput {
@@ -39,9 +40,11 @@ export interface RowRangeInput {
   endRow: number;
 }
 
+type FilterColumnQueryType = "name" | "id"
+
 export interface FilterColumnDefinition {
   columnId: string;
-  queryType: string;
+  queryType: FilterColumnQueryType
   queryTable: string;
   queryPivot: string;
   backendFieldType: FieldTypes;
@@ -50,7 +53,7 @@ export interface FilterColumnDefinition {
 export interface JsonFilterBuilderInput {
   tableParam: string;
   contextParams?: string[];
-  filters: FilterInputModel;
+  filtersByColumnId: FilterInputModel;
   filterConjunctions?: FilterJoinOperator[];
   sorts: SortInput[];
   rows?: RowRangeInput;
@@ -72,7 +75,7 @@ export function buildJsonFilterUrl(input: JsonFilterBuilderInput): string {
 }
 
 export function buildTableFilterQuery(input: JsonFilterBuilderInput): TableFilterRoot {
-  const filtering = buildFiltering(input.filters, input.columns, input.filterConjunctions);
+  const filtering = buildFiltering(input.filtersByColumnId, input.columns, input.filterConjunctions);
   const sorting = buildSorting(input.sorts, input.columns);
   const startrow = buildStartRow(input.rows);
   const endrow = buildEndRow(input.rows);

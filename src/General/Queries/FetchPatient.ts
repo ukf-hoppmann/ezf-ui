@@ -1,5 +1,7 @@
 import { useLazyGetPatientListWithParametersQuery } from "../../Redux/Api/PatientManager/PatientManagerApi";
 import { IPatientCore } from "../../Redux/Entities/CorePatientEntities";
+import { FieldTypes } from "../../Redux/Entities/ProcessManagerEntities";
+import { buildJsonFilterUrl, FilterColumnDefinition } from "../../Views/Basics/BasicElements/BaseTable/Filter/TableFilterJsonBuilder";
 
 
 /**
@@ -11,12 +13,37 @@ import { IPatientCore } from "../../Redux/Entities/CorePatientEntities";
 export function useGetPatientById() {
     const [getPatientListWithParameters] = useLazyGetPatientListWithParametersQuery()
 
-    async function getPatientById(piz: string) {
-        let queryParam = "table=patients"
-        queryParam += "&filtercols=[primary_hospital_id]"
-        queryParam += "&primary_hospital_id=equals+" + piz
+
+
     
-        const newPat: IPatientCore | undefined = await getPatientListWithParameters(queryParam)
+
+
+
+
+
+    async function getPatientById(piz: string) {
+
+
+        const searchColumn: FilterColumnDefinition[] = [
+            {
+                columnId: "primary_hospital_id",
+                queryType: "name",
+                queryTable: "patients",
+                queryPivot: 'primary_hospital_id',
+                backendFieldType: FieldTypes.String
+            }
+        ]
+
+        const filterUriString = buildJsonFilterUrl({
+            tableParam: "table=patients",
+            filtersByColumnId: {
+                primary_hospital_id: {type: "contains", filter: piz}
+            },
+            columns: searchColumn,
+            sorts: []
+        })
+    
+        const newPat: IPatientCore | undefined = await getPatientListWithParameters(filterUriString)
             .then(
                 (response) => {
                     console.log(response);
@@ -34,34 +61,3 @@ export function useGetPatientById() {
         getPatientById
     }
 }
-
-
-
-
-
-
-
-// export async function getPatientById(
-//     piz: string,
-//     getPatientListWithParameters: (queryParams: string) => Promise<any>
-// ) {
-
-//     // const queryParam = "table=patients&filtercols=[primary_hospital_id]&primary_hospital_id=equals+" + piz
-//     let queryParam = "table=patients"
-//     queryParam += "&filtercols=[primary_hospital_id]"
-//     queryParam += "&primary_hospital_id=equals+" + piz
-    
-    
-//     const newPat: IPatientCore | undefined = await getPatientListWithParameters(queryParam)
-//         .then(
-//             (response) => {
-//                 console.log(response);
-                
-//                 if (response.data && response.data.length > 0) {
-//                     return response.data[0];
-//                 }
-//             }
-//         )
-
-//     return newPat;
-// }
