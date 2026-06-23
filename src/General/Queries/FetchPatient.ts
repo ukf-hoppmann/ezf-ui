@@ -5,25 +5,19 @@ import { buildJsonFilterUrl, FilterColumnDefinition } from "../../Views/Basics/B
 
 
 /**
- * Fetch a patient by their PIZ (Patient Identification Number).
- * @param piz The PIZ of the patient to fetch.
- * @param fetchPatientListWithQuery The function to call to fetch the patient list.
- * @returns The patient data if found, or undefined.
+ * Hook to fetch a patient by their primary hospital ID (PIZ).
+ * @returns Object containing getPatientById function
  */
 export function useGetPatientById() {
     const [getPatientListWithParameters] = useLazyGetPatientListWithParametersQuery()
 
-
-
-    
-
-
-
-
-
+    /**
+     * Fetches a patient from the backend by their primary hospital ID.
+     * @param piz The primary hospital ID (PIZ) to search for
+     * @returns The first matching patient, or undefined if not found
+     */
     async function getPatientById(piz: string) {
-
-
+        // Build filter configuration for primary_hospital_id column
         const searchColumn: FilterColumnDefinition[] = [
             {
                 columnId: "primary_hospital_id",
@@ -34,6 +28,7 @@ export function useGetPatientById() {
             }
         ]
 
+        // Construct filter URL with "contains" match on the PIZ
         const filterUriString = buildJsonFilterUrl({
             tableParam: "table=patients",
             filtersByColumnId: {
@@ -43,6 +38,7 @@ export function useGetPatientById() {
             sorts: []
         })
     
+        // Execute query and return first patient result if available
         const newPat: IPatientCore | undefined = await getPatientListWithParameters(filterUriString)
             .then(
                 (response) => {

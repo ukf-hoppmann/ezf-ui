@@ -1,6 +1,8 @@
 import { FieldTypes } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { ColumnFilterInput, FilterConditionInput, FilterJoinOperator } from "./TableFilterJsonBuilder";
 
+
+
 export function buildFilterExpression(
   filter: ColumnFilterInput,
   backendFieldType: FieldTypes,
