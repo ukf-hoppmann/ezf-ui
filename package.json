@@ -4,7 +4,9 @@
   "version": "1.6.17",
   "type": "module",
   "scripts": {
-    "docker": "vite --config configs/vite/vite_docker.config.ts",
+    "docker_dev": "vite --config configs/vite/vite_docker.config.ts --mode dev",
+    "docker_test": "vite --config configs/vite/vite_docker.config.ts --mode test",
+    "docker_prod": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode prod",
     "dev": "vite --config configs/vite/vite_dev.config.ts",
     "build": "tsc -b && vite build --config configs/vite/vite_prod.config.ts",
     "lint": "eslint .",

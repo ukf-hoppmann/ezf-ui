@@ -13,7 +13,8 @@ dist-ssr
 
 # Editor directories and files
 config.json
-.env
+.env*
+!.env.development
 .vscode/*
 !.vscode/extensions.json
 .idea

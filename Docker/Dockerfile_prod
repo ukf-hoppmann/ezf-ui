@@ -9,7 +9,7 @@ WORKDIR /frontend
 COPY . .
 
 RUN npm install
-RUN npm run build
+RUN npm run docker_dev
 
 ### Stage 2: Serve the application with Nginx
 FROM nginx:latest
