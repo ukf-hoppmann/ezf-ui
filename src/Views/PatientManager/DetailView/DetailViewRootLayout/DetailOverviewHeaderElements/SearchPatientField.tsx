@@ -1,12 +1,12 @@
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
 import { useAppDispatch } from "../../../../../Redux/ReduxStore";
-import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
-import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
-import { createTableFilterQueryObject, tableFilterQueryObjectToString } from "../../../../Basics/BasicElements/BaseTable/JsonFilterBuilder";
-import { Filtering, Column, Startrow, Endrow } from "../../../../../Redux/Entities/FilterEntities"
 import { useTranslation } from "react-i18next";
+import { FieldTypes } from "../../../../../Redux/Entities/ProcessManagerEntities";
+import { buildJsonFilterUrl, FilterColumnDefinition } from "../../../../Basics/BasicElements/BaseTable/Filter/TableFilterJsonBuilder";
 
 
 
@@ -42,24 +42,51 @@ export default function SearchPatientField() {
 
 
     const handleSelectionActionQuery = (searchString: string) => {
-        var firstnameColumn: Column = { "type": "name", "table": "patients", "pivot": "first_name", "expression": "contains+" + searchString }
-        var lastNameColumn: Column = { "type": "name", "table": "patients", "pivot": "last_name", "expression": "contains+" + searchString }
-        var pizColumn: Column = { "type": "name", "table": "patients", "pivot": "primary_hospital_id", "expression": "contains+" + searchString }
+        // const firstnameColumn: Column = { "type": "name", "table": "patients", "pivot": "first_name", "expression": "contains+" + searchString }
+        // const lastNameColumn: Column = { "type": "name", "table": "patients", "pivot": "last_name", "expression": "contains+" + searchString }
+        // const pizColumn: Column = { "type": "name", "table": "patients", "pivot": "primary_hospital_id", "expression": "contains+" + searchString }
+        const patientSearchFilterColumns: FilterColumnDefinition[] = [
+            {
+                columnId: "first_name",
+                queryType: "name",
+                queryTable: "patients",
+                queryPivot: "first_name",
+                backendFieldType: FieldTypes.String,
+            },
+            {
+                columnId: "last_name",
+                queryType: "name",
+                queryTable: "patients",
+                queryPivot: "last_name",
+                backendFieldType: FieldTypes.String,
+            },
+            {
+                columnId: "primary_hospital_id",
+                queryType: "name",
+                queryTable: "patients",
+                queryPivot: "primary_hospital_id",
+                backendFieldType: FieldTypes.String,
+            },
+            ];
 
-        var filtering: Filtering = {
-            type: "object",
-            description: "",
-            conjunctions: ["OR", "OR"],
-            columns: [firstnameColumn, lastNameColumn, pizColumn]
-        }
 
-        var endRow: Endrow = { "type": "integer", "description": "", "maximum": 100 }
-        var startRow: Startrow = { "type": "integer", "description": "", "minimum": 0 }
-        var filterURIString = tableFilterQueryObjectToString(
-            createTableFilterQueryObject(null, filtering, endRow, startRow),
-            "",
-            "table=patients"
-        )
+        const filterURIString = buildJsonFilterUrl({
+            tableParam: "table=patients",
+            filters: {
+                first_name: { type: "contains", filter: searchString },
+                last_name: { type: "contains", filter: searchString },
+                primary_hospital_id: { type: "contains", filter: searchString },
+            },
+            filterConjunctions: ["OR", "OR"],
+            sorts: [],
+            rows: {
+                startRow: 0,
+                endRow: 100
+            },
+            columns: patientSearchFilterColumns
+        })
+
+
         fetchRowsWithParamsQuery(filterURIString).unwrap().then((response: any) => {
             response = response || []
             return setSelectionList(
@@ -87,6 +114,7 @@ export default function SearchPatientField() {
                     {...params}
                     label={t("general.smallElements.searchPatient")}
                     size="small"
+
                     variant="standard"
                 />}
 

@@ -9,12 +9,8 @@ import {
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
-// import { createFilterJSON } from './JsonFilterBuilder';
 import { FieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { createJsonFilterFromAgGridParams } from './Filter/AgGridFilterAdapter';
-import { createFilterJSON } from './JsonFilterBuilder';
-
-// type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
 
 export interface ICustomColAnnotations {
@@ -78,9 +74,6 @@ export default function BaseTable({
 }: IBaseTable) {
   const { mode } = useColorScheme();
 
-
-  // logger({message: "hi"})
-  
   const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,
@@ -101,42 +94,6 @@ export default function BaseTable({
             rowParams: params,
             colDefs: colDefs,
           });
-
-
-        // const newFilter = false
-        // let urlWithJsonFilter = ""
-        // let urlForCount = ""
-        // if (newFilter) {
-        //   urlWithJsonFilter = createJsonFilterFromAgGridParams({
-        //     searchPrefix: searchPrefix,
-        //     isCount: false,
-        //     rowParams: params,
-        //     colDefs: colDefs,
-        //   });
-  
-        //   urlForCount = createJsonFilterFromAgGridParams({
-        //     searchPrefix: searchPrefix,
-        //     isCount: true,
-        //     rowParams: params,
-        //     colDefs: colDefs,
-        //   });
-        // } else {
-        //   urlWithJsonFilter = createFilterJSON({
-        //     searchPrefix: searchPrefix,
-        //     isCount: false,
-        //     rowParams: params,
-        //     colDefs: colDefs,
-        //   });
-  
-        //   urlForCount = createFilterJSON({
-        //     searchPrefix: searchPrefix,
-        //     isCount: true,
-        //     rowParams: params,
-        //     colDefs: colDefs,
-        //   });
-
-        // }
-
 
 
         let totalNumberOfPatients: number | undefined = undefined;
