@@ -6,7 +6,7 @@
  * based on the "piz" URL search parameter, which allows external tools to directly access
  * a specific patient by their Patient Identification Number (PIZ).
  * 
- * @param setHeaderView - Function to set the header view, injected via ISidebarInjections.
+ * @param setHeaderView - Function to set the header ∏view, injected via ISidebarInjections.
  * 
  * @remarks
  * - Uses React Router's `useSearchParams` to read the "piz" parameter from the URL.
@@ -18,14 +18,13 @@ import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
 import { useGetPatientById } from "../../../../General/Queries/FetchPatient";
-import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { RootState, useAppDispatch } from "../../../../Redux/ReduxStore";
+import { MultiOutletProvider } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 import { FormStepperMainView } from "./FormComponents/FormStepperMainView";
 import ProcessList from "./ProcessList";
 import ProcessManagerHeader from "./ProcessManagerHeader";
-import { MultiOutletProvider } from "../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 
 
 export default function ProcessManagerMainView({setHeaderView}: ISidebarInjections) {
@@ -48,20 +47,12 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
 
 
 
-    // ToDo: The piz searchParam does not work currently. Check why?
     useEffect(() => {
         if (paramPiz) {
+            getPatientById(paramPiz)
             getPatientById(paramPiz).then((newPatient) => {
-                console.log(newPatient);
                 if (newPatient) dispatch(setCurPatient(newPatient))
             })
-        //    getPatientById(paramPiz, getPatientListWithParameters).then((newPatient) => {
-        //     console.log(newPatient);
-            
-        //         if (newPatient) {
-        //             dispatch(setCurPatient(newPatient));
-        //         }
-        //     });
         }
     }, [paramPiz])
 

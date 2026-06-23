@@ -42,8 +42,6 @@ export function useGetPatientById() {
         const newPat: IPatientCore | undefined = await getPatientListWithParameters(filterUriString)
             .then(
                 (response) => {
-                    console.log(response);
-                    
                     if (response.data && response.data.length > 0) {
                         return response.data[0];
                     }
