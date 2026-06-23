@@ -201,7 +201,17 @@ run_build() {
 
     ### copy .env
     echo -e "\n#### Copy .env"
-    cp .env dist/.env
+     case "$branchName" in
+        development)
+            cp .env.test dist/.env
+            ;;
+        master)
+            cp .env.prod dist/.env
+            ;;
+        *)
+            cp .env.dev dist/.env
+            ;;
+    esac
     if [ $? -ne 0 ]; then
         return 1
     fi
