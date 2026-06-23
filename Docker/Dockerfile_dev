@@ -10,7 +10,7 @@ COPY . .
 RUN npm install
 # RUN npm run build 
 
-CMD ["npm", "run", "docker_dev"]
+CMD ["npm", "run", "docker"]
 
 # CMD tail -f /dev/null
 
