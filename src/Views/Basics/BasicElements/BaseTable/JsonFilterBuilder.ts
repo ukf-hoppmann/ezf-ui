@@ -51,8 +51,6 @@ export function createFilterJSON(params: UrlFilterJsonBuilderProps): string {
     let sorting = createSorting(searchPrefix, sortModel)
 
     let tableFilterQuery: TableFilterRoot = createTableFilterQueryObject(sorting, filtering, endRow, startRow)
-
-    console.log("Filter IINT: ", tableFilterQuery);
     
     return tableFilterQueryObjectToString(tableFilterQuery, pid, searchedTable)
 }

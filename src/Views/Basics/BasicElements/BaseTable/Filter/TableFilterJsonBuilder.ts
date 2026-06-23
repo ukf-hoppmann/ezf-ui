@@ -36,7 +36,6 @@ export interface JsonFilterBuilderInput {
  */
 export function buildJsonFilterUrl(input: JsonFilterBuilderInput): string {
   const query = buildTableFilterQuery(input);
-  console.log("QUERY: ", query);
   
   const encodedFilter = window.btoa(JSON.stringify(query));
 
