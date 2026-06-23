@@ -1,6 +1,8 @@
 import { IGetRowsParams } from "ag-grid-community";
-import { buildJsonFilterUrl, FilterColumnDefinition, FilterInputModel, JsonFilterBuilderInput } from "./TableFilterJsonBuilder";
+import { buildJsonFilterUrl, FilterColumnDefinition, JsonFilterBuilderInput } from "./TableFilterJsonBuilder";
 import { ColDef } from "../BaseTable";
+import { FilterInputModel } from "./FilterTypesAndInterfaces";
+
 
 interface AgGridFilterAdapterInput {
   rowParams: IGetRowsParams;
@@ -21,7 +23,12 @@ export function adaptAgGridParamsToJsonFilterInput({
   searchPrefix,
   isCount,
 }: AgGridFilterAdapterInput): JsonFilterBuilderInput {
-  return {
+
+  console.log("ag-grid filterModel", rowParams.filterModel);
+  console.log("ag-grid sortModel", rowParams.sortModel);
+
+
+  const agGridQuery = {
     tableParam: "table=patients",
     contextParams: searchPrefix === "table=patients" ? [] : [searchPrefix],
     filtersByColumnId: rowParams.filterModel as FilterInputModel,
@@ -39,6 +46,8 @@ export function adaptAgGridParamsToJsonFilterInput({
         },
     columns: adaptColDefsToFilterColumns(colDefs, searchPrefix),
   };
+  
+  return agGridQuery
 }
 
 function adaptColDefsToFilterColumns(

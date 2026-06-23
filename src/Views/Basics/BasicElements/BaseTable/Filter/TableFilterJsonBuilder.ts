@@ -12,36 +12,6 @@ import { FieldTypes } from "../../../../../Redux/Entities/ProcessManagerEntities
 import { buildConjunctions, buildFilterExpression } from "./FilterHelper";
 import { FilterColumnQueryType, FilterInputModel, FilterJoinOperator, RowRangeInput, SortInput } from "./FilterTypesAndInterfaces";
 
-// export type SortDirection = "asc" | "desc";
-// export type FilterJoinOperator = "AND" | "OR";
-
-// export interface FilterConditionInput {
-//   type: string;
-//   filter?: string | number | boolean;
-//   filterTo?: number;
-//   dateFrom?: string;
-//   dateTo?: string;
-// }
-
-// export interface ColumnFilterInput extends FilterConditionInput {
-//   operator?: FilterJoinOperator;
-//   conditions?: FilterConditionInput[];
-// }
-
-// /** Matches filters by the same columnId used in FilterColumnDefinition.columnId. */
-// export type FilterInputModel = Record<string, ColumnFilterInput | undefined>;
-
-// export interface SortInput {
-//   columnId: string;
-//   direction: SortDirection;
-// }
-
-// export interface RowRangeInput {
-//   startRow: number;
-//   endRow: number;
-// }
-
-// type FilterColumnQueryType = "name" | "id"
 
 export interface FilterColumnDefinition {
   columnId: string;
@@ -66,6 +36,8 @@ export interface JsonFilterBuilderInput {
  */
 export function buildJsonFilterUrl(input: JsonFilterBuilderInput): string {
   const query = buildTableFilterQuery(input);
+  console.log("QUERY: ", query);
+  
   const encodedFilter = window.btoa(JSON.stringify(query));
 
   return [
