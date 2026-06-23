@@ -200,18 +200,33 @@ run_build() {
     fi
 
     ### copy .env
-    echo -e "\n#### Copy .env"
-     case "$branchName" in
-        development)
-            cp .env.test dist/.env
-            ;;
+    # echo -e "\n#### Copy .env"
+    #  case "$branchName" in
+    #     development)
+    #         cp .env.test dist/.env
+    #         ;;
+    #     master)
+    #         cp .env.prod dist/.env
+    #         ;;
+    #     *)
+    #         cp .env.dev dist/.env
+    #         ;;
+    # esac
+
+    case "$branchName" in
         master)
-            cp .env.prod dist/.env
+            envFile=".env.prod"
+            ;;
+        test)
+            envFile=".env.test"
             ;;
         *)
-            cp .env.dev dist/.env
+            envFile=".env.dev"
             ;;
     esac
+
+    echo -e "\n#### Copy $envFile to dist/.env for branch $branchName"
+    cp "$envFile" dist/.env
     if [ $? -ne 0 ]; then
         return 1
     fi

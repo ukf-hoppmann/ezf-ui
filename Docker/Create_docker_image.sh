@@ -59,6 +59,22 @@ while getopts "be:nu:t:p" opt; do
 done
 
 
+case "$branchName" in
+    master)
+        envFile=".env.prod"
+        ;;
+    test)
+        envFile=".env.test"
+        ;;
+    *)
+        envFile=".env.dev"
+        ;;
+esac
+
+echo -e "\n#### Copy $envFile to dist/.env for branch $branchName"
+cp "$envFile" dist/.env
+
+
 
 
 IMAGE_NAME="ezf-frontend_${BUILD_ENV}"
@@ -73,6 +89,9 @@ run_and_check() {
         exit $status
     fi
 }
+
+
+
 
 
 build_image() {
@@ -93,9 +112,11 @@ build_image() {
     buildx \
     build \
     --platform linux/amd64 \
+    --build-arg ENV_FILE="$ENV_FILE" \
     . \
     -f Docker/$DOCKERFILE \
     -t ${IMAGE_NAME}:local
+
     return 0
 }
 
