@@ -14,6 +14,7 @@ import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldCompo
 import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
 import { initialFieldList, patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
 import i18n from "../../../../../i18n"
+import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
 
 
 /**
@@ -184,7 +185,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
             <Button
-                data-seleniumtestid="seleniumId-PatientCoreDataViewCancelButton"
+                data-seleniumtestid={SeleniumIds.patientOverview.cancelButton}
                 variant="outlined"
                 onClick={() => {
                     dispatch(setCurPatient(null))
@@ -197,7 +198,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             <Box sx={{ flex: '1 1 auto' }} />
             
             <Button
-                data-seleniumtestid="seleniumId-PatientCoreDataViewSaveButton"
+                data-seleniumtestid={SeleniumIds.patientOverview.saveButton}
                 variant="outlined"
                 onClick={() => {
                     saveButtonAction()

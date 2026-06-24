@@ -8,6 +8,7 @@ import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverview
 import {PatientCoreDataView} from "./PatientCoreDataView/PatientCoreDataView";
 import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
 import { useTranslation } from "react-i18next";
+import { SeleniumIds } from "../../../../Tests/Selenium/GeneralHelper/SeleniumIds";
 
 
 
@@ -60,7 +61,7 @@ function NewPatientButton({setRightSideView}: INewPatientProps) {
 
     return (
         <Button
-            data-seleniumtestid='seleniumId-button-Create-New-Patient'
+            data-seleniumtestid={SeleniumIds.patientOverview.createNewPatientButton}
             variant="outlined"
             startIcon={<PersonAdd />}
             sx={{m: 1}}

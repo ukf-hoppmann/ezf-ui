@@ -1,16 +1,6 @@
-import { By, until, WebDriver, WebElement } from "selenium-webdriver"
-import { TestHelper } from "../GeneralHelper/TestHelper.ts"
-
-
-
-abstract class BasePage {
-    driver: WebDriver
-    
-    constructor(driver: WebDriver) {
-        this.driver = driver
-    }
-
-}
+import { By, until, WebElement } from "selenium-webdriver"
+import { prepareSeleniumId, SeleniumIds } from "../GeneralHelper/SeleniumIds.ts"
+import { BasePage, TestHelper } from "../GeneralHelper/TestHelper.ts"
 
 
 export class SeleniumPatientOverview extends BasePage {
@@ -21,17 +11,15 @@ export class SeleniumPatientOverview extends BasePage {
 
         // Click the "Create New Patient" button by data-seleniumtestid
         await this.driver.sleep(500)
-        await this.driver.findElement(By.css('[data-seleniumtestid="seleniumId-button-Create-New-Patient"]')).click()
+        await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.patientOverview.createNewPatientButton))).click()
     
         // Wait for the patient creation form to be visible (adjust the selector as needed)
-       
-            
         // Add patient first name by data-seleniumtestid
         await this.driver.sleep(500)
-        await this.driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-First-Name]')).sendKeys(firstName)
+        await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.patientOverview.firstName))).sendKeys(firstName)
     
         // Add patient last name by data-seleniumtestid
-        await this.driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-Last-Name]')).sendKeys(lastName)
+        await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.patientOverview.lastName))).sendKeys(lastName)
     
         // Add patient Date of Birth by data-seleniumtestid
         // firefox needs the date as iso, while chrome can handle the dd-mm-yyyy format.
@@ -40,10 +28,10 @@ export class SeleniumPatientOverview extends BasePage {
         if (browserName === 'firefox') {
             dob = new TestHelper().dateToIso(dob)
         }
-        await this.driver.findElement(By.css('[data-seleniumtestid=seleniumId-date-Date-of-Birth]')).sendKeys(dob)
+        await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.patientOverview.dateOfBirth))).sendKeys(dob)
         
         // Add patient SEX by data-seleniumtestid
-        await this.driver.findElement(By.css('[data-seleniumtestid=seleniumId-enum-Sex]')).click()
+        await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.patientOverview.sex))).click()
         const option = await this.driver.wait(
             until.elementLocated(By.xpath(`//li[contains(.,'${sex}')]`)),
             10000
@@ -51,11 +39,11 @@ export class SeleniumPatientOverview extends BasePage {
         await option.click()
         
         // Add patient PIZ by data-seleniumtestid
-        await this.driver.findElement(By.css('[data-seleniumtestid=seleniumId-str-PIZ]')).sendKeys(piz)
+        await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.patientOverview.piz))).sendKeys(piz)
     
         // Wait a short time to make entries visible for humans then click the save button by data-seleniumtestid
         await this.driver.sleep(1000) 
-        await this.driver.findElement(By.css('[data-seleniumtestid=seleniumId-PatientCoreDataViewSaveButton]')).click()
+        await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.patientOverview.saveButton))).click()
 
     }
 

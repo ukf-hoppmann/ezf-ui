@@ -1,10 +1,10 @@
 import assert from "assert";
 import { Browser, By, WebDriver } from "selenium-webdriver";
-import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts";
 
 // Import Mocha types for type checking
 import type * as Mocha from "mocha";
 import { TestHelper } from "./GeneralHelper/TestHelper.ts";
+import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts";
 
 // const browsersToTest: string[] = [Browser.CHROME, Browser.FIREFOX]
 // const browsersToTest: string[] = [Browser.CHROME]
@@ -19,15 +19,23 @@ browsersToTest.forEach(browser => {
         this.timeout(60000) // increase timeout for the entire suite
         let driver: WebDriver;
 
+        let testConstants = testHelper.getConstants()
+
         beforeEach(async function(this: Mocha.Context) {
             driver = await testHelper.prepareBrowser({browser, headless: false})
-            await driver.get('http://localhost:5173/Overview')
+
+            await driver.get( testConstants.baseUrl + testConstants.routes.overview)
         })
 
 
 
         afterEach(async function() {
-            testHelper.closeBrowser(driver)
+            testHelper.prepareAfterEach({
+                driver: driver,
+                moca: this,
+                keepBrowserOpen: true,
+                screenshot: false
+            })
         })
 
         it ('create new patient', async function() {

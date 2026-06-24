@@ -32,3 +32,6 @@ dist/
 mochawesome-report/
 # sensitive files
 Docker/ghcr.login
+
+# Test related stuff
+screenshots/

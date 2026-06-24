@@ -1,6 +1,18 @@
 import { Builder, WebDriver, Browser } from "selenium-webdriver";
 import * as chrome from "selenium-webdriver/chrome.js";
 import * as firefox from "selenium-webdriver/firefox.js";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+
+
+
+export abstract class BasePage {
+    driver: WebDriver
+    constructor(driver: WebDriver) {
+        this.driver = driver
+    }
+}
 
 
 interface IBrowserOptions {
@@ -8,45 +20,27 @@ interface IBrowserOptions {
     headless?: boolean
 }
 
-interface IConstants {
-    baseUrl: string,
-    headless: boolean,
-    piz_to_fetch: string,
-    seleniumIds: {
-        aliquotsFormField: string,
-        aliquotsAddNewOption: string,
-        aliquotsChildOption: string,
-        aliquotIdFormField: string,
-        aliquotCountFormField: string,
-        recursiveFormActions: string,
-        recursiveFormBackButton: string,
-        recursiveFormSaveButton: string,
-        recursiveFormSavedIndicator: string,
-        processFormStep: string,
-    }
+
+
+
+type TestConstants = typeof TEST_CONSTANTS
+const TEST_CONSTANTS = {
+    baseUrl: "http://localhost:5173",
+        headless: false,
+        piz_to_fetch: "30116626",
+
+        routes: {
+            overview: "/Overview",
+            details: "/Details"
+        },
 }
 
-export class TestHelper {
 
-    public getConstants(): IConstants {
-        return {
-            baseUrl: "http://localhost:5173",
-            headless: false,
-            piz_to_fetch: "30116626",
-            
-            seleniumIds: {
-                aliquotsFormField: "seleniumId-form-Aliquots",
-                aliquotsAddNewOption: "seleniumId-form-Aliquots-Option-Add-New-Form",
-                aliquotsChildOption: "seleniumId-form-Aliquots-Option-Child-Form",
-                aliquotIdFormField: "seleniumId-str-Aliquot-Id",
-                aliquotCountFormField: "seleniumId-integer-Number-of-Aliquots",
-                recursiveFormActions: "seleniumId-RecursiveFormActions",
-                recursiveFormBackButton: "seleniumId-RecursiveFormBackButton",
-                recursiveFormSaveButton: "seleniumId-RecursiveFormSaveButton",
-                recursiveFormSavedIndicator: "seleniumId-RecursiveFormSavedIndicator",
-                processFormStep: "seleniumId-process-form-step",
-            }
-        }
+
+
+export class TestHelper {
+    public getConstants(): TestConstants {
+        return TEST_CONSTANTS
     }
 
 
@@ -84,20 +78,11 @@ export class TestHelper {
         return driver
     }
 
-    // private getEnvValue(key: string): string | undefined {
-    //     return TestHelper.getEnvValue(key)
-    // }
-
-    // private static getEnvValue(key: string): string | undefined {
-    //     return (globalThis as ProcessEnv).process?.env?.[key]
-    // }
-
-
 
     public async closeBrowser(driver: WebDriver): Promise<void> {
-        if (driver) {
-            await driver.quit();
-        }
+        // if (driver) {
+        //     await driver.quit();
+        // }
     }
 
 
@@ -141,6 +126,33 @@ export class TestHelper {
         // otehrwise assume it's in year-month-day format and rearrange to year-month-day
         return `${day}-${month}-${year}`;
     }
+
+
+
+    public async prepareAfterEach({moca, driver, keepBrowserOpen, screenshot}: {moca: Mocha.Context, driver: WebDriver, keepBrowserOpen: boolean, screenshot: boolean}) {
+
+        const failed = moca.currentTest?.state === "failed";
+        
+
+        if (failed && driver && screenshot) {
+            const screenshot = await driver.takeScreenshot();
+            const safeTestName = moca.currentTest?.title.replace(/[^a-z0-9-_]/gi, "_") ?? "unknown-test";
+            const screenshotDir = "src/Tests/Selenium/screenshots";
+            const screenshotPath = join(screenshotDir, `${Date.now()}-${safeTestName}.png`);
+
+            await mkdir(screenshotDir, { recursive: true });
+            await writeFile(screenshotPath, screenshot, "base64");
+
+            console.log(`Screenshot saved: ${screenshotPath}`);
+        }
+
+
+        if (!keepBrowserOpen) {
+            await this.closeBrowser(driver);
+        }
+    }
+
+
 
 
 
