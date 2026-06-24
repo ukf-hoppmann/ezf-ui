@@ -33,7 +33,7 @@
     "react-dom": "^19.2.7",
     "react-i18next": "^17.0.8",
     "react-redux": "^9.3.0",
-    "react-router": "^7.18.0",
+    "react-router": "^8.0.1",
     "react-router-dom": "^7.18.0",
     "redux": "^5.0.1",
     "selenium-webdriver": "^4.45.0",
