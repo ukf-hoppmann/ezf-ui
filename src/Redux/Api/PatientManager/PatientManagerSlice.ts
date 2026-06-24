@@ -49,7 +49,7 @@ const patientManagerSlice = createSlice({
     reducers: {
         
         // when setting a new patient, reset process and form states. If the patient is new, generate a new uuid for it. If not, just set the patient data.
-        setCurPatient(state, action: PayloadAction<IPatientCore | null>) {
+        setCurPatient(state, action: PayloadAction<{patient: IPatientCore | null, isNew: boolean}>) {
             state.curProcess = null;
             state.curForm = null
             state.isFormPersisted = true
@@ -57,12 +57,9 @@ const patientManagerSlice = createSlice({
             
             if (!action.payload) {
                 state.curPatient = null
-            } else if  (!action.payload.id){
-                state.isNewPatient = true
-                state.curPatient = {...action.payload, id: uuidv4()}
             } else {
-                state.isNewPatient = false;
-                state.curPatient = action.payload;
+                state.isNewPatient = action.payload.isNew
+                state.curPatient = action.payload.patient
             }
         },
 

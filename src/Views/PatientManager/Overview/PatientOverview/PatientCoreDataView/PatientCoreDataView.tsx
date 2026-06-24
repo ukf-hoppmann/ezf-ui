@@ -174,7 +174,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                     dispatch(setAlertMessage({ alertObject: alertObject }))
 
                 } else {
-                    dispatch(setCurPatient(patientCore))
+                    dispatch(setCurPatient({patient: patientCore, isNew: false}))
                     props.setView(null)
                 }
             })
@@ -188,7 +188,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                 data-seleniumtestid={SeleniumIds.patientOverview.cancelButton}
                 variant="outlined"
                 onClick={() => {
-                    dispatch(setCurPatient(null))
+                    dispatch(setCurPatient({patient: null, isNew: false}))
                     props.setView(null)
                 }}
             >

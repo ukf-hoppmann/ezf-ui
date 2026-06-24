@@ -68,7 +68,7 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
                     dispatch(setAlertMessage({alertObject}))
                 }
-                dispatch(setCurPatient(newPat ?? null))
+                dispatch(setCurPatient({patient: newPat ?? null, isNew: false}))
                 setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
             }
         }

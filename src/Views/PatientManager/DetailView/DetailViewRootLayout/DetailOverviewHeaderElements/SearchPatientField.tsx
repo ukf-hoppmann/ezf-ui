@@ -36,7 +36,7 @@ export default function SearchPatientField() {
 
     const handleSelctionAction = (selectedPatient: SelectionOption) => {
         if (selectedPatient && selectedPatient.data) {
-            dispatch(setCurPatient(selectedPatient.data))
+            dispatch(setCurPatient({patient: selectedPatient.data, isNew: false}))
         }
     }
 

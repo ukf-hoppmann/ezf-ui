@@ -53,7 +53,7 @@ function NewPatientButton({setRightSideView}: INewPatientProps) {
     const {t} = useTranslation()
 
     const handleNewPatientButtonClick = () => {
-        dispatch(setCurPatient(newPatientCore()))
+        dispatch(setCurPatient({patient: newPatientCore(), isNew: true}))
         setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
     }
 

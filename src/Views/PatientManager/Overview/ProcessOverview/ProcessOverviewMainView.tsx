@@ -54,7 +54,7 @@ export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInject
             action: "Changing patient.",
             message: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
         })
-        nextPat ? dispatch(setCurPatient(nextPat)) : '';
+        nextPat ? dispatch(setCurPatient({patient: nextPat, isNew: false})) : '';
       }
 
     const onRowClicked = (row: { patient: IPatientCore, fieldsByForm: any[]}) => {

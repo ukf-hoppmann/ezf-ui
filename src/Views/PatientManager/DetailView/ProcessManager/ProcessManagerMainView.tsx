@@ -51,7 +51,7 @@ export default function ProcessManagerMainView({setHeaderView}: ISidebarInjectio
         if (paramPiz) {
             getPatientById(paramPiz)
             getPatientById(paramPiz).then((newPatient) => {
-                if (newPatient) dispatch(setCurPatient(newPatient))
+                if (newPatient) dispatch(setCurPatient({patient: newPatient, isNew: false}))
             })
         }
     }, [paramPiz])

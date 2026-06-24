@@ -40,7 +40,7 @@ export default function PatientTable({setRightSideView}: IPatientTableProps) {
       message: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
     })
 
-    nextPat ? dispatch(setCurPatient(nextPat)) : '';
+    nextPat ? dispatch(setCurPatient({patient: nextPat, isNew: false})) : '';
   }
 
 
