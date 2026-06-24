@@ -1,18 +1,15 @@
 {
   "name": "ezf-ui",
   "private": true,
-  "version": "1.6.19",
+  "version": "1.6.20",
   "type": "module",
   "scripts": {
-
     "docker_dev": "vite --config configs/vite/vite_dev_local.config.ts --mode dev",
     "docker_test": "vite --config configs/vite/vite_dev_local.config.ts --mode test",
     "docker_prod": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode prod",
-
     "build_dev": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode dev",
     "build_test": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode test",
     "build_prod": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode prod",
-
     "dev": "vite --config configs/vite/vite_dev.config.ts",
     "lint": "eslint .",
     "preview": "vite preview",

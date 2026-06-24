@@ -225,10 +225,6 @@ run_build() {
     if [ $? -ne 0 ]; then
         return 1
     fi
-    
-
-    echo -e "\n#### Copy $envFile to dist/.env for branch $branchName"
-    cp "$envFile" dist/.env
     if [ $? -ne 0 ]; then
         return 1
     fi
