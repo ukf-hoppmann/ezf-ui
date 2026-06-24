@@ -61,6 +61,10 @@ done
 
 
 
+
+
+
+
 IMAGE_NAME="ezf-frontend_${BUILD_ENV}"
 
 
@@ -87,21 +91,21 @@ build_image() {
         DOCKERFILE="Dockerfile_dev"
     fi
 
+    ENV_FILE=""
+    case "$BUILD_ENV" in
+        prod)
+            ENV_FILE=".env.prod"
+            ;;
+        test)
+            ENV_FILE=".env.test"
+            ;;
+        *)
+            ENV_FILE=".env.dev"
+            ;;
+    esac
 
-case "$BUILD_ENV" in
-    prod)
-        ENV_FILE=".env.prod"
-        ;;
-    test)
-        ENV_FILE=".env.test"
-        ;;
-    *)
-        ENV_FILE=".env.dev"
-        ;;
-esac
-
-echo -e "\n#### Copy $ENV_FILE to dist/.env for branch $branchName"
-cp "$ENV_FILE" dist/.env
+# echo -e "\n#### Copy $ENV_FILE to dist/.env for branch $branchName"
+# cp "$ENV_FILE" dist/.env
 
 
     echo "Using Dockerfile: $DOCKERFILE"

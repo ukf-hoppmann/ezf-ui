@@ -3,10 +3,13 @@
 ### Stage 1: Build the application
 FROM node:latest AS build
 
+ARG ENV_FILE
+
 RUN apt -y update && apt -y upgrade
 WORKDIR /frontend
 
 COPY . .
+COPY ENV_FILE ./.env
 
 RUN npm install
 RUN npm run build
