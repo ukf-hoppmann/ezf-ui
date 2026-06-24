@@ -3,8 +3,6 @@
 // const { Builder, By, Key, until } = require('selenium-webdriver')
 // const assert = require('assert')
 // const Firefox = require('selenium-webdriver/firefox')
-import assert from "assert";
-import config from "./config.json" with { type: "json" };
 import { LoginPage } from "./Components/Pages.ts";
 import { Builder, By, Key } from "selenium-webdriver";
 import { Options } from "selenium-webdriver/firefox.js";
