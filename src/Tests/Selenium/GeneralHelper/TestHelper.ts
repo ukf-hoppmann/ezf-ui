@@ -7,7 +7,14 @@ import { join } from "node:path";
 
 
 
+/**
+ * Base class for Selenium page objects.
+ *
+ * Stores the WebDriver instance that concrete page objects use to query,
+ * navigate, and interact with the browser.
+ */
 export abstract class BasePage {
+    /** Selenium driver shared by page-object methods. */
     driver: WebDriver
     constructor(driver: WebDriver) {
         this.driver = driver
@@ -15,15 +22,28 @@ export abstract class BasePage {
 }
 
 
+/**
+ * Browser launch options used by TestHelper.prepareBrowser.
+ */
 interface IBrowserOptions {
+    /** Selenium browser identifier, for example Browser.CHROME or Browser.FIREFOX. */
     browser: string,
+    /** Runs the browser without a visible UI when enabled. */
     headless?: boolean
 }
 
 
 
 
+/** Shape of the shared Selenium test configuration returned by TestHelper. */
 type TestConstants = typeof TEST_CONSTANTS
+
+/**
+ * Shared Selenium test defaults.
+ *
+ * The constants centralize local app routing, browser mode, and the PIZ used
+ * by tests that need a stable patient lookup value.
+ */
 const TEST_CONSTANTS = {
     baseUrl: "http://localhost:5173",
         headless: false,
@@ -38,13 +58,27 @@ const TEST_CONSTANTS = {
 
 
 
+/**
+ * Reusable Selenium utilities for browser lifecycle, fixtures, and cleanup.
+ */
 export class TestHelper {
+    /**
+     * Returns the shared Selenium configuration used by helper methods and tests.
+     */
     public getConstants(): TestConstants {
         return TEST_CONSTANTS
     }
 
 
 
+    /**
+     * Builds a configured Selenium WebDriver for the requested browser.
+     *
+     * Chrome and Firefox receive equivalent viewport dimensions so screenshots
+     * and layout assertions are comparable between browsers.
+     *
+     * @throws When the requested browser is not supported by this helper.
+     */
     public async prepareBrowser(
         {browser, headless = this.getConstants().headless}: IBrowserOptions
         ): Promise<WebDriver> {
@@ -79,6 +113,9 @@ export class TestHelper {
     }
 
 
+    /**
+     * Quits an active WebDriver session when one was created.
+     */
     public async closeBrowser(driver: WebDriver): Promise<void> {
         if (driver) {
             await driver.quit();
@@ -87,6 +124,12 @@ export class TestHelper {
 
 
 
+    /**
+     * Returns deterministic patient fixtures for Selenium test flows.
+     *
+     * Dates are stored in DD-MM-YYYY format so tests can exercise date
+     * normalization before submitting or comparing UI values.
+     */
     public getTestPatientData() {
 
         const testPatients = [
@@ -116,27 +159,40 @@ export class TestHelper {
         return testPatients
     }
 
+    /**
+     * Normalizes common date separators and fixture-style dates to YYYY-MM-DD.
+     *
+     * Values with a four-digit third segment are treated as DD-MM-YYYY. Other
+     * values are treated as already year-first. The method does not validate or
+     * pad individual date parts.
+     */
     public dateToIso(date: string): string {
 
         const [day, month, year] = date.split(/[-/.]/);
         if (year.length === 4) {
-            // if the year is has 4 digits convert from DD-MM-YYYY to YYYY-MM-DD
             return `${year}-${month}-${day}`;
         }
-        // otehrwise assume it's in year-month-day format and rearrange to year-month-day
         return `${day}-${month}-${year}`;
     }
 
 
 
-    public async prepareAfterEach({moca, driver, keepBrowserOpen, screenshot}: {moca: Mocha.Context, driver: WebDriver, keepBrowserOpen: boolean, screenshot: boolean}) {
+    /**
+     * Performs Mocha afterEach cleanup for Selenium tests.
+     *
+     * On failed tests, optionally writes a timestamped screenshot under the
+     * Selenium screenshots directory. Unless `keepBrowserOpen` is enabled, the
+     * driver is closed before the helper intentionally waits forever on failure
+     * so the test process remains available for debugging.
+     */
+    public async prepareAfterEach({mocha, driver, keepBrowserOpen, screenshot}: {mocha: Mocha.Context, driver: WebDriver, keepBrowserOpen: boolean, screenshot: boolean}) {
 
-        const failed = moca.currentTest?.state === "failed";
+        const failed = mocha.currentTest?.state === "failed";
         
 
         if (failed && driver && screenshot) {
             const screenshot = await driver.takeScreenshot();
-            const safeTestName = moca.currentTest?.title.replace(/[^a-z0-9-_]/gi, "_") ?? "unknown-test";
+            const safeTestName = mocha.currentTest?.title.replace(/[^a-z0-9-_]/gi, "_") ?? "unknown-test";
             const screenshotDir = "src/Tests/Selenium/screenshots";
             const screenshotPath = join(screenshotDir, `${Date.now()}-${safeTestName}.png`);
 
@@ -153,6 +209,7 @@ export class TestHelper {
 
         if (failed) {
             console.log("Test failed. Browser remains open. Stop the test process manually.");
+            // Keep the failed test process attached for manual inspection.
             await new Promise(() => {});
         }
     }

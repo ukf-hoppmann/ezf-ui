@@ -32,7 +32,7 @@ browsersToTest.forEach(browser => {
         afterEach(async function() {
            await testHelper.prepareAfterEach({
                 driver: driver,
-                moca: this,
+                mocha: this,
                 keepBrowserOpen: true,
                 screenshot: false
             })

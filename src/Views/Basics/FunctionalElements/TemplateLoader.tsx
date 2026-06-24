@@ -9,6 +9,8 @@ import {
     IProcess,
 } from "../../../Redux/Entities/ProcessManagerEntities";
 import { AppDispatch, useAppDispatch } from "../../../Redux/ReduxStore";
+import { sxBuilder } from "../../../Redux/Styling/SlotProps";
+import { SeleniumIds } from "../../../Tests/Selenium/GeneralHelper/SeleniumIds";
 
 /**
  * The FetchProcessBuilder is a utility functtion to support an easier fetching of the process.
@@ -219,6 +221,7 @@ export default function ProcessTemplateLoader({
 	return (
 		<>
 			<Button
+				data-seleniumtestid={SeleniumIds.process.newProcessButton}
 				variant={variant ?? "outlined"}
 				fullWidth
 				onClick={(event) => {

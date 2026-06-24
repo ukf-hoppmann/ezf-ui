@@ -7,6 +7,8 @@ export function prepareSeleniumId (id: string): string {
 
 export type SeleniumIdsTypes = typeof SeleniumIds
 export const SeleniumIds = {
+
+    // Patient overview based ids
     patientOverview: {
         firstName: "seleniumId-str-firstName",
         lastName: "seleniumId-str-lastName",
@@ -20,7 +22,7 @@ export const SeleniumIds = {
     },
 
     
-    // Aliquot basedIds
+    // Aliquot based Ids
     aliquots: {
         aliquotsFormField: "seleniumId-form-Aliquots",
         aliquotsAddNewOption: "seleniumId-form-Aliquots-Option-Add-New-Form",
@@ -30,6 +32,10 @@ export const SeleniumIds = {
     },
 
 
+    // Process based Ids
+    process: {
+        newProcessButton: "seleniumId-templateLoader-newProcessButton"
+    },
 
     recursiveForm: {
         recursiveFormActions: "seleniumId-RecursiveFormActions",
