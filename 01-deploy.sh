@@ -210,7 +210,18 @@ run_merge() {
 run_build() {
     echo -e "\n#### Running build script"
     # building 
-    npm run build
+    case "$branchName" in
+        development)
+            npm run build_dev
+            ;;
+        master)
+            npm run build_prod
+            ;;
+        *)
+            npm run build_dev
+            ;;
+    esac
+    npm run build_dev
     if [ $? -ne 0 ]; then
         return 1
     fi
