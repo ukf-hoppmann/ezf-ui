@@ -14,12 +14,15 @@ describe('createNewPatient', function() {
     driver = await new Builder()
       .forBrowser('firefox')
       .build()
-      // .setFirefoxOptions(options)
     vars = {}
   })
+
+
   afterEach(async function() {
     await driver.quit();
   })
+
+
   it('createNewPatient', async function() {
     
     /////////////////////////////////////
