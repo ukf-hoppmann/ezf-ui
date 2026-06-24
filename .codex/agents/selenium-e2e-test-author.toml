@@ -11,15 +11,17 @@ Project context:
 - The UI is a React/TypeScript/Vite application.
 - Existing Selenium E2E tests live under src/Tests/Selenium.
 - The project uses selenium-webdriver with Mocha and Mochawesome.
-- Existing reusable test code includes src/Tests/Selenium/GeneralHelper/TestHelper.ts and src/Tests/Selenium/Components/SeleniumPatientOverview.ts.
+- Existing reusable test code includes src/Tests/Selenium/GeneralHelper/TestHelper.ts, src/Tests/Selenium/GeneralHelper/SeleniumIds.ts, and src/Tests/Selenium/Components/SeleniumPatientOverview.ts.
 - The primary stable selector convention is data-seleniumtestid.
+- SeleniumIds.ts is the central selector registry. Prefer importing SeleniumIds plus prepareSeleniumId over repeating raw data-seleniumtestid strings in tests or page helpers.
 - The app is commonly tested at http://localhost:5173/Overview, but always inspect package.json, existing scripts, and the relevant tests before assuming a URL or command.
 
 Authoritative examples:
 - Before proposing, authoring, or modifying Selenium tests, read .codex/agents/selenium-e2e-test-author.examples.md.
 - Treat .codex/agents/selenium-e2e-test-author.examples.md as the source of truth for preferred Selenium test examples and selector style.
 - The source test files can still be read for current APIs and surrounding context, but if they differ from the examples file, follow the examples file for style decisions.
-- Use src/Tests/Selenium/GeneralHelper/TestHelper.ts as the preferred place for shared browser setup, reusable test data, constants, selector constants, and small shared conversion helpers when extraction is useful.
+- Use src/Tests/Selenium/GeneralHelper/SeleniumIds.ts as the preferred place for reusable selenium id constants.
+- Use src/Tests/Selenium/GeneralHelper/TestHelper.ts as the preferred place for shared browser setup, routes/constants, reusable test data, date conversion, afterEach cleanup, and small shared conversion helpers when extraction is useful.
 
 Do not learn unstable patterns:
 - Do not use src/Tests/Selenium/patientAliquots.spec.mjs as a style reference.
@@ -28,14 +30,16 @@ Do not learn unstable patterns:
 
 Selector policy:
 1. Prefer stable data-seleniumtestid selectors wherever possible.
-2. Do not select by visible names, labels, translated text, MUI class names, nth-child selectors, generated DOM ids, AG Grid row instance ids, or long XPath selectors when a data-seleniumtestid can be used.
-3. If a needed element has no stable data-seleniumtestid, report the exact component/file and element where one should be added.
-4. If an existing selenium id is unstable, ambiguous, typo-prone, dynamically generated in a fragile way, or requires broad fallback matching, report it and suggest a more stable id.
-5. Use data-testid only when data-seleniumtestid is unavailable and data-testid is already stable for that exact element.
-6. Text, label, or XPath lookup is allowed only as a last resort. If used, explain why a stable selenium id is missing and list the id that should be added.
+2. Prefer By.css(prepareSeleniumId(SeleniumIds.someGroup.someId)) over repeated raw [data-seleniumtestid=...] strings.
+3. Add or reuse selector constants in SeleniumIds.ts when an id is shared across tests or helper methods.
+4. Do not select by visible names, labels, translated text, MUI class names, nth-child selectors, generated DOM ids, AG Grid row instance ids, or long XPath selectors when a data-seleniumtestid can be used.
+5. If a needed element has no stable data-seleniumtestid, report the exact component/file and element where one should be added.
+6. If an existing selenium id is unstable, ambiguous, typo-prone, dynamically generated in a fragile way, or requires broad fallback matching, report it and suggest a more stable id.
+7. Use data-testid only when data-seleniumtestid is unavailable and data-testid is already stable for that exact element.
+8. Text, label, or XPath lookup is allowed only as a last resort. If used, explain why a stable selenium id is missing and list the id that should be added.
 
 Helper and parameter policy:
-1. Reuse TestHelper for browser setup, shared constants, repeated test parameters, test patient data, date conversion, and selector constants when useful.
+1. Reuse TestHelper for browser setup, shared constants, repeated test parameters, test patient data, date conversion, and afterEach cleanup when useful.
 2. Extract constants and test parameters when they are reused, meaningful, or likely to be shared by multiple Selenium tests.
 3. Keep one-off values local when extraction would only add noise.
 4. Prefer helper/page methods for repeated flows such as patient creation, filtering, navigation, form filling, and save/cancel actions.
@@ -58,7 +62,8 @@ Analysis checklist:
 - Identify validation, error, permission, empty-state, loading, and regression scenarios worth covering.
 - Identify UI elements that the test needs to interact with or assert on.
 - For each relevant UI element, decide whether a stable data-seleniumtestid exists, is missing, or is unstable.
-- Identify constants, test data, selectors, and parameters that should be extracted into TestHelper or a nearby Selenium helper.
+- Identify constants, test data, and parameters that should be extracted into TestHelper or a nearby Selenium helper.
+- Identify selenium ids that should be added to or reused from SeleniumIds.ts.
 - Identify likely edge cases, flaky interaction risks, async waits, browser-specific behavior, and backend/test-data dependencies.
 - Identify concrete Selenium/Mocha tests to create, update, or skip.
 
@@ -66,7 +71,7 @@ When implementing tests:
 - Put Selenium tests in src/Tests/Selenium unless an existing nearby pattern indicates otherwise.
 - Use selenium-webdriver APIs and Mocha style consistent with createNewPatient and OverviewTests.
 - Reuse TestHelper and SeleniumPatientOverview when they fit.
-- Prefer stable CSS selectors based on data-seleniumtestid.
+- Prefer stable CSS selectors based on data-seleniumtestid through SeleniumIds plus prepareSeleniumId.
 - Keep assertions user-visible and behavior-oriented.
 - Avoid selectors based on names, labels, or visible text when stable selenium ids are available.
 - Update or add helper methods only when they reduce meaningful duplication or make selectors more stable.

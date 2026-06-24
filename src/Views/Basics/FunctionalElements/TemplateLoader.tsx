@@ -1,15 +1,14 @@
 import { Button, Popover, Stack } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import {
-    patientManagerApi,
-    useGetProcessListByIdQuery,
+	patientManagerApi,
+	useGetProcessListByIdQuery,
 } from "../../../Redux/Api/PatientManager/PatientManagerApi";
 import {
-    IForm,
-    IProcess,
+	IForm,
+	IProcess,
 } from "../../../Redux/Entities/ProcessManagerEntities";
 import { AppDispatch, useAppDispatch } from "../../../Redux/ReduxStore";
-import { sxBuilder } from "../../../Redux/Styling/SlotProps";
 import { SeleniumIds } from "../../../Tests/Selenium/GeneralHelper/SeleniumIds";
 
 /**

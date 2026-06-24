@@ -11,6 +11,7 @@ Primary source patterns:
 - `src/Tests/Selenium/createNewPatient.spec.js`
 - `src/Tests/Selenium/OverviewTests.ts`
 - `src/Tests/Selenium/Components/SeleniumPatientOverview.ts`
+- `src/Tests/Selenium/GeneralHelper/SeleniumIds.ts`
 - `src/Tests/Selenium/GeneralHelper/TestHelper.ts`
 
 Do not use `src/Tests/Selenium/patientAliquots.spec.mjs` as a style reference.
@@ -31,14 +32,20 @@ browsersToTest.forEach(browser => {
     describe("createNewPatientTest", function() {
         this.timeout(60000);
         let driver: WebDriver;
+        const testConstants = testHelper.getConstants();
 
         beforeEach(async function(this: Mocha.Context) {
             driver = await testHelper.prepareBrowser({ browser, headless: false });
-            await driver.get("http://localhost:5173/Overview");
+            await driver.get(testConstants.baseUrl + testConstants.routes.overview);
         });
 
         afterEach(async function() {
-            testHelper.closeBrowser(driver);
+            await testHelper.prepareAfterEach({
+                driver,
+                mocha: this,
+                keepBrowserOpen: false,
+                screenshot: true,
+            });
         });
     });
 });
@@ -49,8 +56,8 @@ parameter instead of scattering string literals across files.
 
 ## TestHelper Usage
 
-Use `TestHelper` for shared browser setup, shared test data, date conversion,
-constants, and selector constants when reuse is likely.
+Use `TestHelper` for shared browser setup, routes/constants, shared test data,
+date conversion, and afterEach cleanup when reuse is likely.
 
 ```ts
 const testHelper = new TestHelper();
@@ -71,40 +78,73 @@ if (filterCol === "date_of_birth") {
 Keep one-off values local. Extract only values that are repeated, meaningful, or
 likely to be shared by more Selenium tests.
 
+## SeleniumIds Registry
+
+Use `SeleniumIds` as the central selector registry. Prefer importing
+`SeleniumIds` plus `prepareSeleniumId` over repeating raw
+`data-seleniumtestid` strings in test files or page helpers.
+
+```ts
+import { prepareSeleniumId, SeleniumIds } from "../GeneralHelper/SeleniumIds.ts";
+
+await this.driver.findElement(
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.createNewPatientButton)),
+).click();
+```
+
+```ts
+export const SeleniumIds = {
+    patientOverview: {
+        firstName: "seleniumId-str-firstName",
+        lastName: "seleniumId-str-lastName",
+        dateOfBirth: "seleniumId-date-dob",
+        sex: "seleniumId-enum-sex",
+        piz: "seleniumId-str-piz",
+        createNewPatientButton: "seleniumId-button-Create-New-Patient",
+        saveButton: "seleniumId-PatientCoreDataViewSaveButton",
+        cancelButton: "seleniumId-PatientCoreDataViewCancelButton",
+    },
+};
+```
+
+Keep selector groups close to the feature or page they describe, such as
+`patientOverview`, `aliquots`, `process`, or `recursiveForm`.
+
 ## Stable Selenium Selectors
 
 Prefer exact `data-seleniumtestid` selectors for every element the test clicks,
-types into, or asserts on.
+types into, or asserts on. In current TypeScript tests and page helpers, prefer
+the `SeleniumIds` registry over inline selector strings.
 
 ```ts
 await driver.findElement(
-    By.css('[data-seleniumtestid="seleniumId-button-Create-New-Patient"]'),
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.createNewPatientButton)),
 ).click();
 ```
 
 ```ts
 await driver.findElement(
-    By.css('[data-seleniumtestid="seleniumId-str-First-Name"]'),
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.firstName)),
 ).sendKeys(firstName);
 
 await driver.findElement(
-    By.css('[data-seleniumtestid="seleniumId-str-Last-Name"]'),
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.lastName)),
 ).sendKeys(lastName);
 
 await driver.findElement(
-    By.css('[data-seleniumtestid="seleniumId-date-Date-of-Birth"]'),
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.dateOfBirth)),
 ).sendKeys(dob);
 
 await driver.findElement(
-    By.css('[data-seleniumtestid="seleniumId-enum-Sex"]'),
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.sex)),
 ).click();
 
 await driver.findElement(
-    By.css('[data-seleniumtestid="seleniumId-str-PIZ"]'),
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.piz)),
 ).sendKeys(piz);
 
 await driver.findElement(
-    By.css('[data-seleniumtestid="seleniumId-PatientCoreDataViewSaveButton"]'),
+    By.css(prepareSeleniumId(SeleniumIds.patientOverview.saveButton)),
 ).click();
 ```
 
@@ -126,15 +166,15 @@ export class SeleniumPatientOverview extends BasePage {
         sex: string,
     ): Promise<void> {
         await this.driver.findElement(
-            By.css('[data-seleniumtestid="seleniumId-button-Create-New-Patient"]'),
+            By.css(prepareSeleniumId(SeleniumIds.patientOverview.createNewPatientButton)),
         ).click();
 
         await this.driver.findElement(
-            By.css('[data-seleniumtestid="seleniumId-str-First-Name"]'),
+            By.css(prepareSeleniumId(SeleniumIds.patientOverview.firstName)),
         ).sendKeys(firstName);
 
         await this.driver.findElement(
-            By.css('[data-seleniumtestid="seleniumId-str-Last-Name"]'),
+            By.css(prepareSeleniumId(SeleniumIds.patientOverview.lastName)),
         ).sendKeys(lastName);
 
         const browserName = await this.driver
@@ -145,15 +185,24 @@ export class SeleniumPatientOverview extends BasePage {
         }
 
         await this.driver.findElement(
-            By.css('[data-seleniumtestid="seleniumId-date-Date-of-Birth"]'),
+            By.css(prepareSeleniumId(SeleniumIds.patientOverview.dateOfBirth)),
         ).sendKeys(dob);
 
         await this.driver.findElement(
-            By.css('[data-seleniumtestid="seleniumId-str-PIZ"]'),
+            By.css(prepareSeleniumId(SeleniumIds.patientOverview.sex)),
+        ).click();
+        const option = await this.driver.wait(
+            until.elementLocated(By.xpath(`//li[contains(.,'${sex}')]`)),
+            10000,
+        );
+        await option.click();
+
+        await this.driver.findElement(
+            By.css(prepareSeleniumId(SeleniumIds.patientOverview.piz)),
         ).sendKeys(piz);
 
         await this.driver.findElement(
-            By.css('[data-seleniumtestid="seleniumId-PatientCoreDataViewSaveButton"]'),
+            By.css(prepareSeleniumId(SeleniumIds.patientOverview.saveButton)),
         ).click();
     }
 }
@@ -189,6 +238,44 @@ assert.equal(
 );
 ```
 
+Use data-driven filter settings when the same table behavior is checked across
+several columns.
+
+```ts
+type FilterSettings = {
+    filterValue: string;
+    filterPrefix: string;
+    rowCount: number;
+};
+
+const testValues = {
+    primary_hospital_id: { filterValue: testData.piz, filterPrefix: "patient-piz-", rowCount: 1 },
+    first_name: { filterValue: testData.firstName, filterPrefix: "patient-first_name-", rowCount: 1 },
+    last_name: { filterValue: testData.lastName, filterPrefix: "patient-last_name-", rowCount: 1 },
+    date_of_birth: { filterValue: testData.dob, filterPrefix: "patient-dob-", rowCount: 1 },
+    sex: { filterValue: testData.sex, filterPrefix: "patient-sex-", rowCount: 2 },
+} as Record<string, FilterSettings>;
+
+for (const [filterCol, filterSettings] of Object.entries(testValues)) {
+    const filteredRows = await patientOverview.filterTable(
+        filterSettings.filterValue,
+        filterCol,
+        filterSettings.filterPrefix,
+    );
+
+    if (filterCol === "date_of_birth") {
+        filterSettings.filterValue = testHelper.dateToIso(filterSettings.filterValue);
+    }
+
+    const filterCell = await filteredRows[0].findElement(By.css(`[col-id="${filterCol}"]`));
+
+    assert.equal(filteredRows.length, filterSettings.rowCount);
+    assert.equal(await filterCell.getText(), filterSettings.filterValue);
+
+    await patientOverview.clearFilter(filterCol);
+}
+```
+
 ```ts
 const filterBtn = By.css(
     `.ag-header-cell[col-id="${filterCol}"] [data-ref="eFilterButton"]`,
@@ -214,7 +301,7 @@ const filterPrefix = "patient-piz-";
 ```
 
 Use `TestHelper` or a nearby Selenium helper for values reused by multiple
-tests.
+tests. Use `SeleniumIds.ts` for reusable selenium id constants.
 
 ```ts
 public getTestPatientData() {
@@ -231,8 +318,8 @@ public getTestPatientData() {
 ```
 
 Selector constants are useful when an id is shared across tests, but they must
-remain exact and stable. Do not encode broad prefix or suffix fallback selectors
-as golden examples.
+remain exact and stable in `SeleniumIds.ts`. Do not encode broad prefix or suffix
+fallback selectors as golden examples.
 
 ## Missing Selenium IDs
 
