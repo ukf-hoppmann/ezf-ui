@@ -15,13 +15,6 @@ import ProcessBuilderMainView from '../../ProcessBuilder/ProcessBuilderMainView'
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
 
-
-    console.log("HOLLA DIE WALDFEE");
-    
-    console.log(import.meta.env.VITE_API_BASE_URL);
-    
-    
-
     const routes: RouteObject[] = [
       
       // Redirects empty route to overview
