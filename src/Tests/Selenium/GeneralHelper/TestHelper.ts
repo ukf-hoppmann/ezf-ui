@@ -80,9 +80,9 @@ export class TestHelper {
 
 
     public async closeBrowser(driver: WebDriver): Promise<void> {
-        // if (driver) {
-        //     await driver.quit();
-        // }
+        if (driver) {
+            await driver.quit();
+        }
     }
 
 
@@ -149,6 +149,11 @@ export class TestHelper {
 
         if (!keepBrowserOpen) {
             await this.closeBrowser(driver);
+        }
+
+        if (failed) {
+            console.log("Test failed. Browser remains open. Stop the test process manually.");
+            await new Promise(() => {});
         }
     }
 

@@ -30,7 +30,7 @@ browsersToTest.forEach(browser => {
 
 
         afterEach(async function() {
-            testHelper.prepareAfterEach({
+           await testHelper.prepareAfterEach({
                 driver: driver,
                 moca: this,
                 keepBrowserOpen: true,

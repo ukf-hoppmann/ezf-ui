@@ -12,7 +12,7 @@
     "build_dev": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode dev",
     "build_test": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode test",
     "build_prod": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode prod",
-    "dev": "vite --config configs/vite/vite_dev.config.ts",
+    "dev": "vite --config configs/vite/vite_dev_local.config.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "mocha src/Tests/Selenium/*.mjs"
