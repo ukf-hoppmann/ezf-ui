@@ -9,7 +9,7 @@ RUN apt -y update && apt -y upgrade
 WORKDIR /frontend
 
 COPY . .
-COPY ENV_FILE ./.env
+COPY ${ENV_FILE} ./.env
 
 RUN npm install
 RUN npm run build

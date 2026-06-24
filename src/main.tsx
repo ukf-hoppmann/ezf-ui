@@ -2,9 +2,10 @@ import { Box } from '@mui/material';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
-import App from './App.tsx';
 import store from './Redux/ReduxStore.ts';
 import './i18n.ts';
+import { RouterProvider } from 'react-router';
+import getRoutes from './Views/Basics/Navigation/Routes.tsx';
 
 
 
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>
       <Box aria-label="Main App Box">
-        <App />
+        <RouterProvider
+          router={getRoutes()}
+        />
       </Box>
     </Provider>
   </StrictMode>,

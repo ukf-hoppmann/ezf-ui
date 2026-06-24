@@ -92,15 +92,17 @@ build_image() {
     fi
 
     ENV_FILE=""
+    SUBFOLDER="configs/envs/"
+    # SUBFOLDER=""
     case "$BUILD_ENV" in
         prod)
-            ENV_FILE=".env.prod"
+            ENV_FILE="${SUBFOLDER}.env.prod"
             ;;
         test)
-            ENV_FILE=".env.test"
+            ENV_FILE="${SUBFOLDER}.env.test"
             ;;
         *)
-            ENV_FILE=".env.dev"
+            ENV_FILE="${SUBFOLDER}.env.dev"
             ;;
     esac
 
