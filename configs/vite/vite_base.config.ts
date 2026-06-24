@@ -9,10 +9,8 @@ const envDir = fileURLToPath(new URL('../envs', import.meta.url));
 
 export default defineConfig({
     envDir: envDir,
-    
-      plugins: [
+    plugins: [
         react(),
         visualizer() as PluginOption
-      ],
-      
+    ],
 })

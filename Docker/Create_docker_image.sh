@@ -110,15 +110,16 @@ build_image() {
 # cp "$ENV_FILE" dist/.env
 
 
-    echo "Using Dockerfile: $DOCKERFILE"
-    echo "Using .env-file: $ENV_FILE"
+    echo "Using Dockerfile: ${DOCKERFILE}"
+    echo "Using .env-file: ${ENV_FILE}"
 
     run_and_check \
     docker \
     buildx \
     build \
     --platform linux/amd64 \
-    --build-arg ENV_FILE="$ENV_FILE" \
+    --build-arg ENV_FILE="${ENV_FILE}" \
+    --build-arg MODE="${BUILD_ENV}" \
     . \
     -f Docker/$DOCKERFILE \
     -t ${IMAGE_NAME}:local

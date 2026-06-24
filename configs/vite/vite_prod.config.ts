@@ -1,23 +1,39 @@
-import { defineConfig, type PluginOption } from 'vite'
-import react from '@vitejs/plugin-react'
-import { visualizer } from "rollup-plugin-visualizer";
+import { defineConfig, mergeConfig } from 'vite';
+import vite_baseConfig from './vite_base.config';
 
 
-export default defineConfig({
+export default defineConfig(
+
+	mergeConfig(
+		vite_baseConfig,
+		{
+			server: {
+				allowedHosts: ["localhost", "bwhc-etl.uniklinik-freiburg.de"],
+				hmr: {
+					protocol: 'wss',
+					// host: 'bwhc-etl.uniklinik-freiburg.de',
+					host: 'localhost',
+				}
+			}
+		}
+	)
+)
       
-      envDir: '../config/env',
+      // {
+      
+//       envDir: '../config/env',
 
-      // build specific config
-      plugins: [
-        react(),
-        visualizer() as PluginOption
-      ],
-      server: {
-        allowedHosts: ["localhost", "bwhc-etl.uniklinik-freiburg.de"],
-            // allowedHosts: true,
-      hmr: {
-        protocol: 'wss',
-              host: 'bwhc-etl.uniklinik-freiburg.de',
-          }
-      }
-})
+//       // build specific config
+//       plugins: [
+//         react(),
+//         visualizer() as PluginOption
+//       ],
+//       server: {
+//         allowedHosts: ["localhost", "bwhc-etl.uniklinik-freiburg.de"],
+//             // allowedHosts: true,
+//       hmr: {
+//         protocol: 'wss',
+//               host: 'bwhc-etl.uniklinik-freiburg.de',
+//           }
+//       }
+// })

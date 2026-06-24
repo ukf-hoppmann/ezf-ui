@@ -1,6 +1,6 @@
 FROM node:latest
 
-ARG ENV_FILE
+# ARG ENV_FILE
 
 
 EXPOSE 5173
