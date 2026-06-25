@@ -1,4 +1,4 @@
-import { FieldOptionTypes, IFieldExtension, IFieldOption, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { FieldOptionTypes, IFieldOption, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 
 
 export interface ValidationReturnType {
