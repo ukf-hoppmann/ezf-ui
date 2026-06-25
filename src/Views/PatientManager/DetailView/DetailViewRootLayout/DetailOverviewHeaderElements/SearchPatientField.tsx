@@ -1,14 +1,13 @@
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
-import { useAppDispatch } from "../../../../../Redux/ReduxStore";
-import { useTranslation } from "react-i18next";
 import { FieldTypes } from "../../../../../Redux/Entities/ProcessManagerEntities";
-import { buildJsonFilterUrl, FilterColumnDefinition } from "../../../../Basics/BasicElements/BaseTable/Filter/TableFilterJsonBuilder";
-import { slotPropsBuilder, slotPropsChoices } from "../../../../../Redux/Styling/SlotProps";
+import { useAppDispatch } from "../../../../../Redux/ReduxStore";
 import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds";
+import { buildJsonFilterUrl, FilterColumnDefinition } from "../../../../Basics/BasicElements/BaseTable/Filter/TableFilterJsonBuilder";
 
 
 

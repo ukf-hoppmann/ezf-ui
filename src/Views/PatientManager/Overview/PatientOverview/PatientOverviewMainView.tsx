@@ -1,11 +1,11 @@
 import { Divider, Grid, Stack } from "@mui/material";
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useGetPatientById } from "../../../../General/Queries/FetchPatient";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IPatientCore, newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { IAlertInfo } from "../../../../Redux/Entities/ModalEntities";
-import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
+import { useAlertModal } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 import { PatientCoreDataView } from "./PatientCoreDataView/PatientCoreDataView";
@@ -17,6 +17,8 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
     const [rightSideView, setRightSideView] = useState<ReactNode | null>(null)
     const dispatch = useAppDispatch()
+    const {openAlertModal} = useAlertModal()
+    const {t} = useTranslation()
 
     useEffect(() => {
         setHeaderView(<PatientOverviewHeader setRightSideView={setRightSideView} />)
@@ -61,12 +63,11 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
                     })
                     newPat = prepareNewPatient({ newPatient, firstName, lastName, piz, sex, dob });
                 } else {
-                    const alertObject: IAlertInfo ={
-                        userMessage: `Patient already exists.\n\nA patient with the identifier ${piz} already exists. The existing patient will be opened instead.`,
-                        alertType: "warning",
-                    }
 
-                    dispatch(setAlertMessage({alertObject}))
+                    openAlertModal({
+                        userMessage: t('errors.patientTable.patientExistsError', {piz: piz}),
+                        alertType: "warning",
+                    })
                 }
                 dispatch(setCurPatient({patient: newPat ?? null, isNew: false}))
                 setRightSideView(<PatientCoreDataView setView={setRightSideView} />)

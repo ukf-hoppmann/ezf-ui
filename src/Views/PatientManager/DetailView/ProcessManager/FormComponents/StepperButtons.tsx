@@ -7,9 +7,9 @@ import { setIsFormPersisted } from "../../../../../Redux/Api/PatientManager/Pati
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { validateForm } from "../Utils/validateEntries"
+import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 
 /**
  * Props for the StepperButtons component.
@@ -33,6 +33,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm, isNewProcess } = props
     const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
+    const {openAlertModal} = useAlertModal()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
     const { t } = useTranslation();
     
@@ -59,7 +60,8 @@ export default function StepperButtons(props: StepperButtonsProps) {
             isNewProcess: isNewProcess,
             dispatch,
             postFormValues,
-            translation: t
+            translation: t,
+            openAlertModal
         })
     }
 
@@ -134,14 +136,15 @@ export interface saveFormProps {
     curProcess: IProcess | null
     curPatient: IPatientCore | null
     isNewProcess: boolean
-    dispatch: any
     postFormValues: any
+    dispatch: any
     translation: (key: string) => string
+    openAlertModal: (alertObject: IAlertInfo) => void
 }
 
 export function saveForm (props: saveFormProps) {
 
-    const { curForm, curProcess, curPatient, dispatch, postFormValues, translation } = props
+    const { curForm, curProcess, curPatient, openAlertModal, postFormValues, translation, dispatch} = props
         // handle not initialized boolean values
         // Set all boolean fields with null field_value to false
 
@@ -161,13 +164,12 @@ export function saveForm (props: saveFormProps) {
                 bulletPoints
             );
         }
+
         if (!formValidationResult.isValid) {
-            
-            const alertObject: IAlertInfo = {
+            openAlertModal({
                 alertType: "error",
                 userMessage: userMessage()
-            }
-            dispatch(setAlertMessage({ alertObject: alertObject }))
+            })
             return
         }
 
@@ -205,9 +207,10 @@ export function saveForm (props: saveFormProps) {
                         message: response.userMessage
                     })
    
-                    let alertObject: IAlertInfo = structuredClone(response)
-                    alertObject.alertType = "error"
-                    dispatch(setAlertMessage({alertObject}))
+                    openAlertModal({
+                        alertType: "error",
+                        userMessage: response.userMessage
+                    })
                 } else {
 
                     // Check field_extensions and set to undefined, then dispatch to Redux

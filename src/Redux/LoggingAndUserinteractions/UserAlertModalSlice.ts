@@ -37,32 +37,38 @@ const {
     closeAlert,
 } = UserAlertModalSlice.actions
 
-UserAlertModalSlice.reducer
+export default UserAlertModalSlice.reducer
 
-
-
-
-
-
-interface UseAlertModalProps {
-	alertType: AlertType,
-	userMessage: string,
-	detailedMessage: string
-}
-
+/**
+ * Hook for managing user alert modal state and actions.
+ * @returns Object with functions to open and close the alert modal.
+ */
 export function useAlertModal() {
-const dispatch = useAppDispatch()
+    const dispatch = useAppDispatch()
 
+    /**
+     * Opens the alert modal with the provided alert information.
+     * @param props - Alert configuration including type, user message, and detailed message.
+     */
+    async function openAlertModal(props: IAlertInfo) {
+        const alertObject: IAlertInfo = {
+            alertType: props.alertType,
+            userMessage: props.userMessage,
+            detailedMessage: props.detailedMessage,
+            modalHeader: props.modalHeader
+        };
+        dispatch(setAlertMessage({ alertObject }));
+    }
 
-async function showAlertModal(props: UseAlertModalProps) {
-    const {alertType, detailedMessage, userMessage} = props
-    const alertObject: IAlertInfo = {
-        alertType: alertType,
-        userMessage: userMessage,
-        detailedMessage: detailedMessage,
-    };
-    dispatch(setAlertMessage({ alertObject }));
-}
+    /**
+     * Closes the alert modal.
+     */
+    async function closeAlertModal() {
+        dispatch(closeAlert())
+    }
 
-return {showAlertModal}
+    return {
+        openAlertModal,
+        closeAlertModal
+    }
 }

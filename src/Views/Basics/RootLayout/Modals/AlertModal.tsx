@@ -1,8 +1,8 @@
 import { ArrowDownwardOutlined } from "@mui/icons-material"
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Dialog } from "@mui/material"
-import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore"
-import { closeAlert } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { useTranslation } from "react-i18next"
+import { useAlertModal } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { useAppSelector } from "../../../../Redux/ReduxStore"
 
 
 
@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next"
 export default function AlertModal() {
     const isOpen = useAppSelector(state => state.warnAndErrorMessage.isOpen)
     const alertObject = useAppSelector(state => state.warnAndErrorMessage.alertObject)
-    const dispatch = useAppDispatch()
+    const { closeAlertModal} = useAlertModal()
     const {t} = useTranslation()
 
     let alertTitle: string
@@ -35,7 +35,7 @@ export default function AlertModal() {
     return (
         <Dialog 
             open={isOpen} 
-            onClose={() => dispatch(closeAlert())}
+            onClose={() => closeAlertModal()}
         >
             <Alert 
                 severity={alertObject?.alertType} 

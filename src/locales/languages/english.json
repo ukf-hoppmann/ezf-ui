@@ -64,7 +64,12 @@
 			"modalHeader": "Validation Errors",
 			"userMessage": "There are errors in the current form. Please fix them before saving.",
 			"errorFields": "Erronous fields: "
+		},
+
+		"patientTable": {
+			"patientExistsError": "Patient already exists.\n\nA patient with the identifier {{piz}} already exists. The existing patient will be opened instead."
 		}
+
 	},
 
 

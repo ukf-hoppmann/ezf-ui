@@ -3,19 +3,17 @@ import { ReactNode, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useSelector } from "react-redux"
 import logger, { objectLogger } from "../../../../../General/Logging/logger"
+import i18n from "../../../../../i18n"
 import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
-import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
+import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
 import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
 import { initialFieldList, patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
-import i18n from "../../../../../i18n"
-import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
-import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/ModalThunk"
 
 
 /**
@@ -113,7 +111,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
     const {t} = useTranslation()
-    const {showAlertModal} = useAlertModal()
+    const {openAlertModal} = useAlertModal()
 
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
@@ -131,8 +129,8 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
 
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
-
-            showAlertModal({
+            
+            openAlertModal({
                 alertType: "error",
                 userMessage: t('errors.validationErrors.userMessage'),
                 detailedMessage: t('errors.validationErrors.errorFields') + errorFields
@@ -171,9 +169,11 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         screen: false
                     })
 
-                    let alertObject: IAlertInfo = structuredClone(response)
-                    alertObject.alertType = 'error'
-                    dispatch(setAlertMessage({ alertObject: alertObject }))
+                    openAlertModal({
+                        alertType: "error",
+                        userMessage: response.userMessage,
+                        detailedMessage: response.detailedMessage
+                    })
 
                 } else {
                     dispatch(setCurPatient({patient: patientCore, isNew: false}))

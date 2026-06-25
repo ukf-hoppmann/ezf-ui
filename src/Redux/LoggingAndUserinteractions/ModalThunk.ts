@@ -1,10 +1,9 @@
 import { JSX } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import { AlertType, IAlertInfo, IConfirmationModalInfo } from '../Entities/ModalEntities';
-import { AppThunk, useAppDispatch } from '../ReduxStore';
+import { IConfirmationModalInfo } from '../Entities/ModalEntities';
+import { AppThunk } from '../ReduxStore';
 import { IBodyElement, storeConfirmationBodyElement, storeConfirmationCallback } from './ModalRegistry';
 import { IConfirmationResponse, setConfirmationMessage } from './UserConfirmationModalSlice';
-import { setAlertMessage } from './UserAlertModalSlice';
 
 
 /**

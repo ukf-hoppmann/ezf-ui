@@ -27,12 +27,12 @@ import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
 import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities";
 import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
-import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
+import { useAlertModal } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 
 
 /****************************************
@@ -73,7 +73,9 @@ export default function FormRecursionField (props: IFieldProps) {
     const curProcess = patManagerState.curProcess
     const dispatch = useAppDispatch()
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const { openAlertModal } = useAlertModal()
     const { t } = useTranslation();
+
     
 
     const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
@@ -94,12 +96,12 @@ export default function FormRecursionField (props: IFieldProps) {
 
         // Make modal to inform of non saved forms
         if (!isPersisted) {
-            const alertObject: IAlertInfo = {
+
+            openAlertModal({
                 alertType: "warning",
-                modalHeader: t('errors.unsavedChanges.modalHeader'),
                 userMessage: t('errors.unsavedChanges.userMessage'),
-            }
-            dispatch(setAlertMessage({ alertObject: alertObject }))
+                detailedMessage: t('errors.unsavedChanges.detailedMessage')
+            })
             return false
         }
         return true

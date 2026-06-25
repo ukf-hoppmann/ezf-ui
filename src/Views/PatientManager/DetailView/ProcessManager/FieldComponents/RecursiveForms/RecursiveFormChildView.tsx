@@ -16,13 +16,12 @@ import { useTranslation } from "react-i18next"
 import { objectLogger } from "../../../../../../General/Logging/logger"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
-import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
-import {FormComponent} from "../../FormComponents/FormComponent"
-import useRecursiveFormApi from "./RecursiveFormApi"
-import { validateForm } from "../../Utils/validateEntries"
-import { IAlertInfo } from "../../../../../../Redux/Entities/ModalEntities"
-import { setAlertMessage } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { FieldOptionTypes, IFieldOption } from "../../../../../../Redux/Entities/ProcessManagerEntities"
+import { useAlertModal } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { useAppSelector } from "../../../../../../Redux/ReduxStore"
+import { FormComponent } from "../../FormComponents/FormComponent"
+import { validateForm } from "../../Utils/validateEntries"
+import useRecursiveFormApi from "./RecursiveFormApi"
 interface IRecursionFieldViewProps {
     childFormValueId: string
 }
@@ -191,7 +190,7 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
     const {recursiveFormApi} = useRecursiveFormApi()
     const { t } = useTranslation()
-    const dispatch = useAppDispatch()
+    const { openAlertModal } = useAlertModal()
     
     const handleSave = async () => {
 
@@ -216,12 +215,11 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
         }
         if (!formValidationResult.isValid) {
             
-            const alertObject: IAlertInfo = {
+            openAlertModal({
                 alertType: "error",
                 modalHeader: t('errors.validationErrors.modalHeader'),
                 userMessage: userMessage()
-            }
-            dispatch(setAlertMessage({ alertObject: alertObject }))
+            })
             return
         }
 
