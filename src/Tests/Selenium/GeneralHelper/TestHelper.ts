@@ -35,9 +35,6 @@ interface IBrowserOptions {
 
 
 
-/** Shape of the shared Selenium test configuration returned by TestHelper. */
-type TestConstants = typeof TEST_CONSTANTS
-
 /**
  * Shared Selenium test defaults.
  *

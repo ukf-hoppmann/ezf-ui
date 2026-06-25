@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
-import { AlertType, IAlertInfo } from "../Entities/ModalEntities"
+import { IAlertInfo } from "../Entities/ModalEntities"
 import { useAppDispatch } from "../ReduxStore"
 
 interface IAlertState<T extends IAlertInfo> {
