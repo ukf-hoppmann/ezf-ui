@@ -44,7 +44,7 @@ type TestConstants = typeof TEST_CONSTANTS
  * The constants centralize local app routing, browser mode, and the PIZ used
  * by tests that need a stable patient lookup value.
  */
-const TEST_CONSTANTS = {
+export const TEST_CONSTANTS = {
     baseUrl: "http://localhost:5173",
         headless: false,
         piz_to_fetch: "30116626",
@@ -58,16 +58,43 @@ const TEST_CONSTANTS = {
 
 
 
+
+
+export const TEST_PATIENTS = {
+    marks: {
+        firstName: 'Karl',
+        lastName: 'Marx',
+        dob: '05-05-1818',
+        piz: '14031883',
+        sex: 'm'
+    },
+    engels: {
+        firstName: 'Friedrich',
+        lastName: 'Engels',
+        dob: '28-11-1820',
+        piz: '05101895',
+        sex: 'm'
+    },
+    rosa: {
+        firstName: 'Rosa',
+        lastName: 'Luxemburg',
+        dob: '05-03-1871',
+        piz: '15011919',
+        sex: 'f'
+    }
+}
+
+
 /**
  * Reusable Selenium utilities for browser lifecycle, fixtures, and cleanup.
  */
 export class TestHelper {
-    /**
-     * Returns the shared Selenium configuration used by helper methods and tests.
-     */
-    public getConstants(): TestConstants {
-        return TEST_CONSTANTS
-    }
+    // /**
+    //  * Returns the shared Selenium configuration used by helper methods and tests.
+    //  */
+    // public getConstants(): TestConstants {
+    //     return TEST_CONSTANTS
+    // }
 
 
 
@@ -80,7 +107,7 @@ export class TestHelper {
      * @throws When the requested browser is not supported by this helper.
      */
     public async prepareBrowser(
-        {browser, headless = this.getConstants().headless}: IBrowserOptions
+        {browser, headless = TEST_CONSTANTS.headless}: IBrowserOptions
         ): Promise<WebDriver> {
 
         let driver: WebDriver

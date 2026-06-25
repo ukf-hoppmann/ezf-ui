@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit"
-import { IAlertInfo } from "../Entities/ModalEntities"
+import { AlertType, IAlertInfo } from "../Entities/ModalEntities"
+import { useAppDispatch } from "../ReduxStore"
 
 interface IAlertState<T extends IAlertInfo> {
     isOpen: boolean
@@ -31,9 +32,37 @@ const UserAlertModalSlice = createSlice({
     }
 })
 
-export const {
+const {
     setAlertMessage,
     closeAlert,
 } = UserAlertModalSlice.actions
 
-export default UserAlertModalSlice.reducer
+UserAlertModalSlice.reducer
+
+
+
+
+
+
+interface UseAlertModalProps {
+	alertType: AlertType,
+	userMessage: string,
+	detailedMessage: string
+}
+
+export function useAlertModal() {
+const dispatch = useAppDispatch()
+
+
+async function showAlertModal(props: UseAlertModalProps) {
+    const {alertType, detailedMessage, userMessage} = props
+    const alertObject: IAlertInfo = {
+        alertType: alertType,
+        userMessage: userMessage,
+        detailedMessage: detailedMessage,
+    };
+    dispatch(setAlertMessage({ alertObject }));
+}
+
+return {showAlertModal}
+}

@@ -62,7 +62,8 @@
 
 		"validationErrors": {
 			"modalHeader": "Erreurs de validation",
-			"userMessage": "Il y a des erreurs dans le formulaire actuel. Veuillez les corriger avant de sauvegarder."
+			"userMessage": "Il y a des erreurs dans le formulaire actuel. Veuillez les corriger avant de sauvegarder.",
+			"errorFields": "Champs erronés : "
 		}
 	},
 

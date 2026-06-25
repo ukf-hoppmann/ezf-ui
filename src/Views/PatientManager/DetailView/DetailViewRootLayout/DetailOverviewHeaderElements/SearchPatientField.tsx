@@ -7,6 +7,8 @@ import { useAppDispatch } from "../../../../../Redux/ReduxStore";
 import { useTranslation } from "react-i18next";
 import { FieldTypes } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { buildJsonFilterUrl, FilterColumnDefinition } from "../../../../Basics/BasicElements/BaseTable/Filter/TableFilterJsonBuilder";
+import { slotPropsBuilder, slotPropsChoices } from "../../../../../Redux/Styling/SlotProps";
+import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds";
 
 
 
@@ -97,6 +99,7 @@ export default function SearchPatientField() {
         });
     }
 
+    const seleniumId = SeleniumIds.process.headerPatientSearchField
 
     return (
         <Autocomplete
@@ -106,9 +109,16 @@ export default function SearchPatientField() {
             isOptionEqualToValue={(option, value) => option.piz === value.piz}
             getOptionKey={(option: string | SelectionOption) => typeof option === 'object' && option !== null ? option.piz : option}
 
-            renderInput={(params) =>
+            renderInput={({ slotProps, ...params }) =>
                 <TextField
                     {...params}
+                    slotProps={{
+                        ...slotProps,
+                        htmlInput: {
+                            ...slotProps?.htmlInput,
+                            'data-seleniumtestid': seleniumId,
+                        },
+                    }}
                     label={t("general.smallElements.searchPatient")}
                     size="small"
 

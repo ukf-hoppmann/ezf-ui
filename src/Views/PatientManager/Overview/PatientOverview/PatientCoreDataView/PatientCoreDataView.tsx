@@ -15,6 +15,7 @@ import { validateField } from "../../../DetailView/ProcessManager/Utils/validate
 import { initialFieldList, patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
 import i18n from "../../../../../i18n"
 import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
+import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/ModalThunk"
 
 
 /**
@@ -112,6 +113,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
     const {t} = useTranslation()
+    const {showAlertModal} = useAlertModal()
 
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
@@ -129,13 +131,13 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
 
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
-            let errorText = "Some fields are not valid. Please correct them before saving."
-            const alertObject: IAlertInfo = {
+
+            showAlertModal({
                 alertType: "error",
-                userMessage: errorText,
-                detailedMessage: "Please check the fields: " + errorFields
-            }
-            dispatch(setAlertMessage({alertObject}))
+                userMessage: t('errors.validationErrors.userMessage'),
+                detailedMessage: t('errors.validationErrors.errorFields') + errorFields
+            })
+
         } else {
             let patientCore
             if (props.curPatient){

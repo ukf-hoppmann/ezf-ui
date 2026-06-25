@@ -34,6 +34,7 @@ export const SeleniumIds = {
 
     // Process based Ids
     process: {
+        headerPatientSearchField: "seleniumId-PatientSearchField",
         newProcessButton: "seleniumId-templateLoader-newProcessButton"
     },
 

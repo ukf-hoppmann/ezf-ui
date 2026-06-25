@@ -1,5 +1,5 @@
 import { useLazyGetFieldExtensionsQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
-import { FieldOptionTypes, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, getEmptyFieldExtension, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 
 
 export interface HandleOnFocusProps {
@@ -33,12 +33,10 @@ export function useHandleOnFocus() {
     
                 fetchFieldExtensions(fetchParamList.join("&"))
                     .then((response) => {
-                        if (response.data) {
-                            const fieldCopy = {...field, field_extensions: response.data}
-                            console.log("FieldExtensions: ", fieldCopy.field_extensions);
-                            
-                            persistField(fieldCopy, false)
-                        }
+                        console.log(response.data);
+                        
+                        const fieldCopy = {...field, field_extensions: response.data ?? getEmptyFieldExtension()}
+                        persistField(fieldCopy, false)
                     })
             }
         }

@@ -3,7 +3,7 @@ import { Browser, By, WebDriver } from "selenium-webdriver";
 
 // Import Mocha types for type checking
 import type * as Mocha from "mocha";
-import { TestHelper } from "./GeneralHelper/TestHelper.ts";
+import { TEST_CONSTANTS, TestHelper } from "./GeneralHelper/TestHelper.ts";
 import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts";
 
 // const browsersToTest: string[] = [Browser.CHROME, Browser.FIREFOX]
@@ -15,19 +15,15 @@ const testHelper = new TestHelper()
 browsersToTest.forEach(browser => {
         
 
-    describe('createNewPatientTest', function() {
+    describe('OverviewTests', function() {
         this.timeout(60000) // increase timeout for the entire suite
         let driver: WebDriver;
-
-        let testConstants = testHelper.getConstants()
 
         beforeEach(async function(this: Mocha.Context) {
             driver = await testHelper.prepareBrowser({browser, headless: false})
 
-            await driver.get( testConstants.baseUrl + testConstants.routes.overview)
+            await driver.get( TEST_CONSTANTS.baseUrl + TEST_CONSTANTS.routes.overview)
         })
-
-
 
         afterEach(async function() {
            await testHelper.prepareAfterEach({

@@ -62,7 +62,8 @@
 		},
 		"validationErrors": {
 			"modalHeader": "Validation Errors",
-			"userMessage": "There are errors in the current form. Please fix them before saving."
+			"userMessage": "There are errors in the current form. Please fix them before saving.",
+			"errorFields": "Erronous fields: "
 		}
 	},
 

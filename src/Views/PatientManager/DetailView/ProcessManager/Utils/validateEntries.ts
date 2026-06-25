@@ -1,4 +1,4 @@
-import { FieldOptionTypes, IFieldOption, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { FieldOptionTypes, IFieldExtension, IFieldOption, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 
 
 export interface ValidationReturnType {
@@ -65,6 +65,7 @@ export function validateField(field: IFormField): ValidationReturnType {
         setValidationResultFalse(field)
     }
 
+    // check if field has a clash with another field value if unique field value is chosen
     if (hasUniqueFieldValuesError(field)) {
         setValidationResultFalse(field)
     }
@@ -76,12 +77,25 @@ export function validateField(field: IFormField): ValidationReturnType {
 
 
 // check if the current value is already in the list of uniqe field values if so return error
-function hasUniqueFieldValuesError(field: IFormField) {
+function hasUniqueFieldValuesError(field: IFormField): boolean{
+    // console.log("Beginning", field);
 
-    if (field.field_extensions) console.log("Field: ", field.field_label);
+    const isUniqueFieldValue = field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.UniqueFieldValue && option.active === true)
+    if (!isUniqueFieldValue) return false
+
+    // console.log("Extensions", field.field_extensions?.unique_field_values);
+    // field.field_extensions?.unique_field_values?.forEach(entry => console.log(entry))
     
-    if (!field.field_extensions || !field.field_extensions?.unique_field_values) return false
-    return (field.field_extensions.unique_field_values.includes(field.field_value))
+    // console.log("Field value: ", field.field_value);
+    
+
+
+    const isValueIncluded = field.field_extensions?.unique_field_values?.flat().includes(field.field_value) ?? false
+
+    // console.log("Value included", isValueIncluded);
+    
+
+    return isValueIncluded
 }
 
 

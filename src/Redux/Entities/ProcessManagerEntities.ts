@@ -110,6 +110,11 @@ export interface IFieldExtension {
     unique_field_values?: any[];
 }
 
+export function getEmptyFieldExtension(): IFieldExtension {
+    return {
+        unique_field_values: []
+    }
+}
 
 
 export function createNewField(type: FieldTypes): IFormField {
