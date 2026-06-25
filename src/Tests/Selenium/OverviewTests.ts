@@ -3,7 +3,7 @@ import { Browser, By, WebDriver } from "selenium-webdriver";
 
 // Import Mocha types for type checking
 import type * as Mocha from "mocha";
-import { TEST_CONSTANTS, TestHelper } from "./GeneralHelper/TestHelper.ts";
+import { TEST_CONSTANTS, TEST_PATIENTS, TestHelper, TestPatientNames } from "./GeneralHelper/TestHelper.ts";
 import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts";
 
 // const browsersToTest: string[] = [Browser.CHROME, Browser.FIREFOX]
@@ -40,13 +40,15 @@ browsersToTest.forEach(browser => {
             const patientOverview = new SeleniumPatientOverview(driver)
 
             // define test data
-            const testDataList = testHelper.getTestPatientData()
-            const testDatum = testDataList[0]
+            // const testDataList = testHelper.getTestPatientData()
+            const testPatientList: TestPatientNames[] = [TestPatientNames.marks]
+            const testDatum = TEST_PATIENTS[TestPatientNames.marks]
             const filterCol = 'primary_hospital_id'
             const filterPrefix = 'patient-piz-'
 
-            for (const testData of testDataList) {
-                await patientOverview.creteNewPatient(testData.firstName, testData.lastName, testData.dob, testData.piz, testData.sex)
+            for (const curTestPat of testPatientList) {
+
+                await patientOverview.creteNewPatient(TEST_PATIENTS[curTestPat].firstName, TEST_PATIENTS[curTestPat].lastName, TEST_PATIENTS[curTestPat].dob, TEST_PATIENTS[curTestPat].piz, TEST_PATIENTS[curTestPat].sex)
             }
 
             // filter table for created patient by first name
@@ -72,8 +74,9 @@ browsersToTest.forEach(browser => {
             }
 
             //// define test data
-            const testDataList = testHelper.getTestPatientData()
-            const testData = testDataList[0]
+            // const testDataList = testHelper.getTestPatientData()
+            // const testData = testDataList[0]
+            const testData = TEST_PATIENTS[TestPatientNames.marks]
 
             const testValues = {
                 'primary_hospital_id': {filterValue:testData.piz, filterPrefix: "patient-piz-", rowCount: 1},

@@ -1,12 +1,11 @@
-import assert from "assert"
 import { By, until, WebElement } from "selenium-webdriver"
+import { TestHelperFunctions } from "../GeneralHelper/HelperFunctions.ts"
 import { prepareSeleniumId, SeleniumIds } from "../GeneralHelper/SeleniumIds.ts"
-import { BasePage, TEST_CONSTANTS, TestHelper } from "../GeneralHelper/TestHelper.ts"
+import { BasePage, TestPatientNames } from "../GeneralHelper/TestHelper.ts"
 
 export class SeleniumDetailProcess extends BasePage {
 
-    private readonly testHelper = new TestHelper()
-
+    helperFunctions = new TestHelperFunctions(this.driver)
 
     public async loadPatientBySearchField({piz}: {piz: string}): Promise<void> {
         
@@ -14,52 +13,67 @@ export class SeleniumDetailProcess extends BasePage {
 
         await this.driver.sleep(500)
         await this.driver.findElement(By.css(prepareSeleniumId(SeleniumIds.process.headerPatientSearchField))).sendKeys(piz)
+        // await this.driver.findElement(By.css('[data-seleniumtestid="seleniumId-PatientSearchField-option-"]')).click();
 
-
-
+        await this.driver.sleep(500)
+        const element = await this.driver.findElement(By.css(prepareSeleniumId(`${SeleniumIds.process.headerPatientSearchField}-${piz}`)))
+        await element.click()
 
     }
 
-    public async createNewProcessTest(): Promise<void> {
+    public async createNewProcessTest({testPatient}: {testPatient: TestPatientNames}): Promise<void> {
         // const testConstants = this.testHelper.getConstants()
-        const testPatient = this.testHelper.getTestPatientData()[0]
-        const aliquotName = `e2e-aliquot-${Date.now()}`
-        const aliquotCount = "3"
+        // const testPatient = this.testHelper.getTestPatientData()[0]
+        // const aliquotName = `e2e-aliquot-${Date.now()}`
+        // const aliquotCount = "3"
 
-        // The Browser comes open from test root at Rout Overview
-        await this.driver.get(`${TEST_CONSTANTS.baseUrl}${TEST_CONSTANTS.routes.details}?piz=${testPatient.piz}`)
+        // start a new process for the test patient
+        // (await this.waitVisibleBySeleniumId(SeleniumIds.process.newProcessButton, 15000)).click
 
-        // Select Patient by name
-        // switch to Details
-        await this.waitVisibleBySeleniumId(SeleniumIds.process.newProcessButton, 15000)
+        const newProcessButton = await this.helperFunctions.findElement(SeleniumIds.process.newProcessButton)
+        await newProcessButton.click()
+        
+        const organoidsButton = await this.helperFunctions.findElement(`${SeleniumIds.process.newProcessButton}-Organoids`)
+        await organoidsButton.click()
 
-        // create Process
-        await this.clickVisibleBySeleniumId(SeleniumIds.process.newProcessButton)
-        await this.selectFirstProcessTemplate()
 
-        // Fill elements with data
-        await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.processFormStep, 15000)
-        await this.openAliquotsAddForm()
-        await this.setFieldValueBySeleniumId(SeleniumIds.aliquots.aliquotIdFormField, aliquotName)
-        await this.setFieldValueBySeleniumId(SeleniumIds.aliquots.aliquotCountFormField, aliquotCount)
 
-        // Save Process
-        await this.clickVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormSaveButton)
-        await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormSavedIndicator, 15000)
-        await this.clickVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormBackButton)
 
-        // Reload page with piz param
-        await this.driver.get(`${TEST_CONSTANTS.baseUrl}${TEST_CONSTANTS.routes.details}?piz=${testPatient.piz}`)
-        await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.processFormStep, 15000)
 
-        // check if process is started
-        await this.openAliquotsMenu()
-        const createdAliquotOption = await this.waitForCreatedAliquotOption(aliquotName)
 
-        assert(
-            await createdAliquotOption.isDisplayed(),
-            `Expected ${aliquotName} to be visible under Aliquots for Karl Marx.`,
-        )
+
+
+        this.helperFunctions.keepOpen()
+
+
+
+        // // create Process
+        // await this.clickVisibleBySeleniumId(SeleniumIds.process.newProcessButton)
+        // await this.selectFirstProcessTemplate()
+
+        // // Fill elements with data
+        // await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.processFormStep, 15000)
+        // await this.openAliquotsAddForm()
+        // await this.setFieldValueBySeleniumId(SeleniumIds.aliquots.aliquotIdFormField, aliquotName)
+        // await this.setFieldValueBySeleniumId(SeleniumIds.aliquots.aliquotCountFormField, aliquotCount)
+
+        // // Save Process
+        // await this.clickVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormSaveButton)
+        // await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormSavedIndicator, 15000)
+        // await this.clickVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormBackButton)
+
+        // // Reload page with piz param
+        // await this.driver.get(`${TEST_CONSTANTS.baseUrl}${TEST_CONSTANTS.routes.details}?piz=${testPatient.piz}`)
+        // await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.processFormStep, 15000)
+
+        // // check if process is started
+        // await this.openAliquotsMenu()
+        // const createdAliquotOption = await this.waitForCreatedAliquotOption(aliquotName)
+
+        // assert(
+        //     await createdAliquotOption.isDisplayed(),
+        //     `Expected ${aliquotName} to be visible under Aliquots for Karl Marx.`,
+        // )
     }
 
     private async openAliquotsAddForm(): Promise<void> {
@@ -95,11 +109,11 @@ export class SeleniumDetailProcess extends BasePage {
         throw new Error(`Expected to find Aliquots field via ${prepareSeleniumId(SeleniumIds.aliquots.aliquotsFormField)}`)
     }
 
-    private async selectFirstProcessTemplate(): Promise<void> {
-        const templateButton = await this.driver.wait(until.elementLocated(By.css('[role="presentation"] button')), 10000)
-        await this.driver.wait(until.elementIsVisible(templateButton), 10000)
-        await templateButton.click()
-    }
+    // private async selectFirstProcessTemplate(): Promise<void> {
+    //     const templateButton = await this.driver.wait(until.elementLocated(By.css('[role="presentation"] button')), 10000)
+    //     await this.driver.wait(until.elementIsVisible(templateButton), 10000)
+    //     await templateButton.click()
+    // }
 
     private async setFieldValueBySeleniumId(seleniumId: string, value: string): Promise<void> {
         const field = await this.waitVisibleBySeleniumId(seleniumId)

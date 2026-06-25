@@ -63,20 +63,20 @@
 
 import { Stack } from '@mui/material';
 import * as React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { setCurForm } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
 import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
 import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
+import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
-import {FormComponent} from './FormComponent';
+import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
+import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
+import { FormComponent } from './FormComponent';
 import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponent';
-import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
-import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
-import { useTranslation } from 'react-i18next';
-import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 
 
 
@@ -215,33 +215,37 @@ function FormStepper(props: FomrStepperProps) {
         }
     }
 
-
+    console.log(curForm);
+    
     return (
-            <Stack spacing={2}>
-                
-                <StepperComponent
-                    curForm={curForm}
-                    curProcess={curProcess}
-                    handleFormChange={handleFormChange}
-                    isFormPersisted={isFormPersisted}
-                    requireActive={true}
-                    disableNavigation={props.disableNavigation}
-                />
-                
-                <BaseOutlet
-                    fallback={
-                        <>
-                            <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi} persistField={null} updateFieldValue={null} />
-                            <StepperButtons
-                                isNewProcess={isNewProcess}
-                                handleFormChange={handleFormChange}
-                                curPatient={curPatient}
-                                curProcess={curProcess}
-                                curForm={curForm}
-                            />        
-                        </>
-                    }
-                />
-            </Stack>
+        <Stack spacing={2}>
+            
+            <StepperComponent
+                curForm={curForm}
+                curProcess={curProcess}
+                handleFormChange={handleFormChange}
+                isFormPersisted={isFormPersisted}
+                requireActive={true}
+                disableNavigation={props.disableNavigation}
+            />
+            
+            <BaseOutlet
+                fallback={
+                    curForm ?
+                    <>
+                        <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi} persistField={null} updateFieldValue={null} />
+                        <StepperButtons
+                            isNewProcess={isNewProcess}
+                            handleFormChange={handleFormChange}
+                            curPatient={curPatient}
+                            curProcess={curProcess}
+                            curForm={curForm}
+                        />        
+                    </>
+
+                    : null
+                }
+            />
+        </Stack>
     );
 }

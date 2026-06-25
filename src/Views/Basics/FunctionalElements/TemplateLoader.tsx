@@ -397,7 +397,8 @@ export function ProcessTemplateChooserPopover(
 	useEffect(() => {
 		if (props.anchorEl) setWidth(props.anchorEl.clientWidth);
 	}, [props.anchorEl]);
-
+	
+	
 	return (
 		<Popover
 			open={Boolean(props.anchorEl)}
@@ -410,8 +411,10 @@ export function ProcessTemplateChooserPopover(
 		>
 			<Stack spacing={2} sx={{ width: width }}>
 				{(props.templateList ?? []).map((curProcess: IProcess) => {
+					
 					return (
 						<Button
+							data-seleniumtestid={`${SeleniumIds.process.newProcessButton}-${curProcess.process_name}`}
 							key={curProcess.process_id}
 							size="small"
 							variant="text"

@@ -98,7 +98,6 @@ export default function SearchPatientField() {
         });
     }
 
-    const seleniumId = SeleniumIds.process.headerPatientSearchField
 
     return (
         <Autocomplete
@@ -108,6 +107,21 @@ export default function SearchPatientField() {
             isOptionEqualToValue={(option, value) => option.piz === value.piz}
             getOptionKey={(option: string | SelectionOption) => typeof option === 'object' && option !== null ? option.piz : option}
 
+            /** Defines the options for rendering */
+            renderOption={(props, option) => {
+                const {key, ...optionsProps} = props
+
+                return(
+                    <li 
+                        key={key}
+                        {...optionsProps}
+                        data-seleniumtestid={`${SeleniumIds.process.headerPatientSearchField}-${option.piz}`}
+                        children={option.label}
+                    />
+                )
+            }}
+
+            /** Defines how the selection fields are rendered */
             renderInput={({ slotProps, ...params }) =>
                 <TextField
                     {...params}
@@ -115,7 +129,7 @@ export default function SearchPatientField() {
                         ...slotProps,
                         htmlInput: {
                             ...slotProps?.htmlInput,
-                            'data-seleniumtestid': seleniumId,
+                            'data-seleniumtestid': SeleniumIds.process.headerPatientSearchField,
                         },
                     }}
                     label={t("general.smallElements.searchPatient")}

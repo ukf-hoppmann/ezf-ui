@@ -1,8 +1,8 @@
 import { Browser, WebDriver } from "selenium-webdriver"
 import { it } from "mocha";
-import { TEST_CONSTANTS, TEST_PATIENTS, TestHelper } from "./GeneralHelper/TestHelper.ts";
 import { SeleniumDetailProcess } from "./Components/SeleniumDetailProcess.ts";
 import assert from "assert"
+import { TEST_CONSTANTS, TEST_PATIENTS, TestHelper, TestPatientNames } from "./GeneralHelper/TestHelper.ts";
 
 
 
@@ -36,7 +36,9 @@ browsersToTest.forEach((browser) => {
             assert ( true)
 
             const detailProcess = new SeleniumDetailProcess(driver)
-            detailProcess.loadPatientBySearchField({ piz: TEST_PATIENTS.marks.piz })
+            await detailProcess.loadPatientBySearchField({ piz: TEST_PATIENTS[TestPatientNames.marks].piz })
+
+            await detailProcess.createNewProcessTest({testPatient: TestPatientNames.marks})
 
 
 

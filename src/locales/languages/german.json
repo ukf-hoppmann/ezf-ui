@@ -67,6 +67,10 @@
 			"modalHeader": "Validierungsfehler",
 			"userMessage": "Es gibt Fehler im aktuellen Formular. Bitte beheben Sie diese, bevor Sie speichern.",
 			"errorFields": "Fehlerhafte Felder: "
+		},
+
+		"patientTable": {
+			"patientExistsError": "Der Patient existiert bereits.\n\nEin Patient mit der Kennung {{piz}} existiert bereits. Der vorhandene Patient wird stattdessen geöffnet."
 		}
 	},
 

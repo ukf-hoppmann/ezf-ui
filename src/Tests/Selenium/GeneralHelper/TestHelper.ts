@@ -44,20 +44,39 @@ interface IBrowserOptions {
 export const TEST_CONSTANTS = {
     baseUrl: "http://localhost:5173",
         headless: false,
-        piz_to_fetch: "30116626",
-
         routes: {
             overview: "/Overview",
             details: "/Details"
         },
+        processName: "Organoids",
 }
 
 
 
 
+///////////////////////////////////////////////////////////////
+//////// Define Types and Interfaces for Test Patients ////////
+///////////////////////////////////////////////////////////////
+
+// export type TestPatientNames = 'marks' | 'engels' | 'rosa'
+
+export const TestPatientNames = {
+    marks: "marks",
+    engels: "engels",
+    rosa: "rosa"
+}
+export type TestPatientNames = (typeof TestPatientNames) [keyof typeof TestPatientNames]
+
+export interface TestPatient {
+    firstName: string
+    lastName: string
+    dob: string
+    piz: string
+    sex: string
+}
 
 
-export const TEST_PATIENTS = {
+export const TEST_PATIENTS: Record<TestPatientNames, TestPatient> = {
     marks: {
         firstName: 'Karl',
         lastName: 'Marx',
@@ -86,14 +105,6 @@ export const TEST_PATIENTS = {
  * Reusable Selenium utilities for browser lifecycle, fixtures, and cleanup.
  */
 export class TestHelper {
-    // /**
-    //  * Returns the shared Selenium configuration used by helper methods and tests.
-    //  */
-    // public getConstants(): TestConstants {
-    //     return TEST_CONSTANTS
-    // }
-
-
 
     /**
      * Builds a configured Selenium WebDriver for the requested browser.
@@ -148,40 +159,40 @@ export class TestHelper {
 
 
 
-    /**
-     * Returns deterministic patient fixtures for Selenium test flows.
-     *
-     * Dates are stored in DD-MM-YYYY format so tests can exercise date
-     * normalization before submitting or comparing UI values.
-     */
-    public getTestPatientData() {
+    // /**
+    //  * Returns deterministic patient fixtures for Selenium test flows.
+    //  *
+    //  * Dates are stored in DD-MM-YYYY format so tests can exercise date
+    //  * normalization before submitting or comparing UI values.
+    //  */
+    // public getTestPatientData() {
 
-        const testPatients = [
-            {
-                firstName: 'Karl',
-                lastName: 'Marx',
-                dob: '05-05-1818',
-                piz: '14031883',
-                sex: 'm'
-            },
-            {
-                firstName: 'Friedrich',
-                lastName: 'Engels',
-                dob: '28-11-1820',
-                piz: '05101895',
-                sex: 'm'
-            },
-            {
-                firstName: 'Rosa',
-                lastName: 'Luxemburg',
-                dob: '05-03-1871',
-                piz: '15011919',
-                sex: 'f'
-            }
-        ]
+    //     const testPatients = [
+    //         {
+    //             firstName: 'Karl',
+    //             lastName: 'Marx',
+    //             dob: '05-05-1818',
+    //             piz: '14031883',
+    //             sex: 'm'
+    //         },
+    //         {
+    //             firstName: 'Friedrich',
+    //             lastName: 'Engels',
+    //             dob: '28-11-1820',
+    //             piz: '05101895',
+    //             sex: 'm'
+    //         },
+    //         {
+    //             firstName: 'Rosa',
+    //             lastName: 'Luxemburg',
+    //             dob: '05-03-1871',
+    //             piz: '15011919',
+    //             sex: 'f'
+    //         }
+    //     ]
 
-        return testPatients
-    }
+    //     return testPatients
+    // }
 
     /**
      * Normalizes common date separators and fixture-style dates to YYYY-MM-DD.
@@ -237,11 +248,5 @@ export class TestHelper {
             await new Promise(() => {});
         }
     }
-
-
-
-
-
-
 
 }
