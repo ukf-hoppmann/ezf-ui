@@ -1,4 +1,4 @@
-import { By, until, WebElement } from "selenium-webdriver"
+import { By } from "selenium-webdriver"
 import { TestHelperFunctions } from "../GeneralHelper/HelperFunctions.ts"
 import { prepareSeleniumIdForTesting, SeleniumIds } from "../GeneralHelper/SeleniumIds.ts"
 import { BasePage, TestPatientNames } from "../GeneralHelper/TestHelper.ts"
@@ -28,22 +28,16 @@ export class SeleniumDetailProcess extends BasePage {
         // const aliquotCount = "3"
 
         // start a new process for the test patient
-
-        const newProcessButton = await this.helperFunctions.findElement(SeleniumIds.process.newProcessButton)
-        await newProcessButton.click()
-        
-        const organoidsButton = await this.helperFunctions.findElement(`${SeleniumIds.process.newProcessButton}-Organoids`)
-        await organoidsButton.click()
-
-
+        await this.helperFunctions.pressButton(SeleniumIds.process.newProcessButton)
+        await this.helperFunctions.pressButton(`${SeleniumIds.process.newProcessButton}-Organoids`)
 
         // fill fields
-        // const foField = await this.helperFunctions.findElement(SeleniumIds.organoidProcess.rootFormFields.freezoId)
-
         await this.helperFunctions.fillField(SeleniumIds.organoidProcess.rootFormFields.freezoId, "OID_123")
         await this.helperFunctions.fillField(SeleniumIds.organoidProcess.rootFormFields.feezeDate, "1983-06-29")
 
         // save form
+        await this.helperFunctions.pressButton(SeleniumIds.process.rootFormSaveButton)
+        
 
 
     

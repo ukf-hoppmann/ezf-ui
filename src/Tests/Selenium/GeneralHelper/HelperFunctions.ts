@@ -19,17 +19,24 @@ export class TestHelperFunctions extends BasePage {
         await this.driver.wait(until.elementIsVisible(element), timeout)
         return element
     }
+    
+        public async keepOpen(): Promise<void> {
+            await this.driver.sleep(1000000)
+        }
 
 
 
     public async findElement(elementId: string, timeout=500): Promise<WebElement> {
-        await this.driver.sleep(500)
+        await this.driver.sleep(timeout)
         return this.driver.findElement(By.css(prepareSeleniumIdForTesting(elementId)))
     }
 
 
-    public async keepOpen(): Promise<void> {
-        await this.driver.sleep(1000000)
+    public async pressButton(elementId: string, timeout=500): Promise<void> {
+        await this.driver.sleep(timeout)
+        const button = await this.findElement(elementId)
+        await button.click()
+
     }
 
 

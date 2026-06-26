@@ -33,13 +33,18 @@ export function SingleFormEditor() {
         if (!curFormTemplate) return;
         const activeId = active.id.toString().replace("RearrangeFormFields_", "")
         const overId = over?.id.toString().replace("RearrangeFormFields_", "")
+        
 
-        if (!over || activeId === over.id) return;
+        if (!over || active.id === over.id) return;
         const oldIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === activeId) ?? -1;
         const newIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === overId) ?? -1;
 
         if (oldIndex < 0 || newIndex < 0) return;
-        const newFields = arrayMove(curFormTemplate.form_fields!, oldIndex, newIndex);
+        const newFields = arrayMove(curFormTemplate.form_fields!, oldIndex, newIndex)
+        .map((field, index) => ({
+            ...field,
+            field_order: field.active === false ? -1 : index
+        }));
         const curFormCopy = { ...curFormTemplate, form_fields: newFields }
         
         persistForm({updatedForm: curFormCopy, setAsCurrentForm: true})
