@@ -20,9 +20,10 @@ export class TestHelperFunctions extends BasePage {
         return element
     }
     
-        public async keepOpen(): Promise<void> {
-            await this.driver.sleep(1000000)
-        }
+    
+    public async keepOpen(): Promise<void> {
+        await this.driver.sleep(1000000)
+    }
 
 
 
@@ -30,6 +31,7 @@ export class TestHelperFunctions extends BasePage {
         await this.driver.sleep(timeout)
         return this.driver.findElement(By.css(prepareSeleniumIdForTesting(elementId)))
     }
+
 
 
     public async pressButton(elementId: string, timeout=500): Promise<void> {

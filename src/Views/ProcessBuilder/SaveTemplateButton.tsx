@@ -81,7 +81,12 @@ function setFormAndFieldNames(processTemplate: IProcess): IProcess {
             field.field_name = [processTemplate.process_name, ...currentFieldPath].join(delim);
 
             if (field.child_forms) {
-                updateFormNamesRecursively(field.child_forms[0], currentFieldPath);
+                field.child_forms.forEach((childForm) => {
+                    childForm.form_label = `${sanitizeLabel(field.field_label)}_child_form`;
+                    updateFormNamesRecursively(childForm, currentFieldPath);
+                });
+                // field.child_forms.form_label = `${sanitizeLabel(field.field_label)}_child_form`;
+                // updateFormNamesRecursively(field.child_forms[0], currentFieldPath);
             }
         });
     };

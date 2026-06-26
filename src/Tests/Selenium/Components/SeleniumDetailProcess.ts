@@ -38,6 +38,9 @@ export class SeleniumDetailProcess extends BasePage {
         // save form
         await this.helperFunctions.pressButton(SeleniumIds.process.rootFormSaveButton)
         
+        //open child form
+
+        
 
 
     

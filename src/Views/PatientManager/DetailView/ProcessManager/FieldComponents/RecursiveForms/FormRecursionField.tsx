@@ -376,13 +376,18 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
             childFormList.forEach((curChild: IForm) => {
                 let labelExtract: string[] = []
 
-                childFormValueLabelIdList.forEach((curFieldId: string) => {
-                    curChild.form_fields?.map((curChildField: IFormField) => {
-                        if (curChildField.field_id === curFieldId && curChildField.field_value) {
-                            labelExtract.push(curChildField.field_value.toString())
+                const selectedLabelFieldIds = new Set(childFormValueLabelIdList);
+
+                [...(curChild.form_fields ?? [])]
+                    .sort((a, b) => (a.field_order ?? 0) - (b.field_order ?? 0))
+                    .forEach((curChildField: IFormField) => {
+                        if (
+                            selectedLabelFieldIds.has(curChildField.field_id) &&
+                            curChildField.field_value
+                        ) {
+                            labelExtract.push(curChildField.field_value.toString());
                         }
-                    })
-                })
+                    });
 
                 if (!curChild.form_value_id) return
                 nextchildFormValueMap.set(curChild.form_value_id, labelExtract.join(' - '))

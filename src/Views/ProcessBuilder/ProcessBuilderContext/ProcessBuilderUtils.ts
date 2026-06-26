@@ -17,7 +17,11 @@ export interface IAddNewField {
     persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>
 }
 
-// this method adds a new field to the current form based on the drag-and-drop event data
+/**
+ * Adds a new field to the current form from a drag-and-drop event.
+ * Persists the updated form with the new field appended and re-sorted.
+ * @param props - Configuration including drag event data and form template.
+ */
 export async function addNewField(props: IAddNewField) {
 
     const {active, curFormTemplate, persistForm} = props
@@ -125,7 +129,13 @@ export function sortAndReassignForms(forms: IForm[]): IForm[] {
 
 
 
-//// find the form in the process template depending on the fieldId
+/**
+ * Finds a form containing a field with the given field ID.
+ * Searches recursively through all forms and nested child forms.
+ * @param process The process to search in.
+ * @param fieldId The ID of the field to find.
+ * @returns The form containing the field, or null if not found.
+ */
 export function findFormContainingFieldById(process: IProcess, fieldId: string): IForm | null {
 
     const searchForm = (form: IForm): IForm | null => {
@@ -154,8 +164,12 @@ export function findFormContainingFieldById(process: IProcess, fieldId: string):
 
 
 
-//// find the form in the process template independent where the form is located
-
+/**
+ * Finds a form by its ID within a process, searching all forms and nested child forms.
+ * @param process The process to search in.
+ * @param formId The ID of the form to find.
+ * @returns The form if found, otherwise null.
+ */
 export function findFormById(process: IProcess, formId: string): IForm | null {
     const searchForm = (form: IForm): IForm | null => {
         if (form.form_id === formId) {
@@ -186,7 +200,12 @@ export function findFormById(process: IProcess, formId: string): IForm | null {
 
 
 
-// update a form in the process template
+/**
+ * Replaces a form in the process template with an updated version.
+ * @param process The process containing the form.
+ * @param formToReplace The new form data to use.
+ * @returns The updated process.
+ */
 export function replaceFormById({process, formToReplace}: {process: IProcess, formToReplace: IForm}): IProcess {
     const replaceInForm = (form: IForm): IForm => {
         if (form.form_id === formToReplace.form_id) {
@@ -217,10 +236,14 @@ export function replaceFormById({process, formToReplace}: {process: IProcess, fo
 
 
 
-// removes a form from the process template
+/**
+ * Removes a form from the process template by ID, including from nested child forms.
+ * @param process The process to update.
+ * @param formId The ID of the form to remove.
+ * @returns The updated process.
+ */
 export function removeFormById({process, formId}: {process: IProcess, formId: string}): IProcess {
     const removeInForm = (form: IForm): IForm | null => {
-        // Wenn diese Form gelöscht werden soll → raus damit
         if (form.form_id === formId) {
             return null;
         }
@@ -239,7 +262,6 @@ export function removeFormById({process, formId}: {process: IProcess, formId: st
 
                     return {
                         ...field,
-                        // wenn child gelöscht wurde → null setzen
                         child_forms: updatedChild
                     };
                 })
@@ -250,14 +272,21 @@ export function removeFormById({process, formId}: {process: IProcess, formId: st
         ...process,
         forms: (process.forms ?? [])
             .map(form => removeInForm(form))
-            .filter((f): f is IForm => f !== null) // entfernt top-level Forms
+            .filter((f): f is IForm => f !== null)
     };
 }
 
 
 
 
-// functio to attach a child form to a field
+/**
+ * Attaches a child form to a specific field within a parent form.
+ * @param args.process The process to update.
+ * @param args.parentFormId The ID of the parent form.
+ * @param args.parentFieldId The ID of the field to attach the child form to.
+ * @param args.childForm The form to attach as a child.
+ * @returns The updated process.
+ */
 export function attachChildFormToField(args: {
     process: IProcess
     parentFormId: string
