@@ -10,6 +10,7 @@ import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/Proce
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { validateForm } from "../Utils/validateEntries"
 import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { prepareSeleniumIdProps, SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
 
 /**
  * Props for the StepperButtons component.
@@ -113,6 +114,7 @@ export default function StepperButtons(props: StepperButtonsProps) {
             <Box sx={{ flex: '1 1 auto' }} />
 
             <Button
+                {...prepareSeleniumIdProps(SeleniumIds.process.rootFormSaveButton)}
                 onClick={() => {
                     if (isLastForm){
                         handleSave()

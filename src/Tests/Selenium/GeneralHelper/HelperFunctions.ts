@@ -1,5 +1,5 @@
 import { By, until, WebElement } from "selenium-webdriver"
-import { prepareSeleniumId } from "./SeleniumIds.ts"
+import { prepareSeleniumIdForTesting } from "./SeleniumIds.ts"
 import { BasePage } from "./TestHelper.ts"
 
 
@@ -15,16 +15,16 @@ export class TestHelperFunctions extends BasePage {
      * @returns The visible WebElement.
      */
     public async waitVisibleBySeleniumId(seleniumId: string, timeout = 10000): Promise<WebElement> {
-        const element = await this.driver.wait(until.elementLocated(By.css(prepareSeleniumId(seleniumId))), timeout)
+        const element = await this.driver.wait(until.elementLocated(By.css(prepareSeleniumIdForTesting(seleniumId))), timeout)
         await this.driver.wait(until.elementIsVisible(element), timeout)
         return element
     }
 
 
 
-    public async findElement(elementId: string): Promise<WebElement> {
+    public async findElement(elementId: string, timeout=500): Promise<WebElement> {
         await this.driver.sleep(500)
-        return this.driver.findElement(By.css(prepareSeleniumId(elementId)))
+        return this.driver.findElement(By.css(prepareSeleniumIdForTesting(elementId)))
     }
 
 
@@ -32,6 +32,13 @@ export class TestHelperFunctions extends BasePage {
         await this.driver.sleep(1000000)
     }
 
+
+
+    public async fillField(elementId: string, fillText: string) {
+        const field = await this.findElement(elementId)
+        await field.sendKeys(fillText)
+        return field
+    }
 
 
 

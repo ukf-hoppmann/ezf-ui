@@ -214,8 +214,7 @@ function FormStepper(props: FomrStepperProps) {
 
         }
     }
-
-    console.log(curForm);
+    
     
     return (
         <Stack spacing={2}>
