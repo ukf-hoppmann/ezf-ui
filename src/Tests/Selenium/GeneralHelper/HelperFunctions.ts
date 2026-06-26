@@ -7,6 +7,8 @@ import { BasePage } from "./TestHelper.ts"
 
 export class TestHelperFunctions extends BasePage {
 
+    defaultTmeout = 500
+    defaultVisibleTimeout = 10000
 
     /**
      * Waits for an element to be located and visible on the page.
@@ -14,7 +16,7 @@ export class TestHelperFunctions extends BasePage {
      * @param timeout Maximum time in milliseconds to wait (default: 10000).
      * @returns The visible WebElement.
      */
-    public async waitVisibleBySeleniumId(seleniumId: string, timeout = 10000): Promise<WebElement> {
+    public async waitVisibleBySeleniumId(seleniumId: string, timeout = this.defaultVisibleTimeout): Promise<WebElement> {
         const element = await this.driver.wait(until.elementLocated(By.css(prepareSeleniumIdForTesting(seleniumId))), timeout)
         await this.driver.wait(until.elementIsVisible(element), timeout)
         return element
@@ -27,14 +29,14 @@ export class TestHelperFunctions extends BasePage {
 
 
 
-    public async findElement(elementId: string, timeout=500): Promise<WebElement> {
+    public async findElement(elementId: string, timeout=this.defaultTmeout): Promise<WebElement> {
         await this.driver.sleep(timeout)
         return this.driver.findElement(By.css(prepareSeleniumIdForTesting(elementId)))
     }
 
 
 
-    public async pressButton(elementId: string, timeout=500): Promise<void> {
+    public async clickOn(elementId: string, timeout=this.defaultTmeout): Promise<void> {
         await this.driver.sleep(timeout)
         const button = await this.findElement(elementId)
         await button.click()
@@ -45,7 +47,15 @@ export class TestHelperFunctions extends BasePage {
 
     public async fillField(elementId: string, fillText: string) {
         const field = await this.findElement(elementId)
+        await field.clear()
         await field.sendKeys(fillText)
+
+        await this.driver.wait(
+            async () => (await field.getAttribute("value")) === fillText,
+            this.defaultVisibleTimeout,
+            `Expected field ${elementId} value to be ${fillText}`,
+        )
+
         return field
     }
 

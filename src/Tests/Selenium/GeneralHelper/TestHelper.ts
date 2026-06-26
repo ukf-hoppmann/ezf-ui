@@ -10,11 +10,11 @@ import { join } from "node:path";
 /**
  * Base class for Selenium page objects.
  *
- * Stores the WebDriver instance that concrete page objects use to query,
- * navigate, and interact with the browser.
+ * Provides access to a shared WebDriver instance for page-object methods
+ * to query, navigate, and interact with the browser.
  */
 export abstract class BasePage {
-    /** Selenium driver shared by page-object methods. */
+    /** WebDriver instance shared across all page-object methods. */
     driver: WebDriver
     constructor(driver: WebDriver) {
         this.driver = driver
@@ -23,12 +23,12 @@ export abstract class BasePage {
 
 
 /**
- * Browser launch options used by TestHelper.prepareBrowser.
+ * Configuration for launching a browser instance.
  */
 interface IBrowserOptions {
-    /** Selenium browser identifier, for example Browser.CHROME or Browser.FIREFOX. */
+    /** Selenium Browser identifier (e.g., Browser.CHROME, Browser.FIREFOX). */
     browser: string,
-    /** Runs the browser without a visible UI when enabled. */
+    /** When true, launches the browser in headless mode without UI. Defaults to TEST_CONSTANTS.headless. */
     headless?: boolean
 }
 
@@ -36,29 +36,44 @@ interface IBrowserOptions {
 
 
 /**
- * Shared Selenium test defaults.
+ * Shared Selenium test configuration.
  *
- * The constants centralize local app routing, browser mode, and the PIZ used
- * by tests that need a stable patient lookup value.
+ * Centralizes the local app base URL, default browser launch mode, and
+ * application routes used across tests.
  */
 export const TEST_CONSTANTS = {
     baseUrl: "http://localhost:5173",
-        headless: false,
-        routes: {
-            overview: "/Overview",
-            details: "/Details"
-        },
-        processName: "Organoids",
+    headless: false,
+    routes: {
+        overview: "/Overview",
+        details: "/Details"
+    }
 }
 
 
 
 
-///////////////////////////////////////////////////////////////
-//////// Define Types and Interfaces for Test Patients ////////
-///////////////////////////////////////////////////////////////
 
-// export type TestPatientNames = 'marks' | 'engels' | 'rosa'
+/**
+ * Test fixture data for organoid process scenarios.
+ */
+export const TestData = {
+    organoidProcess: {
+        processName: "Organoids",
+        freezoId: "OID_123",
+        freezDate: "1983-06-29",
+        aliqutoId: "AID_123",
+        aliquotNumber: "42",
+        
+    }
+}
+
+
+
+
+/**
+ * Test patient fixture definitions.
+ */
 
 export const TestPatientNames = {
     marks: "marks",
@@ -67,6 +82,7 @@ export const TestPatientNames = {
 }
 export type TestPatientNames = (typeof TestPatientNames) [keyof typeof TestPatientNames]
 
+/** Schema for a test patient fixture. */
 export interface TestPatient {
     firstName: string
     lastName: string
@@ -76,7 +92,7 @@ export interface TestPatient {
 }
 
 
-export const TEST_PATIENTS: Record<TestPatientNames, TestPatient> = {
+export const TestPatients: Record<TestPatientNames, TestPatient> = {
     marks: {
         firstName: 'Karl',
         lastName: 'Marx',
@@ -107,12 +123,12 @@ export const TEST_PATIENTS: Record<TestPatientNames, TestPatient> = {
 export class TestHelper {
 
     /**
-     * Builds a configured Selenium WebDriver for the requested browser.
+     * Launches and configures a WebDriver for the specified browser.
      *
-     * Chrome and Firefox receive equivalent viewport dimensions so screenshots
-     * and layout assertions are comparable between browsers.
+     * Chrome and Firefox are configured with matching viewport dimensions
+     * to ensure consistent screenshots and layout assertions across browsers.
      *
-     * @throws When the requested browser is not supported by this helper.
+     * @throws Error when the requested browser is not supported.
      */
     public async prepareBrowser(
         {browser, headless = TEST_CONSTANTS.headless}: IBrowserOptions
@@ -149,7 +165,7 @@ export class TestHelper {
 
 
     /**
-     * Quits an active WebDriver session when one was created.
+     * Terminates a WebDriver session and closes the associated browser.
      */
     public async closeBrowser(driver: WebDriver): Promise<void> {
         if (driver) {
@@ -159,47 +175,12 @@ export class TestHelper {
 
 
 
-    // /**
-    //  * Returns deterministic patient fixtures for Selenium test flows.
-    //  *
-    //  * Dates are stored in DD-MM-YYYY format so tests can exercise date
-    //  * normalization before submitting or comparing UI values.
-    //  */
-    // public getTestPatientData() {
-
-    //     const testPatients = [
-    //         {
-    //             firstName: 'Karl',
-    //             lastName: 'Marx',
-    //             dob: '05-05-1818',
-    //             piz: '14031883',
-    //             sex: 'm'
-    //         },
-    //         {
-    //             firstName: 'Friedrich',
-    //             lastName: 'Engels',
-    //             dob: '28-11-1820',
-    //             piz: '05101895',
-    //             sex: 'm'
-    //         },
-    //         {
-    //             firstName: 'Rosa',
-    //             lastName: 'Luxemburg',
-    //             dob: '05-03-1871',
-    //             piz: '15011919',
-    //             sex: 'f'
-    //         }
-    //     ]
-
-    //     return testPatients
-    // }
-
     /**
-     * Normalizes common date separators and fixture-style dates to YYYY-MM-DD.
+     * Converts a date string to ISO 8601 format (YYYY-MM-DD).
      *
-     * Values with a four-digit third segment are treated as DD-MM-YYYY. Other
-     * values are treated as already year-first. The method does not validate or
-     * pad individual date parts.
+     * Detects and converts DD-MM-YYYY format (when the third segment has 4 digits)
+     * and passes through dates already in year-first format. Does not validate
+     * or pad individual date components.
      */
     public dateToIso(date: string): string {
 
@@ -213,17 +194,15 @@ export class TestHelper {
 
 
     /**
-     * Performs Mocha afterEach cleanup for Selenium tests.
+     * Executes Mocha afterEach cleanup for Selenium tests.
      *
-     * On failed tests, optionally writes a timestamped screenshot under the
-     * Selenium screenshots directory. Unless `keepBrowserOpen` is enabled, the
-     * driver is closed before the helper intentionally waits forever on failure
-     * so the test process remains available for debugging.
+     * On test failure, optionally captures and saves a timestamped screenshot.
+     * Closes the browser unless keepBrowserOpen is enabled. When a test fails,
+     * the process waits indefinitely to allow manual browser inspection.
      */
     public async prepareAfterEach({mocha, driver, keepBrowserOpen, screenshot}: {mocha: Mocha.Context, driver: WebDriver, keepBrowserOpen: boolean, screenshot: boolean}) {
 
         const failed = mocha.currentTest?.state === "failed";
-        
 
         if (failed && driver && screenshot) {
             const screenshot = await driver.takeScreenshot();
@@ -244,7 +223,7 @@ export class TestHelper {
 
         if (failed) {
             console.log("Test failed. Browser remains open. Stop the test process manually.");
-            // Keep the failed test process attached for manual inspection.
+            // Wait indefinitely to allow manual browser inspection before process termination.
             await new Promise(() => {});
         }
     }

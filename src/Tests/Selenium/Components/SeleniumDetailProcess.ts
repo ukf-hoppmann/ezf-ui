@@ -1,7 +1,7 @@
 import { By } from "selenium-webdriver"
 import { TestHelperFunctions } from "../GeneralHelper/HelperFunctions.ts"
 import { prepareSeleniumIdForTesting, SeleniumIds } from "../GeneralHelper/SeleniumIds.ts"
-import { BasePage, TestPatientNames } from "../GeneralHelper/TestHelper.ts"
+import { BasePage, TestData } from "../GeneralHelper/TestHelper.ts"
 
 export class SeleniumDetailProcess extends BasePage {
 
@@ -21,69 +21,53 @@ export class SeleniumDetailProcess extends BasePage {
 
     }
 
-    public async createNewProcessTest({testPatient}: {testPatient: TestPatientNames}): Promise<void> {
-        // const testConstants = this.testHelper.getConstants()
-        // const testPatient = this.testHelper.getTestPatientData()[0]
-        // const aliquotName = `e2e-aliquot-${Date.now()}`
-        // const aliquotCount = "3"
+    public async createNewProcessTest(): Promise<void> {
 
         // start a new process for the test patient
-        await this.helperFunctions.pressButton(SeleniumIds.process.newProcessButton)
-        await this.helperFunctions.pressButton(`${SeleniumIds.process.newProcessButton}-Organoids`)
+        await this.helperFunctions.clickOn(SeleniumIds.process.newProcessButton)
+        await this.helperFunctions.clickOn(`${SeleniumIds.process.newProcessButton}-${TestData.organoidProcess.processName}`)
 
-        // fill fields
-        await this.helperFunctions.fillField(SeleniumIds.organoidProcess.rootFormFields.freezoId, "OID_123")
-        await this.helperFunctions.fillField(SeleniumIds.organoidProcess.rootFormFields.feezeDate, "1983-06-29")
+    }
+
+
+    public async fillOrganoidForm() {
+         // fill fields
+        await this.helperFunctions.fillField(
+            SeleniumIds.organoidProcess.rootFormFields.freezoId, 
+            TestData.organoidProcess.freezoId
+        )
+        await this.helperFunctions.fillField(
+            SeleniumIds.organoidProcess.rootFormFields.feezeDate, 
+            TestData.organoidProcess.freezDate
+        )
 
         // save form
-        await this.helperFunctions.pressButton(SeleniumIds.process.rootFormSaveButton)
+        await this.helperFunctions.clickOn(SeleniumIds.process.rootFormSaveButton)
         
         //open child form
+        await this.helperFunctions.clickOn(SeleniumIds.organoidProcess.rootFormFields.aliquotsRecusiveField)
+        await this.helperFunctions.clickOn(SeleniumIds.organoidProcess.aliquotsRecusiveFields.aliquotsAddNewOption)
 
+
+        // fill child form
+        await this.helperFunctions.fillField(
+            SeleniumIds.organoidProcess.aliquotsRecusiveFields.aliquotIdField,
+            TestData.organoidProcess.aliqutoId
+        )
+        await this.helperFunctions.fillField(
+            SeleniumIds.organoidProcess.aliquotsRecusiveFields.aliquotNumber,
+            TestData.organoidProcess.aliquotNumber
+        )
+        await this.helperFunctions.clickOn(SeleniumIds.organoidProcess.passageFormFields.toBeUsedBool)
         
-
-
-    
-
-
-
-
 
 
 
 
         this.helperFunctions.keepOpen()
 
-
-
-        // // create Process
-        // await this.clickVisibleBySeleniumId(SeleniumIds.process.newProcessButton)
-        // await this.selectFirstProcessTemplate()
-
-        // // Fill elements with data
-        // await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.processFormStep, 15000)
-        // await this.openAliquotsAddForm()
-        // await this.setFieldValueBySeleniumId(SeleniumIds.aliquots.aliquotIdFormField, aliquotName)
-        // await this.setFieldValueBySeleniumId(SeleniumIds.aliquots.aliquotCountFormField, aliquotCount)
-
-        // // Save Process
-        // await this.clickVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormSaveButton)
-        // await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormSavedIndicator, 15000)
-        // await this.clickVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormBackButton)
-
-        // // Reload page with piz param
-        // await this.driver.get(`${TEST_CONSTANTS.baseUrl}${TEST_CONSTANTS.routes.details}?piz=${testPatient.piz}`)
-        // await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.processFormStep, 15000)
-
-        // // check if process is started
-        // await this.openAliquotsMenu()
-        // const createdAliquotOption = await this.waitForCreatedAliquotOption(aliquotName)
-
-        // assert(
-        //     await createdAliquotOption.isDisplayed(),
-        //     `Expected ${aliquotName} to be visible under Aliquots for Karl Marx.`,
-        // )
     }
+}
 
     // private async openAliquotsAddForm(): Promise<void> {
     //     await this.openAliquotsMenu()
@@ -168,4 +152,3 @@ export class SeleniumDetailProcess extends BasePage {
     //     }
     // }
 
-}

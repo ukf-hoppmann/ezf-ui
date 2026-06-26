@@ -46,17 +46,6 @@ export const SeleniumIds = {
     },
 
     
-    // Aliquot based Ids
-    aliquots: {
-        aliquotsFormField: "seleniumId-form-Aliquots",
-        
-        aliquotsAddNewOption: "seleniumId-form-Aliquots-Option-Add-New-Form",
-        aliquotsChildOption: "seleniumId-form-Aliquots-Option-Child-Form",
-        aliquotIdFormField: "seleniumId-str-Aliquot-Id",
-        aliquotCountFormField: "seleniumId-integer-Number-of-Aliquots",
-    },
-
-
     // Process based Ids
     process: {
         headerPatientSearchField: "seleniumId-PatientSearchField",
@@ -69,17 +58,22 @@ export const SeleniumIds = {
         rootFormFields: {
             freezoId: "seleniumId-str-Organoids|$|Freeze-Organoids|$|Freeze-O-Id",
             feezeDate: "seleniumId-date-Organoids|$|Freeze-Organoids|$|Freeze-Date",
-            aliquotsRecusiveField: {
-                id: ""
-            }
-
+            aliquotsRecusiveField: "seleniumId-form-Organoids|$|Freeze-Organoids|$|Aliquots"
         },
-        recursiveFormActions: "seleniumId-RecursiveFormActions",
-        recursiveFormBackButton: "seleniumId-RecursiveFormBackButton",
-        recursiveFormSaveButton: "seleniumId-RecursiveFormSaveButton",
-        recursiveFormSavedIndicator: "seleniumId-RecursiveFormSavedIndicator",
-        processFormStep: "seleniumId-process-form-step",
-    
+        aliquotsRecusiveFields: {
+            aliquotsAddNewOption: "seleniumId-form-Organoids|$|Freeze-Organoids|$|Aliquots-Option-Add-New-Form",
+            aliquotIdField: "seleniumId-str-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|Aliquot-Id",
+            aliquotNumber: "seleniumId-float-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|Number-of-Aliquots",
+            passageFormField: "seleniumId-form-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage-Form",
+        },
+
+        passageFormFields: {
+            noteField: "seleniumId-str-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage-Form|$|Passage-Form_child_form|$|Notes",
+            howOftenField: "seleniumId-float-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage-Form|$|Passage-Form_child_form|$|How-often",
+            toBeUsedBool: "seleniumId-bool-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|To-be-used?"
+
+        }
+
     }
 
 }

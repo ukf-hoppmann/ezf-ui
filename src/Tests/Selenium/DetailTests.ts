@@ -1,8 +1,8 @@
-import { Browser, WebDriver } from "selenium-webdriver"
+import assert from "assert";
 import { it } from "mocha";
+import { Browser, WebDriver } from "selenium-webdriver";
 import { SeleniumDetailProcess } from "./Components/SeleniumDetailProcess.ts";
-import assert from "assert"
-import { TEST_CONSTANTS, TEST_PATIENTS, TestHelper, TestPatientNames } from "./GeneralHelper/TestHelper.ts";
+import { TEST_CONSTANTS, TestHelper, TestPatientNames, TestPatients } from "./GeneralHelper/TestHelper.ts";
 
 
 
@@ -25,20 +25,22 @@ browsersToTest.forEach((browser) => {
             await testHelper.prepareAfterEach({
                 driver: driver,
                 mocha: this,
-                keepBrowserOpen: true,
+                keepBrowserOpen: false,
                 screenshot: false
             })
         })
 
 
-        it('Load patient by searchField', async function() {
+        it('Test filling new process', async function() {
             
             assert ( true)
 
             const detailProcess = new SeleniumDetailProcess(driver)
-            await detailProcess.loadPatientBySearchField({ piz: TEST_PATIENTS[TestPatientNames.marks].piz })
+            await detailProcess.loadPatientBySearchField({ piz: TestPatients[TestPatientNames.marks].piz })
 
-            await detailProcess.createNewProcessTest({testPatient: TestPatientNames.marks})
+            // await detailProcess.createNewProcessTest({testPatient: TestPatientNames.marks})
+
+            await detailProcess.fillOrganoidForm()
 
 
 

@@ -20,13 +20,14 @@ export default function BoolField(props: IFieldProps) {
     return (
         <FormControlLabel
             label={field.field_label}
-            slotProps={slotPropsBuilder([slotPropsChoices.addSeleniumId(seleniumId)])}
-            control={<Switch
-                checked={field.field_value === true}
-                onChange={(e) => {
-                    updateFieldValue({ field, newValue: e.target.checked, persistField });
-                }}
-            />}
+            control={
+                <Switch
+                    slotProps={slotPropsBuilder([slotPropsChoices.addSeleniumIdToinput(seleniumId)])}
+                    checked={field.field_value === true}
+                    onChange={(e) => {
+                        updateFieldValue({ field, newValue: e.target.checked, persistField });
+                    }}
+                />}
             
         />
     )

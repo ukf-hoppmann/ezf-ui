@@ -3,8 +3,8 @@ import { Browser, By, WebDriver } from "selenium-webdriver";
 
 // Import Mocha types for type checking
 import type * as Mocha from "mocha";
-import { TEST_CONSTANTS, TEST_PATIENTS, TestHelper, TestPatientNames } from "./GeneralHelper/TestHelper.ts";
 import { SeleniumPatientOverview } from "./Components/SeleniumPatientOverview.ts";
+import { TEST_CONSTANTS, TestHelper, TestPatientNames, TestPatients } from "./GeneralHelper/TestHelper.ts";
 
 // const browsersToTest: string[] = [Browser.CHROME, Browser.FIREFOX]
 // const browsersToTest: string[] = [Browser.CHROME]
@@ -42,13 +42,13 @@ browsersToTest.forEach(browser => {
             // define test data
             // const testDataList = testHelper.getTestPatientData()
             const testPatientList: TestPatientNames[] = [TestPatientNames.marks]
-            const testDatum = TEST_PATIENTS[TestPatientNames.marks]
+            const testDatum = TestPatients[TestPatientNames.marks]
             const filterCol = 'primary_hospital_id'
             const filterPrefix = 'patient-piz-'
 
             for (const curTestPat of testPatientList) {
 
-                await patientOverview.creteNewPatient(TEST_PATIENTS[curTestPat].firstName, TEST_PATIENTS[curTestPat].lastName, TEST_PATIENTS[curTestPat].dob, TEST_PATIENTS[curTestPat].piz, TEST_PATIENTS[curTestPat].sex)
+                await patientOverview.creteNewPatient(TestPatients[curTestPat].firstName, TestPatients[curTestPat].lastName, TestPatients[curTestPat].dob, TestPatients[curTestPat].piz, TestPatients[curTestPat].sex)
             }
 
             // filter table for created patient by first name
@@ -76,7 +76,7 @@ browsersToTest.forEach(browser => {
             //// define test data
             // const testDataList = testHelper.getTestPatientData()
             // const testData = testDataList[0]
-            const testData = TEST_PATIENTS[TestPatientNames.marks]
+            const testData = TestPatients[TestPatientNames.marks]
 
             const testValues = {
                 'primary_hospital_id': {filterValue:testData.piz, filterPrefix: "patient-piz-", rowCount: 1},
