@@ -1,7 +1,7 @@
 import { createEntityAdapter, createSlice, EntityState, PayloadAction } from '@reduxjs/toolkit';
 import { v4 as uuidv4 } from "uuid";
 import { IPatientCore } from '../../Entities/CorePatientEntities';
-import { IForm, IFormField, IProcess } from '../../Entities/ProcessManagerEntities';
+import { IFieldExtension, IForm, IFormField, IProcess } from '../../Entities/ProcessManagerEntities';
 import { RootState } from '../../ReduxStore';
 
 
@@ -160,6 +160,47 @@ const patientManagerSlice = createSlice({
                 isPersisted: isPersisted
             }
         },
+
+        setFieldExtensions(
+            state,
+            action: PayloadAction<{
+                formValueId: string | null;
+                fieldId: string;
+                fieldExtensions: IFieldExtension;
+            }>
+        ) {
+            const { formValueId, fieldId, fieldExtensions } = action.payload;
+
+            const mergeFieldExtensions = (fields: IFormField[] | undefined) =>
+                fields?.map((field) =>
+                    field.field_id === fieldId
+                        ? { ...field, field_extensions: fieldExtensions }
+                        : field
+                );
+
+            if (formValueId) {
+                const childForm = state.childForms.entities[formValueId];
+
+                if (childForm) {
+                    childForm.form_fields = mergeFieldExtensions(childForm.form_fields);
+                    return;
+                }
+            }
+
+            if (!formValueId || state.curForm?.form_value_id === formValueId) {
+                if (state.curForm) {
+                    state.curForm.form_fields = mergeFieldExtensions(state.curForm.form_fields);
+                }
+            }
+        },
+
+
+
+
+
+
+
+
     },
 });
 
@@ -168,6 +209,7 @@ export const {
     setCurProcess,
     setCurForm,
     setFormField,
+    setFieldExtensions,
     setIsFormPersisted,
     addRecursiveForm,
     updateRecursiveForm,

@@ -140,7 +140,6 @@ export class TestHelper {
                 {
                     let options = new chrome.Options()
                     if (headless) {options.addArguments("--headless=new")}
-
                     options.addArguments("--window-size=1720,1410")
                     driver = await new Builder().forBrowser(Browser.CHROME).setChromeOptions(options).build()
                     break
@@ -150,8 +149,7 @@ export class TestHelper {
                 {
                     let options = new firefox.Options()
                     if (headless) {options.addArguments("--headless")}
-                    options.addArguments("--width=1720")
-                    options.addArguments("--height=1410")
+                    options.addArguments("--window-size=1720,1410");
                     driver = await new Builder().forBrowser(Browser.FIREFOX).setFirefoxOptions(options).build()
                     break
                 }
