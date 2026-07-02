@@ -161,14 +161,7 @@ const patientManagerSlice = createSlice({
             }
         },
 
-        setFieldExtensions(
-            state,
-            action: PayloadAction<{
-                formValueId: string | null;
-                fieldId: string;
-                fieldExtensions: IFieldExtension;
-            }>
-        ) {
+        setFieldExtensions(state,action: PayloadAction<{formValueId: string | null;fieldId: string; fieldExtensions: IFieldExtension;}> ) {
             const { formValueId, fieldId, fieldExtensions } = action.payload;
 
             const mergeFieldExtensions = (fields: IFormField[] | undefined) =>

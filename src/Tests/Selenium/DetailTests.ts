@@ -1,4 +1,3 @@
-import assert from "assert";
 import { it } from "mocha";
 import { Browser, WebDriver } from "selenium-webdriver";
 import { SeleniumDetailProcess } from "./Components/SeleniumDetailProcess.ts";
@@ -33,24 +32,23 @@ browsersToTest.forEach((browser) => {
 
         it('Test filling new process', async function() {
             
-            assert ( true)
-
             const detailProcess = new SeleniumDetailProcess(driver)
+
+            // load patient
             await detailProcess.loadPatientBySearchField({ piz: TestPatients[TestPatientNames.marks].piz })
 
-            // await detailProcess.createNewProcessTest({testPatient: TestPatientNames.marks})
+            // create new process
+            await detailProcess.createNewProcessTest()
 
-            await detailProcess.fillOrganoidForm()
+            // fill form including child form
+            await detailProcess.fillOrganoidForm(true)
 
-
+            // fill new child form -> causing invalid uniqueFieldValue error
+            await detailProcess.fillOrganoidForm(false)
 
         })
-
-
 
 
     })
 
 });
-
-

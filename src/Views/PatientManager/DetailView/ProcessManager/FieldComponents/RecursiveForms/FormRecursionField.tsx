@@ -21,7 +21,7 @@
 
 import { AddCircle, } from "@mui/icons-material";
 import { Grid, MenuItem, TextField } from "@mui/material";
-import React, { useEffect, useState } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
@@ -403,7 +403,15 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
     }, [field.child_forms])
 
 
-
+    const menuItemLabel = ({childForm, formValueId}: {formValueId: string | undefined, childForm: IForm}): ReactNode => {
+        return formValueId && childFormValueMap.get(formValueId)
+            ? childFormValueMap
+                    .get(formValueId)
+                    ?.toString()
+            : field.field_label +
+                " : " +
+                childForm.created_at?.split(".")[0]
+    }
 
     return (
 		<>
@@ -460,17 +468,24 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
 								<MenuItem
 									key={formValueId}
 									value={formValueId}
-									data-seleniumtestid={`${seleniumId}-Option-Child-Form`}
-									data-child-form-value-id={formValueId}
+									data-seleniumtestid={`${seleniumId}-Option-Child-Form_${menuItemLabel({
+                                        formValueId: formValueId, 
+                                        childForm: childForm
+                                        })}`}
+									// data-child-form-value-id={formValueId}
 								>
-									{formValueId &&
+                                    {menuItemLabel({
+                                        formValueId: formValueId, 
+                                        childForm: childForm
+                                        })}
+									{/* {formValueId &&
 									childFormValueMap.get(formValueId)
 										? childFormValueMap
 												.get(formValueId)
 												?.toString()
 										: field.field_label +
 											" : " +
-											childForm.created_at?.split(".")[0]}
+											childForm.created_at?.split(".")[0]} */}
 								</MenuItem>
 							);
 						},

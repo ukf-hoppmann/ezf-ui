@@ -51,6 +51,8 @@ export const SeleniumIds = {
         headerPatientSearchField: "seleniumId-PatientSearchField",
         newProcessButton: "seleniumId-templateLoader-newProcessButton",
         rootFormSaveButton: "seleniumId-stepperButtons-saveButton",
+        recusiveFormSaveButton: "seleniumId-RecursiveFormSaveButton",
+        recursiveFormBackButton: "seleniumId-RecursiveFormBackButton",
 
     },
 
@@ -60,7 +62,9 @@ export const SeleniumIds = {
             feezeDate: "seleniumId-date-Organoids|$|Freeze-Organoids|$|Freeze-Date",
             aliquotsRecusiveField: "seleniumId-form-Organoids|$|Freeze-Organoids|$|Aliquots"
         },
+
         aliquotsRecusiveFields: {
+            aliquotsFilledForm: "seleniumId-form-Organoids|$|Freeze-Organoids|$|Aliquots-Option-Child-Form_AID_123 - 42",
             aliquotsAddNewOption: "seleniumId-form-Organoids|$|Freeze-Organoids|$|Aliquots-Option-Add-New-Form",
             aliquotIdField: "seleniumId-str-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|Aliquot-Id",
             aliquotNumber: "seleniumId-float-Organoids|$|Freeze-Organoids|$|Aliquots|$|Aliquots_child_form|$|Number-of-Aliquots",

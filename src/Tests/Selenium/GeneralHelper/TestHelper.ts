@@ -219,7 +219,7 @@ export class TestHelper {
             await this.closeBrowser(driver);
         }
 
-        if (failed) {
+        if (failed && keepBrowserOpen) {
             console.log("Test failed. Browser remains open. Stop the test process manually.");
             // Wait indefinitely to allow manual browser inspection before process termination.
             await new Promise(() => {});

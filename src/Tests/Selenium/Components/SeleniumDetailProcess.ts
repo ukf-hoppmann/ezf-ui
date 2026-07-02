@@ -2,6 +2,7 @@ import { By } from "selenium-webdriver"
 import { TestHelperFunctions } from "../GeneralHelper/HelperFunctions.ts"
 import { prepareSeleniumIdForTesting, SeleniumIds } from "../GeneralHelper/SeleniumIds.ts"
 import { BasePage, TestData } from "../GeneralHelper/TestHelper.ts"
+import assert from "assert";
 
 export class SeleniumDetailProcess extends BasePage {
 
@@ -30,7 +31,7 @@ export class SeleniumDetailProcess extends BasePage {
     }
 
 
-    public async fillOrganoidForm() {
+    public async fillOrganoidForm(initial: boolean) {
          // fill fields
         await this.helperFunctions.fillField(
             SeleniumIds.organoidProcess.rootFormFields.freezoId, 
@@ -61,94 +62,33 @@ export class SeleniumDetailProcess extends BasePage {
         await this.helperFunctions.clickOn(SeleniumIds.organoidProcess.passageFormFields.toBeUsedBool)
         
 
+        // if it was the initial filling check if form can be found
+        // else check for uniqueFieldValue error
+        if (initial) {
+            // Save child form
+            await this.helperFunctions.clickOn(SeleniumIds.process.recusiveFormSaveButton)
+    
+            // got back and check if form was saved
+            await this.helperFunctions.clickOn(SeleniumIds.process.recursiveFormBackButton)
+            await this.helperFunctions.clickOn(SeleniumIds.organoidProcess.rootFormFields.aliquotsRecusiveField)
+    
+            await this.helperFunctions.findElement(SeleniumIds.organoidProcess.aliquotsRecusiveFields.aliquotsFilledForm)
+        } else {
+            const aliquotIdField = await this.helperFunctions.waitVisibleBySeleniumId(
+    SeleniumIds.organoidProcess.aliquotsRecusiveFields.aliquotIdField
+)
 
+        await this.driver.wait(
+            async () => (await aliquotIdField.getAttribute("aria-invalid")) === "true",
+            10000,
+            "Expected Aliquot Id field to have validation error."
+        )
 
-
-        this.helperFunctions.keepOpen()
-
-    }
-}
-
-    // private async openAliquotsAddForm(): Promise<void> {
-    //     await this.openAliquotsMenu()
-    //     await this.clickVisibleBySeleniumId(SeleniumIds.aliquots.aliquotsAddNewOption)
-    //     await this.waitVisibleBySeleniumId(SeleniumIds.recursiveForm.recursiveFormActions)
-    // }
-
-    // private async openAliquotsMenu(): Promise<void> {
-    //     const field = await this.findAliquotsField()
-    //     await field.click()
-    //     await this.driver.wait(until.elementLocated(By.css('[role="listbox"]')), 10000)
-    // }
-
-    // private async findAliquotsField(): Promise<WebElement> {
-    //     const visibleField = await this.waitOptionalVisibleBySeleniumId(SeleniumIds.aliquots.aliquotsFormField, 1000)
-    //     if (visibleField) return visibleField
-
-    //     const stepButtons = await this.driver.findElements(By.css(prepareSeleniumId(SeleniumIds.recursiveForm.processFormStep)))
-
-    //     for (let index = 0; index < stepButtons.length; index += 1) {
-    //         const freshStepButtons = await this.driver.findElements(By.css(prepareSeleniumId(SeleniumIds.recursiveForm.processFormStep)))
-    //         const stepButton = freshStepButtons[index]
-
-    //         if (!stepButton || !(await stepButton.isDisplayed()) || !(await stepButton.isEnabled())) continue
-
-    //         await stepButton.click()
-
-    //         const fieldOnStep = await this.waitOptionalVisibleBySeleniumId(SeleniumIds.aliquots.aliquotsFormField, 5000)
-    //         if (fieldOnStep) return fieldOnStep
-    //     }
-
-    //     throw new Error(`Expected to find Aliquots field via ${prepareSeleniumId(SeleniumIds.aliquots.aliquotsFormField)}`)
-    // }
-
-    // // private async selectFirstProcessTemplate(): Promise<void> {
-    // //     const templateButton = await this.driver.wait(until.elementLocated(By.css('[role="presentation"] button')), 10000)
-    // //     await this.driver.wait(until.elementIsVisible(templateButton), 10000)
-    // //     await templateButton.click()
-    // // }
-
-    // private async setFieldValueBySeleniumId(seleniumId: string, value: string): Promise<void> {
-    //     const field = await this.waitVisibleBySeleniumId(seleniumId)
-    //     await field.clear()
-    //     await field.sendKeys(value)
-    // }
-
-    // private async waitForCreatedAliquotOption(aliquotName: string): Promise<WebElement> {
-    //     return await this.driver.wait(
-    //         async () => {
-    //             const options = await this.driver.findElements(By.css(prepareSeleniumId(SeleniumIds.aliquots.aliquotsChildOption)))
-
-    //             for (const option of options) {
-    //                 if ((await option.isDisplayed()) && (await option.getText()).includes(aliquotName)) {
-    //                     return option
-    //                 }
-    //             }
-
-    //             return false
-    //         },
-    //         15000,
-    //         `Expected aliquot option ${aliquotName} to be visible.`,
-    //     ) as WebElement
-    // }
-
-    // private async clickVisibleBySeleniumId(seleniumId: string): Promise<WebElement> {
-    //     const element = await this.waitVisibleBySeleniumId(seleniumId)
-    //     await element.click()
-    //     return element
-    // }
-
-    // private async waitVisibleBySeleniumId(seleniumId: string, timeout = 10000): Promise<WebElement> {
-    //     const element = await this.driver.wait(until.elementLocated(By.css(prepareSeleniumId(seleniumId))), timeout)
-    //     await this.driver.wait(until.elementIsVisible(element), timeout)
-    //     return element
-    // }
-
-    // private async waitOptionalVisibleBySeleniumId(seleniumId: string, timeout = 1000): Promise<WebElement | null> {
-    //     try {
-    //         return await this.waitVisibleBySeleniumId(seleniumId, timeout)
-    //     } catch {
-    //         return null
-    //     }
-    // }
-
+        assert.equal(
+            await aliquotIdField.getAttribute("aria-invalid"),
+            "true",
+            "Expected Aliquot Id field to be invalid."
+        )
+                }
+            }
+        }

@@ -22,6 +22,7 @@ import { useAppSelector } from "../../../../../../Redux/ReduxStore"
 import { FormComponent } from "../../FormComponents/FormComponent"
 import { validateForm } from "../../Utils/validateEntries"
 import useRecursiveFormApi from "./RecursiveFormApi"
+import { SeleniumIds } from "../../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
 interface IRecursionFieldViewProps {
     childFormValueId: string
 }
@@ -266,12 +267,11 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
                 spacing={2}
                 sx={{justifyContent: 'flex-end'}}
                 aria-label="Recursive Form Actions"
-                data-seleniumtestid="seleniumId-RecursiveFormActions"
             >
                 <Grid 
                     children={
                         <Button
-                        data-seleniumtestid="seleniumId-RecursiveFormBackButton"
+                        data-seleniumtestid={SeleniumIds.process.recursiveFormBackButton}
                         children={t("general.buttons.goBack")} 
                         onClick={recursiveFormApi.removeLastForm}  
                         />
@@ -281,7 +281,7 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
                 <Grid
                     children={
                         <Button
-                            data-seleniumtestid="seleniumId-RecursiveFormSaveButton"
+                            data-seleniumtestid={SeleniumIds.process.recusiveFormSaveButton}
                             children={t("general.buttons.save")} 
                             onClick={() => { handleSave()}}
                         />

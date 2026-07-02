@@ -33,5 +33,7 @@ mochawesome-report/
 # sensitive files
 Docker/ghcr.login
 
-# Test related stuff
+
+# Test and audit related stuff
 screenshots/
+audit/
