@@ -36,4 +36,4 @@ Docker/ghcr.login
 
 # Test and audit related stuff
 screenshots/
-audits/
+documentation/audits/
