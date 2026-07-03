@@ -12,9 +12,6 @@ import { FieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
 import { createJsonFilterFromAgGridParams } from './Filter/AgGridFilterAdapter';
 
-// type ColumnContext = 'text' | 'number' | 'date' | 'enum';
-
-
 export interface ICustomColAnnotations {
   // the type of data used in the backend.
   backendFieldType: FieldTypes
