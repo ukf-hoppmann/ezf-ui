@@ -24,8 +24,8 @@ export function adaptAgGridParamsToJsonFilterInput({
   isCount,
 }: AgGridFilterAdapterInput): JsonFilterBuilderInput {
 
-  console.log("ag-grid filterModel", rowParams.filterModel);
-  console.log("ag-grid sortModel", rowParams.sortModel);
+  // console.log("ag-grid filterModel", rowParams.filterModel);
+  // console.log("ag-grid sortModel", rowParams.sortModel);
 
 
   const agGridQuery = {

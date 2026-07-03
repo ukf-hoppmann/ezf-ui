@@ -8,9 +8,9 @@ import {
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
-import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
-import { createFilterJSON } from './JsonFilterBuilder';
 import { FieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
+import { createJsonFilterFromAgGridParams } from './Filter/AgGridFilterAdapter';
 
 // type ColumnContext = 'text' | 'number' | 'date' | 'enum';
 
@@ -83,19 +83,20 @@ export default function BaseTable({
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
-        const urlWithJsonFilter = createFilterJSON({
+
+        const urlWithJsonFilter = createJsonFilterFromAgGridParams({
           searchPrefix: searchPrefix,
           isCount: false,
           rowParams: params,
-          colDefs: colDefs,
-        });
+          colDefs: colDefs
+        })
 
-        const urlForCount = createFilterJSON({
-          searchPrefix: searchPrefix,
+        const urlForCount = createJsonFilterFromAgGridParams({
+          searchPrefix,
           isCount: true,
           rowParams: params,
-          colDefs: colDefs,
-        });
+          colDefs
+        })
 
         let totalNumberOfPatients: number | undefined = undefined;
 
