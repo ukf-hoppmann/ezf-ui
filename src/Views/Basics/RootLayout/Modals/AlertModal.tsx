@@ -1,16 +1,40 @@
 import { ArrowDownwardOutlined } from "@mui/icons-material"
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Dialog } from "@mui/material"
 import { useTranslation } from "react-i18next"
-import { useAlertModal } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
-import { useAppSelector } from "../../../../Redux/ReduxStore"
+
+
+import { AlertColor } from "@mui/material"
+
+export type AlertType = AlertColor | undefined
+
+export interface IAlertInfo {
+	isOpen: boolean;
+	alertType?: AlertType; // Type of alert (e.g., "error", "warning", "info", "success")
+	closeAlert: () => void;
+	modalHeader?: string;
+	userMessage?: string;
+	detailedMessage?: string;
+}
+
+
+export interface IConfirmationModalInfo extends IAlertInfo {
+  // Optional properties for more detailed information
+  confirmationButtonText?: string; // Text for the confirmation button
+  cancelButtonText?: string; // Text for the cancel button
+}
+
+
+
+export interface IError extends IAlertInfo {
+  // Additional properties can be added here if needed
+  status?: number; // HTTP status code or other relevant status
+}
 
 
 
 
-export default function AlertModal() {
-    const isOpen = useAppSelector(state => state.warnAndErrorMessage.isOpen)
-    const alertObject = useAppSelector(state => state.warnAndErrorMessage.alertObject)
-    const { closeAlertModal} = useAlertModal()
+
+export function AlertModal(alertObject: IAlertInfo) {
     const {t} = useTranslation()
 
     let alertTitle: string
@@ -34,8 +58,8 @@ export default function AlertModal() {
 
     return (
         <Dialog 
-            open={isOpen} 
-            onClose={() => closeAlertModal()}
+            open={alertObject.isOpen} 
+            onClose={() => alertObject.closeAlert()}
         >
             <Alert 
                 severity={alertObject?.alertType} 

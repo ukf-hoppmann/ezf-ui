@@ -25,8 +25,6 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
     }, [setHeaderView])
 
 
-
-
     // TODO: URL Params do not work currently
     // check for new url and adopt query.
     

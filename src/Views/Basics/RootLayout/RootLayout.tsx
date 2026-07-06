@@ -22,31 +22,27 @@ import { Box, CssBaseline, Stack, ThemeProvider } from '@mui/material';
 import { Outlet } from 'react-router';
 import { theme } from '../../../Redux/Styling/Theme';
 import NavigationBar from '../Navigation/NavigationBar';
-import ModalBaseView from './Modals/ModalBaseView';
+import { ModalProvider } from './Modals/ModalProvider';
 
 export default function RootLayout() {
 
-  return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <Stack
-        spacing={2}
-        aria-label="Root Layout stack"
-      >
-        <NavigationBar />
+	return (
+		<ThemeProvider theme={theme}>
+			<ModalProvider>
+				<CssBaseline />
+				<Stack spacing={2} aria-label="Root Layout stack">
+					<NavigationBar />
 
-        <Outlet />
+					<Outlet />
 
-        <Box>
-          {/* <footer /> */}
-        </Box>
+					<Box>{/* <footer /> */}</Box>
+				</Stack>
 
-      </Stack>
-
-      {/* ModalBaseView is used to render modals like alerts and confirmations */}
-      <ModalBaseView />
-    </ThemeProvider>
-  );
+				{/* ModalBaseView is used to render modals like alerts and confirmations */}
+				{/* <ModalBaseView /> */}
+			</ModalProvider>
+		</ThemeProvider>
+	);
 }
 
 
