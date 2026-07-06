@@ -16,7 +16,6 @@ import patientManagerSlice from './Api/PatientManager/PatientManagerSlice'
 import authSlice from './Auth/AuthSlice';
 import { authApi } from './Auth/AuthApi';
 
-import userAlertSlice from './LoggingAndUserinteractions/UserAlertModalSlice'
 import confirmationModalSlice from './LoggingAndUserinteractions/UserConfirmationModalSlice'
 
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
@@ -30,7 +29,6 @@ const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
     theme: themeSlice,
     auth: authSlice,
-    warnAndErrorMessage: userAlertSlice,
     confirmationMessage: confirmationModalSlice,
     
     // other reducers

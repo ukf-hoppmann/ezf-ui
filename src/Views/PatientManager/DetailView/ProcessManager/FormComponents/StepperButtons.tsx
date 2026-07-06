@@ -6,10 +6,10 @@ import { usePostProcessFormValuesMutation } from "../../../../../Redux/Api/Patie
 import { setIsFormPersisted } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { prepareSeleniumIdProps, SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
 import { validateForm } from "../Utils/validateEntries"
+import { useModals } from "../../../../Basics/RootLayout/Modals/ModalProvider"
 
 /**
  * Props for the StepperButtons component.
@@ -136,7 +136,7 @@ export interface saveFormProps {
 export function useSaveForm() {
 
     const {t} = useTranslation()
-    const {openAlertModal} = useAlertModal()
+    const {openAlert} = useModals()
     const dispatch = useAppDispatch()
     const [postFormValues] = usePostProcessFormValuesMutation()
 
@@ -168,7 +168,7 @@ export function useSaveForm() {
         }
 
         if (!formValidationResult.isValid) {
-            openAlertModal({
+            openAlert({
                 alertType: "error",
                 userMessage: userMessage()
             })
@@ -209,7 +209,7 @@ export function useSaveForm() {
                     message: response.userMessage
                 })
 
-                openAlertModal({
+                openAlert({
                     alertType: "error",
                     userMessage: response.userMessage
                 })
@@ -232,7 +232,7 @@ export function useSaveForm() {
             return true
 
         } catch (error: any) {
-            openAlertModal({
+            openAlert({
                 alertType: "error",
                 userMessage: error
             })

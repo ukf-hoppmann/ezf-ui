@@ -5,11 +5,11 @@ import { useSearchParams } from "react-router";
 import { useGetPatientById } from "../../../../General/Queries/FetchPatient";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IPatientCore, newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { useAlertModal } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
 import { PatientCoreDataView } from "./PatientCoreDataView/PatientCoreDataView";
 import { PatientOverviewHeader } from "./PatientOverviewHeader";
+import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider";
 const PatientTable = React.lazy(() => import('./PatientTable'))
 
 
@@ -17,7 +17,7 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
     const [rightSideView, setRightSideView] = useState<ReactNode | null>(null)
     const dispatch = useAppDispatch()
-    const {openAlertModal} = useAlertModal()
+    const {openAlert} = useModals()
     const {t} = useTranslation()
 
     useEffect(() => {
@@ -62,7 +62,7 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
                     newPat = prepareNewPatient({ newPatient, firstName, lastName, piz, sex, dob });
                 } else {
 
-                    openAlertModal({
+                    openAlert({
                         userMessage: t('errors.patientTable.patientExistsError', {piz: piz}),
                         alertType: "warning",
                     })

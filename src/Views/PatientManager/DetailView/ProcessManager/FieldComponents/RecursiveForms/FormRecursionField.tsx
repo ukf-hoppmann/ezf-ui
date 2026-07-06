@@ -26,12 +26,12 @@ import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from 'uuid';
 import logger from "../../../../../../General/Logging/logger";
 import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
-import { useAlertModal } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import useRecursiveFormApi from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
+import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider";
 
 
 /****************************************
@@ -72,7 +72,7 @@ export default function FormRecursionField (props: IFieldProps) {
     const curProcess = patManagerState.curProcess
     const dispatch = useAppDispatch()
     const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
-    const { openAlertModal } = useAlertModal()
+    const { openAlert } = useModals()
     const { t } = useTranslation();
 
     
@@ -96,7 +96,7 @@ export default function FormRecursionField (props: IFieldProps) {
         // Make modal to inform of non saved forms
         if (!isPersisted) {
 
-            openAlertModal({
+            openAlert({
                 alertType: "warning",
                 userMessage: t('errors.unsavedChanges.userMessage'),
                 detailedMessage: t('errors.unsavedChanges.detailedMessage')

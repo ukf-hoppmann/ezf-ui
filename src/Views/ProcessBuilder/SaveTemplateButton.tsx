@@ -2,8 +2,8 @@ import { Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { usePostProcessTemplateMutation } from "../../Redux/Api/PatientManager/PatientManagerApi";
 import { IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
-import { useAlertModal } from "../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
 import { useProcessBuilderContext } from "./ProcessBuilderContext/ProcessBuilderContext";
+import { useModals } from "../Basics/RootLayout/Modals/ModalProvider";
 
 
 
@@ -21,7 +21,7 @@ export function SaveTemplateButton() {
 
     const {processTemplate} = useProcessBuilderContext()
     const [postProcessTemplate] = usePostProcessTemplateMutation()
-    const { openAlertModal } = useAlertModal()
+    const {openAlert} = useModals()
     const { t } = useTranslation();
 
     const handleSave = async () => {
@@ -36,7 +36,7 @@ export function SaveTemplateButton() {
             if (response) {
             let alertObject = structuredClone(response)
             alertObject.alertType = 'error'
-            openAlertModal({ userMessage: alertObject.userMessage, alertType: alertObject.alertType })
+            openAlert({ userMessage: alertObject.userMessage, alertType: alertObject.alertType })
             }
         })
     }

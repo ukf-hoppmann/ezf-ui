@@ -8,12 +8,12 @@ import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientMana
 import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
 import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
 import { initialFieldList, patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
+import { useModals } from "../../../../Basics/RootLayout/Modals/ModalProvider"
 
 
 /**
@@ -111,7 +111,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
     const {t} = useTranslation()
-    const {openAlertModal} = useAlertModal()
+    const {openAlert} = useModals()
 
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
@@ -130,7 +130,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
             
-            openAlertModal({
+            openAlert({
                 alertType: "error",
                 userMessage: t('errors.validationErrors.userMessage'),
                 detailedMessage: t('errors.validationErrors.errorFields') + errorFields
@@ -169,7 +169,7 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         screen: false
                     })
 
-                    openAlertModal({
+                    openAlert({
                         alertType: "error",
                         userMessage: response.userMessage,
                         detailedMessage: response.detailedMessage

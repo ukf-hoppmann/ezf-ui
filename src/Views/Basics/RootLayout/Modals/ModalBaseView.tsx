@@ -4,7 +4,7 @@ import { useAppSelector } from "../../../../Redux/ReduxStore";
 
 export default function ModalBaseView() {
 
-    const showAlert = useAppSelector(state => state.warnAndErrorMessage.isOpen);
+    // const showAlert = useAppSelector(state => state.warnAndErrorMessage.isOpen);
     const showConfirm = useAppSelector(state => state.confirmationMessage.isOpen);
 
     return (

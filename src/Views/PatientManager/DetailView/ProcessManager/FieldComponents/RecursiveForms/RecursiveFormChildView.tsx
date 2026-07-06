@@ -17,12 +17,12 @@ import { objectLogger } from "../../../../../../General/Logging/logger"
 import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { FieldOptionTypes, IFieldOption } from "../../../../../../Redux/Entities/ProcessManagerEntities"
-import { useAlertModal } from "../../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
 import { useAppSelector } from "../../../../../../Redux/ReduxStore"
 import { FormComponent } from "../../FormComponents/FormComponent"
 import { validateForm } from "../../Utils/validateEntries"
 import useRecursiveFormApi from "./RecursiveFormApi"
 import { SeleniumIds } from "../../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
+import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider"
 interface IRecursionFieldViewProps {
     childFormValueId: string
 }
@@ -191,7 +191,7 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
     const {recursiveFormApi} = useRecursiveFormApi()
     const { t } = useTranslation()
-    const { openAlertModal } = useAlertModal()
+    const {openAlert} = useModals()
     
     const handleSave = async () => {
 
@@ -216,7 +216,7 @@ function FormButtons({childFormValueId}: {childFormValueId: string}) {
         }
         if (!formValidationResult.isValid) {
             
-            openAlertModal({
+            openAlert({
                 alertType: "error",
                 modalHeader: t('errors.validationErrors.modalHeader'),
                 userMessage: userMessage()
