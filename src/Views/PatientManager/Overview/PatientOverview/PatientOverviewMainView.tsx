@@ -25,9 +25,6 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
     }, [setHeaderView])
 
 
-    // TODO: URL Params do not work currently
-    // check for new url and adopt query.
-    
     // Enable URL search params
     // These search parameters then allow us to open the new patient view with prefilled data
     // This is meant as entry point for external tools
