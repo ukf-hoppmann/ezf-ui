@@ -8,7 +8,7 @@ import { AlertColor } from "@mui/material"
 export type AlertType = AlertColor | undefined
 
 export interface IAlertInfo {
-	isOpen: boolean;
+	// isOpen: boolean;
 	alertType?: AlertType; // Type of alert (e.g., "error", "warning", "info", "success")
 	closeAlert: () => void;
 	modalHeader?: string;
@@ -58,7 +58,7 @@ export function AlertModal(alertObject: IAlertInfo) {
 
     return (
         <Dialog 
-            open={alertObject.isOpen} 
+            open={true} 
             onClose={() => alertObject.closeAlert()}
         >
             <Alert 

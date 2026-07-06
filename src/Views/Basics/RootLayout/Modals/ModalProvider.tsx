@@ -44,7 +44,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
 
 
 
-    
+
 
 
     const openConfirmationDialog = async () => {
@@ -80,7 +80,6 @@ export function ModalProvider({ children }: { children: ReactNode }) {
             return(
                 <AlertModal 
                     {...alertModalInfo}
-                    isOpen={true}
                     closeAlert={closeAlert}
                 />
             )

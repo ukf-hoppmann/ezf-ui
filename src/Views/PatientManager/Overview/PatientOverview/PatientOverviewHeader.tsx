@@ -1,14 +1,14 @@
 import { PersonAdd } from "@mui/icons-material";
 import { Button, Grid } from "@mui/material";
 import { ReactNode } from "react";
-import { newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
-import { useAppDispatch } from "../../../../Redux/ReduxStore";
-import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
-import {PatientCoreDataView} from "./PatientCoreDataView/PatientCoreDataView";
-import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
 import { useTranslation } from "react-i18next";
+import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
+import { newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
+import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { SeleniumIds } from "../../../../Tests/Selenium/GeneralHelper/SeleniumIds";
+import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
+import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
+import { PatientCoreDataView } from "./PatientCoreDataView/PatientCoreDataView";
 
 
 
