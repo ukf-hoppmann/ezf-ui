@@ -75,7 +75,7 @@ import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/Function
 import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 import { FormComponent } from './FormComponent';
-import StepperButtons from './StepperButtons';
+import StepperButtons, { useSaveForm } from './StepperButtons';
 import StepperComponent from './StepperComponent';
 
 
@@ -141,6 +141,7 @@ function FormStepper(props: FomrStepperProps) {
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
     const { t } = useTranslation()
+    const { saveForm } = useSaveForm()
 
 
     
@@ -181,7 +182,14 @@ function FormStepper(props: FomrStepperProps) {
                 confirmationButtonText: t('errors.unsavedChanges.confirmButtonText')
             }
             const result = await dispatch(confirmationModalThunk(confirmationObject))
-            if (result.buttonSelection === false) return
+            if (!result.buttonSelection) return
+
+            await saveForm({
+                curForm,
+                curPatient,
+                curProcess,
+                isNewProcess
+            })
         }
 
         let formUrlParams: IFetchFormBuilder | undefined
@@ -203,13 +211,13 @@ function FormStepper(props: FomrStepperProps) {
 
         if (formUrlParams) {
             fetchFormBuilder(formUrlParams, dispatch).then( result => {
-                    if (result) {
-                        if (isNewProcess) {
-                            dispatch(setCurForm({form: result, newForm: false}))    
-                        } else {
-                            dispatch(setCurForm({form: result, newForm: true}))
-                        }
+                if (result) {
+                    if (isNewProcess) {
+                        dispatch(setCurForm({form: result, newForm: false}))    
+                    } else {
+                        dispatch(setCurForm({form: result, newForm: true}))
                     }
+                }
             })
 
         }

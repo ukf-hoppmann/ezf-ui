@@ -74,8 +74,6 @@ export default function BaseTable({
   const { mode } = useColorScheme();
 
 
-  // logger({message: "hi"})
-  
   const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,

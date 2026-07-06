@@ -5,12 +5,11 @@ import logger from "../../../../../General/Logging/logger"
 import { usePostProcessFormValuesMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
 import { setIsFormPersisted } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
-import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
 import { IForm, IFormField, IProcess } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { useAppDispatch } from "../../../../../Redux/ReduxStore"
-import { validateForm } from "../Utils/validateEntries"
 import { useAlertModal } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { prepareSeleniumIdProps, SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
+import { validateForm } from "../Utils/validateEntries"
 
 /**
  * Props for the StepperButtons component.
@@ -32,38 +31,29 @@ interface StepperButtonsProps{
 
 export default function StepperButtons(props: StepperButtonsProps) {
     const { curPatient, curProcess, curForm, isNewProcess } = props
-    const [postFormValues, {isSuccess}] = usePostProcessFormValuesMutation()
     const dispatch = useAppDispatch()
-    const {openAlertModal} = useAlertModal()
     const [isLastForm, setIsLastForm] = React.useState<boolean>(false)
     const { t } = useTranslation();
-    
+    const {saveForm} = useSaveForm()
+
+
     React.useEffect(() => {
         setIsLastForm(props.curForm?.form_position === (props.curProcess?.forms?.length ?? 0) - 1)
     }, [props.curForm])
 
-    // if form is successfully persisted set it to be persisted
-    React.useEffect(() => {
-        if (isSuccess) {
-            dispatch(setIsFormPersisted(true))
-        }
-    }, [isSuccess])
+    // handle saving the form
+    const handleSave = async () => {
 
-
-    const handleSave = () => {
-
-        // IBREAK
-        // SAVE DONT WORK NEED TO REMOVE EXTENTIONS PRIOR SAVING
-        saveForm({
+        const saveSuccessful = await saveForm({
             curForm: curForm,
             curProcess: curProcess,
             curPatient: curPatient,
             isNewProcess: isNewProcess,
-            dispatch,
-            postFormValues,
-            translation: t,
-            openAlertModal
         })
+
+        if (saveSuccessful) {
+            dispatch(setIsFormPersisted(true))
+        }
     }
 
 
@@ -133,25 +123,35 @@ export default function StepperButtons(props: StepperButtonsProps) {
 
 
 
+
+
+
 export interface saveFormProps {
     curForm: IForm | null
     curProcess: IProcess | null
     curPatient: IPatientCore | null
     isNewProcess: boolean
-    postFormValues: any
-    dispatch: any
-    translation: (key: string) => string
-    openAlertModal: (alertObject: IAlertInfo) => void
 }
 
-export function saveForm (props: saveFormProps) {
+export function useSaveForm() {
 
-    const { curForm, curProcess, curPatient, openAlertModal, postFormValues, translation, dispatch} = props
+    const {t} = useTranslation()
+    const {openAlertModal} = useAlertModal()
+    const dispatch = useAppDispatch()
+    const [postFormValues] = usePostProcessFormValuesMutation()
+
+
+    const saveForm = async (props: saveFormProps): Promise<boolean> => {
+        
+        const { curForm, curProcess, curPatient} = props
+
+        
         // handle not initialized boolean values
         // Set all boolean fields with null field_value to false
 
         let curFormCopy = structuredClone(curForm)
-        if (!curFormCopy) return
+        // if (!curFormCopy) return false
+        if (!curPatient?.id || !curProcess || !curFormCopy) return false
 
         // validate if all field meet all requirements 
         // if not give feedback
@@ -161,7 +161,7 @@ export function saveForm (props: saveFormProps) {
                 .map((error) => `• ${error}`)
                 .join('\n');
             return (
-                translation('errors.validationErrors.userMessage') +
+                t('errors.validationErrors.userMessage') +
                 '\n\n' +
                 bulletPoints
             );
@@ -172,7 +172,7 @@ export function saveForm (props: saveFormProps) {
                 alertType: "error",
                 userMessage: userMessage()
             })
-            return
+            return false
         }
 
 
@@ -190,43 +190,57 @@ export function saveForm (props: saveFormProps) {
         // persists the current form
         // If error print to scree via Alert modal
         // else if form update cur form && remove extensions
-        if (curPatient != null && curPatient.id && curProcess != null && curFormCopy != null ) {
-            const postArgs = {
-                isNew: props.isNewProcess,
-                processValueId: curProcess.process_value_id ?? null,
-                patientId: curPatient.id,
-                processId: curProcess.process_id,
-                form: curFormCopy
+        const postArgs = {
+            isNew: props.isNewProcess,
+            processValueId: curProcess.process_value_id ?? null,
+            patientId: curPatient.id,
+            processId: curProcess.process_id,
+            form: curFormCopy
+        }
+
+        try {
+            const response = await postFormValues(postArgs).unwrap()
+
+            if (response) {
+                logger({
+                    logLevel: 'info',
+                    element: "stepper_buttons",
+                    action: "Persisting Form: " + postArgs.processValueId,
+                    message: response.userMessage
+                })
+
+                openAlertModal({
+                    alertType: "error",
+                    userMessage: response.userMessage
+                })
+
+                return false
             }
-            
-            postFormValues(postArgs).unwrap()
-            .then((response: any) => {
-                if (response) {
-                    logger({
-                        logLevel: 'info',
-                        element: "stepper_buttons",
-                        action: "Persisting Form: " + postArgs.processValueId,
-                        message: response.userMessage
-                    })
-   
-                    openAlertModal({
-                        alertType: "error",
-                        userMessage: response.userMessage
-                    })
-                } else {
 
-                    // Check field_extensions and set to undefined, then dispatch to Redux
-                    if (curFormCopy && curFormCopy.form_fields) {
-                        curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
-                            if (field.field_extensions) {
-                                return { ...field, field_extensions: undefined }
-                            }
-                            return field
-                        })
+            // Check field_extensions and set to undefined, then dispatch to Redux
+            if (curFormCopy && curFormCopy.form_fields) {
+                curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
+                    if (field.field_extensions) {
+                        return { ...field, field_extensions: undefined }
                     }
+                    return field
+                })
+            }
 
-                    dispatch(setIsFormPersisted(true))
-                }
+            dispatch(setIsFormPersisted(true))
+
+            return true
+
+        } catch (error: any) {
+            openAlertModal({
+                alertType: "error",
+                userMessage: error
             })
+
+            return false
         }
     }
+
+    return {saveForm}
+        
+}
