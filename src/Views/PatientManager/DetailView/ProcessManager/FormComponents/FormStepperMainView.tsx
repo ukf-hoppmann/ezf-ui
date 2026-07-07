@@ -68,7 +68,6 @@ import { useSelector } from 'react-redux';
 import { setCurForm } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
 import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
 import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
-import { confirmationModalThunk } from '../../../../../Redux/LoggingAndUserinteractions/ModalThunk';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';

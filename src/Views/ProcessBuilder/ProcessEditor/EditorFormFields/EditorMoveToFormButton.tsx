@@ -18,7 +18,7 @@ export function MoveToFormButton (props: MoveToFormButtonProps) {
     const {curField} = props
     const {processTemplate, curFormTemplate, moveFieldToForm} = useProcessBuilderContext()
     const {t} = useTranslation()
-    const {openConfirmationDialog} = useModals()
+    const {openConfirmationDialogWithBody} = useModals()
 
 
     const onMoveToOtherFormButtonClick = async (): Promise<void> => {
@@ -53,7 +53,7 @@ export function MoveToFormButton (props: MoveToFormButtonProps) {
 
 
 
-        const response = await openConfirmationDialog<IReturnData>({
+        const response = await openConfirmationDialogWithBody<IReturnData>({
             modalHeader: t("builder.editorButtons.moveFieldToFormButton.modalHeader"),
             initialData: {
                 selectedForm: ""

@@ -1,13 +1,11 @@
 import { AddCircle, Visibility, VisibilityOff } from "@mui/icons-material"
 import { Chip, IconButton, List, ListItem, Paper, Stack, TextField, Tooltip } from "@mui/material"
 import { useEffect, useRef, useState } from "react"
-import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities"
 import { createNewEnumOption, FieldTypes, IEnumOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
-import { useAppDispatch } from "../../../../Redux/ReduxStore"
-import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
-import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
 import { ConfirmationBody } from "../../../Basics/RootLayout/Modals/ConfiModal"
 import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider"
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
+import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
 
 
 interface EditorChooseEnumOptionsProps {
@@ -20,7 +18,7 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
 
     const {curField} = props
     const {persistField} = useProcessBuilderContext()
-    const {openConfirmationDialog} = useModals()
+    const {openConfirmationDialogWithBody} = useModals()
 
 
     const addOptionsToEnumField = async () => {
@@ -101,7 +99,7 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
 
         const curFieldCopy = structuredClone(curField) as IFormField // create a copy of the current field to prevent changes in the modal from directly affecting the preview before confirming changes in the modal
 
-        const response = await openConfirmationDialog<IReturnData>(
+        const response = await openConfirmationDialogWithBody<IReturnData>(
             {
             modalHeader: "Add options for selection field.",
             userMessage: "Define the options for this selection field.",
