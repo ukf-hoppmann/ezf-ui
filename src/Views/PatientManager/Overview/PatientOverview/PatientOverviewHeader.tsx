@@ -52,46 +52,12 @@ function NewPatientButton({setRightSideView}: INewPatientProps) {
     
     const dispatch = useAppDispatch()
     const {t} = useTranslation()
-    const {openConfirmationDialog} = useModals()
 
 
 
     const handleNewPatientButtonClick = async () => {
         dispatch(setCurPatient({patient: newPatientCore(), isNew: true}))
         setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
-
-        console.log("HI THER$E");
-        
-    
-        const response = await openConfirmationDialog({
-            modalHeader: "Patient bearbeiten",
-            userMessage: "Bitte Daten prüfen.",
-            initialData: {
-                firstName: "",
-                lastName: "",
-            },
-            body: ({ data, updateData }) => (
-                <>
-                    <TextField
-                        label="Vorname"
-                        value={data.firstName}
-                        onChange={(event) =>
-                            updateData({ firstName: event.target.value })
-                        }
-                    />
-
-                    <TextField
-                        label="Nachname"
-                        value={data.lastName}
-                        onChange={(event) =>
-                            updateData({ lastName: event.target.value })
-                        }
-                    />
-                </>
-            ),
-        });
-
-        console.log(response);
     }
 
     
