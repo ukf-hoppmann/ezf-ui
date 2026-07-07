@@ -1,5 +1,6 @@
-import { createContext, ReactNode, useContext, useMemo, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
 import { AlertModal, AlertType } from "./AlertModal";
+import ConfirmationModal from "./ConfirmationModal";
 
 
 
@@ -9,7 +10,7 @@ import { AlertModal, AlertType } from "./AlertModal";
 export interface ModalContextValue {
     openAlert: (alertInfo: IAlertModal) => Promise<void>;
     closeAlert: () => void;
-    openConfirmationDialog: () => Promise<boolean>;
+    openConfirmationDialog: (confirmationModalInfo: IConfirmationModal) => Promise<boolean>;
     closeConfirmationDialog: () => void
 }
 
@@ -25,38 +26,44 @@ interface IAlertModal {
 }
 
 
+interface IConfirmationModal {
+
+}
+
+
 
 //// Implementation of modal provider
 
 export function ModalProvider({ children }: { children: ReactNode }) {
     const [alertModalInfo, setAlertModalInfo] = useState<IAlertModal | null>(null);
+    const [confirmationModalInfo, setConfirmationModalInfo] = useState<IConfirmationModal | null>(null);
 
-
-    const openAlert = async (alertInfo: IAlertModal) => {
+    const openAlert = useCallback(async (alertInfo: IAlertModal) => {
         setAlertModalInfo(alertInfo)
-    }
+    }, [])
 
 
 
-    const closeAlert = () => {
+    const closeAlert = useCallback(() => {
         setAlertModalInfo(null)
-    }
+    }, [])
 
 
 
 
 
 
-    const openConfirmationDialog = async () => {
+    const openConfirmationDialog = useCallback(async (confirmationModalInfo: IConfirmationModal) => {
+        setConfirmationModalInfo(confirmationModalInfo)
         return true
-    }
+    }, [])
 
 
 
 
-    const closeConfirmationDialog = () => {
-
-    }
+    const closeConfirmationDialog = useCallback(() => {
+        setConfirmationModalInfo(null)
+    }, [])
 
 
 
@@ -81,6 +88,14 @@ export function ModalProvider({ children }: { children: ReactNode }) {
                 <AlertModal 
                     {...alertModalInfo}
                     closeAlert={closeAlert}
+                />
+            )
+        }
+
+        if (confirmationModalInfo) {
+            return(
+                <ConfirmationModal 
+                
                 />
             )
         }
