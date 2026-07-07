@@ -11,7 +11,7 @@ export type AlertType = AlertColor | undefined
 export interface ModalContextValue {
     openAlert: (alertInfo: IAlertModal) => Promise<void>;
     closeAlert: () => void;
-    openConfirmationDialog: (confirmationModalInfo: ConfirmationModalRequest) => Promise<ConfirmationResponse>;
+    openConfirmationDialog: <TData extends ConfirmationData>(confirmationModalInfo: ConfirmationModalRequest<TData>) => Promise<ConfirmationResponse<TData>>;
     closeConfirmationDialog: () => void
 }
 
@@ -25,13 +25,6 @@ interface IAlertModal {
     userMessage?: string;
     detailedMessage?: string;
 }
-
-
-
-// interface IConfirmationModal {
-//     initialData: any,
-//     body: Jsx
-// }
 
 
 
@@ -62,7 +55,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
 			confirmationModalInfo: ConfirmationModalRequest<TData>,
 		) => {
 			setConfirmationModalInfo(
-				confirmationModalInfo as ConfirmationModalRequest<ConfirmationData>,
+				confirmationModalInfo as unknown as ConfirmationModalRequest<ConfirmationData>,
 			);
 
 			return new Promise<ConfirmationResponse<TData>>((resolve) => {
@@ -110,7 +103,6 @@ export function ModalProvider({ children }: { children: ReactNode }) {
             closeAlert,
             openConfirmationDialog,
             closeConfirmationDialog,
-
 		}),
 		[],
 	);
@@ -130,10 +122,8 @@ export function ModalProvider({ children }: { children: ReactNode }) {
             
             return(
                 <ConfirmationModal
-                    open
                     onResponse={handleConfirmationResponse}
                     request={confirmationModalInfo}
-                
                 />
             )
         }

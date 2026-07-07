@@ -38,7 +38,7 @@ type BodyInput<T> =
 | {body: BodyRenderer<T>, bodyData: T}
 | {body: JSX.Element; bodyData: T}
 
-export const confirmationModalThunkWithBody = <T>(
+export const confirmationModalThunkWithBodys = <T>(
 	confirmationObject: IConfirmationModalInfo,
 	bodyInput: BodyInput<T>
 ): AppThunk<Promise<IConfirmationResponse>> => (dispatch) => {
@@ -76,14 +76,14 @@ export const confirmationModalThunkWithBody = <T>(
 
 // Convenience helper for the old call-site style
 // This allows call sites to just provide a renderer function without having to construct the bodyInput object themselves.
-export const confirmationModalThunkWithBodyRenderer = <T>(
-	confirmationObject: IConfirmationModalInfo,
-		bodyElementCallback: (bodyData: T) => JSX.Element,
-		bodyElementData: T
-	): AppThunk<Promise<IConfirmationResponse>> =>
-	confirmationModalThunkWithBody<T>(confirmationObject, {
-		body: bodyElementCallback,
-		bodyData: bodyElementData,
-	}
-);
+// export const confirmationModalThunkWithBodyRenderer = <T>(
+// 	confirmationObject: IConfirmationModalInfo,
+// 		bodyElementCallback: (bodyData: T) => JSX.Element,
+// 		bodyElementData: T
+// 	): AppThunk<Promise<IConfirmationResponse>> =>
+// 	confirmationModalThunkWithBody<T>(confirmationObject, {
+// 		body: bodyElementCallback,
+// 		bodyData: bodyElementData,
+// 	}
+// );
 

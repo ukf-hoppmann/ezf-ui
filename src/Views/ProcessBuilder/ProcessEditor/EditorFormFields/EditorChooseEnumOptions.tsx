@@ -3,10 +3,11 @@ import { Chip, IconButton, List, ListItem, Paper, Stack, TextField, Tooltip } fr
 import { useEffect, useRef, useState } from "react"
 import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities"
 import { createNewEnumOption, FieldTypes, IEnumOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
-import { confirmationModalThunkWithBody } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
 import { useAppDispatch } from "../../../../Redux/ReduxStore"
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
+import { ConfirmationBody } from "../../../Basics/RootLayout/Modals/ConfiModal"
+import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider"
 
 
 interface EditorChooseEnumOptionsProps {
@@ -19,55 +20,63 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
 
     const {curField} = props
     const {persistField} = useProcessBuilderContext()
-
-    const dispatch = useAppDispatch()
-
+    const {openConfirmationDialog} = useModals()
 
 
     const addOptionsToEnumField = async () => {
 
-        const confirmationObject: IConfirmationModalInfo = {
-        modalHeader: "Add options for selection field.",
-        userMessage: "Define the options for this selection field.",
-        alertType: undefined
-        }
-
         // Define the modal body 
-        interface IEditEnumOptionsModalBody {
-            curField: IFormField
-        }
+        interface IReturnData {
+			curField: IFormField;
+		}
 
-        function EditEnumOptionsModalBody({curField}: IEditEnumOptionsModalBody) {
-
-            const [optionList, setOptionList] = useState<IEnumOption[]>(curField.enum_options ?? [])
-            const [pendingFocusOptionId, setPendingFocusOptionId] = useState<string | null>(null)
-            
+        const editEnumOptionsModalBody: ConfirmationBody<IReturnData> = ({
+            data,
+            updateData,
+        }) => {
+            const [optionList, setOptionList] = useState<IEnumOption[]>(
+                data.curField.enum_options ?? [],
+            );
+            const [pendingFocusOptionId, setPendingFocusOptionId] = useState<
+                string | null
+            >(null);
 
             // update the field's enum options with the current option list whenever it changes
             useEffect(() => {
-                curField.enum_options = optionList
-            }, [optionList])
+                updateData({
+                    curField: {
+                        ...data.curField,
+                        enum_options: optionList,
+                    },
+                });
+                // data.curField.enum_options = optionList
+            }, [optionList]);
 
             // function to add a new enum option set the new option as active by default and give it a position value that puts it at the end of the list
             const addOption = () => {
                 const newOption = createNewEnumOption();
-                newOption.position = optionList.length > 0
-                    ? Math.max(...optionList.map(opt => opt.position ?? 0)) + 1
-                    : 0;
-                setOptionList(prev => [...prev, newOption])
-                setPendingFocusOptionId(newOption.id)
-            }
+                newOption.position =
+                    optionList.length > 0
+                        ? Math.max(...optionList.map((opt) => opt.position ?? 0)) + 1
+                        : 0;
+                setOptionList((prev) => [...prev, newOption]);
+                setPendingFocusOptionId(newOption.id);
+            };
 
             // function to update an existing enum option
             const updateOption = (updatedOption: IEnumOption) => {
-                setOptionList(prev => prev.map(option => option.id === updatedOption.id ? updatedOption : option))
-            }
+                setOptionList((prev) =>
+                    prev.map((option) =>
+                        option.id === updatedOption.id ? updatedOption : option,
+                    ),
+                );
+            };
 
             // render the list of options and the add button. Changes to the options are handled in the ListEntry component and persisted when the modal is closed with the confirm button.
 
             return (
                 <List dense>
-                    {optionList.map(option => (
+                    {optionList.map((option) => (
                         <EnumOptionListEntry
                             key={option.id}
                             option={option}
@@ -84,19 +93,27 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
                         onChange={() => {}}
                     />
                 </List>
-            )
-        }
+            );
+        };
+
+
+
 
         const curFieldCopy = structuredClone(curField) as IFormField // create a copy of the current field to prevent changes in the modal from directly affecting the preview before confirming changes in the modal
-        const response = await dispatch(confirmationModalThunkWithBody(
-            confirmationObject, {
-                body: <EditEnumOptionsModalBody curField={curFieldCopy}/>,
-                bodyData: {curFieldCopy} 
+
+        const response = await openConfirmationDialog<IReturnData>(
+            {
+            modalHeader: "Add options for selection field.",
+            userMessage: "Define the options for this selection field.",
+            alertType: undefined,
+            body: editEnumOptionsModalBody,
+            initialData: {
+                curField: curFieldCopy
             }
-        ))
+        })
 
         if (response.buttonSelection && response.data) {
-                persistField(response.data.curFieldCopy)
+                persistField(response.data.curField)
         }
 
     }
@@ -111,6 +128,13 @@ export function EditorChooseEnumOptions(props: EditorChooseEnumOptionsProps) {
         </Tooltip>
     )
 }
+
+
+
+
+
+
+
 
 
 

@@ -1,12 +1,11 @@
-import { Grid, IconButton, MenuItem, TextField, Tooltip } from "@mui/material"
-import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities"
-import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps"
-import { useAppDispatch } from "../../../../Redux/ReduxStore"
-import { confirmationModalThunkWithBodyRenderer } from "../../../../Redux/LoggingAndUserinteractions/ModalThunk"
-import { IForm } from "../../../../Redux/Entities/ProcessManagerEntities"
 import { DriveFileMove } from "@mui/icons-material"
-import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
+import { Grid, IconButton, MenuItem, TextField, Tooltip } from "@mui/material"
 import { useTranslation } from "react-i18next"
+import { IForm } from "../../../../Redux/Entities/ProcessManagerEntities"
+import { slotPropsBuilder, slotPropsChoices } from "../../../../Redux/Styling/SlotProps"
+import { ConfirmationBody } from "../../../Basics/RootLayout/Modals/ConfiModal"
+import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider"
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
 
 
 interface MoveToFormButtonProps {
@@ -18,52 +17,52 @@ export function MoveToFormButton (props: MoveToFormButtonProps) {
     
     const {curField} = props
     const {processTemplate, curFormTemplate, moveFieldToForm} = useProcessBuilderContext()
-    const dispatch = useAppDispatch()
     const {t} = useTranslation()
+    const {openConfirmationDialog} = useModals()
 
 
     const onMoveToOtherFormButtonClick = async (): Promise<void> => {
-
-        const confirmationObject: IConfirmationModalInfo = {
-            modalHeader: t("builder.editorButtons.moveFieldToFormButton.modalHeader"),
-            alertType: undefined
-        }
-
-
         interface IReturnData {
             selectedForm: string
         }
 
+        const moveFieldModalBody: ConfirmationBody<IReturnData> = ({
+			data,
+			updateData,
+		}) => {
+			return (
+				<Grid sx={{p: 1}}>
+					<TextField
+						select
+						fullWidth
+						label={t("builder.editorButtons.moveFieldToFormButton.label")}
+						slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
+						value={data.selectedForm}
+						onChange={(event) => updateData({ selectedForm: event.target.value })}
+					>
+						{processTemplate.forms.map((form: IForm) => (
+							<MenuItem value={form.form_id} key={form.form_id}>
+								{form.form_label}
+							</MenuItem>
+						))}
+					</TextField>
+				</Grid>
+			);
+		};
 
-        const moveFieldModalBody = (returnValues: IReturnData) => {
 
-            return (
-                <Grid>
-                    <TextField
-                        select
-                        fullWidth
-                        label={t("builder.editorButtons.moveFieldToFormButton.label")}
-                        slotProps={slotPropsBuilder([slotPropsChoices.shrinkLable])}
-                        defaultValue={''}
-                        onChange={(e) => returnValues.selectedForm = e.target.value as string}
-                        children={
-                            processTemplate.forms.map((form: IForm) => {
-                                return(
-                                    <MenuItem
-                                        value={form.form_id}
-                                        key={form.form_id}
-                                        children={form.form_label}
-                                    />
-                                )
-                            })
-                        }   
-                    />
-                </Grid>
-            )
-        }
 
-        const response = await dispatch(confirmationModalThunkWithBodyRenderer(confirmationObject, moveFieldModalBody, {selectedForm: ''} as IReturnData))
-        
+
+        const response = await openConfirmationDialog<IReturnData>({
+            modalHeader: t("builder.editorButtons.moveFieldToFormButton.modalHeader"),
+            initialData: {
+                selectedForm: ""
+            },
+            body: moveFieldModalBody
+        }) 
+
+
+
         if (response.buttonSelection) {
             const responseData = response.data as IReturnData
             const targetFormId = responseData.selectedForm

@@ -7,7 +7,8 @@ import { AlertType } from "./ModalProvider";
 
 
 
-export type ConfirmationData = Record<string, unknown>;
+// export type ConfirmationData = Record<string, unknown>;
+export type ConfirmationData = object;
 
 export interface ConfirmationResponse<TData extends ConfirmationData = ConfirmationData> {
   buttonSelection: boolean;
@@ -39,7 +40,6 @@ export interface ConfirmationModalRequest<TData extends ConfirmationData = Confi
 
 
 interface ConfirmationModalProps<TData extends ConfirmationData> {
-  open: boolean;
   request: ConfirmationModalRequest<TData>;
   onResponse: (response: ConfirmationResponse<TData>) => void;
 }
@@ -47,7 +47,6 @@ interface ConfirmationModalProps<TData extends ConfirmationData> {
 
 
 export function ConfirmationModal<TData extends ConfirmationData>({
-	open,
 	request,
 	onResponse,
 }: ConfirmationModalProps<TData>) {
