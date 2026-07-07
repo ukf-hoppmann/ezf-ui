@@ -1,11 +1,3 @@
-import { JSX } from 'react';
-import { v4 as uuidv4 } from 'uuid';
-import { IConfirmationModalInfo } from '../Entities/ModalEntities';
-import { AppThunk } from '../ReduxStore';
-import { IBodyElement, storeConfirmationBodyElement, storeConfirmationCallback } from './ModalRegistry';
-import { IConfirmationResponse, setConfirmationMessage } from './UserConfirmationModalSlice';
-
-
 /**
  * This thunk is used to return the button event from the confirmation modal.
  * This function dispatches the setConfirmationMessage action with the confirmation object.
@@ -86,4 +78,3 @@ import { IConfirmationResponse, setConfirmationMessage } from './UserConfirmatio
 // 		bodyData: bodyElementData,
 // 	}
 // );
-

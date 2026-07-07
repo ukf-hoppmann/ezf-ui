@@ -1,5 +1,5 @@
 import { PersonAdd } from "@mui/icons-material";
-import { Button, Grid, TextField } from "@mui/material";
+import { Button, Grid } from "@mui/material";
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
@@ -9,7 +9,6 @@ import { SeleniumIds } from "../../../../Tests/Selenium/GeneralHelper/SeleniumId
 import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
 import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
 import { PatientCoreDataView } from "./PatientCoreDataView/PatientCoreDataView";
-import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider";
 
 
 
@@ -73,4 +72,3 @@ function NewPatientButton({setRightSideView}: INewPatientProps) {
         />
     )
 }
-

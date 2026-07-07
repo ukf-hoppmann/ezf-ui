@@ -66,7 +66,6 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { setCurForm } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
-import { IConfirmationModalInfo } from '../../../../../Redux/Entities/ModalEntities';
 import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
@@ -76,6 +75,7 @@ import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFo
 import { FormComponent } from './FormComponent';
 import StepperButtons, { useSaveForm } from './StepperButtons';
 import StepperComponent from './StepperComponent';
+import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
 
 
 
@@ -141,6 +141,7 @@ function FormStepper(props: FomrStepperProps) {
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
     const { t } = useTranslation()
     const { saveForm } = useSaveForm()
+    const { openConfirmationDialog } = useModals()
 
 
     
@@ -173,15 +174,15 @@ function FormStepper(props: FomrStepperProps) {
         // if process is new fetch template else fetch by processValueId
         if (!isFormPersisted) {
             // if form is persisted, do not fetch new form
-            const confirmationObject: IConfirmationModalInfo = {
+            const result = await openConfirmationDialog({
                 alertType: 'info',
                 modalHeader: t('errors.unsavedChanges.modalHeader'),
                 userMessage: t('errors.unsavedChanges.userMessage'),
                 cancelButtonText: t('errors.unsavedChanges.cancelButtonText'),
                 confirmationButtonText: t('errors.unsavedChanges.confirmButtonText')
-            }
-            const result = await dispatch(confirmationModalThunk(confirmationObject))
-            if (!result.buttonSelection) return
+            })
+
+            if (!result) return
 
             await saveForm({
                 curForm,

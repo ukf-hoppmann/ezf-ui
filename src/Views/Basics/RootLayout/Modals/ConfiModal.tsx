@@ -10,6 +10,7 @@ import { AlertType } from "./ModalProvider";
 // export type ConfirmationData = Record<string, unknown>;
 export type ConfirmationData = object;
 
+
 export interface ConfirmationResponse<TData extends ConfirmationData = ConfirmationData> {
   buttonSelection: boolean;
   data: TData;
@@ -27,20 +28,25 @@ export type ConfirmationBody<TData extends ConfirmationData> =
   (props: ConfirmationBodyProps<TData>) => React.ReactNode;
 
 
-export interface ConfirmationModalRequest<TData extends ConfirmationData = ConfirmationData> {
+export interface ConfirmationModalRequest {
   modalHeader?: string;
   userMessage?: string;
   detailedMessage?: string;
   confirmationButtonText?: string;
   cancelButtonText?: string;
   alertType?: AlertType;
-  initialData: TData;
-  body?: ConfirmationBody<TData>;
 }
+
+export interface ConfirmationModalRequestWithBody<TData extends ConfirmationData = ConfirmationData> extends ConfirmationModalRequest {
+	initialData: TData;
+	body: ConfirmationBody<TData>;
+}
+
+export type AnyConfirmationModalRequest<TData extends ConfirmationData = ConfirmationData> = ConfirmationModalRequest | ConfirmationModalRequestWithBody<TData>;
 
 
 interface ConfirmationModalProps<TData extends ConfirmationData> {
-  request: ConfirmationModalRequest<TData>;
+  request: AnyConfirmationModalRequest<TData>;
   onResponse: (response: ConfirmationResponse<TData>) => void;
 }
 
@@ -51,12 +57,12 @@ export function ConfirmationModal<TData extends ConfirmationData>({
 	onResponse,
 }: ConfirmationModalProps<TData>) {
 	const {t} = useTranslation();
-
-	const [data, setData] = useState<TData>(request.initialData);
+	const hasBody = "body" in request;
+	const [data, setData] = useState<TData>(hasBody ? request.initialData : ({} as TData));
 
 	useEffect(() => {
-		setData(request.initialData);
-	}, [request.initialData]);
+		setData(hasBody ? request.initialData : ({} as TData));
+	}, [request]);
 
 
 
@@ -92,7 +98,7 @@ export function ConfirmationModal<TData extends ConfirmationData>({
 					<Box sx={{ marginBottom: 2 }}>{request.userMessage}</Box>
 				) : null}
 
-				{request.body
+				{hasBody
 					? request.body({
 							data,
 							setData,
@@ -104,7 +110,10 @@ export function ConfirmationModal<TData extends ConfirmationData>({
 			<DialogActions>
 				<Grid container sx={{ width: "100%" }}>
 					<Grid size="auto">
-						<Button onClick={() => closeWithResponse(false)}>
+						<Button 
+							onClick={() => closeWithResponse(false)}
+							variant="outlined"
+						>
 							{request.cancelButtonText ?? "Abbrechen"}
 						</Button>
 					</Grid>
@@ -114,7 +123,7 @@ export function ConfirmationModal<TData extends ConfirmationData>({
 					<Grid size="auto">
 						<Button
 							onClick={() => closeWithResponse(true)}
-							variant="contained"
+							variant="outlined"
 						>
 							{request.confirmationButtonText ?? "Bestätigen"}
 						</Button>
