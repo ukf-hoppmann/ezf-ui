@@ -1,11 +1,7 @@
 import { ArrowDownwardOutlined } from "@mui/icons-material"
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Dialog } from "@mui/material"
 import { useTranslation } from "react-i18next"
-
-
-import { AlertColor } from "@mui/material"
-
-export type AlertType = AlertColor | undefined
+import { AlertType } from "./ModalProvider";
 
 export interface IAlertInfo {
 	// isOpen: boolean;

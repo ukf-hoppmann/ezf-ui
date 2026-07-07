@@ -1,5 +1,5 @@
 import { PersonAdd } from "@mui/icons-material";
-import { Button, Grid } from "@mui/material";
+import { Button, Grid, TextField } from "@mui/material";
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
@@ -9,6 +9,7 @@ import { SeleniumIds } from "../../../../Tests/Selenium/GeneralHelper/SeleniumId
 import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
 import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
 import { PatientCoreDataView } from "./PatientCoreDataView/PatientCoreDataView";
+import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider";
 
 
 
@@ -16,9 +17,9 @@ interface IPatientOverViewHeaderProps {
     setRightSideView: (SideView: ReactNode) => void
 }
 export function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
-        const sxParams = {
-        px: 2
-    }
+    const sxParams = {px: 2}
+    
+    
     return (
         <Grid container spacing={1} >
             <Grid >
@@ -51,10 +52,46 @@ function NewPatientButton({setRightSideView}: INewPatientProps) {
     
     const dispatch = useAppDispatch()
     const {t} = useTranslation()
+    const {openConfirmationDialog} = useModals()
 
-    const handleNewPatientButtonClick = () => {
+
+
+    const handleNewPatientButtonClick = async () => {
         dispatch(setCurPatient({patient: newPatientCore(), isNew: true}))
         setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
+
+        console.log("HI THER$E");
+        
+    
+        const response = await openConfirmationDialog({
+            modalHeader: "Patient bearbeiten",
+            userMessage: "Bitte Daten prüfen.",
+            initialData: {
+                firstName: "",
+                lastName: "",
+            },
+            body: ({ data, updateData }) => (
+                <>
+                    <TextField
+                        label="Vorname"
+                        value={data.firstName}
+                        onChange={(event) =>
+                            updateData({ firstName: event.target.value })
+                        }
+                    />
+
+                    <TextField
+                        label="Nachname"
+                        value={data.lastName}
+                        onChange={(event) =>
+                            updateData({ lastName: event.target.value })
+                        }
+                    />
+                </>
+            ),
+        });
+
+        console.log(response);
     }
 
     

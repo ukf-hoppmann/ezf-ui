@@ -1,16 +1,17 @@
-import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from "react";
-import { AlertModal, AlertType } from "./AlertModal";
-import ConfirmationModal from "./ConfirmationModal";
+import { createContext, ReactNode, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { AlertModal } from "./AlertModal";
+import { AlertColor } from "@mui/material";
+import { ConfirmationData, ConfirmationModal, ConfirmationModalRequest, ConfirmationResponse } from "./ConfiModal";
 
 
-
+export type AlertType = AlertColor | undefined
 
 
 //// definition of modal context
 export interface ModalContextValue {
     openAlert: (alertInfo: IAlertModal) => Promise<void>;
     closeAlert: () => void;
-    openConfirmationDialog: (confirmationModalInfo: IConfirmationModal) => Promise<boolean>;
+    openConfirmationDialog: (confirmationModalInfo: ConfirmationModalRequest) => Promise<ConfirmationResponse>;
     closeConfirmationDialog: () => void
 }
 
@@ -26,9 +27,13 @@ interface IAlertModal {
 }
 
 
-interface IConfirmationModal {
 
-}
+// interface IConfirmationModal {
+//     initialData: any,
+//     body: Jsx
+// }
+
+
 
 
 
@@ -36,7 +41,9 @@ interface IConfirmationModal {
 
 export function ModalProvider({ children }: { children: ReactNode }) {
     const [alertModalInfo, setAlertModalInfo] = useState<IAlertModal | null>(null);
-    const [confirmationModalInfo, setConfirmationModalInfo] = useState<IConfirmationModal | null>(null);
+    const [confirmationModalInfo, setConfirmationModalInfo] = useState<ConfirmationModalRequest | null>(null);
+    const confirmationResolverRef = useRef<((response: ConfirmationResponse<ConfirmationData>) => void) | null>(null);
+
 
     const openAlert = useCallback(async (alertInfo: IAlertModal) => {
         setAlertModalInfo(alertInfo)
@@ -50,20 +57,47 @@ export function ModalProvider({ children }: { children: ReactNode }) {
 
 
 
+    const openConfirmationDialog = useCallback(
+		<TData extends ConfirmationData>(
+			confirmationModalInfo: ConfirmationModalRequest<TData>,
+		) => {
+			setConfirmationModalInfo(
+				confirmationModalInfo as ConfirmationModalRequest<ConfirmationData>,
+			);
+
+			return new Promise<ConfirmationResponse<TData>>((resolve) => {
+				confirmationResolverRef.current = resolve as (
+					response: ConfirmationResponse<ConfirmationData>,
+				) => void;
+			});
+		},
+		[],
+	);
 
 
+    const handleConfirmationResponse = useCallback(
+		(response: ConfirmationResponse<ConfirmationData>) => {
+			setConfirmationModalInfo(null);
 
-    const openConfirmationDialog = useCallback(async (confirmationModalInfo: IConfirmationModal) => {
-        setConfirmationModalInfo(confirmationModalInfo)
-        return true
-    }, [])
-
-
+			confirmationResolverRef.current?.(response);
+			confirmationResolverRef.current = null;
+		},
+		[],
+	);
 
 
     const closeConfirmationDialog = useCallback(() => {
-        setConfirmationModalInfo(null)
-    }, [])
+		if (!confirmationModalInfo) return;
+
+		handleConfirmationResponse({
+			buttonSelection: false,
+			data: confirmationModalInfo.initialData,
+		});
+	}, [confirmationModalInfo, handleConfirmationResponse]);
+
+
+
+
 
 
 
@@ -93,8 +127,12 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         }
 
         if (confirmationModalInfo) {
+            
             return(
-                <ConfirmationModal 
+                <ConfirmationModal
+                    open
+                    onResponse={handleConfirmationResponse}
+                    request={confirmationModalInfo}
                 
                 />
             )

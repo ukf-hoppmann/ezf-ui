@@ -30,7 +30,7 @@ import { useTranslation } from "react-i18next";
 
 
 
-export default function ConfirmationModal() {
+export function ConfirmationModal() {
 
     const dispatch = useAppDispatch();
     const isOpen = useAppSelector(state => state.confirmationMessage.isOpen);
