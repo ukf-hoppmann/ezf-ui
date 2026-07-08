@@ -23,14 +23,12 @@ import { AddCircle, } from "@mui/icons-material";
 import { Grid, MenuItem, TextField } from "@mui/material";
 import React, { ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { v4 as uuidv4 } from 'uuid';
-import logger from "../../../../../../General/Logging/logger";
 import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
-import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
+import { useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
 // import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider";
-import useRecursiveFormApi, { RecursiveFormApi, RecursiveFormController } from "./RecursiveFormApi";
+import { RecursiveFormController } from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
 
 
@@ -70,8 +68,6 @@ export default function FormRecursionField (props: IFieldProps) {
 
     const {field, recursiveFormController} = props
     const patManagerState = useAppSelector(state => state.patientManager)
-    const curProcess = patManagerState.curProcess
-    const dispatch = useAppDispatch()
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
     const { openAlert } = useModals()
     const { t } = useTranslation();
