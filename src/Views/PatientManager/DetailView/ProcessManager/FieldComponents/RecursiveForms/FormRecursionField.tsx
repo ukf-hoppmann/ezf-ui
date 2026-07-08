@@ -28,9 +28,9 @@ import logger from "../../../../../../General/Logging/logger";
 import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
-import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
+// import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider";
-import useRecursiveFormApi, { RecursiveFormController } from "./RecursiveFormApi";
+import useRecursiveFormApi, { RecursiveFormApi, RecursiveFormController } from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
 
 
@@ -110,74 +110,74 @@ export default function FormRecursionField (props: IFieldProps) {
 
 
 
-    const fetchEmptyTemplateForm = async (formId: string | undefined, parentFormValueId: string | null) => {
-        if (!formId) return;
+    // const fetchEmptyTemplateForm = async (formId: string | undefined, parentFormValueId: string | null) => {
+    //     if (!formId) return;
 
-        const fetchParams: IFetchFormBuilder = {
-            template: true,
-            pid: curProcess?.process_value_id ?? '',
-            fid: formId,
-            includeInactives: false
-        }
+    //     const fetchParams: IFetchFormBuilder = {
+    //         template: true,
+    //         pid: curProcess?.process_value_id ?? '',
+    //         fid: formId,
+    //         includeInactives: false
+    //     }
 
 
-        await fetchFormBuilder(fetchParams, dispatch).then((result) => {
-            if (result && parentFormValueId) {
-                let newForm: IForm = structuredClone(result)
-                newForm.form_value_id = uuidv4()
-                newForm.parent_form_value_id = parentFormValueId
+    //     await fetchFormBuilder(fetchParams, dispatch).then((result) => {
+    //         if (result && parentFormValueId) {
+    //             let newForm: IForm = structuredClone(result)
+    //             newForm.form_value_id = uuidv4()
+    //             newForm.parent_form_value_id = parentFormValueId
                 
-                // add the new form but set it as not persisted since it is a new unsaved form 
-                recursiveFormApi.addForm(newForm, false) 
-                setSelectedChildFormValueId(newForm.form_value_id)
-            } else {
-                logger({action: "FormRecursionField - fetchEmptyTemplateForm", message: "No form returned from fetchFormBuilder when fetching empty template form for new child form entry. ID: " + formId, element: "FormRecursionField", logLevel: "error"})
-            }
-        })
-    }
+    //             // add the new form but set it as not persisted since it is a new unsaved form 
+    //             recursiveFormApi.addForm(newForm, false) 
+    //             setSelectedChildFormValueId(newForm.form_value_id)
+    //         } else {
+    //             logger({action: "FormRecursionField - fetchEmptyTemplateForm", message: "No form returned from fetchFormBuilder when fetching empty template form for new child form entry. ID: " + formId, element: "FormRecursionField", logLevel: "error"})
+    //         }
+    //     })
+    // }
 
 
 
 
-    // function to fetch the next form in the recursion and add it to the recursive form list
-    const fetchNextForm = async (nextChildId: string, addFormToApi: boolean) => {
+    // // function to fetch the next form in the recursion and add it to the recursive form list
+    // const fetchNextForm = async (nextChildId: string, addFormToApi: boolean) => {
 
-        const nextChild = field.child_forms?.find((child) => child.form_value_id === nextChildId)
-        nextChild ?? console.error("Selected child form not found in field's child forms list")
+    //     const nextChild = field.child_forms?.find((child) => child.form_value_id === nextChildId)
+    //     nextChild ?? console.error("Selected child form not found in field's child forms list")
 
-        // check if all necessary ids are available to fetch the next form, if not return
-        if (
-            !nextChild?.form_id
-            || !nextChild?.parent_form_value_id
-            || !nextChild?.form_value_id
-            || !curProcess?.process_value_id
-        ) return
+    //     // check if all necessary ids are available to fetch the next form, if not return
+    //     if (
+    //         !nextChild?.form_id
+    //         || !nextChild?.parent_form_value_id
+    //         || !nextChild?.form_value_id
+    //         || !curProcess?.process_value_id
+    //     ) return
         
 
-        // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
-        let fetchedForm: IForm | undefined
-        await fetchChildFormBuilder({
-            pid: curProcess.process_value_id,
-            fid: nextChild.form_id,
-            pfvid: nextChild.parent_form_value_id,
-            cfvid: nextChild.form_value_id,
-            template: false, 
-            includeInactives: false
-        }, dispatch)
-        .then((result: IForm[] | undefined) => {
-            if (result && result.length > 0 ) {
-                fetchedForm = result[0]
-                if (addFormToApi) {
-                    setSelectedChildFormValueId(nextChild?.form_value_id)
-                    recursiveFormApi.addForm(result[0])
-                }
-            } else {
-                logger({action: "FormRecursionField - fetchNextForm", message: "No form returned from fetchChildFormBuilder for the selected child form. IDs - pid: " + curProcess?.process_value_id + ", fid: " + nextChild?.form_id + ", pfvid: " + nextChild?.parent_form_value_id + ", cfvid: " + nextChild?.form_value_id, element: "FormRecursionField", logLevel: "error"})
-            }
-        })
+    //     // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
+    //     let fetchedForm: IForm | undefined
+    //     await fetchChildFormBuilder({
+    //         pid: curProcess.process_value_id,
+    //         fid: nextChild.form_id,
+    //         pfvid: nextChild.parent_form_value_id,
+    //         cfvid: nextChild.form_value_id,
+    //         template: false, 
+    //         includeInactives: false
+    //     }, dispatch)
+    //     .then((result: IForm[] | undefined) => {
+    //         if (result && result.length > 0 ) {
+    //             fetchedForm = result[0]
+    //             if (addFormToApi) {
+    //                 setSelectedChildFormValueId(nextChild?.form_value_id)
+    //                 recursiveFormApi.addForm(result[0])
+    //             }
+    //         } else {
+    //             logger({action: "FormRecursionField - fetchNextForm", message: "No form returned from fetchChildFormBuilder for the selected child form. IDs - pid: " + curProcess?.process_value_id + ", fid: " + nextChild?.form_id + ", pfvid: " + nextChild?.parent_form_value_id + ", cfvid: " + nextChild?.form_value_id, element: "FormRecursionField", logLevel: "error"})
+    //         }
+    //     })
 
-        return(fetchedForm ?? undefined)
-    }
+    //     return(fetchedForm ?? undefined)
+    // }
 
 
     const isSingleChildForm = field.field_options?.some(
@@ -185,8 +185,6 @@ export default function FormRecursionField (props: IFieldProps) {
             option.option === FieldOptionTypes.SingleChildFormValue
     ) ?? false;
     
-
-
 
     return (
         <>
@@ -197,19 +195,16 @@ export default function FormRecursionField (props: IFieldProps) {
                         seleniumId={seleniumId}
                         selectedChildFormValueId={selectedChildFormValueId}
                         checkForUnsavedChanges={checkForUnsavedChanges}
-                        fetchEmptyTemplateForm={fetchEmptyTemplateForm}
-                        fetchNextForm={fetchNextForm}
+                        recursiveFormController={recursiveFormController}
                     />
 
                     : <MultiValueRecursion 
                         field={field}
                         seleniumId={seleniumId}
                         checkForUnsavedChanges={checkForUnsavedChanges}
-                        fetchEmptyTemplateForm={fetchEmptyTemplateForm}
-                        fetchNextForm={fetchNextForm}
+                        recursiveFormController={recursiveFormController}
                         setSelectedChildFormValueId={setSelectedChildFormValueId}
                         selectedChildFormValueId={selectedChildFormValueId}
-                        recursiveFormController={recursiveFormController}
                     />
             }
         
@@ -227,17 +222,16 @@ interface ISingleValueRecursion {
     seleniumId: string
     selectedChildFormValueId: string | undefined
     checkForUnsavedChanges: () => Promise<boolean>
-    fetchNextForm: (nextChildId: string, addFormToApi: boolean) => Promise<IForm | undefined>
-    fetchEmptyTemplateForm: (formId: string | undefined, parentFormValueId: string | null) => Promise<void>
+    recursiveFormController: RecursiveFormController
 }
 
 
 function SingleValueRecursion(props: ISingleValueRecursion) {
 
-    const {field, seleniumId, checkForUnsavedChanges, fetchNextForm, fetchEmptyTemplateForm} = props
+    const {field, seleniumId, checkForUnsavedChanges, recursiveFormController} = props
 
     const curForm =  useAppSelector(state => state.patientManager.curForm)
-    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
 
 
     const handelClick = async () => {
@@ -246,7 +240,7 @@ function SingleValueRecursion(props: ISingleValueRecursion) {
 
         if (field.child_forms && field.child_forms?.length > 0){
             if (!field.child_forms[0].form_value_id) return
-            fetchNextForm(field.child_forms[0].form_value_id, true)
+            recursiveFormApi.fetchNextForm(field.child_forms[0].form_value_id, true, () => {}, field)
         } else {
             let parentFormValueId: string | null
             if (recursiveFormIdList.length > 0) {
@@ -254,7 +248,7 @@ function SingleValueRecursion(props: ISingleValueRecursion) {
             } else {
                 parentFormValueId = curForm?.form_value_id ?? null
             }
-            fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId)
+            recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId, () => {})
         }
         
 
@@ -297,15 +291,13 @@ interface IMultiValueRecursion {
     field: IFormField
     seleniumId: string
     checkForUnsavedChanges: () => Promise<boolean>
-    fetchEmptyTemplateForm: (formId: string | undefined, parentFormValueId: string | null) => Promise<void>
-    fetchNextForm: (nextChildId: string, addFormToApi: boolean) => Promise<IForm | undefined>
     setSelectedChildFormValueId: React.Dispatch<React.SetStateAction<string | undefined>>
     selectedChildFormValueId: string | undefined
     recursiveFormController: RecursiveFormController
 }
 function MultiValueRecursion (props: IMultiValueRecursion) {
     
-    const {field, seleniumId, checkForUnsavedChanges, fetchEmptyTemplateForm, fetchNextForm, setSelectedChildFormValueId, selectedChildFormValueId, recursiveFormController} = props
+    const {field, seleniumId, checkForUnsavedChanges, setSelectedChildFormValueId, selectedChildFormValueId, recursiveFormController} = props
 
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
     const patManagerState = useAppSelector(state => state.patientManager)
@@ -333,10 +325,10 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
             } else {
                 parentFormValueId = curForm?.form_value_id ?? null
             }
-            fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId)
+            recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId, () => {})
         } else {
             if (!isParentSaved) return
-            fetchNextForm(selection, true)
+            recursiveFormApi.fetchNextForm(selection, true, setSelectedChildFormValueId, field)
         }
     }
 
@@ -370,7 +362,7 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
             await Promise.all(
                 (field.child_forms ?? []).map(async (curChild: IForm) => {
                     if (!curChild.form_value_id) return
-                    const fetchedForm = await fetchNextForm(curChild.form_value_id, false)
+                    const fetchedForm = await recursiveFormApi.fetchNextForm(curChild.form_value_id, false, setSelectedChildFormValueId, field)
                     if (fetchedForm) childFormList.push(fetchedForm)
                 })
             )
