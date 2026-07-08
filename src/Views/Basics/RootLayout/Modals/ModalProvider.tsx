@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { AlertModal } from "./AlertModal";
 import { AlertColor } from "@mui/material";
-import { AnyConfirmationModalRequest, ConfirmationData, ConfirmationModal, ConfirmationModalRequest, ConfirmationModalRequestWithBody, ConfirmationResponse } from "./ConfiModal";
+import { AnyConfirmationModalRequest, ConfirmationData, ConfirmationModal, ConfirmationModalRequest, ConfirmationModalRequestWithBody, ConfirmationResponse } from "./ConfirmationModal";
 
 
 export type AlertType = AlertColor | undefined
