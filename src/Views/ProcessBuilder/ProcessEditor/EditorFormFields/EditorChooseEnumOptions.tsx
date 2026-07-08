@@ -2,10 +2,10 @@ import { AddCircle, Visibility, VisibilityOff } from "@mui/icons-material"
 import { Chip, IconButton, List, ListItem, Paper, Stack, TextField, Tooltip } from "@mui/material"
 import { useEffect, useRef, useState } from "react"
 import { createNewEnumOption, FieldTypes, IEnumOption, IFormField } from "../../../../Redux/Entities/ProcessManagerEntities"
-import { ConfirmationBody } from "../../../Basics/RootLayout/Modals/ConfiModal"
 import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider"
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext"
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser"
+import { ConfirmationBody } from "../../../Basics/RootLayout/Modals/ConfirmationModal"
 
 
 interface EditorChooseEnumOptionsProps {
