@@ -5,7 +5,7 @@
 // it contains the stepper and the buttons
 
 import { useDroppable } from "@dnd-kit/core"
-import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { horizontalListSortingStrategy, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper, TextField } from "@mui/material"
@@ -37,7 +37,7 @@ export function ProcessEditorStepperComponent() {
 							(form) => "RearrangeForms" + "_" + form.form_id,
 						) || []
 					}
-					strategy={verticalListSortingStrategy}
+					strategy={horizontalListSortingStrategy}
 				>
 					{processTemplate?.forms?.map((form: IForm) =>
 						form.active || form.active === null ? (

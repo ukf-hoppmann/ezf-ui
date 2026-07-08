@@ -1,10 +1,9 @@
 import { DndContext, DragEndEvent, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
-import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Box } from "@mui/material"
 import { IFormField } from "../../../Redux/Entities/ProcessManagerEntities"
 import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
 import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
-import { reorderFields } from "../ProcessBuilderContext/ProcessBuilderUtils"
 import { DynamicMouseSensor } from "../ProcessBuilderMainView"
 import { PreviewFormFields } from "./EditorFormFields/ProcessEditorFormFields"
 
@@ -37,15 +36,15 @@ export function SingleFormEditor() {
         
 
         if (!over || active.id === over.id) return;
-        const formFields = curFormTemplate.form_fields ?? [];
-        const oldIndex = formFields.findIndex(f => f.field_id === activeId);
-        const newIndex = formFields.findIndex(f => f.field_id === overId);
+        const oldIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === activeId) ?? -1;
+        const newIndex = curFormTemplate.form_fields?.findIndex(f => f.field_id === overId) ?? -1;
 
         if (oldIndex < 0 || newIndex < 0) return;
-        const newFields = reorderFields(formFields, {
-            fromIndex: oldIndex,
-            toIndex: newIndex,
-        });
+        const newFields = arrayMove(curFormTemplate.form_fields!, oldIndex, newIndex)
+        .map((field, index) => ({
+            ...field,
+            field_order: field.active === false ? -1 : index
+        }));
         const curFormCopy = { ...curFormTemplate, form_fields: newFields }
         
         persistForm({updatedForm: curFormCopy, setAsCurrentForm: true})
