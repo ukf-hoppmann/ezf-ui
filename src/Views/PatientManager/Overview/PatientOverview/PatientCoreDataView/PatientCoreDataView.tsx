@@ -14,6 +14,7 @@ import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldCompo
 import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
 import { initialFieldList, patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
 import { useModals } from "../../../../Basics/RootLayout/Modals/ModalProvider"
+import useRecursiveFormApi from "../../../DetailView/ProcessManager/FieldComponents/RecursiveForms/RecursiveFormApi"
 
 
 /**
@@ -90,6 +91,7 @@ function EntryFields(props: IEntryFields) {
                             parentForm={null}
                             field={element}
                             persistField={persistField}
+                            recursiveFormController={useRecursiveFormApi()}
                         />
                     </Grid>
                 )

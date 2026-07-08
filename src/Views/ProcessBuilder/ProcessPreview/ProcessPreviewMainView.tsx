@@ -17,8 +17,6 @@ export default function ProcessPreviewMainView() {
         changeRootForm(newForm)
     }
 
-    // Prepare recursive form list and API for handling nested forms
-    const {recursiveFormApi} = useRecursiveFormApi()
     
     return (
         (!processTemplate || !curFormTemplate) ? <></> :
@@ -33,7 +31,7 @@ export default function ProcessPreviewMainView() {
             />
             <FormComponent
                 curForm={curFormTemplate}
-                recursiveFormApi={recursiveFormApi}
+                recursiveFormController={useRecursiveFormApi()}
                 persistField={null}
                 updateFieldValue={null}
             />

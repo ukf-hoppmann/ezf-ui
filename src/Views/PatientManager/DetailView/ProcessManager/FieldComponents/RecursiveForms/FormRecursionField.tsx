@@ -29,9 +29,9 @@ import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } f
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
-import useRecursiveFormApi from "./RecursiveFormApi";
-import { RecursiveFormView } from "./RecursiveFormChildView";
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider";
+import useRecursiveFormApi, { UseRecursiveFormApiReturnType } from "./RecursiveFormApi";
+import { RecursiveFormView } from "./RecursiveFormChildView";
 
 
 /****************************************
@@ -61,17 +61,18 @@ import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider
 
  interface IFieldProps {
     field: IFormField;
+    recursiveFormController: UseRecursiveFormApiReturnType
 }
  
 
 
 export default function FormRecursionField (props: IFieldProps) {
 
-    const {field} = props
+    const {field, recursiveFormController} = props
     const patManagerState = useAppSelector(state => state.patientManager)
     const curProcess = patManagerState.curProcess
     const dispatch = useAppDispatch()
-    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
     const { openAlert } = useModals()
     const { t } = useTranslation();
 

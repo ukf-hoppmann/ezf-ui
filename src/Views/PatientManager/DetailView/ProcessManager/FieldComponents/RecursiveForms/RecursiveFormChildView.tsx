@@ -38,7 +38,7 @@ export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) 
             <FormComponent
                 curForm={recursiveFormApi.getFormById(childFormValueId)} 
                 updateFieldValue={recursiveFormApi.updateFieldValue}
-                recursiveFormApi={recursiveFormApi}
+                recursiveFormController={useRecursiveFormApi()}
                 persistField={recursiveFormApi.persistField}
             />
 
