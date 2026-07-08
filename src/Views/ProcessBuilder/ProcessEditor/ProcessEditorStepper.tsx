@@ -5,7 +5,7 @@
 // it contains the stepper and the buttons
 
 import { useDroppable } from "@dnd-kit/core"
-import { horizontalListSortingStrategy, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper, TextField } from "@mui/material"
