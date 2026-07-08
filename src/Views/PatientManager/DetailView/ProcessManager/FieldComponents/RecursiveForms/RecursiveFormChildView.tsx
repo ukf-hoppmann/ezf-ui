@@ -22,7 +22,7 @@ import { SeleniumIds } from "../../../../../../Tests/Selenium/GeneralHelper/Sele
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider"
 import { FormComponent } from "../../FormComponents/FormComponent"
 import { validateForm } from "../../Utils/validateEntries"
-import useRecursiveFormApi, { RecursiveFormController } from "./RecursiveFormApi"
+import { RecursiveFormController } from "./RecursiveFormApi"
 interface IRecursionFieldViewProps {
     childFormValueId: string
     recursiveFormController: RecursiveFormController
@@ -34,16 +34,16 @@ export function RecursiveFormView({childFormValueId, recursiveFormController}: I
     return (
         <Stack spacing={2}>
             
-            <ChildListBreadcrumbs chidlFormValueId={childFormValueId} />
+            <ChildListBreadcrumbs chidlFormValueId={childFormValueId} recursiveFormController={recursiveFormController}/>
 
             <FormComponent
                 curForm={recursiveFormApi.getFormById(childFormValueId)} 
                 updateFieldValue={recursiveFormApi.updateFieldValue}
-                recursiveFormController={useRecursiveFormApi()}
+                recursiveFormController={recursiveFormController}
                 persistField={recursiveFormApi.persistField}
             />
 
-            <FormButtons childFormValueId={childFormValueId} />
+            <FormButtons childFormValueId={childFormValueId} recursiveFormController={recursiveFormController}/>
 
         </Stack>
     )
@@ -55,9 +55,9 @@ export function RecursiveFormView({childFormValueId, recursiveFormController}: I
  * It also includes an more menu for copying the current form value
  * @returns A React component that renders the breadcrumbs for the recursive form view.
  */
-function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
+function ChildListBreadcrumbs ({chidlFormValueId, recursiveFormController}: {chidlFormValueId: string, recursiveFormController: RecursiveFormController}) {
 
-    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
+    const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
     const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null)
 
     const isSingleChildFormValue = recursiveFormApi.getParentFieldByFormValueId(chidlFormValueId)?.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.SingleChildFormValue) ?? false
@@ -128,6 +128,7 @@ function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
 				<MoreMenu
 					menuAnchor={menuAnchor}
 					setMenuAnchor={setMenuAnchor}
+                    recursiveFormController={recursiveFormController}
 				/>
 			</Grid>
 		</Grid>
@@ -137,10 +138,10 @@ function ChildListBreadcrumbs ({chidlFormValueId}: {chidlFormValueId: string}) {
 
 
 
-function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, setMenuAnchor: React.Dispatch<React.SetStateAction<null | HTMLElement>>}) {
+function MoreMenu({menuAnchor, setMenuAnchor, recursiveFormController}: {menuAnchor: null | HTMLElement, setMenuAnchor: React.Dispatch<React.SetStateAction<null | HTMLElement>>, recursiveFormController: RecursiveFormController}) {
 
     const {t} = useTranslation()
-    const {recursiveFormApi} = useRecursiveFormApi()
+    const {recursiveFormApi} = recursiveFormController
 
     const onCopy = () => {
         const copiedForm = recursiveFormApi.copyCurrentForm()
@@ -185,12 +186,12 @@ function MoreMenu({menuAnchor, setMenuAnchor}: {menuAnchor: null | HTMLElement, 
  * @param props.childFormValueId - The unique identifier for the current child form whose values are being managed.
  * @returns A React component that renders the action buttons for the recursive form.
  */
-function FormButtons({childFormValueId}: {childFormValueId: string}) {
+function FormButtons({childFormValueId, recursiveFormController}: {childFormValueId: string, recursiveFormController: RecursiveFormController}) {
 
     const [postChildFormValues] = usePostChildFormValuesMutation()
     const curProcess = useAppSelector(state => state.patientManager.curProcess)
     const curPatient = useAppSelector(state => state.patientManager.curPatient)
-    const {recursiveFormApi} = useRecursiveFormApi()
+    const {recursiveFormApi} = recursiveFormController
     const { t } = useTranslation()
     const {openAlert} = useModals()
     
