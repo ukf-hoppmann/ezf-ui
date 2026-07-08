@@ -24,34 +24,35 @@ export function ProcessEditorStepperComponent() {
     })
 
     return (
-            // <DndContext onDragEnd={onDragEnd} sensors={sensors}>
-                <Box ref={setNodeRef} sx={{minHeight: '90px'}}>
-                    <Stepper
-                        nonLinear
-                        activeStep={curFormTemplate?.form_position}
-                        alternativeLabel
-                        sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
-                    >
-                        <SortableContext
-                            items={processTemplate?.forms.map(form => "RearrangeForms" + "_" + form.form_id) || []}
-                            strategy={verticalListSortingStrategy}
-                        >
-                            {processTemplate?.forms?.map((form: IForm) => (
-                                    (form.active || form.active === null) 
-                                    ? <StepElements
-                                        key={form.form_id}
-                                        element={form}
-                                        processTemplate={processTemplate}
-                                        isFormPersisted={true}
-                                    /> : null
-                            ))}
-
-                        </SortableContext>
-                    </Stepper>
-                </Box>
-            // </DndContext>
-
-    )
+		<Box ref={setNodeRef} sx={{ minHeight: "90px" }}>
+			<Stepper
+				nonLinear
+				activeStep={curFormTemplate?.form_position}
+				alternativeLabel
+				sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
+			>
+				<SortableContext
+					items={
+						processTemplate?.forms.map(
+							(form) => "RearrangeForms" + "_" + form.form_id,
+						) || []
+					}
+					strategy={verticalListSortingStrategy}
+				>
+					{processTemplate?.forms?.map((form: IForm) =>
+						form.active || form.active === null ? (
+							<StepElements
+								key={form.form_id}
+								element={form}
+								processTemplate={processTemplate}
+								isFormPersisted={true}
+							/>
+						) : null,
+					)}
+				</SortableContext>
+			</Stepper>
+		</Box>
+	);
 }
 
 
@@ -64,7 +65,6 @@ export function ProcessEditorStepperComponent() {
 
 export interface StepElementProps {
     element: IForm
-    // handleFormChange: (formId: string) => void
     processTemplate: IProcess | null
     isFormPersisted: boolean
 }
@@ -73,7 +73,6 @@ export function StepElements({
     processTemplate,
     isFormPersisted,
 }: StepElementProps) {
-    // const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
     const {curFormTemplate, changeRootForm, persistForm} = useProcessBuilderContext()
     const { t } = useTranslation();
 
