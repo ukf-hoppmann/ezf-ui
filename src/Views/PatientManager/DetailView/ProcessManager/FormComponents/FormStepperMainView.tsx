@@ -70,12 +70,12 @@ import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
-import useRecursiveFormApi, { RecursiveFormApi, UseRecursiveFormApiReturnType } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
+import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
+import useRecursiveFormApi, { UseRecursiveFormApiReturnType } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 import { FormComponent } from './FormComponent';
 import StepperButtons, { useSaveForm } from './StepperButtons';
 import StepperComponent from './StepperComponent';
-import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
 
 
 
@@ -101,6 +101,7 @@ export function FormStepperMainView() {
             setBaseContent(
                 <RecursiveFormView
                     childFormValueId={lastRecursiveFormId}
+                    recursiveFormController={recursiveFormController}
                 />
             )
         }
@@ -112,7 +113,7 @@ export function FormStepperMainView() {
 
     return (
         <FormStepper 
-            recursiveFormController={recursiveFormController}
+            recursiveFormController={useRecursiveFormApi()}
             disableNavigation={recursiveFormIdList.length > 0} // disable navigation in stepper if a recursive form is open
         />
     )

@@ -209,6 +209,7 @@ export default function FormRecursionField (props: IFieldProps) {
                         fetchNextForm={fetchNextForm}
                         setSelectedChildFormValueId={setSelectedChildFormValueId}
                         selectedChildFormValueId={selectedChildFormValueId}
+                        recursiveFormController={recursiveFormController}
                     />
             }
         
@@ -300,14 +301,15 @@ interface IMultiValueRecursion {
     fetchNextForm: (nextChildId: string, addFormToApi: boolean) => Promise<IForm | undefined>
     setSelectedChildFormValueId: React.Dispatch<React.SetStateAction<string | undefined>>
     selectedChildFormValueId: string | undefined
+    recursiveFormController: UseRecursiveFormApiReturnType
 }
 function MultiValueRecursion (props: IMultiValueRecursion) {
     
-    const {field, seleniumId, checkForUnsavedChanges, fetchEmptyTemplateForm, fetchNextForm, setSelectedChildFormValueId, selectedChildFormValueId} = props
+    const {field, seleniumId, checkForUnsavedChanges, fetchEmptyTemplateForm, fetchNextForm, setSelectedChildFormValueId, selectedChildFormValueId, recursiveFormController} = props
 
+    const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
     const patManagerState = useAppSelector(state => state.patientManager)
     const curForm = patManagerState.curForm
-    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
     const { t } = useTranslation();
 
 
@@ -499,6 +501,7 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
 			recursiveFormApi.getFormById(selectedChildFormValueId) ? (
 				<RecursiveFormView
 					childFormValueId={selectedChildFormValueId}
+                    recursiveFormController={recursiveFormController}
 				/>
 			) : null}
 		</>

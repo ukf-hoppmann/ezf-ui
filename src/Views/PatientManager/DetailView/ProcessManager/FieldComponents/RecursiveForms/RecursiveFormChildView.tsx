@@ -18,17 +18,18 @@ import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/Pati
 import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { FieldOptionTypes, IFieldOption } from "../../../../../../Redux/Entities/ProcessManagerEntities"
 import { useAppSelector } from "../../../../../../Redux/ReduxStore"
-import { FormComponent } from "../../FormComponents/FormComponent"
-import { validateForm } from "../../Utils/validateEntries"
-import useRecursiveFormApi from "./RecursiveFormApi"
 import { SeleniumIds } from "../../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider"
+import { FormComponent } from "../../FormComponents/FormComponent"
+import { validateForm } from "../../Utils/validateEntries"
+import useRecursiveFormApi, { UseRecursiveFormApiReturnType } from "./RecursiveFormApi"
 interface IRecursionFieldViewProps {
     childFormValueId: string
+    recursiveFormController: UseRecursiveFormApiReturnType
 }
 
-export function RecursiveFormView({childFormValueId}: IRecursionFieldViewProps) {
-    const {recursiveFormApi} = useRecursiveFormApi()
+export function RecursiveFormView({childFormValueId, recursiveFormController}: IRecursionFieldViewProps) {
+    const {recursiveFormApi} = recursiveFormController
 
     return (
         <Stack spacing={2}>
