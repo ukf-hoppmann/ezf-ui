@@ -162,7 +162,7 @@ export function ConfirmationModal<TData extends ConfirmationData>({
 							onClick={() => closeWithResponse(false)}
 							variant="outlined"
 						>
-							{request.cancelButtonText ?? "Abbrechen"}
+							{request.cancelButtonText ?? t('errors.general.cancel')}
 						</Button>
 					</Grid>
 
@@ -173,7 +173,7 @@ export function ConfirmationModal<TData extends ConfirmationData>({
 							onClick={() => closeWithResponse(true)}
 							variant="outlined"
 						>
-							{request.confirmationButtonText ?? "Bestätigen"}
+							{request.confirmationButtonText ?? t('errors.general.confirm')}
 						</Button>
 					</Grid>
 				</Grid>
