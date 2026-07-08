@@ -30,7 +30,7 @@ import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxSto
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider";
-import useRecursiveFormApi, { UseRecursiveFormApiReturnType } from "./RecursiveFormApi";
+import useRecursiveFormApi, { RecursiveFormController } from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
 
 
@@ -61,7 +61,7 @@ import { RecursiveFormView } from "./RecursiveFormChildView";
 
  interface IFieldProps {
     field: IFormField;
-    recursiveFormController: UseRecursiveFormApiReturnType
+    recursiveFormController: RecursiveFormController
 }
  
 
@@ -301,7 +301,7 @@ interface IMultiValueRecursion {
     fetchNextForm: (nextChildId: string, addFormToApi: boolean) => Promise<IForm | undefined>
     setSelectedChildFormValueId: React.Dispatch<React.SetStateAction<string | undefined>>
     selectedChildFormValueId: string | undefined
-    recursiveFormController: UseRecursiveFormApiReturnType
+    recursiveFormController: RecursiveFormController
 }
 function MultiValueRecursion (props: IMultiValueRecursion) {
     

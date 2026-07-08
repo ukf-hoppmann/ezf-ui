@@ -22,10 +22,10 @@ import { SeleniumIds } from "../../../../../../Tests/Selenium/GeneralHelper/Sele
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider"
 import { FormComponent } from "../../FormComponents/FormComponent"
 import { validateForm } from "../../Utils/validateEntries"
-import useRecursiveFormApi, { UseRecursiveFormApiReturnType } from "./RecursiveFormApi"
+import useRecursiveFormApi, { RecursiveFormController } from "./RecursiveFormApi"
 interface IRecursionFieldViewProps {
     childFormValueId: string
-    recursiveFormController: UseRecursiveFormApiReturnType
+    recursiveFormController: RecursiveFormController
 }
 
 export function RecursiveFormView({childFormValueId, recursiveFormController}: IRecursionFieldViewProps) {

@@ -14,7 +14,7 @@ import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerE
 import { setFormField } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { FlexibleTypeField, UpdateFieldValueProps } from "../FieldComponents/FlexibleTypeFields"
-import { UseRecursiveFormApiReturnType } from "../FieldComponents/RecursiveForms/RecursiveFormApi"
+import { RecursiveFormController } from "../FieldComponents/RecursiveForms/RecursiveFormApi"
 
 
 
@@ -22,7 +22,7 @@ interface IFormComponentProps {
     curForm: IForm | null
     persistField: ((newField: IFormField, setIsPersisted: boolean) => void) | null
     updateFieldValue: ((props: UpdateFieldValueProps) => void) | null
-    recursiveFormController: UseRecursiveFormApiReturnType
+    recursiveFormController: RecursiveFormController
 }
 
 

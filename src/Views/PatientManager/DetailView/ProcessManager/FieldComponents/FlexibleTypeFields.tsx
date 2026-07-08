@@ -23,7 +23,7 @@ import EnumField from "./EnumField"
 import FloatField from "./FloatField"
 import IntegerField from "./IntegerField"
 import FormRecursionField from "./RecursiveForms/FormRecursionField"
-import { UseRecursiveFormApiReturnType } from "./RecursiveForms/RecursiveFormApi"
+import { RecursiveFormController } from "./RecursiveForms/RecursiveFormApi"
 import StringField from "./TextField"
 
 
@@ -32,7 +32,7 @@ interface FlexibleTypeFieldProps {
     parentForm: IForm | null
     persistField: (field: IFormField, setIsPersisted: boolean) => void
     updateFieldValue?: (props: UpdateFieldValueProps) => void
-    recursiveFormController: UseRecursiveFormApiReturnType
+    recursiveFormController: RecursiveFormController
 }
 
 export function FlexibleTypeField(props: FlexibleTypeFieldProps) {

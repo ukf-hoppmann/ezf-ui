@@ -26,7 +26,7 @@ export type RecursiveFormApi = {
     isChildPersistedById: (formValueId: string) => boolean
 }
 
-export type UseRecursiveFormApiReturnType = {
+export type RecursiveFormController = {
     recursiveFormSet: Record<string, IForm>,
     recursiveFormIdList: string[],
     recursiveFormApi: RecursiveFormApi,
@@ -34,7 +34,7 @@ export type UseRecursiveFormApiReturnType = {
 
 
 
-export default function useRecursiveFormApi(): UseRecursiveFormApiReturnType {
+export default function useRecursiveFormApi(): RecursiveFormController {
 
     ////////////////////////////////////////////
     //////// Recursive form field logic ////////

@@ -71,7 +71,7 @@ import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
 import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
-import useRecursiveFormApi, { UseRecursiveFormApiReturnType } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
+import useRecursiveFormApi, { RecursiveFormController } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 import { FormComponent } from './FormComponent';
 import StepperButtons, { useSaveForm } from './StepperButtons';
@@ -125,7 +125,7 @@ export function FormStepperMainView() {
 
 
 interface FomrStepperProps {
-    recursiveFormController: UseRecursiveFormApiReturnType
+    recursiveFormController: RecursiveFormController
     disableNavigation: boolean
 }
 
