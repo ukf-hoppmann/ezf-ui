@@ -24,7 +24,6 @@ import { Grid, MenuItem, TextField } from "@mui/material";
 import React, { ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
-import { useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider";
 import { RecursiveFormController } from "./RecursiveFormApi";
@@ -153,7 +152,6 @@ function SingleValueRecursion(props: ISingleValueRecursion) {
 
     const {field, seleniumId, checkForUnsavedChanges, recursiveFormController} = props
 
-    const curForm =  useAppSelector(state => state.patientManager.curForm)
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
 
 
@@ -163,13 +161,18 @@ function SingleValueRecursion(props: ISingleValueRecursion) {
 
         if (field.child_forms && field.child_forms?.length > 0){
             if (!field.child_forms[0].form_value_id) return
-            recursiveFormApi.fetchNextForm(field.child_forms[0].form_value_id, true, () => {}, field)
+            recursiveFormApi.fetchNextForm(
+                field.child_forms[0].form_value_id,
+                true,
+                () => {},
+                field
+            )
         } else {
             let parentFormValueId: string | null
             if (recursiveFormIdList.length > 0) {
                 parentFormValueId = recursiveFormApi.getCurrentFormValueId()
             } else {
-                parentFormValueId = curForm?.form_value_id ?? null
+                parentFormValueId = recursiveFormApi.getCurrentRootForm()?.form_value_id ?? null
             }
             recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId, () => {})
         }
@@ -223,7 +226,6 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
     const {field, seleniumId, checkForUnsavedChanges, setSelectedChildFormValueId, selectedChildFormValueId, recursiveFormController} = props
 
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
-    const curForm = useAppSelector(state => state.patientManager.curForm)
     const { t } = useTranslation();
 
 
@@ -245,7 +247,7 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
             if (recursiveFormIdList.length > 0) {
                 parentFormValueId = recursiveFormApi.getCurrentFormValueId()
             } else {
-                parentFormValueId = curForm?.form_value_id ?? null
+                parentFormValueId = recursiveFormApi.getCurrentRootForm()?.form_value_id ?? null
             }
             recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId, () => {})
         } else {
@@ -389,20 +391,11 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
                                         formValueId: formValueId, 
                                         childForm: childForm
                                         })}`}
-									// data-child-form-value-id={formValueId}
 								>
                                     {menuItemLabel({
                                         formValueId: formValueId, 
                                         childForm: childForm
                                         })}
-									{/* {formValueId &&
-									childFormValueMap.get(formValueId)
-										? childFormValueMap
-												.get(formValueId)
-												?.toString()
-										: field.field_label +
-											" : " +
-											childForm.created_at?.split(".")[0]} */}
 								</MenuItem>
 							);
 						},

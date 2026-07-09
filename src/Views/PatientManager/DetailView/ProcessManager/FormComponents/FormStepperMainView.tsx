@@ -65,8 +65,8 @@ import { Stack } from '@mui/material';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
-import { setCurForm } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
-import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { setCurForm, setFormField } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
+import { IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
@@ -86,8 +86,8 @@ import StepperComponent from './StepperComponent';
 export function FormStepperMainView() {
 
     const {setBaseContent, clearBaseContent} = useBaseOutlet()
-    const {recursiveFormIdList, recursiveFormSet} = useRecursiveFormApi()
     const recursiveFormController = useRecursiveFormApi()
+    const {recursiveFormIdList, recursiveFormSet} = recursiveFormController
 
     // If the recursion list has changes check:
     // - list > 0: set content
@@ -163,6 +163,13 @@ function FormStepper(props: FomrStepperProps) {
         }
     }, [curProcess])
 
+
+    const persistField = (newField: IFormField, setIsPersisted: boolean) => {
+        dispatch(setFormField({
+            form: newField,
+            isFormPersisted: !setIsPersisted
+        }))
+    }
 
 
 
@@ -240,7 +247,7 @@ function FormStepper(props: FomrStepperProps) {
                 fallback={
                     curForm ?
                     <>
-                        <FormComponent curForm={curForm} recursiveFormController={props.recursiveFormController} persistField={null} updateFieldValue={null} />
+                        <FormComponent curForm={curForm} recursiveFormController={props.recursiveFormController} persistField={persistField} updateFieldValue={null} />
                         <StepperButtons
                             isNewProcess={isNewProcess}
                             handleFormChange={handleFormChange}

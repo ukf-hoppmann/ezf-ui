@@ -32,7 +32,6 @@ export default function FloatField(props: IFieldProps) {
     
     const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const rawValue = e.target.value;
-        console.log(e.target.value);
 
 		if (rawValue === "") {
 			updateFieldValue({ field, newValue: null, persistField });

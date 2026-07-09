@@ -11,8 +11,6 @@
  */
 import { Grid } from "@mui/material"
 import { IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { setFormField } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
-import { useAppDispatch } from "../../../../../Redux/ReduxStore"
 import { FlexibleTypeField, UpdateFieldValueProps } from "../FieldComponents/FlexibleTypeFields"
 import { RecursiveFormController } from "../FieldComponents/RecursiveForms/RecursiveFormApi"
 
@@ -20,7 +18,7 @@ import { RecursiveFormController } from "../FieldComponents/RecursiveForms/Recur
 
 interface IFormComponentProps {
     curForm: IForm | null
-    persistField: ((newField: IFormField, setIsPersisted: boolean) => void) | null
+    persistField: ((newField: IFormField, setIsPersisted: boolean) => void)
     updateFieldValue: ((props: UpdateFieldValueProps) => void) | null
     recursiveFormController: RecursiveFormController
 }
@@ -28,16 +26,6 @@ interface IFormComponentProps {
 
 export function FormComponent (props: IFormComponentProps) {
     
-    const dispatch = useAppDispatch()
-    const defaultPersistField = (newField: IFormField, setIsPersisted: boolean) => {
-        dispatch(setFormField({
-            form: newField,
-            isFormPersisted: !setIsPersisted
-        }))
-    }
-
-    const persistField = props.persistField || defaultPersistField
-
     return (
         <Grid container spacing={2} aria-label="Form Fields">
             {props.curForm?.form_fields?.map((curField) => (
@@ -48,7 +36,7 @@ export function FormComponent (props: IFormComponentProps) {
                     <FlexibleTypeField
                         parentForm={props.curForm!}
                         field={curField}
-                        persistField={persistField}
+                        persistField={props.persistField}
                         {...(props.updateFieldValue ? { updateFieldValue: props.updateFieldValue } : {})}
                         recursiveFormController={props.recursiveFormController}
                     />

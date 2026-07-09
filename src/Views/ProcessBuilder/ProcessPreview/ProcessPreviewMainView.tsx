@@ -7,7 +7,7 @@ import useRecursiveFormApi from "../../PatientManager/DetailView/ProcessManager/
 
 export default function ProcessPreviewMainView() {
 
-    const {processTemplate, curFormTemplate, changeRootForm} = useProcessBuilderContext()
+    const {processTemplate, curFormTemplate, changeRootForm, persistField} = useProcessBuilderContext()
 
     const handleFormChange = (formId: string) => {
 
@@ -32,7 +32,7 @@ export default function ProcessPreviewMainView() {
             <FormComponent
                 curForm={curFormTemplate}
                 recursiveFormController={useRecursiveFormApi()}
-                persistField={null}
+                persistField={persistField}
                 updateFieldValue={null}
             />
         </Stack>

@@ -19,6 +19,7 @@ export type RecursiveFormApi = {
     removeFormById: ({formValueId, refetch}: {formValueId: string, refetch?: boolean}) => void
     getParentFieldByFormValueId: (formValueId: string) => IFormField | null
     getCurrentForm: () => IForm | null
+	getCurrentRootForm: () => IForm | null
     getCurrentFormValueId: () => string | null
     getFormById: (childFormValueId: string) => IForm | null
     clearAllForms: () => void
@@ -367,6 +368,10 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 		return getFormById(formValueId);
 	};
 
+	const getCurrentRootForm =  (): IForm | null => {
+		return curRootForm
+	}
+
 	const getFormById = (formValueId: string): IForm | null => {
 		if (Boolean(recursiveFormSet[formValueId])) {
 			return recursiveFormSet[formValueId];
@@ -421,6 +426,9 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 
 		return copiedForm;
 	};
+
+
+
 
 	const getCurrentFormValueId = () => {
 		return recursiveFormIdList[recursiveFormIdList.length - 1];
@@ -600,6 +608,7 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 		removeFormsFromIndex,
 		getFormById,
 		getCurrentForm,
+		getCurrentRootForm,
 		getCurrentFormValueId,
 		getParentFieldByFormValueId,
 		clearAllForms,
