@@ -118,12 +118,13 @@ build_image() {
     buildx \
     build \
     --platform linux/amd64 \
-    --build-arg ENV_FILE="${ENV_FILE}" \
     --build-arg MODE="${BUILD_ENV}" \
     . \
     -f Docker/$DOCKERFILE \
     -t ${IMAGE_NAME}:local
 
+    ### removed for now kept for possible later commenting in
+    # --build-arg ENV_FILE="${ENV_FILE}" \
     return 0
 }
 
