@@ -26,7 +26,6 @@ import { useTranslation } from "react-i18next";
 import { FieldOptionTypes, IFieldOption, IFieldValueTypes, IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppSelector } from "../../../../../../Redux/ReduxStore";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../../Redux/Styling/SlotProps";
-// import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader";
 import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider";
 import { RecursiveFormController } from "./RecursiveFormApi";
 import { RecursiveFormView } from "./RecursiveFormChildView";
@@ -67,7 +66,6 @@ import { RecursiveFormView } from "./RecursiveFormChildView";
 export default function FormRecursionField (props: IFieldProps) {
 
     const {field, recursiveFormController} = props
-    const patManagerState = useAppSelector(state => state.patientManager)
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
     const { openAlert } = useModals()
     const { t } = useTranslation();
@@ -87,7 +85,7 @@ export default function FormRecursionField (props: IFieldProps) {
             const curFormId = recursiveFormIdList[recursiveFormIdList.length - 1]
             isPersisted = recursiveFormApi.isChildPersistedById(curFormId)
         } else {
-            isPersisted = patManagerState.isFormPersisted
+            isPersisted = recursiveFormApi.isRootPersisted()
         }
 
         // Make modal to inform of non saved forms
@@ -103,77 +101,6 @@ export default function FormRecursionField (props: IFieldProps) {
         return true
     }
 
-
-
-
-    // const fetchEmptyTemplateForm = async (formId: string | undefined, parentFormValueId: string | null) => {
-    //     if (!formId) return;
-
-    //     const fetchParams: IFetchFormBuilder = {
-    //         template: true,
-    //         pid: curProcess?.process_value_id ?? '',
-    //         fid: formId,
-    //         includeInactives: false
-    //     }
-
-
-    //     await fetchFormBuilder(fetchParams, dispatch).then((result) => {
-    //         if (result && parentFormValueId) {
-    //             let newForm: IForm = structuredClone(result)
-    //             newForm.form_value_id = uuidv4()
-    //             newForm.parent_form_value_id = parentFormValueId
-                
-    //             // add the new form but set it as not persisted since it is a new unsaved form 
-    //             recursiveFormApi.addForm(newForm, false) 
-    //             setSelectedChildFormValueId(newForm.form_value_id)
-    //         } else {
-    //             logger({action: "FormRecursionField - fetchEmptyTemplateForm", message: "No form returned from fetchFormBuilder when fetching empty template form for new child form entry. ID: " + formId, element: "FormRecursionField", logLevel: "error"})
-    //         }
-    //     })
-    // }
-
-
-
-
-    // // function to fetch the next form in the recursion and add it to the recursive form list
-    // const fetchNextForm = async (nextChildId: string, addFormToApi: boolean) => {
-
-    //     const nextChild = field.child_forms?.find((child) => child.form_value_id === nextChildId)
-    //     nextChild ?? console.error("Selected child form not found in field's child forms list")
-
-    //     // check if all necessary ids are available to fetch the next form, if not return
-    //     if (
-    //         !nextChild?.form_id
-    //         || !nextChild?.parent_form_value_id
-    //         || !nextChild?.form_value_id
-    //         || !curProcess?.process_value_id
-    //     ) return
-        
-
-    //     // do the actual fetch for the next form and add it to the recursive form list if the fetch was successful
-    //     let fetchedForm: IForm | undefined
-    //     await fetchChildFormBuilder({
-    //         pid: curProcess.process_value_id,
-    //         fid: nextChild.form_id,
-    //         pfvid: nextChild.parent_form_value_id,
-    //         cfvid: nextChild.form_value_id,
-    //         template: false, 
-    //         includeInactives: false
-    //     }, dispatch)
-    //     .then((result: IForm[] | undefined) => {
-    //         if (result && result.length > 0 ) {
-    //             fetchedForm = result[0]
-    //             if (addFormToApi) {
-    //                 setSelectedChildFormValueId(nextChild?.form_value_id)
-    //                 recursiveFormApi.addForm(result[0])
-    //             }
-    //         } else {
-    //             logger({action: "FormRecursionField - fetchNextForm", message: "No form returned from fetchChildFormBuilder for the selected child form. IDs - pid: " + curProcess?.process_value_id + ", fid: " + nextChild?.form_id + ", pfvid: " + nextChild?.parent_form_value_id + ", cfvid: " + nextChild?.form_value_id, element: "FormRecursionField", logLevel: "error"})
-    //         }
-    //     })
-
-    //     return(fetchedForm ?? undefined)
-    // }
 
 
     const isSingleChildForm = field.field_options?.some(
@@ -296,8 +223,7 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
     const {field, seleniumId, checkForUnsavedChanges, setSelectedChildFormValueId, selectedChildFormValueId, recursiveFormController} = props
 
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
-    const patManagerState = useAppSelector(state => state.patientManager)
-    const curForm = patManagerState.curForm
+    const curForm = useAppSelector(state => state.patientManager.curForm)
     const { t } = useTranslation();
 
 

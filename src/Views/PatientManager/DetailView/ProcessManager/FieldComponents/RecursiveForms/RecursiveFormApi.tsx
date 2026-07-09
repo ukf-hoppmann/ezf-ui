@@ -1,10 +1,15 @@
+import { useTranslation } from 'react-i18next'
 import { v4 as uuidv4 } from 'uuid'
-import logger from "../../../../../../General/Logging/logger"
+import logger, { objectLogger } from "../../../../../../General/Logging/logger"
+import { usePostChildFormValuesMutation } from '../../../../../../Redux/Api/PatientManager/PatientManagerApi'
 import { addRecursiveForm, childFormsSelectors, clearRecursiveForms, removeRecursiveForm, setChildFormPersisted, setCurForm, updateRecursiveForm } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IForm, IFormField } from "../../../../../../Redux/Entities/ProcessManagerEntities"
 import { useAppDispatch, useAppSelector } from "../../../../../../Redux/ReduxStore"
 import { fetchChildFormBuilder, fetchFormBuilder, IFetchFormBuilder } from "../../../../../Basics/FunctionalElements/TemplateLoader"
+import { useModals } from '../../../../../Basics/RootLayout/Modals/ModalProvider'
+import { validateForm } from '../../Utils/validateEntries'
 import { UpdateFieldValueProps } from "../FlexibleTypeFields"
+
 
 export type RecursiveFormApi = {
     fetchNextForm: (nextChildId: string, addFormToApi: boolean, setSelectedChildFormValueId: (formValueId: string | undefined) => void, field: IFormField) => Promise<IForm | undefined>
@@ -26,6 +31,8 @@ export type RecursiveFormApi = {
     replaceCurrentChildForm: ({newForm}: { newForm: IForm}) => string | null
     setCurChildFormPersisted: (isPersisted: boolean) => void
     isChildPersistedById: (formValueId: string) => boolean
+    isRootPersisted: () => boolean,
+    saveChildForm: ({childFormValueId}: {childFormValueId: string}) => Promise<boolean>
 }
 
 export type RecursiveFormController = {
@@ -49,8 +56,15 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 		(state) => state.patientManager.curProcess,
 	);
 	const curRootForm = useAppSelector((state) => state.patientManager.curForm);
+    const patManagerState = useAppSelector(state => state.patientManager)
 	const dispatch = useAppDispatch();
 	const childForms = useAppSelector(childFormsSelectors.selectEntities);
+    const {openAlert} = useModals()
+    const curPatient = useAppSelector(state => state.patientManager.curPatient)
+    const [postChildFormValues] = usePostChildFormValuesMutation()
+    const {t} = useTranslation()
+    
+
 
 	/**
 	 * Retruns the parent field based on the childs form value
@@ -431,6 +445,10 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 		return childForms[formValueId]?.isPersisted ?? false;
 	};
 
+    const isRootPersisted = (): boolean => {
+        return patManagerState.isFormPersisted
+    }
+
 	// this function updates the field value and persists the change by updateing the current child form in the recursive form list
 	const updateFieldValue = (props: UpdateFieldValueProps) => {
 		const { field, newValue } = props;
@@ -439,15 +457,27 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 		if (!formValueId) {
 			logger({
 				logLevel: "error",
-				message:
-					"Form value ID is required to update field value in recursive form.",
+				message: "Form value ID is required to update field value in recursive form.",
 				element: "RecursiveFormApi - updateFieldValue",
 				action: "updateFieldValue",
 			});
 			return;
 		}
 
-		let newField = { ...field, field_value: newValue };
+        let newField = { ...field };
+
+        if (newValue === "" || newValue === null || newValue === undefined) {
+			newField.field_value = null;
+		} else if (field.field_regex_restriction) {
+			const isValidInput = field.field_regex_restriction.test(
+				newValue.toString(),
+			);
+			if (!isValidInput) return;
+			newField.field_value = newValue;
+		} else {
+			newField.field_value = newValue;
+		}
+
 		let newForm = structuredClone(recursiveFormSet[formValueId]);
 		if (newForm) {
 			newForm.form_fields = newForm.form_fields?.map((f) =>
@@ -483,14 +513,88 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 		}
 	};
 
+
+
+
+    const saveChildForm = async ({childFormValueId}: {childFormValueId: string}): Promise<boolean> => {
+		const currentForm = recursiveFormApi.getFormById(childFormValueId);
+		if (
+			!curProcess ||
+			!curPatient ||
+			!curProcess.process_id ||
+			!currentForm
+		)
+			return false;
+
+		// validate if all field meet all requirements
+		// if not give feedback
+		const formValidationResult = validateForm(currentForm);
+		const userMessage = () => {
+			const bulletPoints = [...formValidationResult.errorSet]
+				.map((error) => `• ${error}`)
+				.join("\n");
+			return (
+				t("errors.validationErrors.userMessage") + "\n\n" + bulletPoints
+			);
+		};
+		if (!formValidationResult.isValid) {
+			openAlert({
+				alertType: "error",
+				modalHeader: t("errors.validationErrors.modalHeader"),
+				userMessage: userMessage(),
+			});
+			return false;
+		}
+
+		const postArgs: Parameters<typeof postChildFormValues>[0] = {
+			isNew: false,
+			processValueId: curProcess.process_value_id ?? null,
+			patientId: curPatient.id,
+			processId: curProcess.process_id,
+			childForm: currentForm,
+		};
+
+		try {
+			await postChildFormValues(postArgs)
+				.unwrap()
+				.then(() => {
+					// after saving the current form, set cur child form as persisted in the redux state
+
+					// Remove field_extensions from all fields and set it in currentForm
+					let curFormCopy = structuredClone(currentForm);
+					curFormCopy.form_fields?.forEach((field) => {
+						if (field.field_extensions) {
+							delete field.field_extensions;
+						}
+					});
+					recursiveFormApi.replaceCurrentChildForm({
+						newForm: curFormCopy,
+					});
+					recursiveFormApi.setCurChildFormPersisted(true);
+				});
+			return true;
+		} catch (error) {
+			objectLogger({
+				logLevel: "error",
+				element: "RecursiveFormView - handleSave",
+				action: "Saving child form values failed",
+				logObject: postArgs,
+				message: "An error occurred while saving child form values",
+			});
+			return false;
+		}
+	};
+
+
+
+
 	// this api is a collection of fucntions needed to manage the recursive form state and actions, such as:
 	// - adding a form to the recursive form list
 	// - removing a form from the recursive form list
 	// - getting the current form from the recursive form list
 	// - clearing the entire recursive form list
 	const recursiveFormApi: RecursiveFormApi = {
-		refetchChildForm,
-		addForm,
+        addForm,
 		removeFormById,
 		removeLastForm,
 		removeFormsFromIndex,
@@ -506,8 +610,11 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 		replaceCurrentChildForm,
 		copyCurrentForm,
 		isChildPersistedById,
+        isRootPersisted,
         fetchEmptyTemplateForm,
         fetchNextForm,
+		refetchChildForm,
+        saveChildForm,
 	};
 
 	return {

@@ -86,7 +86,7 @@ import StepperComponent from './StepperComponent';
 export function FormStepperMainView() {
 
     const {setBaseContent, clearBaseContent} = useBaseOutlet()
-    const {recursiveFormIdList} = useRecursiveFormApi()
+    const {recursiveFormIdList, recursiveFormSet} = useRecursiveFormApi()
     const recursiveFormController = useRecursiveFormApi()
 
     // If the recursion list has changes check:
@@ -108,12 +108,13 @@ export function FormStepperMainView() {
 
     }, [
         recursiveFormIdList,
+        recursiveFormSet,
     ])
 
 
     return (
         <FormStepper 
-            recursiveFormController={useRecursiveFormApi()}
+            recursiveFormController={recursiveFormController}
             disableNavigation={recursiveFormIdList.length > 0} // disable navigation in stepper if a recursive form is open
         />
     )

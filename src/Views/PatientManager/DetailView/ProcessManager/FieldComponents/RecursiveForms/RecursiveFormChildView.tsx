@@ -13,15 +13,9 @@ import { CheckCircle, ContentCopy, ErrorOutlineOutlined, MoreVert } from "@mui/i
 import { Box, Breadcrumbs, Button, Grid, IconButton, Menu, MenuItem, Stack, Typography } from "@mui/material"
 import React, { MouseEvent, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { objectLogger } from "../../../../../../General/Logging/logger"
-import { usePostChildFormValuesMutation } from "../../../../../../Redux/Api/PatientManager/PatientManagerApi"
-import { selectIsChildFormPersisted } from "../../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { FieldOptionTypes, IFieldOption } from "../../../../../../Redux/Entities/ProcessManagerEntities"
-import { useAppSelector } from "../../../../../../Redux/ReduxStore"
 import { SeleniumIds } from "../../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
-import { useModals } from "../../../../../Basics/RootLayout/Modals/ModalProvider"
 import { FormComponent } from "../../FormComponents/FormComponent"
-import { validateForm } from "../../Utils/validateEntries"
 import { RecursiveFormController } from "./RecursiveFormApi"
 interface IRecursionFieldViewProps {
     childFormValueId: string
@@ -64,7 +58,7 @@ function ChildListBreadcrumbs ({chidlFormValueId, recursiveFormController}: {chi
 
 
     function RecursiveFormBreadcrumbItem({ formValueId }: { formValueId: string }) {
-        const isPersisted = useAppSelector(state => selectIsChildFormPersisted(state, formValueId))
+        const isPersisted = recursiveFormApi.isChildPersistedById(formValueId)
         return isPersisted
             ? <CheckCircle
                 color="success"
@@ -188,80 +182,9 @@ function MoreMenu({menuAnchor, setMenuAnchor, recursiveFormController}: {menuAnc
  */
 function FormButtons({childFormValueId, recursiveFormController}: {childFormValueId: string, recursiveFormController: RecursiveFormController}) {
 
-    const [postChildFormValues] = usePostChildFormValuesMutation()
-    const curProcess = useAppSelector(state => state.patientManager.curProcess)
-    const curPatient = useAppSelector(state => state.patientManager.curPatient)
     const {recursiveFormApi} = recursiveFormController
     const { t } = useTranslation()
-    const {openAlert} = useModals()
     
-    const handleSave = async () => {
-
-        
-        
-
-        const currentForm = recursiveFormApi.getFormById(childFormValueId);
-        if (!curProcess || !curPatient || !curProcess.process_id || !currentForm) return
-
-        // validate if all field meet all requirements 
-        // if not give feedback
-        const formValidationResult = validateForm(currentForm)
-        const userMessage = () => {
-            const bulletPoints = [...formValidationResult.errorSet]
-                .map((error) => `• ${error}`)
-                .join('\n');
-            return (
-                t('errors.validationErrors.userMessage') +
-                '\n\n' +
-                bulletPoints
-            );
-        }
-        if (!formValidationResult.isValid) {
-            
-            openAlert({
-                alertType: "error",
-                modalHeader: t('errors.validationErrors.modalHeader'),
-                userMessage: userMessage()
-            })
-            return
-        }
-
-
-        const postArgs: Parameters<typeof postChildFormValues>[0] = {
-            isNew: false,
-            processValueId: curProcess.process_value_id ?? null,
-            patientId: curPatient.id,
-            processId: curProcess.process_id, 
-            childForm: currentForm,
-        };
-
-        try {
-            await postChildFormValues(postArgs).unwrap()
-            .then(() => {
-                // after saving the current form, set cur child form as persisted in the redux state
-                
-                // Remove field_extensions from all fields and set it in currentForm
-                let curFormCopy = structuredClone(currentForm)
-                curFormCopy.form_fields?.forEach(field => {
-                    if (field.field_extensions) {
-                        delete field.field_extensions;
-                    }
-                });
-                recursiveFormApi.replaceCurrentChildForm({newForm: curFormCopy})
-                recursiveFormApi.setCurChildFormPersisted(true)
-            })
-
-        } catch (error) {
-            objectLogger({
-                logLevel: 'error',
-                element: 'RecursiveFormView - handleSave',
-                action: 'Saving child form values failed',
-                logObject: postArgs,
-                message: 'An error occurred while saving child form values',
-            })
-        }
-        
-    }
 
     return (
         <Grid
@@ -285,7 +208,7 @@ function FormButtons({childFormValueId, recursiveFormController}: {childFormValu
                         <Button
                             data-seleniumtestid={SeleniumIds.process.recusiveFormSaveButton}
                             children={t("general.buttons.save")} 
-                            onClick={() => { handleSave()}}
+                            onClick={() => { recursiveFormApi.saveChildForm({childFormValueId: childFormValueId}) }}
                         />
                     }
                 />

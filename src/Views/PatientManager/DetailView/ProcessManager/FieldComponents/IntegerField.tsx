@@ -33,6 +33,27 @@ export default function IntegerField(props: IFieldProps) {
 
 	const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, "-")}`;
 
+
+	const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+		const rawValue = e.target.value;
+
+		if (rawValue === "") {
+			updateFieldValue({ field, newValue: null, persistField });
+			return;
+		}
+
+		if (!/^-?\d+$/.test(rawValue)) return;
+
+		updateFieldValue({
+			field,
+			newValue: Number(rawValue),
+			persistField,
+		});
+	
+	}
+
+
+
 	return (
 		<TextField
 			type="number"
@@ -48,14 +69,7 @@ export default function IntegerField(props: IFieldProps) {
 			onFocus={() => {
 				fetchUniqueFieldValue({ field, parentForm, persistField });
 			}}
-			onChange={(e) => {
-				let parsVal = parseInt(e.target.value);
-				updateFieldValue({
-					field,
-					newValue: isNaN(parsVal) ? null : parsVal,
-					persistField,
-				});
-			}}
+			onChange={onChange}
 		/>
 	);
 }

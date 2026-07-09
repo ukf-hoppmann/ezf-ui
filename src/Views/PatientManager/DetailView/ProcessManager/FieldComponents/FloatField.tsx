@@ -29,6 +29,29 @@ export default function FloatField(props: IFieldProps) {
 
     // Add seleniumId for testing purposes
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+    
+    const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const rawValue = e.target.value;
+        console.log(e.target.value);
+
+		if (rawValue === "") {
+            console.log("WHOOP WHOOP");
+            
+			updateFieldValue({ field, newValue: null, persistField });
+			return;
+		}
+
+        
+		if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(rawValue)) return;
+
+        console.log("HO");
+
+		updateFieldValue({
+			field,
+			newValue: Number(rawValue),
+			persistField,
+		});
+	};
 
 
     return (
@@ -45,10 +68,7 @@ export default function FloatField(props: IFieldProps) {
                     fetchUniqueFieldValue({ field, parentForm, persistField });
                 }}
 
-                onChange={(e) => {
-                    let parsVal = parseFloat(e.target.value)
-                    updateFieldValue({ field, newValue: isNaN(parsVal) ? null : parsVal, persistField })
-                }}
+                onChange={onChange}
             />
     )
 }

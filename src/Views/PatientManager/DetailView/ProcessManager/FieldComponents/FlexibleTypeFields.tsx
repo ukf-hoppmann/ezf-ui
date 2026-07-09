@@ -144,21 +144,23 @@ export interface UpdateFieldValueProps {
 }
 
 function updateFieldValue(props: UpdateFieldValueProps) {
-    const { field, newValue, persistField } = props;
-    let newField = { ...field }
+	const { field, newValue, persistField } = props;
+	let newField = { ...field };
 
-        // check if there are input restrictions as regex
-        // if so do not take value upon violation
-        // without restrictions store all data
-        if (newValue === '' || newValue === null || newValue === undefined) {
-            newField.field_value = null
-        } else if (field.field_regex_restriction) {
-            const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
-            if (isValidInput){
-                newField.field_value = newValue
-            }
-        } else {
-            newField.field_value = newValue
-        }
-        persistField(newField, true)
+	// check if there are input restrictions as regex
+	// if so do not take value upon violation
+	// without restrictions store all data
+	if (newValue === "" || newValue === null || newValue === undefined) {
+		newField.field_value = null;
+	} else if (field.field_regex_restriction) {
+		const isValidInput = newField.field_regex_restriction?.test(
+			newValue.toString(),
+		);
+		if (isValidInput) {
+			newField.field_value = newValue;
+		}
+	} else {
+		newField.field_value = newValue;
+	}
+	persistField(newField, true);
 }
