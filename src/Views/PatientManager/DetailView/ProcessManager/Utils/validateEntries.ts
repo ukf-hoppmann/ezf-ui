@@ -83,18 +83,7 @@ function hasUniqueFieldValuesError(field: IFormField): boolean{
     const isUniqueFieldValue = field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.UniqueFieldValue && option.active === true)
     if (!isUniqueFieldValue) return false
 
-    // console.log("Extensions", field.field_extensions?.unique_field_values);
-    // field.field_extensions?.unique_field_values?.forEach(entry => console.log(entry))
-    
-    // console.log("Field value: ", field.field_value);
-    
-
-
     const isValueIncluded = field.field_extensions?.unique_field_values?.flat().includes(field.field_value) ?? false
-
-    // console.log("Value included", isValueIncluded);
-    
-
     return isValueIncluded
 }
 

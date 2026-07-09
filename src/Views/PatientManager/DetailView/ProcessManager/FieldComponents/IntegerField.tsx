@@ -49,9 +49,7 @@ export default function IntegerField(props: IFieldProps) {
 			newValue: Number(rawValue),
 			persistField,
 		});
-	
 	}
-
 
 
 	return (

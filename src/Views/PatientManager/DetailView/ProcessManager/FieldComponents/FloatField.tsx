@@ -35,16 +35,11 @@ export default function FloatField(props: IFieldProps) {
         console.log(e.target.value);
 
 		if (rawValue === "") {
-            console.log("WHOOP WHOOP");
-            
 			updateFieldValue({ field, newValue: null, persistField });
 			return;
 		}
 
-        
 		if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(rawValue)) return;
-
-        console.log("HO");
 
 		updateFieldValue({
 			field,
