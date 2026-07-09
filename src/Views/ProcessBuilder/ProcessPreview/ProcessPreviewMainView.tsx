@@ -2,12 +2,19 @@ import { Stack } from "@mui/material"
 import {FormComponent} from "../../PatientManager/DetailView/ProcessManager/FormComponents/FormComponent"
 import StepperComponent from "../../PatientManager/DetailView/ProcessManager/FormComponents/StepperComponent"
 import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
-import useRecursiveFormApi from "../../PatientManager/DetailView/ProcessManager/FieldComponents/RecursiveForms/RecursiveFormApi"
+import { RecursiveFormView } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/RecursiveForms/RecursiveFormChildView"
+import useBuilderRecursiveFormApi from "./BuilderRecursiveFormApi"
 
 
 export default function ProcessPreviewMainView() {
 
-    const {processTemplate, curFormTemplate, changeRootForm, persistField} = useProcessBuilderContext()
+    const {processTemplate, curFormTemplate, changeRootForm} = useProcessBuilderContext()
+    const recursiveFormController = useBuilderRecursiveFormApi({
+        processTemplate,
+        rootForm: curFormTemplate,
+    })
+    const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
+    const lastRecursiveFormId = recursiveFormIdList[recursiveFormIdList.length - 1]
 
     const handleFormChange = (formId: string) => {
 
@@ -29,15 +36,21 @@ export default function ProcessPreviewMainView() {
                 requireActive={false}
                 disableNavigation={false}
             />
-            <FormComponent
-                curForm={curFormTemplate}
-                recursiveFormController={useRecursiveFormApi()}
-                persistField={persistField}
-                updateFieldValue={null}
-            />
+            {
+                lastRecursiveFormId
+                    ? <RecursiveFormView
+                        childFormValueId={lastRecursiveFormId}
+                        recursiveFormController={recursiveFormController}
+                    />
+                    : <FormComponent
+                        curForm={recursiveFormApi.getCurrentRootForm()}
+                        recursiveFormController={recursiveFormController}
+                        persistField={recursiveFormApi.persistField}
+                        updateFieldValue={null}
+                    />
+            }
         </Stack>
     );
 }
-
 
 
