@@ -4,15 +4,12 @@
 			"processes": "Processes",
 			"patients": "Patients"
 		},
-
-		"patientOverview" :{
-
+		"patientOverview": {
 			"patientOverviewHeader": {
 				"newPatientButton": {
 					"label": "New Patient"
 				}
 			},
-			
 			"patientTable": {
 				"primaryHospitalId": "PIZ",
 				"firstName": "First Name",
@@ -20,27 +17,16 @@
 				"dateOfBirth": "Date of Birth",
 				"sex": "Sex"
 			}
-
 		}
-
 	},
-
-
 	"detailView": {
 		"sideNavigation": {
 			"processes": "Processes"
 		},
-
-
 		"processList": {
 			"newProcess": "New Process"
 		}
-
-
-
 	},
-
-
 	"errors": {
 		"general": {
 			"modalTypes": {
@@ -53,11 +39,9 @@
 			"cancel": "Cancel",
 			"confirmationRequirement": "Confirmation required"
 		},
-
 		"savingErrors": {
 			"modalHeader": "Error while saving"
 		},
-
 		"unsavedChanges": {
 			"modalHeader": "Unsaved changes",
 			"userMessage": "You have unsaved changes in the current form. You need to save them before navigating to another form to avoid losing your changes.",
@@ -70,23 +54,15 @@
 			"userMessage": "There are errors in the current form. Please fix them before saving.",
 			"errorFields": "Erronous fields: "
 		},
-
 		"patientTable": {
 			"patientExistsError": "Patient already exists.\n\nA patient with the identifier {{piz}} already exists. The existing patient will be opened instead."
 		}
-
 	},
-
-
 	"general": {
-
 		"smallElements": {
 			"currentPatient": "Current patient / PIZ",
 			"searchPatient": "Search by name or identifier"
 		},
-
-
-
 		"buttons": {
 			"apply": "Apply",
 			"reset": "Reset",
@@ -104,17 +80,6 @@
 			"newEntry": "New Entry"
 		}
 	},
-
-
-	
-
-
-	
-
-
-
-
-	
 	"builder": {
 		"general": {
 			"formFieldName": "Form field",
@@ -125,8 +90,6 @@
 			"forms": "Forms",
 			"fields": "Fields"
 		},
-
-
 		"editorLabelFields": {
 			"process": {
 				"label": "Edit process name",
@@ -137,37 +100,27 @@
 				"tooltip": "Edit the name of the form. The form name must be unique within the process."
 			}
 		},
-
-
-
 		"editorButtons": {
-
-
 			"editChildForm": {
 				"label": "Edit child form",
 				"tooltip": "Edit the child form assigned to this field. This will open the child form in the editor where you can make changes to it."
 			},
-
 			"singleChildForm": {
 				"label": "Single Child Form",
 				"tooltip": "If selected, only one child value will be allowed for this field instead of a list of values. This can be useful if you want to extend a form without the need of having multiple entries for the same form."
 			},
-			
 			"moreOptions": {
 				"label": "More options",
 				"tooltip": "Click to open more options for this element"
 			},
-
 			"uniqueValueField": {
 				"label": "Choose as unique value",
 				"tooltip": "If selected, the values of this field must be unique across all processes. E.g. this can be useful if you want to use the value of this field as an identifier."
 			},
-
 			"childFormValueLabelField": {
 				"label": "Choose as label",
 				"tooltip": "If selected uses the value of this field as label for the child form. Otherwise, the form's name and date is used as label."
 			},
-			
 			"editFieldName": {
 				"label": "Edit Field Name",
 				"tooltip": "Edit the name of the field shown to users in the form"
@@ -189,8 +142,6 @@
 				"tooltip": "Reorder fields within the form by dragging and dropping this button."
 			}
 		},
-
-
 		"fieldTypes": {
 			"text": "Text",
 			"integer": "Integer",

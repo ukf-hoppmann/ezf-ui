@@ -4,17 +4,12 @@
 			"processes": "Processus",
 			"patients": "Patients"
 		},
-
-
-		"patientOverview" :{
-
+		"patientOverview": {
 			"patientOverviewHeader": {
 				"newPatientButton": {
 					"label": "Nouveau Patient"
 				}
 			},
-
-
 			"patientTable": {
 				"primaryHospitalId": "PIZ",
 				"firstName": "Prénom",
@@ -24,22 +19,14 @@
 			}
 		}
 	},
-
-
 	"detailView": {
 		"sideNavigation": {
 			"processes": "Processus"
 		},
-
-
 		"processList": {
 			"newProcess": "Nouveau processus"
 		}
-
-
 	},
-
-
 	"errors": {
 		"general": {
 			"modalTypes": {
@@ -62,29 +49,20 @@
 			"cancelButtonText": "Rester",
 			"confirmButtonText": "Enregistrer et continuer"
 		},
-
 		"validationErrors": {
 			"modalHeader": "Erreurs de validation",
 			"userMessage": "Il y a des erreurs dans le formulaire actuel. Veuillez les corriger avant de sauvegarder.",
 			"errorFields": "Champs erronés : "
 		},
-
 		"patientTable": {
 			"patientExistsError": "Le patient existe déjà.\n\nUn patient avec l'identifiant {{piz}} existe déjà. Le patient existant sera ouvert à la place."
 		}
-
-
 	},
-
-
 	"general": {
-
 		"smallElements": {
 			"currentPatient": "Patient actuel / PIZ",
 			"searchPatient": "Rechercher par nom ou identifiant"
 		},
-
-
 		"buttons": {
 			"apply": "Appliquer",
 			"reset": "Réinitialiser",
@@ -102,11 +80,6 @@
 			"newEntry": "Nouvelle entrée"
 		}
 	},
-
-
-
-
-
 	"builder": {
 		"general": {
 			"formFieldName": "Champ de formulaire",
@@ -125,29 +98,23 @@
 				"tooltip": "Modifiez le nom du formulaire. Le nom du formulaire doit être unique dans le processus."
 			}
 		},
-
 		"editorButtons": {
-
 			"editChildForm": {
 				"label": "Modifier le formulaire enfant",
 				"tooltip": "Modifiez le formulaire enfant attribué à ce champ. Cela ouvrira le formulaire enfant dans l'éditeur où vous pourrez apporter des modifications."
 			},
-
 			"singleChildForm": {
 				"label": "Formulaire enfant unique",
 				"tooltip": "Si sélectionné, une seule valeur enfant sera autorisée pour ce champ au lieu d'une liste de valeurs. Cela peut être utile si vous souhaitez étendre un formulaire sans avoir besoin d'avoir plusieurs entrées pour le même formulaire."
 			},
-
 			"moreOptions": {
 				"label": "Plus d'options",
 				"tooltip": "Cliquez pour ouvrir plus d'options pour cet élément"
 			},
-
 			"uniqueValueField": {
 				"label": "Choisir comme valeur unique",
 				"tooltip": "Si sélectionné, les valeurs de ce champ doivent être uniques dans tous les processus. Par exemple, cela peut être utile si vous souhaitez utiliser la valeur de ce champ comme identifiant."
 			},
-
 			"childFormValueLabelField": {
 				"label": "Choisir comme étiquette",
 				"tooltip": "Si sélectionné, utilise la valeur de ce champ comme étiquette pour le formulaire enfant. Sinon, le nom et la date du formulaire sont utilisés comme étiquette."
