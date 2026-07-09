@@ -9,6 +9,112 @@ export interface IDragNDropActiveData {
     curField: IFormField,
 }
 
+export interface ReorderInstruction {
+    fromIndex: number;
+    toIndex: number;
+}
+
+interface ReassignPositionsInput<T> {
+    items: readonly T[];
+    isInactive?: (item: T) => boolean;
+    setPosition: (item: T, position: number) => T;
+    inactivePosition?: number;
+}
+
+function reorderItems<T>(
+    items: readonly T[],
+    { fromIndex, toIndex }: ReorderInstruction,
+): T[] {
+    if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= items.length ||
+        toIndex >= items.length ||
+        fromIndex === toIndex
+    ) {
+        return [...items];
+    }
+
+    return arrayMove([...items], fromIndex, toIndex);
+}
+
+function sortByPosition<T>(
+    items: readonly T[],
+    getPosition: (item: T) => number,
+    inactivePosition = -1,
+): T[] {
+    return [...items].sort((a, b) => {
+        const aPosition = getPosition(a);
+        const bPosition = getPosition(b);
+
+        if (aPosition === inactivePosition && bPosition !== inactivePosition) return 1;
+        if (aPosition !== inactivePosition && bPosition === inactivePosition) return -1;
+
+        return aPosition - bPosition;
+    });
+}
+
+function reassignPositions<T>({
+    items,
+    isInactive,
+    setPosition,
+    inactivePosition = -1,
+}: ReassignPositionsInput<T>): T[] {
+    let nextPosition = 0;
+
+    return items.map((item) => {
+        if (isInactive?.(item)) {
+            return setPosition(item, inactivePosition);
+        }
+
+        return setPosition(item, nextPosition++);
+    });
+}
+
+export function sortFormsByPosition(forms: readonly IForm[]): IForm[] {
+    return sortByPosition(forms, (form) => form.form_position);
+}
+
+export function reassignFormPositions(forms: readonly IForm[]): IForm[] {
+    return reassignPositions({
+        items: forms,
+        isInactive: (form) => form.active === false,
+        setPosition: (form, position) => ({
+            ...form,
+            form_position: position,
+        }),
+    });
+}
+
+export function reorderForms(
+    forms: readonly IForm[],
+    instruction: ReorderInstruction,
+): IForm[] {
+    return reassignFormPositions(reorderItems(forms, instruction));
+}
+
+export function sortFieldsByOrder(fields: readonly IFormField[]): IFormField[] {
+    return sortByPosition(fields, (field) => field.field_order);
+}
+
+export function reassignFieldOrders(fields: readonly IFormField[]): IFormField[] {
+    return reassignPositions({
+        items: fields,
+        isInactive: (field) => field.active === false,
+        setPosition: (field, position) => ({
+            ...field,
+            field_order: position,
+        }),
+    });
+}
+
+export function reorderFields(
+    fields: readonly IFormField[],
+    instruction: ReorderInstruction,
+): IFormField[] {
+    return reassignFieldOrders(reorderItems(fields, instruction));
+}
+
 
 export interface IAddNewField {
     active: DragEndEvent['active']
@@ -29,7 +135,7 @@ export async function addNewField(props: IAddNewField) {
     
     const curFormCopy = { ...curFormTemplate };
     curFormCopy.form_fields?.push(activeData.curField);
-    curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
+    curFormCopy.form_fields = reassignFieldOrders(sortFieldsByOrder(curFormCopy.form_fields || []))
 
     await persistForm({updatedForm: curFormCopy, setAsCurrentForm: true});
 }
@@ -60,7 +166,7 @@ export async function reactivateField(props: IReactiveField) {
 
         // reactivate field
         curFormCopy.form_fields = curFormTemplate.form_fields?.map(f => f.field_id !== curFormField.field_id ? f : {...f, active: true})
-        curFormCopy.form_fields = sortAndReassignFields(curFormCopy.form_fields || [])
+        curFormCopy.form_fields = reassignFieldOrders(sortFieldsByOrder(curFormCopy.form_fields || []))
         await persistForm({updatedForm: curFormCopy, setAsCurrentForm: true});
         return
     } else {
@@ -86,41 +192,6 @@ export async function reactivateForm(props: IReactiveForm) {
 
     // update process template with the reactivated form
     await persistForm({updatedForm, setAsCurrentForm: false});
-}
-
-
-
-
-
-
-
-// sorts the forms based on their form_position, with inactive forms being assigned a position of -1 and placed at the end of the list
-export function sortAndReassignForms(forms: IForm[]): IForm[] {
-    return forms.sort((a, b) => {
-        if (a.form_position === -1 && b.form_position !== -1) return 1;
-        if (a.form_position !== -1 && b.form_position === -1) return -1;
-        return a.form_position - b.form_position;
-    }).map((form, index) => ({
-        ...form,
-        form_position: form.active === false ? -1 : index
-    }));
-}
-
-
-
-
-// Reassigns the order of the form fields based on their current order in the array, with inactive fields being assigned an order of -1
- export function sortAndReassignFields(fields: IFormField[]): IFormField[] {
-    return fields.sort((a, b) => {
-        if (a.field_order === -1 && b.field_order !== -1) return 1;
-        if (a.field_order !== -1 && b.field_order === -1) return -1;
-        return a.field_order - b.field_order;
-    })
-    .map((field, index) => ({
-        ...field,
-        field_order: field.active === false ? -1 : index
-    }));
-
 }
 
 
@@ -401,17 +472,4 @@ export function inactivateFieldById({process, fieldId}: {process: IProcess, fiel
         ...process,
         forms: (process.forms ?? []).map(form => inactivateField(form))
     };
-}
-
-
-
-export async function rearrangeForms({processTemplate, activeId, overId, setProcessTemplate}: {processTemplate: IProcess | null, activeId: string, overId: string, setProcessTemplate: (process: IProcess) => void}) {
-    if (!processTemplate) return
-
-    const oldIndex = processTemplate.forms?.findIndex(f => f.form_id === activeId) ?? -1
-    const newIndex = processTemplate.forms?.findIndex(f => f.form_id === overId) ?? -1
-    let newForms = arrayMove(processTemplate.forms!, oldIndex, newIndex)
-    newForms = newForms.map((form, index) => ({...form, form_position: index}))
-    
-    setProcessTemplate({...processTemplate, forms: newForms })
 }

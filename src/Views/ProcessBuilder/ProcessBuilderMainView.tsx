@@ -8,7 +8,7 @@ import logger from "../../General/Logging/logger";
 import { createNewForm, createNewProcess, IForm, IFormField, IProcess } from "../../Redux/Entities/ProcessManagerEntities";
 import { BaseOutlet, MultiOutletProvider, useBaseOutlet } from "../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider";
 import { ProcessBuilderProvider, useProcessBuilderContext } from "./ProcessBuilderContext/ProcessBuilderContext";
-import { addNewField, findFormById, reactivateField, reactivateForm, rearrangeForms } from "./ProcessBuilderContext/ProcessBuilderUtils";
+import { addNewField, findFormById, reactivateField, reactivateForm, reorderForms } from "./ProcessBuilderContext/ProcessBuilderUtils";
 import ProcessEditor from "./ProcessEditor/ProcessEditorMainView";
 import ProcessPreviewMainView from "./ProcessPreview/ProcessPreviewMainView";
 import RemovedElementsView from "./RemovedElements/RemovedElementsMainView";
@@ -147,15 +147,34 @@ function ProcessBuilderMainViewElement() {
                 });
                 break;
 
-            case "RearrangeForms":
+            case "RearrangeForms": {
                 if (active.id === over.id || !!!processTemplate) return
-                await rearrangeForms({
-                    processTemplate: processTemplate,
-                    activeId: active.id.toString().replace("RearrangeForms_", ""),
-                    overId: over.id.toString().replace("RearrangeForms_", ""),
-                    setProcessTemplate: setProcessTemplate
+
+                const activeFormId = active.id.toString().replace("RearrangeForms_", "")
+                const overFormId = over.id.toString().replace("RearrangeForms_", "")
+                const fromIndex = processTemplate.forms.findIndex((form) => form.form_id === activeFormId)
+                const toIndex = processTemplate.forms.findIndex((form) => form.form_id === overFormId)
+
+                if (fromIndex < 0 || toIndex < 0) return
+
+                const reorderedForms = reorderForms(processTemplate.forms, { fromIndex, toIndex })
+
+                setProcessTemplate({
+                    ...processTemplate,
+                    forms: reorderedForms
                 })
+
+                if (curFormTemplate) {
+                    const reorderedCurrentForm = reorderedForms.find(
+                        (form) => form.form_id === curFormTemplate.form_id,
+                    )
+
+                    if (reorderedCurrentForm) {
+                        setCurFormTemplate(reorderedCurrentForm)
+                    }
+                }
                 break;
+            }
         }
     }
 

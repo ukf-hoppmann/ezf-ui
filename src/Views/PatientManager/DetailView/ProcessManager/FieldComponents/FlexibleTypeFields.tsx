@@ -23,7 +23,7 @@ import EnumField from "./EnumField"
 import FloatField from "./FloatField"
 import IntegerField from "./IntegerField"
 import FormRecursionField from "./RecursiveForms/FormRecursionField"
-import { RecursiveFormApi } from "./RecursiveForms/RecursiveFormApi"
+import { RecursiveFormController } from "./RecursiveForms/RecursiveFormApi"
 import StringField from "./TextField"
 
 
@@ -32,7 +32,7 @@ interface FlexibleTypeFieldProps {
     parentForm: IForm | null
     persistField: (field: IFormField, setIsPersisted: boolean) => void
     updateFieldValue?: (props: UpdateFieldValueProps) => void
-    recursiveFormApi?: RecursiveFormApi
+    recursiveFormController: RecursiveFormController
 }
 
 export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
@@ -125,11 +125,10 @@ export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
         case FieldTypes.Form: {
             return (
-                props.recursiveFormApi ?
-                    <FormRecursionField 
-                        field={field}
-                    /> 
-                    : null
+                <FormRecursionField
+                    field={field}
+                    recursiveFormController={props.recursiveFormController}
+                />
             )
 
         }
@@ -145,21 +144,23 @@ export interface UpdateFieldValueProps {
 }
 
 function updateFieldValue(props: UpdateFieldValueProps) {
-    const { field, newValue, persistField } = props;
-    let newField = { ...field }
+	const { field, newValue, persistField } = props;
+	let newField = { ...field };
 
-        // check if there are input restrictions as regex
-        // if so do not take value upon violation
-        // without restrictions store all data
-        if (newValue === '' || newValue === null || newValue === undefined) {
-            newField.field_value = null
-        } else if (field.field_regex_restriction) {
-            const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
-            if (isValidInput){
-                newField.field_value = newValue
-            }
-        } else {
-            newField.field_value = newValue
-        }
-        persistField(newField, true)
+	// check if there are input restrictions as regex
+	// if so do not take value upon violation
+	// without restrictions store all data
+	if (newValue === "" || newValue === null || newValue === undefined) {
+		newField.field_value = null;
+	} else if (field.field_regex_restriction) {
+		const isValidInput = newField.field_regex_restriction?.test(
+			newValue.toString(),
+		);
+		if (isValidInput) {
+			newField.field_value = newValue;
+		}
+	} else {
+		newField.field_value = newValue;
+	}
+	persistField(newField, true);
 }

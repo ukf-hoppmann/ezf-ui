@@ -16,7 +16,6 @@ import patientManagerSlice from './Api/PatientManager/PatientManagerSlice'
 import authSlice from './Auth/AuthSlice';
 import { authApi } from './Auth/AuthApi';
 
-import confirmationModalSlice from './LoggingAndUserinteractions/UserConfirmationModalSlice'
 
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
 import { useDispatch } from 'react-redux';
@@ -29,7 +28,6 @@ const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
     theme: themeSlice,
     auth: authSlice,
-    confirmationMessage: confirmationModalSlice,
     
     // other reducers
     [BaseMolgenApi.reducerPath]: BaseMolgenApi.reducer,

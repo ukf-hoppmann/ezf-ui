@@ -70,12 +70,12 @@ import { IForm } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
-import useRecursiveFormApi, { RecursiveFormApi } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
+import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
+import useRecursiveFormApi, { RecursiveFormController } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 import { FormComponent } from './FormComponent';
 import StepperButtons, { useSaveForm } from './StepperButtons';
 import StepperComponent from './StepperComponent';
-import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
 
 
 
@@ -86,8 +86,8 @@ import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
 export function FormStepperMainView() {
 
     const {setBaseContent, clearBaseContent} = useBaseOutlet()
-    const {recursiveFormApi, recursiveFormIdList} = useRecursiveFormApi()
-    // const {childFormsViewMode} = useSelector((state: RootState) => state.patientManager)
+    const {recursiveFormIdList, recursiveFormSet} = useRecursiveFormApi()
+    const recursiveFormController = useRecursiveFormApi()
 
     // If the recursion list has changes check:
     // - list > 0: set content
@@ -101,18 +101,20 @@ export function FormStepperMainView() {
             setBaseContent(
                 <RecursiveFormView
                     childFormValueId={lastRecursiveFormId}
+                    recursiveFormController={recursiveFormController}
                 />
             )
         }
 
     }, [
         recursiveFormIdList,
+        recursiveFormSet,
     ])
 
 
     return (
         <FormStepper 
-            recursiveFormApi={recursiveFormApi}
+            recursiveFormController={recursiveFormController}
             disableNavigation={recursiveFormIdList.length > 0} // disable navigation in stepper if a recursive form is open
         />
     )
@@ -124,13 +126,11 @@ export function FormStepperMainView() {
 
 
 interface FomrStepperProps {
-    recursiveFormApi: RecursiveFormApi
+    recursiveFormController: RecursiveFormController
     disableNavigation: boolean
 }
 
 function FormStepper(props: FomrStepperProps) {
-
-    const {recursiveFormApi} = props
 
     const dispatch = useAppDispatch()
 
@@ -240,7 +240,7 @@ function FormStepper(props: FomrStepperProps) {
                 fallback={
                     curForm ?
                     <>
-                        <FormComponent curForm={curForm} recursiveFormApi={recursiveFormApi} persistField={null} updateFieldValue={null} />
+                        <FormComponent curForm={curForm} recursiveFormController={props.recursiveFormController} persistField={null} updateFieldValue={null} />
                         <StepperButtons
                             isNewProcess={isNewProcess}
                             handleFormChange={handleFormChange}
