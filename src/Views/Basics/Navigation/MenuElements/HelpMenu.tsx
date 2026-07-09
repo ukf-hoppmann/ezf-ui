@@ -1,12 +1,13 @@
 import { MenuItem } from "@mui/material";
-import config from "../../../../General/Config/Config.ts";
 import { useGetBackendVersionQuery } from "../../../../Redux/MiscAccess/MiscApi";
+import { getConfig } from "../../../../General/Config/Config";
 
 
 
 export default function Version() {
     const { data: backendVersion} = useGetBackendVersionQuery()
+    const curVersion = getConfig().general.version
     return (
-        <MenuItem children={`Version ${config.generalConfig.curVersion} / ${backendVersion}`} />
+        <MenuItem children={`Version ${curVersion} / ${backendVersion}`} />
     )
 }

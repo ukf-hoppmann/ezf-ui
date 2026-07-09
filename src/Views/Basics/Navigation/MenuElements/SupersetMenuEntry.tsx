@@ -1,5 +1,5 @@
 import { MenuItem } from "@mui/material"
-import Config from "../../../../General/Config/Config.ts"
+import { getConfig } from "../../../../General/Config/Config";
 
 
 
@@ -7,8 +7,7 @@ import Config from "../../../../General/Config/Config.ts"
 
 export default function() {
 
-    // const supersetUrl = "https://cdr-fattouh-hospitalization.5nqhzwbrfc.kn.uniklinik-freiburg.de/superset/welcome/"
-    const supersetUrl = Config.miscConfig.superSetUrl
+    const supersetUrl = getConfig().misc.supersetUrl
     console.log(supersetUrl);
     
 
