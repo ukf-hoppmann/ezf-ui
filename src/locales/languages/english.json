@@ -53,6 +53,11 @@
 			"cancel": "Cancel",
 			"confirmationRequirement": "Confirmation required"
 		},
+
+		"savingErrors": {
+			"modalHeader": "Error while saving"
+		},
+
 		"unsavedChanges": {
 			"modalHeader": "Unsaved changes",
 			"userMessage": "You have unsaved changes in the current form. You need to save them before navigating to another form to avoid losing your changes.",

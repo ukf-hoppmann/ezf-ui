@@ -54,6 +54,10 @@
 			"confirmationRequirement": "Bestätigung erforderlich"
 		},
 
+		"savingErrors": {
+			"modalHeader": "Fehler beim Speichern"
+		},
+
 		"unsavedChanges": {
 			"modalHeader": "Ungespeicherte Änderungen",
 			"userMessage": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Sie müssen diese speichern, bevor Sie zu einem anderen Formular wechseln, um den Verlust Ihrer Änderungen zu vermeiden.",

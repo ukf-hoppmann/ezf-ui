@@ -52,6 +52,9 @@
 			"cancel": "Annuler",
 			"confirmationRequirement": "Confirmation requise"
 		},
+		"savingErrors": {
+			"modalHeader": "Erreur lors de l'enregistrement"
+		},
 		"unsavedChanges": {
 			"modalHeader": "Modifications non enregistrées",
 			"userMessage": "Vous avez des modifications non enregistrées dans le formulaire actuel. Vous devez les enregistrer avant de passer à un autre formulaire afin d’éviter la perte de vos modifications.",

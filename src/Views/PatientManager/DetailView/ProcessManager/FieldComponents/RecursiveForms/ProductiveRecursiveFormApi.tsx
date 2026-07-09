@@ -255,15 +255,25 @@ export default function useRecursiveFormApi(): RecursiveFormController {
         try {
             await postChildFormValues(postArgs)
                 .unwrap()
-                .then(() => {
-                    const curFormCopy = structuredClone(currentForm)
-                    curFormCopy.form_fields?.forEach((field) => {
-                        if (field.field_extensions) {
-                            delete field.field_extensions
-                        }
-                    })
-                    baseApi.replaceCurrentChildForm({ newForm: curFormCopy })
-                    baseApi.setCurChildFormPersisted(true)
+                .then((response) => {
+                    if (response) {
+                        openAlert({
+                            alertType: 'error',
+                            modalHeader: t('errors.savingErrors.modalHeader'),
+                            userMessage: response.userMessage,
+                            detailedMessage: response.detailedMessage
+
+                        })
+                    } else {
+                        const curFormCopy = structuredClone(currentForm)
+                        curFormCopy.form_fields?.forEach((field) => {
+                            if (field.field_extensions) {
+                                delete field.field_extensions
+                            }
+                        })
+                        baseApi.replaceCurrentChildForm({ newForm: curFormCopy })
+                        baseApi.setCurChildFormPersisted(true)
+                    }
                 })
             return true
         } catch (error) {
