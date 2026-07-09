@@ -3,15 +3,10 @@ import { getConfig } from "../../General/Config/Config";
 
 const config = getConfig();
 
-
 export const ApiUrls = {
     baseUrl: config.api.baseUrl,
     baseUrlExtention: config.api.baseUrlExtension,
     port: config.api.port,
-    // baseUrl: Config.apiConfig.apiBaseUrl,
-    // baseUrlExtention: Config.apiConfig.apiBaseUrlExtention,
-    // port: Config.apiConfig.apiPort,
-    // apiKey: "1234",
     molgenDbBaseUrl: "",
 
     ///////////////////////////
@@ -84,5 +79,9 @@ export const ApiUrls = {
     getFieldExtension: "getFieldExtension",
 }
 
-// ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}/${ApiUrls.baseUrlExtention}`;
-ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}/${ApiUrls.baseUrlExtention}`;
+
+if (config.api.port !== null) {
+    ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}:${ApiUrls.port}/${ApiUrls.baseUrlExtention}`;
+} else {
+    ApiUrls.molgenDbBaseUrl = `${ApiUrls.baseUrl}/${ApiUrls.baseUrlExtention}`;
+}
