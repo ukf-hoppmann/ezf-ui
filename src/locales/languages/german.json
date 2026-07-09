@@ -81,6 +81,10 @@
 		}
 	},
 	"builder": {
+		"nonSavingWarning": {
+			"modalHeader": "Änderungen werden nicht gespeichert",
+			"userMessage": "Dies ist der Formularbuilder. Es kann nur das Template gespeichert werden und keine Werte."
+		},
 		"general": {
 			"formFieldName": "Formularfeld",
 			"removedElements": "Entfernte Elemente",

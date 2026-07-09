@@ -81,6 +81,10 @@
 		}
 	},
 	"builder": {
+		"nonSavingWarning": {
+			"modalHeader": "Unsaved changes",
+			"userMessage": "This is the form builder. Only the template can be saved, not the values."
+		},
 		"general": {
 			"formFieldName": "Form field",
 			"removedElements": "Removed Elements",

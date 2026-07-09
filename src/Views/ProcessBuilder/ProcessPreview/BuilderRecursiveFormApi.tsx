@@ -4,6 +4,8 @@ import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessMana
 import { createBaseRecursiveFormApi } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/RecursiveForms/BaseRecursiveFormApi"
 import type { RecursiveFormApi, RecursiveFormController, UpdateChildFormArgs } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/RecursiveForms/RecursiveFormApiTypes"
 import { findFormById } from "../ProcessBuilderContext/ProcessBuilderUtils"
+import { useModals } from "../../Basics/RootLayout/Modals/ModalProvider"
+import { useTranslation } from "react-i18next"
 
 type UseBuilderRecursiveFormApiProps = {
     processTemplate: IProcess
@@ -40,6 +42,9 @@ export default function useBuilderRecursiveFormApi(props: UseBuilderRecursiveFor
     )
     const [recursiveFormSet, setRecursiveFormSet] = useState<Record<string, IForm>>({})
     const [recursiveFormIdList, setRecursiveFormIdList] = useState<string[]>([])
+
+    const {openAlert} = useModals()
+    const {t} = useTranslation()
 
     useEffect(() => {
         setPreviewRootForm(rootForm ? preparePreviewForm(rootForm) : null)
@@ -145,7 +150,16 @@ export default function useBuilderRecursiveFormApi(props: UseBuilderRecursiveFor
         setSelectedChildFormValueId(newForm.form_value_id)
     }
 
-    const saveChildForm = async () => true
+    const saveChildForm = async () => {
+
+        openAlert({
+            alertType: 'info',
+            modalHeader: t('builder.nonSavingWarning.modalHeader'),
+            userMessage: t('builder.nonSavingWarning.userMessage'),
+        })
+
+        return true
+    }
 
     const recursiveFormApi: RecursiveFormApi = {
         ...baseApi,

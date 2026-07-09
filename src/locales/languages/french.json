@@ -81,6 +81,10 @@
 		}
 	},
 	"builder": {
+		"nonSavingWarning": {
+			"modalHeader": "Modifications non enregistrées",
+			"userMessage": "Ceci est le constructeur de formulaires. Seul le modèle peut être enregistré et non les valeurs."
+		},
 		"general": {
 			"formFieldName": "Champ de formulaire",
 			"removedElements": "Éléments supprimés",
