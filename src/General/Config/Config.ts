@@ -19,7 +19,6 @@ export type AppConfig = {
     baseUrl: string;
     baseUrlExtension: string;
     port: number;
-    apiKey: string;
   };
   general: {
     logLevel: LogLevels;
