@@ -24,13 +24,13 @@ export function useHandleOnFocus() {
                 option.option === FieldOptionTypes.UniqueFieldValue &&
                 option.active === true,
         )) {
-            if (field.field_extensions) return;
+            if (field.field_extensions || !parentForm.form_value_id) return;
 
             const fetchParamList = [];
             fetchParamList.push("fieldId=" + field.field_id);
             fetchParamList.push("formId=" + parentForm.form_id);
             fetchParamList.push("optionNames=" + FieldOptionTypes.UniqueFieldValue);
-            fetchParamList.push("value=" + field.field_value);
+            fetchParamList.push("formValueId=" + (parentForm.form_value_id ));
 
             fetchFieldExtensions(fetchParamList.join("&"))
                 .then((response) => {
