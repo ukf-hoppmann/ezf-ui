@@ -17,10 +17,7 @@ import {
 	replaceFormById
 } from "./ProcessBuilderUtils";
 
-//////////////////////////////////////////////////////////////
-//////// Context and provider for the process builder ////////
-//////////////////////////////////////////////////////////////
-
+/** Identifies the form currently being edited and, for child forms, its parent field. */
 export type FormLocation =
 	| { kind: "root"; formId: string }
 	| {
@@ -38,26 +35,36 @@ export type NavigationEntry = {
 
 type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
+	/** Replaces the whole process and resets form navigation to the first root form. */
 	setNewProcessTemplate: (processTemplate: IProcess) => void;
+	/** Replaces the persisted process tree without changing the current form view. */
 	setProcessTemplate: (processTemplate: IProcess) => void;
 
-	// form level management
+	/** Editable working copy of the currently open form. */
 	curFormTemplate: IForm | null;
+	/** Location where the current form belongs in the process tree. */
 	currentFormLocation: FormLocation | null;
+	/** Previous form locations used when closing nested child forms. */
 	navigationStack: NavigationEntry[];
 
+	/** Opens an existing child form for a field, or creates and attaches one before navigating to it. */
 	openChildForm: ({parentFormId, parentFieldId}: {parentFormId: string, parentFieldId: string}) => void;
+	/** Persists the current working form and navigates back to the previous form location. */
 	closeCurrentForm: () => void;
+	/** Restores a persisted navigation path after validating it against the current process tree. */
 	setFormNavigationPath: (path: FormLocation[]) => void;
+	/** Persists a form into the process tree and optionally makes it the current working form. */
 	persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>;
 
 	setCurFormTemplate: (form: IForm | null) => void;
 	removeForm: (formToRemove: IForm) => void;
 	changeRootForm: (nextForm: IForm) => void;
 
-	// field level functions
+	/** Returns the field that owns the current child form, or null for root-level fields. */
 	findParentToField: (fieldId: string) => IFormField | null;
+	/** Adds or updates an option value while keeping active and inactive values mutually exclusive. */
 	setFieldOptionValue: ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: string, isActive: boolean, hasSingleOptionValue: boolean}) => void;
+	/** Activates or deactivates an option, creating it when the field does not have it yet. */
 	setFieldOptionActiveStatus: ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => void;
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
@@ -72,11 +79,6 @@ const ProcessBuilderContext =
 	createContext<ProcessBuilderContextValue | null>(null);
 
 
-
-////////////////////////////////////////////////////////////////
-//////// Implementation of the provider functionalities ////////
-////////////////////////////////////////////////////////////////
-
 interface ProcessBuilderProviderProps {
 	children: React.ReactNode;
 	initialProcess?: IProcess;
@@ -90,13 +92,10 @@ export function ProcessBuilderProvider({
 
 	initialProcess = initialProcess ?? initProcess();
 
-	// curFormTemplate is the currently edited working copy.
-	// processTemplate is the persisted tree source of truth.
-	// currentFormLocation points to where curFormTemplate belongs in the tree.
-	// navigationStack stores only previous navigation contexts.
+	// Keep a persisted process tree and a current editable form copy.
+	// Navigation state records where that copy belongs before it is written back.
 
 
-	//// states for the process builder
 	const [isPreview, setIsPreview] = useState<boolean>(false);
 	const [navigationStack, setNavigationStack] = useState<NavigationEntry[]>([]);
 	const [processTemplate, _setProcessTemplate] = useState<IProcess>(initialProcess);
@@ -151,11 +150,7 @@ export function ProcessBuilderProvider({
 	};
 
 
-	/////////////////////////////////////////
-	//////// process level functions ////////
-	/////////////////////////////////////////
-
-	// if a new process template is set, all form level states get reset to the default values based on the new process template
+	// Reset form navigation when replacing the full process template.
 	const setNewProcessTemplate = (newProcessTemplate: IProcess) => {
 		_setCurFormTemplate(newProcessTemplate.forms?.[0] ?? null);
 		setNavigationStack([]);
@@ -167,7 +162,7 @@ export function ProcessBuilderProvider({
 		_setProcessTemplate(newProcessTemplate);
 	}
 
-	// updating the current proceess template without resetting the form level states, used for example when only a field gets updated and we want to keep the current form in place
+	// Update the process tree while preserving the current form navigation state.
 	const setProcessTemplate = (process: IProcess) => {
 		_setProcessTemplate(process);
 	}
@@ -176,11 +171,7 @@ export function ProcessBuilderProvider({
 
 
 
-	//////////////////////////////////////
-	//////// form level functions ////////
-	//////////////////////////////////////
-
-	// this funciton updates any form in the template
+	// Update the current working form and keep the persisted tree in sync.
 	const setCurFormTemplate = (updatedForm: IForm | null) => {
 		
 		if (updatedForm === null) {
@@ -197,9 +188,6 @@ export function ProcessBuilderProvider({
 
 	}
 
-
-	// This function persists a form depending on its id
-	// if curForm is chosen it will set it as current form
 
 	const persistForm = async ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => {
 		_setProcessTemplate((prev) => 
@@ -244,28 +232,24 @@ export function ProcessBuilderProvider({
 
 		
 
-		// 1) aktuellen Prozessbaum auf Basis der offenen Arbeitskopie synchronisieren
+		// Synchronize the open working copy before deriving the child-form target.
 		const persistedProcess = getProcessWithCurrentForm();
 
-		// 2) Parent-Form frisch aus dem synchronisierten Baum holen
 		const parentForm = findFormById(persistedProcess, parentFormId);
 		if (!parentForm) return;
 
-		// 3) Parent-Feld in dieser Form suchen
 		const parentField = (parentForm.form_fields ?? []).find(
 			(field) => field.field_id === parentFieldId,
 		);
 		if (!parentField) return;
 
-		// 4) Ziel-Form bestimmen
 		let nextProcess = persistedProcess;
 		let targetChildForm: IForm;
 
 		if (parentField.child_forms && parentField.child_forms.length > 0) {
-			// vorhandene Child-Form wieder öffnen
 			targetChildForm = parentField.child_forms[0];
 		} else {
-			// neue Child-Form erzeugen und sofort im Baum verankern
+			// New child forms must be attached before navigation so later persistence can find them.
 			const newChildForm = createNewForm(parentField.field_label + "_child_form", parentField.field_label + "_child_form");
 
 
@@ -279,12 +263,10 @@ export function ProcessBuilderProvider({
 			targetChildForm = newChildForm;
 		}
 
-		// 5) neuen Stack berechnen
 		const nextStack = currentFormLocation
 			? [...navigationStack, { location: currentFormLocation }]
 			: navigationStack;
 
-		// 6) jetzt erst State committen
 		_setProcessTemplate(nextProcess);
 		setNavigationStack(nextStack);
 		_setCurFormTemplate(targetChildForm);
@@ -300,7 +282,7 @@ export function ProcessBuilderProvider({
 
 
 
-	// this function handles the logic for closing the current form and going back to the previous form in the navigation stack
+	// Persist the current working copy before returning to the previous navigation entry.
 	const closeCurrentForm = () => {
 		if (curFormTemplate) {
 			_setProcessTemplate((prev) =>
@@ -339,7 +321,6 @@ export function ProcessBuilderProvider({
 	};
 
 
-	// this function handles the logic for removing a form from the process template
 	const removeForm = (formToRemove: IForm) => {
 		let processTemplateCopy = structuredClone(processTemplate);
 		processTemplateCopy = removeFormById({
@@ -349,9 +330,7 @@ export function ProcessBuilderProvider({
 		_setProcessTemplate(processTemplateCopy);
 	};
 
-	//// This function handles the logic for changing the current form
-	//// first it persists the current form in the process template
-	//// it then changes the current form to the new form
+	// Persist the current working copy before switching between root forms.
 	const changeRootForm = (nextForm: IForm) => {
 		const nextProcess = getProcessWithCurrentForm();
 		const nextRootForm =
@@ -367,12 +346,6 @@ export function ProcessBuilderProvider({
 		});
 	};
 
-
-
-
-	/////////////////////
-	//// field level ////
-	/////////////////////
 
 
 	const getFieldById = (fieldId: string) : IFormField => {
@@ -401,7 +374,6 @@ export function ProcessBuilderProvider({
 
 
 
-	// this function sets the active status of a field option for a given field, it is used for activating and deactivating options
 	const setFieldOptionActiveStatus = ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => {
 		const curField = structuredClone(getFieldById(fieldId))
 		const existingOptions = curField.field_options ?? []
@@ -419,7 +391,6 @@ export function ProcessBuilderProvider({
 
 
 
-	// this function adds or updates a field option with value for a given field, it is used for example for setting the value of the single form option
 	const setFieldOptionValue = ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: string, isActive: boolean, hasSingleOptionValue: boolean}) =>  {
 
 		const curField = structuredClone(getFieldById(fieldId))
@@ -464,7 +435,6 @@ export function ProcessBuilderProvider({
 
 
 
-	// this function finds the parent field to a given field id by traversing the process template tree, it returns null if no parent field is found, which means the field is directly on the root form level
 	const findParentToField = (fieldId: string): IFormField | null => {
 		if (!curFormTemplate) return null;
 
@@ -521,9 +491,7 @@ export function ProcessBuilderProvider({
 	}
 
 
-	// function for persisting a field in the current form
 	const persistField = (newField: IFormField) => {
-		// persist field in form 
 		let fetchedFormCopy = structuredClone(findFormToField(newField.field_id))
 		
 		if (!fetchedFormCopy) return;
@@ -532,7 +500,6 @@ export function ProcessBuilderProvider({
 			field.field_id === newField.field_id ? newField : field,
 		);
 
-		// persist form in process
 		_setProcessTemplate((prev) =>
 			replaceFormById({
 				process: prev,
@@ -549,7 +516,6 @@ export function ProcessBuilderProvider({
 	};
 
 
-	/// function for moving fields between forms
 	const moveFieldToForm = (
 		destFormId: string,
 		origFormId: string,
@@ -558,19 +524,15 @@ export function ProcessBuilderProvider({
 		_setProcessTemplate((prev: IProcess) => {
 			const next = structuredClone(prev);
 
-			// find forms in process template
 			let origForm = findFormById(next, origFormId);
 			let destForm = findFormById(next, destFormId);
 			if (!origForm || !destForm) return prev;
 
-			// remove field from original form
 			origForm.form_fields = origForm.form_fields?.filter(
 				(field) => field.field_id !== curField.field_id,
 			);
-			// add field to destination form
 			destForm.form_fields?.push(curField);
 
-			// 
 			if (curFormTemplate?.form_id === destFormId) {
 				_setCurFormTemplate(destForm);
 			} else if (curFormTemplate?.form_id === origFormId) {
@@ -581,9 +543,7 @@ export function ProcessBuilderProvider({
 	};
 
 
-	// function for removing a field from the current form
-	// it needs to be discriminated between fields with an active flag (already existing in DB)
-	// and fields with active = null -> those are newly added and can be thrown away savely
+	// Persisted fields are deactivated; unsaved fields can be removed from the form copy.
 	const removeField = (fieldToRemove: IFormField) => {
 		if (!curFormTemplate) return;
 		let curFormCopy = structuredClone(curFormTemplate);
@@ -613,8 +573,6 @@ export function ProcessBuilderProvider({
 
 
 
-
-	// the concrete component used for providing the context values to the children components
 	const value: ProcessBuilderContextValue = {
 		processTemplate,
 		setNewProcessTemplate,
