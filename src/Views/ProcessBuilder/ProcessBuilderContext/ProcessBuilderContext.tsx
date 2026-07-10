@@ -21,7 +21,7 @@ import {
 //////// Context and provider for the process builder ////////
 //////////////////////////////////////////////////////////////
 
-type FormLocation =
+export type FormLocation =
 	| { kind: "root"; formId: string }
 	| {
 		kind: "child";
@@ -30,7 +30,7 @@ type FormLocation =
 		parentFormId: string;
 	  };
 
-type NavigationEntry = {
+export type NavigationEntry = {
 	location: FormLocation;
 };
 
@@ -48,6 +48,7 @@ type ProcessBuilderContextValue = {
 
 	openChildForm: ({parentFormId, parentFieldId}: {parentFormId: string, parentFieldId: string}) => void;
 	closeCurrentForm: () => void;
+	setFormNavigationPath: (path: FormLocation[]) => void;
 	persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>;
 
 	setCurFormTemplate: (form: IForm | null) => void;
@@ -107,6 +108,47 @@ export function ProcessBuilderProvider({
 				? { kind: "root", formId: initialProcess.forms[0].form_id }
 				: null,
 		);
+
+	const getProcessWithCurrentForm = (): IProcess => {
+		return curFormTemplate != null
+			? replaceFormById({
+					process: processTemplate,
+					formToReplace: curFormTemplate,
+				})
+			: processTemplate;
+	};
+
+	const normalizeNavigationPath = (process: IProcess, path: FormLocation[]): FormLocation[] => {
+		const normalizedPath: FormLocation[] = [];
+
+		for (const location of path) {
+			if (location.kind === "root") {
+				const rootForm = process.forms?.find((form) => form.form_id === location.formId);
+				if (!rootForm) break;
+
+				normalizedPath.push(location);
+				continue;
+			}
+
+			const parentForm = findFormById(process, location.parentFormId);
+			const parentField = parentForm?.form_fields?.find(
+				(field) => field.field_id === location.parentFieldId,
+			);
+			const childForm =
+				parentField?.child_forms?.find((form) => form.form_id === location.formId) ??
+				parentField?.child_forms?.[0] ??
+				findFormById(process, location.formId);
+
+			if (!parentForm || !parentField || !childForm) break;
+
+			normalizedPath.push({
+				...location,
+				formId: childForm.form_id,
+			});
+		}
+
+		return normalizedPath;
+	};
 
 
 	/////////////////////////////////////////
@@ -173,6 +215,25 @@ export function ProcessBuilderProvider({
 	}
 
 
+	const setFormNavigationPath = (path: FormLocation[]) => {
+		const nextProcess = getProcessWithCurrentForm();
+		const normalizedPath = normalizeNavigationPath(nextProcess, path);
+		const nextLocation = normalizedPath[normalizedPath.length - 1] ?? null;
+		const nextForm = nextLocation
+			? findFormById(nextProcess, nextLocation.formId)
+			: null;
+
+		_setProcessTemplate(nextProcess);
+		setNavigationStack(
+			normalizedPath
+				.slice(0, -1)
+				.map((location) => ({ location })),
+		);
+		setCurrentFormLocation(nextLocation);
+		_setCurFormTemplate(nextForm);
+	};
+
+
 	const openChildForm = ({
 		parentFormId,
 		parentFieldId,
@@ -184,13 +245,7 @@ export function ProcessBuilderProvider({
 		
 
 		// 1) aktuellen Prozessbaum auf Basis der offenen Arbeitskopie synchronisieren
-		const persistedProcess =
-			curFormTemplate != null
-				? replaceFormById({
-						process: processTemplate,
-						formToReplace: curFormTemplate,
-					})
-				: processTemplate;
+		const persistedProcess = getProcessWithCurrentForm();
 
 		// 2) Parent-Form frisch aus dem synchronisierten Baum holen
 		const parentForm = findFormById(persistedProcess, parentFormId);
@@ -298,8 +353,18 @@ export function ProcessBuilderProvider({
 	//// first it persists the current form in the process template
 	//// it then changes the current form to the new form
 	const changeRootForm = (nextForm: IForm) => {
-		if (curFormTemplate) persistForm({updatedForm: curFormTemplate, setAsCurrentForm: false})
-		_setCurFormTemplate(nextForm);
+		const nextProcess = getProcessWithCurrentForm();
+		const nextRootForm =
+			nextProcess.forms.find((form) => form.form_id === nextForm.form_id) ??
+			nextForm;
+
+		_setProcessTemplate(nextProcess);
+		_setCurFormTemplate(nextRootForm);
+		setNavigationStack([]);
+		setCurrentFormLocation({
+			kind: "root",
+			formId: nextRootForm.form_id,
+		});
 	};
 
 
@@ -561,6 +626,7 @@ export function ProcessBuilderProvider({
 
 		openChildForm,
 		closeCurrentForm,
+		setFormNavigationPath,
 		setCurFormTemplate,
 		persistForm,
 
