@@ -142,6 +142,10 @@
 			},
 			"reorderField": {
 				"tooltip": "Felder innerhalb des Formulars durch Ziehen und Ablegen dieser Schaltfläche neu anordnen."
+			},
+			"threeValueBoolean": {
+				"tooltip": "Wenn ausgewählt, wird dem booleschen Feld ein dritter Zustand hinzugefügt. Die Zustände sind jetzt wahr, falsch und undefiniert.",
+				"label": "Dreiwertiges Boolean"
 			}
 		},
 		"fieldTypes": {

@@ -144,6 +144,10 @@
 			},
 			"reorderField": {
 				"tooltip": "Reorder fields within the form by dragging and dropping this button."
+			},
+			"threeValueBoolean": {
+				"tooltip": "If selected adds a third state to the boolean field. The states now are true, false, and undefined.",
+				"label": "Three Value Boolean"
 			}
 		},
 		"fieldTypes": {

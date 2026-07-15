@@ -28,6 +28,7 @@ import { FieldOptionTypes, FieldTypes, IFieldOption, IFormField } from "../../..
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { MoveToFormButton } from "./EditorMoveToFormButton";
+import { ThreeStateOption } from "./ThreeStateBoolOption";
 
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {
@@ -52,6 +53,8 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
         </>
     )
 
+    console.log(curField.field_type)
+
     return (
         <>
             <MoveToFormButton curField={curField} />
@@ -63,6 +66,13 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
             {
                 (curField.field_type !== FieldTypes.Form) 
                     ? nonFormToggles
+                    : null
+            }
+            {
+                
+                
+                (curField.field_type === FieldTypes.Bool)
+                    ? <ThreeStateOption curField={curField}/>
                     : null
             }
 
