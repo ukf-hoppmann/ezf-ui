@@ -18,6 +18,7 @@ export default function BoolField(props: IFieldProps) {
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 	const hasThreeStates = field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.ThreeStateBoolean && option.active === true) ?? false
 
+
     const handleRadioClick = (clickedValue: boolean) => {
         const newValue =
         field.field_value === clickedValue
@@ -58,6 +59,7 @@ export default function BoolField(props: IFieldProps) {
 
 
 	const twoState = () => {
+
 		return(
 			<FormControlLabel
 				label={field.field_label}

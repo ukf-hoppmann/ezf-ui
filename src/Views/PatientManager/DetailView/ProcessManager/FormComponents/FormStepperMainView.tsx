@@ -74,7 +74,7 @@ import { useModals } from '../../../../Basics/RootLayout/Modals/ModalProvider';
 import useRecursiveFormApi, { RecursiveFormController } from '../FieldComponents/RecursiveForms/RecursiveFormApi';
 import { RecursiveFormView } from '../FieldComponents/RecursiveForms/RecursiveFormChildView';
 import { FormComponent } from './FormComponent';
-import StepperButtons, { useSaveForm } from './StepperButtons';
+import StepperButtons from './StepperButtons';
 import StepperComponent from './StepperComponent';
 
 
@@ -140,7 +140,6 @@ function FormStepper(props: FomrStepperProps) {
     const curForm = useSelector((state: RootState) => state.patientManager.curForm)
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
     const { t } = useTranslation()
-    const { saveForm } = useSaveForm()
     const { openConfirmationDialog } = useModals()
 
 
