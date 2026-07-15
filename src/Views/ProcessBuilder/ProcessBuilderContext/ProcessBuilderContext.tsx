@@ -66,6 +66,7 @@ type ProcessBuilderContextValue = {
 	setFieldOptionValue: ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: string, isActive: boolean, hasSingleOptionValue: boolean}) => void;
 	/** Activates or deactivates an option, creating it when the field does not have it yet. */
 	setFieldOptionActiveStatus: ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => void;
+	hasFieldOption: ({fieldId, fieldOption}: {fieldId: string, fieldOption: FieldOptionTypes}) => boolean,
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
 	removeField: (fieldToRemove: IFormField) => void;
@@ -389,6 +390,11 @@ export function ProcessBuilderProvider({
 		persistField(curField)
 	}
 
+	const hasFieldOption =  ({fieldId, fieldOption}: {fieldId: string, fieldOption: FieldOptionTypes}): boolean =>  {
+		const curField = structuredClone(getFieldById(fieldId))
+		return curField.field_options?.some((option: IFieldOption) => option.option === fieldOption && option.active === true) ?? false
+	}
+
 
 
 	const setFieldOptionValue = ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: string, isActive: boolean, hasSingleOptionValue: boolean}) =>  {
@@ -595,6 +601,7 @@ export function ProcessBuilderProvider({
 		findParentToField,
 		setFieldOptionValue,
 		setFieldOptionActiveStatus,
+		hasFieldOption,
 		moveFieldToForm,
 		persistField,
 		removeField,

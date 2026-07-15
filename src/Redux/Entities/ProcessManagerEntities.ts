@@ -155,6 +155,7 @@ export enum FieldOptionTypes {
   SingleChildFormValue = 'single_child_formvalue',
   UniqueFieldValue = 'unique_fieldvalue',
   RequiredField = 'required_field',
+  ThreeStateBoolean = 'three_state_boolean'
 }
 
 export interface IFieldOption{
