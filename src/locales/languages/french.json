@@ -47,7 +47,7 @@
 			"userMessage": "Vous avez des modifications non enregistrées dans le formulaire actuel. Vous devez les enregistrer avant de passer à un autre formulaire afin d’éviter la perte de vos modifications.",
 			"userMessageNoChoice": "Vous avez des modifications non enregistrées dans le formulaire actuel. Veuillez les enregistrer afin d’éviter la perte de vos modifications.",
 			"cancelButtonText": "Rester",
-			"confirmButtonText": "Enregistrer et continuer"
+			"confirmButtonText": "Continuer"
 		},
 		"validationErrors": {
 			"modalHeader": "Erreurs de validation",

@@ -47,7 +47,7 @@
 			"userMessage": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Sie müssen diese speichern, bevor Sie zu einem anderen Formular wechseln, um den Verlust Ihrer Änderungen zu vermeiden.",
 			"userMessageNoChoice": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Bitte speichern Sie diese, um den Verlust Ihrer Änderungen zu vermeiden.",
 			"cancelButtonText": "Bleiben",
-			"confirmButtonText": "Speichern und Fortfahren"
+			"confirmButtonText": "Fortfahren"
 		},
 		"validationErrors": {
 			"modalHeader": "Validierungsfehler",

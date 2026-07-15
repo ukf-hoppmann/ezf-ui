@@ -1,5 +1,5 @@
 import { Box, FormControl, FormControlLabel, FormLabel, MenuItem, Radio, RadioGroup, Switch, TextField } from "@mui/material";
-import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
+import { FieldOptionTypes, IFieldOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../Redux/Styling/SlotProps";
 import { UpdateFieldValueProps } from "./FlexibleTypeFields";
 
@@ -16,6 +16,7 @@ export default function BoolField(props: IFieldProps) {
     const {field, updateFieldValue, persistField} = props
 
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
+	const hasThreeStates = field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.ThreeStateBoolean && option.active === true) ?? false
 
     const handleRadioClick = (clickedValue: boolean) => {
         const newValue =
@@ -54,63 +55,10 @@ export default function BoolField(props: IFieldProps) {
 
 
 
-    return (
-		<>
-			<TextField
-				fullWidth
-				select
-				onChange={(e) => {
-					let newValue: boolean | null = null;
-					switch (e.target.value) {
-						case "true":
-							newValue = true;
-							break;
-						case "false":
-							newValue = false;
-							break;
-					}
-					updateFieldValue({ field, newValue, persistField });
-				}}
-				value={radioState()}
-			>
-				<MenuItem value={""} key="null" children={"No Selection"} />
-				<MenuItem value={"true"} key="true" children={"TRUE"} />
-				<MenuItem value={"false"} key="false" children={"FALSE"} />
-			</TextField>
 
 
-
-
-
-			<FormControl>
-				<FormLabel children={field.field_label} />
-
-				<RadioGroup row value={radioState()} onChange={(_, selectedValue) => handleThreeRadioClick(selectedValue)}>
-						<FormControlLabel
-							control={<Radio onClick={() => handleRadioClick(false)}/>}
-							value={false}
-							label="False"
-							labelPlacement="bottom"
-						/>
-						<FormControlLabel
-							control={<Radio onClick={() => handleRadioClick(false)}/>}
-							value={""}
-							label="No Selection"
-							labelPlacement="bottom"
-						/>
-						<FormControlLabel
-							control={<Radio onClick={() => handleRadioClick(false)}/>}
-							value={true}
-							label="True"
-							labelPlacement="bottom"
-						/>
-					</RadioGroup>
-
-			</FormControl>
-
-
-			<Box sx={{display: 'flex'}} />
-
+	const twoState = () => {
+		return(
 			<FormControlLabel
 				label={field.field_label}
 				control={
@@ -129,22 +77,125 @@ export default function BoolField(props: IFieldProps) {
 					/>
 				}
 			/>
+		)
+	}
 
-			<RadioGroup row value={radioState()}>
-				<FormControlLabel
-					control={<Radio onClick={() => handleRadioClick(false)} />}
-					value="false"
-					label="False"
-					labelPlacement="bottom"
-				/>
-				<FormControlLabel
-					control={<Radio onClick={() => handleRadioClick(true)} />}
-					value="true"
-					label="True"
-					labelPlacement="bottom"
-				/>
-			</RadioGroup>
-		</>
+
+
+
+	const threeState = () => {
+		return (
+			<Box sx={{border: '1px solid red'}}>
+				<TextField
+					label={field.field_label}
+					fullWidth
+					select
+					onChange={(e) => {
+						let newValue: boolean | null = null;
+						switch (e.target.value) {
+							case "true":
+								newValue = true;
+								break;
+							case "false":
+								newValue = false;
+								break;
+						}
+						updateFieldValue({ field, newValue, persistField });
+					}}
+					value={radioState()}
+				>
+					<MenuItem value={""} key="null" children={"No Selection"} />
+					<MenuItem value={"true"} key="true" children={"TRUE"} />
+					<MenuItem value={"false"} key="false" children={"FALSE"} />
+				</TextField>
+
+
+
+
+
+
+
+				<FormControl>
+					<FormLabel children={field.field_label} />
+
+					<RadioGroup
+						row
+						value={radioState()}
+						onChange={(_, selectedValue) =>
+							handleThreeRadioClick(selectedValue)
+						}
+					>
+						<FormControlLabel
+							control={
+								<Radio
+									onClick={() => handleRadioClick(false)}
+								/>
+							}
+							value={false}
+							label="False"
+							labelPlacement="bottom"
+						/>
+						<FormControlLabel
+							control={
+								<Radio
+									onClick={() => handleRadioClick(false)}
+								/>
+							}
+							value={""}
+							label="No Selection"
+							labelPlacement="bottom"
+						/>
+						<FormControlLabel
+							control={
+								<Radio
+									onClick={() => handleRadioClick(false)}
+								/>
+							}
+							value={true}
+							label="True"
+							labelPlacement="bottom"
+						/>
+					</RadioGroup>
+				</FormControl>
+
+
+
+				<Box sx={{display: 'flex'}} />
+
+
+				<FormControl>
+					<FormLabel children={field.field_label} />
+						<RadioGroup row value={radioState()}>
+							<FormControlLabel
+								control={
+									<Radio onClick={() => handleRadioClick(false)} />
+								}
+								value="false"
+								label="False"
+								labelPlacement="bottom"
+							/>
+							<FormControlLabel
+								control={
+									<Radio onClick={() => handleRadioClick(true)} />
+								}
+								value="true"
+								label="True"
+								labelPlacement="bottom"
+							/>
+						</RadioGroup>
+				</FormControl>
+			</Box>
+		);
+	}
+
+
+
+
+
+    return (
+		hasThreeStates 
+			? threeState()
+			: twoState()
 	);
 }
 
