@@ -1,4 +1,5 @@
 {
+
 	"overviewView": {
 		"sideNavigation": {
 			"processes": "Prozesse",
@@ -143,9 +144,9 @@
 			"reorderField": {
 				"tooltip": "Felder innerhalb des Formulars durch Ziehen und Ablegen dieser Schaltfläche neu anordnen."
 			},
-			"threeValueBoolean": {
-				"tooltip": "Wenn ausgewählt, wird dem booleschen Feld ein dritter Zustand hinzugefügt. Die Zustände sind jetzt wahr, falsch und undefiniert.",
-				"label": "Dreiwertiges Boolean"
+			"booleanPreset": {
+				"tooltip": "Legt einen voreingestellten Wert fest. Sie können wählen:\n✓ für Ja\n✕ für Nein.",
+				"label": "Voreingestellten Wert wählen"
 			}
 		},
 		"fieldTypes": {

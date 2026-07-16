@@ -66,7 +66,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { setCurForm, setFormField } from '../../../../../Redux/Api/PatientManager/PatientManagerSlice';
-import { IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
+import { FieldOptionTypes, FieldTypes, IForm, IFormField } from '../../../../../Redux/Entities/ProcessManagerEntities';
 import { RootState, useAppDispatch } from '../../../../../Redux/ReduxStore';
 import { BaseOutlet, useBaseOutlet } from '../../../../Basics/BasicElements/CustomOultetProvider/MultiOutletProvider';
 import { fetchFormBuilder, IFetchFormBuilder } from '../../../../Basics/FunctionalElements/TemplateLoader';
@@ -217,6 +217,16 @@ function FormStepper(props: FomrStepperProps) {
 
         if (formUrlParams) {
             fetchFormBuilder(formUrlParams, dispatch).then( result => {
+                if (!result) return
+                const preparedForm = result.form_value_id
+                    ? result
+                    : applyBooleanPresets(result)
+
+                dispatch(setCurForm({
+                    form: preparedForm,
+                    newForm: !isNewProcess,
+                }))
+
                 if (result) {
                     if (isNewProcess) {
                         dispatch(setCurForm({form: result, newForm: false}))    
@@ -261,4 +271,52 @@ function FormStepper(props: FomrStepperProps) {
             />
         </Stack>
     );
+}
+
+
+
+
+
+//////// Helper ////////
+
+function findBooleanPreset(field: IFormField): boolean | null {
+    const hasTruePreset = field.field_options?.some(
+        (option) =>
+            option.option === FieldOptionTypes.BoolPresetTrue &&
+            option.active === true
+    ) ?? false
+
+    const hasFalsePreset = field.field_options?.some(
+        (option) =>
+            option.option === FieldOptionTypes.BoolPresetFalse &&
+            option.active === true
+    ) ?? false
+
+    if (hasTruePreset === hasFalsePreset) return null
+
+    return hasTruePreset
+}
+
+
+export function applyBooleanPresets(form: IForm): IForm {
+    return {
+        ...form,
+        form_fields: form.form_fields?.map((field) => {
+            if (
+                field.field_type !== FieldTypes.Bool ||
+                field.field_value !== null
+            ) {
+                return field
+            }
+
+            const preset = findBooleanPreset(field)
+
+            return preset === null
+                ? field
+                : {
+                    ...field,
+                    field_value: preset,
+                }
+        }),
+    }
 }

@@ -1,4 +1,11 @@
 {
+
+
+	"common": {
+		"yes": "yes",
+		"no": "no"	
+	},
+
 	"overviewView": {
 		"sideNavigation": {
 			"processes": "Processes",
@@ -145,9 +152,9 @@
 			"reorderField": {
 				"tooltip": "Reorder fields within the form by dragging and dropping this button."
 			},
-			"threeValueBoolean": {
-				"tooltip": "If selected adds a third state to the boolean field. The states now are true, false, and undefined.",
-				"label": "Three Value Boolean"
+			"booleanPreset": {
+				"tooltip": "Defines a preset value. You can choose: \n✓ for yes \n✕ for no.",
+				"label": "Select a preset value"
 			}
 		},
 		"fieldTypes": {

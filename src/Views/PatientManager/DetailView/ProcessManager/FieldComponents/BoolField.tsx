@@ -16,7 +16,15 @@ export default function BoolField(props: IFieldProps) {
     const {field, updateFieldValue, persistField} = props
 
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
-	const hasThreeStates = field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.ThreeStateBoolean && option.active === true) ?? false
+
+	// const hasThreeStates = field.field_options?.some((option: IFieldOption) => option.option === FieldOptionTypes.ThreeStateBoolean && option.active === true) ?? false
+
+	// extract the used preset
+	const presetTrue = field.field_options?.find((option: IFieldOption) => option.option === FieldOptionTypes.BoolPresetTrue && option.active === true)
+	const presetFalse = field.field_options?.find((option: IFieldOption) => option.option === FieldOptionTypes.BoolPresetFalse && option.active === true)
+	const preset = presetTrue ?? presetFalse ?? null
+
+
 
 
     const handleRadioClick = (clickedValue: boolean) => {
@@ -195,9 +203,31 @@ export default function BoolField(props: IFieldProps) {
 
 
     return (
-		hasThreeStates 
-			? threeState()
-			: twoState()
+		<TextField
+					label={field.field_label}
+					fullWidth
+					select
+					onChange={(e) => {
+						let newValue: boolean | null = null;
+						switch (e.target.value) {
+							case "true":
+								newValue = true;
+								break;
+							case "false":
+								newValue = false;
+								break;
+						}
+						updateFieldValue({ field, newValue, persistField });
+					}}
+					value={radioState()}
+				>
+					<MenuItem value={""} key="null" children={"No Selection"} />
+					<MenuItem value={"true"} key="true" children={"TRUE"} />
+					<MenuItem value={"false"} key="false" children={"FALSE"} />
+				</TextField>
+		// hasThreeStates 
+		// 	? threeState()
+		// 	: twoState()
 	);
 }
 

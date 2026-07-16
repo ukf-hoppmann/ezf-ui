@@ -143,9 +143,9 @@
 			"reorderField": {
 				"tooltip": "Réorganiser les champs dans le formulaire en faisant glisser et en déposant ce bouton."
 			},
-			"threeValueBoolean": {
-				"tooltip": "Si sélectionné, ajoute un troisième état au champ booléen. Les états sont maintenant vrai, faux et indéfini.",
-				"label": "Booléen à trois valeurs"
+			"booleanPreset": {
+				"tooltip": "Définit une valeur prédéfinie. Vous pouvez choisir : \n✓ pour oui \n✕ pour non.",
+				"label": "Choisir une valeur prédéfinie"
 			}
 		},
 		"fieldTypes": {
