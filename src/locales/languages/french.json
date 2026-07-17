@@ -47,7 +47,7 @@
 			"userMessage": "Vous avez des modifications non enregistrées dans le formulaire actuel. Vous devez les enregistrer avant de passer à un autre formulaire afin d’éviter la perte de vos modifications.",
 			"userMessageNoChoice": "Vous avez des modifications non enregistrées dans le formulaire actuel. Veuillez les enregistrer afin d’éviter la perte de vos modifications.",
 			"cancelButtonText": "Rester",
-			"confirmButtonText": "Enregistrer et continuer"
+			"confirmButtonText": "Continuer"
 		},
 		"validationErrors": {
 			"modalHeader": "Erreurs de validation",
@@ -142,6 +142,10 @@
 			},
 			"reorderField": {
 				"tooltip": "Réorganiser les champs dans le formulaire en faisant glisser et en déposant ce bouton."
+			},
+			"booleanPreset": {
+				"tooltip": "Définit une valeur prédéfinie. Vous pouvez choisir : \n✓ pour oui \n✕ pour non.",
+				"label": "Choisir une valeur prédéfinie"
 			}
 		},
 		"fieldTypes": {

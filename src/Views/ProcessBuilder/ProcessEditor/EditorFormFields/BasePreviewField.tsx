@@ -28,6 +28,7 @@ import { FieldOptionTypes, FieldTypes, IFieldOption, IFormField } from "../../..
 import { UpdateFieldValueProps } from "../../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { MoveToFormButton } from "./EditorMoveToFormButton";
+import { BoolPresetOption } from "./EditorBoolOptions";
 
 // enhance fields with buttons for deleting and editing these fields
 interface BasePreviewFieldProps {
@@ -52,6 +53,7 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
         </>
     )
 
+
     return (
         <>
             <MoveToFormButton curField={curField} />
@@ -63,6 +65,13 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
             {
                 (curField.field_type !== FieldTypes.Form) 
                     ? nonFormToggles
+                    : null
+            }
+            {
+                
+                
+                (curField.field_type === FieldTypes.Bool)
+                    ? <BoolPresetOption curField={curField}/>
                     : null
             }
 
@@ -102,8 +111,12 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
 					onClick={() => {
                         setFieldOptionActiveStatus({
                             fieldId: curField.field_id,
-                            option: FieldOptionTypes.UniqueFieldValue,
-                            activeStatus: !isUnique
+                            optionUpdates: [
+                                {
+                                    option: FieldOptionTypes.UniqueFieldValue,
+                                    activeStatus: !isUnique,
+                                },
+                            ],
                         })
 					}}
 				>
@@ -208,8 +221,12 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
                     onClick = {() => {
                         setFieldOptionActiveStatus({
                             fieldId: curField.field_id,
-                            option: FieldOptionTypes.RequiredField,
-                            activeStatus: !isMandatory
+                            optionUpdates: [
+                                {
+                                    option: FieldOptionTypes.RequiredField,
+                                    activeStatus: !isMandatory,
+                                },
+                            ],
                         })
                     }}
                 >
@@ -309,7 +326,7 @@ export function EditorToolTip(props: IEditorToolTip) {
     const toolTipText = (
         <>
             <h3>{header}</h3>
-            <p>{body}</p>
+            <p style={{ whiteSpace: "pre-line" }}>{body}</p>
         </>
     )
 

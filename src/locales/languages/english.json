@@ -1,4 +1,11 @@
 {
+
+
+	"common": {
+		"yes": "yes",
+		"no": "no"	
+	},
+
 	"overviewView": {
 		"sideNavigation": {
 			"processes": "Processes",
@@ -47,7 +54,7 @@
 			"userMessage": "You have unsaved changes in the current form. You need to save them before navigating to another form to avoid losing your changes.",
 			"userMessageNoChoice": "You have unsaved changes in the current form. Please save them to avoid losing your changes.",
 			"cancelButtonText": "Stay",
-			"confirmButtonText": "Save and Continue"
+			"confirmButtonText": "Continue"
 		},
 		"validationErrors": {
 			"modalHeader": "Validation Errors",
@@ -144,6 +151,10 @@
 			},
 			"reorderField": {
 				"tooltip": "Reorder fields within the form by dragging and dropping this button."
+			},
+			"booleanPreset": {
+				"tooltip": "Defines a preset value. You can choose: \n✓ for yes \n✕ for no.",
+				"label": "Select a preset value"
 			}
 		},
 		"fieldTypes": {

@@ -36,7 +36,7 @@ export function SaveTemplateButton() {
             if (response) {
             let alertObject = structuredClone(response)
             alertObject.alertType = 'error'
-            openAlert({ userMessage: alertObject.userMessage, alertType: alertObject.alertType })
+            openAlert({ userMessage: alertObject.userMessage, alertType: alertObject.alertType, detailedMessage: alertObject.detailedMessage })
             }
         })
     }

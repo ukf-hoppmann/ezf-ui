@@ -32,6 +32,12 @@ export type NavigationEntry = {
 };
 
 
+type FieldOptionActiveStatusUpdate = {
+    option: FieldOptionTypes
+    activeStatus: boolean
+}
+
+
 
 type ProcessBuilderContextValue = {
 	processTemplate: IProcess;
@@ -65,7 +71,8 @@ type ProcessBuilderContextValue = {
 	/** Adds or updates an option value while keeping active and inactive values mutually exclusive. */
 	setFieldOptionValue: ({fieldId, option, value, isActive, hasSingleOptionValue}: {fieldId: string, option: FieldOptionTypes, value: string, isActive: boolean, hasSingleOptionValue: boolean}) => void;
 	/** Activates or deactivates an option, creating it when the field does not have it yet. */
-	setFieldOptionActiveStatus: ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => void;
+	setFieldOptionActiveStatus: ({fieldId, optionUpdates}: {fieldId: string, optionUpdates: FieldOptionActiveStatusUpdate[]}) => void
+	hasFieldOption: ({fieldId, fieldOption}: {fieldId: string, fieldOption: FieldOptionTypes}) => boolean,
 	moveFieldToForm: (destFormId: string, origFormId: string, curField: IFormField,) => void;
 	persistField: (newField: IFormField) => void;
 	removeField: (fieldToRemove: IFormField) => void;
@@ -373,20 +380,58 @@ export function ProcessBuilderProvider({
 
 
 
+	const setFieldOptionActiveStatus = ({fieldId,optionUpdates,}: {fieldId: string, optionUpdates: FieldOptionActiveStatusUpdate[]}) => {
+		const curField = structuredClone(getFieldById(fieldId));
 
-	const setFieldOptionActiveStatus = ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => {
+		curField.field_options = optionUpdates.reduce(
+			(fieldOptions, { option, activeStatus }) => {
+				const optionExists = fieldOptions.some(
+					(fieldOption) => fieldOption.option === option,
+				);
+
+				if (optionExists) {
+					return fieldOptions.map((fieldOption) =>
+						fieldOption.option === option
+							? {
+									...fieldOption,
+									active: activeStatus,
+								}
+							: fieldOption,
+					);
+				}
+
+				return [
+					...fieldOptions,
+					{
+						...createNewFieldOption(option),
+						active: activeStatus,
+					},
+				];
+			},
+			curField.field_options ?? [],
+		);
+
+		persistField(curField);
+	};
+
+	// const setFieldOptionActiveStatus = async ({fieldId, option, activeStatus}: {fieldId: string, option: FieldOptionTypes, activeStatus: boolean}) => {
+	// 	const curField = structuredClone(getFieldById(fieldId))
+	// 	const existingOptions = curField.field_options ?? []
+
+	// 	const optionExists = existingOptions.some((curOption: IFieldOption) => curOption.option === option)
+
+	// 	curField.field_options = optionExists
+	// 		? existingOptions.map((curOption: IFieldOption) => 
+	// 			curOption.option === option
+	// 				? { ...curOption, active: activeStatus}
+	// 				: curOption
+	// 		) : [...existingOptions, createNewFieldOption(option)]
+	// 	persistField(curField)
+	// }
+
+	const hasFieldOption =  ({fieldId, fieldOption}: {fieldId: string, fieldOption: FieldOptionTypes}): boolean =>  {
 		const curField = structuredClone(getFieldById(fieldId))
-		const existingOptions = curField.field_options ?? []
-
-		const optionExists = existingOptions.some((curOption: IFieldOption) => curOption.option === option)
-
-		curField.field_options = optionExists
-			? existingOptions.map((curOption: IFieldOption) => 
-				curOption.option === option
-					? { ...curOption, active: activeStatus}
-					: curOption
-			) : [...existingOptions, createNewFieldOption(option)]
-		persistField(curField)
+		return curField.field_options?.some((option: IFieldOption) => option.option === fieldOption && option.active === true) ?? false
 	}
 
 
@@ -510,9 +555,6 @@ export function ProcessBuilderProvider({
 		if (curFormTemplate?.form_id === fetchedFormCopy.form_id) {
 			_setCurFormTemplate(fetchedFormCopy)
 		}
-
-
-
 	};
 
 
@@ -595,6 +637,7 @@ export function ProcessBuilderProvider({
 		findParentToField,
 		setFieldOptionValue,
 		setFieldOptionActiveStatus,
+		hasFieldOption,
 		moveFieldToForm,
 		persistField,
 		removeField,

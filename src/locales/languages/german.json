@@ -1,4 +1,5 @@
 {
+
 	"overviewView": {
 		"sideNavigation": {
 			"processes": "Prozesse",
@@ -47,7 +48,7 @@
 			"userMessage": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Sie müssen diese speichern, bevor Sie zu einem anderen Formular wechseln, um den Verlust Ihrer Änderungen zu vermeiden.",
 			"userMessageNoChoice": "Sie haben ungespeicherte Änderungen im aktuellen Formular. Bitte speichern Sie diese, um den Verlust Ihrer Änderungen zu vermeiden.",
 			"cancelButtonText": "Bleiben",
-			"confirmButtonText": "Speichern und Fortfahren"
+			"confirmButtonText": "Fortfahren"
 		},
 		"validationErrors": {
 			"modalHeader": "Validierungsfehler",
@@ -142,6 +143,10 @@
 			},
 			"reorderField": {
 				"tooltip": "Felder innerhalb des Formulars durch Ziehen und Ablegen dieser Schaltfläche neu anordnen."
+			},
+			"booleanPreset": {
+				"tooltip": "Legt einen voreingestellten Wert fest. Sie können wählen:\n✓ für Ja\n✕ für Nein.",
+				"label": "Voreingestellten Wert wählen"
 			}
 		},
 		"fieldTypes": {

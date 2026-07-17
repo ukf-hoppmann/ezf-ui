@@ -8,8 +8,6 @@ import { getConfig } from "../../../../General/Config/Config";
 export default function() {
 
     const supersetUrl = getConfig().misc.supersetUrl
-    console.log(supersetUrl);
-    
 
     return (
         <MenuItem

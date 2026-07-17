@@ -177,16 +177,6 @@ export function useSaveForm() {
 
 
         
-
-        if (curFormCopy && curFormCopy.form_fields) {
-            curFormCopy.form_fields = curFormCopy.form_fields.map((field: IFormField) => {
-            if (field.field_type === "bool" && field.field_value === null) {
-                return { ...field, field_value: false }
-            }
-            return field
-            })
-        }
-        
         // persists the current form
         // If error print to scree via Alert modal
         // else if form update cur form && remove extensions
