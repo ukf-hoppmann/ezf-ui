@@ -229,9 +229,9 @@ function FormStepper(props: FomrStepperProps) {
 
                 if (result) {
                     if (isNewProcess) {
-                        dispatch(setCurForm({form: result, newForm: false}))    
+                        dispatch(setCurForm({form: preparedForm, newForm: false}))    
                     } else {
-                        dispatch(setCurForm({form: result, newForm: true}))
+                        dispatch(setCurForm({form: preparedForm, newForm: true}))
                     }
                 }
             })

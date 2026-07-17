@@ -143,7 +143,15 @@ function SingelFormOption({curField}: {curField: IFormField}) {
 			>
 				<IconButton
 						onClick={() => {
-							setFieldOptionActiveStatus({fieldId: curField.field_id, option: FieldOptionTypes.SingleChildFormValue, activeStatus: !isSingelForm})
+							setFieldOptionActiveStatus({
+								fieldId: curField.field_id,
+								optionUpdates: [
+									{
+										option: FieldOptionTypes.SingleChildFormValue,
+										activeStatus: !isSingelForm,
+									},
+								],
+							})
 						}}
 					>
 						{isSingelForm 

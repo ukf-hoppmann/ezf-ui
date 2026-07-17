@@ -34,19 +34,22 @@ export function BoolPresetOption({curField}: {curField: IFormField}) {
 
 
 
-    const handleClick = () => {
+    const handleClick = async () => {
 
 
-        function switchOptionStatus({trueStatus, falseStatus}: {trueStatus: boolean, falseStatus: boolean}) {
-            setFieldOptionActiveStatus({
+        async function switchOptionStatus({trueStatus, falseStatus}: {trueStatus: boolean, falseStatus: boolean}) {
+            await setFieldOptionActiveStatus({
                 fieldId: curField.field_id,
-                option: FieldOptionTypes.BoolPresetTrue,
-                activeStatus: trueStatus
-            })
-            setFieldOptionActiveStatus({
-                fieldId: curField.field_id,
-                option: FieldOptionTypes.BoolPresetFalse,
-                activeStatus: falseStatus
+                optionUpdates: [
+                {
+                    option: FieldOptionTypes.BoolPresetTrue,
+                    activeStatus: trueStatus,
+                },
+                {
+                    option: FieldOptionTypes.BoolPresetFalse,
+                    activeStatus: falseStatus,
+                },
+            ],
             })
         }
 
@@ -54,20 +57,20 @@ export function BoolPresetOption({curField}: {curField: IFormField}) {
         switch (preset) {
             case true:
                 setPreset(false)
-                switchOptionStatus({trueStatus: false, falseStatus: true})
+                await switchOptionStatus({trueStatus: false, falseStatus: true})
 
 
                 break
             case false:
                 setPreset(null)
-                switchOptionStatus({trueStatus: false, falseStatus: false})
+                await switchOptionStatus({trueStatus: false, falseStatus: false})
 
 
 
                 break
             case null:
                 setPreset(true)
-                switchOptionStatus({trueStatus: true, falseStatus: false})
+                await switchOptionStatus({trueStatus: true, falseStatus: false})
                 break
         }
     }
@@ -84,15 +87,6 @@ export function BoolPresetOption({curField}: {curField: IFormField}) {
                     onClick={handleClick}
                     children={childIcon()}
                 />
-
-                {/* <IconButton
-                    onClick={handleClick}
-                    color={preset === true ? "success" : preset === false ? "error" : "default"}
-                >
-                    {preset === true && <Check />}
-                    {preset === false && <Clear />}
-                    {preset === null && <CheckBoxOutlineBlank />}
-                </IconButton> */}
 
             </EditorToolTip>
         </Grid>

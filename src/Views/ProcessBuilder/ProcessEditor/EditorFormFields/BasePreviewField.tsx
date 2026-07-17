@@ -53,7 +53,6 @@ export function BasePreviewField(props: BasePreviewFieldProps) {
         </>
     )
 
-    console.log(curField.field_type)
 
     return (
         <>
@@ -112,8 +111,12 @@ function UniqueFieldToggle({curField}: {curField: IFormField}) {
 					onClick={() => {
                         setFieldOptionActiveStatus({
                             fieldId: curField.field_id,
-                            option: FieldOptionTypes.UniqueFieldValue,
-                            activeStatus: !isUnique
+                            optionUpdates: [
+                                {
+                                    option: FieldOptionTypes.UniqueFieldValue,
+                                    activeStatus: !isUnique,
+                                },
+                            ],
                         })
 					}}
 				>
@@ -218,8 +221,12 @@ function MandatoryToggle({curField}: {curField: IFormField}) {
                     onClick = {() => {
                         setFieldOptionActiveStatus({
                             fieldId: curField.field_id,
-                            option: FieldOptionTypes.RequiredField,
-                            activeStatus: !isMandatory
+                            optionUpdates: [
+                                {
+                                    option: FieldOptionTypes.RequiredField,
+                                    activeStatus: !isMandatory,
+                                },
+                            ],
                         })
                     }}
                 >
