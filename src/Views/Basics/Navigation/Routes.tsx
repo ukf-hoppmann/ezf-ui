@@ -5,7 +5,6 @@ import {
   RouteObject
 } from 'react-router';
 import OverviewMainView from '../../PatientManager/Overview/OverViewRootLayout/OverviewRootLayout';
-import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
@@ -61,12 +60,6 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
             path: routeInformations.loginView.path,
             element: <routeInformations.loginView.element />,
           },
-          // Login callback route
-          {
-            path: `${routeInformations.loginCallback.path}`,
-            element: <routeInformations.loginCallback.element />,
-          },
-
 
         ],
       },
@@ -112,7 +105,6 @@ export const routeInformations: IRouteInformations  = {
 
   // login based routes
   loginView: {name: "Login", path: "login", element: loginView, isNavlink: false, disabled: false},
-  loginCallback: {name: "Login Callback", path: "loginCallback", element: LoginCallback, isNavlink: false, disabled: false},
 }
 
 
