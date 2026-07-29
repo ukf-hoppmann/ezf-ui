@@ -1,4 +1,9 @@
 {
+
+	"common": {
+		"yes": "oui",
+		"no": "non"
+	},
 	"overviewView": {
 		"sideNavigation": {
 			"processes": "Processus",

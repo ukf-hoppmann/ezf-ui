@@ -1,4 +1,8 @@
 {
+	"common": {
+		"yes": "ja",
+		"no": "nein"
+	},
 
 	"overviewView": {
 		"sideNavigation": {

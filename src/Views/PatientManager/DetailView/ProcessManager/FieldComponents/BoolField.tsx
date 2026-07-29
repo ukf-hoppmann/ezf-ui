@@ -2,6 +2,7 @@ import { MenuItem, TextField } from "@mui/material";
 import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { slotPropsBuilder, slotPropsChoices } from "../../../../../Redux/Styling/SlotProps";
 import { UpdateFieldValueProps } from "./FlexibleTypeFields";
+import { useTranslation } from "react-i18next";
 
 
 interface IFieldProps {
@@ -14,6 +15,7 @@ interface IFieldProps {
 
 export default function BoolField(props: IFieldProps) {
     const {field, updateFieldValue, persistField} = props
+	const {t} = useTranslation()
 
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
 
@@ -52,8 +54,8 @@ export default function BoolField(props: IFieldProps) {
 			value={radioState()}
 		>
 			<MenuItem value={""} key="null" children={"No Selection"} />
-			<MenuItem value={"true"} key="true" children={"TRUE"} />
-			<MenuItem value={"false"} key="false" children={"FALSE"} />
+			<MenuItem value={"true"} key="true" children={t('common.yes').toUpperCase()} />
+			<MenuItem value={"false"} key="false" children={t('common.no').toUpperCase()} />
 		</TextField>
 	);
 }
