@@ -144,12 +144,6 @@ run_build_container() {
             # Add master-specific build commands here
             CMD="Docker/Create_docker_image.sh -e prod"
             ;;
-        *)
-            echo "Building container for branch: $branchName"
-            # Add generic build commands here
-            CMD="Docker/Create_docker_image.sh -e dev"
-            ;;
-
     esac
     
     if [ "$pushDocker" = false ]; then
