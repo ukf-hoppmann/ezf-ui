@@ -206,19 +206,22 @@ run_build() {
     # building 
     case "$branchName" in
         development)
+            rm -r node_modules
+            npm install
             npm run build_dev
             ;;
         master)
+            rm -r node_modules
+            npm install
             npm run build_prod
             ;;
         *)
+            rm -r node_modules
+            npm install
             npm run build_dev
             ;;
     esac
-    npm run build_dev
-    if [ $? -ne 0 ]; then
-        return 1
-    fi
+    # npm run build_dev
     if [ $? -ne 0 ]; then
         return 1
     fi
