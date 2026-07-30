@@ -11,30 +11,26 @@
 import { Action, combineReducers, configureStore, ThunkAction } from '@reduxjs/toolkit';
 
 import themeSlice from './Styling/ThemeSlice';
-import patientManagerSlice from './PatientManager/PatientManagerSlice'
+import patientManagerSlice from './Api/PatientManager/PatientManagerSlice'
 
 import authSlice from './Auth/AuthSlice';
 import { authApi } from './Auth/AuthApi';
 
-import userAlertSlice from './LoggingAndUserinteractions/UserAlertModalSlice'
-import confirmationModalSlice from './LoggingAndUserinteractions/UserConfirmationModalSlice'
 
 import { checkAuthMiddleware } from './Middleware/AuthorizationMiddleware';
-import { baseMolgenApi } from './BaseApis';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useStore } from 'react-redux';
 import { miscApi } from './MiscAccess/MiscApi';
+import { BaseMolgenApi } from './Api/BaseApis';
 
 const rootReducer = combineReducers({
     patientManager: patientManagerSlice,
     theme: themeSlice,
     auth: authSlice,
-    warnAndErrorMessage: userAlertSlice,
-    confirmationMessage: confirmationModalSlice,
     
     // other reducers
-    [baseMolgenApi.reducerPath]: baseMolgenApi.reducer,
+    [BaseMolgenApi.reducerPath]: BaseMolgenApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
     [miscApi.reducerPath]: miscApi.reducer,
 
@@ -48,7 +44,7 @@ const store = configureStore({
     reducer: rootReducer,
     middleware: (getDefaultMiddleware) => 
         getDefaultMiddleware()
-        .concat(baseMolgenApi.middleware)
+        .concat(BaseMolgenApi.middleware)
         .concat(authApi.middleware)
         .concat(miscApi.middleware)
         .concat(checkAuthMiddleware)

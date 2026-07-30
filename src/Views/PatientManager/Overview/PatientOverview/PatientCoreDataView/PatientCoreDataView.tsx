@@ -1,42 +1,20 @@
 import { Box, Button, Grid, Stack } from "@mui/material"
 import { ReactNode, useEffect, useState } from "react"
+import { useTranslation } from "react-i18next"
 import { useSelector } from "react-redux"
-import logger, { objectLoggerScreen } from "../../../../../General/Logging/logger"
+import logger, { objectLogger } from "../../../../../General/Logging/logger"
+import i18n from "../../../../../i18n"
+import { usePostPatientDataMutation } from "../../../../../Redux/Api/PatientManager/PatientManagerApi"
+import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice"
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities"
-import { IAlertInfo } from "../../../../../Redux/Entities/ModalEntities"
-import { IEnumOption, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
-import { setAlertMessage } from "../../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
-import { usePostPatientDataMutation } from "../../../../../Redux/PatientManager/PatientManagerApi"
-import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice"
+import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import { RootState, useAppDispatch } from "../../../../../Redux/ReduxStore"
-import FlexibleTypeField, { validateField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
-import { patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
-
-
-
-export let fieldNames = {
-    firstName: 'First Name',
-    lastName: 'Last Name',
-    dob: 'Date of Birth',
-    sex: 'Sex',
-    identifier: 'Identifier',
-    piz: 'PIZ'
-}
-
-let sexOptions: IEnumOption[] = [
-    {id: "male", active: true, option: "male", position: 0},
-    {id: "female", active: true, option: "female", position: 0},
-    {id: "unknown", active: true, option: "unknown", position: 0}
-]
-
-let initialFieldList: IFormField[] = [
-    {field_id: '1', field_name: fieldNames.firstName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$') , field_mandatory: true, field_label: fieldNames.firstName, active: true, field_order: 0},
-    {field_id: '2', field_name: fieldNames.lastName, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\S.*$'), field_mandatory: true, field_label: fieldNames.lastName, active: true, field_order: 1},
-    {field_id: '3', field_name: fieldNames.dob, field_type: 'date', field_value: '', field_mandatory: true, restriction_dateField_min_date: 'today', field_label: fieldNames.dob, active: true, field_order: 2},
-    {field_id: '4', field_name: fieldNames.sex, field_type: 'enum', field_value: '', enum_options: sexOptions, field_mandatory: true, field_label: fieldNames.sex, active: true, field_order: 3},
-    {field_id: '5', field_name: fieldNames.piz, field_type: 'str', field_value: '', field_regex_validation: new RegExp('^\\d{8}$'), field_mandatory: true, field_regex_restriction: new RegExp('^\\d*$'), field_label: fieldNames.piz, active: true, field_order: 4},
-]
-
+import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds"
+import { FlexibleTypeField } from "../../../DetailView/ProcessManager/FieldComponents/FlexibleTypeFields"
+import { validateField } from "../../../DetailView/ProcessManager/Utils/validateEntries"
+import { initialFieldList, patientCoreToPatientForm, patientFormToPatientCore } from "./PatientCoreToForm"
+import { useModals } from "../../../../Basics/RootLayout/Modals/ModalProvider"
+import useRecursiveFormApi from "../../../DetailView/ProcessManager/FieldComponents/RecursiveForms/RecursiveFormApi"
 
 
 /**
@@ -55,19 +33,21 @@ let initialFieldList: IFormField[] = [
 interface IPatientCoreDataViewProps {
     setView: (view: ReactNode) => void
 }
-export default function PatientCoreDataView(props: IPatientCoreDataViewProps) {
+
+export function PatientCoreDataView(props: IPatientCoreDataViewProps) {
     const [fieldList, setFieldList] = useState(initialFieldList)
     const patientData = useSelector((state: RootState) => state.patientManager.curPatient)
+    const {t} = useTranslation()
 
     const isNewPatient = useSelector((state: RootState) => state.patientManager.isNewPatient)
 
 
     useEffect(() => {
         if (patientData) {
-            const filledFieldList = patientCoreToPatientForm(patientData, initialFieldList)
+            const filledFieldList = patientCoreToPatientForm({patientCore: patientData, initialFieldList, translation: t})
             setFieldList(filledFieldList)
         }
-    }, [patientData])
+    }, [patientData, i18n.language])
     
 
     return(
@@ -108,8 +88,10 @@ function EntryFields(props: IEntryFields) {
                 return (
                     <Grid size= {12} sx={{p:1}} key={element.field_id}>
                         <FlexibleTypeField
+                            parentForm={null}
                             field={element}
                             persistField={persistField}
+                            recursiveFormController={useRecursiveFormApi()}
                         />
                     </Grid>
                 )
@@ -130,6 +112,8 @@ interface ICoreDataViewButtonsProps {
 function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     const [postPatientData] = usePostPatientDataMutation()
     const dispatch = useAppDispatch()
+    const {t} = useTranslation()
+    const {openAlert} = useModals()
 
     // transforms the data from the form to the patient core data
     // and checks if the data is valid
@@ -139,21 +123,21 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
 
         let errors = new Set<string>()
         props.fieldList.forEach((field) => {
-            const hasError = validateField(field)
-            if (hasError) {
-                errors.add(hasError)
+            const {isValid, errorSet} = validateField(field)
+            if (!isValid) {
+                errorSet.forEach((e: string) => errors.add(e))
             }
         })
 
         const errorFields = [...errors].join(", ")
         if (Boolean(errorFields)) {
-            let errorText = "Some fields are not valid. Please correct them before saving."
-            const alertObject: IAlertInfo = {
+            
+            openAlert({
                 alertType: "error",
-                userMessage: errorText,
-                detailedMessage: "Please check the fields: " + errorFields
-            }
-            dispatch(setAlertMessage({alertObject}))
+                userMessage: t('errors.validationErrors.userMessage'),
+                detailedMessage: t('errors.validationErrors.errorFields') + errorFields
+            })
+
         } else {
             let patientCore
             if (props.curPatient){
@@ -169,14 +153,16 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
             // if the post request fails, it will show an error message
             postPatientData({ patientData: patientCore, isNew: props.isNewPatient })
             .unwrap()
-            .then((response) => {
+            .then((response: any) => {
 
-                objectLoggerScreen({
-                    logObject: response
+                objectLogger({
+                    logObject: response,
+                    logLevel: 'debug',
+                    message: "Response from posting patient data",
+                    screen: true,
                 })
 
                 if (response) {
-
                     logger({
                         logLevel: 'info',
                         element: "patient_core_data_view",
@@ -184,14 +170,15 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
                         message: response.userMessage,
                         screen: false
                     })
-                        // response.userMessage
 
-                    let alertObject: IAlertInfo = structuredClone(response)
-                    alertObject.alertType = 'error'
-                    dispatch(setAlertMessage({ alertObject: alertObject }))
+                    openAlert({
+                        alertType: "error",
+                        userMessage: response.userMessage,
+                        detailedMessage: response.detailedMessage
+                    })
 
                 } else {
-                    dispatch(setCurPatient(patientCore))
+                    dispatch(setCurPatient({patient: patientCore, isNew: false}))
                     props.setView(null)
                 }
             })
@@ -202,24 +189,26 @@ function CoreDataViewButtons(props: ICoreDataViewButtonsProps) {
     return (
         <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
             <Button
+                data-seleniumtestid={SeleniumIds.patientOverview.cancelButton}
                 variant="outlined"
                 onClick={() => {
-                    dispatch(setCurPatient(null))
+                    dispatch(setCurPatient({patient: null, isNew: false}))
                     props.setView(null)
                 }}
             >
-                Cancel
+                {t('general.buttons.cancel')}
             </Button>
 
             <Box sx={{ flex: '1 1 auto' }} />
             
             <Button
+                data-seleniumtestid={SeleniumIds.patientOverview.saveButton}
                 variant="outlined"
                 onClick={() => {
                     saveButtonAction()
                 }}
             >
-                Save
+                {t('general.buttons.save')}
             </Button>
         </Box>
     )

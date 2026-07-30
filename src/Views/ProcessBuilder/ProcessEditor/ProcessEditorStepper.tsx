@@ -4,91 +4,56 @@
 // the stepper component is the header of the form
 // it contains the stepper and the buttons
 
-import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core"
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { useDroppable } from "@dnd-kit/core"
+import { horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { CheckCircle, Circle, ErrorOutline } from "@mui/icons-material"
+import { CheckCircle, Circle, ErrorOutlineOutlined } from "@mui/icons-material"
 import { Box, StepButton, Stepper, TextField } from "@mui/material"
-import React from "react"
+import { useTranslation } from "react-i18next"
 import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities"
 import { slotPropsChoices, sxBuilder } from "../../../Redux/Styling/SlotProps"
-
-// it is used to navigate between the forms
-interface IProcessEditorStepperComponentProps {
-    processTemplate: IProcess | null
-    curForm: IForm | null
-    // handleFormChange: (formId: string) => void
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    isFormPersisted: boolean
-    setProcess: (process: IProcess) => void
-}
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext"
 
 
-export default function ProcessEditorStepperComponent(props: IProcessEditorStepperComponentProps) {
-    const {curForm, processTemplate, isFormPersisted, setProcess, updateForm} = props
+export function ProcessEditorStepperComponent() {
 
-    
-    // Prepare Drag And Drop via DnD-kit
-    const onDragEnd = (event: DragEndEvent) => {
-        const {active, over} = event
-
-        if (!!!over || active.id === over.id || !!!processTemplate) return
-
-        const oldIndex = processTemplate?.forms?.findIndex(f => f.form_id === active.id) ?? -1
-        const newIndex = processTemplate?.forms?.findIndex(f => f.form_id === over.id) ?? -1
-        if (oldIndex < 0 || newIndex < 0) return
-        const newForms = arrayMove(processTemplate?.forms!, oldIndex, newIndex)
-
-        setProcess({...processTemplate, forms: newForms })        
-    }
-
+    const {processTemplate, curFormTemplate} = useProcessBuilderContext()
 
     const {setNodeRef} = useDroppable({
         id: 'PreviewStepperDropZone',
     })
 
-    // set an delay on the drag. This way you can click the switch between from or click and drag
-    const mouseSensor = useSensor(MouseSensor, {
-        activationConstraint: {
-            delay: 250,
-            tolerance: 5
-        }
-    })
-    const sensors = useSensors(mouseSensor)
-
-
     return (
-        <DndContext onDragEnd={onDragEnd} sensors={sensors}>
-            <Box ref={setNodeRef}>
-                <Stepper
-                    nonLinear
-                    activeStep={curForm?.form_position}
-                    alternativeLabel
-                    sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
-                >
-                    <SortableContext
-                        items={processTemplate?.forms.map(form => form.form_id) || []}
-                        strategy={verticalListSortingStrategy}
-                    >
-                        {processTemplate?.forms?.map((form) => (
-                                (form.active || form.active === null) ? <StepElements
-                                    key={form.form_id}
-                                    element={form}
-                                    updateForm={updateForm}
-                                    processTemplate={processTemplate}
-                                    isFormPersisted={isFormPersisted}
-                                    curForm={curForm}
-                                /> : null
-                        ))}
-
-                    </SortableContext>
-                </Stepper>
-            </Box>
-        </DndContext>
-    )
+		<Box ref={setNodeRef} sx={{ minHeight: "90px" }}>
+			<Stepper
+				nonLinear
+				activeStep={curFormTemplate?.form_position}
+				alternativeLabel
+				sx={sxBuilder([slotPropsChoices.getHiddenOverflow()])}
+			>
+				<SortableContext
+					items={
+						processTemplate?.forms.map(
+							(form) => "RearrangeForms" + "_" + form.form_id,
+						) || []
+					}
+					strategy={horizontalListSortingStrategy}
+				>
+					{processTemplate?.forms?.map((form: IForm) =>
+						form.active || form.active === null ? (
+							<StepElements
+								key={form.form_id}
+								element={form}
+								processTemplate={processTemplate}
+								isFormPersisted={true}
+							/>
+						) : null,
+					)}
+				</SortableContext>
+			</Stepper>
+		</Box>
+	);
 }
-
-
 
 
 
@@ -100,24 +65,20 @@ export default function ProcessEditorStepperComponent(props: IProcessEditorStepp
 
 export interface StepElementProps {
     element: IForm
-    // handleFormChange: (formId: string) => void
     processTemplate: IProcess | null
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
     isFormPersisted: boolean
-    curForm: IForm | null
 }
 export function StepElements({
     element,
     processTemplate,
-    updateForm,
     isFormPersisted,
-    curForm
 }: StepElementProps) {
-    const [stepIcon, setStepIcon] = React.useState<React.ReactNode>(null)
+    const {curFormTemplate, changeRootForm, persistForm} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
-        id: element.form_id,
-        data: curForm || undefined
+        id: "RearrangeForms_" + element.form_id,
+        data: curFormTemplate || undefined
     })
     
     const {setNodeRef: setDroppableNodeRef} = useDroppable({
@@ -129,24 +90,17 @@ export function StepElements({
         setDroppableNodeRef(node);
     };
     
+    // choose correct icon
+    const stepIcon =
+        curFormTemplate?.form_id === element.form_id
+            ? isFormPersisted
+                ? <CheckCircle color="success" />
+                : <ErrorOutlineOutlined color="primary" />
+            : <Circle color="action" />;
 
-    React.useEffect(() => {
-        if (curForm && curForm.form_id === element.form_id) {
-            if (isFormPersisted) {
-                setStepIcon(<CheckCircle color='success'/>)
-            } else {
-                setStepIcon(<ErrorOutline color='primary'/>)
-            }
-        } else {
-            setStepIcon(<Circle color='action'/>)
-        }
-
-    }, [isFormPersisted, curForm])
-
-    
     
     return (
-        <Box alignItems='center' display={"flex"} width={'100%'}
+        <Box sx={{alignItems: 'center', display: 'flex', width: '100%'}}
             ref={setCombinedRef} style={{transform: CSS.Translate.toString(transform), transition}} {...attributes} {...listeners}
         >
             <StepButton
@@ -154,7 +108,7 @@ export function StepElements({
                 onClick={() => {
                     const newForm = processTemplate?.forms.find(f => f.form_id === element.form_id)
                     if (newForm) {
-                        updateForm({updatedForm: newForm, switchToNewForm: true, removeForm: false})
+                        changeRootForm(newForm)
                     }
                 }}
                 sx={sxBuilder([slotPropsChoices.disableOutline])}
@@ -163,10 +117,10 @@ export function StepElements({
                     size="small"
                     variant="standard"
                     value={element.form_label ?? ''}
-                    label="Form name"
+                    label={t("builder.editorLabelFields.form.label")}
                     onChange={(e) => {
                         const updatedForm = { ...element, form_label: e.target.value }
-                        updateForm({updatedForm, switchToNewForm: false, removeForm: false})
+                        persistForm({updatedForm, setAsCurrentForm: true})
                     }}
                 />
             </StepButton>

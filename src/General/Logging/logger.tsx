@@ -38,7 +38,7 @@
 
 import { IUiLog, loggerApi } from '../../Redux/LoggingAndUserinteractions/LoggingApi';
 import store from '../../Redux/ReduxStore';
-import getConfig from '../Config/config';
+import { getConfig } from '../Config/Config';
 
 export type LogLevels = 'debug' | 'info' | 'warn' | 'error';
 
@@ -87,29 +87,14 @@ export function objectLogger({
   logObject,
   action,
   message,
-  screen = true,
+  screen = false,
   post = true
 }: IObjectLogger) {
 
   if (screen) {
     message ? console.log(message, " ", logObject) : console.log(logObject);
-    // console.log(logObject);
-    // console.log(JSON.stringify(logObject));
     
   }
-
-
-  // if (message) {
-  //   message = message + " | object: " + JSON.stringify(logObject)
-  // } else {
-  //   message = "object: " + encodeURIComponent(JSON.stringify(logObject))
-  // }
-
-  // if (screen) {
-  //   console.log(message);
-    
-  // }
-  
 
   logger({
     logLevel,
@@ -156,7 +141,7 @@ export default function logger({
   }
 
 
-	const confLogLevel: LogLevels = getConfig().logLevel;
+	const confLogLevel: LogLevels = getConfig().general.logLevel
 	const dispatch = store.dispatch;
 
 

@@ -1,5 +1,5 @@
 import { Middleware } from "redux";
-import { setIsLoggedIn } from "../Auth/AuthSlice";
+import { routeInformations } from "../../Views/Basics/Navigation/Routes";
 
 
 /**
@@ -13,22 +13,28 @@ import { setIsLoggedIn } from "../Auth/AuthSlice";
  * @returns A middleware function that handles an action.
  */
 
+const loginPath = "/" + routeInformations.loginView.path
 
-export const checkAuthMiddleware: Middleware = storeApi => next => (action: any) => {
+export const checkAuthMiddleware: Middleware = () => next => (action: any) => {
     
-    // Skip checking if the endpoint should be excluded.
-    const endpointName = action.meta?.arg?.endpointName;
-    if (!endpointName || ['getLoginUrl', 'getLogoutUrl', 'validateToken'].includes(endpointName)) {
-        return next(action);
+    const endpointName = action.meta?.arg?.endpointName
+
+    if (
+        !endpointName ||
+        ["getLoginUrl", "getLogoutUrl", "validateToken"].includes(endpointName)
+    ) {
+        return next(action)
     }
 
-    // Check response status for authorization errors.
-    const status = action?.meta?.baseQueryMeta?.response?.status;
-    if ([401, 407].includes(status)) {
-        console.log("Authorization Middleware: " + status + ". Logout.");
-        storeApi.dispatch(setIsLoggedIn(false));
+    const status = action?.meta?.baseQueryMeta?.response?.status
+
+    if (
+        [401, 407].includes(status) &&
+        window.location.pathname !== loginPath
+    ) {
+        window.location.replace(loginPath)
     }
 
-    return next(action);
+    return next(action)
 };
 

@@ -1,5 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { ApiUrls } from "../ApiConstants";
+import { ApiUrls } from "../Api/ApiConstants";
 
 export const miscApi = createApi ({
     reducerPath: 'miscApi',

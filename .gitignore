@@ -13,7 +13,8 @@ dist-ssr
 
 # Editor directories and files
 config.json
-.env
+.env*
+!.env.dev
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -28,6 +29,11 @@ config.json
 # build artifacts
 stats.html
 dist/
-
+mochawesome-report/
 # sensitive files
 Docker/ghcr.login
+
+
+# Test and audit related stuff
+screenshots/
+documentation/audits/

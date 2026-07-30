@@ -3,20 +3,21 @@ import { Box, Button } from "@mui/material";
 import { useEffect } from "react";
 import { useLazyGetLoginUrlQuery, useLazyGetLogoutQuery, useLazyGetLogoutUrlQuery } from "../../../Redux/Auth/AuthApi";
 import { setIsLoggedIn } from "../../../Redux/Auth/AuthSlice";
-import { patientManagerApi } from "../../../Redux/PatientManager/PatientManagerApi";
+import { patientManagerApi } from "../../../Redux/Api/PatientManager/PatientManagerApi";
 import { useAppDispatch } from "../../../Redux/ReduxStore";
 
 
 export default function loginView() {
+
     return (
-        <Box 
-            display="flex"
-            justifyContent="center"
-            alignItems="center"
-            height="50vh"
-            // margin='auto'
+        <Box
+            sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '50vh'
+            }}
         >
-            {/* <h1>Login with LDAP</h1> */}
             <LdapLoginButton small/>
         </Box>
     )
@@ -29,6 +30,7 @@ export default function loginView() {
 export function LdapLoginButton({small} : {small?: boolean}) {
     const [getLoginUrl, {data: fetchedLoginUrl, isSuccess: isLoginUrlSuccess}] = useLazyGetLoginUrlQuery()
     const dispatch = useAppDispatch()
+    
     useEffect(() => {
         if (fetchedLoginUrl) {
             dispatch(setIsLoggedIn(true));

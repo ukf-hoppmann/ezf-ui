@@ -17,7 +17,7 @@ export default function SidebarRootLayout({sidebarElements}: SidebarRootLayoutPr
     return (
         <Stack
             spacing={1}
-            justifyContent='center'
+            sx={{justifyContent: 'center'}}
             aria-label="General Overview Main View Stack"
         >
 

@@ -12,148 +12,38 @@
  */
 
 
-import { DndContext, DragEndEvent, MouseSensor, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
-import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Box, Divider, Stack, TextField } from "@mui/material";
-import { IForm, IFormField, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { UpdateFieldValueProps } from "../../PatientManager/DetailView/ProcessManager/FieldComponents/FlexibleTypeFields";
-import PreviewFormFields from "./ProcessEditorFormFields";
-import PreviewStepperComponent from "./ProcessEditorStepper";
+import { Divider, Stack, TextField, Tooltip } from "@mui/material";
+import { useTranslation } from "react-i18next";
+import { IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
+import { ProcessEditorStepperComponent } from "./ProcessEditorStepper";
+import { SingleFormEditor } from "./SingleFormEditor";
 
 
-interface IProcessEditorProps {
-    processTemplate: IProcess;
-    setProcess: (process: IProcess) => void
-    curForm: IForm
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    removeField: (fieldToRemove: IFormField) =>void
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
-}
-
-export default function ProcessEditor(props: IProcessEditorProps) {
-    const { processTemplate, curForm, updateForm, setProcess, removeField, moveFieldToForm } = props;
+export default function ProcessEditor() {
+    const {processTemplate, setProcessTemplate} = useProcessBuilderContext()
+    const { t } = useTranslation();
 
     return (
-        <Stack spacing={2} minHeight={'500px'}>
-
-            <TextField
-                label="Process name"
-                onChange={(e) => {
-                    const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
-                    setProcess(procTempCopy)
-                }}
-                variant="standard"
-                value={processTemplate.process_name}
-            />
-            
-            <PreviewStepperComponent
-                setProcess={setProcess}
-                curForm={curForm}
-                processTemplate={processTemplate}
-                updateForm={updateForm}
-                isFormPersisted={true} // Assuming the form is always persisted in this context
-            />
-            
-            <Divider />
-            
-            <Fields
-                processTemplate={processTemplate}
-                curForm={curForm} 
-                updateForm={updateForm}
-                removeField={removeField}
-                moveFieldToForm={moveFieldToForm}
-            />
-        </Stack>
-    );
-}
-
-
-
-
-
-
-
-
-
-interface FieldProps {
-    processTemplate: IProcess
-    curForm: IForm
-    moveFieldToForm: (newFormId: string, origFormId: string, curField: IFormField) => void
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    removeField: (fieldToRemove: IFormField) => void
-}
-
-function Fields (props: FieldProps) {
-    const { curForm, updateForm, processTemplate, removeField, moveFieldToForm} = props;
-
-    const {setNodeRef} = useDroppable({
-        id: 'newFieldDropZone',
-    })
-
-
-
-    const persistField =(newField: IFormField) => {
-        const newForm = { ...curForm }
-        newForm.form_fields = newForm.form_fields?.map(field => field.field_id === newField.field_id ? newField : field);
-        updateForm({updatedForm: newForm, switchToNewForm: false, removeForm: false})
-    }
-
-
-
-    const updateFieldValue = (props: UpdateFieldValueProps) => {
-        const { field, newValue, persistField } = props;
-        const updatedField = { ...field, field_value: newValue };
-        persistField(updatedField);
-    }
-
-
-    // upon releasing the draggable element 
-    // resort the elements
-    const onDragEnd = (event: DragEndEvent) => {
-        const { active, over } = event;
-
-        if (!over || active.id === over.id) return;
-        const oldIndex = curForm.form_fields?.findIndex(f => f.field_id === active.id) ?? -1;
-        const newIndex = curForm.form_fields?.findIndex(f => f.field_id === over.id) ?? -1;
-
-        if (oldIndex < 0 || newIndex < 0) return;
-        const newFields = arrayMove(curForm.form_fields!, oldIndex, newIndex);
-        const curFormCopy = { ...curForm, form_fields: newFields }
-
-        updateForm({updatedForm: curFormCopy, switchToNewForm: false, removeForm: false})
-    }
-
-
-    // causes a delay of selecting for a movent
-    const mouseSensor = useSensor(MouseSensor, {
-        activationConstraint: {
-            delay: 250,
-            tolerance: 5
-        }
-    })
-    const sensors = useSensors(mouseSensor)
-    
-
-
-    return (
-        <DndContext onDragEnd={onDragEnd} sensors={sensors}>
-            <SortableContext 
-                items={curForm.form_fields?.map(field => field.field_id) || []} 
-                strategy={verticalListSortingStrategy}
-            >
-                <Box ref={setNodeRef} 
-                    minHeight={'400px'} 
-                >
-                    <PreviewFormFields
-                        processTemplate={processTemplate}
-                        curForm={curForm}
-                        persistField={persistField} 
-                        updateFieldValue={updateFieldValue} 
-                        removeField={removeField}
-                        moveFieldToForm={moveFieldToForm}
+            <Stack spacing={2} sx={{ minHeight: '500px'}}>
+                <Tooltip title={t("builder.editorLabelFields.process.tooltip")} placement="bottom-start" arrow>
+                    <TextField
+                        label={t("builder.editorLabelFields.process.label")}
+                        onChange={(e) => {
+                            const procTempCopy: IProcess = { ...processTemplate, process_name: e.target.value }
+                            setProcessTemplate(procTempCopy)
+                        }}
+                        variant="standard"
+                        value={processTemplate.process_name}
                     />
-                </Box>
-            </SortableContext>
-        </DndContext>
+                </Tooltip>
+                
+                <ProcessEditorStepperComponent />
+                
+                <Divider />
+                
+                <SingleFormEditor />
+
+            </Stack>
     );
 }

@@ -8,17 +8,13 @@ import {
 } from 'ag-grid-community';
 import { AgGridReact } from 'ag-grid-react';
 import { useCallback, useRef } from 'react';
-import { IFieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
+import { FieldTypes } from '../../../../Redux/Entities/ProcessManagerEntities';
 import { getAgGridTheme } from '../../../../Redux/Styling/Theme';
-import { createFilterJSON } from './JsonFilterBuilder';
-import { objectLogger } from '../../../../General/Logging/logger';
-
-// type ColumnContext = 'text' | 'number' | 'date' | 'enum';
-
+import { createJsonFilterFromAgGridParams } from './Filter/AgGridFilterAdapter';
 
 export interface ICustomColAnnotations {
   // the type of data used in the backend.
-  backendFieldType: IFieldTypes
+  backendFieldType: FieldTypes
 }
 
 export interface ColDef {
@@ -78,25 +74,24 @@ export default function BaseTable({
   const { mode } = useColorScheme();
 
 
-  // logger({message: "hi"})
-  
   const onGridReady = useCallback((params: GridReadyEvent) => {
     const dataSource: IDatasource = {
       rowCount: undefined,
       getRows: (params) => {
-        const urlWithJsonFilter = createFilterJSON({
+
+        const urlWithJsonFilter = createJsonFilterFromAgGridParams({
           searchPrefix: searchPrefix,
           isCount: false,
           rowParams: params,
-          colDefs: colDefs,
-        });
+          colDefs: colDefs
+        })
 
-        const urlForCount = createFilterJSON({
-          searchPrefix: searchPrefix,
+        const urlForCount = createJsonFilterFromAgGridParams({
+          searchPrefix,
           isCount: true,
           rowParams: params,
-          colDefs: colDefs,
-        });
+          colDefs
+        })
 
         let totalNumberOfPatients: number | undefined = undefined;
 
@@ -106,20 +101,12 @@ export default function BaseTable({
             // if empty filter => null set total number to 0
             totalNumberOfPatients = response
           
-            // console.log("TotalNumberOfLines", totalNumberOfPatients);
-
             if (!totalNumberOfPatients || totalNumberOfPatients === 0) {
               params.successCallback([], 0)
             } else {
               fetchRowsWithParamsQuery(urlWithJsonFilter)
                 .unwrap()
                 .then((response) => {
-  
-                  objectLogger({
-                    logObject: response,
-                    message: "Fetch row response",
-                    screen: true
-                  })
   
                   if (totalNumberOfPatients || totalNumberOfPatients === 0) {
                     let lastRow = totalNumberOfPatients;
@@ -146,9 +133,8 @@ export default function BaseTable({
     <Box
       ref={gridContainerRef}
       aria-label='Base_table'
-      // sx={{ display:'flex', flexDirection: 'column' }}
       data-ag-theme-mode={mode}
-      height={'80vh'}
+      sx={{height: '80vh'}}
     >
       <AgGridReact
         gridOptions={{

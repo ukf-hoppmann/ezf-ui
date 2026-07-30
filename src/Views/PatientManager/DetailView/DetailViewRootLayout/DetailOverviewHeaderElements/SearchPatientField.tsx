@@ -1,14 +1,13 @@
 import { Autocomplete, TextField } from "@mui/material";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/Api/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IPatientCore } from "../../../../../Redux/Entities/CorePatientEntities";
+import { FieldTypes } from "../../../../../Redux/Entities/ProcessManagerEntities";
 import { useAppDispatch } from "../../../../../Redux/ReduxStore";
-import { setCurPatient } from "../../../../../Redux/PatientManager/PatientManagerSlice";
-import { useGetPatientListWithParametersQuery, useLazyGetPatientViewQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
-import { createTableFilterQueryObject, tableFilterQueryObjectToString } from "../../../../Basics/BasicElements/BaseTable/JsonFilterBuilder";
-import { Filtering, Column, Startrow, Endrow } from "../../../../../Redux/Entities/FilterInterface"
-// import { useGetPatientListQuery } from "../../../../../Redux/PatientManager/PatientManagerApi";
-
-
+import { SeleniumIds } from "../../../../../Tests/Selenium/GeneralHelper/SeleniumIds";
+import { buildJsonFilterUrl, FilterColumnDefinition } from "../../../../Basics/BasicElements/BaseTable/Filter/TableFilterJsonBuilder";
 
 
 
@@ -18,7 +17,10 @@ interface SelectionOption {
     data: IPatientCore
 }
 
+
+
 export default function SearchPatientField() {
+    const { t } = useTranslation();
     const { data: patientList } = useGetPatientListWithParametersQuery("")
     const [fetchRowsWithParamsQuery] = useLazyGetPatientViewQuery()
     const [selectionList, setSelectionList] = useState<SelectionOption[]>([])
@@ -35,35 +37,58 @@ export default function SearchPatientField() {
 
     const handleSelctionAction = (selectedPatient: SelectionOption) => {
         if (selectedPatient && selectedPatient.data) {
-            dispatch(setCurPatient(selectedPatient.data))
+            dispatch(setCurPatient({patient: selectedPatient.data, isNew: false}))
         }
     }
 
 
     const handleSelectionActionQuery = (searchString: string) => {
+        const patientSearchFilterColumns: FilterColumnDefinition[] = [
+            {
+                columnId: "first_name",
+                queryType: "name",
+                queryTable: "patients",
+                queryPivot: "first_name",
+                backendFieldType: FieldTypes.String,
+            },
+            {
+                columnId: "last_name",
+                queryType: "name",
+                queryTable: "patients",
+                queryPivot: "last_name",
+                backendFieldType: FieldTypes.String,
+            },
+            {
+                columnId: "primary_hospital_id",
+                queryType: "name",
+                queryTable: "patients",
+                queryPivot: "primary_hospital_id",
+                backendFieldType: FieldTypes.String,
+            },
+            ];
 
-        var firstnameColumn: Column = { "type": "name", "table": "patients", "pivot": "first_name", "expression": "contains+" + searchString }
-        var lastNameColumn: Column = { "type": "name", "table": "patients", "pivot": "last_name", "expression": "contains+" + searchString }
-        var pizColumn: Column = { "type": "name", "table": "patients", "pivot": "primary_hospital_id", "expression": "contains+" + searchString }
 
-        var filtering: Filtering = {
-            type: "object",
-            description: "",
-            conjunctions: ["OR", "OR"],
-            columns: [firstnameColumn, lastNameColumn, pizColumn]
-        }
+        const filterURIString = buildJsonFilterUrl({
+            tableParam: "table=patients",
+            filtersByColumnId: {
+                first_name: { type: "contains", filter: searchString },
+                last_name: { type: "contains", filter: searchString },
+                primary_hospital_id: { type: "contains", filter: searchString },
+            },
+            filterConjunctions: ["OR", "OR"],
+            sorts: [],
+            rows: {
+                startRow: 0,
+                endRow: 100
+            },
+            columns: patientSearchFilterColumns
+        })
 
-        var endRow: Endrow = { "type": "integer", "description": "", "maximum": 100 }
-        var startRow: Startrow = { "type": "integer", "description": "", "minimum": 0 }
-        var filterURIString = tableFilterQueryObjectToString(
-            createTableFilterQueryObject(null, filtering, endRow, startRow),
-            "",
-            "table=patients"
-        )
-        fetchRowsWithParamsQuery(filterURIString).unwrap().then((response) => {
-            // console.log("Fetched Data", response);
+
+        fetchRowsWithParamsQuery(filterURIString).unwrap().then((response: any) => {
+            response = response || []
             return setSelectionList(
-                response.map((element) => {
+                response.map((element: any) => {
                     return ({
                         piz: element.primary_hospital_id,
                         label: element.first_name + " " + element.last_name,
@@ -77,17 +102,39 @@ export default function SearchPatientField() {
     return (
         <Autocomplete
             fullWidth
-            freeSolo
             filterOptions={x => x}
             options={selectionList}
             isOptionEqualToValue={(option, value) => option.piz === value.piz}
             getOptionKey={(option: string | SelectionOption) => typeof option === 'object' && option !== null ? option.piz : option}
 
-            renderInput={(params) =>
+            /** Defines the options for rendering */
+            renderOption={(props, option) => {
+                const {key, ...optionsProps} = props
+
+                return(
+                    <li 
+                        key={key}
+                        {...optionsProps}
+                        data-seleniumtestid={`${SeleniumIds.process.headerPatientSearchField}-${option.piz}`}
+                        children={option.label}
+                    />
+                )
+            }}
+
+            /** Defines how the selection fields are rendered */
+            renderInput={({ slotProps, ...params }) =>
                 <TextField
                     {...params}
-                    label="Search by name or identifier"
+                    slotProps={{
+                        ...slotProps,
+                        htmlInput: {
+                            ...slotProps?.htmlInput,
+                            'data-seleniumtestid': SeleniumIds.process.headerPatientSearchField,
+                        },
+                    }}
+                    label={t("general.smallElements.searchPatient")}
                     size="small"
+
                     variant="standard"
                 />}
 

@@ -1,60 +1,44 @@
 import { LabelImportant } from "@mui/icons-material";
 import { Divider, FormControlLabel, Grid } from "@mui/material";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { PreviewTemplateButton } from "../PreviewButton";
+import { SaveTemplateButton } from "../SaveTemplateButton";
 import FieldChooser from "./FieldSelections/FieldSelectionsMainView";
 import FormSelections from "./FormSelections/FormSelectionsMainView";
 import ProcessSelections from "./ProcessSelections/ProcessSelctions";
-import { PreviewTemplateButton } from "../PreviewButton";
-import { SaveTemplateButton } from "../SaveTemplateButton";
+import { useTranslation } from "react-i18next";
 
 
 
+export default function SelectionPanel() {
 
-interface ISelectionPanelProps {
-    curProcess: IProcess;
-    setProcessTemplate: (template: IProcess) => void;
-    curForm: IForm;
-    updateForm: (args: {updatedForm: IForm, switchToNewForm: boolean, removeForm: boolean}) => void
-    isPreview: boolean;
-    setIsPreview: (isPreview: boolean) => void;
-}
-
-
-export default function SelectionPanel(props: ISelectionPanelProps) {
-
-    const { setProcessTemplate, curProcess, curForm, updateForm, isPreview, setIsPreview } = props;
+    const { t } = useTranslation();
 
     return (
         <Grid
             container
             spacing={1}
-            justifyContent={'center'}
-            alignItems={'center'}
+            sx={{
+                justifyContent: 'center',
+                alignItems: 'center'
+            }}
         >
 
             
 
             <Grid size={12}
                 children={<FormControlLabel
-                    label={'Process'}
+                    label={t("builder.general.process")}
                     control={<LabelImportant />}
                 />}
             />
 
-            <ProcessSelections
-                setProcessTemplate={setProcessTemplate}
-            />
+            <ProcessSelections />
 
 
 
             <Grid size={12} children={<Divider />} />
             
-            <FormSelections 
-                setProcessTemplate={setProcessTemplate}
-                updateForm={updateForm}
-                curForm={curForm}
-                curProcess={curProcess}
-            />
+            <FormSelections />
 
             <Grid size={12} children={<Divider />} />
 
@@ -63,11 +47,11 @@ export default function SelectionPanel(props: ISelectionPanelProps) {
             <Grid size={12} children={<Divider />} />
 
             <Grid size={12} >
-                <PreviewTemplateButton isPreview={isPreview} setIsPreview={setIsPreview} />
+                <PreviewTemplateButton />
             </Grid>
             
             <Grid size={12} >
-                <SaveTemplateButton templateData={curProcess} />
+                <SaveTemplateButton />
             </Grid>
             
             

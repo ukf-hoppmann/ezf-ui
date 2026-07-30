@@ -1,22 +1,24 @@
 import { PersonAdd } from "@mui/icons-material";
 import { Button, Grid } from "@mui/material";
 import { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
+import { SeleniumIds } from "../../../../Tests/Selenium/GeneralHelper/SeleniumIds";
 import CurrentPatient from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/CurrentPatientField";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
 import SearchPatientField from "../../DetailView/DetailViewRootLayout/DetailOverviewHeaderElements/SearchPatientField";
+import { PatientCoreDataView } from "./PatientCoreDataView/PatientCoreDataView";
 
 
 
 interface IPatientOverViewHeaderProps {
     setRightSideView: (SideView: ReactNode) => void
 }
-export default function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
-        const sxParams = {
-        px: 2
-    }
+export function PatientOverviewHeader(props: IPatientOverViewHeaderProps) {
+    const sxParams = {px: 2}
+    
+    
     return (
         <Grid container spacing={1} >
             <Grid >
@@ -45,25 +47,28 @@ interface INewPatientProps {
     setRightSideView: (SideView: ReactNode) => void
 }
 
-function NewPatientButton(props: INewPatientProps) {
+function NewPatientButton({setRightSideView}: INewPatientProps) {
     
     const dispatch = useAppDispatch()
-    
-    const handleNewPatientButtonClick = () => {
-        dispatch(setCurPatient(newPatientCore()))
-        props.setRightSideView(<PatientCoreDataView setView={props.setRightSideView} />)
+    const {t} = useTranslation()
+
+
+
+    const handleNewPatientButtonClick = async () => {
+        dispatch(setCurPatient({patient: newPatientCore(), isNew: true}))
+        setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
     }
 
     
 
     return (
-        <Button 
+        <Button
+            data-seleniumtestid={SeleniumIds.patientOverview.createNewPatientButton}
             variant="outlined"
             startIcon={<PersonAdd />}
             sx={{m: 1}}
             onClick={handleNewPatientButtonClick}
-            children={'New Patient'}
+            children={t("overviewView.patientOverview.patientOverviewHeader.newPatientButton.label")}
         />
     )
 }
-

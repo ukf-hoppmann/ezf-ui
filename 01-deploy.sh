@@ -9,6 +9,7 @@ show_help() {
     echo "  -v <versionUpdate>  Specify the version update type: major, minor, patch, deploy (required if -b is set)"
     echo "  -m <commitMessage>  Specify a custom commit message (optional)"
     echo "  -d                  Deploy without version update or merge (optional)"
+    echo "  -c                  Build Docker container after test building (optional)"
     echo "  -h                  Show this help message"
     echo "Examples:"
     echo "  $0 -b develop -v minor   # Merge 'develop' branch and update version to minor"
@@ -19,9 +20,9 @@ show_help() {
 }
 
 
+pushDocker=true
 
-
-while getopts "b:v:h:m:d" opt; do
+while getopts "b:v:h:m:dcp" opt; do
     case $opt in
         b)
             originBranch="$OPTARG"
@@ -36,6 +37,14 @@ while getopts "b:v:h:m:d" opt; do
             deployOnly=true
             versionUpdate="deploy"
             ;;
+        c)
+            buildContainer=true
+            pushDocker=true
+            ;;
+        p)  
+            buildContainer=true
+            pushDocker=false
+            ;;
         h|*)
             show_help
             ;;
@@ -49,11 +58,19 @@ shift $((OPTIND -1))
 
 
 
+
+
+
 #### print chosen options
+echo ""
+echo "#####################################"
 echo "Chosen options:"
-echo "Origin Branch: $originBranch"
-echo "Version Update: $versionUpdate"
-echo "Commit Message: $commitMessage"
+echo -e "Origin Branch: \033[32m$originBranch\033[0m"
+echo -e "Version Update: \033[32m$versionUpdate\033[0m"
+echo -e "Commit Message: \033[32m$commitMessage\033[0m"
+echo -e "Deploy Only: \033[32m$deployOnly\033[0m"
+echo -e "Build Docker Container: \033[32m$buildContainer\033[0m"
+echo "#####################################"
 
 
 
@@ -108,6 +125,42 @@ fi
 ######## Define functions ########
 ##################################
 
+run_build_container() {
+    echo -e "\n#### Building Docker container"
+
+
+
+    branchName=$(git branch --show-current )
+    echo -e "Current branch: \033[32m$branchName\033[0m"
+
+    case "$branchName" in
+        development)
+            echo "Building container for development branch"
+            # Add development-specific build commands here
+            CMD="Docker/Create_docker_image.sh -e test"
+            ;;
+        master)
+            echo "Building container for master branch"
+            # Add master-specific build commands here
+            CMD="Docker/Create_docker_image.sh -e prod"
+            ;;
+    esac
+    
+    if [ "$pushDocker" = false ]; then
+        CMD="$CMD -p"
+    fi
+    
+    bash $CMD
+
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    return 0
+}
+
+
+
 run_commit() {
     echo -e "\n#### Committing changes"
 
@@ -148,17 +201,27 @@ run_merge() {
 
 
 
-run_deploy() {
+run_build() {
     echo -e "\n#### Running build script"
     # building 
-    npm run build
-    if [ $? -ne 0 ]; then
-        return 1
-    fi
-
-    ### copy .env
-    echo -e "\n#### Copy .env"
-    cp .env dist/.env
+    case "$branchName" in
+        development)
+            rm -r node_modules
+            npm install
+            npm run build_dev
+            ;;
+        master)
+            rm -r node_modules
+            npm install
+            npm run build_prod
+            ;;
+        *)
+            rm -r node_modules
+            npm install
+            npm run build_dev
+            ;;
+    esac
+    # npm run build_dev
     if [ $? -ne 0 ]; then
         return 1
     fi
@@ -237,7 +300,7 @@ run_common() {
 
     echo -e "\n#### Running common steps: deploy, git push, commit"
 
-    if ! run_deploy
+    if ! run_build
     then
         echo -e "\n"
         echo -e "#####################################"
@@ -362,7 +425,7 @@ if [ -n "$deployOnly" ]; then
         exit 1
     fi
 
-    if ! run_deploy
+    if ! run_build
     then
         echo -e "\n"
         echo -e "#####################################"
@@ -375,3 +438,20 @@ if [ -n "$deployOnly" ]; then
 fi
 
 
+########################################
+######## Build Docker container ########
+########################################
+
+if [ -n "$buildContainer" ]; then
+
+    if ! run_build_container
+    then
+        echo -e "\n"
+        echo -e "#####################################"
+        echo -e "#### Building Docker container failed. Check for errors"
+        exit 1
+    fi
+
+    echo -e "\n#### Docker container built successfully."
+
+fi

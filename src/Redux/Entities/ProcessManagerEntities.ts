@@ -33,28 +33,47 @@ export function createNewProcess(): IProcess {
     };
 }
 
-
 export interface IForm {
     form_id: string;
     form_name: string | null;
     form_label: string | null;
     form_position: number;
+    active: boolean | null;
+    created_at: string;
+    
+    //// additional optional values to be added when recursivve forms are implemented
     form_fields?: IFormField[];
-    active: boolean | null
+    form_value_id?: string;
+    parent_form_value_id?: string;
 }
 
-export function createNewForm(): IForm {
+export function createNewForm(formName?: string, formLabel?: string): IForm {
     return {
         form_id: uuidv4(),
-        form_name: null,
-        form_label: null,
+        form_name: formName ?? null,
+        form_label: formLabel ?? null,
         form_position: -1, // Assuming -1 means no specific position yet
         form_fields: [] as IFormField[],
+        created_at: getCurrentDateOnly().toString(),
         active: null
     };
 }
 
-export type IFieldTypes = 'str' | 'integer' | 'float' | 'date' | 'datetime' | 'enum' | 'bool' | 'fieldList';
+
+
+
+
+export enum FieldTypes {
+    String = 'str',
+    Integer = 'integer',
+    Float = 'float',
+    Date = 'date',
+    DateTime = 'datetime',
+    Enum = 'enum',
+    Bool = 'bool',
+    FieldList = 'fieldList',
+    Form = 'form'
+}
 export type IFieldValueTypes = string | number | boolean | Date | IFormField[] | null
 
 export interface IFormField {
@@ -62,26 +81,43 @@ export interface IFormField {
     field_id: string;
     field_name: string;
     field_label: string;
-    field_type: IFieldTypes;
+    field_type: FieldTypes;
     field_order: number
     field_value: IFieldValueTypes;
     active: boolean | null
-
+    
+    /////////////////////////////
     // additional optional values
-    field_mandatory?: boolean;
-    enum_values?: string[]; // -> Might cause issues. Is still in due to modals, which still require these values
+    // field_mandatory?: boolean;
+    field_options?: IFieldOption[] | null
+    field_extensions?: IFieldExtension
     enum_options?: IEnumOption[];
+    child_forms?: IForm[] | null;
+    child_form_id?: string
+
+
+    // UI specific enrichment elements
     field_regex_restriction?: RegExp;
     field_regex_validation?: RegExp
     restriction_dateField_min_date?: String
     field_list_values?: IFormField[];
     add_new_field_button?: string;
+
 }
 
-export function createNewField(type: IFieldTypes): IFormField {
 
-    // console.log("WARNING: Sends activated fields. Should normally be null. Just for testing. ");
-    
+export interface IFieldExtension {
+    unique_field_values?: any[];
+}
+
+export function getEmptyFieldExtension(): IFieldExtension {
+    return {
+        unique_field_values: []
+    }
+}
+
+
+export function createNewField(type: FieldTypes): IFormField {
 
     return {
         field_id: uuidv4(),
@@ -90,9 +126,9 @@ export function createNewField(type: IFieldTypes): IFormField {
         field_type: type,
         field_value: null,
         field_order: -1,
-        field_mandatory: false,
+        // field_mandatory: false,
         active: null
-    };
+    } as IFormField;
 }
 
 
@@ -102,4 +138,45 @@ export interface IEnumOption {
     option: string
     position: number
     active: boolean
+}
+
+export function createNewEnumOption(): IEnumOption {
+    return {
+        id: uuidv4(),
+        option: '',
+        position: -1,
+        active: true
+    } as IEnumOption;
+}
+
+
+export enum FieldOptionTypes {
+  ChildFormValueLabel = 'child_formvalue_label',
+  SingleChildFormValue = 'single_child_formvalue',
+  UniqueFieldValue = 'unique_fieldvalue',
+  RequiredField = 'required_field',
+  BoolPresetTrue = 'bool_preset_true',
+  BoolPresetFalse = "bool_preset_false"
+}
+
+export interface IFieldOption{
+    id: string
+    option: FieldOptionTypes   
+    value?: IFieldOptionValues
+    active: boolean
+}
+
+
+export interface IFieldOptionValues {
+    active: string[]
+    inactive: string[]
+}
+
+export function createNewFieldOption(option: FieldOptionTypes,
+): IFieldOption {
+    return {
+        id: uuidv4(),
+        option,
+        active: true
+    } as IFieldOption;
 }

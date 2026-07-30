@@ -1,49 +1,54 @@
-import { JSX } from "@emotion/react/jsx-runtime"
-import { IFieldTypes } from "../../../Redux/Entities/ProcessManagerEntities"
-import NumbersIcon from '@mui/icons-material/Numbers';
-import { LooksOne } from "@mui/icons-material";
-import ToggleOnIcon from '@mui/icons-material/ToggleOn';
-import TextFieldsIcon from '@mui/icons-material/TextFields';
-import ArrowDropDownCircleIcon from '@mui/icons-material/ArrowDropDownCircle';
+import { JSX } from "@emotion/react/jsx-runtime";
+import { AccountTree, LooksOne, QuestionMark } from "@mui/icons-material";
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import ArrowDropDownCircleIcon from '@mui/icons-material/ArrowDropDownCircle';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import NumbersIcon from '@mui/icons-material/Numbers';
+import TextFieldsIcon from '@mui/icons-material/TextFields';
+import ToggleOnIcon from '@mui/icons-material/ToggleOn';
+import { FieldTypes } from "../../../Redux/Entities/ProcessManagerEntities";
 
 
 
-export function GetFieldIcon({ fieldType, size }: { fieldType: IFieldTypes, size?: "small" | "medium" | "large" }): JSX.Element {
+export function GetFieldIcon({ fieldType, size }: { fieldType: FieldTypes, size?: "small" | "medium" | "large" }): JSX.Element {
 
     const iconSize = size ?? "medium"
 
     switch (fieldType) {
-        case 'datetime':
+        case FieldTypes.DateTime:
             return <AccessTimeIcon fontSize={iconSize} />
             // return <>🕒</>
         
-        case 'date':
+        case FieldTypes.Date:
             return <CalendarMonthIcon fontSize={iconSize} />
             // return <>📅</>
         
-        case 'bool':
+        case FieldTypes.Bool:
             return <ToggleOnIcon fontSize={iconSize} />
             // return <>✅</>
 
-        case 'integer':
+        case FieldTypes.Integer:
             return <LooksOne fontSize={iconSize} />
             // return <>#️⃣</>
             
-        case 'float':
+        case FieldTypes.Float:
             return <NumbersIcon fontSize={iconSize} />  
 
-        case 'enum':
+        case FieldTypes.Enum:
             return <ArrowDropDownCircleIcon fontSize={iconSize} />
             // return <>🔽</>
 
-        case 'str':
+        case FieldTypes.String:
             return <TextFieldsIcon fontSize={iconSize} />
             // return <>🅰️</>
         
+        case FieldTypes.Form:
+            return <AccountTree fontSize={iconSize} />
+            // return <>🔁</>
+
         default:
-            return <>❓</>
+            return <QuestionMark />
+            // return <>❓</>
     }
 
 }

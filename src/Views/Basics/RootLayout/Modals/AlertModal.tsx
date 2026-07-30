@@ -1,31 +1,91 @@
 import { ArrowDownwardOutlined } from "@mui/icons-material"
 import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Dialog } from "@mui/material"
-import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore"
-import { closeAlert } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice"
+import { useTranslation } from "react-i18next"
+import { AlertType } from "./ModalProvider";
+
+/** Alert dialog content and close handler passed by ModalProvider. */
+export interface IAlertInfo {
+	// isOpen: boolean;
+
+	/** Controls the MUI alert severity and translated alert title. */
+	alertType?: AlertType;
+
+	/** Closes the alert dialog when the user dismisses it. */
+	closeAlert: () => void;
+
+	/** Optional alert header metadata; the current component title is derived from alertType. */
+	modalHeader?: string;
+
+	/** Main message rendered in the alert body. */
+	userMessage?: string;
+
+	/** Optional diagnostic details shown in an expandable section. */
+	detailedMessage?: string;
+}
+
+
+/** Legacy confirmation metadata kept for older modal flows. */
+export interface IConfirmationModalInfo extends IAlertInfo {
+  /** Text for the confirmation action button. */
+  confirmationButtonText?: string;
+
+  /** Text for the cancel action button. */
+  cancelButtonText?: string;
+}
+
+
+
+/** Error payload shape that can be displayed through the alert modal. */
+export interface IError extends IAlertInfo {
+  /** HTTP status code or another status value supplied by the failing operation. */
+  status?: number;
+}
 
 
 
 
-export default function AlertModal() {
-    const isOpen = useAppSelector(state => state.warnAndErrorMessage.isOpen)
-    const alertObject = useAppSelector(state => state.warnAndErrorMessage.alertObject)
-    const dispatch = useAppDispatch()
+
+/**
+ * Renders a modal MUI Alert with translated severity titles and optional details.
+ *
+ * @param alertObject - Alert content and close callback supplied by ModalProvider.
+ */
+export function AlertModal(alertObject: IAlertInfo) {
+    const {t} = useTranslation()
+
+    let alertTitle: string
+    switch (alertObject.alertType) {
+        case 'error':
+            alertTitle = t('errors.general.modalTypes.error')
+            break
+        case 'warning':
+            alertTitle = t('errors.general.modalTypes.warning')
+            break
+        case 'info':
+            alertTitle = t('errors.general.modalTypes.info')
+            break
+        case 'success':
+            alertTitle = t('errors.general.modalTypes.success')
+            break
+        default:
+            alertTitle = "Alert"
+    }
 
 
     return (
         <Dialog 
-            open={isOpen} 
-            onClose={() => dispatch(closeAlert())}
+            open={true} 
+            onClose={() => alertObject.closeAlert()}
         >
             <Alert 
                 severity={alertObject?.alertType} 
                 variant='outlined' 
                 sx={{whiteSpace: 'pre-line'}}
             >
-                    <AlertTitle>{alertObject?.alertType?.toUpperCase()}</AlertTitle>
+                    <AlertTitle>{alertTitle.toUpperCase()}</AlertTitle>
                     {alertObject?.userMessage ? alertObject.userMessage : "No message provided."}
 
-                    <Box marginY={2} />
+                    <Box sx={{marginY: 2}} />
 
                     {alertObject?.detailedMessage ? 
                         <Accordion>

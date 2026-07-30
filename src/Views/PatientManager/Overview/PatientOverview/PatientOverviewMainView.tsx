@@ -1,16 +1,15 @@
 import { Divider, Grid, Stack } from "@mui/material";
 import React, { ReactNode, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import { getPatientById } from "../../../../General/Queries/FetchPatient";
+import { useGetPatientById } from "../../../../General/Queries/FetchPatient";
+import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { IPatientCore, newPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { IAlertInfo } from "../../../../Redux/Entities/ModalEntities";
-import { setAlertMessage } from "../../../../Redux/LoggingAndUserinteractions/UserAlertModalSlice";
-import { useLazyGetPatientListWithParametersQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
-import PatientOverviewHeader from "./PatientOverviewHeader";
+import { PatientCoreDataView } from "./PatientCoreDataView/PatientCoreDataView";
+import { PatientOverviewHeader } from "./PatientOverviewHeader";
+import { useModals } from "../../../Basics/RootLayout/Modals/ModalProvider";
 const PatientTable = React.lazy(() => import('./PatientTable'))
 
 
@@ -18,21 +17,22 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
     const [rightSideView, setRightSideView] = useState<ReactNode | null>(null)
     const dispatch = useAppDispatch()
-    const [fetchPatientListWithQuery] = useLazyGetPatientListWithParametersQuery()
+    const {openAlert} = useModals()
+    const {t} = useTranslation()
 
     useEffect(() => {
         setHeaderView(<PatientOverviewHeader setRightSideView={setRightSideView} />)
     }, [setHeaderView])
 
 
-
-
     // Enable URL search params
     // These search parameters then allow us to open the new patient view with prefilled data
     // This is meant as entry point for external tools
+    const {getPatientById} = useGetPatientById()
     const [searchParams] = useSearchParams();
     const searchKey = useMemo(() => searchParams.toString(), [searchParams]);
     useEffect(() => {
+
         const run = async () => {
             const { newPatient, firstName, lastName, piz, sex, dob } = Object.fromEntries(searchParams.entries());
             if (newPatient == "true") {
@@ -40,32 +40,31 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
                 if (piz) {
                     // test if piz is already used
                     // if so load patient instead of creating new one
-                    await getPatientById(piz, fetchPatientListWithQuery).then((fetchedPatient) => {
+                    await getPatientById(piz).then((fetchedPatient) => {
                         if (fetchedPatient) {
                             newPat = fetchedPatient
                         }
                     })
                 }
-
-
                 // if piz is already used give waring and do not create new patient
                 // var newPat: IPatientCore 
                 if (! newPat) {
+                    newPat = prepareNewPatient({
+                        firstName: firstName,
+                        lastName: lastName,
+                        piz: piz,
+                        sex: sex,
+                        dob: dob
+                    })
                     newPat = prepareNewPatient({ newPatient, firstName, lastName, piz, sex, dob });
                 } else {
-                    const alertObject: IAlertInfo ={
-                        userMessage: `Patient already exists.\n\nA patient with the identifier ${piz} already exists. The existing patient will be opened instead.`,
+
+                    openAlert({
+                        userMessage: t('errors.patientTable.patientExistsError', {piz: piz}),
                         alertType: "warning",
-                    }
-
-                    dispatch(setAlertMessage({alertObject}))
+                    })
                 }
-
-                
-                
-                
-                // console.log(newPat);
-                dispatch(setCurPatient(newPat ?? null))
+                dispatch(setCurPatient({patient: newPat ?? null, isNew: false}))
                 setRightSideView(<PatientCoreDataView setView={setRightSideView} />)
             }
         }
@@ -78,8 +77,10 @@ export default function PatientOverviewMainViewOrig ({setHeaderView}: ISidebarIn
 
     return (
         <Stack
+            sx={{
+                justifyContent: 'center'
+            }}
             spacing={1}
-            justifyContent='center'
             aria-label="Patient Overview Main View Stack"
         >
             {rightSideView

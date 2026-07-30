@@ -3,14 +3,16 @@ import { IconButton } from "@mui/material";
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import { useNavigate } from "react-router";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
-import { useLazyGetPatientViewCountQuery, useLazyGetPatientViewQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { useLazyGetPatientViewCountQuery, useLazyGetPatientViewQuery } from "../../../../Redux/Api/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable, { ColDef } from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { routeInformations } from "../../../Basics/Navigation/Routes";
-import PatientCoreDataView from "./PatientCoreDataView/PatientCoreDataView";
+import {PatientCoreDataView} from "./PatientCoreDataView/PatientCoreDataView";
 import logger from "../../../../General/Logging/logger";
 import { stringToDateFormatter } from "../../../Basics/BasicElements/BaseTable/ValueFormatter";
+import { useTranslation } from "react-i18next";
+import { FieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities";
 
 
 
@@ -22,8 +24,6 @@ interface IPatientTableProps {
 
 
 export default function PatientTable({setRightSideView}: IPatientTableProps) {
-  // const [fetchRowCountQuery] = useLazyGetPatientCountWithParametersQuery()
-  // const [fetchRowsWithParamsQuery] = useLazyGetPatientListWithParametersQuery()
   const [fetchRowCountQuery] = useLazyGetPatientViewCountQuery()
   const [fetchRowsWithParamsQuery] = useLazyGetPatientViewQuery()
   const dispatch = useAppDispatch()
@@ -40,7 +40,7 @@ export default function PatientTable({setRightSideView}: IPatientTableProps) {
       message: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
     })
 
-    nextPat ? dispatch(setCurPatient(nextPat)) : '';
+    nextPat ? dispatch(setCurPatient({patient: nextPat, isNew: false})) : '';
   }
 
 
@@ -86,7 +86,7 @@ interface GetColDefsProps {
 
 
 const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
-    
+  const { t } = useTranslation();
 	const colDefs: ColDef[] = [
 		{
 			headerName: '',
@@ -94,69 +94,69 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       colId: "",
 			cellRenderer: (row: any) => <EditButton setRightSideView={setRightSideView} row={row} setNextPatient={setNextPatient} />,
 			resizable: false,
-			minWidth: 80,
-			maxWidth: 80,
+			minWidth: 90,
+			maxWidth: 90,
 			cellDataType: 'text',
       context: {
-        backendFieldType: 'str'
+        backendFieldType: FieldTypes.String
       }
-        },
-        {
-			headerName: 'PIZ',
+    },
+    {
+			headerName: t("overviewView.patientOverview.patientTable.primaryHospitalId"),
 			field: 'primary_hospital_id',
       colId: 'primary_hospital_id',
 			filter: true,
 			filterParams: { buttons: ['apply', 'reset'] },
 			cellDataType: "text",
       context: {
-        backendFieldType: 'str'
-      }
-        },
-        {
-			headerName: 'First Name',
-			field: 'first_name',
+        backendFieldType: FieldTypes.String
+      },
+    },
+    {
+      headerName: t("overviewView.patientOverview.patientTable.firstName"),
+      field: 'first_name',
       colId: 'first_name',
-			filter: true,
-			filterParams: { buttons: ['apply', 'reset' ] },
-			cellDataType: "text",
+      filter: true,
+      filterParams: { buttons: ['apply', 'reset' ] },
+      cellDataType: "text",
       context: {
-        backendFieldType: 'str'
-      }
-        },
-        {
-			headerName: 'Last Name',
-			field: 'last_name',
+        backendFieldType: FieldTypes.String
+      },
+    },
+    {
+      headerName: t("overviewView.patientOverview.patientTable.lastName"),
+      field: 'last_name',
       colId: 'last_name',
-			filter: true,
-			filterParams: { buttons: ['apply', 'reset'] },
-			cellDataType: "text",
+      filter: true,
+      filterParams: { buttons: ['apply', 'reset'] },
+      cellDataType: "text",
       context: {
-        backendFieldType: 'str'
-      }
-        },
-        {
-			headerName: 'Date of Birth',
-			field: 'date_of_birth',
+        backendFieldType: FieldTypes.String
+      },
+    },
+    {
+      headerName: t("overviewView.patientOverview.patientTable.dateOfBirth"),
+      field: 'date_of_birth',
       colId: 'date_of_birth',
-			filter: true,
-			cellDataType: "date",
-			valueFormatter: stringToDateFormatter,
-			filterParams: { buttons: ['apply', 'reset'] },
+      filter: true,
+      cellDataType: "date",
+      valueFormatter: stringToDateFormatter,
+      filterParams: { buttons: ['apply', 'reset'] },
       context: {
-        backendFieldType: 'date'
-      }
-        },
-        {
-			headerName: 'Sex',
-			field: 'sex',
+        backendFieldType: FieldTypes.Date
+      },
+    },
+    {
+      headerName: t("overviewView.patientOverview.patientTable.sex"),
+      field: 'sex',
       colId: 'sex',
-			filter: true,
-			filterParams: { buttons: ['apply', 'reset'] },
-			cellDataType: "text",
+      filter: true,
+      filterParams: { buttons: ['apply', 'reset'] },
+      cellDataType: "text",
       context: {
-        backendFieldType: 'enum'
-      }
-        },
+        backendFieldType: FieldTypes.Enum
+      },
+    },
 	]
 
 	return colDefs

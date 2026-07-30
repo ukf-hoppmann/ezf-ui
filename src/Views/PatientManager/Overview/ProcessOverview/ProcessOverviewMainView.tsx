@@ -3,9 +3,8 @@ import { useNavigate } from "react-router";
 import logger from "../../../../General/Logging/logger";
 import { IPatientCore } from "../../../../Redux/Entities/CorePatientEntities";
 import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
-// import { useLazyGetPatientListByProcessQuery, useLazyGetPatientListByProcessRowCountQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
-import { useLazyGetProcessViewCountQuery, useLazyGetProcessViewQuery } from "../../../../Redux/PatientManager/PatientManagerApi";
-import { setCurPatient } from "../../../../Redux/PatientManager/PatientManagerSlice";
+import { useLazyGetProcessViewCountQuery, useLazyGetProcessViewQuery } from "../../../../Redux/Api/PatientManager/PatientManagerApi";
+import { setCurPatient } from "../../../../Redux/Api/PatientManager/PatientManagerSlice";
 import { useAppDispatch } from "../../../../Redux/ReduxStore";
 import BaseTable from "../../../Basics/BasicElements/BaseTable/BaseTable";
 import { ISidebarInjections } from "../../../Basics/BasicElements/SidebarLayout/SideBar";
@@ -18,8 +17,6 @@ import ProcessOverviewHeader from "./ProcessOverviewHeader";
 export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInjections) {
 
 
-    // const [fetchRowCountQuery] = useLazyGetPatientListByProcessRowCountQuery()
-    // const [fetchRowsWithParamsQuery] = useLazyGetPatientListByProcessQuery()
     const [fetchRowCountQuery] = useLazyGetProcessViewCountQuery()
     const [fetchRowsWithParamsQuery] = useLazyGetProcessViewQuery()
     const [formsToHide, setFormsToHide] = useState<Set<string>>(new Set())
@@ -57,7 +54,7 @@ export default function ProcessOverviewMainView( {setHeaderView}: ISidebarInject
             action: "Changing patient.",
             message: `Changing current patient to ${nextPat ? nextPat.primary_hospital_id : 'undefined'}.`
         })
-        nextPat ? dispatch(setCurPatient(nextPat)) : '';
+        nextPat ? dispatch(setCurPatient({patient: nextPat, isNew: false})) : '';
       }
 
     const onRowClicked = (row: { patient: IPatientCore, fieldsByForm: any[]}) => {

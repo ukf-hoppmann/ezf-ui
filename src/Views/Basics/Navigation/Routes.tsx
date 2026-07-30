@@ -5,7 +5,6 @@ import {
   RouteObject
 } from 'react-router';
 import OverviewMainView from '../../PatientManager/Overview/OverViewRootLayout/OverviewRootLayout';
-import LoginCallback from '../LogIn/LoginCallback';
 import loginView from '../LogIn/LoginMainView';
 import RequireAuth from '../LogIn/RequireAuth';
 import RootLayout from '../RootLayout/RootLayout';
@@ -14,6 +13,7 @@ import ProcessBuilderMainView from '../../ProcessBuilder/ProcessBuilderMainView'
 
 
 export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
+
     const routes: RouteObject[] = [
       
       // Redirects empty route to overview
@@ -60,12 +60,6 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
             path: routeInformations.loginView.path,
             element: <routeInformations.loginView.element />,
           },
-          // Login callback route
-          {
-            path: `${routeInformations.loginCallback.path}`,
-            element: <routeInformations.loginCallback.element />,
-          },
-
 
         ],
       },
@@ -102,17 +96,15 @@ export function getRouteList() {
 
 
 export const routeInformations: IRouteInformations  = {
-  // overview: {name: "Overview", path: "Overview", class: PatientOverviewMainView, isNavLink: true},
   overview: {
     name: "Overview", path: "Overview", element: OverviewMainView, isNavlink: true, disabled: false,
   },
   singlePatient: {name: "Details", path: "Details", element: DetailViewRootLayout, isNavlink: true, disabled: false},
-  processBuilder: {name: "Builder", path: "ProcessBuilder", element: ProcessBuilderMainView, isNavlink: true, disabled: true},
+  processBuilder: {name: "Builder", path: "ProcessBuilder", element: ProcessBuilderMainView, isNavlink: true, disabled: false},
 
 
   // login based routes
   loginView: {name: "Login", path: "login", element: loginView, isNavlink: false, disabled: false},
-  loginCallback: {name: "Login Callback", path: "loginCallback", element: LoginCallback, isNavlink: false, disabled: false},
 }
 
 

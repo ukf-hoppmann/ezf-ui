@@ -1,22 +1,49 @@
 import { useDraggable } from "@dnd-kit/core";
+import { CSS } from "@dnd-kit/utilities";
 import { Tab } from "@mui/icons-material";
 import { FormControlLabel } from "@mui/material";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
-import { CSS } from "@dnd-kit/utilities";
+import { IForm } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useProcessBuilderContext } from "../ProcessBuilderContext/ProcessBuilderContext";
 
-interface IRemovedFormFieldProps {
-    curProcess: IProcess
-}
-
-export default function RemovedForms({ curProcess }: IRemovedFormFieldProps) {
-
+export default function RemovedForms() {
+    const {processTemplate} = useProcessBuilderContext()
     return (
-        curProcess.forms?.map((form: IForm) =>
+        processTemplate.forms?.map((form: IForm) =>
             (form.active || form.active === null) ? null : <RemovedElement curForm={form} key={form.form_id} />
         )   
     )
 
 }
+
+
+// This would be needed if child form should also be shown in the removed elements view, 
+// But sofar they are removed as field, not as form. Thus there are only root forms
+// export default function RemovedForms() {
+// 	const { processTemplate } = useProcessBuilderContext();
+
+// 	const getRemovedForms = (forms: IForm[]): IForm[] => {
+// 		return forms.flatMap((form) => {
+// 			const removedChildForms =
+// 				form.form_fields?.flatMap((field) =>
+// 					getRemovedForms(field.child_forms ?? []),
+// 				) ?? [];
+
+// 			return form.active === false
+// 				? [form, ...removedChildForms]
+// 				: removedChildForms;
+// 		});
+// 	};
+
+// 	const removedForms = getRemovedForms(processTemplate.forms ?? []);
+
+// 	return (
+// 		<>
+// 			{removedForms.map((form) => (
+// 				<RemovedElement curForm={form} key={form.form_id} />
+// 			))}
+// 		</>
+// 	);
+// }
 
 
 
@@ -27,11 +54,6 @@ interface IRemovedElement {
 
 function RemovedElement({curForm}: IRemovedElement) {
 
-
-    // I BREAK ON PURPOSE:
-    //     The removed form should be draggable back into the process
-    //     However the drag and drop does not work here so far
-    //     Need to implement the droppable counterpart in the PreviewStepper
 
     const drag = useDraggable({
         id: "RemovedForm_" + curForm.form_id,

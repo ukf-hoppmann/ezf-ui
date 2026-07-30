@@ -1,42 +1,46 @@
 import { Delete, LabelImportant } from "@mui/icons-material";
 import { Divider, FormControlLabel, Stack } from "@mui/material";
-import { IForm, IProcess } from "../../../Redux/Entities/ProcessManagerEntities";
+import { useTranslation } from "react-i18next";
 import RemovedFields from "./RemovedFields";
 import RemovedForms from "./RemovedForms";
 
 
 
-interface IRemovedFormFieldProps {
-    curForm: IForm
-    curProcess: IProcess
-}
 
-export default function RemovedElementsView(props: IRemovedFormFieldProps) {
-    const {curProcess} = props
+export default function RemovedElementsView() {
+        
+    const { t } = useTranslation();
+
     return (
-        <Stack alignContent={'center'} justifyContent={'center'} spacing={1}>
+        <Stack
+            spacing={1}
+            sx={{
+                alignContent: 'center',
+                justifyContent: 'center'
+            }}
+        >
             <FormControlLabel 
                 control={<Delete />}
-                label="Removed elements"
+                label={t("builder.general.removedElements")}
             />
             <Divider />
 
             
             <FormControlLabel
-                label={'Forms'}
+                label={t("builder.general.forms")}
                 control={<LabelImportant />}
             />
 
-            <RemovedForms curProcess={curProcess} />
+            <RemovedForms />
 
             <Divider />
 
 
             <FormControlLabel
-                label={'Fields'}
+                label={t("builder.general.fields")}
                 control={<LabelImportant />}
             />
-            <RemovedFields curProcess={curProcess} />
+            <RemovedFields />
         </Stack>
     )
 

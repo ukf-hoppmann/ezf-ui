@@ -17,7 +17,7 @@
  */
 
 
-export const mergeObjects = (...objects: Record<string, any>[]) => {
+const mergeObjects = (...objects: Record<string, any>[]) => {
     return objects.reduce((acc, obj) => {
         for (const key in obj) {
             if (obj[key] && typeof obj[key] === 'object' && !Array.isArray(obj[key])) {
@@ -32,49 +32,55 @@ export const mergeObjects = (...objects: Record<string, any>[]) => {
 
 
 const getHiddenOverflow: (sx?: boolean) => object = (sx?: boolean) =>  {
+
+    const style = {
+        minWidth: 0,
+        overflowX: "auto",
+        // overflowY: "hidden",
+        whiteSpace: "nowrap",
+        textOverflow: "ellipsis"
+    };
+
     if (sx) {
-        return {
-            overflow: 'hidden',
-            textOverflow: 'ellipsis'
-        }
+        return style;
     } else {
         return {
-            primary: {
-                overflow: 'hidden',
-                textOverflow: 'ellipsis'
-            }    
-        }
+            primary: style
+        };
     }
+
 }    
 
 
 const removeUnderline: (sx?: boolean) => object = (sx?: boolean) => {
+    
+    const style = {
+        disableUnderline: true
+    }
+
+    
     if (sx) {
-        return{
-            disableUnderline: true
-        }
+        return style
     } else {
         return {
-            input: {
-                disableUnderline: true
-            }    
+            input: style
         }
     }
 }
 
 
 const disableOutline: (sx?: boolean) => object = (sx?: boolean) => {
+    
+    const style = {
+        outline: 'none',
+        border: 'none'
+    }
+    
     if (sx) {
-        return {
-            outline: 'none',
-            border: 'none'
-        }
+        return style
     } else {
         return {
-            focus: {
-                outline: 'none',
-                border: 'none'
-            }
+            focus: style
         }
     }
 }
@@ -88,69 +94,74 @@ const shrinkLable: () => object = () => {
     }
 }
 
-const addBorder: () => object = () => {
-    return {border: '1px solid red'}
-}
 
-const fullWidth: () => object = () => {
+// Add a selenium ID for finding the elelemnt using By.css()
+// This version only works if the slot has a htmlInput, which is not the case for all slots (e.g. select)
+const addSeleniumId: (seleniumId: string) => object = (seleniumId: string) => {
     return {
-        with: '100%'
-    }
-}
-
-const fullHeight: () => object = () => {
-    return {
-        height: '100%'
-    }
-}
-
-const fullSize: () => object = () => {
-    return mergeObjects(fullWidth(), fullHeight())
-
-}
-
-const overFlowScroll: () => object = () => {
-    return {
-        overflow: 'scroll'
+        htmlInput: {
+        'data-seleniumtestid': seleniumId
+        }
     }
 }
 
 
-const centricPositioning: () => object = () => {
+const addSeleniumIdToinput: (seleniumId: string) => object = (seleniumId: string) => {
     return {
-        position: 'absolute',
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
+        input: {
+        'data-seleniumtestid': seleniumId
+        }
     }
-    // position: 'absolute',
-    // top: '50%',
-    // left: '50%',
-    // transform: 'translate(-50%, -50%)',
 }
 
+// This version of addSeleniumId is for select fields. The underlying <Input> component is not visible in the DOM and thus cannot be targeted with the data-seleniumtestid attribute. Instead, the attribute is added to the SelectDisplayProps, which lands it on the <div role="combobox">, which is the visible element in the DOM for select fields. This allows us to target select fields with selenium using By.css() and the data-seleniumtestid attribute.
+const addSeleniumIdSelect: (seleniumId: string) => object = (seleniumId: string) => {
+    return {
+        select: {
+            SelectDisplayProps: {
+                'data-seleniumtestid': seleniumId, // landet auf dem <div role="combobox">
+            },
+        },
+    }
+}
+
+
+
+interface ICustomSlotProps {
+    slotName: string
+    propObjects: PropObject[]
+}
+
+interface PropObject {
+    key: string
+    value: any
+}
+
+const addCustom: (props: ICustomSlotProps) => object = (props: ICustomSlotProps) => {
+    const { slotName, propObjects } = props;
+
+    return slotName ? {
+        [slotName]: propObjects.reduce((acc, cur) => {
+            acc[cur.key] = cur.value;
+            return acc;
+        }, {} as Record<string, any>)
+    } : propObjects.reduce((acc, cur) => {
+        acc[cur.key] = cur.value;
+        return acc;
+    }, {} as Record<string, any>);
+}
 
 
 export const slotPropsChoices = {
     getHiddenOverflow,
     removeUnderline,
     disableOutline,
-    shrinkLable
+    shrinkLable,
+    addSeleniumId,
+    addSeleniumIdSelect,
+    addSeleniumIdToinput,
+    addCustom
 }
-
-export const slotChoices = {
-    
-}
-
-export const sxChoices = {
-    addBorder,
-    fullWidth,
-    fullHeight,
-    fullSize,
-    centricPositioning,
-    overFlowScroll
-}
-
 
 
 /**
@@ -181,16 +192,16 @@ export function slotPropsBuilder(probsList: ((() => object) | object)[]){
  * @param probsList 
  * @returns 
  */
-export function sxBuilder(probsList: ((() => object) | object)[]) {
+export function sxBuilder(probsList: (((sx?: boolean) => object) | object)[]) {
 
     const modifiedPropsList = probsList.map((element) => {
         if (typeof element === 'object') {
             return element
         }
         
-        let originalObject: object = element();
+        let originalObject: object = element(true);
         const modObject = Object.entries(originalObject).map(([key, value]: [string, any]) => {
-            let newKey = ":" + String(key)
+            let newKey = String(key)
             return {
                 
                 [newKey]: value

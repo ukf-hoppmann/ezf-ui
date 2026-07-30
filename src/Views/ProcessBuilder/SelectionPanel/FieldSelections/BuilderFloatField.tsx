@@ -2,24 +2,25 @@ import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
-import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { createNewField, FieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
-
+import { IDragNDropActiveData } from "../../ProcessBuilderContext/ProcessBuilderUtils";
+import { useTranslation } from "react-i18next";
 
 interface IBuilderFieldProps {
     dragFunction?: ReturnType<typeof useDraggable>
-    lableText?: string
+    labelText?: string
 }
 
 
 export default function BuilderFloatField(props: IBuilderFieldProps) {
     
+    const { t } = useTranslation();
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ??
     useDraggable({
         id: "NewField_Float",
         data: {
-            curField: {...createNewField('float'), field_name: "Builder_float_field_" + uuidv4()},
+            curField: {...createNewField(FieldTypes.Float), field_name: "Builder_float_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 
@@ -30,12 +31,12 @@ export default function BuilderFloatField(props: IBuilderFieldProps) {
     
     return (
         <FormControlLabel
-            control={<GetFieldIcon fieldType={"float"} />}
+            control={<GetFieldIcon fieldType={FieldTypes.Float} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Float'}                
+            label={props.labelText ?? t("builder.fieldTypes.float")}                
         />
     );
 }

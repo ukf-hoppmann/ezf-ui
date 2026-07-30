@@ -31,6 +31,7 @@ export default function({
                     setProcessTemplate={setTemplate}
                     fullTemplate={true}
                     buttonName={processTemplate?.process_name ?? "Choose Process"}
+                    includeInactives={false}
                     />
                 }
             />
@@ -63,10 +64,11 @@ function FormSelectorList({
 
     return(
         <Box
-            alignContent='center'
-            alignItems='center'
+            sx={{
+                alignContent: 'center',
+                alignItems: 'center',
+            }}
         >
-            {/* {processTemplate?.process_name + ": "}  */}
             <Stack direction='row'>
                 {processTemplate?.forms.map((form: IForm) => (
                     <FormSelector

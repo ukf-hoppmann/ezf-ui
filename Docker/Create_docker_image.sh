@@ -61,6 +61,10 @@ done
 
 
 
+
+
+
+
 IMAGE_NAME="ezf-frontend_${BUILD_ENV}"
 
 
@@ -75,6 +79,7 @@ run_and_check() {
 }
 
 
+
 build_image() {
 
     echo "Building Docker image for environment: $BUILD_ENV"
@@ -86,16 +91,40 @@ build_image() {
         DOCKERFILE="Dockerfile_dev"
     fi
 
-    echo "Using Dockerfile: $DOCKERFILE"
+    ENV_FILE=""
+    SUBFOLDER="configs/envs/"
+    # SUBFOLDER=""
+    case "$BUILD_ENV" in
+        prod)
+            ENV_FILE="${SUBFOLDER}.env.prod"
+            ;;
+        test)
+            ENV_FILE="${SUBFOLDER}.env.test"
+            ;;
+        *)
+            ENV_FILE="${SUBFOLDER}.env.dev"
+            ;;
+    esac
+
+# echo -e "\n#### Copy $ENV_FILE to dist/.env for branch $branchName"
+# cp "$ENV_FILE" dist/.env
+
+
+    echo "Using Dockerfile: ${DOCKERFILE}"
+    echo "Using .env-file: ${ENV_FILE}"
 
     run_and_check \
     docker \
     buildx \
     build \
-    --platform linux/amd64,linux/arm64 \
+    --platform linux/amd64 \
+    --build-arg MODE="${BUILD_ENV}" \
     . \
     -f Docker/$DOCKERFILE \
     -t ${IMAGE_NAME}:local
+
+    ### removed for now kept for possible later commenting in
+    # --build-arg ENV_FILE="${ENV_FILE}" \
     return 0
 }
 

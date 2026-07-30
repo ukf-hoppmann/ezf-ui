@@ -15,59 +15,64 @@
  */
 
 // import { Stack, TextField } from "@mui/material"
-import { IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
+import { FieldTypes, IForm, IFormField } from "../../../../../Redux/Entities/ProcessManagerEntities"
 import BoolField from "./BoolField"
 import DateField from "./DateField"
 import DateTimeField from "./DateTimeField"
 import EnumField from "./EnumField"
 import FloatField from "./FloatField"
 import IntegerField from "./IntegerField"
+import FormRecursionField from "./RecursiveForms/FormRecursionField"
+import { RecursiveFormController } from "./RecursiveForms/RecursiveFormApi"
 import StringField from "./TextField"
 
 
 interface FlexibleTypeFieldProps {
     field: IFormField
-    persistField: (field: IFormField) => void
-    // errorEntryList?: string[]
-    // setErrorEntryList?: React.Dispatch<React.SetStateAction<string[]>>
+    parentForm: IForm | null
+    persistField: (field: IFormField, setIsPersisted: boolean) => void
     updateFieldValue?: (props: UpdateFieldValueProps) => void
-    // disable?: boolean
+    recursiveFormController: RecursiveFormController
 }
 
-export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
+export function FlexibleTypeField(props: FlexibleTypeFieldProps) {
 
-    const { field, persistField } = props
+    const { field, parentForm, persistField } = props
     const fieldValueUpdater = props.updateFieldValue || updateFieldValue
 
 
     // Don't show deactivated fields if they are returned
     if (field.active === false) return
-    
+
 
     // this switch statement checks the field type and renders the appropriate field component
     // it also passes the field and persistField function to the component
     // if the field type is not recognized, it returns a message indicating that the field type
-    switch (field.field_type) {
-        case "datetime": {
+    const fieldType: FieldTypes = field.field_type
+    
+    switch (fieldType) {
+        
+        case FieldTypes.DateTime: {
             return(
                 <DateTimeField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
-                    
                 />
             )
         }
-        case "date": {
+        case FieldTypes.Date: {
             return (
                 <DateField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
             )
         }
-        case "bool": {
+        case FieldTypes.Bool: {
             return (
                 <BoolField 
                     field={field}
@@ -77,176 +82,85 @@ export default function FlexibleTypeField(props: FlexibleTypeFieldProps) {
             )
 
         }
-        case "integer": {
+        case FieldTypes.Integer: {
             return (
-                <IntegerField 
+                <IntegerField
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
             )
         }
-        case "float": {
+        case FieldTypes.Float: {
             return(
                 <FloatField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
             )
         }
-        case "enum": {
+        case FieldTypes.Enum: {
             return(
                 <EnumField 
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
             )
         }
-        case "str": {
+        case FieldTypes.String: {
             return(
-                <StringField 
+                <StringField
                     field={field}
+                    parentForm={parentForm}
                     updateFieldValue={fieldValueUpdater}
                     persistField={persistField}
                 />
             )
         }
 
-
-        // // The fieldlist generates a list of FlexibleTypeFields 
-        // case "fieldList": {
-
-        //     const handleInnerChange = (innerField: IFormField) => {
-        //         const updatedFieldList = field.field_list_values?.map((listField) => {
-        //             return listField.field_id === innerField.field_id ? innerField : listField;
-        //         })
-        //         field.field_list_values = updatedFieldList;
-        //         persistField(field);
-        //     }
-
-
-        //     // // This section handles adding a new field to the list of fields
-        //     // const handleAddNewField = (newField: IFormField) => {
-
-        //     //     let persist = true
-        //     //     // check if type and name is set
-        //     //     if (!newField.field_type ) {
-        //     //         const errorText = "Choose a field type."
-        //     //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-        //     //         persist = false
-        //     //     }
-
-        //     //     if (!newField.field_label) {
-        //     //         const errorText = "Field name must be set"
-        //     //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-        //     //         persist = false
-        //     //     }
-        //     //     const fieldExists = field.field_list_values?.find((curField) => curField.field_label === newField.field_label)
-        //     //     if (fieldExists){
-        //     //         const errorText = newField.field_label + " already exists. Choose a different name"
-        //     //         dispatch(setAlertMessage({alertText: errorText, alertType: "error"}))
-        //     //         persist = false
-        //     //     }
-
-        //     //     if (persist) {
-        //     //         field.field_list_values?.push(newField)
-        //     //         persistField(field)
-        //     //     }
-        //     // }
-
-        //     return (
-        //         <>
-        //             <Stack spacing={1}>
-        //                 <TextField variant="standard" label={field.field_label} disabled />
-        //                 {field.field_list_values?.map(listField => (
-        //                     <FlexibleTypeField 
-        //                             key={listField.field_id}
-        //                             errorEntryList={errorEntryList} 
-        //                             field={listField} 
-        //                             persistField={handleInnerChange}
-        //                             setErrorEntryList={setErrorEntryList} 
-        //                     />
-        //                 ))}
-                    
-
-        //                 {/* <AddNewField 
-        //                         isOpen={isOpen}
-        //                         setOpen={setOpen}
-        //                         handleAddNewField={handleAddNewField}
-        //                         choiceList={field.enum_values ?? []}
-        //                 /> */}
-                    
-        //             </Stack>
-        //         </>
-        //     )
-        // }
-
-        default:
+        case FieldTypes.Form: {
             return (
-                <h3>The field {field.field_type} could not be mapped.</h3>
+                <FormRecursionField
+                    field={field}
+                    recursiveFormController={props.recursiveFormController}
+                />
             )
-    }
-}
 
-
-
-// This function checks if the field is valid or not. It returns a string with the name of the field that is invalid.
-export function validateField(field: IFormField): string {
-    let errors = new Set<string>()
-
-    // validate the field recursively if it is a fieldList
-    if (field.field_type === 'fieldList' && field.field_list_values) {
-        field.field_list_values.forEach((listField) => {
-            const innerErrorField = validateField(listField)
-            if (Boolean(innerErrorField)) {
-                errors.add(innerErrorField)
-            }
-        })
-
-    } else{
-        // check for mandatory fields
-        if (field.field_mandatory && field.field_value === '') {
-            
-            errors.add(field.field_label)
-        }
-        
-        // check for regex restrictions
-        if (field.field_regex_validation && !field.field_regex_validation.test(field.field_value as string)) {
-            errors.add(field.field_label)
         }
     }
-    return Array.from(errors).join(', ')
 }
-
 
 
 
 export interface UpdateFieldValueProps {
     field: IFormField
     newValue: string | boolean | number | Date | IFormField[] | null
-    persistField: (field: IFormField) => void
+    persistField: (field: IFormField, setIsPersisted: boolean) => void | null
 }
 
 function updateFieldValue(props: UpdateFieldValueProps) {
-    const { field, newValue, persistField } = props;
-    let newField = { ...field }
+	const { field, newValue, persistField } = props;
+	let newField = { ...field };
 
-    // console.log("NewValue", newValue);
-    
-        // check if there are input restrictions as regex
-        // if so do not take value upon violation
-        // without restrictions store all data
-        if (newValue === '' || newValue === null || newValue === undefined) {
-            newField.field_value = null
-        } else if (field.field_regex_restriction) {
-            const isValidInput = newField.field_regex_restriction?.test(newValue.toString())
-            if (isValidInput){
-                newField.field_value = newValue
-            }
-        } else {
-            newField.field_value = newValue
-        }
-        persistField(newField)
-    }
+	// check if there are input restrictions as regex
+	// if so do not take value upon violation
+	// without restrictions store all data
+	if (newValue === "" || newValue === null || newValue === undefined) {
+		newField.field_value = null;
+	} else if (field.field_regex_restriction) {
+		const isValidInput = newField.field_regex_restriction?.test(
+			newValue.toString(),
+		);
+		if (isValidInput) {
+			newField.field_value = newValue;
+		}
+	} else {
+		newField.field_value = newValue;
+	}
+	persistField(newField, true);
+}

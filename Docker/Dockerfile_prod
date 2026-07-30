@@ -3,13 +3,18 @@
 ### Stage 1: Build the application
 FROM node:latest AS build
 
+# ARG ENV_FILE
+ARG MODE
+
 RUN apt -y update && apt -y upgrade
 WORKDIR /frontend
 
 COPY . .
+# COPY ${ENV_FILE} ./.env
+
 
 RUN npm install
-RUN npm run build
+RUN npm run build_${MODE}
 
 ### Stage 2: Serve the application with Nginx
 FROM nginx:latest

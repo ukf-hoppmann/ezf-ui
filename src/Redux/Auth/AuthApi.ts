@@ -1,16 +1,12 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import { ApiUrls } from "../ApiConstants";
-import getConfig from "../../General/Config/config";
+import { ApiUrls } from "../Api/ApiConstants";
 
 export const authApi = createApi ({
+
     reducerPath: 'authApi',
     baseQuery: fetchBaseQuery({
         baseUrl: ApiUrls.molgenDbBaseUrl,
         credentials: 'include',
-        headers: {
-            'x-api-key': getConfig().apiKey,
-            // 
-        }
     }),
 
     endpoints: (builder) => ({
@@ -20,7 +16,6 @@ export const authApi = createApi ({
             query: () => ({
                 headers: {
                     'content-type': 'plain/text',
-                    'x-api-key': getConfig().apiKey,
                 },
                 url: ApiUrls.getLoginUrl,
             }),

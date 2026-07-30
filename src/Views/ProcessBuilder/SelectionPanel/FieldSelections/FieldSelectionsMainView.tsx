@@ -5,18 +5,21 @@ import BuilderDateField from "./BuilderDateField"
 import BuidlerDateTimeField from "./BuilderDateTimeField"
 import BuilderEnumField from "./BuilderEnumField"
 import BuilderFloatField from "./BuilderFloatField"
+import BuilderFormField from "./BuilderFormField"
 import BuilderIntegerField from "./BuilderIntegerField"
 import BuilderStringField from "./BuilderStringField"
+import { useTranslation } from "react-i18next"
 
 
 
 export default function FieldChooser() {
+    const { t } = useTranslation();
 
     return (
         <>
             <Grid size={11}
                 children={<FormControlLabel 
-                    label={'Fields'}
+                    label={t("builder.general.fields")}
                     control={<LabelImportant />}
                 />}
             />
@@ -54,6 +57,11 @@ export default function FieldChooser() {
             <Grid 
                 size={8} 
                 children={<BuilderEnumField />}
+            />
+
+            <Grid 
+                size={8}
+                children={<BuilderFormField />}
             />
         </>
     )

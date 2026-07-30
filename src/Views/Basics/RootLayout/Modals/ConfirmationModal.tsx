@@ -1,152 +1,183 @@
-import { Accordion, AccordionDetails, AccordionSummary, Alert, AlertTitle, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
-import { IConfirmationModalInfo } from "../../../../Redux/Entities/ModalEntities";
-// import { getCallback } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
-import { IConfirmationResponse, respondToConfirmation } from "../../../../Redux/LoggingAndUserinteractions/UserConfirmationModalSlice";
-import { useAppDispatch, useAppSelector } from "../../../../Redux/ReduxStore";
-import { getConfirmationBodyElement, IBodyElement } from "../../../../Redux/LoggingAndUserinteractions/ModalRegistry";
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid } from "@mui/material";
+import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { AlertType } from "./ModalProvider";
+
+
+
+
+
+// export type ConfirmationData = Record<string, unknown>;
+/** Data object exchanged between a custom confirmation body and its response. */
+export type ConfirmationData = object;
+
+
+/** Result returned to callers after a confirmation dialog is closed. */
+export interface ConfirmationResponse<TData extends ConfirmationData = ConfirmationData> {
+  /** True when the user selected the confirmation action; false for cancel or dialog close. */
+  buttonSelection: boolean;
+
+  /** Latest body data collected by the dialog, or an empty object for plain confirmations. */
+  data: TData;
+}
+
+
+
+/** Props passed into a custom confirmation body renderer. */
+export interface ConfirmationBodyProps<TData extends ConfirmationData> {
+  /** Current body data held by the confirmation dialog. */
+  data: TData;
+
+  /** Replaces the full body data object. */
+  setData: React.Dispatch<React.SetStateAction<TData>>;
+
+  /** Merges a partial update into the current body data object. */
+  updateData: (patch: Partial<TData>) => void;
+}
 
 /**
- * ConfirmationModal is a reusable modal dialog component that displays a confirmation message to the user.
- * It leverages Redux state to determine its visibility and the content of the confirmation dialog.
- * 
- * The modal presents an alert with a customizable message, alert type, and button texts.
- * Users can confirm or cancel the action, and their response is dispatched to the Redux store.
- * 
- * @component
- * @returns {JSX.Element} The rendered confirmation modal dialog.
- * 
- * @remarks
- * - Uses `useAppDispatch` and `useAppSelector` hooks to interact with the Redux store.
- * - The modal content and behavior are controlled by the `confirmationMessage` slice of the state.
- * - The `confirmationObject` provides customization for alert type, message, and button texts.
- * 
- * @example
- * // This component is typically rendered at the root of your app to handle global confirmations.
- * <ConfirmationModal />
+ * Renders custom content inside a confirmation dialog.
+ *
+ * @template TData - Shape of the body data returned with the confirmation response.
+ * @param props - Current data and update helpers owned by the confirmation dialog.
+ * @returns React content rendered below the confirmation message.
  */
-
-export default function ConfirmationModal() {
-
-    const dispatch = useAppDispatch();
-    const isOpen = useAppSelector(state => state.confirmationMessage.isOpen);
-    const confirmationObject = useAppSelector(state => state.confirmationMessage.confirmationObject);
-    const bodyId = useAppSelector(state => state.confirmationMessage.bodyId);
+export type ConfirmationBody<TData extends ConfirmationData> =
+  (props: ConfirmationBodyProps<TData>) => React.ReactNode;
 
 
-    // Retrieve the body elements callback if it exists
-    // This allows for dynamic rendering of additional content in the modal body
-    // If no bodyId is provided, it will return undefined
-    const bodyElement = bodyId ? getConfirmationBodyElement(bodyId) : undefined;
+/** Text, labels, and severity metadata for a plain confirmation dialog. */
+export interface ConfirmationModalRequest {
+  /** Dialog title; falls back to the translated generic confirmation title. */
+  modalHeader?: string;
+
+  /** Main message rendered above an optional custom body. */
+  userMessage?: string;
+
+  /** Optional detailed message metadata; currently not rendered by ConfirmationModal. */
+  detailedMessage?: string;
+
+  /** Text for the confirmation action button. */
+  confirmationButtonText?: string;
+
+  /** Text for the cancel action button. */
+  cancelButtonText?: string;
+
+  /** Optional severity metadata for callers that share alert and confirmation request shapes. */
+  alertType?: AlertType;
+}
+
+/**
+ * Confirmation request that renders a custom body and returns its latest data.
+ *
+ * @template TData - Shape of the custom body data initialized and returned by the dialog.
+ */
+export interface ConfirmationModalRequestWithBody<TData extends ConfirmationData = ConfirmationData> extends ConfirmationModalRequest {
+	/** Initial body data used when the request is rendered. */
+	initialData: TData;
+
+	/** Renderer for the body content that can read and update dialog-owned body data. */
+	body: ConfirmationBody<TData>;
+}
+
+/** Either a plain confirmation request or a request with custom body data. */
+export type AnyConfirmationModalRequest<TData extends ConfirmationData = ConfirmationData> = ConfirmationModalRequest | ConfirmationModalRequestWithBody<TData>;
 
 
-    // Removed unused generic parameter T to fix compile error
-    const onClickEventHandler = (buttenEvent: boolean) => {
-        let responseValue = {} as IConfirmationResponse
-        if (buttenEvent) {
-            responseValue.buttonSelection = true
-            responseValue.data = bodyElement?.elementValue
-        } else {
-            responseValue.buttonSelection = false
-        }
-        dispatch(respondToConfirmation(responseValue))
-    }
+interface ConfirmationModalProps<TData extends ConfirmationData> {
+  /** Request describing dialog copy and optional body content. */
+  request: AnyConfirmationModalRequest<TData>;
 
-
-
-    
-
-
-    /// Check if the an alert type is given if so use the alert UI else use a genreic UI
-    if (confirmationObject.alertType) {
-        return (
-        <Dialog open={isOpen}>
-            <Alert severity={confirmationObject?.alertType || "info"} variant='outlined' >
-                <AlertTitle>{confirmationObject?.alertType?.toUpperCase() || "Confirmation required"}</AlertTitle>
-                
-                <Box marginY={1} />
-                
-                <PrepareModalBody 
-                    bodyElement={bodyElement}
-                    confirmationObject={confirmationObject}
-                    onClickEventHandler={onClickEventHandler}
-                />
-
-            </Alert>
-        </Dialog>
-        )
-
-    } else {
-        return (
-            <Dialog open={isOpen}>
-                <Box >
-                    <DialogTitle>{confirmationObject.modalHeader ?? "Confirmation required"}</DialogTitle>
-
-                    <DialogContent>
-                        <Box marginY={1} />
-                        <PrepareModalBody 
-                            bodyElement={bodyElement}
-                            confirmationObject={confirmationObject}
-                            onClickEventHandler={onClickEventHandler}
-                        />
-                    </DialogContent>
-                </Box>
-            </Dialog>
-        )
-    }
+  /** Receives the final button selection and body data when the dialog closes. */
+  onResponse: (response: ConfirmationResponse<TData>) => void;
 }
 
 
 
-interface IPrepareModalBody {
-    confirmationObject: IConfirmationModalInfo
-    bodyElement: IBodyElement<unknown> | undefined
-    onClickEventHandler: (butttonEvent: boolean) => void
-}
+/**
+ * Renders a confirmation dialog and returns the user's response through onResponse.
+ *
+ * @template TData - Shape of the optional custom body data managed by the dialog.
+ */
+export function ConfirmationModal<TData extends ConfirmationData>({
+	request,
+	onResponse,
+}: ConfirmationModalProps<TData>) {
+	const {t} = useTranslation();
+	const hasBody = "body" in request;
+	const [data, setData] = useState<TData>(hasBody ? request.initialData : ({} as TData));
 
-function PrepareModalBody(props: IPrepareModalBody) {
-
-    const {confirmationObject, bodyElement, onClickEventHandler} = props
-
-
-    return (
-        <>
-            {/* Show if a user message is given else show default message */}
-            {confirmationObject.userMessage}
-            
-            <Box marginY={1} />
-            
-            {/* // if an confirmation body is given show it  */}
-            {bodyElement ? bodyElement.jsxElement : null}
-            {/* {bodyElementsCallback ? bodyElementsCallback() : null} */}
-
-            {/* If a detailed message is given show it in an accordeon */}
-            {confirmationObject.detailedMessage ? prepareDetailAccordion(confirmationObject) : null}
-
-            <DialogActions>
-                <Button onClick={() => onClickEventHandler(false)}>{confirmationObject?.cancelButtonText || "Cancel"}</Button>
-                <Button onClick={() => onClickEventHandler(true)}>{confirmationObject?.confirmationButtonText || "Confirm"}</Button>
-            </DialogActions>
-        </>
-    )
-}
+	// New requests must reset body data so stale values from a previous dialog do not leak.
+	useEffect(() => {
+		setData(hasBody ? request.initialData : ({} as TData));
+	}, [request]);
 
 
 
+	const updateData = useCallback((patch: Partial<TData>) => {
+		setData((currentData) => ({
+			...currentData,
+			...patch,
+		}));
+	}, []);
 
 
 
-function prepareDetailAccordion(confirmationObject: IConfirmationModalInfo) {
-    if (confirmationObject.detailedMessage) {
-        return (
-            <Accordion>
-                <AccordionSummary>
-                    Click for more details
-                </AccordionSummary>
-                <AccordionDetails>
-                    {confirmationObject.detailedMessage}
-                </AccordionDetails>
-            </Accordion>
-        );
-    }
-    return null;
+	const closeWithResponse = useCallback(
+		(buttonSelection: boolean) => {
+			onResponse({
+				buttonSelection,
+				data,
+			});
+		},
+		[data, onResponse],
+	);
+
+
+
+	return (
+		<Dialog open={true} onClose={() => closeWithResponse(false)}>
+			<DialogTitle>
+				{request.modalHeader ?? t("errors.general.confirmationRequirement")}
+			</DialogTitle>
+
+			<DialogContent>
+				{request.userMessage ? (
+					<Box sx={{ marginBottom: 2 }}>{request.userMessage}</Box>
+				) : null}
+
+				{hasBody
+					? request.body({
+							data,
+							setData,
+							updateData,
+						})
+					: null}
+			</DialogContent>
+
+			<DialogActions>
+				<Grid container sx={{ width: "100%" }}>
+					<Grid size="auto">
+						<Button 
+							onClick={() => closeWithResponse(false)}
+							variant="outlined"
+						>
+							{request.cancelButtonText ?? t('errors.general.cancel')}
+						</Button>
+					</Grid>
+
+					<Grid size="grow" />
+
+					<Grid size="auto">
+						<Button
+							onClick={() => closeWithResponse(true)}
+							variant="outlined"
+						>
+							{request.confirmationButtonText ?? t('errors.general.confirm')}
+						</Button>
+					</Grid>
+				</Grid>
+			</DialogActions>
+		</Dialog>
+	);
 }

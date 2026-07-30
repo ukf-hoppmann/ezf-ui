@@ -1,24 +1,24 @@
 import { Grid } from "@mui/material";
-import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import ProcessTemplateLoader from "../../../Basics/FunctionalElements/TemplateLoader";
-import NewProcessButton from "./NewProcessButton";
+import {NewProcessButton} from "./NewProcessButton";
+import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
+import { useTranslation } from "react-i18next";
 
 
-interface IProcessSelectionsProps {
-    setProcessTemplate: (template: IProcess) => void;
-}
+export default function ProcessSelections() {
 
-export default function ProcessSelections(props: IProcessSelectionsProps) {
-    const { setProcessTemplate } = props;
-
+    const { setNewProcessTemplate } = useProcessBuilderContext();
+    const { t } = useTranslation();
+    
     return (
         <>
             <Grid
                 size={12}
                 children={
                     <ProcessTemplateLoader
-                        setProcessTemplate={setProcessTemplate}
-                        buttonName="Load Process"
+                        setProcessTemplate={setNewProcessTemplate}
+                        includeInactives={true}
+                        buttonName={t("general.buttons.open")}
                         fullTemplate
                     />}
             />
@@ -26,7 +26,7 @@ export default function ProcessSelections(props: IProcessSelectionsProps) {
             <Grid 
                 size={12}
                 children={<NewProcessButton 
-                    setProcessTemplate={setProcessTemplate}
+                    setProcessTemplate={setNewProcessTemplate}
                 />}
             />
 

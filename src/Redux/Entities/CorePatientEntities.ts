@@ -1,16 +1,4 @@
-// export interface IIdentifier {
-//     value: string;
-//     type: string;
-// }
-
-// export function newIdentifier(): IIdentifier {
-//     return {
-//         value: '',
-//         type: '',
-//     };
-// }
-
-
+import { v4 as uuidv4} from "uuid";
 
 export class IIdentifier {
     value: string;
@@ -21,28 +9,6 @@ export class IIdentifier {
         this.type = '';
     }
 }
-
-
-// export class IPatientCore {
-//     id: string;
-//     first_name: string;
-//     last_name: string;
-//     date_of_birth: string;
-//     sex: "m" | "f" | "u";
-//     primary_hospital_id: string;
-//     identifiers: IIdentifier[];
-
-//     constructor() {
-//         this.id = '';
-//         this.first_name = '';
-//         this.last_name = '';
-//         this.date_of_birth = '';
-//         this.sex = 'u';
-//         this.primary_hospital_id = '';
-//         this.identifiers = [];
-//     }
-// }
-
 
 
 
@@ -58,7 +24,7 @@ export interface IPatientCore {
 
 export function newPatientCore(): IPatientCore {
     return {
-        id: '',
+        id: uuidv4(),
         first_name: '',
         last_name: '',
         date_of_birth: '',

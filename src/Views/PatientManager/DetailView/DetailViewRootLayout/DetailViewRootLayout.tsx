@@ -7,30 +7,32 @@
  * @returns The root layout for the detail view, including sidebar navigation.
  */
 import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import { ElementToRender } from '../../../Basics/BasicElements/SidebarLayout/SideBar';
 import SidebarRootLayout from "../../../Basics/BasicElements/SidebarLayout/SidebarRootLayout";
 import ProcessManagerMainView from "../ProcessManager/ProcessManagerMainView";
-import { ElementToRender } from '../../../Basics/BasicElements/SidebarLayout/SideBar';
+import { useTranslation } from 'react-i18next';
 
 
 
 export default function DetailViewRootLayout() {
 
+    const {t} = useTranslation()
+
     // collection of all elements for the sidebar
     const sidebarElements = (setHeaderView: (header: React.ReactNode) => void): ElementToRender[] => {
         return [
             {
-                itemText: "Process Manager",
+                elementId: "1",
+                itemText: t('detailView.sideNavigation.processes'),
                 icon: AccountTreeIcon,
                 component: () => <ProcessManagerMainView setHeaderView={setHeaderView} />
             }
         ];
     };
 
-
     return(
         <SidebarRootLayout sidebarElements={sidebarElements} />
     )
-
 
 }
 

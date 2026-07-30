@@ -2,25 +2,26 @@ import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import { FormControlLabel } from "@mui/material";
 import { v4 as uuidv4 } from 'uuid';
-import { createNewField } from "../../../../Redux/Entities/ProcessManagerEntities";
+import { createNewField, FieldTypes } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { GetFieldIcon } from "../../ProcessBuilderHelper/IconChooser";
-import { IDragNDropActiveData } from "../../ProcessBuilderMainView";
-
+import { IDragNDropActiveData } from "../../ProcessBuilderContext/ProcessBuilderUtils";
+import { useTranslation } from "react-i18next";
 
 
 interface IBuilderFieldProps {
     dragFunction?: ReturnType<typeof useDraggable>
-    lableText?: string
+    labelText?: string
 }
 
 
-export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
+export default function BuilderDateTimeField(props: IBuilderFieldProps) {
     
+    const { t } = useTranslation();
     const {attributes, listeners, setNodeRef, transform} = props.dragFunction ?? 
     useDraggable({
         id: "NewField_DateTime",
         data: {
-            curField: {...createNewField('datetime'), field_name: "Builder_date_time_field_" + uuidv4()},
+            curField: {...createNewField(FieldTypes.DateTime), field_name: "Builder_date_time_field_" + uuidv4()},
         } as IDragNDropActiveData ,
     })
 
@@ -32,12 +33,12 @@ export default function BuidlerDateTimeField(props: IBuilderFieldProps) {
     return (
 
         <FormControlLabel
-            control={<GetFieldIcon fieldType={"datetime"} />}
+            control={<GetFieldIcon fieldType={FieldTypes.DateTime} />}
             ref={setNodeRef}
             {...listeners}
             {...attributes}
             style={style}
-            label={props.lableText ?? 'Date time'}                
+            label={props.labelText ?? t("builder.fieldTypes.datetime")}                
         />
     );
 }
