@@ -1,5 +1,5 @@
 import { Middleware } from "redux";
-import { getRouteList, routeInformations } from "../../Views/Basics/Navigation/Routes";
+import { routeInformations } from "../../Views/Basics/Navigation/Routes";
 
 
 /**
