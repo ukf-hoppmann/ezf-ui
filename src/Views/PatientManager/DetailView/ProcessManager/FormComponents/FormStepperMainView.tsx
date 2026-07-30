@@ -141,10 +141,7 @@ function FormStepper(props: FomrStepperProps) {
     const isFormPersisted = useSelector((state: RootState) => state.patientManager.isFormPersisted)
     const { t } = useTranslation()
     const { openConfirmationDialog } = useModals()
-
-
     
-
     
     // if the process changes, set first formId
     // check if a last used form ("current_step") is saved 
@@ -243,19 +240,20 @@ function FormStepper(props: FomrStepperProps) {
     return (
         <Stack spacing={2}>
             
-            <StepperComponent
-                curForm={curForm}
-                curProcess={curProcess}
-                handleFormChange={handleFormChange}
-                isFormPersisted={isFormPersisted}
-                requireActive={true}
-                disableNavigation={props.disableNavigation}
-            />
+            
             
             <BaseOutlet
                 fallback={
                     curForm ?
                     <>
+                        <StepperComponent
+                            curForm={curForm}
+                            curProcess={curProcess}
+                            handleFormChange={handleFormChange}
+                            isFormPersisted={isFormPersisted}
+                            requireActive={true}
+                            disableNavigation={props.disableNavigation}
+                        />
                         <FormComponent curForm={curForm} recursiveFormController={props.recursiveFormController} persistField={persistField} updateFieldValue={null} />
                         <StepperButtons
                             isNewProcess={isNewProcess}
