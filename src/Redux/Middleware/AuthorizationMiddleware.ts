@@ -1,4 +1,5 @@
 import { Middleware } from "redux";
+import { getRouteList, routeInformations } from "../../Views/Basics/Navigation/Routes";
 
 
 /**
@@ -12,11 +13,10 @@ import { Middleware } from "redux";
  * @returns A middleware function that handles an action.
  */
 
-const loginPath = "/login"
+const loginPath = "/" + routeInformations.loginView.path
 
 export const checkAuthMiddleware: Middleware = () => next => (action: any) => {
     
-
     const endpointName = action.meta?.arg?.endpointName
 
     if (

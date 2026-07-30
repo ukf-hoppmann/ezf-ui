@@ -8,6 +8,7 @@ import { useAppDispatch } from "../../../Redux/ReduxStore";
 
 
 export default function loginView() {
+
     return (
         <Box
             sx={{
@@ -29,6 +30,7 @@ export default function loginView() {
 export function LdapLoginButton({small} : {small?: boolean}) {
     const [getLoginUrl, {data: fetchedLoginUrl, isSuccess: isLoginUrlSuccess}] = useLazyGetLoginUrlQuery()
     const dispatch = useAppDispatch()
+    
     useEffect(() => {
         if (fetchedLoginUrl) {
             dispatch(setIsLoggedIn(true));
