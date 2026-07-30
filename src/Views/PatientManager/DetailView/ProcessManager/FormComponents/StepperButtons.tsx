@@ -224,7 +224,7 @@ export function useSaveForm() {
         } catch (error: any) {
             openAlert({
                 alertType: "error",
-                userMessage: error
+                userMessage: error.error
             })
 
             return false
