@@ -32,7 +32,7 @@ export const checkAuthMiddleware: Middleware = () => next => (action: any) => {
         [401, 407].includes(status) &&
         window.location.pathname !== loginPath
     ) {
-        window.location.replace(loginPath)
+    //     window.location.replace(loginPath)
     }
 
     return next(action)
