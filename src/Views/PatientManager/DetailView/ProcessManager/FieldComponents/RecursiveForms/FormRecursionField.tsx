@@ -237,19 +237,20 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
     const handleChange = async (selection: string) => {
         
         const isParentSaved = await checkForUnsavedChanges()
-        
+
         if (selection === "No Selection") {
             setSelectedChildFormValueId(undefined)
         } else if (selection === "add-new") {
             if (!isParentSaved) return
 
-            let parentFormValueId: string | null
+            let parentFormId: string | null
+            // check if child form is used or root form
             if (recursiveFormIdList.length > 0) {
-                parentFormValueId = recursiveFormApi.getCurrentFormValueId()
+                parentFormId = recursiveFormApi.getCurrentForm()?.form_id ?? null
             } else {
-                parentFormValueId = recursiveFormApi.getCurrentRootForm()?.form_value_id ?? null
+                parentFormId = recursiveFormApi.getCurrentRootForm()?.form_id ?? null
             }
-            recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId, () => {})
+            recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormId, () => {})
         } else {
             if (!isParentSaved) return
             recursiveFormApi.fetchNextForm(selection, true, setSelectedChildFormValueId, field)
