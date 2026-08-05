@@ -184,7 +184,7 @@ export default function useRecursiveFormApi(): RecursiveFormController {
 
         const fetchParams: IFetchFormBuilder = {
             template: true,
-            pid: curProcess?.process_value_id ?? "",
+            pid: curProcess?.process_id ?? "",
             fid: formId,
             includeInactives: false,
         }
