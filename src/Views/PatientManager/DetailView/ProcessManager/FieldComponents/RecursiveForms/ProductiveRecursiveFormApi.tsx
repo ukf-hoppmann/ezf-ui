@@ -189,8 +189,6 @@ export default function useRecursiveFormApi(): RecursiveFormController {
             includeInactives: false,
         }
 
-        console.log("HI", fetchParams)
-
         await fetchFormBuilder(fetchParams, dispatch).then((result) => {
             if (result && parentFormValueId) {
                 const newForm: IForm = structuredClone(result)
@@ -253,8 +251,6 @@ export default function useRecursiveFormApi(): RecursiveFormController {
             processId: curProcess.process_id,
             childForm: currentForm,
         }
-
-        console.log("Saving Privat Data: ", postArgs);
 
         try {
             await postChildFormValues(postArgs)

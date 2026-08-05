@@ -187,7 +187,6 @@ export function useSaveForm() {
             processId: curProcess.process_id,
             form: curFormCopy
         }
-        console.log("Saving Privat Data: ", postArgs);
 
         try {
 
