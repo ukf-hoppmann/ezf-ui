@@ -189,8 +189,6 @@ export default function useRecursiveFormApi(): RecursiveFormController {
             includeInactives: false,
         }
 
-        console.log("HI", fetchParams)
-
         await fetchFormBuilder(fetchParams, dispatch).then((result) => {
             if (result && parentFormValueId) {
                 const newForm: IForm = structuredClone(result)
