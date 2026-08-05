@@ -254,6 +254,8 @@ export default function useRecursiveFormApi(): RecursiveFormController {
             childForm: currentForm,
         }
 
+        console.log("Saving Privat Data: ", postArgs);
+
         try {
             await postChildFormValues(postArgs)
                 .unwrap()

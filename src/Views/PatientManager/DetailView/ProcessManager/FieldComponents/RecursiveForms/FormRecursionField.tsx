@@ -68,14 +68,8 @@ export default function FormRecursionField (props: IFieldProps) {
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
     const { openAlert } = useModals()
     const { t } = useTranslation();
-
-    
-
     const [selectedChildFormValueId, setSelectedChildFormValueId] = React.useState<string | undefined>(undefined)
-
     const seleniumId = `seleniumId-${field.field_type}-${field.field_name.replace(/\s/g, '-')}`;
-    
-
 
     const checkForUnsavedChanges = async () => {
         let isPersisted = false
@@ -151,9 +145,7 @@ interface ISingleValueRecursion {
 function SingleValueRecursion(props: ISingleValueRecursion) {
 
     const {field, seleniumId, checkForUnsavedChanges, recursiveFormController} = props
-
     const {recursiveFormApi, recursiveFormIdList} = recursiveFormController
-
 
     const handelClick = async () => {
         const isParentSaved = await checkForUnsavedChanges()
@@ -176,14 +168,11 @@ function SingleValueRecursion(props: ISingleValueRecursion) {
             }
             recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId, () => {})
         }
-        
-
     }
 
 
 
     return (
-
 		<TextField
 			slotProps={slotPropsBuilder([
 				slotPropsChoices.addSeleniumId(seleniumId),
@@ -202,8 +191,6 @@ function SingleValueRecursion(props: ISingleValueRecursion) {
             }}
 		/>
 	);
-
-
 
 }
 
@@ -229,11 +216,6 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
     const { t } = useTranslation();
 
 
-
-
-
-
-
     const handleChange = async (selection: string) => {
         
         const isParentSaved = await checkForUnsavedChanges()
@@ -243,14 +225,15 @@ function MultiValueRecursion (props: IMultiValueRecursion) {
         } else if (selection === "add-new") {
             if (!isParentSaved) return
 
-            let parentFormId: string | null
+            let parentFormValueId: string | null
             // check if child form is used or root form
             if (recursiveFormIdList.length > 0) {
-                parentFormId = recursiveFormApi.getCurrentForm()?.form_id ?? null
+                parentFormValueId = recursiveFormApi.getCurrentFormValueId()
+                // getCurrentForm()?.form_id ?? null
             } else {
-                parentFormId = recursiveFormApi.getCurrentRootForm()?.form_id ?? null
+                parentFormValueId = recursiveFormApi.getCurrentRootForm()?.form_value_id ?? null
             }
-            recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormId, () => {})
+            recursiveFormApi.fetchEmptyTemplateForm(field.child_form_id ?? undefined, parentFormValueId, () => {})
         } else {
             if (!isParentSaved) return
             recursiveFormApi.fetchNextForm(selection, true, setSelectedChildFormValueId, field)
