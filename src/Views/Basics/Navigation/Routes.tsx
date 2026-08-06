@@ -49,7 +49,13 @@ export default function getRoutes(): ReturnType<typeof createBrowserRouter> {
           {
             path: routeInformations.processBuilder.path,
             element: (
-              <RequireAuth child={routeInformations.processBuilder.disabled ? () => <></> : routeInformations.processBuilder.element }/>
+              <RequireAuth
+                child={
+                  routeInformations.processBuilder.disabled
+                    ? () => <Navigate to={"/" + routeInformations.overview.path} replace />
+                    : routeInformations.processBuilder.element
+                }
+              />
             ),
           },
 
@@ -100,13 +106,12 @@ export const routeInformations: IRouteInformations  = {
     name: "Overview", path: "Overview", element: OverviewMainView, isNavlink: true, disabled: false,
   },
   singlePatient: {name: "Details", path: "Details", element: DetailViewRootLayout, isNavlink: true, disabled: false},
-  processBuilder: {name: "Builder", path: "ProcessBuilder", element: ProcessBuilderMainView, isNavlink: true, disabled: false},
+  processBuilder: {name: "Builder", path: "ProcessBuilder", element: ProcessBuilderMainView, isNavlink: true, disabled: true},
 
 
   // login based routes
   loginView: {name: "Login", path: "login", element: loginView, isNavlink: false, disabled: false},
 }
-
 
 
 
