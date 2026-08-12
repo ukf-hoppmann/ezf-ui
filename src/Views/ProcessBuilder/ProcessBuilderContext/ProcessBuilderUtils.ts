@@ -181,17 +181,32 @@ export async function reactivateField(props: IReactiveField) {
 
 interface IReactiveForm {
     formTemplate: IForm
-    persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>
+    // persistForm: ({updatedForm, setAsCurrentForm}: {updatedForm: IForm, setAsCurrentForm: boolean}) => Promise<void>
+    setProcessTemplate: (processTemplate: IProcess) => void
+    processTemplate: IProcess
 }
 
 export async function reactivateForm(props: IReactiveForm) {
-    const {formTemplate, persistForm} = props
+    const {formTemplate, setProcessTemplate, processTemplate} = props
     
     // set form to active
     const updatedForm = {...formTemplate, active: true, form_fields: formTemplate.form_fields?.map(field => ({...field, active: true}))}
 
-    // update process template with the reactivated form
-    await persistForm({updatedForm, setAsCurrentForm: false});
+
+    const updatedForms = processTemplate.forms.map(form =>
+        form.form_id === updatedForm.form_id
+            ? updatedForm
+            : form
+    );
+
+    const normalizedForms = reassignFormPositions(
+        sortFormsByPosition(updatedForms)
+    );
+
+    setProcessTemplate({
+        ...processTemplate,
+        forms: normalizedForms,
+    });
 }
 
 

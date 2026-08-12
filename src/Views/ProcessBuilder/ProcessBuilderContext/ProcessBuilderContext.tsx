@@ -170,8 +170,31 @@ export function ProcessBuilderProvider({
 	}
 
 	// Update the process tree while preserving the current form navigation state.
+	// But if form is removed or deactivated set curFormTemplate to first form or null
 	const setProcessTemplate = (process: IProcess) => {
 		_setProcessTemplate(process);
+
+		if (!curFormTemplate) return;
+
+		const updatedCurrentForm = findFormById(
+			process,
+			curFormTemplate.form_id
+		);
+
+		if (updatedCurrentForm && (
+			updatedCurrentForm.active === true ||
+			updatedCurrentForm.active === null
+		)) {
+			_setCurFormTemplate(updatedCurrentForm);
+			return;
+		}
+
+		const firstActiveForm = process.forms.find(
+			form => form.active === true
+		);
+
+		_setCurFormTemplate(firstActiveForm ?? null);
+
 	}
 
 

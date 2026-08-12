@@ -143,7 +143,9 @@ function ProcessBuilderMainViewElement() {
             case "RemovedForm":
                 await reactivateForm({
                     formTemplate: active.data.current as IForm,
-                    persistForm: persistForm,
+                    processTemplate: processTemplate,
+                    setProcessTemplate: setProcessTemplate
+                    // persistForm: persistForm,
                 });
                 break;
 

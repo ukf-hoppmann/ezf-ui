@@ -70,10 +70,9 @@ export interface StepElementProps {
 }
 export function StepElements({
     element,
-    processTemplate,
     isFormPersisted,
 }: StepElementProps) {
-    const {curFormTemplate, changeRootForm, persistForm} = useProcessBuilderContext()
+    const {processTemplate ,curFormTemplate, changeRootForm, persistForm} = useProcessBuilderContext()
     const { t } = useTranslation();
 
     const {attributes, listeners, setNodeRef: setSortableNodeRef, transform, transition} = useSortable({
