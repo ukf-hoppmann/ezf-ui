@@ -35,7 +35,7 @@ export function RemoveForm() {
             children={
                 <Box
                     sx={sxBuilder([slotPropsChoices.getHiddenOverflow])}
-                >{t("general.buttons.remove")}</Box>
+                >{t("common.buttons.remove")}</Box>
             }
             startIcon={<RemoveCircle />}
         />

@@ -1,8 +1,28 @@
 {
 
 	"common": {
-		"yes": "oui",
-		"no": "non"
+		"smallElements": {
+			"currentPatient": "Patient actuel / PIZ",
+			"searchPatient": "Rechercher par nom ou identifiant"
+		},
+		"buttons": {
+			"apply": "Appliquer",
+			"reset": "Réinitialiser",
+			"copy": "Copier",
+			"edit": "Modifier",
+			"preview": "Aperçu",
+			"open": "Ouvrir",
+			"new": "Nouveau",
+			"remove": "Supprimer",
+			"cancel": "Annuler",
+			"confirm": "Confirmer",
+			"save": "Enregistrer",
+			"saveNext": "Enregistrer et continuer",
+			"goBack": "Retour",
+			"newEntry": "Nouvelle entrée",
+			"yes": "oui",
+			"no": "non"
+		}
 	},
 	"overviewView": {
 		"sideNavigation": {
@@ -61,28 +81,6 @@
 		},
 		"patientTable": {
 			"patientExistsError": "Le patient existe déjà.\n\nUn patient avec l'identifiant {{piz}} existe déjà. Le patient existant sera ouvert à la place."
-		}
-	},
-	"general": {
-		"smallElements": {
-			"currentPatient": "Patient actuel / PIZ",
-			"searchPatient": "Rechercher par nom ou identifiant"
-		},
-		"buttons": {
-			"apply": "Appliquer",
-			"reset": "Réinitialiser",
-			"copy": "Copier",
-			"edit": "Modifier",
-			"preview": "Aperçu",
-			"open": "Ouvrir",
-			"new": "Nouveau",
-			"remove": "Supprimer",
-			"cancel": "Annuler",
-			"confirm": "Confirmer",
-			"save": "Enregistrer",
-			"saveNext": "Enregistrer et continuer",
-			"goBack": "Retour",
-			"newEntry": "Nouvelle entrée"
 		}
 	},
 	"builder": {

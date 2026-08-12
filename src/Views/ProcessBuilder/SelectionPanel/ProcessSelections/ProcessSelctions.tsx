@@ -18,7 +18,7 @@ export default function ProcessSelections() {
                     <ProcessTemplateLoader
                         setProcessTemplate={setNewProcessTemplate}
                         includeInactives={true}
-                        buttonName={t("general.buttons.open")}
+                        buttonName={t("common.buttons.open")}
                         fullTemplate
                     />}
             />

@@ -54,8 +54,8 @@ export default function BoolField(props: IFieldProps) {
 			value={radioState()}
 		>
 			<MenuItem value={""} key="null" children={"No Selection"} />
-			<MenuItem value={"true"} key="true" children={t('common.yes').toUpperCase()} />
-			<MenuItem value={"false"} key="false" children={t('common.no').toUpperCase()} />
+			<MenuItem value={"true"} key="true" children={t('common.buttons.yes').toUpperCase()} />
+			<MenuItem value={"false"} key="false" children={t('common.buttons.no').toUpperCase()} />
 		</TextField>
 	);
 }

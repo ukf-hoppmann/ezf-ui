@@ -161,7 +161,7 @@ function MoreMenu({menuAnchor, setMenuAnchor, recursiveFormController}: {menuAnc
         
         <MenuItem onClick={onCopy}>
                 <ContentCopy sx={{ mr: 1 }} />
-                {t("general.buttons.copy")}
+                {t("common.buttons.copy")}
             </MenuItem>
         </Menu>
     )
@@ -197,7 +197,7 @@ function FormButtons({childFormValueId, recursiveFormController}: {childFormValu
                     children={
                         <Button
                         data-seleniumtestid={SeleniumIds.process.recursiveFormBackButton}
-                        children={t("general.buttons.goBack")} 
+                        children={t("common.buttons.goBack")} 
                         onClick={recursiveFormApi.removeLastForm}  
                         />
                     }
@@ -207,7 +207,7 @@ function FormButtons({childFormValueId, recursiveFormController}: {childFormValu
                     children={
                         <Button
                             data-seleniumtestid={SeleniumIds.process.recusiveFormSaveButton}
-                            children={t("general.buttons.save")} 
+                            children={t("common.buttons.save")} 
                             onClick={() => { recursiveFormApi.saveChildForm({childFormValueId: childFormValueId}) }}
                         />
                     }

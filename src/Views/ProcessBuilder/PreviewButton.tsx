@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
             color="primary"
             fullWidth
             children={
-                isPreview ? t("general.buttons.edit") : t("general.buttons.preview")
+                isPreview ? t("common.buttons.edit") : t("common.buttons.preview")
             }
             onClick={() => {
                 setIsPreview(!isPreview)

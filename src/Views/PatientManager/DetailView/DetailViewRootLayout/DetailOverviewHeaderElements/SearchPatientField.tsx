@@ -132,7 +132,7 @@ export default function SearchPatientField() {
                             'data-seleniumtestid': SeleniumIds.process.headerPatientSearchField,
                         },
                     }}
-                    label={t("general.smallElements.searchPatient")}
+                    label={t("common.smallElements.searchPatient")}
                     size="small"
 
                     variant="standard"

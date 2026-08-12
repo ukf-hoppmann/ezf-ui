@@ -100,13 +100,9 @@ export const routeInformations: IRouteInformations  = {
     name: "Overview", path: "Overview", element: OverviewMainView, isNavlink: true, disabled: false,
   },
   singlePatient: {name: "Details", path: "Details", element: DetailViewRootLayout, isNavlink: true, disabled: false},
-  processBuilder: {name: "Builder", path: "ProcessBuilder", element: ProcessBuilderMainView, isNavlink: true, disabled: true},
+  processBuilder: {name: "Builder", path: "ProcessBuilder", element: ProcessBuilderMainView, isNavlink: true, disabled: false},
 
 
   // login based routes
   loginView: {name: "Login", path: "login", element: loginView, isNavlink: false, disabled: false},
 }
-
-
-
-

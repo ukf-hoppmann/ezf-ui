@@ -24,7 +24,7 @@ export function NewProcessButton(props: NewProcessButtonProps) {
             variant="outlined" 
             onClick={handleNewProcess}
             fullWidth
-            children={t("general.buttons.new")}
+            children={t("common.buttons.new")}
             startIcon={<AddCircle />}
         />
     );

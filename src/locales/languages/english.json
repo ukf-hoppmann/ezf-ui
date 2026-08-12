@@ -2,8 +2,28 @@
 
 
 	"common": {
-		"yes": "yes",
-		"no": "no"
+		"smallElements": {
+			"currentPatient": "Current patient / PIZ",
+			"searchPatient": "Search by name or identifier"
+		},
+		"buttons": {
+			"apply": "Apply",
+			"reset": "Reset",
+			"copy": "Copy",
+			"edit": "Edit",
+			"preview": "Preview",
+			"open": "Load",
+			"new": "New",
+			"remove": "Remove",
+			"cancel": "Cancel",
+			"confirm": "Confirm",
+			"save": "Save",
+			"saveNext": "Save & Next",
+			"goBack": "Back",
+			"newEntry": "New Entry",
+			"yes": "yes",
+			"no": "no"
+		}
 	},
 
 	"overviewView": {
@@ -63,28 +83,6 @@
 		},
 		"patientTable": {
 			"patientExistsError": "Patient already exists.\n\nA patient with the identifier {{piz}} already exists. The existing patient will be opened instead."
-		}
-	},
-	"general": {
-		"smallElements": {
-			"currentPatient": "Current patient / PIZ",
-			"searchPatient": "Search by name or identifier"
-		},
-		"buttons": {
-			"apply": "Apply",
-			"reset": "Reset",
-			"copy": "Copy",
-			"edit": "Edit",
-			"preview": "Preview",
-			"open": "Load",
-			"new": "New",
-			"remove": "Remove",
-			"cancel": "Cancel",
-			"confirm": "Confirm",
-			"save": "Save",
-			"saveNext": "Save & Next",
-			"goBack": "Back",
-			"newEntry": "New Entry"
 		}
 	},
 	"builder": {
