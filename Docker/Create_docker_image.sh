@@ -231,7 +231,6 @@ else
     echo "🚀 Preparing to push Docker image to GHCR..."
     login_to_ghcr
     push_to_ghcr 
-    # "$VERSION"
 fi
 
 echo "✅ Script completed successfully."
