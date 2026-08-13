@@ -1,2 +1,2 @@
 npm install
-npm run docker_dev
+npm run run_docker

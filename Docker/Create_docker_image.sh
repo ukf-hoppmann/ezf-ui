@@ -4,7 +4,6 @@
 
 full_description() {
     echo "Builds the EZF backend Docker image and handles tagging."
-    echo "By default, the image is tagged as 'latest' and with the"
     echo "version from Cargo.toml unless -n is specified."
 }
 usage() {
@@ -18,7 +17,6 @@ usage() {
 
     echo "  -b    Do not build the image. Assume it is already built."
     echo "  -e    Build environment (dev, test or prod). Default is 'dev'."
-    echo "  -n    Do not tag the image as 'latest'"
     echo "  -u    GitHub username for GHCR login (required)"
     echo "  -t    GitHub token for GHCR login (required)"
     echo "  -g    Use the UKF-kohnke GitHub username for GHCR login"
@@ -30,13 +28,13 @@ usage() {
 }
 
 
-LATEST=true
+IMAGE_NAME="et-frontend"
 BUILD=true
 LOGIN_FILE="Docker/ghcr.login"
 BUILD_ENV="dev"
 PUSH=true
 
-while getopts "be:nu:t:p" opt; do
+while getopts "be:u:t:p" opt; do
     case $opt in
         b)  BUILD=false ;;
         e)  
@@ -45,12 +43,11 @@ while getopts "be:nu:t:p" opt; do
                     BUILD_ENV="$OPTARG"
                     ;;
                 *)
-                    echo "Error: Invalid build environment '$OPTARG'. Must be one of: dev, test, prod."
+                    echo "Error: Invalid build environment '$OPTARG'. Must be one of: dev or test."
                     usage
                     ;;
             esac
             ;;
-        n)  LATEST=false ;;
         u)  USERNAME="$OPTARG" ;;
         t)  GITHUB_TOKEN="$OPTARG" ;;
         p)  PUSH=false ;;
@@ -60,15 +57,16 @@ done
 
 
 
+BUILDS_TO_PUSH=()
 
 
 
 
 
-IMAGE_NAME="ezf-frontend_${BUILD_ENV}"
 
 
 
+## Run a command and check if the run is successful. If not, exit with an error.
 run_and_check() {
     "$@"
     local status=$?
@@ -83,48 +81,16 @@ run_and_check() {
 build_image() {
 
     echo "Building Docker image for environment: $BUILD_ENV"
-    # If build_env is 'test', set it to 'prod' set apropriate Dockerfile without changing image tag
-    if [ "$BUILD_ENV" = "test" ] || [ "$BUILD_ENV" = "prod" ]; then
-        DOCKERFILE="Dockerfile_prod"
-        echo "Note: Using production Dockerfile for '$BUILD_ENV' environment."
-    else
-        DOCKERFILE="Dockerfile_dev"
-    fi
-
-    ENV_FILE=""
-    SUBFOLDER="configs/envs/"
-    # SUBFOLDER=""
-    case "$BUILD_ENV" in
-        prod)
-            ENV_FILE="${SUBFOLDER}.env.prod"
-            ;;
-        test)
-            ENV_FILE="${SUBFOLDER}.env.test"
-            ;;
-        *)
-            ENV_FILE="${SUBFOLDER}.env.dev"
-            ;;
-    esac
-
-# echo -e "\n#### Copy $ENV_FILE to dist/.env for branch $branchName"
-# cp "$ENV_FILE" dist/.env
-
-
-    echo "Using Dockerfile: ${DOCKERFILE}"
-    echo "Using .env-file: ${ENV_FILE}"
 
     run_and_check \
     docker \
     buildx \
     build \
     --platform linux/amd64 \
-    --build-arg MODE="${BUILD_ENV}" \
     . \
-    -f Docker/$DOCKERFILE \
+    -f Docker/DOCKERFILE \
     -t ${IMAGE_NAME}:local
 
-    ### removed for now kept for possible later commenting in
-    # --build-arg ENV_FILE="${ENV_FILE}" \
     return 0
 }
 
@@ -132,15 +98,27 @@ build_image() {
 
 
 retag_image() {
-    local tag="$1"
+    local version="$1"
 
-    if [ "$LATEST" = true ]; then
-        echo "Retagging image as latest"
-        run_and_check docker tag ${IMAGE_NAME}:local ghcr.io/ukf-hoppmann/${IMAGE_NAME}:latest
+    retag() {
+        tag=$1
+        local BUILD_NAME=ghcr.io/ukf-hoppmann/${IMAGE_NAME}:$tag
+        BUILDS_TO_PUSH+=($BUILD_NAME)
+        run_and_check docker tag ${IMAGE_NAME}:local $BUILD_NAME
+
+        return 0
+    }
+
+
+    echo "Retagging image with the tag: $version"
+    run_and_check retag $version
+    run_and_check retag dev
+    
+    
+    if [ "$BUILD_ENV" = "test" ]; then
+        echo "Retagging image as stable"
+        run_and_check retag stable
     fi
-
-    echo "Retagging image with version: $tag"
-    run_and_check docker tag ${IMAGE_NAME}:local ghcr.io/ukf-hoppmann/${IMAGE_NAME}:"$tag"
     return 0
 }
 
@@ -164,12 +142,13 @@ get_cur_version() {
 
 
 push_to_ghcr() {
-    echo "Pushing image with the tag: '$1' to GitHub Container Registry."
-    run_and_check docker push ghcr.io/ukf-hoppmann/${IMAGE_NAME}:$1
-    if [ "$LATEST" = true ]; then
-        echo "Pushing image with the tag: 'latest' to GitHub Container Registry."
-        run_and_check docker push ghcr.io/ukf-hoppmann/${IMAGE_NAME}:latest
-    fi
+    echo "Pushing images to GitHub Container Registry."
+
+    for BUILD in "${BUILDS_TO_PUSH[@]}"
+    do
+        run_and_check docker push $BUILD
+    done
+
     return 0
 }
 
@@ -224,18 +203,25 @@ login_to_ghcr() {
 
 
 
-#### The main script starts here ####
+#######################################
+#### The orchestration starts here ####
+#######################################
+VERSION=$(get_cur_version)
+
 if [ "$BUILD" = true ]; then
     echo "🚧 Building Docker image: $IMAGE_NAME"
     build_image
 else
     echo "🚧 Skipping Docker image build as per user request."
 fi
-VERSION=$(get_cur_version)
+
+
 
 echo "🏷️  Current version from package.json: $VERSION"
 retag_image "$VERSION"
 
+
+echo ${BUILDS_TO_PUSH[@]}
 
 if [ "$PUSH" != true ]; then
     echo "🚫 Skipping push to GHCR as per user request."
@@ -244,8 +230,8 @@ if [ "$PUSH" != true ]; then
 else
     echo "🚀 Preparing to push Docker image to GHCR..."
     login_to_ghcr
-    push_to_ghcr "$VERSION"
-
+    push_to_ghcr 
+    # "$VERSION"
 fi
 
 echo "✅ Script completed successfully."

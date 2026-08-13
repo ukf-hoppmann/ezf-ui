@@ -4,13 +4,8 @@
   "version": "1.6.37",
   "type": "module",
   "scripts": {
-    "docker_dev": "vite --config configs/vite/vite_dev_docker.config.ts --mode dev",
-    "docker_test": "vite --config configs/vite/vite_dev_local.config.ts --mode test",
-    "docker_prod": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode prod",
-    "build_dev": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode dev",
-    "build_test": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode test",
-    "build_prod": "tsc -b && vite build --config configs/vite/vite_prod.config.ts --mode prod",
-    "dev": "vite --config configs/vite/vite_dev_local.config.ts --mode dev",
+    "run_docker": "vite --config configs/vite/vite_dev_docker.config.ts --mode dev",
+    "build": "tsc -b && vite build --config configs/vite/vite_base.config.ts --mode test",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "mocha src/Tests/Selenium/*.mjs"

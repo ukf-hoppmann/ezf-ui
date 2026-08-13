@@ -1,11 +1,10 @@
 import { RemoveCircle } from "@mui/icons-material";
 import { Box, Button } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
 import { slotPropsChoices, sxBuilder } from "../../../../Redux/Styling/SlotProps";
 import { useProcessBuilderContext } from "../../ProcessBuilderContext/ProcessBuilderContext";
 import { reassignFormPositions, removeFormById, replaceFormById, sortFormsByPosition } from "../../ProcessBuilderContext/ProcessBuilderUtils";
-import { IForm, IProcess } from "../../../../Redux/Entities/ProcessManagerEntities";
-
 
 
 

@@ -32,15 +32,15 @@ export function SaveTemplateButton() {
 
         templateData.forms.forEach((form: IForm) => console.log(form.form_label + " => " + form.form_position))
 
-        // postProcessTemplate({processTemplate: [templateData]})
-        // .unwrap()
-        // .then((response: any) => {
-        //     if (response) {
-        //     let alertObject = structuredClone(response)
-        //     alertObject.alertType = 'error'
-        //     openAlert({ userMessage: alertObject.userMessage, alertType: alertObject.alertType, detailedMessage: alertObject.detailedMessage })
-        //     }
-        // })
+        postProcessTemplate({processTemplate: [templateData]})
+        .unwrap()
+        .then((response: any) => {
+            if (response) {
+            let alertObject = structuredClone(response)
+            alertObject.alertType = 'error'
+            openAlert({ userMessage: alertObject.userMessage, alertType: alertObject.alertType, detailedMessage: alertObject.detailedMessage })
+            }
+        })
     }
 
     return (

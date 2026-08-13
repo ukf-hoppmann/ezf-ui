@@ -134,16 +134,14 @@ run_build_container() {
     echo -e "Current branch: \033[32m$branchName\033[0m"
 
     case "$branchName" in
-        development)
-            echo "Building container for development branch"
-            # Add development-specific build commands here
-            CMD="Docker/Create_docker_image.sh -e test"
-            ;;
         master)
             echo "Building container for master branch"
             # Add master-specific build commands here
-            CMD="Docker/Create_docker_image.sh -e prod"
+            CMD="Docker/Create_docker_image.sh -e test"
             ;;
+        *)
+            echo "Building container for branch: $branchName"
+            CMD="Docker/Create_docker_image.sh -e dev"
     esac
     
     if [ "$pushDocker" = false ]; then
