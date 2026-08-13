@@ -8,6 +8,7 @@ import { reassignFormPositions, removeFormById, replaceFormById, sortFormsByPosi
 
 
 
+
 export function RemoveForm() {
     const { t } = useTranslation();
     const {curFormTemplate, processTemplate, navigationStack, setProcessTemplate} = useProcessBuilderContext()
