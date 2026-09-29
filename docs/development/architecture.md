@@ -16,6 +16,10 @@ or off at runtime.
 1. `src_old` is a read-only reference. Nothing imports from it; code is
    copied and adapted, not referenced.
 
+Enforced by: ESLint rule `architecture/boundaries`
+(`configs/eslint/architectureBoundaries.ts`; tests in
+`tests/implementation/unit/configs/eslint/`).
+
 ### 1. Layers and dependency direction
 
 1. Code lives in exactly one layer: `src/app` (composition root),
@@ -27,13 +31,18 @@ or off at runtime.
    catalogue.
 4. Production code MUST NOT import test code.
 
-Enforced by: ESLint import-boundary rule (planned in `EPIC-001`).
+Enforced by: ESLint rule `architecture/boundaries` (rules 1.2–1.4; see rule
+0). Imports between plugins are always reported until the plugin definition
+carries `requires` (`STORY-003`).
 
 ### 2. Public API
 
-1. `core` and every plugin expose their public API only through the
-   `index.ts` at their root. Deep imports into another layer or plugin are
-   forbidden.
+1. `core`, `shared`, and every plugin expose their public API only through
+   the `index.ts` at their root. Deep imports into another layer or plugin
+   are forbidden.
+
+Enforced by: ESLint rule `architecture/boundaries` (see rule 0). Tests are
+not production code and may import internals from `src`.
 
 ### 3. Plugin contract
 
