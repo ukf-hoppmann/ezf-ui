@@ -81,7 +81,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-09-28.
   - Area: Core.
   - Priority: Normal.
