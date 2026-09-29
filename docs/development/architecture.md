@@ -84,6 +84,11 @@ Enforced by: ESLint import-boundary rule (planned in `EPIC-001`).
 2. A test id has the form `<owner-id>.<element>` (kebab-case parts). Its owner
    (`core` or a plugin) defines it as a constant in production code and
    exports it through its public API; tests import it from there.
+3. If an element a test needs has no test id, the test MUST NOT fall back to
+   another selector; the missing id is added to the owner's code.
+4. Exception: inside third-party components that cannot carry a test id
+   (e.g. AG Grid cells), their own stable attributes (`col-id`, `data-ref`)
+   MAY be used, scoped below an element with a test id.
 
 ### 8. Test tools
 

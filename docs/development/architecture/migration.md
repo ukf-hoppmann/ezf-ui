@@ -44,6 +44,12 @@ Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
 | `react-router-dom` is installed but not imported; since v7 it only re-exports `react-router`. | Use `react-router` only; remove `react-router-dom`. |
 | Production code imports Selenium ids from `src/Tests` (violates rule 1.4). | Test ids are defined by their owner in production code (rule 7). |
 | Selenium tests select by React-generated ids such as `_r_3q_`, CSS classes, and text. | Only `data-testid` selectors (rule 7); old tests are not ported unchanged. |
+| Tool configuration (`package.json`, `package-lock.json`, `tsconfig*.json`, `eslint.config.js`, `index.html`, `configs/vite/*`) carries old dependencies and paths. | Moved to `src_old/misc/` and created anew; `package.json` keeps name and version. Only dependencies the new code imports are added. |
+| `script_collections.txt` holds Mocha commands for the old tests. | Moved to `src_old/misc/`; run commands are described in `tests/README.md`. |
+| Root `DOCKERFILE` is an outdated nginx variant that cannot build; `.devcontainer/` builds from it. | Both deleted; `Docker/DOCKERFILE` stays. |
+| `.github/workflows/Seleniumtest.yml` ran the old Selenium tests. | Deleted by the owner. |
+| `.codex/agents/selenium-e2e-test-author.*` is bound to the old test paths and `data-seleniumtestid`. | Moved to `src_old/misc/.codex/`; its lasting points became rules 7.3 and 7.4. |
+| `updateVersion.ts` | Stays; `01-deploy.sh` uses it for version updates. |
 
 ## Open
 

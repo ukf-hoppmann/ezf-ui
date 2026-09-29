@@ -95,6 +95,8 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     `tsc` und `eslint` laufen für `src` fehlerfrei.
   - Summary: Der alte Code wird beiseitegelegt und eine leere, lauffähige
     Grundanwendung aufgesetzt, auf der alles Weitere aufbaut.
+  - Notes: `items/STORY-001/STORY-001_notes.md`.
+  - Spec: `items/STORY-001/STORY-001_spec.md`.
 
 - `STORY-002` **Architekturregeln automatisch prüfen**
   - Type: Story.
