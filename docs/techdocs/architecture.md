@@ -5,22 +5,39 @@ in die Backlog-Notizen. -->
 
 ## Überblick
 
-<!-- Was das System tut und seine Hauptteile, in wenigen Sätzen. -->
+Die UI besteht aus einem schlanken Core und Plugins, die zur Laufzeit an- und
+abgeschaltet werden. Aktuell gibt es nur die leere App-Shell: Einstiegspunkt,
+Übersetzungen, Theme und Grundlayout. Plugins, Navigation, Store, API und
+Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
+`docs/development/architecture.md`.
 
 ## Komponenten
 
 | Komponente | Verantwortung | Ort |
 |---|---|---|
+| Einstieg (Composition Root) | initialisiert den Core und rendert die App | `src/app/main.tsx` |
+| Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
+| Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
+| Core – Theme | MUI-Standard-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) | `src/core/theme/theme.ts` |
+| Core – RootLayout | AppBar mit Titel, leerer Hauptbereich | `src/core/layout/RootLayout.tsx` |
+| Core – Test-IDs | `data-testid`-Werte des Core (`core.*`) | `src/core/testIds.ts` |
+| Alter Stand | nur Vorlage, wird nicht gebaut oder importiert | `src_old/` |
 
 ## Datenfluss
 
-<!-- Wie Anfragen, Ereignisse oder Daten zwischen den Komponenten fließen. -->
+Beim Start ruft `src/app/main.tsx` `initI18n()` auf, das die Sprache aus URL
+(`?lng=`), Speicher oder Browser ermittelt. Danach rendert es `RootLayout`
+innerhalb von `I18nextProvider` und `ThemeProvider`.
 
 ## Zustand und Speicherung
 
-<!-- Wo Daten und Zustand liegen und wem sie gehören. -->
+Noch kein globaler State. Die zuletzt gewählte Sprache speichert die
+i18next-Spracherkennung im Browser (`localStorage`).
 
 ## Wichtige Entscheidungen
 
 | Entscheidung | Kurze Begründung | Referenz |
 |---|---|---|
+| Neuaufbau in leerem `src`, alter Code in `src_old` | sauberer Schnitt statt Umbau im Bestand | `docs/todo/items/EPIC-001/EPIC-001_notes.md` |
+| Tool-Konfiguration neu angelegt, alte in `src_old/misc/` | nur tatsächlich genutzte Pakete, neue Pfade | `docs/todo/items/STORY-001/STORY-001_notes.md` |
+| Config-Laden erst mit der Plugin-Aktivierung | ein Loader ohne Schema-Prüfung würde ersetzt | `docs/todo/items/STORY-001/STORY-001_notes.md` |

@@ -1,50 +1,29 @@
-# React + TypeScript + Vite
+# ezf-ui
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web-Oberfläche zum Backend von ET: React, TypeScript, Vite und MUI.
 
-Currently, two official plugins are available:
+Die UI wird gerade als schlanker Core mit zur Laufzeit zuschaltbaren Plugins
+neu aufgebaut. Der bisherige Stand liegt nur noch als Vorlage in `src_old/`
+und wird weder gebaut noch importiert. Aufbau: [Architektur](docs/techdocs/architecture.md);
+verbindliche Regeln: [docs/development/architecture.md](docs/development/architecture.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Voraussetzungen
 
-## Expanding the ESLint configuration
+- Node.js mit npm (entwickelt mit Node 25)
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Befehle
 
-- Configure the top-level `parserOptions` property like this:
+| Befehl | Wirkung |
+|---|---|
+| `npm install` | Abhängigkeiten installieren |
+| `npm run dev` | Dev-Server auf `http://localhost:5173` |
+| `npm run run_docker` | Dev-Server für den Docker-Container (auf allen Interfaces, mit Polling) |
+| `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
+| `npm run preview` | Den Build lokal ausliefern |
+| `npm run lint` | ESLint über das Projekt (ohne `src_old`) |
+| `npm test` | Implementierungstests mit Vitest; Details in [tests/README.md](tests/README.md) |
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+Die Sprache der Oberfläche wird aus dem Browser erkannt und lässt sich mit
+`?lng=de|en|fr` in der URL setzen.
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+Build, Docker und Deployment: [Betrieb](docs/techdocs/operations.md).
