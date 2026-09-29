@@ -97,6 +97,15 @@ Enforced by: ESLint import-boundary rule (planned in `EPIC-001`).
 2. A functional test uses Vitest for a single function and Selenium for a UI
    flow.
 
+### 9. Dependencies
+
+1. A new direct dependency (`dependencies` or `devDependencies` in
+   `package.json`) MUST be approved by the project owner before it is
+   installed. The request names the package, its purpose, and whether it is
+   needed at runtime or only for development. This includes type packages
+   (`@types/*`) and peer dependencies that must be installed explicitly.
+2. Transitive dependencies that npm installs on its own are not covered.
+
 ## Scopes
 
 <!-- Areas with additional rules in architecture/<Scope>.md. A scope applies
