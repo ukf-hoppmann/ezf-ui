@@ -81,21 +81,23 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-09-28.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: `STORY-001`.
   - Goal: ESLint prüft die Importgrenzen aus
     `docs/development/architecture.md`: Schichtrichtung, keine Imports aus
-    `src_old` oder Testcode, nur öffentliche API über `index.ts`,
-    Plugin-zu-Plugin nur bei `requires`.
+    `src_old` oder Testcode, nur öffentliche API über `index.ts`. Imports
+    zwischen Plugins werden gemeldet, bis die Plugin-Definition `requires`
+    trägt (`STORY-003`).
   - Completion criteria: Absichtlich verbotene Imports (z. B. core → Plugin,
-    Deep-Import, Import aus `src_old`) werden von `eslint` gemeldet;
-    erlaubte Imports nicht; die Regel ist in `architecture.md` als `Enforced
-    by` eingetragen.
+    Deep-Import, Import aus `src_old`, Plugin → Plugin) werden von `eslint`
+    gemeldet; erlaubte Imports nicht; die Regel ist in `architecture.md` als
+    `Enforced by` eingetragen.
   - Summary: Die vereinbarten Architekturregeln werden automatisch
     überwacht, damit Verstöße sofort auffallen.
+  - Notes: `items/STORY-002/STORY-002_notes.md`.
 
 - `STORY-003` **Plugin-Registry und Aktivierung per Config**
   - Type: Story.
@@ -117,7 +119,10 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Config an- und abschalten; ein Plugin mit inaktivem `requires` bleibt
     inaktiv; eine ungültige Config wird beim Start mit klarer Meldung
     abgelehnt; der Code inaktiver Plugins wird nicht geladen; ein aktives
-    Plugin zeigt Texte aus seinen eigenen i18n-Ressourcen.
+    Plugin zeigt Texte aus seinen eigenen i18n-Ressourcen; die ESLint-Regel
+    `architecture/boundaries` erlaubt Imports in ein Plugin, das in
+    `requires` der Plugin-Definition steht, und meldet alle anderen
+    Plugin-zu-Plugin-Imports.
   - Summary: Der Kern kann Plugins anhand einer Konfiguration ein- und
     ausschalten und prüft diese Konfiguration beim Start.
 
