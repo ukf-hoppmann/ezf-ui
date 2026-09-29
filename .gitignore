@@ -29,11 +29,9 @@ config.json
 # build artifacts
 stats.html
 dist/
-mochawesome-report/
 # sensitive files
 Docker/ghcr.login
 
 
-# Test and audit related stuff
+# Test artifacts
 screenshots/
-documentation/audits/

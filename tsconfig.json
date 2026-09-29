@@ -2,12 +2,7 @@
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ],
-  "compilerOptions": {
-    // "resolvePackageJsonExports": true,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "jsx": "react-jsx"
-  }
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.test.json" }
+  ]
 }
