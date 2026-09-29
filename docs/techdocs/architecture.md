@@ -21,6 +21,7 @@ Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 | Core – Theme | MUI-Standard-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) | `src/core/theme/theme.ts` |
 | Core – RootLayout | AppBar mit Titel, leerer Hauptbereich | `src/core/layout/RootLayout.tsx` |
 | Core – Test-IDs | `data-testid`-Werte des Core (`core.*`) | `src/core/testIds.ts` |
+| Architekturprüfung | ESLint-Regel `architecture/boundaries`: meldet Importe gegen Schichtrichtung, aus `src_old`, von Produktionscode in Testcode, zwischen Plugins und an der öffentlichen API vorbei | `configs/eslint/` |
 | Alter Stand | nur Vorlage, wird nicht gebaut oder importiert | `src_old/` |
 
 ## Datenfluss
@@ -41,3 +42,4 @@ i18next-Spracherkennung im Browser (`localStorage`).
 | Neuaufbau in leerem `src`, alter Code in `src_old` | sauberer Schnitt statt Umbau im Bestand | `docs/todo/items/EPIC-001/EPIC-001_notes.md` |
 | Tool-Konfiguration neu angelegt, alte in `src_old/misc/` | nur tatsächlich genutzte Pakete, neue Pfade | `docs/todo/items/STORY-001/STORY-001_notes.md` |
 | Config-Laden erst mit der Plugin-Aktivierung | ein Loader ohne Schema-Prüfung würde ersetzt | `docs/todo/items/STORY-001/STORY-001_notes.md` |
+| Eigene ESLint-Regel statt Zusatzpaket für die Importgrenzen | keine neue Abhängigkeit; `requires` kann später aus der Plugin-Definition gelesen werden | `docs/todo/items/STORY-002/STORY-002_notes.md` |
