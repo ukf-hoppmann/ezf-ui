@@ -77,27 +77,6 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Spec festgelegt und umgesetzt; das Plugin ist unabhängig vom
     ProcessManager an- und abschaltbar.
 
-- `STORY-001` **Neustart-Gerüst mit leerer App-Shell**
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Der bisherige Code liegt unverändert in `src_old`; ein neues `src`
-    startet eine leere App-Shell mit Theme, i18n und Root-Layout nach den
-    Architekturregeln (Schichten `app`, `core`, `shared`). Das Laden der
-    Config kommt mit `STORY-003`.
-  - Completion criteria: `src` ist nach `src_old` verschoben und wird nicht
-    gebaut oder importiert; die App startet im Browser mit leerer Shell;
-    `tsc` und `eslint` laufen für `src` fehlerfrei.
-  - Summary: Der alte Code wird beiseitegelegt und eine leere, lauffähige
-    Grundanwendung aufgesetzt, auf der alles Weitere aufbaut.
-  - Notes: `items/STORY-001/STORY-001_notes.md`.
-  - Spec: `items/STORY-001/STORY-001_spec.md`.
-
 - `STORY-002` **Architekturregeln automatisch prüfen**
   - Type: Story.
   - Parent: `EPIC-001`.

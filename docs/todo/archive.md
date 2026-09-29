@@ -33,3 +33,27 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     braucht, oder gleich allgemeiner. Muss vor der Planung der
     Plugin-Infrastruktur besprochen werden.
   - Resolution: Confirmed by the project owner on 2026-09-29.
+
+- `STORY-001` **Neustart-Gerüst mit leerer App-Shell**
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der bisherige Code liegt unverändert in `src_old`; ein neues `src`
+    startet eine leere App-Shell mit Theme, i18n und Root-Layout nach den
+    Architekturregeln (Schichten `app`, `core`, `shared`). Das Laden der
+    Config kommt mit `STORY-003`.
+  - Completion criteria: `src` ist nach `src_old` verschoben und wird nicht
+    gebaut oder importiert; die App startet im Browser mit leerer Shell;
+    `tsc` und `eslint` laufen für `src` fehlerfrei.
+  - Summary: Der alte Code wird beiseitegelegt und eine leere, lauffähige
+    Grundanwendung aufgesetzt, auf der alles Weitere aufbaut.
+  - Notes: `items/STORY-001/STORY-001_notes.md`.
+  - Spec: `items/STORY-001/STORY-001_spec.md`.
+  - Resolution: Vom Projektverantwortlichen am 2026-09-29 abgenommen: leere
+    App-Shell mit i18n, Theme, RootLayout und Test-IDs; alter Stand in
+    `src_old`; Merge-Commit 3d2e2f29.
