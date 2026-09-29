@@ -1,0 +1,51 @@
+# Scope: migration (temporary)
+
+Rules for the rebuild of the UI into core and plugins (`EPIC-001` to
+`EPIC-004`). They apply in addition to `../architecture.md`. When the rebuild
+is finished, this file and its row in the scope table are deleted.
+
+Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
+
+## Rules
+
+### 1. Branch
+
+1. `modularRefactor` holds the most current state. `main` contains nothing
+   that is missing here; nothing is ported back into `src_old`.
+
+### 2. Porting from `src_old`
+
+1. Code from `src_old` is copied and adapted to the rules, never taken over
+   unchecked.
+2. Legacy burden found while porting (outdated or duplicated dependencies,
+   workarounds, violations of `../architecture.md`, unstable test selectors)
+   MUST be reported to the project owner with a newer or better proposal. The
+   owner decides; decided items are listed under "Legacy findings".
+
+### 3. Staging of extension mechanisms
+
+1. Built now, because they are expensive to retrofit: namespaces by plugin id
+   for store slices and slots, dynamic loading, resolution of `requires`, the
+   replaceable config source (one interface, one implementation), i18n.
+2. Built only with their first real consumer (a plugin from `EPIC-002` to
+   `EPIC-004`): further slot types, plugin settings, further core domains,
+   further fields of the plugin contract. The example plugin tests
+   infrastructure and does not justify new mechanisms.
+
+### 4. Old tests
+
+1. The Selenium tests in `src_old/Tests` stay there as reference and are not
+   run. New tests follow the `testing` rules of the harness.
+
+## Legacy findings
+
+| Finding | Decision |
+|---|---|
+| `react-router-dom` is installed but not imported; since v7 it only re-exports `react-router`. | Use `react-router` only; remove `react-router-dom`. |
+| Production code imports Selenium ids from `src/Tests` (violates rule 1.4). | Test ids are defined by their owner in production code (rule 7). |
+| Selenium tests select by React-generated ids such as `_r_3q_`, CSS classes, and text. | Only `data-testid` selectors (rule 7); old tests are not ported unchanged. |
+
+## Open
+
+- Folder structure for configuration in `configs/` (app and per plugin).
+- What is taken over from `src_old` (theme, translations).
