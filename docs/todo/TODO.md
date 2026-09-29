@@ -87,9 +87,9 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Der bisherige Code liegt unverändert in `src_old`; ein neues `src`
-    startet eine leere App-Shell mit Config-Laden, Theme, i18n und
-    Root-Layout nach den Architekturregeln (Schichten `app`, `core`,
-    `shared`).
+    startet eine leere App-Shell mit Theme, i18n und Root-Layout nach den
+    Architekturregeln (Schichten `app`, `core`, `shared`). Das Laden der
+    Config kommt mit `STORY-003`.
   - Completion criteria: `src` ist nach `src_old` verschoben und wird nicht
     gebaut oder importiert; die App startet im Browser mit leerer Shell;
     `tsc` und `eslint` laufen für `src` fehlerfrei.
@@ -125,12 +125,13 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Area: Core.
   - Priority: Normal.
   - Dependencies: `STORY-001`, `TASK-002`.
-  - Goal: Der Core kennt eine Plugin-Definition, liest die aktiven Plugins
-    aus einer per JSON-Schema geprüften Config, löst `requires` auf, lädt
-    aktive Plugins per dynamischem Import und bindet ihre i18n-Ressourcen
-    ein; die Quelle der Config ist austauschbar (Schnittstelle mit einer
-    Implementierung). Plugin-Settings (`plugins.<id>.settings`) kommen erst
-    mit dem ersten Plugin, das sie braucht.
+  - Goal: Der Core lädt die App-Config beim Start, prüft sie per
+    JSON-Schema, kennt eine Plugin-Definition, liest daraus die aktiven
+    Plugins, löst `requires` auf, lädt aktive Plugins per dynamischem Import
+    und bindet ihre i18n-Ressourcen ein; die Quelle der Config ist
+    austauschbar (Schnittstelle mit einer Implementierung). Plugin-Settings
+    (`plugins.<id>.settings`) kommen erst mit dem ersten Plugin, das sie
+    braucht.
   - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
     Config an- und abschalten; ein Plugin mit inaktivem `requires` bleibt
     inaktiv; eine ungültige Config wird beim Start mit klarer Meldung

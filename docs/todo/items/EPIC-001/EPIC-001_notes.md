@@ -91,3 +91,20 @@
 - Erst mit dem ersten echten Nutzer bauen (billig nachzurüsten): weitere Slot-Typen, Plugin-Settings, weitere Domänen, zusätzliche Felder des Plugin-Vertrags.
 - Echte Nutzer sind die Plugins aus `EPIC-002` bis `EPIC-004`; das Beispiel-Plugin testet nur die Infrastruktur und begründet keine neuen Mechanismen.
 - Umfang angepasst: `STORY-003` ohne Plugin-Settings, dafür mit i18n; `STORY-004` nur mit dem Slot-Typ „Unterroute in der Sidebar“; `STORY-006` ohne das Kriterium, dass eine weitere Domäne keine Core-Änderung braucht; `STORY-005` unverändert.
+
+## 2026-09-29 — Vorbereitung STORY-001
+
+### Discussed
+
+- Ein Config-Loader ohne Schema und austauschbare Quelle würde in STORY-003 ersetzt; die Ordnerstruktur für Configs ist offen.
+
+### Decided
+
+- Das Laden der Config wandert von STORY-001 nach STORY-003.
+- Die Shell nutzt das MUI-Standard-Theme (hell/dunkel) und eigene minimale Core-Texte in de, en, fr; UKF-Farbschema und alte Übersetzungen werden gesondert geklärt.
+- Temporäre Umbau-Regeln stehen im Scope `migration` (docs/development/architecture/migration.md); neue Regeln 7 (Test-IDs) und 8 (Test-Werkzeuge) in architecture.md.
+
+### Open
+
+- Ordnerstruktur für Configs in `configs/` (App und je Plugin).
+- Übernahme von Theme und Übersetzungen aus `src_old`.
