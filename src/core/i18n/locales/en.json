@@ -19,5 +19,14 @@
 		"technicalDetails": "Technical details",
 		"copy": "Copy",
 		"copied": "Copied"
+	},
+	"reportError": {
+		"details": {
+			"time": "Time",
+			"errorId": "Error ID",
+			"sessionId": "Session ID",
+			"error": "Error",
+			"stack": "Stack trace"
+		}
 	}
 }
