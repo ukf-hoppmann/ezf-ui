@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --config configs/vite/vite.config.ts",
     "run_docker": "vite --config configs/vite/vite_dev_docker.config.ts",
-    "build": "tsc -b && vite build --config configs/vite/vite.config.ts",
+    "build": "tsc -b && eslint . && vite build --config configs/vite/vite.config.ts",
     "preview": "vite preview --config configs/vite/vite.config.ts",
     "lint": "eslint .",
     "test": "vitest run --config configs/vite/vitest.config.ts"

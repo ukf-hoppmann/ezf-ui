@@ -20,7 +20,7 @@ verbindliche Regeln: [docs/development/architecture.md](docs/development/archite
 | `npm install` | Abhängigkeiten installieren |
 | `npm run dev` | Dev-Server auf `http://localhost:5173` |
 | `npm run run_docker` | Dev-Server für den Docker-Container (auf allen Interfaces, mit Polling) |
-| `npm run build` | Typprüfung und Produktions-Build nach `dist/` |
+| `npm run build` | Typprüfung, ESLint und Produktions-Build nach `dist/`; bricht bei Typ- oder Lint-Fehlern ab |
 | `npm run preview` | Den Build lokal ausliefern |
 | `npm run lint` | ESLint über das Projekt (ohne `src_old`), einschließlich der Importgrenzen aus den Architekturregeln |
 | `npm test` | Implementierungstests mit Vitest; Details in [tests/README.md](tests/README.md) |
