@@ -8,7 +8,7 @@ Regeln 7 und 8 in `docs/development/architecture.md`.
 | `implementation/unit/` | Vitest | eine Einheit isoliert; spiegelt die Ordnerstruktur von `src/` |
 | `implementation/integration/` | Vitest | mehrere Teile zusammen |
 | `implementation/system/` | Selenium | die ganze App im Browser (noch keine Tests) |
-| `functional/<funktion>/` | Vitest oder Selenium | fachliche Prüfungen des Projektverantwortlichen (noch keine Tests) |
+| `functional/<funktion>/` | Vitest oder Selenium | fachliche Prüfungen des Projektverantwortlichen; laufen nicht in `npm test` |
 
 ## Befehle
 
@@ -33,7 +33,27 @@ npx vitest --config configs/vite/vitest.config.ts
 
 ## Funktionale Tests
 
-Noch keine.
+Sie gehören dem Projektverantwortlichen und laufen nicht in `npm test`. Jeder
+Test druckt seine Eingaben und das Ergebnis lesbar aus und prüft, wo das
+Ergebnis feststeht, die erwartete Ausgabe. Eingaben lassen sich über
+Umgebungsvariablen ändern; ohne Angabe läuft ein Standardszenario.
+
+Alle funktionalen Tests oder einen einzelnen (Teil des Dateinamens):
+
+```bash
+npm run test:functional
+npm run test:functional -- error_shown_to_user
+```
+
+Mit Parametern, z. B. eine Warnung bei Konsolen-Level `debug`:
+
+```bash
+SEVERITY=warning CONSOLE_LEVEL=debug MESSAGE="Ein Teil der Daten fehlt." npm run test:functional -- error_shown_to_user
+```
+
+| Funktion | Szenario | Prüft | Parameter |
+|---|---|---|---|
+| `dialogs` | `error_shown_to_user` | Ein mit `reportError` gemeldeter Fehler zeigt im Dialog Titel, Meldung und Details (Zeitpunkt, Fehler-ID, Sitzungs-ID, Fehler) und schreibt im Log denselben Eintrag; der Stacktrace erscheint nur bei Konsolen-Level `debug`. Der Test zeigt keine Pixel; das Aussehen zeigt die Demo-Seite `?demo=dialogs` (`npm run dev`). | `SEVERITY` (`error`, `warning`), `MESSAGE`, `CONSOLE_LEVEL` (`debug`, `info`, `warn`, `error`) |
 
 ## Alte Selenium-Tests (`src_old`)
 

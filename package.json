@@ -9,7 +9,8 @@
     "build": "tsc -b && eslint . && vite build --config configs/vite/vite.config.ts",
     "preview": "vite preview --config configs/vite/vite.config.ts",
     "lint": "eslint .",
-    "test": "vitest run --config configs/vite/vitest.config.ts"
+    "test": "vitest run --config configs/vite/vitest.config.ts",
+    "test:functional": "vitest run --config configs/vite/vitest.functional.config.ts --reporter=verbose"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
