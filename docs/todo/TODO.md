@@ -396,7 +396,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Type: Task.
   - Parent: `STORY-007`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
@@ -418,6 +418,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Summary: Eine Funktion, mit der ein Fehler auf einmal protokolliert und
     dem Nutzer verständlich angezeigt wird.
   - Spec: `items/TASK-013/TASK-013_spec.md`.
+  - Notes: `items/TASK-013/TASK-013_notes.md`.
 
 - `EPIC-005` **Backend-Änderungen**
   - Type: Epic.

@@ -53,7 +53,7 @@ Rückgabe: `Promise<void>`, erfüllt, wenn der Nutzer den Hinweis schließt.
 
    | Zeile | Wert |
    |---|---|
-   | Zeitpunkt | `time` des Log-Eintrags, lokal formatiert in der Sprache der Oberfläche |
+   | Zeitpunkt | `time` des Log-Eintrags als lokale Zeit im festen Format `YYYY-MM-DD HH:mm:ss`, unabhängig von der Sprache |
    | Fehler-ID | `id` des Log-Eintrags |
    | Sitzungs-ID | `sessionId` des Log-Eintrags |
    | Fehler | Bei einem `Error`: `name: message`; sonst der Wert als Text |
@@ -61,7 +61,7 @@ Rückgabe: `Promise<void>`, erfüllt, wenn der Nutzer den Hinweis schließt.
 
 3. **Rückgabe** des Promise von `modals.alert`.
 
-Zeitpunkt, Fehler-ID und Sitzungs-ID im Dialog sind genau die des Log-Eintrags; so findet der Support über die kopierten Details den Eintrag im Backend-Log.
+Zeitpunkt, Fehler-ID und Sitzungs-ID im Dialog sind genau die des Log-Eintrags (der Zeitpunkt auf die Sekunde); so findet der Support über die kopierten Details den Eintrag im Backend-Log.
 
 ## Nutzt aus TASK-009
 
