@@ -28,4 +28,8 @@ verbindliche Regeln: [docs/development/architecture.md](docs/development/archite
 Die Sprache der Oberfläche wird aus dem Browser erkannt und lässt sich mit
 `?lng=de|en|fr` in der URL setzen.
 
+Im Dev-Server zeigt `?demo=dialogs` (z. B. `http://localhost:5173/?demo=dialogs`)
+eine Seite, die Hinweise, Rückfragen, die Dialog-Warteschlange und
+`reportError` per Button auslöst. Sie ist nicht im Produktions-Build enthalten.
+
 Build, Docker und Deployment: [Betrieb](docs/techdocs/operations.md).
