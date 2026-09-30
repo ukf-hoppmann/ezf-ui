@@ -1,0 +1,22 @@
+# TASK-005 — Plugins erkennen, aktivieren und laden
+
+## 2026-09-29 — Entscheidungen aus der Konzeptphase (TASK-003)
+
+### Discussed
+
+- Feste Liste gegenüber Ordner-Scan; leichte Definition gegenüber Manifest; Modul-Singleton gegenüber Objekt mit React-Context.
+- Die Registry-Logik liegt im Core; es gibt genau eine Instanz pro App-Start, die `src/app` erzeugt (Composition Root, Dependency Injection wie bei i18n).
+
+### Decided
+
+- Erkennung per Ordner-Scan (`import.meta.glob` in `src/app`); die Plugin-ID ist der Ordnername.
+- Jedes Plugin hat ein Manifest `plugin.json` mit `requires`; die Aktivierung wird allein aus Config und Manifesten entschieden, bevor Plugin-Code geladen wird.
+- Die Definition in `index.ts` bleibt leicht; schwere Teile lädt sie lazy per `() => import(...)`.
+- Aktivierung in topologischer Reihenfolge der `requires`.
+- Unbekannte Plugin-IDs in der Config werden abgelehnt und als Fehler gemeldet (App startet nicht).
+- Registry als Objekt (`createPluginRegistry`) im Core, bereitgestellt per React-Context (`PluginRegistryProvider`, `usePluginRegistry`).
+- Keine Deaktivierung zur Laufzeit; Userwechsel lädt die Seite neu.
+- Fehler in `plugin.json` (ungültig, unbekanntes `requires`, Zyklus) schalten nur das betroffene Plugin ab; Meldung an UI und Backend.
+- Fällt ein Plugin aus, werden alle Plugins inaktiv, die es direkt oder indirekt brauchen; der Ausfall wird an UI und Backend gemeldet. Fällt ein Plugin aus, das andere nicht brauchen, bleibt der Rest funktionsfähig.
+- Nutzerhinweis nur bei Fehlern. Keine Meldung bei gewollter Abschaltung, auch nicht für Plugins, die nur deshalb inaktiv sind, weil ein benötigtes Plugin gewollt abgeschaltet ist.
+- Fehler beim späteren Lazy Import schwerer Teile sind kein Registry-Status; sie gehören zu STORY-004 (Fehlergrenze je Seite) und STORY-007.

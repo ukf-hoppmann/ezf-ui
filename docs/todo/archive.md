@@ -57,3 +57,26 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Resolution: Vom Projektverantwortlichen am 2026-09-29 abgenommen: leere
     App-Shell mit i18n, Theme, RootLayout und Test-IDs; alter Stand in
     `src_old`; Merge-Commit 3d2e2f29.
+
+- `STORY-002` **Architekturregeln automatisch prüfen**
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`.
+  - Goal: ESLint prüft die Importgrenzen aus
+    `docs/development/architecture.md`: Schichtrichtung, keine Imports aus
+    `src_old` oder Testcode, nur öffentliche API über `index.ts`. Imports
+    zwischen Plugins werden gemeldet, bis die Plugin-Definition `requires`
+    trägt (`STORY-003`).
+  - Completion criteria: Absichtlich verbotene Imports (z. B. core → Plugin,
+    Deep-Import, Import aus `src_old`, Plugin → Plugin) werden von `eslint`
+    gemeldet; erlaubte Imports nicht; die Regel ist in `architecture.md` als
+    `Enforced by` eingetragen.
+  - Summary: Die vereinbarten Architekturregeln werden automatisch
+    überwacht, damit Verstöße sofort auffallen.
+  - Notes: `items/STORY-002/STORY-002_notes.md`.
+  - Resolution: Confirmed by the project owner on 2026-09-29.

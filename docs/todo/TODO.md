@@ -77,28 +77,6 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Spec festgelegt und umgesetzt; das Plugin ist unabhängig vom
     ProcessManager an- und abschaltbar.
 
-- `STORY-002` **Architekturregeln automatisch prüfen**
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-001`.
-  - Goal: ESLint prüft die Importgrenzen aus
-    `docs/development/architecture.md`: Schichtrichtung, keine Imports aus
-    `src_old` oder Testcode, nur öffentliche API über `index.ts`. Imports
-    zwischen Plugins werden gemeldet, bis die Plugin-Definition `requires`
-    trägt (`STORY-003`).
-  - Completion criteria: Absichtlich verbotene Imports (z. B. core → Plugin,
-    Deep-Import, Import aus `src_old`, Plugin → Plugin) werden von `eslint`
-    gemeldet; erlaubte Imports nicht; die Regel ist in `architecture.md` als
-    `Enforced by` eingetragen.
-  - Summary: Die vereinbarten Architekturregeln werden automatisch
-    überwacht, damit Verstöße sofort auffallen.
-  - Notes: `items/STORY-002/STORY-002_notes.md`.
-
 - `STORY-003` **Plugin-Registry und Aktivierung per Config**
   - Type: Story.
   - Parent: `EPIC-001`.
@@ -107,7 +85,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-28.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `STORY-001`, `TASK-002`.
+  - Dependencies: `STORY-001`, `TASK-002`, `STORY-007`.
   - Goal: Der Core lädt die App-Config beim Start, prüft sie per
     JSON-Schema, kennt eine Plugin-Definition, liest daraus die aktiven
     Plugins, löst `requires` auf, lädt aktive Plugins per dynamischem Import
@@ -125,6 +103,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Plugin-zu-Plugin-Imports.
   - Summary: Der Kern kann Plugins anhand einer Konfiguration ein- und
     ausschalten und prüft diese Konfiguration beim Start.
+  - Notes: `items/STORY-003/STORY-003_notes.md`.
 
 - `STORY-004` **Navigation und Slots**
   - Type: Story.
@@ -147,6 +126,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     inaktiv, verschwindet auch das Unterplugin ohne Fehler.
   - Summary: Plugins erscheinen automatisch in der Navigation, und kleine
     Plugins können sich in große einhängen.
+  - Notes: `items/STORY-004/STORY-004_notes.md`.
 
 - `STORY-005` **Store, API und Auth im Core**
   - Type: Story.
@@ -164,8 +144,8 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     eigenen Endpunkt; ist es inaktiv, fehlt sein Slice im Store; eine
     401-Antwort leitet auf den Login um; Login und Logout funktionieren wie
     in `src_old`.
-  - Summary: Plugins können eigene Daten halten und Backend-Aufrufe machen;
-    der Kern kümmert sich um die Anmeldung.
+  - Summary: Store, API-Anbindung und Anmeldung werden in den Core gebracht.
+  - Notes: `items/STORY-005/STORY-005_notes.md`.
 
 - `STORY-006` **Fachliche Domänen im Core**
   - Type: Story.
@@ -203,3 +183,143 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Projektverantwortlichen freigegeben.
   - Summary: Klärt, wie der Patient im Kern aussehen soll, bevor er
     umgesetzt wird.
+
+- `STORY-007` **Logging im Core**
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`.
+  - Goal: Der Core bietet eine einheitliche Logging-Schnittstelle für Core
+    und Plugins. Jeder Eintrag trägt Level und Herkunft (`core` oder
+    Plugin-ID); die Ausgabe ist austauschbar (jetzt Konsole, später z. B.
+    Backend). Fehler aus Start, Config und Plugin-Aktivierung laufen
+    darüber.
+  - Completion criteria: Core und Plugins loggen über dieselbe Schnittstelle
+    mit Level und Herkunft; das Mindest-Level ist einstellbar; die Ausgabe
+    ist über eine Schnittstelle austauschbar und in Tests prüfbar;
+    unbehandelte Fehler (auch abgelehnte Promises und Render-Fehler) werden
+    erfasst; festgelegt ist, welche Daten nicht ins Log dürfen.
+  - Summary: Meldungen und Fehler von Core und Plugins werden einheitlich
+    protokolliert, damit man Fehler schnell findet.
+  - Notes: `items/STORY-007/STORY-007_notes.md`.
+
+- `TASK-003` **Konzept Plugin-Registry klären und spezifizieren**
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zur Plugin-Registry sind mit dem
+    Projektverantwortlichen geklärt und in den Specs der umsetzenden Tasks
+    festgehalten: Erkennung der Plugins, Manifest und leichte Definition,
+    Form der Config, Status je Plugin und Fehlerverhalten, Ort und Zugriff
+    auf die Registry, Anbindung an das Logging.
+  - Completion criteria: Die Specs `TASK-004_spec.md`, `TASK-005_spec.md`
+    und `TASK-006_spec.md` beschreiben alle genannten Punkte ohne offene
+    Entscheidung; der Projektverantwortliche hat sie freigegeben.
+  - Summary: Vor der Umsetzung wird gemeinsam festgelegt, wie die
+    Plugin-Registry aufgebaut ist.
+  - Notes: `items/TASK-003/TASK-003_notes.md`.
+
+- `TASK-004` **App-Config laden und prüfen**
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-003`, `STORY-007`.
+  - Goal: Der Core lädt beim Start die App-Config über eine austauschbare
+    Quelle (jetzt `public/config.json`) und prüft sie per JSON-Schema; eine
+    ungültige Config stoppt den Start mit einer klaren Meldung.
+  - Completion criteria: Eine fehlende, nicht lesbare oder schemawidrige
+    `config.json` führt zu einer Fehlerseite, die Ort und Grund nennt; eine
+    gültige Config wird geladen; die Quelle ist eine Schnittstelle mit einer
+    Implementierung und in Tests durch eine Fake-Quelle ersetzbar.
+  - Summary: Die App liest beim Start ihre Konfiguration und lehnt eine
+    fehlerhafte mit verständlicher Meldung ab.
+  - Notes: `items/TASK-004/TASK-004_notes.md`.
+  - Spec: `items/TASK-004/TASK-004_spec.md`.
+
+- `TASK-005` **Plugins erkennen, aktivieren und laden**
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-004`, `STORY-007`.
+  - Goal: Die App erkennt die Plugins per Ordner-Scan, der Core löst
+    `requires` auf, aktiviert Plugins in topologischer Reihenfolge, lädt nur
+    aktive per dynamischem Import, bindet ihre i18n-Ressourcen ein und
+    liefert einen Status je Plugin.
+  - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
+    Config an- und abschalten; eine unbekannte Plugin-ID in der Config wird
+    als Fehler abgelehnt; ein Plugin mit inaktivem oder fehlgeschlagenem
+    `requires` bleibt inaktiv; der Code inaktiver Plugins wird nicht
+    geladen; ein fehlgeschlagenes Plugin macht alle abhängigen inaktiv, die
+    App startet trotzdem; ein aktives Plugin zeigt Texte aus seinen eigenen
+    i18n-Ressourcen; der Status jedes Plugins ist über die öffentliche API
+    des Core abrufbar.
+  - Summary: Plugins werden automatisch gefunden und je nach Konfiguration
+    und Abhängigkeiten ein- oder ausgeschaltet.
+  - Notes: `items/TASK-005/TASK-005_notes.md`.
+  - Spec: `items/TASK-005/TASK-005_spec.md`.
+
+- `TASK-006` **ESLint-Regel: Plugin-Imports über requires erlauben**
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-003`, `STORY-007`.
+  - Goal: Die ESLint-Regel `architecture/boundaries` erlaubt Imports in ein
+    Plugin, das der importierende Plugin in `requires` angibt, und meldet
+    alle anderen Plugin-zu-Plugin-Imports.
+  - Completion criteria: Ein Import in die öffentliche API eines Plugins aus
+    `requires` wird nicht gemeldet; Imports in Plugins außerhalb von
+    `requires` und Deep-Imports werden gemeldet; die Tests der Regel decken
+    beide Fälle ab; der Hinweis bei Regel 1 in `architecture.md` ist nach
+    Freigabe angepasst.
+  - Summary: Die automatische Architekturprüfung erlaubt Abhängigkeiten
+    zwischen Plugins nur, wenn sie deklariert sind.
+  - Notes: `items/TASK-006/TASK-006_notes.md`.
+  - Spec: `items/TASK-006/TASK-006_spec.md`.
+
+- `STORY-008` **Dialoge (Modals) als Hook im Core**
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`.
+  - Goal: Der Core stellt Hinweis- und Bestätigungsdialoge über einen Hook
+    `useModals()` bereit, den Core und Plugins nutzen. Übernommen und
+    bereinigt aus `src_old/Views/Basics/RootLayout/Modals/`: Hinweis mit
+    Schweregrad, Nutzertext und aufklappbaren technischen Details;
+    Bestätigung mit Ja/Nein als Promise; Bestätigung mit eigenem Inhalt, der
+    Daten zurückgibt.
+  - Completion criteria: `useModals()` ist über die öffentliche API des Core
+    nutzbar und meldet einen klaren Fehler außerhalb des Providers; ein
+    Hinweis zeigt Schweregrad, Titel, Nutzertext, Zeitpunkt und zugeklappte
+    Details; eine Bestätigung liefert `true` nur bei Bestätigen, sonst
+    `false`; eine Bestätigung mit eigenem Inhalt liefert Auswahl und die
+    zuletzt eingegebenen Daten; alle Texte kommen über i18n (de, en, fr);
+    alle bedienbaren Elemente tragen Test-IDs (Regel 7); die Altlasten aus
+    den Notizen sind entschieden und umgesetzt.
+  - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
+    den Nutzer anzeigen.
+  - Notes: `items/STORY-008/STORY-008_notes.md`.
