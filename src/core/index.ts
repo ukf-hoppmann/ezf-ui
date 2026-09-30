@@ -19,6 +19,10 @@ export type {
 	PendingModal,
 } from "./modals/types";
 export { useModals } from "./modals/useModals";
+export { createErrors } from "./errors/createErrors";
+export { errors } from "./errors/errors";
+export type { Errors, ReportError, ReportErrorInput } from "./errors/types";
+export { useReportError } from "./errors/useReportError";
 export { ConsoleSink } from "./logging/ConsoleSink";
 export { createLogging } from "./logging/createLogging";
 export { logging } from "./logging/logging";

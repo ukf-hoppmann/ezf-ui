@@ -19,5 +19,14 @@
 		"technicalDetails": "Détails techniques",
 		"copy": "Copier",
 		"copied": "Copié"
+	},
+	"reportError": {
+		"details": {
+			"time": "Heure",
+			"errorId": "ID de l'erreur",
+			"sessionId": "ID de session",
+			"error": "Erreur",
+			"stack": "Trace d'appels"
+		}
 	}
 }

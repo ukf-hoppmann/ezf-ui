@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { LoggerContext } from "./LoggerContext";
+import { LoggerOriginContext } from "./LoggerOriginContext";
 import { logging } from "./logging";
 
 interface LoggerOriginProviderProps {
@@ -10,5 +11,9 @@ interface LoggerOriginProviderProps {
 
 /** Gives the components below the logger of the given origin (see `useLogger`). */
 export function LoggerOriginProvider({ origin, children }: LoggerOriginProviderProps) {
-	return <LoggerContext value={logging.forOrigin(origin)}>{children}</LoggerContext>;
+	return (
+		<LoggerOriginContext value={origin}>
+			<LoggerContext value={logging.forOrigin(origin)}>{children}</LoggerContext>
+		</LoggerOriginContext>
+	);
 }

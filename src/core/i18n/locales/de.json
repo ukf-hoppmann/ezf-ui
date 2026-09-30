@@ -19,5 +19,14 @@
 		"technicalDetails": "Technische Details",
 		"copy": "Kopieren",
 		"copied": "Kopiert"
+	},
+	"reportError": {
+		"details": {
+			"time": "Zeitpunkt",
+			"errorId": "Fehler-ID",
+			"sessionId": "Sitzungs-ID",
+			"error": "Fehler",
+			"stack": "Stacktrace"
+		}
 	}
 }
