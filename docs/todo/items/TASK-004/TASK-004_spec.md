@@ -17,9 +17,10 @@ Datei `public/config.json` (wird nicht gebündelt, lässt sich ohne Build änder
 ```
 
 - `plugins` ist Pflicht und ein Objekt; `{}` ist gültig.
+- `logging` ist optional. Sein Teil-Schema kommt aus TASK-009 (`src/core/logging/logging.schema.json`) und wird hier eingebunden.
 - Schlüssel sind Plugin-IDs in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`).
 - Jeder Wert ist ein Objekt mit dem Pflichtfeld `enabled` (boolean).
-- Weitere Felder sind auf beiden Ebenen verboten (`additionalProperties: false`). `settings` wird erst mit dem ersten Plugin ergänzt, das es braucht (Scope `migration`, Regel 3.2).
+- Weitere Felder sind auf allen Ebenen verboten (`additionalProperties: false`). `settings` wird erst mit dem ersten Plugin ergänzt, das es braucht (Scope `migration`, Regel 3.2).
 - Ein Plugin, das nicht in `plugins` steht, gilt als abgeschaltet.
 
 ## Schema und Prüfung
@@ -46,12 +47,12 @@ Datei `public/config.json` (wird nicht gebündelt, lässt sich ohne Build änder
 
 TASK-005 nutzt denselben Fehlertyp mit dem Code `config-unknown-plugin`.
 
-- Jeder `ConfigError` wird über das Logging (STORY-007) mit Level `error` gemeldet. Ob die Meldung vor dem Login ans Backend gehen kann, klärt STORY-007.
-- `src/app/main.tsx` zeigt dann statt der App die Core-Komponente `ConfigErrorScreen`. Die App startet nicht weiter.
-- Der Nutzer sieht einen verständlichen Klartext (Anwendung falsch konfiguriert, bitte an den Support wenden) und den Zeitpunkt des Fehlers. Darunter ein zugeklappter Bereich „Technische Details“ mit Code, Meldung und der Liste der Details. Der Zeitpunkt dient später dazu, einen Screenshot dem Log-Eintrag im Backend zuzuordnen (STORY-007).
-- Die Fehleranzeige selbst (Klartext, Zeitpunkt, aufklappbare Details) baut dieser Task nicht; sie gehört zum Logging und kommt aus STORY-007. `ConfigErrorScreen` übergibt ihr nur den `ConfigError`.
+- Nach erfolgreicher Prüfung übergibt `main.tsx` den Abschnitt `logging` an `logging.configure` (TASK-009); fehlt er, bleiben die Standard-Level.
+- Bei einem `ConfigError` ruft `src/app/main.tsx` `reportError` (TASK-013) mit `action: "load-config"`, dem `ConfigError` als `error` und seinen Details als `details` auf. Das loggt den Fehler auf Level `error` und zeigt ihn als Hinweis-Dialog (TASK-007). Die App startet nicht weiter; angezeigt werden nur die Dialoge.
+- Der Fehler geht vorerst nicht ans Backend: Es nimmt Log-Meldungen nur mit Token an, und die Config wird jetzt noch vor dem Login geladen (Notizen von STORY-007). Er erscheint in Konsole und Dialog. Sobald die Config erst nach dem Login geladen wird (STORY-005), erreicht er auch das Backend.
+- Der Nutzer sieht einen verständlichen Klartext (Anwendung falsch konfiguriert, bitte an den Support wenden). Die aufklappbaren Details zeigen Code, Meldung und die Liste der Details, dazu Zeitpunkt, Sitzungs-ID und Fehler-ID (TASK-013).
 - Texte im Core-Namespace (de, en, fr).
-- Test-IDs (Regel 7): `core.config-error`, `core.config-error-time`, `core.config-error-details-toggle`, `core.config-error-code`, `core.config-error-details`.
+- Test-IDs: die des Hinweis-Dialogs aus TASK-007; dieser Task legt keine eigenen an.
 
 ## Startreihenfolge
 
@@ -61,7 +62,7 @@ Die Config gilt einmal pro App-Start. Userwechsel, Abmelden und 401/407 führen 
 
 ## Öffentliche API des Core (neu)
 
-`AppConfig`, `ConfigSource`, `FileConfigSource`, `loadConfig`, `ConfigError`, `ConfigErrorScreen`, Test-IDs in `coreTestIds`.
+`AppConfig`, `ConfigSource`, `FileConfigSource`, `loadConfig`, `ConfigError`.
 
 ## Nicht Teil dieses Tasks
 
@@ -69,6 +70,6 @@ Abgleich mit vorhandenen Plugins (TASK-005), Plugin-Settings, Backend-Quelle, Lo
 
 ## Tests und Doku
 
-- Unit: Schema-Prüfung (gültig, leer, falsche Typen, unbekannte Felder, ungültige ID), `loadConfig` mit Fake-Quelle für jeden Fehlercode, `FileConfigSource` mit gemocktem `fetch`, `ConfigErrorScreen` übergibt Code, Meldung und Details an die Fehleranzeige aus STORY-007.
+- Unit: Schema-Prüfung (gültig, leer, falsche Typen, unbekannte Felder, ungültige ID), `loadConfig` mit Fake-Quelle für jeden Fehlercode, `FileConfigSource` mit gemocktem `fetch`, bei `ConfigError` wird `reportError` mit Code, Meldung und Details aufgerufen; ein gültiger Abschnitt `logging` wird an `logging.configure` übergeben, ein ungültiger führt zu `config-invalid`.
 - `public/config.json` bekommt den Inhalt `{"plugins": {}}` (heute leer).
 - Doku: `docs/techdocs/configuration.md` beschreibt die Datei und ihre Felder.

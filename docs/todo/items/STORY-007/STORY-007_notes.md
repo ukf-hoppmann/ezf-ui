@@ -115,3 +115,67 @@
 ### Decided
 
 - `reportError` wird als eigener Task TASK-013 umgesetzt (hängt von TASK-009 und TASK-007 ab), damit die Dialoge auch in der Umsetzung ohne Bezug zum Logging bleiben. TASK-004 und TASK-005 hängen von TASK-013 statt direkt von TASK-007 ab.
+
+## 2026-09-30 — Spec TASK-009 und Level je Herkunft
+
+### Decided
+
+- Mindest-Level gelten je Ausgabe und lassen sich je Herkunft (core oder Plugin-ID) überschreiben, z. B. Konsole `warn`, nur `variant-filter` `debug`. Das Backend bekommt dadurch keine Debug-Meldungen, wenn nur in der Konsole ein Bereich untersucht wird. `data` in der Konsole richtet sich nach dem wirksamen Level der Herkunft.
+- Config-Abschnitt `logging` mit `outputs` (Level und `origins` je Ausgabe), `redactKeys` (ergänzt die Standardliste, ersetzt sie nicht) und `limits` (Tiefe 10, 1000 Einträge, 10 000 Zeichen als Standard). Nicht einstellbar: Puffer von 500 Einträgen vor dem Laden der Config, Länge der IDs.
+- Die Log-Einstellungen stehen im Abschnitt `logging`, nicht in den Plugin-Settings.
+- Die Anbindung an die App-Config (Schema einbinden, `logging.configure` aufrufen) gehört zu TASK-004; das Abschlusskriterium von TASK-009 und die Spec von TASK-004 sind angepasst. Einen Config-Fehler meldet TASK-004 über `reportError`, `ConfigErrorScreen` entfällt.
+- `toLoggable` (Schwärzen, sichere Serialisierung, Grenzen) entsteht in TASK-009; TASK-010 nutzt es nur.
+
+## 2026-09-30 — Kein automatisches Schwärzen
+
+### Discussed
+
+- Automatisches Schwärzen bestimmter Schlüssel als Sicherheitsnetz gegen versehentlich geloggte Tokens gegenüber der Regel, beim Aufruf aufzupassen.
+
+### Decided
+
+- Kein automatisches Schwärzen und kein `redactKeys` in der Config; ersetzt die frühere Entscheidung, Geheimnisse in `data` immer zu schwärzen. Der Aufrufer ist dafür verantwortlich, keine Geheimnisse (Tokens, Passwörter, Cookies, Authorization-Header) zu loggen; die Regel steht in der Spec von TASK-009 und in der Doku für Plugins. Führt das zu Problemen, wird ein Schwärzen in `toLoggable` nachgerüstet.
+- Abschlusskriterium von TASK-010 entsprechend angepasst (kein Kriterium mehr zu geschwärzten Schlüsseln).
+
+## 2026-09-30 — Kein Zusammenfassen gleicher Fehler
+
+### Decided
+
+- Gleiche Fehler werden im Dialog nicht zusammengefasst; ersetzt die entsprechende Entscheidung zu `reportError`. `reportError` bildet keinen Gruppierungs-Schlüssel. Details in den Notizen von TASK-007.
+
+## 2026-09-30 — Welche Fehler reportError meldet
+
+### Discussed
+
+- Drei Arten: A fachliche Fehler vom Backend (Speichern fehlgeschlagen, PIZ vorhanden), B Fehler in der Kommunikation (nicht erreichbar, 404, Timeout), C Fehler im Frontend (Config, Plugin, Absturz). Im alten Code zeigte A nur einen Hinweis ohne Log, B nur einen Log-Eintrag ohne Hinweis (z. B. `ProductiveRecursiveFormApi.handleSave`).
+
+### Decided
+
+- A läuft über `modals.alert` ohne Log-Eintrag und ohne Stacktrace; das Backend loggt selbst. Meldung des Backends als `message`, `detailedMessage` als Detail-Zeile.
+- `reportError` ist nur für B und C: Fehler, von denen das Backend nichts weiß; mit Log-Eintrag, IDs und Stacktrace bei debug. Das Feld `details` entfällt in `reportError`.
+- Die Zuordnung von Backend-Antworten zu A oder B trifft die API-Schicht zentral (STORY-005).
+- Ergänzungen an der Spec von TASK-009: Log-Methoden geben den `LogEntry` zurück; `logging.effectiveLevel(sinkName, origin)`. Kein Feld `details` im Log-Eintrag.
+
+## 2026-09-30 — Ausgabe ans Backend
+
+### Decided
+
+- Einträge gehen einzeln ans Backend, nicht gebündelt; Bündeln bei Bedarf später (braucht eine weitere Backend-Änderung).
+- Keine Warteschlange bei fehlender Verbindung: bis zu zwei erneute Versuche (1 s, 3 s), dann verworfen. Ohne Backend funktioniert das Tool ohnehin nicht.
+- Endgültige Fehlschläge meldet die Ausgabe über `onFailure` an eine zentrale Stelle (STORY-005), die über Warnung, Hinweis und Abmelden entscheidet; Fehler beim Senden gehen nur per `console.warn` hinaus, nie über den Logger.
+- Die Ausgabe wird gebaut und gegen Mocks getestet; eingehängt wird sie nach dem Login (STORY-005); der Funktionstest folgt nach der Backend-Änderung.
+- Backend-Änderungen macht das Backend-Team, nicht die KI. Sie werden in EPIC-005 „Backend-Änderungen“ gesammelt und so beschrieben, dass sie im Sprint-Meeting eingeplant werden können: STORY-009 (neues Log-Format, Spec mit Änderungswunsch), STORY-010 (Endpunkt zur Verbindungsprüfung für STORY-005).
+
+## 2026-09-30 — Unbehandelte Fehler
+
+### Discussed
+
+- Entwurf: Die Error Boundary des Core loggt selbst, um die Fehler-ID in ihrer Ersatzanzeige zu zeigen. Verworfen, weil der Hinweis-Dialog die Information einheitlich zeigen kann.
+
+### Decided
+
+- Alle unbehandelten Fehler laufen zentral über `reportError` (Log und Hinweis): `onCaughtError` (Herkunft aus der Boundary des Core, sonst `core`), `window`-Ereignisse `error` und `unhandledrejection` (Herkunft `core`). Jeder Fehler wird genau einmal gemeldet.
+- Error Boundaries loggen nicht; ihre Ersatzanzeige ist nur ein kurzer Satz mit „Erneut versuchen“ bzw. „Neu laden“ (oberste Boundary), ohne IDs.
+- `onRecoverableError` loggt nur auf `warn`. `onUncaughtError` loggt und schreibt, da React auch die Dialoge entfernt hat, eine statische Absturzmeldung mit Fehler-ID direkt in die Seite.
+- Schutz vor einer Flut: Solange ein Hinweis „Unerwarteter Fehler“ aus diesen Wegen offen ist, werden weitere unbehandelte Fehler nur geloggt; nach dem Schließen wieder mit Hinweis. Gilt nicht für direkte Aufrufe von `reportError`.
+- `ModalHost` liegt außerhalb der obersten Boundary, damit Hinweise auch nach einem Absturz der App erscheinen.

@@ -303,12 +303,13 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
     den Nutzer anzeigen.
   - Notes: `items/TASK-007/TASK-007_notes.md`.
+  - Spec: `items/TASK-007/TASK-007_spec.md`.
 
 - `TASK-008` **Konzept Logging klären und spezifizieren**
   - Type: Task.
   - Parent: `STORY-007`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
@@ -323,6 +324,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Projektverantwortlichen freigegebene Spec.
   - Summary: Vor dem Bau des Loggers wird geklärt, wie er arbeiten soll, und
     für jeden Teil eine Beschreibung geschrieben.
+  - Notes: `items/TASK-008/TASK-008_notes.md`.
 
 - `TASK-009` **Logger-Kern mit Level, Herkunft und austauschbaren Ausgaben**
   - Type: Task.
@@ -340,12 +342,14 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     eine Konsolen-Ausgabe und eine Ausgabe für Tests. Meldungen vor dem
     Laden der Config werden gepuffert.
   - Completion criteria: Core und Plugins loggen über dieselbe
-    Schnittstelle; Level und Herkunft stehen in jedem Eintrag; das
-    Mindest-Level je Ausgabe ist über die App-Config einstellbar, vorher
-    gilt ein fester Standard; Meldungen vor dem Laden der Config gehen nicht
-    verloren; das Verhalten ist mit der Test-Ausgabe in Unit-Tests geprüft.
+    Schnittstelle; Level und Herkunft stehen in jedem Eintrag; die
+    Mindest-Level sind über `logging.configure` einstellbar (Anbindung an
+    die App-Config in TASK-004), vorher gilt ein fester Standard; Meldungen
+    vor dem ersten `configure` gehen nicht verloren; das Verhalten ist mit
+    der Test-Ausgabe in Unit-Tests geprüft.
   - Summary: Der eigentliche Logger: eine einheitliche Stelle, über die Core
     und Plugins Meldungen schreiben, zunächst in die Browser-Konsole.
+  - Spec: `items/TASK-009/TASK-009_spec.md`.
 
 - `TASK-010` **Log-Ausgabe ans Backend**
   - Type: Task.
@@ -357,17 +361,16 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Priority: Normal.
   - Dependencies: `TASK-009`.
   - Goal: Eine Ausgabe des Loggers sendet Einträge an den Backend-Endpunkt
-    `persistLogFromUi` (mit Token, also nach dem Login). Daten, die nicht
-    ins Log dürfen, werden vor dem Senden entfernt oder geschwärzt;
-    mitgeloggte Objekte werden sicher serialisiert und in der Größe
-    begrenzt.
+    `persistLogFromUi` (mit Token, also nach dem Login). `data` und `error`
+    werden dafür mit `toLoggable` aus TASK-009 umgewandelt (sichere
+    Serialisierung, Größengrenzen).
   - Completion criteria: Einträge ab dem eingestellten Mindest-Level
     erreichen das Backend; ohne Token wird nichts gesendet und nichts
-    bricht; Tokens und andere festgelegte Schlüssel erscheinen nie in
-    gesendeten Einträgen; zyklische und sehr große Objekte führen nicht zu
-    Fehlern; geprüft mit Unit-Tests.
+    bricht; zyklische und sehr große Objekte führen nicht zu Fehlern;
+    geprüft mit Unit-Tests.
   - Summary: Log-Meldungen werden auch an den Server geschickt, damit Fehler
     bei Nutzern später nachvollziehbar sind.
+  - Spec: `items/TASK-010/TASK-010_spec.md`.
 
 - `TASK-011` **Unbehandelte Fehler und Render-Fehler erfassen**
   - Type: Task.
@@ -389,6 +392,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Plugin-Seite legt nicht die ganze App lahm; geprüft mit Tests.
   - Summary: Fehler, die niemand abfängt, landen trotzdem im Log, und ein
     abstürzender Plugin-Bereich reißt nicht die ganze Oberfläche mit.
+  - Spec: `items/TASK-011/TASK-011_spec.md`.
 
 - `TASK-012` **Prüfen, ob Log-Fälle vor dem Login fürs Backend relevant sind**
   - Type: Task.
@@ -418,12 +422,14 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Area: Core.
   - Priority: Normal.
   - Dependencies: `TASK-009`, `TASK-007`.
-  - Goal: Der Core stellt `reportError` bereit, das einen Fehler in einem
-    Aufruf loggt und dem Nutzer als Hinweis-Dialog zeigt, wie in den Notizen
-    von STORY-007 festgelegt: Log-Eintrag mit Fehler-ID, Dialog mit
-    übersetzter Nutzermeldung und aufklappbaren Details (Fehler, Zusatztext,
-    Zeitpunkt, Sitzungs-ID, Fehler-ID, Kopieren). Von überall aufrufbar, für
-    Komponenten über einen Hook, für Plugins mit fester Herkunft.
+  - Goal: Der Core stellt `reportError` bereit, das einen Fehler, von dem
+    das Backend nichts weiß (Kommunikationsfehler, Fehler im Frontend), in
+    einem Aufruf loggt und dem Nutzer als Hinweis-Dialog zeigt: Log-Eintrag
+    mit Fehler-ID, Dialog mit übersetzter Nutzermeldung und aufklappbaren
+    Details (Fehler, Zeitpunkt, Sitzungs-ID, Fehler-ID, Kopieren). Fachliche
+    Fehler des Backends laufen ohne Log-Eintrag über die Dialoge. Von
+    überall aufrufbar, für Komponenten über einen Hook, für Plugins mit
+    fester Herkunft.
   - Completion criteria: Ein Aufruf erzeugt genau einen Log-Eintrag auf
     Level error bzw. warn und einen Hinweis-Dialog; Fehler-ID, Zeitpunkt und
     Sitzungs-ID stimmen in Log und Dialog überein; Nutzermeldung als
@@ -432,3 +438,61 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     sich beim Schließen; geprüft mit Tests.
   - Summary: Eine Funktion, mit der ein Fehler auf einmal protokolliert und
     dem Nutzer verständlich angezeigt wird.
+  - Spec: `items/TASK-013/TASK-013_spec.md`.
+
+- `EPIC-005` **Backend-Änderungen**
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Änderungen am Backend, die das Frontend braucht.
+    Das Backend wird separat vom Team umgesetzt, nicht von der KI; jede
+    Änderung ist so beschrieben (Spec), dass sie im Sprint-Meeting
+    eingeplant werden kann.
+  - Completion criteria: Alle gesammelten Änderungswünsche sind im Backend
+    umgesetzt oder bewusst verworfen, und das Frontend ist gegen das
+    geänderte Backend geprüft.
+  - Summary: Hier stehen alle Änderungen, die am Backend nötig sind, damit
+    man sie an einer Stelle findet.
+
+- `STORY-009` **Log-Endpunkt für das neue Log-Format erweitern**
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Endpunkt `persistLogFromUi` nimmt Log-Einträge im neuen Format
+    des Frontends an (u. a. Fehler-ID, Zeit, Sitzungs-ID, Route, Herkunft,
+    Nutzermeldung, Fehler, data) und speichert sie durchsuchbar, vor allem
+    nach Sitzungs-ID und Fehler-ID. Beschreibung der Änderung in der Spec
+    dieser Story; Frontend-Seite: TASK-010.
+  - Completion criteria: Das Backend speichert Einträge im neuen Format;
+    Suche nach Sitzungs-ID und Fehler-ID ist möglich; die Ausgabe ans
+    Backend (TASK-010) ist im Funktionstest gegen das echte Backend geprüft.
+  - Summary: Das Backend soll die neuen, ausführlicheren Log-Meldungen der
+    Oberfläche annehmen und durchsuchbar speichern.
+  - Spec: `items/STORY-009/STORY-009_spec.md`.
+
+- `STORY-010` **Endpunkt zur Prüfung der Verbindung**
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend bietet einen leichten Endpunkt, mit dem das Frontend
+    prüft, ob Backend erreichbar und Anmeldung gültig ist. Genutzt vom
+    Verhalten bei Verbindungsverlust (STORY-005). Beschreibung der Änderung
+    folgt mit der Planung von STORY-005.
+  - Completion criteria: Der Endpunkt unterscheidet in seiner Antwort
+    erreichbar und angemeldet, erreichbar und nicht angemeldet; die
+    Beschreibung liegt als Spec vor; das Frontend nutzt ihn (STORY-005).
+  - Summary: Ein einfacher Endpunkt, über den die Oberfläche prüfen kann, ob
+    die Verbindung zum Server und die Anmeldung noch funktionieren.

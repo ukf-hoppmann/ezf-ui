@@ -78,3 +78,14 @@
 ### Decided
 
 - `reportError` ist in den Notizen von STORY-007 festgelegt. Für die Dialoge folgt daraus: Die Details eines Hinweises zeigen Fehlerart und -meldung, technischen Zusatztext, Zeitpunkt, Sitzungs-ID und Fehler-ID mit Button zum Kopieren; gleiche Hinweise hintereinander werden mit Zähler zusammengefasst.
+
+## 2026-09-30 — Spec: Schließen, Breite, Zusammenfassen
+
+### Decided
+
+- Hinweise schließen per Button „Schließen“, Escape und Klick daneben. Bestätigungen (mit und ohne Inhalt) schließen nur über ihre Buttons: Wo eine Entscheidung gefragt ist, nur ausdrücklich.
+- Schließen durch Code (`closeAlert`, `closeConfirmationDialog`) entfällt: kein Aufrufer im alten Code, „Sitzung abgelaufen“ endet mit Neuladen. Bei Bedarf später ergänzbar.
+- Option `maxWidth` (`xs` bis `xl`, Standard `sm`) für alle Dialoge.
+- Kein Zusammenfassen gleicher Hinweise; ersetzt die frühere Entscheidung zur Warteschlange mit Zähler. Gestapelte Fehler kamen bisher nicht vor; die Warteschlange bleibt eine einfache Liste. Bei Bedarf nachrüstbar, ohne die Schnittstelle zu ändern.
+- `buttonSelection` heißt `confirmed`.
+- Wirft der Inhalt eines Dialogs beim Rendern, wird die Anfrage mit `confirmed: false` beantwortet und die Warteschlange läuft weiter; geloggt wird zentral über TASK-011.
