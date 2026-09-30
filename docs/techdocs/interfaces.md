@@ -62,3 +62,41 @@
 - Verhalten: Alle Anfragen kommen in eine gemeinsame Warteschlange und erscheinen einzeln in Eingangsreihenfolge, ohne Vorrang einer Art; gleiche Hinweise werden nicht zusammengefasst. Anfragen vor dem Einhängen von `ModalHost` warten und erscheinen danach. Hinweise schließen per „Schließen“, Escape und Klick daneben; Bestätigungen nur über ihre Buttons. Es gibt kein Schließen durch Code.
 - Fehler: Wirft der Inhalt einer Bestätigung beim Rendern, wird die Anfrage mit `confirmed: false` und den letzten Daten beantwortet und die Warteschlange läuft weiter. Geloggt wird der Fehler nicht von den Dialogen, sondern zentral (`onCaughtError`, `TASK-011`).
 - Test-IDs: `coreTestIds.modal*` (`core.modal`, `-title`, `-message`, `-body`, `-details-toggle`, `-details`, `-details-copy`, `-close`, `-confirm`, `-cancel`).
+
+## reportError (Core-API)
+
+- Zweck: Ein Fehler, von dem das Backend nichts weiß, wird in einem Aufruf geloggt und dem Nutzer als Hinweis gezeigt. `reportError` ist die einzige Stelle, die Logging und Dialoge verbindet; nur loggen (`logger.error`) und nur einen Dialog zeigen (`modals.alert`) bleiben unverändert möglich.
+- Wann:
+
+  | Art | Beispiele | Weg |
+  |---|---|---|
+  | A. Fachliche Fehler vom Backend | Speichern fehlgeschlagen, PIZ schon vorhanden, Validierung | `modals.alert` mit der Meldung des Backends als `message` und seinem `detailedMessage` als Detail-Zeile; kein Log-Eintrag, das Backend loggt selbst |
+  | B. Fehler in der Kommunikation mit dem Backend | nicht erreichbar, 404, Timeout, 500 ohne verwertbare Antwort | `reportError` |
+  | C. Fehler im Frontend | Config ungültig, Plugin lädt nicht, Absturz einer Seite | `reportError` |
+
+  Welche Antwort des Backends zu A und welche zu B wird, entscheidet die API-Schicht zentral (`STORY-005`).
+- Aufruf: alles aus `src/core` (`index.ts`). `errors.forOrigin(origin)` liefert die Funktion `reportError` mit fester Herkunft (`core` oder Plugin-ID in kebab-case, sonst Fehler; dieselbe Herkunft liefert dieselbe Funktion). In Komponenten liefert `useReportError()` die Funktion für die Herkunft der nächsten `LoggerOriginProvider`, sonst für `core`. `createErrors({ logging, modals })` verbindet eigene Instanzen (für Tests).
+
+  ```ts
+  await errors.forOrigin("process-manager")({
+    element: "process-manager.save-button",
+    action: "click",
+    userMessage: { key: "process-manager:errors.save-unreachable" },
+    message: "POST childForm failed",
+    error,
+    data: form,
+  });
+  ```
+
+- Eingabe (`ReportErrorInput`):
+
+  | Feld | Pflicht | Bedeutung |
+  |---|---|---|
+  | `userMessage` | ja | Was der Nutzer liest: ein `Text` (i18n-Schlüssel oder fertiger Text, siehe Dialoge) |
+  | `title` | nein | `Text`; ohne Angabe der Standardtitel des Schweregrads |
+  | `severity` | nein | `error` (Standard) oder `warning` |
+  | `element`, `action`, `message`, `error`, `data` | nein | wie in `LogInput` (siehe Logging) |
+
+- Ablauf: Jeder Aufruf erzeugt genau einen Log-Eintrag (Level `error` bzw. `warn`; `userMessage` enthält den i18n-Schlüssel, bei fertigem Text den Text; `message` ist ohne Angabe der Schlüssel bzw. Text der Nutzermeldung) und genau einen Hinweis-Dialog mit `userMessage` als Meldung. Gleiche Fehler werden nicht zusammengefasst.
+- Details im Dialog (zugeklappt, Zeilen ohne Wert entfallen): Zeitpunkt (lokale Zeit, fest im Format `YYYY-MM-DD HH:mm:ss`, unabhängig von der Sprache), Fehler-ID, Sitzungs-ID, Fehler (`name: message` bei einem `Error`, sonst der Wert als Text) und Stacktrace. Zeitpunkt, Fehler-ID und Sitzungs-ID sind genau die des Log-Eintrags, sodass der Support über die kopierten Details den Eintrag im Backend-Log findet. Der Stacktrace erscheint nur, wenn das wirksame Level der Konsolen-Ausgabe für die Herkunft `debug` ist; im Log steht er immer.
+- Ausgabe: `Promise<void>`, erfüllt, wenn der Nutzer den Hinweis schließt.
