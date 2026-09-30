@@ -207,27 +207,6 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     protokolliert, damit man Fehler schnell findet.
   - Notes: `items/STORY-007/STORY-007_notes.md`.
 
-- `TASK-003` **Konzept Plugin-Registry klären und spezifizieren**
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-09-29.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die offenen Fragen zur Plugin-Registry sind mit dem
-    Projektverantwortlichen geklärt und in den Specs der umsetzenden Tasks
-    festgehalten: Erkennung der Plugins, Manifest und leichte Definition,
-    Form der Config, Status je Plugin und Fehlerverhalten, Ort und Zugriff
-    auf die Registry, Anbindung an das Logging.
-  - Completion criteria: Die Specs `TASK-004_spec.md`, `TASK-005_spec.md`
-    und `TASK-006_spec.md` beschreiben alle genannten Punkte ohne offene
-    Entscheidung; der Projektverantwortliche hat sie freigegeben.
-  - Summary: Vor der Umsetzung wird gemeinsam festgelegt, wie die
-    Plugin-Registry aufgebaut ist.
-  - Notes: `items/TASK-003/TASK-003_notes.md`.
-
 - `TASK-004` **App-Config laden und prüfen**
   - Type: Task.
   - Parent: `STORY-003`.
@@ -236,7 +215,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-29.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-003`, `STORY-007`.
+  - Dependencies: `TASK-003`, `TASK-013`.
   - Goal: Der Core lädt beim Start die App-Config über eine austauschbare
     Quelle (jetzt `public/config.json`) und prüft sie per JSON-Schema; eine
     ungültige Config stoppt den Start mit einer klaren Meldung.
@@ -257,7 +236,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-29.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-004`, `STORY-007`.
+  - Dependencies: `TASK-004`, `TASK-010`, `TASK-013`.
   - Goal: Die App erkennt die Plugins per Ordner-Scan, der Core löst
     `requires` auf, aktiviert Plugins in topologischer Reihenfolge, lädt nur
     aktive per dynamischem Import, bindet ihre i18n-Ressourcen ein und
@@ -283,7 +262,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-29.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-003`, `STORY-007`.
+  - Dependencies: `TASK-003`.
   - Goal: Die ESLint-Regel `architecture/boundaries` erlaubt Imports in ein
     Plugin, das der importierende Plugin in `requires` angibt, und meldet
     alle anderen Plugin-zu-Plugin-Imports.
@@ -305,7 +284,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: None.
+  - Dependencies: `TASK-008`.
   - Goal: Der Core stellt Hinweis- und Bestätigungsdialoge über einen Hook
     `useModals()` bereit, den Core und Plugins nutzen. Übernommen und
     bereinigt aus `src_old/Views/Basics/RootLayout/Modals/`: Hinweis mit
@@ -324,3 +303,132 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
     den Nutzer anzeigen.
   - Notes: `items/TASK-007/TASK-007_notes.md`.
+
+- `TASK-008` **Konzept Logging klären und spezifizieren**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zum Logging (Level, Felder, Ausgaben,
+    Datenschutz, Erfassung unbehandelter Fehler, Übernahme aus dem alten
+    Logger) sind geklärt und in den Notizen von STORY-007 festgehalten; die
+    Umsetzungs-Tasks der Story haben je eine Spec.
+  - Completion criteria: Alle offenen Punkte in den Notizen von STORY-007
+    sind entschieden oder bewusst vertagt; die Umsetzungs-Tasks unter
+    STORY-007 (einschließlich TASK-007) haben eine vom
+    Projektverantwortlichen freigegebene Spec.
+  - Summary: Vor dem Bau des Loggers wird geklärt, wie er arbeiten soll, und
+    für jeden Teil eine Beschreibung geschrieben.
+
+- `TASK-009` **Logger-Kern mit Level, Herkunft und austauschbaren Ausgaben**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-008`.
+  - Goal: Der Core stellt einen Logger bereit, den Core und Plugins nutzen.
+    Jeder Eintrag trägt Level und Herkunft (`core` oder Plugin-ID); Plugins
+    bekommen einen Logger mit fester Herkunft. Die Ausgaben sind
+    austauschbar und haben je ein eigenes Mindest-Level; mitgeliefert werden
+    eine Konsolen-Ausgabe und eine Ausgabe für Tests. Meldungen vor dem
+    Laden der Config werden gepuffert.
+  - Completion criteria: Core und Plugins loggen über dieselbe
+    Schnittstelle; Level und Herkunft stehen in jedem Eintrag; das
+    Mindest-Level je Ausgabe ist über die App-Config einstellbar, vorher
+    gilt ein fester Standard; Meldungen vor dem Laden der Config gehen nicht
+    verloren; das Verhalten ist mit der Test-Ausgabe in Unit-Tests geprüft.
+  - Summary: Der eigentliche Logger: eine einheitliche Stelle, über die Core
+    und Plugins Meldungen schreiben, zunächst in die Browser-Konsole.
+
+- `TASK-010` **Log-Ausgabe ans Backend**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-009`.
+  - Goal: Eine Ausgabe des Loggers sendet Einträge an den Backend-Endpunkt
+    `persistLogFromUi` (mit Token, also nach dem Login). Daten, die nicht
+    ins Log dürfen, werden vor dem Senden entfernt oder geschwärzt;
+    mitgeloggte Objekte werden sicher serialisiert und in der Größe
+    begrenzt.
+  - Completion criteria: Einträge ab dem eingestellten Mindest-Level
+    erreichen das Backend; ohne Token wird nichts gesendet und nichts
+    bricht; Tokens und andere festgelegte Schlüssel erscheinen nie in
+    gesendeten Einträgen; zyklische und sehr große Objekte führen nicht zu
+    Fehlern; geprüft mit Unit-Tests.
+  - Summary: Log-Meldungen werden auch an den Server geschickt, damit Fehler
+    bei Nutzern später nachvollziehbar sind.
+
+- `TASK-011` **Unbehandelte Fehler und Render-Fehler erfassen**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-009`.
+  - Goal: Unbehandelte Fehler werden zentral geloggt: Render-Fehler über
+    `onUncaughtError`/`onCaughtError` von `createRoot`, sonstige Fehler und
+    abgelehnte Promises über `error`/`unhandledrejection`. Error Boundaries
+    (oben und je Plugin-Seite) zeigen eine Ersatzanzeige und ordnen den
+    Fehler seiner Herkunft zu.
+  - Completion criteria: Ein Render-Fehler, ein Fehler in einem
+    Event-Handler und eine abgelehnte Promise erscheinen jeweils genau
+    einmal im Log mit passender Herkunft; ein Render-Fehler in einer
+    Plugin-Seite legt nicht die ganze App lahm; geprüft mit Tests.
+  - Summary: Fehler, die niemand abfängt, landen trotzdem im Log, und ein
+    abstürzender Plugin-Bereich reißt nicht die ganze Oberfläche mit.
+
+- `TASK-012` **Prüfen, ob Log-Fälle vor dem Login fürs Backend relevant sind**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Prospective.
+  - Dependencies: `TASK-010`.
+  - Goal: Perspektivisch prüfen, ob es Fehler oder Meldungen vor dem Login
+    gibt (z. B. ungültige App-Config, Fehler beim Login, Backend nicht
+    erreichbar), die im Backend-Log gebraucht werden. Falls ja, wird mit dem
+    Backend geklärt, ob es Log-Meldungen ohne Token annehmen soll.
+  - Completion criteria: Die Log-Fälle vor dem Login sind aufgelistet und
+    bewertet; festgehalten ist, ob das Backend angepasst werden soll und,
+    falls ja, was das Frontend dafür braucht.
+  - Summary: Später prüfen, ob Fehler, die vor dem Anmelden passieren, auch
+    auf dem Server gespeichert werden sollten.
+
+- `TASK-013` **reportError: Fehler loggen und dem Nutzer zeigen**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-009`, `TASK-007`.
+  - Goal: Der Core stellt `reportError` bereit, das einen Fehler in einem
+    Aufruf loggt und dem Nutzer als Hinweis-Dialog zeigt, wie in den Notizen
+    von STORY-007 festgelegt: Log-Eintrag mit Fehler-ID, Dialog mit
+    übersetzter Nutzermeldung und aufklappbaren Details (Fehler, Zusatztext,
+    Zeitpunkt, Sitzungs-ID, Fehler-ID, Kopieren). Von überall aufrufbar, für
+    Komponenten über einen Hook, für Plugins mit fester Herkunft.
+  - Completion criteria: Ein Aufruf erzeugt genau einen Log-Eintrag auf
+    Level error bzw. warn und einen Hinweis-Dialog; Fehler-ID, Zeitpunkt und
+    Sitzungs-ID stimmen in Log und Dialog überein; Nutzermeldung als
+    i18n-Schlüssel und als fertiger Text funktionieren; der Stacktrace
+    erscheint im Dialog nur bei Konsolen-Level debug; das Promise erfüllt
+    sich beim Schließen; geprüft mit Tests.
+  - Summary: Eine Funktion, mit der ein Fehler auf einmal protokolliert und
+    dem Nutzer verständlich angezeigt wird.

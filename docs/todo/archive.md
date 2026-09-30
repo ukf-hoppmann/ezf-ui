@@ -108,3 +108,25 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     den Nutzer anzeigen.
   - Notes: `items/STORY-008/STORY-008_notes.md`.
   - Deleted: 2026-09-30.
+
+- `TASK-003` **Konzept Plugin-Registry klären und spezifizieren**
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zur Plugin-Registry sind mit dem
+    Projektverantwortlichen geklärt und in den Specs der umsetzenden Tasks
+    festgehalten: Erkennung der Plugins, Manifest und leichte Definition,
+    Form der Config, Status je Plugin und Fehlerverhalten, Ort und Zugriff
+    auf die Registry, Anbindung an das Logging.
+  - Completion criteria: Die Specs `TASK-004_spec.md`, `TASK-005_spec.md`
+    und `TASK-006_spec.md` beschreiben alle genannten Punkte ohne offene
+    Entscheidung; der Projektverantwortliche hat sie freigegeben.
+  - Summary: Vor der Umsetzung wird gemeinsam festgelegt, wie die
+    Plugin-Registry aufgebaut ist.
+  - Notes: `items/TASK-003/TASK-003_notes.md`.
+  - Resolution: Confirmed by the project owner on 2026-09-30.

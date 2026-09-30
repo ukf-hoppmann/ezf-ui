@@ -37,3 +37,44 @@
 
 - Aus STORY-008 wird dieser Task unter STORY-007: Die Dialoge sind zugleich die Fehleranzeige des Loggings. Notizen aus STORY-008 übernommen; STORY-008 in den Papierkorb verschoben.
 - Die Config-Fehlerseite (TASK-004) und der Hinweis bei ausgefallenen Plugins (TASK-005) zeigen Fehler über diese Dialoge.
+
+## 2026-09-30 — Altlasten entschieden
+
+### Discussed
+
+- Titel: Aufrufer übergeben eigene übersetzte Titel an `openAlert` (z. B. `errors.savingErrors.modalHeader`), der alte Hinweis zeigt aber nur den Titel je Schweregrad; das war unsauber, keine Absicht. `detailedMessage` wurde in Bestätigungen nie übergeben.
+- `detailedMessage` wurde für zwei Dinge benutzt: übersetzte Zusatzerklärung für Nutzer (`FormRecursionField`) und technische Details vom Backend (`PatientCoreDataView`, `ProductiveRecursiveFormApi`).
+- Im Builder dienen Bestätigungen mit eigenem Inhalt als Auswahl- und Bearbeitungselement (`EditorMoveToFormButton`: Formular wählen; `EditorChooseEnumOptions`: Optionen eines Auswahlfelds bearbeiten).
+
+### Decided
+
+- Alle Texte über i18n im Core (de, en, fr); Titel und Button-Texte gibt der Aufrufer mit.
+- Kein `@mui/icons-material`: Schweregrad-Icons aus `@mui/material`, Pfeil als kleines eigenes SVG.
+- Test-IDs nach Regel 7 für Dialog, Titel, Nutzermeldung, Details-Schalter, Details und Buttons.
+- Beide Dialogarten zeigen einen Titel (ohne Angabe: Standardtitel je Schweregrad). Die Nutzermeldung darf mehrzeilig sein und nimmt Erklärungen für Nutzer auf; die aufklappbaren Details sind nur für Technisches (Fehler, Backend-Antwort, Zeitpunkt, Sitzungs-ID).
+- Das Promise eines Hinweises erfüllt sich erst beim Schließen.
+- Eine gemeinsame Warteschlange für Hinweise und Bestätigungen in Eingangsreihenfolge; jedes Promise erfüllt sich; gleiche Hinweise hintereinander werden zu einem mit Zähler zusammengefasst; kein Vorrang von Hinweisen.
+- Die Dialoge sind ganz oben in `src/app` eingehängt und auch vor dem Login und vor dem Laden der Plugins sichtbar.
+- Die Dialoge sind die allgemeine Schnittstelle zum Nutzer: Hinweise (mit oder ohne Fehler), Rückfragen und eigener, auch komplexer Inhalt, der Daten zurückgibt. Sie bleiben allgemein und hängen nicht vom Logging ab. Nur loggen, nur Dialog und beides zusammen sind alle vorgesehen.
+
+### Open
+
+- Zusammenspiel mit dem Logger (`reportError`), Zugriff außerhalb von React-Komponenten.
+
+## 2026-09-30 — Zugriff außerhalb von React
+
+### Discussed
+
+- Stellen ohne React-Komponente brauchen Dialoge: Laden der Config beim Start (TASK-004), globale Fehler-Listener (TASK-011), gemeinsamer Code für API-Aufrufe. Im alten Code lebte die Warteschlange im React-State des `ModalProvider` und war von dort nicht erreichbar.
+
+### Decided
+
+- Die Dialog-Verwaltung ist ein gewöhnliches Objekt im Core (z. B. `modals.alert`, `modals.confirm`, `modals.confirmWithBody`, jeweils mit Promise), nicht an React gebunden. Eine Anzeige-Komponente ganz oben in `src/app` zeigt den vordersten Dialog der Warteschlange und beantwortet sein Promise; `useModals()` liefert in Komponenten dasselbe Objekt.
+- Logger und `reportError` folgen demselben Muster: von überall aufrufbar, für Komponenten zusätzlich über einen Hook.
+- Dialoge, Logger und `reportError` sind getrennte Bausteine: Dialoge wissen nichts vom Logging, der Logger nichts von Dialogen; `reportError` nutzt beide für den Fall „Fehler loggen und zeigen“.
+
+## 2026-09-30 — Zusammenspiel mit reportError
+
+### Decided
+
+- `reportError` ist in den Notizen von STORY-007 festgelegt. Für die Dialoge folgt daraus: Die Details eines Hinweises zeigen Fehlerart und -meldung, technischen Zusatztext, Zeitpunkt, Sitzungs-ID und Fehler-ID mit Button zum Kopieren; gleiche Hinweise hintereinander werden mit Zähler zusammengefasst.
