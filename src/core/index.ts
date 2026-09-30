@@ -2,6 +2,7 @@
 
 export { initI18n, type InitI18nOptions } from "./i18n/initI18n";
 export { RootLayout } from "./layout/RootLayout";
+export { ModalHost } from "./modals/ModalHost";
 export { ConsoleSink } from "./logging/ConsoleSink";
 export { createLogging } from "./logging/createLogging";
 export { logging } from "./logging/logging";
