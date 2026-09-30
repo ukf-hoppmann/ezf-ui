@@ -89,3 +89,13 @@
 - Kein Zusammenfassen gleicher Hinweise; ersetzt die frühere Entscheidung zur Warteschlange mit Zähler. Gestapelte Fehler kamen bisher nicht vor; die Warteschlange bleibt eine einfache Liste. Bei Bedarf nachrüstbar, ohne die Schnittstelle zu ändern.
 - `buttonSelection` heißt `confirmed`.
 - Wirft der Inhalt eines Dialogs beim Rendern, wird die Anfrage mit `confirmed: false` beantwortet und die Warteschlange läuft weiter; geloggt wird zentral über TASK-011.
+
+## 2026-09-30 — Abschlusskriterium angepasst
+
+### Discussed
+
+- Das Kriterium verlangte einen klaren Fehler von `useModals()` außerhalb des Providers. Seit der Entscheidung, die Dialoge als gewöhnliches Objekt ohne React-Provider zu bauen, gibt es diesen Fall nicht mehr.
+
+### Decided
+
+- Der Satz ist ersetzt durch: `useModals()` liefert in Komponenten dasselbe Objekt wie `modals`. Vom Projektverantwortlichen freigegeben.

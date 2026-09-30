@@ -280,7 +280,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Type: Task.
   - Parent: `STORY-007`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
@@ -293,7 +293,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Daten zurückgibt. Die Dialoge sind zugleich die Fehleranzeige für
     Nutzer.
   - Completion criteria: `useModals()` ist über die öffentliche API des Core
-    nutzbar und meldet einen klaren Fehler außerhalb des Providers; ein
+    nutzbar und liefert in Komponenten dasselbe Objekt wie `modals`; ein
     Hinweis zeigt Schweregrad, Titel, Nutzertext, Zeitpunkt und zugeklappte
     Details; eine Bestätigung liefert `true` nur bei Bestätigen, sonst
     `false`; eine Bestätigung mit eigenem Inhalt liefert Auswahl und die
