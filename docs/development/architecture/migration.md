@@ -50,6 +50,7 @@ Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
 | `.github/workflows/Seleniumtest.yml` ran the old Selenium tests. | Deleted by the owner. |
 | `.codex/agents/selenium-e2e-test-author.*` is bound to the old test paths and `data-seleniumtestid`. | Moved to `src_old/misc/.codex/`; its lasting points became rules 7.3 and 7.4. |
 | `updateVersion.ts` | Stays; `01-deploy.sh` uses it for version updates. |
+| `AuthorizationMiddleware` logs out on 401 and 407; 407 (Proxy Authentication Required) looks unusual. | Correct as is: a browser reported 407 in this case. Take the status codes over from `src_old` unchanged. |
 
 ## Open
 

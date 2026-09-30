@@ -32,29 +32,37 @@ Enforced by: ESLint rule `architecture/boundaries`
 4. Production code MUST NOT import test code.
 
 Enforced by: ESLint rule `architecture/boundaries` (rules 1.2–1.4; see rule
-0). Imports between plugins are always reported until the plugin definition
-carries `requires` (`STORY-003`).
+0). Imports between plugins are always reported until the ESLint rule reads
+`requires` from the manifest (`STORY-003`).
 
 ### 2. Public API
 
 1. `core`, `shared`, and every plugin expose their public API only through
-   the `index.ts` at their root. Deep imports into another layer or plugin
-   are forbidden.
+   the `index.ts` at their root; a plugin's manifest `plugin.json` is read
+   only by `src/app`. Deep imports into another layer or plugin are
+   forbidden.
 
 Enforced by: ESLint rule `architecture/boundaries` (see rule 0). Tests are
 not production code and may import internals from `src`.
 
 ### 3. Plugin contract
 
-1. Each plugin exports exactly one plugin definition: id, `requires`, store
-   slices, API endpoint injection, route and slot contributions, slots it
-   provides, i18n resources, optional settings schema.
+1. Each plugin has a manifest `plugin.json` at its root that declares
+   `requires`. It holds data only and is validated against a JSON schema of
+   `core`. Each plugin exports exactly one plugin definition from its
+   `index.ts`: store slices, API endpoint injection, route and slot
+   contributions, slots it provides, i18n resources, optional settings
+   schema.
 2. Importing a plugin has no side effects. Registration happens only through
    the definition.
-3. The plugin id is unique, kebab-case, and equals its folder name.
+3. The plugin id is the name of its folder, unique, and kebab-case.
 4. The app MUST work with any plugin disabled. If a required plugin is
-   inactive, the dependent plugin is inactive too.
-5. Plugin code is loaded (dynamic import) only when the plugin is active.
+   inactive or fails to load, the dependent plugin is inactive too.
+5. Whether a plugin is active is decided from the configuration and the
+   manifests alone, before any plugin code is loaded. Plugin code is loaded
+   (dynamic import) only when the plugin is active. The definition stays
+   light: it references heavy parts (pages, large components) through lazy
+   imports.
 
 ### 4. Navigation and slots
 
