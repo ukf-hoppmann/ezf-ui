@@ -4,5 +4,20 @@
 	},
 	"layout": {
 		"main": "Contenu principal"
+	},
+	"modals": {
+		"severity": {
+			"error": "Erreur",
+			"warning": "Avertissement",
+			"info": "Information",
+			"success": "Succès"
+		},
+		"confirmationRequired": "Confirmation requise",
+		"confirm": "Confirmer",
+		"cancel": "Annuler",
+		"close": "Fermer",
+		"technicalDetails": "Détails techniques",
+		"copy": "Copier",
+		"copied": "Copié"
 	}
 }
