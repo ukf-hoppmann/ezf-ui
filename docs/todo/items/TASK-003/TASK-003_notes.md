@@ -27,3 +27,9 @@
 
 - Architekturregel 2.1 ergänzt und freigegeben: „a plugin's manifest `plugin.json` is read only by `src/app`“.
 - Die Specs von TASK-004 bis TASK-006 werden einzeln mit dem Projektverantwortlichen durchgegangen.
+
+## 2026-09-30 — Abschluss
+
+### Decided
+
+- Die Specs von TASK-004, TASK-005 und TASK-006 sind ohne offene Entscheidung und vom Projektverantwortlichen freigegeben.

@@ -31,3 +31,9 @@
 ### Decided
 
 - Dieser Task baut die Fehleranzeige nicht; sie gehört zum Logging (STORY-007). `ConfigErrorScreen` nutzt sie. Spec angepasst.
+
+## 2026-09-30 — Freigabe
+
+### Decided
+
+- Spec vom Projektverantwortlichen freigegeben.

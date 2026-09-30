@@ -41,3 +41,25 @@
 - Definition als benannter Export `plugin`, erstellt mit `definePlugin(...)` aus dem Core.
 - Texte statisch in der Definition.
 - Fehlerhinweise an den Nutzer laufen über die Dialoge aus TASK-007.
+
+## 2026-09-30 — Durchsicht der Spec, Teil 2
+
+### Decided
+
+- Aktive Plugins werden parallel geladen und in topologischer Reihenfolge ihrer `requires` registriert.
+- Braucht ein Plugin ein gewollt abgeschaltetes und ein ausgefallenes Plugin, gilt `requires-failed` (mit Meldung).
+- Fallen mehrere Plugins aus, zeigt ein Dialog alle Ausfälle zusammen.
+- Meldungstexte im Status sind englisch und gehen nur in Log und Backend; Nutzertexte kommen übersetzt aus i18n.
+
+### Open
+
+- Welche Funktionen die Registry braucht (`statuses`, `status`, `isActive`, `active`).
+- Beispiel-Plugin: nur bis zum ersten echten Plugin oder dauerhaft als Vorlage.
+
+## 2026-09-30 — Abschluss der Durchsicht
+
+### Decided
+
+- Die Registry bietet nur `active()` (für den Core) und `statuses()` (für Fehlerdialog, Log, Tests); `status(id)` und `isActive(id)` erst mit echtem Nutzer, weil sie Plugins an Plugins außerhalb von `requires` koppeln würden.
+- Das Beispiel-Plugin bleibt dauerhaft als minimale, getestete Vorlage und wächst mit dem Plugin-Vertrag mit.
+- Spec vom Projektverantwortlichen freigegeben.

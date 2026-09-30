@@ -79,7 +79,8 @@ type PluginStatus = {
 ## Registry
 
 - `createPluginRegistry({ config, catalogue, i18n, logger }): Promise<PluginRegistry>` im Core; wird genau einmal in `src/app/main.tsx` aufgerufen.
-- `PluginRegistry`: `statuses()` (alle Plugins), `status(id)`, `isActive(id)`, `active()` (aktive Definitionen in topologischer Reihenfolge). Nach dem Erzeugen unveränderlich.
+- `PluginRegistry`: `active()` (aktive Definitionen in topologischer Reihenfolge; Nutzer: Core für Routen, Slots, Texte) und `statuses()` (Status aller Plugins; Nutzer: Fehlerdialog, Log, Tests). Nach dem Erzeugen unveränderlich.
+- Weitere Abfragen wie `status(id)` oder `isActive(id)` kommen erst mit einem echten Nutzer. Plugins sollen nicht nach anderen Plugins außerhalb ihrer `requires` fragen; dafür gibt es Slots (STORY-004).
 - `PluginRegistryProvider` (React-Context) und `usePluginRegistry()`; der Hook wirft außerhalb des Providers.
 - Keine Deaktivierung zur Laufzeit; Userwechsel lädt die Seite neu.
 
@@ -99,6 +100,7 @@ type PluginStatus = {
 
 - `src/plugins/example/` mit `plugin.json` (`{"requires": []}`) und `index.ts` mit eigenen Texten in de, en, fr; keine Fachlogik.
 - In `public/config.json` eingetragen mit `enabled: false`.
+- Es bleibt dauerhaft als minimale, getestete Vorlage für neue Plugins und wächst mit dem Plugin-Vertrag mit (z. B. eine Beispielseite mit STORY-004).
 - Weitere Plugins für Tests (Abhängigkeiten, Ausfälle) sind Test-Fixtures in `tests/`, nicht in `src/plugins`.
 
 ## Öffentliche API des Core (neu)
