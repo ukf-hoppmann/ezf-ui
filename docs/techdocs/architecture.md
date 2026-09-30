@@ -16,6 +16,7 @@ Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 | Komponente | Verantwortung | Ort |
 |---|---|---|
 | Einstieg (Composition Root) | initialisiert den Core und rendert die App | `src/app/main.tsx` |
+| Dialog-Demo (nur Entwicklung) | Seite `?demo=dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core und wird nur im Dev-Modus per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
 | Core – Theme | MUI-Standard-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) | `src/core/theme/theme.ts` |
