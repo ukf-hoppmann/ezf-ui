@@ -21,6 +21,7 @@ Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 | Core – Theme | MUI-Standard-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) | `src/core/theme/theme.ts` |
 | Core – RootLayout | AppBar mit Titel, leerer Hauptbereich | `src/core/layout/RootLayout.tsx` |
 | Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
+| Core – Dialoge | Objekt `modals` mit gemeinsamer Warteschlange für Hinweise, Bestätigungen und Dialoge mit Inhalt (von überall aufrufbar, `useModals()` in Komponenten); `ModalHost` zeigt den vordersten Dialog und ist ganz oben eingehängt | `src/core/modals/` |
 | Core – Test-IDs | `data-testid`-Werte des Core (`core.*`) | `src/core/testIds.ts` |
 | Architekturprüfung | ESLint-Regel `architecture/boundaries`: meldet Importe gegen Schichtrichtung, aus `src_old`, von Produktionscode in Testcode, zwischen Plugins und an der öffentlichen API vorbei | `configs/eslint/` |
 | Alter Stand | nur Vorlage, wird nicht gebaut oder importiert | `src_old/` |
@@ -29,7 +30,9 @@ Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 
 Beim Start ruft `src/app/main.tsx` `initI18n()` auf, das die Sprache aus URL
 (`?lng=`), Speicher oder Browser ermittelt. Danach rendert es `RootLayout`
-innerhalb von `I18nextProvider` und `ThemeProvider`.
+innerhalb von `I18nextProvider` und `ThemeProvider`. `ModalHost` steht dort vor
+`RootLayout`, damit Dialoge auch vor dem Login und vor dem Laden der Plugins
+erscheinen.
 
 ## Zustand und Speicherung
 
@@ -44,4 +47,5 @@ i18next-Spracherkennung im Browser (`localStorage`).
 | Tool-Konfiguration neu angelegt, alte in `src_old/misc/` | nur tatsächlich genutzte Pakete, neue Pfade | `docs/todo/items/STORY-001/STORY-001_notes.md` |
 | Config-Laden erst mit der Plugin-Aktivierung | ein Loader ohne Schema-Prüfung würde ersetzt | `docs/todo/items/STORY-001/STORY-001_notes.md` |
 | Logging als eigenes Objekt mit Ausgaben statt Zugriff auf Store und Config; Herkunft fest je Logger, kein automatisches Schwärzen | der alte Logger griff direkt auf Store und Config zu und ermittelte die Herkunft aus dem Stacktrace; Geheimnisse verantwortet der Aufrufer | `docs/todo/items/STORY-007/STORY-007_notes.md` |
+| Dialoge als Objekt mit Warteschlange statt React-Provider; Bestätigungen schließen nur über ihre Buttons | Zugriff auch außerhalb von React (Config-Laden, globale Fehler-Listener); der alte Provider überschrieb gleichzeitige Dialoge, deren Promise sich nie erfüllte | `docs/todo/items/TASK-007/TASK-007_notes.md` |
 | Eigene ESLint-Regel statt Zusatzpaket für die Importgrenzen | keine neue Abhängigkeit; `requires` kann später aus der Plugin-Definition gelesen werden | `docs/todo/items/STORY-002/STORY-002_notes.md` |

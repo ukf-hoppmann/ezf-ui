@@ -2,7 +2,23 @@
 
 export { initI18n, type InitI18nOptions } from "./i18n/initI18n";
 export { RootLayout } from "./layout/RootLayout";
+export { createModals } from "./modals/createModals";
 export { ModalHost } from "./modals/ModalHost";
+export { modals } from "./modals/modals";
+export type { Text } from "./modals/text";
+export type {
+	AlertRequest,
+	ConfirmBodyProps,
+	ConfirmRequest,
+	ConfirmWithBodyRequest,
+	ConfirmWithBodyResult,
+	DetailRow,
+	Modals,
+	ModalSeverity,
+	ModalWidth,
+	PendingModal,
+} from "./modals/types";
+export { useModals } from "./modals/useModals";
 export { ConsoleSink } from "./logging/ConsoleSink";
 export { createLogging } from "./logging/createLogging";
 export { logging } from "./logging/logging";
