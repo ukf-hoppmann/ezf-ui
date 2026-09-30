@@ -1,11 +1,20 @@
 import { CssBaseline, ThemeProvider } from "@mui/material";
-import { StrictMode } from "react";
+import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { initI18n, ModalHost, RootLayout, theme } from "../core";
+import { isDialogDemoRequested } from "./dev/demoRoute";
 
 // Composition root: prepares the core and renders the application.
 const i18n = await initI18n();
+
+let page: ReactNode = <RootLayout />;
+// Developer page `?demo=dialogs`. The condition is fixed at build time, so
+// production builds contain neither the page nor its chunk.
+if (import.meta.env.DEV && isDialogDemoRequested(window.location.search)) {
+	const { DialogDemo } = await import("./dev/DialogDemo");
+	page = <DialogDemo />;
+}
 
 createRoot(document.getElementById("root")!).render(
 	<StrictMode>
@@ -14,7 +23,7 @@ createRoot(document.getElementById("root")!).render(
 				<CssBaseline />
 				{/* Above everything else, so dialogs work before login and before plugins load. */}
 				<ModalHost />
-				<RootLayout />
+				{page}
 			</ThemeProvider>
 		</I18nextProvider>
 	</StrictMode>,
