@@ -47,3 +47,16 @@
 ### Open
 
 - Was davon übernommen wird und welche Altlasten es gibt; beim Bau des Loggers prüfen.
+
+## 2026-09-30 — Fehleranzeige gehört zum Logging
+
+### Decided
+
+- Die Fehleranzeige für Nutzer (Klartext, Zeitpunkt, zugeklappte technische Details) gehört zum Logging und entsteht in dieser Story. Sie wird genutzt von der Config-Fehlerseite (TASK-004), dem Hinweis bei ausgefallenen Plugins (TASK-005) und dem Hinweis-Dialog (STORY-008).
+- Vorbild: `src_old/Views/Basics/RootLayout/Modals/AlertModal.tsx` (Nutzertext plus aufklappbare Details); die Altlasten dazu stehen in den Notizen von STORY-008.
+
+## 2026-09-30 — Dialoge als Teil des Loggings
+
+### Decided
+
+- Die Dialoge (Modals) sind die Fehleranzeige; aus STORY-008 wurde TASK-007 unter dieser Story. Die Notizen zur Vorlage und zu den Altlasten stehen dort.

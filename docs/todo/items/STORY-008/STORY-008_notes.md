@@ -24,3 +24,9 @@
 - Altlast: Nur ein Dialog je Art gleichzeitig. Ein zweiter Hinweis ersetzt den ersten ohne Anzeige; eine zweite Bestätigung überschreibt den Resolver der ersten, deren Promise erfüllt sich nie. Vorschlag: Warteschlange.
 - Gemeinsame Anzeige von Klartext, Zeitpunkt und Details für Config-Fehlerseite (TASK-004), Plugin-Hinweis (TASK-005) und Hinweis-Dialog: in welcher Story sie entsteht und ob der Plugin-Hinweis über `useModals()` läuft.
 - Sichtbar auch vor dem Laden der Plugins bzw. auf der Login-Seite?
+
+## 2026-09-30 — Fehleranzeige
+
+### Decided
+
+- Die Anzeige von Klartext, Zeitpunkt und Details kommt aus STORY-007 (Logging); der Hinweis-Dialog nutzt sie.

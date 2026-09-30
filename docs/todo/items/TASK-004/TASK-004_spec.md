@@ -49,6 +49,7 @@ TASK-005 nutzt denselben Fehlertyp mit dem Code `config-unknown-plugin`.
 - Jeder `ConfigError` wird über das Logging (STORY-007) mit Level `error` gemeldet. Ob die Meldung vor dem Login ans Backend gehen kann, klärt STORY-007.
 - `src/app/main.tsx` zeigt dann statt der App die Core-Komponente `ConfigErrorScreen`. Die App startet nicht weiter.
 - Der Nutzer sieht einen verständlichen Klartext (Anwendung falsch konfiguriert, bitte an den Support wenden) und den Zeitpunkt des Fehlers. Darunter ein zugeklappter Bereich „Technische Details“ mit Code, Meldung und der Liste der Details. Der Zeitpunkt dient später dazu, einen Screenshot dem Log-Eintrag im Backend zuzuordnen (STORY-007).
+- Die Fehleranzeige selbst (Klartext, Zeitpunkt, aufklappbare Details) baut dieser Task nicht; sie gehört zum Logging und kommt aus STORY-007. `ConfigErrorScreen` übergibt ihr nur den `ConfigError`.
 - Texte im Core-Namespace (de, en, fr).
 - Test-IDs (Regel 7): `core.config-error`, `core.config-error-time`, `core.config-error-details-toggle`, `core.config-error-code`, `core.config-error-details`.
 
@@ -68,6 +69,6 @@ Abgleich mit vorhandenen Plugins (TASK-005), Plugin-Settings, Backend-Quelle, Lo
 
 ## Tests und Doku
 
-- Unit: Schema-Prüfung (gültig, leer, falsche Typen, unbekannte Felder, ungültige ID), `loadConfig` mit Fake-Quelle für jeden Fehlercode, `FileConfigSource` mit gemocktem `fetch`, `ConfigErrorScreen` zeigt Klartext und Zeitpunkt, die Details erst nach dem Aufklappen.
+- Unit: Schema-Prüfung (gültig, leer, falsche Typen, unbekannte Felder, ungültige ID), `loadConfig` mit Fake-Quelle für jeden Fehlercode, `FileConfigSource` mit gemocktem `fetch`, `ConfigErrorScreen` übergibt Code, Meldung und Details an die Fehleranzeige aus STORY-007.
 - `public/config.json` bekommt den Inhalt `{"plugins": {}}` (heute leer).
 - Doku: `docs/techdocs/configuration.md` beschreibt die Datei und ihre Felder.

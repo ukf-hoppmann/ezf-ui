@@ -20,3 +20,24 @@
 - Fällt ein Plugin aus, werden alle Plugins inaktiv, die es direkt oder indirekt brauchen; der Ausfall wird an UI und Backend gemeldet. Fällt ein Plugin aus, das andere nicht brauchen, bleibt der Rest funktionsfähig.
 - Nutzerhinweis nur bei Fehlern. Keine Meldung bei gewollter Abschaltung, auch nicht für Plugins, die nur deshalb inaktiv sind, weil ein benötigtes Plugin gewollt abgeschaltet ist.
 - Fehler beim späteren Lazy Import schwerer Teile sind kein Registry-Status; sie gehören zu STORY-004 (Fehlergrenze je Seite) und STORY-007.
+
+## 2026-09-30 — Durchsicht der Spec, Teil 1
+
+### Decided
+
+- `i18n` ist Pflicht in der Plugin-Definition, mit Texten für jede unterstützte Sprache.
+- Unter `src/plugins/` liegen nur Plugins. Ordner ohne `plugin.json`, ohne `index.ts` oder mit ungültigem Namen sind kaputte Plugins: `failed`, gemeldet mindestens ans Backend; kein Ordner wird übersprungen.
+- Der Hinweis bei ausgefallenen Plugins nutzt die Fehleranzeige aus STORY-007.
+
+### Open
+
+- Benannter Export `plugin` mit `definePlugin` oder andere Form.
+- Texte statisch in der Definition oder je Sprache lazy.
+
+## 2026-09-30 — Durchsicht der Spec, Teil 1 (Fortsetzung)
+
+### Decided
+
+- Definition als benannter Export `plugin`, erstellt mit `definePlugin(...)` aus dem Core.
+- Texte statisch in der Definition.
+- Fehlerhinweise an den Nutzer laufen über die Dialoge aus TASK-007.

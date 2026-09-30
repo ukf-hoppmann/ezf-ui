@@ -25,3 +25,9 @@
 ### Open
 
 - Ob die Anzeige von Klartext, Zeitpunkt und Details als gemeinsame Komponente hier entsteht oder aus STORY-008 (Dialoge) kommt.
+
+## 2026-09-30 — Fehleranzeige
+
+### Decided
+
+- Dieser Task baut die Fehleranzeige nicht; sie gehört zum Logging (STORY-007). `ConfigErrorScreen` nutzt sie. Spec angepasst.

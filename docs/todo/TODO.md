@@ -297,21 +297,22 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Notes: `items/TASK-006/TASK-006_notes.md`.
   - Spec: `items/TASK-006/TASK-006_spec.md`.
 
-- `STORY-008` **Dialoge (Modals) als Hook im Core**
-  - Type: Story.
-  - Parent: `EPIC-001`.
+- `TASK-007` **Dialoge (Modals) als Hook im Core**
+  - Type: Task.
+  - Parent: `STORY-007`.
   - Required for parent: Yes.
   - Status: Open.
-  - Created: 2026-09-29.
+  - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `STORY-001`.
+  - Dependencies: None.
   - Goal: Der Core stellt Hinweis- und Bestätigungsdialoge über einen Hook
     `useModals()` bereit, den Core und Plugins nutzen. Übernommen und
     bereinigt aus `src_old/Views/Basics/RootLayout/Modals/`: Hinweis mit
     Schweregrad, Nutzertext und aufklappbaren technischen Details;
     Bestätigung mit Ja/Nein als Promise; Bestätigung mit eigenem Inhalt, der
-    Daten zurückgibt.
+    Daten zurückgibt. Die Dialoge sind zugleich die Fehleranzeige für
+    Nutzer.
   - Completion criteria: `useModals()` ist über die öffentliche API des Core
     nutzbar und meldet einen klaren Fehler außerhalb des Providers; ein
     Hinweis zeigt Schweregrad, Titel, Nutzertext, Zeitpunkt und zugeklappte
@@ -322,4 +323,4 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     den Notizen sind entschieden und umgesetzt.
   - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
     den Nutzer anzeigen.
-  - Notes: `items/STORY-008/STORY-008_notes.md`.
+  - Notes: `items/TASK-007/TASK-007_notes.md`.

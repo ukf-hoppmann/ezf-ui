@@ -22,14 +22,17 @@ src/plugins/<id>/
 - Keine weiteren Felder; keine `id` (die ID ist der Ordnername).
 - Schema: `src/core/plugins/pluginManifest.schema.json`, geprüft mit `ajv`.
 
-**Definition** `index.ts`: exportiert genau eine Definition als benannten Export `plugin`, erstellt mit `definePlugin(...)` aus dem Core.
+**Definition** `index.ts`: exportiert genau eine Definition als benannten Export `plugin`, erstellt mit `definePlugin(...)` aus dem Core. `definePlugin` gibt die Definition unverändert zurück und dient der Typprüfung; weitere Exporte von `index.ts` sind die öffentliche API des Plugins für Plugins, die es in `requires` haben.
 
-- Felder jetzt: `i18n` (optional): Texte je Sprache, `{ de: {...}, en: {...}, fr: {...} }`.
+- Felder jetzt: `i18n` (Pflicht): Texte für jede unterstützte Sprache, `{ de: {...}, en: {...}, fr: {...} }`. Fehlt das Feld oder eine Sprache, ist die Definition ungültig (`definition-invalid`).
 - Weitere Felder (Routen, Slots, Store-Slices) kommen mit STORY-004 und STORY-005.
+- Die Texte werden statisch importiert (alle Sprachen mit der Definition). Eine Lazy-Form je Sprache kann der Core später zusätzlich annehmen, ohne bestehende Plugins zu ändern.
 - Die Definition ist leicht: statisch importiert werden nur kleine Teile (Texte, Konstanten); Seiten und große Komponenten nur per `() => import(...)`.
 - Der Import hat keine Seiteneffekte (Regel 3.2).
 
 ## Erkennung (in `src/app`)
+
+- Unter `src/plugins/` liegen nur Plugins. Jeder Ordner gilt als Plugin; ein unvollständiger oder fehlerhafter Ordner ist ein kaputtes Plugin (`failed`) und wird gemeldet, mindestens ans Backend. Kein Ordner wird übersprungen.
 
 - `import.meta.glob("../plugins/*/plugin.json", { eager: true, import: "default" })`: alle Manifeste, im Haupt-Bundle.
 - `import.meta.glob("../plugins/*/index.ts")`: je Plugin ein Lader, lädt erst beim Aufruf.
@@ -89,7 +92,7 @@ type PluginStatus = {
 | `blocked` / `requires-disabled` | `debug` | nein | nein |
 | `disabled`, `active` | `debug` | nein | nein |
 
-- Nutzerhinweis: Core-Komponente `PluginErrorNotice` (MUI `Alert` im Root-Layout), ein Eintrag je ausgefallenem Plugin mit den betroffenen Plugins; Texte im Core-Namespace (de, en, fr); Test-ID `core.plugin-error-notice`.
+- Nutzerhinweis: Core-Komponente `PluginErrorNotice` im Root-Layout; zeigt die Fehler nach dem Start über die Dialoge aus TASK-007 (Fehleranzeige, STORY-007); ein Eintrag je ausgefallenem Plugin mit den betroffenen Plugins; Texte im Core-Namespace (de, en, fr); Test-ID `core.plugin-error-notice`.
 - Fehler beim späteren Lazy Import schwerer Teile gehören nicht zur Registry (STORY-004, STORY-007).
 
 ## Beispiel-Plugin
