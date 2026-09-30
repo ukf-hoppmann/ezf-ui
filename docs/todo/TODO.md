@@ -476,3 +476,26 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Beschreibung liegt als Spec vor; das Frontend nutzt ihn (STORY-005).
   - Summary: Ein einfacher Endpunkt, über den die Oberfläche prüfen kann, ob
     die Verbindung zum Server und die Anmeldung noch funktionieren.
+
+- `TASK-014` **Dialog-Demoseite für die Entwicklung**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: No.
+  - Status: Awaiting confirmation.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Low.
+  - Dependencies: `TASK-007`, `TASK-013`.
+  - Goal: Im Entwicklungsmodus zeigt die App unter `?demo=dialogs` eine
+    Seite, die Hinweise (alle Schweregrade, mit Details), Bestätigungen,
+    einen Dialog mit Inhalt, die Warteschlange und `reportError` per Button
+    auslöst und das Ergebnis anzeigt. Sie dient dazu, das Aussehen der
+    Dialoge zu prüfen, und später Plugin-Entwicklern als Beispiel.
+  - Completion criteria: `?demo=dialogs` zeigt im Entwicklungsmodus die
+    Demo-Seite; jeder Button löst den beschriebenen Dialog aus und das
+    Ergebnis erscheint auf der Seite; im Produktions-Build ist die Seite
+    nicht enthalten und `?demo=dialogs` zeigt die normale App; alle Elemente
+    tragen Test-IDs (Regel 7); die Seite ist mit Komponententests geprüft.
+  - Summary: Eine Entwicklerseite, auf der man die Dialoge per Knopfdruck
+    ansehen und ausprobieren kann, ohne Code zu schreiben.
+  - Notes: `items/TASK-014/TASK-014_notes.md`.
