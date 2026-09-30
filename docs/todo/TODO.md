@@ -188,7 +188,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-09-29.
   - Area: Core.
   - Priority: Normal.
@@ -304,27 +304,6 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     den Nutzer anzeigen.
   - Notes: `items/TASK-007/TASK-007_notes.md`.
   - Spec: `items/TASK-007/TASK-007_spec.md`.
-
-- `TASK-008` **Konzept Logging klären und spezifizieren**
-  - Type: Task.
-  - Parent: `STORY-007`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-09-30.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die offenen Fragen zum Logging (Level, Felder, Ausgaben,
-    Datenschutz, Erfassung unbehandelter Fehler, Übernahme aus dem alten
-    Logger) sind geklärt und in den Notizen von STORY-007 festgehalten; die
-    Umsetzungs-Tasks der Story haben je eine Spec.
-  - Completion criteria: Alle offenen Punkte in den Notizen von STORY-007
-    sind entschieden oder bewusst vertagt; die Umsetzungs-Tasks unter
-    STORY-007 (einschließlich TASK-007) haben eine vom
-    Projektverantwortlichen freigegebene Spec.
-  - Summary: Vor dem Bau des Loggers wird geklärt, wie er arbeiten soll, und
-    für jeden Teil eine Beschreibung geschrieben.
-  - Notes: `items/TASK-008/TASK-008_notes.md`.
 
 - `TASK-009` **Logger-Kern mit Level, Herkunft und austauschbaren Ausgaben**
   - Type: Task.

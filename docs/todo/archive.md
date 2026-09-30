@@ -130,3 +130,26 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Plugin-Registry aufgebaut ist.
   - Notes: `items/TASK-003/TASK-003_notes.md`.
   - Resolution: Confirmed by the project owner on 2026-09-30.
+
+- `TASK-008` **Konzept Logging klären und spezifizieren**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zum Logging (Level, Felder, Ausgaben,
+    Datenschutz, Erfassung unbehandelter Fehler, Übernahme aus dem alten
+    Logger) sind geklärt und in den Notizen von STORY-007 festgehalten; die
+    Umsetzungs-Tasks der Story haben je eine Spec.
+  - Completion criteria: Alle offenen Punkte in den Notizen von STORY-007
+    sind entschieden oder bewusst vertagt; die Umsetzungs-Tasks unter
+    STORY-007 (einschließlich TASK-007) haben eine vom
+    Projektverantwortlichen freigegebene Spec.
+  - Summary: Vor dem Bau des Loggers wird geklärt, wie er arbeiten soll, und
+    für jeden Teil eine Beschreibung geschrieben.
+  - Notes: `items/TASK-008/TASK-008_notes.md`.
+  - Resolution: 2026-09-30: Vom Projektverantwortlichen bestätigt. Alle
+    Umsetzungs-Tasks von STORY-007 haben freigegebene Specs.
