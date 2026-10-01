@@ -29,6 +29,9 @@
 			"stack": "Stacktrace"
 		}
 	},
+	"config": {
+		"invalid": "Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support."
+	},
 	"errors": {
 		"unexpected": "Ein unerwarteter Fehler ist aufgetreten.",
 		"fallback": {

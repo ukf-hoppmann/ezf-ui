@@ -29,6 +29,9 @@
 			"stack": "Stack trace"
 		}
 	},
+	"config": {
+		"invalid": "The application is misconfigured. Please contact support."
+	},
 	"errors": {
 		"unexpected": "An unexpected error occurred.",
 		"fallback": {
