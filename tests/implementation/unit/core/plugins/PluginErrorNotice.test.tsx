@@ -7,6 +7,7 @@ import { createModals } from "../../../../../src/core/modals/createModals";
 import { PluginErrorNotice } from "../../../../../src/core/plugins/PluginErrorNotice";
 import { PluginRegistryProvider } from "../../../../../src/core/plugins/PluginRegistryProvider";
 import { usePluginRegistry } from "../../../../../src/core/plugins/usePluginRegistry";
+import type { LogEntry } from "../../../../../src/core/logging/types";
 import type { PluginRegistry, PluginStatus } from "../../../../../src/core/plugins/types";
 
 function registryWith(statuses: PluginStatus[]): PluginRegistry {
@@ -31,7 +32,22 @@ async function renderNotice(statuses: PluginStatus[], lng = "de") {
 	return { modals };
 }
 
-const failed: PluginStatus = { id: "broken", status: "failed", code: "import-failed", message: "importing index.ts failed" };
+const logEntry: LogEntry = {
+	id: "ab12cd34",
+	time: "2026-10-01T08:00:00.000Z",
+	level: "error",
+	origin: "core",
+	sessionId: "f".repeat(32),
+	route: "/",
+};
+
+const failed: PluginStatus = {
+	id: "broken",
+	status: "failed",
+	code: "import-failed",
+	message: "importing index.ts failed",
+	logEntry,
+};
 
 describe("usePluginRegistry", () => {
 	it("returns the registry of the provider", () => {
@@ -81,6 +97,17 @@ describe("PluginErrorNotice", () => {
 
 		fireEvent.click(screen.getByTestId(coreTestIds.modalDetailsToggle));
 		expect(screen.getByTestId(coreTestIds.modalDetails).textContent).toContain("import-failed: importing index.ts failed");
+	});
+
+	it("shows error id and session id of the log entries in the details", async () => {
+		await renderNotice([failed, { ...failed, id: "second", logEntry: { ...logEntry, id: "ef56ab78" } }]);
+
+		fireEvent.click(screen.getByTestId(coreTestIds.modalDetailsToggle));
+		const details = screen.getByTestId(coreTestIds.modalDetails).textContent ?? "";
+		expect(details).toContain("Fehler-ID");
+		expect(details).toContain("ab12cd34");
+		expect(details).toContain("ef56ab78");
+		expect(details.split(logEntry.sessionId)).toHaveLength(2);
 	});
 
 	it("shows one dialog only, also under StrictMode", async () => {

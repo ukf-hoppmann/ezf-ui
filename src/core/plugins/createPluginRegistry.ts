@@ -52,8 +52,11 @@ export async function createPluginRegistry({ config, catalogue, i18n, logger }: 
 		statuses.set(id, { id, status: "active" });
 	});
 
-	const all = Object.freeze([...statuses.values()].sort((left, right) => left.id.localeCompare(right.id)));
-	for (const status of all) log(logger, status);
+	const all = Object.freeze(
+		[...statuses.values()]
+			.sort((left, right) => left.id.localeCompare(right.id))
+			.map((status) => Object.freeze(log(logger, status))),
+	);
 	const frozenActive = Object.freeze(active);
 
 	return {
@@ -62,14 +65,19 @@ export async function createPluginRegistry({ config, catalogue, i18n, logger }: 
 	};
 }
 
-/** Failures are reported (error), plugins blocked by a failure are noted (warn), the rest is debug. */
-function log(logger: Logger, { id, status, code, message, cause, error }: PluginStatus) {
-	const write =
-		status === "failed" ? logger.error : status === "blocked" && code === "requires-failed" ? logger.warn : logger.debug;
-	write({
+/**
+ * Failures are reported (error), plugins blocked by a failure are noted
+ * (warn), the rest is debug. A reported status keeps its log entry.
+ */
+function log(logger: Logger, plugin: PluginStatus): PluginStatus {
+	const { id, status, code, message, cause, error } = plugin;
+	const reported = status === "failed" || code === "requires-failed";
+	const write = status === "failed" ? logger.error : reported ? logger.warn : logger.debug;
+	const entry = write({
 		action: "activate-plugin",
 		message: `plugin '${id}' is ${status}${message ? `: ${message}` : ""}`,
 		data: { plugin: id, status, code, cause },
 		error,
 	});
+	return reported ? { ...plugin, logEntry: entry } : plugin;
 }

@@ -1,4 +1,5 @@
 import type { SupportedLanguage } from "../i18n/initI18n";
+import type { LogEntry } from "../logging/types";
 
 /** The manifest `plugin.json` of a plugin; matches `pluginManifest.schema.json`. */
 export interface PluginManifest {
@@ -56,6 +57,8 @@ export interface PluginStatus {
 	cause?: string[];
 	/** With `failed`: the original error, if there is one. */
 	error?: unknown;
+	/** With `failed` and `requires-failed`: the log entry of the report; its id lets support find it. */
+	logEntry?: LogEntry;
 }
 
 export interface ActivePlugin {

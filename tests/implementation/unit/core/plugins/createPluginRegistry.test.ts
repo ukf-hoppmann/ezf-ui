@@ -121,6 +121,18 @@ describe("createPluginRegistry: log entries", () => {
 		]);
 	});
 
+	it("keeps the log entry of every reported plugin in its status, so that support finds it", async () => {
+		const { statusOf, entriesFor } = await setup(enabled("a", "broken"), {
+			a: plugin("a", "broken"),
+			broken: plugin("broken", "ghost"),
+			ok: plugin("ok"),
+		});
+
+		expect(statusOf("broken")?.logEntry).toBe(entriesFor("broken")[0]);
+		expect(statusOf("a")?.logEntry).toBe(entriesFor("a")[0]);
+		expect(statusOf("ok")?.logEntry).toBeUndefined();
+	});
+
 	it("logs plugins blocked by a failure as warn", async () => {
 		const { entriesFor } = await setup(enabled("a", "broken"), { a: plugin("a", "broken"), broken: plugin("broken", "ghost") });
 

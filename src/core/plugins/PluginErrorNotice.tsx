@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { modals as defaultModals } from "../modals/modals";
-import type { Modals } from "../modals/types";
+import type { DetailRow, Modals } from "../modals/types";
 import type { PluginStatus } from "./types";
 import { usePluginRegistry } from "./usePluginRegistry";
 
@@ -44,14 +44,15 @@ export function PluginErrorNotice({ modals = defaultModals }: PluginErrorNoticeP
 			.map((line) => `• ${line}`)
 			.join("\n");
 
-		void modals.alert({
-			severity: "error",
-			message: t("plugins.failed", { list }),
-			details: failed.map(({ id, code, message }) => ({
-				label: { key: "plugins.detailsPlugin", params: { plugin: id } },
-				value: `${code}: ${message}`,
-			})),
-		});
+		// Per plugin its reason and the id of its log entry; the session id is the same for all.
+		const details: DetailRow[] = failed.flatMap(({ id, code, message, logEntry }) => [
+			{ label: { key: "plugins.detailsPlugin", params: { plugin: id } }, value: `${code}: ${message}` },
+			...(logEntry ? [{ label: { key: "reportError.details.errorId" }, value: logEntry.id }] : []),
+		]);
+		const sessionId = failed.find((status) => status.logEntry)?.logEntry?.sessionId;
+		if (sessionId) details.push({ label: { key: "reportError.details.sessionId" }, value: sessionId });
+
+		void modals.alert({ severity: "error", message: t("plugins.failed", { list }), details });
 	}, [registry, modals, t]);
 
 	return null;
