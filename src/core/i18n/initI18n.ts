@@ -5,6 +5,11 @@ import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
 
+/** Languages of the interface; core and every plugin bring texts for each of them. */
+export const supportedLanguages = ["de", "en", "fr"] as const;
+
+export type SupportedLanguage = (typeof supportedLanguages)[number];
+
 export type InitI18nOptions = {
 	/** Fixed language; without it the language is detected from the browser. */
 	lng?: string;
@@ -28,7 +33,7 @@ export async function initI18n(options: InitI18nOptions = {}): Promise<i18n> {
 				en: { core: en },
 				fr: { core: fr },
 			},
-			supportedLngs: ["de", "en", "fr"],
+			supportedLngs: [...supportedLanguages],
 			fallbackLng: "de",
 			ns: ["core"],
 			defaultNS: "core",
