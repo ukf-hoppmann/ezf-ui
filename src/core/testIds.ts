@@ -13,4 +13,8 @@ export const coreTestIds = {
 	modalClose: "core.modal-close",
 	modalConfirm: "core.modal-confirm",
 	modalCancel: "core.modal-cancel",
+	errorFallback: "core.error-fallback",
+	errorFallbackRetry: "core.error-fallback-retry",
+	errorFallbackReload: "core.error-fallback-reload",
+	crashMessage: "core.crash-message",
 } as const;

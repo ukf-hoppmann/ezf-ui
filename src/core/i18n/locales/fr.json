@@ -28,5 +28,15 @@
 			"error": "Erreur",
 			"stack": "Trace d'appels"
 		}
+	},
+	"errors": {
+		"unexpected": "Une erreur inattendue s'est produite.",
+		"fallback": {
+			"area": "Cette zone n'a pas pu être affichée.",
+			"app": "L'application n'a pas pu être affichée.",
+			"retry": "Réessayer",
+			"reload": "Recharger"
+		},
+		"crash": "L'application a planté. Veuillez recharger la page."
 	}
 }

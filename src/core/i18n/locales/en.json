@@ -28,5 +28,15 @@
 			"error": "Error",
 			"stack": "Stack trace"
 		}
+	},
+	"errors": {
+		"unexpected": "An unexpected error occurred.",
+		"fallback": {
+			"area": "This area could not be displayed.",
+			"app": "The application could not be displayed.",
+			"retry": "Try again",
+			"reload": "Reload"
+		},
+		"crash": "The application has crashed. Please reload the page."
 	}
 }
