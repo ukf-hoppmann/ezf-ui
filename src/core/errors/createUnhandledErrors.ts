@@ -1,4 +1,4 @@
-import type { Logging } from "../logging/types";
+import type { LogEntry, Logging } from "../logging/types";
 import type { Errors } from "./types";
 
 interface UnhandledErrorsDependencies {
@@ -18,6 +18,13 @@ export interface UnhandledErrorInfo {
 export interface UnhandledErrors {
 	/** Logs the error and shows one hint to the user, unless it was reported before or a hint is still open. */
 	report(error: unknown, info: UnhandledErrorInfo): void;
+	/** Only logs a warning: for things the user does not notice. */
+	warn(error: unknown, info: UnhandledErrorInfo): void;
+	/**
+	 * For a crash after which no dialog can be shown any more: logs as error
+	 * without a hint and returns the entry, so that its ids can be shown instead.
+	 */
+	fatal(error: unknown, info: UnhandledErrorInfo): LogEntry;
 }
 
 const userMessage = { key: "errors.unexpected" };
@@ -50,6 +57,15 @@ export function createUnhandledErrors({ errors, logging }: UnhandledErrorsDepend
 				.finally(() => {
 					hintOpen = false;
 				});
+		},
+
+		warn(error, { origin = "core", action, data }) {
+			logging.forOrigin(origin).warn({ action, error, data, message: userMessage.key });
+		},
+
+		fatal(error, { origin = "core", action, data }) {
+			if (typeof error === "object" && error !== null) reported.add(error);
+			return logging.forOrigin(origin).error({ action, error, data, message: userMessage.key });
 		},
 	};
 }
