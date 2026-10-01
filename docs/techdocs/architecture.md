@@ -6,9 +6,10 @@ in die Backlog-Notizen. -->
 ## Überblick
 
 Die UI besteht aus einem schlanken Core und Plugins, die zur Laufzeit an- und
-abgeschaltet werden. Aktuell gibt es nur die leere App-Shell: Einstiegspunkt,
-Übersetzungen, Theme und Grundlayout. Plugins, Navigation, Store, API und
-Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
+abgeschaltet werden. Aktuell gibt es die App-Shell (Einstiegspunkt,
+Übersetzungen, Theme, Grundlayout, Logging, Dialoge, App-Config) und die
+Plugin-Registry mit einem Beispiel-Plugin. Plugins tragen bisher nur Texte
+bei; Navigation, Slots, Store, API und Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 `docs/development/architecture.md`.
 
 ## Komponenten
@@ -20,7 +21,10 @@ Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
 | Core – Theme | MUI-Standard-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) | `src/core/theme/theme.ts` |
-| Core – RootLayout | AppBar mit Titel, leerer Hauptbereich | `src/core/layout/RootLayout.tsx` |
+| Core – RootLayout | AppBar mit Titel, leerer Hauptbereich, `PluginErrorNotice` | `src/core/layout/RootLayout.tsx` |
+| Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
+| Plugin-Katalog (App) | findet die Plugins per Ordner-Scan (`import.meta.glob`): Manifeste im Haupt-Bundle, je `index.ts` ein eigener Chunk; startet die Registry und meldet eine unbekannte Plugin-ID in der Config | `src/app/plugins/` |
+| Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik | `src/plugins/<id>/` |
 | Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
 | Core – Dialoge | Objekt `modals` mit gemeinsamer Warteschlange für Hinweise, Bestätigungen und Dialoge mit Inhalt (von überall aufrufbar, `useModals()` in Komponenten); `ModalHost` zeigt den vordersten Dialog und ist ganz oben eingehängt | `src/core/modals/` |
 | Core – Fehlermeldung | `reportError` über `errors.forOrigin(origin)` bzw. `useReportError()`: ein Log-Eintrag und ein Hinweis-Dialog je Aufruf; einzige Stelle, die Logging und Dialoge verbindet | `src/core/errors/` |
@@ -37,8 +41,24 @@ Beim Start ruft `src/app/main.tsx` `initI18n()` auf, das die Sprache aus URL
 Fehler-Listener und lädt mit `loadAppConfig()` die App-Config. Ist sie
 gültig, bekommt der Logger seinen Abschnitt `logging`; ist sie nicht
 nutzbar, erscheint nur der Hinweis „falsch konfiguriert“ und die Seite bleibt
-leer. Danach rendert es `RootLayout` innerhalb von `I18nextProvider` und
-`ThemeProvider`. `ModalHost` steht dort vor `RootLayout`, damit Dialoge auch
+leer. Mit der gültigen Config erzeugt `startPlugins()` die Plugin-Registry:
+
+1. Auflösung ohne Plugin-Code: Config-IDs ohne Plugin stoppen den Start
+   (`config-unknown-plugin`, gleicher Hinweis wie bei einer falschen Config).
+   Kaputte Ordner, unbekannte `requires` und Zyklen werden `failed`, nicht
+   eingeschaltete Plugins `disabled`, Plugins mit einem ausgefallenen oder
+   abgeschalteten benötigten Plugin `blocked`.
+2. Die übrigen Plugins werden parallel per dynamischem Import geladen und in
+   topologischer Reihenfolge ihrer `requires` registriert (Texte per
+   `addResourceBundle`). Ein fehlgeschlagener Import oder eine ungültige
+   Definition macht das Plugin `failed` und alle davon abhängigen `blocked`.
+3. Jeder Status wird geloggt; Ausfälle als `error`, dadurch blockierte
+   Plugins als `warn`.
+
+Die App startet in Schritt 2 und 3 immer. Danach rendert `main.tsx`
+`RootLayout` im `PluginRegistryProvider` innerhalb von `I18nextProvider` und
+`ThemeProvider`; `PluginErrorNotice` im Layout zeigt Ausfälle einmal als
+Hinweis. `ModalHost` steht dort vor `RootLayout`, damit Dialoge auch
 vor dem Login und vor dem Laden der Plugins erscheinen. `createRoot` bekommt
 die Fehler-Callbacks; die Seite steht in der obersten `ErrorBoundary`,
 `ModalHost` liegt außerhalb davon.
@@ -70,4 +90,5 @@ i18next-Spracherkennung im Browser (`localStorage`).
 | `reportError` nur für Fehler, von denen das Backend nichts weiß; Zeitpunkt im Dialog im festen Format statt in der Sprache der Oberfläche | fachliche Fehler loggt das Backend selbst; `errors` kennt die i18n-Instanz nicht, und ein festes Format ist für den Abgleich mit dem Backend-Log eindeutiger | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-013/TASK-013_notes.md` |
 | Unbehandelte Fehler laufen zentral über `reportError`; Boundaries loggen nicht selbst; weitere Fehler bei offenem Hinweis nur im Log; bei einem Absturz der ganzen Oberfläche eine statische Meldung ohne React | ein Weg für alle Fehler vermeidet doppelte Einträge; ohne Merker würde eine Fehlerflut den Nutzer mit Dialogen überschütten; nach einem Absturz gibt es keinen `ModalHost` mehr | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-011/TASK-011_spec.md` |
 | App-Config als Datei `public/config.json` hinter der Schnittstelle `ConfigSource`; JSON Schema Draft-07 mit `ajv`; ein Fehler stoppt den Start | die Datei lässt sich ohne Build ändern; die Quelle wird später durch das Backend ersetzt (Config pro User, STORY-005); Draft-07, weil das Schema für `logging` schon so geschrieben ist | `docs/todo/items/TASK-004/TASK-004_notes.md` |
+| Plugins per Ordner-Scan; Aktivierung allein aus Config und Manifest `plugin.json`, Code nur aktiver Plugins wird geladen; Registry als Objekt mit React-Context, keine Deaktivierung zur Laufzeit; Nutzerhinweis nur bei Ausfällen, ein Dialog für alle | Regel 3.5 (kein Plugin-Code vor der Entscheidung); kein Pflegen einer Liste; gewollte Abschaltung ist kein Fehler; ein Ausfall soll nur die Plugins treffen, die das ausgefallene brauchen | `docs/todo/items/TASK-005/TASK-005_notes.md` |
 | Eigene ESLint-Regel statt Zusatzpaket für die Importgrenzen | keine neue Abhängigkeit; die Regel liest `requires` aus dem Manifest `plugin.json` des importierenden Plugins, ohne Zwischenspeicher, weil das nur bei Imports zwischen Plugins nötig ist und ein Editor so Änderungen am Manifest sofort sieht | `docs/todo/items/STORY-002/STORY-002_notes.md` |

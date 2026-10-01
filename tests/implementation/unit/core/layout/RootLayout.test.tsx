@@ -1,13 +1,15 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
-import { coreTestIds, initI18n, RootLayout } from "../../../../../src/core";
+import { coreTestIds, initI18n, PluginRegistryProvider, RootLayout } from "../../../../../src/core";
 
 async function renderLayout(lng: string) {
 	const i18n = await initI18n({ lng });
 	render(
 		<I18nextProvider i18n={i18n}>
-			<RootLayout />
+			<PluginRegistryProvider registry={{ active: () => [], statuses: () => [] }}>
+				<RootLayout />
+			</PluginRegistryProvider>
 		</I18nextProvider>,
 	);
 }

@@ -4,7 +4,9 @@ export type ConfigErrorCode =
 	/** The content is no JSON, also an empty file. */
 	| "config-not-json"
 	/** The schema is violated; `details` lists every violation. */
-	| "config-invalid";
+	| "config-invalid"
+	/** The config switches plugins that do not exist; `details` lists each of them. */
+	| "config-unknown-plugin";
 
 /** One violation: the place in the config (JSON pointer, empty for the root) and what is wrong there. */
 export interface ConfigErrorDetail {

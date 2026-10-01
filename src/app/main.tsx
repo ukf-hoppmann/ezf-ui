@@ -9,10 +9,13 @@ import {
 	installGlobalErrorHandlers,
 	loadAppConfig,
 	ModalHost,
+	PluginRegistryProvider,
 	RootLayout,
 	theme,
 } from "../core";
 import { isDialogDemoRequested } from "./dev/demoRoute";
+import { catalogue } from "./plugins/catalogue";
+import { startPlugins } from "./plugins/startPlugins";
 
 // Composition root: prepares the core and renders the application.
 const i18n = await initI18n();
@@ -20,6 +23,8 @@ const i18n = await initI18n();
 installGlobalErrorHandlers();
 // Once per start. A config that cannot be used is reported as a dialog and the application stays away.
 const config = await loadAppConfig();
+// Only the plugins that are switched on and whose requirements are met are loaded.
+const registry = config ? await startPlugins({ config, catalogue, i18n }) : undefined;
 
 let page: ReactNode = <RootLayout />;
 // Developer page `?demo=dialogs`. The condition is fixed at build time, so
@@ -28,7 +33,6 @@ if (import.meta.env.DEV && isDialogDemoRequested(window.location.search)) {
 	const { DialogDemo } = await import("./dev/DialogDemo");
 	page = <DialogDemo />;
 }
-if (!config) page = null;
 
 const container = document.getElementById("root")!;
 
@@ -41,7 +45,7 @@ createRoot(container, createRootErrorHandlers({ i18n, container })).render(
 				<ModalHost />
 				{/* Outside of the boundary, so that the hint still appears when the application failed. */}
 				<ErrorBoundary origin="core" variant="app">
-					{page}
+					{registry && <PluginRegistryProvider registry={registry}>{page}</PluginRegistryProvider>}
 				</ErrorBoundary>
 			</ThemeProvider>
 		</I18nextProvider>

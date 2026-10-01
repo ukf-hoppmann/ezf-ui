@@ -11,8 +11,8 @@ Der Core lädt und prüft die Datei einmal beim Start, bevor die Anwendung ersch
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
 | `plugins` | Objekt | – | ja | Schalter je Plugin; `{}` ist gültig. |
-| `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Plugin-Settings (`settings`) gibt es noch nicht und sind nicht erlaubt. |
-| `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ob es die ID gibt, prüft die Plugin-Registry (`TASK-005`), nicht dieses Schema. |
+| `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), gleich dem Ordnernamen unter `src/plugins/`. Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Eine ID ohne Plugin (auch mit `enabled: false`) stoppt den Start (`config-unknown-plugin`). Plugin-Settings (`settings`) gibt es noch nicht und sind nicht erlaubt. |
+| `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ein eingeschaltetes Plugin ist nur aktiv, wenn alle Plugins in seinen `requires` aktiv sind; sonst bleibt es inaktiv, ohne dass die App ausfällt. Abgeschaltete Plugins werden nicht geladen. |
 | `logging` | Objekt | – | nein | Siehe nächster Abschnitt. |
 
 Beispiel:
@@ -35,6 +35,7 @@ Fehlercodes beim Laden (`ConfigError.code`):
 | `config-unreachable` | Netzwerkfehler oder HTTP-Status außer 200 |
 | `config-not-json` | Inhalt ist kein JSON, auch eine leere Datei |
 | `config-invalid` | Schema verletzt; die Liste nennt je Fehler den Pfad (JSON Pointer) und die Meldung |
+| `config-unknown-plugin` | `plugins` nennt IDs, zu denen es kein Plugin gibt; die Liste nennt je ID den Pfad `/plugins/<id>` |
 
 ## App-Config, Abschnitt `logging`
 

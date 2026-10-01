@@ -30,7 +30,8 @@
 
 | Symptom | Ursache | Behebung |
 |---|---|---|
-| Beim Start erscheint „Die Anwendung ist falsch konfiguriert“ und sonst nichts | `config.json` fehlt, ist leer, kein JSON oder schemawidrig | Code und Fehlerliste in den technischen Details lesen (`config-unreachable`, `config-not-json`, `config-invalid`), Datei korrigieren, Seite neu laden |
+| Beim Start erscheint „Die Anwendung ist falsch konfiguriert“ und sonst nichts | `config.json` fehlt, ist leer, kein JSON, schemawidrig oder nennt ein Plugin, das es im Build nicht gibt | Code und Fehlerliste in den technischen Details lesen (`config-unreachable`, `config-not-json`, `config-invalid`, `config-unknown-plugin`), Datei korrigieren, Seite neu laden |
+| Nach dem Start erscheint „Einige Funktionen sind nicht verfügbar …“ | ein Plugin ist kaputt (Manifest, `index.ts`, `requires`) oder sein Import ist fehlgeschlagen; die genannten betroffenen Plugins sind deshalb inaktiv, der Rest läuft | Code und Grund je Plugin in den technischen Details lesen (Codes siehe `interfaces.md`, „Plugins“); mit der Fehler-ID den Log-Eintrag finden |
 | Vitest meldet `--localstorage-file was provided without a valid path` | Hinweis von Node 25 beim Start der jsdom-Umgebung | harmlos, keine Aktion nötig |
 | `tsc`: `Cannot find type definition file for 'vite/client'` bzw. `'node'` | `node_modules` ist leer oder unvollständig | `npm ci` auf der aktuellen Plattform |
 | Vite oder Vitest: `Cannot find native binding` bzw. `Cannot find module '@rolldown/binding-…'` | `node_modules` wurde auf der anderen Plattform installiert (Container Linux, Mac darwin) | auf der aktuellen Plattform `npm ci` ausführen; ein einfaches `npm i` ergänzt die fehlende native Variante nicht |
