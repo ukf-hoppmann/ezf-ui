@@ -7,6 +7,7 @@ import {
 	ErrorBoundary,
 	initI18n,
 	installGlobalErrorHandlers,
+	loadAppConfig,
 	ModalHost,
 	RootLayout,
 	theme,
@@ -17,6 +18,8 @@ import { isDialogDemoRequested } from "./dev/demoRoute";
 const i18n = await initI18n();
 // Before the first render, so that errors during start-up are reported as well.
 installGlobalErrorHandlers();
+// Once per start. A config that cannot be used is reported as a dialog and the application stays away.
+const config = await loadAppConfig();
 
 let page: ReactNode = <RootLayout />;
 // Developer page `?demo=dialogs`. The condition is fixed at build time, so
@@ -25,6 +28,7 @@ if (import.meta.env.DEV && isDialogDemoRequested(window.location.search)) {
 	const { DialogDemo } = await import("./dev/DialogDemo");
 	page = <DialogDemo />;
 }
+if (!config) page = null;
 
 const container = document.getElementById("root")!;
 

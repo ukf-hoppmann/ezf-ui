@@ -2,9 +2,43 @@
 
 <!-- Jede Einstellung mit Typ, Standardwert, ob sie Pflicht ist, und ihrer Wirkung. -->
 
+## App-Config `config.json`
+
+Die App-Config ist die Datei `public/config.json`. Sie wird nicht gebündelt, liegt neben der Anwendung (`/config.json`) und lässt sich ohne Build ändern; der Browser lädt sie ohne Zwischenspeicher, eine Änderung gilt nach dem nächsten Neuladen. Die Datei steht in der `.gitignore`: Jede Umgebung (Entwicklung, Deployment) bringt ihre eigene mit. Mindestens nötig ist `{ "plugins": {} }`.
+
+Der Core lädt und prüft die Datei einmal beim Start, bevor die Anwendung erscheint. Das Schema liegt in `src/core/config/appConfig.schema.json` (JSON Schema Draft-07, geprüft mit `ajv`); weitere Felder sind auf jeder Ebene nicht erlaubt. Ist die Datei nicht erreichbar, kein JSON (auch leer) oder schemawidrig, startet die Anwendung nicht: Es erscheint der Hinweis „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ mit Code und Fehlerliste in den technischen Details.
+
+| Einstellung | Typ | Standard | Pflicht | Wirkung |
+|---|---|---|---|---|
+| `plugins` | Objekt | – | ja | Schalter je Plugin; `{}` ist gültig. |
+| `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`). Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Plugin-Settings (`settings`) gibt es noch nicht und sind nicht erlaubt. |
+| `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ob es die ID gibt, prüft die Plugin-Registry (`TASK-005`), nicht dieses Schema. |
+| `logging` | Objekt | – | nein | Siehe nächster Abschnitt. |
+
+Beispiel:
+
+```json
+{
+  "plugins": {
+    "example": { "enabled": false }
+  },
+  "logging": {
+    "outputs": { "console": { "level": "warn" } }
+  }
+}
+```
+
+Fehlercodes beim Laden (`ConfigError.code`):
+
+| Code | Ursache |
+|---|---|
+| `config-unreachable` | Netzwerkfehler oder HTTP-Status außer 200 |
+| `config-not-json` | Inhalt ist kein JSON, auch eine leere Datei |
+| `config-invalid` | Schema verletzt; die Liste nennt je Fehler den Pfad (JSON Pointer) und die Meldung |
+
 ## App-Config, Abschnitt `logging`
 
-Der Abschnitt ist optional, ebenso jedes seiner Felder; weitere Felder sind nicht erlaubt. Das Teil-Schema liegt in `src/core/logging/logging.schema.json`. Noch liest keine App-Config den Abschnitt: Das Laden, Prüfen und der Aufruf von `logging.configure` folgen mit `TASK-004`. Bis dahin gelten die Standardwerte.
+Der Abschnitt ist optional, ebenso jedes seiner Felder; weitere Felder sind nicht erlaubt. Das Teil-Schema liegt in `src/core/logging/logging.schema.json` und ist Teil des Schemas der App-Config. Der Core übergibt den Abschnitt nach dem Laden an `logging.configure`; fehlt er, gelten die Standardwerte.
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
