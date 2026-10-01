@@ -21,9 +21,9 @@ export class ConfigError extends Error {
 	readonly code: ConfigErrorCode;
 	readonly details: ConfigErrorDetail[];
 
-	constructor(code: ConfigErrorCode, description: string, details: ConfigErrorDetail[] = []) {
+	constructor(code: ConfigErrorCode, description: string, details: ConfigErrorDetail[] = [], cause?: unknown) {
 		const lines = details.map(({ path, message }) => `${path === "" ? "/" : path}: ${message}`);
-		super(`${code}: ${description}${lines.length > 0 ? ` (${lines.join("; ")})` : ""}`);
+		super(`${code}: ${description}${lines.length > 0 ? ` (${lines.join("; ")})` : ""}`, { cause });
 		this.name = "ConfigError";
 		this.code = code;
 		this.details = details;
