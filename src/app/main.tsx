@@ -14,15 +14,20 @@ import {
 	theme,
 } from "../core";
 import { isDialogDemoRequested } from "./dev/demoRoute";
+import { installBackendLogging } from "./logging/installBackendLogging";
 import { catalogue } from "./plugins/catalogue";
 import { startPlugins } from "./plugins/startPlugins";
 
 // Composition root: prepares the core and renders the application.
+// First of all, so that every entry passes the backend output; it sends only after the login.
+const backendLogging = installBackendLogging();
 const i18n = await initI18n();
 // Before the first render, so that errors during start-up are reported as well.
 installGlobalErrorHandlers();
 // Once per start. A config that cannot be used is reported as a dialog and the application stays away.
 const config = await loadAppConfig();
+// Placeholder for the login until STORY-005: a loaded config counts as logged in.
+if (config) backendLogging.markLoggedIn();
 // Only the plugins that are switched on and whose requirements are met are loaded.
 const registry = config ? await startPlugins({ config, catalogue, i18n }) : undefined;
 
