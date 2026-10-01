@@ -131,12 +131,12 @@
 
   - `origin`: `core` oder Plugin-ID. Die Boundary stellt für den umschlossenen Bereich einen `LoggerOriginProvider` mit dieser Herkunft bereit, sodass `useLogger` und `useReportError` darin die Herkunft liefern. Sie loggt selbst nicht und öffnet keinen Dialog; die Meldung kommt von `onCaughtError`.
   - Ersatzanzeige an Stelle des Bereichs: „Dieser Bereich konnte nicht angezeigt werden.“ mit dem Button „Erneut versuchen“ (rendert den Bereich neu). Mit `variant="app"`: „Die Anwendung konnte nicht angezeigt werden.“ mit „Neu laden“ (`location.reload()`).
-  - Die oberste Boundary steht in `src/app/main.tsx` um die Seite, außerhalb davon `ModalHost`, sodass der Hinweis auch nach einem Absturz der Anwendung erscheint. Boundaries je Plugin-Seite setzt die Einbindung der Plugin-Seiten (`TASK-005`, `STORY-004`).
+  - Die oberste Boundary steht in `src/app/main.tsx` um die Seite, außerhalb davon `ModalHost`, sodass der Hinweis auch nach einem Absturz der Anwendung erscheint. Boundaries je Plugin-Seite setzt die Einbindung der Plugin-Seiten (`STORY-004`).
 - Test-IDs: `coreTestIds.errorFallback`, `errorFallbackRetry`, `errorFallbackReload`, `crashMessage` (`core.error-fallback`, `-retry`, `-reload`, `core.crash-message`).
 
 ## App-Config laden (Core-API)
 
-- Zweck: Der Core lädt beim Start die App-Config über eine austauschbare Quelle und prüft sie gegen das Schema (Felder siehe `configuration.md`). Welche Plugins es gibt, weiß das Laden nicht; der Abgleich der Plugin-IDs gehört zur Plugin-Registry (`TASK-005`).
+- Zweck: Der Core lädt beim Start die App-Config über eine austauschbare Quelle und prüft sie gegen das Schema (Felder siehe `configuration.md`). Welche Plugins es gibt, weiß das Laden nicht; den Abgleich der Plugin-IDs macht die Plugin-Registry (siehe „Plugins“).
 - Aufruf: alles aus `src/core` (`index.ts`). `src/app/main.tsx` ruft vor dem ersten Rendern `loadAppConfig()` auf und rendert bei einem Rückgabewert `undefined` keine Seite, nur `ModalHost`.
 
   | Funktion / Typ | Bedeutung |
@@ -148,6 +148,73 @@
   | `AppConfig`, `PluginConfig` | Typen passend zum Schema: `{ logging?, plugins: Record<id, { enabled }> }` |
   | `ConfigError` | `code`, `details` (je Verletzung `path` als JSON Pointer und `message`) und optional `cause`; die Nachricht enthält Code und alle Details, sodass sie in den technischen Details des Hinweises stehen |
 
-- Fehlercodes: `config-unreachable` (Netzwerkfehler, HTTP-Status außer 200, oder eine Quelle, die auf andere Weise scheitert), `config-not-json` (kein JSON, auch leer), `config-invalid` (Schema verletzt). Die Plugin-Registry ergänzt `config-unknown-plugin`.
+- Fehlercodes: `config-unreachable` (Netzwerkfehler, HTTP-Status außer 200, oder eine Quelle, die auf andere Weise scheitert), `config-not-json` (kein JSON, auch leer), `config-invalid` (Schema verletzt), `config-unknown-plugin` (von der Plugin-Registry: die Config nennt Plugin-IDs, die es nicht gibt; `details` mit Pfad `/plugins/<id>` je ID).
 - Meldung: Der Hinweis zeigt „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ (`core:config.invalid`, de, en, fr); der Fehler geht vorerst nicht ans Backend, weil es Log-Meldungen nur mit Token annimmt und die Config vor dem Login geladen wird.
 - Die Config gilt einmal pro App-Start. Userwechsel, Abmelden und 401/407 führen zur Login-Seite und damit zum Neuladen.
+
+## Plugins
+
+### Aufbau eines Plugins
+
+```
+src/plugins/<id>/
+  plugin.json   Manifest: nur Daten
+  index.ts      Plugin-Definition und öffentliche API des Plugins
+```
+
+- Die Plugin-ID ist der Ordnername, eindeutig und in kebab-case. Unter `src/plugins/` liegen nur Plugins: Jeder Ordner mit `plugin.json` oder `index.ts` gilt als Plugin, ein unvollständiger als kaputt (`failed`). Ein leerer Ordner ist für den Build unsichtbar.
+- Manifest `plugin.json`: `{ "requires": ["patient-table"] }`. `requires` ist Pflicht (Liste, darf leer sein), Einträge eindeutig und in kebab-case; weitere Felder sind nicht erlaubt. Schema: `src/core/plugins/pluginManifest.schema.json` (Draft-07, `ajv`). Nur `src/app` liest das Manifest.
+- Definition `index.ts`: genau ein benannter Export `plugin`, erstellt mit `definePlugin(...)` aus dem Core. Weitere Exporte sind die öffentliche API des Plugins für Plugins, die es in `requires` haben. Der Import hat keine Seiteneffekte; statisch importiert werden nur kleine Teile (Texte, Konstanten), Seiten und große Komponenten später per `() => import(...)`.
+
+  ```ts
+  import { definePlugin } from "../../core";
+  import de from "./locales/de.json";
+  import en from "./locales/en.json";
+  import fr from "./locales/fr.json";
+
+  export const plugin = definePlugin({ i18n: { de, en, fr } });
+  ```
+
+  | Feld | Pflicht | Bedeutung |
+  |---|---|---|
+  | `i18n` | ja | Texte je Sprache (`de`, `en`, `fr`, alle nötig); eingehängt im Namespace `<id>`, genutzt mit `useTranslation("<id>")` |
+
+  Routen, Slots und Store-Slices kommen mit `STORY-004` und `STORY-005`.
+- Vorlage: `src/plugins/example/` (Texte in de, en, fr, keine Fachlogik).
+
+### Registry (Core-API)
+
+- Aufruf: alles aus `src/core` (`index.ts`). `createPluginRegistry({ config, catalogue, i18n, logger })` wird genau einmal je Start aufgerufen, in `src/app` über `startPlugins()`. Sie wirft `ConfigError` (`config-unknown-plugin`), bevor sie Plugin-Code lädt; `startPlugins` meldet ihn wie `loadAppConfig` (Hinweis „falsch konfiguriert“, `action: "activate-plugins"`) und gibt `undefined` zurück.
+- `PluginCatalogue`: `Record<id, { manifest: unknown; load?: () => Promise<unknown> }>`; `manifest` ist `undefined`, wenn `plugin.json` fehlt, `load` fehlt, wenn `index.ts` fehlt. `src/app/plugins/catalogue.ts` baut ihn aus zwei `import.meta.glob`-Aufrufen.
+- `PluginRegistry`, nach dem Erzeugen unveränderlich:
+  - `active()`: aktive Plugins als `{ id, definition }` in topologischer Reihenfolge der `requires`.
+  - `statuses()`: Status aller Plugins, nach ID sortiert.
+- React: `PluginRegistryProvider registry={…}` und `usePluginRegistry()` (wirft außerhalb des Providers). `PluginErrorNotice` steht in `RootLayout`.
+- `PluginStatus`:
+
+  | Feld | Bedeutung |
+  |---|---|
+  | `id` | Plugin-ID |
+  | `status` | `active`, `disabled` (in der Config nicht eingeschaltet), `blocked` (ein benötigtes Plugin fehlt), `failed` (das Plugin selbst ist kaputt) |
+  | `code` | bei `blocked` und `failed`, siehe unten |
+  | `message` | englischer Text für Log und Diagnose |
+  | `cause` | bei `blocked`: Kette der benötigten Plugins bis zur Ursache, z. B. `["b", "c"]` |
+  | `error` | bei `import-failed`: der Originalfehler |
+  | `logEntry` | bei `failed` und `requires-failed`: der Log-Eintrag der Meldung (Fehler-ID, Sitzungs-ID) |
+
+- Codes, in der Reihenfolge der Prüfung:
+
+  | Code | Status | Ursache | Log | Nutzerhinweis |
+  |---|---|---|---|---|
+  | `id-invalid` | `failed` | Ordnername nicht kebab-case | `error` | ja |
+  | `manifest-invalid` | `failed` | `plugin.json` fehlt oder verletzt das Schema | `error` | ja |
+  | `definition-missing` | `failed` | `index.ts` fehlt | `error` | ja |
+  | `requires-unknown` | `failed` | `requires` nennt ein Plugin, das es nicht gibt | `error` | ja |
+  | `requires-cycle` | `failed` | das Plugin liegt in einem Zyklus der `requires` | `error` | ja |
+  | `import-failed` | `failed` | Import von `index.ts` schlägt fehl | `error` | ja |
+  | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig | `error` | ja |
+  | `requires-failed` | `blocked` | ein benötigtes Plugin ist (direkt oder indirekt) ausgefallen; gilt vor `requires-disabled` | `warn` | als „betroffen“ beim ausgefallenen Plugin |
+  | `requires-disabled` | `blocked` | ein benötigtes Plugin ist abgeschaltet | `debug` | nein |
+
+  Die Prüfungen bis `requires-cycle` gelten auch für abgeschaltete Plugins. `active` und `disabled` werden auf `debug` geloggt. Alle Einträge haben die Herkunft `core`, `action: "activate-plugin"` und `data: { plugin, status, code, cause }`; ans Backend gehen sie über die Logging-Ausgaben.
+- Nutzerhinweis (`PluginErrorNotice`): ein Hinweis-Dialog für alle `failed`-Plugins, einmal nach dem Start: „Einige Funktionen sind nicht verfügbar …“ mit je einer Zeile `<id> (betroffen: <ids>)`; in den Details je Plugin Code und Grund sowie die Fehler-ID, dazu einmal die Sitzungs-ID (Texte `core:plugins.*`, de, en, fr). Keine eigene Test-ID; Tests nutzen die Test-IDs des Dialogs.
