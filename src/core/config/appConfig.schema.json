@@ -1,0 +1,29 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "core/appConfig.schema.json",
+	"title": "App config (config.json)",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["plugins"],
+	"properties": {
+		"logging": { "$ref": "logging.schema.json" },
+		"plugins": {
+			"description": "Switch per plugin; the keys are plugin ids (kebab-case). A plugin that is not listed is switched off.",
+			"type": "object",
+			"additionalProperties": false,
+			"patternProperties": {
+				"^[a-z0-9]+(-[a-z0-9]+)*$": { "$ref": "#/definitions/plugin" }
+			}
+		}
+	},
+	"definitions": {
+		"plugin": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["enabled"],
+			"properties": {
+				"enabled": { "type": "boolean" }
+			}
+		}
+	}
+}
