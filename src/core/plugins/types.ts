@@ -57,3 +57,16 @@ export interface PluginStatus {
 	/** With `failed`: the original error, if there is one. */
 	error?: unknown;
 }
+
+export interface ActivePlugin {
+	id: string;
+	definition: PluginDefinition;
+}
+
+/** The plugins of this start; unchangeable once created. */
+export interface PluginRegistry {
+	/** Active plugins in topological order of `requires`. */
+	active(): readonly ActivePlugin[];
+	/** Status of every plugin, sorted by id. */
+	statuses(): readonly PluginStatus[];
+}
