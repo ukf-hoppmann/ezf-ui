@@ -9,7 +9,7 @@
   - `logging.forOrigin(origin)` liefert einen `Logger` mit fester Herkunft (`core` oder Plugin-ID in kebab-case; eine ungültige Herkunft wirft einen Fehler). Derselbe `origin` liefert denselben `Logger`.
   - In Komponenten: `useLogger()` liefert den `Logger` der nächsten `LoggerOriginProvider origin="…"`, sonst den für `core`.
   - `logger.debug | info | warn | error(input)` mit `string` (nur `message`) oder `LogInput`; der Rückgabewert ist der `LogEntry`.
-  - Ausgaben: `logging.addSink(sink, { level, origins? })`, `logging.removeSink(name)`. Mitgeliefert: `ConsoleSink` (Name `console`, beim Start registriert) und `MemorySink` (Einträge in `entries`, für Tests von Core und Plugins). Eine eigene Ausgabe implementiert `LogSink` (`name`, `write(entry, context)`).
+  - Ausgaben: `logging.addSink(sink, { level, origins? })`, `logging.removeSink(name)`. Mitgeliefert: `ConsoleSink` (Name `console`, beim Start registriert), `BackendSink` (Name `backend`, beim Start registriert, siehe „Log-Ausgabe ans Backend“) und `MemorySink` (Einträge in `entries`, für Tests von Core und Plugins). Eine eigene Ausgabe implementiert `LogSink` (`name`, `write(entry, context)`).
   - `logging.configure(config)` setzt die Level und Grenzen aus der App-Config (siehe `configuration`); `logging.effectiveLevel(sinkName, origin)` liefert das wirksame Level einer Ausgabe.
   - `createLogging()` erzeugt ein unabhängiges Logging-Objekt ohne Ausgaben (für Tests); `toLoggable(value, limits?)` wandelt beliebige Werte in eine JSON-taugliche, begrenzte Kopie.
 - Eingabe (`LogInput`, alle Felder optional):
@@ -29,6 +29,39 @@
 - Standard und Puffer: Bis zum ersten `configure` zeigt die Konsole ab `debug` (Entwicklungsmodus), sonst ab `warn`. Einträge, die eine Ausgabe dabei wegen ihres Levels nicht erhalten hat, werden gemerkt (höchstens 500, die ältesten fallen heraus) und beim ersten `configure` den Ausgaben zugestellt, deren neues Level sie erreichen. Danach wird nichts mehr gemerkt.
 - Fehler: Eine Ausgabe, die beim Schreiben wirft, stört weder den Aufruf noch andere Ausgaben; der Fehler geht einmal je Ausgabe per `console.error` hinaus.
 - Nicht ins Log gehören Geheimnisse (Tokens, Passwörter, Cookies, Authorization-Header). Der Logger schwärzt nichts: wer `data` füllt, ist dafür verantwortlich, dass keine Geheimnisse darin stecken. Patientendaten sind in `data` erlaubt, weil das Backend intern ist; die Konsole zeigt `data` im Normalbetrieb nie.
+
+## Log-Ausgabe ans Backend
+
+- Zweck: Log-Einträge erreichen das Backend-Log, damit der Support über Fehler-ID und Sitzungs-ID aus einem Fehlerdialog den Eintrag und die Sitzung davor findet.
+- Endpunkt: `POST persistLogFromUi`, ein Eintrag je Anfrage, angemeldet über das Cookie (`credentials: "include"`). Format: Spec von `STORY-009` (`docs/todo/items/STORY-009/STORY-009_spec.md`). Übernommen werden `id`, `time`, `level`, `origin`, `sessionId`, `route`, `element`, `action`, `message`, `userMessage`; `error` und `data` werden mit den Grenzen aus `logging.limits` umgewandelt; leere Felder entfallen. `error` geht als `{ name, message, stack?, cause? }`, `cause` gleich aufgebaut; ein Wert, der kein Fehlerobjekt ist, als `{ "name": "NonError", "message": "<Wert als Text>" }`.
+- Aufruf (Core-API, `src/core/index.ts`):
+
+  ```ts
+  logging.addSink(
+    new BackendSink({ url, canSend: () => loggedIn, onFailure: (kind) => { … }, fetch? }),
+    { level: "warn" },
+  );
+  ```
+
+  | Option | Bedeutung |
+  |---|---|
+  | `url` | Adresse des Endpunkts |
+  | `canSend` | `false` vor dem Login: Einträge werden fürs Backend verworfen (in der Konsole stehen sie weiter) |
+  | `onFailure` | wird mit `"unauthorized"` (401, 407) oder `"unreachable"` (nach allen Versuchen) aufgerufen |
+  | `fetch` | Ersatz für das globale `fetch`, z. B. der Mock oder in Tests ein Fake |
+
+- Verhalten: `write` gibt sofort zurück und wirft nie; gesendet wird im Hintergrund. `keepalive` gilt bis 60 000 Byte Inhalt (Browser lehnen es über 64 kB ab), größere Einträge gehen ohne. Antworten:
+
+  | Ergebnis | Verhalten |
+  |---|---|
+  | 2xx | fertig |
+  | Netzwerkfehler, 5xx | zwei weitere Versuche nach 1 s und 3 s, dann `onFailure("unreachable")` |
+  | 401, 407 | kein weiterer Versuch, `onFailure("unauthorized")` |
+  | anderer 4xx (z. B. 400, 413) | kein weiterer Versuch, Eintrag verworfen |
+
+  Jeder endgültige Fehlschlag geht per `console.warn` hinaus (`Log entry <id> not sent to the backend (…)`, bei 400 mit dem Antworttext), nie über den Logger. Außer den laufenden Versuchen hält die Ausgabe nichts.
+- Einbindung (`src/app/logging/`): `installBackendLogging()` registriert die Ausgabe als Erstes in `main.tsx` mit Mindest-Level `warn` (überschreibbar über `logging.outputs.backend`); sie wird nie ausgehängt. Bis `STORY-005` gilt die App als angemeldet, sobald die App-Config geladen ist (`markLoggedIn()`); `onFailure` tut bis dahin nichts.
+- Mock: Bis das Backend das Format annimmt (`STORY-009`), geht jede Anfrage an `mockLogBackend` statt ans Netz. Er prüft den Inhalt gegen `src/app/logging/backendLogEntry.schema.json` (das Format aus `STORY-009`, Zusatzfelder erlaubt) und antwortet 204 oder 400 mit den Abweichungen; eine Abweichung erscheint so als Warnung in der Konsole. Für die echte Anbindung entfallen Mock und Platzhalter, die URL kommt aus `STORY-005`.
 
 ## Dialoge (Core-API)
 
@@ -149,7 +182,7 @@
   | `ConfigError` | `code`, `details` (je Verletzung `path` als JSON Pointer und `message`) und optional `cause`; die Nachricht enthält Code und alle Details, sodass sie in den technischen Details des Hinweises stehen |
 
 - Fehlercodes: `config-unreachable` (Netzwerkfehler, HTTP-Status außer 200, oder eine Quelle, die auf andere Weise scheitert), `config-not-json` (kein JSON, auch leer), `config-invalid` (Schema verletzt), `config-unknown-plugin` (von der Plugin-Registry: die Config nennt Plugin-IDs, die es nicht gibt; `details` mit Pfad `/plugins/<id>` je ID).
-- Meldung: Der Hinweis zeigt „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ (`core:config.invalid`, de, en, fr); der Fehler geht vorerst nicht ans Backend, weil es Log-Meldungen nur mit Token annimmt und die Config vor dem Login geladen wird.
+- Meldung: Der Hinweis zeigt „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ (`core:config.invalid`, de, en, fr); der Fehler geht nicht ans Backend, weil es Log-Meldungen nur nach dem Login annimmt und die Config davor geladen wird (ob sich das ändert, klärt `TASK-012`).
 - Die Config gilt einmal pro App-Start. Userwechsel, Abmelden und 401/407 führen zur Login-Seite und damit zum Neuladen.
 
 ## Plugins

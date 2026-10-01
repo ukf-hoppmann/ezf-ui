@@ -43,8 +43,8 @@ Der Abschnitt ist optional, ebenso jedes seiner Felder; weitere Felder sind nich
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
-| `logging.outputs.<name>` | Objekt | – | nein | Level einer Ausgabe (`console`, später `backend`). Ersetzt die bisherigen Werte dieser Ausgabe; nicht genannte Ausgaben behalten ihre. Ein Name ohne registrierte Ausgabe wird gemerkt und gilt, sobald sie hinzukommt. |
-| `logging.outputs.<name>.level` | `debug`, `info`, `warn`, `error` | Konsole: `debug` im Entwicklungsmodus, sonst `warn` | ja, wenn die Ausgabe genannt ist | Mindest-Level der Ausgabe. |
+| `logging.outputs.<name>` | Objekt | – | nein | Level einer Ausgabe (`console`, `backend`). Ersetzt die bisherigen Werte dieser Ausgabe; nicht genannte Ausgaben behalten ihre. Ein Name ohne registrierte Ausgabe wird gemerkt und gilt, sobald sie hinzukommt. |
+| `logging.outputs.<name>.level` | `debug`, `info`, `warn`, `error` | Konsole: `debug` im Entwicklungsmodus, sonst `warn`; Backend: `warn` | ja, wenn die Ausgabe genannt ist | Mindest-Level der Ausgabe. |
 | `logging.outputs.<name>.origins.<herkunft>` | Level | – | nein | Überschreibt das Mindest-Level für eine Herkunft (`core` oder Plugin-ID in kebab-case), in beide Richtungen. |
 | `logging.limits.depth` | ganze Zahl ≥ 1 | 10 | nein | Ebenen verschachtelter Objekte und Listen in `data` und `error`. |
 | `logging.limits.entries` | ganze Zahl ≥ 1 | 1000 | nein | Einträge je Objekt oder Liste. |
