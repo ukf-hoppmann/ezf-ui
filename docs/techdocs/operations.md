@@ -20,13 +20,16 @@
   bindet das Projekt ein und nutzt dasselbe `node_modules` wie der Mac;
   nach einem Wechsel der Plattform muss neu installiert werden (siehe
   Fehlerbilder).
-- Die App lädt derzeit keine Laufzeit-Config; `public/config.json` wird vom
-  neuen Code nicht gelesen.
+- Die App lädt beim Start `/config.json` (Quelle: `public/config.json`, steht
+  in der `.gitignore`). Jede Umgebung braucht eine gültige Datei, mindestens
+  `{ "plugins": {} }`; Felder siehe `configuration.md`. Fehlt sie oder ist
+  sie ungültig, startet die App nicht und zeigt einen Hinweis.
 
 ## Fehlerbilder
 
 | Symptom | Ursache | Behebung |
 |---|---|---|
+| Beim Start erscheint „Die Anwendung ist falsch konfiguriert“ und sonst nichts | `config.json` fehlt, ist leer, kein JSON oder schemawidrig | Code und Fehlerliste in den technischen Details lesen (`config-unreachable`, `config-not-json`, `config-invalid`), Datei korrigieren, Seite neu laden |
 | Vitest meldet `--localstorage-file was provided without a valid path` | Hinweis von Node 25 beim Start der jsdom-Umgebung | harmlos, keine Aktion nötig |
 | `tsc`: `Cannot find type definition file for 'vite/client'` bzw. `'node'` | `node_modules` ist leer oder unvollständig | `npm ci` auf der aktuellen Plattform |
 | Vite oder Vitest: `Cannot find native binding` bzw. `Cannot find module '@rolldown/binding-…'` | `node_modules` wurde auf der anderen Plattform installiert (Container Linux, Mac darwin) | auf der aktuellen Plattform `npm ci` ausführen; ein einfaches `npm i` ergänzt die fehlende native Variante nicht |

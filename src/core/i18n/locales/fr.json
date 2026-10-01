@@ -29,6 +29,9 @@
 			"stack": "Trace d'appels"
 		}
 	},
+	"config": {
+		"invalid": "L'application est mal configurée. Veuillez contacter le support."
+	},
 	"errors": {
 		"unexpected": "Une erreur inattendue s'est produite.",
 		"fallback": {

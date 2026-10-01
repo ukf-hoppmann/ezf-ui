@@ -133,3 +133,21 @@
   - Ersatzanzeige an Stelle des Bereichs: „Dieser Bereich konnte nicht angezeigt werden.“ mit dem Button „Erneut versuchen“ (rendert den Bereich neu). Mit `variant="app"`: „Die Anwendung konnte nicht angezeigt werden.“ mit „Neu laden“ (`location.reload()`).
   - Die oberste Boundary steht in `src/app/main.tsx` um die Seite, außerhalb davon `ModalHost`, sodass der Hinweis auch nach einem Absturz der Anwendung erscheint. Boundaries je Plugin-Seite setzt die Einbindung der Plugin-Seiten (`TASK-005`, `STORY-004`).
 - Test-IDs: `coreTestIds.errorFallback`, `errorFallbackRetry`, `errorFallbackReload`, `crashMessage` (`core.error-fallback`, `-retry`, `-reload`, `core.crash-message`).
+
+## App-Config laden (Core-API)
+
+- Zweck: Der Core lädt beim Start die App-Config über eine austauschbare Quelle und prüft sie gegen das Schema (Felder siehe `configuration.md`). Welche Plugins es gibt, weiß das Laden nicht; der Abgleich der Plugin-IDs gehört zur Plugin-Registry (`TASK-005`).
+- Aufruf: alles aus `src/core` (`index.ts`). `src/app/main.tsx` ruft vor dem ersten Rendern `loadAppConfig()` auf und rendert bei einem Rückgabewert `undefined` keine Seite, nur `ModalHost`.
+
+  | Funktion / Typ | Bedeutung |
+  |---|---|
+  | `loadAppConfig({ source?, logging?, errors? })` | Lädt und prüft die Config (`source`: `FileConfigSource` ohne Angabe), übergibt den Abschnitt `logging` an `logging.configure` (ohne Abschnitt `{}`, damit die Standard-Level gelten und früh gemerkte Einträge freigegeben werden) und gibt die `AppConfig` zurück. Bei einem `ConfigError` meldet sie ihn mit `reportError` (Herkunft `core`, `action: "load-config"`, `data`: Fehlerliste) als Log-Eintrag und Hinweis und gibt `undefined` zurück; auf das Schließen des Hinweises wartet sie nicht |
+  | `loadConfig(source)` | Nur Laden und Prüfen, ohne Logging und Hinweis; wirft `ConfigError` |
+  | `ConfigSource` | Schnittstelle `{ load(): Promise<unknown> }`; liefert die Rohdaten, die Prüfung macht der Core. Eine andere Quelle (z. B. das Backend nach dem Login) ersetzt die Datei, ohne dass sich der Rest ändert; in Tests eine Fake-Quelle |
+  | `FileConfigSource` | Lädt `/config.json` per `fetch` mit `cache: "no-store"` |
+  | `AppConfig`, `PluginConfig` | Typen passend zum Schema: `{ logging?, plugins: Record<id, { enabled }> }` |
+  | `ConfigError` | `code`, `details` (je Verletzung `path` als JSON Pointer und `message`) und optional `cause`; die Nachricht enthält Code und alle Details, sodass sie in den technischen Details des Hinweises stehen |
+
+- Fehlercodes: `config-unreachable` (Netzwerkfehler, HTTP-Status außer 200, oder eine Quelle, die auf andere Weise scheitert), `config-not-json` (kein JSON, auch leer), `config-invalid` (Schema verletzt). Die Plugin-Registry ergänzt `config-unknown-plugin`.
+- Meldung: Der Hinweis zeigt „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ (`core:config.invalid`, de, en, fr); der Fehler geht vorerst nicht ans Backend, weil es Log-Meldungen nur mit Token annimmt und die Config vor dem Login geladen wird.
+- Die Config gilt einmal pro App-Start. Userwechsel, Abmelden und 401/407 führen zur Login-Seite und damit zum Neuladen.

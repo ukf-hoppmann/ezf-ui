@@ -1,5 +1,10 @@
 // Public API of the core (architecture rule 2). Other layers import only from here.
 
+export { ConfigError, type ConfigErrorCode, type ConfigErrorDetail } from "./config/ConfigError";
+export { FileConfigSource } from "./config/FileConfigSource";
+export { loadAppConfig } from "./config/loadAppConfig";
+export { loadConfig } from "./config/loadConfig";
+export type { AppConfig, ConfigSource, PluginConfig } from "./config/types";
 export { initI18n, type InitI18nOptions } from "./i18n/initI18n";
 export { RootLayout } from "./layout/RootLayout";
 export { createModals } from "./modals/createModals";
