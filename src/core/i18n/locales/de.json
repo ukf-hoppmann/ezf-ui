@@ -41,5 +41,10 @@
 			"reload": "Neu laden"
 		},
 		"crash": "Die Anwendung ist abgestürzt. Bitte laden Sie die Seite neu."
+	},
+	"plugins": {
+		"failed": "Einige Funktionen sind nicht verfügbar, weil Erweiterungen nicht geladen werden konnten. Bitte wenden Sie sich an den Support.\n\n{{list}}",
+		"failedWithAffected": "{{plugin}} (betroffen: {{affected}})",
+		"detailsPlugin": "Plugin {{plugin}}"
 	}
 }

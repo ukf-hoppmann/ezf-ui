@@ -49,5 +49,19 @@ export type {
 	SinkLevels,
 } from "./logging/types";
 export { useLogger } from "./logging/useLogger";
+export { createPluginRegistry } from "./plugins/createPluginRegistry";
+export { definePlugin } from "./plugins/definePlugin";
+export { PluginErrorNotice } from "./plugins/PluginErrorNotice";
+export { PluginRegistryProvider } from "./plugins/PluginRegistryProvider";
+export type {
+	ActivePlugin,
+	PluginCatalogue,
+	PluginCatalogueEntry,
+	PluginDefinition,
+	PluginRegistry,
+	PluginStatus,
+	PluginStatusCode,
+} from "./plugins/types";
+export { usePluginRegistry } from "./plugins/usePluginRegistry";
 export { coreTestIds } from "./testIds";
 export { theme } from "./theme/theme";

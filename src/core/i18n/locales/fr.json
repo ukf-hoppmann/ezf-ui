@@ -41,5 +41,10 @@
 			"reload": "Recharger"
 		},
 		"crash": "L'application a planté. Veuillez recharger la page."
+	},
+	"plugins": {
+		"failed": "Certaines fonctions ne sont pas disponibles, car des extensions n'ont pas pu être chargées. Veuillez contacter le support.\n\n{{list}}",
+		"failedWithAffected": "{{plugin}} (concernés : {{affected}})",
+		"detailsPlugin": "Plugin {{plugin}}"
 	}
 }
