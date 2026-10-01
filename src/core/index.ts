@@ -21,6 +21,9 @@ export type {
 export { useModals } from "./modals/useModals";
 export { createErrors } from "./errors/createErrors";
 export { errors } from "./errors/errors";
+export { ErrorBoundary, type ErrorBoundaryProps } from "./errors/ErrorBoundary";
+export { installGlobalErrorHandlers } from "./errors/installGlobalErrorHandlers";
+export { createRootErrorHandlers } from "./errors/rootErrorHandlers";
 export type { Errors, ReportError, ReportErrorInput } from "./errors/types";
 export { useReportError } from "./errors/useReportError";
 export { ConsoleSink } from "./logging/ConsoleSink";

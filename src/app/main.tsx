@@ -2,11 +2,21 @@ import { CssBaseline, ThemeProvider } from "@mui/material";
 import { StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
-import { initI18n, ModalHost, RootLayout, theme } from "../core";
+import {
+	createRootErrorHandlers,
+	ErrorBoundary,
+	initI18n,
+	installGlobalErrorHandlers,
+	ModalHost,
+	RootLayout,
+	theme,
+} from "../core";
 import { isDialogDemoRequested } from "./dev/demoRoute";
 
 // Composition root: prepares the core and renders the application.
 const i18n = await initI18n();
+// Before the first render, so that errors during start-up are reported as well.
+installGlobalErrorHandlers();
 
 let page: ReactNode = <RootLayout />;
 // Developer page `?demo=dialogs`. The condition is fixed at build time, so
@@ -16,14 +26,19 @@ if (import.meta.env.DEV && isDialogDemoRequested(window.location.search)) {
 	page = <DialogDemo />;
 }
 
-createRoot(document.getElementById("root")!).render(
+const container = document.getElementById("root")!;
+
+createRoot(container, createRootErrorHandlers({ i18n, container })).render(
 	<StrictMode>
 		<I18nextProvider i18n={i18n}>
 			<ThemeProvider theme={theme}>
 				<CssBaseline />
 				{/* Above everything else, so dialogs work before login and before plugins load. */}
 				<ModalHost />
-				{page}
+				{/* Outside of the boundary, so that the hint still appears when the application failed. */}
+				<ErrorBoundary origin="core" variant="app">
+					{page}
+				</ErrorBoundary>
 			</ThemeProvider>
 		</I18nextProvider>
 	</StrictMode>,

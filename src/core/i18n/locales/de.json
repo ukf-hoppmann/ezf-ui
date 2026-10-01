@@ -28,5 +28,15 @@
 			"error": "Fehler",
 			"stack": "Stacktrace"
 		}
+	},
+	"errors": {
+		"unexpected": "Ein unerwarteter Fehler ist aufgetreten.",
+		"fallback": {
+			"area": "Dieser Bereich konnte nicht angezeigt werden.",
+			"app": "Die Anwendung konnte nicht angezeigt werden.",
+			"retry": "Erneut versuchen",
+			"reload": "Neu laden"
+		},
+		"crash": "Die Anwendung ist abgestürzt. Bitte laden Sie die Seite neu."
 	}
 }

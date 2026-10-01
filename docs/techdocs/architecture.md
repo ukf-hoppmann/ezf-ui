@@ -24,6 +24,7 @@ Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 | Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
 | Core – Dialoge | Objekt `modals` mit gemeinsamer Warteschlange für Hinweise, Bestätigungen und Dialoge mit Inhalt (von überall aufrufbar, `useModals()` in Komponenten); `ModalHost` zeigt den vordersten Dialog und ist ganz oben eingehängt | `src/core/modals/` |
 | Core – Fehlermeldung | `reportError` über `errors.forOrigin(origin)` bzw. `useReportError()`: ein Log-Eintrag und ein Hinweis-Dialog je Aufruf; einzige Stelle, die Logging und Dialoge verbindet | `src/core/errors/` |
+| Core – unbehandelte Fehler | zentrale Meldestelle, über die alle Fehler laufen, die niemand abfängt: `onCaughtError`, `onUncaughtError` und `onRecoverableError` von `createRoot` (Render-Fehler), `window`-Ereignisse `error` und `unhandledrejection`; je Fehler ein Log-Eintrag und höchstens ein offener Hinweis; `ErrorBoundary` zeigt eine Ersatzanzeige für abgestürzte Bereiche und ordnet den Fehler seiner Herkunft zu | `src/core/errors/` |
 | Core – Test-IDs | `data-testid`-Werte des Core (`core.*`) | `src/core/testIds.ts` |
 | Architekturprüfung | ESLint-Regel `architecture/boundaries`: meldet Importe gegen Schichtrichtung, aus `src_old`, von Produktionscode in Testcode, zwischen Plugins und an der öffentlichen API vorbei | `configs/eslint/` |
 | Alter Stand | nur Vorlage, wird nicht gebaut oder importiert | `src_old/` |
@@ -34,7 +35,19 @@ Beim Start ruft `src/app/main.tsx` `initI18n()` auf, das die Sprache aus URL
 (`?lng=`), Speicher oder Browser ermittelt. Danach rendert es `RootLayout`
 innerhalb von `I18nextProvider` und `ThemeProvider`. `ModalHost` steht dort vor
 `RootLayout`, damit Dialoge auch vor dem Login und vor dem Laden der Plugins
-erscheinen.
+erscheinen. Vor dem ersten Rendern registriert `main.tsx` die globalen
+Fehler-Listener, und `createRoot` bekommt die Fehler-Callbacks; die Seite
+steht in der obersten `ErrorBoundary`, `ModalHost` liegt außerhalb davon.
+
+Welcher Weg welchen Fehler erfasst:
+
+| Fehler | Weg | Ergebnis |
+|---|---|---|
+| Render-Fehler in einem Bereich mit `ErrorBoundary` | `onCaughtError` | Log-Eintrag mit Herkunft der Boundary, Hinweis, Ersatzanzeige für den Bereich |
+| Render-Fehler ohne Boundary | `onUncaughtError` | Log-Eintrag, statische Absturzmeldung im Root-Element |
+| Fehler in Event-Handler oder Timer | `error` | Log-Eintrag (Herkunft `core`), Hinweis |
+| Abgelehnte Promise ohne `catch` | `unhandledrejection` | Log-Eintrag (Herkunft `core`), Hinweis |
+| React erholt sich selbst | `onRecoverableError` | nur Log-Eintrag auf `warn` |
 
 ## Zustand und Speicherung
 
@@ -51,4 +64,5 @@ i18next-Spracherkennung im Browser (`localStorage`).
 | Logging als eigenes Objekt mit Ausgaben statt Zugriff auf Store und Config; Herkunft fest je Logger, kein automatisches Schwärzen | der alte Logger griff direkt auf Store und Config zu und ermittelte die Herkunft aus dem Stacktrace; Geheimnisse verantwortet der Aufrufer | `docs/todo/items/STORY-007/STORY-007_notes.md` |
 | Dialoge als Objekt mit Warteschlange statt React-Provider; Bestätigungen schließen nur über ihre Buttons | Zugriff auch außerhalb von React (Config-Laden, globale Fehler-Listener); der alte Provider überschrieb gleichzeitige Dialoge, deren Promise sich nie erfüllte | `docs/todo/items/TASK-007/TASK-007_notes.md` |
 | `reportError` nur für Fehler, von denen das Backend nichts weiß; Zeitpunkt im Dialog im festen Format statt in der Sprache der Oberfläche | fachliche Fehler loggt das Backend selbst; `errors` kennt die i18n-Instanz nicht, und ein festes Format ist für den Abgleich mit dem Backend-Log eindeutiger | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-013/TASK-013_notes.md` |
+| Unbehandelte Fehler laufen zentral über `reportError`; Boundaries loggen nicht selbst; weitere Fehler bei offenem Hinweis nur im Log; bei einem Absturz der ganzen Oberfläche eine statische Meldung ohne React | ein Weg für alle Fehler vermeidet doppelte Einträge; ohne Merker würde eine Fehlerflut den Nutzer mit Dialogen überschütten; nach einem Absturz gibt es keinen `ModalHost` mehr | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-011/TASK-011_spec.md` |
 | Eigene ESLint-Regel statt Zusatzpaket für die Importgrenzen | keine neue Abhängigkeit; `requires` kann später aus der Plugin-Definition gelesen werden | `docs/todo/items/STORY-002/STORY-002_notes.md` |
