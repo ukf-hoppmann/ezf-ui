@@ -25,7 +25,8 @@ bei; Navigation, Slots, Store, API und Anmeldung folgen (`EPIC-001`). Die verbin
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
 | Plugin-Katalog (App) | findet die Plugins per Ordner-Scan (`import.meta.glob`): Manifeste im Haupt-Bundle, je `index.ts` ein eigener Chunk; startet die Registry und meldet eine unbekannte Plugin-ID in der Config | `src/app/plugins/` |
 | Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik | `src/plugins/<id>/` |
-| Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
+| Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Backend, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
+| Backend-Log (App) | registriert beim Start die Ausgabe `backend`; sie sendet erst nach dem Login (bis `STORY-005`: nach geladener Config) und bis zur Anpassung des Backends (`STORY-009`) an einen Mock, der das vereinbarte Format prüft | `src/app/logging/` |
 | Core – Dialoge | Objekt `modals` mit gemeinsamer Warteschlange für Hinweise, Bestätigungen und Dialoge mit Inhalt (von überall aufrufbar, `useModals()` in Komponenten); `ModalHost` zeigt den vordersten Dialog und ist ganz oben eingehängt | `src/core/modals/` |
 | Core – Fehlermeldung | `reportError` über `errors.forOrigin(origin)` bzw. `useReportError()`: ein Log-Eintrag und ein Hinweis-Dialog je Aufruf; einzige Stelle, die Logging und Dialoge verbindet | `src/core/errors/` |
 | Core – unbehandelte Fehler | zentrale Meldestelle, über die alle Fehler laufen, die niemand abfängt: `onCaughtError`, `onUncaughtError` und `onRecoverableError` von `createRoot` (Render-Fehler), `window`-Ereignisse `error` und `unhandledrejection`; je Fehler ein Log-Eintrag und höchstens ein offener Hinweis; `ErrorBoundary` zeigt eine Ersatzanzeige für abgestürzte Bereiche und ordnet den Fehler seiner Herkunft zu | `src/core/errors/` |
@@ -36,12 +37,15 @@ bei; Navigation, Slots, Store, API und Anmeldung folgen (`EPIC-001`). Die verbin
 
 ## Datenfluss
 
-Beim Start ruft `src/app/main.tsx` `initI18n()` auf, das die Sprache aus URL
-(`?lng=`), Speicher oder Browser ermittelt, registriert die globalen
-Fehler-Listener und lädt mit `loadAppConfig()` die App-Config. Ist sie
-gültig, bekommt der Logger seinen Abschnitt `logging`; ist sie nicht
-nutzbar, erscheint nur der Hinweis „falsch konfiguriert“ und die Seite bleibt
-leer. Mit der gültigen Config erzeugt `startPlugins()` die Plugin-Registry:
+Beim Start registriert `src/app/main.tsx` als Erstes die Backend-Ausgabe des
+Loggers, ruft dann `initI18n()` auf, das die Sprache aus URL (`?lng=`),
+Speicher oder Browser ermittelt, registriert die globalen Fehler-Listener und
+lädt mit `loadAppConfig()` die App-Config. Ist sie gültig, bekommt der Logger
+seinen Abschnitt `logging`, und ab dann gilt die App als angemeldet: Die
+Backend-Ausgabe sendet (Platzhalter für den Login bis `STORY-005`). Einträge
+von davor gehen nie ans Backend. Ist die Config nicht nutzbar, erscheint nur
+der Hinweis „falsch konfiguriert“ und die Seite bleibt leer. Mit der gültigen
+Config erzeugt `startPlugins()` die Plugin-Registry:
 
 1. Auflösung ohne Plugin-Code: Config-IDs ohne Plugin stoppen den Start
    (`config-unknown-plugin`, gleicher Hinweis wie bei einer falschen Config).
@@ -86,6 +90,7 @@ i18next-Spracherkennung im Browser (`localStorage`).
 | Tool-Konfiguration neu angelegt, alte in `src_old/misc/` | nur tatsächlich genutzte Pakete, neue Pfade | `docs/todo/items/STORY-001/STORY-001_notes.md` |
 | Config-Laden erst mit der Plugin-Aktivierung | ein Loader ohne Schema-Prüfung würde ersetzt | `docs/todo/items/STORY-001/STORY-001_notes.md` |
 | Logging als eigenes Objekt mit Ausgaben statt Zugriff auf Store und Config; Herkunft fest je Logger, kein automatisches Schwärzen | der alte Logger griff direkt auf Store und Config zu und ermittelte die Herkunft aus dem Stacktrace; Geheimnisse verantwortet der Aufrufer | `docs/todo/items/STORY-007/STORY-007_notes.md` |
+| Backend-Ausgabe fest beim Start registriert, nie ausgehängt; vor dem Login sendet sie nichts; bis zur Anbindung ein Mock, der das Format prüft | alle Stellen, die loggen, schreiben schon ins Backend, für die Anbindung entfallen nur Mock und Platzhalter; das Backend nimmt nur angemeldete Meldungen an; der Mock zeigt früh, ob das Format passt | `docs/todo/items/TASK-010/TASK-010_notes.md` |
 | Dialoge als Objekt mit Warteschlange statt React-Provider; Bestätigungen schließen nur über ihre Buttons | Zugriff auch außerhalb von React (Config-Laden, globale Fehler-Listener); der alte Provider überschrieb gleichzeitige Dialoge, deren Promise sich nie erfüllte | `docs/todo/items/TASK-007/TASK-007_notes.md` |
 | `reportError` nur für Fehler, von denen das Backend nichts weiß; Zeitpunkt im Dialog im festen Format statt in der Sprache der Oberfläche | fachliche Fehler loggt das Backend selbst; `errors` kennt die i18n-Instanz nicht, und ein festes Format ist für den Abgleich mit dem Backend-Log eindeutiger | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-013/TASK-013_notes.md` |
 | Unbehandelte Fehler laufen zentral über `reportError`; Boundaries loggen nicht selbst; weitere Fehler bei offenem Hinweis nur im Log; bei einem Absturz der ganzen Oberfläche eine statische Meldung ohne React | ein Weg für alle Fehler vermeidet doppelte Einträge; ohne Merker würde eine Fehlerflut den Nutzer mit Dialogen überschütten; nach einem Absturz gibt es keinen `ModalHost` mehr | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-011/TASK-011_spec.md` |
