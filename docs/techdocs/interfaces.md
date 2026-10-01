@@ -60,7 +60,7 @@
   Texte (`title`, `message`, Button-Texte, `label`) sind ein `Text`: ein fertiger Text (z. B. vom Backend) oder `{ key, params? }` als i18n-Schlüssel, optional mit Namespace (`variant-filter:errors.x`), sonst gilt `core`. Übersetzt wird erst beim Anzeigen.
 - Ausgabe: `alert` liefert ein `Promise<void>`, das sich erfüllt, wenn der Nutzer den Hinweis schließt. `confirm` liefert `true` nur bei „Bestätigen“, sonst `false`. `confirmWithBody` liefert `{ confirmed, data }`; `data` ist der letzte Stand des Inhalts, auch bei Abbruch. Jede Anfrage beginnt mit ihren eigenen `initialData`.
 - Verhalten: Alle Anfragen kommen in eine gemeinsame Warteschlange und erscheinen einzeln in Eingangsreihenfolge, ohne Vorrang einer Art; gleiche Hinweise werden nicht zusammengefasst. Anfragen vor dem Einhängen von `ModalHost` warten und erscheinen danach. Hinweise schließen per „Schließen“, Escape und Klick daneben; Bestätigungen nur über ihre Buttons. Es gibt kein Schließen durch Code.
-- Fehler: Wirft der Inhalt einer Bestätigung beim Rendern, wird die Anfrage mit `confirmed: false` und den letzten Daten beantwortet und die Warteschlange läuft weiter. Geloggt wird der Fehler nicht von den Dialogen, sondern zentral (`onCaughtError`, `TASK-011`).
+- Fehler: Wirft der Inhalt einer Bestätigung beim Rendern, wird die Anfrage mit `confirmed: false` und den letzten Daten beantwortet und die Warteschlange läuft weiter. Geloggt wird der Fehler nicht von den Dialogen, sondern zentral (`onCaughtError`, siehe „Unbehandelte Fehler“).
 - Test-IDs: `coreTestIds.modal*` (`core.modal`, `-title`, `-message`, `-body`, `-details-toggle`, `-details`, `-details-copy`, `-close`, `-confirm`, `-cancel`).
 
 ## reportError (Core-API)
@@ -100,3 +100,36 @@
 - Ablauf: Jeder Aufruf erzeugt genau einen Log-Eintrag (Level `error` bzw. `warn`; `userMessage` enthält den i18n-Schlüssel, bei fertigem Text den Text; `message` ist ohne Angabe der Schlüssel bzw. Text der Nutzermeldung) und genau einen Hinweis-Dialog mit `userMessage` als Meldung. Gleiche Fehler werden nicht zusammengefasst.
 - Details im Dialog (zugeklappt, Zeilen ohne Wert entfallen): Zeitpunkt (lokale Zeit, fest im Format `YYYY-MM-DD HH:mm:ss`, unabhängig von der Sprache), Fehler-ID, Sitzungs-ID, Fehler (`name: message` bei einem `Error`, sonst der Wert als Text) und Stacktrace. Zeitpunkt, Fehler-ID und Sitzungs-ID sind genau die des Log-Eintrags, sodass der Support über die kopierten Details den Eintrag im Backend-Log findet. Der Stacktrace erscheint nur, wenn das wirksame Level der Konsolen-Ausgabe für die Herkunft `debug` ist; im Log steht er immer.
 - Ausgabe: `Promise<void>`, erfüllt, wenn der Nutzer den Hinweis schließt.
+
+## Unbehandelte Fehler (Core-API)
+
+- Zweck: Fehler, die niemand abfängt, werden trotzdem geloggt und dem Nutzer gemeldet, und ein abstürzender Bereich reißt nicht die ganze Oberfläche mit. Das ist Art C von `reportError` für Fälle, in denen kein Aufrufer `reportError` selbst aufruft.
+- Wege: Alle Wege melden über dieselbe Stelle, die wie `reportError` einen Log-Eintrag und einen Hinweis („Ein unerwarteter Fehler ist aufgetreten.“, mit Fehler-ID und Sitzungs-ID in den Details) erzeugt:
+
+  | Weg | Wann | Herkunft | `action` |
+  |---|---|---|---|
+  | `onCaughtError` von `createRoot` | Render-Fehler, den eine Boundary fängt | `origin` der `ErrorBoundary` des Core, sonst `core` | `render` |
+  | `window`-Ereignis `error` | Fehler in Event-Handlern und Timern | `core` | `unhandled-error` |
+  | `window`-Ereignis `unhandledrejection` | abgelehnte Promise ohne `catch` | `core` | `unhandled-rejection` |
+  | `onUncaughtError` von `createRoot` | Render-Fehler, den keine Boundary fängt | `core` | `render-uncaught` |
+  | `onRecoverableError` von `createRoot` | React hat sich selbst erholt | `core` | `render-recovered` |
+
+  Bei den `window`-Ereignissen lässt sich das Plugin nicht feststellen; der Stacktrace im Log zeigt den Ort. Render-Fehler tragen `componentStack` in `data`, ein `error`-Ereignis ohne Fehlerobjekt `message`, `filename`, `lineno` und `colno`.
+- Verhalten:
+  - Jeder Fehler wird genau einmal gemeldet: Fehlerobjekte, die schon gemeldet wurden, überspringen die anderen Wege (Texte als abgelehnter Wert lassen sich nicht wiedererkennen und werden jedes Mal gemeldet).
+  - Solange ein Hinweis „Unerwarteter Fehler“ aus diesen Wegen offen oder eingereiht ist, werden weitere unbehandelte Fehler nur geloggt; nach dem Schließen erscheint wieder ein Hinweis. Wer `reportError` selbst aufruft, ist davon nicht betroffen.
+  - `render-recovered` loggt nur auf `warn`, ohne Hinweis.
+  - `render-uncaught` loggt auf `error` und öffnet keinen Dialog, weil React die Oberfläche samt `ModalHost` entfernt hat. Stattdessen schreibt der Core eine statische Meldung ohne React in das Element, in das React rendert: „Die Anwendung ist abgestürzt. Bitte laden Sie die Seite neu.“ mit Fehler-ID und Sitzungs-ID (Texte aus `core`, Rückfall Deutsch).
+  - Die Standardausgabe des Browsers in der Konsole wird nicht unterdrückt.
+- Einbindung (nur `src/app`): `installGlobalErrorHandlers()` vor dem ersten Rendern (gibt eine Funktion zum Entfernen der Listener zurück) und `createRoot(container, createRootErrorHandlers({ i18n, container }))`. Eigene Instanzen für Tests: `createUnhandledErrors({ errors, logging })`, übergeben als `unhandled`.
+- `ErrorBoundary` (für `src/app` und Plugin-Seiten):
+
+  ```tsx
+  <ErrorBoundary origin="variant-filter">…</ErrorBoundary>
+  <ErrorBoundary origin="core" variant="app">…</ErrorBoundary>
+  ```
+
+  - `origin`: `core` oder Plugin-ID. Die Boundary stellt für den umschlossenen Bereich einen `LoggerOriginProvider` mit dieser Herkunft bereit, sodass `useLogger` und `useReportError` darin die Herkunft liefern. Sie loggt selbst nicht und öffnet keinen Dialog; die Meldung kommt von `onCaughtError`.
+  - Ersatzanzeige an Stelle des Bereichs: „Dieser Bereich konnte nicht angezeigt werden.“ mit dem Button „Erneut versuchen“ (rendert den Bereich neu). Mit `variant="app"`: „Die Anwendung konnte nicht angezeigt werden.“ mit „Neu laden“ (`location.reload()`).
+  - Die oberste Boundary steht in `src/app/main.tsx` um die Seite, außerhalb davon `ModalHost`, sodass der Hinweis auch nach einem Absturz der Anwendung erscheint. Boundaries je Plugin-Seite setzt die Einbindung der Plugin-Seiten (`TASK-005`, `STORY-004`).
+- Test-IDs: `coreTestIds.errorFallback`, `errorFallbackRetry`, `errorFallbackReload`, `crashMessage` (`core.error-fallback`, `-retry`, `-reload`, `core.crash-message`).
