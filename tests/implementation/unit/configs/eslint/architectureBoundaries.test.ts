@@ -72,12 +72,6 @@ describe("architecture/boundaries: layers, src_old and test code", () => {
 				errors: [{ messageId: "direction" }],
 			},
 			{
-				code: `const m = import("../other");`,
-				filename: file("src/plugins/demo/a.ts"),
-				options,
-				errors: [{ messageId: "pluginToPlugin" }],
-			},
-			{
 				code: `import { x } from "../../app/main";`,
 				filename: file("src/plugins/demo/a.ts"),
 				options,

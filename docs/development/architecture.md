@@ -32,8 +32,8 @@ Enforced by: ESLint rule `architecture/boundaries`
 4. Production code MUST NOT import test code.
 
 Enforced by: ESLint rule `architecture/boundaries` (rules 1.2–1.4; see rule
-0). Imports between plugins are always reported until the ESLint rule reads
-`requires` from the manifest (`STORY-003`).
+0). Imports between plugins are allowed only into the public API of plugins
+listed in the importer's `plugin.json` `requires`.
 
 ### 2. Public API
 
