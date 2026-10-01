@@ -153,3 +153,33 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Notes: `items/TASK-008/TASK-008_notes.md`.
   - Resolution: 2026-09-30: Vom Projektverantwortlichen bestätigt. Alle
     Umsetzungs-Tasks von STORY-007 haben freigegebene Specs.
+
+- `TASK-007` **Dialoge (Modals) als Hook im Core**
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-008`.
+  - Goal: Der Core stellt Hinweis- und Bestätigungsdialoge über einen Hook
+    `useModals()` bereit, den Core und Plugins nutzen. Übernommen und
+    bereinigt aus `src_old/Views/Basics/RootLayout/Modals/`: Hinweis mit
+    Schweregrad, Nutzertext und aufklappbaren technischen Details;
+    Bestätigung mit Ja/Nein als Promise; Bestätigung mit eigenem Inhalt, der
+    Daten zurückgibt. Die Dialoge sind zugleich die Fehleranzeige für
+    Nutzer.
+  - Completion criteria: `useModals()` ist über die öffentliche API des Core
+    nutzbar und liefert in Komponenten dasselbe Objekt wie `modals`; ein
+    Hinweis zeigt Schweregrad, Titel, Nutzertext, Zeitpunkt und zugeklappte
+    Details; eine Bestätigung liefert `true` nur bei Bestätigen, sonst
+    `false`; eine Bestätigung mit eigenem Inhalt liefert Auswahl und die
+    zuletzt eingegebenen Daten; alle Texte kommen über i18n (de, en, fr);
+    alle bedienbaren Elemente tragen Test-IDs (Regel 7); die Altlasten aus
+    den Notizen sind entschieden und umgesetzt.
+  - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
+    den Nutzer anzeigen.
+  - Notes: `items/TASK-007/TASK-007_notes.md`.
+  - Spec: `items/TASK-007/TASK-007_spec.md`.
+  - Resolution: Confirmed by the project owner on 2026-09-30.
