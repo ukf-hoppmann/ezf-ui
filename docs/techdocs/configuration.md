@@ -4,7 +4,7 @@
 
 ## App-Config `config.json`
 
-Die App-Config ist die Datei `public/config.json`. Sie wird nicht gebündelt, liegt neben der Anwendung (`/config.json`) und lässt sich ohne Build ändern; der Browser lädt sie ohne Zwischenspeicher, eine Änderung gilt nach dem nächsten Neuladen. Die Datei steht in der `.gitignore`: Jede Umgebung (Entwicklung, Deployment) bringt ihre eigene mit. Mindestens nötig ist `{ "plugins": {} }`.
+Die App-Config ist die Datei `public/config.json`. Sie wird nicht gebündelt, liegt neben der Anwendung (`/config.json`) und lässt sich ohne Build ändern; der Browser lädt sie ohne Zwischenspeicher, eine Änderung gilt nach dem nächsten Neuladen. Die Datei steht in der `.gitignore`: Jede Umgebung (Entwicklung, Deployment) bringt ihre eigene mit. Die Vorlage ist `configs/config.example.json` (alle Abschnitte mit Beispielwerten); sie wird nach `public/config.json` kopiert und angepasst. Ein Test stellt sicher, dass die Vorlage zum Schema passt. Mindestens nötig ist `{ "plugins": {} }`.
 
 Der Core lädt und prüft die Datei einmal beim Start, bevor die Anwendung erscheint. Das Schema liegt in `src/core/config/appConfig.schema.json` (JSON Schema Draft-07, geprüft mit `ajv`); weitere Felder sind auf jeder Ebene nicht erlaubt. Ist die Datei nicht erreichbar, kein JSON (auch leer) oder schemawidrig, startet die Anwendung nicht: Es erscheint der Hinweis „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ mit Code und Fehlerliste in den technischen Details.
 

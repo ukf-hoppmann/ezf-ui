@@ -21,8 +21,9 @@
   nach einem Wechsel der Plattform muss neu installiert werden (siehe
   Fehlerbilder).
 - Die App lädt beim Start `/config.json` (Quelle: `public/config.json`, steht
-  in der `.gitignore`). Jede Umgebung braucht eine gültige Datei, mindestens
-  `{ "plugins": {} }`; Felder siehe `configuration.md`. Fehlt sie oder ist
+  in der `.gitignore`). Jede Umgebung braucht eine gültige Datei: die Vorlage
+  `configs/config.example.json` nach `public/config.json` kopieren, mindestens
+  nötig ist `{ "plugins": {} }`; Felder siehe `configuration.md`. Fehlt sie oder ist
   sie ungültig, startet die App nicht und zeigt einen Hinweis.
 
 ## Fehlerbilder
