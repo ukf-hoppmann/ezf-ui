@@ -51,6 +51,13 @@ Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
 | `.codex/agents/selenium-e2e-test-author.*` is bound to the old test paths and `data-seleniumtestid`. | Moved to `src_old/misc/.codex/`; its lasting points became rules 7.3 and 7.4. |
 | `updateVersion.ts` | Stays; `01-deploy.sh` uses it for version updates. |
 | `AuthorizationMiddleware` logs out on 401 and 407; 407 (Proxy Authentication Required) looks unusual. | Correct as is: a browser reported 407 in this case. Take the status codes over from `src_old` unchanged. |
+| The sidebar selection lives only in component state, not in the URL; a reload always shows the first entry (violates rule 4.2). | Every sidebar entry is a sub-route with its own URL. |
+| The overview path carries many optional parameters (`Overview/:newPatient?/:firstName?/…`). | The path selects the view only; view state goes into the query (`?`), prefill data for entry links into the fragment (`#`, STORY-011). |
+| Routes carry a `disabled` flag that switches views off in code. | Whether a view exists is decided by plugin activation in the config. |
+| Routes carry an `isNavlink` flag that decides whether they show as a tab. | A tab is whatever contributes to the slot `core.main`; the login page lies outside. |
+| `setHeaderView` is passed down as a prop. | The active page fills the header through a core hook; the main route switches the area on with `header`. |
+| `RequireAuth` wraps every route separately. | One guard around the common router node of all views (STORY-005). |
+| Views jump to other views by building paths by hand (`'/' + routeInformations.singlePatient.path` in `PatientTable.tsx`, `ProcessOverviewMainView.tsx`). | Paths to own views come from the core helper; jumps between plugins are decided with the first real case. |
 
 ## Open
 

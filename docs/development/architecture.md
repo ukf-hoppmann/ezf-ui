@@ -100,7 +100,11 @@ not production code and may import internals from `src`.
    selectors.
 2. A test id has the form `<owner-id>.<element>` (kebab-case parts). Its owner
    (`core` or a plugin) defines it as a constant in production code and
-   exports it through its public API; tests import it from there.
+   exports it through its public API; tests import it from there. An element
+   the owner generates for each contribution (e.g. a navigation tab) appends
+   the identity of the contribution as further dot-separated parts,
+   `<owner-id>.<element>.<…>`; the owner exports a function that builds these
+   ids.
 3. If an element a test needs has no test id, the test MUST NOT fall back to
    another selector; the missing id is added to the owner's code.
 4. Exception: inside third-party components that cannot carry a test id
