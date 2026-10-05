@@ -26,7 +26,10 @@ export function SubLayout({ header, sidebar, children }: SubLayoutProps) {
 	return (
 		<PageHeaderContext value={context}>
 			{header && (
-				<Box data-testid={coreTestIds.pageHeader} sx={{ minHeight: 64 }}>
+				<Box
+					data-testid={coreTestIds.pageHeader}
+					sx={{ minHeight: 64, bgcolor: "action.hover", borderBottom: 1, borderColor: "divider" }}
+				>
 					{headerContent}
 				</Box>
 			)}

@@ -1,0 +1,10 @@
+{
+	"title": "Layout-Beispiel: globaler Header und Subheader",
+	"tab": {
+		"main": "Seite"
+	},
+	"page": {
+		"header": "Subheader: globaler Header und Subheader",
+		"text": "Layout: globaler Header und Subheader."
+	}
+}
