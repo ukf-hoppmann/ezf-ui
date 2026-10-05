@@ -17,4 +17,14 @@ export const coreTestIds = {
 	errorFallbackRetry: "core.error-fallback-retry",
 	errorFallbackReload: "core.error-fallback-reload",
 	crashMessage: "core.crash-message",
+	tabBar: "core.tab-bar",
+	pageHeader: "core.page-header",
+	content: "core.content",
+	loading: "core.loading",
+	noViews: "core.no-views",
+	notFound: "core.not-found",
+	unavailable: "core.unavailable",
+	homeButton: "core.home-button",
+	/** The tab of a main route: `core.nav-tab.<owner id>.<name>` (rule 7.2). */
+	navTab: (ownerId: string, name: string) => `core.nav-tab.${ownerId}.${name}`,
 } as const;
