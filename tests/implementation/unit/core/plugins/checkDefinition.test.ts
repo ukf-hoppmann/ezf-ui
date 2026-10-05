@@ -36,3 +36,54 @@ describe("checkDefinition: invalid modules", () => {
 		if (!result.ok) expect(result.message).toContain(expected);
 	});
 });
+
+const page = async () => ({ default: () => null });
+const icon = () => null;
+
+/** A valid main contribution; `extra` overrides single fields. */
+function tab(extra: Record<string, unknown> = {}) {
+	return { slot: "core.main", name: "overview", title: "tab.overview", icon, page, ...extra };
+}
+
+describe("checkDefinition: contributions", () => {
+	it("accepts a definition without contributions", () => {
+		expect(checkDefinition({ plugin: { i18n } }).ok).toBe(true);
+	});
+
+	it("accepts several tabs, an object as icon and the layout switch header", () => {
+		const plugin = {
+			i18n,
+			contributions: [tab(), tab({ name: "details", icon: { $$typeof: Symbol.for("react.memo") }, layout: { header: true } })],
+		};
+
+		expect(checkDefinition({ plugin })).toEqual({ ok: true, definition: plugin });
+	});
+
+	it.each([
+		["contributions is no list", { contributions: "x" }, "`contributions` is no list"],
+		["an entry is no object", { contributions: ["x"] }, "contribution #0 is no object"],
+		["slot is unknown", { contributions: [tab({ slot: "other.slot" })] }, "contribution 'overview': the slot 'other.slot' is unknown"],
+		["name is missing", { contributions: [tab({ name: undefined })] }, "contribution #0: `name` is missing"],
+		["name is no kebab-case", { contributions: [tab({ name: "Over_View" })] }, "contribution 'Over_View': `name` is not kebab-case"],
+		["title is missing", { contributions: [tab({ title: "" })] }, "contribution 'overview': `title` is missing"],
+		["icon is missing", { contributions: [tab({ icon: undefined })] }, "contribution 'overview': `icon` is no component"],
+		["page is missing", { contributions: [tab({ page: undefined })] }, "contribution 'overview': `page` is no function"],
+		["layout is no object", { contributions: [tab({ layout: true })] }, "contribution 'overview': `layout` is no object"],
+		["layout switch is no boolean", { contributions: [tab({ layout: { header: "yes" } })] }, "contribution 'overview': `layout.header` is no boolean"],
+		["layout has an unknown key", { contributions: [tab({ layout: { footer: true } })] }, "contribution 'overview': `layout.footer` is unknown"],
+		["sidebar is not supported yet", { contributions: [tab({ layout: { sidebar: true } })] }, "contribution 'overview': `layout.sidebar` is not supported yet"],
+		["name is used twice", { contributions: [tab(), tab()] }, "contribution 'overview': the name is used twice in 'core.main'"],
+	])("rejects a definition where %s", (_name, extra, expected) => {
+		const result = checkDefinition({ plugin: { i18n, ...extra } });
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toContain(expected);
+	});
+
+	it("names every problem it finds", () => {
+		const result = checkDefinition({ plugin: { i18n, contributions: [tab({ title: "" }), tab({ name: "details", page: 1 })] } });
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toMatch(/`title` is missing.*`page` is no function/);
+	});
+});
