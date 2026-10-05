@@ -8,26 +8,54 @@ export interface PluginManifest {
 	requires: string[];
 }
 
-/**
- * A main route: a tab of the app bar and the page behind it. Reachable at
- * `/<owner id>/<name>` (architecture rule 4).
- */
-export interface MainContribution {
-	slot: "core.main";
+/** Lazy import of a page; its default export is the component. */
+export type PageLoader = () => Promise<{ default: ComponentType }>;
+
+interface ContributionBase {
 	/** Kebab-case; unique per owner and slot; part of the URL and of the test id. */
 	name: string;
 	/** Translation key in the namespace of the owner. */
 	title: string;
 	/** Icon component of the owner's choice (MUI icon or own SVG). */
 	icon: ComponentType;
-	/** Lazy import of the page; its default export is the component. */
-	page: () => Promise<{ default: ComponentType }>;
+}
+
+/**
+ * A main route with a page: a tab of the app bar and the page behind it.
+ * Reachable at `/<owner id>/<name>` (architecture rule 4).
+ */
+export interface MainPageContribution extends ContributionBase {
+	slot: "core.main";
+	page: PageLoader;
 	/** Areas of the sub layout the main route asks for; each defaults to `false`. */
-	layout?: { header?: boolean; sidebar?: boolean };
+	layout?: { header?: boolean; sidebar?: false };
+}
+
+/**
+ * A main route with a sidebar instead of a page: it opens the slot
+ * `<owner id>.<name>`, into which the owner and plugins that require the owner
+ * hang entries. The page shown is that of the selected entry.
+ */
+export interface MainSidebarContribution extends ContributionBase {
+	slot: "core.main";
+	page?: undefined;
+	layout: { header?: boolean; sidebar: true };
+}
+
+export type MainContribution = MainPageContribution | MainSidebarContribution;
+
+/**
+ * An entry of a sidebar: a sub-route of the main route that opens the slot
+ * `<host id>.<host name>`. Reachable at `/<host id>/<host name>/<owner id>/<name>`.
+ */
+export interface SidebarContribution extends ContributionBase {
+	slot: string;
+	page: PageLoader;
+	layout?: undefined;
 }
 
 /** What a plugin or the core adds to a slot. */
-export type Contribution = MainContribution;
+export type Contribution = MainContribution | SidebarContribution;
 
 /**
  * What a plugin contributes, exported as `plugin` from its `index.ts`.
@@ -66,6 +94,8 @@ export type PluginStatusCode =
 	| "import-failed"
 	/** The export `plugin` is missing or invalid. */
 	| "definition-invalid"
+	/** An entry hangs into a sidebar that does not exist, or whose host the plugin does not require. */
+	| "contribution-invalid"
 	/** A required plugin failed, directly or indirectly. */
 	| "requires-failed"
 	/** A required plugin is switched off, directly or indirectly. */

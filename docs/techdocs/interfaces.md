@@ -211,15 +211,15 @@ src/plugins/<id>/
   | Feld | Pflicht | Bedeutung |
   |---|---|---|
   | `i18n` | ja | Texte je Sprache (`de`, `en`, `fr`, alle nötig); eingehängt im Namespace `<id>`, genutzt mit `useTranslation("<id>")` |
-  | `contributions` | nein | Liste von Beiträgen zu Slots, derzeit Tabs der Hauptnavigation; beliebig viele, siehe „Navigation (Core-API)“ |
+  | `contributions` | nein | Liste von Beiträgen zu Slots: Tabs der Hauptnavigation und Einträge von Sidebars; beliebig viele, siehe „Navigation (Core-API)“ |
 
   Store-Slices kommen mit `STORY-005`.
 - Die IDs `core` und `dev` sind reserviert: `core` ist der Besitzer des Cores, `dev` das Präfix der Entwicklungsrouten (`/dev/…`). Ein Plugin mit einer dieser IDs ist `failed` (`id-invalid`).
-- Vorlage: `src/plugins/example/` (Texte in de, en, fr, ein Tab mit Seite und Kopfzeile, keine Fachlogik).
+- Vorlage: `src/plugins/example/` (Texte in de, en, fr, ein Tab mit Seite und Kopfzeile, ein Tab mit Sidebar und einem eigenen Eintrag, keine Fachlogik). `src/plugins/example-addon/` (`requires: ["example"]`) hängt einen zweiten Eintrag in diese Sidebar.
 
 ### Navigation (Core-API)
 
-Ein Plugin (und der Core) trägt Tabs über `contributions` bei. Jeder Tab ist eine Hauptroute mit eigener Seite.
+Ein Plugin (und der Core) trägt über `contributions` Tabs bei, jeder Tab ist eine Hauptroute. Eine Hauptroute hat entweder eine eigene Seite oder eine Sidebar, in die Einträge eingehängt werden (siehe „Sidebar“).
 
 ```ts
 import ViewListIcon from "@mui/icons-material/ViewList";
@@ -242,20 +242,26 @@ export const plugin = definePlugin({
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
-| `slot` | ja | `"core.main"` für einen Tab; andere Stellen gibt es noch nicht |
+| `slot` | ja | `"core.main"` für einen Tab, oder `<Host-ID>.<Host-Name>` für einen Eintrag der Sidebar des Tabs `<Host-Name>` von `<Host-ID>` (beides kebab-case) |
 | `name` | ja | kebab-case, je Besitzer und Stelle eindeutig; Teil der URL und der Test-ID |
 | `title` | ja | Übersetzungsschlüssel im Namespace des Besitzers (de, en, fr) |
 | `icon` | ja | Icon-Komponente nach Wahl des Besitzers (MUI-Icon oder eigenes SVG) |
-| `page` | ja | Lazy Import der Seite: `() => import("./pages/X")`; der Default-Export ist die Komponente. Sie wird erst beim Aufruf der Ansicht geladen. |
-| `layout` | nein | Bereiche unter den Tabs, die die Hauptroute anfordert: `{ header?: boolean; sidebar?: boolean }`, jeweils standardmäßig `false`. `sidebar: true` wird noch nicht unterstützt und ist ungültig (`TASK-017`). |
+| `page` | ja, außer bei `layout.sidebar: true` | Lazy Import der Seite: `() => import("./pages/X")`; der Default-Export ist die Komponente. Sie wird erst beim Aufruf der Ansicht geladen. Ein Tab mit Sidebar hat keine `page` (der Inhalt ist der gewählte Eintrag); `sidebar: true` mit `page` ist ungültig. |
+| `layout` | nein, nur bei `core.main` | Bereiche unter den Tabs, die die Hauptroute anfordert: `{ header?: boolean; sidebar?: boolean }`, jeweils standardmäßig `false`. Ein Eintrag hat kein `layout`. |
 
-Prüfung: `checkDefinition` prüft die Beiträge zur Laufzeit (Felder, kebab-case, doppelte Namen je Stelle, `layout`). Ein Verstoß macht das Plugin `failed` mit `definition-invalid` und einer englischen Meldung, die den Beitrag nennt. Die Namen `link` und `login` darf der Core nicht für eigene Ansichten verwenden (`createAppRouter` wirft sonst einen Fehler).
+Prüfung: `checkDefinition` prüft die Beiträge zur Laufzeit (Felder, kebab-case, Form der Stelle, doppelte Namen je Stelle, `layout`, `page`). Ein Verstoß macht das Plugin `failed` mit `definition-invalid` und einer englischen Meldung, die den Beitrag nennt. Die Registry prüft zusätzlich die Einträge gegen ihre Sidebar (siehe „Sidebar“). Die Namen `link` und `login` darf der Core nicht für eigene Ansichten verwenden (`createAppRouter` wirft sonst einen Fehler).
 
-**URLs.** Jeder Pfadteil beginnt mit der ID dessen, der ihn beiträgt: Hauptroute `/<Besitzer-ID>/<Name>`, z. B. `/example/overview`. Der Pfad bestimmt nur die Ansicht; Query-Parameter (`?`) gehören der Seite, die sie liest. Der Core wertet sie nicht aus und nimmt sie bei Umleitungen nicht mit. Pfade werden nie von Hand zusammengesetzt: `viewPath(ownerId, name)` aus dem Core baut den Pfad auf eine eigene Ansicht. Entwicklungsrouten liegen unter `/dev/<Besitzer-ID>/<Name>` (z. B. `/dev/core/dialogs`) und gibt es nur im Entwicklungsmodus.
+**URLs.** Jeder Pfadteil beginnt mit der ID dessen, der ihn beiträgt: Hauptroute `/<Besitzer-ID>/<Name>`, z. B. `/example/overview`; Eintrag einer Sidebar `/<Host-ID>/<Host-Name>/<Besitzer-ID>/<Name>`, z. B. `/example/hub/example-addon/panel`. Der Pfad bestimmt nur die Ansicht; Query-Parameter (`?`) gehören der Seite, die sie liest. Der Core wertet sie nicht aus und nimmt sie bei Umleitungen nicht mit. Pfade werden nie von Hand zusammengesetzt: `viewPath(ownerId, name)` aus dem Core baut den Pfad auf eine eigene Ansicht, `viewPath(ownerId, name, { ownerId: hostId, name: hostName })` den auf einen Eintrag. Entwicklungsrouten liegen unter `/dev/<Besitzer-ID>/<Name>` (z. B. `/dev/core/dialogs`) und gibt es nur im Entwicklungsmodus.
 
 **Tabs und Startansicht.** Der Core zeichnet die Tabs einheitlich aus `title` und `icon`; der Tab der aktuellen Hauptroute ist gewählt, auch nach einem Neuladen. Reihenfolge und Startansicht kommen aus dem Abschnitt `navigation` der App-Config (siehe `configuration`). `/` leitet zur Startansicht um (ersetzend, ohne Query-Parameter); gibt es keinen Tab, steht im Inhaltsbereich „Es sind keine Ansichten verfügbar.“
 
 **Unterlayout.** Jede Hauptroute erscheint im Unterlayout des Cores. Mit `layout.header: true` ist der Platz der Kopfzeile sofort reserviert, auch solange die Seite lädt. Die angezeigte Seite füllt die Kopfzeile mit dem Hook `usePageHeader(content)` aus `src/core`; der Inhalt gilt, solange die Seite angezeigt wird. Eine Seite setzt nur ihre eigene Kopfzeile. Ruft sie den Hook bei `header: false` auf, wird nichts angezeigt und im Entwicklungsmodus steht eine Warnung im Log.
+
+**Sidebar.** Ein Tab mit `layout.sidebar: true` öffnet die Stelle `<Besitzer>.<Name>`, z. B. `example.hub`. Der Besitzer selbst und Plugins, die ihn in `requires` haben, hängen Einträge ein (`slot: "example.hub"`, `name`, `title`, `icon`, `page`); für einen Tab des Cores braucht ein Eintrag kein `requires`. Der Core zeichnet die Sidebar links unter der Kopfzeile, so wie in der alten Anwendung: eine Spalte von etwa einem Sechstel der Breite (mindestens 200 px) mit senkrechter Trennlinie, jeder Eintrag eine Karte mit Icon und Text. Der gewählte Eintrag ist mit `secondary.main` des Themes hervorgehoben (keine festen Farben) und trägt `aria-current="page"`; lange Texte werden mit Auslassungspunkten gekürzt und zeigen den vollen Text als Tooltip. Jeder Eintrag ist ein Link mit eigener Adresse. Sidebar und Kopfzeile bleiben, wenn der Eintrag wechselt; die Seite des gewählten Eintrags füllt die Kopfzeile über `usePageHeader`, die Schalter der Hauptroute gehören ihr.
+  - **Reihenfolge:** `navigation["<Besitzer>.<Name>"]` in der App-Config (siehe `configuration`); ohne Angabe zuerst die eigenen Einträge des Hosts, dann fremde nach Plugin-ID, je in der Reihenfolge der Definition.
+  - **Kein Eintrag gewählt** (`/example/hub`): Weiterleitung zum ersten Eintrag (ersetzend). **Leere Sidebar:** Der Tab bleibt, im Inhaltsbereich steht „In diesem Bereich sind keine Einträge verfügbar.“, im Log eine Warnung.
+  - **Toter Eintrag** (Plugin abgeschaltet, ausgefallen oder unbekannt, Eintrag fehlt): Sidebar und Kopfzeile des Hosts bleiben, nur der Inhaltsbereich zeigt den Hinweis aus der Tabelle unten, mit denselben Log-Regeln. Ist der Host selbst nicht verfügbar, gilt der Hinweis für die ganze Seite.
+  - **Fehler:** Ein Eintrag für einen Host, den das Plugin nicht in `requires` hat, oder für eine Stelle, die es nicht gibt (kein Tab mit Sidebar dieses Namens beim Host), macht das ganze Plugin `failed` mit `contribution-invalid`. Fällt der Host aus oder ist er abgeschaltet, ist das Plugin mit dem Eintrag blockiert (`requires-failed`, `requires-disabled`).
 
 **Laden und Fehler.** Während eine Seite lädt, zeigt der Inhaltsbereich eine zentrale Ladeanzeige. Jede Seite steht in einer eigenen `ErrorBoundary` mit der Herkunft ihres Besitzers: Ein fehlgeschlagener Import oder ein Render-Fehler ersetzt nur den Inhaltsbereich, App-Rahmen und Tabs bleiben bedienbar. „Erneut versuchen“ lädt die Seite tatsächlich neu (`ErrorBoundary` hat dafür `onRetry`).
 
@@ -269,9 +275,9 @@ Prüfung: `checkDefinition` prüft die Beiträge zur Laufzeit (Felder, kebab-cas
 
 Texte in de, en, fr im Namespace `core` (`navigation.*`).
 
-**Router.** `createAppRouter({ registry, navigation, devRoutes, coreContributions? })` aus `src/core` baut den Router einmal nach dem Start der Plugins aus der Registry; `AppRouter` rendert ihn. `src/app/main.tsx` ruft beides auf. Alle Ansichten hängen unter einer gemeinsamen Route, dem App-Rahmen (`AppFrame`), damit ein Schutz später einmal darum gelegt werden kann. Mit `initialEntries` entsteht ein Router im Speicher (Tests). `src/app/dev/devRoutes.ts` übergibt die Entwicklungsrouten nur im Entwicklungsmodus.
+**Router.** `createAppRouter({ registry, navigation, devRoutes, coreContributions? })` aus `src/core` baut den Router einmal nach dem Start der Plugins aus der Registry; `AppRouter` rendert ihn. `src/app/main.tsx` ruft beides auf und übergibt dieselbe Liste `coreContributions` (`src/app/coreContributions.ts`, bisher leer) auch an die Registry (`startPlugins`), damit Einträge in eine Sidebar des Cores geprüft werden können. Alle Ansichten hängen unter einer gemeinsamen Route, dem App-Rahmen (`AppFrame`), damit ein Schutz später einmal darum gelegt werden kann. Mit `initialEntries` entsteht ein Router im Speicher (Tests). `src/app/dev/devRoutes.ts` übergibt die Entwicklungsrouten nur im Entwicklungsmodus.
 
-**Test-IDs.** `coreTestIds.navTab(ownerId, name)` liefert `core.nav-tab.<Besitzer-ID>.<Name>` (Regel 7.2). Feste IDs: `tabBar`, `pageHeader`, `content`, `loading`, `noViews`, `notFound`, `unavailable`, `homeButton` (alle `core.…`); `core.root-layout`, `core.app-bar` und `core.main` bleiben.
+**Test-IDs.** `coreTestIds.navTab(ownerId, name)` liefert `core.nav-tab.<Besitzer-ID>.<Name>`, `coreTestIds.sidebarItem(slot, ownerId, name)` liefert `core.sidebar-item.<Stelle>.<Besitzer-ID>.<Name>`, z. B. `core.sidebar-item.example.hub.example-addon.panel` (Regel 7.2). Feste IDs: `tabBar`, `pageHeader`, `content`, `loading`, `noViews`, `noEntries`, `notFound`, `unavailable`, `homeButton`, `sidebar` (alle `core.…`); `core.root-layout`, `core.app-bar` und `core.main` bleiben.
 
 ### Registry (Core-API)
 
@@ -304,6 +310,7 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | `requires-cycle` | `failed` | das Plugin liegt in einem Zyklus der `requires` | `error` | ja |
   | `import-failed` | `failed` | Import von `index.ts` schlägt fehl | `error` | ja |
   | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig, auch ein ungültiger Beitrag in `contributions` | `error` | ja |
+  | `contribution-invalid` | `failed` | ein Eintrag hängt in eine Sidebar, die es nicht gibt, oder deren Host das Plugin nicht in `requires` hat | `error` | ja |
   | `requires-failed` | `blocked` | ein benötigtes Plugin ist (direkt oder indirekt) ausgefallen; gilt vor `requires-disabled` | `warn` | als „betroffen“ beim ausgefallenen Plugin |
   | `requires-disabled` | `blocked` | ein benötigtes Plugin ist abgeschaltet | `debug` | nein |
 

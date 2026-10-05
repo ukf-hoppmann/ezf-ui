@@ -10,6 +10,14 @@ describe("viewPath", () => {
 	it("builds the path of a view of the core", () => {
 		expect(viewPath("core", "patients")).toBe("/core/patients");
 	});
+
+	it("builds the path of an entry of a sidebar from the host and the entry", () => {
+		expect(viewPath("example-addon", "panel", { ownerId: "example", name: "hub" })).toBe("/example/hub/example-addon/panel");
+	});
+
+	it("builds the path of an entry of the host itself", () => {
+		expect(viewPath("example", "start", { ownerId: "example", name: "hub" })).toBe("/example/hub/example/start");
+	});
 });
 
 describe("viewKey and parseViewKey", () => {
@@ -55,6 +63,14 @@ describe("parseViewPath", () => {
 describe("coreTestIds for navigation", () => {
 	it("builds the id of a tab from the identity of its contribution", () => {
 		expect(coreTestIds.navTab("example", "overview")).toBe("core.nav-tab.example.overview");
+	});
+
+	it("builds the id of a sidebar entry from its slot and the identity of its contribution", () => {
+		expect(coreTestIds.sidebarItem("example.hub", "example-addon", "panel")).toBe("core.sidebar-item.example.hub.example-addon.panel");
+	});
+
+	it("has fixed ids for the sidebar and its empty notice", () => {
+		expect(coreTestIds).toMatchObject({ sidebar: "core.sidebar", noEntries: "core.no-entries" });
 	});
 
 	it("has fixed ids for the areas and notices", () => {

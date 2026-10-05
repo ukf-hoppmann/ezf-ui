@@ -50,6 +50,25 @@ describe("checkDefinition: contributions", () => {
 		expect(checkDefinition({ plugin: { i18n } }).ok).toBe(true);
 	});
 
+	it("accepts a main route with a sidebar and no page, and entries for its slot", () => {
+		const plugin = {
+			i18n,
+			contributions: [
+				tab({ name: "hub", page: undefined, layout: { header: true, sidebar: true } }),
+				tab({ slot: "example.hub", name: "start" }),
+				tab({ slot: "other-host.hub", name: "panel" }),
+			],
+		};
+
+		expect(checkDefinition({ plugin })).toEqual({ ok: true, definition: plugin });
+	});
+
+	it("accepts the same name in different slots", () => {
+		const plugin = { i18n, contributions: [tab({ name: "start" }), tab({ slot: "example.hub", name: "start" })] };
+
+		expect(checkDefinition({ plugin }).ok).toBe(true);
+	});
+
 	it("accepts several tabs, an object as icon and the layout switch header", () => {
 		const plugin = {
 			i18n,
@@ -62,7 +81,8 @@ describe("checkDefinition: contributions", () => {
 	it.each([
 		["contributions is no list", { contributions: "x" }, "`contributions` is no list"],
 		["an entry is no object", { contributions: ["x"] }, "contribution #0 is no object"],
-		["slot is unknown", { contributions: [tab({ slot: "other.slot" })] }, "contribution 'overview': the slot 'other.slot' is unknown"],
+		["slot is not written <owner id>.<name>", { contributions: [tab({ slot: "Other" })] }, "contribution 'overview': the slot 'Other' is not of the form <owner id>.<name>"],
+		["slot has no slot name", { contributions: [tab({ slot: 7 })] }, "contribution 'overview': the slot '7' is not of the form <owner id>.<name>"],
 		["name is missing", { contributions: [tab({ name: undefined })] }, "contribution #0: `name` is missing"],
 		["name is no kebab-case", { contributions: [tab({ name: "Over_View" })] }, "contribution 'Over_View': `name` is not kebab-case"],
 		["title is missing", { contributions: [tab({ title: "" })] }, "contribution 'overview': `title` is missing"],
@@ -71,7 +91,9 @@ describe("checkDefinition: contributions", () => {
 		["layout is no object", { contributions: [tab({ layout: true })] }, "contribution 'overview': `layout` is no object"],
 		["layout switch is no boolean", { contributions: [tab({ layout: { header: "yes" } })] }, "contribution 'overview': `layout.header` is no boolean"],
 		["layout has an unknown key", { contributions: [tab({ layout: { footer: true } })] }, "contribution 'overview': `layout.footer` is unknown"],
-		["sidebar is not supported yet", { contributions: [tab({ layout: { sidebar: true } })] }, "contribution 'overview': `layout.sidebar` is not supported yet"],
+		["a main route with a sidebar has a page", { contributions: [tab({ layout: { sidebar: true } })] }, "contribution 'overview': `page` must not be set when `layout.sidebar` is true"],
+		["an entry has a layout", { contributions: [tab({ slot: "example.hub", layout: { header: true } })] }, "contribution 'overview': `layout` is not allowed in an entry"],
+		["an entry has no page", { contributions: [tab({ slot: "example.hub", page: undefined })] }, "contribution 'overview': `page` is no function"],
 		["name is used twice", { contributions: [tab(), tab()] }, "contribution 'overview': the name is used twice in 'core.main'"],
 	])("rejects a definition where %s", (_name, extra, expected) => {
 		const result = checkDefinition({ plugin: { i18n, ...extra } });

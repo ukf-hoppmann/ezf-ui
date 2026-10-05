@@ -1,10 +1,18 @@
 {
 	"title": "Beispiel-Plugin",
 	"tab": {
-		"overview": "Übersicht"
+		"overview": "Übersicht",
+		"hub": "Bereiche"
+	},
+	"entry": {
+		"start": "Anfang"
 	},
 	"overview": {
 		"header": "Übersicht des Beispiel-Plugins",
 		"text": "Dieses Plugin enthält keine Fachlogik."
+	},
+	"start": {
+		"header": "Anfang des Beispiel-Plugins",
+		"text": "Eigener Eintrag des Beispiel-Plugins."
 	}
 }

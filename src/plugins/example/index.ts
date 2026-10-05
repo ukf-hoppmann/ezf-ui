@@ -1,4 +1,6 @@
+import HomeIcon from "@mui/icons-material/Home";
 import ViewListIcon from "@mui/icons-material/ViewList";
+import ViewSidebarIcon from "@mui/icons-material/ViewSidebar";
 import { definePlugin } from "../../core";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
@@ -7,7 +9,9 @@ import fr from "./locales/fr.json";
 /**
  * Minimal plugin without business logic: the template for new plugins. It
  * grows with the plugin contract. Texts are used with `useTranslation("example")`.
- * It contributes one tab whose page asks for a header area and fills it.
+ * It contributes a tab whose page asks for a header area and fills it, and a
+ * tab with a sidebar (slot `example.hub`) with one entry of its own; the
+ * plugin `example-addon` hangs a second entry into that sidebar.
  */
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
@@ -19,6 +23,20 @@ export const plugin = definePlugin({
 			icon: ViewListIcon,
 			page: () => import("./pages/OverviewPage"),
 			layout: { header: true },
+		},
+		{
+			slot: "core.main",
+			name: "hub",
+			title: "tab.hub",
+			icon: ViewSidebarIcon,
+			layout: { header: true, sidebar: true },
+		},
+		{
+			slot: "example.hub",
+			name: "start",
+			title: "entry.start",
+			icon: HomeIcon,
+			page: () => import("./pages/StartPage"),
 		},
 	],
 });

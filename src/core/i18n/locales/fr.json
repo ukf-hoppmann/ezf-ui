@@ -8,9 +8,11 @@
 	},
 	"navigation": {
 		"home": "Retour à l'accueil",
+		"sidebar": "Barre latérale",
 		"notFound": "Cette page n'existe pas.",
 		"unavailable": "Cette vue n'est pas disponible pour le moment.",
-		"noViews": "Aucune vue n'est disponible."
+		"noViews": "Aucune vue n'est disponible.",
+		"noEntries": "Aucune entrée n'est disponible dans cette zone."
 	},
 	"modals": {
 		"severity": {
