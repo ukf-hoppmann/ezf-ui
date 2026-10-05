@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import type { SupportedLanguage } from "../i18n/initI18n";
 import type { LogEntry } from "../logging/types";
 
@@ -8,12 +9,35 @@ export interface PluginManifest {
 }
 
 /**
+ * A main route: a tab of the app bar and the page behind it. Reachable at
+ * `/<owner id>/<name>` (architecture rule 4).
+ */
+export interface MainContribution {
+	slot: "core.main";
+	/** Kebab-case; unique per owner and slot; part of the URL and of the test id. */
+	name: string;
+	/** Translation key in the namespace of the owner. */
+	title: string;
+	/** Icon component of the owner's choice (MUI icon or own SVG). */
+	icon: ComponentType;
+	/** Lazy import of the page; its default export is the component. */
+	page: () => Promise<{ default: ComponentType }>;
+	/** Areas of the sub layout the main route asks for; each defaults to `false`. */
+	layout?: { header?: boolean; sidebar?: boolean };
+}
+
+/** What a plugin or the core adds to a slot. */
+export type Contribution = MainContribution;
+
+/**
  * What a plugin contributes, exported as `plugin` from its `index.ts`.
- * Routes, slots and store slices follow with STORY-004 and STORY-005.
+ * Store slices follow with STORY-005.
  */
 export interface PluginDefinition {
 	/** Texts per language; registered in the namespace `<plugin id>`. */
 	i18n: Record<SupportedLanguage, Record<string, unknown>>;
+	/** Contributions to slots, e.g. tabs; any number. */
+	contributions?: readonly Contribution[];
 }
 
 /** One plugin as `src/app` finds it: the raw manifest and the loader of its `index.ts`. */
@@ -28,7 +52,7 @@ export interface PluginCatalogueEntry {
 export type PluginCatalogue = Record<string, PluginCatalogueEntry>;
 
 export type PluginStatusCode =
-	/** The folder name is not kebab-case. */
+	/** The folder name is not kebab-case or is reserved (`core`, `dev`). */
 	| "id-invalid"
 	/** `plugin.json` is missing or violates its schema. */
 	| "manifest-invalid"

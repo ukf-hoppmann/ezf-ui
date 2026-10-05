@@ -211,9 +211,67 @@ src/plugins/<id>/
   | Feld | Pflicht | Bedeutung |
   |---|---|---|
   | `i18n` | ja | Texte je Sprache (`de`, `en`, `fr`, alle nötig); eingehängt im Namespace `<id>`, genutzt mit `useTranslation("<id>")` |
+  | `contributions` | nein | Liste von Beiträgen zu Slots, derzeit Tabs der Hauptnavigation; beliebig viele, siehe „Navigation (Core-API)“ |
 
-  Routen, Slots und Store-Slices kommen mit `STORY-004` und `STORY-005`.
-- Vorlage: `src/plugins/example/` (Texte in de, en, fr, keine Fachlogik).
+  Store-Slices kommen mit `STORY-005`.
+- Die IDs `core` und `dev` sind reserviert: `core` ist der Besitzer des Cores, `dev` das Präfix der Entwicklungsrouten (`/dev/…`). Ein Plugin mit einer dieser IDs ist `failed` (`id-invalid`).
+- Vorlage: `src/plugins/example/` (Texte in de, en, fr, ein Tab mit Seite und Kopfzeile, keine Fachlogik).
+
+### Navigation (Core-API)
+
+Ein Plugin (und der Core) trägt Tabs über `contributions` bei. Jeder Tab ist eine Hauptroute mit eigener Seite.
+
+```ts
+import ViewListIcon from "@mui/icons-material/ViewList";
+import { definePlugin } from "../../core";
+
+export const plugin = definePlugin({
+  i18n: { de, en, fr },
+  contributions: [
+    {
+      slot: "core.main",
+      name: "overview",
+      title: "tab.overview",
+      icon: ViewListIcon,
+      page: () => import("./pages/OverviewPage"),
+      layout: { header: true },
+    },
+  ],
+});
+```
+
+| Feld | Pflicht | Bedeutung |
+|---|---|---|
+| `slot` | ja | `"core.main"` für einen Tab; andere Stellen gibt es noch nicht |
+| `name` | ja | kebab-case, je Besitzer und Stelle eindeutig; Teil der URL und der Test-ID |
+| `title` | ja | Übersetzungsschlüssel im Namespace des Besitzers (de, en, fr) |
+| `icon` | ja | Icon-Komponente nach Wahl des Besitzers (MUI-Icon oder eigenes SVG) |
+| `page` | ja | Lazy Import der Seite: `() => import("./pages/X")`; der Default-Export ist die Komponente. Sie wird erst beim Aufruf der Ansicht geladen. |
+| `layout` | nein | Bereiche unter den Tabs, die die Hauptroute anfordert: `{ header?: boolean; sidebar?: boolean }`, jeweils standardmäßig `false`. `sidebar: true` wird noch nicht unterstützt und ist ungültig (`TASK-017`). |
+
+Prüfung: `checkDefinition` prüft die Beiträge zur Laufzeit (Felder, kebab-case, doppelte Namen je Stelle, `layout`). Ein Verstoß macht das Plugin `failed` mit `definition-invalid` und einer englischen Meldung, die den Beitrag nennt. Die Namen `link` und `login` darf der Core nicht für eigene Ansichten verwenden (`createAppRouter` wirft sonst einen Fehler).
+
+**URLs.** Jeder Pfadteil beginnt mit der ID dessen, der ihn beiträgt: Hauptroute `/<Besitzer-ID>/<Name>`, z. B. `/example/overview`. Der Pfad bestimmt nur die Ansicht; Query-Parameter (`?`) gehören der Seite, die sie liest. Der Core wertet sie nicht aus und nimmt sie bei Umleitungen nicht mit. Pfade werden nie von Hand zusammengesetzt: `viewPath(ownerId, name)` aus dem Core baut den Pfad auf eine eigene Ansicht. Entwicklungsrouten liegen unter `/dev/<Besitzer-ID>/<Name>` (z. B. `/dev/core/dialogs`) und gibt es nur im Entwicklungsmodus.
+
+**Tabs und Startansicht.** Der Core zeichnet die Tabs einheitlich aus `title` und `icon`; der Tab der aktuellen Hauptroute ist gewählt, auch nach einem Neuladen. Reihenfolge und Startansicht kommen aus dem Abschnitt `navigation` der App-Config (siehe `configuration`). `/` leitet zur Startansicht um (ersetzend, ohne Query-Parameter); gibt es keinen Tab, steht im Inhaltsbereich „Es sind keine Ansichten verfügbar.“
+
+**Unterlayout.** Jede Hauptroute erscheint im Unterlayout des Cores. Mit `layout.header: true` ist der Platz der Kopfzeile sofort reserviert, auch solange die Seite lädt. Die angezeigte Seite füllt die Kopfzeile mit dem Hook `usePageHeader(content)` aus `src/core`; der Inhalt gilt, solange die Seite angezeigt wird. Eine Seite setzt nur ihre eigene Kopfzeile. Ruft sie den Hook bei `header: false` auf, wird nichts angezeigt und im Entwicklungsmodus steht eine Warnung im Log.
+
+**Laden und Fehler.** Während eine Seite lädt, zeigt der Inhaltsbereich eine zentrale Ladeanzeige. Jede Seite steht in einer eigenen `ErrorBoundary` mit der Herkunft ihres Besitzers: Ein fehlgeschlagener Import oder ein Render-Fehler ersetzt nur den Inhaltsbereich, App-Rahmen und Tabs bleiben bedienbar. „Erneut versuchen“ lädt die Seite tatsächlich neu (`ErrorBoundary` hat dafür `onRetry`).
+
+**Ansichten, die es nicht gibt.** Eine Auffang-Route zeigt im App-Rahmen (Tabs bleiben) einen Hinweis mit dem Knopf „Zur Startseite“:
+
+| Fall | Text | Log |
+|---|---|---|
+| kein Plugin mit dieser ID (und nicht `core`), oder der Besitzer hat keine Ansicht dieses Namens | „Diese Seite gibt es nicht.“ | `info` mit dem Pfad in `data.path` |
+| Plugin abgeschaltet | „Diese Ansicht ist derzeit nicht verfügbar.“ | `info` mit dem Pfad |
+| Plugin fehlgeschlagen oder blockiert | „Diese Ansicht ist derzeit nicht verfügbar.“ | nichts Neues (beim Start gemeldet) |
+
+Texte in de, en, fr im Namespace `core` (`navigation.*`).
+
+**Router.** `createAppRouter({ registry, navigation, devRoutes, coreContributions? })` aus `src/core` baut den Router einmal nach dem Start der Plugins aus der Registry; `AppRouter` rendert ihn. `src/app/main.tsx` ruft beides auf. Alle Ansichten hängen unter einer gemeinsamen Route, dem App-Rahmen (`AppFrame`), damit ein Schutz später einmal darum gelegt werden kann. Mit `initialEntries` entsteht ein Router im Speicher (Tests). `src/app/dev/devRoutes.ts` übergibt die Entwicklungsrouten nur im Entwicklungsmodus.
+
+**Test-IDs.** `coreTestIds.navTab(ownerId, name)` liefert `core.nav-tab.<Besitzer-ID>.<Name>` (Regel 7.2). Feste IDs: `tabBar`, `pageHeader`, `content`, `loading`, `noViews`, `notFound`, `unavailable`, `homeButton` (alle `core.…`); `core.root-layout`, `core.app-bar` und `core.main` bleiben.
 
 ### Registry (Core-API)
 
@@ -222,7 +280,7 @@ src/plugins/<id>/
 - `PluginRegistry`, nach dem Erzeugen unveränderlich:
   - `active()`: aktive Plugins als `{ id, definition }` in topologischer Reihenfolge der `requires`.
   - `statuses()`: Status aller Plugins, nach ID sortiert.
-- React: `PluginRegistryProvider registry={…}` und `usePluginRegistry()` (wirft außerhalb des Providers). `PluginErrorNotice` steht in `RootLayout`.
+- React: `PluginRegistryProvider registry={…}` und `usePluginRegistry()` (wirft außerhalb des Providers). `PluginErrorNotice` steht im `AppFrame`.
 - `PluginStatus`:
 
   | Feld | Bedeutung |
@@ -239,13 +297,13 @@ src/plugins/<id>/
 
   | Code | Status | Ursache | Log | Nutzerhinweis |
   |---|---|---|---|---|
-  | `id-invalid` | `failed` | Ordnername nicht kebab-case | `error` | ja |
+  | `id-invalid` | `failed` | Ordnername nicht kebab-case oder reserviert (`core`, `dev`) | `error` | ja |
   | `manifest-invalid` | `failed` | `plugin.json` fehlt oder verletzt das Schema | `error` | ja |
   | `definition-missing` | `failed` | `index.ts` fehlt | `error` | ja |
   | `requires-unknown` | `failed` | `requires` nennt ein Plugin, das es nicht gibt | `error` | ja |
   | `requires-cycle` | `failed` | das Plugin liegt in einem Zyklus der `requires` | `error` | ja |
   | `import-failed` | `failed` | Import von `index.ts` schlägt fehl | `error` | ja |
-  | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig | `error` | ja |
+  | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig, auch ein ungültiger Beitrag in `contributions` | `error` | ja |
   | `requires-failed` | `blocked` | ein benötigtes Plugin ist (direkt oder indirekt) ausgefallen; gilt vor `requires-disabled` | `warn` | als „betroffen“ beim ausgefallenen Plugin |
   | `requires-disabled` | `blocked` | ein benötigtes Plugin ist abgeschaltet | `debug` | nein |
 

@@ -13,7 +13,8 @@ Der Core lädt und prüft die Datei einmal beim Start, bevor die Anwendung ersch
 | `plugins` | Objekt | – | ja | Schalter je Plugin; `{}` ist gültig. |
 | `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), gleich dem Ordnernamen unter `src/plugins/`. Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Eine ID ohne Plugin (auch mit `enabled: false`) stoppt den Start (`config-unknown-plugin`). Plugin-Settings (`settings`) gibt es noch nicht und sind nicht erlaubt. |
 | `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ein eingeschaltetes Plugin ist nur aktiv, wenn alle Plugins in seinen `requires` aktiv sind; sonst bleibt es inaktiv, ohne dass die App ausfällt. Abgeschaltete Plugins werden nicht geladen. |
-| `logging` | Objekt | – | nein | Siehe nächster Abschnitt. |
+| `logging` | Objekt | – | nein | Siehe Abschnitt „`logging`“. |
+| `navigation` | Objekt | – | nein | Siehe Abschnitt „`navigation`“. |
 
 Beispiel:
 
@@ -21,6 +22,9 @@ Beispiel:
 {
   "plugins": {
     "example": { "enabled": false }
+  },
+  "navigation": {
+    "start": "example/overview"
   },
   "logging": {
     "outputs": { "console": { "level": "warn" } }
@@ -62,6 +66,27 @@ Beispiel:
       "backend": { "level": "warn" }
     },
     "limits": { "depth": 10, "entries": 1000, "stringLength": 10000 }
+  }
+}
+```
+
+## App-Config, Abschnitt `navigation`
+
+Der Abschnitt ist optional, ebenso jedes seiner Felder; weitere Felder sind nicht erlaubt. Er legt fest, in welcher Reihenfolge Tabs erscheinen und wohin `/` führt. Eine Ansicht steht als `<Besitzer>/<Name>` ohne führenden Schrägstrich, also wie ihr Pfad ohne `/` am Anfang (siehe `interfaces`, „Navigation“). Das Teil-Schema steht in `src/core/config/appConfig.schema.json`.
+
+| Einstellung | Typ | Standard | Pflicht | Wirkung |
+|---|---|---|---|---|
+| `navigation.start` | Text `<Besitzer>/<Name>` | erster Tab | nein | Die Ansicht, zu der `/` führt. Ist sie nicht verfügbar (unbekannt, Plugin abgeschaltet, ausgefallen), führt `/` zum ersten Tab; im Entwicklungsmodus steht eine Warnung im Log. Ein Eintrag einer Sidebar wird `<Host-ID>/<Host-Name>/<Besitzer>/<Name>` geschrieben. |
+| `navigation.core.main` | Liste von `<Besitzer>/<Name>` | feste Regel | nein | Reihenfolge der Tabs: zuerst die genannten in dieser Reihenfolge, danach alle übrigen nach fester Regel (Core zuerst, dann Plugins nach ID, innerhalb eines Besitzers in der Reihenfolge seiner Definition). Unbekannte oder inaktive Einträge werden übersprungen; im Entwicklungsmodus steht eine Warnung im Log. Doppelte Einträge sind nicht erlaubt. |
+| `navigation.<Besitzer>.<Name>` | Liste von `<Besitzer>/<Name>` | – | nein | Reihenfolge für weitere Stellen; der Schlüssel ist der Name der Stelle (`<Besitzer>.<Name>`). Das Schema lässt solche Schlüssel zu, ausgewertet wird bisher nur `core.main`. |
+
+Beispiel:
+
+```json
+{
+  "navigation": {
+    "start": "example/overview",
+    "core.main": ["example/overview"]
   }
 }
 ```

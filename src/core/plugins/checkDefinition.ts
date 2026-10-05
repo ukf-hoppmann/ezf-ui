@@ -1,4 +1,5 @@
 import { supportedLanguages } from "../i18n/initI18n";
+import { checkContributions } from "./checkContributions";
 import type { PluginDefinition } from "./types";
 
 export type DefinitionResult = { ok: true; definition: PluginDefinition } | { ok: false; message: string };
@@ -25,6 +26,7 @@ export function checkDefinition(module: unknown): DefinitionResult {
 		if (texts === undefined) problems.push(`\`i18n.${language}\` is missing`);
 		else if (!isObject(texts)) problems.push(`\`i18n.${language}\` is no object`);
 	}
+	problems.push(...checkContributions(plugin.contributions));
 	if (problems.length > 0) return { ok: false, message: problems.join("; ") };
 
 	return { ok: true, definition: plugin as unknown as PluginDefinition };

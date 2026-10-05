@@ -9,6 +9,8 @@ export interface ErrorBoundaryProps {
 	origin: string;
 	/** `app` for the topmost boundary: the whole application is replaced and can only be reloaded. */
 	variant?: "area" | "app";
+	/** Called when the user tries again, before the area is rendered again; lets the owner reset what failed. */
+	onRetry?: () => void;
 	children: ReactNode;
 }
 
@@ -29,7 +31,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 		return { failed: true };
 	}
 
-	private retry = () => this.setState({ failed: false });
+	private retry = () => {
+		this.props.onRetry?.();
+		this.setState({ failed: false });
+	};
 
 	private reload = () => window.location.reload();
 

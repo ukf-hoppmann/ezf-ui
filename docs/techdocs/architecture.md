@@ -7,9 +7,10 @@ in die Backlog-Notizen. -->
 
 Die UI besteht aus einem schlanken Core und Plugins, die zur Laufzeit an- und
 abgeschaltet werden. Aktuell gibt es die App-Shell (Einstiegspunkt,
-Übersetzungen, Theme, Grundlayout, Logging, Dialoge, App-Config) und die
-Plugin-Registry mit einem Beispiel-Plugin. Plugins tragen bisher nur Texte
-bei; Navigation, Slots, Store, API und Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
+Übersetzungen, Theme, App-Rahmen, Logging, Dialoge, App-Config), die
+Plugin-Registry mit einem Beispiel-Plugin und die Hauptnavigation: Plugins
+tragen Tabs mit Seiten bei, jede Ansicht hat eine eigene URL. Sidebar,
+Store, API und Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 `docs/development/architecture.md`.
 
 ## Komponenten
@@ -17,11 +18,11 @@ bei; Navigation, Slots, Store, API und Anmeldung folgen (`EPIC-001`). Die verbin
 | Komponente | Verantwortung | Ort |
 |---|---|---|
 | Einstieg (Composition Root) | initialisiert den Core und rendert die App | `src/app/main.tsx` |
-| Dialog-Demo (nur Entwicklung) | Seite `?demo=dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core und wird nur im Dev-Modus per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
+| Dialog-Demo (nur Entwicklung) | Seite `/dev/core/dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core, wird dem Router nur im Dev-Modus übergeben (`devRoutes.ts`) und per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
 | Core – Theme | MUI-Standard-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) | `src/core/theme/theme.ts` |
-| Core – RootLayout | AppBar mit Titel, leerer Hauptbereich, `PluginErrorNotice` | `src/core/layout/RootLayout.tsx` |
+| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Titel und Tabs, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten; Unterlayout mit Kopfzeile (`SubLayout`, Hook `usePageHeader`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; Reihenfolge der Tabs, Startansicht und Hinweise für Ansichten, die es nicht gibt | `src/core/navigation/` |
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
 | Plugin-Katalog (App) | findet die Plugins per Ordner-Scan (`import.meta.glob`): Manifeste im Haupt-Bundle, je `index.ts` ein eigener Chunk; startet die Registry und meldet eine unbekannte Plugin-ID in der Config | `src/app/plugins/` |
 | Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik | `src/plugins/<id>/` |
@@ -59,10 +60,13 @@ Config erzeugt `startPlugins()` die Plugin-Registry:
 3. Jeder Status wird geloggt; Ausfälle als `error`, dadurch blockierte
    Plugins als `warn`.
 
-Die App startet in Schritt 2 und 3 immer. Danach rendert `main.tsx`
-`RootLayout` im `PluginRegistryProvider` innerhalb von `I18nextProvider` und
-`ThemeProvider`; `PluginErrorNotice` im Layout zeigt Ausfälle einmal als
-Hinweis. `ModalHost` steht dort vor `RootLayout`, damit Dialoge auch
+Die App startet in Schritt 2 und 3 immer. Danach baut `main.tsx` mit
+`createAppRouter` den Router aus der Registry und rendert ihn (`AppRouter`)
+im `PluginRegistryProvider` innerhalb von `I18nextProvider` und
+`ThemeProvider`; `PluginErrorNotice` im App-Rahmen zeigt Ausfälle einmal als
+Hinweis. Der Router entscheidet allein aus der URL, welche Ansicht erscheint,
+und lädt die Seite erst dann; deshalb übersteht jede Ansicht ein Neuladen.
+`ModalHost` steht vor dem Router, damit Dialoge auch
 vor dem Login und vor dem Laden der Plugins erscheinen. `createRoot` bekommt
 die Fehler-Callbacks; die Seite steht in der obersten `ErrorBoundary`,
 `ModalHost` liegt außerhalb davon.
@@ -96,4 +100,5 @@ i18next-Spracherkennung im Browser (`localStorage`).
 | Unbehandelte Fehler laufen zentral über `reportError`; Boundaries loggen nicht selbst; weitere Fehler bei offenem Hinweis nur im Log; bei einem Absturz der ganzen Oberfläche eine statische Meldung ohne React | ein Weg für alle Fehler vermeidet doppelte Einträge; ohne Merker würde eine Fehlerflut den Nutzer mit Dialogen überschütten; nach einem Absturz gibt es keinen `ModalHost` mehr | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-011/TASK-011_spec.md` |
 | App-Config als Datei `public/config.json` hinter der Schnittstelle `ConfigSource`; JSON Schema Draft-07 mit `ajv`; ein Fehler stoppt den Start | die Datei lässt sich ohne Build ändern; die Quelle wird später durch das Backend ersetzt (Config pro User, STORY-005); Draft-07, weil das Schema für `logging` schon so geschrieben ist | `docs/todo/items/TASK-004/TASK-004_notes.md` |
 | Plugins per Ordner-Scan; Aktivierung allein aus Config und Manifest `plugin.json`, Code nur aktiver Plugins wird geladen; Registry als Objekt mit React-Context, keine Deaktivierung zur Laufzeit; Nutzerhinweis nur bei Ausfällen, ein Dialog für alle | Regel 3.5 (kein Plugin-Code vor der Entscheidung); kein Pflegen einer Liste; gewollte Abschaltung ist kein Fehler; ein Ausfall soll nur die Plugins treffen, die das ausgefallene brauchen | `docs/todo/items/TASK-005/TASK-005_notes.md` |
+| Plugins tragen Tabs über `contributions` bei; jeder Pfadteil beginnt mit der ID dessen, der ihn beiträgt (`/<Besitzer>/<Name>`); ein einziges Unterlayout mit Schaltern je Hauptroute, die Kopfzeile füllt die Seite per Hook; Reihenfolge und Startansicht stehen in der App-Config; ein gemeinsamer Router-Knoten für alle Ansichten | der Core hängt nur ein und kennt die Plugins nicht; die IDs im Pfad schließen Kollisionen aus; die Schalter gehören der Hauptroute; Plugins tragen sonst nicht zu einer Reihenfolge bei, die ein Objekt in JSON nicht zuverlässig hält; ein Schutz (STORY-005) wird einmal um den Knoten gelegt | `docs/todo/items/TASK-015/TASK-015_notes.md`, `docs/todo/items/TASK-016/TASK-016_spec.md` |
 | Eigene ESLint-Regel statt Zusatzpaket für die Importgrenzen | keine neue Abhängigkeit; die Regel liest `requires` aus dem Manifest `plugin.json` des importierenden Plugins, ohne Zwischenspeicher, weil das nur bei Imports zwischen Plugins nötig ist und ein Editor so Änderungen am Manifest sofort sieht | `docs/todo/items/STORY-002/STORY-002_notes.md` |

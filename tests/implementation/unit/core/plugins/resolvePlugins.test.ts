@@ -46,6 +46,8 @@ describe("resolvePlugins: config", () => {
 describe("resolvePlugins: broken plugins", () => {
 	it.each([
 		["id-invalid", { Bad_Name: plugin() }, "Bad_Name"],
+		["id-invalid", { core: plugin() }, "core"],
+		["id-invalid", { dev: plugin() }, "dev"],
 		["manifest-invalid", { a: { manifest: { requires: "b" }, load } }, "a"],
 		["manifest-invalid", { a: { manifest: undefined, load } }, "a"],
 		["definition-missing", { a: { manifest: { requires: [] } } }, "a"],

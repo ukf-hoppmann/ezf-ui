@@ -1,3 +1,10 @@
 {
-	"title": "Plugin d'exemple"
+	"title": "Plugin d'exemple",
+	"tab": {
+		"overview": "Aperçu"
+	},
+	"overview": {
+		"header": "Aperçu du plugin d'exemple",
+		"text": "Ce plugin ne contient aucune logique métier."
+	}
 }

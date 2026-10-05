@@ -21,7 +21,7 @@ describe("architecture/boundaries: layers, src_old and test code", () => {
 		valid: [
 			// inside the own unit
 			{ code: `import { x } from "./i18n/initI18n";`, filename: file("src/core/index.ts"), options },
-			{ code: `import { x } from "../testIds";`, filename: file("src/core/layout/RootLayout.tsx"), options },
+			{ code: `import { x } from "../testIds";`, filename: file("src/core/navigation/AppFrame.tsx"), options },
 			// packages are not checked
 			{ code: `import React from "react";`, filename: file("src/shared/index.ts"), options },
 			// allowed directions through the public API

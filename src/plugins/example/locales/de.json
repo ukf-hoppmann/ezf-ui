@@ -1,3 +1,10 @@
 {
-	"title": "Beispiel-Plugin"
+	"title": "Beispiel-Plugin",
+	"tab": {
+		"overview": "Übersicht"
+	},
+	"overview": {
+		"header": "Übersicht des Beispiel-Plugins",
+		"text": "Dieses Plugin enthält keine Fachlogik."
+	}
 }

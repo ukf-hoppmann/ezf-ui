@@ -28,7 +28,10 @@ verbindliche Regeln: [docs/development/architecture.md](docs/development/archite
 Die Sprache der Oberfläche wird aus dem Browser erkannt und lässt sich mit
 `?lng=de|en|fr` in der URL setzen.
 
-Im Dev-Server zeigt `?demo=dialogs` (z. B. `http://localhost:5173/?demo=dialogs`)
+Jede Ansicht hat eine eigene Adresse der Form `/<Besitzer>/<Name>` (z. B.
+`/example/overview`) und übersteht ein Neuladen; `/` führt zur Startansicht.
+
+Im Dev-Server zeigt `/dev/core/dialogs` (z. B. `http://localhost:5173/dev/core/dialogs`)
 eine Seite, die Hinweise, Rückfragen, die Dialog-Warteschlange und
 `reportError` per Button auslöst. Sie ist nicht im Produktions-Build enthalten.
 

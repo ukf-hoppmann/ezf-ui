@@ -1,8 +1,10 @@
 import { CssBaseline, ThemeProvider } from "@mui/material";
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import {
+	AppRouter,
+	createAppRouter,
 	createRootErrorHandlers,
 	ErrorBoundary,
 	initI18n,
@@ -10,10 +12,9 @@ import {
 	loadAppConfig,
 	ModalHost,
 	PluginRegistryProvider,
-	RootLayout,
 	theme,
 } from "../core";
-import { isDialogDemoRequested } from "./dev/demoRoute";
+import { devRoutes } from "./dev/devRoutes";
 import { installBackendLogging } from "./logging/installBackendLogging";
 import { catalogue } from "./plugins/catalogue";
 import { startPlugins } from "./plugins/startPlugins";
@@ -31,13 +32,8 @@ if (config) backendLogging.markLoggedIn();
 // Only the plugins that are switched on and whose requirements are met are loaded.
 const registry = config ? await startPlugins({ config, catalogue, i18n }) : undefined;
 
-let page: ReactNode = <RootLayout />;
-// Developer page `?demo=dialogs`. The condition is fixed at build time, so
-// production builds contain neither the page nor its chunk.
-if (import.meta.env.DEV && isDialogDemoRequested(window.location.search)) {
-	const { DialogDemo } = await import("./dev/DialogDemo");
-	page = <DialogDemo />;
-}
+// The views of the core and of the active plugins, built once from the registry.
+const router = registry ? createAppRouter({ registry, navigation: config?.navigation, devRoutes }) : undefined;
 
 const container = document.getElementById("root")!;
 
@@ -50,7 +46,11 @@ createRoot(container, createRootErrorHandlers({ i18n, container })).render(
 				<ModalHost />
 				{/* Outside of the boundary, so that the hint still appears when the application failed. */}
 				<ErrorBoundary origin="core" variant="app">
-					{registry && <PluginRegistryProvider registry={registry}>{page}</PluginRegistryProvider>}
+					{registry && router && (
+						<PluginRegistryProvider registry={registry}>
+							<AppRouter router={router} />
+						</PluginRegistryProvider>
+					)}
 				</ErrorBoundary>
 			</ThemeProvider>
 		</I18nextProvider>

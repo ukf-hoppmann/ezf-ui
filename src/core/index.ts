@@ -4,9 +4,12 @@ export { ConfigError, type ConfigErrorCode, type ConfigErrorDetail } from "./con
 export { FileConfigSource } from "./config/FileConfigSource";
 export { loadAppConfig } from "./config/loadAppConfig";
 export { loadConfig } from "./config/loadConfig";
-export type { AppConfig, ConfigSource, PluginConfig } from "./config/types";
+export type { AppConfig, ConfigSource, NavigationConfig, PluginConfig } from "./config/types";
 export { initI18n, type InitI18nOptions } from "./i18n/initI18n";
-export { RootLayout } from "./layout/RootLayout";
+export { AppRouter } from "./navigation/AppRouter";
+export { createAppRouter, type AppRouterInstance, type AppRouterOptions, type DevRoute } from "./navigation/createAppRouter";
+export { viewPath } from "./navigation/paths";
+export { usePageHeader } from "./navigation/usePageHeader";
 export { createModals } from "./modals/createModals";
 export { ModalHost } from "./modals/ModalHost";
 export { modals } from "./modals/modals";
@@ -56,6 +59,8 @@ export { PluginErrorNotice } from "./plugins/PluginErrorNotice";
 export { PluginRegistryProvider } from "./plugins/PluginRegistryProvider";
 export type {
 	ActivePlugin,
+	Contribution,
+	MainContribution,
 	PluginCatalogue,
 	PluginCatalogueEntry,
 	PluginDefinition,
