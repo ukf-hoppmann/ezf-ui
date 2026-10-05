@@ -1,7 +1,6 @@
-const kebabCase = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+import { mainSlot, parseSlot } from "./contributions";
 
-/** The slots that exist; `core.main` holds the tabs. Sidebar slots follow with TASK-017. */
-const knownSlots: readonly string[] = ["core.main"];
+const kebabCase = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const layoutSwitches = ["header", "sidebar"];
 
@@ -14,6 +13,13 @@ function isComponent(value: unknown): boolean {
 	return typeof value === "function" || isObject(value);
 }
 
+/** A slot is `core.main` or `<host id>.<host name>`, both parts kebab-case. */
+function isSlot(value: unknown): value is string {
+	if (typeof value !== "string") return false;
+	const parts = parseSlot(value);
+	return parts !== undefined && kebabCase.test(parts.hostId) && kebabCase.test(parts.hostName);
+}
+
 export interface CheckContributionsOptions {
 	/** Names the owner must not use, e.g. `link` and `login` for the core. */
 	reservedNames?: readonly string[];
@@ -23,7 +29,8 @@ export interface CheckContributionsOptions {
  * Checks the contributions of a plugin definition (or of the core) at
  * runtime; the types of `definePlugin` do not reach a plugin that was built
  * wrong. Returns the problems, English, each naming the contribution; an empty
- * list means the contributions are valid.
+ * list means the contributions are valid. Whether the host of an entry exists
+ * and is required is checked by the registry, which knows the other plugins.
  */
 export function checkContributions(contributions: unknown, { reservedNames = [] }: CheckContributionsOptions = {}): string[] {
 	if (contributions === undefined) return [];
@@ -41,24 +48,31 @@ export function checkContributions(contributions: unknown, { reservedNames = [] 
 		const label = typeof name === "string" && name !== "" ? `contribution '${name}'` : `contribution #${index}`;
 		const problem = (message: string) => problems.push(`${label}: ${message}`);
 
-		if (typeof slot !== "string" || !knownSlots.includes(slot)) problem(`the slot '${String(slot)}' is unknown`);
+		const validSlot = isSlot(slot);
+		if (!validSlot) problem(`the slot '${String(slot)}' is not of the form <owner id>.<name>`);
 		if (typeof name !== "string" || name === "") problem("`name` is missing");
 		else if (!kebabCase.test(name)) problem("`name` is not kebab-case");
 		else if (reservedNames.includes(name)) problem("the name is reserved");
 		if (typeof title !== "string" || title === "") problem("`title` is missing");
 		if (!isComponent(icon)) problem("`icon` is no component");
-		if (typeof page !== "function") problem("`page` is no function");
+
+		const isMain = slot === mainSlot;
+		const withSidebar = isMain && isObject(layout) && layout.sidebar === true;
 
 		if (layout !== undefined) {
-			if (!isObject(layout)) problem("`layout` is no object");
+			if (validSlot && !isMain) problem("`layout` is not allowed in an entry");
+			else if (!isObject(layout)) problem("`layout` is no object");
 			else {
 				for (const [key, value] of Object.entries(layout)) {
 					if (!layoutSwitches.includes(key)) problem(`\`layout.${key}\` is unknown`);
 					else if (typeof value !== "boolean") problem(`\`layout.${key}\` is no boolean`);
 				}
-				if (layout.sidebar === true) problem("`layout.sidebar` is not supported yet");
 			}
 		}
+
+		if (withSidebar) {
+			if (page !== undefined) problem("`page` must not be set when `layout.sidebar` is true");
+		} else if (typeof page !== "function") problem("`page` is no function");
 
 		if (typeof slot === "string" && typeof name === "string") {
 			const key = `${slot}/${name}`;

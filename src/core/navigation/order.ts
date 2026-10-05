@@ -1,11 +1,10 @@
+import { isMainContribution } from "../plugins/contributions";
 import type { ActivePlugin, Contribution } from "../plugins/types";
 import { viewKey, viewPath } from "./paths";
 import type { NavEntry } from "./types";
 
 function mainEntries(ownerId: string, contributions: readonly Contribution[] | undefined): NavEntry[] {
-	return (contributions ?? [])
-		.filter((contribution) => contribution.slot === "core.main")
-		.map((contribution) => ({ ownerId, name: contribution.name, contribution }));
+	return (contributions ?? []).filter(isMainContribution).map((contribution) => ({ ownerId, name: contribution.name, contribution }));
 }
 
 /**

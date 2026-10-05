@@ -4,6 +4,7 @@ import type { NavigationConfig } from "../config/types";
 import { logging } from "../logging/logging";
 import type { Logger } from "../logging/types";
 import { checkContributions } from "../plugins/checkContributions";
+import { hasSidebar } from "../plugins/contributions";
 import type { Contribution, PluginRegistry } from "../plugins/types";
 import { AppFrame } from "./AppFrame";
 import { NavigationNotice } from "./NavigationNotice";
@@ -81,7 +82,10 @@ export function createAppRouter({
 
 	const mainRoute = ({ ownerId, name, contribution }: NavEntry): RouteObject => ({
 		path: `${ownerId}/${name}`,
-		element: (
+		element: hasSidebar(contribution) ? (
+			// The sidebar follows in this task; until then such a tab shows the notice.
+			<NavigationNotice kind="no-views" />
+		) : (
 			<SubLayout key={viewKey(ownerId, name)} header={contribution.layout?.header === true}>
 				<PageHost ownerId={ownerId} load={contribution.page} />
 			</SubLayout>
