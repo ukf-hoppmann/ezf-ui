@@ -6,6 +6,12 @@
 		"main": "Contenu principal",
 		"loading": "Chargement"
 	},
+	"navigation": {
+		"home": "Retour à l'accueil",
+		"notFound": "Cette page n'existe pas.",
+		"unavailable": "Cette vue n'est pas disponible pour le moment.",
+		"noViews": "Aucune vue n'est disponible."
+	},
 	"modals": {
 		"severity": {
 			"error": "Erreur",

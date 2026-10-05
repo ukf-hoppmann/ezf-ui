@@ -6,6 +6,12 @@
 		"main": "Main content",
 		"loading": "Loading"
 	},
+	"navigation": {
+		"home": "Go to start page",
+		"notFound": "This page does not exist.",
+		"unavailable": "This view is currently not available.",
+		"noViews": "No views are available."
+	},
 	"modals": {
 		"severity": {
 			"error": "Error",
