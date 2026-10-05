@@ -8,6 +8,7 @@
 	},
 	"navigation": {
 		"home": "Zur Startseite",
+		"sidebar": "Seitenleiste",
 		"notFound": "Diese Seite gibt es nicht.",
 		"unavailable": "Diese Ansicht ist derzeit nicht verfügbar.",
 		"noViews": "Es sind keine Ansichten verfügbar.",
