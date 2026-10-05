@@ -179,3 +179,20 @@
 - `onRecoverableError` loggt nur auf `warn`. `onUncaughtError` loggt und schreibt, da React auch die Dialoge entfernt hat, eine statische Absturzmeldung mit Fehler-ID direkt in die Seite.
 - Schutz vor einer Flut: Solange ein Hinweis „Unerwarteter Fehler“ aus diesen Wegen offen ist, werden weitere unbehandelte Fehler nur geloggt; nach dem Schließen wieder mit Hinweis. Gilt nicht für direkte Aufrufe von `reportError`.
 - `ModalHost` liegt außerhalb der obersten Boundary, damit Hinweise auch nach einem Absturz der App erscheinen.
+
+## 2026-10-01 — Abschlusskriterien geprüft
+
+### Discussed
+
+- Alle Pflicht-Tasks sind abgeschlossen (TASK-007 bis TASK-011, TASK-013, TASK-014); TASK-012 ist optional und bleibt offen.
+- Kriterien: gemeinsame Schnittstelle mit Level und Herkunft, einstellbares Mindest-Level je Ausgabe und Herkunft, austauschbare und testbare Ausgaben (Tests unter `tests/implementation/unit/core/logging/`); unbehandelte Fehler, abgelehnte Promises und Render-Fehler (`tests/implementation/unit/core/errors/`, `tests/implementation/integration/core/errors/`); was nicht ins Log darf, steht in `docs/techdocs/interfaces.md`. `npm test`: 481 von 481 bestanden.
+
+### Decided
+
+- Status auf Awaiting confirmation gesetzt. Der Funktionstest der Backend-Ausgabe gegen das echte Backend folgt nach der Backend-Änderung (STORY-009) und gehört nicht zu den Kriterien dieser Story.
+
+## 2026-10-01 — TASK-012 verschoben
+
+### Decided
+
+- TASK-012 (Log-Fälle vor dem Login) wurde auf Wunsch des Projektverantwortlichen unter STORY-005 verschoben, weil es dort um den Login geht. STORY-007 hat damit keine offenen Tasks mehr.

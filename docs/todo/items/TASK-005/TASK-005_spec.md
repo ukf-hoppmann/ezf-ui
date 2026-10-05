@@ -73,12 +73,13 @@ type PluginStatus = {
   message?: string;    // für Log und Diagnose, englisch
   cause?: string[];    // bei blocked: Kette bis zur Ursache, z. B. ["b", "c"]
   error?: unknown;     // bei failed: Originalfehler, falls vorhanden
+  logEntry?: LogEntry; // bei failed und requires-failed: Log-Eintrag der Meldung (Fehler-ID, Sitzungs-ID für den Hinweis)
 };
 ```
 
 ## Registry
 
-- `createPluginRegistry({ config, catalogue, i18n, logger }): Promise<PluginRegistry>` im Core; wird genau einmal in `src/app/main.tsx` aufgerufen.
+- `createPluginRegistry({ config, catalogue, i18n, logger }): Promise<PluginRegistry>` im Core; wird genau einmal je Start aufgerufen, in `src/app` über `startPlugins()`; diese meldet einen `ConfigError` wie `loadAppConfig` und gibt dann `undefined` zurück.
 - `PluginRegistry`: `active()` (aktive Definitionen in topologischer Reihenfolge; Nutzer: Core für Routen, Slots, Texte) und `statuses()` (Status aller Plugins; Nutzer: Fehlerdialog, Log, Tests). Nach dem Erzeugen unveränderlich.
 - Weitere Abfragen wie `status(id)` oder `isActive(id)` kommen erst mit einem echten Nutzer. Plugins sollen nicht nach anderen Plugins außerhalb ihrer `requires` fragen; dafür gibt es Slots (STORY-004).
 - `PluginRegistryProvider` (React-Context) und `usePluginRegistry()`; der Hook wirft außerhalb des Providers.
@@ -93,13 +94,13 @@ type PluginStatus = {
 | `blocked` / `requires-disabled` | `debug` | nein | nein |
 | `disabled`, `active` | `debug` | nein | nein |
 
-- Nutzerhinweis: Core-Komponente `PluginErrorNotice` im Root-Layout; zeigt die Fehler nach dem Start über die Dialoge aus TASK-007 (Fehleranzeige, STORY-007); ein Eintrag je ausgefallenem Plugin mit den betroffenen Plugins; Texte im Core-Namespace (de, en, fr); Test-ID `core.plugin-error-notice`.
+- Nutzerhinweis: Core-Komponente `PluginErrorNotice` im Root-Layout; zeigt die Fehler nach dem Start über die Dialoge aus TASK-007 (Fehleranzeige, STORY-007); ein Eintrag je ausgefallenem Plugin mit den betroffenen Plugins; Texte im Core-Namespace (de, en, fr). Keine eigene Test-ID: Der Hinweis ist der Standard-Dialog; Tests nutzen dessen Test-IDs (`core.modal`, `core.modal-message`, `core.modal-details`).
 - Fehler beim späteren Lazy Import schwerer Teile gehören nicht zur Registry (STORY-004, STORY-007).
 
 ## Beispiel-Plugin
 
 - `src/plugins/example/` mit `plugin.json` (`{"requires": []}`) und `index.ts` mit eigenen Texten in de, en, fr; keine Fachlogik.
-- In `public/config.json` eingetragen mit `enabled: false`.
+- In der Vorlage `configs/config.example.json` eingetragen mit `enabled: false` (`public/config.json` ist in `.gitignore`).
 - Es bleibt dauerhaft als minimale, getestete Vorlage für neue Plugins und wächst mit dem Plugin-Vertrag mit (z. B. eine Beispielseite mit STORY-004).
 - Weitere Plugins für Tests (Abhängigkeiten, Ausfälle) sind Test-Fixtures in `tests/`, nicht in `src/plugins`.
 

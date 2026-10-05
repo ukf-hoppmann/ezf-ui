@@ -63,3 +63,29 @@
 - Die Registry bietet nur `active()` (für den Core) und `statuses()` (für Fehlerdialog, Log, Tests); `status(id)` und `isActive(id)` erst mit echtem Nutzer, weil sie Plugins an Plugins außerhalb von `requires` koppeln würden.
 - Das Beispiel-Plugin bleibt dauerhaft als minimale, getestete Vorlage und wächst mit dem Plugin-Vertrag mit.
 - Spec vom Projektverantwortlichen freigegeben.
+
+## 2026-10-01 — Planung der Umsetzung
+
+### Discussed
+
+- TASK-010 (Log-Ausgabe ans Backend) ist noch offen.
+- Test-ID `core.plugin-error-notice`: Der Hinweis ist ein normaler Alert aus TASK-007; `AlertRequest` kann keine eigene Test-ID tragen.
+- `public/config.json` ist in `.gitignore`.
+
+### Decided
+
+- TASK-005 wartet nicht auf TASK-010: Ausfälle werden auf Level `error`/`warn` geloggt; sobald die Backend-Ausgabe existiert, erreichen sie das Backend.
+- Keine Test-ID `core.plugin-error-notice`. Der Ausfall selbst ist kein UI-Element und wird geloggt; der Hinweis ist der Standard-Dialog mit seinen Test-IDs (`core.modal`, `core.modal-message`, `core.modal-details`).
+- Das Beispiel-Plugin wird in der Vorlage `configs/config.example.json` eingetragen (`enabled: false`), nicht in `public/config.json`.
+
+## 2026-10-01 — Umsetzung
+
+### Discussed
+
+- Im Browser fehlten im Plugin-Hinweis Fehler-ID und Sitzungs-ID, die der Support zum Wiederfinden im Log braucht.
+
+### Decided
+
+- `PluginStatus` bekommt `logEntry` (bei `failed` und `requires-failed`); der Hinweis zeigt je Plugin die Fehler-ID und einmal die Sitzungs-ID.
+- Der Start der Registry liegt in `startPlugins()` in `src/app`; sie meldet `config-unknown-plugin` wie `loadAppConfig` einen Config-Fehler.
+- Ein Ordner unter `src/plugins/` ganz ohne Dateien ist für den Build unsichtbar und wird nicht gemeldet (git speichert leere Ordner ohnehin nicht).

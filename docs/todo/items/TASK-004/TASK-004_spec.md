@@ -25,8 +25,8 @@ Datei `public/config.json` (wird nicht gebündelt, lässt sich ohne Build änder
 
 ## Schema und Prüfung
 
-- Schema: `src/core/config/appConfig.schema.json`, JSON Schema Draft 2020-12.
-- Prüfung mit `ajv` (Laufzeit-Abhängigkeit, freigegeben), alle Fehler sammeln (`allErrors`).
+- Schema: `src/core/config/appConfig.schema.json`, JSON Schema Draft-07 (wie das Teil-Schema für `logging`; vom Projektverantwortlichen entschieden, `ajv` 8 versteht es ohne Zusatz).
+- Prüfung mit `ajv` 8 (Laufzeit-Abhängigkeit, freigegeben; die in `node_modules` liegende Version 6 stammt von ESLint und genügt nicht), alle Fehler sammeln (`allErrors`). Das Schema für `logging` wird mit `addSchema` bekannt gemacht und per `$ref` eingebunden.
 - Typ `AppConfig` im Core, passend zum Schema.
 
 ## Quelle
@@ -37,7 +37,7 @@ Datei `public/config.json` (wird nicht gebündelt, lässt sich ohne Build änder
 
 ## Ablauf und Fehler
 
-`loadConfig(source): Promise<AppConfig>` lädt und prüft. Bei einem Fehler wirft sie `ConfigError` mit:
+`loadConfig(source): Promise<AppConfig>` lädt und prüft (`validateAppConfig` für die Prüfung allein). Bei einem Fehler wirft sie `ConfigError` mit `code`, `details` (je Verletzung `path` und `message`) und optional `cause`; die Nachricht enthält Code und alle Details. Eine Quelle, die mit etwas anderem als `ConfigError` scheitert, wird zu `config-unreachable`. Die Codes:
 
 | Code | Ursache |
 |---|---|
@@ -47,8 +47,9 @@ Datei `public/config.json` (wird nicht gebündelt, lässt sich ohne Build änder
 
 TASK-005 nutzt denselben Fehlertyp mit dem Code `config-unknown-plugin`.
 
-- Nach erfolgreicher Prüfung übergibt `main.tsx` den Abschnitt `logging` an `logging.configure` (TASK-009); fehlt er, bleiben die Standard-Level.
-- Bei einem `ConfigError` ruft `src/app/main.tsx` `reportError` (TASK-013) mit `action: "load-config"`, dem `ConfigError` als `error` und seinen Details als `details` auf. Das loggt den Fehler auf Level `error` und zeigt ihn als Hinweis-Dialog (TASK-007). Die App startet nicht weiter; angezeigt werden nur die Dialoge.
+- Diesen Ablauf übernimmt `loadAppConfig({ source?, logging?, errors? })` im Core; `main.tsx` ruft nur sie auf und rendert bei `undefined` keine Seite.
+- Nach erfolgreicher Prüfung übergibt sie den Abschnitt `logging` an `logging.configure` (TASK-009); fehlt er, ruft sie `configure({})` auf: Die Standard-Level bleiben, und früh gemerkte Einträge werden freigegeben.
+- Bei einem `ConfigError` ruft sie `reportError` (TASK-013) mit `action: "load-config"`, dem `ConfigError` als `error` und seinen Details als `data` auf, ohne auf das Schließen des Hinweises zu warten. Das loggt den Fehler auf Level `error` und zeigt ihn als Hinweis-Dialog (TASK-007). Die App startet nicht weiter; angezeigt werden nur die Dialoge.
 - Der Fehler geht vorerst nicht ans Backend: Es nimmt Log-Meldungen nur mit Token an, und die Config wird jetzt noch vor dem Login geladen (Notizen von STORY-007). Er erscheint in Konsole und Dialog. Sobald die Config erst nach dem Login geladen wird (STORY-005), erreicht er auch das Backend.
 - Der Nutzer sieht einen verständlichen Klartext (Anwendung falsch konfiguriert, bitte an den Support wenden). Die aufklappbaren Details zeigen Code, Meldung und die Liste der Details, dazu Zeitpunkt, Sitzungs-ID und Fehler-ID (TASK-013).
 - Texte im Core-Namespace (de, en, fr).
@@ -62,7 +63,7 @@ Die Config gilt einmal pro App-Start. Userwechsel, Abmelden und 401/407 führen 
 
 ## Öffentliche API des Core (neu)
 
-`AppConfig`, `ConfigSource`, `FileConfigSource`, `loadConfig`, `ConfigError`.
+`AppConfig`, `PluginConfig`, `ConfigSource`, `FileConfigSource`, `loadConfig`, `loadAppConfig`, `ConfigError`.
 
 ## Nicht Teil dieses Tasks
 
@@ -71,5 +72,5 @@ Abgleich mit vorhandenen Plugins (TASK-005), Plugin-Settings, Backend-Quelle, Lo
 ## Tests und Doku
 
 - Unit: Schema-Prüfung (gültig, leer, falsche Typen, unbekannte Felder, ungültige ID), `loadConfig` mit Fake-Quelle für jeden Fehlercode, `FileConfigSource` mit gemocktem `fetch`, bei `ConfigError` wird `reportError` mit Code, Meldung und Details aufgerufen; ein gültiger Abschnitt `logging` wird an `logging.configure` übergeben, ein ungültiger führt zu `config-invalid`.
-- `public/config.json` bekommt den Inhalt `{"plugins": {}}` (heute leer).
+- `public/config.json` ist in der `.gitignore` und gehört zur jeweiligen Umgebung; sie braucht mindestens `{"plugins": {}}`. Die Datei kommt nicht mit dem Merge; der Projektverantwortliche setzt sie in seiner Umgebung.
 - Doku: `docs/techdocs/configuration.md` beschreibt die Datei und ihre Felder.

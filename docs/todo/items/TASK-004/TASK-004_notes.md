@@ -37,3 +37,17 @@
 ### Decided
 
 - Spec vom Projektverantwortlichen freigegeben.
+
+## 2026-10-01 — Umsetzung: Schema-Format und ajv
+
+### Discussed
+
+- Das in node_modules liegende ajv ist Version 6 (von ESLint) und kann Draft 2020-12 nicht; für die Config wird ajv 8 als eigene Abhängigkeit gebraucht.
+- Das vorhandene Teil-Schema für logging ist Draft-07; mit Draft 2020-12 müsste es umgeschrieben werden.
+- public/config.json steht in der .gitignore und gehört zur jeweiligen Umgebung.
+
+### Decided
+
+- JSON Schema Draft-07 statt 2020-12 (vom Projektverantwortlichen bestätigt).
+- ajv ^8 als Laufzeit-Abhängigkeit; die Umsetzung läuft im Worktree mit eigenem node_modules, nach dem Merge ist im Haupt-Checkout und im Container npm ci nötig.
+- loadAppConfig im Core übernimmt Laden, logging.configure und Fehlermeldung; main.tsx ruft nur sie auf.

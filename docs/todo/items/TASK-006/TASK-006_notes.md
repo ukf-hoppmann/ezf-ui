@@ -15,3 +15,15 @@
 - Fehlt einem Plugin das Manifest oder ist es kaputt, meldet die Regel jeden Import in andere Plugins (`manifestUnreadable`) und bricht nicht ab.
 - Der Satz bei Regel 1 wird nach Umsetzung ersetzt durch: „Imports between plugins are allowed only into the public API of plugins listed in the importer's `plugin.json` `requires`.“ Vom Projektverantwortlichen vorab freigegeben.
 - Spec vom Projektverantwortlichen freigegeben.
+
+## 2026-10-01 — Umsetzung
+
+### Discussed
+
+- Ein Zwischenspeicher für das Manifest wäre selten nützlich (gelesen wird nur bei Imports zwischen Plugins) und würde im Editor Änderungen an plugin.json bis zum Neustart verdecken.
+
+### Decided
+
+- Kein Zwischenspeicher über Dateien hinweg; das Manifest wird je geprüfter Datei höchstens einmal gelesen (vom Projektverantwortlichen bestätigt, Spec angepasst).
+- Der Satz bei Regel 1 in architecture.md ist mit dem freigegebenen Wortlaut ersetzt.
+- Neue Tests liegen in architectureBoundaries.requires.test.ts mit echten temporären Ordnern; der alte Fall Plugin importiert Plugin zog dorthin um.

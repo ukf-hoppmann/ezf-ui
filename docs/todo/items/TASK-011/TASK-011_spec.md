@@ -50,9 +50,9 @@ Platzierung:
 
 ## Einbindung
 
-- `createRootErrorHandlers()` liefert `onCaughtError`, `onUncaughtError` und `onRecoverableError` für `createRoot` in `main.tsx`.
+- `createRootErrorHandlers({ i18n, container })` liefert `onCaughtError`, `onUncaughtError` und `onRecoverableError` für `createRoot` in `main.tsx`. `i18n` und `container` (das Element, in das React rendert) braucht die Absturzmeldung für Texte und Ziel.
 - `installGlobalErrorHandlers()` registriert die Listener für `error` und `unhandledrejection` auf `window` und gibt eine Funktion zum Entfernen zurück (für Tests). Aufruf in `main.tsx` vor dem ersten Rendern.
-- Beide nutzen dieselbe Meldestelle (Merker für gemeldete Fehler und offenen Hinweis); für Tests lassen sie sich mit eigenen Instanzen aus `createErrors`, `createLogging` und `createModals` erzeugen.
+- Beide nutzen dieselbe Meldestelle `createUnhandledErrors({ errors, logging })` (Merker für gemeldete Fehler und offenen Hinweis); für Tests lassen sie sich mit einer eigenen Instanz aus `createErrors`, `createLogging` und `createModals` erzeugen (Option `unhandled`).
 
 ## Texte (i18n) und Test-IDs
 

@@ -23,3 +23,13 @@
 - Die Formular-Engine gilt als kritisch und wird vor der Umsetzung gesondert
   und genauer geplant (Schnittstelle nach außen, Feldtyp-Register,
   Zusammenspiel mit der Builder-Vorschau).
+
+## 2026-10-02 — Dialog-Demo entfernen
+
+### Discussed
+
+- Die Dialog-Demo (`src/app/dev/DialogDemo.tsx`, aus TASK-014) dient nur dem Projektverantwortlichen, um das Aussehen der Dialoge zu sehen, solange es keine echten Ansichten gibt. Mit STORY-004 wird sie zur Entwicklungsroute `/core/dev/dialogs` (nur im Entwicklungsmodus).
+
+### Open
+
+- Sobald echte Ansichten (z. B. des ProcessManagers) Dialoge zeigen, muss die Demo ganz aus dem Produktionscode heraus: löschen oder, falls sie noch gebraucht wird, abseits des eigentlichen Codes bei den Tests ablegen.
