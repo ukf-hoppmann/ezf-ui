@@ -4,15 +4,17 @@ import type { NavigationConfig } from "../config/types";
 import { logging } from "../logging/logging";
 import type { Logger } from "../logging/types";
 import { checkContributions } from "../plugins/checkContributions";
-import { hasSidebar } from "../plugins/contributions";
+import { hasSidebar, sidebarSlot } from "../plugins/contributions";
 import type { Contribution, PluginRegistry } from "../plugins/types";
 import { AppFrame } from "./AppFrame";
+import { EmptySidebar } from "./EmptySidebar";
 import { NavigationNotice } from "./NavigationNotice";
 import { NotFoundView } from "./NotFoundView";
-import { collectMainEntries, orderEntries, resolveStart } from "./order";
+import { collectMainEntries, collectSidebarEntries, orderEntries, resolveStart } from "./order";
 import { PageHost } from "./PageHost";
-import { viewKey } from "./paths";
+import { viewKey, viewPath } from "./paths";
 import { resolveView } from "./resolveView";
+import { SidebarHost } from "./SidebarHost";
 import { SubLayout } from "./SubLayout";
 import type { NavEntry } from "./types";
 
@@ -67,30 +69,61 @@ export function createAppRouter({
 	if (problems.length > 0) throw new Error(`the contributions of the core are invalid: ${problems.join("; ")}`);
 
 	const entries = collectMainEntries(registry.active(), coreContributions);
+	const sidebars = collectSidebarEntries(registry.active(), coreContributions);
 	const { ordered: tabs, skipped } = orderEntries(entries, listFor(navigation, "core.main"));
-	const resolve = (pathname: string) => resolveView(pathname, { statuses: registry.statuses(), entries });
+	const resolve = (pathname: string) => resolveView(pathname, { statuses: registry.statuses(), entries, sidebars });
 	const start = resolveStart(tabs, navigation?.start, (path) => resolve(path).kind === "available");
 
-	if (import.meta.env.DEV) {
-		for (const key of skipped) {
-			logger.warn({ action: "navigation", message: `navigation.core.main lists '${key}', which is unknown or not active` });
+	const warnSkipped = (slot: string, keys: readonly string[]) => {
+		if (!import.meta.env.DEV) return;
+		for (const key of keys) {
+			logger.warn({ action: "navigation", message: `navigation.${slot} lists '${key}', which is unknown or not active` });
 		}
-		if (start.unavailableStart !== undefined) {
-			logger.warn({ action: "navigation", message: `navigation.start is '${start.unavailableStart}', which is not available` });
-		}
+	};
+	warnSkipped("core.main", skipped);
+	if (import.meta.env.DEV && start.unavailableStart !== undefined) {
+		logger.warn({ action: "navigation", message: `navigation.start is '${start.unavailableStart}', which is not available` });
 	}
 
-	const mainRoute = ({ ownerId, name, contribution }: NavEntry): RouteObject => ({
-		path: `${ownerId}/${name}`,
-		element: hasSidebar(contribution) ? (
-			// The sidebar follows in this task; until then such a tab shows the notice.
-			<NavigationNotice kind="no-views" />
-		) : (
-			<SubLayout key={viewKey(ownerId, name)} header={contribution.layout?.header === true}>
-				<PageHost ownerId={ownerId} load={contribution.page} />
-			</SubLayout>
-		),
-	});
+	/** A main route with a sidebar: sidebar and header stay, the selected entry is the content. */
+	const sidebarRoute = ({ ownerId, name, contribution }: NavEntry): RouteObject => {
+		const slot = sidebarSlot(ownerId, name);
+		const host = { ownerId, name };
+		const { ordered, skipped: skippedEntries } = orderEntries(sidebars.get(slot) ?? [], listFor(navigation, slot));
+		warnSkipped(slot, skippedEntries);
+		const first = ordered[0];
+
+		return {
+			path: `${ownerId}/${name}`,
+			element: <SidebarHost key={viewKey(ownerId, name)} header={contribution.layout?.header === true} host={host} entries={ordered} />,
+			children: [
+				{
+					index: true,
+					element: first ? <Navigate to={viewPath(first.ownerId, first.name, host)} replace /> : <EmptySidebar slot={slot} />,
+				},
+				...ordered.map(
+					(entry): RouteObject => ({
+						path: `${entry.ownerId}/${entry.name}`,
+						element: <PageHost key={viewKey(entry.ownerId, entry.name)} ownerId={entry.ownerId} load={entry.contribution.page} />,
+					}),
+				),
+				{ path: "*", element: <NotFoundView resolve={resolve} /> },
+			],
+		};
+	};
+
+	const mainRoute = (entry: NavEntry): RouteObject => {
+		const { ownerId, name, contribution } = entry;
+		if (hasSidebar(contribution)) return sidebarRoute(entry);
+		return {
+			path: `${ownerId}/${name}`,
+			element: (
+				<SubLayout key={viewKey(ownerId, name)} header={contribution.layout?.header === true}>
+					<PageHost ownerId={ownerId} load={contribution.page} />
+				</SubLayout>
+			),
+		};
+	};
 
 	const devRoute = ({ ownerId, name, load }: DevRoute): RouteObject => ({
 		path: `dev/${ownerId}/${name}`,
