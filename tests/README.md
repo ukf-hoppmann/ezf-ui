@@ -53,7 +53,7 @@ SEVERITY=warning CONSOLE_LEVEL=debug MESSAGE="Ein Teil der Daten fehlt." npm run
 
 | Funktion | Szenario | Prüft | Parameter |
 |---|---|---|---|
-| `dialogs` | `error_shown_to_user` | Ein mit `reportError` gemeldeter Fehler zeigt im Dialog Titel, Meldung und Details (Zeitpunkt, Fehler-ID, Sitzungs-ID, Fehler) und schreibt im Log denselben Eintrag; der Stacktrace erscheint nur bei Konsolen-Level `debug`. Der Test zeigt keine Pixel; das Aussehen zeigt die Demo-Seite `?demo=dialogs` (`npm run dev`). | `SEVERITY` (`error`, `warning`), `MESSAGE`, `CONSOLE_LEVEL` (`debug`, `info`, `warn`, `error`) |
+| `dialogs` | `error_shown_to_user` | Ein mit `reportError` gemeldeter Fehler zeigt im Dialog Titel, Meldung und Details (Zeitpunkt, Fehler-ID, Sitzungs-ID, Fehler) und schreibt im Log denselben Eintrag; der Stacktrace erscheint nur bei Konsolen-Level `debug`. Der Test zeigt keine Pixel; das Aussehen zeigt die Demo-Seite `/dev/core/dialogs` (`npm run dev`, dann `http://localhost:5173/dev/core/dialogs`). | `SEVERITY` (`error`, `warning`), `MESSAGE`, `CONSOLE_LEVEL` (`debug`, `info`, `warn`, `error`) |
 
 ## Alte Selenium-Tests (`src_old`)
 

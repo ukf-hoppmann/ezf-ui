@@ -6,7 +6,6 @@ export { loadAppConfig } from "./config/loadAppConfig";
 export { loadConfig } from "./config/loadConfig";
 export type { AppConfig, ConfigSource, NavigationConfig, PluginConfig } from "./config/types";
 export { initI18n, type InitI18nOptions } from "./i18n/initI18n";
-export { RootLayout } from "./layout/RootLayout";
 export { AppRouter } from "./navigation/AppRouter";
 export { createAppRouter, type AppRouterInstance, type AppRouterOptions, type DevRoute } from "./navigation/createAppRouter";
 export { viewPath } from "./navigation/paths";

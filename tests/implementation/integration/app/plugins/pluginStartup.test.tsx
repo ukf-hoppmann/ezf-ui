@@ -6,12 +6,13 @@ import { buildCatalogue } from "../../../../../src/app/plugins/buildCatalogue";
 import { catalogue as appCatalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
 import {
+	AppRouter,
 	coreTestIds,
+	createAppRouter,
 	initI18n,
 	ModalHost,
 	modals,
 	PluginRegistryProvider,
-	RootLayout,
 	type AppConfig,
 	type PluginCatalogue,
 } from "../../../../../src/core";
@@ -41,7 +42,7 @@ async function start(config: AppConfig, catalogue: PluginCatalogue, lng = "de") 
 					<ModalHost />
 					{registry && (
 						<PluginRegistryProvider registry={registry}>
-							<RootLayout />
+							<AppRouter router={createAppRouter({ registry, initialEntries: ["/"] })} />
 						</PluginRegistryProvider>
 					)}
 				</I18nextProvider>

@@ -38,7 +38,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * Development page (`?demo=dialogs`): triggers every kind of dialog and
+ * Development page (`/dev/core/dialogs`): triggers every kind of dialog and
  * `reportError` by button, to look at the layout and to try the interface.
  */
 export function DialogDemo() {
