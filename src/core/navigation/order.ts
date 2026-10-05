@@ -1,7 +1,7 @@
-import { isMainContribution } from "../plugins/contributions";
+import { isMainContribution, isSidebarEntry, parseSlot } from "../plugins/contributions";
 import type { ActivePlugin, Contribution } from "../plugins/types";
 import { viewKey, viewPath } from "./paths";
-import type { NavEntry } from "./types";
+import type { NavEntry, SidebarEntry } from "./types";
 
 function mainEntries(ownerId: string, contributions: readonly Contribution[] | undefined): NavEntry[] {
 	return (contributions ?? []).filter(isMainContribution).map((contribution) => ({ ownerId, name: contribution.name, contribution }));
@@ -16,14 +16,43 @@ export function collectMainEntries(plugins: readonly ActivePlugin[], coreContrib
 	return [...mainEntries("core", coreContributions), ...byId.flatMap(({ id, definition }) => mainEntries(id, definition.contributions))];
 }
 
+function sidebarEntries(ownerId: string, contributions: readonly Contribution[] | undefined): SidebarEntry[] {
+	return (contributions ?? []).filter(isSidebarEntry).flatMap((contribution) => {
+		const parsed = parseSlot(contribution.slot);
+		if (!parsed) return [];
+		const { hostId, hostName } = parsed;
+		return [{ ownerId, name: contribution.name, slot: contribution.slot, hostId, hostName, contribution }];
+	});
+}
+
+/**
+ * The entries of every sidebar, by slot, each in the fixed order: the entries
+ * of the host itself first, then those of other plugins by id, each in the
+ * order of its definition.
+ */
+export function collectSidebarEntries(plugins: readonly ActivePlugin[], coreContributions: readonly Contribution[]): Map<string, SidebarEntry[]> {
+	const byId = [...plugins].sort((left, right) => left.id.localeCompare(right.id));
+	const all = [...sidebarEntries("core", coreContributions), ...byId.flatMap(({ id, definition }) => sidebarEntries(id, definition.contributions))];
+
+	const slots = new Map<string, SidebarEntry[]>();
+	for (const entry of all) slots.set(entry.slot, [...(slots.get(entry.slot) ?? []), entry]);
+	for (const [slot, entries] of slots) {
+		slots.set(slot, [...entries.filter((entry) => entry.ownerId === entry.hostId), ...entries.filter((entry) => entry.ownerId !== entry.hostId)]);
+	}
+	return slots;
+}
+
 /**
  * Puts the entries named in `listed` (`<owner id>/<name>`) first, in the
  * order of the list; the others follow in their given order. Names that match
  * no entry are skipped and returned, so the caller can warn about them.
  */
-export function orderEntries(entries: readonly NavEntry[], listed: readonly string[] | undefined): { ordered: NavEntry[]; skipped: string[] } {
+export function orderEntries<T extends { ownerId: string; name: string }>(
+	entries: readonly T[],
+	listed: readonly string[] | undefined,
+): { ordered: T[]; skipped: string[] } {
 	const byKey = new Map(entries.map((entry) => [viewKey(entry.ownerId, entry.name), entry]));
-	const first: NavEntry[] = [];
+	const first: T[] = [];
 	const skipped: string[] = [];
 	const used = new Set<string>();
 
