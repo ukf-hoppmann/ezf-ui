@@ -10,7 +10,8 @@
 		"home": "Go to start page",
 		"notFound": "This page does not exist.",
 		"unavailable": "This view is currently not available.",
-		"noViews": "No views are available."
+		"noViews": "No views are available.",
+		"noEntries": "No entries are available in this area."
 	},
 	"modals": {
 		"severity": {

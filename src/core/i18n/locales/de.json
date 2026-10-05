@@ -10,7 +10,8 @@
 		"home": "Zur Startseite",
 		"notFound": "Diese Seite gibt es nicht.",
 		"unavailable": "Diese Ansicht ist derzeit nicht verfügbar.",
-		"noViews": "Es sind keine Ansichten verfügbar."
+		"noViews": "Es sind keine Ansichten verfügbar.",
+		"noEntries": "In diesem Bereich sind keine Einträge verfügbar."
 	},
 	"modals": {
 		"severity": {

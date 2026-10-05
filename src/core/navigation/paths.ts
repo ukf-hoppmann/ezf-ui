@@ -4,9 +4,12 @@
  * addressed with these functions.
  */
 
-/** The path of a main route: `/<owner id>/<name>`. */
-export function viewPath(ownerId: string, name: string): string {
-	return `/${ownerId}/${name}`;
+/**
+ * The path of a view: a main route is `/<owner id>/<name>`; an entry of a
+ * sidebar also names its host, `/<host id>/<host name>/<owner id>/<name>`.
+ */
+export function viewPath(ownerId: string, name: string, host?: { ownerId: string; name: string }): string {
+	return host ? `/${host.ownerId}/${host.name}/${ownerId}/${name}` : `/${ownerId}/${name}`;
 }
 
 /** A view written `<owner id>/<name>`, the form used in the app config. */

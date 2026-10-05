@@ -41,6 +41,15 @@ describe("NavigationNotice", () => {
 			},
 		],
 		["no-views", coreTestIds.noViews, { de: "Es sind keine Ansichten verfügbar.", en: "No views are available.", fr: "Aucune vue n'est disponible." }],
+		[
+			"no-entries",
+			coreTestIds.noEntries,
+			{
+				de: "In diesem Bereich sind keine Einträge verfügbar.",
+				en: "No entries are available in this area.",
+				fr: "Aucune entrée n'est disponible dans cette zone.",
+			},
+		],
 	] as const)("shows the notice %s in every language", async (kind, testId, texts) => {
 		for (const lng of ["de", "en", "fr"] as const) {
 			cleanup();
@@ -58,8 +67,8 @@ describe("NavigationNotice", () => {
 		expect(router.state.location.pathname).toBe("/");
 	});
 
-	it("offers no button when there are no views at all", async () => {
-		await renderAt("/x", <NavigationNotice kind="no-views" />);
+	it.each(["no-views", "no-entries"] as const)("offers no button for the notice %s", async (kind) => {
+		await renderAt("/x", <NavigationNotice kind={kind} />);
 
 		expect(screen.queryByTestId(coreTestIds.homeButton)).toBeNull();
 	});
