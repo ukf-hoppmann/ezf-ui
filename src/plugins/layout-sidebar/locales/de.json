@@ -1,0 +1,16 @@
+{
+	"title": "Layout-Beispiel: globaler Header und Sidebar",
+	"tab": {
+		"main": "Bereiche"
+	},
+	"entry": {
+		"first": "Erster Eintrag",
+		"second": "Zweiter Eintrag"
+	},
+	"first": {
+		"text": "Eintrag 1: globaler Header und Sidebar."
+	},
+	"second": {
+		"text": "Eintrag 2: globaler Header und Sidebar."
+	}
+}

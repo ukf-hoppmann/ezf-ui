@@ -1,0 +1,10 @@
+{
+	"title": "Exemple de mise en page: en-tête global et sous-en-tête",
+	"tab": {
+		"main": "Page"
+	},
+	"page": {
+		"header": "Sous-en-tête : en-tête global et sous-en-tête",
+		"text": "Mise en page : en-tête global et sous-en-tête."
+	}
+}

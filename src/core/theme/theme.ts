@@ -21,6 +21,18 @@ export const ukfColors = {
 
 /** The MUI theme with a light and a dark color scheme in the UKF colors. */
 export const theme = createTheme({
+	components: {
+		// The app bar stays black in the dark scheme so the sub header can stand out from it.
+		MuiAppBar: {
+			styleOverrides: {
+				root: ({ theme }) =>
+					theme.applyStyles("dark", {
+						backgroundColor: "#000",
+						backgroundImage: "none",
+					}),
+			},
+		},
+	},
 	colorSchemes: {
 		dark: {
 			palette: {

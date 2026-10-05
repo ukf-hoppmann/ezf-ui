@@ -1,0 +1,10 @@
+{
+	"title": "Layout example: global header and sub header",
+	"tab": {
+		"main": "Page"
+	},
+	"page": {
+		"header": "Sub header: global header and sub header",
+		"text": "Layout: global header and sub header."
+	}
+}
