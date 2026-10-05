@@ -2,14 +2,17 @@ import type { i18n as I18n } from "i18next";
 import type { AppConfig } from "../config/types";
 import type { Logger } from "../logging/types";
 import { checkDefinition } from "./checkDefinition";
+import { checkSlots } from "./checkSlots";
 import { resolvePlugins } from "./resolvePlugins";
-import type { ActivePlugin, PluginCatalogue, PluginRegistry, PluginStatus } from "./types";
+import type { ActivePlugin, Contribution, PluginCatalogue, PluginRegistry, PluginStatus } from "./types";
 
 interface PluginRegistryOptions {
 	config: AppConfig;
 	catalogue: PluginCatalogue;
 	i18n: I18n;
 	logger: Logger;
+	/** The contributions of the core, for the entries that plugins hang into its sidebars; none by default. */
+	coreContributions?: readonly Contribution[];
 }
 
 /**
@@ -19,7 +22,13 @@ interface PluginRegistryOptions {
  * the plugins that require it. Throws `ConfigError` (`config-unknown-plugin`)
  * before loading anything if the config names a plugin that does not exist.
  */
-export async function createPluginRegistry({ config, catalogue, i18n, logger }: PluginRegistryOptions): Promise<PluginRegistry> {
+export async function createPluginRegistry({
+	config,
+	catalogue,
+	i18n,
+	logger,
+	coreContributions = [],
+}: PluginRegistryOptions): Promise<PluginRegistry> {
 	const { statuses, candidates } = resolvePlugins(config, catalogue);
 	const loaded = await Promise.allSettled(candidates.map((candidate) => candidate.load()));
 	const active: ActivePlugin[] = [];
@@ -42,6 +51,19 @@ export async function createPluginRegistry({ config, catalogue, i18n, logger }: 
 		const checked = checkDefinition(result.value);
 		if (!checked.ok) {
 			statuses.set(id, { id, status: "failed", code: "definition-invalid", message: `the definition is invalid: ${checked.message}` });
+			return;
+		}
+
+		const contributions = checked.definition.contributions ?? [];
+		const slotProblems = checkSlots({
+			id,
+			requires,
+			contributions,
+			registered: new Map(active.map((plugin) => [plugin.id, plugin.definition.contributions ?? []])),
+			core: coreContributions,
+		});
+		if (slotProblems.length > 0) {
+			statuses.set(id, { id, status: "failed", code: "contribution-invalid", message: `the contributions are invalid: ${slotProblems.join("; ")}` });
 			return;
 		}
 

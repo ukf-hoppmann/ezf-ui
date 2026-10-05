@@ -94,6 +94,8 @@ export type PluginStatusCode =
 	| "import-failed"
 	/** The export `plugin` is missing or invalid. */
 	| "definition-invalid"
+	/** An entry hangs into a sidebar that does not exist, or whose host the plugin does not require. */
+	| "contribution-invalid"
 	/** A required plugin failed, directly or indirectly. */
 	| "requires-failed"
 	/** A required plugin is switched off, directly or indirectly. */
