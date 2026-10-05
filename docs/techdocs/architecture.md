@@ -9,8 +9,9 @@ Die UI besteht aus einem schlanken Core und Plugins, die zur Laufzeit an- und
 abgeschaltet werden. Aktuell gibt es die App-Shell (Einstiegspunkt,
 Übersetzungen, Theme, App-Rahmen, Logging, Dialoge, App-Config), die
 Plugin-Registry mit einem Beispiel-Plugin und die Hauptnavigation: Plugins
-tragen Tabs mit Seiten bei, jede Ansicht hat eine eigene URL. Sidebar,
-Store, API und Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
+tragen Tabs mit Seiten oder mit einer Sidebar bei, in die andere Plugins
+Einträge hängen; jede Ansicht hat eine eigene URL. Store, API und
+Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 `docs/development/architecture.md`.
 
 ## Komponenten
@@ -22,7 +23,7 @@ Store, API und Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
 | Core – Theme | MUI-Standard-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) | `src/core/theme/theme.ts` |
-| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Titel und Tabs, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten; Unterlayout mit Kopfzeile (`SubLayout`, Hook `usePageHeader`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; Reihenfolge der Tabs, Startansicht und Hinweise für Ansichten, die es nicht gibt | `src/core/navigation/` |
+| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Titel und Tabs, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
 | Plugin-Katalog (App) | findet die Plugins per Ordner-Scan (`import.meta.glob`): Manifeste im Haupt-Bundle, je `index.ts` ein eigener Chunk; startet die Registry und meldet eine unbekannte Plugin-ID in der Config | `src/app/plugins/` |
 | Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik | `src/plugins/<id>/` |
