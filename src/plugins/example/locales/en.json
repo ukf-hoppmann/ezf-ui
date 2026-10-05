@@ -1,10 +1,18 @@
 {
 	"title": "Example plugin",
 	"tab": {
-		"overview": "Overview"
+		"overview": "Overview",
+		"hub": "Areas"
+	},
+	"entry": {
+		"start": "Start"
 	},
 	"overview": {
 		"header": "Overview of the example plugin",
 		"text": "This plugin has no business logic."
+	},
+	"start": {
+		"header": "Start of the example plugin",
+		"text": "Own entry of the example plugin."
 	}
 }
