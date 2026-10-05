@@ -3,7 +3,8 @@
 		"title": "ET"
 	},
 	"layout": {
-		"main": "Hauptbereich"
+		"main": "Hauptbereich",
+		"loading": "Wird geladen"
 	},
 	"modals": {
 		"severity": {

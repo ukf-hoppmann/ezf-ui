@@ -3,7 +3,8 @@
 		"title": "ET"
 	},
 	"layout": {
-		"main": "Contenu principal"
+		"main": "Contenu principal",
+		"loading": "Chargement"
 	},
 	"modals": {
 		"severity": {
