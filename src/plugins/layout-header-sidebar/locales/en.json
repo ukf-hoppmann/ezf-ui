@@ -1,7 +1,7 @@
 {
 	"title": "Layout example: global header, sub header and sidebar",
 	"tab": {
-		"main": "Areas"
+		"main": "Header + Subheader + Sidebar"
 	},
 	"entry": {
 		"first": "First entry",

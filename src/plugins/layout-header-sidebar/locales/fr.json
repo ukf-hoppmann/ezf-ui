@@ -1,7 +1,7 @@
 {
 	"title": "Exemple de mise en page: en-tête global, sous-en-tête et barre latérale",
 	"tab": {
-		"main": "Zones"
+		"main": "Header + Subheader + Sidebar"
 	},
 	"entry": {
 		"first": "Première entrée",

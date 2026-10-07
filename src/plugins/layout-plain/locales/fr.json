@@ -1,7 +1,7 @@
 {
 	"title": "Exemple de mise en page: en-tête global seul",
 	"tab": {
-		"main": "Page"
+		"main": "En-tête seul"
 	},
 	"page": {
 		"text": "Mise en page : en-tête global seul."

@@ -1,7 +1,7 @@
 {
 	"title": "Layout-Beispiel: nur globaler Header",
 	"tab": {
-		"main": "Seite"
+		"main": "Nur Header"
 	},
 	"page": {
 		"text": "Layout: nur globaler Header."
