@@ -75,14 +75,16 @@ not production code and may import internals from `src`.
 
 ### 5. State ownership
 
-1. Every global store slice has exactly one owner (`core` or one plugin),
-   registered under the owner's id. Others use only the owner's public
-   selectors, hooks, and actions.
+1. Every global store slice and every API endpoint has exactly one owner
+   (`core` or one plugin), registered under the owner's id. Others use only
+   the owner's public selectors, hooks, actions, and endpoints.
 2. `src/shared` MUST NOT hold global store state; it MAY provide interaction
    mechanisms (hooks, events, factories) and local component state.
-3. State used by `core`, or by plugins that do not depend on each other,
-   belongs to `core`. A plugin MAY share its state with plugins that list it
-   in `requires`, only through its public API.
+3. State and endpoints used by `core` belong to `core`. State and endpoints
+   shared by plugins that do not depend on each other belong to a plugin they
+   all require (a shared plugin MAY have no UI of its own); otherwise each
+   plugin brings its own. A plugin shares them only through its public API
+   with plugins that list it in `requires`.
 
 ### 6. Activation
 

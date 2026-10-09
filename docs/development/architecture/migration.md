@@ -58,6 +58,9 @@ Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
 | `setHeaderView` is passed down as a prop. | The active page fills the header through a core hook; the main route switches the area on with `header`. |
 | `RequireAuth` wraps every route separately. | One guard around the common router node of all views (STORY-005). |
 | Views jump to other views by building paths by hand (`'/' + routeInformations.singlePatient.path` in `PatientTable.tsx`, `ProcessOverviewMainView.tsx`). | Paths to own views come from the core helper; jumps between plugins are decided with the first real case. |
+| `redux` and `@types/react-redux` are direct dependencies next to `@reduxjs/toolkit` and `react-redux`. | Not taken over: `redux` comes transitively with `@reduxjs/toolkit`, and `react-redux` 9 ships its own types (TASK-036). |
+| Three API objects with the same base query (`BaseMolgenApi`, `authApi`, `miscApi`); all endpoint names of all features in one central list (`ApiConstants`); the backend address is assembled from host, port, and path. | One base API in `core`; every owner registers its own endpoints there under its id (rule 5.1). The backend address is one complete URL in the app config section `api` (TASK-036). |
+| The light/dark choice lives in a store slice (`ThemeSlice`). | Not in the store: MUI keeps the color scheme itself; the switch follows with TASK-019 (TASK-036). |
 
 ## Open
 
