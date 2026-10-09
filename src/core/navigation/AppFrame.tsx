@@ -1,4 +1,4 @@
-import { AppBar, Box, Tab, Tabs, Toolbar, Typography } from "@mui/material";
+import { AppBar, Avatar, Box, Tab, Tabs, Toolbar, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useLocation } from "react-router";
 import { PluginErrorNotice } from "../plugins/PluginErrorNotice";
@@ -12,7 +12,7 @@ interface AppFrameProps {
 }
 
 /**
- * Frame of the application: app bar with the title and the tabs on top, the
+ * Frame of the application: app bar with the logo and the tabs on top, the
  * current route below. Every view of the core and of the plugins lives below
  * this one route, so a guard can be put around it once. Needs a
  * `PluginRegistryProvider` above it; failed plugins are announced here once
@@ -29,8 +29,8 @@ export function AppFrame({ tabs }: AppFrameProps) {
 		<Box data-testid={coreTestIds.rootLayout} sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
 			<AppBar position="static" data-testid={coreTestIds.appBar}>
 				<Toolbar>
-					<Typography variant="h6" component="h1" sx={{ mr: 4 }}>
-						{t("app.title")}
+					<Typography component="h1" sx={{ mr: 4, display: "flex" }}>
+						<Avatar src="/favicon/DNA_Ball_no_BG.png" alt={t("app.title")} />
 					</Typography>
 					<Tabs value={selected} textColor="inherit" indicatorColor="secondary" data-testid={coreTestIds.tabBar}>
 						{tabs.map(({ ownerId, name, contribution }) => {

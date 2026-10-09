@@ -56,10 +56,10 @@ describe("AppFrame: frame", () => {
 		expect(screen.getByTestId(coreTestIds.main)).toBeTruthy();
 	});
 
-	it("shows the app title in the app bar", async () => {
+	it("shows the logo named by the app title in the app bar", async () => {
 		await renderFrame("/example/overview", tabs, { lng: "de" });
 
-		expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("ET");
+		expect(screen.getByRole("heading", { level: 1, name: "ET" })).toBeTruthy();
 	});
 
 	it("labels the main area in the active language", async () => {
