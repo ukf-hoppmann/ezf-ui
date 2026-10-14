@@ -1,3 +1,4 @@
+import type { Middleware, Reducer } from "@reduxjs/toolkit";
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError, FetchBaseQueryMeta } from "@reduxjs/toolkit/query";
 import type { BackendFailureKind } from "../logging/BackendSink";
 
@@ -24,4 +25,21 @@ export interface CreateConnectionOptions {
 	onFailure: (kind: BackendFailureKind) => void;
 	/** The global `fetch` by default. */
 	fetch?: ConnectionFetch;
+}
+
+/** The extra argument of the thunk middleware of the store: how every API gets to the connection. */
+export interface StoreExtra {
+	connection: Connection;
+}
+
+/**
+ * What the core needs of an API built with `createPluginApi`: its place in the
+ * state and its parts for the store. Everything else (endpoints, hooks) stays
+ * with the owner.
+ */
+export interface PluginApi {
+	/** `<owner id>.api` */
+	reducerPath: string;
+	reducer: Reducer;
+	middleware: Middleware;
 }

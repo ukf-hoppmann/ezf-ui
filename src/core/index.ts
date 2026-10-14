@@ -1,7 +1,8 @@
 // Public API of the core (architecture rule 2). Other layers import only from here.
 
 export { createConnection } from "./api/createConnection";
-export type { Connection, ConnectionError, ConnectionFetch, CreateConnectionOptions } from "./api/types";
+export { createPluginApi } from "./api/createPluginApi";
+export type { Connection, ConnectionError, ConnectionFetch, CreateConnectionOptions, PluginApi, StoreExtra } from "./api/types";
 export { AuthCheckError, type AuthCheckErrorKind } from "./auth/AuthCheckError";
 export { AuthGuard } from "./auth/AuthGuard";
 export { AuthProvider } from "./auth/AuthProvider";
