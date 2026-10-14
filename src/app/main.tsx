@@ -10,6 +10,7 @@ import {
 	initI18n,
 	installGlobalErrorHandlers,
 	loadAppConfig,
+	loadPluginSelection,
 	ModalHost,
 	PluginRegistryProvider,
 	theme,
@@ -30,11 +31,13 @@ installGlobalErrorHandlers();
 const config = await loadAppConfig();
 // Placeholder for the login until STORY-005: a loaded config counts as logged in.
 if (config) backendLogging.markLoggedIn();
+// Placeholder until the login check: the plugin selection is loaded right after the app config.
+const selection = config ? await loadPluginSelection() : undefined;
 // Only the plugins that are switched on and whose requirements are met are loaded.
-const registry = config ? await startPlugins({ config, catalogue, i18n, coreContributions }) : undefined;
+const registry = selection ? await startPlugins({ config: selection, catalogue, i18n, coreContributions }) : undefined;
 
 // The views of the core and of the active plugins, built once from the registry.
-const router = registry ? createAppRouter({ registry, coreContributions, navigation: config?.navigation, devRoutes }) : undefined;
+const router = registry ? createAppRouter({ registry, coreContributions, navigation: selection?.navigation, devRoutes }) : undefined;
 
 const container = document.getElementById("root")!;
 

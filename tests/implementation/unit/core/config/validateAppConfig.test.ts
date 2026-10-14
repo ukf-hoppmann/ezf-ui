@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ConfigError } from "../../../../../src/core/config/ConfigError";
 import { validateAppConfig } from "../../../../../src/core/config/validateAppConfig";
 
+const api = { url: "https://backend.et.localhost" };
+
 function failure(raw: unknown): ConfigError {
 	try {
 		validateAppConfig(raw);
@@ -13,19 +15,27 @@ function failure(raw: unknown): ConfigError {
 }
 
 describe("validateAppConfig: valid configs", () => {
-	it("accepts an empty list of plugins", () => {
-		expect(validateAppConfig({ plugins: {} })).toEqual({ plugins: {} });
+	it("accepts the section api with only the url", () => {
+		expect(validateAppConfig({ api })).toEqual({ api });
 	});
 
-	it("accepts plugins that are switched on or off", () => {
-		const config = { plugins: { example: { enabled: false }, "variant-filter": { enabled: true } } };
+	it.each([
+		"https://backend.et.localhost",
+		"http://localhost:8081/ezfBackend",
+		"https://example.org/a/b",
+	])("accepts the url %s", (url) => {
+		expect(validateAppConfig({ api: { url } })).toEqual({ api: { url } });
+	});
+
+	it("accepts returnToMaxAgeMinutes as a whole number from 1", () => {
+		const config = { api: { ...api, returnToMaxAgeMinutes: 1 } };
 
 		expect(validateAppConfig(config)).toEqual(config);
 	});
 
 	it("accepts a valid section logging", () => {
 		const config = {
-			plugins: {},
+			api,
 			logging: {
 				outputs: { console: { level: "warn", origins: { "variant-filter": "debug" } } },
 				limits: { depth: 5 },
@@ -49,54 +59,67 @@ describe("validateAppConfig: invalid configs", () => {
 		expect(error.details.length).toBeGreaterThan(0);
 	});
 
-	it("rejects a config without plugins and names the missing field", () => {
+	it("rejects a config without api and names the missing field", () => {
 		const error = failure({});
 
 		expect(error.code).toBe("config-invalid");
-		expect(error.details).toEqual([{ path: "", message: "must have required property 'plugins'" }]);
+		expect(error.details).toEqual([{ path: "", message: "must have required property 'api'" }]);
 	});
 
-	it("rejects plugins that are no object", () => {
-		const error = failure({ plugins: [] });
+	it("rejects an api without url", () => {
+		const error = failure({ api: {} });
 
-		expect(error.details[0]).toMatchObject({ path: "/plugins", message: "must be object" });
+		expect(error.details).toEqual([{ path: "/api", message: "must have required property 'url'" }]);
 	});
 
-	it("rejects a plugin without enabled", () => {
-		const error = failure({ plugins: { example: {} } });
-
-		expect(error.details).toEqual([{ path: "/plugins/example", message: "must have required property 'enabled'" }]);
-	});
-
-	it("rejects enabled that is no boolean", () => {
-		const error = failure({ plugins: { example: { enabled: "yes" } } });
-
-		expect(error.details).toEqual([{ path: "/plugins/example/enabled", message: "must be boolean" }]);
-	});
-
-	it("rejects an unknown field at the top and names it", () => {
-		const error = failure({ plugins: {}, extra: 1 });
-
-		expect(error.details).toEqual([{ path: "", message: "must NOT have additional properties: extra" }]);
-	});
-
-	it("rejects settings of a plugin, which do not exist yet", () => {
-		const error = failure({ plugins: { example: { enabled: true, settings: {} } } });
-
-		expect(error.details).toEqual([
-			{ path: "/plugins/example", message: "must NOT have additional properties: settings" },
-		]);
-	});
-
-	it.each(["Example", "my_plugin", "-a", "a--b", "a b"])("rejects the plugin id %s that is not kebab-case", (id) => {
-		const error = failure({ plugins: { [id]: { enabled: true } } });
+	it.each([
+		["a url with a slash at the end", "https://backend.et.localhost/"],
+		["a url without a scheme", "backend.et.localhost"],
+		["a relative url", "/ezfBackend"],
+		["another scheme", "ftp://backend.et.localhost"],
+		["a url with a query", "https://backend.et.localhost?a=1"],
+		["a url with a fragment", "https://backend.et.localhost#top"],
+		["a url with a blank", "https://backend et.localhost"],
+		["an empty text", ""],
+	])("rejects %s", (_name, url) => {
+		const error = failure({ api: { url } });
 
 		expect(error.code).toBe("config-invalid");
-		expect(error.details[0]?.message).toContain(id);
+		expect(error.details).toEqual([{ path: "/api/url", message: 'must match pattern "^https?://[^\\s/?#]+(/[^\\s?#]*[^\\s/?#])?$"' }]);
+	});
+
+	it("rejects a url that is no text", () => {
+		const error = failure({ api: { url: 8081 } });
+
+		expect(error.details).toEqual([{ path: "/api/url", message: "must be string" }]);
+	});
+
+	it.each([
+		["0", 0],
+		["a negative number", -5],
+		["a decimal number", 2.5],
+		["a text", "10"],
+	])("rejects returnToMaxAgeMinutes that is %s", (_name, returnToMaxAgeMinutes) => {
+		const error = failure({ api: { ...api, returnToMaxAgeMinutes } });
+
+		expect(error.code).toBe("config-invalid");
+		expect(error.details.every((detail) => detail.path === "/api/returnToMaxAgeMinutes")).toBe(true);
+	});
+
+	it("rejects an unknown field in api and names it", () => {
+		const error = failure({ api: { ...api, port: 8081 } });
+
+		expect(error.details).toEqual([{ path: "/api", message: "must NOT have additional properties: port" }]);
+	});
+
+	it.each(["plugins", "navigation"])("rejects the section %s, which belongs to plugins.json", (section) => {
+		const error = failure({ api, [section]: {} });
+
+		expect(error.details).toEqual([{ path: "", message: `must NOT have additional properties: ${section}` }]);
 	});
 
 	it("rejects an invalid section logging with the path of the field", () => {
-		const error = failure({ plugins: {}, logging: { outputs: { console: { level: "verbose" } } } });
+		const error = failure({ api, logging: { outputs: { console: { level: "verbose" } } } });
 
 		expect(error.details).toEqual([
 			{ path: "/logging/outputs/console/level", message: "must be equal to one of the allowed values" },
@@ -104,21 +127,18 @@ describe("validateAppConfig: invalid configs", () => {
 	});
 
 	it("collects all errors instead of stopping at the first", () => {
-		const error = failure({
-			plugins: { example: { enabled: "yes" }, other: {} },
-			extra: true,
-		});
+		const error = failure({ api: { url: "backend", returnToMaxAgeMinutes: 0 }, extra: true });
 
-		expect(error.details.map((detail) => detail.path).sort()).toEqual(["", "/plugins/example/enabled", "/plugins/other"]);
+		expect(error.details.map((detail) => detail.path).sort()).toEqual(["", "/api/returnToMaxAgeMinutes", "/api/url"]);
 	});
 
 	it("puts the code and every error into the message of the error", () => {
-		const error = failure({ plugins: { example: {} }, extra: true });
+		const error = failure({ api: {}, extra: true });
 
 		expect(error).toBeInstanceOf(Error);
 		expect(error.name).toBe("ConfigError");
 		expect(error.message).toContain("config-invalid");
-		expect(error.message).toContain("/plugins/example: must have required property 'enabled'");
+		expect(error.message).toContain("/api: must have required property 'url'");
 		expect(error.message).toContain("must NOT have additional properties: extra");
 	});
 });

@@ -3,14 +3,14 @@ import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
-import { AppRouter, coreTestIds, createAppRouter, initI18n, PluginRegistryProvider, type AppConfig } from "../../../../../src/core";
+import { AppRouter, coreTestIds, createAppRouter, initI18n, PluginRegistryProvider, type PluginSelection } from "../../../../../src/core";
 import { createErrors } from "../../../../../src/core/errors/createErrors";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
 import { createModals } from "../../../../../src/core/modals/createModals";
 
 /** The start as `main.tsx` does it, with the router at a fixed location (as after a reload). */
-async function startAt(path: string, config: AppConfig, lng = "de") {
+async function startAt(path: string, config: PluginSelection, lng = "de") {
 	const i18n = await initI18n({ lng });
 	const logging = createLogging();
 	const sink = new MemorySink("console");
@@ -27,9 +27,9 @@ async function startAt(path: string, config: AppConfig, lng = "de") {
 	return { registry, sink };
 }
 
-const both: AppConfig = { plugins: { example: { enabled: true }, "example-addon": { enabled: true } } };
-const hostOnly: AppConfig = { plugins: { example: { enabled: true } } };
-const addonOnly: AppConfig = { plugins: { "example-addon": { enabled: true } } };
+const both: PluginSelection = { plugins: { example: { enabled: true }, "example-addon": { enabled: true } } };
+const hostOnly: PluginSelection = { plugins: { example: { enabled: true } } };
+const addonOnly: PluginSelection = { plugins: { "example-addon": { enabled: true } } };
 
 const entryId = (ownerId: string, name: string) => coreTestIds.sidebarItem("example.hub", ownerId, name);
 

@@ -31,14 +31,15 @@ describe("start with the file config.json", () => {
 	});
 
 	it("loads a valid file and shows no dialog", async () => {
-		const { config } = await start(new Response(JSON.stringify({ plugins: {} }), { status: 200 }));
+		const valid = { api: { url: "https://backend.et.localhost" } };
+		const { config } = await start(new Response(JSON.stringify(valid), { status: 200 }));
 
-		expect(config).toEqual({ plugins: {} });
+		expect(config).toEqual(valid);
 		expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
 	});
 
 	it("shows the plain text, and code and reason in the details, for a file that does not match the schema", async () => {
-		const { config, sink } = await start(new Response(JSON.stringify({ plugins: { example: {} } }), { status: 200 }));
+		const { config, sink } = await start(new Response(JSON.stringify({ api: {} }), { status: 200 }));
 
 		expect(config).toBeUndefined();
 		expect(screen.getByTestId(coreTestIds.modalMessage).textContent).toBe(
@@ -47,7 +48,7 @@ describe("start with the file config.json", () => {
 		fireEvent.click(screen.getByTestId(coreTestIds.modalDetailsToggle));
 		const details = screen.getByTestId(coreTestIds.modalDetails).textContent ?? "";
 		expect(details).toContain("config-invalid");
-		expect(details).toContain("/plugins/example: must have required property 'enabled'");
+		expect(details).toContain("/api: must have required property 'url'");
 		expect(details).toContain(sink.entries[0]?.id);
 		expect(details).toContain(sink.entries[0]?.sessionId);
 	});

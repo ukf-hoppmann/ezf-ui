@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ConfigError } from "../../../../../src/core/config/ConfigError";
-import type { AppConfig } from "../../../../../src/core/config/types";
+import type { PluginSelection } from "../../../../../src/core/config/types";
 import { initI18n } from "../../../../../src/core/i18n/initI18n";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
@@ -17,11 +17,11 @@ function plugin(id: string, ...requires: string[]) {
 	return { manifest: { requires }, load: vi.fn(async () => ({ plugin: definePlugin({ i18n: texts(id) }) })) };
 }
 
-function enabled(...ids: string[]): AppConfig {
+function enabled(...ids: string[]): PluginSelection {
 	return { plugins: Object.fromEntries(ids.map((id) => [id, { enabled: true }])) };
 }
 
-async function setup(config: AppConfig, catalogue: PluginCatalogue) {
+async function setup(config: PluginSelection, catalogue: PluginCatalogue) {
 	const i18n = await initI18n({ lng: "en" });
 	const logging = createLogging();
 	const sink = new MemorySink();

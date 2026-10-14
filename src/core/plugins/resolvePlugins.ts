@@ -1,5 +1,5 @@
 import { ConfigError } from "../config/ConfigError";
-import type { AppConfig } from "../config/types";
+import type { PluginSelection } from "../config/types";
 import type { PluginCatalogue, PluginStatus } from "./types";
 import { validatePluginManifest } from "./validatePluginManifest";
 
@@ -29,12 +29,12 @@ type Blocked = { code: "requires-failed" | "requires-disabled"; cause: string[] 
  * (architecture rule 3.5); no plugin code runs here. Throws `ConfigError`
  * (`config-unknown-plugin`) if the config names a plugin that does not exist.
  */
-export function resolvePlugins(config: AppConfig, catalogue: PluginCatalogue): Resolution {
+export function resolvePlugins(config: PluginSelection, catalogue: PluginCatalogue): Resolution {
 	const unknown = Object.keys(config.plugins).filter((id) => !Object.hasOwn(catalogue, id));
 	if (unknown.length > 0) {
 		throw new ConfigError(
 			"config-unknown-plugin",
-			"the app config names plugins that do not exist",
+			"the plugin selection names plugins that do not exist",
 			unknown.map((id) => ({ path: `/plugins/${id}`, message: "no plugin with this id exists" })),
 		);
 	}

@@ -3,10 +3,10 @@ import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
-import { AppRouter, coreTestIds, createAppRouter, initI18n, PluginRegistryProvider, type AppConfig } from "../../../../../src/core";
+import { AppRouter, coreTestIds, createAppRouter, initI18n, PluginRegistryProvider, type PluginSelection } from "../../../../../src/core";
 
 /** The start as `main.tsx` does it, with the router at a fixed location (as after a reload). */
-async function startAt(path: string, config: AppConfig, lng = "de") {
+async function startAt(path: string, config: PluginSelection, lng = "de") {
 	const i18n = await initI18n({ lng });
 	const registry = await startPlugins({ config, catalogue, i18n });
 	if (!registry) throw new Error("the plugins did not start");
@@ -19,8 +19,8 @@ async function startAt(path: string, config: AppConfig, lng = "de") {
 	);
 }
 
-const on: AppConfig = { plugins: { example: { enabled: true } } };
-const off: AppConfig = { plugins: { example: { enabled: false } } };
+const on: PluginSelection = { plugins: { example: { enabled: true } } };
+const off: PluginSelection = { plugins: { example: { enabled: false } } };
 
 describe("the example plugin in the navigation", () => {
 	afterEach(cleanup);

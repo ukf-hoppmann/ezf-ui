@@ -17,6 +17,7 @@ function setup(source: ConfigSource) {
 	return { logging, sink, configure, modals, run: () => loadAppConfig({ source, logging, errors }) };
 }
 
+const api = { url: "https://backend.et.localhost" };
 const valid = (config: unknown): ConfigSource => ({ load: async () => config });
 const failing = (error: unknown): ConfigSource => ({ load: async () => Promise.reject(error) });
 
@@ -28,14 +29,14 @@ function shownAlert(modals: ReturnType<typeof createModals>) {
 
 describe("loadAppConfig: valid config", () => {
 	it("returns the config", async () => {
-		const config = { plugins: { example: { enabled: true } } };
+		const config = { api };
 
 		await expect(setup(valid(config)).run()).resolves.toEqual(config);
 	});
 
 	it("hands the section logging to logging.configure", async () => {
 		const logging = { outputs: { console: { level: "debug" as const } } };
-		const { run, configure, logging: object } = setup(valid({ plugins: {}, logging }));
+		const { run, configure, logging: object } = setup(valid({ api, logging }));
 
 		await run();
 
@@ -44,7 +45,7 @@ describe("loadAppConfig: valid config", () => {
 	});
 
 	it("still calls logging.configure without the section, so that the standard levels apply", async () => {
-		const { run, configure, logging } = setup(valid({ plugins: {} }));
+		const { run, configure, logging } = setup(valid({ api }));
 
 		await run();
 
@@ -53,7 +54,7 @@ describe("loadAppConfig: valid config", () => {
 	});
 
 	it("shows no dialog", async () => {
-		const { run, modals } = setup(valid({ plugins: {} }));
+		const { run, modals } = setup(valid({ api }));
 
 		await run();
 
@@ -63,11 +64,11 @@ describe("loadAppConfig: valid config", () => {
 
 describe("loadAppConfig: config that cannot be used", () => {
 	it("returns nothing, so that the application does not start", async () => {
-		await expect(setup(valid({ plugins: 5 })).run()).resolves.toBeUndefined();
+		await expect(setup(valid({ api: 5 })).run()).resolves.toBeUndefined();
 	});
 
 	it("reports an invalid config once: one log entry with code and details, one alert", async () => {
-		const { run, sink, modals } = setup(valid({ plugins: { example: {} } }));
+		const { run, sink, modals } = setup(valid({ api: {} }));
 
 		await run();
 
@@ -78,7 +79,7 @@ describe("loadAppConfig: config that cannot be used", () => {
 			origin: "core",
 			action: "load-config",
 			userMessage: "config.invalid",
-			data: [{ path: "/plugins/example", message: "must have required property 'enabled'" }],
+			data: [{ path: "/api", message: "must have required property 'url'" }],
 		});
 		expect(entry?.error).toBeInstanceOf(ConfigError);
 		expect((entry?.error as ConfigError).code).toBe("config-invalid");
@@ -86,13 +87,13 @@ describe("loadAppConfig: config that cannot be used", () => {
 	});
 
 	it("shows code and details of the error in the technical details of the alert", async () => {
-		const { run, modals } = setup(valid({ plugins: { example: {} } }));
+		const { run, modals } = setup(valid({ api: {} }));
 
 		await run();
 
 		const text = (shownAlert(modals).details ?? []).map((row) => row.value).join("\n");
 		expect(text).toContain("config-invalid");
-		expect(text).toContain("/plugins/example: must have required property 'enabled'");
+		expect(text).toContain("/api: must have required property 'url'");
 	});
 
 	it("reports an unreachable source with its code", async () => {

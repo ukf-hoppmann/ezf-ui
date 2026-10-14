@@ -1,12 +1,12 @@
 import { ConfigError } from "./ConfigError";
-import type { AppConfig, ConfigSource } from "./types";
-import { validateAppConfig } from "./validateAppConfig";
+import type { ConfigSource } from "./types";
 
 /**
- * Loads the app config from the source and checks it. Throws `ConfigError`;
- * a source that fails in another way is reported as `config-unreachable`.
+ * Loads a config file from the source and checks it with `validate`. Throws
+ * `ConfigError`; a source that fails in another way is reported as
+ * `config-unreachable`.
  */
-export async function loadConfig(source: ConfigSource): Promise<AppConfig> {
+export async function loadConfig<T>(source: ConfigSource, validate: (raw: unknown) => T): Promise<T> {
 	let raw: unknown;
 	try {
 		raw = await source.load();
@@ -14,5 +14,5 @@ export async function loadConfig(source: ConfigSource): Promise<AppConfig> {
 		if (cause instanceof ConfigError) throw cause;
 		throw new ConfigError("config-unreachable", "the config source failed", [], cause);
 	}
-	return validateAppConfig(raw);
+	return validate(raw);
 }

@@ -13,7 +13,7 @@ import {
 	ModalHost,
 	modals,
 	PluginRegistryProvider,
-	type AppConfig,
+	type PluginSelection,
 	type PluginCatalogue,
 } from "../../../../../src/core";
 import { createErrors } from "../../../../../src/core/errors/createErrors";
@@ -27,7 +27,7 @@ const fixtures = buildCatalogue(
 );
 
 /** The start as `main.tsx` does it, after the config was loaded. */
-async function start(config: AppConfig, catalogue: PluginCatalogue, lng = "de") {
+async function start(config: PluginSelection, catalogue: PluginCatalogue, lng = "de") {
 	const i18n = await initI18n({ lng });
 	const logging = createLogging();
 	const sink = new MemorySink("console");
@@ -116,7 +116,7 @@ describe("start with failing plugins", () => {
 		cleanup();
 	});
 
-	const allOn: AppConfig = {
+	const allOn: PluginSelection = {
 		plugins: { healthy: { enabled: true }, broken: { enabled: true }, "needs-broken": { enabled: true }, "no-index": { enabled: true } },
 	};
 
