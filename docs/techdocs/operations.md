@@ -20,17 +20,29 @@
   bindet das Projekt ein und nutzt dasselbe `node_modules` wie der Mac;
   nach einem Wechsel der Plattform muss neu installiert werden (siehe
   Fehlerbilder).
-- Die App lädt beim Start `/config.json` (Quelle: `public/config.json`, steht
-  in der `.gitignore`). Jede Umgebung braucht eine gültige Datei: die Vorlage
-  `configs/config.example.json` nach `public/config.json` kopieren, mindestens
-  nötig ist `{ "plugins": {} }`; Felder siehe `configuration.md`. Fehlt sie oder ist
+- Die App lädt beim Start `/config.json` (Quelle: `public/config.json`) und, wenn der
+  Nutzer angemeldet ist, `/plugins.json` (Quelle: `public/plugins.json`); beide
+  stehen in der `.gitignore`. Jede Umgebung braucht zwei gültige Dateien: die
+  Vorlagen `configs/config.example.json` und `configs/plugins.example.json` nach
+  `public/` kopieren. Mindestens nötig sind `{ "api": { "url": "…" } }` und
+  `{ "plugins": {} }`; Felder siehe `configuration.md`. Fehlt eine oder ist
   sie ungültig, startet die App nicht und zeigt einen Hinweis.
+- `api.url` ist die vollständige Adresse des Backends. Die Weiterleitung des
+  Backends nach dem Login (`redirectafterlogin`) muss auf die Adresse der UI
+  zeigen, und UI und Backend müssen unter derselben Domain liegen, damit das
+  Anmelde-Cookie mitgesendet wird. In der lokalen Entwicklung läuft das über
+  den nginx der Instanz (Repository `EZF-Docker`): `https://et.localhost` führt
+  zum Vite-Server im Container `frontend`, `https://backend.et.localhost` zum
+  Backend; in `public/config.json` steht dann `"url": "https://backend.et.localhost"`.
+  Die UI deshalb über `https://et.localhost` aufrufen, nicht über `localhost:5173`.
 
 ## Fehlerbilder
 
 | Symptom | Ursache | Behebung |
 |---|---|---|
-| Beim Start erscheint „Die Anwendung ist falsch konfiguriert“ und sonst nichts | `config.json` fehlt, ist leer, kein JSON, schemawidrig oder nennt ein Plugin, das es im Build nicht gibt | Code und Fehlerliste in den technischen Details lesen (`config-unreachable`, `config-not-json`, `config-invalid`, `config-unknown-plugin`), Datei korrigieren, Seite neu laden |
+| Beim Start erscheint „Die Anwendung ist falsch konfiguriert“ und sonst nichts | `config.json` oder `plugins.json` fehlt, ist leer, kein JSON, schemawidrig, oder `plugins.json` nennt ein Plugin, das es im Build nicht gibt | Code und Fehlerliste in den technischen Details lesen (`config-unreachable`, `config-not-json`, `config-invalid`, `config-unknown-plugin`), Datei korrigieren, Seite neu laden |
+| Beim Start erscheint „Der Server ist nicht erreichbar“ | das Backend antwortet auf `/isAuthenticated` nicht oder mit einem anderen Status als 200, 401, 407; oft ist `api.url` falsch oder das Backend läuft nicht | `api.url` und Backend prüfen, Seite neu laden |
+| Es erscheint nur die Login-Seite, obwohl man angemeldet war | das Anmelde-Cookie fehlt (UI und Backend unter verschiedenen Domains, Cookie abgelaufen) oder eine Anfrage bekam 401/407 | erneut anmelden; Domains prüfen (siehe oben) |
 | Nach dem Start erscheint „Einige Funktionen sind nicht verfügbar …“ | ein Plugin ist kaputt (Manifest, `index.ts`, `requires`) oder sein Import ist fehlgeschlagen; die genannten betroffenen Plugins sind deshalb inaktiv, der Rest läuft | Code und Grund je Plugin in den technischen Details lesen (Codes siehe `interfaces.md`, „Plugins“); mit der Fehler-ID den Log-Eintrag finden |
 | Vitest meldet `--localstorage-file was provided without a valid path` | Hinweis von Node 25 beim Start der jsdom-Umgebung | harmlos, keine Aktion nötig |
 | `tsc`: `Cannot find type definition file for 'vite/client'` bzw. `'node'` | `node_modules` ist leer oder unvollständig | `npm ci` auf der aktuellen Plattform |

@@ -4,46 +4,26 @@
 	"title": "App config (config.json)",
 	"type": "object",
 	"additionalProperties": false,
-	"required": ["plugins"],
+	"required": ["api"],
 	"properties": {
-		"logging": { "$ref": "logging.schema.json" },
-		"navigation": {
-			"description": "Start view and order of the entries per slot. A view is written <owner id>/<name>, without a leading slash.",
+		"api": {
+			"description": "The backend the application talks to.",
 			"type": "object",
 			"additionalProperties": false,
+			"required": ["url"],
 			"properties": {
-				"start": {
-					"description": "The view `/` leads to; a sidebar entry is written <host id>/<host name>/<owner id>/<name>.",
+				"url": {
+					"description": "Complete address of the backend without a slash at the end, e.g. https://backend.et.localhost or http://localhost:8081/ezfBackend. The address of an endpoint is <url>/<endpoint>.",
 					"type": "string",
-					"pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*)?$"
-				}
-			},
-			"patternProperties": {
-				"^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$": {
-					"description": "Order of the entries of the slot <owner id>.<name>: first the listed ones, then the rest by the fixed rule.",
-					"type": "array",
-					"uniqueItems": true,
-					"items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$" }
+					"pattern": "^https?://[^\\s/?#]+(/[^\\s?#]*[^\\s/?#])?$"
+				},
+				"returnToMaxAgeMinutes": {
+					"description": "How long the address remembered before the login is valid, in minutes (default 10). A value above the validity of the status cookie of the backend login (10 minutes) brings nothing.",
+					"type": "integer",
+					"minimum": 1
 				}
 			}
 		},
-		"plugins": {
-			"description": "Switch per plugin; the keys are plugin ids (kebab-case). A plugin that is not listed is switched off.",
-			"type": "object",
-			"additionalProperties": false,
-			"patternProperties": {
-				"^[a-z0-9]+(-[a-z0-9]+)*$": { "$ref": "#/definitions/plugin" }
-			}
-		}
-	},
-	"definitions": {
-		"plugin": {
-			"type": "object",
-			"additionalProperties": false,
-			"required": ["enabled"],
-			"properties": {
-				"enabled": { "type": "boolean" }
-			}
-		}
+		"logging": { "$ref": "logging.schema.json" }
 	}
 }

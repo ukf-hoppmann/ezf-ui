@@ -1,10 +1,19 @@
 // Public API of the core (architecture rule 2). Other layers import only from here.
 
+export { AuthCheckError, type AuthCheckErrorKind } from "./auth/AuthCheckError";
+export { AuthGuard } from "./auth/AuthGuard";
+export { AuthProvider } from "./auth/AuthProvider";
+export { createAuth, type CreateAuthOptions } from "./auth/createAuth";
+export { LoginPage } from "./auth/LoginPage";
+export { consumeReturnTo } from "./auth/returnTo";
+export type { Auth, AuthState, BrowserLocation, StorageLike } from "./auth/types";
+export { useAuth } from "./auth/useAuth";
 export { ConfigError, type ConfigErrorCode, type ConfigErrorDetail } from "./config/ConfigError";
 export { FileConfigSource } from "./config/FileConfigSource";
 export { loadAppConfig } from "./config/loadAppConfig";
 export { loadConfig } from "./config/loadConfig";
-export type { AppConfig, ConfigSource, NavigationConfig, PluginConfig } from "./config/types";
+export { loadPluginSelection } from "./config/loadPluginSelection";
+export type { ApiConfig, AppConfig, ConfigSource, NavigationConfig, PluginConfig, PluginSelection } from "./config/types";
 export { initI18n, type InitI18nOptions } from "./i18n/initI18n";
 export { AppRouter } from "./navigation/AppRouter";
 export { createAppRouter, type AppRouterInstance, type AppRouterOptions, type DevRoute } from "./navigation/createAppRouter";

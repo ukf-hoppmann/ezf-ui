@@ -13,9 +13,11 @@ import {
 	ModalHost,
 	modals,
 	PluginRegistryProvider,
-	type AppConfig,
+	type PluginSelection,
 	type PluginCatalogue,
+	AuthProvider,
 } from "../../../../../src/core";
+import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { createErrors } from "../../../../../src/core/errors/createErrors";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
@@ -27,7 +29,7 @@ const fixtures = buildCatalogue(
 );
 
 /** The start as `main.tsx` does it, after the config was loaded. */
-async function start(config: AppConfig, catalogue: PluginCatalogue, lng = "de") {
+async function start(config: PluginSelection, catalogue: PluginCatalogue, lng = "de") {
 	const i18n = await initI18n({ lng });
 	const logging = createLogging();
 	const sink = new MemorySink("console");
@@ -41,9 +43,11 @@ async function start(config: AppConfig, catalogue: PluginCatalogue, lng = "de") 
 				<I18nextProvider i18n={i18n}>
 					<ModalHost />
 					{registry && (
-						<PluginRegistryProvider registry={registry}>
-							<AppRouter router={createAppRouter({ registry, initialEntries: ["/"] })} />
-						</PluginRegistryProvider>
+						<AuthProvider auth={fakeAuth()}>
+							<PluginRegistryProvider registry={registry}>
+								<AppRouter router={createAppRouter({ registry, initialEntries: ["/"] })} />
+							</PluginRegistryProvider>
+						</AuthProvider>
 					)}
 				</I18nextProvider>
 			</StrictMode>,
@@ -116,7 +120,7 @@ describe("start with failing plugins", () => {
 		cleanup();
 	});
 
-	const allOn: AppConfig = {
+	const allOn: PluginSelection = {
 		plugins: { healthy: { enabled: true }, broken: { enabled: true }, "needs-broken": { enabled: true }, "no-index": { enabled: true } },
 	};
 

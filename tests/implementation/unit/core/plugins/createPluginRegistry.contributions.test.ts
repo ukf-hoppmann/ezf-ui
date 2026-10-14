@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { AppConfig } from "../../../../../src/core/config/types";
+import type { PluginSelection } from "../../../../../src/core/config/types";
 import { initI18n } from "../../../../../src/core/i18n/initI18n";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
@@ -24,11 +24,11 @@ function plugin(requires: string[], ...contributions: Contribution[]) {
 	return { manifest: { requires }, load: async () => ({ plugin: { i18n, contributions } }) };
 }
 
-function enabled(...ids: string[]): AppConfig {
+function enabled(...ids: string[]): PluginSelection {
 	return { plugins: Object.fromEntries(ids.map((id) => [id, { enabled: true }])) };
 }
 
-async function setup(config: AppConfig, catalogue: PluginCatalogue, coreContributions?: readonly Contribution[]) {
+async function setup(config: PluginSelection, catalogue: PluginCatalogue, coreContributions?: readonly Contribution[]) {
 	const logging = createLogging();
 	const sink = new MemorySink();
 	logging.addSink(sink, { level: "debug" });

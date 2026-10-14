@@ -1,18 +1,32 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { validateAppConfig } from "../../../../../src/core/config/validateAppConfig";
+import { validatePluginSelection } from "../../../../../src/core/config/validatePluginSelection";
+
+const read = (path: string): unknown => JSON.parse(readFileSync(path, "utf-8"));
 
 describe("template configs/config.example.json", () => {
 	it("is a valid app config, so that copying it gives a working config.json", () => {
-		const template: unknown = JSON.parse(readFileSync("configs/config.example.json", "utf-8"));
-
-		expect(() => validateAppConfig(template)).not.toThrow();
+		expect(() => validateAppConfig(read("configs/config.example.json"))).not.toThrow();
 	});
 
-	it("shows the optional section logging as well", () => {
-		const template = validateAppConfig(JSON.parse(readFileSync("configs/config.example.json", "utf-8")));
+	it("shows the section api and the optional section logging", () => {
+		const template = validateAppConfig(read("configs/config.example.json"));
 
+		expect(template.api.url).toBeDefined();
 		expect(template.logging?.outputs?.console?.level).toBeDefined();
+	});
+});
+
+describe("template configs/plugins.example.json", () => {
+	it("is a valid plugin selection, so that copying it gives a working plugins.json", () => {
+		expect(() => validatePluginSelection(read("configs/plugins.example.json"))).not.toThrow();
+	});
+
+	it("lists plugins and shows the optional section navigation", () => {
+		const template = validatePluginSelection(read("configs/plugins.example.json"));
+
 		expect(Object.keys(template.plugins).length).toBeGreaterThan(0);
+		expect(template.navigation?.start).toBeDefined();
 	});
 });

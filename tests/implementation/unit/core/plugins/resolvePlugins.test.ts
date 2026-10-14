@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ConfigError } from "../../../../../src/core/config/ConfigError";
-import type { AppConfig } from "../../../../../src/core/config/types";
+import type { PluginSelection } from "../../../../../src/core/config/types";
 import { resolvePlugins } from "../../../../../src/core/plugins/resolvePlugins";
 import type { PluginCatalogue } from "../../../../../src/core/plugins/types";
 
@@ -11,11 +11,11 @@ function plugin(...requires: string[]) {
 	return { manifest: { requires }, load };
 }
 
-function enabled(...ids: string[]): AppConfig {
+function enabled(...ids: string[]): PluginSelection {
 	return { plugins: Object.fromEntries(ids.map((id) => [id, { enabled: true }])) };
 }
 
-function statusOf(catalogue: PluginCatalogue, config: AppConfig, id: string) {
+function statusOf(catalogue: PluginCatalogue, config: PluginSelection, id: string) {
 	return resolvePlugins(config, catalogue).statuses.get(id);
 }
 

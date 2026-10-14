@@ -7,32 +7,35 @@ in die Backlog-Notizen. -->
 
 Die UI besteht aus einem schlanken Core und Plugins, die zur Laufzeit an- und
 abgeschaltet werden. Aktuell gibt es die App-Shell (Einstiegspunkt,
-Übersetzungen, Theme, App-Rahmen, Logging, Dialoge, App-Config), die
+Übersetzungen, Theme, App-Rahmen, Logging, Dialoge, Config, Anmeldung), die
 Plugin-Registry mit einem Beispiel-Plugin und die Hauptnavigation: Plugins
 tragen Tabs mit Seiten oder mit einer Sidebar bei, in die andere Plugins
-Einträge hängen; jede Ansicht hat eine eigene URL. Store, API und
-Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
+Einträge hängen; jede Ansicht hat eine eigene URL. Ohne Anmeldung sieht man
+nur eine Login-Seite. Store und gemeinsame Backend-Verbindung folgen
+(`EPIC-001`). Die verbindlichen Regeln stehen in
 `docs/development/architecture.md`.
 
 ## Komponenten
 
 | Komponente | Verantwortung | Ort |
 |---|---|---|
-| Einstieg (Composition Root) | initialisiert den Core und rendert die App | `src/app/main.tsx` |
+| Einstieg (Composition Root) | initialisiert den Core und rendert, was `startApp` meldet (Login-Seite, App oder nichts) | `src/app/main.tsx` |
+| Startablauf (App) | feste Reihenfolge beim Start: App-Config, Anmeldung prüfen, nur für Angemeldete Plugin-Auswahl, Plugins, Router; meldet `login`, `app` oder `stopped` | `src/app/startApp.ts` |
 | Dialog-Demo (nur Entwicklung) | Seite `/dev/core/dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core, wird dem Router nur im Dev-Modus übergeben (`devRoutes.ts`) und per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
 | Core – Theme | MUI-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) in den UKF-Farben der alten Anwendung (Primär Blau, Sekundär Rot, Fehler, Erfolg); Komponenten holen Farben nur aus dem Theme, keine festen Werte | `src/core/theme/theme.ts` |
-| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Titel und Tabs, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
+| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Logo, Tabs und Abmelden-Knopf, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten, umschlossen vom `AuthGuard`; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
 | Plugin-Katalog (App) | findet die Plugins per Ordner-Scan (`import.meta.glob`): Manifeste im Haupt-Bundle, je `index.ts` ein eigener Chunk; startet die Registry und meldet eine unbekannte Plugin-ID in der Config | `src/app/plugins/` |
 | Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik | `src/plugins/<id>/` |
 | Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Backend, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
-| Backend-Log (App) | registriert beim Start die Ausgabe `backend`; sie sendet erst nach dem Login (bis `STORY-005`: nach geladener Config) und bis zur Anpassung des Backends (`STORY-009`) an einen Mock, der das vereinbarte Format prüft | `src/app/logging/` |
+| Backend-Log (App) | registriert beim Start die Ausgabe `backend`; sie sendet erst, wenn `startApp` sie mit `api.url` verbunden hat und der Nutzer angemeldet ist, und bis zur Anpassung des Backends (`STORY-009`) an einen Mock, der das vereinbarte Format prüft | `src/app/logging/` |
 | Core – Dialoge | Objekt `modals` mit gemeinsamer Warteschlange für Hinweise, Bestätigungen und Dialoge mit Inhalt (von überall aufrufbar, `useModals()` in Komponenten); `ModalHost` zeigt den vordersten Dialog und ist ganz oben eingehängt | `src/core/modals/` |
 | Core – Fehlermeldung | `reportError` über `errors.forOrigin(origin)` bzw. `useReportError()`: ein Log-Eintrag und ein Hinweis-Dialog je Aufruf; einzige Stelle, die Logging und Dialoge verbindet | `src/core/errors/` |
 | Core – unbehandelte Fehler | zentrale Meldestelle, über die alle Fehler laufen, die niemand abfängt: `onCaughtError`, `onUncaughtError` und `onRecoverableError` von `createRoot` (Render-Fehler), `window`-Ereignisse `error` und `unhandledrejection`; je Fehler ein Log-Eintrag und höchstens ein offener Hinweis; `ErrorBoundary` zeigt eine Ersatzanzeige für abgestürzte Bereiche und ordnet den Fehler seiner Herkunft zu | `src/core/errors/` |
-| Core – App-Config | lädt beim Start die Config über eine austauschbare Quelle (`ConfigSource`; jetzt `FileConfigSource` für `/config.json`), prüft sie per JSON-Schema (`ajv`) und gibt den Abschnitt `logging` an den Logger weiter; ein Fehler wird als Hinweis gemeldet und die App startet nicht | `src/core/config/` |
+| Core – Config | lädt zwei Dateien über austauschbare Quellen (`ConfigSource`; jetzt `FileConfigSource`): die App-Config `/config.json` (`api`, `logging`) immer als Erstes und die Plugin-Auswahl `/plugins.json` (`plugins`, `navigation`) erst nach der Anmeldung; prüft sie per JSON-Schema (`ajv`) und gibt den Abschnitt `logging` an den Logger weiter; ein Fehler wird als Hinweis gemeldet und die App startet nicht | `src/core/config/` |
+| Core – Anmeldung | Anmeldestelle `Auth` (Zustand, Prüfung beim Start, Anmelden, Abmelden, 401/407 entgegennehmen) außerhalb des Stores, weil sie vor den Plugins gebraucht wird; `AuthProvider`/`useAuth` für React; `LoginPage` und `AuthGuard`; gemerkte Rücksprungadresse im `sessionStorage` des Tabs | `src/core/auth/` |
 | Core – Test-IDs | `data-testid`-Werte des Core (`core.*`) | `src/core/testIds.ts` |
 | Architekturprüfung | ESLint-Regel `architecture/boundaries`: meldet Importe gegen Schichtrichtung, aus `src_old`, von Produktionscode in Testcode, zwischen Plugins und an der öffentlichen API vorbei. Ein Plugin darf ein anderes nur importieren, wenn es in seiner `plugin.json` unter `requires` steht, und nur über dessen `index.ts`; ist das Manifest nicht vorhanden oder unbrauchbar, wird jeder Import in ein anderes Plugin gemeldet | `configs/eslint/` |
 | Alter Stand | nur Vorlage, wird nicht gebaut oder importiert | `src_old/` |
@@ -42,30 +45,42 @@ Anmeldung folgen (`EPIC-001`). Die verbindlichen Regeln stehen in
 Beim Start registriert `src/app/main.tsx` als Erstes die Backend-Ausgabe des
 Loggers, ruft dann `initI18n()` auf, das die Sprache aus URL (`?lng=`),
 Speicher oder Browser ermittelt, registriert die globalen Fehler-Listener und
-lädt mit `loadAppConfig()` die App-Config. Ist sie gültig, bekommt der Logger
-seinen Abschnitt `logging`, und ab dann gilt die App als angemeldet: Die
-Backend-Ausgabe sendet (Platzhalter für den Login bis `STORY-005`). Einträge
-von davor gehen nie ans Backend. Ist die Config nicht nutzbar, erscheint nur
-der Hinweis „falsch konfiguriert“ und die Seite bleibt leer. Mit der gültigen
-Config erzeugt `startPlugins()` die Plugin-Registry:
+übergibt an `startApp()`, das in fester Reihenfolge arbeitet:
 
-1. Auflösung ohne Plugin-Code: Config-IDs ohne Plugin stoppen den Start
+1. `loadAppConfig()` lädt `config.json`. Ist sie gültig, bekommt der Logger
+   seinen Abschnitt `logging`. Ist sie nicht nutzbar, erscheint nur der Hinweis
+   „falsch konfiguriert“ und die Seite bleibt leer.
+2. Die Anmeldestelle wird mit `api.url` erzeugt, die Backend-Ausgabe damit
+   verbunden; sie sendet nur bei angemeldetem Nutzer. Einträge von davor gehen
+   nie ans Backend. `check()` fragt `/isAuthenticated`. Ist das Backend nicht
+   erreichbar, erscheint der Hinweis „Server nicht erreichbar“ und die App
+   startet nicht.
+3. Ohne Anmeldung rendert `main.tsx` nur die Login-Seite: keine
+   Plugin-Auswahl, kein Plugin-Code, kein Router (Regel 3.5).
+4. Mit Anmeldung lädt `loadPluginSelection()` die Datei `plugins.json`; ein
+   Fehler stoppt den Start wie bei der App-Config.
+5. `startPlugins()` erzeugt mit der Plugin-Auswahl die Plugin-Registry:
+
+   a. Auflösung ohne Plugin-Code: IDs ohne Plugin stoppen den Start
    (`config-unknown-plugin`, gleicher Hinweis wie bei einer falschen Config).
    Kaputte Ordner, unbekannte `requires` und Zyklen werden `failed`, nicht
    eingeschaltete Plugins `disabled`, Plugins mit einem ausgefallenen oder
    abgeschalteten benötigten Plugin `blocked`.
-2. Die übrigen Plugins werden parallel per dynamischem Import geladen und in
+   b. Die übrigen Plugins werden parallel per dynamischem Import geladen und in
    topologischer Reihenfolge ihrer `requires` registriert (Texte per
    `addResourceBundle`). Ein fehlgeschlagener Import oder eine ungültige
    Definition macht das Plugin `failed` und alle davon abhängigen `blocked`.
-3. Jeder Status wird geloggt; Ausfälle als `error`, dadurch blockierte
+   c. Jeder Status wird geloggt; Ausfälle als `error`, dadurch blockierte
    Plugins als `warn`.
 
-Die App startet in Schritt 2 und 3 immer. Danach baut `main.tsx` mit
-`createAppRouter` den Router aus der Registry und rendert ihn (`AppRouter`)
-im `PluginRegistryProvider` innerhalb von `I18nextProvider` und
-`ThemeProvider`; `PluginErrorNotice` im App-Rahmen zeigt Ausfälle einmal als
-Hinweis. Der Router entscheidet allein aus der URL, welche Ansicht erscheint,
+6. Die App startet nach Schritt 5b und 5c immer. Danach baut `startApp` mit
+`createAppRouter` den Router aus der Registry; die gemerkte Adresse von vor dem
+Login ersetzt dabei die geöffnete, wenn sie noch gilt und zu einer
+verfügbaren Ansicht führt. `main.tsx` rendert den Router (`AppRouter`) im
+`PluginRegistryProvider` und `AuthProvider` innerhalb von `I18nextProvider` und
+`ThemeProvider`; endet das Login während der Arbeit (401/407), ersetzt der
+`AuthGuard` den App-Rahmen durch die Login-Seite, die Adresse bleibt.
+`PluginErrorNotice` im App-Rahmen zeigt Ausfälle einmal als Hinweis. Der Router entscheidet allein aus der URL, welche Ansicht erscheint,
 und lädt die Seite erst dann; deshalb übersteht jede Ansicht ein Neuladen.
 `ModalHost` steht vor dem Router, damit Dialoge auch
 vor dem Login und vor dem Laden der Plugins erscheinen. `createRoot` bekommt
@@ -85,7 +100,10 @@ Welcher Weg welchen Fehler erfasst:
 ## Zustand und Speicherung
 
 Noch kein globaler State. Die zuletzt gewählte Sprache speichert die
-i18next-Spracherkennung im Browser (`localStorage`).
+i18next-Spracherkennung im Browser (`localStorage`). Der Anmeldezustand liegt
+in der Anmeldestelle (kein Store, keine Nutzerdaten); die Adresse, zu der der
+Nutzer nach dem Login zurückkehrt, im `sessionStorage` des Tabs
+(`core.return-to`, mit Uhrzeit).
 
 ## Wichtige Entscheidungen
 
@@ -99,7 +117,8 @@ i18next-Spracherkennung im Browser (`localStorage`).
 | Dialoge als Objekt mit Warteschlange statt React-Provider; Bestätigungen schließen nur über ihre Buttons | Zugriff auch außerhalb von React (Config-Laden, globale Fehler-Listener); der alte Provider überschrieb gleichzeitige Dialoge, deren Promise sich nie erfüllte | `docs/todo/items/TASK-007/TASK-007_notes.md` |
 | `reportError` nur für Fehler, von denen das Backend nichts weiß; Zeitpunkt im Dialog im festen Format statt in der Sprache der Oberfläche | fachliche Fehler loggt das Backend selbst; `errors` kennt die i18n-Instanz nicht, und ein festes Format ist für den Abgleich mit dem Backend-Log eindeutiger | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-013/TASK-013_notes.md` |
 | Unbehandelte Fehler laufen zentral über `reportError`; Boundaries loggen nicht selbst; weitere Fehler bei offenem Hinweis nur im Log; bei einem Absturz der ganzen Oberfläche eine statische Meldung ohne React | ein Weg für alle Fehler vermeidet doppelte Einträge; ohne Merker würde eine Fehlerflut den Nutzer mit Dialogen überschütten; nach einem Absturz gibt es keinen `ModalHost` mehr | `docs/todo/items/STORY-007/STORY-007_notes.md`, `docs/todo/items/TASK-011/TASK-011_spec.md` |
-| App-Config als Datei `public/config.json` hinter der Schnittstelle `ConfigSource`; JSON Schema Draft-07 mit `ajv`; ein Fehler stoppt den Start | die Datei lässt sich ohne Build ändern; die Quelle wird später durch das Backend ersetzt (Config pro User, STORY-005); Draft-07, weil das Schema für `logging` schon so geschrieben ist | `docs/todo/items/TASK-004/TASK-004_notes.md` |
+| Config als Dateien `public/config.json` und `public/plugins.json` hinter der Schnittstelle `ConfigSource`; JSON Schema Draft-07 mit `ajv`; ein Fehler stoppt den Start | die Dateien lassen sich ohne Build ändern; die Quelle der Plugin-Auswahl wird später durch das Backend ersetzt (NOTE-004); Draft-07, weil das Schema für `logging` schon so geschrieben ist | `docs/todo/items/TASK-004/TASK-004_notes.md` |
 | Plugins per Ordner-Scan; Aktivierung allein aus Config und Manifest `plugin.json`, Code nur aktiver Plugins wird geladen; Registry als Objekt mit React-Context, keine Deaktivierung zur Laufzeit; Nutzerhinweis nur bei Ausfällen, ein Dialog für alle | Regel 3.5 (kein Plugin-Code vor der Entscheidung); kein Pflegen einer Liste; gewollte Abschaltung ist kein Fehler; ein Ausfall soll nur die Plugins treffen, die das ausgefallene brauchen | `docs/todo/items/TASK-005/TASK-005_notes.md` |
-| Plugins tragen Tabs über `contributions` bei; jeder Pfadteil beginnt mit der ID dessen, der ihn beiträgt (`/<Besitzer>/<Name>`); ein einziges Unterlayout mit Schaltern je Hauptroute, die Kopfzeile füllt die Seite per Hook; Reihenfolge und Startansicht stehen in der App-Config; ein gemeinsamer Router-Knoten für alle Ansichten | der Core hängt nur ein und kennt die Plugins nicht; die IDs im Pfad schließen Kollisionen aus; die Schalter gehören der Hauptroute; Plugins tragen sonst nicht zu einer Reihenfolge bei, die ein Objekt in JSON nicht zuverlässig hält; ein Schutz (STORY-005) wird einmal um den Knoten gelegt | `docs/todo/items/TASK-015/TASK-015_notes.md`, `docs/todo/items/TASK-016/TASK-016_spec.md` |
+| Plugins tragen Tabs über `contributions` bei; jeder Pfadteil beginnt mit der ID dessen, der ihn beiträgt (`/<Besitzer>/<Name>`); ein einziges Unterlayout mit Schaltern je Hauptroute, die Kopfzeile füllt die Seite per Hook; Reihenfolge und Startansicht stehen in der Plugin-Auswahl; ein gemeinsamer Router-Knoten für alle Ansichten | der Core hängt nur ein und kennt die Plugins nicht; die IDs im Pfad schließen Kollisionen aus; die Schalter gehören der Hauptroute; Plugins tragen sonst nicht zu einer Reihenfolge bei, die ein Objekt in JSON nicht zuverlässig hält; ein Schutz wird einmal um den Knoten gelegt | `docs/todo/items/TASK-015/TASK-015_notes.md`, `docs/todo/items/TASK-016/TASK-016_spec.md` |
 | Eigene ESLint-Regel statt Zusatzpaket für die Importgrenzen | keine neue Abhängigkeit; die Regel liest `requires` aus dem Manifest `plugin.json` des importierenden Plugins, ohne Zwischenspeicher, weil das nur bei Imports zwischen Plugins nötig ist und ein Editor so Änderungen am Manifest sofort sieht | `docs/todo/items/STORY-002/STORY-002_notes.md` |
+| Anmeldung als kleines Objekt außerhalb des Stores; Login-Seite statt eigener Adresse; ein `AuthGuard` um den gemeinsamen Router-Knoten; `plugins.json` und Plugin-Code erst nach der Prüfung der Anmeldung; Rückkehr zur Seite nur in der UI (`sessionStorage`), nur für lokale Pfade verfügbarer Ansichten | die Anmeldung wird vor den Plugins gebraucht; wer nicht angemeldet ist, soll weder Plugin-Code noch Auswahl sehen (Regel 3.5); das Backend leitet nach dem Login immer auf die Startseite; der Pfad wird geprüft, damit niemand auf fremde Adressen geleitet wird | `docs/todo/items/TASK-036/TASK-036_notes.md`, `docs/todo/items/TASK-039/TASK-039_notes.md` |

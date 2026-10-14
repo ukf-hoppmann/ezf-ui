@@ -3,11 +3,15 @@ import { installBackendLogging } from "../../../../../src/app/logging/installBac
 import { mockLogBackend } from "../../../../../src/app/logging/mockLogBackend";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 
-function setup() {
+const apiUrl = "https://backend.et.localhost";
+
+function setup(fetchImplementation: typeof mockLogBackend = mockLogBackend) {
 	const logging = createLogging();
-	const fetch = vi.fn(mockLogBackend);
+	const fetch = vi.fn(fetchImplementation);
 	const backend = installBackendLogging({ logging, fetch });
-	return { logging, fetch, backend, logger: logging.forOrigin("core") };
+	const connection = { loggedIn: false, onUnauthorized: vi.fn() };
+	const connect = () => backend.connect({ url: apiUrl, canSend: () => connection.loggedIn, onUnauthorized: connection.onUnauthorized });
+	return { logging, fetch, backend, connection, connect, logger: logging.forOrigin("core") };
 }
 
 beforeEach(() => {
@@ -34,34 +38,83 @@ describe("installBackendLogging", () => {
 		expect(logging.effectiveLevel("backend", "core")).toBe("error");
 	});
 
-	it("sends nothing before the login", async () => {
-		const { logger, fetch } = setup();
+	it("sends nothing before it is connected", async () => {
+		const { logger, fetch, connection } = setup();
+		connection.loggedIn = true;
 
-		logger.error("before the login");
+		logger.error("before connect");
 		await vi.runAllTimersAsync();
 
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
-	it("sends to the mock after the login, and the mock accepts the entry", async () => {
-		const { logger, fetch, backend } = setup();
+	it("sends nothing while the user is not logged in", async () => {
+		const { logger, fetch, connect } = setup();
+		connect();
 
-		backend.markLoggedIn();
+		logger.error("not logged in");
+		await vi.runAllTimersAsync();
+
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it("sends to <api.url>/persistLogFromUi once the user is logged in, and the mock accepts the entry", async () => {
+		const { logger, fetch, connect, connection } = setup();
+		connect();
+		connection.loggedIn = true;
+
 		logger.error({ message: "after the login", error: new Error("boom"), data: { a: 1 } });
 		await vi.runAllTimersAsync();
 
 		expect(fetch).toHaveBeenCalledOnce();
+		expect(fetch.mock.calls[0]![0]).toBe(`${apiUrl}/persistLogFromUi`);
 		expect((await fetch.mock.results[0]!.value).status).toBe(204);
 	});
 
-	it("does not send entries remembered before the login when the config releases them", async () => {
-		const { logging, logger, fetch, backend } = setup();
+	it("stops sending when the user is logged out again", async () => {
+		const { logger, fetch, connect, connection } = setup();
+		connect();
+		connection.loggedIn = true;
+		connection.loggedIn = false;
 
-		logger.info("remembered before configure");
-		logging.configure({ outputs: { backend: { level: "debug" } } });
-		backend.markLoggedIn();
+		logger.error("after logout");
 		await vi.runAllTimersAsync();
 
 		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it("does not send entries remembered before the login when the config releases them", async () => {
+		const { logging, logger, fetch, connect, connection } = setup();
+
+		logger.info("remembered before configure");
+		logging.configure({ outputs: { backend: { level: "debug" } } });
+		connect();
+		connection.loggedIn = true;
+		await vi.runAllTimersAsync();
+
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it.each([401, 407])("reports the answer %i as unauthorized", async (status) => {
+		const { logger, connect, connection } = setup(async () => new Response(null, { status }));
+		connect();
+		connection.loggedIn = true;
+
+		logger.error("rejected");
+		await vi.runAllTimersAsync();
+
+		expect(connection.onUnauthorized).toHaveBeenCalledOnce();
+	});
+
+	it("does not report an unreachable backend as unauthorized", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {});
+		const { logger, connect, connection } = setup(async () => Promise.reject(new TypeError("Failed to fetch")));
+		connect();
+		connection.loggedIn = true;
+
+		logger.error("lost");
+		await vi.runAllTimersAsync();
+
+		expect(connection.onUnauthorized).not.toHaveBeenCalled();
 	});
 });

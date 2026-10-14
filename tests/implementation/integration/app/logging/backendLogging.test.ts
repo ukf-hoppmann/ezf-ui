@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { installBackendLogging } from "../../../../../src/app/logging/installBackendLogging";
 import { mockLogBackend } from "../../../../../src/app/logging/mockLogBackend";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
-import { initI18n } from "../../../../../src/core";
+import { initI18n, loadPluginSelection } from "../../../../../src/core";
 import { loadAppConfig } from "../../../../../src/core/config/loadAppConfig";
 import { createErrors } from "../../../../../src/core/errors/createErrors";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
 import { createModals } from "../../../../../src/core/modals/createModals";
 
-/** The start as `main.tsx` does it, with a config from memory and a spy on the mock. */
-async function start(rawConfig: unknown) {
+/** The start as `main.tsx` does it, with configs from memory and a spy on the mock. */
+async function start(rawSelection: unknown, rawConfig: unknown = { api: { url: "https://backend.et.localhost" } }) {
 	const logging = createLogging();
 	const console = new MemorySink("console");
 	logging.addSink(console, { level: "debug" });
@@ -19,8 +19,9 @@ async function start(rawConfig: unknown) {
 	const errors = createErrors({ logging, modals: createModals() });
 
 	const config = await loadAppConfig({ source: { load: async () => rawConfig }, logging, errors });
-	if (config) backend.markLoggedIn();
-	return { config, logging, errors, fetch, console };
+	if (config) backend.connect({ url: config.api.url, canSend: () => true, onUnauthorized: () => {} });
+	const selection = config ? await loadPluginSelection({ source: { load: async () => rawSelection }, errors }) : undefined;
+	return { config, selection, logging, errors, fetch, console };
 }
 
 /** What the mock answered, and which entries were sent. */
@@ -32,7 +33,7 @@ async function sent(fetch: ReturnType<typeof vi.fn<typeof mockLogBackend>>) {
 
 describe("logging to the backend at the start", () => {
 	it("sends nothing when the config is invalid: that happens before the login", async () => {
-		const { config, fetch, console } = await start({ plugins: "wrong" });
+		const { config, fetch, console } = await start({ plugins: {} }, { api: "wrong" });
 
 		expect(config).toBeUndefined();
 		expect(console.entries.some((entry) => entry.level === "error")).toBe(true);
@@ -40,12 +41,12 @@ describe("logging to the backend at the start", () => {
 	});
 
 	it("sends a failed plugin after the login, and the mock accepts it", async () => {
-		const { config, logging, fetch } = await start({ plugins: { broken: { enabled: true } } });
+		const { selection, logging, fetch } = await start({ plugins: { broken: { enabled: true } } });
 		const catalogue = {
 			broken: { manifest: { requires: [] }, load: async () => Promise.reject(new Error("chunk missing")) },
 		};
 
-		await startPlugins({ config: config!, catalogue, i18n: await initI18n({ lng: "de" }), logging });
+		await startPlugins({ config: selection!, catalogue, i18n: await initI18n({ lng: "de" }), logging });
 
 		await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
 		const { statuses, bodies } = await sent(fetch);

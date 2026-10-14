@@ -6,6 +6,7 @@ import { ConfigError } from "./ConfigError";
 import { FileConfigSource } from "./FileConfigSource";
 import { loadConfig } from "./loadConfig";
 import type { AppConfig, ConfigSource } from "./types";
+import { validateAppConfig } from "./validateAppConfig";
 
 interface LoadAppConfigOptions {
 	/** The file `/config.json` by default. */
@@ -21,13 +22,13 @@ interface LoadAppConfigOptions {
  * start. The dialog is not awaited, so the caller does not wait for the user.
  */
 export async function loadAppConfig({
-	source = new FileConfigSource(),
+	source = new FileConfigSource("/config.json"),
 	logging = defaultLogging,
 	errors = defaultErrors,
 }: LoadAppConfigOptions = {}): Promise<AppConfig | undefined> {
 	let config: AppConfig;
 	try {
-		config = await loadConfig(source);
+		config = await loadConfig(source, validateAppConfig);
 	} catch (error) {
 		if (!(error instanceof ConfigError)) throw error;
 		void errors.forOrigin("core")({

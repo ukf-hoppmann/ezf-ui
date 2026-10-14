@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { ConfigError } from "../../../../../src/core/config/ConfigError";
-import { validateAppConfig } from "../../../../../src/core/config/validateAppConfig";
+import { validatePluginSelection } from "../../../../../src/core/config/validatePluginSelection";
 
 function failure(raw: unknown): ConfigError {
 	try {
-		validateAppConfig(raw);
+		validatePluginSelection(raw);
 	} catch (error) {
 		if (error instanceof ConfigError) return error;
 		throw error;
 	}
-	throw new Error("validateAppConfig did not throw");
+	throw new Error("validatePluginSelection did not throw");
 }
 
-describe("validateAppConfig: section navigation", () => {
+describe("validatePluginSelection: section navigation", () => {
 	it("accepts a start view and order lists for slots", () => {
 		const config = {
 			plugins: {},
@@ -23,17 +23,17 @@ describe("validateAppConfig: section navigation", () => {
 			},
 		};
 
-		expect(validateAppConfig(config)).toEqual(config);
+		expect(validatePluginSelection(config)).toEqual(config);
 	});
 
 	it("accepts a sidebar entry as start view", () => {
 		const config = { plugins: {}, navigation: { start: "example/hub/example-addon/panel" } };
 
-		expect(validateAppConfig(config)).toEqual(config);
+		expect(validatePluginSelection(config)).toEqual(config);
 	});
 
 	it("accepts an empty section", () => {
-		expect(validateAppConfig({ plugins: {}, navigation: {} })).toEqual({ plugins: {}, navigation: {} });
+		expect(validatePluginSelection({ plugins: {}, navigation: {} })).toEqual({ plugins: {}, navigation: {} });
 	});
 
 	it.each([
@@ -46,7 +46,7 @@ describe("validateAppConfig: section navigation", () => {
 		["a list entry is not a view", { navigation: { "core.main": ["example"] } }],
 		["a list has a duplicate", { navigation: { "core.main": ["example/overview", "example/overview"] } }],
 		["a key is neither start nor a slot", { navigation: { order: [] } }],
-	])("rejects a config where %s", (_name, extra) => {
+	])("rejects a plugin selection where %s", (_name, extra) => {
 		const error = failure({ plugins: {}, ...extra });
 
 		expect(error.code).toBe("config-invalid");

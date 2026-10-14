@@ -4,12 +4,12 @@ import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import {
 	AppRouter,
-	createAppRouter,
+	AuthProvider,
 	createRootErrorHandlers,
 	ErrorBoundary,
 	initI18n,
 	installGlobalErrorHandlers,
-	loadAppConfig,
+	LoginPage,
 	ModalHost,
 	PluginRegistryProvider,
 	theme,
@@ -18,23 +18,17 @@ import { coreContributions } from "./coreContributions";
 import { devRoutes } from "./dev/devRoutes";
 import { installBackendLogging } from "./logging/installBackendLogging";
 import { catalogue } from "./plugins/catalogue";
-import { startPlugins } from "./plugins/startPlugins";
+import { startApp } from "./startApp";
 
 // Composition root: prepares the core and renders the application.
-// First of all, so that every entry passes the backend output; it sends only after the login.
+// First of all, so that every entry passes the backend output; it sends only for a logged-in user.
 const backendLogging = installBackendLogging();
 const i18n = await initI18n();
 // Before the first render, so that errors during start-up are reported as well.
 installGlobalErrorHandlers();
-// Once per start. A config that cannot be used is reported as a dialog and the application stays away.
-const config = await loadAppConfig();
-// Placeholder for the login until STORY-005: a loaded config counts as logged in.
-if (config) backendLogging.markLoggedIn();
-// Only the plugins that are switched on and whose requirements are met are loaded.
-const registry = config ? await startPlugins({ config, catalogue, i18n, coreContributions }) : undefined;
-
-// The views of the core and of the active plugins, built once from the registry.
-const router = registry ? createAppRouter({ registry, coreContributions, navigation: config?.navigation, devRoutes }) : undefined;
+// Once per start, in a fixed order: app config, login check, and only for a logged-in user the plugin
+// selection, the plugins, and the router. A problem is reported as a dialog and the application stays away.
+const started = await startApp({ backendLogging, i18n, catalogue, coreContributions, devRoutes });
 
 const container = document.getElementById("root")!;
 
@@ -47,10 +41,16 @@ createRoot(container, createRootErrorHandlers({ i18n, container })).render(
 				<ModalHost />
 				{/* Outside of the boundary, so that the hint still appears when the application failed. */}
 				<ErrorBoundary origin="core" variant="app">
-					{registry && router && (
-						<PluginRegistryProvider registry={registry}>
-							<AppRouter router={router} />
-						</PluginRegistryProvider>
+					{started.kind !== "stopped" && (
+						<AuthProvider auth={started.auth}>
+							{started.kind === "login" ? (
+								<LoginPage />
+							) : (
+								<PluginRegistryProvider registry={started.registry}>
+									<AppRouter router={started.router} />
+								</PluginRegistryProvider>
+							)}
+						</AuthProvider>
 					)}
 				</ErrorBoundary>
 			</ThemeProvider>

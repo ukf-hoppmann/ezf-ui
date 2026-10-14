@@ -1,11 +1,7 @@
 {
-  "plugins": {
-    "example": { "enabled": false }
-  },
-  "navigation": {
-    "start": "example/overview",
-    "core.main": ["example/overview", "example/hub"],
-    "example.hub": ["example-addon/panel", "example/start"]
+  "api": {
+    "url": "https://backend.et.localhost",
+    "returnToMaxAgeMinutes": 10
   },
   "logging": {
     "outputs": {

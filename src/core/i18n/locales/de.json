@@ -14,6 +14,14 @@
 		"noViews": "Es sind keine Ansichten verfügbar.",
 		"noEntries": "In diesem Bereich sind keine Einträge verfügbar."
 	},
+	"auth": {
+		"title": "Bitte melden Sie sich an.",
+		"login": "Anmelden",
+		"logout": "Abmelden",
+		"loginFailed": "Die Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es später erneut.",
+		"logoutFailed": "Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.",
+		"unreachable": "Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut."
+	},
 	"modals": {
 		"severity": {
 			"error": "Fehler",

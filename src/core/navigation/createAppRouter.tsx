@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from "react-router";
 import type { NavigationConfig } from "../config/types";
+import { AuthGuard } from "../auth/AuthGuard";
 import { logging } from "../logging/logging";
 import type { Logger } from "../logging/types";
 import { checkContributions } from "../plugins/checkContributions";
@@ -38,11 +39,18 @@ export interface AppRouterOptions {
 	logger?: Logger;
 	/** Starts a router in memory at these locations instead of the browser (tests). */
 	initialEntries?: string[];
+	/**
+	 * Called once with a check that tells whether a path leads to an available
+	 * view. An address it returns (path, query, fragment) replaces the opened one
+	 * before the router starts, without a new entry in the history; this is how
+	 * the user returns to the page wanted before the login.
+	 */
+	returnTo?: (isAvailable: (pathname: string) => boolean) => string | undefined;
 }
 
 export type AppRouterInstance = ReturnType<typeof createBrowserRouter>;
 
-/** Names the core must not use for its own views: `/core/link/…` (STORY-011) and `/core/login` (STORY-005). */
+/** Names the core must not use for its own views: `/core/link/…` (STORY-011) and `/core/login` (kept free; the login page has no address). */
 const reservedCoreNames = ["link", "login"];
 
 function listFor(navigation: NavigationConfig | undefined, slot: string): string[] | undefined {
@@ -53,8 +61,9 @@ function listFor(navigation: NavigationConfig | undefined, slot: string): string
 /**
  * Builds the router of the application once the plugins have started; the
  * registry does not change afterwards. Every view of the core and of the
- * plugins hangs below one common route, the app frame, so a guard can be put
- * around it once (STORY-005). A path decides the view alone, so every view
+ * plugins hangs below one common route, the app frame, with one guard around
+ * it (`AuthGuard`, needs an `AuthProvider` above the router). A path decides
+ * the view alone, so every view
  * survives a reload. Throws if a contribution of the core is invalid.
  */
 export function createAppRouter({
@@ -64,6 +73,7 @@ export function createAppRouter({
 	devRoutes = [],
 	logger = logging.forOrigin("core"),
 	initialEntries,
+	returnTo,
 }: AppRouterOptions): AppRouterInstance {
 	const problems = checkContributions(coreContributions, { reservedNames: reservedCoreNames });
 	if (problems.length > 0) throw new Error(`the contributions of the core are invalid: ${problems.join("; ")}`);
@@ -137,7 +147,11 @@ export function createAppRouter({
 	const routes: RouteObject[] = [
 		{
 			path: "/",
-			element: <AppFrame tabs={tabs} />,
+			element: (
+				<AuthGuard>
+					<AppFrame tabs={tabs} />
+				</AuthGuard>
+			),
 			children: [
 				{
 					index: true,
@@ -151,5 +165,11 @@ export function createAppRouter({
 		},
 	];
 
-	return initialEntries ? createMemoryRouter(routes, { initialEntries }) : createBrowserRouter(routes);
+	// Decided before the router exists, so that it starts at the right address and nothing flashes.
+	const target = returnTo?.((pathname) => resolve(pathname).kind === "available");
+	if (initialEntries) {
+		return createMemoryRouter(routes, { initialEntries: target ? [...initialEntries.slice(0, -1), target] : initialEntries });
+	}
+	if (target) globalThis.history.replaceState(null, "", target);
+	return createBrowserRouter(routes);
 }

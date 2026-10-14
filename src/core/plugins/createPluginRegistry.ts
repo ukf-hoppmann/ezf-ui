@@ -1,5 +1,5 @@
 import type { i18n as I18n } from "i18next";
-import type { AppConfig } from "../config/types";
+import type { PluginSelection } from "../config/types";
 import type { Logger } from "../logging/types";
 import { checkDefinition } from "./checkDefinition";
 import { checkSlots } from "./checkSlots";
@@ -7,7 +7,7 @@ import { resolvePlugins } from "./resolvePlugins";
 import type { ActivePlugin, Contribution, PluginCatalogue, PluginRegistry, PluginStatus } from "./types";
 
 interface PluginRegistryOptions {
-	config: AppConfig;
+	config: PluginSelection;
 	catalogue: PluginCatalogue;
 	i18n: I18n;
 	logger: Logger;

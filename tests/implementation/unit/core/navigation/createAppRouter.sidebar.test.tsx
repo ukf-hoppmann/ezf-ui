@@ -3,7 +3,8 @@ import type { ComponentType } from "react";
 import { I18nextProvider } from "react-i18next";
 import { RouterProvider } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { coreTestIds, initI18n, PluginRegistryProvider } from "../../../../../src/core";
+import { coreTestIds, initI18n, PluginRegistryProvider, AuthProvider } from "../../../../../src/core";
+import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { logging } from "../../../../../src/core/logging/logging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
 import { createAppRouter, type AppRouterOptions } from "../../../../../src/core/navigation/createAppRouter";
@@ -45,9 +46,11 @@ async function renderRouter(registry: PluginRegistry, path: string, options: Par
 	const router = createAppRouter({ registry, initialEntries: [path], ...options });
 	render(
 		<I18nextProvider i18n={lng}>
-			<PluginRegistryProvider registry={registry}>
-				<RouterProvider router={router} />
-			</PluginRegistryProvider>
+			<AuthProvider auth={fakeAuth()}>
+				<PluginRegistryProvider registry={registry}>
+					<RouterProvider router={router} />
+				</PluginRegistryProvider>
+			</AuthProvider>
 		</I18nextProvider>,
 	);
 	return { router };

@@ -4,7 +4,7 @@ import {
 	createPluginRegistry,
 	errors as defaultErrors,
 	logging as defaultLogging,
-	type AppConfig,
+	type PluginSelection,
 	type Contribution,
 	type Errors,
 	type Logging,
@@ -13,7 +13,7 @@ import {
 } from "../../core";
 
 interface StartPluginsOptions {
-	config: AppConfig;
+	config: PluginSelection;
 	catalogue: PluginCatalogue;
 	i18n: I18n;
 	logging?: Logging;
