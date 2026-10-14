@@ -14,6 +14,14 @@
 		"noViews": "Aucune vue n'est disponible.",
 		"noEntries": "Aucune entrée n'est disponible dans cette zone."
 	},
+	"auth": {
+		"title": "Veuillez vous connecter.",
+		"login": "Se connecter",
+		"logout": "Se déconnecter",
+		"loginFailed": "La connexion n'a pas pu être démarrée. Veuillez réessayer plus tard.",
+		"logoutFailed": "La déconnexion a échoué. Veuillez réessayer plus tard.",
+		"unreachable": "Le serveur est injoignable. Veuillez réessayer plus tard."
+	},
 	"modals": {
 		"severity": {
 			"error": "Erreur",

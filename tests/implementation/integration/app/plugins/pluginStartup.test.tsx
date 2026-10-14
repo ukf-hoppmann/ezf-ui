@@ -15,7 +15,9 @@ import {
 	PluginRegistryProvider,
 	type PluginSelection,
 	type PluginCatalogue,
+	AuthProvider,
 } from "../../../../../src/core";
+import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { createErrors } from "../../../../../src/core/errors/createErrors";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
@@ -41,9 +43,11 @@ async function start(config: PluginSelection, catalogue: PluginCatalogue, lng = 
 				<I18nextProvider i18n={i18n}>
 					<ModalHost />
 					{registry && (
-						<PluginRegistryProvider registry={registry}>
-							<AppRouter router={createAppRouter({ registry, initialEntries: ["/"] })} />
-						</PluginRegistryProvider>
+						<AuthProvider auth={fakeAuth()}>
+							<PluginRegistryProvider registry={registry}>
+								<AppRouter router={createAppRouter({ registry, initialEntries: ["/"] })} />
+							</PluginRegistryProvider>
+						</AuthProvider>
 					)}
 				</I18nextProvider>
 			</StrictMode>,

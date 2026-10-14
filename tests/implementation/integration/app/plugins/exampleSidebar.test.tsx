@@ -3,7 +3,8 @@ import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
-import { AppRouter, coreTestIds, createAppRouter, initI18n, PluginRegistryProvider, type PluginSelection } from "../../../../../src/core";
+import { AppRouter, coreTestIds, createAppRouter, initI18n, PluginRegistryProvider, type PluginSelection, AuthProvider } from "../../../../../src/core";
+import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { createErrors } from "../../../../../src/core/errors/createErrors";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
@@ -19,9 +20,11 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 	if (!registry) throw new Error("the plugins did not start");
 	render(
 		<I18nextProvider i18n={i18n}>
-			<PluginRegistryProvider registry={registry}>
-				<AppRouter router={createAppRouter({ registry, initialEntries: [path], logger: logging.forOrigin("core") })} />
-			</PluginRegistryProvider>
+			<AuthProvider auth={fakeAuth()}>
+				<PluginRegistryProvider registry={registry}>
+					<AppRouter router={createAppRouter({ registry, initialEntries: [path], logger: logging.forOrigin("core") })} />
+				</PluginRegistryProvider>
+			</AuthProvider>
 		</I18nextProvider>,
 	);
 	return { registry, sink };

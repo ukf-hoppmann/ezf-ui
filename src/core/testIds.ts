@@ -25,6 +25,9 @@ export const coreTestIds = {
 	notFound: "core.not-found",
 	unavailable: "core.unavailable",
 	homeButton: "core.home-button",
+	loginPage: "core.login-page",
+	loginButton: "core.login-button",
+	logoutButton: "core.logout-button",
 	sidebar: "core.sidebar",
 	noEntries: "core.no-entries",
 	/** The tab of a main route: `core.nav-tab.<owner id>.<name>` (rule 7.2). */

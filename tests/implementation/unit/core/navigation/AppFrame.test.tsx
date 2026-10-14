@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
-import { coreTestIds, initI18n, ModalHost, PluginRegistryProvider } from "../../../../../src/core";
+import { coreTestIds, initI18n, ModalHost, PluginRegistryProvider, AuthProvider } from "../../../../../src/core";
+import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { AppFrame } from "../../../../../src/core/navigation/AppFrame";
 import type { NavEntry } from "../../../../../src/core/navigation/types";
 import type { PluginStatus } from "../../../../../src/core/plugins/types";
@@ -32,21 +33,40 @@ async function renderFrame(path: string, tabs: NavEntry[], { lng = "en", statuse
 		],
 		{ initialEntries: [path] },
 	);
+	const auth = fakeAuth();
 	render(
 		<I18nextProvider i18n={i18n}>
-			<PluginRegistryProvider registry={{ active: () => [], statuses: () => statuses }}>
-				<ModalHost />
-				<RouterProvider router={router} />
-			</PluginRegistryProvider>
+			<AuthProvider auth={auth}>
+				<PluginRegistryProvider registry={{ active: () => [], statuses: () => statuses }}>
+					<ModalHost />
+					<RouterProvider router={router} />
+				</PluginRegistryProvider>
+			</AuthProvider>
 		</I18nextProvider>,
 	);
-	return { router };
+	return { router, auth };
 }
 
 const tabs = [entry("example", "overview"), entry("example", "details")];
 
 describe("AppFrame: frame", () => {
 	afterEach(cleanup);
+
+	it("shows the logout button at the right side of the app bar with its text in the active language", async () => {
+		await renderFrame("/example/overview", tabs, { lng: "de" });
+
+		const button = screen.getByTestId(coreTestIds.logoutButton);
+		expect(button.textContent).toBe("Abmelden");
+		expect(screen.getByTestId(coreTestIds.appBar).contains(button)).toBe(true);
+	});
+
+	it("logs out when the logout button is clicked", async () => {
+		const { auth } = await renderFrame("/example/overview", tabs);
+
+		fireEvent.click(screen.getByTestId(coreTestIds.logoutButton));
+
+		expect(auth.logout).toHaveBeenCalledOnce();
+	});
 
 	it("renders root, app bar and main area with their test ids", async () => {
 		await renderFrame("/example/overview", tabs);
