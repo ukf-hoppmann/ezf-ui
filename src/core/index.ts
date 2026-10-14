@@ -2,7 +2,8 @@
 
 export { AuthCheckError, type AuthCheckErrorKind } from "./auth/AuthCheckError";
 export { createAuth, type CreateAuthOptions } from "./auth/createAuth";
-export type { Auth, AuthState } from "./auth/types";
+export { consumeReturnTo } from "./auth/returnTo";
+export type { Auth, AuthState, BrowserLocation, StorageLike } from "./auth/types";
 export { ConfigError,type ConfigErrorCode, type ConfigErrorDetail } from "./config/ConfigError";
 export { FileConfigSource } from "./config/FileConfigSource";
 export { loadAppConfig } from "./config/loadAppConfig";
