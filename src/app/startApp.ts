@@ -3,6 +3,7 @@ import {
 	AuthCheckError,
 	consumeReturnTo,
 	createAppRouter,
+	createAppStore,
 	createAuth,
 	errors as defaultErrors,
 	loadAppConfig,
@@ -10,6 +11,7 @@ import {
 	logging as defaultLogging,
 	type AppRouterInstance,
 	type AppRouterOptions,
+	type AppStore,
 	type Auth,
 	type ConfigSource,
 	type Contribution,
@@ -47,8 +49,8 @@ export interface StartAppOptions {
 export type StartResult =
 	/** The user is not logged in: show only the login page. No plugin selection, no plugin code, no router. */
 	| { kind: "login"; auth: Auth }
-	/** The user is logged in and the plugins are started. */
-	| { kind: "app"; auth: Auth; registry: PluginRegistry; router: AppRouterInstance }
+	/** The user is logged in and the plugins are started; the store holds one compartment per plugin with a reducer. */
+	| { kind: "app"; auth: Auth; registry: PluginRegistry; store: AppStore; router: AppRouterInstance }
 	/** Something is wrong and has been reported to the user: the application stays away. */
 	| { kind: "stopped" };
 
@@ -101,6 +103,10 @@ export async function startApp({
 	const registry = await startPlugins({ config: selection, catalogue, i18n, logging, errors, coreContributions });
 	if (!registry) return { kind: "stopped" };
 
+	// Once per start; the form of the store does not change afterwards. A reducer that fails for its
+	// initial state throws here and is reported like any other unhandled error.
+	const store = createAppStore({ registry });
+
 	const router = createAppRouter({
 		registry,
 		coreContributions,
@@ -110,5 +116,5 @@ export async function startApp({
 		returnTo: (isAvailable) =>
 			consumeReturnTo({ ...returnTo, maxAgeMinutes: config.api.returnToMaxAgeMinutes, isAvailable, logger: logging.forOrigin("core") }),
 	});
-	return { kind: "app", auth, registry, router };
+	return { kind: "app", auth, registry, store, router };
 }

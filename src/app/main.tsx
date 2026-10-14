@@ -12,6 +12,7 @@ import {
 	LoginPage,
 	ModalHost,
 	PluginRegistryProvider,
+	StoreProvider,
 	theme,
 } from "../core";
 import { coreContributions } from "./coreContributions";
@@ -47,7 +48,9 @@ createRoot(container, createRootErrorHandlers({ i18n, container })).render(
 								<LoginPage />
 							) : (
 								<PluginRegistryProvider registry={started.registry}>
-									<AppRouter router={started.router} />
+									<StoreProvider store={started.store}>
+										<AppRouter router={started.router} />
+									</StoreProvider>
 								</PluginRegistryProvider>
 							)}
 						</AuthProvider>
