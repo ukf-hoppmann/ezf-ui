@@ -2,6 +2,7 @@ import HomeIcon from "@mui/icons-material/Home";
 import ViewListIcon from "@mui/icons-material/ViewList";
 import ViewSidebarIcon from "@mui/icons-material/ViewSidebar";
 import { definePlugin } from "../../core";
+import { exampleApi } from "./api";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
@@ -13,12 +14,15 @@ import { exampleReducer } from "./state/counterSlice";
  * It contributes a tab whose page asks for a header area and fills it, and a
  * tab with a sidebar (slot `example.hub`) with one entry of its own; the
  * plugin `example-addon` hangs a second entry into that sidebar. Its page
- * `overview` has a counter in the plugin's own compartment of the store; other
- * plugins read it only through the selector and the action exported here.
+ * `overview` has a counter in the plugin's own compartment of the store and
+ * shows the version of the backend from the plugin's own API (`api.ts`, cache
+ * under `example.api`); other plugins read the counter only through the
+ * selector and the action exported here.
  */
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
 	reducer: exampleReducer,
+	api: exampleApi,
 	contributions: [
 		{
 			slot: "core.main",

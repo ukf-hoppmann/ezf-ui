@@ -55,7 +55,9 @@ describe("the example plugin with its own state", () => {
 		fireEvent.click(screen.getByTestId(exampleTestIds.counterButton));
 
 		expect(screen.getByTestId(exampleTestIds.counterValue).textContent).toBe("2");
-		expect(store.getState()).toEqual({ example: { count: 2 } });
+		// Next to the compartment lies the cache of the plugin's own API (see exampleApi.test.tsx).
+		expect(store.getState()).toMatchObject({ example: { count: 2 } });
+		expect(Object.keys(store.getState()).sort()).toEqual(["example", "example.api"]);
 	});
 
 	it("labels the button in the language of the interface", async () => {
@@ -68,6 +70,7 @@ describe("the example plugin with its own state", () => {
 		const { store } = await start(off);
 
 		expect(store.getState()).not.toHaveProperty("example");
+		expect(store.getState()).not.toHaveProperty(["example.api"]);
 		expect(screen.queryByTestId(exampleTestIds.counterValue)).toBeNull();
 	});
 });
