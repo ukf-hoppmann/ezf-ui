@@ -109,3 +109,28 @@ describe("checkDefinition: contributions", () => {
 		if (!result.ok) expect(result.message).toMatch(/`title` is missing.*`page` is no function/);
 	});
 });
+
+describe("checkDefinition: reducer", () => {
+	const reducer = (state: number = 0) => state;
+
+	it("accepts a definition without a reducer", () => {
+		expect(checkDefinition({ plugin: { i18n } }).ok).toBe(true);
+	});
+
+	it("accepts a reducer that is a function", () => {
+		const plugin = definePlugin({ i18n, reducer });
+
+		expect(checkDefinition({ plugin })).toEqual({ ok: true, definition: plugin });
+	});
+
+	it.each([
+		["an object", {}],
+		["a string", "x"],
+		["null", null],
+	])("rejects a reducer that is %s and names the field", (_name, value) => {
+		const result = checkDefinition({ plugin: { i18n, reducer: value } });
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toContain("`reducer` is no function");
+	});
+});

@@ -26,6 +26,7 @@ export function checkDefinition(module: unknown): DefinitionResult {
 		if (texts === undefined) problems.push(`\`i18n.${language}\` is missing`);
 		else if (!isObject(texts)) problems.push(`\`i18n.${language}\` is no object`);
 	}
+	if (plugin.reducer !== undefined && typeof plugin.reducer !== "function") problems.push("`reducer` is no function");
 	problems.push(...checkContributions(plugin.contributions));
 	if (problems.length > 0) return { ok: false, message: problems.join("; ") };
 

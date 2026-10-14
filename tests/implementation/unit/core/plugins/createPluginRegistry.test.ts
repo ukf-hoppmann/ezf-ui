@@ -95,6 +95,19 @@ describe("createPluginRegistry: failures while loading", () => {
 		expect(statusOf("a")).toMatchObject({ status: "blocked", code: "requires-failed", cause: ["b", "c"] });
 	});
 
+	it("marks a plugin with an invalid reducer as definition-invalid and blocks its dependents", async () => {
+		const catalogue = {
+			a: plugin("a", "b"),
+			b: { manifest: { requires: [] }, load: async () => ({ plugin: { i18n: texts("b"), reducer: "no function" } }) },
+		};
+		const { registry, statusOf } = await setup(enabled("a", "b"), catalogue);
+
+		expect(statusOf("b")).toMatchObject({ status: "failed", code: "definition-invalid" });
+		expect(statusOf("b")?.message).toContain("reducer");
+		expect(statusOf("a")).toMatchObject({ status: "blocked", code: "requires-failed", cause: ["b"] });
+		expect(registry.active()).toEqual([]);
+	});
+
 	it("does not register the texts of a plugin that is blocked after loading", async () => {
 		const catalogue = { a: plugin("a", "b"), b: { manifest: { requires: [] }, load: async () => ({}) } };
 		const { i18n } = await setup(enabled("a", "b"), catalogue);
