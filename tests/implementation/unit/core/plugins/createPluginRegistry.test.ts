@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { createPluginApi } from "../../../../../src/core/api/createPluginApi";
 import { ConfigError } from "../../../../../src/core/config/ConfigError";
 import type { PluginSelection } from "../../../../../src/core/config/types";
 import { initI18n } from "../../../../../src/core/i18n/initI18n";
@@ -106,6 +107,23 @@ describe("createPluginRegistry: failures while loading", () => {
 		expect(statusOf("b")?.message).toContain("reducer");
 		expect(statusOf("a")).toMatchObject({ status: "blocked", code: "requires-failed", cause: ["b"] });
 		expect(registry.active()).toEqual([]);
+	});
+
+	it("marks a plugin whose api has the wrong key as definition-invalid, names the expected key, and blocks its dependents", async () => {
+		const wrong = createPluginApi("other", () => ({}));
+		const catalogue = {
+			a: plugin("a", "b"),
+			b: { manifest: { requires: [] }, load: async () => ({ plugin: { i18n: texts("b"), api: wrong } }) },
+			c: { manifest: { requires: [] }, load: async () => ({ plugin: { i18n: texts("c"), api: createPluginApi("c", () => ({})) } }) },
+		};
+		const { registry, statusOf, entriesFor } = await setup(enabled("a", "b", "c"), catalogue);
+
+		expect(statusOf("b")).toMatchObject({ status: "failed", code: "definition-invalid" });
+		expect(statusOf("b")?.message).toContain("`api.reducerPath` is 'other.api', expected 'b.api'");
+		expect(statusOf("a")).toMatchObject({ status: "blocked", code: "requires-failed", cause: ["b"] });
+		expect(statusOf("c")).toEqual({ id: "c", status: "active" });
+		expect(registry.active().map((active) => active.id)).toEqual(["c"]);
+		expect(entriesFor("b")).toMatchObject([{ level: "error", action: "activate-plugin" }]);
 	});
 
 	it("does not register the texts of a plugin that is blocked after loading", async () => {
