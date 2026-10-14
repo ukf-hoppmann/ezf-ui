@@ -206,7 +206,7 @@
 
 - Der Routenschutz: `createAppRouter` hängt einen `AuthGuard` um die gemeinsame Wurzelroute (`AppFrame`); alle Ansichten und die Entwicklungsrouten (`/dev/…`) liegen darunter. Die Login-Seite hat keine eigene Adresse, die Adresse in der Browser-Leiste bleibt. Der Router braucht einen `AuthProvider` über sich. Die Option `returnTo` von `createAppRouter` bekommt eine Prüfung „führt der Pfad zu einer verfügbaren Ansicht“ (über `resolveView`) und liefert die Adresse, bei der der Router startet (ersetzend, ohne neuen Eintrag in der Browser-Historie); `/dev/…`-Adressen werden dabei verworfen.
 - Der Abmelden-Knopf sitzt rechts in der App-Leiste des `AppFrame` (TASK-020 verschiebt ihn ins Avatar-Menü).
-- Startablauf (`startApp`, Ergebnis `login`, `app` oder `stopped`): `config.json` laden → Anmeldestelle erzeugen, Log-Ausgabe mit `api.url` verbinden → `check()` → bei `unauthenticated` nur die Login-Seite (keine Plugin-Auswahl, kein Plugin-Code, kein Router) → `plugins.json` laden → Plugins starten → Router bauen (mit `returnTo`). Ist das Backend beim Start nicht erreichbar oder antwortet unerwartet, erscheint der Hinweis „Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut.“ (`core:auth.unreachable`, Aktion `check-login`) und die App startet nicht; eine feinere Behandlung folgt mit `TASK-040`.
+- Startablauf (`startApp`, Ergebnis `login`, `app` oder `stopped`): `config.json` laden → Anmeldestelle erzeugen, Log-Ausgabe mit `api.url` verbinden → `check()` → bei `unauthenticated` nur die Login-Seite (keine Plugin-Auswahl, kein Plugin-Code, kein Router) → `plugins.json` laden → Plugins starten → Store bauen → Router bauen (mit `returnTo`). Ist das Backend beim Start nicht erreichbar oder antwortet unerwartet, erscheint der Hinweis „Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut.“ (`core:auth.unreachable`, Aktion `check-login`) und die App startet nicht; eine feinere Behandlung folgt mit `TASK-040`.
 - Test-IDs: `coreTestIds.loginPage`, `loginButton`, `logoutButton` (`core.login-page`, `core.login-button`, `core.logout-button`).
 - Entscheidungen und Gründe: Notizen von `TASK-036` (Blöcke 4 und 5) und `TASK-039`.
 
@@ -237,10 +237,11 @@ src/plugins/<id>/
   |---|---|---|
   | `i18n` | ja | Texte je Sprache (`de`, `en`, `fr`, alle nötig); eingehängt im Namespace `<id>`, genutzt mit `useTranslation("<id>")` |
   | `contributions` | nein | Liste von Beiträgen zu Slots: Tabs der Hauptnavigation und Einträge von Sidebars; beliebig viele, siehe „Navigation (Core-API)“ |
+  | `reducer` | nein | Reducer des Fachs des Plugins im globalen Store, in der Regel `slice.reducer` eines `createSlice`; höchstens einer, siehe „Store (Core-API)“. Ist das Feld angegeben und keine Funktion, ist das Plugin `failed` (`definition-invalid`) |
 
-  Store-Slices kommen mit `STORY-005`.
+  Die API und der Cache eines Plugins folgen mit `TASK-038`.
 - Die IDs `core` und `dev` sind reserviert: `core` ist der Besitzer des Cores, `dev` das Präfix der Entwicklungsrouten (`/dev/…`). Ein Plugin mit einer dieser IDs ist `failed` (`id-invalid`).
-- Vorlage: `src/plugins/example/` (Texte in de, en, fr, ein Tab mit Seite und Kopfzeile, ein Tab mit Sidebar und einem eigenen Eintrag, keine Fachlogik). `src/plugins/example-addon/` (`requires: ["example"]`) hängt einen zweiten Eintrag in diese Sidebar. Je eine Variante des Grundlayouts zeigen `layout-plain` (nur globaler Header), `layout-header` (mit Subheader), `layout-sidebar` (mit Sidebar) und `layout-header-sidebar` (mit Subheader und Sidebar).
+- Vorlage: `src/plugins/example/` (Texte in de, en, fr, ein Tab mit Seite und Kopfzeile, ein Tab mit Sidebar und einem eigenen Eintrag, ein Zähler im eigenen Fach des Stores, keine Fachlogik). `src/plugins/example-addon/` (`requires: ["example"]`) hängt einen zweiten Eintrag in diese Sidebar. Je eine Variante des Grundlayouts zeigen `layout-plain` (nur globaler Header), `layout-header` (mit Subheader), `layout-sidebar` (mit Sidebar) und `layout-header-sidebar` (mit Subheader und Sidebar).
 
 ### Navigation (Core-API)
 
@@ -304,6 +305,23 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
 
 **Test-IDs.** `coreTestIds.navTab(ownerId, name)` liefert `core.nav-tab.<Besitzer-ID>.<Name>`, `coreTestIds.sidebarItem(slot, ownerId, name)` liefert `core.sidebar-item.<Stelle>.<Besitzer-ID>.<Name>`, z. B. `core.sidebar-item.example.hub.example-addon.panel` (Regel 7.2). Feste IDs: `tabBar`, `pageHeader`, `content`, `loading`, `noViews`, `noEntries`, `notFound`, `unavailable`, `homeButton`, `sidebar` (alle `core.…`); `core.root-layout`, `core.app-bar` und `core.main` bleiben.
 
+### Store (Core-API)
+
+- Zweck: Der Core baut einmal je Start den globalen Store aus den Fächern der aktiven Plugins. Jedes Fach liegt unter der ID seines Besitzers (`state["<plugin-id>"]`, Architekturregel 5.1); der Name, den ein Plugin seinem Slice gibt, ist dafür ohne Bedeutung. Der Core hat vorerst kein eigenes Fach mit Zustand; der Anmeldezustand liegt außerhalb des Stores.
+- Aufruf: alles aus `src/core` (`index.ts`). Gebaut wird mit Redux Toolkit (`configureStore`) und den Standard-Middlewares; die Prüfungen auf Serialisierbarkeit und Unveränderlichkeit sowie die Redux DevTools gibt es nur im Entwicklungsmodus.
+
+  | Funktion / Typ | Bedeutung |
+  |---|---|
+  | `createAppStore({ registry, coreSlices? })` | Baut den Store: je aktivem Plugin mit `reducer` ein Fach unter seiner ID. Plugins ohne `reducer` sowie abgeschaltete, blockierte und ausgefallene Plugins haben keins. `coreSlices` (`Record<string, Reducer>`, heute leer) sind Fächer des Cores unter dem gegebenen Namen; ein Name, der zugleich eine Plugin-ID ist, wirft einen Fehler. Wirft auch ein Reducer beim Anlegen des Anfangszustands, wirft `createAppStore` mit dessen Fehler |
+  | `AppState`, `AppStore` | Gesamtzustand als `Record<string, unknown>` (der Core kennt die Plugins nicht) und der zugehörige Store |
+  | `StoreProvider store={…}` | Stellt den Store den Komponenten darunter bereit (`Provider` von `react-redux`) |
+  | `useAppSelector(selector)`, `useAppDispatch()` | Typisierte Hooks für den Gesamtzustand |
+
+- Aufbau im Start: `startApp` baut den Store genau einmal, direkt nach dem Start der Plugins und erst nach der Anmeldung, und liefert ihn im Ergebnis `app` als `store`; `src/app/main.tsx` stellt ihn mit `StoreProvider` zwischen `PluginRegistryProvider` und Router bereit. Seine Form ändert sich danach nicht mehr: Es wird zur Laufzeit nichts abgeschaltet und nichts nachträglich eingehängt. Ein Reducer, der beim Anfangszustand wirft, lässt `startApp` scheitern; der Fehler läuft über den Weg für unbehandelte Fehler.
+- Ein Plugin gibt sein Fach so weiter: Es schreibt Selektoren, die vom Gesamtzustand ausgehen (`state["<eigene-id>"]`), und seine Aktionen, und nutzt sie mit den Hooks. Andere Plugins lesen oder ändern ein fremdes Fach nur über Selektoren, Hooks und Aktionen, die der Besitzer aus seiner `index.ts` exportiert, und nur, wenn sie den Besitzer in `requires` haben (Regeln 5.1 und 5.3; die ESLint-Regel `architecture/boundaries` erzwingt es). Das Beispiel-Plugin zeigt es mit `selectExampleCount` und `exampleCountUp` (`src/plugins/example/state/`); seine Test-IDs `example.counter-value` und `example.counter-button` liegen in `exampleTestIds`.
+- Nicht im Store: Zustand über ein Neuladen hinweg (es wird nichts im Browser gespeichert), die APIs der Besitzer mit ihren Caches und die gemeinsame Backend-Verbindung (`TASK-038`).
+- Entscheidungen und Gründe: Notizen von `TASK-036` (Blöcke 1 und 2) und `TASK-037`.
+
 ### Registry (Core-API)
 
 - Aufruf: alles aus `src/core` (`index.ts`). `createPluginRegistry({ config, catalogue, i18n, logger })` (`config` ist die `PluginSelection`) wird genau einmal je Start aufgerufen, in `src/app` über `startPlugins()`. Sie wirft `ConfigError` (`config-unknown-plugin`), bevor sie Plugin-Code lädt; `startPlugins` meldet ihn wie `loadAppConfig` (Hinweis „falsch konfiguriert“, `action: "activate-plugins"`) und gibt `undefined` zurück.
@@ -334,7 +352,7 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | `requires-unknown` | `failed` | `requires` nennt ein Plugin, das es nicht gibt | `error` | ja |
   | `requires-cycle` | `failed` | das Plugin liegt in einem Zyklus der `requires` | `error` | ja |
   | `import-failed` | `failed` | Import von `index.ts` schlägt fehl | `error` | ja |
-  | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig, auch ein ungültiger Beitrag in `contributions` | `error` | ja |
+  | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig, auch ein ungültiger Beitrag in `contributions` oder ein `reducer`, der keine Funktion ist | `error` | ja |
   | `contribution-invalid` | `failed` | ein Eintrag hängt in eine Sidebar, die es nicht gibt, oder deren Host das Plugin nicht in `requires` hat | `error` | ja |
   | `requires-failed` | `blocked` | ein benötigtes Plugin ist (direkt oder indirekt) ausgefallen; gilt vor `requires-disabled` | `warn` | als „betroffen“ beim ausgefallenen Plugin |
   | `requires-disabled` | `blocked` | ein benötigtes Plugin ist abgeschaltet | `debug` | nein |

@@ -1,3 +1,4 @@
+import type { Reducer } from "@reduxjs/toolkit";
 import type { ComponentType } from "react";
 import type { SupportedLanguage } from "../i18n/initI18n";
 import type { LogEntry } from "../logging/types";
@@ -59,13 +60,19 @@ export type Contribution = MainContribution | SidebarContribution;
 
 /**
  * What a plugin contributes, exported as `plugin` from its `index.ts`.
- * Store slices follow with STORY-005.
  */
 export interface PluginDefinition {
 	/** Texts per language; registered in the namespace `<plugin id>`. */
 	i18n: Record<SupportedLanguage, Record<string, unknown>>;
 	/** Contributions to slots, e.g. tabs; any number. */
 	contributions?: readonly Contribution[];
+	/**
+	 * The reducer of the plugin's compartment in the global store, usually the
+	 * `reducer` of its `createSlice`. At most one; a plugin that needs several
+	 * combines them itself. The core puts it under the plugin id, whatever the
+	 * slice is called.
+	 */
+	reducer?: Reducer;
 }
 
 /** One plugin as `src/app` finds it: the raw manifest and the loader of its `index.ts`. */

@@ -78,5 +78,8 @@ export type {
 	PluginStatusCode,
 } from "./plugins/types";
 export { usePluginRegistry } from "./plugins/usePluginRegistry";
+export { createAppStore, type AppState, type AppStore } from "./store/createAppStore";
+export { useAppDispatch, useAppSelector } from "./store/hooks";
+export { StoreProvider } from "./store/StoreProvider";
 export { coreTestIds } from "./testIds";
 export { theme } from "./theme/theme";

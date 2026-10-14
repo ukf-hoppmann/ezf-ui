@@ -1,3 +1,4 @@
+import type { Reducer } from "@reduxjs/toolkit";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -10,6 +11,7 @@ import {
 	initI18n,
 	LoginPage,
 	PluginRegistryProvider,
+	StoreProvider,
 	type PluginCatalogue,
 } from "../../../../src/core";
 import { returnToKey } from "../../../../src/core/auth/returnTo";
@@ -27,12 +29,13 @@ function page(name: string) {
 }
 
 /** One plugin with two tabs; the loader is a spy, so a test can tell whether plugin code was loaded. */
-function plugins(order: string[]) {
+function plugins(order: string[], reducer: Reducer) {
 	const load = vi.fn(async () => {
 		order.push("plugin-code");
 		return {
 		plugin: definePlugin({
 			i18n: { de: { "tab.overview": "Übersicht", "tab.details": "Details" }, en: {}, fr: {} },
+			reducer,
 			contributions: [
 				{ slot: "core.main", name: "overview", title: "tab.overview", icon, page: page("overview") },
 				{ slot: "core.main", name: "details", title: "tab.details", icon, page: page("details") },
@@ -51,9 +54,11 @@ interface Setup {
 	selection?: unknown;
 	stored?: Record<string, string>;
 	now?: number;
+	/** The compartment of the plugin `example` in the store. */
+	reducer?: Reducer;
 }
 
-async function setup({ check = new Response(null, { status: 200 }), appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000 }: Setup = {}) {
+async function setup({ check = new Response(null, { status: 200 }), appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000, reducer = (state = { value: 1 }) => state }: Setup = {}) {
 	const order: string[] = [];
 	const i18n = await initI18n({ lng: "de" });
 	const logging = createLogging();
@@ -61,7 +66,7 @@ async function setup({ check = new Response(null, { status: 200 }), appConfig = 
 	logging.addSink(console, { level: "debug" });
 	const modals = createModals();
 	const errors = createErrors({ logging, modals });
-	const { catalogue, load } = plugins(order);
+	const { catalogue, load } = plugins(order, reducer);
 	const backendLogging = { connect: vi.fn() };
 	const fetch = vi.fn<(address: string, init: RequestInit) => Promise<Response>>(async () => {
 		order.push("check");
@@ -109,7 +114,9 @@ async function show(started: StartResult, i18n: Awaited<ReturnType<typeof initI1
 						<LoginPage />
 					) : (
 						<PluginRegistryProvider registry={started.registry}>
-							<AppRouter router={started.router} />
+							<StoreProvider store={started.store}>
+								<AppRouter router={started.router} />
+							</StoreProvider>
 						</PluginRegistryProvider>
 					)}
 				</AuthProvider>
@@ -192,6 +199,39 @@ describe("startApp: logged-in user", () => {
 
 		expect(await screen.findByTestId(coreTestIds.loginPage)).toBeTruthy();
 		expect(connection.canSend()).toBe(false);
+	});
+});
+
+describe("startApp: store", () => {
+	afterEach(cleanup);
+
+	it("builds the store from the active plugins, after their code was loaded", async () => {
+		const { started, order } = await setup();
+
+		if (started.kind !== "app") throw new Error("the application did not start");
+		expect(started.store.getState()).toEqual({ example: { value: 1 } });
+		expect(order.at(-1)).toBe("plugin-code");
+	});
+
+	it("has no compartment for a plugin that is switched off", async () => {
+		const { started } = await setup({ selection: { plugins: { example: { enabled: false } } } });
+
+		if (started.kind !== "app") throw new Error("the application did not start");
+		expect(started.store.getState()).toEqual({});
+	});
+
+	it("builds no store for a user without a login", async () => {
+		const { started } = await setup({ check: new Response(null, { status: 401 }) });
+
+		expect(started).not.toHaveProperty("store");
+	});
+
+	it("lets a reducer that throws for the initial state fail the start, to be reported as an unhandled error", async () => {
+		const reducer = () => {
+			throw new Error("broken");
+		};
+
+		await expect(setup({ reducer })).rejects.toThrow("broken");
 	});
 });
 

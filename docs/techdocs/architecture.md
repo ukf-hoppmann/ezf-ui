@@ -11,8 +11,8 @@ abgeschaltet werden. Aktuell gibt es die App-Shell (Einstiegspunkt,
 Plugin-Registry mit einem Beispiel-Plugin und die Hauptnavigation: Plugins
 tragen Tabs mit Seiten oder mit einer Sidebar bei, in die andere Plugins
 Einträge hängen; jede Ansicht hat eine eigene URL. Ohne Anmeldung sieht man
-nur eine Login-Seite. Store und gemeinsame Backend-Verbindung folgen
-(`EPIC-001`). Die verbindlichen Regeln stehen in
+nur eine Login-Seite. Der globale Store hat ein Fach je Plugin mit eigenem
+Zustand; die gemeinsame Backend-Verbindung folgt (`EPIC-001`). Die verbindlichen Regeln stehen in
 `docs/development/architecture.md`.
 
 ## Komponenten
@@ -20,15 +20,16 @@ nur eine Login-Seite. Store und gemeinsame Backend-Verbindung folgen
 | Komponente | Verantwortung | Ort |
 |---|---|---|
 | Einstieg (Composition Root) | initialisiert den Core und rendert, was `startApp` meldet (Login-Seite, App oder nichts) | `src/app/main.tsx` |
-| Startablauf (App) | feste Reihenfolge beim Start: App-Config, Anmeldung prüfen, nur für Angemeldete Plugin-Auswahl, Plugins, Router; meldet `login`, `app` oder `stopped` | `src/app/startApp.ts` |
+| Startablauf (App) | feste Reihenfolge beim Start: App-Config, Anmeldung prüfen, nur für Angemeldete Plugin-Auswahl, Plugins, Store, Router; meldet `login`, `app` (mit Registry, Store und Router) oder `stopped` | `src/app/startApp.ts` |
 | Dialog-Demo (nur Entwicklung) | Seite `/dev/core/dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core, wird dem Router nur im Dev-Modus übergeben (`devRoutes.ts`) und per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
 | Core – Theme | MUI-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) in den UKF-Farben der alten Anwendung (Primär Blau, Sekundär Rot, Fehler, Erfolg); Komponenten holen Farben nur aus dem Theme, keine festen Werte | `src/core/theme/theme.ts` |
 | Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Logo, Tabs und Abmelden-Knopf, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten, umschlossen vom `AuthGuard`; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
+| Core – Store | `createAppStore` baut aus den aktiven Plugins den globalen Store (Redux Toolkit): je Plugin mit `reducer` ein Fach unter seiner ID, dazu Fächer des Cores (heute keine); `StoreProvider`, `useAppSelector` und `useAppDispatch` für React; kennt die Plugins nur über die Registry | `src/core/store/` |
 | Plugin-Katalog (App) | findet die Plugins per Ordner-Scan (`import.meta.glob`): Manifeste im Haupt-Bundle, je `index.ts` ein eigener Chunk; startet die Registry und meldet eine unbekannte Plugin-ID in der Config | `src/app/plugins/` |
-| Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik | `src/plugins/<id>/` |
+| Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik, mit einem Zähler im eigenen Fach des Stores | `src/plugins/<id>/` |
 | Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Backend, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
 | Backend-Log (App) | registriert beim Start die Ausgabe `backend`; sie sendet erst, wenn `startApp` sie mit `api.url` verbunden hat und der Nutzer angemeldet ist, und bis zur Anpassung des Backends (`STORY-009`) an einen Mock, der das vereinbarte Format prüft | `src/app/logging/` |
 | Core – Dialoge | Objekt `modals` mit gemeinsamer Warteschlange für Hinweise, Bestätigungen und Dialoge mit Inhalt (von überall aufrufbar, `useModals()` in Komponenten); `ModalHost` zeigt den vordersten Dialog und ist ganz oben eingehängt | `src/core/modals/` |
@@ -74,11 +75,15 @@ Speicher oder Browser ermittelt, registriert die globalen Fehler-Listener und
    Plugins als `warn`.
 
 6. Die App startet nach Schritt 5b und 5c immer. Danach baut `startApp` mit
-`createAppRouter` den Router aus der Registry; die gemerkte Adresse von vor dem
-Login ersetzt dabei die geöffnete, wenn sie noch gilt und zu einer
-verfügbaren Ansicht führt. `main.tsx` rendert den Router (`AppRouter`) im
-`PluginRegistryProvider` und `AuthProvider` innerhalb von `I18nextProvider` und
-`ThemeProvider`; endet das Login während der Arbeit (401/407), ersetzt der
+`createAppStore` den Store: ein Fach je aktivem Plugin mit `reducer` unter
+dessen ID. Die Form des Stores bleibt danach unverändert, weil zur Laufzeit
+nichts abgeschaltet wird; wirft ein Reducer schon beim Anfangszustand, scheitert
+der Start und der Fehler läuft über die unbehandelten Fehler. Dann baut
+`startApp` mit `createAppRouter` den Router aus der Registry; die gemerkte
+Adresse von vor dem Login ersetzt dabei die geöffnete, wenn sie noch gilt und
+zu einer verfügbaren Ansicht führt. `main.tsx` rendert den Router (`AppRouter`)
+im `StoreProvider`, `PluginRegistryProvider` und `AuthProvider` innerhalb von
+`I18nextProvider` und `ThemeProvider`; endet das Login während der Arbeit (401/407), ersetzt der
 `AuthGuard` den App-Rahmen durch die Login-Seite, die Adresse bleibt.
 `PluginErrorNotice` im App-Rahmen zeigt Ausfälle einmal als Hinweis. Der Router entscheidet allein aus der URL, welche Ansicht erscheint,
 und lädt die Seite erst dann; deshalb übersteht jede Ansicht ein Neuladen.
@@ -99,7 +104,12 @@ Welcher Weg welchen Fehler erfasst:
 
 ## Zustand und Speicherung
 
-Noch kein globaler State. Die zuletzt gewählte Sprache speichert die
+Der globale Zustand liegt in einem Redux-Store, den der Core einmal je Start
+baut. Jeder Besitzer hat genau ein Fach unter seiner ID (Plugins: `reducer` in
+der Definition); andere Plugins greifen nur über die öffentliche API des
+Besitzers zu. Der Core hat vorerst kein eigenes Fach, gemeinsamer fachlicher
+Zustand kommt mit `STORY-006`. Der Store lebt im Speicher und übersteht kein
+Neuladen. Die zuletzt gewählte Sprache speichert die
 i18next-Spracherkennung im Browser (`localStorage`). Der Anmeldezustand liegt
 in der Anmeldestelle (kein Store, keine Nutzerdaten); die Adresse, zu der der
 Nutzer nach dem Login zurückkehrt, im `sessionStorage` des Tabs
@@ -122,3 +132,4 @@ Nutzer nach dem Login zurückkehrt, im `sessionStorage` des Tabs
 | Plugins tragen Tabs über `contributions` bei; jeder Pfadteil beginnt mit der ID dessen, der ihn beiträgt (`/<Besitzer>/<Name>`); ein einziges Unterlayout mit Schaltern je Hauptroute, die Kopfzeile füllt die Seite per Hook; Reihenfolge und Startansicht stehen in der Plugin-Auswahl; ein gemeinsamer Router-Knoten für alle Ansichten | der Core hängt nur ein und kennt die Plugins nicht; die IDs im Pfad schließen Kollisionen aus; die Schalter gehören der Hauptroute; Plugins tragen sonst nicht zu einer Reihenfolge bei, die ein Objekt in JSON nicht zuverlässig hält; ein Schutz wird einmal um den Knoten gelegt | `docs/todo/items/TASK-015/TASK-015_notes.md`, `docs/todo/items/TASK-016/TASK-016_spec.md` |
 | Eigene ESLint-Regel statt Zusatzpaket für die Importgrenzen | keine neue Abhängigkeit; die Regel liest `requires` aus dem Manifest `plugin.json` des importierenden Plugins, ohne Zwischenspeicher, weil das nur bei Imports zwischen Plugins nötig ist und ein Editor so Änderungen am Manifest sofort sieht | `docs/todo/items/STORY-002/STORY-002_notes.md` |
 | Anmeldung als kleines Objekt außerhalb des Stores; Login-Seite statt eigener Adresse; ein `AuthGuard` um den gemeinsamen Router-Knoten; `plugins.json` und Plugin-Code erst nach der Prüfung der Anmeldung; Rückkehr zur Seite nur in der UI (`sessionStorage`), nur für lokale Pfade verfügbarer Ansichten | die Anmeldung wird vor den Plugins gebraucht; wer nicht angemeldet ist, soll weder Plugin-Code noch Auswahl sehen (Regel 3.5); das Backend leitet nach dem Login immer auf die Startseite; der Pfad wird geprüft, damit niemand auf fremde Adressen geleitet wird | `docs/todo/items/TASK-036/TASK-036_notes.md`, `docs/todo/items/TASK-039/TASK-039_notes.md` |
+| Ein Store mit einem Fach je Besitzer unter dessen ID, vom Core aus der Registry einmal je Start in `startApp` gebaut (nicht in `main.tsx`); der Name des Slice im Plugin spielt keine Rolle; ein `reducer`, der keine Funktion ist, macht das Plugin `failed`; Redux Toolkit und `react-redux` | die ID als Schlüssel schließt Kollisionen aus und gehört dem Besitzer (Regel 5.1); der Store entsteht erst nach Anmeldung und Plugin-Start und ist so mit dem Start testbar; eine ungültige Definition soll nur das eigene Plugin treffen; Standardwerkzeug mit Prüfungen im Entwicklungsmodus | `docs/todo/items/TASK-036/TASK-036_notes.md`, `docs/todo/items/TASK-037/TASK-037_notes.md` |

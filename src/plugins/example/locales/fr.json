@@ -9,7 +9,9 @@
 	},
 	"overview": {
 		"header": "Aperçu du plugin d'exemple",
-		"text": "Ce plugin ne contient aucune logique métier."
+		"text": "Ce plugin ne contient aucune logique métier.",
+		"counter": "Compteur",
+		"countUp": "Incrémenter"
 	},
 	"start": {
 		"header": "Début du plugin d'exemple",
