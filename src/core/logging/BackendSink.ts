@@ -14,7 +14,7 @@ export interface BackendSinkOptions {
 	url: string;
 	/** `false` before the login: nothing is sent, the entry is dropped for the backend. */
 	canSend: () => boolean;
-	/** A request finally failed; the central reaction is decided by STORY-005. */
+	/** A request finally failed; `unauthorized` goes to the login, `unreachable` follows with TASK-040. */
 	onFailure: (kind: BackendFailureKind) => void;
 	/** The global `fetch` by default. */
 	fetch?: (url: string, init: RequestInit) => Promise<Response>;

@@ -2,18 +2,47 @@
 
 <!-- Jede Einstellung mit Typ, Standardwert, ob sie Pflicht ist, und ihrer Wirkung. -->
 
-## App-Config `config.json`
+## Die zwei Config-Dateien
 
-Die App-Config ist die Datei `public/config.json`. Sie wird nicht gebündelt, liegt neben der Anwendung (`/config.json`) und lässt sich ohne Build ändern; der Browser lädt sie ohne Zwischenspeicher, eine Änderung gilt nach dem nächsten Neuladen. Die Datei steht in der `.gitignore`: Jede Umgebung (Entwicklung, Deployment) bringt ihre eigene mit. Die Vorlage ist `configs/config.example.json` (alle Abschnitte mit Beispielwerten); sie wird nach `public/config.json` kopiert und angepasst. Ein Test stellt sicher, dass die Vorlage zum Schema passt. Mindestens nötig ist `{ "plugins": {} }`.
+Die Konfiguration liegt in zwei Dateien, beide in `public/`, nicht gebündelt, neben der Anwendung (`/config.json`, `/plugins.json`) und ohne Build änderbar; der Browser lädt sie ohne Zwischenspeicher, eine Änderung gilt nach dem nächsten Neuladen. Beide stehen in der `.gitignore`: Jede Umgebung (Entwicklung, Deployment) bringt ihre eigenen mit. Die Vorlagen sind `configs/config.example.json` und `configs/plugins.example.json`; sie werden nach `public/` kopiert und angepasst. Ein Test stellt sicher, dass beide Vorlagen zum Schema passen. Beide Dateien kommen durch die Schnittstelle `ConfigSource` in den Core; die Quelle ist austauschbar (später kann ein Endpunkt des Backends die Plugin-Auswahl liefern, NOTE-004).
 
-Der Core lädt und prüft die Datei einmal beim Start, bevor die Anwendung erscheint. Das Schema liegt in `src/core/config/appConfig.schema.json` (JSON Schema Draft-07, geprüft mit `ajv`); weitere Felder sind auf jeder Ebene nicht erlaubt. Ist die Datei nicht erreichbar, kein JSON (auch leer) oder schemawidrig, startet die Anwendung nicht: Es erscheint der Hinweis „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ mit Code und Fehlerliste in den technischen Details.
+| Datei | Geladen | Abschnitte | Schema |
+|---|---|---|---|
+| `config.json` (App-Config) | immer, als Erstes | `api` (Pflicht), `logging` | `src/core/config/appConfig.schema.json` |
+| `plugins.json` (Plugin-Auswahl) | erst nachdem die Anmeldung geprüft ist und der Nutzer angemeldet ist | `plugins` (Pflicht), `navigation` | `src/core/config/pluginSelection.schema.json` |
+
+Ohne Anmeldung wird `plugins.json` nicht geladen und kein Plugin-Code geladen (Regel 3.5). Beide Schemas sind JSON Schema Draft-07, geprüft mit `ajv`; weitere Felder sind auf jeder Ebene nicht erlaubt (ein Abschnitt der einen Datei in der anderen ist ungültig). Ist eine Datei nicht erreichbar, kein JSON (auch leer) oder schemawidrig, startet die Anwendung nicht: Es erscheint der Hinweis „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ mit Code und Fehlerliste in den technischen Details. Fehler in `config.json` haben die Log-Aktion `load-config`, Fehler in `plugins.json` `load-plugin-selection`.
+
+## `config.json`, Abschnitt `api`
+
+Mindestens nötig ist `{ "api": { "url": "https://backend.et.localhost" } }`.
+
+| Einstellung | Typ | Standard | Pflicht | Wirkung |
+|---|---|---|---|---|
+| `api` | Objekt | – | ja | Das Backend, mit dem die Anwendung spricht. |
+| `api.url` | Text | – | ja | Vollständige Adresse des Backends ohne Schrägstrich am Ende, mit `http://` oder `https://`, ohne Query und Fragment, z. B. `https://backend.et.localhost` oder `http://localhost:8081/ezfBackend`. Die Adresse eines Endpunkts ist `<url>/<endpunkt>`. Das Schema prüft die Form mit einem Muster. |
+| `api.returnToMaxAgeMinutes` | ganze Zahl ≥ 1 | 10 | nein | Wie lange die vor dem Login gemerkte Adresse (siehe `interfaces`, „Anmeldung“) gilt, in Minuten. Ein Wert über der Gültigkeit des Status-Cookies des Backend-Logins (10 Minuten) bringt nichts. |
+
+Beispiel:
+
+```json
+{
+  "api": { "url": "https://backend.et.localhost", "returnToMaxAgeMinutes": 10 },
+  "logging": {
+    "outputs": { "console": { "level": "warn" } }
+  }
+}
+```
+
+## `plugins.json`, Abschnitt `plugins`
+
+Mindestens nötig ist `{ "plugins": {} }`.
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
 | `plugins` | Objekt | – | ja | Schalter je Plugin; `{}` ist gültig. |
 | `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), gleich dem Ordnernamen unter `src/plugins/`. Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Eine ID ohne Plugin (auch mit `enabled: false`) stoppt den Start (`config-unknown-plugin`). Plugin-Settings (`settings`) gibt es noch nicht und sind nicht erlaubt. |
 | `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ein eingeschaltetes Plugin ist nur aktiv, wenn alle Plugins in seinen `requires` aktiv sind; sonst bleibt es inaktiv, ohne dass die App ausfällt. Abgeschaltete Plugins werden nicht geladen. |
-| `logging` | Objekt | – | nein | Siehe Abschnitt „`logging`“. |
 | `navigation` | Objekt | – | nein | Siehe Abschnitt „`navigation`“. |
 
 Beispiel:
@@ -25,23 +54,20 @@ Beispiel:
   },
   "navigation": {
     "start": "example/overview"
-  },
-  "logging": {
-    "outputs": { "console": { "level": "warn" } }
   }
 }
 ```
 
-Fehlercodes beim Laden (`ConfigError.code`):
+Fehlercodes beim Laden (`ConfigError.code`, für beide Dateien):
 
 | Code | Ursache |
 |---|---|
 | `config-unreachable` | Netzwerkfehler oder HTTP-Status außer 200 |
 | `config-not-json` | Inhalt ist kein JSON, auch eine leere Datei |
 | `config-invalid` | Schema verletzt; die Liste nennt je Fehler den Pfad (JSON Pointer) und die Meldung |
-| `config-unknown-plugin` | `plugins` nennt IDs, zu denen es kein Plugin gibt; die Liste nennt je ID den Pfad `/plugins/<id>` |
+| `config-unknown-plugin` | `plugins` nennt IDs, zu denen es kein Plugin gibt; die Liste nennt je ID den Pfad `/plugins/<id>` (Log-Aktion `activate-plugins`) |
 
-## App-Config, Abschnitt `logging`
+## `config.json`, Abschnitt `logging`
 
 Der Abschnitt ist optional, ebenso jedes seiner Felder; weitere Felder sind nicht erlaubt. Das Teil-Schema liegt in `src/core/logging/logging.schema.json` und ist Teil des Schemas der App-Config. Der Core übergibt den Abschnitt nach dem Laden an `logging.configure`; fehlt er, gelten die Standardwerte.
 
@@ -70,9 +96,9 @@ Beispiel:
 }
 ```
 
-## App-Config, Abschnitt `navigation`
+## `plugins.json`, Abschnitt `navigation`
 
-Der Abschnitt ist optional, ebenso jedes seiner Felder; weitere Felder sind nicht erlaubt. Er legt fest, in welcher Reihenfolge Tabs erscheinen und wohin `/` führt. Eine Ansicht steht als `<Besitzer>/<Name>` ohne führenden Schrägstrich, also wie ihr Pfad ohne `/` am Anfang (siehe `interfaces`, „Navigation“). Das Teil-Schema steht in `src/core/config/appConfig.schema.json`.
+Der Abschnitt ist optional, ebenso jedes seiner Felder; weitere Felder sind nicht erlaubt. Er legt fest, in welcher Reihenfolge Tabs erscheinen und wohin `/` führt. Eine Ansicht steht als `<Besitzer>/<Name>` ohne führenden Schrägstrich, also wie ihr Pfad ohne `/` am Anfang (siehe `interfaces`, „Navigation“). Das Teil-Schema steht in `src/core/config/pluginSelection.schema.json`.
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
