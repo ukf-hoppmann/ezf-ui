@@ -50,7 +50,8 @@ not production code and may import internals from `src`.
 1. Each plugin has a manifest `plugin.json` at its root that declares
    `requires`. It holds data only and is validated against a JSON schema of
    `core`. Each plugin exports exactly one plugin definition from its
-   `index.ts`: store slices, API endpoint injection, route and slot
+   `index.ts`: store slices, its own API (endpoints and cache, built on the
+   connection `core` provides), route and slot
    contributions, slots it provides, i18n resources, optional settings
    schema.
 2. Importing a plugin has no side effects. Registration happens only through
@@ -80,11 +81,13 @@ not production code and may import internals from `src`.
    the owner's public selectors, hooks, actions, and endpoints.
 2. `src/shared` MUST NOT hold global store state; it MAY provide interaction
    mechanisms (hooks, events, factories) and local component state.
-3. State and endpoints used by `core` belong to `core`. State and endpoints
-   shared by plugins that do not depend on each other belong to a plugin they
-   all require (a shared plugin MAY have no UI of its own); otherwise each
-   plugin brings its own. A plugin shares them only through its public API
-   with plugins that list it in `requires`.
+3. State and endpoints used by `core` belong to `core`. A plugin that cannot
+   work without another plugin lists it in `requires` and uses that plugin's
+   state and endpoints through its public API. Plugins that do not depend on
+   each other but share state or endpoints get them from a shared plugin they
+   all require (it MAY have no UI of its own); otherwise each plugin brings
+   its own. A plugin shares state and endpoints only through its public API,
+   and only with plugins that list it in `requires`.
 
 ### 6. Activation
 
