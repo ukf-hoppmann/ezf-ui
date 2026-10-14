@@ -1,0 +1,280 @@
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { startApp, type StartResult } from "../../../../src/app/startApp";
+import {
+	AppRouter,
+	AuthProvider,
+	coreTestIds,
+	definePlugin,
+	initI18n,
+	LoginPage,
+	PluginRegistryProvider,
+	type PluginCatalogue,
+} from "../../../../src/core";
+import { returnToKey } from "../../../../src/core/auth/returnTo";
+import { createErrors } from "../../../../src/core/errors/createErrors";
+import { createLogging } from "../../../../src/core/logging/createLogging";
+import { MemorySink } from "../../../../src/core/logging/MemorySink";
+import { createModals } from "../../../../src/core/modals/createModals";
+import { fakeStorage } from "../../../helpers/fakeBrowser";
+
+const url = "https://backend.et.localhost";
+const icon = () => null;
+
+function page(name: string) {
+	return async () => ({ default: () => <p>{`Seite ${name}`}</p> });
+}
+
+/** One plugin with two tabs; the loader is a spy, so a test can tell whether plugin code was loaded. */
+function plugins(order: string[]) {
+	const load = vi.fn(async () => {
+		order.push("plugin-code");
+		return {
+		plugin: definePlugin({
+			i18n: { de: { "tab.overview": "Übersicht", "tab.details": "Details" }, en: {}, fr: {} },
+			contributions: [
+				{ slot: "core.main", name: "overview", title: "tab.overview", icon, page: page("overview") },
+				{ slot: "core.main", name: "details", title: "tab.details", icon, page: page("details") },
+			],
+		}),
+		};
+	});
+	const catalogue: PluginCatalogue = { example: { manifest: { requires: [] }, load } };
+	return { catalogue, load };
+}
+
+interface Setup {
+	/** Answers of `/isAuthenticated`. */
+	check?: Response | Error;
+	appConfig?: unknown;
+	selection?: unknown;
+	stored?: Record<string, string>;
+	now?: number;
+}
+
+async function setup({ check = new Response(null, { status: 200 }), appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000 }: Setup = {}) {
+	const order: string[] = [];
+	const i18n = await initI18n({ lng: "de" });
+	const logging = createLogging();
+	const console = new MemorySink("console");
+	logging.addSink(console, { level: "debug" });
+	const modals = createModals();
+	const errors = createErrors({ logging, modals });
+	const { catalogue, load } = plugins(order);
+	const backendLogging = { connect: vi.fn() };
+	const fetch = vi.fn<(address: string, init: RequestInit) => Promise<Response>>(async () => {
+		order.push("check");
+		if (check instanceof Error) throw check;
+		return check;
+	});
+	const appConfigSource = { load: vi.fn(async () => appConfig) };
+	const pluginSelectionSource = {
+		load: vi.fn(async () => {
+			order.push("plugin-selection");
+			return selection;
+		}),
+	};
+
+	const started = await startApp({
+		backendLogging,
+		i18n,
+		catalogue,
+		coreContributions: [],
+		devRoutes: [],
+		appConfigSource,
+		pluginSelectionSource,
+		logging,
+		errors,
+		auth: { fetch },
+		returnTo: { storage: fakeStorage(stored), now: () => now },
+		router: { initialEntries: ["/"] },
+	});
+	return { started, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console };
+}
+
+function shownAlert(modals: ReturnType<typeof createModals>) {
+	const pending = modals.getSnapshot();
+	if (pending?.kind !== "alert") throw new Error("no alert pending");
+	return pending.request;
+}
+
+async function show(started: StartResult, i18n: Awaited<ReturnType<typeof initI18n>>) {
+	if (started.kind === "stopped") throw new Error("the application did not start");
+	await act(async () => {
+		render(
+			<I18nextProvider i18n={i18n}>
+				<AuthProvider auth={started.auth}>
+					{started.kind === "login" ? (
+						<LoginPage />
+					) : (
+						<PluginRegistryProvider registry={started.registry}>
+							<AppRouter router={started.router} />
+						</PluginRegistryProvider>
+					)}
+				</AuthProvider>
+			</I18nextProvider>,
+		);
+	});
+}
+
+describe("startApp: order", () => {
+	afterEach(cleanup);
+
+	it("loads the app config, checks the login, then the plugin selection, then plugin code", async () => {
+		const { order, started } = await setup();
+
+		expect(started.kind).toBe("app");
+		expect(order).toEqual(["check", "plugin-selection", "plugin-code"]);
+	});
+
+	it("checks the login at <api.url>/isAuthenticated with the cookies, once", async () => {
+		const { fetch } = await setup();
+
+		expect(fetch).toHaveBeenCalledExactlyOnceWith(`${url}/isAuthenticated`, expect.objectContaining({ credentials: "include" }));
+	});
+});
+
+describe("startApp: user without a login", () => {
+	afterEach(cleanup);
+
+	it.each([401, 407])("shows only the login page after the answer %i: no plugin selection, no plugin code, no router", async (status) => {
+		const { started, i18n, order, pluginSelectionSource, load } = await setup({ check: new Response(null, { status }) });
+
+		expect(started.kind).toBe("login");
+		expect(started).not.toHaveProperty("router");
+		expect(pluginSelectionSource.load).not.toHaveBeenCalled();
+		expect(load).not.toHaveBeenCalled();
+		expect(order).toEqual(["check"]);
+
+		await show(started, i18n);
+		expect(screen.getByTestId(coreTestIds.loginPage)).toBeTruthy();
+		expect(screen.queryByTestId(coreTestIds.rootLayout)).toBeNull();
+	});
+
+	it("does not let the log output send", async () => {
+		const { backendLogging } = await setup({ check: new Response(null, { status: 401 }) });
+
+		expect(backendLogging.connect).toHaveBeenCalledOnce();
+		const connection = backendLogging.connect.mock.calls[0]![0] as { url: string; canSend: () => boolean };
+		expect(connection.url).toBe(url);
+		expect(connection.canSend()).toBe(false);
+	});
+});
+
+describe("startApp: logged-in user", () => {
+	afterEach(cleanup);
+
+	it("shows the application with the tabs of the active plugin", async () => {
+		const { started, i18n } = await setup();
+
+		await show(started, i18n);
+
+		expect(await screen.findByText("Seite overview")).toBeTruthy();
+		expect(screen.getByTestId(coreTestIds.rootLayout)).toBeTruthy();
+		expect(screen.queryByTestId(coreTestIds.loginPage)).toBeNull();
+	});
+
+	it("lets the log output send to the address of the config", async () => {
+		const { backendLogging } = await setup();
+
+		const connection = backendLogging.connect.mock.calls[0]![0] as { url: string; canSend: () => boolean };
+		expect(connection.url).toBe(url);
+		expect(connection.canSend()).toBe(true);
+	});
+
+	it("shows the login page when the log output reports 401 or 407 during the work", async () => {
+		const { started, i18n, backendLogging } = await setup();
+		await show(started, i18n);
+		const connection = backendLogging.connect.mock.calls[0]![0] as { canSend: () => boolean; onUnauthorized: () => void };
+
+		act(() => connection.onUnauthorized());
+
+		expect(await screen.findByTestId(coreTestIds.loginPage)).toBeTruthy();
+		expect(connection.canSend()).toBe(false);
+	});
+});
+
+describe("startApp: failures", () => {
+	afterEach(cleanup);
+
+	it.each([
+		["a network error", new TypeError("Failed to fetch")],
+		["the status 500", new Response(null, { status: 500 })],
+		["the status 404", new Response(null, { status: 404 })],
+	])("stops with the hint that the server is not reachable after %s", async (_name, check) => {
+		const { started, modals, console, pluginSelectionSource, load } = await setup({ check });
+
+		expect(started.kind).toBe("stopped");
+		expect(shownAlert(modals).message).toEqual({ key: "auth.unreachable" });
+		expect(console.entries.find((entry) => entry.action === "check-login")).toMatchObject({ level: "error", userMessage: "auth.unreachable" });
+		expect(pluginSelectionSource.load).not.toHaveBeenCalled();
+		expect(load).not.toHaveBeenCalled();
+	});
+
+	it("stops with the hint 'misconfigured' for an app config without api, and asks nothing of the backend", async () => {
+		const { started, modals, fetch } = await setup({ appConfig: { logging: {} } });
+
+		expect(started.kind).toBe("stopped");
+		expect(shownAlert(modals).message).toEqual({ key: "config.invalid" });
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it("stops with the hint 'misconfigured' for a plugin selection that is invalid, after the login was checked, and loads no plugin", async () => {
+		const { started, modals, console, load } = await setup({ selection: { plugins: { example: {} } } });
+
+		expect(started.kind).toBe("stopped");
+		expect(shownAlert(modals).message).toEqual({ key: "config.invalid" });
+		expect(console.entries.find((entry) => entry.action === "load-plugin-selection")).toBeDefined();
+		expect(load).not.toHaveBeenCalled();
+	});
+
+	it("stops with the hint 'misconfigured' for a plugin selection that names an unknown plugin", async () => {
+		const { started, modals, console } = await setup({ selection: { plugins: { unknown: { enabled: true } } } });
+
+		expect(started.kind).toBe("stopped");
+		expect(shownAlert(modals).message).toEqual({ key: "config.invalid" });
+		expect(console.entries.find((entry) => entry.action === "activate-plugins")).toBeDefined();
+	});
+});
+
+describe("startApp: return to the address from before the login", () => {
+	afterEach(cleanup);
+
+	const entry = (path: string, at = 1_000) => ({ [returnToKey]: JSON.stringify({ path, savedAt: at }) });
+
+	it("opens the remembered view instead of the start view", async () => {
+		const { started, i18n } = await setup({ stored: entry("/example/details?tab=lab") });
+
+		await show(started, i18n);
+
+		expect(await screen.findByText("Seite details")).toBeTruthy();
+		expect(started.kind === "app" && started.router.state.location.search).toBe("?tab=lab");
+	});
+
+	it("uses the start view when the remembered address is older than api.returnToMaxAgeMinutes", async () => {
+		const { started, i18n, console } = await setup({
+			appConfig: { api: { url, returnToMaxAgeMinutes: 2 } },
+			stored: entry("/example/details"),
+			now: 1_000 + 3 * 60_000,
+		});
+
+		await show(started, i18n);
+
+		expect(await screen.findByText("Seite overview")).toBeTruthy();
+		expect(console.entries.find((e) => e.action === "return-to")).toMatchObject({ level: "info", data: { reason: "expired" } });
+	});
+
+	it.each([
+		["a foreign host", "//evil.example/example/details"],
+		["an absolute address", "https://evil.example/example/details"],
+		["a view that does not exist", "/example/gone"],
+		["a plugin that does not exist", "/other/view"],
+	])("uses the start view for %s", async (_name, path) => {
+		const { started, i18n } = await setup({ stored: entry(path) });
+
+		await show(started, i18n);
+
+		expect(await screen.findByText("Seite overview")).toBeTruthy();
+	});
+});
