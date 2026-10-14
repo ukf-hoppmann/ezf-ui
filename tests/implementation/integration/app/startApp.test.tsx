@@ -14,11 +14,14 @@ import {
 	StoreProvider,
 	type PluginCatalogue,
 } from "../../../../src/core";
+import { createPluginApi } from "../../../../src/core/api/createPluginApi";
+import type { PluginApi } from "../../../../src/core/api/types";
 import { returnToKey } from "../../../../src/core/auth/returnTo";
 import { createErrors } from "../../../../src/core/errors/createErrors";
 import { createLogging } from "../../../../src/core/logging/createLogging";
 import { MemorySink } from "../../../../src/core/logging/MemorySink";
 import { createModals } from "../../../../src/core/modals/createModals";
+import { fakeFetch, type FakeAnswer } from "../../../helpers/fakeBackend";
 import { fakeStorage } from "../../../helpers/fakeBrowser";
 
 const url = "https://backend.et.localhost";
@@ -29,13 +32,14 @@ function page(name: string) {
 }
 
 /** One plugin with two tabs; the loader is a spy, so a test can tell whether plugin code was loaded. */
-function plugins(order: string[], reducer: Reducer) {
+function plugins(order: string[], reducer: Reducer, api?: PluginApi) {
 	const load = vi.fn(async () => {
 		order.push("plugin-code");
 		return {
 		plugin: definePlugin({
 			i18n: { de: { "tab.overview": "Übersicht", "tab.details": "Details" }, en: {}, fr: {} },
 			reducer,
+			api,
 			contributions: [
 				{ slot: "core.main", name: "overview", title: "tab.overview", icon, page: page("overview") },
 				{ slot: "core.main", name: "details", title: "tab.details", icon, page: page("details") },
@@ -56,9 +60,13 @@ interface Setup {
 	now?: number;
 	/** The compartment of the plugin `example` in the store. */
 	reducer?: Reducer;
+	/** The API of the plugin `example`. */
+	api?: PluginApi;
+	/** What the backend answers to the requests of the plugin APIs, by path. */
+	backend?: Record<string, FakeAnswer>;
 }
 
-async function setup({ check = new Response(null, { status: 200 }), appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000, reducer = (state = { value: 1 }) => state }: Setup = {}) {
+async function setup({ check = new Response(null, { status: 200 }), appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000, reducer = (state = { value: 1 }) => state, api, backend = {} }: Setup = {}) {
 	const order: string[] = [];
 	const i18n = await initI18n({ lng: "de" });
 	const logging = createLogging();
@@ -66,8 +74,9 @@ async function setup({ check = new Response(null, { status: 200 }), appConfig = 
 	logging.addSink(console, { level: "debug" });
 	const modals = createModals();
 	const errors = createErrors({ logging, modals });
-	const { catalogue, load } = plugins(order, reducer);
+	const { catalogue, load } = plugins(order, reducer, api);
 	const backendLogging = { connect: vi.fn() };
+	const apiBackend = fakeFetch(backend);
 	const fetch = vi.fn<(address: string, init: RequestInit) => Promise<Response>>(async () => {
 		order.push("check");
 		if (check instanceof Error) throw check;
@@ -92,10 +101,11 @@ async function setup({ check = new Response(null, { status: 200 }), appConfig = 
 		logging,
 		errors,
 		auth: { fetch },
+		connection: { fetch: apiBackend.fetch },
 		returnTo: { storage: fakeStorage(stored), now: () => now },
 		router: { initialEntries: ["/"] },
 	});
-	return { started, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console };
+	return { started, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console, requests: apiBackend.requests };
 }
 
 function shownAlert(modals: ReturnType<typeof createModals>) {
@@ -232,6 +242,72 @@ describe("startApp: store", () => {
 		};
 
 		await expect(setup({ reducer })).rejects.toThrow("broken");
+	});
+});
+
+describe("startApp: connection of the plugin APIs", () => {
+	afterEach(cleanup);
+
+	const api = createPluginApi("example", (build) => ({
+		getVersion: build.query<string, void>({ query: () => ({ url: "version", responseHandler: "text" }) }),
+	}));
+
+	/** The app is shown and the plugin asks its endpoint, as its page would. */
+	async function askVersion(options: Parameters<typeof setup>[0]) {
+		const result = await setup({ api, ...options });
+		await show(result.started, result.i18n);
+		if (result.started.kind !== "app") throw new Error("the application did not start");
+		const { store } = result.started;
+		let answer: Awaited<ReturnType<ReturnType<typeof api.endpoints.getVersion.initiate>>> | undefined;
+		await act(async () => {
+			answer = await store.dispatch(api.endpoints.getVersion.initiate());
+		});
+		return { ...result, answer: answer! };
+	}
+
+	it("asks <api.url>/<endpoint> with the cookies", async () => {
+		const { answer, requests } = await askVersion({ backend: { "/version": new Response("1.2.3") } });
+
+		expect(answer.data).toBe("1.2.3");
+		expect(requests).toHaveLength(1);
+		expect(requests[0]!.url).toBe(`${url}/version`);
+		expect(requests[0]!.credentials).toBe("include");
+	});
+
+	it("keeps the cache of the plugin api in the store under <id>.api", async () => {
+		const { started } = await askVersion({ backend: { "/version": new Response("1.2.3") } });
+
+		if (started.kind !== "app") throw new Error("the application did not start");
+		expect(Object.keys(started.store.getState()).sort()).toEqual(["example", "example.api"]);
+	});
+
+	it.each([401, 407])("shows the login page when a request of a plugin api gets the status %i", async (status) => {
+		const { answer, started } = await askVersion({ backend: { "/version": new Response(null, { status }) } });
+
+		expect(answer.error).toMatchObject({ status, kind: "unauthorized" });
+		expect(await screen.findByTestId(coreTestIds.loginPage)).toBeTruthy();
+		expect(started.kind === "app" && started.auth.getState()).toBe("unauthenticated");
+	});
+
+	it.each([
+		["the status 500", new Response(null, { status: 500 })],
+		["a network error", new TypeError("Failed to fetch")],
+	])("shows no reaction yet when a request of a plugin api fails with %s", async (_name, failure) => {
+		const { answer, started, modals } = await askVersion({ backend: { "/version": failure } });
+
+		expect(answer.error).toMatchObject({ kind: "unreachable" });
+		expect(started.kind === "app" && started.auth.getState()).toBe("authenticated");
+		expect(screen.queryByTestId(coreTestIds.loginPage)).toBeNull();
+		expect(await screen.findByText("Seite overview")).toBeTruthy();
+		expect(modals.getSnapshot()).toBeUndefined();
+	});
+
+	it("leaves the application alone when the backend answers a client error", async () => {
+		const { answer, started } = await askVersion({ backend: { "/version": new Response(null, { status: 404 }) } });
+
+		expect(answer.error).toMatchObject({ status: 404 });
+		expect(answer.error).not.toHaveProperty("kind");
+		expect(started.kind === "app" && started.auth.getState()).toBe("authenticated");
 	});
 });
 

@@ -5,6 +5,7 @@ import {
 	createAppRouter,
 	createAppStore,
 	createAuth,
+	createConnection,
 	errors as defaultErrors,
 	loadAppConfig,
 	loadPluginSelection,
@@ -14,6 +15,7 @@ import {
 	type AppStore,
 	type Auth,
 	type ConfigSource,
+	type ConnectionFetch,
 	type Contribution,
 	type CreateAuthOptions,
 	type DevRoute,
@@ -40,6 +42,8 @@ export interface StartAppOptions {
 	errors?: Errors;
 	/** For tests: replaces the browser parts of the login. */
 	auth?: Partial<Omit<CreateAuthOptions, "url" | "errors">>;
+	/** For tests: replaces the `fetch` of the connection that the plugin APIs use. */
+	connection?: { fetch?: ConnectionFetch };
 	/** For tests: where the remembered address is read, and the clock. */
 	returnTo?: { storage?: StorageLike; now?: () => number };
 	/** For tests: a router in memory. */
@@ -72,6 +76,7 @@ export async function startApp({
 	logging = defaultLogging,
 	errors = defaultErrors,
 	auth: authOptions,
+	connection: connectionOptions,
 	returnTo,
 	router: routerOptions,
 }: StartAppOptions): Promise<StartResult> {
@@ -103,9 +108,19 @@ export async function startApp({
 	const registry = await startPlugins({ config: selection, catalogue, i18n, logging, errors, coreContributions });
 	if (!registry) return { kind: "stopped" };
 
+	// The one connection of all plugin APIs; it reaches them through the store. A request that gets 401 or 407
+	// ends the login like any other part of the application does; an unreachable backend follows with TASK-040.
+	const connection = createConnection({
+		url: config.api.url,
+		fetch: connectionOptions?.fetch,
+		onFailure: (kind) => {
+			if (kind === "unauthorized") auth.unauthorized();
+		},
+	});
+
 	// Once per start; the form of the store does not change afterwards. A reducer that fails for its
 	// initial state throws here and is reported like any other unhandled error.
-	const store = createAppStore({ registry });
+	const store = createAppStore({ registry, connection });
 
 	const router = createAppRouter({
 		registry,

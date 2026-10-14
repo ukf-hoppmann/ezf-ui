@@ -1,5 +1,6 @@
 import type { Reducer } from "@reduxjs/toolkit";
 import type { ComponentType } from "react";
+import type { PluginApi } from "../api/types";
 import type { SupportedLanguage } from "../i18n/initI18n";
 import type { LogEntry } from "../logging/types";
 
@@ -73,6 +74,13 @@ export interface PluginDefinition {
 	 * slice is called.
 	 */
 	reducer?: Reducer;
+	/**
+	 * The plugin's own API with its cache, built with `createPluginApi` on the
+	 * connection of the core. At most one. The core puts its cache and
+	 * middleware into the store under `<plugin id>.api` when the plugin is
+	 * active; a key that is not exactly that makes the plugin `failed`.
+	 */
+	api?: PluginApi;
 }
 
 /** One plugin as `src/app` finds it: the raw manifest and the loader of its `index.ts`. */
@@ -99,7 +107,7 @@ export type PluginStatusCode =
 	| "requires-cycle"
 	/** Importing `index.ts` failed. */
 	| "import-failed"
-	/** The export `plugin` is missing or invalid. */
+	/** The export `plugin` is missing or invalid (including a bad `reducer`, `api`, or contribution). */
 	| "definition-invalid"
 	/** An entry hangs into a sidebar that does not exist, or whose host the plugin does not require. */
 	| "contribution-invalid"

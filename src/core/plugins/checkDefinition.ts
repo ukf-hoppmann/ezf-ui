@@ -9,11 +9,26 @@ function isObject(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * The API of a plugin must be a real one with the key `<plugin id>.api`: a
+ * plugin that skips `createPluginApi` or sets the key by hand could take the
+ * place of another owner in the state.
+ */
+function checkApi(api: unknown, pluginId: string): string[] {
+	if (!isObject(api)) return ["`api` is no object"];
+	const problems: string[] = [];
+	if (typeof api.reducerPath !== "string") problems.push("`api.reducerPath` is no string");
+	else if (api.reducerPath !== `${pluginId}.api`) problems.push(`\`api.reducerPath\` is '${api.reducerPath}', expected '${pluginId}.api'`);
+	if (typeof api.reducer !== "function") problems.push("`api.reducer` is no function");
+	if (typeof api.middleware !== "function") problems.push("`api.middleware` is no function");
+	return problems;
+}
+
+/**
  * Checks a loaded `index.ts` module at runtime: the types of `definePlugin`
  * do not reach a plugin that was built wrong. The message is English and goes
  * to the log only.
  */
-export function checkDefinition(module: unknown): DefinitionResult {
+export function checkDefinition(module: unknown, pluginId: string): DefinitionResult {
 	if (!isObject(module)) return { ok: false, message: "the module is no object" };
 	if (!("plugin" in module)) return { ok: false, message: "the export `plugin` is missing" };
 	const { plugin } = module;
@@ -27,6 +42,7 @@ export function checkDefinition(module: unknown): DefinitionResult {
 		else if (!isObject(texts)) problems.push(`\`i18n.${language}\` is no object`);
 	}
 	if (plugin.reducer !== undefined && typeof plugin.reducer !== "function") problems.push("`reducer` is no function");
+	if (plugin.api !== undefined) problems.push(...checkApi(plugin.api, pluginId));
 	problems.push(...checkContributions(plugin.contributions));
 	if (problems.length > 0) return { ok: false, message: problems.join("; ") };
 

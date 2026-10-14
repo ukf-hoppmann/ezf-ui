@@ -5,6 +5,9 @@ import { createAppStore } from "../../../../../src/core/store/createAppStore";
 import { StoreProvider } from "../../../../../src/core/store/StoreProvider";
 import { useAppDispatch, useAppSelector } from "../../../../../src/core/store/hooks";
 import type { PluginRegistry } from "../../../../../src/core/plugins/types";
+import { fakeConnection } from "../../../../helpers/fakeBackend";
+
+const { connection } = fakeConnection();
 
 const slice = createSlice({ name: "x", initialState: { value: 3 }, reducers: { up: (state) => void (state.value += 1) } });
 const i18n = { de: {}, en: {}, fr: {} };
@@ -26,7 +29,7 @@ describe("the store in React", () => {
 
 	it("lets a component read its compartment and change it with an action", () => {
 		render(
-			<StoreProvider store={createAppStore({ registry })}>
+			<StoreProvider store={createAppStore({ registry, connection })}>
 				<Counter />
 			</StoreProvider>,
 		);

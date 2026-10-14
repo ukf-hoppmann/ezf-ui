@@ -15,6 +15,9 @@ import {
 	type PluginSelection,
 } from "../../../../../src/core";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
+import { fakeConnection } from "../../../../helpers/fakeBackend";
+
+const { connection } = fakeConnection();
 
 /** The start as `main.tsx` does it, with the router at a fixed location (as after a reload). */
 async function startAt(path: string, config: PluginSelection, lng = "de") {
@@ -25,7 +28,7 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 		<I18nextProvider i18n={i18n}>
 			<AuthProvider auth={fakeAuth()}>
 				<PluginRegistryProvider registry={registry}>
-					<StoreProvider store={createAppStore({ registry })}>
+					<StoreProvider store={createAppStore({ registry, connection })}>
 						<AppRouter router={createAppRouter({ registry, initialEntries: [path] })} />
 					</StoreProvider>
 				</PluginRegistryProvider>

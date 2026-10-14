@@ -48,7 +48,7 @@ export async function createPluginRegistry({
 			statuses.set(id, { id, status: "failed", code: "import-failed", message: "importing index.ts failed", error: result.reason });
 			return;
 		}
-		const checked = checkDefinition(result.value);
+		const checked = checkDefinition(result.value, id);
 		if (!checked.ok) {
 			statuses.set(id, { id, status: "failed", code: "definition-invalid", message: `the definition is invalid: ${checked.message}` });
 			return;
