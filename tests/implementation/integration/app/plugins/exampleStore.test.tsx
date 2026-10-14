@@ -15,13 +15,16 @@ import {
 } from "../../../../../src/core";
 import { exampleTestIds } from "../../../../../src/plugins/example";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
+import { fakeConnection } from "../../../../helpers/fakeBackend";
+
+const { connection } = fakeConnection();
 
 /** The start as `startApp` does it up to the store, with the router at the page of the example plugin. */
 async function start(config: PluginSelection, lng = "de") {
 	const i18n = await initI18n({ lng });
 	const registry = await startPlugins({ config, catalogue, i18n });
 	if (!registry) throw new Error("the plugins did not start");
-	const store = createAppStore({ registry });
+	const store = createAppStore({ registry, connection });
 	await act(async () => {
 		render(
 			<I18nextProvider i18n={i18n}>
