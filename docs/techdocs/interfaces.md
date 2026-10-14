@@ -198,7 +198,7 @@
   | `Auth.check()` | `GET <url>/isAuthenticated` mit Cookies (`credentials: "include"`), einmal je Laden der Seite. 200 → `authenticated`; 401 oder 407 → `unauthenticated`; Netzwerkfehler → `AuthCheckError` mit `kind: "unreachable"`; anderer Status → `AuthCheckError` mit `kind: "unexpected"` |
   | `Auth.login()` | Merkt Pfad, Query und Fragment der aktuellen Adresse (nicht bei `/`) mit der Uhrzeit im `sessionStorage` des Tabs (Schlüssel `core.return-to`), holt `GET <url>/getLoginUrl` (JSON-Text) und leitet mit `location.assign` dorthin. Scheitert der Abruf: Hinweis `core:auth.loginFailed` (Aktion `login`), die gemerkte Adresse wird gelöscht |
   | `Auth.logout()` | Wie in `src_old`: `GET <url>/getLogoutUrl` (JSON-Text), dann `GET <url>/getlogout` (abgewartet), dann `location.replace` auf die Logout-Adresse; die Seite lädt neu, nichts vom Nutzer bleibt im Speicher. Scheitert ein Abruf: Hinweis `core:auth.logoutFailed` (Aktion `logout`), der Nutzer bleibt auf der Seite |
-  | `Auth.unauthorized()` | Eine Anfrage bekam 401 oder 407: setzt `unauthenticated`; mehrfache Meldungen wirken wie eine. Die Log-Ausgabe ruft es heute, die gemeinsame Verbindung (TASK-038) später für jede Anfrage |
+  | `Auth.unauthorized()` | Eine Anfrage bekam 401 oder 407: setzt `unauthenticated`; mehrfache Meldungen wirken wie eine. Die Log-Ausgabe und die gemeinsame Verbindung (siehe „Backend-Verbindung und API“) rufen es bei jeder Anfrage, die 401 oder 407 bekommt |
   | `AuthProvider`, `useAuth()` | `useAuth()` liefert `{ state, login, logout }` und rendert bei Änderung des Zustands neu; ohne Provider wirft es |
   | `AuthGuard` | Zeigt für `authenticated` den Inhalt, für `unauthenticated` die Login-Seite, vor der Prüfung nichts |
   | `LoginPage` | App-Leiste mit Logo ohne Tabs und Knöpfe, Satz „Bitte melden Sie sich an.“ und Knopf „Anmelden“ (de, en, fr in `core:auth.*`) |
@@ -206,7 +206,7 @@
 
 - Der Routenschutz: `createAppRouter` hängt einen `AuthGuard` um die gemeinsame Wurzelroute (`AppFrame`); alle Ansichten und die Entwicklungsrouten (`/dev/…`) liegen darunter. Die Login-Seite hat keine eigene Adresse, die Adresse in der Browser-Leiste bleibt. Der Router braucht einen `AuthProvider` über sich. Die Option `returnTo` von `createAppRouter` bekommt eine Prüfung „führt der Pfad zu einer verfügbaren Ansicht“ (über `resolveView`) und liefert die Adresse, bei der der Router startet (ersetzend, ohne neuen Eintrag in der Browser-Historie); `/dev/…`-Adressen werden dabei verworfen.
 - Der Abmelden-Knopf sitzt rechts in der App-Leiste des `AppFrame` (TASK-020 verschiebt ihn ins Avatar-Menü).
-- Startablauf (`startApp`, Ergebnis `login`, `app` oder `stopped`): `config.json` laden → Anmeldestelle erzeugen, Log-Ausgabe mit `api.url` verbinden → `check()` → bei `unauthenticated` nur die Login-Seite (keine Plugin-Auswahl, kein Plugin-Code, kein Router) → `plugins.json` laden → Plugins starten → Store bauen → Router bauen (mit `returnTo`). Ist das Backend beim Start nicht erreichbar oder antwortet unerwartet, erscheint der Hinweis „Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut.“ (`core:auth.unreachable`, Aktion `check-login`) und die App startet nicht; eine feinere Behandlung folgt mit `TASK-040`.
+- Startablauf (`startApp`, Ergebnis `login`, `app` oder `stopped`): `config.json` laden → Anmeldestelle erzeugen, Log-Ausgabe mit `api.url` verbinden → `check()` → bei `unauthenticated` nur die Login-Seite (keine Plugin-Auswahl, kein Plugin-Code, kein Router) → `plugins.json` laden → Plugins starten → Verbindung zum Backend und Store bauen → Router bauen (mit `returnTo`). Ist das Backend beim Start nicht erreichbar oder antwortet unerwartet, erscheint der Hinweis „Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut.“ (`core:auth.unreachable`, Aktion `check-login`) und die App startet nicht; eine feinere Behandlung folgt mit `TASK-040`.
 - Test-IDs: `coreTestIds.loginPage`, `loginButton`, `logoutButton` (`core.login-page`, `core.login-button`, `core.logout-button`).
 - Entscheidungen und Gründe: Notizen von `TASK-036` (Blöcke 4 und 5) und `TASK-039`.
 
@@ -238,10 +238,9 @@ src/plugins/<id>/
   | `i18n` | ja | Texte je Sprache (`de`, `en`, `fr`, alle nötig); eingehängt im Namespace `<id>`, genutzt mit `useTranslation("<id>")` |
   | `contributions` | nein | Liste von Beiträgen zu Slots: Tabs der Hauptnavigation und Einträge von Sidebars; beliebig viele, siehe „Navigation (Core-API)“ |
   | `reducer` | nein | Reducer des Fachs des Plugins im globalen Store, in der Regel `slice.reducer` eines `createSlice`; höchstens einer, siehe „Store (Core-API)“. Ist das Feld angegeben und keine Funktion, ist das Plugin `failed` (`definition-invalid`) |
-
-  Die API und der Cache eines Plugins folgen mit `TASK-038`.
+  | `api` | nein | Die eigene API des Plugins mit eigenem Cache, gebaut mit `createPluginApi` auf der Verbindung des Cores; höchstens eine, siehe „Backend-Verbindung und API (Core-API)“. Der Core trägt Cache und Middleware unter `<Plugin-ID>.api` in den Store ein. Ist das Feld angegeben und kein API-Objekt (`reducerPath` als String, `reducer` und `middleware` als Funktionen) oder ist der `reducerPath` nicht genau `<Plugin-ID>.api`, ist das Plugin `failed` (`definition-invalid`) |
 - Die IDs `core` und `dev` sind reserviert: `core` ist der Besitzer des Cores, `dev` das Präfix der Entwicklungsrouten (`/dev/…`). Ein Plugin mit einer dieser IDs ist `failed` (`id-invalid`).
-- Vorlage: `src/plugins/example/` (Texte in de, en, fr, ein Tab mit Seite und Kopfzeile, ein Tab mit Sidebar und einem eigenen Eintrag, ein Zähler im eigenen Fach des Stores, keine Fachlogik). `src/plugins/example-addon/` (`requires: ["example"]`) hängt einen zweiten Eintrag in diese Sidebar. Je eine Variante des Grundlayouts zeigen `layout-plain` (nur globaler Header), `layout-header` (mit Subheader), `layout-sidebar` (mit Sidebar) und `layout-header-sidebar` (mit Subheader und Sidebar).
+- Vorlage: `src/plugins/example/` (Texte in de, en, fr, ein Tab mit Seite und Kopfzeile, ein Tab mit Sidebar und einem eigenen Eintrag, ein Zähler im eigenen Fach des Stores, die Version des Backends aus der eigenen API, keine Fachlogik). `src/plugins/example-addon/` (`requires: ["example"]`) hängt einen zweiten Eintrag in diese Sidebar. Je eine Variante des Grundlayouts zeigen `layout-plain` (nur globaler Header), `layout-header` (mit Subheader), `layout-sidebar` (mit Sidebar) und `layout-header-sidebar` (mit Subheader und Sidebar).
 
 ### Navigation (Core-API)
 
@@ -307,20 +306,64 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
 
 ### Store (Core-API)
 
-- Zweck: Der Core baut einmal je Start den globalen Store aus den Fächern der aktiven Plugins. Jedes Fach liegt unter der ID seines Besitzers (`state["<plugin-id>"]`, Architekturregel 5.1); der Name, den ein Plugin seinem Slice gibt, ist dafür ohne Bedeutung. Der Core hat vorerst kein eigenes Fach mit Zustand; der Anmeldezustand liegt außerhalb des Stores.
+- Zweck: Der Core baut einmal je Start den globalen Store aus den Fächern der aktiven Plugins. Jedes Fach liegt unter der ID seines Besitzers (`state["<plugin-id>"]`, Architekturregel 5.1); der Name, den ein Plugin seinem Slice gibt, ist dafür ohne Bedeutung. Dazu kommt, wenn das Plugin eine eigene API hat, deren Cache unter `<Plugin-ID>.api`. Der Core hat vorerst kein eigenes Fach mit Zustand; der Anmeldezustand liegt außerhalb des Stores.
 - Aufruf: alles aus `src/core` (`index.ts`). Gebaut wird mit Redux Toolkit (`configureStore`) und den Standard-Middlewares; die Prüfungen auf Serialisierbarkeit und Unveränderlichkeit sowie die Redux DevTools gibt es nur im Entwicklungsmodus.
 
   | Funktion / Typ | Bedeutung |
   |---|---|
-  | `createAppStore({ registry, coreSlices? })` | Baut den Store: je aktivem Plugin mit `reducer` ein Fach unter seiner ID. Plugins ohne `reducer` sowie abgeschaltete, blockierte und ausgefallene Plugins haben keins. `coreSlices` (`Record<string, Reducer>`, heute leer) sind Fächer des Cores unter dem gegebenen Namen; ein Name, der zugleich eine Plugin-ID ist, wirft einen Fehler. Wirft auch ein Reducer beim Anlegen des Anfangszustands, wirft `createAppStore` mit dessen Fehler |
-  | `AppState`, `AppStore` | Gesamtzustand als `Record<string, unknown>` (der Core kennt die Plugins nicht) und der zugehörige Store |
+  | `createAppStore({ registry, connection, coreSlices?, coreApis? })` | Baut den Store: je aktivem Plugin mit `reducer` ein Fach unter seiner ID und je aktivem Plugin mit `api` Cache und Middleware der API unter `<Plugin-ID>.api`. Plugins ohne `reducer` bzw. `api` sowie abgeschaltete, blockierte und ausgefallene Plugins haben nichts davon. `connection` ist Pflicht und reist als Zusatzargument der Thunk-Middleware (`StoreExtra`) zu den APIs. `coreSlices` (`Record<string, Reducer>`, heute leer) sind Fächer des Cores unter dem gegebenen Namen, `coreApis` (Liste von `PluginApi`, heute leer) APIs des Cores unter ihrem eigenen `reducerPath` (`core.api`); ein Name oder Schlüssel, der schon vergeben ist (auch eine Plugin-ID), wirft einen Fehler. Wirft auch ein Reducer beim Anlegen des Anfangszustands, wirft `createAppStore` mit dessen Fehler |
+  | `AppState`, `AppStore` | Gesamtzustand als `Record<string, unknown>` (der Core kennt die Plugins nicht) und der zugehörige Store; `dispatch` nimmt auch Thunks an (die Anfragen der APIs sind welche) |
   | `StoreProvider store={…}` | Stellt den Store den Komponenten darunter bereit (`Provider` von `react-redux`) |
   | `useAppSelector(selector)`, `useAppDispatch()` | Typisierte Hooks für den Gesamtzustand |
 
-- Aufbau im Start: `startApp` baut den Store genau einmal, direkt nach dem Start der Plugins und erst nach der Anmeldung, und liefert ihn im Ergebnis `app` als `store`; `src/app/main.tsx` stellt ihn mit `StoreProvider` zwischen `PluginRegistryProvider` und Router bereit. Seine Form ändert sich danach nicht mehr: Es wird zur Laufzeit nichts abgeschaltet und nichts nachträglich eingehängt. Ein Reducer, der beim Anfangszustand wirft, lässt `startApp` scheitern; der Fehler läuft über den Weg für unbehandelte Fehler.
+- Aufbau im Start: `startApp` baut die Verbindung zum Backend und den Store genau einmal, direkt nach dem Start der Plugins und erst nach der Anmeldung, und liefert den Store im Ergebnis `app` als `store`; `src/app/main.tsx` stellt ihn mit `StoreProvider` zwischen `PluginRegistryProvider` und Router bereit. Seine Form ändert sich danach nicht mehr: Es wird zur Laufzeit nichts abgeschaltet und nichts nachträglich eingehängt. Ein Reducer, der beim Anfangszustand wirft, lässt `startApp` scheitern; der Fehler läuft über den Weg für unbehandelte Fehler.
 - Ein Plugin gibt sein Fach so weiter: Es schreibt Selektoren, die vom Gesamtzustand ausgehen (`state["<eigene-id>"]`), und seine Aktionen, und nutzt sie mit den Hooks. Andere Plugins lesen oder ändern ein fremdes Fach nur über Selektoren, Hooks und Aktionen, die der Besitzer aus seiner `index.ts` exportiert, und nur, wenn sie den Besitzer in `requires` haben (Regeln 5.1 und 5.3; die ESLint-Regel `architecture/boundaries` erzwingt es). Das Beispiel-Plugin zeigt es mit `selectExampleCount` und `exampleCountUp` (`src/plugins/example/state/`); seine Test-IDs `example.counter-value` und `example.counter-button` liegen in `exampleTestIds`.
-- Nicht im Store: Zustand über ein Neuladen hinweg (es wird nichts im Browser gespeichert), die APIs der Besitzer mit ihren Caches und die gemeinsame Backend-Verbindung (`TASK-038`).
+- Nicht im Store: Zustand über ein Neuladen hinweg (es wird nichts im Browser gespeichert) und die gemeinsame Backend-Verbindung selbst (sie reist nur als Zusatzargument der Thunk-Middleware). Die Caches der APIs liegen im Store, je Besitzer unter `<ID>.api`.
 - Entscheidungen und Gründe: Notizen von `TASK-036` (Blöcke 1 und 2) und `TASK-037`.
+
+### Backend-Verbindung und API (Core-API)
+
+- Zweck: Der Core stellt eine gemeinsame Verbindung zum Backend bereit (Adresse `api.url` aus `config.json`, Cookies, Erkennen von Anmeldeproblemen und Ausfällen). Jeder Besitzer (Core oder Plugin) baut darauf seine eigene API mit eigenem Cache (RTK Query, Teil von `@reduxjs/toolkit`); der Core trägt den Cache und die Middleware jedes aktiven Plugins unter dessen ID in den einen Store ein (Architekturregeln 3.1 und 5.1). Endpunkte gehören dem Besitzer, der sie braucht; gleichnamige Endpunkte verschiedener Plugins stören sich nicht.
+- Aufruf: alles aus `src/core` (`index.ts`). `src/app/startApp.ts` erzeugt die Verbindung einmal nach dem Start der Plugins und gibt sie `createAppStore`. Die Verbindung liegt außerhalb des Stores und kommt zur Laufzeit als Zusatzargument (`extraArgument`) der Thunk-Middleware zu den APIs; es gibt weder eine globale Variable noch eine Anmeldung beim Import (Regel 3.2).
+
+  | Funktion / Typ | Bedeutung |
+  |---|---|
+  | `createConnection({ url, onFailure, fetch? })` | Erzeugt die Verbindung. `url` ist `api.url`, `fetch` ersetzt das globale `fetch` (Tests; er bekommt ein `Request`, nicht Adresse und Optionen wie bei `createAuth`). `onFailure(kind)` bekommt jede gescheiterte Anfrage genau einmal (siehe Tabelle unten) |
+  | `Connection.baseQuery` | Die Basisabfrage von RTK Query (`fetchBaseQuery`): Adresse `<url>/<Endpunkt>`, jede Anfrage mit `credentials: "include"`. Der Fehler einer Anfrage trägt bei den beiden Fehlschlägen unten zusätzlich `kind` (`ConnectionError`) |
+  | `createPluginApi(ownerId, endpoints, options?)` | Baut mit `createApi` von RTK Query die API eines Besitzers: `reducerPath` ist immer `<ownerId>.api`, die Basisabfrage liest bei jeder Anfrage die Verbindung aus dem Store. `endpoints` ist die Funktion `(build) => ({ … })` von RTK Query, die Namen wählt der Besitzer frei (`getVersion` → `useGetVersionQuery`); `options.tagTypes` sind die Tags der eigenen API. Meldet nichts an, hat keine Seiteneffekte. Fehlt dem Store die Verbindung, endet die Anfrage mit einem Fehler, der sie nennt |
+  | `PluginApi`, `StoreExtra` | Was der Core von einer API braucht (`reducerPath`, `reducer`, `middleware`) bzw. das Zusatzargument der Thunk-Middleware (`{ connection }`) |
+  | `ConnectionFetch`, `ConnectionError`, `CreateConnectionOptions`, `Connection` | Typen dazu |
+
+- Einordnung der Antworten (gleiche Einteilung wie bei der Log-Ausgabe, `BackendFailureKind`; die Statuscodes wie in `src_old`):
+
+  | Ergebnis | `kind` am Fehler | `onFailure` |
+  |---|---|---|
+  | Status 401 oder 407 | `unauthorized` | ja |
+  | Status ab 500, keine Antwort (Netzwerkfehler), Zeitüberschreitung | `unreachable` | ja |
+  | Antwort ohne JSON (z. B. Seite eines Gateways): zählt nach ihrem Status wie oben | wie oben | wie oben |
+  | anderer Status (400, 404 …), nicht lesbare Antwort bei 2xx | keiner | nein, der Aufrufer behandelt den Fehler selbst |
+  | Anfrage vom Aufrufer abgebrochen | keiner | nein |
+
+  `startApp` reicht `unauthorized` an `auth.unauthorized()` weiter (Login-Seite statt App-Rahmen); `unreachable` bleibt bis `TASK-040` ohne Reaktion.
+- Die API eines Plugins: Das Plugin baut sie mit `createPluginApi` und nennt sie im Feld `api` seiner Definition. `checkDefinition` prüft sie (siehe „Aufbau eines Plugins“). Ein abgeschaltetes, blockiertes oder ausgefallenes Plugin hat weder Cache noch Middleware, sein Code wird nicht geladen (Regel 3.5).
+
+  ```ts
+  // src/plugins/example/api.ts
+  import { createPluginApi } from "../../core";
+
+  export const exampleApi = createPluginApi("example", (build) => ({
+    getVersion: build.query<string, void>({
+      query: () => ({ url: "version", responseHandler: "text" }),
+    }),
+  }));
+  export const { useGetVersionQuery } = exampleApi;
+  ```
+
+  Im Plugin: `api: exampleApi` in `definePlugin(...)`; die Seite nutzt `useGetVersionQuery()`.
+- Zugriff anderer Plugins: nur über die öffentliche API des Besitzers (`index.ts`) und nur, wenn sie ihn in `requires` haben (Regeln 5.1 und 5.3). Was der Besitzer von seiner API freigibt (Hooks, Selektoren, Aktionen zum Ungültigmachen), entscheidet er; gemeinsam genutzte Endpunkte liegen in einem gemeinsamen Plugin, das beide in `requires` haben. Der Cache lebt so lange wie die geladene Seite; Anmelden und Abmelden laden die Seite neu, ein eigenes Leeren gibt es nicht.
+- Beispiel-Plugin: `example` ruft den Endpunkt `version` des Backends (`GET <api.url>/version`, ohne Token, Antwort als Text) und zeigt die Version auf der Seite `overview`: während des Ladens „Wird geladen …“, bei einem Fehler „Die Version konnte nicht geladen werden.“ (de, en, fr). Test-ID `example.backend-version` (`exampleTestIds.backendVersion`).
+- Test: `StartAppOptions.connection.fetch` ersetzt das `fetch` der Verbindung; Hilfen für Tests sind `fakeFetch` und `fakeConnection` in `tests/helpers/fakeBackend.ts`.
+- Entscheidungen und Gründe: Notizen von `TASK-036` (Block 3) und `TASK-038`.
 
 ### Registry (Core-API)
 
@@ -352,7 +395,7 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | `requires-unknown` | `failed` | `requires` nennt ein Plugin, das es nicht gibt | `error` | ja |
   | `requires-cycle` | `failed` | das Plugin liegt in einem Zyklus der `requires` | `error` | ja |
   | `import-failed` | `failed` | Import von `index.ts` schlägt fehl | `error` | ja |
-  | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig, auch ein ungültiger Beitrag in `contributions` oder ein `reducer`, der keine Funktion ist | `error` | ja |
+  | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig, auch ein ungültiger Beitrag in `contributions`, ein `reducer`, der keine Funktion ist, oder eine `api`, die kein API-Objekt ist oder deren `reducerPath` nicht `<Plugin-ID>.api` lautet | `error` | ja |
   | `contribution-invalid` | `failed` | ein Eintrag hängt in eine Sidebar, die es nicht gibt, oder deren Host das Plugin nicht in `requires` hat | `error` | ja |
   | `requires-failed` | `blocked` | ein benötigtes Plugin ist (direkt oder indirekt) ausgefallen; gilt vor `requires-disabled` | `warn` | als „betroffen“ beim ausgefallenen Plugin |
   | `requires-disabled` | `blocked` | ein benötigtes Plugin ist abgeschaltet | `debug` | nein |
