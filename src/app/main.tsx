@@ -30,7 +30,7 @@ installGlobalErrorHandlers();
 // Once per start. A config that cannot be used is reported as a dialog and the application stays away.
 const config = await loadAppConfig();
 // Placeholder for the login until STORY-005: a loaded config counts as logged in.
-if (config) backendLogging.markLoggedIn();
+if (config) backendLogging.connect({ url: config.api.url, canSend: () => true, onUnauthorized: () => {} });
 // Placeholder until the login check: the plugin selection is loaded right after the app config.
 const selection = config ? await loadPluginSelection() : undefined;
 // Only the plugins that are switched on and whose requirements are met are loaded.
