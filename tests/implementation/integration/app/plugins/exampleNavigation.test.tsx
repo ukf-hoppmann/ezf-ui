@@ -3,7 +3,17 @@ import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
-import { AppRouter, coreTestIds, createAppRouter, initI18n, PluginRegistryProvider, type PluginSelection, AuthProvider } from "../../../../../src/core";
+import {
+	AppRouter,
+	AuthProvider,
+	coreTestIds,
+	createAppRouter,
+	createAppStore,
+	initI18n,
+	PluginRegistryProvider,
+	StoreProvider,
+	type PluginSelection,
+} from "../../../../../src/core";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 
 /** The start as `main.tsx` does it, with the router at a fixed location (as after a reload). */
@@ -15,7 +25,9 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 		<I18nextProvider i18n={i18n}>
 			<AuthProvider auth={fakeAuth()}>
 				<PluginRegistryProvider registry={registry}>
-					<AppRouter router={createAppRouter({ registry, initialEntries: [path] })} />
+					<StoreProvider store={createAppStore({ registry })}>
+						<AppRouter router={createAppRouter({ registry, initialEntries: [path] })} />
+					</StoreProvider>
 				</PluginRegistryProvider>
 			</AuthProvider>
 		</I18nextProvider>,

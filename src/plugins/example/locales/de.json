@@ -9,7 +9,9 @@
 	},
 	"overview": {
 		"header": "Übersicht des Beispiel-Plugins",
-		"text": "Dieses Plugin enthält keine Fachlogik."
+		"text": "Dieses Plugin enthält keine Fachlogik.",
+		"counter": "Zähler",
+		"countUp": "Hochzählen"
 	},
 	"start": {
 		"header": "Anfang des Beispiel-Plugins",

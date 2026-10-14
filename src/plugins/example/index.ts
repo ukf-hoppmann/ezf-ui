@@ -5,16 +5,20 @@ import { definePlugin } from "../../core";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
+import { exampleReducer } from "./state/counterSlice";
 
 /**
  * Minimal plugin without business logic: the template for new plugins. It
  * grows with the plugin contract. Texts are used with `useTranslation("example")`.
  * It contributes a tab whose page asks for a header area and fills it, and a
  * tab with a sidebar (slot `example.hub`) with one entry of its own; the
- * plugin `example-addon` hangs a second entry into that sidebar.
+ * plugin `example-addon` hangs a second entry into that sidebar. Its page
+ * `overview` has a counter in the plugin's own compartment of the store; other
+ * plugins read it only through the selector and the action exported here.
  */
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
+	reducer: exampleReducer,
 	contributions: [
 		{
 			slot: "core.main",
@@ -40,3 +44,6 @@ export const plugin = definePlugin({
 		},
 	],
 });
+
+export { exampleCountUp, selectExampleCount } from "./state/counterSlice";
+export { exampleTestIds } from "./testIds";
