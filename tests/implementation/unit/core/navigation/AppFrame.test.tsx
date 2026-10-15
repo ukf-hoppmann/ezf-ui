@@ -1,8 +1,9 @@
+import { ThemeProvider } from "@mui/material";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
-import { coreTestIds, initI18n, ModalHost, PluginRegistryProvider, AuthProvider } from "../../../../../src/core";
+import { coreTestIds, initI18n, ModalHost, PluginRegistryProvider, AuthProvider, theme } from "../../../../../src/core";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { AppFrame } from "../../../../../src/core/navigation/AppFrame";
 import type { NavEntry } from "../../../../../src/core/navigation/types";
@@ -36,12 +37,14 @@ async function renderFrame(path: string, tabs: NavEntry[], { lng = "en", statuse
 	const auth = fakeAuth();
 	render(
 		<I18nextProvider i18n={i18n}>
-			<AuthProvider auth={auth}>
-				<PluginRegistryProvider registry={{ active: () => [], statuses: () => statuses }}>
-					<ModalHost />
-					<RouterProvider router={router} />
-				</PluginRegistryProvider>
-			</AuthProvider>
+			<ThemeProvider theme={theme}>
+				<AuthProvider auth={auth}>
+					<PluginRegistryProvider registry={{ active: () => [], statuses: () => statuses }}>
+						<ModalHost />
+						<RouterProvider router={router} />
+					</PluginRegistryProvider>
+				</AuthProvider>
+			</ThemeProvider>
 		</I18nextProvider>,
 	);
 	return { router, auth };
@@ -60,13 +63,20 @@ describe("AppFrame: frame", () => {
 		expect(screen.getByTestId(coreTestIds.appBar).contains(button)).toBe(true);
 	});
 
-	it("shows the language select in the app bar, behind the tabs and before the logout button", async () => {
+	it("shows the language select and the color scheme menu in the app bar, behind the tabs and before the logout button", async () => {
 		await renderFrame("/example/overview", tabs);
 
-		const select = screen.getByTestId(coreTestIds.languageSelect);
-		expect(screen.getByTestId(coreTestIds.appBar).contains(select)).toBe(true);
-		expect(screen.getByTestId(coreTestIds.tabBar).compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-		expect(select.compareDocumentPosition(screen.getByTestId(coreTestIds.logoutButton)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		const bar = screen.getByTestId(coreTestIds.appBar);
+		const order = [
+			screen.getByTestId(coreTestIds.tabBar),
+			screen.getByTestId(coreTestIds.languageSelect),
+			screen.getByTestId(coreTestIds.colorSchemeButton),
+			screen.getByTestId(coreTestIds.logoutButton),
+		];
+		for (const element of order) expect(bar.contains(element)).toBe(true);
+		for (let index = 1; index < order.length; index++) {
+			expect(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		}
 	});
 
 	it("logs out when the logout button is clicked", async () => {

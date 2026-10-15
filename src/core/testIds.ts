@@ -29,12 +29,17 @@ export const coreTestIds = {
 	loginButton: "core.login-button",
 	logoutButton: "core.logout-button",
 	languageSelect: "core.language-select",
+	colorSchemeButton: "core.color-scheme-button",
 	sidebar: "core.sidebar",
 	noEntries: "core.no-entries",
 	/** The tab of a main route: `core.nav-tab.<owner id>.<name>` (rule 7.2). */
 	navTab: (ownerId: string, name: string) => `core.nav-tab.${ownerId}.${name}`,
 	/** The entry of one language in the language select: `core.language-option.<language>` (rule 7.2). */
 	languageOption: (language: string) => `core.language-option.${language}`,
+	/** The entry of one choice (`light`, `dark`, `system`) in the color scheme menu: `core.color-scheme-option.<mode>` (rule 7.2). */
+	colorSchemeOption: (mode: string) => `core.color-scheme-option.${mode}`,
+	/** The symbol in the color scheme button, one per choice: `core.color-scheme-icon.<mode>` (rule 7.2). */
+	colorSchemeIcon: (mode: string) => `core.color-scheme-icon.${mode}`,
 	/** An entry of a sidebar: `core.sidebar-item.<slot>.<owner id>.<name>` (rule 7.2). */
 	sidebarItem: (slot: string, ownerId: string, name: string) => `core.sidebar-item.${slot}.${ownerId}.${name}`,
 } as const;
