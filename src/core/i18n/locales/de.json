@@ -6,6 +6,9 @@
 		"main": "Hauptbereich",
 		"loading": "Wird geladen"
 	},
+	"appBar": {
+		"language": "Sprache"
+	},
 	"navigation": {
 		"home": "Zur Startseite",
 		"sidebar": "Seitenleiste",

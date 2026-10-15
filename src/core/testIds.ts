@@ -28,10 +28,13 @@ export const coreTestIds = {
 	loginPage: "core.login-page",
 	loginButton: "core.login-button",
 	logoutButton: "core.logout-button",
+	languageSelect: "core.language-select",
 	sidebar: "core.sidebar",
 	noEntries: "core.no-entries",
 	/** The tab of a main route: `core.nav-tab.<owner id>.<name>` (rule 7.2). */
 	navTab: (ownerId: string, name: string) => `core.nav-tab.${ownerId}.${name}`,
+	/** The entry of one language in the language select: `core.language-option.<language>` (rule 7.2). */
+	languageOption: (language: string) => `core.language-option.${language}`,
 	/** An entry of a sidebar: `core.sidebar-item.<slot>.<owner id>.<name>` (rule 7.2). */
 	sidebarItem: (slot: string, ownerId: string, name: string) => `core.sidebar-item.${slot}.${ownerId}.${name}`,
 } as const;

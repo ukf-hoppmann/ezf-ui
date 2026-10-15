@@ -6,6 +6,9 @@
 		"main": "Contenu principal",
 		"loading": "Chargement"
 	},
+	"appBar": {
+		"language": "Langue"
+	},
 	"navigation": {
 		"home": "Retour à l'accueil",
 		"sidebar": "Barre latérale",

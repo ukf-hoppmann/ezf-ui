@@ -60,6 +60,15 @@ describe("AppFrame: frame", () => {
 		expect(screen.getByTestId(coreTestIds.appBar).contains(button)).toBe(true);
 	});
 
+	it("shows the language select in the app bar, behind the tabs and before the logout button", async () => {
+		await renderFrame("/example/overview", tabs);
+
+		const select = screen.getByTestId(coreTestIds.languageSelect);
+		expect(screen.getByTestId(coreTestIds.appBar).contains(select)).toBe(true);
+		expect(screen.getByTestId(coreTestIds.tabBar).compareDocumentPosition(select) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(select.compareDocumentPosition(screen.getByTestId(coreTestIds.logoutButton)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	});
+
 	it("logs out when the logout button is clicked", async () => {
 		const { auth } = await renderFrame("/example/overview", tabs);
 

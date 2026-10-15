@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { PluginErrorNotice } from "../plugins/PluginErrorNotice";
 import { coreTestIds } from "../testIds";
+import { AppBarControls } from "./AppBarControls";
 import { AppLogo } from "./AppLogo";
 import { parseViewPath, viewKey, viewPath } from "./paths";
 import type { NavEntry } from "./types";
@@ -51,6 +52,7 @@ export function AppFrame({ tabs }: AppFrameProps) {
 						})}
 					</Tabs>
 					<Box sx={{ flexGrow: 1 }} />
+					<AppBarControls />
 					{/* Moves into the avatar menu with TASK-020. */}
 					<Button color="inherit" onClick={() => void logout()} data-testid={coreTestIds.logoutButton}>
 						{t("auth.logout")}

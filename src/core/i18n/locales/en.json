@@ -6,6 +6,9 @@
 		"main": "Main content",
 		"loading": "Loading"
 	},
+	"appBar": {
+		"language": "Language"
+	},
 	"navigation": {
 		"home": "Go to start page",
 		"sidebar": "Sidebar",
