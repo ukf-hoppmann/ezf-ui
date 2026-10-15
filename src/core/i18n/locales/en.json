@@ -6,6 +6,15 @@
 		"main": "Main content",
 		"loading": "Loading"
 	},
+	"appBar": {
+		"language": "Language",
+		"colorScheme": {
+			"label": "Color scheme",
+			"light": "Light",
+			"dark": "Dark",
+			"system": "System"
+		}
+	},
 	"navigation": {
 		"home": "Go to start page",
 		"sidebar": "Sidebar",

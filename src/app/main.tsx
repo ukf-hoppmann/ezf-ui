@@ -17,6 +17,7 @@ import {
 } from "../core";
 import { coreContributions } from "./coreContributions";
 import { devRoutes } from "./dev/devRoutes";
+import { syncDocumentLanguage } from "./documentLanguage";
 import { installBackendLogging } from "./logging/installBackendLogging";
 import { catalogue } from "./plugins/catalogue";
 import { startApp } from "./startApp";
@@ -25,6 +26,8 @@ import { startApp } from "./startApp";
 // First of all, so that every entry passes the backend output; it sends only for a logged-in user.
 const backendLogging = installBackendLogging();
 const i18n = await initI18n();
+// The page names the language it is shown in, not the fixed one of index.html.
+syncDocumentLanguage(i18n);
 // Before the first render, so that errors during start-up are reported as well.
 installGlobalErrorHandlers();
 // Once per start, in a fixed order: app config, login check, and only for a logged-in user the plugin

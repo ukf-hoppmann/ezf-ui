@@ -22,12 +22,13 @@ Backend-Version). Die verbindlichen Regeln stehen in
 | Komponente | Verantwortung | Ort |
 |---|---|---|
 | Einstieg (Composition Root) | initialisiert den Core und rendert, was `startApp` meldet (Login-Seite, App oder nichts) | `src/app/main.tsx` |
+| Seitensprache (App) | hält `lang` des Dokuments auf der Sprache der Oberfläche, beim Start und nach jedem Wechsel (`syncDocumentLanguage`); der feste Wert in `index.html` gilt nur bis dahin | `src/app/documentLanguage.ts` |
 | Startablauf (App) | feste Reihenfolge beim Start: App-Config, Anmeldung prüfen, nur für Angemeldete Plugin-Auswahl, Plugins, Verbindung zum Backend und Store, Router; meldet `login`, `app` (mit Registry, Store und Router) oder `stopped` | `src/app/startApp.ts` |
 | Dialog-Demo (nur Entwicklung) | Seite `/dev/core/dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core, wird dem Router nur im Dev-Modus übergeben (`devRoutes.ts`) und per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
-| Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de | `src/core/i18n/` |
-| Core – Theme | MUI-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung) in den UKF-Farben der alten Anwendung (Primär Blau, Sekundär Rot, Fehler, Erfolg); Komponenten holen Farben nur aus dem Theme, keine festen Werte | `src/core/theme/theme.ts` |
-| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Logo, Tabs und Abmelden-Knopf, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten, umschlossen vom `AuthGuard`; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
+| Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de; Sprachnamen für den Wähler (`languageNames`, jede Sprache unter ihrem eigenen Namen) und die Funktion, die den Parameter `lng` aus einer Adresse entfernt (`withoutLanguageParameter`) | `src/core/i18n/` |
+| Core – Theme | MUI-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung, solange niemand in der App-Leiste etwas anderes wählt) in den UKF-Farben der alten Anwendung (Primär Blau, Sekundär Rot, Fehler, Erfolg); Komponenten holen Farben nur aus dem Theme, keine festen Werte | `src/core/theme/theme.ts` |
+| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Logo, Tabs (scrollbar, wenn die Breite nicht reicht), den Schaltern für Sprache und Farbschema und dem Abmelden-Knopf, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten, umschlossen vom `AuthGuard`; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; die Schalter der App-Leiste (`AppBarControls`: `LanguageSelect` und `ColorSchemeMenu`) stehen rechts im `AppFrame` und in der Leiste der Login-Seite; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
 | Core – Store | `createAppStore` baut aus den aktiven Plugins den globalen Store (Redux Toolkit): je Plugin mit `reducer` ein Fach unter seiner ID, je Plugin mit `api` deren Cache und Middleware unter `<ID>.api`, dazu Fächer und APIs des Cores (heute keine); gibt die Verbindung zum Backend als Zusatzargument der Thunk-Middleware mit; `StoreProvider`, `useAppSelector` und `useAppDispatch` für React; kennt die Plugins nur über die Registry | `src/core/store/` |
 | Core – Backend-Verbindung | eine gemeinsame Verbindung zum Backend (`createConnection`: Adresse `api.url`, Cookies, Einordnung von 401/407 und Ausfällen, Meldung an `onFailure`) außerhalb des Stores; `createPluginApi` baut darauf die eigene API eines Besitzers mit eigenem Cache (RTK Query, Schlüssel `<ID>.api`); meldet selbst nichts an, die Plugin-Definition nennt die API | `src/core/api/` |
@@ -48,7 +49,8 @@ Backend-Version). Die verbindlichen Regeln stehen in
 
 Beim Start registriert `src/app/main.tsx` als Erstes die Backend-Ausgabe des
 Loggers, ruft dann `initI18n()` auf, das die Sprache aus URL (`?lng=`),
-Speicher oder Browser ermittelt, registriert die globalen Fehler-Listener und
+Speicher oder Browser ermittelt, setzt `lang` des Dokuments auf diese Sprache und lässt es ihr folgen,
+registriert die globalen Fehler-Listener und
 übergibt an `startApp()`, das in fester Reihenfolge arbeitet:
 
 1. `loadAppConfig()` lädt `config.json`. Ist sie gültig, bekommt der Logger
@@ -130,7 +132,9 @@ die öffentliche API des Besitzers zu. Der Core hat vorerst kein eigenes Fach,
 gemeinsamer fachlicher Zustand kommt mit `STORY-006`. Der Store lebt im
 Speicher und übersteht kein Neuladen; das gilt auch für die Caches der APIs,
 die nach Anmelden und Abmelden mit dem Neuladen der Seite verschwinden. Die zuletzt gewählte Sprache speichert die
-i18next-Spracherkennung im Browser (`localStorage`). Der Anmeldezustand liegt
+i18next-Spracherkennung im Browser (`localStorage`), die Wahl des Farbschemas (hell, dunkel oder System) MUI
+selbst (`localStorage`, Schlüssel `mui-mode`); ein Link mit `?lng=` hat bei der Spracherkennung Vorrang vor dem Gespeicherten,
+deshalb entfernt der Sprachwähler den Parameter bei einer Wahl aus der Adresse. Der Anmeldezustand liegt
 in der Anmeldestelle (kein Store, keine Nutzerdaten); die Adresse, zu der der
 Nutzer nach dem Login zurückkehrt, im `sessionStorage` des Tabs
 (`core.return-to`, mit Uhrzeit).

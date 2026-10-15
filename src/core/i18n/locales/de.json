@@ -6,6 +6,15 @@
 		"main": "Hauptbereich",
 		"loading": "Wird geladen"
 	},
+	"appBar": {
+		"language": "Sprache",
+		"colorScheme": {
+			"label": "Farbschema",
+			"light": "Hell",
+			"dark": "Dunkel",
+			"system": "System"
+		}
+	},
 	"navigation": {
 		"home": "Zur Startseite",
 		"sidebar": "Seitenleiste",
