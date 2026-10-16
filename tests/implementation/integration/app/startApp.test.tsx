@@ -4,7 +4,7 @@ import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startApp, type StartResult } from "../../../../src/app/startApp";
 import { StartedView } from "../../../../src/app/StartedView";
-import { coreTestIds, definePlugin, initI18n, type PluginCatalogue } from "../../../../src/core";
+import { coreTestIds, createBanners, definePlugin, initI18n, type PluginCatalogue } from "../../../../src/core";
 import { createPluginApi } from "../../../../src/core/api/createPluginApi";
 import type { PluginApi } from "../../../../src/core/api/types";
 import { returnToKey } from "../../../../src/core/auth/returnTo";
@@ -65,6 +65,7 @@ async function setup({ check = new Response(null, { status: 200 }), appConfig = 
 	logging.addSink(console, { level: "debug" });
 	const modals = createModals();
 	const errors = createErrors({ logging, modals });
+	const banners = createBanners();
 	const { catalogue, load } = plugins(order, reducer, api);
 	const backendLogging = { connect: vi.fn() };
 	const apiBackend = fakeFetch(backend);
@@ -91,12 +92,13 @@ async function setup({ check = new Response(null, { status: 200 }), appConfig = 
 		pluginSelectionSource,
 		logging,
 		errors,
+		banners,
 		auth: { fetch },
 		connection: { fetch: apiBackend.fetch },
 		returnTo: { storage: fakeStorage(stored), now: () => now },
 		router: { initialEntries: ["/"] },
 	});
-	return { started, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console, requests: apiBackend.requests };
+	return { started, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console, banners, requests: apiBackend.requests };
 }
 
 function shownAlert(modals: ReturnType<typeof createModals>) {
@@ -289,6 +291,48 @@ describe("startApp: connection of the plugin APIs", () => {
 		expect(answer.error).toMatchObject({ status: 404 });
 		expect(answer.error).not.toHaveProperty("kind");
 		expect(started.kind === "app" && started.auth.getState()).toBe("authenticated");
+	});
+});
+
+describe("startApp: banners", () => {
+	afterEach(cleanup);
+
+	const messages = (banners: Awaited<ReturnType<typeof setup>>["banners"]) => banners.getSnapshot().map(({ request }) => request.message);
+
+	it("applies the limit from the section banners of the app config", async () => {
+		const { banners } = await setup({ appConfig: { api: { url }, banners: { maxVisible: 2 } } });
+
+		for (const message of ["eins", "zwei", "drei"]) banners.show({ message });
+
+		expect(messages(banners)).toEqual(["eins", "zwei"]);
+	});
+
+	it("keeps the default limit of 20 without the section", async () => {
+		const { banners } = await setup();
+
+		for (let number = 1; number <= 21; number++) banners.show({ message: `Banner ${number}` });
+
+		expect(banners.getSnapshot()).toHaveLength(20);
+	});
+
+	it("keeps the banners as long as the user stays logged in", async () => {
+		const { banners } = await setup();
+
+		banners.show({ message: "eins" });
+
+		expect(messages(banners)).toEqual(["eins"]);
+	});
+
+	it("closes all banners when the user is logged out during the work, and lets banners shown after that stay", async () => {
+		const { banners, backendLogging } = await setup();
+		banners.show({ message: "alt" });
+		banners.show({ message: "älter" });
+		const connection = backendLogging.connect.mock.calls[0]![0] as { onUnauthorized: () => void };
+
+		connection.onUnauthorized();
+		banners.show({ message: "Sie wurden abgemeldet." });
+
+		expect(messages(banners)).toEqual(["Sie wurden abgemeldet."]);
 	});
 });
 
