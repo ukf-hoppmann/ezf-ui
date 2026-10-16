@@ -9,6 +9,8 @@ interface Entry {
 	closed: boolean;
 	/** Banners over the limit wait invisibly; a visible one stays visible. */
 	visible: boolean;
+	/** Runs while a visible banner has `autoHideMs`. */
+	timer?: ReturnType<typeof setTimeout>;
 	handle: BannerHandle;
 }
 
@@ -24,6 +26,19 @@ export function createBanners(): Banners {
 	let nextId = 1;
 	const listeners = new Set<() => void>();
 
+	const stopTimer = (entry: Entry) => {
+		clearTimeout(entry.timer);
+		entry.timer = undefined;
+	};
+
+	/** (Re)starts the time of a visible banner that has one; a waiting banner starts it when it becomes visible. */
+	const startTimer = (entry: Entry) => {
+		stopTimer(entry);
+		const time = entry.request.autoHideMs;
+		if (!entry.visible || time === undefined || !(time > 0)) return;
+		entry.timer = setTimeout(() => entry.handle.close(), time);
+	};
+
 	/** Lets the oldest waiting banners become visible as long as there is room. */
 	const promote = () => {
 		let visible = entries.filter((entry) => entry.visible).length;
@@ -32,6 +47,7 @@ export function createBanners(): Banners {
 			if (!entry.visible) {
 				entry.visible = true;
 				visible++;
+				startTimer(entry);
 			}
 		}
 	};
@@ -52,11 +68,14 @@ export function createBanners(): Banners {
 					update(patch) {
 						if (entry.closed) return;
 						entry.request = { ...entry.request, ...patch };
+						// Only a change of the time starts it again.
+						if ("autoHideMs" in patch) startTimer(entry);
 						publish();
 					},
 					close() {
 						if (entry.closed) return;
 						entry.closed = true;
+						stopTimer(entry);
 						entries = entries.filter((other) => other !== entry);
 						promote();
 						publish();
@@ -71,7 +90,10 @@ export function createBanners(): Banners {
 
 		clear() {
 			if (entries.length === 0) return;
-			for (const entry of entries) entry.closed = true;
+			for (const entry of entries) {
+				entry.closed = true;
+				stopTimer(entry);
+			}
 			entries = [];
 			publish();
 		},

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { banners, createBanners, useBanners } from "../../../../../src/core";
 
 describe("createBanners: list and handle", () => {
@@ -270,6 +270,113 @@ describe("createBanners: clear", () => {
 		list.show({ message: "neu" });
 
 		expect(messages(list)).toEqual(["neu"]);
+	});
+});
+
+describe("createBanners: autoHideMs", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it("closes a banner after `autoHideMs`", () => {
+		const list = createBanners();
+		list.show({ message: "eins", autoHideMs: 1000 });
+
+		vi.advanceTimersByTime(999);
+		expect(messages(list)).toEqual(["eins"]);
+
+		vi.advanceTimersByTime(1);
+		expect(messages(list)).toEqual([]);
+	});
+
+	it("keeps a banner without `autoHideMs` until it is closed", () => {
+		const list = createBanners();
+		list.show({ message: "eins" });
+
+		vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+
+		expect(messages(list)).toEqual(["eins"]);
+	});
+
+	it("starts the time when the banner becomes visible, so a waiting banner does not run out", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 1 });
+		const first = list.show({ message: "eins" });
+		list.show({ message: "zwei", autoHideMs: 1000 });
+
+		vi.advanceTimersByTime(5000);
+		first.close();
+		expect(messages(list)).toEqual(["zwei"]);
+
+		vi.advanceTimersByTime(999);
+		expect(messages(list)).toEqual(["zwei"]);
+		vi.advanceTimersByTime(1);
+		expect(messages(list)).toEqual([]);
+	});
+
+	it("lets the next waiting banner move up when one runs out", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 1 });
+		list.show({ message: "eins", autoHideMs: 1000 });
+		list.show({ message: "zwei" });
+
+		vi.advanceTimersByTime(1000);
+
+		expect(messages(list)).toEqual(["zwei"]);
+	});
+
+	it("starts the time again when `update` names `autoHideMs`", () => {
+		const list = createBanners();
+		const handle = list.show({ message: "eins", autoHideMs: 1000 });
+		vi.advanceTimersByTime(800);
+
+		handle.update({ autoHideMs: 1000 });
+		vi.advanceTimersByTime(800);
+		expect(messages(list)).toEqual(["eins"]);
+
+		vi.advanceTimersByTime(200);
+		expect(messages(list)).toEqual([]);
+	});
+
+	it("does not start the time again when `update` names other fields", () => {
+		const list = createBanners();
+		const handle = list.show({ message: "eins", autoHideMs: 1000 });
+		vi.advanceTimersByTime(800);
+
+		handle.update({ message: "zwei" });
+		vi.advanceTimersByTime(200);
+
+		expect(messages(list)).toEqual([]);
+	});
+
+	it("lets `update` give a banner a time, and take it away again", () => {
+		const list = createBanners();
+		const timed = list.show({ message: "eins" });
+		const untimed = list.show({ message: "zwei", autoHideMs: 500 });
+
+		timed.update({ autoHideMs: 500 });
+		untimed.update({ autoHideMs: undefined });
+		vi.advanceTimersByTime(500);
+
+		expect(messages(list)).toEqual(["zwei"]);
+	});
+
+	it("stops the time when the banner is closed or cleared, so nothing happens later", () => {
+		const list = createBanners();
+		const closed = list.show({ message: "eins", autoHideMs: 1000 });
+		list.show({ message: "zwei", autoHideMs: 1000 });
+		closed.close();
+		list.clear();
+		const listener = vi.fn();
+		list.subscribe(listener);
+
+		vi.advanceTimersByTime(5000);
+
+		expect(listener).not.toHaveBeenCalled();
+		expect(vi.getTimerCount()).toBe(0);
 	});
 });
 
