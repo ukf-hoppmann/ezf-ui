@@ -68,8 +68,13 @@ interface Banners {
    `startApp` und läuft synchron beim Wechsel zu „nicht angemeldet“, also vor
    einem danach angeforderten Hinweis.
 4. Ein Handle eines abgeräumten Banners verhält sich wie geschlossen.
-5. Ein Fehler in `onClick` wird nicht verschluckt: Das Banner bleibt, die
-   Ablehnung bleibt unbehandelt und geht an die zentrale Behandlung.
+5. Ein Fehler in `onClick` wird nicht verschluckt: Das Banner bleibt und der
+   Fehler geht an die zentrale Meldestelle für unbehandelte Fehler. Beim Bauen
+   geändert (§6): Der Fehler wird ausdrücklich an `unhandledErrors.report`
+   gemeldet (Aktion `banner-action`), statt als unbehandelte Ablehnung liegen zu
+   bleiben; das ist dieselbe Stelle, aber ohne Abhängigkeit von den globalen
+   Listenern und mit einem Fake testbar (`BannerHost` hat dafür die Eigenschaft
+   `unhandled`).
 
 ## Abschnitte (TF = Test zuerst)
 
