@@ -75,5 +75,14 @@
 	},
 	"banners": {
 		"close": "Fermer"
+	},
+	"connection": {
+		"title": "Pas de connexion au serveur",
+		"messageMinutes_one": "La connexion continue d'être vérifiée. Tentatives échouées : {{attempts}}. Sans connexion, vous serez déconnecté dans {{count}} minute.",
+		"messageMinutes_other": "La connexion continue d'être vérifiée. Tentatives échouées : {{attempts}}. Sans connexion, vous serez déconnecté dans {{count}} minutes.",
+		"messageSeconds_one": "La connexion continue d'être vérifiée. Tentatives échouées : {{attempts}}. Sans connexion, vous serez déconnecté dans {{count}} seconde.",
+		"messageSeconds_other": "La connexion continue d'être vérifiée. Tentatives échouées : {{attempts}}. Sans connexion, vous serez déconnecté dans {{count}} secondes.",
+		"startMessage": "La connexion continue d'être vérifiée. Tentatives échouées : {{attempts}}. L'application démarre dès que le serveur répond.",
+		"loggedOut": "Vous avez été déconnecté, car la connexion au serveur a été perdue. Veuillez vous reconnecter."
 	}
 }

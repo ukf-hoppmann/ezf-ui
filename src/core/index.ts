@@ -1,6 +1,8 @@
 // Public API of the core (architecture rule 2). Other layers import only from here.
 
 export { failureKindOfStatus, type BackendFailureKind } from "./backend/classifyFailure";
+export { createConnectionMonitor, type ConnectionMonitor } from "./backend/createConnectionMonitor";
+export type { ConnectionMonitorOptions, ConnectionSettings } from "./backend/types";
 export { createConnection } from "./api/createConnection";
 export { createPluginApi } from "./api/createPluginApi";
 export type { Connection, ConnectionError, ConnectionFetch, CreateConnectionOptions, PluginApi, StoreExtra } from "./api/types";

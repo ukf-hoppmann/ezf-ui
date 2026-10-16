@@ -75,5 +75,14 @@
 	},
 	"banners": {
 		"close": "Close"
+	},
+	"connection": {
+		"title": "No connection to the server",
+		"messageMinutes_one": "The connection is still being checked. Failed attempts: {{attempts}}. Without a connection you will be logged out after {{count}} minute.",
+		"messageMinutes_other": "The connection is still being checked. Failed attempts: {{attempts}}. Without a connection you will be logged out after {{count}} minutes.",
+		"messageSeconds_one": "The connection is still being checked. Failed attempts: {{attempts}}. Without a connection you will be logged out after {{count}} second.",
+		"messageSeconds_other": "The connection is still being checked. Failed attempts: {{attempts}}. Without a connection you will be logged out after {{count}} seconds.",
+		"startMessage": "The connection is still being checked. Failed attempts: {{attempts}}. The application starts as soon as the server answers.",
+		"loggedOut": "You were logged out because the connection to the server was lost. Please log in again."
 	}
 }
