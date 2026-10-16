@@ -28,8 +28,7 @@
 		"login": "Sign in",
 		"logout": "Sign out",
 		"loginFailed": "The sign-in could not be started. Please try again later.",
-		"logoutFailed": "Signing out failed. Please try again later.",
-		"unreachable": "The server cannot be reached. Please try again later."
+		"logoutFailed": "Signing out failed. Please try again later."
 	},
 	"modals": {
 		"severity": {

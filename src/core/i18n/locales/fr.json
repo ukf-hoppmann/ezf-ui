@@ -28,8 +28,7 @@
 		"login": "Se connecter",
 		"logout": "Se déconnecter",
 		"loginFailed": "La connexion n'a pas pu être démarrée. Veuillez réessayer plus tard.",
-		"logoutFailed": "La déconnexion a échoué. Veuillez réessayer plus tard.",
-		"unreachable": "Le serveur est injoignable. Veuillez réessayer plus tard."
+		"logoutFailed": "La déconnexion a échoué. Veuillez réessayer plus tard."
 	},
 	"modals": {
 		"severity": {

@@ -1,6 +1,5 @@
 import type { i18n as I18n } from "i18next";
 import {
-	AuthCheckError,
 	banners as defaultBanners,
 	consumeReturnTo,
 	createAppRouter,
@@ -67,7 +66,8 @@ export type StartResult =
  * The start of the application in its fixed order: app config, then the check
  * of the login, and only for a logged-in user the plugin selection, the
  * plugins, and the router (architecture rule 3.5: no plugin code before the
- * login). Every failure is reported to the user and ends in `stopped`; the
+ * login). A backend that does not answer is waited for (banner, no dialog);
+ * every other failure is reported to the user and ends in `stopped`. The
  * caller renders what the result says.
  */
 export async function startApp({
@@ -106,14 +106,9 @@ export async function startApp({
 		onFailure: (kind) => monitor.report(kind),
 	});
 
-	try {
-		await auth.check();
-	} catch (error) {
-		if (!(error instanceof AuthCheckError)) throw error;
-		// A finer reaction (try again, warn) follows with TASK-040.
-		void errors.forOrigin("core")({ userMessage: { key: "auth.unreachable" }, action: "check-login", error });
-		return { kind: "stopped" };
-	}
+	// Asks the login check until the backend answers: with the warning meanwhile, no dialog, no end.
+	// The answer has set the state of the login by then.
+	await monitor.waitForBackend();
 	if (auth.getState() !== "authenticated") return { kind: "login", auth };
 
 	const selection = await loadPluginSelection({ source: pluginSelectionSource, errors });
