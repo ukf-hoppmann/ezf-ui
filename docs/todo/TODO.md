@@ -301,21 +301,71 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Area: Core.
   - Priority: Normal.
   - Dependencies: `TASK-036`, `TASK-042`.
-  - Goal: Eine zentrale Stelle im Core sammelt die Fehlschläge aller
-    Anfragen (API und Log-Ausgabe) als „nicht erreichbar“ oder „nicht
-    angemeldet“ und reagiert wie in den Notizen von STORY-005 beschrieben:
-    erneut versuchen, warnen, über den Test-Endpunkt prüfen, zuletzt
-    abmelden. Die Einordnung eines Antwortstatus in „nicht angemeldet“ oder
-    „nicht erreichbar“ steht dabei nur noch an einer Stelle im Core, die
-    Log-Ausgabe, Backend-Verbindung und Anmeldestelle gemeinsam nutzen
-    (bisher dreifach vorhanden).
-  - Completion criteria: Die Schwellen und Abstände sind entschieden; bei
-    wiederholten Fehlschlägen erscheint eine Warnung; kehrt die Verbindung
-    zurück, verschwindet sie; bei dauerhaftem Verlust wird abgemeldet.
-    Nachweis mit Vitest.
+  - Goal: Eine zentrale Stelle im Core sammelt die Fehlschläge der
+    gemeinsamen Backend-Verbindung und der Log-Ausgabe. Bei einem Ausfall
+    prüft sie über den Login-Check (`check()` auf `/isAuthenticated`), ob
+    das Backend wirklich nicht antwortet, warnt den Nutzer mit einem Banner,
+    erholt sich von selbst und meldet bei dauerhaftem Verlust lokal ab. Sie
+    gilt auch beim Start: Antwortet das Backend beim Laden der Seite nicht,
+    zeigt die App das Layout mit dem Banner, wiederholt den Login-Check und
+    startet von selbst, sobald das Backend antwortet. Die Einordnung eines
+    Antwortstatus in „nicht angemeldet“ oder „nicht erreichbar“ steht nur
+    noch an einer Stelle im Core, die Log-Ausgabe, Backend-Verbindung und
+    Anmeldestelle gemeinsam nutzen (bisher dreifach vorhanden). Zum
+    Ausprobieren gibt es vorübergehend eine Dev-Seite mit künstlichem
+    Ausfall, die danach wieder entfernt wird.
+  - Completion criteria: 1. Einordnung an einer Stelle: Eine Funktion im
+    Core ordnet einen Status (oder „keine Antwort“) einer Art zu
+    (`unauthorized`: 401 und 407; `unreachable`: keine Antwort,
+    Zeitüberschreitung, ab 500; sonst keine). `check()`, die Log-Ausgabe und
+    die Backend-Verbindung nutzen sie. Verhalten und bestehende Tests
+    bleiben gleich, die Statuscodes 401 und 407 bleiben wie in `src_old`. 2.
+    Verbindungstest: `check()` bekommt einen optionalen Abbruch nach einer
+    Zeit. Nach einem gemeldeten Fehlschlag `unreachable` ruft die zentrale
+    Stelle es sofort und danach im Abstand `retryIntervalSeconds` auf, nie
+    parallel. 200 heißt erreichbar (keine Warnung). 401 oder 407 wechselt
+    zur Login-Seite. `unreachable` und `unexpected` (keine Antwort,
+    Zeitüberschreitung, jeder andere Status) zählen als gescheitert. Weitere
+    Fehlschläge während eines laufenden Tests werden nicht einzeln gezählt.
+    Anfragen werden nicht wiederholt, die Log-Ausgabe behält ihre eigenen
+    Versuche. 3. Warnung: Ab `failuresBeforeWarning` gescheiterten Tests
+    (Standard 1) erscheint ein Banner (Warnung, ohne X, ohne Button) mit
+    Titel, der Zahl der gescheiterten Versuche und der Zeit bis zur
+    Abmeldung. Die Zahl steigt mit jedem gescheiterten Test. Klappt ein
+    Test, verschwindet das Banner, und Zähler und Uhr beginnen von vorn.
+    Texte in de, en und fr. 4. Abmeldung: Gelingt der Test
+    `logoutAfterSeconds` (Standard 300) lang nicht, gezählt ab dem ersten
+    gescheiterten Test, meldet die App lokal ab und zeigt auf der
+    Login-Seite den Hinweis „Sie wurden abgemeldet, weil die Verbindung zum
+    Server verloren ging …“ (Info, mit X). Die Banner der Arbeit sind vorher
+    abgeräumt. Nach einem Zeitsprung (zwischen zwei Tests mehr als das
+    Doppelte des Abstands, z. B. Ruhezustand) beginnt die Uhr neu. 5.
+    Config: Abschnitt `api.connection` mit `failuresBeforeWarning` (Standard
+    1), `retryIntervalSeconds` (Standard 5) und `logoutAfterSeconds`
+    (Standard 300), alle optional, ganze Zahlen ≥ 1. Schema, Typ, Doku der
+    Config und Beispiel-Config sind ergänzt. 6. Startfall: Antwortet das
+    Backend beim Start nicht oder unbrauchbar, zeigt die App das Layout mit
+    dem Banner (ohne Satz zur Abmeldung), wiederholt den Login-Check im
+    Abstand `retryIntervalSeconds` und startet von selbst, sobald er
+    antwortet; kein Dialog. `main.tsx` zeigt das Layout schon vor
+    `startApp`. Eine fehlende oder ungültige `config.json` bleibt beim
+    Dialog „falsch konfiguriert“. 7. Vorübergehende Simulation: Eine
+    Dev-Seite `/dev/core/connection` mit den Schaltern „Backend nicht
+    erreichbar“ und „Backend antwortet mit Fehler 500“ und einem Knopf
+    „Anfrage senden“. Ein Ersatz für `fetch` lässt nur im Dev-Modus Anfragen
+    an einen fremden Ursprung scheitern. Sie liegt in einem eigenen Commit
+    „temporär“ unter `src/app/dev/`, ändert nichts im Core und ist im
+    Produktions-Build nicht enthalten. Der Rückbau per `git revert` bleibt
+    offener Punkt, bis er erledigt ist. 8. Nachweis: Vitest für die zentrale
+    Stelle mit Fake-Timern und Fake-Backend, die technische Doku
+    (`interfaces`, `configuration`, `architecture`) beschreibt
+    Verbindungsverlust, Einstellungen und Startfall, und die Hinweise auf
+    TASK-040 in `startApp`, `installBackendLogging` und den Techdocs sind
+    angepasst.
   - Summary: Fällt die Verbindung zum Backend aus, reagiert die App an einer
     Stelle einheitlich statt an vielen Stellen verschieden.
   - Notes: `items/TASK-040/TASK-040_notes.md`.
+  - Spec: `items/TASK-040/TASK-040_spec.md`.
 
 - `TASK-041` **Abhängigkeitsmodell für Basis-Plugins prüfen und festlegen**
   - Type: Task.

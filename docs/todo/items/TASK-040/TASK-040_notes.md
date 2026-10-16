@@ -89,3 +89,65 @@
 - Verhältnis von `check()` (setzt den Anmeldezustand, 401 führt zur Login-Seite) zum wiederholten Verbindungstest: Wie `check()` für den wiederholten Aufruf genutzt wird.
 - Zeitsprung: Wurde der Rechner im Ruhezustand angehalten, darf die Abmeldeuhr nach dem Aufwachen nicht sofort ablaufen, obwohl die Verbindung erst seit Kurzem fehlt.
 - Nach dem Umbau die Hinweise auf TASK-040 in `startApp`, `installBackendLogging`, `interfaces` und `architecture` der Techdocs anpassen (unverändert offen).
+
+## 2026-10-16 — Künstlicher Ausfall zum Testen (vorübergehend)
+
+### Discussed
+
+- Der Projektverantwortliche will die Verbindungswarnung von Hand ausprobieren können. Die App merkt einen Ausfall erst, wenn eine Anfrage scheitert; für den Test braucht es also auch einen Auslöser, der eine Anfrage schickt.
+- Rückbau: Der Ersatz ersetzt nur im Dev-Modus das globale `fetch` im Browser; `createConnection`, `createAuth` und die zentrale Stelle wissen nichts davon, der Core ändert sich dafür nicht. Der Code liegt in einem eigenen Ordner unter `src/app/dev/` (wie die Dialog-Demo), verdrahtet an zwei Stellen (`devRoutes.ts`, `main.tsx`, geschützt durch `import.meta.env.DEV`) und ist im Produktions-Build nicht enthalten (nach dem Bauen im `dist`-Ordner zu prüfen).
+
+### Decided
+
+- Projektverantwortlicher (2026-10-16): Eine Dev-Seite `/dev/core/connection` mit Schaltern „Backend nicht erreichbar“ und „Backend antwortet mit Fehler 500“ und einem Knopf „Anfrage senden“, dahinter ein Ersatz für `fetch`, der nur im Dev-Modus und nur Anfragen an einen fremden Ursprung (das Backend) scheitern lässt, solange ein Schalter an ist.
+- Projektverantwortlicher (2026-10-16): Die Simulation ist **vorübergehend**. Sie kommt in einem eigenen Abschnitt und eigenen Commit (Zusatz „temporär“) und wird nach dem Test per `git revert` dieses Commits wieder entfernt; sie bleibt nicht dauerhaft im Code.
+- Zum Testen der Abmeldung `api.connection.logoutAfterSeconds` in der eigenen `public/config.json` niedrig setzen (z. B. 20), ohne Codeänderung.
+
+### Open
+
+- Rückbau der Simulation nach dem Test des Projektverantwortlichen: der Commit „temporär“ wird per `git revert` entfernt, wenn der Projektverantwortliche es sagt. Der Tagesbericht des Tages, an dem sie gemergt wird, nennt den Rückbau als offenen Punkt, bis er erledigt ist.
+
+## 2026-10-16 — Wortlaut der Banner, Startfall und Verbindungstest
+
+### Discussed
+
+- Seit TASK-042 gibt es Banner (siehe TASK-042); die Verbindungswarnung und der Hinweis nach der Abmeldung werden Banner. Der Startfall (Login-Check beim Laden der Seite nicht erreichbar) war nach den Kommentaren in `startApp` und der Doku für diesen Task vorgesehen.
+- `createAuth.check()` ordnet die Antwort von `/isAuthenticated` schon zu: 200 angemeldet, 401 oder 407 nicht angemeldet (Zustandswechsel), keine Antwort `AuthCheckError` mit `kind: unreachable`, anderer Status `unexpected`. Diese Auswertung braucht der Verbindungstest im Betrieb und beim Start.
+
+### Decided
+
+- Wortlaut (Projektverantwortlicher, 2026-10-16, Variante A mit Zeitangabe): Verbindungswarnung als Warnung ohne X und ohne Button, Titel „Keine Verbindung zum Server“, Text „Die Verbindung wird weiter geprüft. Fehlgeschlagene Versuche: {{count}}. Ohne Verbindung werden Sie nach {{duration}} abgemeldet.“; die Zeit steht ab zwei Minuten in Minuten, darunter in Sekunden, und kommt aus `logoutAfterSeconds`. Hinweis nach der Abmeldung auf der Login-Seite als Info mit X: „Sie wurden abgemeldet, weil die Verbindung zum Server verloren ging. Bitte melden Sie sich erneut an.“ Beides auch in en und fr (sinngemäß übersetzt). Ein Banner „Verbindung wieder da“ ist nicht vorgesehen: Das Verschwinden der Warnung ist die Rückmeldung.
+- Startfall (Projektverantwortlicher, 2026-10-16, Variante B): Die zentrale Stelle übernimmt ihn. Antwortet das Backend beim Start nicht oder unbrauchbar, zeigt die App das Layout mit dem Banner (ohne Satz zur Abmeldung, weil noch niemand angemeldet ist), wiederholt den Login-Check im Abstand `retryIntervalSeconds` und startet von selbst, sobald das Backend antwortet; kein Dialog. `main.tsx` zeigt das Layout schon vor `startApp`. Eine fehlende oder ungültige `config.json` bleibt beim Dialog „falsch konfiguriert“.
+- Verbindungstest (Projektverantwortlicher, 2026-10-16, Variante A): Die Prüfschleife nutzt `check()`, im Betrieb wie beim Start. `check()` bekommt einen optionalen Abbruch nach einer Zeit, damit ein Test ohne Antwort nach `retryIntervalSeconds` als gescheitert gilt. 200 heißt erreichbar, 401 oder 407 wechselt von selbst zur Login-Seite (und räumt die Banner ab), `unreachable` und `unexpected` (auch 404 oder 502) zählen als gescheiterter Test. Die Auswertung „welcher Status heißt was“ steht nur einmal im Core (Option C vom 2026-10-14) und wird von `check()`, der Log-Ausgabe und der Backend-Verbindung genutzt.
+
+### Open
+
+- Zeitsprung: Wurde der Rechner im Ruhezustand angehalten, darf die Abmeldeuhr nach dem Aufwachen nicht sofort ablaufen. Vorschlag für den Plan: Liegt zwischen zwei Tests mehr als das Doppelte des Abstands, beginnt die Uhr neu. Noch nicht vom Projektverantwortlichen bestätigt.
+- Beim Start wartet die App ohne Ende auf das Backend (kein Aufgeben mit Dialog); Vorschlag, nicht bestätigt.
+
+## 2026-10-16 — Ziel und Abschlusskriterien angepasst, zwei Punkte bestätigt
+
+### Discussed
+
+- Ziel und Abschlusskriterien wurden an die Entscheidungen der Planung angepasst (zentrale Stelle mit Banner und Verbindungstest über `check()`, Abmeldung, Config `api.connection`, Startfall, vorübergehende Simulation). Der Projektverantwortliche hat den Wortlaut vor dem Speichern gesehen.
+
+### Decided
+
+- Projektverantwortlicher (2026-10-16): Nach einem Zeitsprung (zwischen zwei Tests mehr als das Doppelte des Abstands, z. B. Ruhezustand) beginnt die Abmeldeuhr neu. Das ist Teil von Kriterium 4.
+- Projektverantwortlicher (2026-10-16): Beim Start wartet die App ohne Ende auf das Backend, ohne Aufgeben und ohne Dialog. Das ist Teil von Kriterium 6.
+
+## 2026-10-16 — Spec und Umsetzungsplan abgelegt, Umsetzung folgt später
+
+### Discussed
+
+- Der Plan stand nur im Chat. Laut den Regeln enthält eine Spec keine Schrittfolge; deshalb liegen die Spec (Verhalten, Schnittstellen, Config, Texte, betroffene Dateien, Entscheidungen) im Backlog und der Plan mit elf Abschnitten in `docs/development/plans/TASK-040_plan.md`, wo auch die Pläne zu TASK-016, TASK-042 und TASK-043 liegen.
+
+### Decided
+
+- Projektverantwortlicher (2026-10-16): Die Umsetzung von TASK-040 wird zu einem späteren Zeitpunkt fortgesetzt. Der Plan ist noch nicht zur Umsetzung freigegeben; mit dem Go für den Plan startet die Arbeit (Backlog committen, Worktree, eigenes `node_modules` per `npm ci`, Plan ablegen, Task auf In progress).
+- Die Simulation (Abschnitt 10) bleibt vorübergehend: eigener Commit „temporär“, Rückbau per `git revert` nach dem Test des Projektverantwortlichen.
+
+### Open
+
+- Go des Projektverantwortlichen für den Plan `docs/development/plans/TASK-040_plan.md`.
+- Rückbau der Simulation nach dem Test (siehe Eintrag „Künstlicher Ausfall zum Testen“).
