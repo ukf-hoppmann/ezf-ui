@@ -62,3 +62,21 @@
 
 - Ob `update` den Ablauf von `autoHideMs` neu startet.
 - Die Test-IDs `coreTestIds.banner*` und der Abschnitt „Banner (Core-API)“ in `interfaces` werden mit der Umsetzung festgelegt.
+
+## 2026-10-16 — Umsetzung abgeschlossen
+
+### Discussed
+
+- Im Browser (Dev-Server aus dem Worktree, Banner über das Modul der laufenden Seite angefordert) geprüft: drei Banner untereinander unter der Kopfleiste im gestoppten Zustand (Warnung ohne X mit Titel, Info mit zwei Buttons und X, Erfolg mit X); `update` ändert den Text sofort; „Später“ (`keepOpen`) lässt das Banner stehen, „Jetzt neu laden“ und das X schließen es. Noch nicht im Browser gesehen: Login-Seite mit Banner, echte Nutzung durch TASK-040.
+- Beim Bauen gab es eine Abweichung vom Plan: Ein Fehler in `onClick` wird ausdrücklich an `unhandledErrors.report` gemeldet (Aktion `banner-action`), statt als unbehandelte Ablehnung liegen zu bleiben. Es ist dieselbe zentrale Stelle, aber ohne Abhängigkeit von den globalen Listenern und mit einem Fake testbar.
+
+### Decided
+
+- Alle neun Abschnitte des Plans (`docs/development/plans/TASK-042_plan.md`) sind umgesetzt: `createBanners` mit Handle, Obergrenze, Warteschlange, `clear` und `configure`, `autoHideMs`, Config `banners.maxVisible`, `BannerHost` und `BannerView` mit X, Buttons, Host im `RootLayout`, `startApp` (Config anwenden, bei Abmeldung abräumen), Techdocs.
+- Nachweis: `npm test` (86 Dateien, 1040 Tests), `npm run lint` und `npm run build` laufen fehlerfrei.
+- Die offenen Punkte aus der Planung sind entschieden: Ein Update von `autoHideMs` startet den Timer neu, nur wenn `autoHideMs` im Patch steht; der Timer startet, wenn das Banner sichtbar wird; die Test-IDs sind `bannerHost`, `banner`, `bannerTitle`, `bannerMessage`, `bannerClose`, `bannerAction(index)`; `interfaces` hat den Abschnitt „Banner (Core-API)“.
+- Der Task steht auf Awaiting confirmation, die Abnahme liegt beim Projektverantwortlichen.
+
+### Open
+
+- Das Abräumen bei der Abmeldung hängt als Abonnement in `startApp`; ob TASK-040 den Hinweis zur Abmeldung auf der Login-Seite zeigt, entscheidet sich dort.
