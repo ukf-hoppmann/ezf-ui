@@ -46,6 +46,36 @@ describe("validateAppConfig: valid configs", () => {
 	});
 });
 
+describe("validateAppConfig: section api.connection", () => {
+	it("accepts all three settings as whole numbers from 1", () => {
+		const config = { api: { ...api, connection: { failuresBeforeWarning: 2, retryIntervalSeconds: 10, logoutAfterSeconds: 600 } } };
+
+		expect(validateAppConfig(config)).toEqual(config);
+	});
+
+	it.each([{}, { failuresBeforeWarning: 1 }, { logoutAfterSeconds: 20 }])("accepts the optional settings %j", (connection) => {
+		const config = { api: { ...api, connection } };
+
+		expect(validateAppConfig(config)).toEqual(config);
+	});
+
+	it.each(["failuresBeforeWarning", "retryIntervalSeconds", "logoutAfterSeconds"])("rejects %s that is no whole number from 1", (field) => {
+		for (const value of [0, -1, 2.5, "5"]) {
+			const error = failure({ api: { ...api, connection: { [field]: value } } });
+
+			expect(error.code).toBe("config-invalid");
+			expect(error.details.length).toBeGreaterThan(0);
+			expect(error.details.every((detail) => detail.path === `/api/connection/${field}`)).toBe(true);
+		}
+	});
+
+	it("rejects an unknown field in connection and names it", () => {
+		const error = failure({ api: { ...api, connection: { retries: 3 } } });
+
+		expect(error.details).toEqual([{ path: "/api/connection", message: "must NOT have additional properties: retries" }]);
+	});
+});
+
 describe("validateAppConfig: section banners", () => {
 	it("accepts maxVisible as a whole number from 1", () => {
 		const config = { api, banners: { maxVisible: 20 } };
