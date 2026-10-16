@@ -7,6 +7,7 @@ import {
 	createAppStore,
 	createAuth,
 	createConnection,
+	createConnectionMonitor,
 	errors as defaultErrors,
 	loadAppConfig,
 	loadPluginSelection,
@@ -96,11 +97,13 @@ export async function startApp({
 	auth.subscribe(() => {
 		if (auth.getState() === "unauthenticated") banners.clear();
 	});
+	// The one place that reacts when the backend does not answer; the log output and the connection report to it.
+	const monitor = createConnectionMonitor({ auth, banners, settings: config.api.connection });
 	// The output sends only while the user is logged in; a 401 or 407 on the way ends the login.
 	backendLogging.connect({
 		url: config.api.url,
 		canSend: () => auth.getState() === "authenticated",
-		onUnauthorized: () => auth.unauthorized(),
+		onFailure: (kind) => monitor.report(kind),
 	});
 
 	try {
@@ -120,14 +123,12 @@ export async function startApp({
 	const registry = await startPlugins({ config: selection, catalogue, i18n, logging, errors, coreContributions });
 	if (!registry) return { kind: "stopped" };
 
-	// The one connection of all plugin APIs; it reaches them through the store. A request that gets 401 or 407
-	// ends the login like any other part of the application does; an unreachable backend follows with TASK-040.
+	// The one connection of all plugin APIs; it reaches them through the store. A failed request goes to the
+	// central handling, like a failure of the log output: 401 or 407 ends the login, no answer starts the test.
 	const connection = createConnection({
 		url: config.api.url,
 		fetch: connectionOptions?.fetch,
-		onFailure: (kind) => {
-			if (kind === "unauthorized") auth.unauthorized();
-		},
+		onFailure: (kind) => monitor.report(kind),
 	});
 
 	// Once per start; the form of the store does not change afterwards. A reducer that fails for its

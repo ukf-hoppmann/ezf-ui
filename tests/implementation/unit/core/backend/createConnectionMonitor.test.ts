@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthCheckError } from "../../../../../src/core/auth/AuthCheckError";
-import type { AuthState, CheckOptions } from "../../../../../src/core/auth/types";
+import type { Auth, AuthState } from "../../../../../src/core/auth/types";
 import { createConnectionMonitor } from "../../../../../src/core/backend/createConnectionMonitor";
 import type { ConnectionSettings } from "../../../../../src/core/backend/types";
 import { createBanners } from "../../../../../src/core/banners/createBanners";
@@ -10,7 +10,7 @@ type Outcome = "ok" | "unauthenticated" | "unreachable" | "unexpected";
 /** A `check` that answers with the outcomes in turn; the last one repeats. */
 function scripted(...outcomes: Outcome[]) {
 	let index = 0;
-	return vi.fn(async (_options?: CheckOptions): Promise<AuthState> => {
+	return vi.fn<Auth["check"]>(async () => {
 		const outcome = outcomes[Math.min(index++, outcomes.length - 1)]!;
 		if (outcome === "ok") return "authenticated";
 		if (outcome === "unauthenticated") return "unauthenticated";
@@ -21,8 +21,8 @@ function scripted(...outcomes: Outcome[]) {
 /** A `check` whose answers the test hands out by hand. */
 function held() {
 	const pending: Array<(state: AuthState) => void> = [];
-	const check = vi.fn(
-		(_options?: CheckOptions) =>
+	const check = vi.fn<Auth["check"]>(
+		() =>
 			new Promise<AuthState>((resolve) => {
 				pending.push(resolve);
 			}),

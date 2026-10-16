@@ -1,4 +1,4 @@
-import { BackendSink, logging as defaultLogging, type BackendSinkOptions, type Logging } from "../../core";
+import { BackendSink, logging as defaultLogging, type BackendFailureKind, type BackendSinkOptions, type Logging } from "../../core";
 import { mockLogBackend } from "./mockLogBackend";
 
 interface InstallBackendLoggingOptions {
@@ -12,8 +12,8 @@ export interface BackendConnection {
 	url: string;
 	/** Whether the user is logged in right now; entries are sent only then. */
 	canSend: () => boolean;
-	/** A request got 401 or 407: hand it to the login. */
-	onUnauthorized: () => void;
+	/** An entry finally failed to reach the backend (after the output's own attempts): hand it to the central handling of the connection loss. */
+	onFailure: (kind: BackendFailureKind) => void;
 }
 
 export interface BackendLogging {
@@ -26,7 +26,8 @@ export interface BackendLogging {
  * that every entry passes it; it is never removed. Nothing is sent until
  * `connect` was called (the address comes from the app config) and the user is
  * logged in, also not entries remembered from before. A backend that cannot
- * be reached stays without a reaction until TASK-040.
+ * be reached is reported to the central handling of the connection loss
+ * (`createConnectionMonitor`, wired by `startApp`), like a failed request.
  */
 export function installBackendLogging({
 	logging = defaultLogging,
@@ -39,9 +40,7 @@ export function installBackendLogging({
 			return connection ? `${connection.url}/persistLogFromUi` : "";
 		},
 		canSend: () => connection?.canSend() ?? false,
-		onFailure: (kind) => {
-			if (kind === "unauthorized") connection?.onUnauthorized();
-		},
+		onFailure: (kind) => connection?.onFailure(kind),
 		fetch,
 	});
 	logging.addSink(sink, { level: "warn" });
