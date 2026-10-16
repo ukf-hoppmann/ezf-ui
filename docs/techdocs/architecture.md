@@ -22,10 +22,10 @@ Backend-Version). Die verbindlichen Regeln stehen in
 
 | Komponente | Verantwortung | Ort |
 |---|---|---|
-| Einstieg (Composition Root) | initialisiert den Core und rendert das Ergebnis von `startApp` über `StartedView` | `src/app/main.tsx` |
-| Startansicht (App) | `StartedView` zeigt das Ergebnis von `startApp` in jedem Zustand im `RootLayout`: bei `app` den Router (mit `AppFrame`), bei `login` die Login-Seite, bei `stopped` einen leeren Inhaltsbereich unter dem Hinweis | `src/app/StartedView.tsx` |
+| Einstieg (Composition Root) | initialisiert den Core, rendert das Layout schon vor `startApp` und danach das Ergebnis über `StartedView` | `src/app/main.tsx` |
+| Startansicht (App) | `StartedView` zeigt das Ergebnis von `startApp` in jedem Zustand im `RootLayout`: bei `app` den Router (mit `AppFrame`), bei `login` die Login-Seite, bei `stopped` oder noch ohne Ergebnis (`startApp` läuft) einen leeren Inhaltsbereich | `src/app/StartedView.tsx` |
 | Seitensprache (App) | hält `lang` des Dokuments auf der Sprache der Oberfläche, beim Start und nach jedem Wechsel (`syncDocumentLanguage`); der feste Wert in `index.html` gilt nur bis dahin | `src/app/documentLanguage.ts` |
-| Startablauf (App) | feste Reihenfolge beim Start: App-Config, Anmeldung prüfen, nur für Angemeldete Plugin-Auswahl, Plugins, Verbindung zum Backend und Store, Router; gibt `banners.maxVisible` an die Banner-Liste und räumt die Banner bei der Abmeldung ab; meldet `login`, `app` (mit Registry, Store und Router) oder `stopped` | `src/app/startApp.ts` |
+| Startablauf (App) | feste Reihenfolge beim Start: App-Config, Anmeldung prüfen (wartet auf das Backend, siehe „Core – Verbindungsverlust“), nur für Angemeldete Plugin-Auswahl, Plugins, Verbindung zum Backend und Store, Router; gibt `banners.maxVisible` an die Banner-Liste, verdrahtet Verbindung und Log-Ausgabe mit der zentralen Stelle und räumt die Banner bei der Abmeldung ab; meldet `login`, `app` (mit Registry, Store und Router) oder `stopped` | `src/app/startApp.ts` |
 | Dialog-Demo (nur Entwicklung) | Seite `/dev/core/dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core, wird dem Router nur im Dev-Modus übergeben (`devRoutes.ts`) und per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de; Sprachnamen für den Wähler (`languageNames`, jede Sprache unter ihrem eigenen Namen) und die Funktion, die den Parameter `lng` aus einer Adresse entfernt (`withoutLanguageParameter`) | `src/core/i18n/` |
@@ -34,6 +34,7 @@ Backend-Version). Die verbindlichen Regeln stehen in
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
 | Core – Store | `createAppStore` baut aus den aktiven Plugins den globalen Store (Redux Toolkit): je Plugin mit `reducer` ein Fach unter seiner ID, je Plugin mit `api` deren Cache und Middleware unter `<ID>.api`, dazu Fächer und APIs des Cores (heute keine); gibt die Verbindung zum Backend als Zusatzargument der Thunk-Middleware mit; `StoreProvider`, `useAppSelector` und `useAppDispatch` für React; kennt die Plugins nur über die Registry | `src/core/store/` |
 | Core – Backend-Verbindung | eine gemeinsame Verbindung zum Backend (`createConnection`: Adresse `api.url`, Cookies, Einordnung von 401/407 und Ausfällen, Meldung an `onFailure`) außerhalb des Stores; `createPluginApi` baut darauf die eigene API eines Besitzers mit eigenem Cache (RTK Query, Schlüssel `<ID>.api`); meldet selbst nichts an, die Plugin-Definition nennt die API | `src/core/api/` |
+| Core – Verbindungsverlust | eine zentrale Stelle (`createConnectionMonitor`), die Fehlschläge der Backend-Verbindung und der Log-Ausgabe sammelt, bei `unreachable` den Login-Check wiederholt aufruft (nie parallel), mit einem Banner warnt, sich von selbst erholt und nach `logoutAfterSeconds` lokal abmeldet; beim Start wartet `waitForBackend()` ohne Ende auf das Backend. `failureKindOfStatus` ist die eine Stelle, die einen Antwortstatus einordnet (`unauthorized` oder `unreachable`). Kein Store-Zustand; Einstellungen unter `api.connection` | `src/core/backend/` |
 | Plugin-Katalog (App) | findet die Plugins per Ordner-Scan (`import.meta.glob`): Manifeste im Haupt-Bundle, je `index.ts` ein eigener Chunk; startet die Registry und meldet eine unbekannte Plugin-ID in der Config | `src/app/plugins/` |
 | Plugins | je Ordner ein Plugin mit `plugin.json` und `index.ts`; `example` ist die getestete Vorlage ohne Fachlogik, mit einem Zähler im eigenen Fach des Stores und der Backend-Version aus der eigenen API | `src/plugins/<id>/` |
 | Core – Logging | zentrales Objekt `logging` mit austauschbaren Ausgaben (Konsole, Backend, Speicher für Tests), Level je Ausgabe und Herkunft, Logger mit fester Herkunft, React-Zugang `useLogger`; unabhängig von React-State und Store | `src/core/logging/` |
@@ -53,7 +54,8 @@ Backend-Version). Die verbindlichen Regeln stehen in
 Beim Start registriert `src/app/main.tsx` als Erstes die Backend-Ausgabe des
 Loggers, ruft dann `initI18n()` auf, das die Sprache aus URL (`?lng=`),
 Speicher oder Browser ermittelt, setzt `lang` des Dokuments auf diese Sprache und lässt es ihr folgen,
-registriert die globalen Fehler-Listener und
+registriert die globalen Fehler-Listener, rendert das `RootLayout` ohne Inhalt (damit beim
+Warten auf das Backend keine leere Seite steht) und
 übergibt an `startApp()`, das in fester Reihenfolge arbeitet:
 
 1. `loadAppConfig()` lädt `config.json`. Ist sie gültig, bekommt der Logger
@@ -61,9 +63,13 @@ registriert die globalen Fehler-Listener und
    „falsch konfiguriert“; dahinter steht nur das `RootLayout` mit leerem Inhalt.
 2. Die Anmeldestelle wird mit `api.url` erzeugt, die Backend-Ausgabe damit
    verbunden; sie sendet nur bei angemeldetem Nutzer. Einträge von davor gehen
-   nie ans Backend. `check()` fragt `/isAuthenticated`. Ist das Backend nicht
-   erreichbar, erscheint der Hinweis „Server nicht erreichbar“ und die App
-   startet nicht (es bleibt das `RootLayout` mit leerem Inhalt).
+   nie ans Backend. Die zentrale Stelle für den Verbindungsverlust
+   (`createConnectionMonitor`) wird erzeugt; ihr `waitForBackend()` fragt über
+   `check()` `/isAuthenticated`. Ist das Backend nicht erreichbar oder
+   antwortet es unbrauchbar, steht das `RootLayout` mit leerem Inhalt und einem
+   Warn-Banner mit der Zahl der Versuche; die Abfrage wiederholt sich im Abstand
+   `api.connection.retryIntervalSeconds`, und der Start geht von selbst weiter,
+   sobald das Backend antwortet (kein Dialog, kein Ende).
 3. Ohne Anmeldung zeigt `StartedView` nur die Login-Seite im `RootLayout`: keine
    Plugin-Auswahl, kein Plugin-Code, kein Router (Regel 3.5).
 4. Mit Anmeldung lädt `loadPluginSelection()` die Datei `plugins.json`; ein
@@ -84,7 +90,7 @@ registriert die globalen Fehler-Listener und
 
 6. Die App startet nach Schritt 5b und 5c immer. Danach erzeugt `startApp` mit
 `createConnection` die gemeinsame Verbindung zum Backend (Adresse `api.url`;
-ein Fehlschlag `unauthorized` geht an die Anmeldestelle) und baut mit
+jeder Fehlschlag geht an die zentrale Stelle, `unauthorized` weiter an die Anmeldestelle) und baut mit
 `createAppStore` den Store: ein Fach je aktivem Plugin mit `reducer` unter
 dessen ID und der Cache samt Middleware jeder `api` unter `<ID>.api`, die
 Verbindung als Zusatzargument der Thunk-Middleware. Die Form des Stores bleibt
@@ -108,10 +114,12 @@ Eine Anfrage eines Plugins läuft so: Die Seite ruft den Hook der eigenen API
 (`useGetVersionQuery`); RTK Query fragt den Cache unter `<ID>.api` und startet
 sonst die Anfrage. Die Basisabfrage der API holt die Verbindung aus dem
 Zusatzargument des Stores und sendet `GET <api.url>/<Endpunkt>` mit Cookies.
-Bei 401 oder 407 meldet die Verbindung `unauthorized`, `startApp` ruft
+Bei 401 oder 407 meldet die Verbindung `unauthorized`, die zentrale Stelle ruft
 `auth.unauthorized()`, und der `AuthGuard` zeigt die Login-Seite. Bei keiner
-Antwort oder einem Status ab 500 meldet sie `unreachable` (heute ohne
-Reaktion, `TASK-040`). Alle anderen Fehlerstatus gehen unverändert an die
+Antwort oder einem Status ab 500 meldet sie `unreachable`; die zentrale Stelle
+prüft dann mit dem Login-Check, ob das Backend wirklich nicht antwortet, warnt
+mit einem Banner, erholt sich von selbst und meldet nach `logoutAfterSeconds`
+lokal ab (die Anfrage selbst wird nicht wiederholt). Alle anderen Fehlerstatus gehen unverändert an die
 Seite, die den Fehler selbst zeigt. Der Fehler der Anfrage trägt in den ersten
 beiden Fällen `kind`.
 
@@ -161,3 +169,4 @@ Nutzer nach dem Login zurückkehrt, im `sessionStorage` des Tabs
 | Anmeldung als kleines Objekt außerhalb des Stores; Login-Seite statt eigener Adresse; ein `AuthGuard` um den gemeinsamen Router-Knoten; `plugins.json` und Plugin-Code erst nach der Prüfung der Anmeldung; Rückkehr zur Seite nur in der UI (`sessionStorage`), nur für lokale Pfade verfügbarer Ansichten | die Anmeldung wird vor den Plugins gebraucht; wer nicht angemeldet ist, soll weder Plugin-Code noch Auswahl sehen (Regel 3.5); das Backend leitet nach dem Login immer auf die Startseite; der Pfad wird geprüft, damit niemand auf fremde Adressen geleitet wird | `docs/todo/items/TASK-036/TASK-036_notes.md`, `docs/todo/items/TASK-039/TASK-039_notes.md` |
 | Ein Store mit einem Fach je Besitzer unter dessen ID, vom Core aus der Registry einmal je Start in `startApp` gebaut (nicht in `main.tsx`); der Name des Slice im Plugin spielt keine Rolle; ein `reducer`, der keine Funktion ist, macht das Plugin `failed`; Redux Toolkit und `react-redux` | die ID als Schlüssel schließt Kollisionen aus und gehört dem Besitzer (Regel 5.1); der Store entsteht erst nach Anmeldung und Plugin-Start und ist so mit dem Start testbar; eine ungültige Definition soll nur das eigene Plugin treffen; Standardwerkzeug mit Prüfungen im Entwicklungsmodus | `docs/todo/items/TASK-036/TASK-036_notes.md`, `docs/todo/items/TASK-037/TASK-037_notes.md` |
 | Eine gemeinsame Verbindung zum Backend im Core, eine eigene API mit eigenem Cache je Besitzer unter `<ID>.api` (ein Store, getrennte Fächer) statt einer gemeinsamen API; die Bauhilfe `createPluginApi` setzt den Schlüssel, `checkDefinition` prüft ihn; die Verbindung kommt über das Zusatzargument des Stores zu den APIs; 401/407 und Ausfälle meldet die Verbindung an `src/app`, kein eigenes Leeren der Caches | RTK Query legt die Hooks nach den Namen der Endpunkte an, ein gemeinsames Objekt hätte Namen zwischen Plugins eindeutig machen müssen und ließe sich beim Import nicht ohne Seiteneffekt füllen (Regel 3.2); gleichnamige Endpunkte stören sich so nicht, die Hooks sind direkt typisiert; die Seite lädt nach Anmelden und Abmelden neu | `docs/todo/items/TASK-036/TASK-036_notes.md`, `docs/todo/items/TASK-038/TASK-038_notes.md` |
+| Verbindungsverlust an einer zentralen Stelle: Anfragen werden nicht wiederholt, wiederholt wird nur der Verbindungstest über den Login-Check (`/isAuthenticated`); ein Banner statt eines Dialogs; beim Start wartet die App ohne Ende, im Betrieb folgt nach `logoutAfterSeconds` die lokale Abmeldung; die Einordnung eines Status steht nur einmal im Code | eine automatische Wiederholung schreibender Anfragen könnte Einträge doppelt anlegen; ein 500 eines einzelnen Endpunkts ist allein am Status nicht von einem Ausfall zu unterscheiden, der Test entscheidet; Dialoge blockieren und lassen sich nicht per Code schließen; dreifach vorhandene Statuslisten laufen sonst auseinander | `docs/todo/items/TASK-040/TASK-040_notes.md`, `docs/todo/items/TASK-040/TASK-040_spec.md` |

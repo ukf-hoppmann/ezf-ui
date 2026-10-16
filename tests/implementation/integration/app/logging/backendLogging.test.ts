@@ -19,7 +19,7 @@ async function start(rawSelection: unknown, rawConfig: unknown = { api: { url: "
 	const errors = createErrors({ logging, modals: createModals() });
 
 	const config = await loadAppConfig({ source: { load: async () => rawConfig }, logging, errors });
-	if (config) backend.connect({ url: config.api.url, canSend: () => true, onUnauthorized: () => {} });
+	if (config) backend.connect({ url: config.api.url, canSend: () => true, onFailure: () => {} });
 	const selection = config ? await loadPluginSelection({ source: { load: async () => rawSelection }, errors }) : undefined;
 	return { config, selection, logging, errors, fetch, console };
 }

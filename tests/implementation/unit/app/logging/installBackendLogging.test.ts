@@ -9,8 +9,8 @@ function setup(fetchImplementation: typeof mockLogBackend = mockLogBackend) {
 	const logging = createLogging();
 	const fetch = vi.fn(fetchImplementation);
 	const backend = installBackendLogging({ logging, fetch });
-	const connection = { loggedIn: false, onUnauthorized: vi.fn() };
-	const connect = () => backend.connect({ url: apiUrl, canSend: () => connection.loggedIn, onUnauthorized: connection.onUnauthorized });
+	const connection = { loggedIn: false, onFailure: vi.fn() };
+	const connect = () => backend.connect({ url: apiUrl, canSend: () => connection.loggedIn, onFailure: connection.onFailure });
 	return { logging, fetch, backend, connection, connect, logger: logging.forOrigin("core") };
 }
 
@@ -103,18 +103,31 @@ describe("installBackendLogging", () => {
 		logger.error("rejected");
 		await vi.runAllTimersAsync();
 
-		expect(connection.onUnauthorized).toHaveBeenCalledOnce();
+		expect(connection.onFailure).toHaveBeenCalledExactlyOnceWith("unauthorized");
 	});
 
-	it("does not report an unreachable backend as unauthorized", async () => {
+	it("reports an unreachable backend as unreachable, once, after its own attempts", async () => {
 		vi.spyOn(console, "warn").mockImplementation(() => {});
-		const { logger, connect, connection } = setup(async () => Promise.reject(new TypeError("Failed to fetch")));
+		const { logger, fetch, connect, connection } = setup(async () => Promise.reject(new TypeError("Failed to fetch")));
 		connect();
 		connection.loggedIn = true;
 
 		logger.error("lost");
 		await vi.runAllTimersAsync();
 
-		expect(connection.onUnauthorized).not.toHaveBeenCalled();
+		expect(fetch).toHaveBeenCalledTimes(3);
+		expect(connection.onFailure).toHaveBeenCalledExactlyOnceWith("unreachable");
+	});
+
+	it("reports the status 500 as unreachable", async () => {
+		vi.spyOn(console, "warn").mockImplementation(() => {});
+		const { logger, connect, connection } = setup(async () => new Response(null, { status: 500 }));
+		connect();
+		connection.loggedIn = true;
+
+		logger.error("broken");
+		await vi.runAllTimersAsync();
+
+		expect(connection.onFailure).toHaveBeenCalledExactlyOnceWith("unreachable");
 	});
 });

@@ -1,7 +1,7 @@
 import type { Reducer } from "@reduxjs/toolkit";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startApp, type StartResult } from "../../../../src/app/startApp";
 import { StartedView } from "../../../../src/app/StartedView";
 import { coreTestIds, createBanners, definePlugin, initI18n, type PluginCatalogue } from "../../../../src/core";
@@ -45,6 +45,8 @@ function plugins(order: string[], reducer: Reducer, api?: PluginApi) {
 interface Setup {
 	/** Answers of `/isAuthenticated`. */
 	check?: Response | Error;
+	/** What `/isAuthenticated` answers from the second request on (the connection tests); `check` by default. */
+	laterChecks?: Response | Error;
 	appConfig?: unknown;
 	selection?: unknown;
 	stored?: Record<string, string>;
@@ -57,7 +59,8 @@ interface Setup {
 	backend?: Record<string, FakeAnswer>;
 }
 
-async function setup({ check = new Response(null, { status: 200 }), appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000, reducer = (state = { value: 1 }) => state, api, backend = {} }: Setup = {}) {
+/** Everything for one start, but not yet started: `start` runs `startApp`, which may wait for the backend. */
+async function prepare({ check =new Response(null, { status: 200 }), laterChecks = check, appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000, reducer = (state = { value: 1 }) => state, api, backend = {} }: Setup = {}) {
 	const order: string[] = [];
 	const i18n = await initI18n({ lng: "de" });
 	const logging = createLogging();
@@ -69,10 +72,12 @@ async function setup({ check = new Response(null, { status: 200 }), appConfig = 
 	const { catalogue, load } = plugins(order, reducer, api);
 	const backendLogging = { connect: vi.fn() };
 	const apiBackend = fakeFetch(backend);
+	let checks = 0;
 	const fetch = vi.fn<(address: string, init: RequestInit) => Promise<Response>>(async () => {
 		order.push("check");
-		if (check instanceof Error) throw check;
-		return check;
+		const answer = ++checks === 1 ? check : laterChecks;
+		if (answer instanceof Error) throw answer;
+		return answer;
 	});
 	const appConfigSource = { load: vi.fn(async () => appConfig) };
 	const pluginSelectionSource = {
@@ -82,23 +87,29 @@ async function setup({ check = new Response(null, { status: 200 }), appConfig = 
 		}),
 	};
 
-	const started = await startApp({
-		backendLogging,
-		i18n,
-		catalogue,
-		coreContributions: [],
-		devRoutes: [],
-		appConfigSource,
-		pluginSelectionSource,
-		logging,
-		errors,
-		banners,
-		auth: { fetch },
-		connection: { fetch: apiBackend.fetch },
-		returnTo: { storage: fakeStorage(stored), now: () => now },
-		router: { initialEntries: ["/"] },
-	});
-	return { started, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console, banners, requests: apiBackend.requests };
+	const start = () =>
+		startApp({
+			backendLogging,
+			i18n,
+			catalogue,
+			coreContributions: [],
+			devRoutes: [],
+			appConfigSource,
+			pluginSelectionSource,
+			logging,
+			errors,
+			banners,
+			auth: { fetch },
+			connection: { fetch: apiBackend.fetch },
+			returnTo: { storage: fakeStorage(stored), now: () => now },
+			router: { initialEntries: ["/"] },
+		});
+	return { start, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console, banners, requests: apiBackend.requests };
+}
+
+async function setup(options: Setup = {}) {
+	const prepared = await prepare(options);
+	return { ...prepared, started: await prepared.start() };
 }
 
 function shownAlert(modals: ReturnType<typeof createModals>) {
@@ -186,12 +197,24 @@ describe("startApp: logged-in user", () => {
 	it("shows the login page when the log output reports 401 or 407 during the work", async () => {
 		const { started, i18n, backendLogging } = await setup();
 		await show(started, i18n);
-		const connection = backendLogging.connect.mock.calls[0]![0] as { canSend: () => boolean; onUnauthorized: () => void };
+		const connection = backendLogging.connect.mock.calls[0]![0] as { canSend: () => boolean; onFailure: (kind: string) => void };
 
-		act(() => connection.onUnauthorized());
+		act(() => connection.onFailure("unauthorized"));
 
 		expect(await screen.findByTestId(coreTestIds.loginPage)).toBeTruthy();
 		expect(connection.canSend()).toBe(false);
+	});
+
+	it("warns when the log output reports an unreachable backend and the test finds no answer", async () => {
+		const { started, i18n, backendLogging, banners, fetch } = await setup({ laterChecks: new TypeError("Failed to fetch") });
+		await show(started, i18n);
+		const connection = backendLogging.connect.mock.calls[0]![0] as { onFailure: (kind: string) => void };
+
+		act(() => connection.onFailure("unreachable"));
+
+		await vi.waitFor(() => expect(banners.getSnapshot()).toHaveLength(1));
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(banners.getSnapshot()[0]!.request).toMatchObject({ severity: "warning", message: { params: { attempts: 1 } } });
 	});
 });
 
@@ -275,14 +298,45 @@ describe("startApp: connection of the plugin APIs", () => {
 	it.each([
 		["the status 500", new Response(null, { status: 500 })],
 		["a network error", new TypeError("Failed to fetch")],
-	])("shows no reaction yet when a request of a plugin api fails with %s", async (_name, failure) => {
-		const { answer, started, modals } = await askVersion({ backend: { "/version": failure } });
+	])("warns with a banner when a request of a plugin api fails with %s and the test finds no answer", async (_name, failure) => {
+		const { answer, started, modals, banners, fetch } = await askVersion({
+			backend: { "/version": failure },
+			laterChecks: new TypeError("Failed to fetch"),
+		});
 
 		expect(answer.error).toMatchObject({ kind: "unreachable" });
+		await vi.waitFor(() => expect(banners.getSnapshot()).toHaveLength(1));
+		expect(banners.getSnapshot()[0]!.request).toMatchObject({
+			severity: "warning",
+			dismissible: false,
+			message: { key: "connection.messageMinutes", params: { attempts: 1, count: 5 } },
+		});
+		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(started.kind === "app" && started.auth.getState()).toBe("authenticated");
 		expect(screen.queryByTestId(coreTestIds.loginPage)).toBeNull();
 		expect(await screen.findByText("Seite overview")).toBeTruthy();
 		expect(modals.getSnapshot()).toBeUndefined();
+	});
+
+	it("shows no warning when the test finds the backend there (the failed request was a problem of its own)", async () => {
+		const { started, banners, fetch } = await askVersion({ backend: { "/version": new Response(null, { status: 500 }) } });
+
+		await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+		await act(async () => {});
+
+		expect(banners.getSnapshot()).toEqual([]);
+		expect(started.kind === "app" && started.auth.getState()).toBe("authenticated");
+	});
+
+	it.each([401, 407])("shows the login page, without a warning, when the test answers %i", async (status) => {
+		const { banners } = await askVersion({
+			backend: { "/version": new Response(null, { status: 500 }) },
+			check: new Response(null, { status: 200 }),
+			laterChecks: new Response(null, { status }),
+		});
+
+		expect(await screen.findByTestId(coreTestIds.loginPage)).toBeTruthy();
+		expect(banners.getSnapshot()).toEqual([]);
 	});
 
 	it("leaves the application alone when the backend answers a client error", async () => {
@@ -327,35 +381,96 @@ describe("startApp: banners", () => {
 		const { banners, backendLogging } = await setup();
 		banners.show({ message: "alt" });
 		banners.show({ message: "älter" });
-		const connection = backendLogging.connect.mock.calls[0]![0] as { onUnauthorized: () => void };
+		const connection = backendLogging.connect.mock.calls[0]![0] as { onFailure: (kind: string) => void };
 
-		connection.onUnauthorized();
+		connection.onFailure("unauthorized");
 		banners.show({ message: "Sie wurden abgemeldet." });
 
 		expect(messages(banners)).toEqual(["Sie wurden abgemeldet."]);
 	});
 });
 
-describe("startApp: failures", () => {
-	afterEach(cleanup);
+describe("startApp: the backend does not answer at the start", () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		cleanup();
+	});
 
 	it.each([
 		["a network error", new TypeError("Failed to fetch")],
 		["the status 500", new Response(null, { status: 500 })],
 		["the status 404", new Response(null, { status: 404 })],
-	])("stops with the hint that the server is not reachable after %s", async (_name, check) => {
-		const { started, i18n, modals, console, pluginSelectionSource, load } = await setup({ check });
+	])("shows the warning instead of a dialog after %s, and starts by itself once the backend answers", async (_name, failure) => {
+		const { start, banners, modals, fetch, load, pluginSelectionSource, console } = await prepare({ check: failure, laterChecks: new Response(null, { status: 200 }) });
 
-		expect(started.kind).toBe("stopped");
-		expect(shownAlert(modals).message).toEqual({ key: "auth.unreachable" });
-		// The layout stays, with an empty main area, so that language and color scheme can still be switched.
-		await show(started, i18n);
-		expect(screen.getByTestId(coreTestIds.rootLayout)).toBeTruthy();
-		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
-		expect(console.entries.find((entry) => entry.action === "check-login")).toMatchObject({ level: "error", userMessage: "auth.unreachable" });
+		const starting = start();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(banners.getSnapshot()).toHaveLength(1);
+		expect(banners.getSnapshot()[0]!.request).toMatchObject({
+			severity: "warning",
+			dismissible: false,
+			message: { key: "connection.startMessage", params: { attempts: 1 } },
+		});
+		expect(modals.getSnapshot()).toBeUndefined();
 		expect(pluginSelectionSource.load).not.toHaveBeenCalled();
 		expect(load).not.toHaveBeenCalled();
+
+		await vi.advanceTimersByTimeAsync(5_000);
+		const started = await starting;
+
+		expect(started.kind).toBe("app");
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(banners.getSnapshot()).toEqual([]);
+		expect(console.entries.find((entry) => entry.action === "check-login")).toBeUndefined();
 	});
+
+	it("tests at the interval of api.connection.retryIntervalSeconds, counts the failed tests, and never gives up", async () => {
+		const { start, banners, fetch } = await prepare({
+			check: new TypeError("Failed to fetch"),
+			appConfig: { api: { url, connection: { retryIntervalSeconds: 2 } } },
+		});
+		const done = vi.fn();
+
+		void start().then(done);
+		await vi.advanceTimersByTimeAsync(10_000);
+
+		expect(fetch).toHaveBeenCalledTimes(6);
+		expect(banners.getSnapshot()[0]!.request).toMatchObject({ message: { params: { attempts: 6 } } });
+		await vi.advanceTimersByTimeAsync(3_600_000);
+		expect(done).not.toHaveBeenCalled();
+		expect(banners.getSnapshot()).toHaveLength(1);
+	});
+
+	it.each([401, 407])("shows the login page when the backend answers %i after some failed tests, and removes the warning", async (status) => {
+		const { start, banners } = await prepare({ check: new TypeError("Failed to fetch"), laterChecks: new Response(null, { status }) });
+
+		const starting = start();
+		await vi.advanceTimersByTimeAsync(5_000);
+		const started = await starting;
+
+		expect(started.kind).toBe("login");
+		expect(banners.getSnapshot()).toEqual([]);
+	});
+
+	it("does not log out while waiting, however long it takes", async () => {
+		const { start, backendLogging } = await prepare({ check: new TypeError("Failed to fetch"), appConfig: { api: { url, connection: { logoutAfterSeconds: 10 } } } });
+
+		void start();
+		await vi.advanceTimersByTimeAsync(600_000);
+
+		const connection = backendLogging.connect.mock.calls[0]![0] as { canSend: () => boolean };
+		expect(connection.canSend()).toBe(false);
+		expect(screen.queryByTestId(coreTestIds.loginPage)).toBeNull();
+	});
+});
+
+describe("startApp: failures", () => {
+	afterEach(cleanup);
 
 	it("stops with the hint 'misconfigured' for an app config without api, and asks nothing of the backend", async () => {
 		const { started, modals, fetch } = await setup({ appConfig: { logging: {} } });

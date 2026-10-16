@@ -8,7 +8,7 @@ import { devRoutes } from "./dev/devRoutes";
 import { syncDocumentLanguage } from "./documentLanguage";
 import { installBackendLogging } from "./logging/installBackendLogging";
 import { catalogue } from "./plugins/catalogue";
-import { startApp } from "./startApp";
+import { startApp, type StartResult } from "./startApp";
 import { StartedView } from "./StartedView";
 
 // Composition root: prepares the core and renders the application.
@@ -19,24 +19,35 @@ const i18n = await initI18n();
 syncDocumentLanguage(i18n);
 // Before the first render, so that errors during start-up are reported as well.
 installGlobalErrorHandlers();
-// Once per start, in a fixed order: app config, login check, and only for a logged-in user the plugin
-// selection, the plugins, and the router. A problem is reported as a dialog and the application stays away.
-const started = await startApp({ backendLogging, i18n, catalogue, coreContributions, devRoutes });
 
 const container = document.getElementById("root")!;
+const root = createRoot(container, createRootErrorHandlers({ i18n, container }));
 
-createRoot(container, createRootErrorHandlers({ i18n, container })).render(
-	<StrictMode>
-		<I18nextProvider i18n={i18n}>
-			<ThemeProvider theme={theme}>
-				<CssBaseline />
-				{/* Above everything else, so dialogs work before login and before plugins load. */}
-				<ModalHost />
-				{/* Outside of the boundary, so that the hint still appears when the application failed. */}
-				<ErrorBoundary origin="core" variant="app">
-					<StartedView started={started} />
-				</ErrorBoundary>
-			</ThemeProvider>
-		</I18nextProvider>
-	</StrictMode>,
-);
+const render = (started: StartResult | undefined) =>
+	root.render(
+		<StrictMode>
+			<I18nextProvider i18n={i18n}>
+				<ThemeProvider theme={theme}>
+					<CssBaseline />
+					{/* Above everything else, so dialogs work before login and before plugins load. */}
+					<ModalHost />
+					{/* Outside of the boundary, so that the hint still appears when the application failed. */}
+					<ErrorBoundary origin="core" variant="app">
+						<StartedView started={started} />
+					</ErrorBoundary>
+				</ThemeProvider>
+			</I18nextProvider>
+		</StrictMode>,
+	);
+
+// TEMPORARY (TASK-040): lets requests to the backend fail on demand; removed with `git revert` of the commit "temporär".
+// Fixed at build time, so the production build contains none of it.
+if (import.meta.env.DEV) (await import("./dev/connectionSimulation/installConnectionSimulation")).installConnectionSimulation();
+
+// The layout stands before the start, so that a backend that does not answer shows the banner in a page
+// and not a blank one while `startApp` waits for it.
+render(undefined);
+
+// Once per start, in a fixed order: app config, login check, and only for a logged-in user the plugin
+// selection, the plugins, and the router. A problem is reported as a dialog and the application stays away.
+render(await startApp({ backendLogging, i18n, catalogue, coreContributions, devRoutes }));

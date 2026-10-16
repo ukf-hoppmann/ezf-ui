@@ -21,6 +21,28 @@
 					"description": "How long the address remembered before the login is valid, in minutes (default 10). A value above the validity of the status cookie of the backend login (10 minutes) brings nothing.",
 					"type": "integer",
 					"minimum": 1
+				},
+				"connection": {
+					"description": "What the application does when the backend does not answer. Every field is optional.",
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"failuresBeforeWarning": {
+							"description": "How many failed connection tests in a row until the warning appears (default 1).",
+							"type": "integer",
+							"minimum": 1
+						},
+						"retryIntervalSeconds": {
+							"description": "Seconds between the end of one connection test and the start of the next, and how long a test waits for an answer (default 5).",
+							"type": "integer",
+							"minimum": 1
+						},
+						"logoutAfterSeconds": {
+							"description": "Seconds without a successful connection test, counted from the first failed one, until the application logs out locally (default 300).",
+							"type": "integer",
+							"minimum": 1
+						}
+					}
 				}
 			}
 		},

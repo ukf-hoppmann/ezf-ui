@@ -1,8 +1,9 @@
+import { failureKindOfStatus } from "../backend/classifyFailure";
 import { errors as defaultErrors } from "../errors/errors";
 import type { Errors } from "../errors/types";
 import { AuthCheckError } from "./AuthCheckError";
 import { clearReturnTo, saveReturnTo, tabStorage } from "./returnTo";
-import type { Auth, AuthState, BrowserLocation, StorageLike } from "./types";
+import type { Auth, AuthState, BrowserLocation, CheckOptions, StorageLike } from "./types";
 
 export interface CreateAuthOptions {
 	/** Complete address of the backend (`api.url`). */
@@ -17,9 +18,6 @@ export interface CreateAuthOptions {
 	storage?: StorageLike;
 	now?: () => number;
 }
-
-/** 401 and 407 both mean "not logged in", as in `src_old` (a browser reported 407 in this case). */
-const unauthorizedStatuses = [401, 407];
 
 const browserLocation: BrowserLocation = {
 	current: () => `${globalThis.location.pathname}${globalThis.location.search}${globalThis.location.hash}`,
@@ -72,15 +70,19 @@ export function createAuth({
 			};
 		},
 
-		async check() {
+		async check({ timeoutMs }: CheckOptions = {}) {
+			const controller = timeoutMs === undefined ? undefined : new AbortController();
+			const timer = controller && setTimeout(() => controller.abort(), timeoutMs);
 			let response: Response;
 			try {
-				response = await fetch(`${url}/isAuthenticated`, { credentials: "include" });
+				response = await fetch(`${url}/isAuthenticated`, { credentials: "include", ...(controller && { signal: controller.signal }) });
 			} catch (cause) {
 				throw new AuthCheckError("unreachable", "the backend could not be requested", cause);
+			} finally {
+				clearTimeout(timer);
 			}
 			if (response.status === 200) setState("authenticated");
-			else if (unauthorizedStatuses.includes(response.status)) setState("unauthenticated");
+			else if (failureKindOfStatus(response.status) === "unauthorized") setState("unauthenticated");
 			else throw new AuthCheckError("unexpected", `/isAuthenticated answered with HTTP status ${response.status}`);
 			return state;
 		},

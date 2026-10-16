@@ -17,6 +17,12 @@ describe("template configs/config.example.json", () => {
 		expect(template.logging?.outputs?.console?.level).toBeDefined();
 		expect(template.banners?.maxVisible).toBeDefined();
 	});
+
+	it("shows the settings of the connection loss with their defaults", () => {
+		const template = validateAppConfig(read("configs/config.example.json"));
+
+		expect(template.api.connection).toEqual({ failuresBeforeWarning: 1, retryIntervalSeconds: 5, logoutAfterSeconds: 300 });
+	});
 });
 
 describe("template configs/plugins.example.json", () => {

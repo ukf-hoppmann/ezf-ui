@@ -1,5 +1,8 @@
 // Public API of the core (architecture rule 2). Other layers import only from here.
 
+export { failureKindOfStatus, type BackendFailureKind } from "./backend/classifyFailure";
+export { createConnectionMonitor, type ConnectionMonitor } from "./backend/createConnectionMonitor";
+export type { ConnectionMonitorOptions, ConnectionSettings } from "./backend/types";
 export { createConnection } from "./api/createConnection";
 export { createPluginApi } from "./api/createPluginApi";
 export type { Connection, ConnectionError, ConnectionFetch, CreateConnectionOptions, PluginApi, StoreExtra } from "./api/types";
@@ -9,7 +12,7 @@ export { AuthProvider } from "./auth/AuthProvider";
 export { createAuth, type CreateAuthOptions } from "./auth/createAuth";
 export { LoginPage } from "./auth/LoginPage";
 export { consumeReturnTo } from "./auth/returnTo";
-export type { Auth, AuthState, BrowserLocation, StorageLike } from "./auth/types";
+export type { Auth, AuthState, BrowserLocation, CheckOptions, StorageLike } from "./auth/types";
 export { useAuth } from "./auth/useAuth";
 export { ConfigError, type ConfigErrorCode, type ConfigErrorDetail } from "./config/ConfigError";
 export { FileConfigSource } from "./config/FileConfigSource";
@@ -59,7 +62,7 @@ export { installGlobalErrorHandlers } from "./errors/installGlobalErrorHandlers"
 export { createRootErrorHandlers } from "./errors/rootErrorHandlers";
 export type { Errors, ReportError, ReportErrorInput } from "./errors/types";
 export { useReportError } from "./errors/useReportError";
-export { BackendSink, type BackendFailureKind, type BackendSinkOptions } from "./logging/BackendSink";
+export { BackendSink, type BackendSinkOptions } from "./logging/BackendSink";
 export { ConsoleSink } from "./logging/ConsoleSink";
 export { createLogging } from "./logging/createLogging";
 export { logging } from "./logging/logging";

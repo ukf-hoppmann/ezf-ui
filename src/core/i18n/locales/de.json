@@ -28,8 +28,7 @@
 		"login": "Anmelden",
 		"logout": "Abmelden",
 		"loginFailed": "Die Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es später erneut.",
-		"logoutFailed": "Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut.",
-		"unreachable": "Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut."
+		"logoutFailed": "Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut."
 	},
 	"modals": {
 		"severity": {
@@ -75,5 +74,14 @@
 	},
 	"banners": {
 		"close": "Schließen"
+	},
+	"connection": {
+		"title": "Keine Verbindung zum Server",
+		"messageMinutes_one": "Die Verbindung wird weiter geprüft. Fehlgeschlagene Versuche: {{attempts}}. Ohne Verbindung werden Sie nach {{count}} Minute abgemeldet.",
+		"messageMinutes_other": "Die Verbindung wird weiter geprüft. Fehlgeschlagene Versuche: {{attempts}}. Ohne Verbindung werden Sie nach {{count}} Minuten abgemeldet.",
+		"messageSeconds_one": "Die Verbindung wird weiter geprüft. Fehlgeschlagene Versuche: {{attempts}}. Ohne Verbindung werden Sie nach {{count}} Sekunde abgemeldet.",
+		"messageSeconds_other": "Die Verbindung wird weiter geprüft. Fehlgeschlagene Versuche: {{attempts}}. Ohne Verbindung werden Sie nach {{count}} Sekunden abgemeldet.",
+		"startMessage": "Die Verbindung wird weiter geprüft. Fehlgeschlagene Versuche: {{attempts}}. Die Anwendung startet, sobald der Server antwortet.",
+		"loggedOut": "Sie wurden abgemeldet, weil die Verbindung zum Server verloren ging. Bitte melden Sie sich erneut an."
 	}
 }

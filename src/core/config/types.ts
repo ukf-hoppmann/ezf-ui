@@ -1,4 +1,5 @@
 import type { BannerSettings } from "../banners/types";
+import type { ConnectionSettings } from "../backend/types";
 import type { LoggingConfig } from "../logging/types";
 
 /** The switch of one plugin. Settings follow with the first plugin that needs them. */
@@ -20,6 +21,8 @@ export interface ApiConfig {
 	url: string;
 	/** How long the address remembered before the login is valid, in minutes; 10 if missing. */
 	returnToMaxAgeMinutes?: number;
+	/** What happens when the backend does not answer; the defaults apply to missing fields. */
+	connection?: Partial<ConnectionSettings>;
 }
 
 /** The app config (`config.json`), loaded first; matches `appConfig.schema.json`. */

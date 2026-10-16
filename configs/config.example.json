@@ -1,7 +1,12 @@
 {
   "api": {
     "url": "https://backend.et.localhost",
-    "returnToMaxAgeMinutes": 10
+    "returnToMaxAgeMinutes": 10,
+    "connection": {
+      "failuresBeforeWarning": 1,
+      "retryIntervalSeconds": 5,
+      "logoutAfterSeconds": 300
+    }
   },
   "logging": {
     "outputs": {

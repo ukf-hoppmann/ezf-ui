@@ -60,7 +60,7 @@
   | anderer 4xx (z. B. 400, 413) | kein weiterer Versuch, Eintrag verworfen |
 
   Jeder endgültige Fehlschlag geht per `console.warn` hinaus (`Log entry <id> not sent to the backend (…)`, bei 400 mit dem Antworttext), nie über den Logger. Außer den laufenden Versuchen hält die Ausgabe nichts.
-- Einbindung (`src/app/logging/`): `installBackendLogging()` registriert die Ausgabe als Erstes in `main.tsx` mit Mindest-Level `warn` (überschreibbar über `logging.outputs.backend`); sie wird nie ausgehängt. Gesendet wird erst, wenn `startApp` nach dem Laden der App-Config `connect({ url, canSend, onUnauthorized })` aufgerufen hat: Die Adresse ist `<api.url>/persistLogFromUi`, `canSend` ist wahr nur bei angemeldetem Nutzer, und `onFailure("unauthorized")` ruft `onUnauthorized` (die Anmeldestelle, siehe „Anmeldung“). `onFailure("unreachable")` bleibt bis `TASK-040` ohne Reaktion.
+- Einbindung (`src/app/logging/`): `installBackendLogging()` registriert die Ausgabe als Erstes in `main.tsx` mit Mindest-Level `warn` (überschreibbar über `logging.outputs.backend`); sie wird nie ausgehängt. Gesendet wird erst, wenn `startApp` nach dem Laden der App-Config `connect({ url, canSend, onFailure })` aufgerufen hat: Die Adresse ist `<api.url>/persistLogFromUi`, `canSend` ist wahr nur bei angemeldetem Nutzer, und `onFailure(kind)` bekommt jeden endgültigen Fehlschlag (`unauthorized` oder `unreachable`); `startApp` verdrahtet es mit `ConnectionMonitor.report` (siehe „Verbindungsverlust“).
 - Mock: Bis das Backend das Format annimmt (`STORY-009`), geht jede Anfrage an `mockLogBackend` statt ans Netz. Er prüft den Inhalt gegen `src/app/logging/backendLogEntry.schema.json` (das Format aus `STORY-009`, Zusatzfelder erlaubt) und antwortet 204 oder 400 mit den Abweichungen; eine Abweichung erscheint so als Warnung in der Konsole. Für die echte Anbindung entfällt der Mock.
 
 ## Dialoge (Core-API)
@@ -98,7 +98,7 @@
 
 ## Banner (Core-API)
 
-- Zweck: Der Core stellt neben den Dialogen eine zweite Schnittstelle für Hinweise bereit: Banner direkt unter der App-Leiste. Sie blockieren nichts, der Nutzer kann sie wegklicken, sie können von selbst verschwinden, und Code kann ihren Text ändern oder sie schließen (z. B. für die Warnung bei Verbindungsverlust, `TASK-040`).
+- Zweck: Der Core stellt neben den Dialogen eine zweite Schnittstelle für Hinweise bereit: Banner direkt unter der App-Leiste. Sie blockieren nichts, der Nutzer kann sie wegklicken, sie können von selbst verschwinden, und Code kann ihren Text ändern oder sie schließen (z. B. für die Warnung bei Verbindungsverlust, siehe „Verbindungsverlust“).
 - Aufruf: alles aus `src/core` (`index.ts`). `banners` ist ein gewöhnliches Objekt und von überall aufrufbar, auch außerhalb von React. `useBanners()` liefert in Komponenten dasselbe Objekt. `createBanners()` erzeugt ein unabhängiges Objekt (für Tests; `BannerHost` nimmt es über `banners` entgegen). `BannerHost` zeigt die Banner und steht einmal im `RootLayout`, direkt unter der App-Leiste, also in jedem Zustand des Starts (angemeldet, Login-Seite, gestoppter Start); ohne Banner nimmt er keinen Platz ein.
 
   ```ts
@@ -217,7 +217,7 @@
   | `loadConfig(source, validate)` | Nur Laden und Prüfen mit der gegebenen Prüffunktion, ohne Logging und Hinweis; wirft `ConfigError` |
   | `ConfigSource` | Schnittstelle `{ load(): Promise<unknown> }`; liefert die Rohdaten, die Prüfung macht der Core. Eine andere Quelle (z. B. das Backend für die Plugin-Auswahl, NOTE-004) ersetzt die Datei, ohne dass sich der Rest ändert; in Tests eine Fake-Quelle |
   | `FileConfigSource(url)` | Lädt die Datei an der gegebenen Adresse (`/config.json`, `/plugins.json`) per `fetch` mit `cache: "no-store"` |
-  | `AppConfig`, `ApiConfig`, `PluginSelection`, `PluginConfig` | Typen passend zu den Schemas: `AppConfig = { api: { url, returnToMaxAgeMinutes? }, logging?, banners?: { maxVisible? } }`, `PluginSelection = { plugins: Record<id, { enabled }>, navigation? }` |
+  | `AppConfig`, `ApiConfig`, `PluginSelection`, `PluginConfig` | Typen passend zu den Schemas: `AppConfig = { api: { url, returnToMaxAgeMinutes?, connection?: Partial<ConnectionSettings> }, logging?, banners?: { maxVisible? } }`, `PluginSelection = { plugins: Record<id, { enabled }>, navigation? }` |
   | `ConfigError` | `code`, `details` (je Verletzung `path` als JSON Pointer und `message`) und optional `cause`; die Nachricht enthält Code und alle Details, sodass sie in den technischen Details des Hinweises stehen |
 
 - Fehlercodes: `config-unreachable` (Netzwerkfehler, HTTP-Status außer 200, oder eine Quelle, die auf andere Weise scheitert), `config-not-json` (kein JSON, auch leer), `config-invalid` (Schema verletzt), `config-unknown-plugin` (von der Plugin-Registry: die Plugin-Auswahl nennt Plugin-IDs, die es nicht gibt; `details` mit Pfad `/plugins/<id>` je ID).
@@ -233,10 +233,10 @@
   |---|---|
   | `createAuth({ url, fetch?, errors?, location?, storage?, now? })` | Erzeugt die Anmeldestelle; die übrigen Optionen ersetzen Browser-Teile (Tests) |
   | `Auth.getState()`, `Auth.subscribe(listener)` | Zustand `unknown` (vor der Prüfung), `authenticated`, `unauthenticated`; `subscribe` für `useSyncExternalStore` |
-  | `Auth.check()` | `GET <url>/isAuthenticated` mit Cookies (`credentials: "include"`), einmal je Laden der Seite. 200 → `authenticated`; 401 oder 407 → `unauthenticated`; Netzwerkfehler → `AuthCheckError` mit `kind: "unreachable"`; anderer Status → `AuthCheckError` mit `kind: "unexpected"` |
+  | `Auth.check({ timeoutMs? })` | `GET <url>/isAuthenticated` mit Cookies (`credentials: "include"`). 200 → `authenticated`; 401 oder 407 (nach `failureKindOfStatus`) → `unauthenticated`; Netzwerkfehler → `AuthCheckError` mit `kind: "unreachable"`; anderer Status → `AuthCheckError` mit `kind: "unexpected"`. Mit `timeoutMs` bricht die Anfrage nach dieser Zeit ab und zählt als `unreachable`; ohne Angabe wartet sie, solange der Browser wartet. Beim Start und im Verbindungstest ruft `ConnectionMonitor` sie auf (siehe „Verbindungsverlust“) |
   | `Auth.login()` | Merkt Pfad, Query und Fragment der aktuellen Adresse (nicht bei `/`) mit der Uhrzeit im `sessionStorage` des Tabs (Schlüssel `core.return-to`), holt `GET <url>/getLoginUrl` (JSON-Text) und leitet mit `location.assign` dorthin. Scheitert der Abruf: Hinweis `core:auth.loginFailed` (Aktion `login`), die gemerkte Adresse wird gelöscht |
   | `Auth.logout()` | Wie in `src_old`: `GET <url>/getLogoutUrl` (JSON-Text), dann `GET <url>/getlogout` (abgewartet), dann `location.replace` auf die Logout-Adresse; die Seite lädt neu, nichts vom Nutzer bleibt im Speicher. Scheitert ein Abruf: Hinweis `core:auth.logoutFailed` (Aktion `logout`), der Nutzer bleibt auf der Seite |
-  | `Auth.unauthorized()` | Eine Anfrage bekam 401 oder 407: setzt `unauthenticated`; mehrfache Meldungen wirken wie eine. Die Log-Ausgabe und die gemeinsame Verbindung (siehe „Backend-Verbindung und API“) rufen es bei jeder Anfrage, die 401 oder 407 bekommt |
+  | `Auth.unauthorized()` | Eine Anfrage bekam 401 oder 407: setzt `unauthenticated`; mehrfache Meldungen wirken wie eine. Die Log-Ausgabe und die gemeinsame Verbindung (siehe „Backend-Verbindung und API“) melden jede Anfrage, die 401 oder 407 bekommt, an `ConnectionMonitor.report`, das es aufruft (siehe „Verbindungsverlust“) |
   | `AuthProvider`, `useAuth()` | `useAuth()` liefert `{ state, login, logout }` und rendert bei Änderung des Zustands neu; ohne Provider wirft es |
   | `AuthGuard` | Zeigt für `authenticated` den Inhalt, für `unauthenticated` die Login-Seite, vor der Prüfung nichts |
   | `LoginPage` | Das `RootLayout` ohne Tabs und Abmelden-Knopf (App-Leiste mit Logo und den Schaltern für Sprache und Farbschema); im Inhaltsbereich Satz „Bitte melden Sie sich an.“ und Knopf „Anmelden“ (de, en, fr in `core:auth.*`) |
@@ -244,7 +244,7 @@
 
 - Der Routenschutz: `createAppRouter` hängt einen `AuthGuard` um die gemeinsame Wurzelroute (`AppFrame`); alle Ansichten und die Entwicklungsrouten (`/dev/…`) liegen darunter. Die Login-Seite hat keine eigene Adresse, die Adresse in der Browser-Leiste bleibt. Der Router braucht einen `AuthProvider` über sich. Die Option `returnTo` von `createAppRouter` bekommt eine Prüfung „führt der Pfad zu einer verfügbaren Ansicht“ (über `resolveView`) und liefert die Adresse, bei der der Router startet (ersetzend, ohne neuen Eintrag in der Browser-Historie); `/dev/…`-Adressen werden dabei verworfen.
 - Der Abmelden-Knopf sitzt rechts in der App-Leiste, hinter den Schaltern für Sprache und Farbschema; der `AppFrame` reicht ihn als `actions` an das `RootLayout` (TASK-020 verschiebt ihn ins Avatar-Menü).
-- Startablauf (`startApp`, Ergebnis `login`, `app` oder `stopped`): `config.json` laden → Anmeldestelle erzeugen, Log-Ausgabe mit `api.url` verbinden → `check()` → bei `unauthenticated` nur die Login-Seite (keine Plugin-Auswahl, kein Plugin-Code, kein Router) → `plugins.json` laden → Plugins starten → Verbindung zum Backend und Store bauen → Router bauen (mit `returnTo`). Ist das Backend beim Start nicht erreichbar oder antwortet unerwartet, erscheint der Hinweis „Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut.“ (`core:auth.unreachable`, Aktion `check-login`) und die App startet nicht; eine feinere Behandlung folgt mit `TASK-040`. `StartedView` (`src/app/StartedView.tsx`, von `main.tsx` gerendert) zeigt das Ergebnis immer im `RootLayout`: `app` über den Router (`AppFrame`), `login` die Login-Seite, `stopped` einen leeren Inhaltsbereich unter dem Hinweis, sodass Sprache und Farbschema auch dann umschaltbar bleiben.
+- Startablauf (`startApp`, Ergebnis `login`, `app` oder `stopped`): `config.json` laden → Anmeldestelle erzeugen, Log-Ausgabe mit `api.url` verbinden → `waitForBackend()` (der Login-Check, bis das Backend antwortet; siehe „Verbindungsverlust“) → bei `unauthenticated` nur die Login-Seite (keine Plugin-Auswahl, kein Plugin-Code, kein Router) → `plugins.json` laden → Plugins starten → Verbindung zum Backend und Store bauen → Router bauen (mit `returnTo`). Antwortet das Backend beim Start nicht oder unbrauchbar, zeigt die App das Layout mit einer Warnung und wartet ohne Ende, ohne Dialog. `StartedView` (`src/app/StartedView.tsx`, von `main.tsx` gerendert) zeigt das Ergebnis immer im `RootLayout`: `app` über den Router (`AppFrame`), `login` die Login-Seite, `stopped` (nur bei fehlerhafter Config oder fehlgeschlagenem Plugin-Start) oder noch kein Ergebnis (`undefined`, solange `startApp` läuft) einen leeren Inhaltsbereich, sodass Sprache und Farbschema auch dann umschaltbar bleiben. `main.tsx` rendert schon vor `startApp` und danach mit dem Ergebnis.
 - Test-IDs: `coreTestIds.loginPage`, `loginButton`, `logoutButton` (`core.login-page`, `core.login-button`, `core.logout-button`); Login-Seite und App-Rahmen nutzen dasselbe `RootLayout` (`core.root-layout`, `core.app-bar`, `core.main`); `core.login-page` sitzt im Inhaltsbereich der Login-Seite. `core.root-layout` heißt also nur, dass ein Layout da ist; ob die App da ist, zeigt `core.tab-bar`.
 - Beim Wechsel zu `unauthenticated` räumt `startApp` die Banner ab (`banners.clear()`, siehe „Banner“).
 - Entscheidungen und Gründe: Notizen von `TASK-036` (Blöcke 4 und 5) und `TASK-039`.
@@ -392,7 +392,7 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | anderer Status (400, 404 …), nicht lesbare Antwort bei 2xx | keiner | nein, der Aufrufer behandelt den Fehler selbst |
   | Anfrage vom Aufrufer abgebrochen | keiner | nein |
 
-  `startApp` reicht `unauthorized` an `auth.unauthorized()` weiter (Login-Seite statt App-Rahmen); `unreachable` bleibt bis `TASK-040` ohne Reaktion.
+  Die Einordnung steht an einer Stelle, `failureKindOfStatus` (siehe „Verbindungsverlust“); `createConnection`, die Log-Ausgabe und `Auth.check()` nutzen sie. `startApp` meldet beide Arten an `ConnectionMonitor.report`: `unauthorized` geht an `auth.unauthorized()` (Login-Seite statt App-Rahmen), `unreachable` startet den Verbindungstest.
 - Die API eines Plugins: Das Plugin baut sie mit `createPluginApi` und nennt sie im Feld `api` seiner Definition. `checkDefinition` prüft sie (siehe „Aufbau eines Plugins“). Ein abgeschaltetes, blockiertes oder ausgefallenes Plugin hat weder Cache noch Middleware, sein Code wird nicht geladen (Regel 3.5).
 
   ```ts
@@ -412,6 +412,34 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
 - Beispiel-Plugin: `example` ruft den Endpunkt `version` des Backends (`GET <api.url>/version`, ohne Token, Antwort als Text) und zeigt die Version auf der Seite `overview`: während des Ladens „Wird geladen …“, bei einem Fehler „Die Version konnte nicht geladen werden.“ (de, en, fr). Test-ID `example.backend-version` (`exampleTestIds.backendVersion`).
 - Test: `StartAppOptions.connection.fetch` ersetzt das `fetch` der Verbindung; Hilfen für Tests sind `fakeFetch` und `fakeConnection` in `tests/helpers/fakeBackend.ts`.
 - Entscheidungen und Gründe: Notizen von `TASK-036` (Block 3) und `TASK-038`.
+
+### Verbindungsverlust (Core-API)
+
+- Zweck: Eine zentrale Stelle im Core reagiert, wenn das Backend nicht antwortet. Sie sammelt die Fehlschläge der gemeinsamen Verbindung und der Log-Ausgabe, prüft über den Login-Check, ob das Backend wirklich nicht antwortet, warnt mit einem Banner, erholt sich von selbst und meldet bei dauerhaftem Verlust lokal ab. Anfragen werden nicht wiederholt (ein wiederholtes POST könnte Einträge doppelt anlegen); wiederholt wird nur der Verbindungstest. Die Log-Ausgabe behält ihre eigenen Versuche.
+- Aufruf: alles aus `src/core` (`index.ts`). `src/app/startApp.ts` erzeugt die Stelle einmal nach der Anmeldestelle.
+
+  | Funktion / Typ | Bedeutung |
+  |---|---|
+  | `failureKindOfStatus(status \| "no-response")` | Die eine Stelle, die einen Antwortstatus einordnet: 401 und 407 → `unauthorized`; keine Antwort, Zeitüberschreitung, ab 500 → `unreachable`; alles andere → `undefined` (Sache des Aufrufers). `Auth.check()`, `BackendSink` und `createConnection` nutzen sie. `BackendFailureKind` (`"unauthorized" \| "unreachable"`) kommt von hier |
+  | `createConnectionMonitor({ auth, banners, settings?, now?, schedule? })` | Erzeugt die Stelle. `auth` braucht nur `check` und `unauthorized`; `settings` sind die `api.connection`-Werte (fehlende bekommen den Standard); `now` und `schedule` ersetzen Uhr und Zeitgeber (Tests) |
+  | `ConnectionMonitor.report(kind)` | Im Betrieb: `unauthorized` geht an `auth.unauthorized()`; `unreachable` startet den Verbindungstest, falls keiner läuft oder wartet |
+  | `ConnectionMonitor.waitForBackend()` | Beim Start: ruft den Login-Check, bis das Backend antwortet (200, 401 oder 407), und kehrt dann zurück; der Zustand der Anmeldestelle ist gesetzt. Hört nie auf |
+  | `ConnectionSettings` | `{ failuresBeforeWarning, retryIntervalSeconds, logoutAfterSeconds }`, siehe `configuration`, Abschnitt `api.connection` |
+
+- Verbindungstest im Betrieb: `auth.check({ timeoutMs: retryIntervalSeconds * 1000 })`, sofort nach dem ersten gemeldeten `unreachable`, danach `retryIntervalSeconds` nach dem Ende des letzten Tests, nie zwei gleichzeitig. Weitere Meldungen während eines laufenden oder wartenden Tests zählen nicht einzeln.
+
+  | Ergebnis des Tests | Folge |
+  |---|---|
+  | 200 (`authenticated`) | Backend erreichbar: Warnung weg, Zähler und Uhr zurückgesetzt, keine weiteren Tests |
+  | 401 oder 407 (`unauthenticated`) | Der Check wechselt die Anmeldestelle zur Login-Seite (`startApp` räumt dabei die Banner ab); die Prüfung endet |
+  | `AuthCheckError` (`unreachable`, `unexpected`, also auch keine Antwort in der Zeit, 404 oder 502) | gescheiterter Test: Zähler `attempts` steigt |
+
+- Warnung: Ab `failuresBeforeWarning` gescheiterten Tests in Folge zeigt ein Banner (Warnung, ohne X, ohne Button) den Titel `core:connection.title` und den Text mit der Zahl `attempts` und der Zeit bis zur Abmeldung (`count`, aus `logoutAfterSeconds`: ab 120 s in Minuten, `core:connection.messageMinutes`, sonst in Sekunden, `core:connection.messageSeconds`; Mehrzahl `_one`/`_other`). Die Zahl steigt mit jedem gescheiterten Test im selben Banner (`update`); klappt ein Test, schließt es. Texte in de, en, fr.
+- Abmeldung: Gelingt der Test `logoutAfterSeconds` lang nicht, gezählt ab dem Beginn des ersten gescheiterten Tests, schließt die Stelle die Warnung, ruft `auth.unauthorized()` (lokale Abmeldung, kein Backend nötig; `startApp` räumt alle Banner ab) und zeigt danach auf der Login-Seite das Info-Banner `core:connection.loggedOut` (mit X). Zeitsprung: Beginnt ein Test mehr als das Doppelte des Abstands nach seinem geplanten Zeitpunkt (z. B. nach dem Ruhezustand), beginnt die Abmeldeuhr neu; der Zähler bleibt.
+- Startfall: `startApp` ruft `waitForBackend()` statt einmal `check()`. Scheitert der Check (`AuthCheckError`: keine Antwort, Zeitüberschreitung, jeder andere Status als 200, 401, 407), zeigt die App das Layout (`main.tsx` rendert vor `startApp`) mit einem Warn-Banner (`core:connection.startMessage`, ohne Satz zur Abmeldung, Zahl der gescheiterten Versuche ab `failuresBeforeWarning`), wiederholt den Check im Abstand `retryIntervalSeconds` und startet von selbst, sobald das Backend antwortet. Kein Dialog, keine Abmeldeuhr, kein Ende. Eine fehlende oder ungültige `config.json` bleibt beim Dialog „falsch konfiguriert“.
+- Als Test-Endpunkt dient vorläufig `/isAuthenticated` (200 oder 401, liest nur das Token); ein leichterer Endpunkt (`STORY-010`) ist nicht nötig.
+- Test: Vitest mit Fake-Timern und Fake-Auth (`tests/implementation/unit/core/backend/`), `startApp` mit `laterChecks` im Fake-Backend (`tests/implementation/integration/app/startApp.test.tsx`).
+- Entscheidungen und Gründe: Notizen von `TASK-040` (2026-10-09 bis 2026-10-16), `TASK-042` und `TASK-043`.
 
 ### Registry (Core-API)
 

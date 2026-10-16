@@ -1,12 +1,12 @@
 import type { i18n as I18n } from "i18next";
 import {
-	AuthCheckError,
 	banners as defaultBanners,
 	consumeReturnTo,
 	createAppRouter,
 	createAppStore,
 	createAuth,
 	createConnection,
+	createConnectionMonitor,
 	errors as defaultErrors,
 	loadAppConfig,
 	loadPluginSelection,
@@ -66,7 +66,8 @@ export type StartResult =
  * The start of the application in its fixed order: app config, then the check
  * of the login, and only for a logged-in user the plugin selection, the
  * plugins, and the router (architecture rule 3.5: no plugin code before the
- * login). Every failure is reported to the user and ends in `stopped`; the
+ * login). A backend that does not answer is waited for (banner, no dialog);
+ * every other failure is reported to the user and ends in `stopped`. The
  * caller renders what the result says.
  */
 export async function startApp({
@@ -96,21 +97,18 @@ export async function startApp({
 	auth.subscribe(() => {
 		if (auth.getState() === "unauthenticated") banners.clear();
 	});
+	// The one place that reacts when the backend does not answer; the log output and the connection report to it.
+	const monitor = createConnectionMonitor({ auth, banners, settings: config.api.connection });
 	// The output sends only while the user is logged in; a 401 or 407 on the way ends the login.
 	backendLogging.connect({
 		url: config.api.url,
 		canSend: () => auth.getState() === "authenticated",
-		onUnauthorized: () => auth.unauthorized(),
+		onFailure: (kind) => monitor.report(kind),
 	});
 
-	try {
-		await auth.check();
-	} catch (error) {
-		if (!(error instanceof AuthCheckError)) throw error;
-		// A finer reaction (try again, warn) follows with TASK-040.
-		void errors.forOrigin("core")({ userMessage: { key: "auth.unreachable" }, action: "check-login", error });
-		return { kind: "stopped" };
-	}
+	// Asks the login check until the backend answers: with the warning meanwhile, no dialog, no end.
+	// The answer has set the state of the login by then.
+	await monitor.waitForBackend();
 	if (auth.getState() !== "authenticated") return { kind: "login", auth };
 
 	const selection = await loadPluginSelection({ source: pluginSelectionSource, errors });
@@ -120,14 +118,12 @@ export async function startApp({
 	const registry = await startPlugins({ config: selection, catalogue, i18n, logging, errors, coreContributions });
 	if (!registry) return { kind: "stopped" };
 
-	// The one connection of all plugin APIs; it reaches them through the store. A request that gets 401 or 407
-	// ends the login like any other part of the application does; an unreachable backend follows with TASK-040.
+	// The one connection of all plugin APIs; it reaches them through the store. A failed request goes to the
+	// central handling, like a failure of the log output: 401 or 407 ends the login, no answer starts the test.
 	const connection = createConnection({
 		url: config.api.url,
 		fetch: connectionOptions?.fetch,
-		onFailure: (kind) => {
-			if (kind === "unauthorized") auth.unauthorized();
-		},
+		onFailure: (kind) => monitor.report(kind),
 	});
 
 	// Once per start; the form of the store does not change afterwards. A reducer that fails for its

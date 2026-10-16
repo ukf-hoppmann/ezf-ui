@@ -14,13 +14,21 @@ export interface BrowserLocation {
 	replace(url: string): void;
 }
 
+/** How long `check` waits for the answer; without a value it waits as long as the browser does. */
+export interface CheckOptions {
+	timeoutMs?: number;
+}
+
 /** The login of the application. Lives outside the store because it is needed before the plugins. */
 export interface Auth {
 	getState(): AuthState;
 	/** For `useSyncExternalStore`; returns the function that removes the listener. */
 	subscribe(listener: () => void): () => void;
-	/** Asks the backend once per page load. Throws `AuthCheckError` if the answer cannot be used. */
-	check(): Promise<AuthState>;
+	/**
+	 * Asks the backend. Throws `AuthCheckError` if the answer cannot be used;
+	 * with `timeoutMs`, no answer within that time counts as `unreachable`.
+	 */
+	check(options?: CheckOptions): Promise<AuthState>;
 	/**
 	 * Remembers the current address and sends the browser to the login of the
 	 * backend. A failure is reported to the user (`reportError`); nothing is thrown.
