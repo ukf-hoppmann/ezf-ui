@@ -10,11 +10,12 @@ describe("template configs/config.example.json", () => {
 		expect(() => validateAppConfig(read("configs/config.example.json"))).not.toThrow();
 	});
 
-	it("shows the section api and the optional section logging", () => {
+	it("shows the section api and the optional sections logging and banners", () => {
 		const template = validateAppConfig(read("configs/config.example.json"));
 
 		expect(template.api.url).toBeDefined();
 		expect(template.logging?.outputs?.console?.level).toBeDefined();
+		expect(template.banners?.maxVisible).toBeDefined();
 	});
 });
 
