@@ -10,8 +10,9 @@ abgeschaltet werden. Aktuell gibt es die App-Shell (Einstiegspunkt,
 Übersetzungen, Theme, App-Rahmen, Logging, Dialoge, Config, Anmeldung), die
 Plugin-Registry mit einem Beispiel-Plugin und die Hauptnavigation: Plugins
 tragen Tabs mit Seiten oder mit einer Sidebar bei, in die andere Plugins
-Einträge hängen; jede Ansicht hat eine eigene URL. Ohne Anmeldung sieht man
-nur eine Login-Seite. Der globale Store hat ein Fach je Plugin mit eigenem
+Einträge hängen; jede Ansicht hat eine eigene URL. Alles steht in einem
+gemeinsamen Layout (`RootLayout`: App-Leiste mit Logo und Schaltern, darunter der Inhalt); ohne Anmeldung zeigt es nur
+eine Login-Seite, ohne Tabs. Der globale Store hat ein Fach je Plugin mit eigenem
 Zustand. Der Core stellt eine gemeinsame Verbindung zum Backend bereit, auf der
 jedes Plugin seine eigene API mit eigenem Cache baut (`example` zeigt die
 Backend-Version). Die verbindlichen Regeln stehen in
@@ -21,14 +22,15 @@ Backend-Version). Die verbindlichen Regeln stehen in
 
 | Komponente | Verantwortung | Ort |
 |---|---|---|
-| Einstieg (Composition Root) | initialisiert den Core und rendert, was `startApp` meldet (Login-Seite, App oder nichts) | `src/app/main.tsx` |
+| Einstieg (Composition Root) | initialisiert den Core und rendert das Ergebnis von `startApp` über `StartedView` | `src/app/main.tsx` |
+| Startansicht (App) | `StartedView` zeigt das Ergebnis von `startApp` in jedem Zustand im `RootLayout`: bei `app` den Router (mit `AppFrame`), bei `login` die Login-Seite, bei `stopped` einen leeren Inhaltsbereich unter dem Hinweis | `src/app/StartedView.tsx` |
 | Seitensprache (App) | hält `lang` des Dokuments auf der Sprache der Oberfläche, beim Start und nach jedem Wechsel (`syncDocumentLanguage`); der feste Wert in `index.html` gilt nur bis dahin | `src/app/documentLanguage.ts` |
 | Startablauf (App) | feste Reihenfolge beim Start: App-Config, Anmeldung prüfen, nur für Angemeldete Plugin-Auswahl, Plugins, Verbindung zum Backend und Store, Router; meldet `login`, `app` (mit Registry, Store und Router) oder `stopped` | `src/app/startApp.ts` |
 | Dialog-Demo (nur Entwicklung) | Seite `/dev/core/dialogs` mit Buttons für Hinweise, Rückfragen, Warteschlange und `reportError`; nutzt nur die öffentliche API des Core, wird dem Router nur im Dev-Modus übergeben (`devRoutes.ts`) und per dynamischem Import geladen, der Produktions-Build enthält sie nicht | `src/app/dev/` |
 | Core – öffentliche API | einziger Importpunkt für andere Schichten | `src/core/index.ts` |
 | Core – i18n | eigene i18next-Instanz, Namensraum `core`, Sprachen de/en/fr, Fallback de; Sprachnamen für den Wähler (`languageNames`, jede Sprache unter ihrem eigenen Namen) und die Funktion, die den Parameter `lng` aus einer Adresse entfernt (`withoutLanguageParameter`) | `src/core/i18n/` |
 | Core – Theme | MUI-Theme mit hellem und dunklem Farbschema (folgt der Systemeinstellung, solange niemand in der App-Leiste etwas anderes wählt) in den UKF-Farben der alten Anwendung (Primär Blau, Sekundär Rot, Fehler, Erfolg); Komponenten holen Farben nur aus dem Theme, keine festen Werte | `src/core/theme/theme.ts` |
-| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); App-Rahmen (`AppFrame`: AppBar mit Logo, Tabs (scrollbar, wenn die Breite nicht reicht), den Schaltern für Sprache und Farbschema und dem Abmelden-Knopf, Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten, umschlossen vom `AuthGuard`; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; die Schalter der App-Leiste (`AppBarControls`: `LanguageSelect` und `ColorSchemeMenu`) stehen rechts im `AppFrame` und in der Leiste der Login-Seite; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
+| Core – Navigation | baut den Router aus der Registry, den Beiträgen des Cores und den Entwicklungsrouten (`createAppRouter`, react-router); das gemeinsame Layout (`RootLayout`: AppBar mit Logo, optionalen Tabs, den Schaltern für Sprache und Farbschema und optionalen Aktionen, darunter der Inhaltsbereich; es kennt weder Router noch Registry noch Anmeldung und gilt deshalb in jedem Zustand des Starts); App-Rahmen (`AppFrame`: `RootLayout` mit den Tabs (scrollbar, wenn die Breite nicht reicht) und dem Abmelden-Knopf, Router-Inhalt, `PluginErrorNotice`) als gemeinsame Route aller Ansichten, umschlossen vom `AuthGuard`; Unterlayout mit Kopfzeile und Sidebar (`SubLayout`, `Sidebar`, Hook `usePageHeader`); Tabs mit Sidebar sind Host-Routen mit je einer Kind-Route pro Eintrag (`SidebarHost`); `PageHost` lädt jede Seite per Lazy Import in einer eigenen `ErrorBoundary`; die Schalter der App-Leiste (`AppBarControls`: `LanguageSelect` und `ColorSchemeMenu`) stehen rechts im `RootLayout`, also in jedem Zustand; Reihenfolge der Tabs und Einträge, Startansicht und Hinweise für Ansichten, die es nicht gibt. Die Registry prüft die Einträge gegen ihre Sidebar (`checkSlots`). | `src/core/navigation/` |
 | Core – Plugin-Registry | entscheidet aus Config und Manifesten, welche Plugins aktiv sind, lädt nur diese, prüft ihre Definition, hängt ihre Texte im Namespace `<id>` ein und liefert den Status jedes Plugins; `PluginRegistryProvider`/`usePluginRegistry` für React; `PluginErrorNotice` zeigt Ausfälle einmal nach dem Start in einem Hinweis | `src/core/plugins/` |
 | Core – Store | `createAppStore` baut aus den aktiven Plugins den globalen Store (Redux Toolkit): je Plugin mit `reducer` ein Fach unter seiner ID, je Plugin mit `api` deren Cache und Middleware unter `<ID>.api`, dazu Fächer und APIs des Cores (heute keine); gibt die Verbindung zum Backend als Zusatzargument der Thunk-Middleware mit; `StoreProvider`, `useAppSelector` und `useAppDispatch` für React; kennt die Plugins nur über die Registry | `src/core/store/` |
 | Core – Backend-Verbindung | eine gemeinsame Verbindung zum Backend (`createConnection`: Adresse `api.url`, Cookies, Einordnung von 401/407 und Ausfällen, Meldung an `onFailure`) außerhalb des Stores; `createPluginApi` baut darauf die eigene API eines Besitzers mit eigenem Cache (RTK Query, Schlüssel `<ID>.api`); meldet selbst nichts an, die Plugin-Definition nennt die API | `src/core/api/` |
@@ -54,14 +56,14 @@ registriert die globalen Fehler-Listener und
 übergibt an `startApp()`, das in fester Reihenfolge arbeitet:
 
 1. `loadAppConfig()` lädt `config.json`. Ist sie gültig, bekommt der Logger
-   seinen Abschnitt `logging`. Ist sie nicht nutzbar, erscheint nur der Hinweis
-   „falsch konfiguriert“ und die Seite bleibt leer.
+   seinen Abschnitt `logging`. Ist sie nicht nutzbar, erscheint der Hinweis
+   „falsch konfiguriert“; dahinter steht nur das `RootLayout` mit leerem Inhalt.
 2. Die Anmeldestelle wird mit `api.url` erzeugt, die Backend-Ausgabe damit
    verbunden; sie sendet nur bei angemeldetem Nutzer. Einträge von davor gehen
    nie ans Backend. `check()` fragt `/isAuthenticated`. Ist das Backend nicht
    erreichbar, erscheint der Hinweis „Server nicht erreichbar“ und die App
-   startet nicht.
-3. Ohne Anmeldung rendert `main.tsx` nur die Login-Seite: keine
+   startet nicht (es bleibt das `RootLayout` mit leerem Inhalt).
+3. Ohne Anmeldung zeigt `StartedView` nur die Login-Seite im `RootLayout`: keine
    Plugin-Auswahl, kein Plugin-Code, kein Router (Regel 3.5).
 4. Mit Anmeldung lädt `loadPluginSelection()` die Datei `plugins.json`; ein
    Fehler stoppt den Start wie bei der App-Config.
@@ -90,8 +92,8 @@ Reducer schon beim Anfangszustand, scheitert
 der Start und der Fehler läuft über die unbehandelten Fehler. Dann baut
 `startApp` mit `createAppRouter` den Router aus der Registry; die gemerkte
 Adresse von vor dem Login ersetzt dabei die geöffnete, wenn sie noch gilt und
-zu einer verfügbaren Ansicht führt. `main.tsx` rendert den Router (`AppRouter`)
-im `StoreProvider`, `PluginRegistryProvider` und `AuthProvider` innerhalb von
+zu einer verfügbaren Ansicht führt. `main.tsx` rendert `StartedView`, die den Router (`AppRouter`)
+im `StoreProvider`, `PluginRegistryProvider` und `AuthProvider` zeigt, innerhalb von
 `I18nextProvider` und `ThemeProvider`; endet das Login während der Arbeit (401/407), ersetzt der
 `AuthGuard` den App-Rahmen durch die Login-Seite, die Adresse bleibt.
 `PluginErrorNotice` im App-Rahmen zeigt Ausfälle einmal als Hinweis. Der Router entscheidet allein aus der URL, welche Ansicht erscheint,
