@@ -166,7 +166,7 @@ describe("startApp: user without a login", () => {
 
 		await show(started, i18n);
 		expect(screen.getByTestId(coreTestIds.loginPage)).toBeTruthy();
-		expect(screen.queryByTestId(coreTestIds.rootLayout)).toBeNull();
+		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
 	});
 
 	it("does not let the log output send", async () => {

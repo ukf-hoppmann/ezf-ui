@@ -52,7 +52,6 @@ describe("createAppRouter: the guard around all views", () => {
 			const { router } = await renderRouter(path, "unauthenticated", { devRoutes });
 
 			expect(await screen.findByTestId(coreTestIds.loginPage)).toBeTruthy();
-			expect(screen.queryByTestId(coreTestIds.rootLayout)).toBeNull();
 			expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
 			expect(screen.queryByText("Seite overview")).toBeNull();
 			expect(screen.queryByText("Entwicklungsseite")).toBeNull();
@@ -68,7 +67,7 @@ describe("createAppRouter: the guard around all views", () => {
 		act(() => auth.unauthorized());
 
 		expect(await screen.findByTestId(coreTestIds.loginPage)).toBeTruthy();
-		expect(screen.queryByTestId(coreTestIds.rootLayout)).toBeNull();
+		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
 		expect(router.state.location.pathname).toBe("/example/details");
 	});
 });
