@@ -22,12 +22,20 @@ Mindestens nötig ist `{ "api": { "url": "https://backend.et.localhost" } }`.
 | `api` | Objekt | – | ja | Das Backend, mit dem die Anwendung spricht. |
 | `api.url` | Text | – | ja | Vollständige Adresse des Backends ohne Schrägstrich am Ende, mit `http://` oder `https://`, ohne Query und Fragment, z. B. `https://backend.et.localhost` oder `http://localhost:8081/ezfBackend`. Die Adresse eines Endpunkts ist `<url>/<endpunkt>`. Das Schema prüft die Form mit einem Muster. |
 | `api.returnToMaxAgeMinutes` | ganze Zahl ≥ 1 | 10 | nein | Wie lange die vor dem Login gemerkte Adresse (siehe `interfaces`, „Anmeldung“) gilt, in Minuten. Ein Wert über der Gültigkeit des Status-Cookies des Backend-Logins (10 Minuten) bringt nichts. |
+| `api.connection` | Objekt | – | nein | Was die Anwendung tut, wenn das Backend nicht antwortet (siehe `interfaces`, „Verbindungsverlust“). Alle Felder sind optional, weitere sind nicht erlaubt. |
+| `api.connection.failuresBeforeWarning` | ganze Zahl ≥ 1 | 1 | nein | Wie viele gescheiterte Verbindungstests in Folge, bis die Warnung erscheint. Das Testen läuft unabhängig davon ab dem ersten Fehlschlag. |
+| `api.connection.retryIntervalSeconds` | ganze Zahl ≥ 1 | 5 | nein | Abstand zwischen dem Ende eines Verbindungstests und dem Beginn des nächsten, in Sekunden; ein Test ohne Antwort gilt nach dieser Zeit als gescheitert. Gilt auch beim Start. |
+| `api.connection.logoutAfterSeconds` | ganze Zahl ≥ 1 | 300 | nein | Wie lange der Verbindungstest durchgehend nicht gelingen darf, gezählt ab dem ersten gescheiterten Test, bevor die Anwendung lokal abmeldet, in Sekunden. Gilt im Betrieb, nicht beim Start (dort wartet die App ohne Ende). Zum Ausprobieren in der eigenen `public/config.json` niedrig setzen, z. B. 20. |
 
 Beispiel:
 
 ```json
 {
-  "api": { "url": "https://backend.et.localhost", "returnToMaxAgeMinutes": 10 },
+  "api": {
+    "url": "https://backend.et.localhost",
+    "returnToMaxAgeMinutes": 10,
+    "connection": { "failuresBeforeWarning": 1, "retryIntervalSeconds": 5, "logoutAfterSeconds": 300 }
+  },
   "logging": {
     "outputs": { "console": { "level": "warn" } }
   }
