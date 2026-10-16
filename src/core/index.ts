@@ -10,7 +10,7 @@ export { AuthProvider } from "./auth/AuthProvider";
 export { createAuth, type CreateAuthOptions } from "./auth/createAuth";
 export { LoginPage } from "./auth/LoginPage";
 export { consumeReturnTo } from "./auth/returnTo";
-export type { Auth, AuthState, BrowserLocation, StorageLike } from "./auth/types";
+export type { Auth, AuthState, BrowserLocation, CheckOptions, StorageLike } from "./auth/types";
 export { useAuth } from "./auth/useAuth";
 export { ConfigError, type ConfigErrorCode, type ConfigErrorDetail } from "./config/ConfigError";
 export { FileConfigSource } from "./config/FileConfigSource";

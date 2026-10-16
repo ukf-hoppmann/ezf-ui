@@ -3,7 +3,7 @@ import { errors as defaultErrors } from "../errors/errors";
 import type { Errors } from "../errors/types";
 import { AuthCheckError } from "./AuthCheckError";
 import { clearReturnTo, saveReturnTo, tabStorage } from "./returnTo";
-import type { Auth, AuthState, BrowserLocation, StorageLike } from "./types";
+import type { Auth, AuthState, BrowserLocation, CheckOptions, StorageLike } from "./types";
 
 export interface CreateAuthOptions {
 	/** Complete address of the backend (`api.url`). */
@@ -70,12 +70,16 @@ export function createAuth({
 			};
 		},
 
-		async check() {
+		async check({ timeoutMs }: CheckOptions = {}) {
+			const controller = timeoutMs === undefined ? undefined : new AbortController();
+			const timer = controller && setTimeout(() => controller.abort(), timeoutMs);
 			let response: Response;
 			try {
-				response = await fetch(`${url}/isAuthenticated`, { credentials: "include" });
+				response = await fetch(`${url}/isAuthenticated`, { credentials: "include", ...(controller && { signal: controller.signal }) });
 			} catch (cause) {
 				throw new AuthCheckError("unreachable", "the backend could not be requested", cause);
+			} finally {
+				clearTimeout(timer);
 			}
 			if (response.status === 200) setState("authenticated");
 			else if (failureKindOfStatus(response.status) === "unauthorized") setState("unauthenticated");

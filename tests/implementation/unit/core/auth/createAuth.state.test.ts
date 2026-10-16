@@ -131,3 +131,62 @@ describe("auth: unauthorized()", () => {
 		expect(listener).not.toHaveBeenCalled();
 	});
 });
+
+describe("auth: check() with a time limit", () => {
+	/** A backend that never answers; the request ends only when its signal is aborted. */
+	function silentBackend() {
+		const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(
+			(_url, init) =>
+				new Promise((_resolve, reject) => {
+					init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+				}),
+		);
+		return { fetch, auth: createAuth({ url, fetch }) };
+	}
+
+	it("sends no signal without a time limit", async () => {
+		const { auth, fetch } = setup(new Response(null, { status: 200 }));
+
+		await auth.check();
+
+		expect(fetch.mock.calls[0]![1].signal).toBeUndefined();
+	});
+
+	it("passes a signal when a time limit is given", async () => {
+		const { auth, fetch } = setup(new Response(null, { status: 200 }));
+
+		await auth.check({ timeoutMs: 5_000 });
+
+		expect(fetch.mock.calls[0]![1].signal).toBeInstanceOf(AbortSignal);
+	});
+
+	it("fails with the kind unreachable when no answer comes within the limit", async () => {
+		vi.useFakeTimers();
+		try {
+			const { auth } = silentBackend();
+			const result = checkFailure(auth.check({ timeoutMs: 5_000 }));
+
+			await vi.advanceTimersByTimeAsync(5_000);
+
+			const error = await result;
+			expect(error.kind).toBe("unreachable");
+			expect(auth.getState()).toBe("unknown");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("does not abort an answer that comes in time", async () => {
+		vi.useFakeTimers();
+		try {
+			const { auth, fetch } = setup(new Response(null, { status: 200 }));
+
+			await expect(auth.check({ timeoutMs: 5_000 })).resolves.toBe("authenticated");
+			await vi.advanceTimersByTimeAsync(10_000);
+
+			expect((fetch.mock.calls[0]![1].signal as AbortSignal).aborted).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+});
