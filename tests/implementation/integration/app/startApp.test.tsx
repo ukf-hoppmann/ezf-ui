@@ -3,17 +3,8 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { startApp, type StartResult } from "../../../../src/app/startApp";
-import {
-	AppRouter,
-	AuthProvider,
-	coreTestIds,
-	definePlugin,
-	initI18n,
-	LoginPage,
-	PluginRegistryProvider,
-	StoreProvider,
-	type PluginCatalogue,
-} from "../../../../src/core";
+import { StartedView } from "../../../../src/app/StartedView";
+import { coreTestIds, definePlugin, initI18n, type PluginCatalogue } from "../../../../src/core";
 import { createPluginApi } from "../../../../src/core/api/createPluginApi";
 import type { PluginApi } from "../../../../src/core/api/types";
 import { returnToKey } from "../../../../src/core/auth/returnTo";
@@ -115,21 +106,10 @@ function shownAlert(modals: ReturnType<typeof createModals>) {
 }
 
 async function show(started: StartResult, i18n: Awaited<ReturnType<typeof initI18n>>) {
-	if (started.kind === "stopped") throw new Error("the application did not start");
 	await act(async () => {
 		render(
 			<I18nextProvider i18n={i18n}>
-				<AuthProvider auth={started.auth}>
-					{started.kind === "login" ? (
-						<LoginPage />
-					) : (
-						<PluginRegistryProvider registry={started.registry}>
-							<StoreProvider store={started.store}>
-								<AppRouter router={started.router} />
-							</StoreProvider>
-						</PluginRegistryProvider>
-					)}
-				</AuthProvider>
+				<StartedView started={started} />
 			</I18nextProvider>,
 		);
 	});
@@ -189,6 +169,7 @@ describe("startApp: logged-in user", () => {
 
 		expect(await screen.findByText("Seite overview")).toBeTruthy();
 		expect(screen.getByTestId(coreTestIds.rootLayout)).toBeTruthy();
+		expect(screen.getByTestId(coreTestIds.tabBar)).toBeTruthy();
 		expect(screen.queryByTestId(coreTestIds.loginPage)).toBeNull();
 	});
 
@@ -319,10 +300,14 @@ describe("startApp: failures", () => {
 		["the status 500", new Response(null, { status: 500 })],
 		["the status 404", new Response(null, { status: 404 })],
 	])("stops with the hint that the server is not reachable after %s", async (_name, check) => {
-		const { started, modals, console, pluginSelectionSource, load } = await setup({ check });
+		const { started, i18n, modals, console, pluginSelectionSource, load } = await setup({ check });
 
 		expect(started.kind).toBe("stopped");
 		expect(shownAlert(modals).message).toEqual({ key: "auth.unreachable" });
+		// The layout stays, with an empty main area, so that language and color scheme can still be switched.
+		await show(started, i18n);
+		expect(screen.getByTestId(coreTestIds.rootLayout)).toBeTruthy();
+		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
 		expect(console.entries.find((entry) => entry.action === "check-login")).toMatchObject({ level: "error", userMessage: "auth.unreachable" });
 		expect(pluginSelectionSource.load).not.toHaveBeenCalled();
 		expect(load).not.toHaveBeenCalled();

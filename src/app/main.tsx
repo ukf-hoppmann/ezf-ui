@@ -2,25 +2,14 @@ import { CssBaseline, ThemeProvider } from "@mui/material";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
-import {
-	AppRouter,
-	AuthProvider,
-	createRootErrorHandlers,
-	ErrorBoundary,
-	initI18n,
-	installGlobalErrorHandlers,
-	LoginPage,
-	ModalHost,
-	PluginRegistryProvider,
-	StoreProvider,
-	theme,
-} from "../core";
+import { createRootErrorHandlers, ErrorBoundary, initI18n, installGlobalErrorHandlers, ModalHost, theme } from "../core";
 import { coreContributions } from "./coreContributions";
 import { devRoutes } from "./dev/devRoutes";
 import { syncDocumentLanguage } from "./documentLanguage";
 import { installBackendLogging } from "./logging/installBackendLogging";
 import { catalogue } from "./plugins/catalogue";
 import { startApp } from "./startApp";
+import { StartedView } from "./StartedView";
 
 // Composition root: prepares the core and renders the application.
 // First of all, so that every entry passes the backend output; it sends only for a logged-in user.
@@ -45,19 +34,7 @@ createRoot(container, createRootErrorHandlers({ i18n, container })).render(
 				<ModalHost />
 				{/* Outside of the boundary, so that the hint still appears when the application failed. */}
 				<ErrorBoundary origin="core" variant="app">
-					{started.kind !== "stopped" && (
-						<AuthProvider auth={started.auth}>
-							{started.kind === "login" ? (
-								<LoginPage />
-							) : (
-								<PluginRegistryProvider registry={started.registry}>
-									<StoreProvider store={started.store}>
-										<AppRouter router={started.router} />
-									</StoreProvider>
-								</PluginRegistryProvider>
-							)}
-						</AuthProvider>
-					)}
+					<StartedView started={started} />
 				</ErrorBoundary>
 			</ThemeProvider>
 		</I18nextProvider>
