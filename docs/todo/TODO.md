@@ -382,7 +382,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Type: Task.
   - Parent: `STORY-005`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-16.
   - Area: Core.
   - Priority: Normal.

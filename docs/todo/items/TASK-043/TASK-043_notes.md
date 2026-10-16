@@ -54,3 +54,20 @@
 ### Open
 
 - Was im Inhaltsbereich des gestoppten Zustands stehen soll: vorerst leer, der Dialog erscheint darüber. Ob dort später ein fester Hinweis (z. B. „Die Anwendung konnte nicht gestartet werden“) oder ein Banner steht, ist nicht entschieden und gehört nicht zu diesem Task.
+
+## 2026-10-16 — Umsetzung abgeschlossen
+
+### Discussed
+
+- Beim gestoppten Start (Hinweis „Server nicht erreichbar“) wurde im Browser geprüft: Kopfleiste mit Logo, Sprachwähler und Farbschema-Knopf, leerer Inhaltsbereich („Hauptbereich“) und der Dialog darüber. Der Login-Zustand und die angemeldete App wurden nicht im Browser gesehen, weil der Browser des Werkzeugs das Backend nicht erreicht; beide sind durch Tests abgedeckt.
+
+### Decided
+
+- Alle sechs Abschnitte des Plans (`docs/development/plans/TASK-043_plan.md`) sind umgesetzt: drei Login-Aussagen auf `core.tab-bar` umgestellt, `RootLayout` mit eigenem Test, `AppFrame` und `LoginPage` darauf umgestellt, `StartedView` in `src/app` für `stopped`, `login` und `app`, Techdocs (`architecture`, `interfaces`) angepasst.
+- Nachweis: `npm test` (83 Dateien, 975 Tests), `npm run lint` und `npm run build` laufen fehlerfrei. Die vorhandenen Tests von `AppFrame`, `LoginPage`, `AuthGuard` und Router blieben unverändert; geändert wurden nur die Aussagen zum Fehlen von `core.root-layout`, dazu kamen die Tests von `RootLayout` und `StartedView`.
+- Der Task steht auf Awaiting confirmation, die Abnahme liegt beim Projektverantwortlichen.
+
+### Open
+
+- Der Inhaltsbereich des gestoppten Zustands ist leer; ob dort ein fester Hinweis oder ein Banner steht, ist offen (nicht Teil dieses Tasks).
+- Der Inhaltsbereich der Login-Seite trägt jetzt `core.main` und die Beschriftung „Hauptbereich“; sichtbar soll sich nichts geändert haben, im Browser nicht geprüft.
