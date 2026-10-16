@@ -20,6 +20,7 @@ export type { ApiConfig, AppConfig, ConfigSource, NavigationConfig, PluginConfig
 export { initI18n, type InitI18nOptions } from "./i18n/initI18n";
 export { AppRouter } from "./navigation/AppRouter";
 export { createAppRouter, type AppRouterInstance, type AppRouterOptions, type DevRoute } from "./navigation/createAppRouter";
+export { RootLayout } from "./navigation/RootLayout";
 export { viewPath } from "./navigation/paths";
 export { usePageHeader } from "./navigation/usePageHeader";
 export { createModals } from "./modals/createModals";
