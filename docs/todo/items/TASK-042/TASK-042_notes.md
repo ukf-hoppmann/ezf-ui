@@ -46,3 +46,19 @@
 - Name der Config-Einstellung bestätigen (`banners.maxVisible`) und die Doku der Config (`configuration`) sowie das Schema (`appConfig.schema.json`) entsprechend ergänzen.
 - Ob `update` den Ablauf von `autoHideMs` neu startet, und Test-IDs `coreTestIds.banner*`.
 - Doku: eigener Abschnitt „Banner (Core-API)“ neben „Dialoge (Core-API)“ in `interfaces`.
+
+## 2026-10-16 — Ziel und Abschlusskriterien angepasst, zwei Punkte bestätigt
+
+### Discussed
+
+- Ziel und Abschlusskriterien wurden an die Entscheidungen der Planung angepasst (X und `autoHideMs`, Buttons mit `keepOpen`, Stapel mit Obergrenze aus der Config, Host im `RootLayout` für alle Zustände, Abräumen bei der Abmeldung). Der Projektverantwortliche hat den Wortlaut vor dem Speichern gesehen.
+
+### Decided
+
+- Projektverantwortlicher (2026-10-16): Beim Wechsel der Anmeldestelle zu „nicht angemeldet“ räumt der Core alle bisherigen Banner ab (`banners.clear()`); danach angeforderte Banner, etwa der Hinweis zur Abmeldung aus TASK-040, erscheinen. Das ist Kriterium 6.
+- Projektverantwortlicher (2026-10-16): Der Name der Config-Einstellung ist `banners.maxVisible` (ganze Zahl ≥ 1, optional, Standard 20).
+
+### Open
+
+- Ob `update` den Ablauf von `autoHideMs` neu startet.
+- Die Test-IDs `coreTestIds.banner*` und der Abschnitt „Banner (Core-API)“ in `interfaces` werden mit der Umsetzung festgelegt.

@@ -351,27 +351,52 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Priority: Normal.
   - Dependencies: `TASK-043`.
   - Goal: Der Core bietet neben den Dialogen (`modals`) eine zweite,
-    allgemeine Schnittstelle für Nutzerhinweise: Banner unter dem
-    Hauptheader. Ein Banner zeigt einen beliebigen Text (fertiger Text oder
-    i18n-Schlüssel mit Parametern) in frei wählbarer Farbe (Schweregrad) und
-    kann Buttons tragen, denen Funktionen mitgegeben werden. Es blockiert
-    nichts und verschwindet nach einer Zeit oder wenn Code es schließt; sein
-    Text lässt sich im Betrieb ändern (z. B. eine Zahl hochzählen). Aufruf
-    wie bei den Dialogen: `banners` von überall, auch außerhalb von React,
-    `useBanners()` in Komponenten. Erster Nutzer ist die Verbindungswarnung
-    in TASK-040.
-  - Completion criteria: 1. `banners.show(...)` zeigt unter dem Hauptheader
-    ein Banner mit Text und Schweregrad und liefert ein Handle mit
-    `update(...)` und `close()`; das Handle ändert oder schließt nur sein
-    eigenes Banner. 2. Ein Banner verschwindet nach der angegebenen Zeit,
-    wenn eine gesetzt ist; sonst bleibt es, bis Code oder Nutzer es
-    schließt. 3. Ein Banner kann Buttons tragen; ein Klick ruft die
-    mitgegebene Funktion auf. 4. Texte sind wie bei den Dialogen ein
-    fertiger Text oder `{ key, params? }`; die Elemente tragen Test-IDs des
-    Cores; die Texte des Cores gibt es in de, en und fr. 5. `banners` ist
-    ohne React aufrufbar, `useBanners()` liefert in Komponenten dasselbe
-    Objekt. 6. Nachweis mit Vitest; die technische Doku (`interfaces`)
-    beschreibt die Schnittstelle.
+    allgemeine Schnittstelle für Nutzerhinweise: Banner direkt unter der
+    App-Leiste des `RootLayout` (TASK-043), in jedem Zustand des Starts. Ein
+    Banner zeigt einen beliebigen Text (fertiger Text oder i18n-Schlüssel
+    mit Parametern) in frei wählbarer Farbe (Schweregrad), mit optionalem
+    Titel und optionalen Buttons, denen Funktionen mitgegeben werden. Es
+    blockiert nichts, der Nutzer kann es mit einem X schließen, es kann nach
+    einer Zeit verschwinden, und Code kann seinen Text ändern oder es
+    schließen (z. B. eine Zahl hochzählen, bis die Verbindung zurück ist).
+    Mehrere Banner stehen untereinander, bis zu einer Obergrenze aus der
+    App-Config; bei einer Abmeldung räumt der Core alle bisherigen Banner
+    ab. Aufruf wie bei den Dialogen: `banners` von überall, auch außerhalb
+    von React, `useBanners()` in Komponenten. Erster Nutzer ist die
+    Verbindungswarnung in TASK-040.
+  - Completion criteria: 1. `banners.show(...)` zeigt unter der App-Leiste
+    des `RootLayout` ein Banner und liefert ein Handle. Felder: `severity`
+    (`error`, `warning`, `info`, `success`; Standard `info`), `title`
+    optional, `message` als Text (fertiger Text oder `{ key, params? }`),
+    `actions` optional. Das Handle hat `update(patch)`, das nur die
+    genannten Felder ändert, und `close()`, das mehrfach aufrufbar ist.
+    `update` nach dem Schließen bewirkt nichts, und ein Handle wirkt nur auf
+    sein eigenes Banner. 2. Jeder Button hat `label` (Text) und `onClick`
+    (auch asynchron). Nach dem Klick schließt das Banner, außer der Button
+    trägt `keepOpen: true`. Der Button ist gesperrt, solange die Funktion
+    läuft, und `onClick` bekommt das Handle. Wirft die Funktion oder wird
+    ihre Promise abgelehnt, bleibt das Banner stehen und der Fehler geht an
+    die zentrale Behandlung unbehandelter Fehler. 3. Ein Banner hat oben
+    rechts ein X (`dismissible`, Standard `true`, mit `dismissible: false`
+    abgeschaltet). Mit `autoHideMs` verschwindet es nach der Zeit, ohne
+    Angabe bleibt es stehen. 4. Mehrere Banner stehen untereinander in
+    Eingangsreihenfolge, das älteste oben. Höchstens `banners.maxVisible`
+    sind sichtbar (App-Config, ganze Zahl ≥ 1, optional, Standard 20),
+    weitere warten und rücken nach, wenn eines schließt; `close()` und
+    `update()` wirken auch bei einem wartenden Banner. Schema, Typ, Doku der
+    Config und Beispiel-Config sind ergänzt. 5. Der Host steht einmal im
+    `RootLayout` und zeigt Banner damit in jedem Zustand des Starts
+    (angemeldet, Login-Seite, gestoppter Start). `banners` ist ohne React
+    aufrufbar, `useBanners()` liefert in Komponenten dasselbe Objekt, und
+    für Tests gibt es wie bei den Dialogen ein unabhängiges Objekt. 6.
+    Wechselt die Anmeldestelle zu „nicht angemeldet“ (Abmeldung während der
+    Arbeit nach 401/407), räumt der Core alle bisherigen Banner ab, bevor
+    danach neue angefordert werden (z. B. der Hinweis zur Abmeldung aus
+    TASK-040); dafür gibt es `banners.clear()`. 7. Die Elemente tragen
+    Test-IDs des Cores, und die Texte des Cores gibt es in de, en und fr. 8.
+    Nachweis mit Vitest, auch im `RootLayout`. Die technische Doku
+    (`interfaces`, `configuration`) beschreibt die Schnittstelle und die
+    Einstellung.
   - Summary: Die App bekommt einen allgemeinen Hinweisstreifen unter der
     Kopfleiste für weniger wichtige Hinweise, die nichts blockieren und von
     selbst verschwinden können, z. B. „Verbindung unterbrochen“. Er kann
