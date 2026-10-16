@@ -6,5 +6,13 @@ import type { DevRoute } from "../../core";
  * builds contain neither the routes nor the chunks of their pages.
  */
 export const devRoutes: DevRoute[] = import.meta.env.DEV
-	? [{ ownerId: "core", name: "dialogs", load: () => import("./DialogDemo").then(({ DialogDemo }) => ({ default: DialogDemo })) }]
+	? [
+			{ ownerId: "core", name: "dialogs", load: () => import("./DialogDemo").then(({ DialogDemo }) => ({ default: DialogDemo })) },
+			// TEMPORARY (TASK-040): removed with `git revert` of the commit "temporär".
+			{
+				ownerId: "core",
+				name: "connection",
+				load: () => import("./connectionSimulation/ConnectionSimulation").then(({ ConnectionSimulation }) => ({ default: ConnectionSimulation })),
+			},
+		]
 	: [];

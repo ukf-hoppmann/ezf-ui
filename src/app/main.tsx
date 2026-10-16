@@ -40,6 +40,10 @@ const render = (started: StartResult | undefined) =>
 		</StrictMode>,
 	);
 
+// TEMPORARY (TASK-040): lets requests to the backend fail on demand; removed with `git revert` of the commit "temporär".
+// Fixed at build time, so the production build contains none of it.
+if (import.meta.env.DEV) (await import("./dev/connectionSimulation/installConnectionSimulation")).installConnectionSimulation();
+
 // The layout stands before the start, so that a backend that does not answer shows the banner in a page
 // and not a blank one while `startApp` waits for it.
 render(undefined);
