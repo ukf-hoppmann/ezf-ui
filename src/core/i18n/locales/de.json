@@ -72,5 +72,8 @@
 		"failed": "Einige Funktionen sind nicht verfügbar, weil Erweiterungen nicht geladen werden konnten. Bitte wenden Sie sich an den Support.\n\n{{list}}",
 		"failedWithAffected": "{{plugin}} (betroffen: {{affected}})",
 		"detailsPlugin": "Plugin {{plugin}}"
+	},
+	"banners": {
+		"close": "Schließen"
 	}
 }
