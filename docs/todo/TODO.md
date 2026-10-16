@@ -382,7 +382,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Type: Task.
   - Parent: `STORY-005`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-10-16.
   - Area: Core.
   - Priority: Normal.
@@ -396,17 +396,27 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Elemente bleiben erreichbar. Das Verhalten der App ändert sich dabei
     nicht. Auf dem gemeinsamen Kopfbereich bauen TASK-042 (Banner-Host
     darunter) und TASK-020 (Avatar-Menü) auf.
-  - Completion criteria: 1. `AppFrame` und `LoginPage` bauen ihre App-Leiste
-    aus derselben Komponente; die Leiste der Login-Seite zeigt wie bisher
-    Logo und Schalter, die des App-Rahmens zusätzlich Tabs und den
-    Abmelden-Knopf. 2. Die Komponente braucht weder Router noch
-    Plugin-Registry, damit sie vor dem Login funktioniert; Tabs und
-    Abmelden-Knopf kommen von außen herein. 3. Sprache und Farbschema sind
-    in beiden Zuständen umschaltbar wie bisher. 4. Die vorhandenen Tests von
-    `AppFrame`, `LoginPage` und `AuthGuard` laufen ohne Änderung ihrer
-    Erwartungen, die Test-IDs (`core.app-bar` u. a.) bleiben; `tsc` und
-    `eslint` laufen fehlerfrei. 5. Die technische Doku (`architecture`,
-    `interfaces`) beschreibt den gemeinsamen Kopfbereich.
+  - Completion criteria: 1. `AppFrame`, `LoginPage` und der gestoppte Start
+    bauen auf demselben `RootLayout` des Cores auf: äußerer Behälter
+    (`core.root-layout`), App-Leiste (`core.app-bar`) mit Logo, Schaltern
+    für Sprache und Farbschema und einem Platz am rechten Ende, und
+    Inhaltsbereich (`core.main`), der seine Inhalte als `children` bekommt.
+    Beim Login zeigt der Inhaltsbereich Satz und Anmelden-Button
+    (`core.login-page`); in der angemeldeten App zeigt er den Router-Teil,
+    die Leiste dazu Tabs und Abmelden-Knopf; beim gestoppten Start bleibt er
+    leer, der Dialog erscheint darüber. Eine Komponente `StartedView` in
+    `src/app` rendert die drei Zustände für `main.tsx` und die Tests. 2.
+    `RootLayout` braucht weder Router noch Plugin-Registry, damit es vor dem
+    Login funktioniert; Tabs, Abmelden-Knopf und Inhalt kommen von außen
+    herein. 3. Sprache und Farbschema sind in allen Zuständen umschaltbar
+    wie bisher. 4. Die vorhandenen Tests von `AppFrame`, `LoginPage` und
+    `AuthGuard` laufen ohne Änderung ihrer Erwartungen. Angepasst sind nur
+    die Aussagen, die bisher aus dem Fehlen von `core.root-layout` auf
+    „nicht angemeldet“ oder „gestoppt“ schlossen; sie prüfen nun, dass
+    `core.tab-bar` fehlt, beim gestoppten Start zusätzlich, dass das
+    RootLayout da ist. `tsc` und `eslint` laufen fehlerfrei. 5. Die
+    technische Doku (`architecture`, `interfaces`) beschreibt das gemeinsame
+    Layout in allen Zuständen.
   - Summary: Die Kopfleiste der App wird für den angemeldeten und den
     abgemeldeten Zustand aus einer gemeinsamen Komponente gebaut. So bleibt
     sie wie in der alten App auch auf der Anmeldeseite sichtbar, und Banner
