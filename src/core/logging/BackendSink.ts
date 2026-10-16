@@ -1,3 +1,4 @@
+import { failureKindOfStatus, type BackendFailureKind } from "../backend/classifyFailure";
 import { toBackendPayload } from "./backendPayload";
 import type { LogEntry, LogSink, SinkContext } from "./types";
 
@@ -6,8 +7,6 @@ const RETRY_DELAYS_MS = [1_000, 3_000];
 
 /** Browsers refuse `keepalive` requests above 64 kB; larger entries go without it. */
 const KEEPALIVE_MAX_BYTES = 60_000;
-
-export type BackendFailureKind = "unauthorized" | "unreachable";
 
 export interface BackendSinkOptions {
 	/** Address of `persistLogFromUi`. */
@@ -71,13 +70,13 @@ export class BackendSink implements LogSink {
 				body,
 			});
 		} catch (error) {
-			return { done: false, retry: true, kind: "unreachable", reason: `network error: ${String(error)}` };
+			return { done: false, retry: true, kind: failureKindOfStatus("no-response"), reason: `network error: ${String(error)}` };
 		}
 
 		const { status } = response;
 		if (status >= 200 && status < 300) return { done: true };
-		if (status >= 500) return { done: false, retry: true, kind: "unreachable", reason: `HTTP ${status}` };
-		if (status === 401 || status === 407) return { done: false, retry: false, kind: "unauthorized", reason: `HTTP ${status}` };
+		const kind = failureKindOfStatus(status);
+		if (kind) return { done: false, retry: kind === "unreachable", kind, reason: `HTTP ${status}` };
 		// Other client errors: the entry is wrong for the backend; the answer says why.
 		const text = await response.text().catch(() => "");
 		return { done: false, retry: false, reason: `HTTP ${status}${text ? `: ${text}` : ""}` };

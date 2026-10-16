@@ -1,20 +1,17 @@
 import { fetchBaseQuery, type FetchBaseQueryError } from "@reduxjs/toolkit/query";
-import type { BackendFailureKind } from "../logging/BackendSink";
+import { failureKindOfStatus, type BackendFailureKind } from "../backend/classifyFailure";
 import type { Connection, CreateConnectionOptions } from "./types";
 
 /**
  * Which failure of the backend an error is, if any. A status counts also when
  * the answer was no JSON (a gateway page): RTK Query reports it as
- * `PARSING_ERROR` with the status in `originalStatus`. 401 and 407 both mean
- * "not logged in", as in `src_old` (a browser reported 407 in this case).
+ * `PARSING_ERROR` with the status in `originalStatus`.
  */
 function failureKind(error: FetchBaseQueryError): BackendFailureKind | undefined {
 	const status = error.status === "PARSING_ERROR" ? error.originalStatus : error.status;
-	if (status === "FETCH_ERROR" || status === "TIMEOUT_ERROR") return "unreachable";
+	if (status === "FETCH_ERROR" || status === "TIMEOUT_ERROR") return failureKindOfStatus("no-response");
 	if (typeof status !== "number") return undefined;
-	if (status === 401 || status === 407) return "unauthorized";
-	if (status >= 500) return "unreachable";
-	return undefined;
+	return failureKindOfStatus(status);
 }
 
 /**

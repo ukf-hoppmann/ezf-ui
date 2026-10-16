@@ -1,3 +1,4 @@
+import { failureKindOfStatus } from "../backend/classifyFailure";
 import { errors as defaultErrors } from "../errors/errors";
 import type { Errors } from "../errors/types";
 import { AuthCheckError } from "./AuthCheckError";
@@ -17,9 +18,6 @@ export interface CreateAuthOptions {
 	storage?: StorageLike;
 	now?: () => number;
 }
-
-/** 401 and 407 both mean "not logged in", as in `src_old` (a browser reported 407 in this case). */
-const unauthorizedStatuses = [401, 407];
 
 const browserLocation: BrowserLocation = {
 	current: () => `${globalThis.location.pathname}${globalThis.location.search}${globalThis.location.hash}`,
@@ -80,7 +78,7 @@ export function createAuth({
 				throw new AuthCheckError("unreachable", "the backend could not be requested", cause);
 			}
 			if (response.status === 200) setState("authenticated");
-			else if (unauthorizedStatuses.includes(response.status)) setState("unauthenticated");
+			else if (failureKindOfStatus(response.status) === "unauthorized") setState("unauthenticated");
 			else throw new AuthCheckError("unexpected", `/isAuthenticated answered with HTTP status ${response.status}`);
 			return state;
 		},

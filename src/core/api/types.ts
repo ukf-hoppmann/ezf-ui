@@ -1,6 +1,6 @@
 import type { Middleware, Reducer } from "@reduxjs/toolkit";
 import type { BaseQueryFn, FetchArgs, FetchBaseQueryError, FetchBaseQueryMeta } from "@reduxjs/toolkit/query";
-import type { BackendFailureKind } from "../logging/BackendSink";
+import type { BackendFailureKind } from "../backend/classifyFailure";
 
 /** `fetchBaseQuery` always calls with a `Request`, unlike the `fetch` of the login and the log output. */
 export type ConnectionFetch = (request: Request) => Promise<Response>;
