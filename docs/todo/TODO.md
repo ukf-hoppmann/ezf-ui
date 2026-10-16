@@ -81,41 +81,19 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Spec festgelegt und umgesetzt; das Plugin ist unabhängig vom
     ProcessManager an- und abschaltbar.
 
-- `STORY-004` **Navigation und Slots**
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-003`, `TASK-002`.
-  - Goal: Hauptrouten und Navigationsleiste entstehen aus den aktiven
-    Plugins; Plugins bieten eigene Slots an (Namensschema
-    `<owner-id>.<name>`), die Sidebar ist die zweite Navigationsebene als
-    Unterrouten des Host-Plugins. Umgesetzt wird nur der Slot-Typ
-    „Unterroute in der Sidebar“; weitere Slot-Typen kommen mit ihrem ersten
-    echten Nutzer.
-  - Completion criteria: Ein Beispiel-Plugin mit Hauptroute und ein
-    Unterplugin in dessen Sidebar-Slot werden angezeigt; jede Ansicht ist
-    per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest); ist
-    das Host-Plugin inaktiv, verschwindet auch das Unterplugin ohne Fehler.
-  - Summary: Plugins erscheinen automatisch in der Navigation, und kleine
-    Plugins können sich in große einhängen.
-  - Notes: `items/STORY-004/STORY-004_notes.md`.
-
 - `STORY-005` **Store, API und Auth im Core**
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-09-28.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: `STORY-004`, `TASK-002`.
-  - Goal: Plugins hängen eigene Store-Slices (unter ihrer Plugin-ID) und
-    API-Endpunkte an den Core an; der Core stellt die Basis-API mit
-    Behandlung von 401/407 und den LDAP-Login bereit.
+  - Goal: Plugins bringen eigene Store-Slices und eine eigene API mit (unter
+    ihrer Plugin-ID); der Core stellt den Store, die gemeinsame Verbindung
+    zum Backend mit Behandlung von 401/407 und den Login über Keycloak
+    bereit.
   - Completion criteria: Ein Beispiel-Plugin nutzt eigenen State und einen
     eigenen Endpunkt; ist es inaktiv, fehlt sein Slice im Store; eine
     401-Antwort leitet auf den Login um; Login und Logout funktionieren wie
@@ -123,7 +101,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Summary: Store, API-Anbindung und Anmeldung werden in den Core gebracht.
   - Notes: `items/STORY-005/STORY-005_notes.md`.
 
-- `STORY-006` **Fachliche Domänen im Core**
+- `STORY-006` **Patientendaten als Basis-Plugin, Core bleibt reines Gerüst**
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
@@ -132,18 +110,32 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Area: Core.
   - Priority: Normal.
   - Dependencies: `STORY-005`.
-  - Goal: Der Core hat einen einheitlichen, schlanken Aufbau für fachliche
-    Daten, die mehrere voneinander unabhängige Plugins brauchen (State,
-    Endpunkte und öffentliche API je Domäne, exportiert über
-    `core/index.ts`). Der Patient ist die erste Domäne.
-  - Completion criteria: Die Patienten-Domäne ist nach diesem Aufbau
-    umgesetzt; Plugins nutzen sie nur über die öffentliche API des Core; ein
-    Patient lässt sich wie in `src_old` per PIZ in der URL öffnen.
-  - Summary: Der Kern bekommt einen festen Platz für Daten, die mehrere
-    Plugins teilen. Als Erstes kommt der Patient dorthin; welche
-    Patientendaten das genau sind, klärt ein eigener Task.
+  - Goal: Der Core enthält keine fachliche Domäne, sondern ist nur das
+    Gerüst, das Plugins, Store, API, Navigation und Slots verdrahtet. Auch
+    die Patientendaten sind ein Plugin (`patient`). Weil fast alle anderen
+    Plugins auf dem Patienten aufbauen, ist `patient` ein Basis-Plugin, das
+    sie über `requires` einbinden. Die Story klärt und legt fest, ob das
+    Abhängigkeitsmodell der Plugins diese Stufung (Basis-Plugins unter
+    Fach-Plugins) trägt oder wie es erweitert wird, und setzt das
+    Patienten-Plugin danach um.
+  - Completion criteria: 1. Das Abhängigkeitsmodell ist geprüft und, wo
+    nötig, erweitert; die Architekturregeln sind angepasst und mit dem
+    Projektverantwortlichen abgestimmt. 2. Das Patienten-Plugin liegt unter
+    `src/plugins/patient` und hält den aktuellen Patienten samt Daten; der
+    Core enthält keinen Patientencode. 3. Andere Plugins nutzen den
+    Patienten nur über die öffentliche API des Patienten-Plugins und führen
+    es in ihrem `requires`. 4. Ein Patient lässt sich wie in `src_old` per
+    PIZ in der URL öffnen und übersteht ein Neuladen. 5. Bei abgeschaltetem
+    Patienten-Plugin läuft die App weiter; die abhängigen Plugins sind
+    inaktiv und das wird verständlich gemeldet.
+  - Summary: Der Core wird nicht zum Träger von Fachdaten, sondern bleibt
+    reines Gerüst. Auch die Patientendaten werden ein Plugin. Da fast alles
+    vom Patienten abhängt, muss geklärt werden, ob die bisherigen
+    Abhängigkeiten zwischen Plugins dafür reichen oder um eine zweite Stufe
+    (Basis-Plugins) ergänzt werden müssen.
+  - Notes: `items/STORY-006/STORY-006_notes.md`.
 
-- `TASK-001` **Patienten-Domäne klären und spezifizieren**
+- `TASK-001` **Patienten-Plugin klären und spezifizieren**
   - Type: Task.
   - Parent: `STORY-006`.
   - Required for parent: Yes.
@@ -152,13 +144,14 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Festlegen, welche Patientendaten der Core hält, wie sie geladen
-    werden und wie Plugins den aktuellen Patienten auswählen und lesen; das
-    Ergebnis ist die Spec von `STORY-006`.
+  - Goal: Festlegen, welche Patientendaten das Patienten-Plugin hält, wie
+    sie geladen werden und wie andere Plugins den aktuellen Patienten
+    auswählen und lesen; das Ergebnis ist die Spec von `STORY-006`. Der Core
+    bekommt dafür keine Fachlogik.
   - Completion criteria: Die Spec von `STORY-006` liegt vor und ist vom
     Projektverantwortlichen freigegeben.
-  - Summary: Es wird festgelegt, welche Patientendaten der Core hält und wie
-    Plugins den aktuellen Patienten wählen und lesen.
+  - Summary: Es wird festgelegt, welche Patientendaten das Patienten-Plugin
+    hält und wie andere Plugins den aktuellen Patienten wählen und lesen.
   - Notes: `items/TASK-001/TASK-001_notes.md`.
 
 - `TASK-012` **Prüfen, ob Log-Fälle vor dem Login fürs Backend relevant sind**
@@ -237,92 +230,6 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Summary: Ein einfacher Endpunkt, über den die Oberfläche prüfen kann, ob
     die Verbindung zum Server und die Anmeldung noch funktionieren.
 
-- `TASK-015` **Konzept Navigation und Slots klären und spezifizieren**
-  - Type: Task.
-  - Parent: `STORY-004`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-01.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die offenen Fragen zu Routing, URL-Schema, Slot-Vertrag,
-    Reihenfolge, toten Links, Test-IDs und Abgrenzung zu Auth (STORY-005)
-    sind mit dem Projektverantwortlichen entschieden; für die
-    Umsetzungs-Tasks liegen Specs vor.
-  - Completion criteria: Die Entscheidungen stehen in den Notizen; die Tasks
-    für Hauptrouten und Slots haben je eine Spec; über benötigte neue
-    Abhängigkeiten (z. B. `react-router`) hat der Projektverantwortliche
-    entschieden.
-  - Summary: Vor dem Bau der Navigation wird geklärt und aufgeschrieben, wie
-    Routen, URLs und Andockpunkte für Plugins aussehen.
-  - Notes: `items/TASK-015/TASK-015_notes.md`.
-
-- `TASK-016` **Hauptrouten, App-Rahmen und Unterlayout**
-  - Type: Task.
-  - Parent: `STORY-004`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-01.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-015`.
-  - Goal: Plugins und Core tragen Hauptrouten bei, deren Seiten per Lazy
-    Import geladen werden. Der Core baut daraus den App-Rahmen mit Titel und
-    Tabs und zeigt jede Hauptroute in einem Unterlayout, dessen Kopfzeile
-    die Hauptroute per Schalter anfordert und die aktive Seite per Hook
-    befüllt. Pfade, Reihenfolge, Startansicht, tote Links und Test-IDs sind
-    wie in der Spec aus TASK-015 geregelt.
-  - Completion criteria: Das Beispiel-Plugin erscheint als Tab; seine Seite
-    ist per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest);
-    ist es abgeschaltet, gibt es weder Tab noch Route und der Code der Seite
-    wird nicht geladen; ein fehlgeschlagener Lazy Import wird gemeldet, ohne
-    die App zu stören; die Kopfzeile lässt sich per Hook befüllen; die
-    Dialog-Demo ist nur im Entwicklungsmodus unter `/core/dev/dialogs`
-    erreichbar; das Verhalten entspricht der Spec aus TASK-015.
-  - Summary: Jedes eingeschaltete Plugin bekommt automatisch einen Eintrag
-    in der oberen Navigation und eine eigene Seite mit Adresse.
-  - Notes: `items/TASK-016/TASK-016_notes.md`.
-  - Spec: `items/TASK-016/TASK-016_spec.md`.
-
-- `TASK-017` **Sidebar und Unterrouten**
-  - Type: Task.
-  - Parent: `STORY-004`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-01.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-016`.
-  - Goal: Eine Hauptroute kann per Schalter eine Sidebar haben. Diese bietet
-    eine Stelle `<owner-id>.<name>`, in die der Host selbst und Plugins mit
-    dem Host in `requires` Unterrouten einhängen. Der Core zeichnet die
-    Sidebar als zweite Navigationsebene.
-  - Completion criteria: Ein zweites Beispiel-Plugin hängt sich in die
-    Sidebar des ersten; seine Ansicht ist per URL erreichbar und übersteht
-    ein Neuladen (Nachweis mit Vitest); ist das Host-Plugin inaktiv,
-    verschwindet das Unterplugin ohne Fehler; ein Beitrag ohne `requires`
-    auf den Host wird als Fehler gemeldet; das Verhalten entspricht der Spec
-    aus TASK-015.
-  - Summary: Kleine Plugins können sich als Eintrag in die Seitenleiste
-    eines großen Plugins einhängen.
-  - Notes: `items/TASK-017/TASK-017_notes.md`.
-  - Spec: `items/TASK-017/TASK-017_spec.md`.
-
-- `EPIC-006` **Sprint**
-  - Type: Epic.
-  - Status: Open.
-  - Created: 2026-10-02.
-  - Area: Team.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Sammelstelle für Punkte, die der Projektverantwortliche im Sprint
-    mit dem Team klärt.
-  - Completion criteria: Alle gesammelten Punkte sind im Sprint geklärt und
-    die Ergebnisse in den betroffenen Backlog-Einträgen festgehalten.
-  - Summary: Hier landen Fragen, die im Sprint mit dem Team besprochen
-    werden.
-
 - `STORY-011` **Einstiegs-URLs für andere Tools**
   - Type: Story.
   - Parent: `EPIC-001`.
@@ -344,43 +251,6 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     ein Formular für einen neuen Patienten vorausfüllen können.
   - Notes: `items/STORY-011/STORY-011_notes.md`.
 
-- `TASK-018` **Patientendaten in URLs und Zugriffslogs mit dem Team klären**
-  - Type: Task.
-  - Parent: `EPIC-006`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-02.
-  - Area: Team.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Mit dem Team ist geklärt, ob und wie Patientendaten aus URLs
-    (App-Links und Backend-Suche per GET-Filter) aus den Zugriffslogs
-    herausgehalten werden.
-  - Completion criteria: Das Ergebnis der Besprechung steht in den Notizen;
-    nötige Änderungen (z. B. nginx-Log-Format, Backend-Suche per POST) sind
-    als Backlog-Einträge angelegt oder bewusst verworfen.
-  - Summary: Im Team besprechen, ob Patientendaten, die in Adressen stehen,
-    in den Server-Logs landen dürfen und was dagegen getan wird.
-  - Notes: `items/TASK-018/TASK-018_notes.md`.
-
-- `TASK-019` **Sprachumschalter und Hell/Dunkel in der App-Leiste**
-  - Type: Task.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-02.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-004`.
-  - Goal: Der Nutzer kann in der App-Leiste die Sprache (Deutsch, Englisch,
-    Französisch) und das Farbschema (hell, dunkel) umschalten, wie in
-    `src_old/Views/Basics/Navigation/NavigationBar.tsx`.
-  - Completion criteria: Sprache und Farbschema lassen sich in der
-    App-Leiste umschalten und überstehen ein Neuladen; die Bedienelemente
-    tragen Test-IDs des Cores.
-  - Summary: Die Schalter für Sprache und hell/dunkel aus der alten
-    Navigationsleiste kommen in die neue App-Leiste.
-
 - `TASK-020` **Avatar-Menü mit Account, About und Superset**
   - Type: Task.
   - Parent: `STORY-005`.
@@ -389,7 +259,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-10-02.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `STORY-004`.
+  - Dependencies: `STORY-004`, `TASK-043`.
   - Goal: Die App-Leiste hat ein Avatar-Menü mit Account (Benutzerdaten,
     Abmelden), About (Version und Infos zur App) und einem Link zu Superset,
     wie in `src_old/Views/Basics/Navigation/NavigationBar.tsx`.
@@ -400,6 +270,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     umgesetzt.
   - Summary: Das Benutzermenü oben rechts aus der alten App kommt zurück,
     sobald es eine Anmeldung gibt.
+  - Notes: `items/TASK-020/TASK-020_notes.md`.
 
 - `TASK-021` **Selenium für Systemtests einrichten**
   - Type: Task.
@@ -420,6 +291,127 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Installation vom Projektverantwortlichen freigegeben.
   - Summary: Echte Browser-Tests wieder möglich machen; der erste prüft,
     dass eine Ansicht ein Neuladen übersteht.
+
+- `TASK-040` **Zentrale Behandlung von Verbindungsverlust**
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-036`, `TASK-042`.
+  - Goal: Eine zentrale Stelle im Core sammelt die Fehlschläge aller
+    Anfragen (API und Log-Ausgabe) als „nicht erreichbar“ oder „nicht
+    angemeldet“ und reagiert wie in den Notizen von STORY-005 beschrieben:
+    erneut versuchen, warnen, über den Test-Endpunkt prüfen, zuletzt
+    abmelden. Die Einordnung eines Antwortstatus in „nicht angemeldet“ oder
+    „nicht erreichbar“ steht dabei nur noch an einer Stelle im Core, die
+    Log-Ausgabe, Backend-Verbindung und Anmeldestelle gemeinsam nutzen
+    (bisher dreifach vorhanden).
+  - Completion criteria: Die Schwellen und Abstände sind entschieden; bei
+    wiederholten Fehlschlägen erscheint eine Warnung; kehrt die Verbindung
+    zurück, verschwindet sie; bei dauerhaftem Verlust wird abgemeldet.
+    Nachweis mit Vitest.
+  - Summary: Fällt die Verbindung zum Backend aus, reagiert die App an einer
+    Stelle einheitlich statt an vielen Stellen verschieden.
+  - Notes: `items/TASK-040/TASK-040_notes.md`.
+
+- `TASK-041` **Abhängigkeitsmodell für Basis-Plugins prüfen und festlegen**
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Prüfen, ob `requires` samt Regeln 1.2, 3.4 und 5.3 ein zentrales
+    Basis-Plugin wie `patient` trägt, das fast alle anderen Plugins
+    brauchen, und falls nicht, festlegen, wie das Modell erweitert wird (z.
+    B. Stufen oder Ränge für Plugins, optionale Abhängigkeit, Verhalten beim
+    Ausfall des Basis-Plugins). Das Ergebnis geht als Vorschlag an den
+    Projektverantwortlichen; Regeländerungen brauchen dessen Freigabe.
+  - Completion criteria: Ein Vorschlag liegt vor, der die offenen Fragen aus
+    den Notizen von `STORY-006` beantwortet, mit Beispiel je Entscheidung;
+    der Projektverantwortliche hat ihn freigegeben. Die nötigen Änderungen
+    an den Architekturregeln und der Registry sind benannt (Umsetzung als
+    eigene Tasks).
+  - Summary: Es wird geprüft, ob die bestehenden Abhängigkeiten zwischen
+    Plugins ein zentrales Patienten-Plugin tragen, auf das fast alle anderen
+    aufbauen, oder was dafür ergänzt werden muss.
+
+- `TASK-042` **Banner als Hook im Core**
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-16.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-043`.
+  - Goal: Der Core bietet neben den Dialogen (`modals`) eine zweite,
+    allgemeine Schnittstelle für Nutzerhinweise: Banner unter dem
+    Hauptheader. Ein Banner zeigt einen beliebigen Text (fertiger Text oder
+    i18n-Schlüssel mit Parametern) in frei wählbarer Farbe (Schweregrad) und
+    kann Buttons tragen, denen Funktionen mitgegeben werden. Es blockiert
+    nichts und verschwindet nach einer Zeit oder wenn Code es schließt; sein
+    Text lässt sich im Betrieb ändern (z. B. eine Zahl hochzählen). Aufruf
+    wie bei den Dialogen: `banners` von überall, auch außerhalb von React,
+    `useBanners()` in Komponenten. Erster Nutzer ist die Verbindungswarnung
+    in TASK-040.
+  - Completion criteria: 1. `banners.show(...)` zeigt unter dem Hauptheader
+    ein Banner mit Text und Schweregrad und liefert ein Handle mit
+    `update(...)` und `close()`; das Handle ändert oder schließt nur sein
+    eigenes Banner. 2. Ein Banner verschwindet nach der angegebenen Zeit,
+    wenn eine gesetzt ist; sonst bleibt es, bis Code oder Nutzer es
+    schließt. 3. Ein Banner kann Buttons tragen; ein Klick ruft die
+    mitgegebene Funktion auf. 4. Texte sind wie bei den Dialogen ein
+    fertiger Text oder `{ key, params? }`; die Elemente tragen Test-IDs des
+    Cores; die Texte des Cores gibt es in de, en und fr. 5. `banners` ist
+    ohne React aufrufbar, `useBanners()` liefert in Komponenten dasselbe
+    Objekt. 6. Nachweis mit Vitest; die technische Doku (`interfaces`)
+    beschreibt die Schnittstelle.
+  - Summary: Die App bekommt einen allgemeinen Hinweisstreifen unter der
+    Kopfleiste für weniger wichtige Hinweise, die nichts blockieren und von
+    selbst verschwinden können, z. B. „Verbindung unterbrochen“. Er kann
+    Knöpfe mit Funktionen tragen und sich im Betrieb ändern.
+  - Notes: `items/TASK-042/TASK-042_notes.md`.
+
+- `TASK-043` **Gemeinsamer Kopfbereich für App-Rahmen und Login-Seite**
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-16.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Kopfbereich der App (Logo, Tabs, Schalter für Sprache und
+    Farbschema, Platz für das Benutzermenü) wird eine gemeinsame Komponente
+    des Cores, die der App-Rahmen (`AppFrame`) und die Login-Seite
+    (`LoginPage`) beide nutzen, sodass er wie in `src_old` auch ohne
+    Anmeldung sichtbar bleibt. Ohne Anmeldung gibt es keine Tabs (keine
+    Routen und kein Plugin-Code vor dem Login, Regel 3.5); die übrigen
+    Elemente bleiben erreichbar. Das Verhalten der App ändert sich dabei
+    nicht. Auf dem gemeinsamen Kopfbereich bauen TASK-042 (Banner-Host
+    darunter) und TASK-020 (Avatar-Menü) auf.
+  - Completion criteria: 1. `AppFrame` und `LoginPage` bauen ihre App-Leiste
+    aus derselben Komponente; die Leiste der Login-Seite zeigt wie bisher
+    Logo und Schalter, die des App-Rahmens zusätzlich Tabs und den
+    Abmelden-Knopf. 2. Die Komponente braucht weder Router noch
+    Plugin-Registry, damit sie vor dem Login funktioniert; Tabs und
+    Abmelden-Knopf kommen von außen herein. 3. Sprache und Farbschema sind
+    in beiden Zuständen umschaltbar wie bisher. 4. Die vorhandenen Tests von
+    `AppFrame`, `LoginPage` und `AuthGuard` laufen ohne Änderung ihrer
+    Erwartungen, die Test-IDs (`core.app-bar` u. a.) bleiben; `tsc` und
+    `eslint` laufen fehlerfrei. 5. Die technische Doku (`architecture`,
+    `interfaces`) beschreibt den gemeinsamen Kopfbereich.
+  - Summary: Die Kopfleiste der App wird für den angemeldeten und den
+    abgemeldeten Zustand aus einer gemeinsamen Komponente gebaut. So bleibt
+    sie wie in der alten App auch auf der Anmeldeseite sichtbar, und Banner
+    und Avatar-Menü bekommen einen festen Platz.
+  - Notes: `items/TASK-043/TASK-043_notes.md`.
 
 - `EPIC-007` **Später und im Blick**
   - Type: Epic.

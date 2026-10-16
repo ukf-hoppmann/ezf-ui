@@ -8,6 +8,272 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
 
 ## Work items
 
+- `TASK-018` **Patientendaten in URLs und Zugriffslogs mit dem Team klären**
+  - Type: Task.
+  - Parent: `EPIC-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-02.
+  - Area: Team.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Mit dem Team ist geklärt, ob und wie Patientendaten aus URLs
+    (App-Links und Backend-Suche per GET-Filter) aus den Zugriffslogs
+    herausgehalten werden.
+  - Completion criteria: Das Ergebnis der Besprechung steht in den Notizen;
+    nötige Änderungen (z. B. nginx-Log-Format, Backend-Suche per POST) sind
+    als Backlog-Einträge angelegt oder bewusst verworfen.
+  - Summary: Im Team besprechen, ob Patientendaten, die in Adressen stehen,
+    in den Server-Logs landen dürfen und was dagegen getan wird.
+  - Notes: `items/TASK-018/TASK-018_notes.md`.
+  - Deleted: 2026-10-16.
+
+- `STORY-004` **Navigation und Slots**
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-003`, `TASK-002`.
+  - Goal: Hauptrouten und Navigationsleiste entstehen aus den aktiven
+    Plugins; Plugins bieten eigene Slots an (Namensschema
+    `<owner-id>.<name>`), die Sidebar ist die zweite Navigationsebene als
+    Unterrouten des Host-Plugins. Umgesetzt wird nur der Slot-Typ
+    „Unterroute in der Sidebar“; weitere Slot-Typen kommen mit ihrem ersten
+    echten Nutzer.
+  - Completion criteria: Ein Beispiel-Plugin mit Hauptroute und ein
+    Unterplugin in dessen Sidebar-Slot werden angezeigt; jede Ansicht ist
+    per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest); ist
+    das Host-Plugin inaktiv, verschwindet auch das Unterplugin ohne Fehler.
+  - Summary: Plugins erscheinen automatisch in der Navigation, und kleine
+    Plugins können sich in große einhängen.
+  - Resolution: Confirmed by the project owner on 2026-10-09.
+  - Notes: `items/STORY-004/STORY-004_notes.md`.
+
+- `TASK-015` **Konzept Navigation und Slots klären und spezifizieren**
+  - Type: Task.
+  - Parent: `STORY-004`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-01.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zu Routing, URL-Schema, Slot-Vertrag,
+    Reihenfolge, toten Links, Test-IDs und Abgrenzung zu Auth (STORY-005)
+    sind mit dem Projektverantwortlichen entschieden; für die
+    Umsetzungs-Tasks liegen Specs vor.
+  - Completion criteria: Die Entscheidungen stehen in den Notizen; die Tasks
+    für Hauptrouten und Slots haben je eine Spec; über benötigte neue
+    Abhängigkeiten (z. B. `react-router`) hat der Projektverantwortliche
+    entschieden.
+  - Summary: Vor dem Bau der Navigation wird geklärt und aufgeschrieben, wie
+    Routen, URLs und Andockpunkte für Plugins aussehen.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
+  - Notes: `items/TASK-015/TASK-015_notes.md`.
+
+- `TASK-016` **Hauptrouten, App-Rahmen und Unterlayout**
+  - Type: Task.
+  - Parent: `STORY-004`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-01.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-015`.
+  - Goal: Plugins und Core tragen Hauptrouten bei, deren Seiten per Lazy
+    Import geladen werden. Der Core baut daraus den App-Rahmen mit Titel und
+    Tabs und zeigt jede Hauptroute in einem Unterlayout, dessen Kopfzeile
+    die Hauptroute per Schalter anfordert und die aktive Seite per Hook
+    befüllt. Pfade, Reihenfolge, Startansicht, tote Links und Test-IDs sind
+    wie in der Spec aus TASK-015 geregelt.
+  - Completion criteria: Das Beispiel-Plugin erscheint als Tab; seine Seite
+    ist per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest);
+    ist es abgeschaltet, gibt es weder Tab noch Route und der Code der Seite
+    wird nicht geladen; ein fehlgeschlagener Lazy Import wird gemeldet, ohne
+    die App zu stören; die Kopfzeile lässt sich per Hook befüllen; die
+    Dialog-Demo ist nur im Entwicklungsmodus unter `/core/dev/dialogs`
+    erreichbar; das Verhalten entspricht der Spec aus TASK-015.
+  - Summary: Jedes eingeschaltete Plugin bekommt automatisch einen Eintrag
+    in der oberen Navigation und eine eigene Seite mit Adresse.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
+  - Notes: `items/TASK-016/TASK-016_notes.md`.
+  - Spec: `items/TASK-016/TASK-016_spec.md`.
+
+- `TASK-017` **Sidebar und Unterrouten**
+  - Type: Task.
+  - Parent: `STORY-004`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-01.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-016`.
+  - Goal: Eine Hauptroute kann per Schalter eine Sidebar haben. Diese bietet
+    eine Stelle `<owner-id>.<name>`, in die der Host selbst und Plugins mit
+    dem Host in `requires` Unterrouten einhängen. Der Core zeichnet die
+    Sidebar als zweite Navigationsebene.
+  - Completion criteria: Ein zweites Beispiel-Plugin hängt sich in die
+    Sidebar des ersten; seine Ansicht ist per URL erreichbar und übersteht
+    ein Neuladen (Nachweis mit Vitest); ist das Host-Plugin inaktiv,
+    verschwindet das Unterplugin ohne Fehler; ein Beitrag ohne `requires`
+    auf den Host wird als Fehler gemeldet; das Verhalten entspricht der Spec
+    aus TASK-015.
+  - Summary: Kleine Plugins können sich als Eintrag in die Seitenleiste
+    eines großen Plugins einhängen.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
+  - Notes: `items/TASK-017/TASK-017_notes.md`.
+  - Spec: `items/TASK-017/TASK-017_spec.md`.
+
+- `EPIC-006` **Test**
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-10-14.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Platzhalter-Epic zum Ausprobieren des Backlogs.
+  - Completion criteria: Wird festgelegt, sobald der Epic einen echten
+    Inhalt bekommt.
+  - Summary: Test-Epic ohne fachlichen Inhalt.
+  - Deleted: 2026-10-15.
+
+- `TASK-019` **Sprachumschalter und Hell/Dunkel in der App-Leiste**
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-02.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-004`.
+  - Goal: Der Nutzer kann in der App-Leiste die Sprache (Deutsch, Englisch,
+    Französisch) und das Farbschema (hell, dunkel) umschalten, wie in
+    `src_old/Views/Basics/Navigation/NavigationBar.tsx`.
+  - Completion criteria: Sprache und Farbschema lassen sich in der
+    App-Leiste umschalten und überstehen ein Neuladen; die Bedienelemente
+    tragen Test-IDs des Cores.
+  - Summary: Die Schalter für Sprache und hell/dunkel aus der alten
+    Navigationsleiste kommen in die neue App-Leiste.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+  - Notes: `items/TASK-019/TASK-019_notes.md`.
+
+- `TASK-022` **Theme (UKF-Farben) aus dem alten Stand übernehmen**
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-10-05.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Theme der App entspricht dem alten (hell und dunkel,
+    UKF-Farben aus src_old/Redux/Styling/Theme.ts); Komponenten des Cores
+    und der Plugins verwenden nur Farben aus dem Theme, keine festen Werte.
+  - Completion criteria: src/core/theme/theme.ts enthält die Farbschemata
+    hell und dunkel mit den UKF-Farben; im Core-Code stehen keine festen
+    Farbwerte, sondern Verweise auf das Theme (z. B. secondary.main für den
+    gewählten Sidebar-Eintrag); der Ag-Grid-Anteil des alten Themes ist für
+    die Plugins notiert und nicht Teil dieses Tasks.
+  - Summary: Die Farben der alten App kommen zurück, damit Kunden das
+    gewohnte Bild sehen; die Sidebar ist dafür schon vorbereitet.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
+  - Notes: `items/TASK-022/TASK-022_notes.md`.
+
+- `TASK-036` **Konzept Store, API und Auth klären und spezifizieren**
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-004`.
+  - Goal: Die offenen Fragen zu Store, Basis-API, Login und Routenschutz
+    sind mit dem Projektverantwortlichen geklärt (u. a. Startreihenfolge von
+    Login und Config, Prüfung der Anmeldung, eine gemeinsame API-Basis statt
+    drei getrennter, neue Abhängigkeiten); Legacy-Funde aus `src_old/Redux`
+    sind gemeldet und entschieden.
+  - Completion criteria: Die Entscheidungen stehen in den Notizen; die Specs
+    für die Umsetzungs-Tasks (Store, Basis-API, Login und Routenschutz)
+    liegen vor; neue Pakete sind freigegeben oder abgelehnt; Legacy-Funde
+    stehen im Scope `migration`.
+  - Summary: Bevor gebaut wird, entscheiden wir, wie Speicher,
+    Backend-Anbindung und Anmeldung im neuen Aufbau funktionieren.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+  - Notes: `items/TASK-036/TASK-036_notes.md`.
+
+- `TASK-037` **Store mit Plugin-Slices**
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-036`, `TASK-039`.
+  - Goal: Der Core baut den globalen Store aus eigenen Slices und den Slices
+    der aktiven Plugins, jeder unter der ID seines Besitzers; Plugins
+    stellen ihren State nur über ihre öffentliche API bereit. Das
+    Beispiel-Plugin hat eigenen State.
+  - Completion criteria: Das Beispiel-Plugin liest und ändert eigenen State;
+    ist es inaktiv, fehlt sein Fach im Store; das Fach liegt immer unter der
+    ID seines Besitzers, ein ungültiger Reducer macht das Plugin `failed`.
+    Nachweis mit Vitest, Umsetzung nach der Spec aus TASK-036.
+  - Summary: Jedes Plugin bekommt ein eigenes Fach im gemeinsamen Speicher
+    der App.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+  - Notes: `items/TASK-037/TASK-037_notes.md`.
+  - Spec: `items/TASK-037/TASK-037_spec.md`.
+
+- `TASK-038` **Basis-API und Endpunkte der Plugins**
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-036`, `TASK-039`, `TASK-037`.
+  - Goal: Der Core stellt eine gemeinsame Anbindung ans Backend bereit
+    (Adresse aus der Konfiguration, Cookies mitgesendet); Core und Plugins
+    hängen ihre Endpunkte daran an. Das Beispiel-Plugin nutzt einen eigenen
+    Endpunkt.
+  - Completion criteria: Das Beispiel-Plugin ruft einen eigenen Endpunkt
+    über die Basis-API auf; ist es inaktiv, ist sein Endpunkt nicht
+    angehängt; Fehlschläge der Anfragen sind für die spätere zentrale
+    Behandlung erkennbar. Nachweis mit Vitest, Umsetzung nach der Spec aus
+    TASK-036.
+  - Summary: Core und Plugins sprechen über einen gemeinsamen Zugang mit dem
+    Backend.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+  - Notes: `items/TASK-038/TASK-038_notes.md`.
+  - Spec: `items/TASK-038/TASK-038_spec.md`.
+
+- `TASK-039` **Login, Logout und Routenschutz**
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-036`.
+  - Goal: Anmeldung und Abmeldung über LDAP wie in `src_old`; ein Schutz um
+    den gemeinsamen Router-Knoten aller Ansichten; Antworten mit 401 oder
+    407 führen zur Login-Seite.
+  - Completion criteria: Ohne Anmeldung führt jede Ansicht zur Login-Seite;
+    nach dem Login erscheint die App; eine 401- oder 407-Antwort leitet zum
+    Login um; Logout meldet ab wie in `src_old`. Nachweis mit Vitest,
+    Umsetzung nach der Spec aus TASK-036.
+  - Summary: Ohne Anmeldung kommt niemand in die App, und eine abgelaufene
+    Anmeldung führt zurück zum Login.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+  - Notes: `items/TASK-039/TASK-039_notes.md`.
+  - Spec: `items/TASK-039/TASK-039_spec.md`.
+
 - `TASK-002` **Grundsatz klären: Erweiterungsmechanismen erst mit echtem Nutzer**
   - Type: Task.
   - Parent: `EPIC-001`.

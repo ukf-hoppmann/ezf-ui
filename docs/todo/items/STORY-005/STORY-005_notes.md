@@ -22,3 +22,43 @@
 ### Open
 
 - Schwellen (wie viele Fehlschläge bis zur Warnung, bis zum Abmelden) und Abstände der Prüfungen.
+
+## 2026-10-09 — Zerlegung
+
+### Decided
+
+- Zerlegung in TASK-036 (Konzept und Specs), TASK-037 (Store mit Plugin-Slices), TASK-038 (Basis-API und Endpunkte der Plugins), TASK-039 (Login, Logout und Routenschutz); alle hängen von TASK-036 ab.
+- TASK-040 (zentrale Behandlung von Verbindungsverlust) ist nicht nötig für die Story; sie hängt am Test-Endpunkt aus STORY-010.
+- TASK-020 (Avatar-Menü) und TASK-012 bleiben unverändert unter der Story.
+
+## 2026-10-09 — Startreihenfolge geändert
+
+### Decided
+
+- Korrektur der Entscheidung vom 2026-09-29: Die App-Config (`config.json`, Backend-Adresse und Logging) wird immer zuerst geladen; erst die Plugin-Auswahl (`plugins.json`) kommt nach dem Login. Details und Gründe in den Notizen von TASK-036.
+
+## 2026-10-14 — Ziel an Variante 2 angepasst
+
+### Decided
+
+- Ziel neu formuliert: Plugins bringen eine eigene API auf der gemeinsamen Verbindung des Cores mit (Entscheidung in TASK-038, 2026-10-14); Login über Keycloak statt „LDAP-Login“. Abschlusskriterien unverändert.
+
+## 2026-10-16 — Zerlegung ergänzt: Banner-Hook (TASK-042)
+
+### Discussed
+
+- Bei der Planung von TASK-040 zeigte sich, dass die Warnung bei Verbindungsverlust kein Dialog sein kann: Dialoge lassen sich nicht per Code schließen und blockieren die Seite.
+
+### Decided
+
+- Projektverantwortlicher (2026-10-16): Neuer Task TASK-042 „Banner als Hook im Core“ unter dieser Story (Required for parent: Yes); TASK-040 hängt davon ab. Die Story schließt damit erst, wenn auch TASK-042 erledigt ist.
+
+## 2026-10-16 — Zerlegung ergänzt: gemeinsamer Kopfbereich (TASK-043)
+
+### Discussed
+
+- Der Banner-Host (TASK-042) und das Avatar-Menü (TASK-020) brauchen einen Kopfbereich, der auch ohne Anmeldung sichtbar ist; heute bauen `AppFrame` und `LoginPage` ihre Leiste getrennt.
+
+### Decided
+
+- Projektverantwortlicher (2026-10-16): Neuer Task TASK-043 „Gemeinsamer Kopfbereich für App-Rahmen und Login-Seite“ unter dieser Story (Required for parent: Yes). TASK-042 und TASK-020 hängen davon ab. Reihenfolge der offenen Tasks: TASK-043, TASK-042, TASK-040, TASK-020.

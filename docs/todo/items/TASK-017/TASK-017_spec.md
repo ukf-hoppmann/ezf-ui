@@ -57,7 +57,9 @@ erlaubt).
   `contribution-invalid` und einer englischen Meldung, die Beitrag und Stelle
   nennt. Es wird gemeldet wie jeder andere Fehler beim Start; Plugins, die es
   benötigen, sind blockiert.
-- Die Stelle `core.main` braucht kein `requires`.
+- Die Stelle `core.main` braucht kein `requires`. Ebenso braucht ein Eintrag in
+  die Stelle eines Tabs des Cores (Host `core`) kein `requires`, weil der Core
+  immer da ist.
 
 ## URLs
 
@@ -98,6 +100,30 @@ erlaubt).
   nicht“ oder „derzeit nicht verfügbar“, gleiche Regeln für das Log).
 - Ist der Host selbst nicht verfügbar, gilt der Hinweis aus TASK-016 für die
   ganze Seite.
+
+## Aussehen
+
+Vorlage ist die alte Sidebar (`src_old/Views/Basics/BasicElements/SidebarLayout/`),
+damit Kunden das gewohnte Bild sehen. Abweichungen sind nur die drei unten
+und der Wechsel von Buttons zu Links.
+
+- Die Sidebar ist die linke Spalte unterhalb der Kopfzeile, so breit wie 2 von
+  12 Rasterspalten, mit einer Mindestbreite, damit Icon und Text lesbar
+  bleiben (Wert beim Bauen festlegen und im Test festhalten). Zwischen Sidebar
+  und Inhalt steht eine senkrechte Trennlinie.
+- Jeder Eintrag ist eine Karte über die volle Breite (`Paper`) mit Icon und
+  Text (`ListItemButton`). Der gewählte Eintrag ist farbig hervorgehoben, die
+  anderen nicht.
+- **Farben nur aus dem Theme.** Die Hervorhebung nutzt `secondary.main`, keinen
+  festen Wert. Solange das Theme (TASK-022) die UKF-Farben noch nicht liefert,
+  erscheint die Standardfarbe; mit dem Theme wird sie rot.
+- Abweichungen vom alten Bild (beschlossen): Ein langer Text wird mit
+  Auslassungspunkten gekürzt und zeigt den vollen Text als Tooltip (früher
+  waagerechtes Scrollen); der gewählte Eintrag trägt `aria-current="page"` für
+  Screenreader; jeder Eintrag ist ein Link mit eigener Adresse (früher ein
+  Button), also auch per Strg+Klick in einem neuen Tab zu öffnen.
+- Nicht Teil von TASK-017: Einklappen der Sidebar, eigene Gestaltung. Beides
+  kommt, wenn es gebraucht wird (EPIC-007).
 
 ## Test-IDs
 
