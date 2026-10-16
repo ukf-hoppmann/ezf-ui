@@ -46,6 +46,39 @@ describe("validateAppConfig: valid configs", () => {
 	});
 });
 
+describe("validateAppConfig: section banners", () => {
+	it("accepts maxVisible as a whole number from 1", () => {
+		const config = { api, banners: { maxVisible: 20 } };
+
+		expect(validateAppConfig(config)).toEqual(config);
+	});
+
+	it("accepts an empty section banners, so that the default applies", () => {
+		const config = { api, banners: {} };
+
+		expect(validateAppConfig(config)).toEqual(config);
+	});
+
+	it.each([
+		["0", 0],
+		["a negative number", -1],
+		["a decimal number", 2.5],
+		["a text", "20"],
+	])("rejects maxVisible that is %s, and names the field", (_name, maxVisible) => {
+		const error = failure({ api, banners: { maxVisible } });
+
+		expect(error.code).toBe("config-invalid");
+		expect(error.details.every((detail) => detail.path === "/banners/maxVisible")).toBe(true);
+		expect(error.details.length).toBeGreaterThan(0);
+	});
+
+	it("rejects an unknown field in banners and names it", () => {
+		const error = failure({ api, banners: { size: 5 } });
+
+		expect(error.details).toEqual([{ path: "/banners", message: "must NOT have additional properties: size" }]);
+	});
+});
+
 describe("validateAppConfig: invalid configs", () => {
 	it.each([
 		["null", null],

@@ -1,3 +1,4 @@
+import type { BannerSettings } from "../banners/types";
 import type { LoggingConfig } from "../logging/types";
 
 /** The switch of one plugin. Settings follow with the first plugin that needs them. */
@@ -25,6 +26,8 @@ export interface ApiConfig {
 export interface AppConfig {
 	api: ApiConfig;
 	logging?: LoggingConfig;
+	/** Settings for the banners under the app bar; the defaults apply without the section. */
+	banners?: BannerSettings;
 }
 
 /** The plugin selection (`plugins.json`), loaded after the login; matches `pluginSelection.schema.json`. */

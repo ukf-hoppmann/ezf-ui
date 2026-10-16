@@ -8,7 +8,7 @@ Die Konfiguration liegt in zwei Dateien, beide in `public/`, nicht gebündelt, n
 
 | Datei | Geladen | Abschnitte | Schema |
 |---|---|---|---|
-| `config.json` (App-Config) | immer, als Erstes | `api` (Pflicht), `logging` | `src/core/config/appConfig.schema.json` |
+| `config.json` (App-Config) | immer, als Erstes | `api` (Pflicht), `logging`, `banners` | `src/core/config/appConfig.schema.json` |
 | `plugins.json` (Plugin-Auswahl) | erst nachdem die Anmeldung geprüft ist und der Nutzer angemeldet ist | `plugins` (Pflicht), `navigation` | `src/core/config/pluginSelection.schema.json` |
 
 Ohne Anmeldung wird `plugins.json` nicht geladen und kein Plugin-Code geladen (Regel 3.5). Beide Schemas sind JSON Schema Draft-07, geprüft mit `ajv`; weitere Felder sind auf jeder Ebene nicht erlaubt (ein Abschnitt der einen Datei in der anderen ist ungültig). Ist eine Datei nicht erreichbar, kein JSON (auch leer) oder schemawidrig, startet die Anwendung nicht: Es erscheint der Hinweis „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ mit Code und Fehlerliste in den technischen Details. Fehler in `config.json` haben die Log-Aktion `load-config`, Fehler in `plugins.json` `load-plugin-selection`.
@@ -93,6 +93,23 @@ Beispiel:
     },
     "limits": { "depth": 10, "entries": 1000, "stringLength": 10000 }
   }
+}
+```
+
+## `config.json`, Abschnitt `banners`
+
+Der Abschnitt ist optional, ebenso sein Feld; weitere Felder sind nicht erlaubt. Das Teil-Schema ist Teil von `src/core/config/appConfig.schema.json`. `startApp` übergibt den Abschnitt nach dem Laden an `banners.configure`; fehlt er, gilt der Standardwert.
+
+| Einstellung | Typ | Standard | Pflicht | Wirkung |
+|---|---|---|---|---|
+| `banners` | Objekt | – | nein | Einstellungen für die Banner unter der App-Leiste (siehe `interfaces`, „Banner“). |
+| `banners.maxVisible` | ganze Zahl ≥ 1 | 20 | nein | Wie viele Banner gleichzeitig sichtbar sind; weitere warten und rücken nach, wenn eines schließt. Bereits sichtbare Banner bleiben. |
+
+Beispiel:
+
+```json
+{
+  "banners": { "maxVisible": 20 }
 }
 ```
 

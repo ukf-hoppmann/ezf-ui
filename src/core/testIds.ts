@@ -32,6 +32,13 @@ export const coreTestIds = {
 	colorSchemeButton: "core.color-scheme-button",
 	sidebar: "core.sidebar",
 	noEntries: "core.no-entries",
+	bannerHost: "core.banner-host",
+	banner: "core.banner",
+	bannerTitle: "core.banner-title",
+	bannerMessage: "core.banner-message",
+	bannerClose: "core.banner-close",
+	/** The button of a banner, counted from 0 in the order of its actions: `core.banner-action.<index>` (rule 7.2). */
+	bannerAction: (index: number) => `core.banner-action.${index}`,
 	/** The tab of a main route: `core.nav-tab.<owner id>.<name>` (rule 7.2). */
 	navTab: (ownerId: string, name: string) => `core.nav-tab.${ownerId}.${name}`,
 	/** The entry of one language in the language select: `core.language-option.<language>` (rule 7.2). */

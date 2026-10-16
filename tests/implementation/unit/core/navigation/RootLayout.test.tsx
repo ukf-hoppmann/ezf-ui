@@ -1,9 +1,9 @@
 import { ThemeProvider } from "@mui/material";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
-import { coreTestIds, initI18n, RootLayout, theme } from "../../../../../src/core";
+import { banners, coreTestIds, initI18n, RootLayout, theme } from "../../../../../src/core";
 
 /** Rendered without a router, a plugin registry, and a login: the layout must work before the login. */
 async function renderLayout(props: ComponentProps<typeof RootLayout> = {}, lng = "en") {
@@ -22,7 +22,31 @@ function isBefore(first: HTMLElement, second: HTMLElement) {
 }
 
 describe("RootLayout", () => {
-	afterEach(cleanup);
+	afterEach(() => {
+		cleanup();
+		// The standard banner list is shared; close what a test left open.
+		banners.clear();
+	});
+
+	it("shows the banners between the app bar and the main area", async () => {
+		await renderLayout();
+
+		act(() => {
+			banners.show({ message: "Hinweis" });
+		});
+
+		const host = screen.getByTestId(coreTestIds.bannerHost);
+		expect(screen.getByTestId(coreTestIds.rootLayout).contains(host)).toBe(true);
+		expect(isBefore(screen.getByTestId(coreTestIds.appBar), host)).toBe(true);
+		expect(isBefore(host, screen.getByTestId(coreTestIds.main))).toBe(true);
+		expect(screen.getByTestId(coreTestIds.bannerMessage).textContent).toBe("Hinweis");
+	});
+
+	it("takes no room for banners while there is none", async () => {
+		await renderLayout();
+
+		expect(screen.queryByTestId(coreTestIds.bannerHost)).toBeNull();
+	});
 
 	it("renders the root, the app bar and the main area with their test ids", async () => {
 		await renderLayout();

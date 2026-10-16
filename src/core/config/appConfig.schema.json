@@ -24,6 +24,18 @@
 				}
 			}
 		},
-		"logging": { "$ref": "logging.schema.json" }
+		"logging": { "$ref": "logging.schema.json" },
+		"banners": {
+			"description": "Settings for the banners that stand under the app bar.",
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"maxVisible": {
+					"description": "How many banners are visible at the same time (default 20); further ones wait until one closes.",
+					"type": "integer",
+					"minimum": 1
+				}
+			}
+		}
 	}
 }

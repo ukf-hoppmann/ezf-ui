@@ -8,5 +8,8 @@
       "console": { "level": "warn", "origins": { "example": "debug" } }
     },
     "limits": { "depth": 10, "entries": 1000, "stringLength": 10000 }
+  },
+  "banners": {
+    "maxVisible": 20
   }
 }

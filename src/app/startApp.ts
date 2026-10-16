@@ -1,6 +1,7 @@
 import type { i18n as I18n } from "i18next";
 import {
 	AuthCheckError,
+	banners as defaultBanners,
 	consumeReturnTo,
 	createAppRouter,
 	createAppStore,
@@ -14,6 +15,7 @@ import {
 	type AppRouterOptions,
 	type AppStore,
 	type Auth,
+	type Banners,
 	type ConfigSource,
 	type ConnectionFetch,
 	type Contribution,
@@ -40,6 +42,8 @@ export interface StartAppOptions {
 	pluginSelectionSource?: ConfigSource;
 	logging?: Logging;
 	errors?: Errors;
+	/** The banner list that gets the settings of the app config and is cleared on logout; the central `banners` by default. */
+	banners?: Banners;
 	/** For tests: replaces the browser parts of the login. */
 	auth?: Partial<Omit<CreateAuthOptions, "url" | "errors">>;
 	/** For tests: replaces the `fetch` of the connection that the plugin APIs use. */
@@ -75,6 +79,7 @@ export async function startApp({
 	pluginSelectionSource,
 	logging = defaultLogging,
 	errors = defaultErrors,
+	banners = defaultBanners,
 	auth: authOptions,
 	connection: connectionOptions,
 	returnTo,
@@ -83,7 +88,14 @@ export async function startApp({
 	const config = await loadAppConfig({ source: appConfigSource, logging, errors });
 	if (!config) return { kind: "stopped" };
 
+	banners.configure(config.banners ?? {});
+
 	const auth = createAuth({ ...authOptions, url: config.api.url, errors });
+	// When the user is logged out, the banners of the work so far go; the listener runs at once, so
+	// a banner that is shown after the change (the hint about the logout) stays.
+	auth.subscribe(() => {
+		if (auth.getState() === "unauthenticated") banners.clear();
+	});
 	// The output sends only while the user is logged in; a 401 or 407 on the way ends the login.
 	backendLogging.connect({
 		url: config.api.url,

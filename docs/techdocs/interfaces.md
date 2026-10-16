@@ -92,9 +92,47 @@
 
   Texte (`title`, `message`, Button-Texte, `label`) sind ein `Text`: ein fertiger Text (z. B. vom Backend) oder `{ key, params? }` als i18n-Schlüssel, optional mit Namespace (`variant-filter:errors.x`), sonst gilt `core`. Übersetzt wird erst beim Anzeigen.
 - Ausgabe: `alert` liefert ein `Promise<void>`, das sich erfüllt, wenn der Nutzer den Hinweis schließt. `confirm` liefert `true` nur bei „Bestätigen“, sonst `false`. `confirmWithBody` liefert `{ confirmed, data }`; `data` ist der letzte Stand des Inhalts, auch bei Abbruch. Jede Anfrage beginnt mit ihren eigenen `initialData`.
-- Verhalten: Alle Anfragen kommen in eine gemeinsame Warteschlange und erscheinen einzeln in Eingangsreihenfolge, ohne Vorrang einer Art; gleiche Hinweise werden nicht zusammengefasst. Anfragen vor dem Einhängen von `ModalHost` warten und erscheinen danach. Hinweise schließen per „Schließen“, Escape und Klick daneben; Bestätigungen nur über ihre Buttons. Es gibt kein Schließen durch Code.
+- Verhalten: Alle Anfragen kommen in eine gemeinsame Warteschlange und erscheinen einzeln in Eingangsreihenfolge, ohne Vorrang einer Art; gleiche Hinweise werden nicht zusammengefasst. Anfragen vor dem Einhängen von `ModalHost` warten und erscheinen danach. Hinweise schließen per „Schließen“, Escape und Klick daneben; Bestätigungen nur über ihre Buttons. Es gibt kein Schließen durch Code; Hinweise, die von selbst verschwinden oder per Code geschlossen werden, sind die Banner (siehe „Banner“).
 - Fehler: Wirft der Inhalt einer Bestätigung beim Rendern, wird die Anfrage mit `confirmed: false` und den letzten Daten beantwortet und die Warteschlange läuft weiter. Geloggt wird der Fehler nicht von den Dialogen, sondern zentral (`onCaughtError`, siehe „Unbehandelte Fehler“).
 - Test-IDs: `coreTestIds.modal*` (`core.modal`, `-title`, `-message`, `-body`, `-details-toggle`, `-details`, `-details-copy`, `-close`, `-confirm`, `-cancel`).
+
+## Banner (Core-API)
+
+- Zweck: Der Core stellt neben den Dialogen eine zweite Schnittstelle für Hinweise bereit: Banner direkt unter der App-Leiste. Sie blockieren nichts, der Nutzer kann sie wegklicken, sie können von selbst verschwinden, und Code kann ihren Text ändern oder sie schließen (z. B. für die Warnung bei Verbindungsverlust, `TASK-040`).
+- Aufruf: alles aus `src/core` (`index.ts`). `banners` ist ein gewöhnliches Objekt und von überall aufrufbar, auch außerhalb von React. `useBanners()` liefert in Komponenten dasselbe Objekt. `createBanners()` erzeugt ein unabhängiges Objekt (für Tests; `BannerHost` nimmt es über `banners` entgegen). `BannerHost` zeigt die Banner und steht einmal im `RootLayout`, direkt unter der App-Leiste, also in jedem Zustand des Starts (angemeldet, Login-Seite, gestoppter Start); ohne Banner nimmt er keinen Platz ein.
+
+  ```ts
+  const banner = banners.show({
+    severity: "warning",
+    message: { key: "connection.lost", params: { count: 1 } },
+    dismissible: false,
+  });
+  banner.update({ message: { key: "connection.lost", params: { count: 2 } } });
+  banner.close();
+  ```
+
+- Eingabe von `banners.show(request)`:
+
+  | Feld | Bedeutung |
+  |---|---|
+  | `severity` | `error`, `warning`, `info`, `success`; Standard `info` |
+  | `title` | Titel; ohne Angabe gibt es keinen |
+  | `message` | Pflicht; Nutzermeldung, Zeilenumbrüche bleiben erhalten |
+  | `actions` | Buttons: Liste von `{ label, onClick, keepOpen? }` (siehe unten) |
+  | `dismissible` | Standard `true`: ein X oben rechts schließt das Banner; `false` zeigt keins |
+  | `autoHideMs` | Zeit in Millisekunden, nach der das Banner verschwindet; ohne Angabe bleibt es stehen |
+
+  Texte (`title`, `message`, `label`) sind ein `Text` wie bei den Dialogen (fertiger Text oder `{ key, params? }`, übersetzt beim Anzeigen).
+- Ausgabe: `show` liefert ein Handle. `update(patch)` ändert nur die genannten Felder (der Timer von `autoHideMs` startet nur neu, wenn `autoHideMs` im Patch steht). `close()` darf mehrfach aufgerufen werden; `update` nach dem Schließen bewirkt nichts. Ein Handle wirkt nur auf sein eigenes Banner.
+- Weitere Funktionen: `clear()` schließt alle Banner, sichtbare und wartende; ihre Handles verhalten sich danach wie geschlossen. `configure({ maxVisible })` wendet die Einstellung der App-Config an (siehe `configuration`, Abschnitt `banners`); `startApp` ruft sie einmal beim Start.
+- Verhalten:
+  - Banner stehen untereinander in Eingangsreihenfolge, das älteste oben, und schieben den Inhalt nach unten.
+  - Höchstens `banners.maxVisible` sind sichtbar (Standard 20); weitere warten und rücken nach, wenn eines schließt. Ein bereits sichtbares Banner bleibt, auch wenn die Grenze nachträglich niedriger wird. `close` und `update` wirken auch bei einem wartenden Banner.
+  - Der Timer von `autoHideMs` startet, wenn das Banner sichtbar wird; ein wartendes Banner läuft nicht ab.
+  - Wechselt die Anmeldestelle zu `unauthenticated` (Abmeldung während der Arbeit nach 401/407), ruft `startApp` `banners.clear()`, und zwar sofort beim Wechsel; ein danach angefordertes Banner (z. B. ein Hinweis zur Abmeldung) bleibt.
+- Buttons: Jeder Button hat `label` und `onClick(banner)`, auch asynchron; die Funktion bekommt das Handle ihres Banners. Der Button ist gesperrt, solange die Funktion läuft. Danach schließt das Banner, außer der Button hat `keepOpen: true`. Wirft die Funktion oder wird ihre Promise abgelehnt, bleibt das Banner stehen und der Fehler geht an die zentrale Meldestelle für unbehandelte Fehler (`unhandledErrors.report`, Aktion `banner-action`, siehe „Unbehandelte Fehler“).
+- Test-IDs: `coreTestIds.bannerHost`, `banner` (das Banner trägt zusätzlich `data-severity`), `bannerTitle`, `bannerMessage`, `bannerClose` und `bannerAction(index)` (`core.banner-host`, `core.banner`, `-title`, `-message`, `-close`, `core.banner-action.<index>`). Text: `core:banners.close` (de, en, fr).
+- Entscheidungen und Gründe: Notizen von `TASK-042`.
 
 ## reportError (Core-API)
 
@@ -179,7 +217,7 @@
   | `loadConfig(source, validate)` | Nur Laden und Prüfen mit der gegebenen Prüffunktion, ohne Logging und Hinweis; wirft `ConfigError` |
   | `ConfigSource` | Schnittstelle `{ load(): Promise<unknown> }`; liefert die Rohdaten, die Prüfung macht der Core. Eine andere Quelle (z. B. das Backend für die Plugin-Auswahl, NOTE-004) ersetzt die Datei, ohne dass sich der Rest ändert; in Tests eine Fake-Quelle |
   | `FileConfigSource(url)` | Lädt die Datei an der gegebenen Adresse (`/config.json`, `/plugins.json`) per `fetch` mit `cache: "no-store"` |
-  | `AppConfig`, `ApiConfig`, `PluginSelection`, `PluginConfig` | Typen passend zu den Schemas: `AppConfig = { api: { url, returnToMaxAgeMinutes? }, logging? }`, `PluginSelection = { plugins: Record<id, { enabled }>, navigation? }` |
+  | `AppConfig`, `ApiConfig`, `PluginSelection`, `PluginConfig` | Typen passend zu den Schemas: `AppConfig = { api: { url, returnToMaxAgeMinutes? }, logging?, banners?: { maxVisible? } }`, `PluginSelection = { plugins: Record<id, { enabled }>, navigation? }` |
   | `ConfigError` | `code`, `details` (je Verletzung `path` als JSON Pointer und `message`) und optional `cause`; die Nachricht enthält Code und alle Details, sodass sie in den technischen Details des Hinweises stehen |
 
 - Fehlercodes: `config-unreachable` (Netzwerkfehler, HTTP-Status außer 200, oder eine Quelle, die auf andere Weise scheitert), `config-not-json` (kein JSON, auch leer), `config-invalid` (Schema verletzt), `config-unknown-plugin` (von der Plugin-Registry: die Plugin-Auswahl nennt Plugin-IDs, die es nicht gibt; `details` mit Pfad `/plugins/<id>` je ID).
@@ -208,6 +246,7 @@
 - Der Abmelden-Knopf sitzt rechts in der App-Leiste, hinter den Schaltern für Sprache und Farbschema; der `AppFrame` reicht ihn als `actions` an das `RootLayout` (TASK-020 verschiebt ihn ins Avatar-Menü).
 - Startablauf (`startApp`, Ergebnis `login`, `app` oder `stopped`): `config.json` laden → Anmeldestelle erzeugen, Log-Ausgabe mit `api.url` verbinden → `check()` → bei `unauthenticated` nur die Login-Seite (keine Plugin-Auswahl, kein Plugin-Code, kein Router) → `plugins.json` laden → Plugins starten → Verbindung zum Backend und Store bauen → Router bauen (mit `returnTo`). Ist das Backend beim Start nicht erreichbar oder antwortet unerwartet, erscheint der Hinweis „Der Server ist nicht erreichbar. Bitte versuchen Sie es später erneut.“ (`core:auth.unreachable`, Aktion `check-login`) und die App startet nicht; eine feinere Behandlung folgt mit `TASK-040`. `StartedView` (`src/app/StartedView.tsx`, von `main.tsx` gerendert) zeigt das Ergebnis immer im `RootLayout`: `app` über den Router (`AppFrame`), `login` die Login-Seite, `stopped` einen leeren Inhaltsbereich unter dem Hinweis, sodass Sprache und Farbschema auch dann umschaltbar bleiben.
 - Test-IDs: `coreTestIds.loginPage`, `loginButton`, `logoutButton` (`core.login-page`, `core.login-button`, `core.logout-button`); Login-Seite und App-Rahmen nutzen dasselbe `RootLayout` (`core.root-layout`, `core.app-bar`, `core.main`); `core.login-page` sitzt im Inhaltsbereich der Login-Seite. `core.root-layout` heißt also nur, dass ein Layout da ist; ob die App da ist, zeigt `core.tab-bar`.
+- Beim Wechsel zu `unauthenticated` räumt `startApp` die Banner ab (`banners.clear()`, siehe „Banner“).
 - Entscheidungen und Gründe: Notizen von `TASK-036` (Blöcke 4 und 5) und `TASK-039`.
 
 ## Plugins

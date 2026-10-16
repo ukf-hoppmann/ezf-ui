@@ -72,5 +72,8 @@
 		"failed": "Some features are not available because extensions could not be loaded. Please contact support.\n\n{{list}}",
 		"failedWithAffected": "{{plugin}} (affected: {{affected}})",
 		"detailsPlugin": "Plugin {{plugin}}"
+	},
+	"banners": {
+		"close": "Close"
 	}
 }
