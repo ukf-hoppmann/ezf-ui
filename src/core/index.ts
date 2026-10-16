@@ -42,7 +42,15 @@ export type {
 export { useModals } from "./modals/useModals";
 export { banners } from "./banners/banners";
 export { createBanners } from "./banners/createBanners";
-export type { BannerAction, BannerHandle, BannerRequest, BannerSeverity, Banners, VisibleBanner } from "./banners/types";
+export type {
+	BannerAction,
+	BannerHandle,
+	BannerRequest,
+	BannerSettings,
+	BannerSeverity,
+	Banners,
+	VisibleBanner,
+} from "./banners/types";
 export { useBanners } from "./banners/useBanners";
 export { createErrors } from "./errors/createErrors";
 export { errors } from "./errors/errors";

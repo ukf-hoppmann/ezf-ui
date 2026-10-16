@@ -39,8 +39,18 @@ export interface VisibleBanner {
 	handle: BannerHandle;
 }
 
+/** What the app config says about banners (section `banners`). */
+export interface BannerSettings {
+	/** How many banners are visible at the same time; the others wait. Default 20. */
+	maxVisible?: number;
+}
+
 export interface Banners {
 	show(request: BannerRequest): BannerHandle;
+	/** Closes all banners, visible and waiting; their handles behave as closed afterwards. */
+	clear(): void;
+	/** Applies the settings from the app config; called once at the start. A banner that is visible stays. */
+	configure(settings: BannerSettings): void;
 	/** For the display (`useSyncExternalStore`). */
 	subscribe(listener: () => void): () => void;
 	/** The banners to show, oldest first; the same list until something changes. */

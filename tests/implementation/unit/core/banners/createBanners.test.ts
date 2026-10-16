@@ -118,6 +118,161 @@ describe("createBanners: list and handle", () => {
 	});
 });
 
+const messages = (list: ReturnType<typeof createBanners>) => list.getSnapshot().map(({ request }) => request.message);
+
+describe("createBanners: limit and waiting banners", () => {
+	it("shows at most 20 banners by default and lets the others wait", () => {
+		const list = createBanners();
+
+		for (let number = 1; number <= 22; number++) list.show({ message: `Banner ${number}` });
+
+		expect(list.getSnapshot()).toHaveLength(20);
+		expect(messages(list)[0]).toBe("Banner 1");
+		expect(messages(list)[19]).toBe("Banner 20");
+	});
+
+	it("applies the limit given to `configure`", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 2 });
+
+		list.show({ message: "eins" });
+		list.show({ message: "zwei" });
+		list.show({ message: "drei" });
+
+		expect(messages(list)).toEqual(["eins", "zwei"]);
+	});
+
+	it("moves the oldest waiting banner up when a visible one closes", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 2 });
+		const first = list.show({ message: "eins" });
+		list.show({ message: "zwei" });
+		list.show({ message: "drei" });
+		list.show({ message: "vier" });
+
+		first.close();
+
+		expect(messages(list)).toEqual(["zwei", "drei"]);
+	});
+
+	it("lets waiting banners move up when the limit is raised", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 1 });
+		list.show({ message: "eins" });
+		list.show({ message: "zwei" });
+		list.show({ message: "drei" });
+
+		list.configure({ maxVisible: 3 });
+
+		expect(messages(list)).toEqual(["eins", "zwei", "drei"]);
+	});
+
+	it("keeps the banners that are visible when the limit gets lower, and lets new ones wait until fewer are visible", () => {
+		const list = createBanners();
+		const first = list.show({ message: "eins" });
+		const second = list.show({ message: "zwei" });
+		list.show({ message: "drei" });
+		list.configure({ maxVisible: 1 });
+		list.show({ message: "vier" });
+
+		expect(messages(list)).toEqual(["eins", "zwei", "drei"]);
+
+		first.close();
+		second.close();
+		expect(messages(list)).toEqual(["drei"]);
+
+		list.getSnapshot()[0]!.handle.close();
+		expect(messages(list)).toEqual(["vier"]);
+	});
+
+	it("keeps the default when `configure` names no limit, and ignores a limit below 1 or one that is not a whole number", () => {
+		const list = createBanners();
+
+		list.configure({});
+		list.configure({ maxVisible: 0 });
+		list.configure({ maxVisible: 1.5 });
+		for (let number = 1; number <= 21; number++) list.show({ message: `Banner ${number}` });
+
+		expect(list.getSnapshot()).toHaveLength(20);
+	});
+
+	it("lets `update` and `close` work on a waiting banner, which never shows once closed", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 1 });
+		const first = list.show({ message: "eins" });
+		const second = list.show({ message: "zwei" });
+		list.show({ message: "drei" });
+
+		second.update({ message: "zwei, geändert" });
+		second.close();
+		first.close();
+
+		expect(messages(list)).toEqual(["drei"]);
+	});
+
+	it("shows the changed text of a waiting banner when it moves up", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 1 });
+		const first = list.show({ message: "eins" });
+		const second = list.show({ message: "zwei" });
+
+		second.update({ message: "zwei, geändert" });
+		first.close();
+
+		expect(messages(list)).toEqual(["zwei, geändert"]);
+	});
+});
+
+describe("createBanners: clear", () => {
+	it("closes all banners, visible and waiting, and tells the subscribers once", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 1 });
+		list.show({ message: "eins" });
+		list.show({ message: "zwei" });
+		const listener = vi.fn();
+		list.subscribe(listener);
+
+		list.clear();
+
+		expect(list.getSnapshot()).toEqual([]);
+		expect(listener).toHaveBeenCalledTimes(1);
+	});
+
+	it("tells nobody when there is nothing to clear", () => {
+		const list = createBanners();
+		const listener = vi.fn();
+		list.subscribe(listener);
+
+		list.clear();
+
+		expect(listener).not.toHaveBeenCalled();
+	});
+
+	it("makes the handles of the cleared banners behave as closed, also those of waiting ones", () => {
+		const list = createBanners();
+		list.configure({ maxVisible: 1 });
+		const first = list.show({ message: "eins" });
+		const second = list.show({ message: "zwei" });
+
+		list.clear();
+		first.update({ message: "neu" });
+		second.update({ message: "neu" });
+		first.close();
+
+		expect(list.getSnapshot()).toEqual([]);
+	});
+
+	it("shows banners again after it, and a banner shown right after it is not cleared", () => {
+		const list = createBanners();
+		list.show({ message: "alt" });
+
+		list.clear();
+		list.show({ message: "neu" });
+
+		expect(messages(list)).toEqual(["neu"]);
+	});
+});
+
 describe("useBanners", () => {
 	it("gives the central object `banners`, as `useModals` does for the dialogs", () => {
 		expect(useBanners()).toBe(banners);
