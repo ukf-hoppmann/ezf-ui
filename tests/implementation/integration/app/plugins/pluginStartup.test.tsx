@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildCatalogue } from "../../../../../src/app/plugins/buildCatalogue";
+import { StartedView } from "../../../../../src/app/StartedView";
 import { catalogue as appCatalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
 import {
@@ -42,12 +43,14 @@ async function start(config: PluginSelection, catalogue: PluginCatalogue, lng = 
 			<StrictMode>
 				<I18nextProvider i18n={i18n}>
 					<ModalHost />
-					{registry && (
+					{registry ? (
 						<AuthProvider auth={fakeAuth()}>
 							<PluginRegistryProvider registry={registry}>
 								<AppRouter router={createAppRouter({ registry, initialEntries: ["/"] })} />
 							</PluginRegistryProvider>
 						</AuthProvider>
+					) : (
+						<StartedView started={{ kind: "stopped" }} />
 					)}
 				</I18nextProvider>
 			</StrictMode>,
@@ -103,7 +106,9 @@ describe("start with the example plugin", () => {
 
 		expect(registry).toBeUndefined();
 		expect(load).not.toHaveBeenCalled();
-		expect(screen.queryByTestId(coreTestIds.rootLayout)).toBeNull();
+		// Only the layout without tabs: the application stays away, the switches stay usable.
+		expect(screen.getByTestId(coreTestIds.rootLayout)).toBeTruthy();
+		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
 		expect(screen.getByTestId(coreTestIds.modalMessage).textContent).toBe(
 			"Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.",
 		);
