@@ -1,10 +1,10 @@
 import { ThemeProvider } from "@mui/material";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
 import { StartedView } from "../../../../src/app/StartedView";
 import type { StartResult } from "../../../../src/app/startApp";
-import { coreTestIds, initI18n, theme } from "../../../../src/core";
+import { banners, coreTestIds, initI18n, theme } from "../../../../src/core";
 import { fakeAuth } from "../../../helpers/fakeAuth";
 
 async function show(started: StartResult, lng = "de") {
@@ -19,7 +19,25 @@ async function show(started: StartResult, lng = "de") {
 }
 
 describe("StartedView: the layout in every state of the start", () => {
-	afterEach(cleanup);
+	afterEach(() => {
+		cleanup();
+		// The standard banner list is shared; close what a test left open.
+		banners.clear();
+	});
+
+	it.each([
+		["the start has stopped", { kind: "stopped" } as StartResult],
+		["the user is not logged in", { kind: "login", auth: fakeAuth("unauthenticated") } as StartResult],
+	])("shows banners when %s", async (_name, started) => {
+		await show(started);
+
+		act(() => {
+			banners.show({ message: "Hinweis" });
+		});
+
+		expect(screen.getByTestId(coreTestIds.rootLayout).contains(screen.getByTestId(coreTestIds.bannerHost))).toBe(true);
+		expect(screen.getByTestId(coreTestIds.bannerMessage).textContent).toBe("Hinweis");
+	});
 
 	it("shows the layout with an empty main area when the start has stopped, so that the switches stay usable", async () => {
 		await show({ kind: "stopped" });

@@ -1,6 +1,7 @@
 import { AppBar, Box, Toolbar } from "@mui/material";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { BannerHost } from "../banners/BannerHost";
 import { coreTestIds } from "../testIds";
 import { AppBarControls } from "./AppBarControls";
 import { AppLogo } from "./AppLogo";
@@ -16,8 +17,8 @@ interface RootLayoutProps {
 
 /**
  * The layout of the whole application, the same in every state of the start: the app bar with the
- * logo, the tabs, the switches for language and color scheme and the actions, and below it the main
- * area. It knows neither a router nor the plugin registry nor the login, so it also works before the
+ * logo, the tabs, the switches for language and color scheme and the actions, below it the banners
+ * (`BannerHost`, no room without a banner), and then the main area. It knows neither a router nor the plugin registry nor the login, so it also works before the
  * login and when the start has stopped; what depends on them comes in as `tabs`, `actions`, and
  * `children`.
  */
@@ -35,6 +36,7 @@ export function RootLayout({ tabs, actions, children }: RootLayoutProps) {
 					{actions}
 				</Toolbar>
 			</AppBar>
+			<BannerHost />
 			<Box component="main" aria-label={t("layout.main")} data-testid={coreTestIds.main} sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
 				{children}
 			</Box>
