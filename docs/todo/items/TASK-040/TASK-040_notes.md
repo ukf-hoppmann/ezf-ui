@@ -151,3 +151,19 @@
 
 - Go des Projektverantwortlichen für den Plan `docs/development/plans/TASK-040_plan.md`.
 - Rückbau der Simulation nach dem Test (siehe Eintrag „Künstlicher Ausfall zum Testen“).
+
+## 2026-10-16 — Umsetzung abgeschlossen, zur Abnahme
+
+### Discussed
+
+- Alle elf Abschnitte des Plans sind umgesetzt (Branch worktree-TASK-040-verbindungsverlust): Einordnung an einer Stelle, check() mit Abbruch, Config api.connection, zentrale Stelle createConnectionMonitor mit Warnung, Abmeldung, Zeitsprung und Startfall, Verdrahtung in startApp und installBackendLogging, StartedView ohne Ergebnis, main.tsx rendert vor startApp, Techdocs. npm test (1135 Tests), npm run lint und npm run build laufen durch; im dist steht nichts von der Simulation. Im Browser geprüft: Startfall (Layout mit Warn-Banner, Zahl der Versuche steigt).
+- Der Text auth.unreachable (Dialog beim Start) entfiel, weil die App jetzt wartet statt zu stoppen. startApp bekam keine Optionen für Uhr und Timer der zentralen Stelle: Die Tests nutzen Vitest-Fake-Timer, die Optionen now und schedule gibt es nur an createConnectionMonitor.
+
+### Decided
+
+- Die Simulation (Abschnitt 10) liegt im eigenen Commit mit dem Zusatz temporär und wird nach dem Test des Projektverantwortlichen per git revert dieses Commits entfernt.
+
+### Open
+
+- Test des Betriebs von Hand durch den Projektverantwortlichen: Dev-Seite /dev/core/connection, logoutAfterSeconds in der eigenen public/config.json niedrig setzen (z. B. 20).
+- Rückbau der Simulation per git revert des Commits temporär nach dem Test (Tagesbericht nennt ihn als offenen Punkt).
