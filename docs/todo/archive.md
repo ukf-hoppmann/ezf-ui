@@ -1,14 +1,15 @@
-# Backlog-Archiv
+# Project Backlog Archive
 
-Erledigte und abgelehnte Einträge, unverändert aus `TODO.md` verschoben nach
-Entscheidung des Projektverantwortlichen.
+Completed and rejected work items, moved unchanged from `TODO.md` after the
+project owner's decision.
 
-Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
-`todo`-Skill des claude-harness-Plugins (`skills/todo/format.md`).
+Format: Claude_Harness backlog format version 2. The rules are defined in
+`docs/techdocs/interfaces.md` of the ToDo Viewer.
 
 ## Work items
 
 - `TASK-040` **Zentrale Behandlung von Verbindungsverlust**
+  - Uid: 00b3c5e6-1e06-4409-b8cf-9bd1c49f91c7.
   - Type: Task.
   - Parent: `STORY-005`.
   - Required for parent: Yes.
@@ -82,10 +83,455 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     Stelle einheitlich statt an vielen Stellen verschieden.
   - Resolution: Vom Projektverantwortlichen bestätigt (2026-10-16).
     Simulation nach dem Test zurückgebaut.
-  - Notes: `items/TASK-040/TASK-040_notes.md`.
-  - Spec: `items/TASK-040/TASK-040_spec.md`.
+
+- `TASK-018` **Patientendaten in URLs und Zugriffslogs mit dem Team klären**
+  - Uid: 00f37400-facf-44ca-82a2-c692e8778658.
+  - Type: Task.
+  - Parent: `EPIC-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-02.
+  - Area: Team.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Mit dem Team ist geklärt, ob und wie Patientendaten aus URLs
+    (App-Links und Backend-Suche per GET-Filter) aus den Zugriffslogs
+    herausgehalten werden.
+  - Completion criteria: Das Ergebnis der Besprechung steht in den Notizen;
+    nötige Änderungen (z. B. nginx-Log-Format, Backend-Suche per POST) sind
+    als Backlog-Einträge angelegt oder bewusst verworfen.
+  - Summary: Im Team besprechen, ob Patientendaten, die in Adressen stehen,
+    in den Server-Logs landen dürfen und was dagegen getan wird.
+  - Deleted: 2026-10-16.
+
+- `TASK-036` **Konzept Store, API und Auth klären und spezifizieren**
+  - Uid: 093540c1-53cc-444c-b842-0879bce44d08.
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-004`.
+  - Goal: Die offenen Fragen zu Store, Basis-API, Login und Routenschutz
+    sind mit dem Projektverantwortlichen geklärt (u. a. Startreihenfolge von
+    Login und Config, Prüfung der Anmeldung, eine gemeinsame API-Basis statt
+    drei getrennter, neue Abhängigkeiten); Legacy-Funde aus `src_old/Redux`
+    sind gemeldet und entschieden.
+  - Completion criteria: Die Entscheidungen stehen in den Notizen; die Specs
+    für die Umsetzungs-Tasks (Store, Basis-API, Login und Routenschutz)
+    liegen vor; neue Pakete sind freigegeben oder abgelehnt; Legacy-Funde
+    stehen im Scope `migration`.
+  - Summary: Bevor gebaut wird, entscheiden wir, wie Speicher,
+    Backend-Anbindung und Anmeldung im neuen Aufbau funktionieren.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+
+- `STORY-004` **Navigation und Slots**
+  - Uid: 0bb42f32-daab-4aae-a538-bc808ee23aed.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-003`, `TASK-002`.
+  - Goal: Hauptrouten und Navigationsleiste entstehen aus den aktiven
+    Plugins; Plugins bieten eigene Slots an (Namensschema
+    `<owner-id>.<name>`), die Sidebar ist die zweite Navigationsebene als
+    Unterrouten des Host-Plugins. Umgesetzt wird nur der Slot-Typ
+    „Unterroute in der Sidebar“; weitere Slot-Typen kommen mit ihrem ersten
+    echten Nutzer.
+  - Completion criteria: Ein Beispiel-Plugin mit Hauptroute und ein
+    Unterplugin in dessen Sidebar-Slot werden angezeigt; jede Ansicht ist
+    per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest); ist
+    das Host-Plugin inaktiv, verschwindet auch das Unterplugin ohne Fehler.
+  - Summary: Plugins erscheinen automatisch in der Navigation, und kleine
+    Plugins können sich in große einhängen.
+  - Resolution: Confirmed by the project owner on 2026-10-09.
+
+- `TASK-005` **Plugins erkennen, aktivieren und laden**
+  - Uid: 0cb50233-5c9d-43bc-8a2f-e2227ed23f69.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-004`, `TASK-010`, `TASK-013`.
+  - Goal: Die App erkennt die Plugins per Ordner-Scan, der Core löst
+    `requires` auf, aktiviert Plugins in topologischer Reihenfolge, lädt nur
+    aktive per dynamischem Import, bindet ihre i18n-Ressourcen ein und
+    liefert einen Status je Plugin.
+  - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
+    Config an- und abschalten; eine unbekannte Plugin-ID in der Config wird
+    als Fehler abgelehnt; ein Plugin mit inaktivem oder fehlgeschlagenem
+    `requires` bleibt inaktiv; der Code inaktiver Plugins wird nicht
+    geladen; ein fehlgeschlagenes Plugin macht alle abhängigen inaktiv, die
+    App startet trotzdem; ein aktives Plugin zeigt Texte aus seinen eigenen
+    i18n-Ressourcen; der Status jedes Plugins ist über die öffentliche API
+    des Core abrufbar.
+  - Summary: Plugins werden automatisch gefunden und je nach Konfiguration
+    und Abhängigkeiten ein- oder ausgeschaltet.
+  - Resolution: Confirmed by the project owner on 2026-10-01.
+
+- `TASK-011` **Unbehandelte Fehler und Render-Fehler erfassen**
+  - Uid: 1395c9c8-8b74-42f1-96f4-f950742bbdc2.
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-009`.
+  - Goal: Unbehandelte Fehler werden zentral geloggt: Render-Fehler über
+    `onUncaughtError`/`onCaughtError` von `createRoot`, sonstige Fehler und
+    abgelehnte Promises über `error`/`unhandledrejection`. Error Boundaries
+    (oben und je Plugin-Seite) zeigen eine Ersatzanzeige und ordnen den
+    Fehler seiner Herkunft zu.
+  - Completion criteria: Ein Render-Fehler, ein Fehler in einem
+    Event-Handler und eine abgelehnte Promise erscheinen jeweils genau
+    einmal im Log mit passender Herkunft; ein Render-Fehler in einer
+    Plugin-Seite legt nicht die ganze App lahm; geprüft mit Tests.
+  - Summary: Fehler, die niemand abfängt, landen trotzdem im Log, und ein
+    abstürzender Plugin-Bereich reißt nicht die ganze Oberfläche mit.
+  - Resolution: Vom Projektverantwortlichen bestätigt; 281 Tests, Build und
+    ESLint fehlerfrei.
+
+- `TASK-017` **Sidebar und Unterrouten**
+  - Uid: 18775db4-b9ea-4c46-96c1-c5d281ebe6aa.
+  - Type: Task.
+  - Parent: `STORY-004`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-01.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-016`.
+  - Goal: Eine Hauptroute kann per Schalter eine Sidebar haben. Diese bietet
+    eine Stelle `<owner-id>.<name>`, in die der Host selbst und Plugins mit
+    dem Host in `requires` Unterrouten einhängen. Der Core zeichnet die
+    Sidebar als zweite Navigationsebene.
+  - Completion criteria: Ein zweites Beispiel-Plugin hängt sich in die
+    Sidebar des ersten; seine Ansicht ist per URL erreichbar und übersteht
+    ein Neuladen (Nachweis mit Vitest); ist das Host-Plugin inaktiv,
+    verschwindet das Unterplugin ohne Fehler; ein Beitrag ohne `requires`
+    auf den Host wird als Fehler gemeldet; das Verhalten entspricht der Spec
+    aus TASK-015.
+  - Summary: Kleine Plugins können sich als Eintrag in die Seitenleiste
+    eines großen Plugins einhängen.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
+
+- `TASK-037` **Store mit Plugin-Slices**
+  - Uid: 1cd3d84c-695c-47c8-9e50-f290b4e343ee.
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-036`, `TASK-039`.
+  - Goal: Der Core baut den globalen Store aus eigenen Slices und den Slices
+    der aktiven Plugins, jeder unter der ID seines Besitzers; Plugins
+    stellen ihren State nur über ihre öffentliche API bereit. Das
+    Beispiel-Plugin hat eigenen State.
+  - Completion criteria: Das Beispiel-Plugin liest und ändert eigenen State;
+    ist es inaktiv, fehlt sein Fach im Store; das Fach liegt immer unter der
+    ID seines Besitzers, ein ungültiger Reducer macht das Plugin `failed`.
+    Nachweis mit Vitest, Umsetzung nach der Spec aus TASK-036.
+  - Summary: Jedes Plugin bekommt ein eigenes Fach im gemeinsamen Speicher
+    der App.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+
+- `STORY-001` **Neustart-Gerüst mit leerer App-Shell**
+  - Uid: 250fccfe-c78e-4195-8a37-a14f0a7e13a6.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der bisherige Code liegt unverändert in `src_old`; ein neues `src`
+    startet eine leere App-Shell mit Theme, i18n und Root-Layout nach den
+    Architekturregeln (Schichten `app`, `core`, `shared`). Das Laden der
+    Config kommt mit `STORY-003`.
+  - Completion criteria: `src` ist nach `src_old` verschoben und wird nicht
+    gebaut oder importiert; die App startet im Browser mit leerer Shell;
+    `tsc` und `eslint` laufen für `src` fehlerfrei.
+  - Summary: Der alte Code wird beiseitegelegt und eine leere, lauffähige
+    Grundanwendung aufgesetzt, auf der alles Weitere aufbaut.
+  - Resolution: Vom Projektverantwortlichen am 2026-09-29 abgenommen: leere
+    App-Shell mit i18n, Theme, RootLayout und Test-IDs; alter Stand in
+    `src_old`; Merge-Commit 3d2e2f29.
+
+- `TASK-009` **Logger-Kern mit Level, Herkunft und austauschbaren Ausgaben**
+  - Uid: 2e49ea58-648f-41f8-913c-bfe4c3d077ae.
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-008`.
+  - Goal: Der Core stellt einen Logger bereit, den Core und Plugins nutzen.
+    Jeder Eintrag trägt Level und Herkunft (`core` oder Plugin-ID); Plugins
+    bekommen einen Logger mit fester Herkunft. Die Ausgaben sind
+    austauschbar und haben je ein eigenes Mindest-Level; mitgeliefert werden
+    eine Konsolen-Ausgabe und eine Ausgabe für Tests. Meldungen vor dem
+    Laden der Config werden gepuffert.
+  - Completion criteria: Core und Plugins loggen über dieselbe
+    Schnittstelle; Level und Herkunft stehen in jedem Eintrag; die
+    Mindest-Level sind über `logging.configure` einstellbar (Anbindung an
+    die App-Config in TASK-004), vorher gilt ein fester Standard; Meldungen
+    vor dem ersten `configure` gehen nicht verloren; das Verhalten ist mit
+    der Test-Ausgabe in Unit-Tests geprüft.
+  - Summary: Der eigentliche Logger: eine einheitliche Stelle, über die Core
+    und Plugins Meldungen schreiben, zunächst in die Browser-Konsole.
+  - Resolution: Vom Projektverantwortlichen bestätigt, nachdem npm test (247
+    Tests) und npm run build auf dem Mac fehlerfrei liefen.
+
+- `TASK-038` **Basis-API und Endpunkte der Plugins**
+  - Uid: 32632d2d-877d-4393-937d-6076e5a6ab9d.
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-036`, `TASK-037`, `TASK-039`.
+  - Goal: Der Core stellt eine gemeinsame Anbindung ans Backend bereit
+    (Adresse aus der Konfiguration, Cookies mitgesendet); Core und Plugins
+    hängen ihre Endpunkte daran an. Das Beispiel-Plugin nutzt einen eigenen
+    Endpunkt.
+  - Completion criteria: Das Beispiel-Plugin ruft einen eigenen Endpunkt
+    über die Basis-API auf; ist es inaktiv, ist sein Endpunkt nicht
+    angehängt; Fehlschläge der Anfragen sind für die spätere zentrale
+    Behandlung erkennbar. Nachweis mit Vitest, Umsetzung nach der Spec aus
+    TASK-036.
+  - Summary: Core und Plugins sprechen über einen gemeinsamen Zugang mit dem
+    Backend.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+
+- `STORY-008` **Dialoge (Modals) als Hook im Core**
+  - Uid: 35d41f1e-0cd8-4130-bb41-ab83c22e33de.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`.
+  - Goal: Der Core stellt Hinweis- und Bestätigungsdialoge über einen Hook
+    `useModals()` bereit, den Core und Plugins nutzen. Übernommen und
+    bereinigt aus `src_old/Views/Basics/RootLayout/Modals/`: Hinweis mit
+    Schweregrad, Nutzertext und aufklappbaren technischen Details;
+    Bestätigung mit Ja/Nein als Promise; Bestätigung mit eigenem Inhalt, der
+    Daten zurückgibt.
+  - Completion criteria: `useModals()` ist über die öffentliche API des Core
+    nutzbar und meldet einen klaren Fehler außerhalb des Providers; ein
+    Hinweis zeigt Schweregrad, Titel, Nutzertext, Zeitpunkt und zugeklappte
+    Details; eine Bestätigung liefert `true` nur bei Bestätigen, sonst
+    `false`; eine Bestätigung mit eigenem Inhalt liefert Auswahl und die
+    zuletzt eingegebenen Daten; alle Texte kommen über i18n (de, en, fr);
+    alle bedienbaren Elemente tragen Test-IDs (Regel 7); die Altlasten aus
+    den Notizen sind entschieden und umgesetzt.
+  - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
+    den Nutzer anzeigen.
+  - Deleted: 2026-09-30.
+
+- `STORY-003` **Plugin-Registry und Aktivierung per Config**
+  - Uid: 45498803-8d3b-423c-a604-33dce274f84d.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`, `TASK-002`.
+  - Goal: Der Core lädt die App-Config beim Start, prüft sie per
+    JSON-Schema, kennt eine Plugin-Definition, liest daraus die aktiven
+    Plugins, löst `requires` auf, lädt aktive Plugins per dynamischem Import
+    und bindet ihre i18n-Ressourcen ein; die Quelle der Config ist
+    austauschbar (Schnittstelle mit einer Implementierung). Plugin-Settings
+    (`plugins.<id>.settings`) kommen erst mit dem ersten Plugin, das sie
+    braucht.
+  - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
+    Config an- und abschalten; ein Plugin mit inaktivem `requires` bleibt
+    inaktiv; eine ungültige Config wird beim Start mit klarer Meldung
+    abgelehnt; der Code inaktiver Plugins wird nicht geladen; ein aktives
+    Plugin zeigt Texte aus seinen eigenen i18n-Ressourcen; die ESLint-Regel
+    `architecture/boundaries` erlaubt Imports in ein Plugin, das in
+    `requires` der Plugin-Definition steht, und meldet alle anderen
+    Plugin-zu-Plugin-Imports.
+  - Summary: Der Kern kann Plugins anhand einer Konfiguration ein- und
+    ausschalten und prüft diese Konfiguration beim Start.
+  - Resolution: Vom Projektverantwortlichen am 2026-10-01 bestätigt.
+
+- `TASK-022` **Theme (UKF-Farben) aus dem alten Stand übernehmen**
+  - Uid: 5802f216-6f0f-47c0-bb50-c41fa7eff233.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-10-05.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Theme der App entspricht dem alten (hell und dunkel,
+    UKF-Farben aus src_old/Redux/Styling/Theme.ts); Komponenten des Cores
+    und der Plugins verwenden nur Farben aus dem Theme, keine festen Werte.
+  - Completion criteria: src/core/theme/theme.ts enthält die Farbschemata
+    hell und dunkel mit den UKF-Farben; im Core-Code stehen keine festen
+    Farbwerte, sondern Verweise auf das Theme (z. B. secondary.main für den
+    gewählten Sidebar-Eintrag); der Ag-Grid-Anteil des alten Themes ist für
+    die Plugins notiert und nicht Teil dieses Tasks.
+  - Summary: Die Farben der alten App kommen zurück, damit Kunden das
+    gewohnte Bild sehen; die Sidebar ist dafür schon vorbereitet.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
+
+- `TASK-002` **Grundsatz klären: Erweiterungsmechanismen erst mit echtem Nutzer**
+  - Uid: 6f518382-6da7-463a-bf66-eeea34cfa751.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Urgent.
+  - Dependencies: None.
+  - Goal: Entscheiden, ob Erweiterungsmechanismen (Slots und Slot-Typen,
+    Felder des Plugin-Vertrags, Core-Domänen, austauschbare Config-Quelle)
+    erst zusammen mit ihrem ersten echten Nutzer eingeführt werden oder ob
+    der Core-Vertrag von Anfang an vollständiger gebaut wird.
+    Diskussionsvorschlag als Regel 7: „Extension mechanisms follow real
+    consumers. A slot, contract field, or core domain is introduced only
+    together with its first real consumer. The example plugin tests
+    infrastructure but does not justify new mechanisms.“.
+  - Completion criteria: Die Entscheidung ist in den Notizen von `EPIC-001`
+    festgehalten; bei Zustimmung steht die freigegebene Regel in
+    `docs/development/architecture.md`, und Umfang bzw. Abschlusskriterien
+    von `STORY-003` bis `STORY-006` sind darauf geprüft.
+  - Summary: Klären, ob der Kern nur das baut, was ein echtes Plugin gerade
+    braucht, oder gleich allgemeiner. Muss vor der Planung der
+    Plugin-Infrastruktur besprochen werden.
+  - Resolution: Confirmed by the project owner on 2026-09-29.
+
+- `TASK-043` **Gemeinsamer Kopfbereich für App-Rahmen und Login-Seite**
+  - Uid: 82dc4138-958c-485b-a23e-5792b56ae95a.
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-16.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Kopfbereich der App (Logo, Tabs, Schalter für Sprache und
+    Farbschema, Platz für das Benutzermenü) wird eine gemeinsame Komponente
+    des Cores, die der App-Rahmen (`AppFrame`) und die Login-Seite
+    (`LoginPage`) beide nutzen, sodass er wie in `src_old` auch ohne
+    Anmeldung sichtbar bleibt. Ohne Anmeldung gibt es keine Tabs (keine
+    Routen und kein Plugin-Code vor dem Login, Regel 3.5); die übrigen
+    Elemente bleiben erreichbar. Das Verhalten der App ändert sich dabei
+    nicht. Auf dem gemeinsamen Kopfbereich bauen TASK-042 (Banner-Host
+    darunter) und TASK-020 (Avatar-Menü) auf.
+  - Completion criteria: 1. `AppFrame`, `LoginPage` und der gestoppte Start
+    bauen auf demselben `RootLayout` des Cores auf: äußerer Behälter
+    (`core.root-layout`), App-Leiste (`core.app-bar`) mit Logo, Schaltern
+    für Sprache und Farbschema und einem Platz am rechten Ende, und
+    Inhaltsbereich (`core.main`), der seine Inhalte als `children` bekommt.
+    Beim Login zeigt der Inhaltsbereich Satz und Anmelden-Button
+    (`core.login-page`); in der angemeldeten App zeigt er den Router-Teil,
+    die Leiste dazu Tabs und Abmelden-Knopf; beim gestoppten Start bleibt er
+    leer, der Dialog erscheint darüber. Eine Komponente `StartedView` in
+    `src/app` rendert die drei Zustände für `main.tsx` und die Tests. 2.
+    `RootLayout` braucht weder Router noch Plugin-Registry, damit es vor dem
+    Login funktioniert; Tabs, Abmelden-Knopf und Inhalt kommen von außen
+    herein. 3. Sprache und Farbschema sind in allen Zuständen umschaltbar
+    wie bisher. 4. Die vorhandenen Tests von `AppFrame`, `LoginPage` und
+    `AuthGuard` laufen ohne Änderung ihrer Erwartungen. Angepasst sind nur
+    die Aussagen, die bisher aus dem Fehlen von `core.root-layout` auf
+    „nicht angemeldet“ oder „gestoppt“ schlossen; sie prüfen nun, dass
+    `core.tab-bar` fehlt, beim gestoppten Start zusätzlich, dass das
+    RootLayout da ist. `tsc` und `eslint` laufen fehlerfrei. 5. Die
+    technische Doku (`architecture`, `interfaces`) beschreibt das gemeinsame
+    Layout in allen Zuständen.
+  - Summary: Die Kopfleiste der App wird für den angemeldeten und den
+    abgemeldeten Zustand aus einer gemeinsamen Komponente gebaut. So bleibt
+    sie wie in der alten App auch auf der Anmeldeseite sichtbar, und Banner
+    und Avatar-Menü bekommen einen festen Platz.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-10-16).
+
+- `TASK-010` **Log-Ausgabe ans Backend**
+  - Uid: 91fb4db4-a1fc-4f01-ba71-3e135d27cb22.
+  - Type: Task.
+  - Parent: `STORY-007`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-009`.
+  - Goal: Eine Ausgabe des Loggers sendet Einträge an den Backend-Endpunkt
+    `persistLogFromUi` (mit Token, also nach dem Login). `data` und `error`
+    werden dafür mit `toLoggable` aus TASK-009 umgewandelt (sichere
+    Serialisierung, Größengrenzen).
+  - Completion criteria: Einträge ab dem eingestellten Mindest-Level
+    erreichen das Backend; ohne Token wird nichts gesendet und nichts
+    bricht; zyklische und sehr große Objekte führen nicht zu Fehlern;
+    geprüft mit Unit-Tests.
+  - Summary: Log-Meldungen werden auch an den Server geschickt, damit Fehler
+    bei Nutzern später nachvollziehbar sind.
+  - Resolution: Vom Projektverantwortlichen am 2026-10-01 bestätigt.
+
+- `EPIC-006` **Test**
+  - Uid: 921c9f55-d752-43e6-828b-ed71f9eb3c16.
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-10-14.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Platzhalter-Epic zum Ausprobieren des Backlogs.
+  - Completion criteria: Wird festgelegt, sobald der Epic einen echten
+    Inhalt bekommt.
+  - Summary: Test-Epic ohne fachlichen Inhalt.
+  - Deleted: 2026-10-15.
+
+- `TASK-015` **Konzept Navigation und Slots klären und spezifizieren**
+  - Uid: b2c8101f-2a15-4551-88f2-4d24bf336bba.
+  - Type: Task.
+  - Parent: `STORY-004`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-01.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zu Routing, URL-Schema, Slot-Vertrag,
+    Reihenfolge, toten Links, Test-IDs und Abgrenzung zu Auth (STORY-005)
+    sind mit dem Projektverantwortlichen entschieden; für die
+    Umsetzungs-Tasks liegen Specs vor.
+  - Completion criteria: Die Entscheidungen stehen in den Notizen; die Tasks
+    für Hauptrouten und Slots haben je eine Spec; über benötigte neue
+    Abhängigkeiten (z. B. `react-router`) hat der Projektverantwortliche
+    entschieden.
+  - Summary: Vor dem Bau der Navigation wird geklärt und aufgeschrieben, wie
+    Routen, URLs und Andockpunkte für Plugins aussehen.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
 
 - `TASK-042` **Banner als Hook im Core**
+  - Uid: ba716435-436f-4913-874c-e4cf40a7699e.
   - Type: Task.
   - Parent: `STORY-005`.
   - Required for parent: Yes.
@@ -146,394 +592,9 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     selbst verschwinden können, z. B. „Verbindung unterbrochen“. Er kann
     Knöpfe mit Funktionen tragen und sich im Betrieb ändern.
   - Resolution: Vom Projektverantwortlichen bestätigt (2026-10-16).
-  - Notes: `items/TASK-042/TASK-042_notes.md`.
 
-- `TASK-043` **Gemeinsamer Kopfbereich für App-Rahmen und Login-Seite**
-  - Type: Task.
-  - Parent: `STORY-005`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-16.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Der Kopfbereich der App (Logo, Tabs, Schalter für Sprache und
-    Farbschema, Platz für das Benutzermenü) wird eine gemeinsame Komponente
-    des Cores, die der App-Rahmen (`AppFrame`) und die Login-Seite
-    (`LoginPage`) beide nutzen, sodass er wie in `src_old` auch ohne
-    Anmeldung sichtbar bleibt. Ohne Anmeldung gibt es keine Tabs (keine
-    Routen und kein Plugin-Code vor dem Login, Regel 3.5); die übrigen
-    Elemente bleiben erreichbar. Das Verhalten der App ändert sich dabei
-    nicht. Auf dem gemeinsamen Kopfbereich bauen TASK-042 (Banner-Host
-    darunter) und TASK-020 (Avatar-Menü) auf.
-  - Completion criteria: 1. `AppFrame`, `LoginPage` und der gestoppte Start
-    bauen auf demselben `RootLayout` des Cores auf: äußerer Behälter
-    (`core.root-layout`), App-Leiste (`core.app-bar`) mit Logo, Schaltern
-    für Sprache und Farbschema und einem Platz am rechten Ende, und
-    Inhaltsbereich (`core.main`), der seine Inhalte als `children` bekommt.
-    Beim Login zeigt der Inhaltsbereich Satz und Anmelden-Button
-    (`core.login-page`); in der angemeldeten App zeigt er den Router-Teil,
-    die Leiste dazu Tabs und Abmelden-Knopf; beim gestoppten Start bleibt er
-    leer, der Dialog erscheint darüber. Eine Komponente `StartedView` in
-    `src/app` rendert die drei Zustände für `main.tsx` und die Tests. 2.
-    `RootLayout` braucht weder Router noch Plugin-Registry, damit es vor dem
-    Login funktioniert; Tabs, Abmelden-Knopf und Inhalt kommen von außen
-    herein. 3. Sprache und Farbschema sind in allen Zuständen umschaltbar
-    wie bisher. 4. Die vorhandenen Tests von `AppFrame`, `LoginPage` und
-    `AuthGuard` laufen ohne Änderung ihrer Erwartungen. Angepasst sind nur
-    die Aussagen, die bisher aus dem Fehlen von `core.root-layout` auf
-    „nicht angemeldet“ oder „gestoppt“ schlossen; sie prüfen nun, dass
-    `core.tab-bar` fehlt, beim gestoppten Start zusätzlich, dass das
-    RootLayout da ist. `tsc` und `eslint` laufen fehlerfrei. 5. Die
-    technische Doku (`architecture`, `interfaces`) beschreibt das gemeinsame
-    Layout in allen Zuständen.
-  - Summary: Die Kopfleiste der App wird für den angemeldeten und den
-    abgemeldeten Zustand aus einer gemeinsamen Komponente gebaut. So bleibt
-    sie wie in der alten App auch auf der Anmeldeseite sichtbar, und Banner
-    und Avatar-Menü bekommen einen festen Platz.
-  - Resolution: Vom Projektverantwortlichen bestätigt (2026-10-16).
-  - Notes: `items/TASK-043/TASK-043_notes.md`.
-
-- `TASK-018` **Patientendaten in URLs und Zugriffslogs mit dem Team klären**
-  - Type: Task.
-  - Parent: `EPIC-006`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-02.
-  - Area: Team.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Mit dem Team ist geklärt, ob und wie Patientendaten aus URLs
-    (App-Links und Backend-Suche per GET-Filter) aus den Zugriffslogs
-    herausgehalten werden.
-  - Completion criteria: Das Ergebnis der Besprechung steht in den Notizen;
-    nötige Änderungen (z. B. nginx-Log-Format, Backend-Suche per POST) sind
-    als Backlog-Einträge angelegt oder bewusst verworfen.
-  - Summary: Im Team besprechen, ob Patientendaten, die in Adressen stehen,
-    in den Server-Logs landen dürfen und was dagegen getan wird.
-  - Notes: `items/TASK-018/TASK-018_notes.md`.
-  - Deleted: 2026-10-16.
-
-- `STORY-004` **Navigation und Slots**
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-003`, `TASK-002`.
-  - Goal: Hauptrouten und Navigationsleiste entstehen aus den aktiven
-    Plugins; Plugins bieten eigene Slots an (Namensschema
-    `<owner-id>.<name>`), die Sidebar ist die zweite Navigationsebene als
-    Unterrouten des Host-Plugins. Umgesetzt wird nur der Slot-Typ
-    „Unterroute in der Sidebar“; weitere Slot-Typen kommen mit ihrem ersten
-    echten Nutzer.
-  - Completion criteria: Ein Beispiel-Plugin mit Hauptroute und ein
-    Unterplugin in dessen Sidebar-Slot werden angezeigt; jede Ansicht ist
-    per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest); ist
-    das Host-Plugin inaktiv, verschwindet auch das Unterplugin ohne Fehler.
-  - Summary: Plugins erscheinen automatisch in der Navigation, und kleine
-    Plugins können sich in große einhängen.
-  - Resolution: Confirmed by the project owner on 2026-10-09.
-  - Notes: `items/STORY-004/STORY-004_notes.md`.
-
-- `TASK-015` **Konzept Navigation und Slots klären und spezifizieren**
-  - Type: Task.
-  - Parent: `STORY-004`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-01.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die offenen Fragen zu Routing, URL-Schema, Slot-Vertrag,
-    Reihenfolge, toten Links, Test-IDs und Abgrenzung zu Auth (STORY-005)
-    sind mit dem Projektverantwortlichen entschieden; für die
-    Umsetzungs-Tasks liegen Specs vor.
-  - Completion criteria: Die Entscheidungen stehen in den Notizen; die Tasks
-    für Hauptrouten und Slots haben je eine Spec; über benötigte neue
-    Abhängigkeiten (z. B. `react-router`) hat der Projektverantwortliche
-    entschieden.
-  - Summary: Vor dem Bau der Navigation wird geklärt und aufgeschrieben, wie
-    Routen, URLs und Andockpunkte für Plugins aussehen.
-  - Resolution: Confirmed by the project owner on 2026-10-05.
-  - Notes: `items/TASK-015/TASK-015_notes.md`.
-
-- `TASK-016` **Hauptrouten, App-Rahmen und Unterlayout**
-  - Type: Task.
-  - Parent: `STORY-004`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-01.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-015`.
-  - Goal: Plugins und Core tragen Hauptrouten bei, deren Seiten per Lazy
-    Import geladen werden. Der Core baut daraus den App-Rahmen mit Titel und
-    Tabs und zeigt jede Hauptroute in einem Unterlayout, dessen Kopfzeile
-    die Hauptroute per Schalter anfordert und die aktive Seite per Hook
-    befüllt. Pfade, Reihenfolge, Startansicht, tote Links und Test-IDs sind
-    wie in der Spec aus TASK-015 geregelt.
-  - Completion criteria: Das Beispiel-Plugin erscheint als Tab; seine Seite
-    ist per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest);
-    ist es abgeschaltet, gibt es weder Tab noch Route und der Code der Seite
-    wird nicht geladen; ein fehlgeschlagener Lazy Import wird gemeldet, ohne
-    die App zu stören; die Kopfzeile lässt sich per Hook befüllen; die
-    Dialog-Demo ist nur im Entwicklungsmodus unter `/core/dev/dialogs`
-    erreichbar; das Verhalten entspricht der Spec aus TASK-015.
-  - Summary: Jedes eingeschaltete Plugin bekommt automatisch einen Eintrag
-    in der oberen Navigation und eine eigene Seite mit Adresse.
-  - Resolution: Confirmed by the project owner on 2026-10-05.
-  - Notes: `items/TASK-016/TASK-016_notes.md`.
-  - Spec: `items/TASK-016/TASK-016_spec.md`.
-
-- `TASK-017` **Sidebar und Unterrouten**
-  - Type: Task.
-  - Parent: `STORY-004`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-01.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-016`.
-  - Goal: Eine Hauptroute kann per Schalter eine Sidebar haben. Diese bietet
-    eine Stelle `<owner-id>.<name>`, in die der Host selbst und Plugins mit
-    dem Host in `requires` Unterrouten einhängen. Der Core zeichnet die
-    Sidebar als zweite Navigationsebene.
-  - Completion criteria: Ein zweites Beispiel-Plugin hängt sich in die
-    Sidebar des ersten; seine Ansicht ist per URL erreichbar und übersteht
-    ein Neuladen (Nachweis mit Vitest); ist das Host-Plugin inaktiv,
-    verschwindet das Unterplugin ohne Fehler; ein Beitrag ohne `requires`
-    auf den Host wird als Fehler gemeldet; das Verhalten entspricht der Spec
-    aus TASK-015.
-  - Summary: Kleine Plugins können sich als Eintrag in die Seitenleiste
-    eines großen Plugins einhängen.
-  - Resolution: Confirmed by the project owner on 2026-10-05.
-  - Notes: `items/TASK-017/TASK-017_notes.md`.
-  - Spec: `items/TASK-017/TASK-017_spec.md`.
-
-- `EPIC-006` **Test**
-  - Type: Epic.
-  - Status: Open.
-  - Created: 2026-10-14.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Platzhalter-Epic zum Ausprobieren des Backlogs.
-  - Completion criteria: Wird festgelegt, sobald der Epic einen echten
-    Inhalt bekommt.
-  - Summary: Test-Epic ohne fachlichen Inhalt.
-  - Deleted: 2026-10-15.
-
-- `TASK-019` **Sprachumschalter und Hell/Dunkel in der App-Leiste**
-  - Type: Task.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-02.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-004`.
-  - Goal: Der Nutzer kann in der App-Leiste die Sprache (Deutsch, Englisch,
-    Französisch) und das Farbschema (hell, dunkel) umschalten, wie in
-    `src_old/Views/Basics/Navigation/NavigationBar.tsx`.
-  - Completion criteria: Sprache und Farbschema lassen sich in der
-    App-Leiste umschalten und überstehen ein Neuladen; die Bedienelemente
-    tragen Test-IDs des Cores.
-  - Summary: Die Schalter für Sprache und hell/dunkel aus der alten
-    Navigationsleiste kommen in die neue App-Leiste.
-  - Resolution: Confirmed by the project owner on 2026-10-15.
-  - Notes: `items/TASK-019/TASK-019_notes.md`.
-
-- `TASK-022` **Theme (UKF-Farben) aus dem alten Stand übernehmen**
-  - Type: Task.
-  - Parent: `EPIC-001`.
-  - Required for parent: No.
-  - Status: Completed.
-  - Created: 2026-10-05.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Das Theme der App entspricht dem alten (hell und dunkel,
-    UKF-Farben aus src_old/Redux/Styling/Theme.ts); Komponenten des Cores
-    und der Plugins verwenden nur Farben aus dem Theme, keine festen Werte.
-  - Completion criteria: src/core/theme/theme.ts enthält die Farbschemata
-    hell und dunkel mit den UKF-Farben; im Core-Code stehen keine festen
-    Farbwerte, sondern Verweise auf das Theme (z. B. secondary.main für den
-    gewählten Sidebar-Eintrag); der Ag-Grid-Anteil des alten Themes ist für
-    die Plugins notiert und nicht Teil dieses Tasks.
-  - Summary: Die Farben der alten App kommen zurück, damit Kunden das
-    gewohnte Bild sehen; die Sidebar ist dafür schon vorbereitet.
-  - Resolution: Confirmed by the project owner on 2026-10-05.
-  - Notes: `items/TASK-022/TASK-022_notes.md`.
-
-- `TASK-036` **Konzept Store, API und Auth klären und spezifizieren**
-  - Type: Task.
-  - Parent: `STORY-005`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-09.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-004`.
-  - Goal: Die offenen Fragen zu Store, Basis-API, Login und Routenschutz
-    sind mit dem Projektverantwortlichen geklärt (u. a. Startreihenfolge von
-    Login und Config, Prüfung der Anmeldung, eine gemeinsame API-Basis statt
-    drei getrennter, neue Abhängigkeiten); Legacy-Funde aus `src_old/Redux`
-    sind gemeldet und entschieden.
-  - Completion criteria: Die Entscheidungen stehen in den Notizen; die Specs
-    für die Umsetzungs-Tasks (Store, Basis-API, Login und Routenschutz)
-    liegen vor; neue Pakete sind freigegeben oder abgelehnt; Legacy-Funde
-    stehen im Scope `migration`.
-  - Summary: Bevor gebaut wird, entscheiden wir, wie Speicher,
-    Backend-Anbindung und Anmeldung im neuen Aufbau funktionieren.
-  - Resolution: Confirmed by the project owner on 2026-10-15.
-  - Notes: `items/TASK-036/TASK-036_notes.md`.
-
-- `TASK-037` **Store mit Plugin-Slices**
-  - Type: Task.
-  - Parent: `STORY-005`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-09.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-036`, `TASK-039`.
-  - Goal: Der Core baut den globalen Store aus eigenen Slices und den Slices
-    der aktiven Plugins, jeder unter der ID seines Besitzers; Plugins
-    stellen ihren State nur über ihre öffentliche API bereit. Das
-    Beispiel-Plugin hat eigenen State.
-  - Completion criteria: Das Beispiel-Plugin liest und ändert eigenen State;
-    ist es inaktiv, fehlt sein Fach im Store; das Fach liegt immer unter der
-    ID seines Besitzers, ein ungültiger Reducer macht das Plugin `failed`.
-    Nachweis mit Vitest, Umsetzung nach der Spec aus TASK-036.
-  - Summary: Jedes Plugin bekommt ein eigenes Fach im gemeinsamen Speicher
-    der App.
-  - Resolution: Confirmed by the project owner on 2026-10-15.
-  - Notes: `items/TASK-037/TASK-037_notes.md`.
-  - Spec: `items/TASK-037/TASK-037_spec.md`.
-
-- `TASK-038` **Basis-API und Endpunkte der Plugins**
-  - Type: Task.
-  - Parent: `STORY-005`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-09.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-036`, `TASK-039`, `TASK-037`.
-  - Goal: Der Core stellt eine gemeinsame Anbindung ans Backend bereit
-    (Adresse aus der Konfiguration, Cookies mitgesendet); Core und Plugins
-    hängen ihre Endpunkte daran an. Das Beispiel-Plugin nutzt einen eigenen
-    Endpunkt.
-  - Completion criteria: Das Beispiel-Plugin ruft einen eigenen Endpunkt
-    über die Basis-API auf; ist es inaktiv, ist sein Endpunkt nicht
-    angehängt; Fehlschläge der Anfragen sind für die spätere zentrale
-    Behandlung erkennbar. Nachweis mit Vitest, Umsetzung nach der Spec aus
-    TASK-036.
-  - Summary: Core und Plugins sprechen über einen gemeinsamen Zugang mit dem
-    Backend.
-  - Resolution: Confirmed by the project owner on 2026-10-15.
-  - Notes: `items/TASK-038/TASK-038_notes.md`.
-  - Spec: `items/TASK-038/TASK-038_spec.md`.
-
-- `TASK-039` **Login, Logout und Routenschutz**
-  - Type: Task.
-  - Parent: `STORY-005`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-09.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-036`.
-  - Goal: Anmeldung und Abmeldung über LDAP wie in `src_old`; ein Schutz um
-    den gemeinsamen Router-Knoten aller Ansichten; Antworten mit 401 oder
-    407 führen zur Login-Seite.
-  - Completion criteria: Ohne Anmeldung führt jede Ansicht zur Login-Seite;
-    nach dem Login erscheint die App; eine 401- oder 407-Antwort leitet zum
-    Login um; Logout meldet ab wie in `src_old`. Nachweis mit Vitest,
-    Umsetzung nach der Spec aus TASK-036.
-  - Summary: Ohne Anmeldung kommt niemand in die App, und eine abgelaufene
-    Anmeldung führt zurück zum Login.
-  - Resolution: Confirmed by the project owner on 2026-10-15.
-  - Notes: `items/TASK-039/TASK-039_notes.md`.
-  - Spec: `items/TASK-039/TASK-039_spec.md`.
-
-- `TASK-002` **Grundsatz klären: Erweiterungsmechanismen erst mit echtem Nutzer**
-  - Type: Task.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Urgent.
-  - Dependencies: None.
-  - Goal: Entscheiden, ob Erweiterungsmechanismen (Slots und Slot-Typen,
-    Felder des Plugin-Vertrags, Core-Domänen, austauschbare Config-Quelle)
-    erst zusammen mit ihrem ersten echten Nutzer eingeführt werden oder ob
-    der Core-Vertrag von Anfang an vollständiger gebaut wird.
-    Diskussionsvorschlag als Regel 7: „Extension mechanisms follow real
-    consumers. A slot, contract field, or core domain is introduced only
-    together with its first real consumer. The example plugin tests
-    infrastructure but does not justify new mechanisms.“.
-  - Completion criteria: Die Entscheidung ist in den Notizen von `EPIC-001`
-    festgehalten; bei Zustimmung steht die freigegebene Regel in
-    `docs/development/architecture.md`, und Umfang bzw. Abschlusskriterien
-    von `STORY-003` bis `STORY-006` sind darauf geprüft.
-  - Summary: Klären, ob der Kern nur das baut, was ein echtes Plugin gerade
-    braucht, oder gleich allgemeiner. Muss vor der Planung der
-    Plugin-Infrastruktur besprochen werden.
-  - Resolution: Confirmed by the project owner on 2026-09-29.
-
-- `STORY-001` **Neustart-Gerüst mit leerer App-Shell**
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Der bisherige Code liegt unverändert in `src_old`; ein neues `src`
-    startet eine leere App-Shell mit Theme, i18n und Root-Layout nach den
-    Architekturregeln (Schichten `app`, `core`, `shared`). Das Laden der
-    Config kommt mit `STORY-003`.
-  - Completion criteria: `src` ist nach `src_old` verschoben und wird nicht
-    gebaut oder importiert; die App startet im Browser mit leerer Shell;
-    `tsc` und `eslint` laufen für `src` fehlerfrei.
-  - Summary: Der alte Code wird beiseitegelegt und eine leere, lauffähige
-    Grundanwendung aufgesetzt, auf der alles Weitere aufbaut.
-  - Resolution: Vom Projektverantwortlichen am 2026-09-29 abgenommen: leere
-    App-Shell mit i18n, Theme, RootLayout und Test-IDs; alter Stand in
-    `src_old`; Merge-Commit 3d2e2f29.
-  - Notes: `items/STORY-001/STORY-001_notes.md`.
-  - Spec: `items/STORY-001/STORY-001_spec.md`.
-
-- `STORY-002` **Architekturregeln automatisch prüfen**
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-001`.
-  - Goal: ESLint prüft die Importgrenzen aus
-    `docs/development/architecture.md`: Schichtrichtung, keine Imports aus
-    `src_old` oder Testcode, nur öffentliche API über `index.ts`. Imports
-    zwischen Plugins werden gemeldet, bis die Plugin-Definition `requires`
-    trägt (`STORY-003`).
-  - Completion criteria: Absichtlich verbotene Imports (z. B. core → Plugin,
-    Deep-Import, Import aus `src_old`, Plugin → Plugin) werden von `eslint`
-    gemeldet; erlaubte Imports nicht; die Regel ist in `architecture.md` als
-    `Enforced by` eingetragen.
-  - Summary: Die vereinbarten Architekturregeln werden automatisch
-    überwacht, damit Verstöße sofort auffallen.
-  - Resolution: Confirmed by the project owner on 2026-09-29.
-  - Notes: `items/STORY-002/STORY-002_notes.md`.
-
-- `TASK-003` **Konzept Plugin-Registry klären und spezifizieren**
+- `TASK-006` **ESLint-Regel: Plugin-Imports über requires erlauben**
+  - Uid: bd9f2904-9414-485f-ab12-37b753e96e25.
   - Type: Task.
   - Parent: `STORY-003`.
   - Required for parent: Yes.
@@ -541,44 +602,67 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-29.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die offenen Fragen zur Plugin-Registry sind mit dem
-    Projektverantwortlichen geklärt und in den Specs der umsetzenden Tasks
-    festgehalten: Erkennung der Plugins, Manifest und leichte Definition,
-    Form der Config, Status je Plugin und Fehlerverhalten, Ort und Zugriff
-    auf die Registry, Anbindung an das Logging.
-  - Completion criteria: Die Specs `TASK-004_spec.md`, `TASK-005_spec.md`
-    und `TASK-006_spec.md` beschreiben alle genannten Punkte ohne offene
-    Entscheidung; der Projektverantwortliche hat sie freigegeben.
-  - Summary: Vor der Umsetzung wird gemeinsam festgelegt, wie die
-    Plugin-Registry aufgebaut ist.
-  - Resolution: Confirmed by the project owner on 2026-09-30.
-  - Notes: `items/TASK-003/TASK-003_notes.md`.
+  - Dependencies: `TASK-003`.
+  - Goal: Die ESLint-Regel `architecture/boundaries` erlaubt Imports in ein
+    Plugin, das der importierende Plugin in `requires` angibt, und meldet
+    alle anderen Plugin-zu-Plugin-Imports.
+  - Completion criteria: Ein Import in die öffentliche API eines Plugins aus
+    `requires` wird nicht gemeldet; Imports in Plugins außerhalb von
+    `requires` und Deep-Imports werden gemeldet; die Tests der Regel decken
+    beide Fälle ab; der Hinweis bei Regel 1 in `architecture.md` ist nach
+    Freigabe angepasst.
+  - Summary: Die automatische Architekturprüfung erlaubt Abhängigkeiten
+    zwischen Plugins nur, wenn sie deklariert sind.
+  - Resolution: Confirmed by the project owner on 2026-10-01.
 
-- `TASK-008` **Konzept Logging klären und spezifizieren**
+- `TASK-014` **Dialog-Demoseite für die Entwicklung**
+  - Uid: be1c3674-cc9c-4b6b-8c68-0121fc9524f1.
   - Type: Task.
   - Parent: `STORY-007`.
-  - Required for parent: Yes.
+  - Required for parent: No.
   - Status: Completed.
   - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die offenen Fragen zum Logging (Level, Felder, Ausgaben,
-    Datenschutz, Erfassung unbehandelter Fehler, Übernahme aus dem alten
-    Logger) sind geklärt und in den Notizen von STORY-007 festgehalten; die
-    Umsetzungs-Tasks der Story haben je eine Spec.
-  - Completion criteria: Alle offenen Punkte in den Notizen von STORY-007
-    sind entschieden oder bewusst vertagt; die Umsetzungs-Tasks unter
-    STORY-007 (einschließlich TASK-007) haben eine vom
-    Projektverantwortlichen freigegebene Spec.
-  - Summary: Vor dem Bau des Loggers wird geklärt, wie er arbeiten soll, und
-    für jeden Teil eine Beschreibung geschrieben.
-  - Resolution: 2026-09-30: Vom Projektverantwortlichen bestätigt. Alle
-    Umsetzungs-Tasks von STORY-007 haben freigegebene Specs.
-  - Notes: `items/TASK-008/TASK-008_notes.md`.
+  - Dependencies: `TASK-007`, `TASK-013`.
+  - Goal: Im Entwicklungsmodus zeigt die App unter `?demo=dialogs` eine
+    Seite, die Hinweise (alle Schweregrade, mit Details), Bestätigungen,
+    einen Dialog mit Inhalt, die Warteschlange und `reportError` per Button
+    auslöst und das Ergebnis anzeigt. Sie dient dazu, das Aussehen der
+    Dialoge zu prüfen, und später Plugin-Entwicklern als Beispiel.
+  - Completion criteria: `?demo=dialogs` zeigt im Entwicklungsmodus die
+    Demo-Seite; jeder Button löst den beschriebenen Dialog aus und das
+    Ergebnis erscheint auf der Seite; im Produktions-Build ist die Seite
+    nicht enthalten und `?demo=dialogs` zeigt die normale App; alle Elemente
+    tragen Test-IDs (Regel 7); die Seite ist mit Komponententests geprüft.
+  - Summary: Eine Entwicklerseite, auf der man die Dialoge per Knopfdruck
+    ansehen und ausprobieren kann, ohne Code zu schreiben.
+  - Resolution: Vom Projektverantwortlichen bestätigt, nachdem npm test (247
+    Tests) und npm run build auf dem Mac fehlerfrei liefen.
+
+- `TASK-004` **App-Config laden und prüfen**
+  - Uid: c4549ad2-679d-4e4a-a3d8-523a2735145c.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-003`, `TASK-013`.
+  - Goal: Der Core lädt beim Start die App-Config über eine austauschbare
+    Quelle (jetzt `public/config.json`) und prüft sie per JSON-Schema; eine
+    ungültige Config stoppt den Start mit einer klaren Meldung.
+  - Completion criteria: Eine fehlende, nicht lesbare oder schemawidrige
+    `config.json` führt zu einer Fehlerseite, die Ort und Grund nennt; eine
+    gültige Config wird geladen; die Quelle ist eine Schnittstelle mit einer
+    Implementierung und in Tests durch eine Fake-Quelle ersetzbar.
+  - Summary: Die App liest beim Start ihre Konfiguration und lehnt eine
+    fehlerhafte mit verständlicher Meldung ab.
+  - Resolution: Confirmed by the project owner on 2026-10-01.
 
 - `TASK-007` **Dialoge (Modals) als Hook im Core**
+  - Uid: c55d6d4e-3b57-4bbd-9069-ae44c087508f.
   - Type: Task.
   - Parent: `STORY-007`.
   - Required for parent: Yes.
@@ -605,10 +689,30 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
     den Nutzer anzeigen.
   - Resolution: Confirmed by the project owner on 2026-09-30.
-  - Notes: `items/TASK-007/TASK-007_notes.md`.
-  - Spec: `items/TASK-007/TASK-007_spec.md`.
 
-- `TASK-009` **Logger-Kern mit Level, Herkunft und austauschbaren Ausgaben**
+- `TASK-039` **Login, Logout und Routenschutz**
+  - Uid: ca0c09ac-69aa-4ecf-a431-59855d5f8e17.
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-036`.
+  - Goal: Anmeldung und Abmeldung über LDAP wie in `src_old`; ein Schutz um
+    den gemeinsamen Router-Knoten aller Ansichten; Antworten mit 401 oder
+    407 führen zur Login-Seite.
+  - Completion criteria: Ohne Anmeldung führt jede Ansicht zur Login-Seite;
+    nach dem Login erscheint die App; eine 401- oder 407-Antwort leitet zum
+    Login um; Logout meldet ab wie in `src_old`. Nachweis mit Vitest,
+    Umsetzung nach der Spec aus TASK-036.
+  - Summary: Ohne Anmeldung kommt niemand in die App, und eine abgelaufene
+    Anmeldung führt zurück zum Login.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
+
+- `TASK-008` **Konzept Logging klären und spezifizieren**
+  - Uid: d422b7c6-1ec3-4e9e-b4b0-b68cc37face1.
   - Type: Task.
   - Parent: `STORY-007`.
   - Required for parent: Yes.
@@ -616,26 +720,87 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-008`.
-  - Goal: Der Core stellt einen Logger bereit, den Core und Plugins nutzen.
-    Jeder Eintrag trägt Level und Herkunft (`core` oder Plugin-ID); Plugins
-    bekommen einen Logger mit fester Herkunft. Die Ausgaben sind
-    austauschbar und haben je ein eigenes Mindest-Level; mitgeliefert werden
-    eine Konsolen-Ausgabe und eine Ausgabe für Tests. Meldungen vor dem
-    Laden der Config werden gepuffert.
-  - Completion criteria: Core und Plugins loggen über dieselbe
-    Schnittstelle; Level und Herkunft stehen in jedem Eintrag; die
-    Mindest-Level sind über `logging.configure` einstellbar (Anbindung an
-    die App-Config in TASK-004), vorher gilt ein fester Standard; Meldungen
-    vor dem ersten `configure` gehen nicht verloren; das Verhalten ist mit
-    der Test-Ausgabe in Unit-Tests geprüft.
-  - Summary: Der eigentliche Logger: eine einheitliche Stelle, über die Core
-    und Plugins Meldungen schreiben, zunächst in die Browser-Konsole.
-  - Resolution: Vom Projektverantwortlichen bestätigt, nachdem npm test (247
-    Tests) und npm run build auf dem Mac fehlerfrei liefen.
-  - Spec: `items/TASK-009/TASK-009_spec.md`.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zum Logging (Level, Felder, Ausgaben,
+    Datenschutz, Erfassung unbehandelter Fehler, Übernahme aus dem alten
+    Logger) sind geklärt und in den Notizen von STORY-007 festgehalten; die
+    Umsetzungs-Tasks der Story haben je eine Spec.
+  - Completion criteria: Alle offenen Punkte in den Notizen von STORY-007
+    sind entschieden oder bewusst vertagt; die Umsetzungs-Tasks unter
+    STORY-007 (einschließlich TASK-007) haben eine vom
+    Projektverantwortlichen freigegebene Spec.
+  - Summary: Vor dem Bau des Loggers wird geklärt, wie er arbeiten soll, und
+    für jeden Teil eine Beschreibung geschrieben.
+  - Resolution: 2026-09-30: Vom Projektverantwortlichen bestätigt. Alle
+    Umsetzungs-Tasks von STORY-007 haben freigegebene Specs.
+
+- `TASK-003` **Konzept Plugin-Registry klären und spezifizieren**
+  - Uid: da1cba7b-4862-4606-8192-29ec5f5b2455.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-29.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die offenen Fragen zur Plugin-Registry sind mit dem
+    Projektverantwortlichen geklärt und in den Specs der umsetzenden Tasks
+    festgehalten: Erkennung der Plugins, Manifest und leichte Definition,
+    Form der Config, Status je Plugin und Fehlerverhalten, Ort und Zugriff
+    auf die Registry, Anbindung an das Logging.
+  - Completion criteria: Die Specs `TASK-004_spec.md`, `TASK-005_spec.md`
+    und `TASK-006_spec.md` beschreiben alle genannten Punkte ohne offene
+    Entscheidung; der Projektverantwortliche hat sie freigegeben.
+  - Summary: Vor der Umsetzung wird gemeinsam festgelegt, wie die
+    Plugin-Registry aufgebaut ist.
+  - Resolution: Confirmed by the project owner on 2026-09-30.
+
+- `STORY-002` **Architekturregeln automatisch prüfen**
+  - Uid: e52deb33-f367-4c23-8930-6f8592c1fd80.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`.
+  - Goal: ESLint prüft die Importgrenzen aus
+    `docs/development/architecture.md`: Schichtrichtung, keine Imports aus
+    `src_old` oder Testcode, nur öffentliche API über `index.ts`. Imports
+    zwischen Plugins werden gemeldet, bis die Plugin-Definition `requires`
+    trägt (`STORY-003`).
+  - Completion criteria: Absichtlich verbotene Imports (z. B. core → Plugin,
+    Deep-Import, Import aus `src_old`, Plugin → Plugin) werden von `eslint`
+    gemeldet; erlaubte Imports nicht; die Regel ist in `architecture.md` als
+    `Enforced by` eingetragen.
+  - Summary: Die vereinbarten Architekturregeln werden automatisch
+    überwacht, damit Verstöße sofort auffallen.
+  - Resolution: Confirmed by the project owner on 2026-09-29.
+
+- `TASK-019` **Sprachumschalter und Hell/Dunkel in der App-Leiste**
+  - Uid: eb37e54d-3257-47b3-be73-c986ea8c8631.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-02.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-004`.
+  - Goal: Der Nutzer kann in der App-Leiste die Sprache (Deutsch, Englisch,
+    Französisch) und das Farbschema (hell, dunkel) umschalten, wie in
+    `src_old/Views/Basics/Navigation/NavigationBar.tsx`.
+  - Completion criteria: Sprache und Farbschema lassen sich in der
+    App-Leiste umschalten und überstehen ein Neuladen; die Bedienelemente
+    tragen Test-IDs des Cores.
+  - Summary: Die Schalter für Sprache und hell/dunkel aus der alten
+    Navigationsleiste kommen in die neue App-Leiste.
+  - Resolution: Confirmed by the project owner on 2026-10-15.
 
 - `TASK-013` **reportError: Fehler loggen und dem Nutzer zeigen**
+  - Uid: ecc66e96-ca0f-4766-96ca-bd3b57f6e61a.
   - Type: Task.
   - Parent: `STORY-007`.
   - Required for parent: Yes.
@@ -643,7 +808,7 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Created: 2026-09-30.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-009`, `TASK-007`.
+  - Dependencies: `TASK-007`, `TASK-009`.
   - Goal: Der Core stellt `reportError` bereit, das einen Fehler, von dem
     das Backend nichts weiß (Kommunikationsfehler, Fehler im Frontend), in
     einem Aufruf loggt und dem Nutzer als Hinweis-Dialog zeigt: Log-Eintrag
@@ -662,183 +827,9 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
     dem Nutzer verständlich angezeigt wird.
   - Resolution: Vom Projektverantwortlichen bestätigt, nachdem npm test (247
     Tests) und npm run build auf dem Mac fehlerfrei liefen.
-  - Notes: `items/TASK-013/TASK-013_notes.md`.
-  - Spec: `items/TASK-013/TASK-013_spec.md`.
-
-- `TASK-014` **Dialog-Demoseite für die Entwicklung**
-  - Type: Task.
-  - Parent: `STORY-007`.
-  - Required for parent: No.
-  - Status: Completed.
-  - Created: 2026-09-30.
-  - Area: Core.
-  - Priority: Low.
-  - Dependencies: `TASK-007`, `TASK-013`.
-  - Goal: Im Entwicklungsmodus zeigt die App unter `?demo=dialogs` eine
-    Seite, die Hinweise (alle Schweregrade, mit Details), Bestätigungen,
-    einen Dialog mit Inhalt, die Warteschlange und `reportError` per Button
-    auslöst und das Ergebnis anzeigt. Sie dient dazu, das Aussehen der
-    Dialoge zu prüfen, und später Plugin-Entwicklern als Beispiel.
-  - Completion criteria: `?demo=dialogs` zeigt im Entwicklungsmodus die
-    Demo-Seite; jeder Button löst den beschriebenen Dialog aus und das
-    Ergebnis erscheint auf der Seite; im Produktions-Build ist die Seite
-    nicht enthalten und `?demo=dialogs` zeigt die normale App; alle Elemente
-    tragen Test-IDs (Regel 7); die Seite ist mit Komponententests geprüft.
-  - Summary: Eine Entwicklerseite, auf der man die Dialoge per Knopfdruck
-    ansehen und ausprobieren kann, ohne Code zu schreiben.
-  - Resolution: Vom Projektverantwortlichen bestätigt, nachdem npm test (247
-    Tests) und npm run build auf dem Mac fehlerfrei liefen.
-  - Notes: `items/TASK-014/TASK-014_notes.md`.
-
-- `TASK-011` **Unbehandelte Fehler und Render-Fehler erfassen**
-  - Type: Task.
-  - Parent: `STORY-007`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-30.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-009`.
-  - Goal: Unbehandelte Fehler werden zentral geloggt: Render-Fehler über
-    `onUncaughtError`/`onCaughtError` von `createRoot`, sonstige Fehler und
-    abgelehnte Promises über `error`/`unhandledrejection`. Error Boundaries
-    (oben und je Plugin-Seite) zeigen eine Ersatzanzeige und ordnen den
-    Fehler seiner Herkunft zu.
-  - Completion criteria: Ein Render-Fehler, ein Fehler in einem
-    Event-Handler und eine abgelehnte Promise erscheinen jeweils genau
-    einmal im Log mit passender Herkunft; ein Render-Fehler in einer
-    Plugin-Seite legt nicht die ganze App lahm; geprüft mit Tests.
-  - Summary: Fehler, die niemand abfängt, landen trotzdem im Log, und ein
-    abstürzender Plugin-Bereich reißt nicht die ganze Oberfläche mit.
-  - Resolution: Vom Projektverantwortlichen bestätigt; 281 Tests, Build und
-    ESLint fehlerfrei.
-  - Spec: `items/TASK-011/TASK-011_spec.md`.
-
-- `TASK-004` **App-Config laden und prüfen**
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-29.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-003`, `TASK-013`.
-  - Goal: Der Core lädt beim Start die App-Config über eine austauschbare
-    Quelle (jetzt `public/config.json`) und prüft sie per JSON-Schema; eine
-    ungültige Config stoppt den Start mit einer klaren Meldung.
-  - Completion criteria: Eine fehlende, nicht lesbare oder schemawidrige
-    `config.json` führt zu einer Fehlerseite, die Ort und Grund nennt; eine
-    gültige Config wird geladen; die Quelle ist eine Schnittstelle mit einer
-    Implementierung und in Tests durch eine Fake-Quelle ersetzbar.
-  - Summary: Die App liest beim Start ihre Konfiguration und lehnt eine
-    fehlerhafte mit verständlicher Meldung ab.
-  - Resolution: Confirmed by the project owner on 2026-10-01.
-  - Notes: `items/TASK-004/TASK-004_notes.md`.
-  - Spec: `items/TASK-004/TASK-004_spec.md`.
-
-- `TASK-005` **Plugins erkennen, aktivieren und laden**
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-29.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-004`, `TASK-010`, `TASK-013`.
-  - Goal: Die App erkennt die Plugins per Ordner-Scan, der Core löst
-    `requires` auf, aktiviert Plugins in topologischer Reihenfolge, lädt nur
-    aktive per dynamischem Import, bindet ihre i18n-Ressourcen ein und
-    liefert einen Status je Plugin.
-  - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
-    Config an- und abschalten; eine unbekannte Plugin-ID in der Config wird
-    als Fehler abgelehnt; ein Plugin mit inaktivem oder fehlgeschlagenem
-    `requires` bleibt inaktiv; der Code inaktiver Plugins wird nicht
-    geladen; ein fehlgeschlagenes Plugin macht alle abhängigen inaktiv, die
-    App startet trotzdem; ein aktives Plugin zeigt Texte aus seinen eigenen
-    i18n-Ressourcen; der Status jedes Plugins ist über die öffentliche API
-    des Core abrufbar.
-  - Summary: Plugins werden automatisch gefunden und je nach Konfiguration
-    und Abhängigkeiten ein- oder ausgeschaltet.
-  - Resolution: Confirmed by the project owner on 2026-10-01.
-  - Notes: `items/TASK-005/TASK-005_notes.md`.
-  - Spec: `items/TASK-005/TASK-005_spec.md`.
-
-- `TASK-006` **ESLint-Regel: Plugin-Imports über requires erlauben**
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-29.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-003`.
-  - Goal: Die ESLint-Regel `architecture/boundaries` erlaubt Imports in ein
-    Plugin, das der importierende Plugin in `requires` angibt, und meldet
-    alle anderen Plugin-zu-Plugin-Imports.
-  - Completion criteria: Ein Import in die öffentliche API eines Plugins aus
-    `requires` wird nicht gemeldet; Imports in Plugins außerhalb von
-    `requires` und Deep-Imports werden gemeldet; die Tests der Regel decken
-    beide Fälle ab; der Hinweis bei Regel 1 in `architecture.md` ist nach
-    Freigabe angepasst.
-  - Summary: Die automatische Architekturprüfung erlaubt Abhängigkeiten
-    zwischen Plugins nur, wenn sie deklariert sind.
-  - Resolution: Confirmed by the project owner on 2026-10-01.
-  - Notes: `items/TASK-006/TASK-006_notes.md`.
-  - Spec: `items/TASK-006/TASK-006_spec.md`.
-
-- `STORY-003` **Plugin-Registry und Aktivierung per Config**
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-001`, `TASK-002`.
-  - Goal: Der Core lädt die App-Config beim Start, prüft sie per
-    JSON-Schema, kennt eine Plugin-Definition, liest daraus die aktiven
-    Plugins, löst `requires` auf, lädt aktive Plugins per dynamischem Import
-    und bindet ihre i18n-Ressourcen ein; die Quelle der Config ist
-    austauschbar (Schnittstelle mit einer Implementierung). Plugin-Settings
-    (`plugins.<id>.settings`) kommen erst mit dem ersten Plugin, das sie
-    braucht.
-  - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
-    Config an- und abschalten; ein Plugin mit inaktivem `requires` bleibt
-    inaktiv; eine ungültige Config wird beim Start mit klarer Meldung
-    abgelehnt; der Code inaktiver Plugins wird nicht geladen; ein aktives
-    Plugin zeigt Texte aus seinen eigenen i18n-Ressourcen; die ESLint-Regel
-    `architecture/boundaries` erlaubt Imports in ein Plugin, das in
-    `requires` der Plugin-Definition steht, und meldet alle anderen
-    Plugin-zu-Plugin-Imports.
-  - Summary: Der Kern kann Plugins anhand einer Konfiguration ein- und
-    ausschalten und prüft diese Konfiguration beim Start.
-  - Resolution: Vom Projektverantwortlichen am 2026-10-01 bestätigt.
-  - Notes: `items/STORY-003/STORY-003_notes.md`.
-
-- `TASK-010` **Log-Ausgabe ans Backend**
-  - Type: Task.
-  - Parent: `STORY-007`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-09-30.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-009`.
-  - Goal: Eine Ausgabe des Loggers sendet Einträge an den Backend-Endpunkt
-    `persistLogFromUi` (mit Token, also nach dem Login). `data` und `error`
-    werden dafür mit `toLoggable` aus TASK-009 umgewandelt (sichere
-    Serialisierung, Größengrenzen).
-  - Completion criteria: Einträge ab dem eingestellten Mindest-Level
-    erreichen das Backend; ohne Token wird nichts gesendet und nichts
-    bricht; zyklische und sehr große Objekte führen nicht zu Fehlern;
-    geprüft mit Unit-Tests.
-  - Summary: Log-Meldungen werden auch an den Server geschickt, damit Fehler
-    bei Nutzern später nachvollziehbar sind.
-  - Resolution: Vom Projektverantwortlichen am 2026-10-01 bestätigt.
-  - Notes: `items/TASK-010/TASK-010_notes.md`.
-  - Spec: `items/TASK-010/TASK-010_spec.md`.
 
 - `STORY-007` **Logging im Core**
+  - Uid: efc78af0-cea5-4691-a842-c1582e3621ec.
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
@@ -860,32 +851,30 @@ Format: Claude_Harness-Backlogformat Version 1. Die Regeln stehen im
   - Summary: Meldungen und Fehler von Core und Plugins werden einheitlich
     protokolliert, damit man Fehler schnell findet.
   - Resolution: Vom Projektverantwortlichen am 2026-10-01 bestätigt.
-  - Notes: `items/STORY-007/STORY-007_notes.md`.
 
-- `STORY-008` **Dialoge (Modals) als Hook im Core**
-  - Type: Story.
-  - Parent: `EPIC-001`.
+- `TASK-016` **Hauptrouten, App-Rahmen und Unterlayout**
+  - Uid: f14dceef-49e5-46bf-8f8b-dbae8639dd6d.
+  - Type: Task.
+  - Parent: `STORY-004`.
   - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-09-29.
+  - Status: Completed.
+  - Created: 2026-10-01.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `STORY-001`.
-  - Goal: Der Core stellt Hinweis- und Bestätigungsdialoge über einen Hook
-    `useModals()` bereit, den Core und Plugins nutzen. Übernommen und
-    bereinigt aus `src_old/Views/Basics/RootLayout/Modals/`: Hinweis mit
-    Schweregrad, Nutzertext und aufklappbaren technischen Details;
-    Bestätigung mit Ja/Nein als Promise; Bestätigung mit eigenem Inhalt, der
-    Daten zurückgibt.
-  - Completion criteria: `useModals()` ist über die öffentliche API des Core
-    nutzbar und meldet einen klaren Fehler außerhalb des Providers; ein
-    Hinweis zeigt Schweregrad, Titel, Nutzertext, Zeitpunkt und zugeklappte
-    Details; eine Bestätigung liefert `true` nur bei Bestätigen, sonst
-    `false`; eine Bestätigung mit eigenem Inhalt liefert Auswahl und die
-    zuletzt eingegebenen Daten; alle Texte kommen über i18n (de, en, fr);
-    alle bedienbaren Elemente tragen Test-IDs (Regel 7); die Altlasten aus
-    den Notizen sind entschieden und umgesetzt.
-  - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
-    den Nutzer anzeigen.
-  - Notes: `items/STORY-008/STORY-008_notes.md`.
-  - Deleted: 2026-09-30.
+  - Dependencies: `TASK-015`.
+  - Goal: Plugins und Core tragen Hauptrouten bei, deren Seiten per Lazy
+    Import geladen werden. Der Core baut daraus den App-Rahmen mit Titel und
+    Tabs und zeigt jede Hauptroute in einem Unterlayout, dessen Kopfzeile
+    die Hauptroute per Schalter anfordert und die aktive Seite per Hook
+    befüllt. Pfade, Reihenfolge, Startansicht, tote Links und Test-IDs sind
+    wie in der Spec aus TASK-015 geregelt.
+  - Completion criteria: Das Beispiel-Plugin erscheint als Tab; seine Seite
+    ist per URL erreichbar und übersteht ein Neuladen (Nachweis mit Vitest);
+    ist es abgeschaltet, gibt es weder Tab noch Route und der Code der Seite
+    wird nicht geladen; ein fehlgeschlagener Lazy Import wird gemeldet, ohne
+    die App zu stören; die Kopfzeile lässt sich per Hook befüllen; die
+    Dialog-Demo ist nur im Entwicklungsmodus unter `/core/dev/dialogs`
+    erreichbar; das Verhalten entspricht der Spec aus TASK-015.
+  - Summary: Jedes eingeschaltete Plugin bekommt automatisch einen Eintrag
+    in der oberen Navigation und eine eigene Seite mit Adresse.
+  - Resolution: Confirmed by the project owner on 2026-10-05.
