@@ -10,12 +10,13 @@ describe("template configs/config.example.json", () => {
 		expect(() => validateAppConfig(read("configs/config.example.json"))).not.toThrow();
 	});
 
-	it("shows the section api and the optional sections logging and banners", () => {
+	it("shows the section api and the optional sections logging, banners, and links", () => {
 		const template = validateAppConfig(read("configs/config.example.json"));
 
 		expect(template.api.url).toBeDefined();
 		expect(template.logging?.outputs?.console?.level).toBeDefined();
 		expect(template.banners?.maxVisible).toBeDefined();
+		expect(template.links?.superset).toBeDefined();
 	});
 
 	it("shows the settings of the connection loss with their defaults", () => {

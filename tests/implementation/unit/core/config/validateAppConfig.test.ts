@@ -109,6 +109,37 @@ describe("validateAppConfig: section banners", () => {
 	});
 });
 
+describe("validateAppConfig: section links", () => {
+	it.each(["https://superset.example.org", "http://localhost:8088/superset/welcome/"])("accepts the Superset address %s", (superset) => {
+		const config = { api, links: { superset } };
+
+		expect(validateAppConfig(config)).toEqual(config);
+	});
+
+	it("accepts a config without links and an empty section links, so that there is no Superset entry", () => {
+		expect(validateAppConfig({ api })).toEqual({ api });
+		expect(validateAppConfig({ api, links: {} })).toEqual({ api, links: {} });
+	});
+
+	it.each([
+		["no web address", "superset.example.org"],
+		["an empty text", ""],
+		["no text", 7],
+	])("rejects a Superset address that is %s, and names the field", (_name, superset) => {
+		const error = failure({ api, links: { superset } });
+
+		expect(error.code).toBe("config-invalid");
+		expect(error.details.length).toBeGreaterThan(0);
+		expect(error.details.every((detail) => detail.path === "/links/superset")).toBe(true);
+	});
+
+	it("rejects an unknown field in links and names it", () => {
+		const error = failure({ api, links: { grafana: "https://grafana.example.org" } });
+
+		expect(error.details).toEqual([{ path: "/links", message: "must NOT have additional properties: grafana" }]);
+	});
+});
+
 describe("validateAppConfig: invalid configs", () => {
 	it.each([
 		["null", null],

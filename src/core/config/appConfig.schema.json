@@ -58,6 +58,18 @@
 					"minimum": 1
 				}
 			}
+		},
+		"links": {
+			"description": "Fixed links that the app menu offers. Every field is optional; a missing link has no entry.",
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"superset": {
+					"description": "Address of Superset, opened in a new tab from the app menu of a logged-in user, e.g. https://superset.example.org.",
+					"type": "string",
+					"pattern": "^https?://[^\\s/?#]+\\S*$"
+				}
+			}
 		}
 	}
 }
