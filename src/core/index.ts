@@ -14,6 +14,7 @@ export { LoginPage } from "./auth/LoginPage";
 export { consumeReturnTo } from "./auth/returnTo";
 export type { Auth, AuthState, BrowserLocation, CheckOptions, StorageLike } from "./auth/types";
 export { useAuth } from "./auth/useAuth";
+export { useAuthMenuEntries } from "./auth/useAuthMenuEntries";
 export { AppMenu } from "./menu/AppMenu";
 export { createBackendVersion, type BackendVersion, type CreateBackendVersionOptions } from "./menu/backendVersion";
 export { MenuInfoProvider } from "./menu/MenuInfoProvider";

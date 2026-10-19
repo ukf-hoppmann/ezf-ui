@@ -27,7 +27,6 @@ export const coreTestIds = {
 	homeButton: "core.home-button",
 	loginPage: "core.login-page",
 	loginButton: "core.login-button",
-	logoutButton: "core.logout-button",
 	appMenuButton: "core.app-menu-button",
 	appMenu: "core.app-menu",
 	menuVersion: "core.menu-version",

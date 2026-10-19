@@ -40,12 +40,21 @@ describe("LoginPage", () => {
 		expect(screen.getByTestId(coreTestIds.loginButton).textContent).toBe(button);
 	});
 
-	it("shows the logo named by the app title in the app bar, and neither tabs nor the logout button", async () => {
+	it("shows the logo named by the app title in the app bar, and no tabs", async () => {
 		await renderPage();
 
 		expect(screen.getByRole("heading", { level: 1, name: "ET" })).toBeTruthy();
 		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
-		expect(screen.queryByTestId(coreTestIds.logoutButton)).toBeNull();
+	});
+
+	it("offers the login in the app menu, and no logout", async () => {
+		const { auth } = await renderPage();
+
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+		expect(screen.queryByTestId(coreTestIds.menuItem("core", "logout"))).toBeNull();
+		fireEvent.click(screen.getByTestId(coreTestIds.menuItem("core", "login")));
+
+		expect(auth.login).toHaveBeenCalledOnce();
 	});
 
 	it("shows the language select and the color scheme menu in the app bar, so they work before the login", async () => {

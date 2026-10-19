@@ -2,7 +2,7 @@ import { ThemeProvider } from "@mui/material";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { banners, coreTestIds, initI18n, RootLayout, theme } from "../../../../../src/core";
 
 /** Rendered without a router, a plugin registry, and a login: the layout must work before the login. */
@@ -78,8 +78,26 @@ describe("RootLayout", () => {
 		expect(screen.getByTestId(coreTestIds.appBar).contains(logo)).toBe(true);
 	});
 
-	it("shows the tabs behind the logo and before the switches, and the actions behind the switches", async () => {
-		await renderLayout({ tabs: <nav data-testid="tabs">Tabs</nav>, actions: <button data-testid="action">Aktion</button> });
+	it("makes the logo the button of the app menu", async () => {
+		await renderLayout({}, "de");
+
+		const button = screen.getByTestId(coreTestIds.appMenuButton);
+		expect(screen.getByTestId(coreTestIds.appBar).contains(button)).toBe(true);
+		expect(button.contains(screen.getByRole("img", { name: "ET" }))).toBe(true);
+	});
+
+	it("shows the menu entries in the menu behind the logo", async () => {
+		const onSelect = vi.fn();
+		await renderLayout({ menuEntries: [{ owner: "core", name: "logout", title: "auth.logout", onSelect }] }, "de");
+
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+		fireEvent.click(screen.getByTestId(coreTestIds.menuItem("core", "logout")));
+
+		expect(onSelect).toHaveBeenCalledOnce();
+	});
+
+	it("shows the tabs behind the logo and before the switches", async () => {
+		await renderLayout({ tabs: <nav data-testid="tabs">Tabs</nav> });
 
 		const bar = screen.getByTestId(coreTestIds.appBar);
 		const order = [
@@ -87,20 +105,21 @@ describe("RootLayout", () => {
 			screen.getByTestId("tabs"),
 			screen.getByTestId(coreTestIds.languageSelect),
 			screen.getByTestId(coreTestIds.colorSchemeButton),
-			screen.getByTestId("action"),
 		];
 		for (const element of order) expect(bar.contains(element)).toBe(true);
 		for (let index = 1; index < order.length; index++) expect(isBefore(order[index - 1]!, order[index]!)).toBe(true);
 	});
 
-	it("shows only the logo and the switches without tabs and actions", async () => {
+	it("shows only the logo and the switches without tabs, and a menu with only the versions", async () => {
 		await renderLayout();
 
 		const bar = screen.getByTestId(coreTestIds.appBar);
 		expect(bar.contains(screen.getByTestId(coreTestIds.languageSelect))).toBe(true);
 		expect(bar.contains(screen.getByTestId(coreTestIds.colorSchemeButton))).toBe(true);
 		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
-		expect(screen.queryByTestId(coreTestIds.logoutButton)).toBeNull();
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+		expect(screen.getByTestId(coreTestIds.appMenu).querySelectorAll('[data-testid^="core.menu-item."]')).toHaveLength(0);
+		expect(screen.getByTestId(coreTestIds.menuVersion)).toBeTruthy();
 	});
 
 	it("lets the user switch the language without a router, a registry, or a login", async () => {
