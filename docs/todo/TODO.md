@@ -237,25 +237,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     `process-manager` in `requires` und nutzt nur dessen öffentliche API;
     ist der ProcessManager inaktiv, ist auch der Builder inaktiv.
 
-- `TASK-012` **Prüfen, ob Log-Fälle vor dem Login fürs Backend relevant sind**
-  - Uid: a4676e98-512e-45b0-9719-840e930ac4cc.
-  - Type: Task.
-  - Parent: `STORY-005`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-09-30.
-  - Area: Core.
-  - Priority: Prospective.
-  - Dependencies: `TASK-010`.
-  - Goal: Perspektivisch prüfen, ob es Fehler oder Meldungen vor dem Login
-    gibt (z. B. ungültige App-Config, Fehler beim Login, Backend nicht
-    erreichbar), die im Backend-Log gebraucht werden. Falls ja, wird mit dem
-    Backend geklärt, ob es Log-Meldungen ohne Token annehmen soll.
-  - Completion criteria: Die Log-Fälle vor dem Login sind aufgelistet und
-    bewertet; festgehalten ist, ob das Backend angepasst werden soll und,
-    falls ja, was das Frontend dafür braucht.
-  - Summary: Prüfen, ob Fehler vor dem Login im Backend-Log landen sollten.
-
 - `STORY-011` **Einstiegs-URLs für andere Tools**
   - Uid: bce4e0e1-7797-490e-96ed-18ceb847fe15.
   - Type: Story.

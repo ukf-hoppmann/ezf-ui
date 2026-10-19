@@ -77,3 +77,10 @@
 ### Open
 
 - TASK-012 (nicht Pflicht) ist noch offen; vor dem Abschluss der Story muss es abgeschlossen, abgelehnt oder umgehängt werden.
+
+## 2026-10-19 — TASK-012 verworfen: kein Backend-Log vor dem Login
+
+### Decided
+
+- Projektverantwortlicher (2026-10-19): Vor dem Login wird nichts ans Backend geloggt. TASK-012 (Log-Fälle vor dem Login prüfen, nicht Pflicht) ist verworfen; eine Backend-Änderung für Meldungen ohne Token ist nicht vorgesehen.
+- Die technische Doku beschreibt das schon so (Backend-Ausgabe sendet vor dem Login nichts, `canSend` verwirft die Einträge, die Konsole zeigt sie weiter); keine Änderung nötig.
