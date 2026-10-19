@@ -935,3 +935,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Projektverantwortlichen am 2026-10-19 verworfen: Vor dem
     Login wird nichts ans Backend geloggt; eine Anpassung des Backends für
     Meldungen ohne Token ist nicht vorgesehen.
+
+- `STORY-005` **Store, API und Auth im Core**
+  - Uid: 76634252-05df-429d-814c-d288fbaa932a.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-004`, `TASK-002`.
+  - Goal: Plugins bringen eigene Store-Slices und eine eigene API mit (unter
+    ihrer Plugin-ID); der Core stellt den Store, die gemeinsame Verbindung
+    zum Backend mit Behandlung von 401/407 und den Login über Keycloak
+    bereit.
+  - Completion criteria: Ein Beispiel-Plugin nutzt eigenen State und einen
+    eigenen Endpunkt; ist es inaktiv, fehlt sein Slice im Store; eine
+    401-Antwort leitet auf den Login um; Login und Logout funktionieren wie
+    in `src_old`.
+  - Summary: Store, API-Anbindung und Anmeldung werden in den Core gebracht.
+  - Resolution: Vom Projektverantwortlichen am 2026-10-19 bestätigt: Store
+    mit Plugin-Fächern, eigene APIs auf der gemeinsamen Verbindung,
+    Login/Logout mit Routenschutz, Verbindungsverlust, Banner, gemeinsamer
+    Kopfbereich und App-Menü sind umgesetzt; TASK-012 verworfen.

@@ -160,26 +160,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Spec festgelegt und umgesetzt; das Plugin ist unabhängig vom
     ProcessManager an- und abschaltbar.
 
-- `STORY-005` **Store, API und Auth im Core**
-  - Uid: 76634252-05df-429d-814c-d288fbaa932a.
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-004`, `TASK-002`.
-  - Goal: Plugins bringen eigene Store-Slices und eine eigene API mit (unter
-    ihrer Plugin-ID); der Core stellt den Store, die gemeinsame Verbindung
-    zum Backend mit Behandlung von 401/407 und den Login über Keycloak
-    bereit.
-  - Completion criteria: Ein Beispiel-Plugin nutzt eigenen State und einen
-    eigenen Endpunkt; ist es inaktiv, fehlt sein Slice im Store; eine
-    401-Antwort leitet auf den Login um; Login und Logout funktionieren wie
-    in `src_old`.
-  - Summary: Store, API-Anbindung und Anmeldung werden in den Core gebracht.
-
 - `EPIC-005` **Backend-Änderungen**
   - Uid: 864c055a-45c9-484b-aa57-66e660b7cea4.
   - Type: Epic.
