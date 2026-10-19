@@ -62,3 +62,18 @@
 ### Decided
 
 - Projektverantwortlicher (2026-10-16): Neuer Task TASK-043 „Gemeinsamer Kopfbereich für App-Rahmen und Login-Seite“ unter dieser Story (Required for parent: Yes). TASK-042 und TASK-020 hängen davon ab. Reihenfolge der offenen Tasks: TASK-043, TASK-042, TASK-040, TASK-020.
+
+## 2026-10-19 — Alle Pflicht-Kinder abgeschlossen
+
+### Discussed
+
+- Mit TASK-020 (2026-10-19 bestätigt) sind alle Pflicht-Kinder abgeschlossen: TASK-020, TASK-036 bis TASK-040, TASK-042, TASK-043.
+- Abschlusskriterien geprüft: Das Beispiel-Plugin nutzt eigenen State und einen eigenen Endpunkt (TASK-037, TASK-038); ein abgeschaltetes Plugin hat kein Fach im Store (Test in `startApp.test.tsx`); 401/407 führen zur Login-Seite (Tests in `startApp.test.tsx` und `createAppRouter.auth.test.tsx`); Login und Logout laufen wie in `src_old` (TASK-039).
+
+### Decided
+
+- Die Story steht auf Awaiting confirmation.
+
+### Open
+
+- TASK-012 (nicht Pflicht) ist noch offen; vor dem Abschluss der Story muss es abgeschlossen, abgelehnt oder umgehängt werden.

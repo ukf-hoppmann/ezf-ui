@@ -878,3 +878,38 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Jedes eingeschaltete Plugin bekommt automatisch einen Eintrag
     in der oberen Navigation und eine eigene Seite mit Adresse.
   - Resolution: Confirmed by the project owner on 2026-10-05.
+
+- `TASK-020` **Avatar-Menü mit Account, About und Superset**
+  - Uid: 224fd837-7cff-4a96-a9d7-4d10cbbdf318.
+  - Type: Task.
+  - Parent: `STORY-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-02.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-004`, `TASK-043`.
+  - Goal: Die App-Leiste hat ein Menü hinter dem DNA-Ball, wie in
+    `src_old/Views/Basics/Navigation/NavigationBar.tsx`. Es ist ein
+    Grundgerüst des Cores und zeigt nur Core-Funktionen. Vor der Anmeldung
+    sind das Anmelden und die Version (Frontend und Backend). Nach der
+    Anmeldung kommen Account (vorerst nur Abmelden) und ein Link zu Superset
+    dazu. Das Menü ist aus einer Liste von Einträgen gebaut, damit Plugins
+    sich später einhängen können.
+  - Completion criteria: 1. Ein Klick auf den DNA-Ball öffnet das Menü,
+    angemeldet wie abgemeldet. Der Knopf hat eine Beschriftung für
+    Screenreader. 2. Vor der Anmeldung zeigt das Menü „Anmelden“ und die
+    Version von Frontend und Backend. Die Backend-Version fragt der Core
+    selbst über `/version` ab. 3. Nach der Anmeldung zeigt es Abmelden, die
+    Version und den Superset-Link (Adresse aus der Config). Der Knopf
+    „Abmelden“ ist aus der App-Leiste verschwunden. 4. Account enthält
+    vorerst nur Abmelden. Die Nutzerdaten (Format noch offen) kommen mit der
+    Backend-Änderung unter EPIC-005 und werden dann umgesetzt. 5. Das Menü
+    rendert seine Einträge aus einer Liste mit Name, Titel und Aktion; ihre
+    Test-Ids enthalten Besitzer und Name (`core.menu-item.core.<name>`),
+    sodass Einträge von Plugins ohne Umbau dazukommen können.
+  - Summary: Das Benutzermenü oben rechts aus der alten App kommt zurück,
+    sobald es eine Anmeldung gibt.
+  - Resolution: Vom Projektverantwortlichen am 2026-10-19 bestätigt:
+    App-Menü hinter dem DNA-Ball mit Anmelden/Abmelden, Version und Superset
+    (Merge d7bf77a2).
