@@ -23,8 +23,8 @@ function open() {
 	fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
 }
 
-function backend(...answers: (string | undefined)[]): BackendVersion & { get: ReturnType<typeof vi.fn> } {
-	return { get: vi.fn(async () => answers.shift()) };
+function backend(...answers: (string | undefined)[]) {
+	return { get: vi.fn<BackendVersion["get"]>(async () => answers.shift()) };
 }
 
 describe("AppMenu", () => {

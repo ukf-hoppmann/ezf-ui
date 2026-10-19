@@ -1,11 +1,14 @@
 import { ThemeProvider } from "@mui/material";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
+import { appVersion } from "../../../../src/app/appVersion";
 import { StartedView } from "../../../../src/app/StartedView";
-import type { StartResult } from "../../../../src/app/startApp";
-import { banners, coreTestIds, initI18n, theme } from "../../../../src/core";
+import type { StartMenu, StartResult } from "../../../../src/app/startApp";
+import { banners, coreTestIds, initI18n, theme, type Auth } from "../../../../src/core";
 import { fakeAuth } from "../../../helpers/fakeAuth";
+
+const menu: StartMenu = { backendVersion: { get: async () => "2.3.1" }, links: {} };
 
 async function show(started: StartResult | undefined, lng = "de") {
 	const i18n = await initI18n({ lng });
@@ -58,6 +61,38 @@ describe("StartedView: the layout in every state of the start", () => {
 		expect(screen.getByTestId(coreTestIds.main).textContent).toBe("");
 		expect(screen.queryByTestId(coreTestIds.tabBar)).toBeNull();
 		expect(screen.queryByTestId(coreTestIds.loginPage)).toBeNull();
+	});
+
+	it.each([
+		["the start is still running", undefined],
+		["the app config could not be loaded", { kind: "stopped" } as StartResult],
+	])("offers no entry and only the frontend version in the app menu when %s", async (_name, started) => {
+		await show(started);
+
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+
+		expect(screen.getByTestId(coreTestIds.appMenu).querySelectorAll('[data-testid^="core.menu-item."]')).toHaveLength(0);
+		expect(screen.getByTestId(coreTestIds.menuVersion).textContent).toBe(`Version ${appVersion} / Backend unbekannt`);
+	});
+
+	it("offers the logout when the start stopped after the login", async () => {
+		const auth: Auth = fakeAuth("authenticated");
+		await show({ kind: "stopped", auth, menu });
+
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+
+		expect(screen.getByTestId(coreTestIds.menuItem("core", "logout"))).toBeTruthy();
+		await waitFor(() => expect(screen.getByTestId(coreTestIds.menuVersion).textContent).toBe(`Version ${appVersion} / Backend 2.3.1`));
+	});
+
+	it("offers the login and the backend version to a user without a login", async () => {
+		const auth: Auth = fakeAuth("unauthenticated");
+		await show({ kind: "login", auth, menu });
+
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+
+		expect(screen.getByTestId(coreTestIds.menuItem("core", "login"))).toBeTruthy();
+		await waitFor(() => expect(screen.getByTestId(coreTestIds.menuVersion).textContent).toBe(`Version ${appVersion} / Backend 2.3.1`));
 	});
 
 	it("shows the layout with the login in the main area when the user is not logged in, without tabs", async () => {

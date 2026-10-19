@@ -1,7 +1,8 @@
 import type { Reducer } from "@reduxjs/toolkit";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { appVersion } from "../../../../src/app/appVersion";
 import { startApp, type StartResult } from "../../../../src/app/startApp";
 import { StartedView } from "../../../../src/app/StartedView";
 import { coreTestIds, createBanners, definePlugin, initI18n, type PluginCatalogue } from "../../../../src/core";
@@ -79,6 +80,7 @@ async function prepare({ check =new Response(null, { status: 200 }), laterChecks
 		if (answer instanceof Error) throw answer;
 		return answer;
 	});
+	const versionFetch = vi.fn<(address: string, init: RequestInit) => Promise<Response>>(async () => new Response("2.3.1"));
 	const appConfigSource = { load: vi.fn(async () => appConfig) };
 	const pluginSelectionSource = {
 		load: vi.fn(async () => {
@@ -101,10 +103,11 @@ async function prepare({ check =new Response(null, { status: 200 }), laterChecks
 			banners,
 			auth: { fetch },
 			connection: { fetch: apiBackend.fetch },
+			backendVersion: { fetch: versionFetch },
 			returnTo: { storage: fakeStorage(stored), now: () => now },
 			router: { initialEntries: ["/"] },
 		});
-	return { start, i18n, order, fetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console, banners, requests: apiBackend.requests };
+	return { start, i18n, order, fetch, versionFetch, load, backendLogging, appConfigSource, pluginSelectionSource, modals, console, banners, requests: apiBackend.requests };
 }
 
 async function setup(options: Setup = {}) {
@@ -536,5 +539,71 @@ describe("startApp: return to the address from before the login", () => {
 		await show(started, i18n);
 
 		expect(await screen.findByText("Seite overview")).toBeTruthy();
+	});
+});
+
+describe("startApp: app menu", () => {
+	afterEach(cleanup);
+
+	function openMenu() {
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+	}
+
+	function menuItems() {
+		return [...screen.getByTestId(coreTestIds.appMenu).querySelectorAll('[data-testid^="core.menu-item."]')].map((item) => item.getAttribute("data-testid"));
+	}
+
+	it("offers the login and both versions to a user without a login, the backend version from <api.url>/version", async () => {
+		const { started, i18n, versionFetch } = await setup({ check: new Response(null, { status: 401 }) });
+		await show(started, i18n);
+
+		openMenu();
+
+		expect(menuItems()).toEqual([coreTestIds.menuItem("core", "login")]);
+		await waitFor(() => expect(screen.getByTestId(coreTestIds.menuVersion).textContent).toBe(`Version ${appVersion} / Backend 2.3.1`));
+		expect(versionFetch).toHaveBeenCalledExactlyOnceWith(`${url}/version`, expect.objectContaining({ credentials: "include" }));
+	});
+
+	it("offers the logout and Superset to a logged-in user when the app config has the address", async () => {
+		const { started, i18n } = await setup({ appConfig: { api: { url }, links: { superset: "https://superset.example.org" } } });
+		await show(started, i18n);
+		await screen.findByText("Seite overview");
+
+		openMenu();
+
+		expect(menuItems()).toEqual([coreTestIds.menuItem("core", "logout"), coreTestIds.menuItem("core", "superset")]);
+		await waitFor(() => expect(screen.getByTestId(coreTestIds.menuVersion).textContent).toBe(`Version ${appVersion} / Backend 2.3.1`));
+	});
+
+	it("offers only the logout to a logged-in user without the address of Superset", async () => {
+		const { started, i18n } = await setup();
+		await show(started, i18n);
+		await screen.findByText("Seite overview");
+
+		openMenu();
+
+		expect(menuItems()).toEqual([coreTestIds.menuItem("core", "logout")]);
+	});
+
+	it("offers the logout when the start stopped after the login (invalid plugin selection)", async () => {
+		const { started, i18n } = await setup({ selection: { plugins: { example: {} } } });
+		await show(started, i18n);
+
+		openMenu();
+
+		expect(started.kind).toBe("stopped");
+		expect(menuItems()).toEqual([coreTestIds.menuItem("core", "logout")]);
+		await waitFor(() => expect(screen.getByTestId(coreTestIds.menuVersion).textContent).toBe(`Version ${appVersion} / Backend 2.3.1`));
+	});
+
+	it("shows only the frontend version when the app config could not be loaded, and asks nothing of the backend", async () => {
+		const { started, i18n, versionFetch } = await setup({ appConfig: { logging: {} } });
+		await show(started, i18n);
+
+		openMenu();
+
+		expect(menuItems()).toEqual([]);
+		expect(screen.getByTestId(coreTestIds.menuVersion).textContent).toBe(`Version ${appVersion} / Backend unbekannt`);
+		expect(versionFetch).not.toHaveBeenCalled();
 	});
 });
