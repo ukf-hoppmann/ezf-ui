@@ -8,7 +8,7 @@ Die Konfiguration liegt in zwei Dateien, beide in `public/`, nicht gebündelt, n
 
 | Datei | Geladen | Abschnitte | Schema |
 |---|---|---|---|
-| `config.json` (App-Config) | immer, als Erstes | `api` (Pflicht), `logging`, `banners` | `src/core/config/appConfig.schema.json` |
+| `config.json` (App-Config) | immer, als Erstes | `api` (Pflicht), `logging`, `banners`, `links` | `src/core/config/appConfig.schema.json` |
 | `plugins.json` (Plugin-Auswahl) | erst nachdem die Anmeldung geprüft ist und der Nutzer angemeldet ist | `plugins` (Pflicht), `navigation` | `src/core/config/pluginSelection.schema.json` |
 
 Ohne Anmeldung wird `plugins.json` nicht geladen und kein Plugin-Code geladen (Regel 3.5). Beide Schemas sind JSON Schema Draft-07, geprüft mit `ajv`; weitere Felder sind auf jeder Ebene nicht erlaubt (ein Abschnitt der einen Datei in der anderen ist ungültig). Ist eine Datei nicht erreichbar, kein JSON (auch leer) oder schemawidrig, startet die Anwendung nicht: Es erscheint der Hinweis „Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support.“ mit Code und Fehlerliste in den technischen Details. Fehler in `config.json` haben die Log-Aktion `load-config`, Fehler in `plugins.json` `load-plugin-selection`.
@@ -118,6 +118,23 @@ Beispiel:
 ```json
 {
   "banners": { "maxVisible": 20 }
+}
+```
+
+## `config.json`, Abschnitt `links`
+
+Der Abschnitt ist optional, ebenso sein Feld; weitere Felder sind nicht erlaubt. Das Teil-Schema ist Teil von `src/core/config/appConfig.schema.json`. Nur `startApp` liest ihn und gibt ihn an das App-Menü weiter (siehe `interfaces`, „App-Menü“); die Adresse kann später aus dem Backend kommen, ohne dass sich das Menü ändert (Notizen von `TASK-020`).
+
+| Einstellung | Typ | Standard | Pflicht | Wirkung |
+|---|---|---|---|---|
+| `links` | Objekt | – | nein | Feste Links im App-Menü. |
+| `links.superset` | Text, beginnt mit `http://` oder `https://` | – | nein | Adresse von Superset. Ist sie gesetzt, bietet das App-Menü angemeldeten Nutzern „Superset öffnen“ an (neuer Tab); ohne sie gibt es den Eintrag nicht. |
+
+Beispiel:
+
+```json
+{
+  "links": { "superset": "https://superset.et.localhost" }
 }
 ```
 

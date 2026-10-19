@@ -1,6 +1,7 @@
 import type { BannerSettings } from "../banners/types";
 import type { ConnectionSettings } from "../backend/types";
 import type { LoggingConfig } from "../logging/types";
+import type { AppLinks } from "../menu/types";
 
 /** The switch of one plugin. Settings follow with the first plugin that needs them. */
 export interface PluginConfig {
@@ -31,6 +32,8 @@ export interface AppConfig {
 	logging?: LoggingConfig;
 	/** Settings for the banners under the app bar; the defaults apply without the section. */
 	banners?: BannerSettings;
+	/** Fixed links of the app menu; without a link there is no entry. */
+	links?: AppLinks;
 }
 
 /** The plugin selection (`plugins.json`), loaded after the login; matches `pluginSelection.schema.json`. */

@@ -2,8 +2,8 @@ import { ThemeProvider } from "@mui/material";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
-import { coreTestIds, initI18n, ModalHost, PluginRegistryProvider, AuthProvider, theme } from "../../../../../src/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { coreTestIds, initI18n, MenuInfoProvider, ModalHost, PluginRegistryProvider, AuthProvider, theme, type AppLinks } from "../../../../../src/core";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { AppFrame } from "../../../../../src/core/navigation/AppFrame";
 import type { NavEntry } from "../../../../../src/core/navigation/types";
@@ -16,7 +16,7 @@ function entry(ownerId: string, name: string): NavEntry {
 	return { ownerId, name, contribution: { slot: "core.main", name, title: `tab.${name}`, icon: Icon, page } };
 }
 
-async function renderFrame(path: string, tabs: NavEntry[], { lng = "en", statuses = [] as PluginStatus[] } = {}) {
+async function renderFrame(path: string, tabs: NavEntry[], { lng = "en", statuses = [] as PluginStatus[], links = {} as AppLinks } = {}) {
 	const i18n = await initI18n({ lng });
 	i18n.addResourceBundle("en", "example", { tab: { overview: "Overview", details: "Details" } });
 	i18n.addResourceBundle("de", "example", { tab: { overview: "Übersicht", details: "Details" } });
@@ -38,12 +38,14 @@ async function renderFrame(path: string, tabs: NavEntry[], { lng = "en", statuse
 	render(
 		<I18nextProvider i18n={i18n}>
 			<ThemeProvider theme={theme}>
-				<AuthProvider auth={auth}>
-					<PluginRegistryProvider registry={{ active: () => [], statuses: () => statuses }}>
-						<ModalHost />
-						<RouterProvider router={router} />
-					</PluginRegistryProvider>
-				</AuthProvider>
+				<MenuInfoProvider info={{ links }}>
+					<AuthProvider auth={auth}>
+						<PluginRegistryProvider registry={{ active: () => [], statuses: () => statuses }}>
+							<ModalHost />
+							<RouterProvider router={router} />
+						</PluginRegistryProvider>
+					</AuthProvider>
+				</MenuInfoProvider>
 			</ThemeProvider>
 		</I18nextProvider>,
 	);
@@ -55,36 +57,54 @@ const tabs = [entry("example", "overview"), entry("example", "details")];
 describe("AppFrame: frame", () => {
 	afterEach(cleanup);
 
-	it("shows the logout button at the right side of the app bar with its text in the active language", async () => {
+	it("offers the logout in the app menu with its text in the active language, and no logout button in the app bar", async () => {
 		await renderFrame("/example/overview", tabs, { lng: "de" });
 
-		const button = screen.getByTestId(coreTestIds.logoutButton);
-		expect(button.textContent).toBe("Abmelden");
-		expect(screen.getByTestId(coreTestIds.appBar).contains(button)).toBe(true);
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+
+		expect(screen.getByTestId(coreTestIds.menuItem("core", "logout")).textContent).toBe("Abmelden");
+		expect(screen.getByTestId(coreTestIds.appBar).textContent).not.toContain("Abmelden");
 	});
 
-	it("shows the language select and the color scheme menu in the app bar, behind the tabs and before the logout button", async () => {
+	it("shows the language select and the color scheme menu in the app bar, behind the tabs", async () => {
 		await renderFrame("/example/overview", tabs);
 
 		const bar = screen.getByTestId(coreTestIds.appBar);
-		const order = [
-			screen.getByTestId(coreTestIds.tabBar),
-			screen.getByTestId(coreTestIds.languageSelect),
-			screen.getByTestId(coreTestIds.colorSchemeButton),
-			screen.getByTestId(coreTestIds.logoutButton),
-		];
+		const order = [screen.getByTestId(coreTestIds.tabBar), screen.getByTestId(coreTestIds.languageSelect), screen.getByTestId(coreTestIds.colorSchemeButton)];
 		for (const element of order) expect(bar.contains(element)).toBe(true);
 		for (let index = 1; index < order.length; index++) {
 			expect(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		}
 	});
 
-	it("logs out when the logout button is clicked", async () => {
+	it("logs out when the logout entry of the app menu is chosen", async () => {
 		const { auth } = await renderFrame("/example/overview", tabs);
 
-		fireEvent.click(screen.getByTestId(coreTestIds.logoutButton));
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+		fireEvent.click(screen.getByTestId(coreTestIds.menuItem("core", "logout")));
 
 		expect(auth.logout).toHaveBeenCalledOnce();
+	});
+
+	it("offers Superset in the app menu when its address is configured, and opens it in a new tab", async () => {
+		const open = vi.spyOn(window, "open").mockReturnValue(null);
+		await renderFrame("/example/overview", tabs, { lng: "de", links: { superset: "https://superset.example.org" } });
+
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+		const entry = screen.getByTestId(coreTestIds.menuItem("core", "superset"));
+		expect(entry.textContent).toBe("Superset öffnen");
+		fireEvent.click(entry);
+
+		expect(open).toHaveBeenCalledExactlyOnceWith("https://superset.example.org", "_blank", "noopener,noreferrer");
+		open.mockRestore();
+	});
+
+	it("offers no Superset without its address", async () => {
+		await renderFrame("/example/overview", tabs);
+
+		fireEvent.click(screen.getByTestId(coreTestIds.appMenuButton));
+
+		expect(screen.queryByTestId(coreTestIds.menuItem("core", "superset"))).toBeNull();
 	});
 
 	it("renders root, app bar and main area with their test ids", async () => {

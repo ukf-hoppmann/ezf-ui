@@ -5,21 +5,25 @@ import {
 	createAppRouter,
 	createAppStore,
 	createAuth,
+	createBackendVersion,
 	createConnection,
 	createConnectionMonitor,
 	errors as defaultErrors,
 	loadAppConfig,
 	loadPluginSelection,
 	logging as defaultLogging,
+	type AppLinks,
 	type AppRouterInstance,
 	type AppRouterOptions,
 	type AppStore,
 	type Auth,
+	type BackendVersion,
 	type Banners,
 	type ConfigSource,
 	type ConnectionFetch,
 	type Contribution,
 	type CreateAuthOptions,
+	type CreateBackendVersionOptions,
 	type DevRoute,
 	type Errors,
 	type Logging,
@@ -48,19 +52,31 @@ export interface StartAppOptions {
 	auth?: Partial<Omit<CreateAuthOptions, "url" | "errors">>;
 	/** For tests: replaces the `fetch` of the connection that the plugin APIs use. */
 	connection?: { fetch?: ConnectionFetch };
+	/** For tests: replaces the `fetch` of the query of the backend version. */
+	backendVersion?: Omit<CreateBackendVersionOptions, "url">;
 	/** For tests: where the remembered address is read, and the clock. */
 	returnTo?: { storage?: StorageLike; now?: () => number };
 	/** For tests: a router in memory. */
 	router?: Pick<AppRouterOptions, "initialEntries">;
 }
 
+/** What the app menu gets from the start: the query of the backend version and the fixed links of the app config. */
+export interface StartMenu {
+	backendVersion: BackendVersion;
+	links: AppLinks;
+}
+
+/** `menu` is there once the app config is loaded; `startApp` always sets it then. */
 export type StartResult =
 	/** The user is not logged in: show only the login page. No plugin selection, no plugin code, no router. */
-	| { kind: "login"; auth: Auth }
+	| { kind: "login"; auth: Auth; menu?: StartMenu }
 	/** The user is logged in and the plugins are started; the store holds one compartment per plugin with a reducer. */
-	| { kind: "app"; auth: Auth; registry: PluginRegistry; store: AppStore; router: AppRouterInstance }
-	/** Something is wrong and has been reported to the user: the application stays away. */
-	| { kind: "stopped" };
+	| { kind: "app"; auth: Auth; registry: PluginRegistry; store: AppStore; router: AppRouterInstance; menu?: StartMenu }
+	/**
+	 * Something is wrong and has been reported to the user: the application stays away. `auth` is there
+	 * when the login was already set up, so the app menu still offers the login or the logout.
+	 */
+	| { kind: "stopped"; auth?: Auth; menu?: StartMenu };
 
 /**
  * The start of the application in its fixed order: app config, then the check
@@ -83,6 +99,7 @@ export async function startApp({
 	banners = defaultBanners,
 	auth: authOptions,
 	connection: connectionOptions,
+	backendVersion: backendVersionOptions,
 	returnTo,
 	router: routerOptions,
 }: StartAppOptions): Promise<StartResult> {
@@ -90,6 +107,13 @@ export async function startApp({
 	if (!config) return { kind: "stopped" };
 
 	banners.configure(config.banners ?? {});
+
+	// Asked only when the menu opens; `/version` needs no login. The links are read here alone, so their
+	// source can change (the backend) without the menu noticing.
+	const menu: StartMenu = {
+		backendVersion: createBackendVersion({ ...backendVersionOptions, url: config.api.url }),
+		links: config.links ?? {},
+	};
 
 	const auth = createAuth({ ...authOptions, url: config.api.url, errors });
 	// When the user is logged out, the banners of the work so far go; the listener runs at once, so
@@ -109,14 +133,14 @@ export async function startApp({
 	// Asks the login check until the backend answers: with the warning meanwhile, no dialog, no end.
 	// The answer has set the state of the login by then.
 	await monitor.waitForBackend();
-	if (auth.getState() !== "authenticated") return { kind: "login", auth };
+	if (auth.getState() !== "authenticated") return { kind: "login", auth, menu };
 
 	const selection = await loadPluginSelection({ source: pluginSelectionSource, errors });
-	if (!selection) return { kind: "stopped" };
+	if (!selection) return { kind: "stopped", auth, menu };
 
 	// Only the plugins that are switched on and whose requirements are met are loaded.
 	const registry = await startPlugins({ config: selection, catalogue, i18n, logging, errors, coreContributions });
-	if (!registry) return { kind: "stopped" };
+	if (!registry) return { kind: "stopped", auth, menu };
 
 	// The one connection of all plugin APIs; it reaches them through the store. A failed request goes to the
 	// central handling, like a failure of the log output: 401 or 407 ends the login, no answer starts the test.
@@ -139,5 +163,5 @@ export async function startApp({
 		returnTo: (isAvailable) =>
 			consumeReturnTo({ ...returnTo, maxAgeMinutes: config.api.returnToMaxAgeMinutes, isAvailable, logger: logging.forOrigin("core") }),
 	});
-	return { kind: "app", auth, registry, store, router };
+	return { kind: "app", auth, registry, store, router, menu };
 }

@@ -30,6 +30,12 @@
 		"loginFailed": "The sign-in could not be started. Please try again later.",
 		"logoutFailed": "Signing out failed. Please try again later."
 	},
+	"menu": {
+		"open": "Open menu",
+		"version": "Version {{frontend}} / Backend {{backend}}",
+		"unknown": "unknown",
+		"superset": "Open Superset"
+	},
 	"modals": {
 		"severity": {
 			"error": "Error",

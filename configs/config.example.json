@@ -16,5 +16,8 @@
   },
   "banners": {
     "maxVisible": 20
+  },
+  "links": {
+    "superset": "https://superset.et.localhost"
   }
 }

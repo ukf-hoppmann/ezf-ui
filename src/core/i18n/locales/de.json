@@ -30,6 +30,12 @@
 		"loginFailed": "Die Anmeldung konnte nicht gestartet werden. Bitte versuchen Sie es später erneut.",
 		"logoutFailed": "Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es später erneut."
 	},
+	"menu": {
+		"open": "Menü öffnen",
+		"version": "Version {{frontend}} / Backend {{backend}}",
+		"unknown": "unbekannt",
+		"superset": "Superset öffnen"
+	},
 	"modals": {
 		"severity": {
 			"error": "Fehler",

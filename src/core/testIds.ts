@@ -27,7 +27,9 @@ export const coreTestIds = {
 	homeButton: "core.home-button",
 	loginPage: "core.login-page",
 	loginButton: "core.login-button",
-	logoutButton: "core.logout-button",
+	appMenuButton: "core.app-menu-button",
+	appMenu: "core.app-menu",
+	menuVersion: "core.menu-version",
 	languageSelect: "core.language-select",
 	colorSchemeButton: "core.color-scheme-button",
 	sidebar: "core.sidebar",
@@ -47,6 +49,8 @@ export const coreTestIds = {
 	colorSchemeOption: (mode: string) => `core.color-scheme-option.${mode}`,
 	/** The symbol in the color scheme button, one per choice: `core.color-scheme-icon.<mode>` (rule 7.2). */
 	colorSchemeIcon: (mode: string) => `core.color-scheme-icon.${mode}`,
+	/** An entry of the app menu: `core.menu-item.<owner id>.<name>` (rule 7.2). */
+	menuItem: (ownerId: string, name: string) => `core.menu-item.${ownerId}.${name}`,
 	/** An entry of a sidebar: `core.sidebar-item.<slot>.<owner id>.<name>` (rule 7.2). */
 	sidebarItem: (slot: string, ownerId: string, name: string) => `core.sidebar-item.${slot}.${ownerId}.${name}`,
 } as const;
