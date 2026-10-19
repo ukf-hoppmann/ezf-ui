@@ -73,19 +73,30 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-005`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-02.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: `STORY-004`, `TASK-043`.
-  - Goal: Die App-Leiste hat ein Avatar-Menü mit Account (Benutzerdaten,
-    Abmelden), About (Version und Infos zur App) und einem Link zu Superset,
-    wie in `src_old/Views/Basics/Navigation/NavigationBar.tsx`.
-  - Completion criteria: Das Menü zeigt den angemeldeten Nutzer und erlaubt
-    das Abmelden; About zeigt die Version; der Superset-Link ist erreichbar.
-    Ob Superset ein fester Eintrag des Cores (Adresse aus der Config) oder
-    ein Plugin-Beitrag in einen Menü-Slot ist, ist entschieden und
-    umgesetzt.
+  - Goal: Die App-Leiste hat ein Menü hinter dem DNA-Ball, wie in
+    `src_old/Views/Basics/Navigation/NavigationBar.tsx`. Es ist ein
+    Grundgerüst des Cores und zeigt nur Core-Funktionen. Vor der Anmeldung
+    sind das Anmelden und die Version (Frontend und Backend). Nach der
+    Anmeldung kommen Account (vorerst nur Abmelden) und ein Link zu Superset
+    dazu. Das Menü ist aus einer Liste von Einträgen gebaut, damit Plugins
+    sich später einhängen können.
+  - Completion criteria: 1. Ein Klick auf den DNA-Ball öffnet das Menü,
+    angemeldet wie abgemeldet. Der Knopf hat eine Beschriftung für
+    Screenreader. 2. Vor der Anmeldung zeigt das Menü „Anmelden“ und die
+    Version von Frontend und Backend. Die Backend-Version fragt der Core
+    selbst über `/version` ab. 3. Nach der Anmeldung zeigt es Abmelden, die
+    Version und den Superset-Link (Adresse aus der Config). Der Knopf
+    „Abmelden“ ist aus der App-Leiste verschwunden. 4. Account enthält
+    vorerst nur Abmelden. Die Nutzerdaten (Format noch offen) kommen mit der
+    Backend-Änderung unter EPIC-005 und werden dann umgesetzt. 5. Das Menü
+    rendert seine Einträge aus einer Liste mit Name, Titel und Aktion; ihre
+    Test-Ids enthalten Besitzer und Name (`core.menu-item.core.<name>`),
+    sodass Einträge von Plugins ohne Umbau dazukommen können.
   - Summary: Das Benutzermenü oben rechts aus der alten App kommt zurück,
     sobald es eine Anmeldung gibt.
 
