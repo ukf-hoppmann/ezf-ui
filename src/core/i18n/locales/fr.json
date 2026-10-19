@@ -30,6 +30,12 @@
 		"loginFailed": "La connexion n'a pas pu être démarrée. Veuillez réessayer plus tard.",
 		"logoutFailed": "La déconnexion a échoué. Veuillez réessayer plus tard."
 	},
+	"menu": {
+		"open": "Ouvrir le menu",
+		"version": "Version {{frontend}} / Backend {{backend}}",
+		"unknown": "inconnue",
+		"superset": "Ouvrir Superset"
+	},
 	"modals": {
 		"severity": {
 			"error": "Erreur",
