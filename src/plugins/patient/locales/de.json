@@ -1,0 +1,15 @@
+{
+	"requirePatient": {
+		"loading": "Patient wird geladen …",
+		"none": {
+			"title": "Kein Patient gewählt",
+			"hint": "Wählen Sie einen Patienten über die Suche aus."
+		},
+		"notFound": {
+			"title": "Patient nicht gefunden"
+		},
+		"error": {
+			"title": "Patient konnte nicht geladen werden"
+		}
+	}
+}
