@@ -1053,3 +1053,39 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     beim Wechsel der Ansicht mitzunehmen.
   - Resolution: Umgesetzt und vom Projektverantwortlichen bestätigt am
     2026-10-20 (Merge 731558eb).
+
+- `TASK-047` **Kern des Patienten-Plugins**
+  - Uid: 4844b3ff-a1d6-471b-8123-9a557a4dee3f.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-044`, `TASK-046`.
+  - Goal: Das Plugin `patient` liegt unter `src/plugins/patient` und kennt
+    den aktuellen Patienten, noch ohne eigene Oberfläche (Spec von
+    STORY-006). Es erklärt `piz` als Kontext-Parameter, baut seine API mit
+    `createPluginApi` (exakte Auflösung der PIZ), exportiert den Typ
+    `Patient`, `useCurrentPatient()` mit den Zuständen `none`, `loading`,
+    `found`, `notFound`, `error`, `usePatientActions()` (Patient wählen,
+    Link mit Patient bauen, abwählen) und `RequirePatient` mit einheitlichen
+    Meldungen sowie seine Test-IDs. Die Altlasten aus der Spec stehen im
+    Scope `migration`.
+  - Completion criteria: 1. `patient` ist im Katalog, aktiv per
+    Konfiguration, Texte in de, en, fr. 2. Die PIZ wird exakt aufgelöst;
+    kein Treffer ergibt `notFound`, mehrere `error` (Vitest mit gemocktem
+    Backend). 3. `useCurrentPatient()` liefert alle fünf Zustände; Wählen
+    und Abwählen über `usePatientActions()` ändern die URL (Vitest). 4.
+    `RequirePatient` zeigt je Zustand den Inhalt oder die richtige Meldung
+    (Vitest). 5. Ein Test-Plugin mit `requires: ["patient"]` ist bei
+    abgeschaltetem `patient` inaktiv, die App läuft weiter (Vitest). 6.
+    Altlasten im Scope `migration` eingetragen. 7. Build und alle Tests
+    grün.
+  - Summary: Das Patienten-Plugin wird angelegt und weiß, welcher Patient
+    gerade offen ist; andere Plugins können das abfragen.
+  - Resolution: Vom Projektverantwortlichen am 2026-10-20 bestätigt. Plugin
+    patient mit exakter PIZ-Suche, useCurrentPatient, usePatientActions und
+    RequirePatient umgesetzt und gemergt; offen bleibt die Chunk-Größe
+    (ag-grid über src/shared).

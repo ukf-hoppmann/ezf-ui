@@ -16,3 +16,13 @@
 ### Open
 
 - Der Chunk des Plugins ist rund 1,1 MB groß, weil der Import von createStandardAdapter über src/shared/index.ts ag-grid mitzieht. Abhilfe liegt in src/shared (z. B. Adapter getrennt von der Tabelle ausliefern) und wäre eine eigene Entscheidung.
+
+## 2026-10-20 — Chunk-Größe von patient
+
+### Discussed
+
+- Der Chunk von patient ist rund 1,16 MB groß, weil der Adapter über src/shared/index.ts importiert wird und ag-grid mitkommt.
+
+### Decided
+
+- Keine Maßnahme: Die Tabelle (TASK-048) braucht ag-grid in patient ohnehin. Erst wenn patient ohne Tabelle genutzt wird, ist die Größe zu klären (Owner, 2026-10-20).
