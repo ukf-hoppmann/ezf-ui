@@ -294,18 +294,23 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Neuanlage erscheint (z. B. neben der Patiententabelle wie in `src_old`,
     als Dialog oder als eigene Ansicht) und wie sie per URL erreichbar ist,
     welche Felder Pflicht sind, wie mit einer schon vorhandenen PIZ
-    umgegangen wird und wohin nach dem Speichern navigiert wird. Fest steht
-    schon: Ein noch nicht gespeicherter Patient ist kein aktueller Patient
-    (kein `piz`, kein globales `isNewPatient`); nach dem Speichern wird mit
-    der neuen PIZ navigiert; „Neuer Patient“ bleibt auf den Seiten von
-    `patient`, andere Plugins öffnen die Neuanlage über
+    umgegangen wird und wohin nach dem Speichern navigiert wird. Zur Task
+    gehören auch der Knopf „Neuer Patient“ in der Kopfzeile der Seiten von
+    `patient` und die Aktion „Neuanlage öffnen“ in `usePatientActions()`.
+    Fest steht schon: Ein noch nicht gespeicherter Patient ist kein
+    aktueller Patient (kein `piz`, kein globales `isNewPatient`); nach dem
+    Speichern wird mit der neuen PIZ navigiert; „Neuer Patient“ bleibt auf
+    den Seiten von `patient`, andere Plugins öffnen die Neuanlage über
     `usePatientActions()`.
   - Completion criteria: 1. Die offenen Fragen sind mit dem
     Projektverantwortlichen besprochen und in den Notizen dieser Task
-    festgehalten. 2. Die Spec von `STORY-006` ist entsprechend ergänzt und
-    freigegeben. 3. Ein neuer Patient lässt sich anlegen; danach ist er der
-    aktuelle Patient (`?piz=` der neuen PIZ). 4. Die Neuanlage ist per URL
-    erreichbar und übersteht ein Neuladen (Regel 4.2).
+    festgehalten. 2. Die Spec dieser Task (`TASK-045_spec.md`) liegt vor und
+    ist freigegeben; die Spec von `STORY-006` ist, wo nötig, ergänzt. 3. Ein
+    neuer Patient lässt sich anlegen; danach ist er der aktuelle Patient
+    (`?piz=` der neuen PIZ). 4. Die Neuanlage ist per URL erreichbar und
+    übersteht ein Neuladen (Regel 4.2). 5. Der Knopf „Neuer Patient“ steht
+    in der Kopfzeile der Seiten von `patient` und öffnet die Neuanlage;
+    andere Plugins können sie über `usePatientActions()` öffnen.
   - Summary: Es wird besprochen und festgelegt, wie ein neuer Patient
     angelegt wird, und das danach gebaut.
 

@@ -54,3 +54,11 @@
 ### Open
 
 - Bei der Aufteilung neu festgelegt, noch zu bestätigen: Kopfzeile der Übersicht bis TASK-049 leer; „Neuer Patient“ bis TASK-045 ohne Funktion oder ausgeblendet; bei geänderter PIZ nach dem Speichern wird mit der neuen PIZ navigiert.
+
+## 2026-10-20 — Festlegungen aus der Aufteilung bestätigt
+
+### Decided
+
+- Die Kopfzeile der Übersicht ist zunächst leer und wird gefüllt, sobald ihre Elemente entstehen.
+- Der Knopf „Neuer Patient“ ist Teil von TASK-045 (nicht TASK-049); Ziel und Abschlusskriterien von TASK-045 und die Spec von TASK-049 sind angepasst. TASK-045 bekommt eine eigene Spec nach der Klärung.
+- Ändert sich beim Speichern der Stammdaten die PIZ, wird mit der neuen PIZ navigiert (TASK-050).

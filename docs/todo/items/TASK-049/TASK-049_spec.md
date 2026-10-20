@@ -20,10 +20,9 @@ eigenen Seiten ein. Andere Plugins übernehmen sie in ihre Kopfzeile.
   TASK-044 (Kriterium 7).
 - Beide werden einzeln über `index.ts` exportiert, direkt als Komponenten,
   nicht über einen Hook.
-- Auf den Seiten von `patient` steht in der Kopfzeile (über
-  `usePageHeader`): „Neuer Patient“, `CurrentPatientField`,
-  `PatientSearchField`. „Neuer Patient“ ist bis TASK-045 ohne Funktion oder
-  ausgeblendet; die Entscheidung trifft der Umsetzungsplan.
+- Auf den Seiten von `patient` stehen in der Kopfzeile (über
+  `usePageHeader`) `CurrentPatientField` und `PatientSearchField`. Der Knopf
+  „Neuer Patient“ kommt mit TASK-045 dazu.
 - Test-IDs `patient.<element>` für beide Felder und die Einträge der
   Auswahlliste.
 

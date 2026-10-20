@@ -168,10 +168,10 @@ und mit der Spec freigegeben:
 5. Die Stammdaten-Maske nutzt nicht mehr die Formular-Bausteine des
    ProcessManagers (siehe Altlasten).
 
-Bei der Aufteilung auf die Tasks kamen hinzu (noch zu bestätigen):
+Bei der Aufteilung auf die Tasks kamen hinzu (bestätigt am 2026-10-20):
 
-6. Die Kopfzeile der Übersicht bleibt bis TASK-049 leer (TASK-048).
-7. „Neuer Patient“ ist bis TASK-045 ohne Funktion oder ausgeblendet
-   (TASK-049).
+6. Die Kopfzeile der Übersicht bleibt leer und wird gefüllt, sobald ihre
+   Elemente entstehen (TASK-049, TASK-045).
+7. Der Knopf „Neuer Patient“ ist Teil von TASK-045, nicht von TASK-049.
 8. Ändert sich beim Speichern der Stammdaten die PIZ, wird mit der neuen PIZ
    navigiert (TASK-050).
