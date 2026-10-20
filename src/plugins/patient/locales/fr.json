@@ -1,4 +1,11 @@
 {
+	"title": "Patients",
+	"tab": {
+		"overview": "Aperçu"
+	},
+	"entry": {
+		"patients": "Patients"
+	},
 	"requirePatient": {
 		"loading": "Chargement du patient …",
 		"none": {
@@ -10,6 +17,20 @@
 		},
 		"error": {
 			"title": "Le patient n'a pas pu être chargé"
+		}
+	},
+	"patientTable": {
+		"columns": {
+			"piz": "PIZ",
+			"firstName": "Prénom",
+			"lastName": "Nom",
+			"dateOfBirth": "Date de naissance",
+			"sex": "Sexe"
+		},
+		"sex": {
+			"m": "masculin",
+			"f": "féminin",
+			"u": "inconnu"
 		}
 	}
 }
