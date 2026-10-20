@@ -1,4 +1,4 @@
-import type { ColDef, ValueFormatterParams } from "ag-grid-community";
+import type { ColDef, ICellRendererParams, ValueFormatterParams } from "ag-grid-community";
 import type { ColumnType, TableColumn } from "../types";
 
 const filterByType: Record<ColumnType, string> = {
@@ -19,7 +19,7 @@ const cellDataTypeByType: Record<ColumnType, string> = {
 /** Turns the columns of the table into the column definitions of the grid. */
 export function columnDefsFrom<T>(columns: readonly TableColumn<T>[]): ColDef<T>[] {
 	return columns.map((column) => {
-		const { valueFormatter } = column;
+		const { valueFormatter, renderCell, width } = column;
 		const filterable = column.filterable !== false;
 		return {
 			colId: column.id,
@@ -27,7 +27,9 @@ export function columnDefsFrom<T>(columns: readonly TableColumn<T>[]): ColDef<T>
 			field: (column.field ?? column.id) as ColDef<T>["field"],
 			cellDataType: cellDataTypeByType[column.type],
 			sortable: column.sortable !== false,
-			minWidth: column.minWidth,
+			minWidth: width ?? column.minWidth,
+			...(width === undefined ? {} : { width, maxWidth: width, resizable: false }),
+			cellRenderer: renderCell ? (params: ICellRendererParams<T>) => (params.data ? renderCell(params.data) : null) : undefined,
 			filter: filterable ? filterByType[column.type] : false,
 			// Applying by button: the server is asked once per filter, not per keystroke.
 			filterParams: filterable

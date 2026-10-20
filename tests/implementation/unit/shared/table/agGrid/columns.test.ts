@@ -45,6 +45,19 @@ describe("columnDefsFrom", () => {
 		expect(defs.map((d) => d.cellDataType)).toEqual(["text", "number", "dateString", "text"]);
 	});
 
+	it("gives a column its own cell content and a fixed width when it asks for them", () => {
+		const renderCell = () => null;
+		const [plain, own] = columnDefsFrom<Row>([
+			{ id: "first_name", header: "Vorname", type: "text" },
+			{ id: "action", header: "", type: "text", width: 60, renderCell },
+		]);
+
+		expect(plain.cellRenderer).toBeUndefined();
+		expect(plain.width).toBeUndefined();
+		expect(own.cellRenderer).toBeTypeOf("function");
+		expect([own.width, own.resizable]).toEqual([60, false]);
+	});
+
 	it("passes the value and the row to a value formatter", () => {
 		const formatter = defs[2].valueFormatter as (p: { value: unknown; data: Row }) => string;
 		expect(formatter({ value: "2000-01-01", data: { first_name: "A", birth_date: "2000-01-01" } })).toBe("am 2000-01-01");

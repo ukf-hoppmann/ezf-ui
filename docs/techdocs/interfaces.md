@@ -274,12 +274,13 @@
 
   | Eigenschaft | Bedeutung |
   |---|---|
-  | `columns` | Pflicht; `TableColumn[]` mit `id`, `header`, `type` (`text`, `number`, `date`, `choice`), optional `field`, `valueFormatter(value, row)`, `filterable`, `sortable`, `minWidth`. Das Array muss zwischen Renderings gleich bleiben (Konstante oder `useMemo`) |
+  | `columns` | Pflicht; `TableColumn[]` mit `id`, `header`, `type` (`text`, `number`, `date`, `choice`), optional `field`, `valueFormatter(value, row)`, `filterable`, `sortable`, `minWidth`, `width` (feste Breite, nicht veränderbar), `renderCell(row)` (eigener Zelleninhalt, z. B. ein Knopf; ein Klick auf einen Button oder Link darin zählt nicht als Klick auf die Zeile). Das Array muss zwischen Renderings gleich bleiben (Konstante oder `useMemo`) |
   | `load` | Pflicht; lädt eine Seite und liefert `{ rows, total }`. Die Tabelle holt nie selbst Daten. Darf bei jedem Rendern neu sein, die Tabelle bleibt dabei bestehen |
   | `table` | der Name der Backend-Tabelle für den Standard-Adapter (z. B. `patients`); entweder `table` oder `adapter` |
   | `adapter` | ein eigener `TableAdapter<Q>`; `load` bekommt dann dessen Ergebnis `Q` |
   | `onRowClick`, `onLoadError` | Klick auf eine Zeile meldet die Zeile; `onLoadError` bekommt den Fehler einer fehlgeschlagenen Ladefunktion (die Tabelle zeigt den Block als fehlgeschlagen) |
   | `getRowId`, `selectedRowId` | `getRowId(row)` liefert die ID einer Zeile; `selectedRowId` markiert die Zeile mit dieser ID, sobald sie geladen ist, und verschiebt die Markierung, wenn sich die ID ändert (auch von außen, z. B. nach einem Neuladen der Seite). Ohne `selectedRowId` bleibt es bei der Markierung durch Anklicken |
+  | `reloadKey` | Ändert sich dieser Wert (Vergleich mit `Object.is`), lädt die Tabelle die Zeilen neu, z. B. nachdem sich die Daten dahinter geändert haben; Filter und Sortierung bleiben |
   | `localeText` | überschreibt die Texte des Grids; ohne Angabe nach der Sprache der App (de, en, fr, sonst en) |
   | `testId`, `height` | Test-ID des umgebenden Elements (der Nutzer legt sie fest, Regel 7); Höhe, Standard `80vh` |
 
@@ -330,11 +331,23 @@
 
 ### Tab „Übersicht“ und Patiententabelle
 
-- Beiträge: der Tab `overview` an `core.main` (Kopfzeile und Sidebar) und der Eintrag `patients` an `patient.overview`. Adresse der Liste: `/patient/overview/patient/patients`, mit gewähltem Patienten `…?piz=05687261`. Plugins mit `requires: ["patient"]` hängen weitere Einträge in `patient.overview` ein. In der Kopfzeile der Seite stehen `CurrentPatientField` und `PatientSearchField`; rechts neben der Tabelle ist Platz für die Stammdaten (TASK-050).
+- Beiträge: der Tab `overview` an `core.main` (Kopfzeile und Sidebar) und der Eintrag `patients` an `patient.overview`. Adresse der Liste: `/patient/overview/patient/patients`, mit gewähltem Patienten `…?piz=05687261`. Plugins mit `requires: ["patient"]` hängen weitere Einträge in `patient.overview` ein. In der Kopfzeile der Seite stehen `CurrentPatientField` und `PatientSearchField`.
 - Spalten: PIZ (`primary_hospital_id`), Vorname, Nachname, Geburtsdatum (Datumsfilter, angezeigt im Format der Sprache der App), Geschlecht (`m`, `f`, `u` als Wort angezeigt; gefiltert wird mit dem Wert des Backends, also `m`, `f` oder `u`). Laden, Sortieren und Spaltenfilter laufen über die geteilte Tabelle mit dem Standard-Adapter und der Tabelle `patients`.
-- Ein Klick auf eine Zeile wählt den Patienten über `usePatientActions().selectPatient(piz)`; die Zeile des aktuellen Patienten ist markiert (`getRowId` = PIZ, `selectedRowId` aus `useCurrentPatient()`), auch nach einem Neuladen. Zellen werden in Tests unterhalb von `patient.patient-table` über `row-id` und `col-id` gewählt (Regel 7.4).
-- Vorgesehen, noch nicht gebaut: `refreshPatient()` in `usePatientActions()` und `invalidatePatient(id)` zum Neuladen aus anderen Plugins; Neuanlage öffnen (TASK-045); Stammdaten (TASK-050).
+- Ein Klick auf eine Zeile wählt den Patienten (ein geöffnetes Formular bleibt offen und zeigt dann den neuen Patienten); die Zeile des aktuellen Patienten ist markiert (`getRowId` = PIZ, `selectedRowId` aus `useCurrentPatient()`), auch nach einem Neuladen. Zellen werden in Tests unterhalb von `patient.patient-table` über `row-id` und `col-id` gewählt (Regel 7.4).
+- Nach dem Speichern eines Patienten lädt die Tabelle neu (`reloadKey` aus dem Zustand von `persistPatient`).
+- Vorgesehen, noch nicht gebaut: `refreshPatient()` in `usePatientActions()` und `invalidatePatient(id)` zum Neuladen aus anderen Plugins; Neuanlage öffnen (TASK-045).
 - Entscheidungen und Gründe: Spec von `TASK-047` und `STORY-006`.
+
+### Stammdaten bearbeiten
+
+- Zweck: Die Stammdaten des gewählten Patienten werden neben der Tabelle bearbeitet, getrennt vom Auswählen: Ein Klick auf eine Zeile wählt nur aus, erst der Stift (Bearbeiten-Knopf) in der Zeile öffnet das Formular.
+- Adresse: Das Formular steht offen, wenn die Adresse den Ansichts-Parameter `edit=1` hat (`…/patients?piz=05687261&edit=1`); er gehört der Seite und fällt beim Wechsel der Ansicht weg. So überlebt das Formular ein Neuladen und lässt sich per Link öffnen. Ohne `piz` steht dort „Kein Patient gewählt“. Tabelle und Formular stehen nebeneinander (je etwa die Hälfte, mit Trennstrich), auf schmalen Fenstern untereinander; ohne Formular hat die Tabelle die ganze Breite.
+- Felder: Vorname, Nachname, Geburtsdatum (Datumsfeld), Geschlecht (männlich, weiblich, unbekannt), PIZ; alle erforderlich. Geprüft wird: Namen nicht leer (Leerzeichen am Rand werden beim Speichern entfernt), Geburtsdatum ein echtes Datum, nicht in der Zukunft, PIZ genau 8 Ziffern (andere Zeichen werden beim Tippen verworfen). Fehler erscheinen unter einem Feld, sobald der Nutzer es verlassen hat, und für alle Felder nach dem ersten Versuch zu speichern. Ein ungültiges Formular wird nicht gesendet.
+- Speichern: `POST <api.url>/persistPatient` mit `{ "is_new": false, "patient_core": <Patient> }` (Endpunkt `persistPatient` der eigenen API; `id` und `identifiers` bleiben). Eine leere Antwort heißt gespeichert; eine Antwort mit Inhalt (`userMessage`, `detailedMessage`) ist die Meldung des Backends, warum es den Patienten nicht annahm, und erscheint als Fehlerdialog; ein fehlgeschlagener Aufruf ebenfalls. In beiden Fällen bleibt das Formular mit den eingegebenen Werten offen. Nach dem Speichern schließt es, der Patient (Tag `Patient` mit ID) und die Listen (Tag `PatientList`) werden neu geladen, die Tabelle lädt neu; hat sich die PIZ geändert, folgt die Adresse der neuen PIZ.
+- Ungespeicherte Änderungen: Alles, was sie verwerfen würde (Abbrechen, eine andere Zeile, der Stift einer anderen Zeile), fragt vorher („Änderungen verwerfen?“, Dialog des Cores). Der Stift der Zeile des Patienten, der gerade bearbeitet wird, verwirft nichts und fragt nicht. Beim Neuladen oder Schließen des Tabs fragt der Browser (`beforeunload`). Nicht abgefangen ist der Wechsel des Tabs oder des Sidebar-Eintrags: Das Formular schließt sich dann ohne Rückfrage.
+- Wiederverwendung: Das Formular (`PatientForm`) kennt weder Backend noch Seite; es bekommt Startwerte (`initial`), `onSubmit(values)` und `onCancel`. Die Neuanlage (TASK-045) nutzt es mit leeren Startwerten (`emptyPatientFormValues`). Prüfregeln und Umwandlung liegen in `patientFormModel.ts`.
+- Test-IDs: `patientTestIds.coreDataPanel` (`patient.core-data-panel`), `form`, `formField(feld)` (`patient.form-field.first-name`, `last-name`, `date-of-birth`, `sex`, `piz`), `formError(feld)` (nur vorhanden, solange das Feld einen Fehler zeigt), `formSave`, `formCancel` und `editButton(piz)` (`patient.edit-button.<piz>`, der Stift in der Zeile).
+- Entscheidungen und Gründe: Spec und Notizen von `TASK-050`; das Formular nutzt keine Bausteine des ProcessManagers.
 
 ## Plugins
 

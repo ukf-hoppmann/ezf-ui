@@ -31,6 +31,30 @@
 		"searching": "Searching …",
 		"failed": "The search failed"
 	},
+	"form": {
+		"title": "Master data",
+		"save": "Save",
+		"cancel": "Cancel",
+		"chooseSex": "Please choose",
+		"errors": {
+			"required": "This field is required",
+			"pizFormat": "The PIZ has 8 digits",
+			"dateInvalid": "This is not a valid date",
+			"dateFuture": "The date of birth must not be in the future"
+		}
+	},
+	"coreData": {
+		"edit": "Edit master data",
+		"saveFailed": "The patient could not be saved",
+		"saveRejected": "The patient was not saved",
+		"details": "Details",
+		"discard": {
+			"title": "Discard changes?",
+			"message": "The master data has unsaved changes. If you go on, they are lost.",
+			"confirm": "Discard",
+			"cancel": "Keep editing"
+		}
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",

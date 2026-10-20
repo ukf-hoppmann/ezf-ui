@@ -17,6 +17,12 @@ const searchColumns = [
 /** The search shows at most this many hits. */
 export const searchLimit = 100;
 
+/** What the backend answered to saving: nothing (saved), or a message why it did not accept the patient. */
+export type PersistResult = { status: "saved" } | { status: "rejected"; message?: string; details?: string };
+
+/** The key under which every user of `persistPatient` shares the state of the last save, so others can see that a save happened. */
+export const persistCacheKey = "patient.persist";
+
 /** The filter “PIZ equals <piz>” in the format of the backend; the exact match, not a partial one. */
 function pizFilter(piz: string): string {
 	return adapter.translate({ sort: [], filters: { primary_hospital_id: { operator: "equals", value: piz } } }, pizColumn).rows;
@@ -46,6 +52,17 @@ export const patientApi = createPluginApi(
 			},
 			providesTags: (result) => (result?.status === "found" ? [{ type: "Patient", id: result.patient.id }] : []),
 		}),
+		/**
+		 * Saves the changes of an existing patient. An empty answer means saved; an
+		 * answer with a body is the backend's message why it did not accept the
+		 * patient. After saving, the patient (by id) and the lists are loaded anew.
+		 */
+		persistPatient: build.mutation<PersistResult, Patient>({
+			query: (patient) => ({ url: "persistPatient", method: "POST", body: { is_new: false, patient_core: patient } }),
+			transformResponse: (response: { userMessage?: string; detailedMessage?: string } | null): PersistResult =>
+				response ? { status: "rejected", message: response.userMessage, details: response.detailedMessage } : { status: "saved" },
+			invalidatesTags: (result, _error, patient) => (result?.status === "saved" ? [{ type: "Patient", id: patient.id }, { type: "PatientList" }] : []),
+		}),
 		/** The patients with a partial match of the text in PIZ, first name, or last name (at most `searchLimit`). */
 		searchPatients: build.query<Patient[], string>({
 			query: (text) => ({ url: `getPatientList?query=${encodeURIComponent(searchFilter(text))}` }),
@@ -65,4 +82,4 @@ export const patientApi = createPluginApi(
 	{ tagTypes: ["Patient", "PatientList"] },
 );
 
-export const { useGetPatientByPizQuery, useLazySearchPatientsQuery, useLazyGetPatientPageQuery, useLazyGetPatientCountQuery } = patientApi;
+export const { useGetPatientByPizQuery, useLazySearchPatientsQuery, usePersistPatientMutation, useLazyGetPatientPageQuery, useLazyGetPatientCountQuery } = patientApi;
