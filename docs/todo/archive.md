@@ -985,3 +985,37 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Plugins ein zentrales Patienten-Plugin tragen, auf das fast alle anderen
     aufbauen, oder was dafür ergänzt werden muss.
   - Deleted: 2026-10-19.
+
+- `TASK-001` **STORY-006 klären und spezifizieren**
+  - Uid: 385b7258-5f31-474f-8aef-40ec482849bd.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Klären und festlegen, was das Patienten-Plugin umfasst und nach
+    welchen Regeln andere Plugins darauf aufbauen. Teil Patienten-Plugin:
+    welche Daten es hält und was ausdrücklich nicht, wie sie geladen werden,
+    wie der aktuelle Patient gewählt wird (auch über die URL) und wie andere
+    Plugins ihn lesen und setzen. Teil Abhängigkeitsmodell: ob `requires`
+    samt Regeln 1.2, 3.4 und 5.3 ein zentrales Basis-Plugin trägt oder wie
+    es erweitert wird (z. B. Stufen, optionale Abhängigkeit), und wie sich
+    die App beim Ausfall des Basis-Plugins verhält. Das Ergebnis ist die
+    Spec von `STORY-006`. Der Core bekommt keine Fachlogik.
+  - Completion criteria: 1. Die Spec von `STORY-006` liegt vor, beantwortet
+    die offenen Fragen aus den Notizen von `STORY-006` und `TASK-001` mit
+    Beispiel je Entscheidung und ist vom Projektverantwortlichen
+    freigegeben. 2. Die nötigen Änderungen an den Architekturregeln und der
+    Registry sind benannt; Regeländerungen hat der Projektverantwortliche
+    freigegeben. 3. Die Umsetzung ist in eigene Tasks unter `STORY-006`
+    zerlegt.
+  - Summary: Es wird festgelegt, was das Patienten-Plugin umfasst, wie
+    andere Plugins den Patienten wählen und lesen, und ob die bestehenden
+    Abhängigkeiten zwischen Plugins dafür reichen.
+  - Resolution: Klärung abgeschlossen: Spec von STORY-006 samt
+    Regelvorschlag 4.3 am 2026-10-20 vom Projektverantwortlichen
+    freigegeben; Umsetzung in TASK-046 bis TASK-050 zerlegt, dazu TASK-044
+    und TASK-045.

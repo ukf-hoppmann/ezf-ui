@@ -102,36 +102,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Abhängigkeiten zwischen Plugins dafür reichen oder um eine zweite Stufe
     (Basis-Plugins) ergänzt werden müssen.
 
-- `TASK-001` **STORY-006 klären und spezifizieren**
-  - Uid: 385b7258-5f31-474f-8aef-40ec482849bd.
-  - Type: Task.
-  - Parent: `STORY-006`.
-  - Required for parent: Yes.
-  - Status: In progress.
-  - Created: 2026-09-28.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Klären und festlegen, was das Patienten-Plugin umfasst und nach
-    welchen Regeln andere Plugins darauf aufbauen. Teil Patienten-Plugin:
-    welche Daten es hält und was ausdrücklich nicht, wie sie geladen werden,
-    wie der aktuelle Patient gewählt wird (auch über die URL) und wie andere
-    Plugins ihn lesen und setzen. Teil Abhängigkeitsmodell: ob `requires`
-    samt Regeln 1.2, 3.4 und 5.3 ein zentrales Basis-Plugin trägt oder wie
-    es erweitert wird (z. B. Stufen, optionale Abhängigkeit), und wie sich
-    die App beim Ausfall des Basis-Plugins verhält. Das Ergebnis ist die
-    Spec von `STORY-006`. Der Core bekommt keine Fachlogik.
-  - Completion criteria: 1. Die Spec von `STORY-006` liegt vor, beantwortet
-    die offenen Fragen aus den Notizen von `STORY-006` und `TASK-001` mit
-    Beispiel je Entscheidung und ist vom Projektverantwortlichen
-    freigegeben. 2. Die nötigen Änderungen an den Architekturregeln und der
-    Registry sind benannt; Regeländerungen hat der Projektverantwortliche
-    freigegeben. 3. Die Umsetzung ist in eigene Tasks unter `STORY-006`
-    zerlegt.
-  - Summary: Es wird festgelegt, was das Patienten-Plugin umfasst, wie
-    andere Plugins den Patienten wählen und lesen, und ob die bestehenden
-    Abhängigkeiten zwischen Plugins dafür reichen.
-
 - `EPIC-004` **VariantFilter-Plugin**
   - Uid: 73fcf674-f8b2-453e-b294-5074901bf897.
   - Type: Epic.
@@ -314,7 +284,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: None.
+  - Dependencies: `TASK-050`.
   - Goal: Klären und festlegen, wie im Plugin `patient` ein neuer Patient
     angelegt wird, und das danach umsetzen. Zu klären sind u. a.: wo die
     Neuanlage erscheint (z. B. neben der Patiententabelle wie in `src_old`,
@@ -334,3 +304,139 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     erreichbar und übersteht ein Neuladen (Regel 4.2).
   - Summary: Es wird besprochen und festgelegt, wie ein neuer Patient
     angelegt wird, und das danach gebaut.
+
+- `TASK-047` **Kern des Patienten-Plugins**
+  - Uid: 4844b3ff-a1d6-471b-8123-9a557a4dee3f.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-046`.
+  - Goal: Das Plugin `patient` liegt unter `src/plugins/patient` und kennt
+    den aktuellen Patienten, noch ohne eigene Oberfläche (Spec von
+    STORY-006). Es erklärt `piz` als Kontext-Parameter, baut seine API mit
+    `createPluginApi` (exakte Auflösung der PIZ), exportiert den Typ
+    `Patient`, `useCurrentPatient()` mit den Zuständen `none`, `loading`,
+    `found`, `notFound`, `error`, `usePatientActions()` (Patient wählen,
+    Link mit Patient bauen, abwählen) und `RequirePatient` mit einheitlichen
+    Meldungen sowie seine Test-IDs. Die Altlasten aus der Spec stehen im
+    Scope `migration`.
+  - Completion criteria: 1. `patient` ist im Katalog, aktiv per
+    Konfiguration, Texte in de, en, fr. 2. Die PIZ wird exakt aufgelöst;
+    kein Treffer ergibt `notFound`, mehrere `error` (Vitest mit gemocktem
+    Backend). 3. `useCurrentPatient()` liefert alle fünf Zustände; Wählen
+    und Abwählen über `usePatientActions()` ändern die URL (Vitest). 4.
+    `RequirePatient` zeigt je Zustand den Inhalt oder die richtige Meldung
+    (Vitest). 5. Ein Test-Plugin mit `requires: ["patient"]` ist bei
+    abgeschaltetem `patient` inaktiv, die App läuft weiter (Vitest). 6.
+    Altlasten im Scope `migration` eingetragen. 7. Build und alle Tests
+    grün.
+  - Summary: Das Patienten-Plugin wird angelegt und weiß, welcher Patient
+    gerade offen ist; andere Plugins können das abfragen.
+
+- `TASK-046` **Kontext-Parameter im Core**
+  - Uid: 7088b72e-913f-438b-b966-e8d863c656cb.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Core unterscheidet Kontext- und Ansichts-Parameter (Spec von
+    STORY-006, Abschnitt „Kontext- und Ansichts-Parameter“). Plugins
+    erklären ihre Kontext-Parameter in der Definition; jeder Name hat genau
+    einen Besitzer. Tabs, Sidebar und Umleitungen nehmen angemeldete
+    Kontext-Parameter aktiver Plugins aus der aktuellen Adresse mit,
+    Ansichts-Parameter fallen weg. Plugins bauen Links samt
+    Kontext-Parametern über die öffentliche API des Core. Regel 4.3 und die
+    Ergänzung von 3.1 stehen in `architecture.md`.
+  - Completion criteria: 1. Ein Feld der Plugin-Definition nimmt
+    Kontext-Parameter auf; ein doppelt erklärter Name oder ein Name des Core
+    (`lng`) macht das Plugin `failed` (Vitest). 2. Wechsel über Tab,
+    Sidebar-Eintrag und Umleitungen behält Kontext-Parameter und verwirft
+    Ansichts-Parameter (Vitest). 3. Ein Hook oder eine Funktion aus
+    `src/core` baut Links mit Kontext-Parametern (Vitest). 4. Regel 4.3 und
+    Ergänzung von 3.1 im freigegebenen Wortlaut in
+    `docs/development/architecture.md`; `docs/techdocs/interfaces.md`
+    (Abschnitt URLs) und die Entscheidungstabelle in
+    `docs/techdocs/architecture.md` sind nachgezogen. 5. Build und alle
+    Tests grün.
+  - Summary: Der Core lernt, bestimmte Angaben in der Adresse wie die PIZ
+    beim Wechsel der Ansicht mitzunehmen.
+
+- `TASK-048` **Übersicht und Patiententabelle**
+  - Uid: ac2cb999-e728-4dd8-8bb1-9fa23e3fb610.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-044`, `TASK-047`.
+  - Goal: `patient` trägt den Tab `overview` mit Sidebar und den Eintrag
+    `patients` bei. Die Seite zeigt die Patiententabelle über die Facade aus
+    TASK-044 (PIZ, Vorname, Nachname, Geburtsdatum, Geschlecht; Laden in
+    Seiten vom Server, Sortieren, Spaltenfilter). Ein Klick auf eine Zeile
+    wählt den Patienten über `usePatientActions()`.
+  - Completion criteria: 1. Tab und Eintrag sind über ihre URL erreichbar,
+    andere Plugins können sich in die Sidebar einhängen. 2. Die Tabelle lädt
+    Patienten seitenweise, Sortieren und Filter wirken. 3. Ein Klick setzt
+    `?piz=` des Patienten; nach einem Neuladen ist er weiter gewählt
+    (Selenium). 4. Build und alle Tests grün.
+  - Summary: Die Patientenliste wird gebaut; ein Klick öffnet den Patienten.
+
+- `TASK-049` **Felder für die Kopfzeile: aktueller Patient und Suche**
+  - Uid: b1c58d8c-c4e3-4a93-b2e2-c9b843a2fa8f.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-047`.
+  - Goal: `patient` exportiert `CurrentPatientField` (aktueller Patient mit
+    PIZ) und `PatientSearchField` (Teiltreffer in PIZ, Vor- und Nachname,
+    Liste zur Auswahl; die Auswahl wählt den Patienten) einzeln über
+    `index.ts` und setzt beide in die Kopfzeile seiner eigenen Seiten.
+    Andere Seiten können sie in ihre Kopfzeile übernehmen.
+  - Completion criteria: 1. `CurrentPatientField` zeigt je Zustand von
+    `useCurrentPatient()` das Richtige (Vitest). 2. Die Suche findet
+    Teiltreffer und wählt den ausgesuchten Patienten (Vitest; Selenium für
+    den Ablauf). 3. Beide sind über die öffentliche API exportiert und auf
+    den Seiten von `patient` in der Kopfzeile. 4. Build und alle Tests grün.
+  - Summary: Oben in der Kopfzeile stehen der aktuelle Patient und eine
+    Suche, die auch andere Plugins übernehmen können.
+
+- `TASK-050` **Stammdaten anzeigen und bearbeiten**
+  - Uid: c90baaa4-a6c6-4c6c-8d3f-390e6ee24689.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-048`.
+  - Goal: Auf der Seite `patients` zeigt `patient` neben der Tabelle die
+    Stammdaten des gewählten Patienten und lässt sie bearbeiten und
+    speichern (`persistPatient`). Die Maske nutzt eigene Felder oder
+    Bausteine aus `src/shared`, nicht die Formular-Bausteine des
+    ProcessManagers; welche, wird mit der Umsetzung entschieden. Nach dem
+    Speichern sind Tabelle und aktueller Patient aktuell (Tags der eigenen
+    API).
+  - Completion criteria: 1. Die Stammdaten des gewählten Patienten
+    erscheinen neben der Tabelle. 2. Änderungen lassen sich speichern;
+    Tabelle und `useCurrentPatient()` zeigen danach den neuen Stand (Vitest;
+    Selenium für den Ablauf). 3. Die Maske importiert nichts aus anderen
+    Plugins. 4. Gesamtablauf der Story geprüft: Patient per Link öffnen,
+    Neuladen, Tab wechseln, `patient` abschalten (Selenium). 5. Build und
+    alle Tests grün.
+  - Summary: Die Stammdaten des gewählten Patienten lassen sich ansehen und
+    ändern.

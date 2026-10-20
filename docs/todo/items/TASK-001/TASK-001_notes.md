@@ -388,3 +388,10 @@
 ### Open
 
 - Freigabe der Zerlegung und Anlegen der Tasks.
+
+## 2026-10-20 — Zerlegung angelegt, Task abgeschlossen
+
+### Decided
+
+- Zerlegung freigegeben und angelegt: TASK-046 Kontext-Parameter im Core; TASK-047 Kern des Patienten-Plugins (nach TASK-046); TASK-048 Übersicht und Patiententabelle (nach TASK-047 und TASK-044); TASK-049 Felder für die Kopfzeile (nach TASK-047); TASK-050 Stammdaten anzeigen und bearbeiten, mit Prüfung des Gesamtablaufs (nach TASK-048). TASK-045 (Neuanlage) hängt jetzt von TASK-050 ab.
+- Alle Abschlusskriterien erfüllt; TASK-001 auf Anweisung des Projektverantwortlichen abgeschlossen.
