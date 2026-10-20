@@ -65,3 +65,44 @@ describe("the patient API: the lookup by PIZ", () => {
 		expect(isError).toBe(true);
 	});
 });
+
+describe("the patient API: the search", () => {
+	function search(answers: Record<string, FakeAnswer>, text: string) {
+		const { connection, requests } = fakeConnection(answers);
+		const store = configureStore({
+			reducer: { [patientApi.reducerPath]: patientApi.reducer },
+			middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection } } }).concat(patientApi.middleware),
+		});
+		return { requests, result: store.dispatch(patientApi.endpoints.searchPatients.initiate(text)) };
+	}
+
+	it("looks for the text in PIZ, first name, and last name as a partial match, joined by OR, for the first hits", async () => {
+		const { requests, result } = search({ "/getPatientList": json([anna]) }, "Mus");
+		await result;
+
+		const url = new URL(requests[0]!.url);
+		const [table, filter] = url.searchParams.get("query")!.split("&") as [string, string];
+		expect(table).toBe("table=patients");
+		const { filtering, startrow, endrow } = JSON.parse(atob(filter.replace("filter=", ""))).tablefilterquery.properties;
+		expect(filtering.columns).toEqual([
+			{ type: "name", table: "patients", pivot: "primary_hospital_id", expression: "contains+Mus" },
+			{ type: "name", table: "patients", pivot: "first_name", expression: "contains+Mus" },
+			{ type: "name", table: "patients", pivot: "last_name", expression: "contains+Mus" },
+		]);
+		expect(filtering.conjunctions).toEqual(["OR", "OR"]);
+		expect(startrow.minimum).toBe(0);
+		expect(endrow.maximum).toBe(100);
+	});
+
+	it("returns the patients the backend found", async () => {
+		const { data } = await search({ "/getPatientList": json([anna]) }, "Mus").result;
+
+		expect(data).toEqual([anna]);
+	});
+
+	it("fails when the backend fails", async () => {
+		const { isError } = await search({ "/getPatientList": new Response(null, { status: 500 }) }, "Mus").result;
+
+		expect(isError).toBe(true);
+	});
+});

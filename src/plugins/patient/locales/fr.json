@@ -19,6 +19,18 @@
 			"title": "Le patient n'a pas pu être chargé"
 		}
 	},
+	"currentPatient": {
+		"label": "Patient actuel",
+		"loading": "Chargement du patient …",
+		"notFound": "Patient introuvable",
+		"error": "Le patient n'a pas pu être chargé"
+	},
+	"search": {
+		"label": "Rechercher un patient",
+		"noOptions": "Aucun patient trouvé",
+		"searching": "Recherche en cours …",
+		"failed": "La recherche a échoué"
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",

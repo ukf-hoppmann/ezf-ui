@@ -19,6 +19,18 @@
 			"title": "Patient konnte nicht geladen werden"
 		}
 	},
+	"currentPatient": {
+		"label": "Aktueller Patient",
+		"loading": "Patient wird geladen …",
+		"notFound": "Patient nicht gefunden",
+		"error": "Patient konnte nicht geladen werden"
+	},
+	"search": {
+		"label": "Patient suchen",
+		"noOptions": "Kein Patient gefunden",
+		"searching": "Suche läuft …",
+		"failed": "Die Suche ist fehlgeschlagen"
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",
