@@ -1,6 +1,6 @@
 import type { IGetRowsParams } from "ag-grid-community";
 import { describe, expect, it, vi } from "vitest";
-import { createDatasource } from "../../../../../../src/shared/table/agGrid/datasource";
+import { createDatasource, createLiveDatasource } from "../../../../../../src/shared/table/agGrid/datasource";
 import type { Page, TableRequest } from "../../../../../../src/shared/table/types";
 
 function rowsParams(overrides: Partial<IGetRowsParams> = {}) {
@@ -54,6 +54,20 @@ describe("createDatasource", () => {
 		current = second;
 		const { params, successCallback } = rowsParams();
 		datasource.getRows(params);
+		await vi.waitFor(() => expect(successCallback).toHaveBeenCalled());
+
+		expect(first).not.toHaveBeenCalled();
+		expect(second).toHaveBeenCalledTimes(1);
+	});
+
+	it("switches to a new loading function with update", async () => {
+		const first = vi.fn().mockResolvedValue({ rows: [], total: 0 });
+		const second = vi.fn().mockResolvedValue({ rows: [], total: 0 });
+		const live = createLiveDatasource(first);
+
+		live.update(second);
+		const { params, successCallback } = rowsParams();
+		live.datasource.getRows(params);
 		await vi.waitFor(() => expect(successCallback).toHaveBeenCalled());
 
 		expect(first).not.toHaveBeenCalled();

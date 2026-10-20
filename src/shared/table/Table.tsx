@@ -1,0 +1,75 @@
+import { Box } from "@mui/material";
+import { AllCommunityModule, ModuleRegistry, type GridApi } from "ag-grid-community";
+import { AgGridReact } from "ag-grid-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { columnDefsFrom } from "./agGrid/columns";
+import { createLiveDatasource } from "./agGrid/datasource";
+import { useAgGridTheme } from "./agGrid/useAgGridTheme";
+import type { Page, TableColumn, TableRequest } from "./types";
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+/** Rows per request. */
+const blockSize = 100;
+
+export type TableProps<T> = {
+	columns: readonly TableColumn<T>[];
+	/** Loads one page for a request; the table never fetches data itself. */
+	load: (request: TableRequest) => Promise<Page<T>>;
+	onRowClick?: (row: T) => void;
+	/** Called when `load` fails; the grid shows the block as failed. */
+	onLoadError?: (error: unknown) => void;
+	/** Texts of the grid (filter menu, paging); English if not given. */
+	localeText?: Record<string, string>;
+	/** Test id of the element around the table (rule 7: defined by the user of the table). */
+	testId?: string;
+	height?: string | number;
+};
+
+/** Columns fill the width when there is room; with too many columns the table scrolls sideways. */
+function fillGap(api: GridApi, gridWidth: number | undefined) {
+	if (!gridWidth) return;
+	const used = (api.getColumns() ?? []).reduce((sum, column) => sum + column.getActualWidth(), 0);
+	if (used < gridWidth) api.sizeColumnsToFit();
+}
+
+/**
+ * A table of rows loaded page by page from the server, with sorting and
+ * column filters. It knows neither a backend format nor the app: columns and
+ * the loading function come from outside (see `DataTable` for the usual way).
+ */
+export function Table<T>({ columns, load, onRowClick, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
+	const theme = useAgGridTheme();
+	const columnDefs = useMemo(() => columnDefsFrom(columns), [columns]);
+	const container = useRef<HTMLDivElement>(null);
+
+	// The grid is built once; it asks for the current functions when it needs them.
+	const [live] = useState(() => createLiveDatasource<T>(load, onLoadError));
+	useEffect(() => {
+		live.update(load, onLoadError);
+	});
+
+	return (
+		<Box ref={container} data-testid={testId} sx={{ height }}>
+			<AgGridReact<T>
+				theme={theme}
+				columnDefs={columnDefs}
+				rowModelType="infinite"
+				datasource={live.datasource}
+				cacheBlockSize={blockSize}
+				infiniteInitialRowCount={blockSize}
+				pagination
+				paginationPageSize={blockSize}
+				rowSelection={{ mode: "singleRow", enableClickSelection: true, checkboxes: false }}
+				enableCellTextSelection
+				localeText={localeText}
+				onRowClicked={(event) => {
+					if (event.data) onRowClick?.(event.data);
+				}}
+				onGridReady={(event) => fillGap(event.api, container.current?.clientWidth)}
+				onFirstDataRendered={(event) => fillGap(event.api, container.current?.clientWidth)}
+				onGridSizeChanged={(event) => fillGap(event.api, event.clientWidth)}
+			/>
+		</Box>
+	);
+}
