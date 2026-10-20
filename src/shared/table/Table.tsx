@@ -17,6 +17,10 @@ export type TableProps<T> = {
 	/** Loads one page for a request; the table never fetches data itself. */
 	load: (request: TableRequest) => Promise<Page<T>>;
 	onRowClick?: (row: T) => void;
+	/** The id of a row; needed for `selectedRowId`. */
+	getRowId?: (row: T) => string;
+	/** The row to mark as selected, also after it is loaded later or the table is built anew; none if missing. */
+	selectedRowId?: string;
 	/** Called when `load` fails; the grid shows the block as failed. */
 	onLoadError?: (error: unknown) => void;
 	/** Texts of the grid (filter menu, paging); English if not given. */
@@ -33,21 +37,35 @@ function fillGap(api: GridApi, gridWidth: number | undefined) {
 	if (used < gridWidth) api.sizeColumnsToFit();
 }
 
+/** Marks the loaded row with this id and unmarks every other; rows not loaded yet are marked when they arrive. */
+function markRow(api: GridApi, rowId: string | undefined) {
+	api.forEachNode((node) => {
+		const selected = rowId !== undefined && node.id === rowId;
+		if (node.isSelected() !== selected) node.setSelected(selected);
+	});
+}
+
 /**
  * A table of rows loaded page by page from the server, with sorting and
  * column filters. It knows neither a backend format nor the app: columns and
  * the loading function come from outside (see `DataTable` for the usual way).
  */
-export function Table<T>({ columns, load, onRowClick, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
+export function Table<T>({ columns, load, onRowClick, getRowId, selectedRowId, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
 	const theme = useAgGridTheme();
 	const columnDefs = useMemo(() => columnDefsFrom(columns), [columns]);
 	const container = useRef<HTMLDivElement>(null);
+	const gridApi = useRef<GridApi | null>(null);
+	const selectedId = useRef(selectedRowId);
 
 	// The grid is built once; it asks for the current functions when it needs them.
 	const [live] = useState(() => createLiveDatasource<T>(load, onLoadError));
 	useEffect(() => {
 		live.update(load, onLoadError);
 	});
+	useEffect(() => {
+		selectedId.current = selectedRowId;
+		if (gridApi.current) markRow(gridApi.current, selectedRowId);
+	}, [selectedRowId]);
 
 	return (
 		<Box ref={container} data-testid={testId} sx={{ height }}>
@@ -62,11 +80,16 @@ export function Table<T>({ columns, load, onRowClick, onLoadError, localeText, t
 				paginationPageSize={blockSize}
 				rowSelection={{ mode: "singleRow", enableClickSelection: true, checkboxes: false }}
 				enableCellTextSelection
+				getRowId={getRowId ? (params) => getRowId(params.data) : undefined}
+				onModelUpdated={(event) => markRow(event.api, selectedId.current)}
 				localeText={localeText}
 				onRowClicked={(event) => {
 					if (event.data) onRowClick?.(event.data);
 				}}
-				onGridReady={(event) => fillGap(event.api, container.current?.clientWidth)}
+				onGridReady={(event) => {
+					gridApi.current = event.api;
+					fillGap(event.api, container.current?.clientWidth);
+				}}
 				onFirstDataRendered={(event) => fillGap(event.api, container.current?.clientWidth)}
 				onGridSizeChanged={(event) => fillGap(event.api, event.clientWidth)}
 			/>

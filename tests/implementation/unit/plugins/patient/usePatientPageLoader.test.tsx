@@ -1,4 +1,4 @@
-import { cleanup, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { usePatientPageLoader } from "../../../../../src/plugins/patient/usePatientPageLoader";
@@ -72,14 +72,17 @@ describe("usePatientPageLoader", () => {
 		function Collect() {
 			const [renders, setRenders] = useState(0);
 			seen.add(usePatientPageLoader());
-			useEffect(() => {
-				if (renders < 2) setRenders(renders + 1);
-			}, [renders]);
-			return <span data-testid="renders">{renders}</span>;
+			return (
+				<button data-testid="again" onClick={() => setRenders(renders + 1)}>
+					{renders}
+				</button>
+			);
 		}
 		const { getByTestId } = await renderWithPatient(<Collect />);
 
-		await waitFor(() => expect(getByTestId("renders").textContent).toBe("2"));
+		fireEvent.click(getByTestId("again"));
+		fireEvent.click(getByTestId("again"));
+		await waitFor(() => expect(getByTestId("again").textContent).toBe("2"));
 		expect(seen.size).toBe(1);
 	});
 });

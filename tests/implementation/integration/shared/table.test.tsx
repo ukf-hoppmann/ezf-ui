@@ -42,6 +42,40 @@ describe("src/shared table", () => {
 		await waitFor(() => expect(container.textContent).toContain("Nachname"));
 	});
 
+	it("marks the row with the given id once it is loaded, and moves the mark when the id changes", async () => {
+		const i18n = createInstance();
+		await i18n.use(initReactI18next).init({ lng: "de", resources: { de: { translation: {} } } });
+		const rows = [
+			{ primary_hospital_id: "1", last_name: "Müller" },
+			{ primary_hospital_id: "2", last_name: "Meier" },
+		];
+		const load = vi.fn().mockResolvedValue({ rows, total: 2 });
+		const ui = (selectedRowId: string | undefined) => (
+			<I18nextProvider i18n={i18n}>
+				<ThemeProvider theme={theme}>
+					<DataTable<Patient>
+						table="patients"
+						columns={columns}
+						load={load}
+						getRowId={(row) => row.primary_hospital_id}
+						selectedRowId={selectedRowId}
+						testId="test.patients"
+					/>
+				</ThemeProvider>
+			</I18nextProvider>
+		);
+		const marked = (container: HTMLElement) => [...container.querySelectorAll(".ag-row-selected")].map((row) => row.getAttribute("row-id"));
+
+		const { container, rerender } = render(ui("2"));
+		await waitFor(() => expect(marked(container)).toEqual(["2"]));
+
+		rerender(ui("1"));
+		await waitFor(() => expect(marked(container)).toEqual(["1"]));
+
+		rerender(ui(undefined));
+		await waitFor(() => expect(marked(container)).toEqual([]));
+	});
+
 	it("finds a patient by exact PIZ or by part of a name with the adapter alone", () => {
 		const adapter = createStandardAdapter({ table: "patients" });
 
