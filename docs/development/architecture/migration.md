@@ -63,6 +63,12 @@ Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
 | The login button reads "Login with LDAP", but the login runs through Keycloak (OIDC). | Neutral labels "Anmelden"/"Abmelden" in de, en, fr (TASK-036). |
 | The login invalidates the patient cache (`CleanCache`). | Dropped: the page reloads after every login and logout, nothing of the previous user stays in memory (TASK-036). |
 | The light/dark choice lives in a store slice (`ThemeSlice`). | Not in the store: MUI keeps the color scheme itself; the switch follows with TASK-019 (TASK-036). |
+| `setCurPatient` also resets process, form, and subform state; patient and processes are mixed in one slice. | `patient` knows no dependent plugins; they react to a change of patient themselves (STORY-006, TASK-047). |
+| The table and the header bar set the patient only in the store and jump without a PIZ; a reload loses it. | The URL is the truth; selecting means navigating with `piz` (TASK-047). |
+| Opening through `?piz=` searches with partial matches and takes the first hit. | Exact resolution of the PIZ; several hits are an error (TASK-047). |
+| `isNewPatient` as global state. | An unsaved patient is not the current patient; the creation is dealt with in TASK-045. |
+| The master data form uses form building blocks and `FieldTypes` of the ProcessManager (`EntryFields`, `IFormField`). | `patient` MUST NOT use the ProcessManager; the form gets its own simple fields in `patient`, shared with the creation (TASK-050, decided 2026-10-20). Shared building blocks in `src/shared` are assessed when the ProcessManager is rebuilt. |
+| Entry `?newPatient=true&firstName=…` for other tools. | Dropped for now; if needed through STORY-011. |
 
 ## Open
 
