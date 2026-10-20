@@ -1089,3 +1089,28 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     patient mit exakter PIZ-Suche, useCurrentPatient, usePatientActions und
     RequirePatient umgesetzt und gemergt; offen bleibt die Chunk-Größe
     (ag-grid über src/shared).
+
+- `TASK-049` **Felder für die Kopfzeile: aktueller Patient und Suche**
+  - Uid: b1c58d8c-c4e3-4a93-b2e2-c9b843a2fa8f.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-044`, `TASK-047`.
+  - Goal: `patient` exportiert `CurrentPatientField` (aktueller Patient mit
+    PIZ) und `PatientSearchField` (Teiltreffer in PIZ, Vor- und Nachname,
+    Liste zur Auswahl; die Auswahl wählt den Patienten) einzeln über
+    `index.ts` und setzt beide in die Kopfzeile seiner eigenen Seiten.
+    Andere Seiten können sie in ihre Kopfzeile übernehmen.
+  - Completion criteria: 1. `CurrentPatientField` zeigt je Zustand von
+    `useCurrentPatient()` das Richtige (Vitest). 2. Die Suche findet
+    Teiltreffer und wählt den ausgesuchten Patienten (Vitest, auch als
+    ganzer Ablauf im Integrationstest; der Selenium-Ablauf kommt mit
+    TASK-051). 3. Beide sind über die öffentliche API exportiert und auf den
+    Seiten von `patient` in der Kopfzeile. 4. Build und alle Tests grün.
+  - Summary: Oben in der Kopfzeile stehen der aktuelle Patient und eine
+    Suche, die auch andere Plugins übernehmen können.
+  - Resolution: Vom Projektverantwortlichen bestätigt am 2026-10-20.

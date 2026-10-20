@@ -335,30 +335,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     (Selenium). 4. Build und alle Tests grün.
   - Summary: Die Patientenliste wird gebaut; ein Klick öffnet den Patienten.
 
-- `TASK-049` **Felder für die Kopfzeile: aktueller Patient und Suche**
-  - Uid: b1c58d8c-c4e3-4a93-b2e2-c9b843a2fa8f.
-  - Type: Task.
-  - Parent: `STORY-006`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-20.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-044`, `TASK-047`.
-  - Goal: `patient` exportiert `CurrentPatientField` (aktueller Patient mit
-    PIZ) und `PatientSearchField` (Teiltreffer in PIZ, Vor- und Nachname,
-    Liste zur Auswahl; die Auswahl wählt den Patienten) einzeln über
-    `index.ts` und setzt beide in die Kopfzeile seiner eigenen Seiten.
-    Andere Seiten können sie in ihre Kopfzeile übernehmen.
-  - Completion criteria: 1. `CurrentPatientField` zeigt je Zustand von
-    `useCurrentPatient()` das Richtige (Vitest). 2. Die Suche findet
-    Teiltreffer und wählt den ausgesuchten Patienten (Vitest, auch als
-    ganzer Ablauf im Integrationstest; der Selenium-Ablauf kommt mit
-    TASK-051). 3. Beide sind über die öffentliche API exportiert und auf den
-    Seiten von `patient` in der Kopfzeile. 4. Build und alle Tests grün.
-  - Summary: Oben in der Kopfzeile stehen der aktuelle Patient und eine
-    Suche, die auch andere Plugins übernehmen können.
-
 - `TASK-050` **Stammdaten anzeigen und bearbeiten**
   - Uid: c90baaa4-a6c6-4c6c-8d3f-390e6ee24689.
   - Type: Task.
@@ -379,10 +355,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Completion criteria: 1. Die Stammdaten des gewählten Patienten
     erscheinen neben der Tabelle. 2. Änderungen lassen sich speichern;
     Tabelle und `useCurrentPatient()` zeigen danach den neuen Stand (Vitest;
-    Selenium für den Ablauf). 3. Die Maske importiert nichts aus anderen
-    Plugins. 4. Gesamtablauf der Story geprüft: Patient per Link öffnen,
-    Neuladen, Tab wechseln, `patient` abschalten (Selenium). 5. Build und
-    alle Tests grün.
+    der Selenium-Ablauf kommt mit TASK-053). 3. Die Maske importiert nichts
+    aus anderen Plugins. 4. Gesamtablauf der Story geprüft: Patient per Link
+    öffnen, Neuladen, Tab wechseln, `patient` abschalten (Vitest; Selenium
+    mit TASK-053). 5. Build und alle Tests grün.
   - Summary: Die Stammdaten des gewählten Patienten lassen sich ansehen und
     ändern.
 
@@ -435,3 +411,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Patienten in der Patiententabelle wird nachgeholt, sobald Selenium
     eingerichtet ist; bis dahin sind Tabelle und Auswahl mit Vitest und von
     Hand geprüft.
+
+- `TASK-053` **Selenium-Gesamtablauf der Stammdaten nachziehen (Patient öffnen, ändern, speichern, Plugin abschalten)**
+  - Uid: bc9c50de-e6d3-4047-a6b7-5e8849e895a2.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-050`.
+  - Goal: Der Gesamtablauf von STORY-006 und das Bearbeiten der Stammdaten
+    laufen als Selenium-Systemtest: Patient per Link mit `piz` öffnen,
+    Neuladen (Patient bleibt gewählt), Tab und Sidebar-Eintrag wechseln
+    (`piz` bleibt, Ansichts-Parameter fallen weg), Stammdaten ändern und
+    speichern (Tabelle und Kopfzeile zeigen den neuen Stand), `patient`
+    abschalten (App läuft, abhängige Plugins sind inaktiv).
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs. 2.
+    Er prüft die fünf Schritte des Gesamtablaufs. 3. Er läuft nach der
+    Anleitung in `tests/README.md` grün.
+  - Summary: Der Selenium-Test für das Bearbeiten der Stammdaten und den
+    Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
+    eingerichtet ist.
