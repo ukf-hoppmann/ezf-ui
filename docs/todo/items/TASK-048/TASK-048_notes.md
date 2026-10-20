@@ -17,3 +17,22 @@
 ### Open
 
 - Selenium-Ablauf Klick, Neuladen, Patient gewählt: nach TASK-021.
+
+## 2026-10-20 — Umsetzung
+
+### Discussed
+
+- Umsetzung in fünf Sektionen im Worktree TASK-048-patient-overview: API und Ladefunktion, markierte Zeile in src/shared, PatientTable, Tab und Eintrag, Techdocs. Alle Tests (1309) und der Build sind grün.
+- Die Sichtprüfung im Browser entfällt, solange eine Anmeldung ohne Selenium-Lösung nicht möglich ist (TASK-021).
+- Der Auswahlfilter für das Geschlecht ist in der geteilten Tabelle ein Textfilter mit Operatoren equals, notEqual, blank, notBlank; ein echter Auswahlfilter (Set-Filter) ist Enterprise-only.
+
+### Decided
+
+- Endpunkte getPatientPage (getPatientList) und getPatientCount (getTableRowCount) in der API von patient, Tag PatientList.
+- Table und DataTable haben getRowId und selectedRowId; die Markierung folgt dem Wert, auch nach dem Neuladen.
+- Geschlecht wird als Wort angezeigt (männlich, weiblich, unbekannt), gefiltert wird mit dem Backend-Wert m, f oder u.
+
+### Open
+
+- Kriterium 3 (Selenium-Ablauf: Klick, Neuladen, Patient weiter gewählt) fehlt bis TASK-021 umsetzbar ist; TASK-048 bleibt bis dahin In progress.
+- public/plugins.json ist ignoriert und lag ohne patient vor; im Worktree ergänzt, in der lokalen Datei im Hauptverzeichnis steht patient noch nicht.
