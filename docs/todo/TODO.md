@@ -25,10 +25,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
     die App bricht; es nutzt Core und andere Schichten nur über deren
     öffentliche API.
-  - Summary: Die bisherige Prozessverwaltung (Prozess-Übersicht,
-    Prozessliste, Formular-Stepper, Unterformulare) wird als erstes großes
-    Plugin im neuen Aufbau umgesetzt. Die Formular-Engine wird vorher
-    gesondert geplant.
+  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
+    Patienten-Plugin aufbaut.
 
 - `EPIC-007` **Später und im Blick**
   - Uid: 17067c71-82f6-48f6-b0ab-75ee0edac6a4.
@@ -297,10 +295,11 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     umgegangen wird und wohin nach dem Speichern navigiert wird. Zur Task
     gehören auch der Knopf „Neuer Patient“ in der Kopfzeile der Seiten von
     `patient` und die Aktion „Neuanlage öffnen“ in `usePatientActions()`.
-    Fest steht schon: Ein noch nicht gespeicherter Patient ist kein
-    aktueller Patient (kein `piz`, kein globales `isNewPatient`); nach dem
-    Speichern wird mit der neuen PIZ navigiert; „Neuer Patient“ bleibt auf
-    den Seiten von `patient`, andere Plugins öffnen die Neuanlage über
+    Fest steht schon: Die Neuanlage nutzt die Stammdaten-Maske aus TASK-050
+    (eigene Felder in `patient`); Ein noch nicht gespeicherter Patient ist
+    kein aktueller Patient (kein `piz`, kein globales `isNewPatient`); nach
+    dem Speichern wird mit der neuen PIZ navigiert; „Neuer Patient“ bleibt
+    auf den Seiten von `patient`, andere Plugins öffnen die Neuanlage über
     `usePatientActions()`.
   - Completion criteria: 1. Die offenen Fragen sind mit dem
     Projektverantwortlichen besprochen und in den Notizen dieser Task
@@ -435,11 +434,11 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Dependencies: `TASK-048`.
   - Goal: Auf der Seite `patients` zeigt `patient` neben der Tabelle die
     Stammdaten des gewählten Patienten und lässt sie bearbeiten und
-    speichern (`persistPatient`). Die Maske nutzt eigene Felder oder
-    Bausteine aus `src/shared`, nicht die Formular-Bausteine des
-    ProcessManagers; welche, wird mit der Umsetzung entschieden. Nach dem
-    Speichern sind Tabelle und aktueller Patient aktuell (Tags der eigenen
-    API).
+    speichern (`persistPatient`). Die Maske besteht aus eigenen, einfachen
+    Feldern in `patient` auf MUI-Basis mit eigener Pflichtfeld-Prüfung und
+    wird so gebaut, dass die Neuanlage (TASK-045) sie wiederverwendet; sie
+    nutzt keine Bausteine des ProcessManagers. Nach dem Speichern sind
+    Tabelle und aktueller Patient aktuell (Tags der eigenen API).
   - Completion criteria: 1. Die Stammdaten des gewählten Patienten
     erscheinen neben der Tabelle. 2. Änderungen lassen sich speichern;
     Tabelle und `useCurrentPatient()` zeigen danach den neuen Stand (Vitest;

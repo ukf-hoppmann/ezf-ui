@@ -33,3 +33,14 @@
 ### Open
 
 - Sobald echte Ansichten (z. B. des ProcessManagers) Dialoge zeigen, muss die Demo ganz aus dem Produktionscode heraus: löschen oder, falls sie noch gebraucht wird, abseits des eigentlichen Codes bei den Tests ablegen.
+
+## 2026-10-20 — Vormerkung aus STORY-006: Formular-Bausteine und Anbindung an `patient`
+
+### Discussed
+
+- Die Stammdaten-Maske von `patient` (TASK-050) hat eigene, einfache Felder auf MUI-Basis bekommen, weil die alten Feld-Bausteine (`FlexibleTypeField`, `TextField.tsx`, `DateField.tsx`, `EnumField.tsx`) fest am ProcessManager hängen (`IFormField`, Feld-Erweiterungen aus dem Backend, `validateField`, Unterformulare).
+
+### Open
+
+- Beim Neubau des ProcessManagers bewerten, ob gemeinsame Formular-Bausteine nach `src/shared` wandern, die auch die Felder von `patient` ersetzen (Entscheidung des Projektverantwortlichen vom 2026-10-20, Notizen von TASK-050).
+- Der ProcessManager baut auf `patient` auf: Regeln für abhängige Plugins in der Spec von STORY-006 (u. a. `requires: ["patient"]`, `useCurrentPatient()`, keine Kopie im eigenen Store, Wechsel ohne Ereignis, `RequirePatient`, Einträge in `patient.overview`).

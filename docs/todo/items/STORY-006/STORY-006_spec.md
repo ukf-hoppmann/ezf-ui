@@ -121,7 +121,7 @@ Werden in TASK-047 unter „Legacy findings“ eingetragen:
 | Tabelle und Kopfleiste setzen den Patienten nur im Store und springen ohne PIZ; ein Neuladen verliert ihn. | Die URL ist die Wahrheit; Wählen heißt Navigieren mit `piz`. |
 | Das Öffnen über `?piz=` sucht mit Teiltreffern und nimmt den ersten Treffer. | Exakte Auflösung der PIZ; mehrere Treffer sind ein Fehler. |
 | `isNewPatient` als globaler Zustand. | Ein ungespeicherter Patient ist kein aktueller Patient; Einzelheiten der Neuanlage in TASK-045. |
-| Die Stammdaten-Maske nutzt Formular-Bausteine und `FieldTypes` des ProcessManagers (`EntryFields`, `IFormField`). | `patient` darf den ProcessManager nicht nutzen; die Bausteine der Maske werden vor TASK-050 geklärt. |
+| Die Stammdaten-Maske nutzt Formular-Bausteine und `FieldTypes` des ProcessManagers (`EntryFields`, `IFormField`). | `patient` darf den ProcessManager nicht nutzen; die Maske bekommt eigene, einfache Felder in `patient`, geteilt mit der Neuanlage (TASK-050, entschieden am 2026-10-20). Gemeinsame Bausteine in `src/shared` werden beim Neubau des ProcessManagers bewertet. |
 | Einstieg `?newPatient=true&firstName=…` für andere Tools. | Entfällt vorerst; bei Bedarf über STORY-011. |
 
 ## Nachweis
@@ -166,7 +166,7 @@ und mit der Spec freigegeben:
 4. Namen der Core-Teile für Kontext-Parameter (Feld in der Definition, Hook
    für Links) werden mit der Umsetzung festgelegt.
 5. Die Stammdaten-Maske nutzt nicht mehr die Formular-Bausteine des
-   ProcessManagers (siehe Altlasten).
+   ProcessManagers, sondern eigene Felder in `patient` (siehe Altlasten).
 
 Bei der Aufteilung auf die Tasks kamen hinzu (bestätigt am 2026-10-20):
 
