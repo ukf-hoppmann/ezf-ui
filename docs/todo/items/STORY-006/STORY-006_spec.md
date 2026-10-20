@@ -39,10 +39,15 @@ aufbauen.
 | TASK-044 | Geteilte Tabelle, Adapter und Facade in `src/shared` | `TASK-044_spec.md` | – |
 | TASK-046 | Kontext- und Ansichts-Parameter im Core, Regel 4.3 und 3.1 | `TASK-046_spec.md` | – |
 | TASK-047 | Kern von `patient`: Typ, API, `useCurrentPatient`, `usePatientActions`, `RequirePatient` | `TASK-047_spec.md` | TASK-046, TASK-044 |
-| TASK-048 | Tab „Übersicht“ und Patiententabelle | `TASK-048_spec.md` | TASK-047, TASK-044 |
+| TASK-048 | Tab „Übersicht“ und Patiententabelle | `TASK-048_spec.md` | TASK-047, TASK-044, TASK-021 |
 | TASK-049 | `CurrentPatientField` und `PatientSearchField` | `TASK-049_spec.md` | TASK-047, TASK-044 |
 | TASK-050 | Stammdaten anzeigen und bearbeiten, Gesamtablauf | `TASK-050_spec.md` | TASK-048 |
 | TASK-045 | Neuanlage (Klärung, dann Umsetzung) | folgt nach der Klärung | TASK-050 |
+
+TASK-021 (Selenium für Systemtests, unter EPIC-001) ist Voraussetzung für die
+Systemtests ab TASK-048. Reihenfolge der Umsetzung: TASK-046, TASK-044 und
+TASK-021 (unabhängig; TASK-044 und TASK-021 ändern beide `package.json`),
+dann TASK-047, TASK-048, TASK-049, TASK-050, zuletzt TASK-045.
 
 ## Aktueller Patient: Grundsätze
 

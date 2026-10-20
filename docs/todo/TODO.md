@@ -63,8 +63,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Voraussetzungen (Browser-Treiber, laufende App) stehen in
     `tests/README.md`; neue Pakete (z. B. `selenium-webdriver`) sind vor der
     Installation vom Projektverantwortlichen freigegeben.
-  - Summary: Echte Browser-Tests wieder möglich machen; der erste prüft,
-    dass eine Ansicht ein Neuladen übersteht.
+  - Summary: Systemtests mit Selenium werden im neuen Projekt eingerichtet;
+    ab TASK-048 brauchen die Tasks von STORY-006 sie.
 
 - `STORY-006` **Patientendaten als Basis-Plugin, Core bleibt reines Gerüst**
   - Uid: 284c25ac-46f8-4c96-af13-b510c4c83213.
@@ -386,7 +386,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-044`, `TASK-047`.
+  - Dependencies: `TASK-021`, `TASK-044`, `TASK-047`.
   - Goal: `patient` trägt den Tab `overview` mit Sidebar und den Eintrag
     `patients` bei. Die Seite zeigt die Patiententabelle über die Facade aus
     TASK-044 (PIZ, Vorname, Nachname, Geburtsdatum, Geschlecht; Laden in
