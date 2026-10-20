@@ -279,6 +279,7 @@
   | `table` | der Name der Backend-Tabelle für den Standard-Adapter (z. B. `patients`); entweder `table` oder `adapter` |
   | `adapter` | ein eigener `TableAdapter<Q>`; `load` bekommt dann dessen Ergebnis `Q` |
   | `onRowClick`, `onLoadError` | Klick auf eine Zeile meldet die Zeile; `onLoadError` bekommt den Fehler einer fehlgeschlagenen Ladefunktion (die Tabelle zeigt den Block als fehlgeschlagen) |
+  | `getRowId`, `selectedRowId` | `getRowId(row)` liefert die ID einer Zeile; `selectedRowId` markiert die Zeile mit dieser ID, sobald sie geladen ist, und verschiebt die Markierung, wenn sich die ID ändert (auch von außen, z. B. nach einem Neuladen der Seite). Ohne `selectedRowId` bleibt es bei der Markierung durch Anklicken |
   | `localeText` | überschreibt die Texte des Grids; ohne Angabe nach der Sprache der App (de, en, fr, sonst en) |
   | `testId`, `height` | Test-ID des umgebenden Elements (der Nutzer legt sie fest, Regel 7); Höhe, Standard `80vh` |
 
@@ -294,7 +295,7 @@
 
 ## Aktueller Patient (Plugin-API von `patient`)
 
-- Zweck: Das Plugin `patient` (`src/plugins/patient`, `requires: []`) kennt den Patienten, dessen PIZ als Kontext-Parameter `piz` in der Adresse steht, und bietet ihn anderen Plugins an. Es hat noch keine eigene Oberfläche und kein Fach im Store: Die URL ist die Wahrheit, die Daten liegen im Cache der eigenen API (`patient.api`).
+- Zweck: Das Plugin `patient` (`src/plugins/patient`, `requires: []`) kennt den Patienten, dessen PIZ als Kontext-Parameter `piz` in der Adresse steht, und bietet ihn anderen Plugins an. Es bringt den Tab „Übersicht“ mit Patiententabelle (siehe unten) und hat kein Fach im Store: Die URL ist die Wahrheit, die Daten liegen im Cache der eigenen API (`patient.api`).
 - Aufruf: nur aus `src/plugins/patient` (`index.ts`); wer es nutzt, führt `patient` in `requires`.
 
   ```tsx
@@ -321,8 +322,15 @@
 - `RequirePatient` zeigt `children` nur bei `found`. Sonst steht je Zustand eine einheitliche Meldung: `loading` eine Ladeanzeige, `none` „Kein Patient gewählt“ mit Hinweis auf die Suche, `notFound` „Patient nicht gefunden“, `error` „Patient konnte nicht geladen werden“ (Texte `patient:requirePatient.*`, de, en, fr).
 - Typ `Patient` (Feldnamen wie im Backend): `id` (UUID, Schlüssel für Backend-Aufrufe), `first_name`, `last_name`, `date_of_birth`, `sex` (`m`, `f`, `u`), `primary_hospital_id` (die PIZ), `identifiers` (`value`, `type`).
 - Eigene API (`patient.api`, nicht öffentlich): der Endpunkt `getPatientByPiz` ruft `GET <api.url>/getPatientList?query=<table=patients&filter=…>` mit dem Filter `primary_hospital_id` **gleich** der PIZ (exakt, nicht Teiltreffer; gebaut mit `createStandardAdapter` aus `src/shared`). 0 Treffer ergeben `notFound`, 1 `found`, mehr `error`. Tag-Typ `Patient` (mit der ID des Patienten) für spätere Mutationen. Wertet das Backend `equals` nicht aus, ist eine Backend-Änderung nötig (EPIC-005).
-- Test-IDs: `patientTestIds.requirePatientMessage(status)` liefert `patient.require-patient.<status>` (`loading`, `none`, `notFound`, `error`).
-- Vorgesehen, noch nicht gebaut: `refreshPatient()` in `usePatientActions()` und `invalidatePatient(id)` zum Neuladen aus anderen Plugins; Neuanlage öffnen (TASK-045); Tab, Tabelle, Kopfzeile und Stammdaten (TASK-048 bis TASK-050).
+- Weitere Endpunkte der eigenen API: `getPatientPage` (`GET <api.url>/getPatientList?query=…`, eine Seite der Liste) und `getPatientCount` (`GET <api.url>/getTableRowCount?query=…`, Anzahl aller Treffer); beide nehmen die Teile `rows` und `count` des Standard-Adapters und tragen den Tag-Typ `PatientList`. Die Ladefunktion für die Tabelle ruft beide zusammen auf; scheitert eine, scheitert das Laden.
+- Test-IDs: `patientTestIds.requirePatientMessage(status)` liefert `patient.require-patient.<status>` (`loading`, `none`, `notFound`, `error`); `patientTestIds.patientsPage` ist `patient.patients-page`, `patientTestIds.patientTable` ist `patient.patient-table`.
+
+### Tab „Übersicht“ und Patiententabelle
+
+- Beiträge: der Tab `overview` an `core.main` (Kopfzeile und Sidebar) und der Eintrag `patients` an `patient.overview`. Adresse der Liste: `/patient/overview/patient/patients`, mit gewähltem Patienten `…?piz=05687261`. Plugins mit `requires: ["patient"]` hängen weitere Einträge in `patient.overview` ein. Die Kopfzeile der Seite bleibt leer (TASK-049); rechts neben der Tabelle ist Platz für die Stammdaten (TASK-050).
+- Spalten: PIZ (`primary_hospital_id`), Vorname, Nachname, Geburtsdatum (Datumsfilter, angezeigt im Format der Sprache der App), Geschlecht (`m`, `f`, `u` als Wort angezeigt; gefiltert wird mit dem Wert des Backends, also `m`, `f` oder `u`). Laden, Sortieren und Spaltenfilter laufen über die geteilte Tabelle mit dem Standard-Adapter und der Tabelle `patients`.
+- Ein Klick auf eine Zeile wählt den Patienten über `usePatientActions().selectPatient(piz)`; die Zeile des aktuellen Patienten ist markiert (`getRowId` = PIZ, `selectedRowId` aus `useCurrentPatient()`), auch nach einem Neuladen. Zellen werden in Tests unterhalb von `patient.patient-table` über `row-id` und `col-id` gewählt (Regel 7.4).
+- Vorgesehen, noch nicht gebaut: `refreshPatient()` in `usePatientActions()` und `invalidatePatient(id)` zum Neuladen aus anderen Plugins; Neuanlage öffnen (TASK-045); Kopfzeile und Stammdaten (TASK-049, TASK-050).
 - Entscheidungen und Gründe: Spec von `TASK-047` und `STORY-006`.
 
 ## Plugins
