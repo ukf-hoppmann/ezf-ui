@@ -1,0 +1,23 @@
+/**
+ * Public API of `src/shared`: building blocks without domain, store, or
+ * backend knowledge, that core and plugins use alike.
+ */
+export { DataTable, type DataTableProps } from "./table/DataTable";
+export { Table, type TableProps } from "./table/Table";
+export { createStandardAdapter, type BackendColumn, type StandardAdapterOptions, type StandardQuery } from "./table/adapter/standard";
+export type {
+	AdapterColumn,
+	ColumnFilter,
+	ColumnType,
+	CompoundFilter,
+	FilterCondition,
+	FilterOperator,
+	JoinOperator,
+	Page,
+	RowRange,
+	SortDirection,
+	SortSpec,
+	TableAdapter,
+	TableColumn,
+	TableRequest,
+} from "./table/types";

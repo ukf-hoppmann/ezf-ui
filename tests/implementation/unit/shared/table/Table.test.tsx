@@ -1,6 +1,6 @@
 import { ThemeProvider } from "@mui/material";
-import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { theme } from "../../../../../src/core/theme/theme";
 import { Table } from "../../../../../src/shared/table/Table";
 import type { Page, TableColumn, TableRequest } from "../../../../../src/shared/table/types";
@@ -19,6 +19,8 @@ function renderTable(load: (request: TableRequest) => Promise<Page<Row>>, props:
 		</ThemeProvider>,
 	);
 }
+
+afterEach(cleanup);
 
 describe("Table", () => {
 	it("shows the headers of its columns below the test id of its user", async () => {
