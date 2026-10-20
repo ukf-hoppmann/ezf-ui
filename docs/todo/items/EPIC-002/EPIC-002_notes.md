@@ -44,3 +44,18 @@
 
 - Beim Neubau des ProcessManagers bewerten, ob gemeinsame Formular-Bausteine nach `src/shared` wandern, die auch die Felder von `patient` ersetzen (Entscheidung des Projektverantwortlichen vom 2026-10-20, Notizen von TASK-050).
 - Der ProcessManager baut auf `patient` auf: Regeln für abhängige Plugins in der Spec von STORY-006 (u. a. `requires: ["patient"]`, `useCurrentPatient()`, keine Kopie im eigenen Store, Wechsel ohne Ereignis, `RequirePatient`, Einträge in `patient.overview`).
+
+## 2026-10-20 — Zusatzparameter der Prozesstabelle (aus TASK-044)
+
+### Discussed
+
+- Die alte Tabelle (`BaseTable`) bekam über `searchPrefix` einen festen Zusatzparameter an die Anfrage, in `ProcessOverviewMainView` als `pid=<process_id>`, damit nur die Zeilen eines Prozesses erscheinen. Dazu gab es Spalten mit `queryType: "id"` und `queryTable` je Feldtyp statt der Patiententabelle.
+- Die geteilte Tabelle aus TASK-044 hat noch keinen Nutzer dafür; die Patiententabelle braucht es nicht.
+
+### Decided
+
+- 2026-10-20: TASK-044 lässt die Zusatzparameter für jetzt weg (Migrationsregel 3.2: erst mit dem ersten echten Nutzer). Der Standard-Adapter kennt sie nicht.
+
+### Open
+
+- Wer die Prozessübersicht baut, muss den Standard-Adapter um feste Zusatzparameter (z. B. `pid=<process_id>`) erweitern, soweit das Backend sie weiter so erwartet, und prüfen, ob die Spalten mit `queryType: "id"` über das Überschreiben je Spalte reichen. Vorbild: `src_old/Views/PatientManager/Overview/ProcessOverview/ProcessOverviewMainView.tsx` und `src_old/Views/Basics/BasicElements/BaseTable/Filter/AgGridFilterAdapter.ts`.
