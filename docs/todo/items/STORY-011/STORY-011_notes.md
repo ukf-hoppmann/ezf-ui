@@ -18,3 +18,14 @@
 
 - Format im Fragment: einzelne Parameter oder JSON.
 
+
+## 2026-10-20 — Stand aus der Klärung von STORY-006 (TASK-001)
+
+### Discussed
+
+- Die Patientendaten liegen nicht im Core, sondern im Plugin `patient` (STORY-006). Einstiege rund um den Patienten meldet also `patient` an, nicht der Core.
+- In TASK-001 (Thema C) ist entschieden: Der aktuelle Patient steht als `?piz=` in der URL, die URL ist die Wahrheit. Ein einfacher Link auf eine Ansicht von `patient` mit `?piz=` öffnet damit schon einen Patienten; ein eigener Einstieg „Patient öffnen“ ist nur nötig, wenn die innere Adresse für andere Tools stabil verborgen bleiben soll.
+
+### Decided
+
+- Der alte Einstieg `?newPatient=true&firstName=…&lastName=…&piz=…&sex=…&dob=…` wird beim Neubau von `patient` nicht übernommen; „Neuanlage vorbereiten“ kommt, wenn ein Tool sie braucht, über diese Story. Entscheidung des Projektverantwortlichen am 2026-10-20.

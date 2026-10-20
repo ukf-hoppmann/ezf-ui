@@ -102,7 +102,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     als Backlog-Einträge angelegt oder bewusst verworfen.
   - Summary: Im Team besprechen, ob Patientendaten, die in Adressen stehen,
     in den Server-Logs landen dürfen und was dagegen getan wird.
-  - Deleted: 2026-10-16.
+  - Deleted: 2026-10-15.
 
 - `TASK-036` **Konzept Store, API und Auth klären und spezifizieren**
   - Uid: 093540c1-53cc-444c-b842-0879bce44d08.
@@ -346,7 +346,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     den Notizen sind entschieden und umgesetzt.
   - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
     den Nutzer anzeigen.
-  - Deleted: 2026-09-30.
+  - Deleted: 2026-09-29.
 
 - `STORY-003` **Plugin-Registry und Aktivierung per Config**
   - Uid: 45498803-8d3b-423c-a604-33dce274f84d.
@@ -506,7 +506,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Completion criteria: Wird festgelegt, sobald der Epic einen echten
     Inhalt bekommt.
   - Summary: Test-Epic ohne fachlichen Inhalt.
-  - Deleted: 2026-10-15.
+  - Deleted: 2026-10-14.
 
 - `TASK-015` **Konzept Navigation und Slots klären und spezifizieren**
   - Uid: b2c8101f-2a15-4551-88f2-4d24bf336bba.
@@ -959,3 +959,29 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     mit Plugin-Fächern, eigene APIs auf der gemeinsamen Verbindung,
     Login/Logout mit Routenschutz, Verbindungsverlust, Banner, gemeinsamer
     Kopfbereich und App-Menü sind umgesetzt; TASK-012 verworfen.
+
+- `TASK-041` **Abhängigkeitsmodell für Basis-Plugins prüfen und festlegen**
+  - Uid: 4e44f01e-d22f-4cbd-a069-5b3813b2d50a.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-09.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Prüfen, ob `requires` samt Regeln 1.2, 3.4 und 5.3 ein zentrales
+    Basis-Plugin wie `patient` trägt, das fast alle anderen Plugins
+    brauchen, und falls nicht, festlegen, wie das Modell erweitert wird (z.
+    B. Stufen oder Ränge für Plugins, optionale Abhängigkeit, Verhalten beim
+    Ausfall des Basis-Plugins). Das Ergebnis geht als Vorschlag an den
+    Projektverantwortlichen; Regeländerungen brauchen dessen Freigabe.
+  - Completion criteria: Ein Vorschlag liegt vor, der die offenen Fragen aus
+    den Notizen von `STORY-006` beantwortet, mit Beispiel je Entscheidung;
+    der Projektverantwortliche hat ihn freigegeben. Die nötigen Änderungen
+    an den Architekturregeln und der Registry sind benannt (Umsetzung als
+    eigene Tasks).
+  - Summary: Es wird geprüft, ob die bestehenden Abhängigkeiten zwischen
+    Plugins ein zentrales Patienten-Plugin tragen, auf das fast alle anderen
+    aufbauen, oder was dafür ergänzt werden muss.
+  - Deleted: 2026-10-19.

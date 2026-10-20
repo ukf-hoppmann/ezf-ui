@@ -20,3 +20,11 @@
 - Brauchen manche Plugins den Patienten nur optional (z. B. eine Übersicht ohne gewählten Patienten)? Dann wäre eine optionale Abhängigkeit zu klären.
 - Wie vertragen sich Regel 5.3 und der Store (Slices mit genau einem Besitzer, STORY-005) mit einem Patienten-Plugin, das den Zustand besitzt und lesend an viele Plugins gibt?
 - Wohin gehört das Lesen des Patienten aus der URL (`?piz=`): ins Patienten-Plugin oder als Mechanismus in den Core?
+
+## 2026-10-19 — Klärung läuft in TASK-001
+
+### Discussed
+
+- Die Klärung der Story wird in `TASK-001` („STORY-006 klären und spezifizieren“) besprochen; das vollständige Protokoll (Themenplan, Optionen, Entscheidungen, offene Punkte) steht in dessen Notizen. TASK-041 ist darin aufgegangen.
+- Die offenen Fragen vom 2026-10-09 werden dort als Themen geführt: URL/`?piz=` unter C, Stufen und optionale Abhängigkeit unter E, Ausfall des Patienten-Plugins unter F, Regel 5.3 und Store unter D/E.
+- Die geteilte Tabelle in `src/shared` ist als `TASK-044` ausgelagert.

@@ -73,7 +73,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-09-28.
   - Area: Core.
   - Priority: Normal.
@@ -102,49 +102,35 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Abhängigkeiten zwischen Plugins dafür reichen oder um eine zweite Stufe
     (Basis-Plugins) ergänzt werden müssen.
 
-- `TASK-001` **Patienten-Plugin klären und spezifizieren**
+- `TASK-001` **STORY-006 klären und spezifizieren**
   - Uid: 385b7258-5f31-474f-8aef-40ec482849bd.
   - Type: Task.
   - Parent: `STORY-006`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-09-28.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Festlegen, welche Patientendaten das Patienten-Plugin hält, wie
-    sie geladen werden und wie andere Plugins den aktuellen Patienten
-    auswählen und lesen; das Ergebnis ist die Spec von `STORY-006`. Der Core
-    bekommt dafür keine Fachlogik.
-  - Completion criteria: Die Spec von `STORY-006` liegt vor und ist vom
-    Projektverantwortlichen freigegeben.
-  - Summary: Es wird festgelegt, welche Patientendaten das Patienten-Plugin
-    hält und wie andere Plugins den aktuellen Patienten wählen und lesen.
-
-- `TASK-041` **Abhängigkeitsmodell für Basis-Plugins prüfen und festlegen**
-  - Uid: 4e44f01e-d22f-4cbd-a069-5b3813b2d50a.
-  - Type: Task.
-  - Parent: `STORY-006`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-09.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Prüfen, ob `requires` samt Regeln 1.2, 3.4 und 5.3 ein zentrales
-    Basis-Plugin wie `patient` trägt, das fast alle anderen Plugins
-    brauchen, und falls nicht, festlegen, wie das Modell erweitert wird (z.
-    B. Stufen oder Ränge für Plugins, optionale Abhängigkeit, Verhalten beim
-    Ausfall des Basis-Plugins). Das Ergebnis geht als Vorschlag an den
-    Projektverantwortlichen; Regeländerungen brauchen dessen Freigabe.
-  - Completion criteria: Ein Vorschlag liegt vor, der die offenen Fragen aus
-    den Notizen von `STORY-006` beantwortet, mit Beispiel je Entscheidung;
-    der Projektverantwortliche hat ihn freigegeben. Die nötigen Änderungen
-    an den Architekturregeln und der Registry sind benannt (Umsetzung als
-    eigene Tasks).
-  - Summary: Es wird geprüft, ob die bestehenden Abhängigkeiten zwischen
-    Plugins ein zentrales Patienten-Plugin tragen, auf das fast alle anderen
-    aufbauen, oder was dafür ergänzt werden muss.
+  - Goal: Klären und festlegen, was das Patienten-Plugin umfasst und nach
+    welchen Regeln andere Plugins darauf aufbauen. Teil Patienten-Plugin:
+    welche Daten es hält und was ausdrücklich nicht, wie sie geladen werden,
+    wie der aktuelle Patient gewählt wird (auch über die URL) und wie andere
+    Plugins ihn lesen und setzen. Teil Abhängigkeitsmodell: ob `requires`
+    samt Regeln 1.2, 3.4 und 5.3 ein zentrales Basis-Plugin trägt oder wie
+    es erweitert wird (z. B. Stufen, optionale Abhängigkeit), und wie sich
+    die App beim Ausfall des Basis-Plugins verhält. Das Ergebnis ist die
+    Spec von `STORY-006`. Der Core bekommt keine Fachlogik.
+  - Completion criteria: 1. Die Spec von `STORY-006` liegt vor, beantwortet
+    die offenen Fragen aus den Notizen von `STORY-006` und `TASK-001` mit
+    Beispiel je Entscheidung und ist vom Projektverantwortlichen
+    freigegeben. 2. Die nötigen Änderungen an den Architekturregeln und der
+    Registry sind benannt; Regeländerungen hat der Projektverantwortliche
+    freigegeben. 3. Die Umsetzung ist in eigene Tasks unter `STORY-006`
+    zerlegt.
+  - Summary: Es wird festgelegt, was das Patienten-Plugin umfasst, wie
+    andere Plugins den Patienten wählen und lesen, und ob die bestehenden
+    Abhängigkeiten zwischen Plugins dafür reichen.
 
 - `EPIC-004` **VariantFilter-Plugin**
   - Uid: 73fcf674-f8b2-453e-b294-5074901bf897.
@@ -278,3 +264,43 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Backend (TASK-010) ist im Funktionstest gegen das echte Backend geprüft.
   - Summary: Das Backend soll die neuen, ausführlicheren Log-Meldungen der
     Oberfläche annehmen und durchsuchbar speichern.
+
+- `TASK-044` **Geteilte Tabelle in `src/shared`**
+  - Uid: 744cb0a2-c60a-400b-a284-a065a13ba9ed.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-19.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: In `src/shared` liegen eine domänenfreie Tabellenkomponente auf
+    Basis von ag-grid, ein vorgefertigter Standard-Adapter für das heutige
+    Backend und eine Facade, über die man die Tabelle bezieht; es ist der
+    erste Inhalt dieser Schicht. Die Tabelle lädt Zeilen seitenweise über
+    eine von außen übergebene Ladefunktion, bietet Sortieren und
+    Spaltenfilter und kennt weder Patienten noch Store, Core oder ein
+    Backend-Format. Das Backend-Wissen (Feldtypen, Übersetzung der Filter in
+    das JSON-Filterformat) steckt im Adapter. Die Facade setzt den
+    Standard-Adapter; Nutzer übergeben nur, was vom Standard abweicht (z. B.
+    einen anderen Adapter). Die Farben kommen aus dem MUI-Theme. Erster
+    Nutzer ist die Patiententabelle des Plugins `patient`; spätere Listen
+    (z. B. Prozessübersicht) nutzen dieselbe Facade.
+  - Completion criteria: 1. Tabelle, Standard-Adapter und Facade liegen
+    unter `src/shared` und importieren nur Fremdbibliotheken (Regel 1.2). 2.
+    Die Tabelle holt keine Daten selbst und kennt kein Backend-Filterformat;
+    Spalten und Ladefunktion werden übergeben, das Backend-Wissen liegt im
+    Adapter. 3. Die Facade nutzt ohne Angabe den Standard-Adapter und nimmt
+    einen abweichenden Adapter an; die Form der Facade (Komponente mit
+    Standardwerten oder Hook, der Einstellungen liefert) ist so gewählt,
+    dass die Tabelle nicht bei jedem Rendern neu aufgebaut wird. 4.
+    Seitenweises Laden, Sortieren und Spaltenfilter funktionieren und sind
+    getestet, auch mit einem abweichenden Adapter. 5. Die Tabelle übernimmt
+    ihre Farben aus dem MUI-Theme und folgt dem hellen und dunklen Modus. 6.
+    `ag-grid-community` und `ag-grid-react` sind als Abhängigkeiten
+    eingetragen (freigegeben am 2026-10-19).
+  - Summary: Die Patiententabelle wird als allgemeine Tabelle gebaut, die
+    jede Liste in der App nutzen kann. Das Wissen über die Datenbank steckt
+    in einem austauschbaren Adapter; wer nichts angibt, bekommt den
+    Standard.
