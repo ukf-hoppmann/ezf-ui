@@ -435,3 +435,33 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Selenium-Test für das Bearbeiten der Stammdaten und den
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
+
+- `TASK-054` **Rückfrage beim Wechsel von Tab oder Sidebar-Eintrag mit ungespeicherten Änderungen**
+  - Uid: 75c196ea-1a0c-409f-b64e-6f57c78d6173.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-050`.
+  - Goal: Wer bei offenem Stammdaten-Formular mit ungespeicherten Änderungen
+    den Tab oder den Sidebar-Eintrag wechselt, bekommt dieselbe Rückfrage
+    „Änderungen verwerfen?“ wie beim Abbrechen oder beim Wechsel der Zeile.
+    Der Core bietet dafür einen allgemeinen Weg, eine Navigation zu
+    blockieren und zu bestätigen, den auch andere Plugins nutzen können;
+    `patient` nutzt ihn für das Formular.
+  - Completion criteria: 1. Der Core stellt über seine öffentliche API einen
+    Weg bereit, mit dem eine Seite meldet, dass sie ungespeicherte
+    Änderungen hat, und der einen Wechsel von Tab, Sidebar-Eintrag oder
+    Adresse bis zur Bestätigung anhält (Vitest). 2. Bei verneinter Rückfrage
+    bleiben Adresse und Eingaben unverändert, bei bejahter geht die
+    Navigation weiter und die Änderungen sind verworfen (Vitest). 3.
+    `patient` meldet ungespeicherte Änderungen des Formulars darüber; die
+    bisherige Rückfrage für Zeile und Abbrechen bleibt oder nutzt denselben
+    Weg. 4. Ein Test im App-Gerüst mit echtem Router wechselt bei offenem,
+    geändertem Formular den Tab. 5. Build und alle Tests grün; Techdocs
+    angepasst.
+  - Summary: Auch beim Wechsel von Tab oder Sidebar-Eintrag soll vor dem
+    Verlust ungespeicherter Stammdaten nachgefragt werden.

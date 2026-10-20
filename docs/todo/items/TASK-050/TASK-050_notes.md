@@ -51,3 +51,13 @@
 
 - Nicht abgefangen: Wechsel des Tabs oder des Sidebar-Eintrags schließt das Formular ohne Rückfrage (braucht einen Core-Mechanismus zum Blockieren der Navigation; Vorschlag: eigene Task).
 - Das Backend ist nicht gegen persistPatient mit is_new false und geänderter PIZ geprüft.
+
+## 2026-10-20 — Tab-Wechsel mit ungespeicherten Änderungen
+
+### Discussed
+
+- Der Wechsel von Tab oder Sidebar-Eintrag bei geändertem Formular schließt es ohne Rückfrage; dafür braucht der Core einen Weg, Navigation zu blockieren.
+
+### Decided
+
+- Eigene Task TASK-054 unter STORY-006 (nicht erforderlich für die Story), angelegt auf Wunsch des Owners am 2026-10-20.
