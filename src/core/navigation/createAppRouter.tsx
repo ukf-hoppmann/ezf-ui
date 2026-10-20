@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { createBrowserRouter, createMemoryRouter, Navigate, type RouteObject } from "react-router";
+import { createBrowserRouter, createMemoryRouter, type RouteObject } from "react-router";
 import type { NavigationConfig } from "../config/types";
 import { AuthGuard } from "../auth/AuthGuard";
 import { logging } from "../logging/logging";
@@ -8,7 +8,9 @@ import { checkContributions } from "../plugins/checkContributions";
 import { hasSidebar, sidebarSlot } from "../plugins/contributions";
 import type { Contribution, PluginRegistry } from "../plugins/types";
 import { AppFrame } from "./AppFrame";
+import { contextParameterNames } from "./contextParameters";
 import { EmptySidebar } from "./EmptySidebar";
+import { NavigateKeepingContext } from "./NavigateKeepingContext";
 import { NavigationNotice } from "./NavigationNotice";
 import { NotFoundView } from "./NotFoundView";
 import { collectMainEntries, collectSidebarEntries, orderEntries, resolveStart } from "./order";
@@ -78,6 +80,8 @@ export function createAppRouter({
 	const problems = checkContributions(coreContributions, { reservedNames: reservedCoreNames });
 	if (problems.length > 0) throw new Error(`the contributions of the core are invalid: ${problems.join("; ")}`);
 
+	// The registry does not change after the start, so the names are fixed for this router.
+	const contextParameters = contextParameterNames(registry.active());
 	const entries = collectMainEntries(registry.active(), coreContributions);
 	const sidebars = collectSidebarEntries(registry.active(), coreContributions);
 	const { ordered: tabs, skipped } = orderEntries(entries, listFor(navigation, "core.main"));
@@ -105,11 +109,23 @@ export function createAppRouter({
 
 		return {
 			path: `${ownerId}/${name}`,
-			element: <SidebarHost key={viewKey(ownerId, name)} header={contribution.layout?.header === true} host={host} entries={ordered} />,
+			element: (
+				<SidebarHost
+					key={viewKey(ownerId, name)}
+					header={contribution.layout?.header === true}
+					host={host}
+					entries={ordered}
+					contextParameters={contextParameters}
+				/>
+			),
 			children: [
 				{
 					index: true,
-					element: first ? <Navigate to={viewPath(first.ownerId, first.name, host)} replace /> : <EmptySidebar slot={slot} />,
+					element: first ? (
+						<NavigateKeepingContext to={viewPath(first.ownerId, first.name, host)} contextParameters={contextParameters} />
+					) : (
+						<EmptySidebar slot={slot} />
+					),
 				},
 				...ordered.map(
 					(entry): RouteObject => ({
@@ -149,14 +165,19 @@ export function createAppRouter({
 			path: "/",
 			element: (
 				<AuthGuard>
-					<AppFrame tabs={tabs} />
+					<AppFrame tabs={tabs} contextParameters={contextParameters} />
 				</AuthGuard>
 			),
 			children: [
 				{
 					index: true,
-					// Replaces the entry in the history; the query of `/` is not carried along.
-					element: start.to === undefined ? <NavigationNotice kind="no-views" /> : <Navigate to={start.to} replace />,
+					// Replaces the entry in the history; only the context parameters of the query of `/` are carried along.
+					element:
+						start.to === undefined ? (
+							<NavigationNotice kind="no-views" />
+						) : (
+							<NavigateKeepingContext to={start.to} contextParameters={contextParameters} />
+						),
 				},
 				...tabs.map(mainRoute),
 				...devRoutes.map(devRoute),

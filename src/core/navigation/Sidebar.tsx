@@ -2,6 +2,7 @@ import { List, ListItem, ListItemButton, ListItemIcon, ListItemText, Paper, Tool
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { coreTestIds } from "../testIds";
+import { withContext } from "./contextParameters";
 import { viewPath } from "./paths";
 import type { SidebarEntry } from "./types";
 
@@ -10,6 +11,8 @@ interface SidebarProps {
 	host: { ownerId: string; name: string };
 	/** The entries in their order. */
 	entries: readonly SidebarEntry[];
+	/** The context parameters of the active plugins; the links carry them over from the current address. */
+	contextParameters?: readonly string[];
 }
 
 /**
@@ -18,9 +21,9 @@ interface SidebarProps {
  * link with its own address. The selected entry is highlighted with the
  * secondary color of the theme and announced as the current page.
  */
-export function Sidebar({ host, entries }: SidebarProps) {
+export function Sidebar({ host, entries, contextParameters = [] }: SidebarProps) {
 	const { t } = useTranslation("core");
-	const { pathname } = useLocation();
+	const { pathname, search } = useLocation();
 	const current = pathname.replace(/\/$/, "");
 
 	return (
@@ -48,7 +51,7 @@ export function Sidebar({ host, entries }: SidebarProps) {
 							<Tooltip title={label} placement="right" enterDelay={500}>
 								<ListItemButton
 									component={Link}
-									to={path}
+									to={withContext(path, search, contextParameters)}
 									aria-current={selected ? "page" : undefined}
 									data-testid={coreTestIds.sidebarItem(slot, ownerId, name)}
 								>

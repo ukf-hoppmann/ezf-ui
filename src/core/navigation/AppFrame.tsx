@@ -7,6 +7,7 @@ import type { MenuEntry } from "../menu/types";
 import { useMenuInfo } from "../menu/useMenuInfo";
 import { PluginErrorNotice } from "../plugins/PluginErrorNotice";
 import { coreTestIds } from "../testIds";
+import { withContext } from "./contextParameters";
 import { parseViewPath, viewKey, viewPath } from "./paths";
 import { RootLayout } from "./RootLayout";
 import type { NavEntry } from "./types";
@@ -14,6 +15,8 @@ import type { NavEntry } from "./types";
 interface AppFrameProps {
 	/** The tabs in their order. */
 	tabs: readonly NavEntry[];
+	/** The context parameters of the active plugins; the tabs carry them over from the current address. */
+	contextParameters?: readonly string[];
 }
 
 /** Opens Superset in a new tab, without access back to this page. */
@@ -28,7 +31,7 @@ function supersetEntry(url: string): MenuEntry {
  * sits around it once. Needs an `AuthProvider` and a `PluginRegistryProvider` above it; failed
  * plugins are announced here once after the start.
  */
-export function AppFrame({ tabs }: AppFrameProps) {
+export function AppFrame({ tabs, contextParameters = [] }: AppFrameProps) {
 	const { t } = useTranslation("core");
 	const authEntries = useAuthMenuEntries();
 	const { superset } = useMenuInfo().links;
@@ -36,7 +39,7 @@ export function AppFrame({ tabs }: AppFrameProps) {
 		() => (superset ? [...authEntries, supersetEntry(superset)] : authEntries),
 		[authEntries, superset],
 	);
-	const { pathname } = useLocation();
+	const { pathname, search } = useLocation();
 	const parsed = parseViewPath(pathname);
 	const current = parsed?.name === undefined ? undefined : viewKey(parsed.ownerId, parsed.name);
 	const selected = tabs.some(({ ownerId, name }) => viewKey(ownerId, name) === current) ? current : false;
@@ -60,7 +63,7 @@ export function AppFrame({ tabs }: AppFrameProps) {
 								key={viewKey(ownerId, name)}
 								value={viewKey(ownerId, name)}
 								component={Link}
-								to={viewPath(ownerId, name)}
+								to={withContext(viewPath(ownerId, name), search, contextParameters)}
 								icon={<Icon />}
 								iconPosition="start"
 								label={t(contribution.title, { ns: ownerId })}
