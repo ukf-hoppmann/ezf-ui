@@ -17,11 +17,11 @@ import { useCoreDataEditing } from "../useCoreDataEditing";
 export default function PatientsPage() {
 	const editing = useCoreDataEditing();
 	usePageHeader(
-		<Box sx={{ display: "flex", gap: 2, p: 2 }}>
-			<Box sx={{ flex: 1 }}>
+		<Box sx={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 2, p: 2 }}>
+			<Box sx={{ width: 320, maxWidth: "100%" }}>
 				<CurrentPatientField />
 			</Box>
-			<Box sx={{ flex: 1 }}>
+			<Box sx={{ width: 300, maxWidth: "100%" }}>
 				<PatientSearchField />
 			</Box>
 		</Box>,
