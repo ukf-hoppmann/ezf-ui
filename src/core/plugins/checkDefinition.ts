@@ -1,4 +1,5 @@
 import { supportedLanguages } from "../i18n/initI18n";
+import { checkContextParameters } from "./checkContextParameters";
 import { checkContributions } from "./checkContributions";
 import type { PluginDefinition } from "./types";
 
@@ -44,6 +45,7 @@ export function checkDefinition(module: unknown, pluginId: string): DefinitionRe
 	if (plugin.reducer !== undefined && typeof plugin.reducer !== "function") problems.push("`reducer` is no function");
 	if (plugin.api !== undefined) problems.push(...checkApi(plugin.api, pluginId));
 	problems.push(...checkContributions(plugin.contributions));
+	problems.push(...checkContextParameters(plugin.contextParameters));
 	if (problems.length > 0) return { ok: false, message: problems.join("; ") };
 
 	return { ok: true, definition: plugin as unknown as PluginDefinition };

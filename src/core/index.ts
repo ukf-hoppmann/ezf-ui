@@ -32,6 +32,7 @@ export { createAppRouter, type AppRouterInstance, type AppRouterOptions, type De
 export { RootLayout } from "./navigation/RootLayout";
 export { viewPath } from "./navigation/paths";
 export { usePageHeader } from "./navigation/usePageHeader";
+export { useViewLink, type ContextChanges, type ViewTarget } from "./navigation/useViewLink";
 export { createModals } from "./modals/createModals";
 export { ModalHost } from "./modals/ModalHost";
 export { modals } from "./modals/modals";

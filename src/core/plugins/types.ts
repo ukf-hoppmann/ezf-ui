@@ -68,6 +68,14 @@ export interface PluginDefinition {
 	/** Contributions to slots, e.g. tabs; any number. */
 	contributions?: readonly Contribution[];
 	/**
+	 * Names of the query parameters this plugin owns as context parameters
+	 * (architecture rule 4.3). The core carries them over when the view changes
+	 * and interprets none of them. Kebab-case; each name has exactly one owner:
+	 * a name that another plugin declares as well, or that the core reads itself
+	 * (`lng`), makes the plugins concerned `failed`.
+	 */
+	contextParameters?: readonly string[];
+	/**
 	 * The reducer of the plugin's compartment in the global store, usually the
 	 * `reducer` of its `createSlice`. At most one; a plugin that needs several
 	 * combines them itself. The core puts it under the plugin id, whatever the
@@ -111,6 +119,8 @@ export type PluginStatusCode =
 	| "definition-invalid"
 	/** An entry hangs into a sidebar that does not exist, or whose host the plugin does not require. */
 	| "contribution-invalid"
+	/** Another enabled plugin declares the same context parameter; every plugin concerned fails. */
+	| "context-parameter-invalid"
 	/** A required plugin failed, directly or indirectly. */
 	| "requires-failed"
 	/** A required plugin is switched off, directly or indirectly. */

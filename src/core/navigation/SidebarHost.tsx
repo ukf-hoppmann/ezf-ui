@@ -10,6 +10,8 @@ interface SidebarHostProps {
 	host: { ownerId: string; name: string };
 	/** The entries in their order. */
 	entries: readonly SidebarEntry[];
+	/** The context parameters of the active plugins, carried over by the links of the sidebar. */
+	contextParameters?: readonly string[];
 }
 
 /**
@@ -17,9 +19,9 @@ interface SidebarHostProps {
  * sidebar, and the page of the selected entry (the child route) as content.
  * Sidebar and header stay when the entry changes.
  */
-export function SidebarHost({ header, host, entries }: SidebarHostProps) {
+export function SidebarHost({ header, host, entries, contextParameters }: SidebarHostProps) {
 	return (
-		<SubLayout header={header} sidebar={<Sidebar host={host} entries={entries} />}>
+		<SubLayout header={header} sidebar={<Sidebar host={host} entries={entries} contextParameters={contextParameters} />}>
 			<Outlet />
 		</SubLayout>
 	);

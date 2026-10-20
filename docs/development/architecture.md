@@ -52,8 +52,8 @@ not production code and may import internals from `src`.
    `core`. Each plugin exports exactly one plugin definition from its
    `index.ts`: store slices, its own API (endpoints and cache, built on the
    connection `core` provides), route and slot
-   contributions, slots it provides, i18n resources, optional settings
-   schema.
+   contributions, slots it provides, context parameters it owns, i18n
+   resources, optional settings schema.
 2. Importing a plugin has no side effects. Registration happens only through
    the definition.
 3. The plugin id is the name of its folder, unique, and kebab-case.
@@ -73,6 +73,20 @@ not production code and may import internals from `src`.
 2. First navigation level: `core` main routes. Second level (sidebar):
    sub-routes of the host plugin. Every navigable view MUST be reachable by
    URL.
+3. The path of a URL selects the view only. Query parameters are either view
+   parameters or context parameters. A view parameter belongs to the page
+   that reads it and is dropped when the view changes. A context parameter is
+   declared by exactly one plugin in its definition; `core` carries it over on
+   every navigation without interpreting it. Only its owner reads and sets a
+   context parameter; others use the owner's public API.
+
+Enforced by: the check of the plugin definition and the registry (a name
+declared twice, or a name `core` reads itself, makes the plugins concerned
+`failed`; `tests/implementation/unit/core/plugins/checkContextParameters.test.ts`,
+`createPluginRegistry.contextParameters.test.ts`) and the tests of carrying
+over (`tests/implementation/unit/core/navigation/contextParameters.test.ts`,
+`createAppRouter.context.test.tsx`). That only the owner reads a context
+parameter is not checked mechanically.
 
 ### 5. State ownership
 
