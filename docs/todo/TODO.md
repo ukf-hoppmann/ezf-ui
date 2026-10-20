@@ -304,3 +304,33 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     jede Liste in der App nutzen kann. Das Wissen über die Datenbank steckt
     in einem austauschbaren Adapter; wer nichts angibt, bekommt den
     Standard.
+
+- `TASK-045` **Neuanlage eines Patienten klären und umsetzen**
+  - Uid: 68d546a6-c8f5-41ee-8cfd-a6525df984d7.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Klären und festlegen, wie im Plugin `patient` ein neuer Patient
+    angelegt wird, und das danach umsetzen. Zu klären sind u. a.: wo die
+    Neuanlage erscheint (z. B. neben der Patiententabelle wie in `src_old`,
+    als Dialog oder als eigene Ansicht) und wie sie per URL erreichbar ist,
+    welche Felder Pflicht sind, wie mit einer schon vorhandenen PIZ
+    umgegangen wird und wohin nach dem Speichern navigiert wird. Fest steht
+    schon: Ein noch nicht gespeicherter Patient ist kein aktueller Patient
+    (kein `piz`, kein globales `isNewPatient`); nach dem Speichern wird mit
+    der neuen PIZ navigiert; „Neuer Patient“ bleibt auf den Seiten von
+    `patient`, andere Plugins öffnen die Neuanlage über
+    `usePatientActions()`.
+  - Completion criteria: 1. Die offenen Fragen sind mit dem
+    Projektverantwortlichen besprochen und in den Notizen dieser Task
+    festgehalten. 2. Die Spec von `STORY-006` ist entsprechend ergänzt und
+    freigegeben. 3. Ein neuer Patient lässt sich anlegen; danach ist er der
+    aktuelle Patient (`?piz=` der neuen PIZ). 4. Die Neuanlage ist per URL
+    erreichbar und übersteht ein Neuladen (Regel 4.2).
+  - Summary: Es wird besprochen und festgelegt, wie ein neuer Patient
+    angelegt wird, und das danach gebaut.

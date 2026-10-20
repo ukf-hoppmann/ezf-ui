@@ -37,7 +37,7 @@
 
 ### Open
 
-- Stand (2026-10-20): Alle Themen A–F entschieden. Noch offen: Spec schreiben (später, auf Vorgabe des Projektverantwortlichen), Wortlaut der neuen Architekturregel für Kontext- und Ansichts-Parameter, Zerlegung der Umsetzung in Tasks.
+- Stand (2026-10-20): Alle Themen A–F entschieden; Neuanlage (G) als TASK-045 ausgelagert. Spec von STORY-006 als Entwurf angelegt (mit Regelvorschlag 4.3); offen: Freigabe der Spec, danach Zerlegung der Umsetzung in Tasks.
 
 ## 2026-10-19 — Thema A und B: Umfang und Abgrenzung
 
@@ -315,3 +315,76 @@
 ### Open
 
 - Randnotiz für den Core (nicht STORY-006): `PluginErrorNotice` nennt Plugin-IDs statt lesbarer Namen.
+
+## 2026-10-20 — Spec-Entwurf geschrieben
+
+### Discussed
+
+- Reihenfolge der offenen Punkte: zuerst die Spec mit dem Regelvorschlag als Abschnitt, dann Freigabe von Spec und Regel zusammen, danach die Zerlegung in Umsetzungs-Tasks (Vorschlag Claude, vom Projektverantwortlichen angenommen).
+- Spec `STORY-006_spec.md` als Entwurf angelegt: fasst A–F zusammen, enthält den Regelvorschlag 4.3 (Kontext- und Ansichts-Parameter) samt Ergänzung von 3.1 und die Altlasten für den Scope `migration`. Punkte, die erst beim Schreiben festgelegt wurden, stehen in der Spec unter „Neu in der Spec, bitte prüfen“ (Namen `overview`/`patients`, kein eigenes Store-Fach, Neuanlage als Ansichts-Parameter, exakte PIZ-Suche ggf. mit Backend-Änderung, Stammdaten-Maske ohne Bausteine des ProcessManagers).
+
+### Open
+
+- Prüfung und Freigabe der Spec und des Regelvorschlags durch den Projektverantwortlichen.
+- Danach Zerlegung der Umsetzung in Tasks unter STORY-006.
+
+## 2026-10-20 — Rückfragen zum Spec-Entwurf
+
+### Discussed
+
+- Die Neuanlage wurde noch nicht besprochen; in D2 stand nur nebenbei, dass ein ungespeicherter Patient kein aktueller Patient ist. Punkt 3 unter „Neu in der Spec“ ist damit offen und wird als eigenes Thema G besprochen.
+- Rückfrage zu „Anmelden“ und „ein Besitzer je Name“ bei Kontext-Parametern; erneut erklärt (Anmelden heißt hier: das Plugin erklärt in seiner Definition, welcher Parameter ihm gehört und mitwandern soll; nichts mit der Anmeldung des Nutzers).
+- Rückfrage zur ag-grid-Tabelle: Sie wurde in dieser Klärung besprochen (2026-10-19, Adapter und Facade) und ist als TASK-044 unter STORY-006 ausgelagert; ihre Festlegungen stehen in Ziel und Abschlusskriterien von TASK-044, die Spec von STORY-006 verweist nur darauf.
+
+### Open
+
+- Thema G: Neuanlage eines Patienten.
+- Bestätigung von Anmelden und „ein Besitzer je Name“ für Kontext-Parameter.
+- Soll die Spec von STORY-006 die Festlegungen zur Tabelle kurz zusammenfassen?
+
+## 2026-10-20 — Rückfragen zum Spec-Entwurf: Entscheidungen
+
+### Decided
+
+- Kontext-Parameter: Erklären in der Plugin-Definition und ein Besitzer je Name, ein doppelter Name ist ein Fehler der Definition; keine Präfixe mit der Plugin-ID.
+- Tabelle: bleibt in TASK-044 ausgelagert; die Spec von STORY-006 fasst sie nicht zusammen.
+- Thema G (Neuanlage) soll noch besprochen werden, kann aber in eine eigene Task ausgelagert werden.
+
+### Open
+
+- Eigene Task für die Neuanlage anlegen (Bestätigung ausstehend).
+
+## 2026-10-20 — Neuanlage ausgelagert
+
+### Discussed
+
+- Prüfung zu Punkt „exakte PIZ-Suche“: Das Filterformat des Altcodes (`FilterTypesAndInterfaces.ts`) kennt für Text `equals`; eine Backend-Änderung ist voraussichtlich nicht nötig, geprüft wird bei der Umsetzung.
+
+### Decided
+
+- Thema G (Neuanlage) ist als TASK-045 „Neuanlage eines Patienten klären und umsetzen“ unter STORY-006 ausgelagert (Zustimmung des Projektverantwortlichen). Die Spec von STORY-006 verweist darauf; der Vorschlag `?new` ist aus „Neu in der Spec“ gestrichen.
+
+### Open
+
+- Freigabe der Spec von STORY-006 samt Regelvorschlag 4.3 durch den Projektverantwortlichen.
+
+## 2026-10-20 — Spec freigegeben
+
+### Decided
+
+- Die Spec von STORY-006 ist vom Projektverantwortlichen freigegeben („die Spec passen“), einschließlich des Regelvorschlags 4.3 mit Ergänzung von 3.1 und der Punkte unter „Neu in der Spec“. Abschlusskriterien 1 und 2 dieser Task sind damit erfüllt.
+
+### Open
+
+- Abschlusskriterium 3: Umsetzung in Tasks unter STORY-006 zerlegen.
+
+## 2026-10-20 — Zerlegung der Umsetzung (Vorschlag)
+
+### Discussed
+
+- Vorschlag für Tasks unter STORY-006, je eine Sitzung mit eigenem Test: (1) Kontext-Parameter im Core inkl. Regel 4.3/3.1 und Techdocs; (2) `patient`-Kern: Manifest, Definition, API mit exakter PIZ-Auflösung, `useCurrentPatient`, `usePatientActions` (wählen, Link, abwählen), `RequirePatient`, Typ, Test-IDs, Altlasten im Scope `migration`, Test mit einem abhängigen Test-Plugin bei abgeschaltetem `patient`; (3) Übersicht und Patiententabelle über die Facade aus TASK-044, Klick wählt den Patienten; (4) Kopfzeilen-Felder `CurrentPatientField` und `PatientSearchField`; (5) Stammdaten anzeigen und bearbeiten (eigene Maske, ohne Bausteine des ProcessManagers). Bestehend: TASK-044 (Tabelle) parallel zu (1), TASK-045 (Neuanlage) nach (5).
+- Reihenfolge: (1) und TASK-044 unabhängig; (2) nach (1); (3) nach (2) und TASK-044; (4) nach (2); (5) nach (3); TASK-045 nach (5).
+
+### Open
+
+- Freigabe der Zerlegung und Anlegen der Tasks.
