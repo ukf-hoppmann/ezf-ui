@@ -8,9 +8,24 @@ export type PatientLookup = { status: "found"; patient: Patient } | { status: "n
 const adapter = createStandardAdapter({ table: "patients" });
 const pizColumn = [{ id: "primary_hospital_id", type: "text" }] as const;
 
+/** The columns the search looks in: the PIZ and the first and last name. */
+const searchColumns = [
+	{ id: "primary_hospital_id", type: "text" },
+	{ id: "first_name", type: "text" },
+	{ id: "last_name", type: "text" },
+] as const;
+/** The search shows at most this many hits. */
+export const searchLimit = 100;
+
 /** The filter “PIZ equals <piz>” in the format of the backend; the exact match, not a partial one. */
 function pizFilter(piz: string): string {
 	return adapter.translate({ sort: [], filters: { primary_hospital_id: { operator: "equals", value: piz } } }, pizColumn).rows;
+}
+
+/** The filter “PIZ, first name, or last name contains <text>”, for the first hits only. */
+function searchFilter(text: string): string {
+	const filters = Object.fromEntries(searchColumns.map(({ id }) => [id, { operator: "contains", value: text }] as const));
+	return adapter.translate({ sort: [], filters, filterJoin: "OR", rows: { startRow: 0, endRow: searchLimit } }, searchColumns).rows;
 }
 
 /**
@@ -31,6 +46,11 @@ export const patientApi = createPluginApi(
 			},
 			providesTags: (result) => (result?.status === "found" ? [{ type: "Patient", id: result.patient.id }] : []),
 		}),
+		/** The patients with a partial match of the text in PIZ, first name, or last name (at most `searchLimit`). */
+		searchPatients: build.query<Patient[], string>({
+			query: (text) => ({ url: `getPatientList?query=${encodeURIComponent(searchFilter(text))}` }),
+			providesTags: [{ type: "PatientList" }],
+		}),
 		/** One page of the patient list; `query` is the rows part of the table adapter (`table=patients&filter=…`). */
 		getPatientPage: build.query<Patient[], string>({
 			query: (query) => ({ url: `getPatientList?query=${encodeURIComponent(query)}` }),
@@ -45,4 +65,4 @@ export const patientApi = createPluginApi(
 	{ tagTypes: ["Patient", "PatientList"] },
 );
 
-export const { useGetPatientByPizQuery, useLazyGetPatientPageQuery, useLazyGetPatientCountQuery } = patientApi;
+export const { useGetPatientByPizQuery, useLazySearchPatientsQuery, useLazyGetPatientPageQuery, useLazyGetPatientCountQuery } = patientApi;
