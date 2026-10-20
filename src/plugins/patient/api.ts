@@ -31,8 +31,18 @@ export const patientApi = createPluginApi(
 			},
 			providesTags: (result) => (result?.status === "found" ? [{ type: "Patient", id: result.patient.id }] : []),
 		}),
+		/** One page of the patient list; `query` is the rows part of the table adapter (`table=patients&filter=…`). */
+		getPatientPage: build.query<Patient[], string>({
+			query: (query) => ({ url: `getPatientList?query=${encodeURIComponent(query)}` }),
+			providesTags: [{ type: "PatientList" }],
+		}),
+		/** The number of all patients that match the filter; `query` is the count part of the table adapter. */
+		getPatientCount: build.query<number, string>({
+			query: (query) => ({ url: `getTableRowCount?query=${encodeURIComponent(query)}` }),
+			providesTags: [{ type: "PatientList" }],
+		}),
 	}),
-	{ tagTypes: ["Patient"] },
+	{ tagTypes: ["Patient", "PatientList"] },
 );
 
-export const { useGetPatientByPizQuery } = patientApi;
+export const { useGetPatientByPizQuery, useLazyGetPatientPageQuery, useLazyGetPatientCountQuery } = patientApi;
