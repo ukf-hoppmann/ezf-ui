@@ -31,6 +31,30 @@
 		"searching": "Recherche en cours …",
 		"failed": "La recherche a échoué"
 	},
+	"form": {
+		"title": "Données de base",
+		"save": "Enregistrer",
+		"cancel": "Annuler",
+		"chooseSex": "Veuillez choisir",
+		"errors": {
+			"required": "Ce champ est obligatoire",
+			"pizFormat": "Le PIZ comporte 8 chiffres",
+			"dateInvalid": "Ce n'est pas une date valide",
+			"dateFuture": "La date de naissance ne peut pas être dans le futur"
+		}
+	},
+	"coreData": {
+		"edit": "Modifier les données de base",
+		"saveFailed": "Le patient n'a pas pu être enregistré",
+		"saveRejected": "Le patient n'a pas été enregistré",
+		"details": "Détails",
+		"discard": {
+			"title": "Abandonner les modifications ?",
+			"message": "Les données de base ont des modifications non enregistrées. Si vous continuez, elles seront perdues.",
+			"confirm": "Abandonner",
+			"cancel": "Continuer à modifier"
+		}
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",

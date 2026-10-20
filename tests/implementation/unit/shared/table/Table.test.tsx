@@ -1,5 +1,5 @@
 import { ThemeProvider } from "@mui/material";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { theme } from "../../../../../src/core/theme/theme";
 import { Table } from "../../../../../src/shared/table/Table";
@@ -35,6 +35,72 @@ describe("Table", () => {
 		renderTable(load);
 		await waitFor(() => expect(load).toHaveBeenCalled());
 		expect(load.mock.calls[0][0]).toEqual({ rows: { startRow: 0, endRow: 100 }, sort: [], filters: {} });
+	});
+
+	describe("a column with its own cell content", () => {
+		const rows: Row[] = [
+			{ id: "1", name: "Muster" },
+			{ id: "2", name: "Beispiel" },
+		];
+		const withAction: TableColumn<Row>[] = [
+			{ id: "action", header: "", type: "text", filterable: false, sortable: false, width: 60, renderCell: (row) => <button data-testid={`test.action.${row.id}`}>Edit {row.name}</button> },
+			...columns,
+		];
+		const renderWithAction = (props: Partial<Parameters<typeof Table<Row>>[0]> = {}) =>
+			renderTable(vi.fn().mockResolvedValue({ rows, total: 2 }), { columns: withAction, getRowId: (row) => row.id, ...props });
+
+		it("shows what the column renders for each row", async () => {
+			renderWithAction();
+
+			expect((await screen.findByTestId("test.action.1")).textContent).toBe("Edit Muster");
+			expect(screen.getByTestId("test.action.2").textContent).toBe("Edit Beispiel");
+		});
+
+		it("does not count a click on a button in a cell as a click on the row", async () => {
+			const onRowClick = vi.fn();
+			const action = vi.fn();
+			renderWithAction({ onRowClick, columns: withAction.map((column) => (column.id === "action" ? { ...column, renderCell: (row: Row) => <button data-testid={`test.action.${row.id}`} onClick={action} /> } : column)) });
+
+			fireEvent.click(await screen.findByTestId("test.action.2"));
+
+			expect(action).toHaveBeenCalledTimes(1);
+			expect(onRowClick).not.toHaveBeenCalled();
+		});
+
+		it("still counts a click on another cell of the row as a click on the row", async () => {
+			const onRowClick = vi.fn();
+			renderWithAction({ onRowClick });
+			await screen.findByTestId("test.action.2");
+
+			// The grid may build the cells in several steps; click again until a click reaches the row.
+			await waitFor(() => {
+				const cell = screen.getByTestId("test.table").querySelector('.ag-row[row-id="2"] [col-id="name"]');
+				if (!cell) throw new Error("row not shown yet");
+				fireEvent.click(cell);
+				expect(onRowClick).toHaveBeenCalledWith(rows[1]);
+			});
+		});
+	});
+
+	it("loads the rows anew when `reloadKey` changes, and only then", async () => {
+		const load = vi.fn().mockResolvedValue({ rows: [{ id: "1", name: "Muster" }], total: 1 });
+		const { rerender } = renderTable(load, { reloadKey: 1 });
+		await waitFor(() => expect(load).toHaveBeenCalledTimes(1));
+
+		rerender(
+			<ThemeProvider theme={theme}>
+				<Table<Row> columns={columns} load={load} testId="test.table" reloadKey={1} />
+			</ThemeProvider>,
+		);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(load).toHaveBeenCalledTimes(1);
+
+		rerender(
+			<ThemeProvider theme={theme}>
+				<Table<Row> columns={columns} load={load} testId="test.table" reloadKey={2} />
+			</ThemeProvider>,
+		);
+		await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
 	});
 
 	it("tells the caller when loading fails", async () => {

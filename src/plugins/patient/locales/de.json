@@ -31,6 +31,30 @@
 		"searching": "Suche läuft …",
 		"failed": "Die Suche ist fehlgeschlagen"
 	},
+	"form": {
+		"title": "Stammdaten",
+		"save": "Speichern",
+		"cancel": "Abbrechen",
+		"chooseSex": "Bitte wählen",
+		"errors": {
+			"required": "Dieses Feld ist erforderlich",
+			"pizFormat": "Die PIZ hat 8 Ziffern",
+			"dateInvalid": "Das ist kein gültiges Datum",
+			"dateFuture": "Das Geburtsdatum darf nicht in der Zukunft liegen"
+		}
+	},
+	"coreData": {
+		"edit": "Stammdaten bearbeiten",
+		"saveFailed": "Der Patient konnte nicht gespeichert werden",
+		"saveRejected": "Der Patient wurde nicht gespeichert",
+		"details": "Details",
+		"discard": {
+			"title": "Änderungen verwerfen?",
+			"message": "Die Stammdaten haben ungespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.",
+			"confirm": "Verwerfen",
+			"cancel": "Weiter bearbeiten"
+		}
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",

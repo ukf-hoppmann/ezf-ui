@@ -4,6 +4,8 @@
  * ag-grid or a backend.
  */
 
+import type { ReactNode } from "react";
+
 /** The kind of data in a column; it decides the filter and the display. */
 export type ColumnType = "text" | "number" | "date" | "choice";
 
@@ -76,6 +78,10 @@ export type TableColumn<T = unknown> = {
 	/** Defaults to `true`. */
 	sortable?: boolean;
 	minWidth?: number;
+	/** A fixed width in pixels; the column cannot be resized then. */
+	width?: number;
+	/** Own content of the cell (e.g. a button) instead of the value. A click on a button or link inside it is no click on the row. */
+	renderCell?: (row: T) => ReactNode;
 };
 
 /** The part of a column an adapter needs. */

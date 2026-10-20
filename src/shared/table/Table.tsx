@@ -21,6 +21,8 @@ export type TableProps<T> = {
 	getRowId?: (row: T) => string;
 	/** The row to mark as selected, also after it is loaded later or the table is built anew; none if missing. */
 	selectedRowId?: string;
+	/** Whenever this value changes (compared with `Object.is`), the rows are loaded anew, e.g. after the data behind them changed. */
+	reloadKey?: unknown;
 	/** Called when `load` fails; the grid shows the block as failed. */
 	onLoadError?: (error: unknown) => void;
 	/** Texts of the grid (filter menu, paging); English if not given. */
@@ -50,7 +52,7 @@ function markRow(api: GridApi, rowId: string | undefined) {
  * column filters. It knows neither a backend format nor the app: columns and
  * the loading function come from outside (see `DataTable` for the usual way).
  */
-export function Table<T>({ columns, load, onRowClick, getRowId, selectedRowId, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
+export function Table<T>({ columns, load, onRowClick, getRowId, selectedRowId, reloadKey, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
 	const theme = useAgGridTheme();
 	const columnDefs = useMemo(() => columnDefsFrom(columns), [columns]);
 	const container = useRef<HTMLDivElement>(null);
@@ -66,6 +68,13 @@ export function Table<T>({ columns, load, onRowClick, getRowId, selectedRowId, o
 		selectedId.current = selectedRowId;
 		if (gridApi.current) markRow(gridApi.current, selectedRowId);
 	}, [selectedRowId]);
+
+	const shownReloadKey = useRef(reloadKey);
+	useEffect(() => {
+		if (Object.is(shownReloadKey.current, reloadKey)) return;
+		shownReloadKey.current = reloadKey;
+		gridApi.current?.refreshInfiniteCache();
+	}, [reloadKey]);
 
 	return (
 		<Box ref={container} data-testid={testId} sx={{ height }}>
@@ -84,6 +93,9 @@ export function Table<T>({ columns, load, onRowClick, getRowId, selectedRowId, o
 				onModelUpdated={(event) => markRow(event.api, selectedId.current)}
 				localeText={localeText}
 				onRowClicked={(event) => {
+					// A button or link in a cell has its own meaning; it is no click on the row.
+					const target = event.event?.target;
+					if (target instanceof Element && target.closest("button, a")) return;
 					if (event.data) onRowClick?.(event.data);
 				}}
 				onGridReady={(event) => {

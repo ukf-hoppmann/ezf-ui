@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { patientApi } from "../../../../../src/plugins/patient/api";
 import type { Patient } from "../../../../../src/plugins/patient/types";
 import { fakeBackendUrl, fakeConnection, type FakeAnswer } from "../../../../helpers/fakeBackend";
@@ -63,6 +63,82 @@ describe("the patient API: the lookup by PIZ", () => {
 		const { isError } = await lookup({ "/getPatientList": new Response(null, { status: 500 }) }).result;
 
 		expect(isError).toBe(true);
+	});
+});
+
+describe("the patient API: saving", () => {
+	function setup(answers: Record<string, FakeAnswer>) {
+		const { connection, requests } = fakeConnection(answers);
+		const store = configureStore({
+			reducer: { [patientApi.reducerPath]: patientApi.reducer },
+			middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection } } }).concat(patientApi.middleware),
+		});
+		const save = (patient: Patient) => store.dispatch(patientApi.endpoints.persistPatient.initiate(patient));
+		const requestsTo = (path: string) => requests.filter((request) => new URL(request.url).pathname === path);
+		return { store, save, requests, requestsTo };
+	}
+
+	it("posts the patient as `patient_core` of an existing patient (`is_new: false`) to persistPatient", async () => {
+		const { save, requests } = setup({ "/persistPatient": new Response(null) });
+
+		await save(anna);
+
+		expect(requests[0]!.method).toBe("POST");
+		expect(new URL(requests[0]!.url).pathname).toBe("/persistPatient");
+		expect(await requests[0]!.json()).toEqual({ is_new: false, patient_core: anna });
+	});
+
+	it("reports an empty answer as saved", async () => {
+		const { save } = setup({ "/persistPatient": new Response(null) });
+
+		const result = await save(anna);
+
+		expect(result).toMatchObject({ data: { status: "saved" } });
+	});
+
+	it("reports an answer with a message as rejected, with the message and the details", async () => {
+		const { save } = setup({ "/persistPatient": json({ userMessage: "PIZ already used", detailedMessage: "duplicate key" }) });
+
+		const result = await save(anna);
+
+		expect(result).toMatchObject({ data: { status: "rejected", message: "PIZ already used", details: "duplicate key" } });
+	});
+
+	it("fails when the backend fails", async () => {
+		const { save } = setup({ "/persistPatient": new Response(null, { status: 500 }) });
+
+		const result = await save(anna);
+
+		expect(result).toHaveProperty("error");
+	});
+
+	it("loads the patient list anew after it was saved", async () => {
+		const { store, save, requestsTo } = setup({ "/getPatientList": json([anna]), "/persistPatient": new Response(null) });
+		await store.dispatch(patientApi.endpoints.getPatientPage.initiate("table=patients"));
+		expect(requestsTo("/getPatientList")).toHaveLength(1);
+
+		await save(anna);
+
+		await vi.waitFor(() => expect(requestsTo("/getPatientList")).toHaveLength(2));
+	});
+
+	it("loads the patient with this id anew after it was saved", async () => {
+		const { store, save, requestsTo } = setup({ "/getPatientList": json([anna]), "/persistPatient": new Response(null) });
+		await store.dispatch(patientApi.endpoints.getPatientByPiz.initiate("05687261"));
+
+		await save(anna);
+
+		await vi.waitFor(() => expect(requestsTo("/getPatientList")).toHaveLength(2));
+	});
+
+	it("loads nothing anew when the backend rejected the patient", async () => {
+		const { store, save, requestsTo } = setup({ "/getPatientList": json([anna]), "/persistPatient": json({ userMessage: "no" }) });
+		await store.dispatch(patientApi.endpoints.getPatientPage.initiate("table=patients"));
+
+		await save(anna);
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(requestsTo("/getPatientList")).toHaveLength(1);
 	});
 });
 
