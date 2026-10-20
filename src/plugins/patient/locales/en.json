@@ -1,4 +1,11 @@
 {
+	"title": "Patients",
+	"tab": {
+		"overview": "Overview"
+	},
+	"entry": {
+		"patients": "Patients"
+	},
 	"requirePatient": {
 		"loading": "Loading patient …",
 		"none": {
@@ -10,6 +17,20 @@
 		},
 		"error": {
 			"title": "The patient could not be loaded"
+		}
+	},
+	"patientTable": {
+		"columns": {
+			"piz": "PIZ",
+			"firstName": "First name",
+			"lastName": "Last name",
+			"dateOfBirth": "Date of birth",
+			"sex": "Sex"
+		},
+		"sex": {
+			"m": "male",
+			"f": "female",
+			"u": "unknown"
 		}
 	}
 }
