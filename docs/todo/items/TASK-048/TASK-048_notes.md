@@ -50,3 +50,13 @@
 ### Open
 
 - Selenium-Test Klick, Neuladen, Patient weiter gewählt: in TASK-021 vermerkt.
+
+## 2026-10-20 — Selenium-Teil in eigener Task
+
+### Discussed
+
+- TASK-021 ist jetzt STORY-012. Der Systemtest aus Kriterium 3 steht nicht mehr in deren Notizen.
+
+### Decided
+
+- Der Selenium-Ablauf (Klick, Neuladen, Patient weiter gewählt) hat einen eigenen Task unter STORY-012: TASK-052 (Owner, 2026-10-20).

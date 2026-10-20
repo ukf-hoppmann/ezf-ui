@@ -45,9 +45,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Merkliste für Ideen und Beobachtungen, die jetzt nicht gebaut
     werden, aber später wichtig werden können.
 
-- `TASK-021` **Selenium für Systemtests einrichten**
+- `STORY-012` **Selenium für Systemtests einrichten**
   - Uid: 20724f17-8120-490c-b4b5-40ba70ccb552.
-  - Type: Task.
+  - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
   - Status: Open.
@@ -340,7 +340,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-006`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
@@ -352,9 +352,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Andere Seiten können sie in ihre Kopfzeile übernehmen.
   - Completion criteria: 1. `CurrentPatientField` zeigt je Zustand von
     `useCurrentPatient()` das Richtige (Vitest). 2. Die Suche findet
-    Teiltreffer und wählt den ausgesuchten Patienten (Vitest; Selenium für
-    den Ablauf). 3. Beide sind über die öffentliche API exportiert und auf
-    den Seiten von `patient` in der Kopfzeile. 4. Build und alle Tests grün.
+    Teiltreffer und wählt den ausgesuchten Patienten (Vitest, auch als
+    ganzer Ablauf im Integrationstest; der Selenium-Ablauf kommt mit
+    TASK-051). 3. Beide sind über die öffentliche API exportiert und auf den
+    Seiten von `patient` in der Kopfzeile. 4. Build und alle Tests grün.
   - Summary: Oben in der Kopfzeile stehen der aktuelle Patient und eine
     Suche, die auch andere Plugins übernehmen können.
 
@@ -384,3 +385,53 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     alle Tests grün.
   - Summary: Die Stammdaten des gewählten Patienten lassen sich ansehen und
     ändern.
+
+- `TASK-051` **Selenium-Ablauf für die Kopfzeilenfelder nachziehen (Suche und aktueller Patient)**
+  - Uid: 727e23f5-356f-4b5f-8f62-d9bb743d4317.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-049`.
+  - Goal: Der Ablauf aus TASK-049 läuft zusätzlich als Selenium-Systemtest:
+    in der Kopfzeile der Patientenseite einen Teil von PIZ oder Namen
+    eintippen, einen Treffer aus der Liste wählen; danach trägt die Adresse
+    den `piz` und `CurrentPatientField` zeigt den gewählten Patienten.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über die Test-IDs
+    aus `patientTestIds`. 2. Er prüft: Suche mit Teiltreffer, Auswahl, `piz`
+    in der Adresse, Anzeige im aktuellen Patienten. 3. Er läuft nach der
+    Anleitung in `tests/README.md` grün.
+  - Summary: Der Selenium-Test für Suche und aktuellen Patienten wird
+    nachgeholt, sobald Selenium eingerichtet ist; bis dahin deckt ein
+    Vitest-Test den Ablauf ab.
+
+- `TASK-052` **Selenium-Ablauf für die Patiententabelle nachziehen (Auswahl und Neuladen)**
+  - Uid: 802b1465-f9c3-4330-bda3-e72d3fac180c.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-048`.
+  - Goal: Der Ablauf aus TASK-048 läuft zusätzlich als Selenium-Systemtest:
+    den Tab „Übersicht“ öffnen, eine Zeile der Patiententabelle anklicken,
+    die Seite neu laden; danach trägt die Adresse weiter den `piz` der Zeile
+    und die Zeile ist weiter markiert.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs
+    (`coreTestIds.navTab`, `patientTestIds.patientTable`); Zellen der
+    Tabelle werden unterhalb von `patient.patient-table` über `row-id` und
+    `col-id` gewählt (Regel 7.4). 2. Er prüft: Klick auf die erste Zeile,
+    `?piz=` mit der PIZ der Zeile in der Adresse, Zeile markiert
+    (`ag-row-selected`), nach dem Neuladen derselbe `piz` und dieselbe
+    Markierung. 3. Er läuft nach der Anleitung in `tests/README.md` grün.
+  - Summary: Der Selenium-Test für Klick, Neuladen und weiter gewählten
+    Patienten in der Patiententabelle wird nachgeholt, sobald Selenium
+    eingerichtet ist; bis dahin sind Tabelle und Auswahl mit Vitest und von
+    Hand geprüft.
