@@ -35,7 +35,9 @@ Ohne Anmeldung zeigt die App nur eine Login-Seite; Anmelden und Abmelden laufen
 über das Backend. Zum Entwickeln werden zwei Dateien gebraucht, beide aus den
 Vorlagen in `configs/`: `public/config.json` (Backend-Adresse `api.url`, Logging;
 Vorlage `config.example.json`) und `public/plugins.json` (welche Plugins laufen;
-Vorlage `plugins.example.json`). Beide stehen in der `.gitignore`. Die UI wird
+Vorlage `plugins.example.json`). `config.json` steht in der `.gitignore`;
+`plugins.json` liegt im Git, weil sie nichts Geheimes enthält (später kommt die
+Auswahl aus dem Backend). Die UI wird
 über `https://et.localhost` aufgerufen (siehe [Betrieb](docs/techdocs/operations.md)).
 
 Im Dev-Server zeigt `/dev/core/dialogs` (z. B. `http://localhost:5173/dev/core/dialogs`)
