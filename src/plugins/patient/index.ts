@@ -17,7 +17,9 @@ export const plugin = definePlugin({
 	contextParameters: [pizParameter],
 });
 
+export { RequirePatient } from "./RequirePatient";
 export { useCurrentPatient } from "./useCurrentPatient";
+export { usePatientActions, type PatientActions } from "./usePatientActions";
 export type { CurrentPatient, CurrentPatientStatus } from "./currentPatient";
 export { patientTestIds } from "./testIds";
 export type { Patient, PatientIdentifier } from "./types";

@@ -3,6 +3,7 @@ import { render, type RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { MemoryRouter, useLocation } from "react-router";
+import type { ActivePlugin } from "../../src/core/plugins/types";
 import { initI18n, LoggerOriginProvider, PluginRegistryProvider, StoreProvider, type AppStore } from "../../src/core";
 import { plugin } from "../../src/plugins/patient";
 import { patientApi } from "../../src/plugins/patient/api";
@@ -33,8 +34,8 @@ function LocationProbe() {
  * backend, the plugin registered with its context parameter, a router at
  * `location`, and the logger of origin `patient`.
  */
-export async function renderWithPatient(ui: ReactNode, options: { location?: string; answers?: Record<string, FakeAnswer>; lng?: string } = {}) {
-	const { location = "/patient/overview", answers = {}, lng = "en" } = options;
+export async function renderWithPatient(ui: ReactNode, options: { location?: string; answers?: Record<string, FakeAnswer>; lng?: string; otherPlugins?: ActivePlugin[] } = {}) {
+	const { location = "/patient/overview", answers = {}, lng = "en", otherPlugins = [] } = options;
 	const i18n = await initI18n({ lng });
 	i18n.addResourceBundle("de", "patient", plugin.i18n.de, true, true);
 	i18n.addResourceBundle("en", "patient", plugin.i18n.en, true, true);
@@ -44,7 +45,7 @@ export async function renderWithPatient(ui: ReactNode, options: { location?: str
 		reducer: { [patientApi.reducerPath]: patientApi.reducer },
 		middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection: backend.connection } } }).concat(patientApi.middleware),
 	}) as unknown as AppStore;
-	const registry = { active: () => [{ id: "patient", definition: plugin }], statuses: () => [] };
+	const registry = { active: () => [{ id: "patient", definition: plugin }, ...otherPlugins], statuses: () => [] };
 	const rendered: RenderResult = render(
 		<I18nextProvider i18n={i18n}>
 			<PluginRegistryProvider registry={registry}>
