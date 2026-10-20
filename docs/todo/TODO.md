@@ -269,7 +269,11 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     getestet, auch mit einem abweichenden Adapter. 5. Die Tabelle übernimmt
     ihre Farben aus dem MUI-Theme und folgt dem hellen und dunklen Modus. 6.
     `ag-grid-community` und `ag-grid-react` sind als Abhängigkeiten
-    eingetragen (freigegeben am 2026-10-19).
+    eingetragen (freigegeben am 2026-10-19). 7. Der Adapter bietet die
+    Übersetzung von Filtern in das Backend-Format auch ohne Tabelle an (z.
+    B. „Feld `primary_hospital_id` gleich `05687261`“, Teiltreffer über
+    mehrere Felder), über die öffentliche API von `src/shared`; genutzt von
+    TASK-047 (exakte PIZ) und TASK-049 (Suchfeld) (Vitest).
   - Summary: Die Patiententabelle wird als allgemeine Tabelle gebaut, die
     jede Liste in der App nutzen kann. Das Wissen über die Datenbank steckt
     in einem austauschbaren Adapter; wer nichts angibt, bekommt den
@@ -314,7 +318,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-046`.
+  - Dependencies: `TASK-044`, `TASK-046`.
   - Goal: Das Plugin `patient` liegt unter `src/plugins/patient` und kennt
     den aktuellen Patienten, noch ohne eigene Oberfläche (Spec von
     STORY-006). Es erklärt `piz` als Kontext-Parameter, baut seine API mit
@@ -400,7 +404,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-047`.
+  - Dependencies: `TASK-044`, `TASK-047`.
   - Goal: `patient` exportiert `CurrentPatientField` (aktueller Patient mit
     PIZ) und `PatientSearchField` (Teiltreffer in PIZ, Vor- und Nachname,
     Liste zur Auswahl; die Auswahl wählt den Patienten) einzeln über

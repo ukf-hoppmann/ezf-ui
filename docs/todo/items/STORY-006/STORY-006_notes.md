@@ -28,3 +28,29 @@
 - Die Klärung der Story wird in `TASK-001` („STORY-006 klären und spezifizieren“) besprochen; das vollständige Protokoll (Themenplan, Optionen, Entscheidungen, offene Punkte) steht in dessen Notizen. TASK-041 ist darin aufgegangen.
 - Die offenen Fragen vom 2026-10-09 werden dort als Themen geführt: URL/`?piz=` unter C, Stufen und optionale Abhängigkeit unter E, Ausfall des Patienten-Plugins unter F, Regel 5.3 und Store unter D/E.
 - Die geteilte Tabelle in `src/shared` ist als `TASK-044` ausgelagert.
+
+## 2026-10-20 — Prüfung der Tasks auf Umsetzbarkeit
+
+### Discussed
+
+- TASK-047 (exakte PIZ) und TASK-049 (Suchfeld) brauchen die Übersetzung in das Backend-Filterformat aus dem Adapter von TASK-044.
+
+### Decided
+
+- TASK-044 ist Abhängigkeit von TASK-047 und TASK-049; TASK-044 hat das Kriterium 7 (Adapter auch ohne Tabelle nutzbar).
+- Die Bausteine der Stammdaten-Maske werden vor Beginn von TASK-050 geklärt (Notizen von TASK-050).
+
+## 2026-10-20 — Spec auf die Tasks aufgeteilt
+
+### Discussed
+
+- Damit jede Task ohne den Kontext der Klärung umgesetzt werden kann, bekommt sie ihren Anteil der Spec (Weg c, Vorgabe des Projektverantwortlichen). Was mehrere Tasks betrifft, bleibt nur in der Spec der Story.
+
+### Decided
+
+- Task-Specs angelegt für TASK-044, TASK-046, TASK-047, TASK-048, TASK-049 und TASK-050; TASK-045 bekommt ihre Spec nach der Klärung.
+- Die Story-Spec behält Ziel, Umfang, Aufteilung, Grundsätze zum aktuellen Patienten, Regeln für abhängige Plugins, Abhängigkeitsmodell, Ausfall, Datenschutz, Altlasten, Nachweis und „Neu in der Spec“.
+
+### Open
+
+- Bei der Aufteilung neu festgelegt, noch zu bestätigen: Kopfzeile der Übersicht bis TASK-049 leer; „Neuer Patient“ bis TASK-045 ohne Funktion oder ausgeblendet; bei geänderter PIZ nach dem Speichern wird mit der neuen PIZ navigiert.
