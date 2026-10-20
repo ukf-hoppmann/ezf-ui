@@ -2,12 +2,13 @@ import { configureStore } from "@reduxjs/toolkit";
 import { render, type RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
-import { MemoryRouter, useLocation } from "react-router";
+import { MemoryRouter } from "react-router";
 import type { ActivePlugin } from "../../src/core/plugins/types";
 import { initI18n, LoggerOriginProvider, PluginRegistryProvider, StoreProvider, type AppStore } from "../../src/core";
 import { plugin } from "../../src/plugins/patient";
 import { patientApi } from "../../src/plugins/patient/api";
 import type { Patient } from "../../src/plugins/patient/types";
+import { LocationProbe } from "./LocationProbe";
 import { fakeConnection, type FakeAnswer } from "./fakeBackend";
 
 export const anna: Patient = {
@@ -22,12 +23,7 @@ export const anna: Patient = {
 
 export const jsonAnswer = (body: unknown) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 
-/** Shows the current address (path and query) so that a test can read it. */
 export const locationTestId = "test.location";
-function LocationProbe() {
-	const { pathname, search } = useLocation();
-	return <span data-testid={locationTestId}>{pathname + search}</span>;
-}
 
 /**
  * Renders `ui` as the patient plugin finds it in the app: its own API on a fake
@@ -53,7 +49,7 @@ export async function renderWithPatient(ui: ReactNode, options: { location?: str
 					<LoggerOriginProvider origin="patient">
 						<MemoryRouter initialEntries={[location]}>
 							{ui}
-							<LocationProbe />
+							<LocationProbe testId={locationTestId} />
 						</MemoryRouter>
 					</LoggerOriginProvider>
 				</StoreProvider>

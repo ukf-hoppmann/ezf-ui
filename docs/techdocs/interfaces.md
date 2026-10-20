@@ -292,6 +292,39 @@
   - Zellen werden in Tests über die Attribute von ag-grid (`col-id`, `row-index`) unterhalb der Test-ID der Tabelle gewählt (Regel 7.4).
 - Entscheidungen und Gründe: Spec von `TASK-044`; Zusatzparameter der Prozesstabelle (alter `searchPrefix`) sind bis EPIC-002 nicht vorgesehen.
 
+## Aktueller Patient (Plugin-API von `patient`)
+
+- Zweck: Das Plugin `patient` (`src/plugins/patient`, `requires: []`) kennt den Patienten, dessen PIZ als Kontext-Parameter `piz` in der Adresse steht, und bietet ihn anderen Plugins an. Es hat noch keine eigene Oberfläche und kein Fach im Store: Die URL ist die Wahrheit, die Daten liegen im Cache der eigenen API (`patient.api`).
+- Aufruf: nur aus `src/plugins/patient` (`index.ts`); wer es nutzt, führt `patient` in `requires`.
+
+  ```tsx
+  const current = useCurrentPatient();                 // { status, patient? }
+  const { selectPatient, linkToPatient, clearPatient } = usePatientActions();
+
+  selectPatient("05687261");                           // navigiert zur aktuellen Ansicht mit ?piz=05687261
+  <Link to={linkToPatient({ ownerId: "visit", name: "list" }, piz)} />
+  <RequirePatient>{/* nur mit geladenem Patienten */}</RequirePatient>
+  ```
+
+- `useCurrentPatient()` liefert `{ status, patient? }`:
+
+  | `status` | Bedeutung |
+  |---|---|
+  | `none` | keine (oder eine leere) `piz` in der Adresse; es wird nichts abgefragt |
+  | `loading` | die Abfrage läuft (auch beim Wechsel der PIZ, nie der vorige Patient) |
+  | `found` | genau ein Patient hat diese PIZ; `patient` ist gesetzt |
+  | `notFound` | kein Patient hat diese PIZ |
+  | `error` | die Abfrage ist fehlgeschlagen, oder mehrere Patienten haben diese PIZ (zusätzlich ein Log-Eintrag der Herkunft `patient`, `action: "load-patient"`, `data: { piz, count }`) |
+
+  Nutzer derselben PIZ teilen sich eine Abfrage (Cache); bei unverändertem Zustand ist das Ergebnis dasselbe Objekt.
+- `usePatientActions()` liefert `{ selectPatient(piz), linkToPatient(target, piz), clearPatient() }`. `selectPatient` und `clearPatient` navigieren zur aktuellen Ansicht und setzen bzw. entfernen `piz`; die übrigen Kontext-Parameter bleiben, Ansichts-Parameter fallen weg. `linkToPatient` liefert nur die Adresse (`target` wie bei `useViewLink`, fehlt es, gilt die aktuelle Ansicht). Alles läuft über `useViewLink` des Cores, `?piz=` wird nirgends von Hand gebaut. Das Objekt und seine Funktionen bleiben über Renderings und Adresswechsel gleich; jeder Aufruf nutzt die Adresse des Augenblicks.
+- `RequirePatient` zeigt `children` nur bei `found`. Sonst steht je Zustand eine einheitliche Meldung: `loading` eine Ladeanzeige, `none` „Kein Patient gewählt“ mit Hinweis auf die Suche, `notFound` „Patient nicht gefunden“, `error` „Patient konnte nicht geladen werden“ (Texte `patient:requirePatient.*`, de, en, fr).
+- Typ `Patient` (Feldnamen wie im Backend): `id` (UUID, Schlüssel für Backend-Aufrufe), `first_name`, `last_name`, `date_of_birth`, `sex` (`m`, `f`, `u`), `primary_hospital_id` (die PIZ), `identifiers` (`value`, `type`).
+- Eigene API (`patient.api`, nicht öffentlich): der Endpunkt `getPatientByPiz` ruft `GET <api.url>/getPatientList?query=<table=patients&filter=…>` mit dem Filter `primary_hospital_id` **gleich** der PIZ (exakt, nicht Teiltreffer; gebaut mit `createStandardAdapter` aus `src/shared`). 0 Treffer ergeben `notFound`, 1 `found`, mehr `error`. Tag-Typ `Patient` (mit der ID des Patienten) für spätere Mutationen. Wertet das Backend `equals` nicht aus, ist eine Backend-Änderung nötig (EPIC-005).
+- Test-IDs: `patientTestIds.requirePatientMessage(status)` liefert `patient.require-patient.<status>` (`loading`, `none`, `notFound`, `error`).
+- Vorgesehen, noch nicht gebaut: `refreshPatient()` in `usePatientActions()` und `invalidatePatient(id)` zum Neuladen aus anderen Plugins; Neuanlage öffnen (TASK-045); Tab, Tabelle, Kopfzeile und Stammdaten (TASK-048 bis TASK-050).
+- Entscheidungen und Gründe: Spec von `TASK-047` und `STORY-006`.
+
 ## Plugins
 
 ### Aufbau eines Plugins
