@@ -36,3 +36,17 @@
 
 - Kriterium 3 (Selenium-Ablauf: Klick, Neuladen, Patient weiter gewählt) fehlt bis TASK-021 umsetzbar ist; TASK-048 bleibt bis dahin In progress.
 - public/plugins.json ist ignoriert und lag ohne patient vor; im Worktree ergänzt, in der lokalen Datei im Hauptverzeichnis steht patient noch nicht.
+
+## 2026-10-20 — Abnahme
+
+### Discussed
+
+- Der Projektverantwortliche hat die Tabelle im Browser geprüft (Dev-Server neu gestartet): sie sieht gut aus.
+
+### Decided
+
+- TASK-048 geht auf Awaiting confirmation. Der Selenium-Ablauf aus Kriterium 3 wird mit dem Selenium-Anschluss nachgeholt und steht dafür in den Notizen von TASK-021 (Owner, 2026-10-20).
+
+### Open
+
+- Selenium-Test Klick, Neuladen, Patient weiter gewählt: in TASK-021 vermerkt.

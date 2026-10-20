@@ -47,3 +47,17 @@
 ### Open
 
 - Anmeldung im Systemtest bleibt offen und wird vom Projektverantwortlichen geklärt.
+
+## 2026-10-20 — Nachzuholender Systemtest aus TASK-048
+
+### Discussed
+
+- TASK-048 (Patiententabelle) ist umgesetzt und per Hand geprüft; der Selenium-Teil (Kriterium 3) konnte nicht laufen, weil die Anmeldung im Systemtest noch offen ist.
+
+### Decided
+
+- Der Systemtest 'Übersicht öffnen, Zeile anklicken, Seite neu laden, Patient weiter gewählt' wird nachgeholt, sobald der Selenium-Anschluss steht (Owner, 2026-10-20). Ablauf: Tab 'Übersicht' (core.navTab('patient','overview')) öffnen, erste Zeile in 'patient.patient-table' anklicken (Zellen über row-id und col-id, Regel 7.4), prüfen dass die Adresse '?piz=<PIZ der Zeile>' trägt und die Zeile markiert ist (.ag-row-selected), neu laden, prüfen dass 'piz' und die Markierung bleiben. Test-IDs: patientTestIds.patientTable und coreTestIds.navTab, beide schon im Code.
+
+### Open
+
+- Der Test wird nach dem ersten Systemtest dieser Task geschrieben und schließt Kriterium 3 von TASK-048 ab.
