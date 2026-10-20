@@ -1019,3 +1019,37 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Regelvorschlag 4.3 am 2026-10-20 vom Projektverantwortlichen
     freigegeben; Umsetzung in TASK-046 bis TASK-050 zerlegt, dazu TASK-044
     und TASK-045.
+
+- `TASK-046` **Kontext-Parameter im Core**
+  - Uid: 7088b72e-913f-438b-b966-e8d863c656cb.
+  - Type: Task.
+  - Parent: `STORY-006`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Core unterscheidet Kontext- und Ansichts-Parameter (Spec von
+    STORY-006, Abschnitt „Kontext- und Ansichts-Parameter“). Plugins
+    erklären ihre Kontext-Parameter in der Definition; jeder Name hat genau
+    einen Besitzer. Tabs, Sidebar und Umleitungen nehmen angemeldete
+    Kontext-Parameter aktiver Plugins aus der aktuellen Adresse mit,
+    Ansichts-Parameter fallen weg. Plugins bauen Links samt
+    Kontext-Parametern über die öffentliche API des Core. Regel 4.3 und die
+    Ergänzung von 3.1 stehen in `architecture.md`.
+  - Completion criteria: 1. Ein Feld der Plugin-Definition nimmt
+    Kontext-Parameter auf; ein doppelt erklärter Name oder ein Name des Core
+    (`lng`) macht das Plugin `failed` (Vitest). 2. Wechsel über Tab,
+    Sidebar-Eintrag und Umleitungen behält Kontext-Parameter und verwirft
+    Ansichts-Parameter (Vitest). 3. Ein Hook oder eine Funktion aus
+    `src/core` baut Links mit Kontext-Parametern (Vitest). 4. Regel 4.3 und
+    Ergänzung von 3.1 im freigegebenen Wortlaut in
+    `docs/development/architecture.md`; `docs/techdocs/interfaces.md`
+    (Abschnitt URLs) und die Entscheidungstabelle in
+    `docs/techdocs/architecture.md` sind nachgezogen. 5. Build und alle
+    Tests grün.
+  - Summary: Der Core lernt, bestimmte Angaben in der Adresse wie die PIZ
+    beim Wechsel der Ansicht mitzunehmen.
+  - Resolution: Umgesetzt und vom Projektverantwortlichen bestätigt am
+    2026-10-20 (Merge 731558eb).
