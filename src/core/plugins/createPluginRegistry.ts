@@ -1,6 +1,7 @@
 import type { i18n as I18n } from "i18next";
 import type { PluginSelection } from "../config/types";
 import type { Logger } from "../logging/types";
+import { findContextParameterConflicts } from "./checkContextParameters";
 import { checkDefinition } from "./checkDefinition";
 import { checkSlots } from "./checkSlots";
 import { resolvePlugins } from "./resolvePlugins";
@@ -33,6 +34,17 @@ export async function createPluginRegistry({
 	const loaded = await Promise.allSettled(candidates.map((candidate) => candidate.load()));
 	const active: ActivePlugin[] = [];
 
+	// Context parameters are owned by exactly one plugin. Every enabled plugin with a valid definition
+	// counts, also one that is blocked below, so that a conflict cannot hide behind another failure.
+	const declared = new Map<string, readonly string[]>();
+	candidates.forEach(({ id }, position) => {
+		const result = loaded[position]!;
+		if (result.status !== "fulfilled") return;
+		const checked = checkDefinition(result.value, id);
+		if (checked.ok) declared.set(id, checked.definition.contextParameters ?? []);
+	});
+	const conflicts = findContextParameterConflicts(declared);
+
 	candidates.forEach(({ id, requires }, position) => {
 		// Required plugins come earlier, so their status is final here.
 		const failed = requires.map((other) => statuses.get(other)).find((status) => status && status.status !== "active");
@@ -51,6 +63,12 @@ export async function createPluginRegistry({
 		const checked = checkDefinition(result.value, id);
 		if (!checked.ok) {
 			statuses.set(id, { id, status: "failed", code: "definition-invalid", message: `the definition is invalid: ${checked.message}` });
+			return;
+		}
+
+		const conflict = conflicts.get(id);
+		if (conflict) {
+			statuses.set(id, { id, status: "failed", code: "context-parameter-invalid", message: conflict });
 			return;
 		}
 
