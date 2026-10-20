@@ -17,7 +17,7 @@ verbindliche Regeln: [docs/development/architecture.md](docs/development/archite
 
 | Befehl | Wirkung |
 |---|---|
-| `npm install` | Abhängigkeiten installieren (mit dem Store kamen `@reduxjs/toolkit` und `react-redux` hinzu: nach dem Wechsel auf diesen Stand einmal `npm ci` ausführen) |
+| `npm install` | Abhängigkeiten installieren (mit dem Store kamen `@reduxjs/toolkit` und `react-redux` hinzu: nach dem Wechsel auf diesen Stand einmal `npm ci` ausführen; ebenso für `ag-grid-community`, `ag-grid-react` und `@ag-grid-community/locale` der geteilten Tabelle) |
 | `npm run dev` | Dev-Server auf `http://localhost:5173` |
 | `npm run run_docker` | Dev-Server für den Docker-Container (auf allen Interfaces, mit Polling) |
 | `npm run build` | Typprüfung, ESLint und Produktions-Build nach `dist/`; bricht bei Typ- oder Lint-Fehlern ab |

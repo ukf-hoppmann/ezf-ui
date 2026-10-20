@@ -250,6 +250,48 @@
 - Beim Wechsel zu `unauthenticated` räumt `startApp` die Banner ab (`banners.clear()`, siehe „Banner“).
 - Entscheidungen und Gründe: Notizen von `TASK-036` (Blöcke 4 und 5) und `TASK-039`.
 
+## Geteilte Tabelle (Shared-API)
+
+- Zweck: `src/shared` stellt eine Tabelle bereit, die jede Liste der App nutzen kann. Sie lädt Zeilen seitenweise vom Server, sortiert und filtert nach Spalten und kennt weder Patienten noch Store, Core oder ein Backend-Format. Das Backend-Wissen steckt im Adapter.
+- Aufruf: alles aus `src/shared` (`index.ts`). Die Facade `DataTable<T>` ist der übliche Weg; `Table<T>` ist die Tabelle ohne Adapter und Sprachwahl.
+
+  ```tsx
+  const columns: TableColumn<Patient>[] = [
+    { id: "primary_hospital_id", header: t("piz"), type: "text" },
+    { id: "birth_date", header: t("birthDate"), type: "date" },
+  ];
+
+  <DataTable<Patient>
+    table="patients"
+    columns={columns}
+    load={(query, request) => fetchPatients(query.rows, query.count)}
+    onRowClick={(patient) => select(patient)}
+    testId="patient.table"
+  />
+  ```
+
+- Eigenschaften von `DataTable`:
+
+  | Eigenschaft | Bedeutung |
+  |---|---|
+  | `columns` | Pflicht; `TableColumn[]` mit `id`, `header`, `type` (`text`, `number`, `date`, `choice`), optional `field`, `valueFormatter(value, row)`, `filterable`, `sortable`, `minWidth`. Das Array muss zwischen Renderings gleich bleiben (Konstante oder `useMemo`) |
+  | `load` | Pflicht; lädt eine Seite und liefert `{ rows, total }`. Die Tabelle holt nie selbst Daten. Darf bei jedem Rendern neu sein, die Tabelle bleibt dabei bestehen |
+  | `table` | der Name der Backend-Tabelle für den Standard-Adapter (z. B. `patients`); entweder `table` oder `adapter` |
+  | `adapter` | ein eigener `TableAdapter<Q>`; `load` bekommt dann dessen Ergebnis `Q` |
+  | `onRowClick`, `onLoadError` | Klick auf eine Zeile meldet die Zeile; `onLoadError` bekommt den Fehler einer fehlgeschlagenen Ladefunktion (die Tabelle zeigt den Block als fehlgeschlagen) |
+  | `localeText` | überschreibt die Texte des Grids; ohne Angabe nach der Sprache der App (de, en, fr, sonst en) |
+  | `testId`, `height` | Test-ID des umgebenden Elements (der Nutzer legt sie fest, Regel 7); Höhe, Standard `80vh` |
+
+- Neutrale Anfrage: `load(query, request)` bekommt zusätzlich die `TableRequest` mit `rows` (`startRow` ab 0, `endRow` exklusiv; Blockgröße 100), `sort` und `filters` je Spalte (`FilterCondition` mit `operator`, `value`, `valueTo`, oder `CompoundFilter` mit `join` und `conditions`). Operatoren: `contains`, `notContains`, `equals`, `notEqual`, `startsWith`, `endsWith`, `lessThan`, `lessThanOrEqual`, `greaterThan`, `greaterThanOrEqual`, `inRange`, `blank`, `notBlank`. Datumswerte sind `YYYY-MM-DD`. Filter werden mit Übernehmen/Zurücksetzen bestätigt.
+- Standard-Adapter: `createStandardAdapter({ table, columns? })` liefert `translate(request, columns)` mit `{ rows, count }`, beide der Form `table=<Tabelle>&filter=<Base64(JSON)>`. Das JSON ist UTF-8 (Sonderzeichen sind erlaubt). Die Zeilen-Anfrage enthält die erste Sortierung und den Zeilenbereich (`startrow` = 0 oder Start + 1, `endrow` = Ende), die Anzahl-Anfrage keines von beiden. Filter mehrerer Spalten sind mit `AND` verbunden, mit `filterJoin: "OR"` in der Anfrage mit `OR`. `columns` überschreibt je Spalte `queryType` (`name` oder `id`), `queryTable` und `queryPivot` (Standard: `name`, die Tabelle, die Spalten-ID). Spalten, die nicht übergeben wurden, werden ignoriert.
+- Ohne Tabelle: Der Adapter lässt sich allein nutzen, um einen Filter in das Backend-Format zu übersetzen, z. B. „`primary_hospital_id` gleich `05687261`“ (`filters: { primary_hospital_id: { operator: "equals", value: "05687261" } }`) oder Teiltreffer über mehrere Felder mit `filterJoin: "OR"`.
+- Verhalten:
+  - Die Tabelle füllt die Breite, wenn die Spalten schmaler sind als der Platz; sind sie breiter, scrollt sie seitlich.
+  - Die Farben kommen aus dem MUI-Theme (`primary.main`, `background.paper`, `text.primary`, `divider`) und folgen dem hellen und dunklen Modus.
+  - Ein Sprachwechsel baut die Tabelle neu auf (Filter und Sortierung beginnen von vorn), weil ag-grid die Texte nur beim Erzeugen liest.
+  - Zellen werden in Tests über die Attribute von ag-grid (`col-id`, `row-index`) unterhalb der Test-ID der Tabelle gewählt (Regel 7.4).
+- Entscheidungen und Gründe: Spec von `TASK-044`; Zusatzparameter der Prozesstabelle (alter `searchPrefix`) sind bis EPIC-002 nicht vorgesehen.
+
 ## Plugins
 
 ### Aufbau eines Plugins
