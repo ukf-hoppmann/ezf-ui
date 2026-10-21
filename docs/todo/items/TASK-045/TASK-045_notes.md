@@ -142,3 +142,21 @@
 ### Open
 
 - Nächster Schritt: Umsetzungsplan; er braucht die Freigabe des Projektverantwortlichen.
+
+## 2026-10-21 — Umsetzung
+
+### Discussed
+
+- Umgesetzt nach dem freigegebenen Plan in sieben Abschnitten: Abhängigkeit `uuid` (^14), `persistPatient` mit `{ patient, isNew }`, `usePatientSave()` (Speichern samt Fehlerdialogen, geteilt von Bearbeiten und Neuanlage), `useCoreDataEditing()` mit Modus `closed`/`edit`/`new` und `create()`, `NewPatientPanel` (leeres Formular, `id` einmal pro Öffnen), Knopf „Neuer Patient“ ganz links in der Kopfzeile von `patients` und Platz neben der Tabelle für `?edit=new`, Gesamtablauf in `patientStory.test.tsx`, Technische Doku (`interfaces.md`, `architecture.md`).
+- Beim Umsetzen stand `modularRefactor` schon weiter als beim Planen: `CurrentPatientField` und `PatientSearchField` waren zu `PatientField` zusammengelegt. Der Knopf steht deshalb links, `PatientField` rechts in der Kopfzeile (statt Knopf, Anzeige, Suche).
+- `close()` ohne gewählten Patienten schloss das Formular bisher nicht (nur ein Randfall); jetzt schließt es in beiden Modi.
+- Build, Lint und alle Tests (1449) grün. Nicht geprüft: das echte Backend mit `is_new: true` und einer vom Browser erzeugten `id`; Selenium (TASK-053).
+
+### Decided
+
+- Alle Abschlusskriterien sind erfüllt; die Task geht auf „Awaiting confirmation“.
+
+### Open
+
+- Prüfung der Neuanlage gegen das echte Backend (Teil des Selenium-Tests in TASK-053).
+- Nach dem Merge ist im Hauptverzeichnis und im Dev-Container `npm ci` nötig (neue Abhängigkeit `uuid`).
