@@ -65,7 +65,7 @@
 
 ## Dialoge (Core-API)
 
-- Zweck: Der Core stellt Hinweise, Rückfragen und Dialoge mit eigenem Inhalt als allgemeine Schnittstelle zum Nutzer bereit. Die Dialoge sind die Fehleranzeige, wissen aber nichts vom Logging.
+- Zweck: Der Core stellt Hinweise, Rückfragen und Dialoge mit eigenem Inhalt als allgemeine Schnittstelle zum Nutzer bereit. Die Dialoge sind die Fehleranzeige, wissen aber nichts vom Logging. Wann ein Dialog und wann ein Banner, steht bei „Banner“ (Architekturregel 10): Ein Dialog, wenn der Nutzer handeln muss oder etwas verloren gehen kann.
 - Aufruf: alles aus `src/core` (`index.ts`). `modals` ist ein gewöhnliches Objekt und von überall aufrufbar, auch außerhalb von React (z. B. beim Laden der Config). `useModals()` liefert in Komponenten dasselbe Objekt. `ModalHost` zeigt den vordersten Dialog und ist in `src/app/main.tsx` ganz oben eingehängt, sodass Dialoge auch vor dem Login und vor dem Laden der Plugins erscheinen. `createModals()` erzeugt ein unabhängiges Objekt (für Tests; `ModalHost` nimmt es über `modals` entgegen).
 
   ```ts
@@ -99,6 +99,12 @@
 ## Banner (Core-API)
 
 - Zweck: Der Core stellt neben den Dialogen eine zweite Schnittstelle für Hinweise bereit: Banner direkt unter der App-Leiste. Sie blockieren nichts, der Nutzer kann sie wegklicken, sie können von selbst verschwinden, und Code kann ihren Text ändern oder sie schließen (z. B. für die Warnung bei Verbindungsverlust, siehe „Verbindungsverlust“).
+- Regeln für die Nutzung (Architekturregel 10, `TASK-055`): Banner sind **sehr sparsam und extrem selten**; Maßstab ist der Verbindungsverlust.
+  - Banner oder Dialog: Es entscheiden die Folgen. Ein Dialog (`modals`), wenn der Nutzer handeln muss oder etwas verloren gehen kann, falls er die Meldung übersieht (z. B. „Speichern fehlgeschlagen, PIZ schon vergeben“: die Eingaben sind nicht gespeichert). Sonst darf es ein Banner sein (z. B. „Bitte prüfen Sie die markierten Felder“: die Felder sind ohnehin markiert). Die Schwere entscheidet nicht.
+  - Dauer nach Art der Meldung: Ein **Ereignis** (gerade passiert) ist kurz und schließt von selbst, etwa 4 Sekunden (`autoHideMs: 4000`). Ein **Zustand** (gilt weiter) bleibt, solange er gilt, ist nicht wegklickbar (`dismissible: false`) und wird von seinem Besitzer geschlossen, sobald er endet. Eine Meldung, die man nicht übersehen darf und die kein Zustand ist (Abmeldung), bleibt, bis sie geschlossen wird. Die Schwere (`success`, `info`, `warning`, `error`) ist nur Farbe und Symbol.
+  - Zustands-Banner darf zeigen, wem der Zustand gehört: der Core (Verbindung, Anmeldung) oder ein Plugin (z. B. fehlt eine zweite Datenbank des Plugins). Der Besitzer MUSS ihn über das Handle schließen. Eine Sicherung gegen hängende Banner (etwa Bindung an die Lebensdauer des Plugins) gibt es noch nicht; sie wird gebaut, sobald das erste Plugin einen Zustands-Banner braucht.
+  - Erfolgsmeldung nach dem Speichern: fürs Erste nach jedem erfolgreichen Speichern ein kurzer Erfolgs-Banner. Er entsteht an einer einzigen Stelle, `usePatientSave()` (Bearbeiten und Neuanlage); dort ist auch der Umschaltpunkt, falls es zu viele Banner werden: Dann zeigt man ihn nur noch, wenn das Ergebnis sonst nicht sichtbar ist (das Formular bleibt offen). Eine Einstellung dafür gibt es bewusst nicht.
+  - Heutige Nutzung: Verbindungsverlust (Zustand, `warning`, nicht wegklickbar), Abmeldung nach Verbindungsverlust (`info`, bis geschlossen), „Gespeichert“ (Ereignis, `success`, 4 s), Formularhinweis „Bitte prüfen Sie die markierten Felder“ (Ereignis, `warning`, 4 s). Alle erfüllen die Regeln; schwere Fehler sind Dialoge.
 - Aufruf: alles aus `src/core` (`index.ts`). `banners` ist ein gewöhnliches Objekt und von überall aufrufbar, auch außerhalb von React. `useBanners()` liefert in Komponenten dasselbe Objekt. `createBanners()` erzeugt ein unabhängiges Objekt (für Tests; `BannerHost` nimmt es über `banners` entgegen). `BannerHost` zeigt die Banner und steht einmal im `RootLayout`, direkt unter der App-Leiste, also in jedem Zustand des Starts (angemeldet, Login-Seite, gestoppter Start); ohne Banner nimmt er keinen Platz ein.
 
   ```ts

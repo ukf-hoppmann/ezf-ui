@@ -146,6 +146,22 @@ parameter is not checked mechanically.
    (`@types/*`) and peer dependencies that must be installed explicitly.
 2. Transitive dependencies that npm installs on its own are not covered.
 
+### 10. Messages to the user
+
+1. A message is a dialog (`modals`) if the user must act or something can be
+   lost when it is overlooked; otherwise it MAY be a banner (`banners`). The
+   consequence decides, not the severity.
+2. How long a banner stays depends on its kind, not on its severity. An event
+   (something just happened) is short and closes itself. A state (something
+   keeps holding) stays until it ends and its owner closes it. Severity only
+   sets colour and icon.
+3. Banners are rare, on the level of a lost connection. `core` or a plugin
+   MAY show a state banner for a state it owns; the owner MUST close it as
+   soon as the state ends.
+
+Details and the current uses: `docs/techdocs/interfaces.md`, section "Banner".
+Not checked mechanically.
+
 ## Scopes
 
 <!-- Areas with additional rules in architecture/<Scope>.md. A scope applies
