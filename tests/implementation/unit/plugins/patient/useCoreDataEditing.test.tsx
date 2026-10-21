@@ -1,6 +1,6 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { modals } from "../../../../../src/core";
+import { modals, unsavedChanges } from "../../../../../src/core";
 import { useCoreDataEditing, type CoreDataEditing } from "../../../../../src/plugins/patient/useCoreDataEditing";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 
@@ -167,19 +167,58 @@ describe("useCoreDataEditing: leaving the creation", () => {
 	});
 });
 
-describe("useCoreDataEditing: unsaved entries when the page is left", () => {
-	afterEach(cleanup);
+describe("useCoreDataEditing: unsaved entries are reported to the core", () => {
+	afterEach(() => {
+		cleanup();
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
+	});
 
-	it("asks the browser while the creation has entries, and not without", async () => {
+	const newPatientText = { message: { key: "patient:newPatient.discard.message" } };
+	const coreDataText = { message: { key: "patient:coreData.discard.message" } };
+
+	it("reports the creation with its text while it has entries, and not without", async () => {
 		const { latest } = await renderEditing(`${page}?edit=new`);
-		const event = () => {
-			const beforeUnload = new Event("beforeunload", { cancelable: true });
-			window.dispatchEvent(beforeUnload);
-			return beforeUnload.defaultPrevented;
-		};
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
 
-		expect(event()).toBe(false);
 		act(() => latest().setChanged(true));
-		expect(event()).toBe(true);
+		expect(unsavedChanges.getSnapshot()).toEqual([newPatientText]);
+
+		act(() => latest().setChanged(false));
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
+	});
+
+	it("reports the master data with its own text", async () => {
+		const { latest } = await renderEditing(`${page}?piz=05687261&edit=1`);
+
+		act(() => latest().setChanged(true));
+
+		expect(unsavedChanges.getSnapshot()).toEqual([coreDataText]);
+	});
+
+	it("reports nothing without an open form", async () => {
+		const { latest } = await renderEditing(page);
+
+		act(() => latest().setChanged(true));
+
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
+	});
+
+	it("withdraws the report when the form is saved", async () => {
+		const { latest } = await renderEditing(`${page}?piz=05687261&edit=new`);
+		act(() => latest().setChanged(true));
+
+		act(() => latest().saved("00000003"));
+
+		await waitFor(() => expect(unsavedChanges.getSnapshot()).toEqual([]));
+	});
+
+	it("withdraws the report when the form is closed", async () => {
+		const { latest } = await renderEditing(`${page}?piz=05687261&edit=new`);
+		vi.spyOn(modals, "confirm").mockResolvedValue(true);
+		act(() => latest().setChanged(true));
+
+		act(() => latest().close());
+
+		await waitFor(() => expect(unsavedChanges.getSnapshot()).toEqual([]));
 	});
 });

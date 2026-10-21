@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
-import { modals, useViewLink } from "../../core";
+import { modals, useUnsavedChanges, useViewLink } from "../../core";
 import { useCurrentPatient } from "./useCurrentPatient";
 import { usePatientActions } from "./usePatientActions";
 
@@ -45,9 +45,9 @@ export interface CoreDataEditing {
  * The state of the form next to the table of the patient page: closed, editing
  * the master data, or creating a patient (the view parameter `edit`), and what
  * happens to unsaved entries. Whatever would drop typed entries (another
- * patient, another form, closing) asks first; leaving the page by reload or
- * closing the tab asks through the browser. Functions stay the same over
- * renderings.
+ * patient, another form, closing) asks first; leaving the page (another tab or
+ * sidebar entry, the address, a reload) is held by the core, which this hook
+ * tells about unsaved entries. Functions stay the same over renderings.
  */
 export function useCoreDataEditing(): CoreDataEditing {
 	const { t } = useTranslation("patient");
@@ -60,6 +60,9 @@ export function useCoreDataEditing(): CoreDataEditing {
 	const currentPiz = current.status === "found" ? current.patient.primary_hospital_id : undefined;
 
 	const changed = useRef(false);
+	// The core needs to re-render on a change; the ref serves the callbacks, which must see it at once.
+	// The state names the mode the changes belong to, so they are gone with that form.
+	const [dirtyIn, setDirtyIn] = useState<EditMode>("closed");
 	const latest = useRef({ mode, currentPiz, linkToPatient, viewLink, navigate });
 	useEffect(() => {
 		latest.current = { mode, currentPiz, linkToPatient, viewLink, navigate };
@@ -68,15 +71,9 @@ export function useCoreDataEditing(): CoreDataEditing {
 		if (mode === "closed") changed.current = false;
 	}, [mode]);
 
-	const open = mode !== "closed";
-	useEffect(() => {
-		if (!open) return;
-		const warn = (event: BeforeUnloadEvent) => {
-			if (changed.current) event.preventDefault();
-		};
-		window.addEventListener("beforeunload", warn);
-		return () => window.removeEventListener("beforeunload", warn);
-	}, [open]);
+	useUnsavedChanges(dirtyIn === mode && mode !== "closed", {
+		message: { key: `patient:${mode === "new" ? "newPatient" : "coreData"}.discard.message` },
+	});
 
 	/** Goes to `link`; if that loses typed entries, asks first. */
 	const go = useCallback(
@@ -125,11 +122,13 @@ export function useCoreDataEditing(): CoreDataEditing {
 		}, [go]),
 		saved: useCallback((piz) => {
 			changed.current = false;
+			setDirtyIn("closed");
 			const { linkToPatient, navigate } = latest.current;
 			void navigate(linkToPatient(undefined, piz));
 		}, []),
 		setChanged: useCallback((value) => {
 			changed.current = value;
+			setDirtyIn(value ? latest.current.mode : "closed");
 		}, []),
 	};
 }

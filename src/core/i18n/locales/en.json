@@ -51,6 +51,12 @@
 		"copy": "Copy",
 		"copied": "Copied"
 	},
+	"unsavedChanges": {
+		"title": "Discard changes?",
+		"message": "There are unsaved changes. If you continue, they are lost.",
+		"confirm": "Discard",
+		"cancel": "Keep editing"
+	},
 	"reportError": {
 		"details": {
 			"time": "Time",

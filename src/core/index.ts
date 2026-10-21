@@ -50,6 +50,10 @@ export type {
 	PendingModal,
 } from "./modals/types";
 export { useModals } from "./modals/useModals";
+export { createUnsavedChanges } from "./unsavedChanges/createUnsavedChanges";
+export type { UnsavedChanges, UnsavedChangesReport } from "./unsavedChanges/types";
+export { unsavedChanges } from "./unsavedChanges/unsavedChanges";
+export { useUnsavedChanges } from "./unsavedChanges/useUnsavedChanges";
 export { banners } from "./banners/banners";
 export { createBanners } from "./banners/createBanners";
 export type {

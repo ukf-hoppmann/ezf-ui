@@ -1,7 +1,7 @@
 import { ThemeProvider } from "@mui/material";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { coreTestIds, modals } from "../../../../../src/core";
+import { coreTestIds, modals, unsavedChanges } from "../../../../../src/core";
 import { SubLayout } from "../../../../../src/core/navigation/SubLayout";
 import { theme } from "../../../../../src/core/theme/theme";
 import { patientTestIds, type Patient } from "../../../../../src/plugins/patient";
@@ -313,16 +313,12 @@ describe("the page of the entry patients: leaving the form with unsaved changes"
 		expect(input("first_name").value).toBe("Anne");
 	});
 
-	it("asks the browser before the page is left with typed changes, and not without", async () => {
+	it("tells the core about typed changes, and no longer once they are undone", async () => {
 		await openAnnaWithChange();
-		const leave = new Event("beforeunload", { cancelable: true });
-		window.dispatchEvent(leave);
-		expect(leave.defaultPrevented).toBe(true);
+		expect(unsavedChanges.hasChanges()).toBe(true);
 
 		type("first_name", "Anna");
-		const stay = new Event("beforeunload", { cancelable: true });
-		window.dispatchEvent(stay);
-		expect(stay.defaultPrevented).toBe(false);
+		expect(unsavedChanges.hasChanges()).toBe(false);
 	});
 });
 
@@ -474,15 +470,11 @@ describe("the page of the entry patients: creating a patient", () => {
 		expect(location()).toBe(`${page}?piz=05687261&edit=new`);
 	});
 
-	it("asks the browser before the page is left with entries, and not without", async () => {
+	it("tells the core about entries of the new patient, and not without", async () => {
 		await openNew();
-		const stay = new Event("beforeunload", { cancelable: true });
-		window.dispatchEvent(stay);
-		expect(stay.defaultPrevented).toBe(false);
+		expect(unsavedChanges.hasChanges()).toBe(false);
 
 		type("first_name", "Clara");
-		const leave = new Event("beforeunload", { cancelable: true });
-		window.dispatchEvent(leave);
-		expect(leave.defaultPrevented).toBe(true);
+		expect(unsavedChanges.hasChanges()).toBe(true);
 	});
 });
