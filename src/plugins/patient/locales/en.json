@@ -20,13 +20,12 @@
 		}
 	},
 	"currentPatient": {
-		"label": "Current patient",
+		"label": "Patient",
 		"loading": "Loading patient …",
 		"notFound": "Patient not found",
 		"error": "The patient could not be loaded"
 	},
 	"search": {
-		"label": "Search patient",
 		"noOptions": "No patient found",
 		"searching": "Searching …",
 		"failed": "The search failed"

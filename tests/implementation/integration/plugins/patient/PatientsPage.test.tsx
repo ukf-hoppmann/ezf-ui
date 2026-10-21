@@ -51,7 +51,7 @@ const waitForRows = () => waitFor(() => expect(cell("00000002", "last_name")).no
 const edit = async (piz: string) => fireEvent.click(await screen.findByTestId(patientTestIds.editButton(piz)));
 const type = (name: PatientFormField, value: string) => fireEvent.change(input(name), { target: { value } });
 const save = () => fireEvent.click(screen.getByTestId(patientTestIds.formSave));
-const currentPatientText = () => (header().getByTestId(patientTestIds.currentPatientField) as HTMLInputElement).value;
+const currentPatientText = () => (header().getByTestId(patientTestIds.patientField) as HTMLInputElement).value;
 
 afterEach(() => {
 	cleanup();
@@ -59,20 +59,19 @@ afterEach(() => {
 });
 
 describe("the page of the entry patients: header and table", () => {
-	it("has the current patient and the search in its header", async () => {
+	it("has the patient field in its header", async () => {
 		await renderPage();
 
-		expect(header().getByTestId(patientTestIds.currentPatientField)).toBeTruthy();
-		expect(header().getByTestId(patientTestIds.patientSearchField)).toBeTruthy();
+		expect(header().getByTestId(patientTestIds.patientField)).toBeTruthy();
 	});
 
 	it("selects the patient chosen in the search: the header shows them and the table marks their row", async () => {
 		await renderPage({ patients: [anna] });
-		const field = header().getByTestId(patientTestIds.patientSearchField);
+		const field = header().getByTestId(patientTestIds.patientField);
 
 		fireEvent.focus(field);
 		fireEvent.change(field, { target: { value: "Mus" } });
-		fireEvent.click(await screen.findByTestId(patientTestIds.patientSearchOption("05687261")));
+		fireEvent.click(await screen.findByTestId(patientTestIds.patientFieldOption("05687261")));
 
 		await waitFor(() => expect(location()).toBe(`${page}?piz=05687261`));
 		await waitFor(() => expect(currentPatientText()).toBe("Anna Muster (05687261)"));

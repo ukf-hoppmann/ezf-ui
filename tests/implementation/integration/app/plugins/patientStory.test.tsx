@@ -79,7 +79,7 @@ async function start(path: string, backend: { list: Patient[]; onSave?: () => vo
 }
 
 const where = (router: { state: { location: { pathname: string; search: string } } }) => router.state.location.pathname + router.state.location.search;
-const currentPatient = () => (within(screen.getByTestId(coreTestIds.pageHeader)).getByTestId(patientTestIds.currentPatientField) as HTMLInputElement).value;
+const currentPatient = () => (within(screen.getByTestId(coreTestIds.pageHeader)).getByTestId(patientTestIds.patientField) as HTMLInputElement).value;
 const field = (name: Parameters<typeof patientTestIds.formField>[0]) => screen.getByTestId(patientTestIds.formField(name)) as HTMLInputElement;
 const cell = (rowId: string, colId: string) => screen.getByTestId(patientTestIds.patientTable).querySelector(`.ag-row[row-id="${rowId}"] [col-id="${colId}"]`)?.textContent;
 

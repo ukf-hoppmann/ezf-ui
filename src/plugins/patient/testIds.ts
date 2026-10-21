@@ -16,12 +16,10 @@ export const patientTestIds = {
 	patientsPage: "patient.patients-page",
 	/** The element around the patient table. */
 	patientTable: "patient.patient-table",
-	/** The (read-only) input of `CurrentPatientField`; its value is the text shown. */
-	currentPatientField: "patient.current-patient-field",
-	/** The input of `PatientSearchField`. */
-	patientSearchField: "patient.patient-search-field",
-	/** The entry of the hit list of `PatientSearchField` for the patient with this PIZ. */
-	patientSearchOption: (piz: string) => `patient.patient-search-option.${piz}`,
+	/** The input of `PatientField`; its value is the text shown (the current patient, or the typed search text). */
+	patientField: "patient.patient-field",
+	/** The entry of the hit list of `PatientField` for the patient with this PIZ. */
+	patientFieldOption: (piz: string) => `patient.patient-field-option.${piz}`,
 	/** The panel next to the table with the master data form. */
 	coreDataPanel: "patient.core-data-panel",
 	/** The master data form. */
