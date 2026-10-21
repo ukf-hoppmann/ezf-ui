@@ -1283,3 +1283,41 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     (Basis-Plugins) ergänzt werden müssen.
   - Resolution: Vom Projektverantwortlichen am 2026-10-21 bestätigt und per
     API abgeschlossen.
+
+- `TASK-054` **Schutz vor Datenverlust beim Seitenwechsel (Tab, Sidebar, Adresse)**
+  - Uid: 75c196ea-1a0c-409f-b64e-6f57c78d6173.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-045`, `TASK-050`.
+  - Goal: Ein Wechsel der Seite verursacht keinen unbemerkten Datenverlust.
+    Der Core bietet einen allgemeinen Mechanismus, über den jede Seite oder
+    jedes Plugin ungespeicherte Änderungen meldet; ein Wechsel von Tab,
+    Sidebar-Eintrag oder Adresse wird dann angehalten, bis der Nutzer
+    „Änderungen verwerfen?“ bestätigt. Der Mechanismus ist nicht an
+    Patientendaten gebunden, sondern soll später auch bearbeitete Prozesse
+    und andere Inhalte abdecken. Erster Nutzer ist `patient`: Bearbeiten der
+    Stammdaten und ein neu angelegter, noch nicht gespeicherter Patient.
+  - Completion criteria: 1. Der Core stellt über seine öffentliche API einen
+    allgemeinen, pluginunabhängigen Weg bereit, mit dem eine Seite meldet,
+    dass sie ungespeicherte Änderungen hat, und der einen Wechsel von Tab,
+    Sidebar-Eintrag oder Adresse bis zur Bestätigung anhält (Vitest). 2. Bei
+    verneinter Rückfrage bleiben Adresse und Eingaben unverändert, bei
+    bejahter geht die Navigation weiter und die Änderungen sind verworfen
+    (Vitest). 3. `patient` meldet darüber ungespeicherte Änderungen beim
+    Bearbeiten der Stammdaten und bei einem neu angelegten, noch nicht
+    gespeicherten Patienten; die bisherige Rückfrage für Zeile und Abbrechen
+    bleibt oder nutzt denselben Weg. 4. Ein Test im App-Gerüst mit echtem
+    Router wechselt bei offenem, geändertem Formular den Tab. 5. Build und
+    alle Tests grün; Techdocs beschreiben den Mechanismus so, dass andere
+    Plugins (z. B. Prozesse) ihn nutzen können.
+  - Summary: Der Core soll allgemein verhindern, dass beim Wechsel von Tab,
+    Sidebar-Eintrag oder Adresse ungespeicherte Daten verloren gehen –
+    zuerst für Patienten, später z. B. auch für Prozesse.
+  - Resolution: Vom Owner bestätigt am 2026-10-21. Umgesetzt mit Core-Hook
+    useUnsavedChanges, UnsavedChangesGuard im AppFrame und Meldung durch
+    patient (Merge 2ef75d41).
