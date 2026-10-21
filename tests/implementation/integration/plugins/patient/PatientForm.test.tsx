@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { patientTestIds } from "../../../../../src/plugins/patient";
 import { PatientForm } from "../../../../../src/plugins/patient/PatientForm";
 import { emptyPatientFormValues, patientFormValues, type PatientFormField } from "../../../../../src/plugins/patient/patientFormModel";
+import { banners } from "../../../../../src/core";
 import { anna, renderWithPatient } from "../../../../helpers/patientHost";
 
 const initial = patientFormValues(anna);
@@ -19,7 +20,10 @@ async function renderForm(options: { values?: typeof initial; onSubmit?: () => P
 	return { onSubmit, onCancel, onDirtyChange };
 }
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	banners.clear();
+});
 
 describe("PatientForm", () => {
 	it("shows the five fields with the given values", async () => {
@@ -92,6 +96,36 @@ describe("PatientForm", () => {
 
 		expect(error("first_name")).toBe("This field is required");
 		expect(error("last_name")).toBeUndefined();
+	});
+
+	it("shows the error of a field while the user types, but not of fields not yet touched", async () => {
+		await renderForm({ values: emptyPatientFormValues });
+
+		type("primary_hospital_id", "123");
+
+		expect(error("primary_hospital_id")).toBe("The PIZ has 8 digits");
+		expect(error("first_name")).toBeUndefined();
+	});
+
+	it("hints with a banner that the form has errors when saving is tried, and the banner goes away by itself", async () => {
+		await renderForm({ values: emptyPatientFormValues });
+
+		save();
+		save();
+
+		const shown = banners.getSnapshot();
+		expect(shown).toHaveLength(1);
+		expect(shown[0].request.severity).toBe("warning");
+		expect(shown[0].request.message).toBe("Please check the marked fields");
+		expect(shown[0].request.autoHideMs).toBeGreaterThan(0);
+	});
+
+	it("shows no banner when the form is valid", async () => {
+		await renderForm();
+
+		save();
+
+		expect(banners.getSnapshot()).toHaveLength(0);
 	});
 
 	it("takes the error away when the field is corrected", async () => {

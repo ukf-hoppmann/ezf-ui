@@ -1,9 +1,12 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { modals } from "../../core";
+import { banners, modals } from "../../core";
 import { persistCacheKey, usePersistPatientMutation } from "./api";
 import { applyFormValues, type PatientFormValues } from "./patientFormModel";
 import type { Patient } from "./types";
+
+/** How long the note about a successful save stays. */
+const savedBannerMs = 4000;
 
 /** The patient does not count as saved; the user has been told why. */
 class NotSavedError extends Error {}
@@ -40,6 +43,7 @@ export function usePatientSave(): PatientSave {
 					});
 					throw new NotSavedError("the backend did not accept the patient");
 				}
+				banners.show({ severity: "success", message: t("form.saved"), autoHideMs: savedBannerMs });
 			} catch (error) {
 				// A rejection was told to the user above; everything else is a failed request.
 				if (!(error instanceof NotSavedError)) void modals.alert({ severity: "error", title: t("coreData.saveFailed") });

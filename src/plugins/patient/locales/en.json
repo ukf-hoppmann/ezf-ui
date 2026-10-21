@@ -40,7 +40,9 @@
 			"pizFormat": "The PIZ has 8 digits",
 			"dateInvalid": "This is not a valid date",
 			"dateFuture": "The date of birth must not be in the future"
-		}
+		},
+		"invalid": "Please check the marked fields",
+		"saved": "The patient was saved"
 	},
 	"coreData": {
 		"edit": "Edit master data",

@@ -1,9 +1,13 @@
 import { Box, Button, TextField } from "@mui/material";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { banners, type BannerHandle } from "../../core";
 import { isPatientFormChanged, validatePatientForm, type PatientFormField, type PatientFormValues } from "./patientFormModel";
 import { patientTestIds } from "./testIds";
 import type { Patient } from "./types";
+
+/** How long the hint about an invalid form stays. */
+const invalidBannerMs = 4000;
 
 export interface PatientFormProps {
 	/** The values the form starts with; later changes of this prop do not change what is typed. */
@@ -40,6 +44,7 @@ export function PatientForm({ initial, onSubmit, onCancel, onDirtyChange }: Pati
 	const [touched, setTouched] = useState<ReadonlySet<PatientFormField>>(new Set());
 	const [tried, setTried] = useState(false);
 	const [saving, setSaving] = useState(false);
+	const invalidBanner = useRef<BannerHandle>(undefined);
 	const errors = useMemo(() => validatePatientForm(values), [values]);
 	const changed = isPatientFormChanged(initial, values);
 
@@ -51,13 +56,23 @@ export function PatientForm({ initial, onSubmit, onCancel, onDirtyChange }: Pati
 		reportChange.current?.(changed);
 	}, [changed]);
 
-	const change = (name: PatientFormField, value: string) => setValues((current) => ({ ...current, [name]: value }));
-	const leave = (name: PatientFormField) => setTouched((current) => new Set(current).add(name));
+	const touch = (name: PatientFormField) => setTouched((current) => (current.has(name) ? current : new Set(current).add(name)));
+	/** A field counts as touched from its first change on, so its error shows while the user types. */
+	const change = (name: PatientFormField, value: string) => {
+		touch(name);
+		setValues((current) => ({ ...current, [name]: value }));
+	};
+	const leave = touch;
 
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
 		setTried(true);
-		if (saving || Object.keys(errors).length > 0) return;
+		if (saving) return;
+		if (Object.keys(errors).length > 0) {
+			invalidBanner.current?.close();
+			invalidBanner.current = banners.show({ severity: "warning", message: t("form.invalid"), autoHideMs: invalidBannerMs });
+			return;
+		}
 		setSaving(true);
 		try {
 			await onSubmit(values);

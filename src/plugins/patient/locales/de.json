@@ -40,7 +40,9 @@
 			"pizFormat": "Die PIZ hat 8 Ziffern",
 			"dateInvalid": "Das ist kein gültiges Datum",
 			"dateFuture": "Das Geburtsdatum darf nicht in der Zukunft liegen"
-		}
+		},
+		"invalid": "Bitte prüfen Sie die markierten Felder",
+		"saved": "Der Patient wurde gespeichert"
 	},
 	"coreData": {
 		"edit": "Stammdaten bearbeiten",
