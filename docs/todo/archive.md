@@ -1247,3 +1247,39 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Die Stammdaten des gewählten Patienten lassen sich ansehen und
     ändern.
   - Resolution: Vom Projektverantwortlichen am 2026-10-21 bestätigt.
+
+- `STORY-006` **Patientendaten als Basis-Plugin, Core bleibt reines Gerüst**
+  - Uid: 284c25ac-46f8-4c96-af13-b510c4c83213.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-005`.
+  - Goal: Der Core enthält keine fachliche Domäne, sondern ist nur das
+    Gerüst, das Plugins, Store, API, Navigation und Slots verdrahtet. Auch
+    die Patientendaten sind ein Plugin (`patient`). Weil fast alle anderen
+    Plugins auf dem Patienten aufbauen, ist `patient` ein Basis-Plugin, das
+    sie über `requires` einbinden. Die Story klärt und legt fest, ob das
+    Abhängigkeitsmodell der Plugins diese Stufung (Basis-Plugins unter
+    Fach-Plugins) trägt oder wie es erweitert wird, und setzt das
+    Patienten-Plugin danach um.
+  - Completion criteria: 1. Das Abhängigkeitsmodell ist geprüft und, wo
+    nötig, erweitert; die Architekturregeln sind angepasst und mit dem
+    Projektverantwortlichen abgestimmt. 2. Das Patienten-Plugin liegt unter
+    `src/plugins/patient` und hält den aktuellen Patienten samt Daten; der
+    Core enthält keinen Patientencode. 3. Andere Plugins nutzen den
+    Patienten nur über die öffentliche API des Patienten-Plugins und führen
+    es in ihrem `requires`. 4. Ein Patient lässt sich wie in `src_old` per
+    PIZ in der URL öffnen und übersteht ein Neuladen. 5. Bei abgeschaltetem
+    Patienten-Plugin läuft die App weiter; die abhängigen Plugins sind
+    inaktiv und das wird verständlich gemeldet.
+  - Summary: Der Core wird nicht zum Träger von Fachdaten, sondern bleibt
+    reines Gerüst. Auch die Patientendaten werden ein Plugin. Da fast alles
+    vom Patienten abhängt, muss geklärt werden, ob die bisherigen
+    Abhängigkeiten zwischen Plugins dafür reichen oder um eine zweite Stufe
+    (Basis-Plugins) ergänzt werden müssen.
+  - Resolution: Vom Projektverantwortlichen am 2026-10-21 bestätigt und per
+    API abgeschlossen.
