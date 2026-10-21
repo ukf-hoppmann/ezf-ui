@@ -126,4 +126,52 @@ describe("the patient story: the whole flow", () => {
 		await waitFor(() => expect(currentPatient()).toBe("Berta Neuname (00000002)"));
 		expect(requests.filter((request) => new URL(request.url).pathname === "/persistPatient")).toHaveLength(1);
 	});
+
+	it("creates a patient: the new patient becomes the current one, in the address, the header, and the table", async () => {
+		const clara: Patient = { ...anna, id: "id-3", first_name: "Clara", last_name: "Neu", sex: "f", primary_hospital_id: "00000003", date_of_birth: "1990-05-06" };
+		const backend = { list: [anna, berta], onSave: () => void (backend.list = [anna, berta, clara]) };
+		const { router, requests } = await start(`${patientsEntry}?piz=05687261`, backend);
+		await waitFor(() => expect(currentPatient()).toBe("Anna Muster (05687261)"));
+
+		fireEvent.click(within(screen.getByTestId(coreTestIds.pageHeader)).getByTestId(patientTestIds.newPatientButton));
+		await screen.findByTestId(patientTestIds.newPatientPanel);
+		expect(where(router)).toBe(`${patientsEntry}?piz=05687261&edit=new`);
+		expect(currentPatient()).toBe("Anna Muster (05687261)");
+		for (const [name, value] of [
+			["first_name", "Clara"],
+			["last_name", "Neu"],
+			["date_of_birth", "1990-05-06"],
+			["sex", "f"],
+			["primary_hospital_id", "00000003"],
+		] as const) {
+			fireEvent.change(field(name), { target: { value } });
+		}
+		fireEvent.click(screen.getByTestId(patientTestIds.formSave));
+
+		await waitFor(() => expect(screen.queryByTestId(patientTestIds.newPatientPanel)).toBeNull());
+		expect(where(router)).toBe(`${patientsEntry}?piz=00000003`);
+		await waitFor(() => expect(currentPatient()).toBe("Clara Neu (00000003)"));
+		await waitFor(() => expect(cell("00000003", "first_name")).toBe("Clara"));
+		const post = requests.find((request) => new URL(request.url).pathname === "/persistPatient")!;
+		expect(await post.json()).toEqual({ is_new: true, patient_core: { ...clara, id: expect.any(String) } });
+	});
+
+	it("opens the empty form for a new patient again after a reload", async () => {
+		await start(`${patientsEntry}?piz=05687261&edit=new`, { list: [anna] });
+
+		await screen.findByTestId(patientTestIds.newPatientPanel);
+		expect(field("first_name").value).toBe("");
+		await waitFor(() => expect(currentPatient()).toBe("Anna Muster (05687261)"));
+	});
+
+	it("drops the form for a new patient with the view and keeps the patient", async () => {
+		const { router } = await start(`${patientsEntry}?piz=05687261&edit=new`, { list: [anna] });
+		await screen.findByTestId(patientTestIds.newPatientPanel);
+
+		fireEvent.click(screen.getByTestId(coreTestIds.sidebarItem("patient.overview", "needs-patient", "extra")));
+
+		await screen.findByTestId(addonTestId);
+		expect(where(router)).toBe("/patient/overview/needs-patient/extra?piz=05687261");
+		expect(screen.queryByTestId(patientTestIds.newPatientPanel)).toBeNull();
+	});
 });
