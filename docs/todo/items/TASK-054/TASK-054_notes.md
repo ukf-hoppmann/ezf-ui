@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: Allgemeiner Schutz vor Datenverlust im Core (Hook + Wächter); alle Entwurfsfragen entschieden, Spec noch nicht geschrieben.
-- Next step: Spec schreiben, dann Umsetzungsplan zur Freigabe.
+- Goal/Status: Umgesetzt und verifiziert (Build und alle Tests grün); wartet auf Bestätigung durch den Owner.
+- Next step: Bestätigung des Owners.
 - Open:
-  - Spec schreiben und Umsetzungsplan vorlegen (2026-10-21)
+  - Keine
 - Decided:
   - Mechanismus im Core, patient als erster Nutzer (2026-10-20)
   - Wächter nur bei Pfadwechsel; Plugins regeln intern, Grenzübertritte macht der Core; Zurück-Lücke akzeptiert (2026-10-21)
   - Seite kann eigenen Rückfragetext liefern, sonst allgemeiner Text des Cores (2026-10-21)
   - Mehrere Meldungen: der Core sammelt alle und fragt einmal (2026-10-21)
   - Plugininterne Rückfragen in patient bleiben; patient meldet zusätzlich dem Core (2026-10-21)
-- References: TASK-045, TASK-050
+- References: Spec TASK-054_spec.md; TASK-045, TASK-050
 
 ## 2026-10-20 — Ziel verallgemeinert
 
@@ -104,3 +104,19 @@
 
 - Open from 2026-10-21 (Thema 4) resolved: siehe Decided.
 - Spec schreiben und Umsetzungsplan zur Freigabe vorlegen.
+
+## 2026-10-21 — Umsetzung abgeschlossen
+
+### Discussed
+
+- Umgesetzt nach Spec: Register und Hook useUnsavedChanges (src/core/unsavedChanges), UnsavedChangesGuard im AppFrame (useBlocker bei Pfadwechsel, eine Rückfrage für alle Meldungen, beforeunload), patient meldet über useCoreDataEditing und liefert seine vorhandenen Texte; eigener beforeunload-Listener in patient entfällt.
+- Tests: Vitest für Register, Hook und Guard, Test im App-Gerüst mit echtem Router (Tab- und Sidebar-Wechsel bei geändertem Formular und bei neuem Patienten). Build und alle Tests grün (125 Dateien, 1483 Tests).
+- Techdocs: neuer Abschnitt „Ungespeicherte Änderungen (Core-API)“, Anpassungen bei Stammdaten und Neuer Patient, Zeile in architecture.md.
+
+### Decided
+
+- Status auf Awaiting confirmation gesetzt; Bestätigung durch den Owner steht aus.
+
+### Open
+
+- Open from 2026-10-21 (Spec schreiben, Plan vorlegen) resolved: Spec geschrieben, Plan freigegeben und umgesetzt.
