@@ -54,6 +54,13 @@
 			"cancel": "Continuer à modifier"
 		}
 	},
+	"newPatient": {
+		"button": "Nouveau patient",
+		"title": "Nouveau patient",
+		"discard": {
+			"message": "Le nouveau patient a des saisies non enregistrées. Si vous continuez, elles seront perdues."
+		}
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",

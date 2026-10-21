@@ -20,6 +20,12 @@ export const searchLimit = 100;
 /** What the backend answered to saving: nothing (saved), or a message why it did not accept the patient. */
 export type PersistResult = { status: "saved" } | { status: "rejected"; message?: string; details?: string };
 
+/** What `persistPatient` saves: the patient, and whether the backend is to create them (otherwise it changes the existing one). */
+export interface PersistRequest {
+	patient: Patient;
+	isNew: boolean;
+}
+
 /** The key under which every user of `persistPatient` shares the state of the last save, so others can see that a save happened. */
 export const persistCacheKey = "patient.persist";
 
@@ -53,15 +59,19 @@ export const patientApi = createPluginApi(
 			providesTags: (result) => (result?.status === "found" ? [{ type: "Patient", id: result.patient.id }] : []),
 		}),
 		/**
-		 * Saves the changes of an existing patient. An empty answer means saved; an
-		 * answer with a body is the backend's message why it did not accept the
-		 * patient. After saving, the patient (by id) and the lists are loaded anew.
+		 * Saves a patient: a new one (`isNew`) or the changes of an existing one. An
+		 * empty answer means saved; an answer with a body is the backend's message
+		 * why it did not accept the patient. After saving, the lists are loaded
+		 * anew, and for an existing patient also the patient (by id).
 		 */
-		persistPatient: build.mutation<PersistResult, Patient>({
-			query: (patient) => ({ url: "persistPatient", method: "POST", body: { is_new: false, patient_core: patient } }),
+		persistPatient: build.mutation<PersistResult, PersistRequest>({
+			query: ({ patient, isNew }) => ({ url: "persistPatient", method: "POST", body: { is_new: isNew, patient_core: patient } }),
 			transformResponse: (response: { userMessage?: string; detailedMessage?: string } | null): PersistResult =>
 				response ? { status: "rejected", message: response.userMessage, details: response.detailedMessage } : { status: "saved" },
-			invalidatesTags: (result, _error, patient) => (result?.status === "saved" ? [{ type: "Patient", id: patient.id }, { type: "PatientList" }] : []),
+			invalidatesTags: (result, _error, { patient, isNew }) => {
+				if (result?.status !== "saved") return [];
+				return isNew ? [{ type: "PatientList" }] : [{ type: "Patient", id: patient.id }, { type: "PatientList" }];
+			},
 		}),
 		/** The patients with a partial match of the text in PIZ, first name, or last name (at most `searchLimit`). */
 		searchPatients: build.query<Patient[], string>({

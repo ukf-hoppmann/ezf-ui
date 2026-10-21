@@ -325,3 +325,164 @@ describe("the page of the entry patients: leaving the form with unsaved changes"
 		expect(stay.defaultPrevented).toBe(false);
 	});
 });
+
+describe("the page of the entry patients: creating a patient", () => {
+	const newPanel = () => screen.queryByTestId(patientTestIds.newPatientPanel);
+	const newButton = () => header().getByTestId(patientTestIds.newPatientButton);
+	const clara: Patient = { ...anna, id: "id-3", first_name: "Clara", last_name: "Neu", sex: "f", primary_hospital_id: "00000003", date_of_birth: "1990-05-06" };
+	const fillValid = () => {
+		type("first_name", "Clara");
+		type("last_name", "Neu");
+		type("date_of_birth", "1990-05-06");
+		type("sex", "f");
+		type("primary_hospital_id", "00000003");
+	};
+	const openNew = async (options: Parameters<typeof renderPage>[0] = {}) => {
+		const rendered = await renderPage({ location: `${page}?piz=05687261`, ...options });
+		await waitFor(() => expect(currentPatientText()).toBe("Anna Muster (05687261)"));
+		fireEvent.click(newButton());
+		await waitFor(() => expect(newPanel()).not.toBeNull());
+		return rendered;
+	};
+
+	it("has the button “New patient” in the header, and no form at first", async () => {
+		await renderPage();
+		await waitForRows();
+
+		expect(newButton().textContent).toBe("New patient");
+		expect(newPanel()).toBeNull();
+	});
+
+	it("opens an empty form next to the table when the button is clicked, and keeps the selected patient", async () => {
+		await openNew();
+
+		expect(location()).toBe(`${page}?piz=05687261&edit=new`);
+		expect(input("first_name").value).toBe("");
+		expect(panel()).toBeNull();
+		expect(currentPatientText()).toBe("Anna Muster (05687261)");
+		await waitFor(() => expect(table().querySelector(".ag-row-selected")?.getAttribute("row-id")).toBe("05687261"));
+	});
+
+	it("opens the form straight from a link with ?edit=new, with no patient selected too", async () => {
+		await renderPage({ location: `${page}?edit=new` });
+
+		expect(await screen.findByTestId(patientTestIds.newPatientPanel)).toBeTruthy();
+		expect(input("first_name").value).toBe("");
+		expect(screen.queryByTestId(patientTestIds.requirePatientMessage("none"))).toBeNull();
+	});
+
+	it("keeps the form and the entries when a row is clicked, and shows the other patient, without asking", async () => {
+		await openNew();
+		const confirm = vi.spyOn(modals, "confirm");
+		type("first_name", "Clara");
+		await waitForRows();
+
+		fireEvent.click(cell("00000002", "last_name")!);
+
+		await waitFor(() => expect(location()).toBe(`${page}?piz=00000002&edit=new`));
+		expect(input("first_name").value).toBe("Clara");
+		await waitFor(() => expect(currentPatientText()).toBe("Berta Beispiel (00000002)"));
+		expect(confirm).not.toHaveBeenCalled();
+	});
+
+	it("asks before the edit button of a row drops the entries, and stays when the user says no", async () => {
+		await openNew();
+		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(false);
+		type("first_name", "Clara");
+
+		await edit("00000002");
+
+		await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+		expect(newPanel()).not.toBeNull();
+		expect(input("first_name").value).toBe("Clara");
+	});
+
+	it("shows the master data of the row instead of the form when the user agrees", async () => {
+		await openNew();
+		vi.spyOn(modals, "confirm").mockResolvedValue(true);
+		type("first_name", "Clara");
+
+		await edit("00000002");
+
+		await waitFor(() => expect(location()).toBe(`${page}?piz=00000002&edit=1`));
+		await waitFor(() => expect(input("first_name").value).toBe("Berta"));
+		expect(newPanel()).toBeNull();
+	});
+
+	it("shows an empty form instead of the master data when the button is clicked, after asking if there are changes", async () => {
+		await renderPage({ location: `${page}?piz=05687261&edit=1` });
+		await waitFor(() => expect(input("first_name").value).toBe("Anna"));
+		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(true);
+		type("first_name", "Anne");
+
+		fireEvent.click(newButton());
+
+		await waitFor(() => expect(newPanel()).not.toBeNull());
+		expect(confirm).toHaveBeenCalledTimes(1);
+		expect(input("first_name").value).toBe("");
+		expect(location()).toBe(`${page}?piz=05687261&edit=new`);
+	});
+
+	it("closes the form on cancel and keeps the selected patient", async () => {
+		await openNew();
+		const confirm = vi.spyOn(modals, "confirm");
+
+		fireEvent.click(screen.getByTestId(patientTestIds.formCancel));
+
+		await waitFor(() => expect(newPanel()).toBeNull());
+		expect(location()).toBe(`${page}?piz=05687261`);
+		expect(currentPatientText()).toBe("Anna Muster (05687261)");
+		expect(confirm).not.toHaveBeenCalled();
+	});
+
+	it("asks before cancelling with entries, and stays when the user says no", async () => {
+		await openNew();
+		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(false);
+		type("first_name", "Clara");
+
+		fireEvent.click(screen.getByTestId(patientTestIds.formCancel));
+
+		await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+		expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("new patient") }));
+		expect(newPanel()).not.toBeNull();
+	});
+
+	it("saves a new patient, closes the form, and makes them the current patient: header, address, and table", async () => {
+		const { requests } = await openNew({ afterSave: [anna, berta, clara] });
+		await waitFor(() => expect(cell("05687261", "first_name")?.textContent).toBe("Anna"));
+
+		fillValid();
+		save();
+
+		await waitFor(() => expect(newPanel()).toBeNull());
+		expect(location()).toBe(`${page}?piz=00000003`);
+		await waitFor(() => expect(currentPatientText()).toBe("Clara Neu (00000003)"));
+		await waitFor(() => expect(cell("00000003", "first_name")?.textContent).toBe("Clara"));
+		const post = requests.find((request) => new URL(request.url).pathname === "/persistPatient")!;
+		expect(await post.json()).toEqual({ is_new: true, patient_core: { ...clara, id: expect.any(String) } });
+	});
+
+	it("tells the user and keeps the entries when the backend does not accept the new patient", async () => {
+		const alert = vi.spyOn(modals, "alert").mockResolvedValue();
+		await openNew({ persistAnswer: jsonAnswer({ userMessage: "The PIZ is already used", detailedMessage: "duplicate" }) });
+
+		fillValid();
+		save();
+
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", message: "The PIZ is already used" })));
+		expect(input("last_name").value).toBe("Neu");
+		expect(location()).toBe(`${page}?piz=05687261&edit=new`);
+	});
+
+	it("asks the browser before the page is left with entries, and not without", async () => {
+		await openNew();
+		const stay = new Event("beforeunload", { cancelable: true });
+		window.dispatchEvent(stay);
+		expect(stay.defaultPrevented).toBe(false);
+
+		type("first_name", "Clara");
+		const leave = new Event("beforeunload", { cancelable: true });
+		window.dispatchEvent(leave);
+		expect(leave.defaultPrevented).toBe(true);
+	});
+});

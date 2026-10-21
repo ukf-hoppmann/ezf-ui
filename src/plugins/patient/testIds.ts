@@ -22,6 +22,10 @@ export const patientTestIds = {
 	patientFieldOption: (piz: string) => `patient.patient-field-option.${piz}`,
 	/** The panel next to the table with the master data form. */
 	coreDataPanel: "patient.core-data-panel",
+	/** The button in the header of the page that opens the form for a new patient. */
+	newPatientButton: "patient.new-patient-button",
+	/** The panel next to the table with the form for a new patient. */
+	newPatientPanel: "patient.new-patient-panel",
 	/** The master data form. */
 	form: "patient.form",
 	/** The input of a field of the form. */

@@ -54,6 +54,13 @@
 			"cancel": "Keep editing"
 		}
 	},
+	"newPatient": {
+		"button": "New patient",
+		"title": "New patient",
+		"discard": {
+			"message": "The new patient has unsaved entries. If you go on, they are lost."
+		}
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",

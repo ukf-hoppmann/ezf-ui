@@ -1,12 +1,12 @@
 import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
-import { modals } from "../../core";
-import { persistCacheKey, usePersistPatientMutation } from "./api";
 import { PatientForm } from "./PatientForm";
-import { applyFormValues, patientFormValues, type PatientFormValues } from "./patientFormModel";
+import { patientFormValues, type PatientFormValues } from "./patientFormModel";
 import { RequirePatient } from "./RequirePatient";
 import { patientTestIds } from "./testIds";
+import type { Patient } from "./types";
 import { useCurrentPatient } from "./useCurrentPatient";
+import { usePatientSave } from "./usePatientSave";
 
 export interface CoreDataPanelProps {
 	/** Called after the patient was saved, with the PIZ the patient has now (it may have been changed). */
@@ -25,27 +25,10 @@ export interface CoreDataPanelProps {
 export function CoreDataPanel({ onSaved, onCancel, onDirtyChange }: CoreDataPanelProps) {
 	const { t } = useTranslation("patient");
 	const current = useCurrentPatient();
-	const [persist] = usePersistPatientMutation({ fixedCacheKey: persistCacheKey });
+	const { save } = usePatientSave();
 
-	const save = async (patient: Parameters<typeof applyFormValues>[0], values: PatientFormValues) => {
-		try {
-			const result = await persist(applyFormValues(patient, values)).unwrap();
-			if (result.status === "rejected") {
-				void modals.alert({
-					severity: "error",
-					title: t("coreData.saveRejected"),
-					message: result.message,
-					details: result.details ? [{ label: t("coreData.details"), value: result.details }] : undefined,
-				});
-				throw new Error("the backend did not accept the patient");
-			}
-		} catch (error) {
-			// A rejection was told to the user above; everything else is a failed request.
-			if (!(error instanceof Error && error.message === "the backend did not accept the patient")) {
-				void modals.alert({ severity: "error", title: t("coreData.saveFailed") });
-			}
-			throw error;
-		}
+	const saveChanges = async (patient: Patient, values: PatientFormValues) => {
+		await save(patient, values, false);
 		onSaved(values.primary_hospital_id);
 	};
 
@@ -59,7 +42,7 @@ export function CoreDataPanel({ onSaved, onCancel, onDirtyChange }: CoreDataPane
 					<PatientForm
 						key={current.patient.id}
 						initial={patientFormValues(current.patient)}
-						onSubmit={(values) => save(current.patient, values)}
+						onSubmit={(values) => saveChanges(current.patient, values)}
 						onCancel={onCancel}
 						onDirtyChange={onDirtyChange}
 					/>
