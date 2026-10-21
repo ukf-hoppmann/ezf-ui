@@ -282,7 +282,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-006`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
@@ -293,14 +293,14 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     als Dialog oder als eigene Ansicht) und wie sie per URL erreichbar ist,
     welche Felder Pflicht sind, wie mit einer schon vorhandenen PIZ
     umgegangen wird und wohin nach dem Speichern navigiert wird. Zur Task
-    gehören auch der Knopf „Neuer Patient“ in der Kopfzeile der Seiten von
-    `patient` und die Aktion „Neuanlage öffnen“ in `usePatientActions()`.
-    Fest steht schon: Die Neuanlage nutzt die Stammdaten-Maske aus TASK-050
-    (eigene Felder in `patient`); Ein noch nicht gespeicherter Patient ist
-    kein aktueller Patient (kein `piz`, kein globales `isNewPatient`); nach
-    dem Speichern wird mit der neuen PIZ navigiert; „Neuer Patient“ bleibt
-    auf den Seiten von `patient`, andere Plugins öffnen die Neuanlage über
-    `usePatientActions()`.
+    gehört auch der Knopf „Neuer Patient“ in der Kopfzeile der Seite
+    `patients`. Fest steht schon: Die Neuanlage nutzt die Stammdaten-Maske
+    aus TASK-050 (eigene Felder in `patient`); Ein noch nicht gespeicherter
+    Patient ist kein aktueller Patient (kein `piz`, kein globales
+    `isNewPatient`); nach dem Speichern wird mit der neuen PIZ navigiert;
+    „Neuer Patient“ gibt es nur auf der Seite `patients`. Eine Aktion zum
+    Öffnen der Neuanlage für andere Plugins ist zurückgestellt, bis ein
+    Plugin sie braucht.
   - Completion criteria: 1. Die offenen Fragen sind mit dem
     Projektverantwortlichen besprochen und in den Notizen dieser Task
     festgehalten. 2. Die Spec dieser Task (`TASK-045_spec.md`) liegt vor und
@@ -308,8 +308,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     neuer Patient lässt sich anlegen; danach ist er der aktuelle Patient
     (`?piz=` der neuen PIZ). 4. Die Neuanlage ist per URL erreichbar und
     übersteht ein Neuladen (Regel 4.2). 5. Der Knopf „Neuer Patient“ steht
-    in der Kopfzeile der Seiten von `patient` und öffnet die Neuanlage;
-    andere Plugins können sie über `usePatientActions()` öffnen.
+    in der Kopfzeile der Seite `patients` und öffnet die Neuanlage.
   - Summary: Es wird besprochen und festgelegt, wie ein neuer Patient
     angelegt wird, und das danach gebaut.
 
@@ -436,7 +435,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
 
-- `TASK-054` **Rückfrage beim Wechsel von Tab oder Sidebar-Eintrag mit ungespeicherten Änderungen**
+- `TASK-054` **Schutz vor Datenverlust beim Seitenwechsel (Tab, Sidebar, Adresse)**
   - Uid: 75c196ea-1a0c-409f-b64e-6f57c78d6173.
   - Type: Task.
   - Parent: `STORY-006`.
@@ -445,23 +444,28 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-050`.
-  - Goal: Wer bei offenem Stammdaten-Formular mit ungespeicherten Änderungen
-    den Tab oder den Sidebar-Eintrag wechselt, bekommt dieselbe Rückfrage
-    „Änderungen verwerfen?“ wie beim Abbrechen oder beim Wechsel der Zeile.
-    Der Core bietet dafür einen allgemeinen Weg, eine Navigation zu
-    blockieren und zu bestätigen, den auch andere Plugins nutzen können;
-    `patient` nutzt ihn für das Formular.
+  - Dependencies: `TASK-045`, `TASK-050`.
+  - Goal: Ein Wechsel der Seite verursacht keinen unbemerkten Datenverlust.
+    Der Core bietet einen allgemeinen Mechanismus, über den jede Seite oder
+    jedes Plugin ungespeicherte Änderungen meldet; ein Wechsel von Tab,
+    Sidebar-Eintrag oder Adresse wird dann angehalten, bis der Nutzer
+    „Änderungen verwerfen?“ bestätigt. Der Mechanismus ist nicht an
+    Patientendaten gebunden, sondern soll später auch bearbeitete Prozesse
+    und andere Inhalte abdecken. Erster Nutzer ist `patient`: Bearbeiten der
+    Stammdaten und ein neu angelegter, noch nicht gespeicherter Patient.
   - Completion criteria: 1. Der Core stellt über seine öffentliche API einen
-    Weg bereit, mit dem eine Seite meldet, dass sie ungespeicherte
-    Änderungen hat, und der einen Wechsel von Tab, Sidebar-Eintrag oder
-    Adresse bis zur Bestätigung anhält (Vitest). 2. Bei verneinter Rückfrage
-    bleiben Adresse und Eingaben unverändert, bei bejahter geht die
-    Navigation weiter und die Änderungen sind verworfen (Vitest). 3.
-    `patient` meldet ungespeicherte Änderungen des Formulars darüber; die
-    bisherige Rückfrage für Zeile und Abbrechen bleibt oder nutzt denselben
-    Weg. 4. Ein Test im App-Gerüst mit echtem Router wechselt bei offenem,
-    geändertem Formular den Tab. 5. Build und alle Tests grün; Techdocs
-    angepasst.
-  - Summary: Auch beim Wechsel von Tab oder Sidebar-Eintrag soll vor dem
-    Verlust ungespeicherter Stammdaten nachgefragt werden.
+    allgemeinen, pluginunabhängigen Weg bereit, mit dem eine Seite meldet,
+    dass sie ungespeicherte Änderungen hat, und der einen Wechsel von Tab,
+    Sidebar-Eintrag oder Adresse bis zur Bestätigung anhält (Vitest). 2. Bei
+    verneinter Rückfrage bleiben Adresse und Eingaben unverändert, bei
+    bejahter geht die Navigation weiter und die Änderungen sind verworfen
+    (Vitest). 3. `patient` meldet darüber ungespeicherte Änderungen beim
+    Bearbeiten der Stammdaten und bei einem neu angelegten, noch nicht
+    gespeicherten Patienten; die bisherige Rückfrage für Zeile und Abbrechen
+    bleibt oder nutzt denselben Weg. 4. Ein Test im App-Gerüst mit echtem
+    Router wechselt bei offenem, geändertem Formular den Tab. 5. Build und
+    alle Tests grün; Techdocs beschreiben den Mechanismus so, dass andere
+    Plugins (z. B. Prozesse) ihn nutzen können.
+  - Summary: Der Core soll allgemein verhindern, dass beim Wechsel von Tab,
+    Sidebar-Eintrag oder Adresse ungespeicherte Daten verloren gehen –
+    zuerst für Patienten, später z. B. auch für Prozesse.

@@ -61,3 +61,9 @@
 ### Decided
 
 - Eigene Task TASK-054 unter STORY-006 (nicht erforderlich für die Story), angelegt auf Wunsch des Owners am 2026-10-20.
+
+## 2026-10-20 — Geänderte PIZ beim Speichern (Nachtrag aus TASK-045)
+
+### Decided
+
+- Laut Projektverantwortlichem lehnt das Backend eine schon vergebene PIZ beim Anlegen und beim Bearbeiten ab; die UI prüft das nicht selbst, die Meldung des Backends erscheint im Fehler-Dialog (2026-10-20, Klärung in TASK-045). Der offene Punkt, dass das Backend nicht gegen eine geänderte PIZ geprüft ist, ist damit fachlich beantwortet; ein Test gegen das echte Backend steht weiter aus.

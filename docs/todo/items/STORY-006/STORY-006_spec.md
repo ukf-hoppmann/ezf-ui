@@ -42,7 +42,7 @@ aufbauen.
 | TASK-048 | Tab „Übersicht“ und Patiententabelle | `TASK-048_spec.md` | TASK-047, TASK-044, TASK-021 |
 | TASK-049 | `CurrentPatientField` und `PatientSearchField` | `TASK-049_spec.md` | TASK-047, TASK-044 |
 | TASK-050 | Stammdaten anzeigen und bearbeiten, Gesamtablauf | `TASK-050_spec.md` | TASK-048 |
-| TASK-045 | Neuanlage (Klärung, dann Umsetzung) | folgt nach der Klärung | TASK-050 |
+| TASK-045 | Neuanlage: gleiche Maske wie das Bearbeiten, `?edit=new`, Knopf „Neuer Patient“ | `TASK-045_spec.md` | TASK-050 |
 
 TASK-021 (Selenium für Systemtests, unter EPIC-001) ist Voraussetzung für die
 Systemtests ab TASK-048. Reihenfolge der Umsetzung: TASK-046, TASK-044 und
@@ -58,7 +58,9 @@ dann TASK-047, TASK-048, TASK-049, TASK-050, zuletzt TASK-045.
   (Regel 4.2).
 - Ein noch nicht gespeicherter Patient ist kein aktueller Patient: kein
   `piz`, kein globales `isNewPatient`. Nach dem Speichern wird mit der neuen
-  PIZ navigiert. Alles Weitere zur Neuanlage klärt TASK-045.
+  PIZ navigiert. Die Neuanlage ist festgelegt in `TASK-045_spec.md`: dieselbe Maske wie
+  das Bearbeiten, Ansichts-Parameter `edit=new`, der bisherige Patient bleibt bis
+  zum Speichern gewählt.
 - Öffentliche API von `patient` (Einzelheiten in TASK-047 und TASK-049):
   `useCurrentPatient()` (Zustand), `usePatientActions()` (Aktionen),
   `RequirePatient`, `CurrentPatientField`, `PatientSearchField`, Typ
