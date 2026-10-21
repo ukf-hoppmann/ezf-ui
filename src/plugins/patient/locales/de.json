@@ -54,6 +54,11 @@
 			"cancel": "Weiter bearbeiten"
 		}
 	},
+	"newPatient": {
+		"discard": {
+			"message": "Der neue Patient hat ungespeicherte Eingaben. Wenn Sie fortfahren, gehen sie verloren."
+		}
+	},
 	"patientTable": {
 		"columns": {
 			"piz": "PIZ",

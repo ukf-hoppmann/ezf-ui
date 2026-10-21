@@ -25,10 +25,10 @@ export default function PatientsPage() {
 
 	return (
 		<Box data-testid={patientTestIds.patientsPage} sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 2, p: 2 }}>
-			<Box sx={{ flex: editing.editing ? { md: "0 0 50%" } : 1, minWidth: 0 }}>
+			<Box sx={{ flex: editing.mode === "edit" ? { md: "0 0 50%" } : 1, minWidth: 0 }}>
 				<PatientTable onSelect={editing.select} onEdit={editing.edit} />
 			</Box>
-			{editing.editing && (
+			{editing.mode === "edit" && (
 				<>
 					<Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" } }} />
 					<Box sx={{ flex: 1, minWidth: 0 }}>
