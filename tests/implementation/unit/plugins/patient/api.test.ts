@@ -73,7 +73,7 @@ describe("the patient API: saving", () => {
 			reducer: { [patientApi.reducerPath]: patientApi.reducer },
 			middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection } } }).concat(patientApi.middleware),
 		});
-		const save = (patient: Patient) => store.dispatch(patientApi.endpoints.persistPatient.initiate(patient));
+		const save = (patient: Patient, isNew = false) => store.dispatch(patientApi.endpoints.persistPatient.initiate({ patient, isNew }));
 		const requestsTo = (path: string) => requests.filter((request) => new URL(request.url).pathname === path);
 		return { store, save, requests, requestsTo };
 	}
@@ -86,6 +86,14 @@ describe("the patient API: saving", () => {
 		expect(requests[0]!.method).toBe("POST");
 		expect(new URL(requests[0]!.url).pathname).toBe("/persistPatient");
 		expect(await requests[0]!.json()).toEqual({ is_new: false, patient_core: anna });
+	});
+
+	it("posts a new patient with `is_new: true`", async () => {
+		const { save, requests } = setup({ "/persistPatient": new Response(null) });
+
+		await save(anna, true);
+
+		expect(await requests[0]!.json()).toEqual({ is_new: true, patient_core: anna });
 	});
 
 	it("reports an empty answer as saved", async () => {
@@ -129,6 +137,19 @@ describe("the patient API: saving", () => {
 		await save(anna);
 
 		await vi.waitFor(() => expect(requestsTo("/getPatientList")).toHaveLength(2));
+	});
+
+	it("loads the patient list anew after a new patient was saved, but not the patients already loaded", async () => {
+		const { store, save, requestsTo } = setup({ "/getPatientList": json([anna]), "/persistPatient": new Response(null) });
+		await store.dispatch(patientApi.endpoints.getPatientByPiz.initiate("05687261"));
+		await store.dispatch(patientApi.endpoints.getPatientPage.initiate("table=patients"));
+		expect(requestsTo("/getPatientList")).toHaveLength(2);
+
+		await save({ ...anna, id: "id-2", primary_hospital_id: "00000002" }, true);
+
+		await vi.waitFor(() => expect(requestsTo("/getPatientList")).toHaveLength(3));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(requestsTo("/getPatientList")).toHaveLength(3);
 	});
 
 	it("loads nothing anew when the backend rejected the patient", async () => {

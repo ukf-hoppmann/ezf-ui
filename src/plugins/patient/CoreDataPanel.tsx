@@ -29,7 +29,7 @@ export function CoreDataPanel({ onSaved, onCancel, onDirtyChange }: CoreDataPane
 
 	const save = async (patient: Parameters<typeof applyFormValues>[0], values: PatientFormValues) => {
 		try {
-			const result = await persist(applyFormValues(patient, values)).unwrap();
+			const result = await persist({ patient: applyFormValues(patient, values), isNew: false }).unwrap();
 			if (result.status === "rejected") {
 				void modals.alert({
 					severity: "error",
