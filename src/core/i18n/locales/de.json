@@ -51,6 +51,12 @@
 		"copy": "Kopieren",
 		"copied": "Kopiert"
 	},
+	"unsavedChanges": {
+		"title": "Änderungen verwerfen?",
+		"message": "Es gibt ungespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.",
+		"confirm": "Verwerfen",
+		"cancel": "Weiter bearbeiten"
+	},
 	"reportError": {
 		"details": {
 			"time": "Zeitpunkt",

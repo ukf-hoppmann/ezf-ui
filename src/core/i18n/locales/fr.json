@@ -51,6 +51,12 @@
 		"copy": "Copier",
 		"copied": "Copié"
 	},
+	"unsavedChanges": {
+		"title": "Abandonner les modifications ?",
+		"message": "Des modifications ne sont pas enregistrées. Si vous continuez, elles seront perdues.",
+		"confirm": "Abandonner",
+		"cancel": "Continuer la saisie"
+	},
 	"reportError": {
 		"details": {
 			"time": "Heure",

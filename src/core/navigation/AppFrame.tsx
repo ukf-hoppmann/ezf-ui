@@ -11,6 +11,7 @@ import { withContext } from "./contextParameters";
 import { parseViewPath, viewKey, viewPath } from "./paths";
 import { RootLayout } from "./RootLayout";
 import type { NavEntry } from "./types";
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 
 interface AppFrameProps {
 	/** The tabs in their order. */
@@ -75,6 +76,7 @@ export function AppFrame({ tabs, contextParameters = [] }: AppFrameProps) {
 			}
 			menuEntries={menuEntries}
 		>
+			<UnsavedChangesGuard />
 			<Outlet />
 			<PluginErrorNotice />
 		</RootLayout>
