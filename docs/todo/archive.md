@@ -1673,3 +1673,102 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt am 2026-10-22: Baum und Formular auf der
     Seite, Knoten in der Adresse, Prozesse im Tab Details von patient, Baum
     im Panel und aufgewertet. Aussehen in der App vom Owner gesehen.
+
+- `TASK-075` **Stammdaten-Formular meldet ungespeicherte Änderungen mit Query-Schutz**
+  - Uid: 1ad21f09-eccb-4951-8385-01509ba91e9f.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-074`.
+  - Goal: Die Seite „Patienten“ nutzt die Option aus TASK-074, damit das
+    Stammdaten-Formular (`?edit=1`, `?edit=new`) auch beim Wechsel über das
+    Patientenfeld in der Kopfzeile und beim Zurück-Knopf nicht ohne
+    Rückfrage schließt. Die eigene Rückfrage in `useCoreDataEditing`
+    entfällt, wo der Core sie übernimmt. Entschieden in TASK-074
+    (2026-10-22).
+  - Completion criteria: 1. `useCoreDataEditing` meldet ungespeicherte
+    Eingaben mit der Option aus TASK-074.
+    2. Patientenwechsel über das Patientenfeld und der Zurück-Knopf fragen
+    bei ungespeicherten Eingaben vor dem Wechsel; „Weiter bearbeiten“ lässt
+    Adresse und Eingaben unverändert.
+    3. Zeilenklick, Bearbeiten, Neu und Schließen fragen genau einmal (Core
+    oder Seite, nicht beide); Speichern navigiert ohne Rückfrage.
+    4. Tests für Patientenfeld, Zurück-Knopf und die bestehenden Aktionen;
+    vorhandene Tests von `useCoreDataEditing` sind angepasst.
+    5. `docs/techdocs` ist aktualisiert, falls sich dokumentiertes Verhalten
+    ändert.
+  - Summary: Das Formular für Patienten-Stammdaten fragt auch beim
+    Patientenwechsel über das Kopffeld und bei Zurück, bevor getippte
+    Änderungen verloren gehen.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-10-22.
+
+- `TASK-069` **Eindeutige Feldwerte**
+  - Uid: 8874c9eb-46b5-4772-b330-6d6c17cc64d1.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-068`.
+  - Goal: Felder mit der Option „eindeutiger Wert“ holen sich die schon
+    vergebenen Werte vom Backend (Feld-Erweiterungen) und melden einen
+    doppelten Wert als Fehler, beim Eingeben und beim Speichern. Der
+    ProcessManager reicht die Werte über die optionale Funktion an
+    `FormView`.
+  - Completion criteria: 1. Beim Fokussieren eines solchen Felds werden die
+    vergebenen Werte einmal geladen.
+    2. Ein schon vergebener Wert markiert das Feld als fehlerhaft und
+    verhindert das Speichern.
+    3. Nach dem Speichern werden die geladenen Werte verworfen, damit der
+    eigene Wert nicht als doppelt gilt.
+    4. Tests für Laden, Fehleranzeige und Speichern.
+  - Summary: Verhindern, dass ein Wert doppelt vergeben wird.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-10-22: vergebene
+    Werte eindeutiger Felder werden beim ersten Betreten geladen, auch bei
+    einem noch nie gespeicherten Formular, und nach dem Speichern verworfen
+    (76a210bf). Parameter-Schreibweise und Verhalten des Backends zu diesem
+    Zeitpunkt nicht geprüft.
+
+- `TASK-068` **Speichern, Validierung und Schutz vor Datenverlust**
+  - Uid: f5e1568d-e39f-4708-8bc6-ce5d8ee23289.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-067`, `TASK-074`.
+  - Goal: Ein Formular lässt sich speichern: vorher Validierung mit roter
+    Markierung der Felder und kurzem Warn-Banner, danach Markierung als
+    gespeichert. Wer ungespeicherte Änderungen verlässt (anderer Knoten,
+    Prozess, Seite), wird über `core/unsavedChanges` gewarnt. Entsteht beim
+    Speichern ein neues Formular, wird der Baum neu gezogen und die Ansicht
+    bleibt beim Knoten (Unterformular über seine ID, Hauptformular über
+    `form_id`).
+  - Completion criteria: 1. Speichern validiert; bei Fehlern wird nicht
+    gespeichert, alle fehlerhaften Felder sind rot markiert (auch
+    unberührte) und ein kurzer Warn-Banner „Bitte prüfen Sie die markierten
+    Felder“ erscheint, wie in `patient`.
+    2. Backend-Fehler beim Speichern erscheinen als Dialog; Erfolg gilt nur,
+    wenn das Backend keinen Fehler meldet.
+    3. Baum und Formular zeigen, ob gespeichert ist.
+    4. Verlassen mit ungespeicherten Änderungen fragt nach; Abbrechen bleibt
+    beim Formular.
+    5. Nach dem ersten Speichern eines Formulars aus der Vorlage steht es
+    mit `form_value_id` im neu gezogenen Baum und bleibt gewählt; bei einem
+    neuen Prozess wird `process=new&template=…` durch
+    `process=<process_value_id>` ersetzt, ohne neuen Verlaufseintrag.
+    6. Tests für Speichern, Validierung, Warnung und Position nach dem
+    Neuziehen.
+  - Summary: Formulare sichern, ohne den Platz im Vorgang zu verlieren.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-10-22: Speichern
+    mit Validierung, Dialog bei Backend-Fehlern, Rückfrage bei
+    ungespeicherten Änderungen und stabile Position (7509d06b). Gegen das
+    echte Backend zu diesem Zeitpunkt nicht geprüft.
