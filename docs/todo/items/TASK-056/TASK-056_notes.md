@@ -2,9 +2,9 @@
 
 ## State
 
-Konzept entschieden und spezifiziert; Architekturregeln 3.6, 4.4 und 6.3 sind ergänzt; Folge-Tasks TASK-057 bis TASK-061 (unter STORY-003) und TASK-062 (unter EPIC-002) sind angelegt. Eine Umsetzung hat noch nicht begonnen.
+Alle Konzeptfragen sind entschieden und in Spec und Architekturregeln 3.6, 4.4, 6.3 festgehalten. Korrektur 2026-10-22: ein Tab mit Sidebar bleibt auch ohne Einträge und zeigt den Hinweis (Regel 4.4 angepasst). Folge-Tasks TASK-057 bis TASK-062 sind angelegt.
 
-State confirmed after entry 2026-10-22 — Architekturregeln ergänzt, Folge-Tasks angelegt (ad4f37f60909)
+State confirmed after entry 2026-10-22 — Korrektur Regel 4.4 durch Entscheidung in TASK-059 (cba7ff54ad9a)
 
 ## 2026-10-22 — Ausgangslage und erste Entscheidungen
 
@@ -144,3 +144,13 @@ State confirmed after entry 2026-10-22 — Architekturregeln ergänzt, Folge-Tas
 ### Decided
 
 - Regeländerung vom Owner angefordert ("architektur ergänzen"); die Regeln sind verbindlich, sobald der Owner TASK-056 bestätigt.
+
+## 2026-10-22 — Korrektur Regel 4.4 durch Entscheidung in TASK-059
+
+### Discussed
+
+- Beim Klären von TASK-059 hat der Owner entschieden, dass ein Tab mit Sidebar auch ohne Einträge bleibt und den Hinweis zeigt.
+
+### Decided
+
+- Regel 4.4 und die Spec dieses Tasks sind angepasst: Die Aussage "ohne aktiven Beitrag entfällt der Hauptnavigationspunkt" gilt nur noch für Tabs, deren eigene Seite zu einem inaktiven Feature gehört (Owner).

@@ -115,3 +115,13 @@
 
 - Open from 2026-10-21 (Thema 5) resolved: siehe Decided.
 - Bestätigung des Owners steht aus.
+
+## 2026-10-22 — Korrektur Regel 10.3 (2026-10-22)
+
+### Discussed
+
+- Beim Klären von TASK-061 stellte der Owner fest, dass Regel 10.3 ("Banner sind selten") zu breit ausgefallen ist: gemeint waren nur bleibende Zustands-Banner.
+
+### Decided
+
+- Regel 10.3 und der Satz in den Techdocs sind neu gefasst: Banner geben nützliche, nicht wichtige Informationen, protokollieren nicht jeden Schritt; bleibende Zustands-Banner sind extrem selten (Owner).

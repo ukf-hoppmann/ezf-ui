@@ -37,7 +37,7 @@ Der Banner ist zunächst für alle sichtbar und folgt Regel 10 (Zustand, der Bes
 ## Wirkung
 
 - Registry: Beiträge mit inaktivem `feature` werden gar nicht erst registriert. Sidebar-Eintrag und Route entfallen.
-- Startseite eines Plugins: die erste aktive Unterseite. Hat ein Plugin keinen aktiven navigierbaren Beitrag mehr, entfällt sein Hauptnavigationspunkt.
+- Startseite eines Plugins: die erste aktive Unterseite. Ein Tab, dessen Seite zu einem inaktiven Feature gehört, entfällt. Ein Tab mit Sidebar bleibt auch ohne verbleibende Einträge und zeigt den Hinweis `EmptySidebar`, damit eine Fehlkonfiguration auffällt (Entscheidung zu TASK-059).
 - Komponenten: der Core-Hook `useFeature("<id>")` liefert, ob ein Feature des eigenen Plugins aktiv ist. Er gilt nur im eigenen Plugin; fremde UI wird über Slots erweitert.
 
 ## Nicht Teil dieses Tasks
