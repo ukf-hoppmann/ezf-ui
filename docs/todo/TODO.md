@@ -272,3 +272,185 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Selenium-Test für das Bearbeiten der Stammdaten und den
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
+
+- `STORY-003` **Plugin-Registry und Aktivierung per Config**
+  - Uid: 45498803-8d3b-423c-a604-33dce274f84d.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`, `TASK-002`.
+  - Goal: Der Core lädt die App-Config beim Start, prüft sie per
+    JSON-Schema, kennt eine Plugin-Definition, liest daraus die aktiven
+    Plugins, löst `requires` auf, lädt aktive Plugins per dynamischem Import
+    und bindet ihre i18n-Ressourcen ein; die Quelle der Config ist
+    austauschbar (Schnittstelle mit einer Implementierung). Plugin-Settings
+    (`plugins.<id>.settings`) kommen erst mit dem ersten Plugin, das sie
+    braucht.
+  - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
+    Config an- und abschalten; ein Plugin mit inaktivem `requires` bleibt
+    inaktiv; eine ungültige Config wird beim Start mit klarer Meldung
+    abgelehnt; der Code inaktiver Plugins wird nicht geladen; ein aktives
+    Plugin zeigt Texte aus seinen eigenen i18n-Ressourcen; die ESLint-Regel
+    `architecture/boundaries` erlaubt Imports in ein Plugin, das in
+    `requires` der Plugin-Definition steht, und meldet alle anderen
+    Plugin-zu-Plugin-Imports.
+  - Summary: Der Kern kann Plugins anhand einer Konfiguration ein- und
+    ausschalten und prüft diese Konfiguration beim Start.
+
+- `TASK-056` **Features pro Plugin: Konzept klären und spezifizieren**
+  - Uid: 97b56bc5-ed26-4120-80c5-7ae68c4c25fa.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein Plugin kann einzeln abschaltbare Features deklarieren. Die
+    Konfiguration entscheidet, welche aktiv sind. Beiträge (Routen,
+    Slot-Einträge) inaktiver Features werden nicht registriert, einzelne
+    Komponenten fragen den Zustand über einen Hook ab. Das Konzept ist
+    geklärt, als Spec festgehalten und in die Architekturregeln (3 und 6)
+    eingearbeitet.
+  - Completion criteria: 1. Die Spec beschreibt Feature-Liste im Manifest,
+    Konfiguration unter plugins.<id>.features, Verhalten ohne Angabe (alle
+    an), Fehlerfall bei unbekanntem Feature.
+    2. Die Spec beschreibt, wie Beiträge an ein Feature gebunden werden und
+    wie Komponenten den Zustand abfragen (Hook).
+    3. Die Architekturregeln 3 und 6 sind um Features ergänzt.
+    4. Folge-Tasks für die Umsetzung sind angelegt.
+  - Summary: Plugins sollen Teile von sich (z. B. Einträge machen,
+    Übersichtstabelle) als einzeln schaltbare Features anbieten. Eine
+    Konfiguration legt fest, welche an sind; abgeschaltete Teile erscheinen
+    weder in der Sidebar noch sind sie per URL aufrufbar.
+
+- `TASK-060` **Hook useFeature im Core**
+  - Uid: 43773eef-2ca6-4274-94da-8f0f58de41e6.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-058`.
+  - Goal: Komponenten fragen über einen Hook, ob ein Feature ihres eigenen
+    Plugins aktiv ist. Spec: TASK-056 (Features pro Plugin).
+  - Completion criteria: 1. Der Hook liefert für ein Feature des eigenen
+    Plugins, ob es aktiv ist.
+    2. Der Hook ist nur für das eigene Plugin gedacht und in der Public API
+    des Core dokumentiert.
+    3. Unit-Tests vorhanden.
+  - Summary: Einzelne Teile einer Seite, etwa ein Button, lassen sich per
+    Feature ausblenden.
+
+- `TASK-057` **Features im Manifest- und Config-Schema**
+  - Uid: 45858519-88e5-47b9-9101-5c74a308b988.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Manifest und Config kennen Features. Spec: TASK-056 (Features pro
+    Plugin).
+  - Completion criteria: 1. Das Manifest-Schema erlaubt die Liste features
+    (kebab-case, eindeutig im Plugin).
+    2. Das Config-Schema erlaubt unter plugins.<id> die Map features (Id zu
+    boolean).
+    3. Unit-Tests decken gültige und ungültige Eingaben ab.
+  - Summary: Das Manifest eines Plugins kann Features auflisten, die Config
+    kann sie einzeln ein- und ausschalten.
+
+- `TASK-058` **Auflösung der aktiven Features mit Fehlerfällen**
+  - Uid: 7cf64037-d728-4740-b04c-ae649003b692.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-057`.
+  - Goal: Eine Funktion im Core wertet Config und Manifest aus und liefert
+    pro Plugin die aktiven Features. Spec: TASK-056 (Features pro Plugin).
+  - Completion criteria: 1. Nicht mit true eingetragene Features sind aus,
+    auch ohne features-Schlüssel.
+    2. Unbekannte Einträge gelten als false und werden als Befund geliefert,
+    ohne dass App oder Plugin stoppen.
+    3. Deklarierte, nicht eingetragene Features werden als Befund geliefert.
+    4. Unit-Tests decken alle Fälle ab; nur diese Funktion kennt das
+    Config-Format.
+  - Summary: Eine zentrale Stelle entscheidet, welche Features an sind;
+    Tippfehler schalten nichts versehentlich an.
+
+- `TASK-059` **Registry filtert Beiträge nach Feature, Startseitenregel**
+  - Uid: a1e66942-0a95-493b-abd7-71b4edb2a53d.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-058`.
+  - Goal: Route- und Slot-Beiträge können ein feature nennen; inaktive
+    werden nicht registriert. Spec: TASK-056 (Features pro Plugin).
+  - Completion criteria: 1. Ein Beitrag eines inaktiven Features erscheint
+    weder in Sidebar noch Slot und ist per URL nicht erreichbar.
+    2. Die Startseite eines Plugins ist die erste aktive Unterseite.
+    3. Ohne aktiven navigierbaren Beitrag entfällt der Hauptnavigationspunkt
+    des Plugins.
+    4. Unit- und Integrationstests decken die Fälle ab.
+  - Summary: Abgeschaltete Features verschwinden aus Navigation und URL; die
+    Startseite passt sich an.
+
+- `TASK-061` **Warnungen zu Features: Banner und Log ans Backend**
+  - Uid: 261d55f5-e216-4e7a-a5d6-0e08177e286d.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-058`.
+  - Goal: Befunde der Auflösung werden gemeldet. Spec: TASK-056 (Features
+    pro Plugin).
+  - Completion criteria: 1. Unbekannte Einträge zeigen einen Banner als
+    Zustand (mit dem Namen des Eintrags), der endet, wenn die Config
+    korrigiert ist, und gehen ans Backend-Log.
+    2. Deklarierte, nicht eingetragene Features gehen nur ans Backend-Log,
+    ohne Banner.
+    3. Banner folgt Architekturregel 10; Tests vorhanden.
+  - Summary: Tippfehler in der Feature-Config fallen auf: sichtbar in der
+    App und im Backend-Log.
+
+- `TASK-062` **ProcessManager-Teile als Features anbieten**
+  - Uid: 7b3ac2ec-fd75-404a-88d1-99457b79c616.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Einträge machen und Prozessübersicht-Tabelle des ProcessManagers
+    sind einzeln schaltbare Features. Erst umsetzbar, wenn das Plugin
+    existiert und die Feature-Tasks aus STORY-003 fertig sind. Welche Teile
+    Feature oder Plugin sind, entscheidet der Owner. Spec: TASK-056
+    (Features pro Plugin).
+  - Completion criteria: 1. Das Manifest des ProcessManagers deklariert die
+    Features.
+    2. Seine Beiträge nennen das passende Feature.
+    3. Mit ausgeschalteter Tabelle fehlt der Sidebar-Eintrag und die Seite
+    ist nicht aufrufbar.
+  - Summary: Der ProcessManager wird der erste Nutzer der Feature-Schalter.
