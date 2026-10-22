@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { modals, unsavedChanges } from "../../../../../src/core";
 import { plugin } from "../../../../../src/plugins/process-manager";
 import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
-import type { Process, FieldOption } from "../../../../../src/plugins/process-manager/types";
+import type { Process, FieldOption, Form } from "../../../../../src/plugins/process-manager/types";
 import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/useProcessSelection";
 import { useProvisionalEntries, type ProvisionalEntries } from "../../../../../src/plugins/process-manager/useProvisionalEntries";
 import { activePlugin } from "../../../../helpers/fakePlugins";
@@ -123,6 +123,54 @@ describe("useProvisionalEntries", () => {
 		act(() => latest().startEntry("f-main", "fld-1"));
 
 		await waitFor(() => expect(entryIds(latest())).toHaveLength(1));
+	});
+
+	describe("copyEntry", () => {
+		const original: Form = {
+			form_id: "f-child",
+			form_name: "f-child",
+			form_label: "Vorerkrankung",
+			form_position: 0,
+			active: true,
+			created_at: "",
+			form_value_id: "v-old",
+			parent_form_value_id: "v-main",
+			form_fields: [{ field_id: "desc", field_name: "desc", field_label: "Beschreibung", field_type: "str", field_order: 0, field_value: "Diabetes", active: true }],
+		};
+
+		it("hangs a copy on top of its field, chooses it, and keeps the values of the original as its seed", async () => {
+			const { latest } = await renderEntries(treeOf(mainNode()), `${withPatient}&form=v-old`);
+
+			act(() => latest().copyEntry("v-old", original));
+
+			await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
+			const [copy] = latest().tree!.forms[0]!.subforms[0]!.entries;
+			expect(copy).toMatchObject({ form_id: "f-child", parent_form_value_id: "v-main", provisional: true, label: "Vorerkrankungen new" });
+			expect(copy!.form_value_id).not.toBe("v-old");
+			expect(where()).toBe(`${withPatient}&form=${copy!.form_value_id}`);
+			expect(latest().seedOf(copy!.form_value_id!)).toMatchObject({ form_value_id: copy!.form_value_id, parent_form_value_id: "v-main" });
+			expect(latest().seedOf(copy!.form_value_id!)!.form_fields![0]!.field_value).toBe("Diabetes");
+		});
+
+		it("makes no copy in a field with only one entry", async () => {
+			const { latest } = await renderEntries(treeOf(mainNode({}, [single])), `${withPatient}&form=v-old`);
+
+			act(() => latest().copyEntry("v-old", original));
+
+			expect(entryIds(latest())).toEqual(["v-old"]);
+			expect(where()).toBe(`${withPatient}&form=v-old`);
+		});
+
+		it("forgets the seed with the entry when the view moves on", async () => {
+			const { latest, selectForm } = await renderEntries(treeOf(mainNode()), `${withPatient}&form=v-old`);
+			act(() => latest().copyEntry("v-old", original));
+			await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
+			const key = entryIds(latest())[0]!;
+
+			act(() => selectForm("v-old"));
+
+			await waitFor(() => expect(latest().seedOf(key)).toBeUndefined());
+		});
 	});
 
 	it("drops the entry when the view moves to another node", async () => {

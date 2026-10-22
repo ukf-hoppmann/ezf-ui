@@ -3,7 +3,7 @@ import type { FormNode } from "./processTree";
 import type { ProvisionalEntries } from "./useProvisionalEntries";
 
 /** What the page offers to start and give up entries; handed down with `EntryActionsProvider`. */
-export type EntryActions = Pick<ProvisionalEntries, "startEntry" | "discard">;
+export type EntryActions = Pick<ProvisionalEntries, "startEntry" | "copyEntry" | "seedOf" | "discard">;
 
 const EntryActionsContext = createContext<EntryActions | undefined>(undefined);
 export const EntryActionsProvider = EntryActionsContext.Provider;

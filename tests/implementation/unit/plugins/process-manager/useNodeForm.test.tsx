@@ -1,6 +1,7 @@
 import { cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { plugin } from "../../../../../src/plugins/process-manager";
+import type { Form } from "../../../../../src/plugins/process-manager/types";
 import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
 import { useNodeForm, type NodeFormState } from "../../../../../src/plugins/process-manager/useNodeForm";
 import { activePlugin } from "../../../../helpers/fakePlugins";
@@ -10,10 +11,10 @@ import { field, form, option } from "../../../../helpers/processManagerForms";
 const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
 const param = (request: Request) => new URL(request.url).searchParams.get("param");
 
-async function renderNodeForm(node: FormNode, answers: Record<string, () => Response>) {
+async function renderNodeForm(node: FormNode, answers: Record<string, () => Response>, seed?: Form) {
 	let latest!: NodeFormState;
 	function Probe() {
-		latest = useNodeForm(tree, node);
+		latest = useNodeForm(tree, node, seed);
 		return null;
 	}
 	const host = await renderWithPatient(<Probe />, { answers, otherPlugins: [activePlugin("process-manager", plugin, ["processes"])] });
@@ -35,5 +36,18 @@ describe("useNodeForm for a provisional entry", () => {
 		if (state.status !== "ready") throw new Error("not ready");
 		expect(state.form).toMatchObject({ form_id: "f-child", form_value_id: "v-new", parent_form_value_id: "v-1" });
 		expect(state.form.form_fields![0]!.field_value).toBe(true);
+	});
+});
+
+describe("useNodeForm with a seed", () => {
+	afterEach(cleanup);
+	const provisional: FormNode = { form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-1", label: "Vorerkrankungen neu", active: true, subforms: [], provisional: true };
+	const seed: Form = { ...form(field("desc", "str", { field_value: "Diabetes" })), form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-1" };
+
+	it("is ready with the seed at once and loads nothing", async () => {
+		const { current, requests } = await renderNodeForm(provisional, {}, seed);
+
+		expect(current()).toEqual({ status: "ready", form: seed });
+		expect(requests).toHaveLength(0);
 	});
 });
