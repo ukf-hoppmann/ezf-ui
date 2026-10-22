@@ -1,0 +1,62 @@
+# TASK-074 — Schutz vor Datenverlust auch bei reinen Query-Wechseln
+
+## State
+
+- Entschieden (in STORY-013, 2026-10-22): Core-Schutz erweitern, Option am Hook, z. B. `scope: "query"`; Zurücknehmen vor eigener Navigation, Core-Teil vor TASK-068.
+- Geprüft: `patient` hat dieselbe Lücke; entschieden: `patient` nutzt die Option, Umsetzung in TASK-075.
+- Offen: Wie nimmt eine Seite die Meldung sofort zurück (Handle oder Core-Hilfe)? Name und Werte der Option.
+
+State confirmed after entry 2026-10-22 — patient nutzt die Option (c65bbfc82668)
+
+## 2026-10-22 — Übernahme der Entscheidungen aus STORY-013
+
+### Discussed
+
+- Der Core-Schutz (TASK-054) hält nur Wechsel des Pfads an; reine Query-Wechsel nicht, der Zurück-Knopf innerhalb einer Seite war als Lücke in Kauf genommen.
+- Auf der Seite „Prozesse“ ändern alle wichtigen Wechsel nur die Query: Formular (`form`), Prozess (`process`), Patient über das Patientenfeld (`piz`, das Feld gehört `patient` und kennt das Formular nicht), Browser-Zurück. Durch „Zurück = vorheriges Formular“ wird die Lücke zum Normalfall.
+- Option a) Umgehen im Plugin (Patientenfeld sperren, Formularwechsel ersetzen den Verlaufseintrag): ohne Core-Änderung, nimmt aber die Zurück-Entscheidung teilweise zurück.
+- Option b) Core-Schutz erweitern: eine Meldung kann auch reine Query-Wechsel anhalten; deckt alle Fälle an einer Stelle; erster echter Nutzer ist der ProcessManager (Migrationsregel 3.2).
+- Option c) Einzeln verdrahten (eigene Klicks, Haken am Patientenfeld): verteilt, Zurück bleibt offen.
+- Empfehlung: b. Quelle: Notizen von STORY-013, Eintrag „Ungespeicherte Änderungen bei Patienten-, Prozess- und Formularwechsel“ (2026-10-22).
+
+### Decided
+
+- 2026-10-22 (Owner, in STORY-013): Option b. Der Core-Schutz hält auf Wunsch der meldenden Seite auch reine Query-Wechsel an, z. B. `useUnsavedChanges(isDirty, { scope: "query" })`; der ProcessManager meldet ungespeicherte Formulare so.
+- 2026-10-22: Navigiert der ProcessManager nach einer bestätigten eigenen Rückfrage selbst weiter, nimmt er seine Meldung vorher zurück, damit nicht doppelt gefragt wird.
+- 2026-10-22: Die Core-Erweiterung muss vor TASK-068 fertig sein.
+
+### Open
+
+- Gibt es in `patient` (Stammdaten) dieselbe Lücke, und soll `patient` die Option nutzen? Wird geprüft.
+- Endgültige Form der Option (Name, Werte) und Verhalten beim Zurücknehmen.
+
+## 2026-10-22 — Prüfung: Lücke in patient (Stammdaten)
+
+### Discussed
+
+- Geprüft im Code (nicht im Browser ausprobiert): `useCoreDataEditing` fragt selbst nur bei eigenen Aktionen (Zeilenklick, Bearbeiten, Neu, Schließen). Den Pfadwechsel hält der Core über `useUnsavedChanges` an.
+- Lücke 1, Patientenfeld: `PatientField` steht in der Kopfzeile der Seite und ruft `selectPatient` direkt auf. `useViewLink` verwirft Ansichts-Parameter, `?edit=` fällt weg, das Formular schließt und getippte Änderungen sind ohne Rückfrage weg.
+- Lücke 2, Zurück-Knopf: `?edit=1` und `?edit=new` werden per push geöffnet; Zurück ändert nur die Query, der Core-Schutz greift nicht, das Formular schließt ohne Rückfrage.
+- Eigene Rückfrage in `go()` und Core-Meldung wären bei `scope: "query"` doppelt; `patient` müsste die eigene Rückfrage dann zurücknehmen oder entfernen.
+- Zeitpunkt des Zurücknehmens: `saved()` setzt den Zustand (`setDirtyIn`) und navigiert sofort; die Meldung wird erst nach dem nächsten Render zurückgenommen. Mit `scope: "query"` würde der Core diese eigene Navigation anhalten. Ein Zurücknehmen über den Zustand reicht also nicht, es braucht einen sofort wirksamen Weg.
+
+### Open
+
+- Soll `patient` die Option nutzen (beide Lücken schließen, eigene Rückfrage in `go()` entfällt) oder bleibt es bei den eigenen Rückfragen? Empfehlung: nutzen, in einem eigenen Task unter STORY-013 oder EPIC-001.
+- Wie nimmt eine Seite die Meldung sofort zurück, bevor sie selbst navigiert (z. B. Rückgabe-Handle mit `release()` am Hook, oder eine `navigate`-Hilfe des Core, die den Schutz einmal überspringt)? Entscheidung steht aus.
+- Name und Werte der Option (`scope: "path" | "query"`).
+
+## 2026-10-22 — patient nutzt die Option
+
+### Discussed
+
+- Soll patient die Option nutzen (beide Lücken schließen, eigene Rückfrage in go() entfällt) oder bei den eigenen Rückfragen bleiben? Empfehlung: nutzen, in eigenem Task.
+
+### Decided
+
+- 2026-10-22 (Owner): patient nutzt die Option. Umsetzung in TASK-075 (unter EPIC-001, nicht erforderlich für das Epic, hängt von TASK-074 ab). TASK-074 liefert nur den Core-Teil.
+
+### Open
+
+- Sofort wirksames Zurücknehmen (Handle mit release() oder Core-Hilfe).
+- Name und Werte der Option.

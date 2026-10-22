@@ -334,7 +334,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-003`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-10-22.
   - Area: Core.
   - Priority: Normal.
@@ -808,3 +808,34 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Schutz vor verlorenen Eingaben greift auch, wenn sich nur
     die Adresszeile hinter dem Fragezeichen ändert, etwa beim
     Patientenwechsel oder bei Zurück.
+
+- `TASK-075` **Stammdaten-Formular meldet ungespeicherte Änderungen mit Query-Schutz**
+  - Uid: 1ad21f09-eccb-4951-8385-01509ba91e9f.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-074`.
+  - Goal: Die Seite „Patienten“ nutzt die Option aus TASK-074, damit das
+    Stammdaten-Formular (`?edit=1`, `?edit=new`) auch beim Wechsel über das
+    Patientenfeld in der Kopfzeile und beim Zurück-Knopf nicht ohne
+    Rückfrage schließt. Die eigene Rückfrage in `useCoreDataEditing`
+    entfällt, wo der Core sie übernimmt. Entschieden in TASK-074
+    (2026-10-22).
+  - Completion criteria: 1. `useCoreDataEditing` meldet ungespeicherte
+    Eingaben mit der Option aus TASK-074.
+    2. Patientenwechsel über das Patientenfeld und der Zurück-Knopf fragen
+    bei ungespeicherten Eingaben vor dem Wechsel; „Weiter bearbeiten“ lässt
+    Adresse und Eingaben unverändert.
+    3. Zeilenklick, Bearbeiten, Neu und Schließen fragen genau einmal (Core
+    oder Seite, nicht beide); Speichern navigiert ohne Rückfrage.
+    4. Tests für Patientenfeld, Zurück-Knopf und die bestehenden Aktionen;
+    vorhandene Tests von `useCoreDataEditing` sind angepasst.
+    5. `docs/techdocs` ist aktualisiert, falls sich dokumentiertes Verhalten
+    ändert.
+  - Summary: Das Formular für Patienten-Stammdaten fragt auch beim
+    Patientenwechsel über das Kopffeld und bei Zurück, bevor getippte
+    Änderungen verloren gehen.
