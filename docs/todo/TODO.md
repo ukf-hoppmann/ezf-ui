@@ -316,9 +316,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Komponente mit Feldtyp-Register, die Daten und Schreibziel per Props
     bekommt und über die öffentliche API des Plugins auch anderen Plugins
     (Builder) zur Verfügung steht.
-  - Completion criteria: 1. Die Sidebar von `patient.overview` hat einen
-    Eintrag „Prozesse“; ohne Patient zeigt er die Meldung von
-    `RequirePatient`.
+  - Completion criteria: 1. Die Sidebar des Tabs „Details“
+    (`patient.details`) hat einen Eintrag „Prozesse“; ohne Patient zeigt er
+    die Meldung von `RequirePatient`.
     2. Die Prozesse des Patienten erscheinen, die neuesten oben; ein neuer
     Prozess lässt sich aus einer Vorlage anlegen.
     3. Gewählter Prozess und gewählter Knoten stehen in der URL und

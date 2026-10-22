@@ -4,9 +4,11 @@
 
 - Baum mit `@mui/x-tree-view` (freie MIT-Variante; vom Owner freigegeben, solange es nichts kostet).
 - Die Prozessliste aus TASK-063 verschwindet von der Seite, die Komponente bleibt.
+- „Prozesse“ hängt im neuen Haupt-Tab „Details“ von `patient` (Slot `patient.details`), nicht mehr in der Übersicht.
+- Der Baum steht in einem eigenen Panel mit Überschrift „Formulare“ und ist aufgewertet (Symbole je Art, Zahl der Einträge, Führungslinien, gewählter Knoten in der Primärfarbe mit Balken links).
 - Keine offenen Punkte.
 
-State confirmed after entry 2026-10-22 — Planung: Baum-Baustein und Prozessliste (29c6fe02a5e9)
+State confirmed after entry 2026-10-22 — Durchsicht am Bildschirm: Trennung und Aussehen des Baums (Punkte 2 und 3) (49d01a825e3c)
 
 ## 2026-10-22 — Planung: Baum-Baustein und Prozessliste
 

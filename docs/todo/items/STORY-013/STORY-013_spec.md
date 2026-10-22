@@ -24,9 +24,10 @@ andere Plugins (ProcessBuilder, EPIC-003) über die öffentliche API nutzen.
   `src/plugins/patient/index.ts`: eigene API (auf der Verbindung des Cores,
   registriert unter `process-manager.api`), Texte in de, en, fr
   (Namensraum `process-manager`), keine eigenen Kontext-Parameter.
-- Beitrag: Eintrag `processes` („Prozesse“) im Slot `patient.overview`,
+- Beitrag: Eintrag `processes` („Prozesse“) im Slot `patient.details`, der
+  Sidebar des Haupt-Tabs „Details“ von `patient` (Entscheidung in TASK-067),
   Seite per Lazy-Import. Die Prozessübersicht (STORY-015) kommt als zweiter
-  Eintrag desselben Plugins dazu.
+  Eintrag desselben Plugins in die Übersicht (`patient.overview`).
 - Patient nur über die öffentliche API von `patient`:
   `useCurrentPatient()`, `RequirePatient`, `PatientField` in der Kopfzeile.
   Keine Kopie des Patienten im eigenen Store.
@@ -135,7 +136,8 @@ immer `false`.
 
 - Kopfzeile (`usePageHeader`): `PatientField`, Prozess-Auswahlfeld (Name und
   Datum, neueste oben) und „Neuer Prozess“ (Vorlagenauswahl). Darunter links
-  der Baum, rechts das Formular.
+  der Baum in einem eigenen Panel mit Überschrift „Formulare“, rechts das
+  Formular.
 - Prozess-Auswahlfeld, „Neuer Prozess“, Prozessliste (als Liste wie in
   `src_old`), Baum und `FormView` sind einzelne Komponenten. Keine hält die
   Auswahl selbst; Prozess und Formular kommen über einen gemeinsamen Hook aus
