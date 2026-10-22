@@ -6,6 +6,7 @@ import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { FormNode, ProcessTree } from "./processTree";
 import { processManagerTestIds } from "./testIds";
 
@@ -13,6 +14,8 @@ export interface ProcessTreeViewProps {
 	tree: ProcessTree;
 	/** The key of the chosen node (`form_id` of a main form, `form_value_id` of an entry). */
 	selectedKey: string | undefined;
+	/** The key of the node whose form has unsaved changes; it gets a marker. */
+	unsavedKey?: string;
 	/** Called with the key of a node the user chose; not for the node that is already chosen. */
 	onSelect(key: string): void;
 }
@@ -44,7 +47,8 @@ type RowKind = "form" | "subform" | "entry";
 const icons = { form: DescriptionOutlinedIcon, subform: FolderOutlinedIcon, entry: FiberManualRecordIcon };
 
 /** The label of a row: an icon for its kind, the text, and for a subform field the number of its entries. */
-function RowLabel({ kind, itemId, text, count }: { kind: RowKind; itemId: string; text: string; count?: { value: number; testId: string } }) {
+function RowLabel({ kind, itemId, text, count, unsaved }: { kind: RowKind; itemId: string; text: string; count?: { value: number; testId: string }; unsaved?: boolean }) {
+	const { t } = useTranslation("process-manager");
 	const Icon = icons[kind];
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
@@ -61,6 +65,16 @@ function RowLabel({ kind, itemId, text, count }: { kind: RowKind; itemId: string
 			>
 				{text}
 			</Typography>
+			{unsaved && (
+				<Box
+					component="span"
+					role="img"
+					aria-label={t("form.stateUnsaved")}
+					title={t("form.stateUnsaved")}
+					data-testid={processManagerTestIds.treeUnsaved(itemId)}
+					sx={{ ml: "auto", width: 8, height: 8, borderRadius: "50%", bgcolor: "warning.main", flexShrink: 0 }}
+				/>
+			)}
 			{count && (
 				<Box
 					component="span"
@@ -74,10 +88,10 @@ function RowLabel({ kind, itemId, text, count }: { kind: RowKind; itemId: string
 	);
 }
 
-function NodeItem({ node, main }: { node: FormNode; main: boolean }): ReactNode {
+function NodeItem({ node, main, unsavedKey }: { node: FormNode; main: boolean; unsavedKey: string | undefined }): ReactNode {
 	const key = keyOf(node, main);
 	return (
-		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} />} slotProps={rowProps(processManagerTestIds.treeNode(key))}>
+		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} />} slotProps={rowProps(processManagerTestIds.treeNode(key))}>
 			{node.subforms.map((subform) => {
 				const itemId = subformItemId(key, subform.field_id);
 				return (
@@ -95,7 +109,7 @@ function NodeItem({ node, main }: { node: FormNode; main: boolean }): ReactNode 
 						slotProps={rowProps(processManagerTestIds.treeSubform(key, subform.field_id))}
 					>
 						{subform.entries.map((entry) => (
-							<NodeItem key={entry.form_value_id} node={entry} main={false} />
+							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} />
 						))}
 					</TreeItem>
 				);
@@ -131,7 +145,7 @@ const treeStyle = (theme: Theme) => {
  * or collapses through the arrow only, so that a click always chooses. The
  * chosen node comes from outside (the address); the tree keeps none.
  */
-export function ProcessTreeView({ tree, selectedKey, onSelect }: ProcessTreeViewProps) {
+export function ProcessTreeView({ tree, selectedKey, unsavedKey, onSelect }: ProcessTreeViewProps) {
 	const expanded = useMemo(() => allItemIds(tree), [tree]);
 	return (
 		<SimpleTreeView
@@ -145,7 +159,7 @@ export function ProcessTreeView({ tree, selectedKey, onSelect }: ProcessTreeView
 			sx={treeStyle}
 		>
 			{tree.forms.map((form) => (
-				<NodeItem key={form.form_id} node={form} main />
+				<NodeItem key={form.form_id} node={form} main unsavedKey={unsavedKey} />
 			))}
 		</SimpleTreeView>
 	);

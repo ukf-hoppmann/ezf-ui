@@ -29,8 +29,13 @@ export interface ProcessSelectionState {
 	selectForm(key: string): void;
 	/** Chooses a new process from the template; a new entry in the history. The core asks first if that loses unsaved changes. */
 	startNew(templateId: string): void;
-	/** After the first save of a new process: the address names it by its id from now on, in place of the current entry and without a question. */
-	replaceWithSaved(processValueId: string): void;
+	/**
+	 * After the first save of a new process: the address names it by its id from now on, in place of the current entry and without a question.
+	 * It keeps the node the address names, or else names `form`.
+	 */
+	replaceWithSaved(processValueId: string, form?: string): void;
+	/** Names the node `form` in the address, in place of the current entry and without a question; does nothing when the address already names a node. So a save keeps the view where it is, also when the default form moves on. */
+	pinForm(form: string): void;
 	/** Loads the lists again after an error. */
 	retry(): void;
 }
@@ -101,7 +106,14 @@ export function useProcessSelectionOfAddress(): ProcessSelectionState {
 		[go],
 	);
 	const replaceWithSaved = useCallback(
-		(id: string) => navigateUnguarded(linkWithSelection(latest.current.viewLink(), { process: id }, latest.current.formKey), { replace: true }),
+		(id: string, form?: string) => navigateUnguarded(linkWithSelection(latest.current.viewLink(), { process: id }, latest.current.formKey ?? form), { replace: true }),
+		[navigateUnguarded],
+	);
+	const pinForm = useCallback(
+		(form: string) => {
+			const { target, formKey } = latest.current;
+			if (target && formKey === undefined) navigateUnguarded(linkWithSelection(latest.current.viewLink(), target, form), { replace: true });
+		},
 		[navigateUnguarded],
 	);
 	const retry = useCallback(() => {
@@ -111,7 +123,7 @@ export function useProcessSelectionOfAddress(): ProcessSelectionState {
 
 	const list = processes.currentData;
 	return useMemo(
-		() => ({ selection, processes: list, processValueId, isNew: selection.status === "new", formKey, select, selectForm, startNew, replaceWithSaved, retry }),
-		[selection, list, processValueId, formKey, select, selectForm, startNew, replaceWithSaved, retry],
+		() => ({ selection, processes: list, processValueId, isNew: selection.status === "new", formKey, select, selectForm, startNew, replaceWithSaved, pinForm, retry }),
+		[selection, list, processValueId, formKey, select, selectForm, startNew, replaceWithSaved, pinForm, retry],
 	);
 }

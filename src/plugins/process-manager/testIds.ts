@@ -62,6 +62,12 @@ export const processManagerTestIds = {
 	treeNode: (key: string) => `process-manager.tree-node.${key}`,
 	/** The row of a subform field in the tree, below the node with key `parentKey`. */
 	treeSubform: (parentKey: string, fieldId: string) => `process-manager.tree-subform.${parentKey}.${fieldId}`,
+	/** The marker next to a node of the tree whose form has unsaved changes. */
+	treeUnsaved: (key: string) => `process-manager.tree-unsaved.${key}`,
+	/** The button that saves the form of the chosen node. */
+	formSaveButton: "process-manager.form-save-button",
+	/** The note at the form whether it is saved; `data-state` is `saved` or `unsaved`. */
+	formState: "process-manager.form-state",
 	/** The container of a `FormView`. */
 	formView: "process-manager.form-view",
 	/** The input of the field with this `field_id` (the native input, textarea, or select). */

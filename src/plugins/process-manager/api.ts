@@ -3,7 +3,11 @@ import { buildProcessTree, type ProcessWithForms, type TreeRef, type TreeRequest
 import type { EntryRequest, FormRequest } from "./nodeFormRequest";
 import type { ProcessTree } from "./processTree";
 import { sortNewestFirst } from "./processes";
+import { buildSaveRequest, type SaveRequestInput } from "./saveRequest";
 import type { Form, Process } from "./types";
+
+/** What the backend answered to saving a form: nothing (saved), or a message why it did not accept the form. */
+export type PersistResult = { status: "saved" } | { status: "rejected"; message?: string; details?: string };
 
 /** The URL of an endpoint of the backend's ProcessTracker: its parameters go URL-encoded into `?param=`. */
 const withParam = (endpoint: string, param: string) => `${endpoint}?param=${encodeURIComponent(param)}`;
@@ -79,8 +83,28 @@ export const processManagerApi = createPluginApi(
 			transformResponse: (forms: Form[]) => forms[0] ?? null,
 			providesTags: (_result, _error, { formValueId }) => [{ type: "Form", id: formValueId }],
 		}),
+		/**
+		 * Saves the form of a node (`buildSaveRequest`). An empty answer means
+		 * saved; an answer with a body is the backend's message why it did not
+		 * accept the form. After a save the form, the tree of the process, and the
+		 * processes of the patient are loaded anew (the process list shows
+		 * `changed_at` and a new process).
+		 */
+		persistForm: build.mutation<PersistResult, SaveRequestInput>({
+			query: (input) => {
+				const { url, body } = buildSaveRequest(input);
+				return { url, method: "POST", body };
+			},
+			transformResponse: (response: { userMessage?: string; detailedMessage?: string } | null): PersistResult =>
+				response ? { status: "rejected", message: response.userMessage, details: response.detailedMessage } : { status: "saved" },
+			invalidatesTags: (result, _error, { node, form, processValueId }) => {
+				if (result?.status !== "saved") return [];
+				const formTag = node.parent_form_value_id !== undefined ? node.form_value_id : `${processValueId}/${form.form_id}`;
+				return [{ type: "ProcessList" }, { type: "ProcessTree", id: processValueId }, ...(formTag ? [{ type: "Form" as const, id: formTag }] : [])];
+			},
+		}),
 	}),
 	{ tagTypes: ["ProcessList", "TemplateList", "ProcessTree", "Form"] },
 );
 
-export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery } = processManagerApi;
+export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery, usePersistFormMutation } = processManagerApi;
