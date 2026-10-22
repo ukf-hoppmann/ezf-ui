@@ -26,6 +26,16 @@
 	"tree": {
 		"heading": "Forms"
 	},
+	"subform": {
+		"newEntry": "New entry",
+		"openEntry": "Open entry",
+		"entryCount_one": "{{count}} entry",
+		"entryCount_other": "{{count}} entries",
+		"provisionalLabel": "{{field}} new",
+		"discard": "Discard",
+		"saveFirstTitle": "Save first",
+		"saveFirstMessage": "Save this form before you add an entry."
+	},
 	"page": {
 		"loading": "Loading processes …",
 		"error": "Processes could not be loaded",
