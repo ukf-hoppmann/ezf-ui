@@ -6,6 +6,7 @@ import type { TreeRef } from "./buildProcessTree";
 import { resolveFormSelection } from "./formSelection";
 import { FormView } from "./FormView";
 import type { FormNode, ProcessTree } from "./processTree";
+import { ProcessesPanel } from "./ProcessesPanel";
 import { ProcessTreeView } from "./ProcessTreeView";
 import { processManagerTestIds, type ProcessesNotice } from "./testIds";
 import type { Form } from "./types";
@@ -56,21 +57,29 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const { formKey, selectForm } = useProcessSelection();
 	const tree = useGetProcessTreeQuery(treeRef);
 
-	if (tree.isError) return <Failed notice="treeError" text={t("page.treeError")} retry={() => void tree.refetch()} testId={processManagerTestIds.retryTreeButton} />;
-	if (!tree.currentData) return <Loading notice="treeLoading" text={t("page.treeLoading")} />;
+	const data = tree.isError ? undefined : tree.currentData;
+	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
 
-	const chosen = resolveFormSelection(tree.currentData, formKey);
 	return (
 		<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
-			<Paper data-testid={processManagerTestIds.treePanel} elevation={2} sx={{ width: 320, flexShrink: 0, maxWidth: "40%", overflow: "auto", p: 1 }}>
-				<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
-					{t("tree.heading")}
-				</Typography>
-				<ProcessTreeView tree={tree.currentData} selectedKey={chosen.status === "found" ? keyOf(chosen.node) : undefined} onSelect={selectForm} />
-			</Paper>
+			<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%", display: "flex", flexDirection: "column", gap: 2 }}>
+				<ProcessesPanel />
+				{data && chosen && (
+					<Paper data-testid={processManagerTestIds.treePanel} elevation={2} sx={{ overflow: "auto", p: 1 }}>
+						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
+							{t("tree.heading")}
+						</Typography>
+						<ProcessTreeView tree={data} selectedKey={chosen.status === "found" ? keyOf(chosen.node) : undefined} onSelect={selectForm} />
+					</Paper>
+				)}
+			</Box>
 			<Paper data-testid={processManagerTestIds.formPanel} elevation={2} sx={{ flex: 1, minWidth: 0, p: 2 }}>
-				{chosen.status === "found" ? (
-					<NodeView key={keyOf(chosen.node)} tree={tree.currentData} node={chosen.node} />
+				{tree.isError ? (
+					<Failed notice="treeError" text={t("page.treeError")} retry={() => void tree.refetch()} testId={processManagerTestIds.retryTreeButton} />
+				) : !data || !chosen ? (
+					<Loading notice="treeLoading" text={t("page.treeLoading")} />
+				) : chosen.status === "found" ? (
+					<NodeView key={keyOf(chosen.node)} tree={data} node={chosen.node} />
 				) : (
 					<Notice notice={chosen.status === "unknown" ? "unknownForm" : "noForms"}>
 						<Typography>{t(chosen.status === "unknown" ? "page.unknownForm" : "page.noForms")}</Typography>

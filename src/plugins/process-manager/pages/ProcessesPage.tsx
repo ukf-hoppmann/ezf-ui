@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { usePageHeader } from "../../../core";
 import { PatientField, RequirePatient, useCurrentPatient } from "../../patient";
 import { processName } from "../processLabel";
+import { ProcessesPanel } from "../ProcessesPanel";
 import { ProcessSelect } from "../ProcessSelect";
 import { Notice, ProcessView } from "../ProcessView";
 import { TemplatePicker } from "../TemplatePicker";
@@ -75,14 +76,19 @@ function ProcessesContent() {
 			);
 		case "empty":
 			return (
-				<Notice notice="empty">
-					<Box>
-						<Typography variant="h6" component="p">
-							{t("page.empty")}
-						</Typography>
-						<Typography color="text.secondary">{t("page.emptyHint")}</Typography>
+				<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
+					<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%" }}>
+						<ProcessesPanel />
 					</Box>
-				</Notice>
+					<Notice notice="empty">
+						<Box>
+							<Typography variant="h6" component="p">
+								{t("page.empty")}
+							</Typography>
+							<Typography color="text.secondary">{t("page.emptyHint")}</Typography>
+						</Box>
+					</Notice>
+				</Box>
 			);
 		case "unknownProcess":
 		case "unknownTemplate":
