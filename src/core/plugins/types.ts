@@ -178,4 +178,6 @@ export interface PluginRegistry {
 	features(pluginId: string): ReadonlySet<string>;
 	/** Findings about the features of the active plugins; reporting them is up to the caller. */
 	featureFindings(): FeatureFindings;
+	/** The features the manifest of an active plugin declares, on or off; empty for a plugin that is not active or does not exist. */
+	declaredFeatures(pluginId: string): ReadonlySet<string>;
 }

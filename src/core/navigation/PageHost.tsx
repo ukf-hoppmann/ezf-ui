@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState, type ComponentType } from "react";
 import { ErrorBoundary } from "../errors/ErrorBoundary";
+import { PluginIdProvider } from "../plugins/PluginIdProvider";
 import { LoadingIndicator } from "./LoadingIndicator";
 
 interface PageHostProps {
@@ -20,7 +21,7 @@ export function PageHost({ ownerId, load }: PageHostProps) {
 	return (
 		<ErrorBoundary origin={ownerId} onRetry={() => setPage(() => lazy(load))}>
 			<Suspense fallback={<LoadingIndicator />}>
-				<Page />
+				{ownerId === "core" ? <Page /> : <PluginIdProvider id={ownerId}><Page /></PluginIdProvider>}
 			</Suspense>
 		</ErrorBoundary>
 	);

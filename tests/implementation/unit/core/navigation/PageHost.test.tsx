@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ComponentType } from "react";
+import { useContext, type ComponentType } from "react";
 import { createRoot } from "react-dom/client";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,6 +7,7 @@ import { coreTestIds, createRootErrorHandlers, initI18n, useLogger } from "../..
 import { logging } from "../../../../../src/core/logging/logging";
 import { MemorySink } from "../../../../../src/core/logging/MemorySink";
 import { PageHost } from "../../../../../src/core/navigation/PageHost";
+import { PluginIdContext } from "../../../../../src/core/plugins/PluginIdContext";
 
 type Loader = () => Promise<{ default: ComponentType }>;
 
@@ -65,6 +66,17 @@ describe("PageHost", () => {
 		await screen.findByText("die Seite");
 
 		expect(load).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		["a plugin", "example", "example"],
+		["the core", "core", "none"],
+	])("tells the page of %s which plugin it belongs to", async (_name, ownerId, expected) => {
+		const PluginIdProbe = () => <p>{useContext(PluginIdContext) ?? "none"}</p>;
+
+		await renderHost(<PageHost ownerId={ownerId} load={async () => ({ default: PluginIdProbe })} />);
+
+		expect(await screen.findByText(expected)).toBeTruthy();
 	});
 
 	it("gives the page the logger of its owner", async () => {

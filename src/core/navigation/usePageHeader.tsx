@@ -1,5 +1,7 @@
-import { useContext, useEffect, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useLogger } from "../logging/useLogger";
+import { PluginIdContext } from "../plugins/PluginIdContext";
+import { PluginIdProvider } from "../plugins/PluginIdProvider";
 import { PageHeaderContext } from "./PageHeaderContext";
 
 /**
@@ -12,6 +14,12 @@ import { PageHeaderContext } from "./PageHeaderContext";
 export function usePageHeader(content: ReactNode): void {
 	const header = useContext(PageHeaderContext);
 	const logger = useLogger();
+	const pluginId = useContext(PluginIdContext);
+	// The header is rendered outside of the page, so it carries the plugin of the page along (`useFeature`).
+	const wrapped = useMemo(
+		() => (pluginId === undefined ? content : <PluginIdProvider id={pluginId}>{content}</PluginIdProvider>),
+		[pluginId, content],
+	);
 	const enabled = header?.enabled;
 	const set = header?.set;
 
@@ -25,7 +33,7 @@ export function usePageHeader(content: ReactNode): void {
 
 	useEffect(() => {
 		if (!enabled || !set) return;
-		set(content);
+		set(wrapped);
 		return () => set(undefined);
-	}, [enabled, set, content]);
+	}, [enabled, set, wrapped]);
 }
