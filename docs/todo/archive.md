@@ -1568,3 +1568,38 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt am 2026-10-22: Typen, replaceFieldValue,
     applyBoolPresets und validateForm umgesetzt, Tests zuerst, alle Tests
     grün.
+
+- `TASK-065` **`FormView`, Feldtyp-Register und Feldkomponenten**
+  - Uid: 48715231-17c2-4c2b-9988-9863c0567243.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-064`.
+  - Goal: `FormView` zeigt ein Formular mit allen Feldtypen aus `src_old`
+    an. Sie bekommt `form` und `setForm` per Props, nutzt standardmäßig
+    `replaceFieldValue` und nimmt optional eine eigene reine Umrechnung; die
+    Feldkomponente wird über ein Register (Lookup-Tabelle) gewählt. Sie ist
+    über die öffentliche API des Plugins exportiert. Dabei wird bewertet, ob
+    gemeinsame Bausteine nach `src/shared` gehören (aus TASK-050).
+  - Completion criteria: 1. Text, Ganzzahl, Kommazahl, Datum (mit
+    Höchstdatum), Datum+Zeit, Auswahl und Ja/Nein lassen sich in `FormView`
+    ausfüllen; Pflichtfelder sind markiert, ungültige Felder zeigen einen
+    Fehler.
+    2. Jede Eingabe läuft über die Umrechnung und `setForm`; eine eigene
+    Umrechnung ersetzt den Standard.
+    3. `FormView` kennt weder Store noch Backend; Werte für eindeutige
+    Felder kommen über eine optionale Funktion vom Aufrufer.
+    4. Ein neuer Feldtyp braucht nur einen Register-Eintrag.
+    5. Komponententests je Feldtyp und für das Austauschen der Umrechnung;
+    Test-IDs nach Regel 7.
+    6. Die Bewertung zu `src/shared` ist dem Owner vorgelegt und
+    entschieden.
+  - Summary: Die Eingabefelder als ein Baustein, den auch andere Plugins
+    nutzen können.
+  - Resolution: Vom Owner bestätigt am 2026-10-22: FormView,
+    Feldtyp-Register und Feldkomponenten umgesetzt, Tests zuerst, alle Tests
+    grün. Auswahlfelder vorerst nativ, Entscheidung in TASK-076.
