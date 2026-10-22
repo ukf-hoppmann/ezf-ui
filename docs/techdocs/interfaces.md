@@ -143,22 +143,31 @@
 ## Ungespeicherte Änderungen (Core-API)
 
 - Zweck: Ein Wechsel der Seite soll keine ungespeicherten Eingaben unbemerkt verwerfen. Eine Seite oder ein Plugin meldet dem Core, dass sie ungespeicherte Änderungen hat; der Core hält dann einen Wechsel des Pfads (Tab, Sidebar-Eintrag, eingegebene Adresse) an, bis der Nutzer „Änderungen verwerfen?“ beantwortet hat, und warnt beim Neuladen oder Schließen des Browser-Tabs. Der Mechanismus kennt keine Fachdaten; er gilt für Patienten wie für später bearbeitete Prozesse oder anderes.
-- Aufgabenteilung: Jedes Plugin regelt innerhalb seiner Seite selbst, was es allein regeln kann (z. B. eine andere Tabellenzeile oder der Ansichts-Parameter `?edit=`); diese Rückfragen bleiben beim Plugin. Der Core greift nur bei einem Wechsel des **Pfads** ein, denn der Pfad wählt die Ansicht (Architekturregel 4.3). Plugins wissen nichts voneinander; was mehrere betrifft, löst der Core.
+- Aufgabenteilung: Der Core hält standardmäßig nur einen Wechsel des **Pfads** an, denn der Pfad wählt die Ansicht (Architekturregel 4.3). Was innerhalb der Seite geschieht (z. B. eine andere Tabellenzeile oder der Ansichts-Parameter `?edit=`), regelt die Seite selbst, solange sie nichts anderes wünscht. Wer auch Wechsel anhalten lassen will, bei denen sich nur die Query ändert (anderer Patient über das Patientenfeld, Ansichts-Parameter, Zurück-Knopf innerhalb der Seite), meldet mit `scope: "query"`. Plugins wissen nichts voneinander; was mehrere betrifft, löst der Core.
 - Aufruf: alles aus `src/core` (`index.ts`). Eine Seite ruft in einer Komponente auf:
 
   ```ts
   useUnsavedChanges(isDirty, { message: { key: "mein-plugin:form.discard.message" } });
   ```
 
-  Solange `isDirty` wahr ist, gilt die Meldung. Sie fällt weg, wenn `isDirty` falsch wird (z. B. nach dem Speichern oder Verwerfen) und wenn die Seite verschwindet; ein Abmelden von Hand ist nicht nötig. `message` ist optional und ein `Text` wie bei den Dialogen (fertiger Text oder `{ key, params? }`; ein Schlüssel mit Namensraum wie `patient:…` wird beim Anzeigen übersetzt, also in der dann gültigen Sprache). Ändert sich der Inhalt von `message`, wird er übernommen. `unsavedChanges` ist das zentrale Register (`report`, `hasChanges`, `subscribe`, `getSnapshot`) und von überall aufrufbar; `createUnsavedChanges()` erzeugt ein unabhängiges (für Tests; `UnsavedChangesGuard` nimmt es über `registry` entgegen).
+  Mit der Option `scope: "query"` hält der Core auch Wechsel an, die nur die Query ändern:
+
+  ```ts
+  useUnsavedChanges(isDirty, { message: { key: "mein-plugin:form.discard.message" }, scope: "query" });
+  ```
+
+  `scope` ist `"path"` (Standard, wie ohne Option) oder `"query"`; ändert sich der Wert, wird er übernommen.
+
+  Solange `isDirty` wahr ist, gilt die Meldung. Sie fällt weg, wenn `isDirty` falsch wird (z. B. nach dem Speichern oder Verwerfen) und wenn die Seite verschwindet; ein Abmelden von Hand ist nicht nötig. `message` ist optional und ein `Text` wie bei den Dialogen (fertiger Text oder `{ key, params? }`; ein Schlüssel mit Namensraum wie `patient:…` wird beim Anzeigen übersetzt, also in der dann gültigen Sprache). Ändert sich der Inhalt von `message`, wird er übernommen. `unsavedChanges` ist das zentrale Register (`report`, `hasChanges`, `holdsQuery`, `bypassOnce`, `isBypassed`, `subscribe`, `getSnapshot`) und von überall aufrufbar; `createUnsavedChanges()` erzeugt ein unabhängiges (für Tests; `UnsavedChangesGuard` nimmt es über `registry` entgegen).
 - Verhalten:
-  - `UnsavedChangesGuard` steht einmal im `AppFrame` (`useBlocker` des Routers) und hält einen Wechsel des Pfads an, solange mindestens eine Meldung aktiv ist. Eine Änderung nur der Query bei gleichem Pfad hält er nicht an.
+  - `UnsavedChangesGuard` steht einmal im `AppFrame` (`useBlocker` des Routers) und hält einen Wechsel des Pfads an, solange mindestens eine Meldung aktiv ist. Eine Änderung nur der Query bei gleichem Pfad (auch der Zurück-Knopf) hält er nur an, solange mindestens eine aktive Meldung `scope: "query"` hat; eine Änderung nur des Hashs hält er nie an.
   - Bei mehreren Meldungen fragt er einmal. Der Dialog führt die Texte aller Meldungen untereinander auf (gleiche Texte einmal); Meldungen ohne eigenen Text und eine Rückfrage ganz ohne Texte zeigen den allgemeinen Text `core:unsavedChanges.message`. Titel und Knöpfe („Verwerfen“, „Weiter bearbeiten“) kommen ebenfalls aus `core:unsavedChanges.*` (de, en, fr).
   - „Verwerfen“ lässt den Wechsel weiter; die Seite geht weg, ihre Meldung fällt damit weg. „Weiter bearbeiten“ lässt Adresse und Eingaben unverändert; ein späterer Versuch fragt erneut.
   - Neuladen und Schließen des Tabs: Der Guard setzt `preventDefault` auf `beforeunload`, solange eine Meldung aktiv ist; der Browser fragt dann mit seinem eigenen Dialog (Text nicht änderbar).
-- Lücke: Der Zurück-Knopf des Browsers innerhalb einer Seite, der nur die Query ändert (z. B. von `?edit=1` zu `?edit=`), wird nicht angehalten, weil der Pfad gleich bleibt; sie ist bewusst in Kauf genommen.
+- Selbst weiternavigieren: Verlässt eine Seite die Adresse bewusst, etwa nach dem Speichern oder nach einer eigenen Rückfrage, soll nicht ein zweites Mal gefragt werden. Dafür gibt es `useNavigateUnguarded()` (aus `src/core`): Es liefert eine Funktion `(to, options?)` wie `useNavigate`, die den Schutz für genau diese eine Navigation überspringt (`unsavedChanges.bypassOnce`). Die Meldung der Seite bleibt bestehen und gilt für den nächsten Wechsel wieder, auch wenn die Navigation nicht stattfand. Die Funktion bleibt über Renderings gleich. Ein Zurücknehmen der Meldung über `isDirty` wirkt erst nach dem nächsten Render und reicht dafür nicht.
+- Offen: `patient` (Stammdaten, TASK-075) und der ProcessManager (TASK-068) nutzen `scope: "query"` noch nicht; bis dahin gilt dort die Lücke, dass Patientenwechsel über das Patientenfeld und der Zurück-Knopf Eingaben ohne Rückfrage verwerfen können.
 - Test-IDs: keine eigenen; der Dialog trägt `coreTestIds.modal*`.
-- Entscheidungen und Gründe: Notizen und Spec von `TASK-054`.
+- Entscheidungen und Gründe: Notizen und Spec von `TASK-054` (Pfad) und `TASK-074` (Query, Überspringen).
 
 ## reportError (Core-API)
 

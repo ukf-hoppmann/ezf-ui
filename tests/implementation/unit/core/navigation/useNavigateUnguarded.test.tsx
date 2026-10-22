@@ -1,5 +1,6 @@
 import { ThemeProvider } from "@mui/material";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, Outlet, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
@@ -15,7 +16,10 @@ function reportChanges() {
 }
 
 function Probe() {
-	navigateUnguarded = useNavigateUnguarded();
+	const navigate = useNavigateUnguarded();
+	useEffect(() => {
+		navigateUnguarded = navigate;
+	});
 	return <p>Seite A</p>;
 }
 
