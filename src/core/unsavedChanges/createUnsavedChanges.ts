@@ -10,6 +10,7 @@ export function createUnsavedChanges(): UnsavedChanges {
 	let entries: { report: UnsavedChangesReport }[] = [];
 	let snapshot: readonly UnsavedChangesReport[] = [];
 	const listeners = new Set<() => void>();
+	let bypassDepth = 0;
 
 	const changed = () => {
 		snapshot = entries.map(({ report }) => report);
@@ -29,6 +30,19 @@ export function createUnsavedChanges(): UnsavedChanges {
 		},
 
 		hasChanges: () => entries.length > 0,
+
+		holdsQuery: () => entries.some(({ report }) => report.scope === "query"),
+
+		bypassOnce(action) {
+			bypassDepth++;
+			try {
+				return action();
+			} finally {
+				bypassDepth--;
+			}
+		},
+
+		isBypassed: () => bypassDepth > 0,
 
 		subscribe(listener) {
 			listeners.add(listener);

@@ -46,4 +46,24 @@ describe("useUnsavedChanges", () => {
 		one.unmount();
 		expect(unsavedChanges.getSnapshot()).toEqual([{ message: "B" }]);
 	});
+
+	it("passes the scope of the page on", () => {
+		renderHook(() => useUnsavedChanges(true, { scope: "query" }));
+		expect(unsavedChanges.getSnapshot()).toEqual([{ scope: "query" }]);
+		expect(unsavedChanges.holdsQuery()).toBe(true);
+	});
+
+	it("takes a changed scope over", () => {
+		const { rerender } = renderHook(({ scope }) => useUnsavedChanges(true, { scope }), {
+			initialProps: { scope: "query" as "path" | "query" },
+		});
+		rerender({ scope: "path" });
+		expect(unsavedChanges.getSnapshot()).toEqual([{ scope: "path" }]);
+		expect(unsavedChanges.holdsQuery()).toBe(false);
+	});
+
+	it("passes message and scope together", () => {
+		renderHook(() => useUnsavedChanges(true, { message: "A", scope: "query" }));
+		expect(unsavedChanges.getSnapshot()).toEqual([{ message: "A", scope: "query" }]);
+	});
 });

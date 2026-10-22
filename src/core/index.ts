@@ -32,6 +32,7 @@ export { createAppRouter, type AppRouterInstance, type AppRouterOptions, type De
 export { RootLayout } from "./navigation/RootLayout";
 export { viewPath } from "./navigation/paths";
 export { usePageHeader } from "./navigation/usePageHeader";
+export { useNavigateUnguarded } from "./navigation/useNavigateUnguarded";
 export { useViewLink, type ContextChanges, type ViewTarget } from "./navigation/useViewLink";
 export { createModals } from "./modals/createModals";
 export { ModalHost } from "./modals/ModalHost";
@@ -51,7 +52,7 @@ export type {
 } from "./modals/types";
 export { useModals } from "./modals/useModals";
 export { createUnsavedChanges } from "./unsavedChanges/createUnsavedChanges";
-export type { UnsavedChanges, UnsavedChangesReport } from "./unsavedChanges/types";
+export type { UnsavedChanges, UnsavedChangesReport, UnsavedChangesScope } from "./unsavedChanges/types";
 export { unsavedChanges } from "./unsavedChanges/unsavedChanges";
 export { useUnsavedChanges } from "./unsavedChanges/useUnsavedChanges";
 export { banners } from "./banners/banners";

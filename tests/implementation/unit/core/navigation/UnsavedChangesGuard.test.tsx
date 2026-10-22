@@ -116,6 +116,125 @@ describe("UnsavedChangesGuard", () => {
 		expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
 	});
 
+	describe("reports with scope query", () => {
+		it("holds a change that only touches the query; declining leaves the address as it is", async () => {
+			const { registry, go, address } = await renderGuard("/a?piz=1");
+			registry.report({ scope: "query" });
+
+			await go("/a?piz=2");
+
+			expect(await screen.findByTestId(coreTestIds.modal)).toBeTruthy();
+			expect(address()).toBe("/a?piz=1");
+
+			fireEvent.click(screen.getByTestId(coreTestIds.modalCancel));
+
+			await waitFor(() => expect(screen.queryByTestId(coreTestIds.modal)).toBeNull());
+			expect(address()).toBe("/a?piz=1");
+		});
+
+		it("goes on after the user confirms", async () => {
+			const { registry, go, address } = await renderGuard("/a?piz=1");
+			registry.report({ scope: "query" });
+
+			await go("/a?piz=2");
+			fireEvent.click(await screen.findByTestId(coreTestIds.modalConfirm));
+
+			await waitFor(() => expect(address()).toBe("/a?piz=2"));
+		});
+
+		it("holds the back button within the page", async () => {
+			const { registry, router, go, address } = await renderGuard("/a");
+			await go("/a?edit=1");
+			await waitFor(() => expect(address()).toBe("/a?edit=1"));
+			registry.report({ scope: "query" });
+
+			await act(() => void router.navigate(-1));
+
+			expect(await screen.findByTestId(coreTestIds.modal)).toBeTruthy();
+			expect(address()).toBe("/a?edit=1");
+
+			fireEvent.click(screen.getByTestId(coreTestIds.modalConfirm));
+
+			await waitFor(() => expect(address()).toBe("/a"));
+		});
+
+		it("still holds a change of path", async () => {
+			const { registry, go } = await renderGuard();
+			registry.report({ scope: "query" });
+
+			await go("/b");
+
+			expect(await screen.findByTestId(coreTestIds.modal)).toBeTruthy();
+		});
+
+		it("lets a change of the hash through", async () => {
+			const { registry, go, router } = await renderGuard("/a?piz=1");
+			registry.report({ scope: "query" });
+
+			await go("/a?piz=1#unten");
+
+			await waitFor(() => expect(router.state.location.hash).toBe("#unten"));
+			expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
+		});
+
+		it("asks once when reports with and without the scope are active, and lists all texts", async () => {
+			const { registry, go } = await renderGuard("/a?piz=1");
+			registry.report({ message: "Text eins" });
+			registry.report({ message: "Text zwei", scope: "query" });
+
+			await go("/a?piz=2");
+
+			const message = (await screen.findByTestId(coreTestIds.modalMessage)).textContent ?? "";
+			expect(message).toContain("Text eins");
+			expect(message).toContain("Text zwei");
+			expect(screen.getAllByTestId(coreTestIds.modal)).toHaveLength(1);
+		});
+
+		it("does not hold a change of the query once the report is withdrawn", async () => {
+			const { registry, go, address } = await renderGuard("/a?piz=1");
+			registry.report({ scope: "query" })();
+
+			await go("/a?piz=2");
+
+			await waitFor(() => expect(address()).toBe("/a?piz=2"));
+			expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
+		});
+	});
+
+	describe("bypassOnce", () => {
+		it("lets a navigation through that the page starts itself, and keeps the report", async () => {
+			const { registry, router, address } = await renderGuard("/a?piz=1");
+			registry.report({ scope: "query" });
+
+			await act(() => registry.bypassOnce(() => void router.navigate("/a?piz=2")));
+
+			await waitFor(() => expect(address()).toBe("/a?piz=2"));
+			expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
+			expect(registry.hasChanges()).toBe(true);
+		});
+
+		it("holds the next change again, also when the action started no navigation", async () => {
+			const { registry, go, address } = await renderGuard("/a?piz=1");
+			registry.report({ scope: "query" });
+			registry.bypassOnce(() => undefined);
+
+			await go("/a?piz=2");
+
+			expect(await screen.findByTestId(coreTestIds.modal)).toBeTruthy();
+			expect(address()).toBe("/a?piz=1");
+		});
+
+		it("lets a change of path through as well", async () => {
+			const { registry, router } = await renderGuard();
+			registry.report({});
+
+			await act(() => registry.bypassOnce(() => void router.navigate("/b")));
+
+			await screen.findByText("Seite B");
+			expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
+		});
+	});
+
 	it("shows the text of the page instead of the general one", async () => {
 		const { registry, go } = await renderGuard();
 		registry.report({ message: "Der neue Patient wurde noch nicht gespeichert." });
