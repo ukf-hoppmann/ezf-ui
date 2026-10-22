@@ -550,3 +550,202 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     5. Die geteilte Tabelle kann feste Zusatzparameter (z. B.
     `pid=<process_id>`) mitschicken.
   - Summary: Gesamtsicht über alle Patienten eines Vorgangstyps als Tabelle.
+
+- `TASK-067` **Baum-Navigation und Anzeige eines Knotens**
+  - Uid: 00a2d4b5-9a97-4e98-9f00-cfb3d746448d.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-065`, `TASK-066`.
+  - Goal: Neben der Prozessliste zeigt der Viewer das Gerippe des gewählten
+    Prozesses als Baum. Ein Klick springt zu einem Knoten, lädt dessen
+    Formular und zeigt es mit `FormView` an. Der gewählte Knoten steht in
+    der URL. Ein leerer Knoten (ohne `form_value_id`) wird aus der Vorlage
+    als leeres Formular angelegt.
+  - Completion criteria: 1. Der Baum zeigt alle Formulare und
+    Unterformular-Einträge mit Labels und markiert den gewählten Knoten.
+    2. Ein Klick lädt das Formular des Knotens und zeigt es an; Eingaben
+    ändern es.
+    3. Der gewählte Knoten steht in der URL und ist nach einem Neuladen noch
+    gewählt.
+    4. Ohne gewählten Knoten öffnet sich wie bisher das zuletzt benutzte
+    aktive Formular oder das erste aktive.
+    5. Tests für Navigation, Laden und URL; Test-IDs nach Regel 7.
+  - Summary: Im Vorgang über den Baum herumspringen und Formulare sehen.
+
+- `TASK-065` **`FormView`, Feldtyp-Register und Feldkomponenten**
+  - Uid: 48715231-17c2-4c2b-9988-9863c0567243.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-064`.
+  - Goal: `FormView` zeigt ein Formular mit allen Feldtypen aus `src_old`
+    an. Sie bekommt `form` und `setForm` per Props, nutzt standardmäßig
+    `replaceFieldValue` und nimmt optional eine eigene reine Umrechnung; die
+    Feldkomponente wird über ein Register (Lookup-Tabelle) gewählt. Sie ist
+    über die öffentliche API des Plugins exportiert. Dabei wird bewertet, ob
+    gemeinsame Bausteine nach `src/shared` gehören (aus TASK-050).
+  - Completion criteria: 1. Text, Ganzzahl, Kommazahl, Datum (mit
+    Höchstdatum), Datum+Zeit, Auswahl und Ja/Nein lassen sich in `FormView`
+    ausfüllen; Pflichtfelder sind markiert, ungültige Felder zeigen einen
+    Fehler.
+    2. Jede Eingabe läuft über die Umrechnung und `setForm`; eine eigene
+    Umrechnung ersetzt den Standard.
+    3. `FormView` kennt weder Store noch Backend; Werte für eindeutige
+    Felder kommen über eine optionale Funktion vom Aufrufer.
+    4. Ein neuer Feldtyp braucht nur einen Register-Eintrag.
+    5. Komponententests je Feldtyp und für das Austauschen der Umrechnung;
+    Test-IDs nach Regel 7.
+    6. Die Bewertung zu `src/shared` ist dem Owner vorgelegt und
+    entschieden.
+  - Summary: Die Eingabefelder als ein Baustein, den auch andere Plugins
+    nutzen können.
+
+- `TASK-063` **Plugin-Gerüst, Prozessliste und Vorlagenauswahl**
+  - Uid: 58867f1f-1d05-4a78-842d-cf23b35ab5ed.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `process-manager` (requires `patient`) existiert mit
+    eigener API auf der Core-Verbindung und dem Sidebar-Eintrag „Prozesse“
+    in `patient.overview`. Es zeigt die Prozesse des aktuellen Patienten,
+    legt einen neuen Prozess aus einer Vorlage an (neue `process_value_id`
+    im Frontend, `isNew` nur beim ersten Speichern) und hält den gewählten
+    Prozess in der URL.
+  - Completion criteria: 1. Plugin mit `plugin.json` (requires `patient`),
+    Definition, API und Texten in de, en, fr; die App läuft mit
+    abgeschaltetem Plugin weiter.
+    2. Der Eintrag „Prozesse“ erscheint in der Sidebar und zeigt ohne
+    Patient die Meldung von `RequirePatient`.
+    3. Die Prozesse des Patienten erscheinen, die neuesten oben; ein
+    Patientenwechsel zeigt die Prozesse des neuen Patienten.
+    4. Über die Vorlagenauswahl lässt sich ein neuer Prozess anlegen; die
+    Vorlagenauswahl ist auch für die Prozessübersicht nutzbar.
+    5. Der gewählte Prozess steht in der URL und ist nach einem Neuladen
+    noch gewählt.
+    6. Tests für Liste, Auswahl und URL; Test-IDs nach Regel 7.
+  - Summary: Vorgänge eines Patienten sehen, auswählen und neu anlegen.
+
+- `TASK-066` **Gerippe eines Prozesses und Baum-Modell**
+  - Uid: 589cabc9-fc14-4a99-a65a-5e30306ccf7a.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-063`.
+  - Goal: Eine Funktion liefert das Gerippe eines Prozesses als festen Typ
+    `ProcessTree` (Formulare und Unterformular-Einträge, beliebig tief, nur
+    Labels und IDs). Vorerst baut sie es aus den bestehenden Endpunkten
+    (Prozess, Formulare, Unterformulare) zusammen; für einen neuen Prozess
+    aus der Vorlage mit leeren Formularen. Dazu reine Funktionen auf dem
+    Baum (Knoten finden über ID oder bei Hauptformularen über `form_id`).
+    Test zuerst.
+  - Completion criteria: 1. `ProcessTree` ist als Typ festgelegt und
+    dokumentiert, damit das Backend-Team ihn als Vorlage für den Endpunkt
+    nutzen kann.
+    2. Die Funktion liefert für einen gespeicherten Prozess den
+    vollständigen Baum, für eine Vorlage einen Baum mit Formularen ohne
+    `form_value_id`.
+    3. Knoten lassen sich über `form_value_id` und Hauptformulare über
+    `form_id` finden.
+    4. Vitest-Tests für Zusammenbau (mit Testdaten statt Backend) und
+    Baum-Funktionen, vor dem Code geschrieben.
+    5. Das Innere der Funktion ist austauschbar, ohne dass Aufrufer sich
+    ändern.
+  - Summary: Den Bauplan eines Vorgangs ermitteln, ohne die Daten zu laden.
+
+- `TASK-069` **Eindeutige Feldwerte**
+  - Uid: 8874c9eb-46b5-4772-b330-6d6c17cc64d1.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-068`.
+  - Goal: Felder mit der Option „eindeutiger Wert“ holen sich die schon
+    vergebenen Werte vom Backend (Feld-Erweiterungen) und melden einen
+    doppelten Wert als Fehler, beim Eingeben und beim Speichern. Der
+    ProcessManager reicht die Werte über die optionale Funktion an
+    `FormView`.
+  - Completion criteria: 1. Beim Fokussieren eines solchen Felds werden die
+    vergebenen Werte einmal geladen.
+    2. Ein schon vergebener Wert markiert das Feld als fehlerhaft und
+    verhindert das Speichern.
+    3. Nach dem Speichern werden die geladenen Werte verworfen, damit der
+    eigene Wert nicht als doppelt gilt.
+    4. Tests für Laden, Fehleranzeige und Speichern.
+  - Summary: Verhindern, dass ein Wert doppelt vergeben wird.
+
+- `TASK-064` **Kern der Formular-Engine: Modell, Validierung, Umrechnung von Eingaben**
+  - Uid: a176be1e-bd3f-4b3b-81c4-20f23ae00708.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die reine Logik der Formular-Engine ohne Oberfläche: Typen für
+    Prozess, Formular und Feld (ohne `RegExp` im State), die
+    Standard-Umrechnung `replaceFieldValue` (Wert ersetzen, Regex-Sperre,
+    leer wird `null`), die Ja/Nein-Voreinstellung und die Validierung
+    (Pflichtfeld, Regex, eindeutige Werte). Test zuerst.
+  - Completion criteria: 1. `replaceFieldValue(form, field, value)` liefert
+    ein neues Formular und lässt das alte unverändert; gesperrte Eingaben
+    ändern nichts, leere werden `null`.
+    2. Die Ja/Nein-Voreinstellung setzt Werte nur bei leeren Ja/Nein-Feldern
+    und nur bei eindeutiger Option.
+    3. Die Validierung meldet je Formular gültig/ungültig und die Labels der
+    fehlerhaften Felder für Pflicht, Regex und eindeutige Werte.
+    4. Alles ist mit Vitest abgedeckt; die Tests wurden vor dem Code
+    geschrieben.
+    5. Kein Store, kein Backend, keine Komponenten.
+  - Summary: Die Regeln der Formulare, ohne Oberfläche und gut testbar.
+
+- `TASK-068` **Speichern, Validierungsdialog und Schutz vor Datenverlust**
+  - Uid: f5e1568d-e39f-4708-8bc6-ce5d8ee23289.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-067`.
+  - Goal: Ein Formular lässt sich speichern: vorher Validierung mit
+    Fehlerliste im Dialog, danach Markierung als gespeichert. Wer
+    ungespeicherte Änderungen verlässt (anderer Knoten, Prozess, Seite),
+    wird über `core/unsavedChanges` gewarnt. Entsteht beim Speichern ein
+    neues Formular, wird der Baum neu gezogen und die Ansicht bleibt beim
+    Knoten (Unterformular über seine ID, Hauptformular über `form_id`).
+  - Completion criteria: 1. Speichern validiert; Fehler erscheinen als Liste
+    in einem Dialog und es wird nicht gespeichert.
+    2. Backend-Fehler beim Speichern erscheinen als Dialog; Erfolg gilt nur,
+    wenn das Backend keinen Fehler meldet.
+    3. Baum und Formular zeigen, ob gespeichert ist.
+    4. Verlassen mit ungespeicherten Änderungen fragt nach; Abbrechen bleibt
+    beim Formular.
+    5. Nach dem ersten Speichern eines Formulars aus der Vorlage steht es
+    mit `form_value_id` im neu gezogenen Baum und bleibt gewählt.
+    6. Tests für Speichern, Validierung, Warnung und Position nach dem
+    Neuziehen.
+  - Summary: Formulare sichern, ohne den Platz im Vorgang zu verlieren.

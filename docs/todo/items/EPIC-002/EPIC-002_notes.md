@@ -1,5 +1,16 @@
 # EPIC-002 — ProcessManager als Plugin
 
+## State
+
+- Aufgeteilt in STORY-013 „Prozesse erfassen“ (Prozessliste, Formular-Engine, Baum-Navigation, Speichern), STORY-014 „Unterformulare“ (nach STORY-013) und STORY-015 „Prozessübersicht“ (frei einschiebbar nach den ersten Tasks von STORY-013); dazu TASK-062 für Feature-Schalter.
+- Ein Plugin `process-manager` (requires `patient`) mit den Sidebar-Einträgen „Prozesse“ und „Prozessübersicht“.
+- Formular-Engine: `FormView` mit Feldtyp-Register; Daten und `setForm` kommen per Props, Standard-Umrechnung `replaceFieldValue`, eigene Umrechnung optional; kennt weder Store noch Backend.
+- Viewer navigiert über das Gerippe des Prozesses als Baum, kein Stepper. Das Gerippe liefert vorerst eine Funktion aus den bestehenden Endpunkten; der echte Endpunkt kommt vom Backend-Team (Sprint-Liste, Punkt 9).
+- IDs neuer Knoten: Prozess und Unterformular vergibt das Frontend; ein neues Hauptformular wird ohne ID gespeichert und über `form_id` wiedergefunden.
+- Offen: Tasks von STORY-013 und STORY-014 anlegen (Zuschnitt im Eintrag vom 2026-10-22), gemeinsame Formular-Bausteine in `src/shared`, Altlasten beim Portieren vorlegen, Dialog-Demo entfernen, Zusatzparameter der geteilten Tabelle (mit STORY-015).
+
+State confirmed after entry 2026-10-22 — Aufteilung des ProcessManagers in Stories, Formular-Engine und neuer Viewer (92f398d0cf8c)
+
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
 ### Discussed
