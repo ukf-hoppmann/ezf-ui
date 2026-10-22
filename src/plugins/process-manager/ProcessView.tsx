@@ -4,12 +4,11 @@ import { useTranslation } from "react-i18next";
 import { useGetProcessTreeQuery } from "./api";
 import type { TreeRef } from "./buildProcessTree";
 import { resolveFormSelection } from "./formSelection";
-import { FormView } from "./FormView";
-import type { FormNode, ProcessTree } from "./processTree";
+import { FormEditor } from "./FormEditor";
+import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
 import { ProcessesPanel } from "./ProcessesPanel";
 import { ProcessTreeView } from "./ProcessTreeView";
 import { processManagerTestIds, type ProcessesNotice } from "./testIds";
-import type { Form } from "./types";
 import { useNodeForm } from "./useNodeForm";
 import { useProcessSelection } from "./useProcessSelection";
 import { useViewportMaxHeight } from "./useViewportMaxHeight";
@@ -44,9 +43,6 @@ function Failed({ notice, text, retry, testId }: { notice: ProcessesNotice; text
 	);
 }
 
-/** The key a node has in the tree and in `form` of the address. */
-const keyOf = (node: FormNode) => (node.parent_form_value_id === undefined ? node.form_id : node.form_value_id!);
-
 /**
  * A process on the page: its tree on the left, the form of the chosen node on
  * the right. The chosen node comes from `form` of the address; a click in the
@@ -60,6 +56,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	// Tree and form never grow past the window; a longer one scrolls in its paper, so the rest of the page stays where it is.
 	const [attachTree, treeMaxHeight] = useViewportMaxHeight();
 	const [attachForm, formMaxHeight] = useViewportMaxHeight();
+	const [unsaved, setUnsaved] = useState(false);
 
 	const data = tree.isError ? undefined : tree.currentData;
 	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
@@ -73,7 +70,12 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
 							{t("tree.heading")}
 						</Typography>
-						<ProcessTreeView tree={data} selectedKey={chosen.status === "found" ? keyOf(chosen.node) : undefined} onSelect={selectForm} />
+						<ProcessTreeView
+							tree={data}
+							selectedKey={chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
+							unsavedKey={unsaved && chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
+							onSelect={selectForm}
+						/>
 					</Paper>
 				)}
 			</Box>
@@ -83,7 +85,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 				) : !data || !chosen ? (
 					<Loading notice="treeLoading" text={t("page.treeLoading")} />
 				) : chosen.status === "found" ? (
-					<NodeView key={keyOf(chosen.node)} tree={data} node={chosen.node} />
+					<NodeView key={formNodeKey(chosen.node)} tree={data} node={chosen.node} onDirtyChange={setUnsaved} />
 				) : (
 					<Notice notice={chosen.status === "unknown" ? "unknownForm" : "noForms"}>
 						<Typography>{t(chosen.status === "unknown" ? "page.unknownForm" : "page.noForms")}</Typography>
@@ -94,17 +96,11 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	);
 }
 
-/** The form of one node: loaded, then edited locally until it is saved (TASK-068). */
-function NodeView({ tree, node }: { tree: ProcessTree; node: FormNode }) {
+/** The form of one node: loaded, then edited and saved in the `FormEditor`. */
+function NodeView({ tree, node, onDirtyChange }: { tree: ProcessTree; node: FormNode; onDirtyChange(dirty: boolean): void }) {
 	const { t } = useTranslation("process-manager");
 	const state = useNodeForm(tree, node);
 	if (state.status === "loading") return <Loading notice="formLoading" text={t("page.formLoading")} />;
 	if (state.status === "error") return <Failed notice="formError" text={t("page.formError")} retry={state.retry} testId={processManagerTestIds.retryFormButton} />;
-	return <FormDraft initial={state.form} />;
-}
-
-/** Holds what the user typed into the loaded form; starts anew with every other node. */
-function FormDraft({ initial }: { initial: Form }) {
-	const [form, setForm] = useState(initial);
-	return <FormView form={form} setForm={setForm} />;
+	return <FormEditor tree={tree} node={node} initial={state.form} onDirtyChange={onDirtyChange} />;
 }

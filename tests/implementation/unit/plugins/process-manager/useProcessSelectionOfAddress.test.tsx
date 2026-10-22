@@ -1,5 +1,6 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { unsavedChanges } from "../../../../../src/core";
 import { plugin } from "../../../../../src/plugins/process-manager";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 import { useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/useProcessSelection";
@@ -142,6 +143,36 @@ describe("useProcessSelectionOfAddress", () => {
 		act(() => latest().replaceWithSaved("p-old"));
 
 		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-2`));
+	});
+
+	it("replaceWithSaved names the given node when the address named none", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=new&template=t-1`);
+		await waitFor(() => expect(latest().isNew).toBe(true));
+
+		act(() => latest().replaceWithSaved("p-old", "f-1"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-1`));
+	});
+
+	it("pinForm names the node in the address in place of the current entry, without asking", async () => {
+		const { latest, router } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=p-old`);
+		await waitFor(() => expect(latest().processValueId).toBe("p-old"));
+		const unsaved = unsavedChanges.report({ scope: "query" });
+
+		act(() => latest().pinForm("f-1"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-1`));
+		expect(router!.state.historyAction).toBe("REPLACE");
+		unsaved();
+	});
+
+	it("pinForm leaves an address alone that already names a node", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-2`);
+		await waitFor(() => expect(latest().processValueId).toBe("p-old"));
+
+		act(() => latest().pinForm("f-1"));
+
+		expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-2`);
 	});
 
 	it("reports an error when the processes cannot be loaded, and loads them again on retry", async () => {

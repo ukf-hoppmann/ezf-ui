@@ -62,3 +62,6 @@ function findEntry(nodes: readonly FormNode[], formValueId: string): FormNode | 
 export function findFormNode(tree: ProcessTree, key: string): FormNode | undefined {
 	return tree.forms.find((form) => form.form_id === key) ?? findEntry(tree.forms, key);
 }
+
+/** The key of a node: what `form` in the address carries for it, the `form_id` of a main form or the `form_value_id` of an entry. */
+export const formNodeKey = (node: FormNode): string => (node.parent_form_value_id === undefined ? node.form_id : node.form_value_id!);
