@@ -454,3 +454,99 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Mit ausgeschalteter Tabelle fehlt der Sidebar-Eintrag und die Seite
     ist nicht aufrufbar.
   - Summary: Der ProcessManager wird der erste Nutzer der Feature-Schalter.
+
+- `STORY-014` **Unterformulare: Einträge anlegen, kopieren und beschriften**
+  - Uid: 8a9a60f3-0fbd-49fa-ae60-7fddfa375dbd.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `STORY-013`.
+  - Goal: Unterformulare funktionieren wie in `src_old`, aber über die
+    Baum-Navigation aus STORY-013: neue Einträge anlegen (Felder mit einem
+    oder mehreren Einträgen), Einträge kopieren und Einträge mit Werten aus
+    ihren Feldern beschriften.
+  - Completion criteria: 1. In einem Unterformular-Feld lässt sich ein neuer
+    Eintrag anlegen; bei „nur ein Eintrag“ höchstens einer.
+    2. Ein neuer, noch nicht gespeicherter Eintrag steht als ungespeichert
+    markierter Knoten im Baum und verschwindet beim Abbrechen.
+    3. Nach dem Speichern steht der Eintrag im neu gezogenen Baum, die
+    Ansicht bleibt bei ihm.
+    4. Ein Eintrag lässt sich kopieren.
+    5. Ist die Option „Beschriftung aus Feldwerten“ gesetzt, zeigt der Baum
+    die gewählten Feldwerte statt Label und Datum.
+  - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
+    sinnvoll beschriften.
+
+- `STORY-013` **Prozesse erfassen: Prozessliste, Formulare im Baum, Speichern**
+  - Uid: dc812552-7f29-483e-9605-36b1b7a23b66.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Im Plugin `process-manager` (requires `patient`) sieht man die
+    Prozesse des aktuellen Patienten, legt neue aus einer Vorlage an und
+    füllt deren Formulare aus. Navigiert wird über das Gerippe des Prozesses
+    als Baum (kein Stepper); die Daten eines Knotens werden erst beim
+    Anklicken geladen. Die Formular-Engine (`FormView`) ist eine einfache
+    Komponente mit Feldtyp-Register, die Daten und Schreibziel per Props
+    bekommt und über die öffentliche API des Plugins auch anderen Plugins
+    (Builder) zur Verfügung steht.
+  - Completion criteria: 1. Die Sidebar von `patient.overview` hat einen
+    Eintrag „Prozesse“; ohne Patient zeigt er die Meldung von
+    `RequirePatient`.
+    2. Die Prozesse des Patienten erscheinen, die neuesten oben; ein neuer
+    Prozess lässt sich aus einer Vorlage anlegen.
+    3. Gewählter Prozess und gewählter Knoten stehen in der URL und
+    überleben ein Neuladen.
+    4. Der Baum zeigt alle Formulare und Unterformular-Einträge mit Labels;
+    ein Klick springt zum Knoten und lädt seine Daten.
+    5. Alle Feldtypen aus `src_old` (Text, Ganzzahl, Kommazahl, Datum,
+    Datum+Zeit, Auswahl, Ja/Nein) lassen sich ausfüllen, mit Regex-Sperre,
+    Höchstdatum und Ja/Nein-Voreinstellung.
+    6. Speichern prüft Pflichtfelder, Regex und eindeutige Werte und zeigt
+    Fehler in einem Dialog; beim Verlassen ungespeicherter Änderungen kommt
+    eine Warnung.
+    7. Nach dem Speichern eines neuen Formulars wird der Baum neu gezogen,
+    die Ansicht bleibt beim gespeicherten Knoten.
+    8. `FormView` bekommt `form` und `setForm` per Props, hat eine
+    Standard-Umrechnung von Eingaben (`replaceFieldValue`) und nimmt
+    optional eine eigene; sie kennt weder Store noch Backend.
+    9. Mit abgeschaltetem Plugin läuft die App weiter.
+  - Summary: Das Herzstück: Vorgänge eines Patienten auswählen, ihre
+    Formulare über einen Baum ansteuern, ausfüllen und speichern.
+
+- `STORY-015` **Prozessübersicht: Tabelle aller Patienten zu einer Vorlage**
+  - Uid: e4e36e5d-34ab-40d5-9aa0-c1937d0c09c2.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Im Plugin `process-manager` gibt es einen zweiten Sidebar-Eintrag
+    in `patient.overview` mit der Prozessübersicht wie in `src_old`: eine
+    Tabelle aller Patienten zu einer gewählten Prozessvorlage, mit einer
+    Spalte je Feld, auf Basis der geteilten Tabelle aus `src/shared`.
+    Braucht aus STORY-013 nur Vorlagenauswahl, Prozessmodell und Feldtypen
+    und kann deshalb nach deren Fertigstellung eingeschoben werden.
+  - Completion criteria: 1. Die Sidebar von `patient.overview` hat einen
+    Eintrag „Prozessübersicht“.
+    2. Nach Wahl einer Vorlage zeigt die Tabelle alle Patienten mit diesem
+    Prozess, Patientenspalten und je Feld eine Spalte; Filtern und Blättern
+    laufen über das Backend.
+    3. Formulare lassen sich ein- und ausblenden.
+    4. Ein Klick auf eine Zeile wählt den Patienten über die öffentliche API
+    von `patient`.
+    5. Die geteilte Tabelle kann feste Zusatzparameter (z. B.
+    `pid=<process_id>`) mitschicken.
+  - Summary: Gesamtsicht über alle Patienten eines Vorgangstyps als Tabelle.
