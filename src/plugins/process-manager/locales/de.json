@@ -27,5 +27,15 @@
 		"unknownProcess": "Diesen Prozess gibt es beim Patienten nicht",
 		"unknownTemplate": "Diese Vorlage gibt es nicht",
 		"newProcess": "Neuer Prozess aus der Vorlage „{{name}}“, noch nicht gespeichert"
+	},
+	"form": {
+		"noSelection": "Keine Auswahl",
+		"yes": "Ja",
+		"no": "Nein",
+		"errors": {
+			"required": "Dieses Feld ist ein Pflichtfeld.",
+			"regex": "Der Wert hat das falsche Format.",
+			"unique": "Dieser Wert ist schon vergeben."
+		}
 	}
 }

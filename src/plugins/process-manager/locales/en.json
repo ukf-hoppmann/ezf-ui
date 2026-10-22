@@ -27,5 +27,15 @@
 		"unknownProcess": "The patient has no such process",
 		"unknownTemplate": "There is no such template",
 		"newProcess": "New process from the template “{{name}}”, not saved yet"
+	},
+	"form": {
+		"noSelection": "No selection",
+		"yes": "Yes",
+		"no": "No",
+		"errors": {
+			"required": "This field is required.",
+			"regex": "This value has the wrong format.",
+			"unique": "This value is already taken."
+		}
 	}
 }

@@ -31,6 +31,8 @@ export const plugin = definePlugin({
 export { TemplatePicker, type TemplatePickerProps } from "./TemplatePicker";
 export { processManagerTestIds, type ProcessesNotice } from "./testIds";
 export { applyBoolPresets } from "./applyBoolPresets";
+export { fieldRegister, type FieldComponent, type FieldComponentProps } from "./fieldRegister";
+export { FormView, type FormViewProps } from "./FormView";
 export { replaceFieldValue } from "./replaceFieldValue";
 export { validateForm, type TakenValues } from "./validateForm";
 export type {
