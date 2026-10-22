@@ -32,6 +32,7 @@
 		"entryCount_one": "{{count}} Eintrag",
 		"entryCount_other": "{{count}} Einträge",
 		"provisionalLabel": "{{field}} neu",
+		"copy": "Kopieren",
 		"discard": "Verwerfen",
 		"saveFirstTitle": "Zuerst speichern",
 		"saveFirstMessage": "Speichern Sie das Formular, dann lässt sich ein Eintrag anlegen."

@@ -1,4 +1,5 @@
 import { findFormNode, formNodeKey, type FormNode, type ProcessTree, type SubformNode } from "./processTree";
+import type { Form } from "./types";
 
 /** An entry of a subform field that the user started and that is not saved yet. */
 export interface ProvisionalEntry {
@@ -8,6 +9,8 @@ export interface ProvisionalEntry {
 	fieldId: string;
 	/** The node in the tree: marked `provisional`, with the id the entry will keep when saved. */
 	node: FormNode;
+	/** The form the entry starts with when it is a copy; a new entry starts from the template of its field. */
+	seed?: Form;
 }
 
 /** Whether the field takes another entry: a field with the option `single_child_formvalue` takes at most one. */
@@ -60,4 +63,39 @@ export function withProvisionalEntries(tree: ProcessTree, entries: readonly Prov
 /** The entries that have nothing to wait for any more: the tree has them by now, or their parent is gone. */
 export function droppedEntries(tree: ProcessTree, entries: readonly ProvisionalEntry[]): ProvisionalEntry[] {
 	return entries.filter((entry) => findFormNode(tree, entry.node.form_value_id!) !== undefined || findFormNode(tree, entry.parentKey) === undefined);
+}
+
+/** The copy of an entry's form: a new `form_value_id`, the parent and all values stay, the entries of its own subform fields are left out. */
+export function copyOfEntryForm(form: Form, formValueId: string): Form {
+	return {
+		...form,
+		form_value_id: formValueId,
+		form_fields: form.form_fields?.map((field) => (field.field_type === "form" ? { ...field, child_forms: [] } : field)),
+	};
+}
+
+function ownerIn(nodes: readonly FormNode[], key: string): { parent: FormNode; subform: SubformNode } | undefined {
+	for (const parent of nodes) {
+		for (const subform of parent.subforms) {
+			if (subform.entries.some((entry) => entry.form_value_id === key)) return { parent, subform };
+			const deeper = ownerIn(subform.entries, key);
+			if (deeper) return deeper;
+		}
+	}
+	return undefined;
+}
+
+/** The node and the subform field the entry with this `form_value_id` belongs to; nothing for a main form or an unknown key. */
+export function findEntryOwner(tree: ProcessTree, key: string): { parent: FormNode; subform: SubformNode } | undefined {
+	return ownerIn(tree.forms, key);
+}
+
+export interface NewProvisionalCopyInput extends NewProvisionalEntryInput {
+	/** The saved form of the entry to copy. */
+	source: Form;
+}
+
+/** A provisional entry that starts as a copy of `source`: same field and parent, new id, and the copied form as its seed. */
+export function newProvisionalCopy({ source, ...rest }: NewProvisionalCopyInput): ProvisionalEntry {
+	return { ...newProvisionalEntry(rest), seed: copyOfEntryForm(source, rest.formValueId) };
 }

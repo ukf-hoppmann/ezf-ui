@@ -32,6 +32,7 @@
 		"entryCount_one": "{{count}} entrée",
 		"entryCount_other": "{{count}} entrées",
 		"provisionalLabel": "{{field}} nouveau",
+		"copy": "Copier",
 		"discard": "Abandonner",
 		"saveFirstTitle": "Enregistrez d’abord",
 		"saveFirstMessage": "Enregistrez ce formulaire avant d’ajouter une entrée."

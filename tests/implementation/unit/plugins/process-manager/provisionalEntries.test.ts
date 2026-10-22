@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/processTree";
-import { canAddEntry, droppedEntries, newProvisionalEntry, withProvisionalEntries } from "../../../../../src/plugins/process-manager/provisionalEntries";
+import { canAddEntry, copyOfEntryForm, droppedEntries, findEntryOwner, newProvisionalCopy, newProvisionalEntry, withProvisionalEntries } from "../../../../../src/plugins/process-manager/provisionalEntries";
 import type { FieldOption } from "../../../../../src/plugins/process-manager/types";
+import { field, form } from "../../../../helpers/processManagerForms";
 
 const single: FieldOption = { id: "o-1", option: "single_child_formvalue", active: true };
 const node = (form_id: string, extra: Partial<FormNode> = {}): FormNode => ({ form_id, label: form_id, active: true, subforms: [], ...extra });
@@ -101,5 +102,62 @@ describe("droppedEntries", () => {
 		const orphan = { ...newProvisionalEntry({ parent, subform: parent.subforms[0]!, formValueId: "v-new", label: "x" }), parentKey: "f-gone" };
 
 		expect(droppedEntries(treeOf(parent), [savedNow, orphan]).map((e) => e.node.form_value_id)).toEqual(["v-old", "v-new"]);
+	});
+});
+
+describe("copyOfEntryForm", () => {
+	const original = {
+		...form(field("desc", "str", { field_value: "Diabetes" }), field("sub", "form", { child_forms: [{ ...form(), form_value_id: "v-deep" }] })),
+		form_id: "f-child",
+		form_value_id: "v-old",
+		parent_form_value_id: "v-main",
+	};
+
+	it("gives the form a new form_value_id, keeps the parent and the values", () => {
+		const copy = copyOfEntryForm(original, "v-copy");
+
+		expect(copy).toMatchObject({ form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-main" });
+		expect(copy.form_fields![0]!.field_value).toBe("Diabetes");
+	});
+
+	it("empties the entries of its own subform fields", () => {
+		expect(copyOfEntryForm(original, "v-copy").form_fields![1]!.child_forms).toEqual([]);
+	});
+
+	it("leaves the original unchanged", () => {
+		copyOfEntryForm(original, "v-copy");
+
+		expect(original.form_value_id).toBe("v-old");
+		expect(original.form_fields![1]!.child_forms).toHaveLength(1);
+	});
+});
+
+describe("findEntryOwner", () => {
+	const deep = node("f-deep", { form_value_id: "v-deep", parent_form_value_id: "v-old" });
+	const inner = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", subforms: [subform([deep])] });
+	const tree = treeOf(main(subform([inner])));
+
+	it("finds the node and the subform field an entry belongs to, at any depth", () => {
+		expect(findEntryOwner(tree, "v-old")).toMatchObject({ parent: { form_id: "f-main" }, subform: { field_id: "fld-1" } });
+		expect(findEntryOwner(tree, "v-deep")?.parent).toBe(inner);
+	});
+
+	it("finds nothing for a main form or an unknown key", () => {
+		expect(findEntryOwner(tree, "f-main")).toBeUndefined();
+		expect(findEntryOwner(tree, "v-gone")).toBeUndefined();
+	});
+});
+
+describe("newProvisionalCopy", () => {
+	it("is a provisional entry of the same field that carries the copied form as its seed", () => {
+		const parent = main();
+		const source = { ...form(field("desc", "str", { field_value: "Diabetes" })), form_id: "f-child", form_value_id: "v-old", parent_form_value_id: "v-main" };
+
+		const copy = newProvisionalCopy({ parent, subform: parent.subforms[0]!, source, formValueId: "v-copy", label: "Vorerkrankungen neu" });
+
+		expect(copy.node).toMatchObject({ form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-main", label: "Vorerkrankungen neu", provisional: true });
+		expect(copy.parentKey).toBe("f-main");
+		expect(copy.seed).toMatchObject({ form_value_id: "v-copy", parent_form_value_id: "v-main" });
+		expect(copy.seed!.form_fields![0]!.field_value).toBe("Diabetes");
 	});
 });

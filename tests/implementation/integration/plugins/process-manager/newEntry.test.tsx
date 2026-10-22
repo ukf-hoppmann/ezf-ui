@@ -19,7 +19,15 @@ const savedTreeRef: TreeRef = { template: false, pid: "p-1" };
 interface SavedEntry {
 	form_value_id: string;
 	desc: string;
+	code: string;
 	created_at: string;
+}
+
+/** The body of a request to `persistRecursiveProcessForm/` as far as the tests read it. */
+interface SavedRequest {
+	is_new: boolean;
+	process_value_id: string;
+	child_form: { form_id: string; form_value_id: string; parent_form_value_id: string; form_fields: Array<{ field_id: string; field_value: string | null; child_forms?: unknown[] | null }> };
 }
 
 interface Backend {
@@ -35,7 +43,7 @@ const formHead = (extra: Record<string, unknown> = {}) => ({ form_id: "f-a", for
 /** A fake backend with one main form `f-a` that has a subform field `sub` (entries `f-child`), and that keeps what is saved. */
 function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend = {}) {
 	const saved = [...entries];
-	const requests: Array<{ is_new: boolean; process_value_id: string; child_form: { form_id: string; form_value_id: string; parent_form_value_id: string; form_fields: Array<{ field_value: string | null }> } }> = [];
+	const requests: SavedRequest[] = [];
 	const param = (request: Request, name: string) => new URLSearchParams(new URL(request.url).searchParams.get("param") ?? "").get(name);
 	const stub = (entry: SavedEntry) => ({ form_id: "f-child", form_value_id: entry.form_value_id, parent_form_value_id: "v-f-a", created_at: entry.created_at, active: true });
 	const entryForm = (entry: SavedEntry | undefined) => ({
@@ -46,7 +54,16 @@ function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend
 		active: true,
 		created_at: entry?.created_at ?? "",
 		...(entry ? { form_value_id: entry.form_value_id, parent_form_value_id: "v-f-a" } : {}),
-		form_fields: [field("desc", "str", { field_label: "Beschreibung", field_value: entry?.desc ?? null, field_options: [option("required_field")] })],
+		form_fields: [
+			field("desc", "str", { field_label: "Beschreibung", field_value: entry?.desc ?? null, field_options: [option("required_field")] }),
+			field("code", "str", { field_label: "Kennung", field_order: 1, field_value: entry?.code ?? null, field_options: [option("unique_fieldvalue")] }),
+			field("deep", "form", {
+				field_label: "Befunde",
+				field_order: 2,
+				child_form_id: "f-deep",
+				child_forms: entry ? [{ form_id: "f-deep", form_name: "f-deep", form_label: "Befund", form_position: 0, form_value_id: "v-deep", parent_form_value_id: entry.form_value_id, created_at: "2026-10-13 09:00:00", active: true }] : null,
+			}),
+		],
 	});
 	const subField = field("sub", "form", {
 		field_label: "Vorerkrankungen",
@@ -67,15 +84,16 @@ function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend
 				form_fields: [field("name", "str", { field_label: "Name", field_value: "Müller" }), { ...subField, child_forms: withValues ? saved.map(stub) : null }],
 			});
 		},
+		"/getFieldExtension": () => jsonAnswer({ unique_field_values: [["A-1"]] }),
 		"/getRecursiveFormById": (request: Request) => jsonAnswer([entryForm(saved.find((entry) => entry.form_value_id === param(request, "cfvid")))]),
 		"/persistRecursiveProcessForm/": async (request: Request) => {
 			const body = await request.json();
 			requests.push(body);
-			saved.unshift({ form_value_id: body.child_form.form_value_id, desc: body.child_form.form_fields[0].field_value, created_at: "2026-10-23 09:00:00" });
+			saved.unshift({ form_value_id: body.child_form.form_value_id, desc: body.child_form.form_fields[0].field_value, code: body.child_form.form_fields[1].field_value, created_at: "2026-10-23 09:00:00" });
 			return new Response(null);
 		},
 	};
-	return { answers, requests, saved };
+	return { answers, saved: requests, entries: saved };
 }
 
 function Harness({ treeRef }: { treeRef: TreeRef }) {
@@ -86,16 +104,16 @@ function Harness({ treeRef }: { treeRef: TreeRef }) {
 	);
 }
 
-async function renderProcess(backend: Backend = {}) {
+async function renderProcess(backend: Backend = {}, form = "f-a") {
 	const fake = fakeBackend(backend);
-	await renderWithPatient(<Harness treeRef={savedTreeRef} />, {
-		location: `${withPatient}&process=p-1&form=f-a`,
+	const host = await renderWithPatient(<Harness treeRef={savedTreeRef} />, {
+		location: `${withPatient}&process=p-1&form=${form}`,
 		guard: true,
 		answers: fake.answers,
 		otherPlugins: [activePlugin("process-manager", plugin, ["processes"])],
 	});
-	await screen.findByTestId(ids.subformRow("sub"));
-	return fake;
+	await screen.findByTestId(form === "f-a" ? ids.subformRow("sub") : ids.formState);
+	return { ...fake, requests: host.requests };
 }
 
 const where = () => screen.getByTestId(locationTestId).textContent!;
@@ -103,7 +121,7 @@ const newKey = () => new URLSearchParams(where().split("?")[1]).get("form")!;
 const addButton = () => screen.getByTestId(ids.subformAddButton("sub"));
 const state = () => screen.getByTestId(ids.formState).getAttribute("data-state");
 const desc = () => screen.findByTestId(ids.formField("desc")) as Promise<HTMLInputElement>;
-const older: SavedEntry = { form_value_id: "v-old", desc: "Diabetes", created_at: "2026-10-12 14:03:00" };
+const older: SavedEntry = { form_value_id: "v-old", desc: "Diabetes", code: "A-1", created_at: "2026-10-12 14:03:00" };
 
 describe("starting an entry of a subform field", () => {
 	const alert = vi.spyOn(modals, "alert");
@@ -149,7 +167,7 @@ describe("starting an entry of a subform field", () => {
 	});
 
 	it("saves the new entry as an entry of the form, and it stays chosen in the reloaded tree", async () => {
-		const { requests } = await renderProcess({ entries: [older] });
+		const { saved } = await renderProcess({ entries: [older] });
 		fireEvent.click(addButton());
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 		const key = newKey();
@@ -157,10 +175,10 @@ describe("starting an entry of a subform field", () => {
 
 		fireEvent.click(screen.getByTestId(ids.formSaveButton));
 
-		await waitFor(() => expect(requests).toHaveLength(1));
-		expect(requests[0]).toMatchObject({ is_new: false, process_value_id: "p-1" });
-		expect(requests[0]!.child_form).toMatchObject({ form_id: "f-child", form_value_id: key, parent_form_value_id: "v-f-a" });
-		expect(requests[0]!.child_form.form_fields[0]!.field_value).toBe("Asthma");
+		await waitFor(() => expect(saved).toHaveLength(1));
+		expect(saved[0]).toMatchObject({ is_new: false, process_value_id: "p-1" });
+		expect(saved[0]!.child_form).toMatchObject({ form_id: "f-child", form_value_id: key, parent_form_value_id: "v-f-a" });
+		expect(saved[0]!.child_form.form_fields[0]!.field_value).toBe("Asthma");
 		await waitFor(() => expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("2"));
 		await waitFor(() => expect(screen.queryByTestId(ids.treeUnsaved(key))).toBeNull());
 		expect(screen.queryByTestId(ids.formDiscardButton)).toBeNull();
@@ -171,7 +189,7 @@ describe("starting an entry of a subform field", () => {
 	});
 
 	it("does not save an empty required field of the new entry", async () => {
-		const { requests } = await renderProcess({ entries: [older] });
+		const { saved } = await renderProcess({ entries: [older] });
 		fireEvent.click(addButton());
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 		await desc();
@@ -179,7 +197,7 @@ describe("starting an entry of a subform field", () => {
 		fireEvent.click(screen.getByTestId(ids.formSaveButton));
 
 		await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning" })));
-		expect(requests).toEqual([]);
+		expect(saved).toEqual([]);
 	});
 
 	it("discards the new entry: it leaves the tree and the view goes back to the form", async () => {
@@ -252,3 +270,119 @@ describe("starting an entry of a subform field", () => {
 		expect(where()).toBe(`${withPatient}&process=p-1&form=f-a`);
 	});
 });
+
+describe("copying an entry", () => {
+	const alert = vi.spyOn(modals, "alert");
+	const confirm = vi.spyOn(modals, "confirm");
+	const show = vi.spyOn(banners, "show");
+	const copyButton = () => screen.getByTestId(ids.formCopyButton);
+	const code = () => screen.findByTestId(ids.formField("code")) as Promise<HTMLInputElement>;
+	const extensionRequests = (requests: Request[]) => requests.filter((request) => new URL(request.url).pathname === "/getFieldExtension");
+
+	beforeEach(() => {
+		alert.mockReset().mockResolvedValue(undefined);
+		confirm.mockReset().mockResolvedValue(true);
+		show.mockReset().mockReturnValue({ update: vi.fn(), close: vi.fn() });
+	});
+	afterEach(cleanup);
+
+	it("offers „Copy“ at a saved entry, and not at a main form", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+		expect(copyButton()).toBeTruthy();
+		cleanup();
+
+		await renderProcess({ entries: [older] });
+		expect(screen.queryByTestId(ids.formCopyButton)).toBeNull();
+	});
+
+	it("does not offer „Copy“ in a field with only one entry", async () => {
+		await renderProcess({ single: true, entries: [older] }, "v-old");
+
+		expect(screen.queryByTestId(ids.formCopyButton)).toBeNull();
+	});
+
+	it("starts an unsaved copy with the values of the original, chosen and marked in the tree", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+
+		fireEvent.click(copyButton());
+
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+		const key = newKey();
+		expect(screen.getByTestId(ids.treeNode(key)).textContent).toContain("Vorerkrankungen new");
+		expect(screen.getByTestId(ids.treeUnsaved(key))).toBeTruthy();
+		expect(((await desc()) as HTMLInputElement).value).toBe("Diabetes");
+		expect((await code()).value).toBe("A-1");
+		expect(state()).toBe("unsaved");
+		expect(screen.getByTestId(ids.formDiscardButton)).toBeTruthy();
+		expect(screen.queryByTestId(ids.formCopyButton)).toBeNull();
+		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
+	});
+
+	it("loads the taken values of the copy at once and marks the value that the original already has", async () => {
+		const { requests } = await renderProcess({ entries: [older] }, "v-old");
+
+		fireEvent.click(copyButton());
+
+		await waitFor(() => expect(screen.getByTestId(ids.formFieldError("code"))).toBeTruthy());
+		const [asked] = extensionRequests(requests).slice(-1);
+		expect(new URL(asked!.url).searchParams.get("param")).toBe("fieldId=code&formId=f-child&optionNames=unique_fieldvalue");
+	});
+
+	it("saves the copy as a new entry with its own id, with the values of the original and no entries of its own subforms", async () => {
+		const { saved } = await renderProcess({ entries: [older] }, "v-old");
+		fireEvent.click(copyButton());
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+		const key = newKey();
+		fireEvent.change(await code(), { target: { value: "B-9" } });
+
+		fireEvent.click(screen.getByTestId(ids.formSaveButton));
+
+		await waitFor(() => expect(saved).toHaveLength(1));
+		expect(saved[0]).toMatchObject({ is_new: false, process_value_id: "p-1" });
+		expect(saved[0]!.child_form).toMatchObject({ form_id: "f-child", form_value_id: key, parent_form_value_id: "v-f-a" });
+		const fields = Object.fromEntries(saved[0]!.child_form.form_fields.map((entry) => [entry.field_id, entry]));
+		expect(fields.desc!.field_value).toBe("Diabetes");
+		expect(fields.code!.field_value).toBe("B-9");
+		expect(fields.deep!.child_forms).toEqual([]);
+		await waitFor(() => expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("2"));
+		await waitFor(() => expect(screen.queryByTestId(ids.treeUnsaved(key))).toBeNull());
+		expect(newKey()).toBe(key);
+	});
+
+	it("does not save the copy while it still has the value that is taken", async () => {
+		const { saved } = await renderProcess({ entries: [older] }, "v-old");
+		fireEvent.click(copyButton());
+		await waitFor(() => expect(screen.getByTestId(ids.formFieldError("code"))).toBeTruthy());
+
+		fireEvent.click(screen.getByTestId(ids.formSaveButton));
+
+		await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning" })));
+		expect(saved).toEqual([]);
+	});
+
+	it("discards the copy: it leaves the tree and the view goes back to the original", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+		fireEvent.click(copyButton());
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+		const key = newKey();
+
+		fireEvent.click(await screen.findByTestId(ids.formDiscardButton));
+
+		await waitFor(() => expect(newKey()).toBe("f-a"));
+		expect(screen.queryByTestId(ids.treeNode(key))).toBeNull();
+	});
+
+	it("starts no copy and leaves nothing in the tree when the user declines to drop unsaved changes of the original", async () => {
+		confirm.mockResolvedValue(false);
+		await renderProcess({ entries: [older] }, "v-old");
+		fireEvent.change(await desc(), { target: { value: "Diabetes Typ 2" } });
+
+		fireEvent.click(copyButton());
+
+		await waitFor(() => expect(confirm).toHaveBeenCalled());
+		expect(newKey()).toBe("v-old");
+		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
+		expect(screen.queryAllByTestId(/^process-manager\.tree-unsaved\./).length).toBe(1);
+	});
+});
+
