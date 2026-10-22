@@ -52,3 +52,72 @@ describe("the process manager API", () => {
 		expect(data).toEqual([template]);
 	});
 });
+
+// The answer shapes are derived from src_old; the OpenAPI description of the backend documents none.
+describe("getProcessTree", () => {
+	const formOf = (form_id: string, extra: Record<string, unknown> = {}) => ({
+		form_id,
+		form_name: form_id,
+		form_label: `Formular ${form_id}`,
+		form_position: 1,
+		active: true,
+		created_at: "2026-10-01 08:00:00",
+		...extra,
+	});
+	const subField = (childForms: unknown[] = []) => ({
+		field_id: "sub",
+		field_name: "sub",
+		field_label: "Vorerkrankungen",
+		field_type: "form",
+		field_order: 1,
+		field_value: null,
+		active: true,
+		child_form_id: "f-child",
+		child_forms: childForms,
+	});
+	const byPath = (path: string) => (request: Request) => (new URL(request.url).pathname.endsWith(path) ? param(request) : null);
+
+	it("builds the tree of a template from getProcessById and getFormById", async () => {
+		const { store, requests } = storeOn({
+			"/getProcessById": () => json({ ...process("x", ""), process_value_id: undefined, process_id: "t-1", forms: [formOf("f-a")] }),
+			"/getFormById": () => json({ ...formOf("f-a"), form_fields: [subField()] }),
+		});
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.getProcessTree.initiate({ template: true, pid: "t-1" }));
+
+		expect(requests.map(byPath("/getProcessById")).filter(Boolean)).toEqual(["template=true&pid=t-1&includeInactives=false"]);
+		expect(requests.map(byPath("/getFormById")).filter(Boolean)).toEqual(["template=true&pid=t-1&fid=f-a&includeInactives=false"]);
+		expect(data?.forms).toEqual([
+			{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", options: [], entries: [] }] },
+		]);
+	});
+
+	it("loads the entries of a saved process with getRecursiveFormById and takes its first form", async () => {
+		const stub = { ...formOf("f-child"), form_value_id: "v-e", parent_form_value_id: "v-main", created_at: "2026-10-12 14:03:00" };
+		const { store, requests } = storeOn({
+			"/getProcessById": () => json({ ...process("p-1", ""), forms: [formOf("f-main", { form_value_id: "v-main" })] }),
+			"/getFormById": () => json({ ...formOf("f-main", { form_value_id: "v-main" }), form_fields: [subField([stub])] }),
+			"/getRecursiveFormById": () => json([{ ...stub, form_fields: [] }]),
+		});
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.getProcessTree.initiate({ template: false, pid: "p-1" }));
+
+		expect(requests.map(byPath("/getRecursiveFormById")).filter(Boolean)).toEqual(["template=false&pid=p-1&fid=f-child&pfvid=v-main&cfvid=v-e&includeInactives=false"]);
+		expect(data?.process_value_id).toBe("p-1");
+		expect(data?.forms[0]!.subforms[0]!.entries).toEqual([
+			{ form_id: "f-child", form_value_id: "v-e", parent_form_value_id: "v-main", label: "Vorerkrankungen : 2026-10-12 14:03", active: true, subforms: [] },
+		]);
+	});
+
+	it("reports the error of a failing request as the error of the tree", async () => {
+		const { store } = storeOn({
+			"/getProcessById": () => json({ ...process("x", ""), process_id: "t-1", forms: [formOf("f-a")] }),
+			"/getFormById": () => new Response(JSON.stringify({ message: "gone" }), { status: 404, headers: { "Content-Type": "application/json" } }),
+		});
+
+		const result = await store.dispatch(processManagerApi.endpoints.getProcessTree.initiate({ template: true, pid: "t-1" }));
+
+		expect(result.isError).toBe(true);
+		expect(result.error).toMatchObject({ status: 404 });
+	});
+});

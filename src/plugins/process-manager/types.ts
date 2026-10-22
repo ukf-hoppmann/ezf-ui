@@ -33,6 +33,8 @@ export interface FieldOption {
 	id: string;
 	option: FieldOptionType;
 	active: boolean;
+	/** Values of the option; for `child_formvalue_label` the field ids of the entry whose values form its label. */
+	value?: { active: string[]; inactive: string[] };
 }
 
 /** A choice of a field of type `enum`. */
@@ -59,6 +61,10 @@ export interface FormField {
 	field_regex_validation?: string;
 	/** Latest allowed date of a date field: a date as text or `today`. */
 	restriction_dateField_min_date?: string;
+	/** For a subform field: the template form of its entries. */
+	child_form_id?: string;
+	/** For a subform field of a saved form: its entries, with ids but without fields. */
+	child_forms?: Form[] | null;
 }
 
 export interface Form {
