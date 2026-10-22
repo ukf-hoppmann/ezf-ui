@@ -40,9 +40,11 @@ andere Plugins (ProcessBuilder, EPIC-003) über die öffentliche API nutzen.
 - Ohne Feature, also immer da, solange das Plugin aktiv ist: Formular-Engine
   und Vorlagenauswahl als Code und öffentliche API. Der ProcessBuilder kann
   `FormView` damit auch nutzen, wenn beide Features aus sind.
-- Die Bindung der Beiträge an die Features (`feature` im Beitrag, Liste
-  `features` im Manifest) macht TASK-062. Bis dahin tragen die Beiträge kein
-  `feature` und sind immer aktiv.
+- `plugin.json` deklariert `features: ["processes", "process-overview"]`;
+  jeder Eintrag trägt sein `feature` (TASK-063 für „Prozesse“, TASK-072 für
+  „Prozessübersicht“). Die Config der Entwicklung trägt beide mit `true` ein
+  (fail-safe: nicht eingetragen heißt aus, Regel 6.3). Komponenten fragen ein
+  Feature des eigenen Plugins mit `useFeature` ab.
 
 ## API (Zwischenstand bis zum neuen Backend-Endpunkt)
 
@@ -74,9 +76,10 @@ immer `false`.
 - `ProcessTree`: das Gerippe. Ein Prozessknoten mit Hauptformular-Knoten;
   jeder Formularknoten trägt `form_id`, `form_value_id` (fehlt bei leeren
   Formularen einer Vorlage oder eines neuen Prozesses), `parent_form_value_id`,
-  Label, `active` und seine Unterformular-Felder; jedes Unterformular-Feld
-  trägt `field_id`, Label, die Feld-Optionen (einer/mehrere, Beschriftung) und
-  seine Einträge als Formularknoten, beliebig tief. Keine Feldwerte. Der Typ
+  ein fertiges Anzeige-Label, `active` und seine Unterformular-Felder; jedes
+  Unterformular-Feld trägt `field_id`, Label, die Feld-Optionen
+  (einer/mehrere) und seine Einträge als Formularknoten, beliebig tief. Keine
+  Feldwerte; der Baum zeigt nur das Anzeige-Label. Der Typ
   wird so dokumentiert, dass das Backend-Team ihn als Vorlage für den
   künftigen Endpunkt nutzen kann.
 
@@ -115,6 +118,14 @@ immer `false`.
   aus `getProcessById`, `getFormById` und `getRecursiveFormById` rekursiv
   zusammen; später wird nur ihr Inneres durch den Endpunkt des Backend-Teams
   ersetzt, Aufrufer ändern sich nicht.
+- Die Zwischenlösung bildet das Anzeige-Label so, wie es künftig das Backend
+  liefern soll: Hauptformulare ihr Formular-Label; Unterformular-Einträge ohne
+  Option `child_formvalue_label` „Label : Datum“ (Label des
+  Unterformular-Felds und `created_at` ohne Sekunden, z. B. „Vorerkrankungen :
+  2026-10-12 14:03“), mit der Option die Werte der dort gewählten Felder des
+  Eintrags in Feldreihenfolge (`field_order`), verbunden mit „ - “, leere
+  Werte entfallen. Die Werte hat sie ohnehin, weil sie jeden Eintrag mit
+  `getRecursiveFormById` lädt.
 - Reine Baum-Funktionen: Knoten finden (Hauptformular über `form_id`,
   Unterformular über `form_value_id`), vorläufige Knoten einhängen und
   entfernen.
@@ -186,11 +197,14 @@ immer `false`.
   `usePatientSave()` in `patient`; Regel 10.3). Er entsteht an einer Stelle,
   gemeinsam für Haupt- und Unterformulare.
 - Baum und Formular zeigen, ob das aktuelle Formular gespeichert ist.
-- Ungespeicherte Änderungen meldet die Seite dem Core mit der Erweiterung,
-  die auch reine Query-Wechsel anhält (Patient, Prozess, Formular, Zurück).
-  Diese Erweiterung des Cores ist TASK-074 (EPIC-001) und muss vor TASK-068
-  fertig sein. Navigiert die Seite nach einer bestätigten
-  eigenen Rückfrage selbst weiter, nimmt sie ihre Meldung vorher zurück.
+- Ungespeicherte Änderungen meldet die Seite dem Core mit
+  `useUnsavedChanges(isDirty, { message, scope: "query" })` (TASK-074): dann
+  hält der Core auch reine Query-Wechsel an (Patient, Prozess, Formular,
+  Zurück). Navigiert die Seite bewusst selbst weiter, etwa nach dem
+  Speichern oder nach einer eigenen Rückfrage, nutzt sie
+  `useNavigateUnguarded()`, damit nicht ein zweites Mal gefragt wird; ein
+  Zurücknehmen über `isDirty` reicht dafür nicht. Vorbild: die Stammdaten von
+  `patient` (TASK-075).
 - Altlasten aus `src_old`, die nicht übernommen werden: „Speichern und
   weiter“ ohne Warten aufs Speichern, doppeltes `setCurForm` mit
   gegensätzlichen Flags, wirkungsloses Entfernen der Feld-Erweiterungen,

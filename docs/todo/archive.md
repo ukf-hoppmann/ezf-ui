@@ -1466,3 +1466,34 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Core-Hilfe useNavigateUnguarded überspringt den Schutz für eine
     Navigation; Tests, Lint und Build grün; gemergt in modularRefactor
     (03aa0350). Nutzer folgen mit TASK-075 und TASK-068.
+
+- `TASK-062` **ProcessManager-Teile als Features anbieten**
+  - Uid: 7b3ac2ec-fd75-404a-88d1-99457b79c616.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Teile des ProcessManagers sind einzeln schaltbare Features
+    (Regel 3.6, Spec TASK-056): `processes` (Sidebar-Eintrag „Prozesse“ mit
+    Seite) und `process-overview` (Sidebar-Eintrag „Prozessübersicht“).
+    Formular-Engine und Vorlagenauswahl gehören zu keinem Feature und
+    bleiben als öffentliche API erhalten. Erst umsetzbar, wenn das Plugin
+    existiert und die Feature-Tasks aus STORY-003 fertig sind. Zuordnung:
+    Specs von STORY-013 („Features“) und STORY-015.
+  - Completion criteria: 1. Das Manifest des ProcessManagers deklariert
+    `processes` und `process-overview`; die Config der Entwicklung trägt
+    beide mit `true` ein (fail-safe: nicht eingetragen heißt aus).
+    2. Der Eintrag „Prozesse“ nennt `processes`, der Eintrag
+    „Prozessübersicht“ nennt `process-overview`.
+    3. Mit ausgeschalteter Prozessübersicht fehlt ihr Sidebar-Eintrag und
+    die Seite ist nicht aufrufbar; ebenso für „Prozesse“.
+    4. Ist `processes` aus, wirkt der Doppelklick in der Prozessübersicht
+    wie der einfache Klick (Prüfung über `useFeature`).
+    5. `FormView` und die Vorlagenauswahl sind auch mit beiden Features aus
+    über die öffentliche API nutzbar.
+  - Summary: Der ProcessManager wird der erste Nutzer der Feature-Schalter.
+  - Deleted: 2026-10-22.

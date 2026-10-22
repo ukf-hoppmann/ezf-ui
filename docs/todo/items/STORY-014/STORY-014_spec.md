@@ -1,4 +1,4 @@
-# STORY-014 — Spec: Unterformulare
+# STORY-014 — Spec: Unterformulare anlegen und kopieren
 
 Grundlage: Notizen von EPIC-002 (2026-10-22) und Spec von STORY-013, auf
 deren Baum, Engine, URL und Speichern diese Story aufbaut. Vorbild im alten
@@ -9,8 +9,7 @@ Der Unterformular-Stapel aus `src_old` (`BaseRecursiveFormApi`,
 
 ## Ziel
 
-Unterformular-Einträge lassen sich anlegen, kopieren und im Baum
-unterscheiden, wie in `src_old`, aber über den Baum aus STORY-013.
+Unterformular-Einträge lassen sich anlegen und kopieren, wie in `src_old`, aber über den Baum aus STORY-013.
 
 ## Begriffe
 
@@ -21,8 +20,7 @@ unterscheiden, wie in `src_old`, aber über den Baum aus STORY-013.
   `parent_form_value_id`.
 - Option `single_child_formvalue`: höchstens ein Eintrag.
 - Option `child_formvalue_label` mit `value.active` (Liste von Feld-IDs):
-  Beschriftung des Eintrags aus diesen Feldwerten; vorerst nicht umgesetzt,
-  siehe „Beschriftung“.
+  Beschriftung des Eintrags aus diesen Feldwerten, siehe „Beschriftung“.
 
 ## Anlegen (TASK-070)
 
@@ -56,24 +54,24 @@ unterscheiden, wie in `src_old`, aber über den Baum aus STORY-013.
   Feldwerte; ihre eigenen Unterformular-Felder sind leer. Sie ist vorläufig
   und ungespeichert wie ein neuer Eintrag.
 
-## Beschriftung (TASK-071)
+## Beschriftung
 
-- Jeder Eintrag zeigt im Baum „Label : Datum“, z. B. „Vorerkrankungen :
-  2026-10-12 14:03“ (Label des Unterformular-Felds, `created_at` ohne
-  Sekunden), auch bei der Option `child_formvalue_label`. Das Frontend lädt
-  dafür keine Einträge nach; `created_at` kommt mit dem Gerippe.
+- Der Baum zeigt für jeden Eintrag das fertige Anzeige-Label aus dem Gerippe
+  (STORY-013, TASK-066): ohne `child_formvalue_label` „Label : Datum“, mit
+  der Option aus den gewählten Feldwerten. Diese Story bildet keine
+  Beschriftung selbst.
+- Ein neuer oder kopierter Eintrag hat bis zum Speichern noch kein Label aus
+  dem Gerippe; der vorläufige Knoten zeigt das Label des Unterformular-Felds
+  mit dem Zusatz „neu“. Nach dem Speichern kommt das Label mit dem neu
+  geladenen Gerippe.
 - Einträge eines Felds stehen nach `created_at` sortiert, die neuesten oben.
-- Später: Liefert das Backend je Eintrag eine fertige Beschriftung im Gerippe
-  (Label + Datum oder aus den gewählten Feldern zusammengesetzt, z. B.
-  „Demenz in Jugend“), zeigt das Frontend nur noch diese. Ob das kommt, klärt
-  der Owner mit dem Backend-Team (Sprint-Liste, Punkt 9).
 
 ## Test-IDs und Tests
 
 - Test-IDs nach Regel 7 im Namensraum `process-manager` (z. B. für „Neuer
   Eintrag“, „Kopieren“, Knoten über ihren Schlüssel).
 - Reine Funktionen (vorläufigen Knoten einhängen und entfernen, Kopie
-  erzeugen, Beschriftung „Label : Datum“ bilden) mit Vitest, Test zuerst; Komponenten mit
+  erzeugen) mit Vitest, Test zuerst; Komponenten mit
   Vitest/Testing Library.
 
 ## Gesamtablauf der Story
@@ -83,8 +81,8 @@ unterscheiden, wie in `src_old`, aber über den Baum aus STORY-013.
 2. Neuen Eintrag anlegen und verwerfen: er verschwindet.
 3. Eintrag kopieren und speichern: zwei Einträge mit gleichen Werten.
 4. Feld mit „nur ein Eintrag“: kein zweiter möglich.
-5. Mehrere Einträge eines Felds: der Baum zeigt je „Label : Datum“, die
-   neuesten oben.
+5. Mehrere Einträge eines Felds: der Baum zeigt je ihr Label aus dem
+   Gerippe, die neuesten oben.
 
 ## Nachweis
 

@@ -2,15 +2,15 @@
 
 ## State
 
-- Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag; ein ungespeicherter neuer Prozess steht nicht in der URL.
-- Seitenaufteilung: Prozesswahl und „Neuer Prozess“ in der Kopfzeile, darunter Baum und Formular (zum Ausprobieren). Auswahlfeld, Neuer Prozess, Prozessliste, Baum und `FormView` sind einzelne Komponenten ohne eigene Auswahl, die über einen gemeinsamen Hook an der URL hängen. Ohne Prozesse ein Hinweis.
-- Validierungsfehler: Felder rot markiert, kurzer Warn-Banner wie in `patient`, kein Dialog. Nach dem Speichern ein kurzer Erfolgs-Banner. Backend-Fehler als Dialog.
-- Ungespeicherte Formulare halten auch reine Query-Wechsel an (TASK-074, vor TASK-068).
-- Feature `processes`; Engine und Vorlagenauswahl ohne Feature (Bindung TASK-062).
+- Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag.
+- Seitenaufteilung: Prozesswahl und „Neuer Prozess“ in der Kopfzeile, darunter Baum und Formular (zum Ausprobieren); einzelne Komponenten ohne eigene Auswahl über einen gemeinsamen Hook an der URL. Ohne Prozesse ein Hinweis.
+- Validierungsfehler: Felder rot, kurzer Warn-Banner; nach dem Speichern Erfolgs-Banner; Backend-Fehler als Dialog.
+- Datenverlust-Schutz mit `scope: "query"`, eigenes Weiternavigieren mit `useNavigateUnguarded()`.
+- Gerippe mit fertigen Anzeige-Labels; Feature `processes`, gebunden in TASK-063.
 - Weitere Entscheidungen zur Aufteilung stehen in den Notizen von EPIC-002.
-- Offen: Prüfung, ob `patient` TASK-074 mitnutzt.
+- Offen: URL eines ungespeicherten neuen Prozesses.
 
-State confirmed after entry 2026-10-22 — Rückmeldung bei Validierungsfehlern (203246f81115)
+State confirmed after entry 2026-10-22 — Abgleich mit TASK-074 und Anzeige-Label im Gerippe (f17b70a964a9)
 
 ## 2026-10-22 — Prozess und Formular in der URL
 
@@ -88,3 +88,14 @@ State confirmed after entry 2026-10-22 — Rückmeldung bei Validierungsfehlern 
 ### Decided
 
 - 2026-10-22: Wie in `patient`: Warn-Banner „Bitte prüfen Sie die markierten Felder“ (Ereignis, 4 s), kein Dialog. Wichtig: alle fehlerhaften Felder sind rot markiert und zeigen ihren Fehlertext, auch unberührte. Kein automatisches Scrollen, der Nutzer scrollt selbst. Die Validierung liefert dafür je Feld den Grund statt einer Liste von Labels. Spec, STORY-013, TASK-064 und TASK-068 angepasst.
+
+## 2026-10-22 — Abgleich mit TASK-074 und Anzeige-Label im Gerippe
+
+### Decided
+
+- 2026-10-22: Meldung mit `scope: "query"`; bewusstes Weiternavigieren nach dem Speichern oder einer eigenen Rückfrage über `useNavigateUnguarded()`, wie die Stammdaten von `patient` (TASK-075). Der offene Punkt, ob `patient` den Query-Schutz mitnutzt, ist damit erledigt.
+- 2026-10-22: `ProcessTree` trägt je Knoten nur ein fertiges Anzeige-Label, keine Feldwerte. Die Zwischenlösung bildet es wie künftig das Backend: Unterformular-Einträge „Label : Datum“, mit `child_formvalue_label` aus den gewählten Feldwerten (sie lädt die Einträge ohnehin). Kriterium in TASK-066.
+
+### Open
+
+- Wie ein ungespeicherter neuer Prozess in der URL steht: bisher „gar nicht“; Einwand des Owners, dass dann Zurück und Neuladen nicht sauber passen, Vorschlag `process=new` mit Vorlage.

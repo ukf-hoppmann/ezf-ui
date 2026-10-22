@@ -273,37 +273,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
 
-- `TASK-062` **ProcessManager-Teile als Features anbieten**
-  - Uid: 7b3ac2ec-fd75-404a-88d1-99457b79c616.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-10-22.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Teile des ProcessManagers sind einzeln schaltbare Features
-    (Regel 3.6, Spec TASK-056): `processes` (Sidebar-Eintrag „Prozesse“ mit
-    Seite) und `process-overview` (Sidebar-Eintrag „Prozessübersicht“).
-    Formular-Engine und Vorlagenauswahl gehören zu keinem Feature und
-    bleiben als öffentliche API erhalten. Erst umsetzbar, wenn das Plugin
-    existiert und die Feature-Tasks aus STORY-003 fertig sind. Zuordnung:
-    Specs von STORY-013 („Features“) und STORY-015.
-  - Completion criteria: 1. Das Manifest des ProcessManagers deklariert
-    `processes` und `process-overview`; die Config der Entwicklung trägt
-    beide mit `true` ein (fail-safe: nicht eingetragen heißt aus).
-    2. Der Eintrag „Prozesse“ nennt `processes`, der Eintrag
-    „Prozessübersicht“ nennt `process-overview`.
-    3. Mit ausgeschalteter Prozessübersicht fehlt ihr Sidebar-Eintrag und
-    die Seite ist nicht aufrufbar; ebenso für „Prozesse“.
-    4. Ist `processes` aus, wirkt der Doppelklick in der Prozessübersicht
-    wie der einfache Klick (Prüfung über `useFeature`).
-    5. `FormView` und die Vorlagenauswahl sind auch mit beiden Features aus
-    über die öffentliche API nutzbar.
-  - Summary: Der ProcessManager wird der erste Nutzer der Feature-Schalter.
-
-- `STORY-014` **Unterformulare: Einträge anlegen, kopieren und beschriften**
+- `STORY-014` **Unterformulare: Einträge anlegen und kopieren**
   - Uid: 8a9a60f3-0fbd-49fa-ae60-7fddfa375dbd.
   - Type: Story.
   - Parent: `EPIC-002`.
@@ -315,9 +285,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Dependencies: `STORY-013`.
   - Goal: Unterformulare funktionieren wie in `src_old`, aber über die
     Baum-Navigation aus STORY-013: neue Einträge anlegen (Felder mit einem
-    oder mehreren Einträgen), Einträge kopieren und Einträge im Baum mit
-    „Label : Datum“ beschriften (Beschriftung aus Feldwerten später vom
-    Backend).
+    oder mehreren Einträgen), Einträge kopieren. Die Beschriftung der
+    Einträge im Baum kommt fertig aus dem Gerippe (STORY-013, TASK-066).
   - Completion criteria: 1. In einem Unterformular-Feld lässt sich ein neuer
     Eintrag anlegen; bei „nur ein Eintrag“ höchstens einer.
     2. Ein neuer, noch nicht gespeicherter Eintrag steht als ungespeichert
@@ -325,7 +294,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Nach dem Speichern steht der Eintrag im neu gezogenen Baum, die
     Ansicht bleibt bei ihm.
     4. Ein Eintrag lässt sich kopieren.
-    5. Einträge zeigen im Baum „Label : Datum“, die neuesten oben.
+    5. Einträge zeigen im Baum das Label aus dem Gerippe, die neuesten oben.
   - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
     sinnvoll beschriften.
 
@@ -472,7 +441,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     in `patient.overview`. Es zeigt die Prozesse des aktuellen Patienten,
     legt einen neuen Prozess aus einer Vorlage an (neue `process_value_id`
     im Frontend, `isNew` nur beim ersten Speichern) und hält den gewählten
-    Prozess in der URL.
+    Prozess in der URL. Das Plugin deklariert seine Features `processes` und
+    `process-overview` (Regel 3.6), der Eintrag „Prozesse“ gehört zu
+    `processes`.
   - Completion criteria: 1. Plugin mit `plugin.json` (requires `patient`),
     Definition, API und Texten in de, en, fr; die App läuft mit
     abgeschaltetem Plugin weiter.
@@ -484,7 +455,11 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Vorlagenauswahl ist auch für die Prozessübersicht nutzbar.
     5. Der gewählte Prozess steht in der URL und ist nach einem Neuladen
     noch gewählt.
-    6. Tests für Liste, Auswahl und URL; Test-IDs nach Regel 7.
+    6. Das Manifest deklariert die Features `processes` und
+    `process-overview`; der Eintrag „Prozesse“ trägt `feature: "processes"`;
+    die Config der Entwicklung trägt beide mit `true` ein; mit `processes`
+    aus fehlt der Eintrag und die Seite ist nicht aufrufbar (Spec TASK-056).
+    7. Tests für Liste, Auswahl und URL; Test-IDs nach Regel 7.
   - Summary: Vorgänge eines Patienten sehen, auswählen und neu anlegen.
 
 - `TASK-066` **Gerippe eines Prozesses und Baum-Modell**
@@ -514,7 +489,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     `form_id` finden.
     4. Vitest-Tests für Zusammenbau (mit Testdaten statt Backend) und
     Baum-Funktionen, vor dem Code geschrieben.
-    5. Das Innere der Funktion ist austauschbar, ohne dass Aufrufer sich
+    5. Jeder Formularknoten trägt ein fertiges Anzeige-Label. Bei
+    Unterformular-Einträgen bildet es die Zwischenlösung wie künftig das
+    Backend: ohne Option `child_formvalue_label` „Label : Datum“ (Feld-Label
+    und `created_at`, z. B. „Vorerkrankungen : 2026-10-12 14:03“), mit der
+    Option aus den gewählten Feldwerten des Eintrags in Feldreihenfolge,
+    verbunden mit „ - “.
+    6. Das Innere der Funktion ist austauschbar, ohne dass Aufrufer sich
     ändern.
   - Summary: Den Bauplan eines Vorgangs ermitteln, ohne die Daten zu laden.
 
@@ -601,7 +582,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Neuziehen.
   - Summary: Formulare sichern, ohne den Platz im Vorgang zu verlieren.
 
-- `TASK-071` **Unterformular-Einträge kopieren und beschriften**
+- `TASK-071` **Unterformular-Einträge kopieren**
   - Uid: 5467b3e2-9a89-452d-a25f-6267dde60471.
   - Type: Task.
   - Parent: `STORY-014`.
@@ -612,15 +593,15 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Priority: Normal.
   - Dependencies: `TASK-070`.
   - Goal: Ein Unterformular-Eintrag lässt sich kopieren (neue
-    `form_value_id`, eigene Unterformulare der Kopie leer). Im Baum zeigt
-    jeder Eintrag „Label : Datum“; eine Beschriftung aus Feldwerten kommt
-    erst, wenn das Backend sie fertig im Gerippe liefert.
+    `form_value_id`, eigene Unterformulare der Kopie leer). Die Beschriftung
+    der Einträge liefert das Gerippe (TASK-066); der Baum zeigt nur dessen
+    Label.
   - Completion criteria: 1. Kopieren legt einen neuen, ungespeicherten
     Eintrag mit den Werten des Originals an; seine Unterformular-Felder sind
     leer.
-    2. Jeder Eintrag zeigt im Baum „Label : Datum“ (z. B. „Vorerkrankungen :
-    2026-10-12 14:03“), die neuesten oben, ohne Einträge nachzuladen.
-    3. Tests für Kopieren und Beschriftung.
+    2. Nach dem Speichern zeigt der Baum die Kopie mit dem Label aus dem neu
+    geladenen Gerippe.
+    3. Tests für das Kopieren.
   - Summary: Einträge kopieren und an ihren Werten erkennen.
 
 - `TASK-072` **Prozessübersicht: Tabelle mit Spalten je Feld**
@@ -633,12 +614,12 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: ProcessManager.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Ein zweiter Sidebar-Eintrag „Prozessübersicht“ in
-    `patient.overview` zeigt nach Wahl einer Vorlage eine Tabelle aller
-    Patienten mit diesem Prozess: Patientenspalten und je Feld eine Spalte,
-    gefiltert und geblättert über das Backend. Die geteilte Tabelle in
-    `src/shared` wird um feste Zusatzparameter (`pid=<process_id>`)
-    erweitert.
+  - Goal: Ein zweiter Sidebar-Eintrag „Prozessübersicht“ (Feature
+    `process-overview`) in `patient.overview` zeigt nach Wahl einer Vorlage
+    eine Tabelle aller Patienten mit diesem Prozess: Patientenspalten und je
+    Feld eine Spalte, gefiltert und geblättert über das Backend. Die
+    geteilte Tabelle in `src/shared` wird um feste Zusatzparameter
+    (`pid=<process_id>`) erweitert.
   - Completion criteria: 1. Der Eintrag „Prozessübersicht“ erscheint in der
     Sidebar.
     2. Nach Wahl einer Vorlage zeigt die Tabelle die Patienten mit diesem
@@ -647,7 +628,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     festen Parameter `pid`.
     4. Die geteilte Tabelle kann feste Zusatzparameter, ohne dass sich die
     Patiententabelle ändert.
-    5. Tests für Spaltenaufbau und Zusatzparameter; Test-IDs nach Regel 7.
+    5. Der Eintrag trägt `feature: "process-overview"`; mit dem Feature aus
+    fehlt er und die Seite ist nicht aufrufbar.
+    6. Tests für Spaltenaufbau und Zusatzparameter; Test-IDs nach Regel 7.
   - Summary: Alle Patienten eines Vorgangstyps als Tabelle.
 
 - `TASK-070` **Neue Unterformular-Einträge anlegen**
@@ -676,7 +659,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     5. Tests für Anlegen, Abbrechen und Speichern; Test-IDs nach Regel 7.
   - Summary: Neue Formulare in Formularen anlegen.
 
-- `TASK-073` **Prozessübersicht: Formulare ausblenden und Patient wählen**
+- `TASK-073` **Prozessübersicht: Formulare ausblenden, Patient wählen und öffnen**
   - Uid: e79e3051-9e12-48d9-8fb8-0454515e95b1.
   - Type: Task.
   - Parent: `STORY-015`.
@@ -688,12 +671,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Dependencies: `TASK-072`.
   - Goal: In der Prozessübersicht lassen sich die Spalten einzelner
     Formulare ein- und ausblenden. Ein Klick auf eine Zeile wählt den
-    Patienten über die öffentliche API von `patient`.
+    Patienten über die öffentliche API von `patient`, ein Doppelklick öffnet
+    „Prozesse“ dieses Patienten, solange das Feature `processes` aktiv ist.
   - Completion criteria: 1. Je Formular lässt sich seine Spaltengruppe ein-
     und ausblenden.
     2. Ein Klick auf eine Zeile wählt den Patienten (PIZ in der URL über
     `usePatientActions`).
-    3. Tests für Ausblenden und Patientenwahl.
+    3. Ein Doppelklick auf eine Zeile öffnet „Prozesse“ dieses Patienten;
+    ist das Feature `processes` aus (`useFeature`), wirkt er wie der
+    einfache Klick.
+    4. Tests für Ausblenden und Patientenwahl.
   - Summary: Die Tabelle eingrenzen und von dort zum Patienten springen.
 
 - `TASK-075` **Stammdaten-Formular meldet ungespeicherte Änderungen mit Query-Schutz**
@@ -701,7 +688,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-001`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-22.
   - Area: Core.
   - Priority: Normal.
