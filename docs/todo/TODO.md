@@ -329,26 +329,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Konfiguration legt fest, welche an sind; abgeschaltete Teile erscheinen
     weder in der Sidebar noch sind sie per URL aufrufbar.
 
-- `TASK-060` **Hook useFeature im Core**
-  - Uid: 43773eef-2ca6-4274-94da-8f0f58de41e6.
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-22.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-058`.
-  - Goal: Komponenten fragen über einen Hook, ob ein Feature ihres eigenen
-    Plugins aktiv ist. Spec: TASK-056 (Features pro Plugin).
-  - Completion criteria: 1. Der Hook liefert für ein Feature des eigenen
-    Plugins, ob es aktiv ist.
-    2. Der Hook ist nur für das eigene Plugin gedacht und in der Public API
-    des Core dokumentiert.
-    3. Unit-Tests vorhanden.
-  - Summary: Einzelne Teile einer Seite, etwa ein Button, lassen sich per
-    Feature ausblenden.
-
 - `TASK-061` **Warnungen zu Features: Banner und Log ans Backend**
   - Uid: 261d55f5-e216-4e7a-a5d6-0e08177e286d.
   - Type: Task.

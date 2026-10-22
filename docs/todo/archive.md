@@ -1398,3 +1398,26 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt (2026-10-22). Beiträge werden nach
     Feature gefiltert; Tests, tsc und ESLint grün; gemergt in
     modularRefactor (8bbd0910).
+
+- `TASK-060` **Hook useFeature im Core**
+  - Uid: 43773eef-2ca6-4274-94da-8f0f58de41e6.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-058`.
+  - Goal: Komponenten fragen über einen Hook, ob ein Feature ihres eigenen
+    Plugins aktiv ist. Spec: TASK-056 (Features pro Plugin).
+  - Completion criteria: 1. Der Hook liefert für ein Feature des eigenen
+    Plugins, ob es aktiv ist.
+    2. Der Hook ist nur für das eigene Plugin gedacht und in der Public API
+    des Core dokumentiert.
+    3. Unit-Tests vorhanden.
+  - Summary: Einzelne Teile einer Seite, etwa ein Button, lassen sich per
+    Feature ausblenden.
+  - Resolution: Vom Owner bestätigt (2026-10-22). Hook useFeature mit
+    PluginIdContext und declaredFeatures umgesetzt; Tests, tsc und ESLint
+    grün; gemergt in modularRefactor (a53e4f4e).
