@@ -52,8 +52,8 @@ describe("buildProcessTree for a template", () => {
 			process_name: "Aufnahme",
 			current_step: 1,
 			forms: [
-				{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", options: [], entries: [] }] },
-				{ form_id: "f-b", form_value_id: undefined, parent_form_value_id: undefined, label: "Formular f-b", active: true, subforms: [] },
+				{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, form_position: 1, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", options: [], entries: [] }] },
+				{ form_id: "f-b", form_value_id: undefined, parent_form_value_id: undefined, form_position: 2, label: "Formular f-b", active: true, subforms: [] },
 			],
 		});
 	});
@@ -132,7 +132,7 @@ describe("buildProcessTree for a saved process", () => {
 				entries: [{ form_id: "f-deep", form_value_id: "v-deep", parent_form_value_id: "v-new", label: "Befunde : 2026-10-13 09:00", active: true, subforms: [] }],
 			},
 		]);
-		expect(empty).toEqual({ form_id: "f-empty", form_value_id: undefined, parent_form_value_id: undefined, label: "Formular f-empty", active: true, subforms: [{ field_id: "sub2", label: "Medikamente", options: [], entries: [] }] });
+		expect(empty).toEqual({ form_id: "f-empty", form_value_id: undefined, parent_form_value_id: undefined, form_position: 2, label: "Formular f-empty", active: true, subforms: [{ field_id: "sub2", label: "Medikamente", options: [], entries: [] }] });
 	});
 
 	it("labels the entries from their field values when the field asks for it", async () => {

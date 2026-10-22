@@ -33,6 +33,16 @@ describe("readSelectionParameters", () => {
 
 	it("treats empty values as missing", () => {
 		expect(read("process=&template=")).toEqual({});
+		expect(read("process=p-old&form=")).toEqual({ process: "p-old" });
+	});
+
+	it("reads the form, with a saved and with a new process", () => {
+		expect(read("process=p-old&form=f-1")).toEqual({ process: "p-old", form: "f-1" });
+		expect(read("process=new&template=t-1&form=f-1")).toEqual({ process: "new", template: "t-1", form: "f-1" });
+	});
+
+	it("ignores a form without process", () => {
+		expect(read("form=f-1")).toEqual({});
 	});
 });
 
@@ -80,5 +90,10 @@ describe("linkWithSelection", () => {
 
 	it("encodes the values", () => {
 		expect(linkWithSelection("/a", { process: "a&b" })).toBe("/a?process=a%26b");
+	});
+
+	it("appends the form after the process when one is given", () => {
+		expect(linkWithSelection("/a?piz=1", { process: "p-old" }, "f-1")).toBe("/a?piz=1&process=p-old&form=f-1");
+		expect(linkWithSelection("/a", { template: "t-1" }, "v-2")).toBe("/a?process=new&template=t-1&form=v-2");
 	});
 });

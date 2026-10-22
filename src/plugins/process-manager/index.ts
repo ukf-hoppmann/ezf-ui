@@ -36,6 +36,7 @@ export { FormView, type FormViewProps } from "./FormView";
 export { useGetProcessTreeQuery } from "./api";
 export type { TreeRef } from "./buildProcessTree";
 export { findFormNode, type FormNode, type ProcessTree, type SubformNode } from "./processTree";
+export { ProcessTreeView, type ProcessTreeViewProps } from "./ProcessTreeView";
 export { replaceFieldValue } from "./replaceFieldValue";
 export { validateForm, type TakenValues } from "./validateForm";
 export type {

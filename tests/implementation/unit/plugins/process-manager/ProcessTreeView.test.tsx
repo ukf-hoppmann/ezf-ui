@@ -1,0 +1,74 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
+import { ProcessTreeView } from "../../../../../src/plugins/process-manager/ProcessTreeView";
+import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
+
+afterEach(cleanup);
+
+const deep: FormNode = { form_id: "f-deep", form_value_id: "v-deep", parent_form_value_id: "v-e", label: "Befund : 2026-10-13 09:00", active: true, subforms: [] };
+const entry: FormNode = {
+	form_id: "f-child",
+	form_value_id: "v-e",
+	parent_form_value_id: "v-a",
+	label: "Asthma",
+	active: true,
+	subforms: [{ field_id: "fld-deep", label: "Befunde", options: [], entries: [deep] }],
+};
+const first: FormNode = {
+	form_id: "f-a",
+	form_value_id: "v-a",
+	form_position: 0,
+	label: "Aufnahme",
+	active: true,
+	subforms: [{ field_id: "fld-sub", label: "Vorerkrankungen", options: [], entries: [entry] }],
+};
+const second: FormNode = { form_id: "f-b", form_position: 1, label: "Verlauf", active: true, subforms: [] };
+const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: "Prozess", current_step: 1, forms: [first, second] };
+
+const node = (key: string) => screen.getByTestId(processManagerTestIds.treeNode(key));
+
+function renderTree(selectedKey: string | undefined) {
+	const onSelect = vi.fn();
+	render(<ProcessTreeView tree={tree} selectedKey={selectedKey} onSelect={onSelect} />);
+	return { onSelect };
+}
+
+describe("ProcessTreeView", () => {
+	it("shows main forms, subform fields, and entries at any depth with their labels", () => {
+		renderTree("f-a");
+		expect(screen.getByTestId(processManagerTestIds.processTree)).toBeDefined();
+		expect(node("f-a").textContent).toContain("Aufnahme");
+		expect(node("f-b").textContent).toContain("Verlauf");
+		expect(screen.getByTestId(processManagerTestIds.treeSubform("f-a", "fld-sub")).textContent).toContain("Vorerkrankungen");
+		expect(node("v-e").textContent).toContain("Asthma");
+		expect(screen.getByTestId(processManagerTestIds.treeSubform("v-e", "fld-deep")).textContent).toContain("Befunde");
+		expect(node("v-deep").textContent).toContain("Befund : 2026-10-13 09:00");
+	});
+
+	it("marks the chosen node only", () => {
+		renderTree("v-e");
+		expect(node("v-e").hasAttribute("data-selected")).toBe(true);
+		expect(node("f-a").hasAttribute("data-selected")).toBe(false);
+	});
+
+	it("marks nothing without a chosen node", () => {
+		renderTree(undefined);
+		expect(node("f-a").hasAttribute("data-selected")).toBe(false);
+	});
+
+	it("reports a click on a main form or an entry with its key", () => {
+		const { onSelect } = renderTree("f-a");
+		fireEvent.click(node("f-b"));
+		expect(onSelect).toHaveBeenLastCalledWith("f-b");
+		fireEvent.click(node("v-deep"));
+		expect(onSelect).toHaveBeenLastCalledWith("v-deep");
+	});
+
+	it("does not choose a subform field, and does not report the node that is already chosen", () => {
+		const { onSelect } = renderTree("f-a");
+		fireEvent.click(screen.getByTestId(processManagerTestIds.treeSubform("f-a", "fld-sub")));
+		fireEvent.click(node("f-a"));
+		expect(onSelect).not.toHaveBeenCalled();
+	});
+});

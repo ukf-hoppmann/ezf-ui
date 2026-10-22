@@ -1,21 +1,21 @@
 import { Box, Button, CircularProgress, Typography } from "@mui/material";
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "../../../core";
 import { PatientField, RequirePatient, useCurrentPatient } from "../../patient";
 import { processName } from "../processLabel";
-import { ProcessList } from "../ProcessList";
 import { ProcessSelect } from "../ProcessSelect";
+import { Notice, ProcessView } from "../ProcessView";
 import { TemplatePicker } from "../TemplatePicker";
-import { processManagerTestIds, type ProcessesNotice } from "../testIds";
+import { processManagerTestIds } from "../testIds";
 import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress } from "../useProcessSelection";
 
 /**
  * The page of the entry `processes`: in the header the patient field, the
- * selection of the process, and „Neuer Prozess“ (template picker); below, for
- * now, the list of the processes of the patient (tree and form follow with
- * TASK-066 and TASK-067). The chosen process comes from the address
- * (`useProcessSelectionOfAddress`) and is handed to header and content alike.
+ * selection of the process, and „Neuer Prozess“ (template picker); below the
+ * tree of the chosen process and the form of the chosen node (`ProcessView`).
+ * The chosen process and node come from the address
+ * (`useProcessSelectionOfAddress`) and are handed to header and content alike.
  * Without a patient the content shows the message of `RequirePatient`.
  */
 export default function ProcessesPage() {
@@ -51,7 +51,7 @@ export default function ProcessesPage() {
 	);
 }
 
-/** The content below the header for the current patient: the list, a new process, or a notice. */
+/** The content below the header for the current patient: the chosen process, a new process, or a notice. */
 function ProcessesContent() {
 	const { t } = useTranslation("process-manager");
 	const { selection, retry } = useProcessSelection();
@@ -94,21 +94,13 @@ function ProcessesContent() {
 		case "new":
 			return (
 				<>
-					<Typography data-testid={processManagerTestIds.newProcessNotice} sx={{ mb: 1 }}>
+					<Typography data-testid={processManagerTestIds.newProcessNotice} sx={{ mb: 2 }}>
 						{t("page.newProcess", { name: processName(selection.template, t) })}
 					</Typography>
-					<ProcessList />
+					<ProcessView treeRef={{ template: true, pid: selection.template.process_id }} />
 				</>
 			);
 		case "existing":
-			return <ProcessList />;
+			return selection.process.process_value_id ? <ProcessView treeRef={{ template: false, pid: selection.process.process_value_id }} /> : null;
 	}
-}
-
-function Notice({ notice, children }: { notice: ProcessesNotice; children: ReactNode }) {
-	return (
-		<Box data-testid={processManagerTestIds.processesNotice(notice)} sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-			{children}
-		</Box>
-	);
 }

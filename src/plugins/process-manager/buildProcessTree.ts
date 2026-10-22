@@ -69,7 +69,7 @@ export async function buildProcessTree(ref: TreeRef, requests: TreeRequests): Pr
 		mains.map(async (meta) => {
 			const form = await requests.form(template, pid, meta.form_id);
 			const merged: Form = { ...meta, ...form, form_id: meta.form_id, form_value_id: form.form_value_id ?? meta.form_value_id };
-			return nodeOf(merged, mainFormLabel(merged));
+			return { ...(await nodeOf(merged, mainFormLabel(merged))), form_position: meta.form_position };
 		}),
 	);
 	return {

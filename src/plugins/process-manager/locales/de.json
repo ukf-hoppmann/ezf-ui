@@ -26,7 +26,13 @@
 		"emptyHint": "Legen Sie über „Neuer Prozess“ einen an.",
 		"unknownProcess": "Diesen Prozess gibt es beim Patienten nicht",
 		"unknownTemplate": "Diese Vorlage gibt es nicht",
-		"newProcess": "Neuer Prozess aus der Vorlage „{{name}}“, noch nicht gespeichert"
+		"newProcess": "Neuer Prozess aus der Vorlage „{{name}}“, noch nicht gespeichert",
+		"treeLoading": "Prozess wird geladen …",
+		"treeError": "Der Prozess konnte nicht geladen werden",
+		"noForms": "Der Prozess hat keine Formulare",
+		"unknownForm": "Dieses Formular gibt es im Prozess nicht",
+		"formLoading": "Formular wird geladen …",
+		"formError": "Das Formular konnte nicht geladen werden"
 	},
 	"form": {
 		"noSelection": "Keine Auswahl",
