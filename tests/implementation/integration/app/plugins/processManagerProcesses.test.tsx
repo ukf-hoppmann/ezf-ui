@@ -152,12 +152,46 @@ describe("the page Prozesse", () => {
 		]);
 		expect(screen.getByTestId(processManagerTestIds.processListItem("a-new")).getAttribute("aria-current")).toBe("true");
 		expect(panel.contains(screen.getByTestId(processManagerTestIds.panelNewProcessButton))).toBe(true);
-		const tree = screen.getByTestId(processManagerTestIds.treePanel);
+		const tree = await screen.findByTestId(processManagerTestIds.treePanel);
 		expect(panel.compareDocumentPosition(tree) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 		// The header keeps its selection field and its button.
 		expect(select()).toBeTruthy();
 		expect(screen.getByTestId(processManagerTestIds.templatePickerButton)).toBeTruthy();
 		expect(panel.contains(select())).toBe(false);
+	});
+
+	it("joins the selection field and its button „Neu“ in the header", async () => {
+		await startAt(annaPage);
+		await waitFor(() => expect(select().value).toBe("a-new"));
+
+		const group = screen.getByTestId(processManagerTestIds.processSelectGroup);
+		const headerButton = screen.getByTestId(processManagerTestIds.templatePickerButton);
+		expect(group.contains(select())).toBe(true);
+		expect(group.contains(headerButton)).toBe(true);
+		expect(headerButton.textContent).toBe("Neu");
+		expect(group.contains(screen.getByTestId(processManagerTestIds.panelNewProcessButton))).toBe(false);
+	});
+
+	it("offers „Neuer Prozess …“ in the selection field and starts a new process from a template", async () => {
+		const { address } = await startAt(annaPage);
+		await waitFor(() => expect(select().value).toBe("a-new"));
+
+		fireEvent.change(select(), { target: { value: "add" } });
+		act(() => void 0);
+		fireEvent.click(await screen.findByTestId(processManagerTestIds.templatePickerOption("t-1")));
+
+		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-1`));
+		expect(select().value).toBe("new");
+	});
+
+	it("keeps the form panel within the window and lets it scroll", async () => {
+		await startAt(annaPage);
+		await waitFor(() => expect(field("notiz")).toBeTruthy());
+
+		const formPanel = screen.getByTestId(processManagerTestIds.formPanel);
+		expect(formPanel.style.maxHeight).toMatch(/^\d+px$/);
+		expect(getComputedStyle(formPanel).overflowY).toBe("auto");
+		expect(screen.getByTestId(processManagerTestIds.treePanel).style.maxHeight).toMatch(/^\d+px$/);
 	});
 
 	it("chooses a process from the list above the tree", async () => {

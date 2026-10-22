@@ -1,9 +1,8 @@
 import AddCircleIcon from "@mui/icons-material/AddCircle";
-import { Button, Menu, MenuItem, type ButtonProps } from "@mui/material";
+import { Button, type ButtonProps } from "@mui/material";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useGetTemplatesQuery } from "./api";
-import { processName } from "./processLabel";
+import { TemplateMenu } from "./TemplateMenu";
 import { processManagerTestIds } from "./testIds";
 import type { Process } from "./types";
 
@@ -18,6 +17,8 @@ export type TemplatePickerProps = {
 	fullWidth?: boolean;
 	/** The test id of the button, when more than one picker is on a page; `templatePickerButton` if missing. */
 	buttonTestId?: string;
+	/** Styles of the button, e.g. to join it to a field next to it. */
+	sx?: ButtonProps["sx"];
 };
 
 /**
@@ -27,16 +28,9 @@ export type TemplatePickerProps = {
  * (STORY-015) can pick the template of its table. The templates are loaded with
  * the first rendering and shared through the cache of the plugin's API.
  */
-export function TemplatePicker({ onSelect, label, variant = "outlined", disabled = false, fullWidth = false, buttonTestId = processManagerTestIds.templatePickerButton }: TemplatePickerProps) {
+export function TemplatePicker({ onSelect, label, variant = "outlined", disabled = false, fullWidth = false, buttonTestId = processManagerTestIds.templatePickerButton, sx }: TemplatePickerProps) {
 	const { t } = useTranslation("process-manager");
-	const { data: templates, isError } = useGetTemplatesQuery();
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-
-	const choose = (template: Process) => {
-		setAnchor(null);
-		onSelect(template);
-	};
-	const notice = isError ? t("templatePicker.error") : !templates ? t("templatePicker.loading") : templates.length === 0 ? t("templatePicker.empty") : undefined;
 
 	return (
 		<>
@@ -45,6 +39,7 @@ export function TemplatePicker({ onSelect, label, variant = "outlined", disabled
 				startIcon={<AddCircleIcon />}
 				disabled={disabled}
 				fullWidth={fullWidth}
+				sx={sx}
 				onClick={(event) => setAnchor(event.currentTarget)}
 				aria-haspopup="menu"
 				aria-expanded={anchor !== null}
@@ -52,19 +47,7 @@ export function TemplatePicker({ onSelect, label, variant = "outlined", disabled
 			>
 				{label ?? t("templatePicker.button")}
 			</Button>
-			<Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
-				{notice !== undefined ? (
-					<MenuItem disabled data-testid={processManagerTestIds.templatePickerNotice}>
-						{notice}
-					</MenuItem>
-				) : (
-					templates!.map((template) => (
-						<MenuItem key={template.process_id} onClick={() => choose(template)} data-testid={processManagerTestIds.templatePickerOption(template.process_id)}>
-							{processName(template, t)}
-						</MenuItem>
-					))
-				)}
-			</Menu>
+			<TemplateMenu anchor={anchor} onClose={() => setAnchor(null)} onSelect={onSelect} />
 		</>
 	);
 }

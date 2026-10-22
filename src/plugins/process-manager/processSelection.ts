@@ -8,6 +8,8 @@ export const templateParameter = "template";
 export const formParameter = "form";
 /** The value of `process` for a new process that is not saved yet. */
 export const newProcessValue = "new";
+/** The value of the entry „Neuer Prozess …“ of the selection field: it opens the templates and is never the value of the field. */
+export const addProcessValue = "add";
 
 /** What the address says about the chosen process; `template` only together with `process=new`, `form` only with a `process`. */
 export interface SelectionParameters {

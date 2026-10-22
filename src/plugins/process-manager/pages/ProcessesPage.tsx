@@ -20,6 +20,7 @@ import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAdd
  * Without a patient the content shows the message of `RequirePatient`.
  */
 export default function ProcessesPage() {
+	const { t } = useTranslation("process-manager");
 	const selection = useProcessSelectionOfAddress();
 	const patientFound = useCurrentPatient().status === "found";
 	usePageHeader(
@@ -30,14 +31,21 @@ export default function ProcessesPage() {
 						<Box sx={{ width: 320, maxWidth: "100%" }}>
 							<PatientField />
 						</Box>
-						<Box sx={{ width: 320, maxWidth: "100%" }}>
-							<ProcessSelect />
+						<Box data-testid={processManagerTestIds.processSelectGroup} sx={{ display: "flex", alignItems: "stretch", width: 420, maxWidth: "100%" }}>
+							<Box sx={{ flex: 1, minWidth: 0 }}>
+								<ProcessSelect joinedRight />
+							</Box>
+							<TemplatePicker
+								label={t("templatePicker.buttonShort")}
+								disabled={!patientFound}
+								onSelect={(template) => selection.startNew(template.process_id)}
+								sx={{ height: 40, ml: "-1px", flexShrink: 0, whiteSpace: "nowrap", borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}
+							/>
 						</Box>
-						<TemplatePicker disabled={!patientFound} onSelect={(template) => selection.startNew(template.process_id)} />
 					</Box>
 				</ProcessSelectionProvider>
 			),
-			[selection, patientFound],
+			[selection, patientFound, t],
 		),
 	);
 

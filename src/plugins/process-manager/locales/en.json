@@ -7,10 +7,12 @@
 	},
 	"processSelect": {
 		"label": "Process",
-		"newProcess": "New process: {{name}}"
+		"newProcess": "New process: {{name}}",
+		"add": "New process …"
 	},
 	"templatePicker": {
 		"button": "New process",
+		"buttonShort": "New",
 		"loading": "Loading templates …",
 		"empty": "No templates available",
 		"error": "Templates could not be loaded"

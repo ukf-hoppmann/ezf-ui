@@ -7,10 +7,12 @@
 	},
 	"processSelect": {
 		"label": "Prozess",
-		"newProcess": "Neuer Prozess: {{name}}"
+		"newProcess": "Neuer Prozess: {{name}}",
+		"add": "Neuer Prozess …"
 	},
 	"templatePicker": {
 		"button": "Neuer Prozess",
+		"buttonShort": "Neu",
 		"loading": "Vorlagen werden geladen …",
 		"empty": "Keine Vorlagen vorhanden",
 		"error": "Vorlagen konnten nicht geladen werden"

@@ -12,6 +12,7 @@ import { processManagerTestIds, type ProcessesNotice } from "./testIds";
 import type { Form } from "./types";
 import { useNodeForm } from "./useNodeForm";
 import { useProcessSelection } from "./useProcessSelection";
+import { useViewportMaxHeight } from "./useViewportMaxHeight";
 
 /** A notice of the page in place of the tree or the form. */
 export function Notice({ notice, children }: { notice: ProcessesNotice; children: ReactNode }) {
@@ -56,6 +57,9 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const { t } = useTranslation("process-manager");
 	const { formKey, selectForm } = useProcessSelection();
 	const tree = useGetProcessTreeQuery(treeRef);
+	// Tree and form never grow past the window; a longer one scrolls in its paper, so the rest of the page stays where it is.
+	const [attachTree, treeMaxHeight] = useViewportMaxHeight();
+	const [attachForm, formMaxHeight] = useViewportMaxHeight();
 
 	const data = tree.isError ? undefined : tree.currentData;
 	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
@@ -65,7 +69,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 			<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%", display: "flex", flexDirection: "column", gap: 2 }}>
 				<ProcessesPanel />
 				{data && chosen && (
-					<Paper data-testid={processManagerTestIds.treePanel} elevation={2} sx={{ overflow: "auto", p: 1 }}>
+					<Paper ref={attachTree} data-testid={processManagerTestIds.treePanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ overflowY: "auto", p: 1 }}>
 						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
 							{t("tree.heading")}
 						</Typography>
@@ -73,7 +77,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 					</Paper>
 				)}
 			</Box>
-			<Paper data-testid={processManagerTestIds.formPanel} elevation={2} sx={{ flex: 1, minWidth: 0, p: 2 }}>
+			<Paper ref={attachForm} data-testid={processManagerTestIds.formPanel} elevation={2} style={{ maxHeight: formMaxHeight }} sx={{ flex: 1, minWidth: 0, overflowY: "auto", p: 2 }}>
 				{tree.isError ? (
 					<Failed notice="treeError" text={t("page.treeError")} retry={() => void tree.refetch()} testId={processManagerTestIds.retryTreeButton} />
 				) : !data || !chosen ? (
