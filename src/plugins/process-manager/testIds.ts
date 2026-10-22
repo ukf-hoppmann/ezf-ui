@@ -40,6 +40,8 @@ export const processManagerTestIds = {
 	newProcessNotice: "process-manager.new-process-notice",
 	/** The panel around the tree, set apart from the form. */
 	treePanel: "process-manager.tree-panel",
+	/** The panel around the form of the chosen node (or the notice in its place), next to the tree panel. */
+	formPanel: "process-manager.form-panel",
 	/** The heading of the tree panel („Formulare“). */
 	treePanelHeading: "process-manager.tree-panel-heading",
 	/** The tree of the chosen process. */

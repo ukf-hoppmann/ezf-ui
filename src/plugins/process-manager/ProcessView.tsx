@@ -1,4 +1,4 @@
-import { Box, Button, CircularProgress, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Paper, Typography } from "@mui/material";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useGetProcessTreeQuery } from "./api";
@@ -62,16 +62,13 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const chosen = resolveFormSelection(tree.currentData, formKey);
 	return (
 		<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
-			<Box
-				data-testid={processManagerTestIds.treePanel}
-				sx={{ width: 320, flexShrink: 0, maxWidth: "40%", overflow: "auto", bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: 1, p: 1 }}
-			>
+			<Paper data-testid={processManagerTestIds.treePanel} elevation={2} sx={{ width: 320, flexShrink: 0, maxWidth: "40%", overflow: "auto", p: 1 }}>
 				<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
 					{t("tree.heading")}
 				</Typography>
 				<ProcessTreeView tree={tree.currentData} selectedKey={chosen.status === "found" ? keyOf(chosen.node) : undefined} onSelect={selectForm} />
-			</Box>
-			<Box sx={{ flex: 1, minWidth: 0 }}>
+			</Paper>
+			<Paper data-testid={processManagerTestIds.formPanel} elevation={2} sx={{ flex: 1, minWidth: 0, p: 2 }}>
 				{chosen.status === "found" ? (
 					<NodeView key={keyOf(chosen.node)} tree={tree.currentData} node={chosen.node} />
 				) : (
@@ -79,7 +76,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 						<Typography>{t(chosen.status === "unknown" ? "page.unknownForm" : "page.noForms")}</Typography>
 					</Notice>
 				)}
-			</Box>
+			</Paper>
 		</Box>
 	);
 }

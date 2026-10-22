@@ -133,6 +133,12 @@ describe("the page Prozesse", () => {
 		expect(screen.getByTestId(processManagerTestIds.treePanelHeading).textContent).toBe("Formulare");
 		expect(panel.contains(node("f-a"))).toBe(true);
 		expect(panel.contains(field("notiz"))).toBe(false);
+		// Tree and form each stand on a paper of their own.
+		const formPanel = screen.getByTestId(processManagerTestIds.formPanel);
+		expect(panel.classList.contains("MuiPaper-root")).toBe(true);
+		expect(formPanel.classList.contains("MuiPaper-root")).toBe(true);
+		expect(formPanel.contains(field("notiz"))).toBe(true);
+		expect(formPanel.contains(node("f-a"))).toBe(false);
 	});
 
 	it("shows the processes of the new patient after a change of patient, starting at their newest", async () => {
