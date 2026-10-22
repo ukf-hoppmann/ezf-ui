@@ -9,7 +9,7 @@
 - IDs neuer Knoten: Prozess und Unterformular vergibt das Frontend; ein neues Hauptformular wird ohne ID gespeichert und über `form_id` wiedergefunden.
 - Datenverlust-Schutz mit `scope: "query"` und `useNavigateUnguarded()` (TASK-074, fertig).
 - Einzelheiten: Notizen von STORY-013, STORY-014, STORY-015.
-- Offen: wie ein ungespeicherter neuer Prozess in der URL steht (STORY-013); im jeweiligen Task: `src/shared` (TASK-065), Anordnung (TASK-067), Unterformular-Feld (TASK-070), Altlasten; Dialog-Demo entfernen.
+- Offen, im jeweiligen Task: `src/shared` (TASK-065), Anordnung (TASK-067), Unterformular-Feld (TASK-070), Altlasten; Dialog-Demo entfernen.
 
 State confirmed after entry 2026-10-22 — Abgleich mit umgesetzten Features und Query-Schutz (e085cddb1597)
 

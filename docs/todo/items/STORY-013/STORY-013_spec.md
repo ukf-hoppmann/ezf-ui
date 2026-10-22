@@ -161,10 +161,15 @@ immer `false`.
   „Zurück“ führt zum vorherigen.
 - Ein unbekannter `process` oder `form` zeigt einen Hinweis statt eines
   leeren Formulars.
-- Ein neuer, noch nicht gespeicherter Prozess steht nicht in der URL
-  (`process` fehlt, `form` darf stehen); beim Neuladen ist er weg, davor warnt
-  der Schutz vor Datenverlust. Nach dem ersten Speichern wird `process`
-  gesetzt, als Ersetzen des aktuellen Verlaufseintrags, nicht als neuer.
+- Ein neuer, noch nicht gespeicherter Prozess steht als
+  `process=new&template=<process_id>` in der URL; „Neuer Prozess“ ist ein
+  eigener Verlaufseintrag, `form` funktioniert wie sonst. Die
+  `process_value_id` erzeugt die Seite intern, bei jedem Laden neu (unschädlich,
+  weil noch nichts gespeichert ist); Neuladen zeigt wieder einen leeren neuen
+  Prozess aus derselben Vorlage. `template` ist nur zusammen mit
+  `process=new` gültig. Nach dem ersten Speichern wird die URL durch
+  `process=<process_value_id>` ersetzt (kein neuer Verlaufseintrag, über
+  `useNavigateUnguarded()`). So liest der gemeinsame Hook alles aus der URL.
 
 ## Neuer Prozess und neue Formulare
 

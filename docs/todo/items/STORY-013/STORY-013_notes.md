@@ -2,15 +2,15 @@
 
 ## State
 
-- Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag.
+- Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag. Ein neuer, ungespeicherter Prozess steht als `process=new&template=<process_id>` darin, nach dem ersten Speichern ersetzt durch `process=<id>`.
 - Seitenaufteilung: Prozesswahl und „Neuer Prozess“ in der Kopfzeile, darunter Baum und Formular (zum Ausprobieren); einzelne Komponenten ohne eigene Auswahl über einen gemeinsamen Hook an der URL. Ohne Prozesse ein Hinweis.
 - Validierungsfehler: Felder rot, kurzer Warn-Banner; nach dem Speichern Erfolgs-Banner; Backend-Fehler als Dialog.
 - Datenverlust-Schutz mit `scope: "query"`, eigenes Weiternavigieren mit `useNavigateUnguarded()`.
 - Gerippe mit fertigen Anzeige-Labels; Feature `processes`, gebunden in TASK-063.
 - Weitere Entscheidungen zur Aufteilung stehen in den Notizen von EPIC-002.
-- Offen: URL eines ungespeicherten neuen Prozesses.
+- Keine offenen Punkte; Spec aktuell.
 
-State confirmed after entry 2026-10-22 — Abgleich mit TASK-074 und Anzeige-Label im Gerippe (f17b70a964a9)
+State confirmed after entry 2026-10-22 — Ungespeicherter neuer Prozess in der URL (28568b0960d1)
 
 ## 2026-10-22 — Prozess und Formular in der URL
 
@@ -99,3 +99,15 @@ State confirmed after entry 2026-10-22 — Abgleich mit TASK-074 und Anzeige-Lab
 ### Open
 
 - Wie ein ungespeicherter neuer Prozess in der URL steht: bisher „gar nicht“; Einwand des Owners, dass dann Zurück und Neuladen nicht sauber passen, Vorschlag `process=new` mit Vorlage.
+
+## 2026-10-22 — Ungespeicherter neuer Prozess in der URL
+
+### Discussed
+
+- Der Datenverlust-Schutz hängt nicht an der URL, er fragt bei jedem Adresswechsel, solange etwas ungespeichert ist.
+- Ohne Eintrag in der URL (bisher entschieden): Neuladen zeigt den neuesten gespeicherten Prozess statt des neuen; Zurück nach „Neuer Prozess“ überspringt den vorher gewählten Prozess; kein Link möglich; der Hook muss den Prozess an der URL vorbei halten.
+- Mit `process=new&template=<process_id>`: Neuladen zeigt wieder einen leeren neuen Prozess derselben Vorlage, Zurück führt zum vorherigen Prozess, Link möglich, der Hook liest alles aus der URL. Eine eigene `process_value_id` in der URL wäre falsch, weil das Backend sie vor dem ersten Speichern nicht kennt.
+
+### Decided
+
+- 2026-10-22: `process=new&template=<process_id>`, „Neuer Prozess“ als eigener Verlaufseintrag; die `process_value_id` erzeugt die Seite bei jedem Laden neu; nach dem ersten Speichern ersetzt `process=<process_value_id>` die URL ohne neuen Verlaufseintrag (`useNavigateUnguarded()`). Ersetzt die frühere Entscheidung „ungespeicherter neuer Prozess steht nicht in der URL“. Spec, TASK-063 und TASK-068 angepasst.

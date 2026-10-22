@@ -454,7 +454,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     4. Über die Vorlagenauswahl lässt sich ein neuer Prozess anlegen; die
     Vorlagenauswahl ist auch für die Prozessübersicht nutzbar.
     5. Der gewählte Prozess steht in der URL und ist nach einem Neuladen
-    noch gewählt.
+    noch gewählt; ein neuer, ungespeicherter Prozess steht als
+    `process=new&template=<process_id>` darin und erscheint nach dem
+    Neuladen wieder leer aus derselben Vorlage.
     6. Das Manifest deklariert die Features `processes` und
     `process-overview`; der Eintrag „Prozesse“ trägt `feature: "processes"`;
     die Config der Entwicklung trägt beide mit `true` ein; mit `processes`
@@ -577,7 +579,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     4. Verlassen mit ungespeicherten Änderungen fragt nach; Abbrechen bleibt
     beim Formular.
     5. Nach dem ersten Speichern eines Formulars aus der Vorlage steht es
-    mit `form_value_id` im neu gezogenen Baum und bleibt gewählt.
+    mit `form_value_id` im neu gezogenen Baum und bleibt gewählt; bei einem
+    neuen Prozess wird `process=new&template=…` durch
+    `process=<process_value_id>` ersetzt, ohne neuen Verlaufseintrag.
     6. Tests für Speichern, Validierung, Warnung und Position nach dem
     Neuziehen.
   - Summary: Formulare sichern, ohne den Platz im Vorgang zu verlieren.
