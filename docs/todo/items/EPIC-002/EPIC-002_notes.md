@@ -2,15 +2,15 @@
 
 ## State
 
-- Aufgeteilt in STORY-013 „Prozesse erfassen“ (TASK-063 bis TASK-069), STORY-014 „Unterformulare“ (TASK-070, TASK-071, nach STORY-013) und STORY-015 „Prozessübersicht“ (TASK-072, TASK-073, frei einschiebbar nach TASK-063 und TASK-064); dazu TASK-062 für Feature-Schalter. Alle drei Stories haben eine Spec.
+- Aufgeteilt in STORY-013 „Prozesse erfassen“ (TASK-063 bis TASK-069), STORY-014 „Unterformulare“ (TASK-070, TASK-071, nach STORY-013) und STORY-015 „Prozessübersicht“ (TASK-072, TASK-073, frei einschiebbar nach TASK-063 und TASK-064); dazu TASK-062 für Feature-Schalter und TASK-074 (EPIC-001) für den Datenverlust-Schutz bei Query-Wechseln, Voraussetzung für TASK-068. Alle drei Stories haben eine Spec.
 - Ein Plugin `process-manager` (requires `patient`) mit den Sidebar-Einträgen „Prozesse“ und „Prozessübersicht“.
 - Formular-Engine: `FormView` mit Feldtyp-Register; Daten und `setForm` kommen per Props, Standard-Umrechnung `replaceFieldValue`, eigene Umrechnung optional; kennt weder Store noch Backend.
 - Viewer navigiert über das Gerippe des Prozesses als Baum, kein Stepper. Das Gerippe liefert vorerst eine Funktion aus den bestehenden Endpunkten; der echte Endpunkt kommt vom Backend-Team (Sprint-Liste, Punkt 9).
 - IDs neuer Knoten: Prozess und Unterformular vergibt das Frontend; ein neues Hauptformular wird ohne ID gespeichert und über `form_id` wiedergefunden.
 - URL, Seitenaufteilung und ungespeicherte Änderungen: Notizen von STORY-013.
-- Offen: Task für die Core-Erweiterung (Query-Wechsel anhalten) unter EPIC-001; ungeprüfte Vorschläge in den Specs von STORY-014 und STORY-015; gemeinsame Bausteine in `src/shared` (TASK-065); Unterformular-Feld im Formular (TASK-070); Altlasten beim Portieren vorlegen; Dialog-Demo entfernen.
+- Offen: Vorschläge in den Specs von STORY-014 und STORY-015 (Vorlage als `template` in der URL, Doppelklick öffnet „Prozesse“, Eintrag nur unter gespeichertem Elternformular, Beschriftung von Einträgen ohne Feldwerte im Gerippe); gemeinsame Bausteine in `src/shared` (TASK-065); Unterformular-Feld im Formular (TASK-070); Altlasten beim Portieren vorlegen; Dialog-Demo entfernen.
 
-State confirmed after entry 2026-10-22 — Offene Punkte geklärt, Specs geschrieben (86099f86be51)
+State confirmed after entry 2026-10-22 — Core-Task für den Datenverlust-Schutz, Korrektur einer Altlast (b3d05a80eb93)
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -135,3 +135,13 @@ State confirmed after entry 2026-10-22 — Offene Punkte geklärt, Specs geschri
 
 - Task für die Core-Erweiterung unter EPIC-001 anlegen (Zustimmung des Owners ausstehend).
 - Vorschläge in den Specs, die noch nicht besprochen wurden: STORY-015 Vorlage als Ansichts-Parameter `template`, Doppelklick öffnet „Prozesse“ des Patienten; STORY-014 Eintrag nur unter gespeichertem Elternformular (wie `src_old`), Beschriftung aus Feldwerten trotz Gerippe ohne Werte (TASK-071).
+
+## 2026-10-22 — Core-Task für den Datenverlust-Schutz, Korrektur einer Altlast
+
+### Discussed
+
+- Altlast „Warnung bei ungespeicherten Unterformularen als Alert statt Dialog (Regel 10)“ aus dem Eintrag vom 2026-10-22 war falsch: `openAlert` in `src_old` öffnet ebenfalls einen modalen Dialog (`AlertModal` aus `ModalProvider`). Übernommen wird es über die Dialoge des Cores (`modals`), es ist keine Altlast.
+
+### Decided
+
+- 2026-10-22: TASK-074 „Schutz vor Datenverlust auch bei reinen Query-Wechseln“ unter EPIC-001 angelegt (Freigabe des Owners); TASK-068 hängt von TASK-074 ab.

@@ -31,8 +31,8 @@ erkennen, wie in `src_old`, aber über den Baum aus STORY-013.
   Elternformulars als `parent_form_value_id`; Ja/Nein-Voreinstellung wie bei
   Hauptformularen.
 - Ein Eintrag lässt sich nur unter einem gespeicherten Elternformular anlegen
-  (wie in `src_old`); sonst erklärt ein Dialog, dass zuerst gespeichert werden
-  muss.
+  (wie in `src_old`); sonst erklärt ein Dialog des Cores (`modals`, wie
+  `openAlert` in `src_old`), dass zuerst gespeichert werden muss.
 - Bei `single_child_formvalue` ist Anlegen nur möglich, solange kein Eintrag
   existiert; sonst führt die Aktion zum vorhandenen Eintrag.
 - Der neue Eintrag hängt als vorläufiger, ungespeichert markierter Knoten im

@@ -731,7 +731,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-10-22.
   - Area: ProcessManager.
   - Priority: Normal.
-  - Dependencies: `TASK-067`.
+  - Dependencies: `TASK-067`, `TASK-074`.
   - Goal: Ein Formular lässt sich speichern: vorher Validierung mit
     Fehlerliste im Dialog, danach Markierung als gespeichert. Wer
     ungespeicherte Änderungen verlässt (anderer Knoten, Prozess, Seite),
@@ -846,3 +846,39 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     `usePatientActions`).
     3. Tests für Ausblenden und Patientenwahl.
   - Summary: Die Tabelle eingrenzen und von dort zum Patienten springen.
+
+- `TASK-074` **Schutz vor Datenverlust auch bei reinen Query-Wechseln**
+  - Uid: 50f86a29-44da-430b-be37-0884c0948bc2.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Core-Schutz vor Datenverlust (TASK-054) hält auf Wunsch der
+    meldenden Seite auch Wechsel an, bei denen sich nur die Query ändert:
+    Patientenwechsel über das Patientenfeld (`piz`), Ansichts-Parameter
+    einer Seite (z. B. `process`, `form` des ProcessManagers) und der
+    Zurück-Knopf des Browsers innerhalb einer Seite. Erster Nutzer ist der
+    ProcessManager (STORY-013, TASK-068); entschieden in den Notizen von
+    STORY-013 (2026-10-22).
+  - Completion criteria: 1. `useUnsavedChanges(isDirty, options)` nimmt eine
+    Option an (z. B. `scope: "query"`), mit der die Meldung auch reine
+    Query-Wechsel anhält; ohne sie bleibt das Verhalten wie heute (nur
+    Pfadwechsel).
+    2. Bei einer solchen Meldung fragt der Core-Dialog vor jedem Wechsel der
+    Adresse, auch beim Patientenwechsel und beim Zurück-Knopf; „Weiter
+    bearbeiten“ lässt Adresse und Eingaben unverändert.
+    3. Eine Seite kann ihre Meldung zurücknehmen und dann selbst navigieren,
+    ohne dass ein zweites Mal gefragt wird.
+    4. Mehrere Meldungen mit und ohne Option ergeben weiterhin eine einzige
+    Rückfrage.
+    5. Tests für Query-Wechsel, Zurück-Knopf, Zurücknehmen und das
+    unveränderte Verhalten ohne Option.
+    6. `docs/techdocs/interfaces.md` (Abschnitt „Ungespeicherte Änderungen“)
+    beschreibt die Option; die dort genannte Lücke ist aktualisiert.
+  - Summary: Der Schutz vor verlorenen Eingaben greift auch, wenn sich nur
+    die Adresszeile hinter dem Fragezeichen ändert, etwa beim
+    Patientenwechsel oder bei Zurück.
