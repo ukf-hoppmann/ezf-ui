@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { useGetProcessTreeQuery } from "./api";
 import type { TreeRef } from "./buildProcessTree";
 import { resolveFormSelection } from "./formSelection";
+import { EntryActionsProvider } from "./entryActions";
 import { FormEditor } from "./FormEditor";
 import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
 import { ProcessesPanel } from "./ProcessesPanel";
 import { ProcessTreeView } from "./ProcessTreeView";
 import { processManagerTestIds, type ProcessesNotice } from "./testIds";
 import { useNodeForm } from "./useNodeForm";
+import { useProvisionalEntries } from "./useProvisionalEntries";
 import { useProcessSelection } from "./useProcessSelection";
 import { useViewportMaxHeight } from "./useViewportMaxHeight";
 
@@ -58,10 +60,13 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const [attachForm, formMaxHeight] = useViewportMaxHeight();
 	const [unsaved, setUnsaved] = useState(false);
 
-	const data = tree.isError ? undefined : tree.currentData;
+	// The tree of the process with the entries the user started and has not saved yet.
+	const entries = useProvisionalEntries(tree.isError ? undefined : tree.currentData);
+	const data = entries.tree;
 	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
+	const unsavedChosen = chosen?.status === "found" && (unsaved || chosen.node.provisional === true);
 
-	return (
+	const content = (
 		<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
 			<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%", display: "flex", flexDirection: "column", gap: 2 }}>
 				<ProcessesPanel />
@@ -73,7 +78,8 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 						<ProcessTreeView
 							tree={data}
 							selectedKey={chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
-							unsavedKey={unsaved && chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
+							unsavedKey={unsavedChosen && chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
+							onAddEntry={entries.startEntry}
 							onSelect={selectForm}
 						/>
 					</Paper>
@@ -94,6 +100,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 			</Paper>
 		</Box>
 	);
+	return <EntryActionsProvider value={entries}>{content}</EntryActionsProvider>;
 }
 
 /** The form of one node: loaded, then edited and saved in the `FormEditor`. */

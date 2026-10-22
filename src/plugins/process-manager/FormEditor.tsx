@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useUnsavedChanges } from "../../core";
 import { useCurrentPatient } from "../patient";
+import { FormNodeProvider, useEntryActions } from "./entryActions";
 import { FormView } from "./FormView";
 import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
 import { isFormDirty } from "./saveRequest";
@@ -39,7 +40,9 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 	const { t } = useTranslation("process-manager");
 	const { processValueId, isNew, processes, replaceWithSaved, pinForm } = useProcessSelection();
 	const { save } = useFormSave();
-	const unique = useUniqueValues(node.form_id, node.form_value_id);
+	// A provisional entry has an id of its own, but the backend does not know it yet.
+	const unique = useUniqueValues(node.form_id, node.provisional ? undefined : node.form_value_id);
+	const entryActions = useEntryActions();
 	const current = useCurrentPatient();
 	const patientId = current.status === "found" ? current.patient.id : undefined;
 
@@ -57,7 +60,7 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 	const [savedHere, setSavedHere] = useState(false);
 	const [savedNewProcess, setSavedNewProcess] = useState<string>();
 	const key = formNodeKey(node);
-	const persisted = savedHere || node.form_value_id !== undefined;
+	const persisted = savedHere || (node.form_value_id !== undefined && !node.provisional);
 
 	useUnsavedChanges(dirty, { message: { key: "process-manager:form.unsavedMessage" }, scope: "query" });
 	useEffect(() => {
@@ -87,7 +90,9 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 
 	return (
 		<Box>
-			<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} takenValues={unique.takenValues} onFieldFocus={unique.onFieldFocus} showAllErrors={showAllErrors} />
+			<FormNodeProvider value={node}>
+				<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} takenValues={unique.takenValues} onFieldFocus={unique.onFieldFocus} showAllErrors={showAllErrors} />
+			</FormNodeProvider>
 			<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mt: 3 }}>
 				<Typography
 					variant="body2"
@@ -97,14 +102,16 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 				>
 					{persisted && !dirty ? t("form.stateSaved") : t("form.stateUnsaved")}
 				</Typography>
-				<Button
-					variant="contained"
-					onClick={() => void onSave()}
-					disabled={saving || (persisted && !dirty)}
-					data-testid={processManagerTestIds.formSaveButton}
-				>
-					{saving ? t("form.saving") : t("form.save")}
-				</Button>
+				<Box sx={{ display: "flex", gap: 1 }}>
+					{node.provisional && entryActions && (
+						<Button variant="text" onClick={() => entryActions.discard(key)} disabled={saving} data-testid={processManagerTestIds.formDiscardButton}>
+							{t("subform.discard")}
+						</Button>
+					)}
+					<Button variant="contained" onClick={() => void onSave()} disabled={saving || (persisted && !dirty)} data-testid={processManagerTestIds.formSaveButton}>
+						{saving ? t("form.saving") : t("form.save")}
+					</Button>
+				</Box>
 			</Box>
 		</Box>
 	);
