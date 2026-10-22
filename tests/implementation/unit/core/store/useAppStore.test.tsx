@@ -6,17 +6,14 @@ import { StoreProvider } from "../../../../../src/core/store/StoreProvider";
 import { useAppDispatch, useAppSelector } from "../../../../../src/core/store/hooks";
 import type { PluginRegistry } from "../../../../../src/core/plugins/types";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
+import { activePlugin, fakeRegistry } from "../../../../helpers/fakePlugins";
 
 const { connection } = fakeConnection();
 
 const slice = createSlice({ name: "x", initialState: { value: 3 }, reducers: { up: (state) => void (state.value += 1) } });
-const i18n = { de: {}, en: {}, fr: {} };
 
 /** A registry with one active plugin `a` that owns the slice. */
-const registry: PluginRegistry = {
-	active: () => [{ id: "a", definition: { i18n, reducer: slice.reducer } }],
-	statuses: () => [],
-};
+const registry: PluginRegistry = fakeRegistry([activePlugin("a", { reducer: slice.reducer })]);
 
 function Counter() {
 	const value = useAppSelector((state) => (state.a as { value: number }).value);

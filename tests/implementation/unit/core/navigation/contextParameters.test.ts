@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { contextParameterNames, withContext } from "../../../../../src/core/navigation/contextParameters";
 import type { ActivePlugin } from "../../../../../src/core/plugins/types";
-
-const i18n = { de: {}, en: {}, fr: {} };
+import { activePlugin } from "../../../../helpers/fakePlugins";
 
 function active(id: string, contextParameters?: string[]): ActivePlugin {
-	return { id, definition: { i18n, contextParameters } };
+	return activePlugin(id, { contextParameters });
 }
 
 describe("contextParameterNames", () => {

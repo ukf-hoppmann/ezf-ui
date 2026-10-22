@@ -6,16 +6,16 @@ import { AuthProvider, coreTestIds, initI18n, PluginRegistryProvider, type AuthS
 import { createAppRouter, type AppRouterOptions } from "../../../../../src/core/navigation/createAppRouter";
 import type { ActivePlugin, Contribution, PluginRegistry } from "../../../../../src/core/plugins/types";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
+import { activePlugin, fakeRegistry } from "../../../../helpers/fakePlugins";
 
 const icon = () => null;
-const i18n = { de: {}, en: {}, fr: {} };
 
 function tab(name: string): Contribution {
 	return { slot: "core.main", name, title: `tab.${name}`, icon, page: async () => ({ default: () => <p>{`Seite ${name}`}</p> }) };
 }
 
-const active: ActivePlugin[] = [{ id: "example", definition: { i18n, contributions: [tab("overview"), tab("details")] } }];
-const registry: PluginRegistry = { active: () => active, statuses: () => active.map(({ id }) => ({ id, status: "active" as const })) };
+const active: ActivePlugin[] = [activePlugin("example", { contributions: [tab("overview"), tab("details")] })];
+const registry: PluginRegistry = fakeRegistry(active);
 
 async function renderRouter(path: string, state: AuthState, options: Partial<AppRouterOptions> = {}) {
 	const lng = await initI18n({ lng: "de" });

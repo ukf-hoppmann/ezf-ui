@@ -6,8 +6,8 @@ import { AuthProvider, coreTestIds, initI18n, PluginRegistryProvider } from "../
 import { createAppRouter, type AppRouterOptions } from "../../../../../src/core/navigation/createAppRouter";
 import type { ActivePlugin, Contribution, PluginRegistry } from "../../../../../src/core/plugins/types";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
+import { activePlugin, fakeRegistry } from "../../../../helpers/fakePlugins";
 
-const i18n = { de: {}, en: {}, fr: {} };
 const icon = () => null;
 const page = (text: string) => async () => ({ default: () => <p>{text}</p> });
 
@@ -16,17 +16,14 @@ const hub: Contribution = { slot: "core.main", name: "hub", title: "t.hub", icon
 const entry = (name: string): Contribution => ({ slot: "ctx.hub", name, title: `t.${name}`, icon, page: page(`Seite ${name}`) });
 
 /** Owns the context parameter `piz`: two tabs, one of them with a sidebar of two entries. */
-const ctx: ActivePlugin = {
-	id: "ctx",
-	definition: { i18n, contextParameters: ["piz"], contributions: [tab("overview"), hub, entry("first"), entry("second")] },
-};
+const ctx: ActivePlugin = activePlugin("ctx", { contextParameters: ["piz"], contributions: [tab("overview"), hub, entry("first"), entry("second")] });
 /** Owns the context parameter `ward`. */
-const ward: ActivePlugin = { id: "ward", definition: { i18n, contextParameters: ["ward"], contributions: [tab("list")] } };
+const ward: ActivePlugin = activePlugin("ward", { contextParameters: ["ward"], contributions: [tab("list")] });
 /** Declares no context parameter. */
-const plain: ActivePlugin = { id: "plain", definition: { i18n, contributions: [tab("page")] } };
+const plain: ActivePlugin = activePlugin("plain", { contributions: [tab("page")] });
 
 function registryOf(...active: ActivePlugin[]): PluginRegistry {
-	return { active: () => active, statuses: () => active.map(({ id }) => ({ id, status: "active" as const })) };
+	return fakeRegistry(active);
 }
 
 async function renderRouter(registry: PluginRegistry, path: string, options: Partial<AppRouterOptions> = {}) {

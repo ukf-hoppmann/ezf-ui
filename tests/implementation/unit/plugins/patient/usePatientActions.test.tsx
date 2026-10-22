@@ -2,11 +2,12 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { usePatientActions } from "../../../../../src/plugins/patient/usePatientActions";
 import { locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
+import { activePlugin } from "../../../../helpers/fakePlugins";
 
 type Actions = ReturnType<typeof usePatientActions>;
 
 /** Hands the actions of each render to the test. */
-function renderActions(location: string, otherPlugins = [{ id: "ward", definition: { i18n: { de: {}, en: {}, fr: {} }, contextParameters: ["ward"] } }]) {
+function renderActions(location: string, otherPlugins = [activePlugin("ward", { contextParameters: ["ward"] })]) {
 	const seen: Actions[] = [];
 	function Probe() {
 		seen.push(usePatientActions());

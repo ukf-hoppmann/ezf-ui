@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import { collectMainEntries } from "../../../../../src/core/navigation/order";
 import { resolveView } from "../../../../../src/core/navigation/resolveView";
 import type { ActivePlugin, Contribution, PluginStatus } from "../../../../../src/core/plugins/types";
+import { activePlugin } from "../../../../helpers/fakePlugins";
 
 const icon = () => null;
 const page = async () => ({ default: () => null });
-const i18n = { de: {}, en: {}, fr: {} };
 
 function tab(name: string): Contribution {
 	return { slot: "core.main", name, title: `t.${name}`, icon, page };
 }
 
-const active: ActivePlugin[] = [{ id: "example", definition: { i18n, contributions: [tab("overview")] } }];
+const active: ActivePlugin[] = [activePlugin("example", { contributions: [tab("overview")] })];
 const entries = collectMainEntries(active, [tab("patients")]);
 
 function statuses(...others: PluginStatus[]): PluginStatus[] {

@@ -4,14 +4,13 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { PluginRegistryProvider, useViewLink } from "../../../../../src/core";
 import type { ActivePlugin } from "../../../../../src/core/plugins/types";
+import { activePlugin, fakeRegistry } from "../../../../helpers/fakePlugins";
 
-const i18n = { de: {}, en: {}, fr: {} };
-
-const patient: ActivePlugin = { id: "patient", definition: { i18n, contextParameters: ["piz"] } };
-const ward: ActivePlugin = { id: "ward", definition: { i18n, contextParameters: ["ward"] } };
+const patient: ActivePlugin = activePlugin("patient", { contextParameters: ["piz"] });
+const ward: ActivePlugin = activePlugin("ward", { contextParameters: ["ward"] });
 
 function renderLink(location: string, ...active: ActivePlugin[]) {
-	const registry = { active: () => active, statuses: () => [] };
+	const registry = fakeRegistry(active);
 	const wrapper = ({ children }: { children: ReactNode }) => (
 		<PluginRegistryProvider registry={registry}>
 			<MemoryRouter initialEntries={[location]}>{children}</MemoryRouter>

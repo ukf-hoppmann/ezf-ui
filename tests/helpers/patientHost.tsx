@@ -10,6 +10,7 @@ import { patientApi } from "../../src/plugins/patient/api";
 import type { Patient } from "../../src/plugins/patient/types";
 import { LocationProbe } from "./LocationProbe";
 import { fakeConnection, type FakeAnswer } from "./fakeBackend";
+import { activePlugin, fakeRegistry } from "./fakePlugins";
 
 export const anna: Patient = {
 	id: "id-1",
@@ -41,7 +42,7 @@ export async function renderWithPatient(ui: ReactNode, options: { location?: str
 		reducer: { [patientApi.reducerPath]: patientApi.reducer },
 		middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection: backend.connection } } }).concat(patientApi.middleware),
 	}) as unknown as AppStore;
-	const registry = { active: () => [{ id: "patient", definition: plugin }, ...otherPlugins], statuses: () => [] };
+	const registry = fakeRegistry([activePlugin("patient", plugin), ...otherPlugins]);
 	const rendered: RenderResult = render(
 		<I18nextProvider i18n={i18n}>
 			<PluginRegistryProvider registry={registry}>

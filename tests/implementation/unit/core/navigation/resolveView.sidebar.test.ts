@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { collectMainEntries, collectSidebarEntries } from "../../../../../src/core/navigation/order";
 import { resolveView } from "../../../../../src/core/navigation/resolveView";
 import type { ActivePlugin, Contribution, PluginStatus } from "../../../../../src/core/plugins/types";
+import { activePlugin } from "../../../../helpers/fakePlugins";
 
 const icon = () => null;
 const page = async () => ({ default: () => null });
-const i18n = { de: {}, en: {}, fr: {} };
 
 const hub: Contribution = { slot: "core.main", name: "hub", title: "t.hub", icon, layout: { sidebar: true } };
 const plain: Contribution = { slot: "core.main", name: "plain", title: "t.plain", icon, page };
@@ -15,8 +15,8 @@ function entry(slot: string, name: string): Contribution {
 }
 
 const active: ActivePlugin[] = [
-	{ id: "example", definition: { i18n, contributions: [hub, plain, entry("example.hub", "start")] } },
-	{ id: "addon", definition: { i18n, contributions: [entry("example.hub", "panel")] } },
+	activePlugin("example", { contributions: [hub, plain, entry("example.hub", "start")] }),
+	activePlugin("addon", { contributions: [entry("example.hub", "panel")] }),
 ];
 const core = [{ ...hub, name: "patients" }, entry("core.patients", "list")];
 const entries = collectMainEntries(active, core);

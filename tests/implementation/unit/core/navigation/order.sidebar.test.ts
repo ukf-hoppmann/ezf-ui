@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { collectSidebarEntries, orderEntries } from "../../../../../src/core/navigation/order";
 import type { ActivePlugin, Contribution } from "../../../../../src/core/plugins/types";
+import { activePlugin } from "../../../../helpers/fakePlugins";
 
 const icon = () => null;
 const page = async () => ({ default: () => null });
-const i18n = { de: {}, en: {}, fr: {} };
 
 function entry(slot: string, name: string): Contribution {
 	return { slot, name, title: `t.${name}`, icon, page };
 }
 
 function plugin(id: string, ...contributions: Contribution[]): ActivePlugin {
-	return { id, definition: { i18n, contributions } };
+	return activePlugin(id, { contributions });
 }
 
 function keys(entries: readonly { ownerId: string; name: string }[] | undefined): string[] {

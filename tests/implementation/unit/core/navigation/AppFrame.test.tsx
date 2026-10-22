@@ -8,6 +8,7 @@ import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { AppFrame } from "../../../../../src/core/navigation/AppFrame";
 import type { NavEntry } from "../../../../../src/core/navigation/types";
 import type { PluginStatus } from "../../../../../src/core/plugins/types";
+import { fakeRegistry } from "../../../../helpers/fakePlugins";
 
 const page = async () => ({ default: () => null });
 
@@ -40,7 +41,7 @@ async function renderFrame(path: string, tabs: NavEntry[], { lng = "en", statuse
 			<ThemeProvider theme={theme}>
 				<MenuInfoProvider info={{ links }}>
 					<AuthProvider auth={auth}>
-						<PluginRegistryProvider registry={{ active: () => [], statuses: () => statuses }}>
+						<PluginRegistryProvider registry={fakeRegistry([], statuses)}>
 							<ModalHost />
 							<RouterProvider router={router} />
 						</PluginRegistryProvider>

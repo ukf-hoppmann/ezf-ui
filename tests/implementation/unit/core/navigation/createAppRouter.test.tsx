@@ -11,8 +11,8 @@ import type { Logger } from "../../../../../src/core/logging/types";
 import { createAppRouter, type AppRouterOptions } from "../../../../../src/core/navigation/createAppRouter";
 import { usePageHeader } from "../../../../../src/core/navigation/usePageHeader";
 import type { ActivePlugin, Contribution, PluginRegistry, PluginStatus } from "../../../../../src/core/plugins/types";
+import { activePlugin, fakeRegistry } from "../../../../helpers/fakePlugins";
 
-const i18n = { de: {}, en: {}, fr: {} };
 const icon = () => null;
 
 type Loader = () => Promise<{ default: ComponentType }>;
@@ -26,12 +26,11 @@ function tab(name: string, load: Loader = pageOf(`Seite ${name}`), layout?: { he
 }
 
 function plugin(id: string, ...contributions: Contribution[]): ActivePlugin {
-	return { id, definition: { i18n, contributions } };
+	return activePlugin(id, { contributions });
 }
 
 function registryOf(active: ActivePlugin[], others: PluginStatus[] = []): PluginRegistry {
-	const statuses = [...active.map(({ id }): PluginStatus => ({ id, status: "active" })), ...others];
-	return { active: () => active, statuses: () => statuses };
+	return fakeRegistry(active, others);
 }
 
 const sink = new MemorySink("create-app-router-test");

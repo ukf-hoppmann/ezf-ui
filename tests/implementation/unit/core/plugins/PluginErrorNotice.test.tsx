@@ -9,9 +9,10 @@ import { PluginRegistryProvider } from "../../../../../src/core/plugins/PluginRe
 import { usePluginRegistry } from "../../../../../src/core/plugins/usePluginRegistry";
 import type { LogEntry } from "../../../../../src/core/logging/types";
 import type { PluginRegistry, PluginStatus } from "../../../../../src/core/plugins/types";
+import { fakeRegistry } from "../../../../helpers/fakePlugins";
 
 function registryWith(statuses: PluginStatus[]): PluginRegistry {
-	return { active: () => [], statuses: () => statuses };
+	return fakeRegistry([], statuses);
 }
 
 async function renderNotice(statuses: PluginStatus[], lng = "de") {

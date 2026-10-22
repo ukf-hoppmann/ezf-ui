@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import { collectMainEntries, orderEntries, resolveStart } from "../../../../../src/core/navigation/order";
 import type { NavEntry } from "../../../../../src/core/navigation/types";
 import type { ActivePlugin, Contribution } from "../../../../../src/core/plugins/types";
+import { activePlugin } from "../../../../helpers/fakePlugins";
 
 const icon = () => null;
 const page = async () => ({ default: () => null });
-const i18n = { de: {}, en: {}, fr: {} };
 
 function tab(name: string): Contribution {
 	return { slot: "core.main", name, title: `t.${name}`, icon, page };
 }
 
 function plugin(id: string, ...names: string[]): ActivePlugin {
-	return { id, definition: { i18n, contributions: names.map(tab) } };
+	return activePlugin(id, { contributions: names.map(tab) });
 }
 
 function keys(entries: readonly NavEntry[]): string[] {
@@ -27,7 +27,7 @@ describe("collectMainEntries", () => {
 	});
 
 	it("skips plugins without contributions", () => {
-		const entries = collectMainEntries([{ id: "plain", definition: { i18n } }, plugin("alpha", "a1")], []);
+		const entries = collectMainEntries([activePlugin("plain"), plugin("alpha", "a1")], []);
 
 		expect(keys(entries)).toEqual(["alpha/a1"]);
 	});
@@ -41,7 +41,7 @@ describe("collectMainEntries", () => {
 	it("ignores contributions to other slots", () => {
 		const other = { ...tab("x"), slot: "other.slot" } as unknown as Contribution;
 
-		expect(collectMainEntries([{ id: "alpha", definition: { i18n, contributions: [other] } }], [])).toEqual([]);
+		expect(collectMainEntries([activePlugin("alpha", { contributions: [other] })], [])).toEqual([]);
 	});
 
 	it("returns an empty list for nothing", () => {
