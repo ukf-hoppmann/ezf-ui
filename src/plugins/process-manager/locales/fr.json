@@ -7,10 +7,12 @@
 	},
 	"processSelect": {
 		"label": "Processus",
-		"newProcess": "Nouveau processus : {{name}}"
+		"newProcess": "Nouveau processus : {{name}}",
+		"add": "Nouveau processus …"
 	},
 	"templatePicker": {
 		"button": "Nouveau processus",
+		"buttonShort": "Nouveau",
 		"loading": "Chargement des modèles …",
 		"empty": "Aucun modèle disponible",
 		"error": "Les modèles n’ont pas pu être chargés"

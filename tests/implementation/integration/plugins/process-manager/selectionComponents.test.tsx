@@ -52,6 +52,7 @@ describe("ProcessSelect and ProcessList", () => {
 
 		await waitFor(() => expect(select().value).toBe("p-new"));
 		expect(options()).toEqual([
+			["add", "Neuer Prozess …"],
 			["p-new", "Aufnahme · 2026-10-12 14:03"],
 			["p-old", "Prozess ohne Namen · 2026-01-01 08:00"],
 		]);
@@ -76,8 +77,54 @@ describe("ProcessSelect and ProcessList", () => {
 		await renderWithPatient(<Selection />, { location: `${withPatient}&process=new&template=t-2`, answers: backend(), otherPlugins, lng: "de" });
 
 		await waitFor(() => expect(select().value).toBe("new"));
-		expect(options()[0]).toEqual(["new", "Neuer Prozess: Nachsorge"]);
+		expect(options().slice(0, 2)).toEqual([
+			["add", "Neuer Prozess …"],
+			["new", "Neuer Prozess: Nachsorge"],
+		]);
 		expect((await screen.findByTestId(processManagerTestIds.processListItem("p-new"))).getAttribute("aria-current")).toBeNull();
+	});
+
+	it("open the templates from the entry „Neuer Prozess …“ of the field and start a new process from the chosen one", async () => {
+		await renderWithPatient(<Selection />, { location: withPatient, answers: backend(), otherPlugins, lng: "de" });
+		await waitFor(() => expect(select().value).toBe("p-new"));
+
+		fireEvent.change(select(), { target: { value: "add" } });
+		const option = await screen.findByTestId(processManagerTestIds.templatePickerOption("t-2"));
+		expect(option.textContent).toBe("Nachsorge");
+		expect(select().value).toBe("p-new");
+		act(() => option.click());
+
+		await waitFor(() => expect(where()).toBe(`${withPatient}&process=new&template=t-2`));
+		expect(select().value).toBe("new");
+	});
+
+	it("leave the chosen process alone when the template menu of the field is closed without a choice", async () => {
+		await renderWithPatient(<Selection />, { location: withPatient, answers: backend(), otherPlugins, lng: "de" });
+		await waitFor(() => expect(select().value).toBe("p-new"));
+
+		fireEvent.change(select(), { target: { value: "add" } });
+		await screen.findByTestId(processManagerTestIds.templatePickerOption("t-1"));
+		fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+
+		await waitFor(() => expect(screen.queryByTestId(processManagerTestIds.templatePickerOption("t-1"))).toBeNull());
+		expect(select().value).toBe("p-new");
+		expect(where()).toBe(withPatient);
+	});
+
+	it("keep the field usable without processes, because it offers „Neuer Prozess …“, and lock it without a patient", async () => {
+		const noProcesses = { ...backend(), "/getProcessListById": (request: Request) => jsonAnswer(new URL(request.url).searchParams.get("param") === "template=true" ? templates : []) };
+		await renderWithPatient(<Selection />, { location: withPatient, answers: noProcesses, otherPlugins, lng: "de" });
+		await waitFor(() =>
+			expect(options()).toEqual([
+				["", ""],
+				["add", "Neuer Prozess …"],
+			]),
+		);
+		await waitFor(() => expect(select().disabled).toBe(false));
+		cleanup();
+
+		await renderWithPatient(<Selection />, { location: page, answers: backend(), otherPlugins, lng: "de" });
+		expect(select().disabled).toBe(true);
 	});
 });
 

@@ -18,7 +18,9 @@ export const processManagerTestIds = {
 	processesPage: "process-manager.processes-page",
 	/** The (native) selection field of the process in the header; its value is the `process_value_id`, or `new` for a new process. */
 	processSelect: "process-manager.process-select",
-	/** The button „Neuer Prozess“ of the template picker. */
+	/** The group in the header that joins the selection field of the process and its button „Neu“. */
+	processSelectGroup: "process-manager.process-select-group",
+	/** The button of the template picker (in the header: the short „Neu“, joined to the selection field). */
 	templatePickerButton: "process-manager.template-picker-button",
 	/** The entry of the open template picker for the template with this `process_id`. */
 	templatePickerOption: (processId: string) => `process-manager.template-picker-option.${processId}`,
