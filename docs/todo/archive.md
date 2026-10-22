@@ -1348,3 +1348,28 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt (2026-10-22). Manifest- und
     Config-Schema kennen Features; Tests, tsc und ESLint grün; gemergt in
     modularRefactor (2470b3e3).
+
+- `TASK-058` **Auflösung der aktiven Features mit Fehlerfällen**
+  - Uid: 7cf64037-d728-4740-b04c-ae649003b692.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-057`.
+  - Goal: Eine Funktion im Core wertet Config und Manifest aus und liefert
+    pro Plugin die aktiven Features. Spec: TASK-056 (Features pro Plugin).
+  - Completion criteria: 1. Nicht mit true eingetragene Features sind aus,
+    auch ohne features-Schlüssel.
+    2. Unbekannte Einträge gelten als false und werden als Befund geliefert,
+    ohne dass App oder Plugin stoppen.
+    3. Deklarierte, nicht eingetragene Features werden als Befund geliefert.
+    4. Unit-Tests decken alle Fälle ab; nur diese Funktion kennt das
+    Config-Format.
+  - Summary: Eine zentrale Stelle entscheidet, welche Features an sind;
+    Tippfehler schalten nichts versehentlich an.
+  - Resolution: Vom Owner bestätigt (2026-10-22). resolveFeatures und
+    Registry-Anbindung umgesetzt; Tests, tsc und ESLint grün; gemergt in
+    modularRefactor (a3d5e55e).
