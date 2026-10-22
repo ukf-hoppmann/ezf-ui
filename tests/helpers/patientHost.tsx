@@ -2,12 +2,13 @@ import { configureStore } from "@reduxjs/toolkit";
 import { render, type RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
-import { MemoryRouter } from "react-router";
+import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router";
 import type { ActivePlugin } from "../../src/core/plugins/types";
 import { initI18n, LoggerOriginProvider, PluginRegistryProvider, StoreProvider, type AppStore } from "../../src/core";
 import { plugin } from "../../src/plugins/patient";
 import { patientApi } from "../../src/plugins/patient/api";
 import type { Patient } from "../../src/plugins/patient/types";
+import { UnsavedChangesGuard } from "../../src/core/navigation/UnsavedChangesGuard";
 import { LocationProbe } from "./LocationProbe";
 import { fakeConnection, type FakeAnswer } from "./fakeBackend";
 import { activePlugin, fakeRegistry } from "./fakePlugins";
@@ -31,8 +32,8 @@ export const locationTestId = "test.location";
  * backend, the plugin registered with its context parameter, a router at
  * `location`, and the logger of origin `patient`.
  */
-export async function renderWithPatient(ui: ReactNode, options: { location?: string; answers?: Record<string, FakeAnswer>; lng?: string; otherPlugins?: ActivePlugin[] } = {}) {
-	const { location = "/patient/overview", answers = {}, lng = "en", otherPlugins = [] } = options;
+export async function renderWithPatient(ui: ReactNode, options: { location?: string; answers?: Record<string, FakeAnswer>; lng?: string; otherPlugins?: ActivePlugin[]; guard?: boolean } = {}) {
+	const { location = "/patient/overview", answers = {}, lng = "en", otherPlugins = [], guard = false } = options;
 	const i18n = await initI18n({ lng });
 	i18n.addResourceBundle("de", "patient", plugin.i18n.de, true, true);
 	i18n.addResourceBundle("en", "patient", plugin.i18n.en, true, true);
@@ -43,19 +44,41 @@ export async function renderWithPatient(ui: ReactNode, options: { location?: str
 		middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection: backend.connection } } }).concat(patientApi.middleware),
 	}) as unknown as AppStore;
 	const registry = fakeRegistry([activePlugin("patient", plugin), ...otherPlugins]);
+	// With `guard` the data router of the app and its `UnsavedChangesGuard` stand around `ui`, so that the core asks before an address change.
+	const router = guard
+		? createMemoryRouter(
+				[
+					{
+						path: "*",
+						element: (
+							<>
+								<UnsavedChangesGuard />
+								{ui}
+								<LocationProbe testId={locationTestId} />
+							</>
+						),
+					},
+				],
+				{ initialEntries: [location] },
+			)
+		: undefined;
 	const rendered: RenderResult = render(
 		<I18nextProvider i18n={i18n}>
 			<PluginRegistryProvider registry={registry}>
 				<StoreProvider store={store}>
 					<LoggerOriginProvider origin="patient">
-						<MemoryRouter initialEntries={[location]}>
-							{ui}
-							<LocationProbe testId={locationTestId} />
-						</MemoryRouter>
+						{router ? (
+							<RouterProvider router={router} />
+						) : (
+							<MemoryRouter initialEntries={[location]}>
+								{ui}
+								<LocationProbe testId={locationTestId} />
+							</MemoryRouter>
+						)}
 					</LoggerOriginProvider>
 				</StoreProvider>
 			</PluginRegistryProvider>
 		</I18nextProvider>,
 	);
-	return { ...rendered, ...backend, store };
+	return { ...rendered, ...backend, store, router };
 }

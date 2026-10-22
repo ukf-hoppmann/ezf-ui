@@ -2,6 +2,8 @@ import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { modals, unsavedChanges } from "../../../../../src/core";
 import { useCoreDataEditing, type CoreDataEditing } from "../../../../../src/plugins/patient/useCoreDataEditing";
+import { useCurrentPatient } from "../../../../../src/plugins/patient/useCurrentPatient";
+import { usePatientActions, type PatientActions } from "../../../../../src/plugins/patient/usePatientActions";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 
 const page = "/patient/overview/patient/patients";
@@ -9,12 +11,19 @@ const page = "/patient/overview/patient/patients";
 /** Hands the editing state of each render to the test. */
 async function renderEditing(location: string) {
 	const seen: CoreDataEditing[] = [];
+	let actions: PatientActions | undefined;
+	let status: string | undefined;
 	function Probe() {
 		seen.push(useCoreDataEditing());
+		actions = usePatientActions();
+		status = useCurrentPatient().status;
 		return null;
 	}
-	const host = await renderWithPatient(<Probe />, { location, answers: { "/getPatientList": () => jsonAnswer([anna]) } });
-	return { ...host, latest: () => seen.at(-1)! };
+	// With the guard of the core in place, as in the app: it asks before an address change.
+	const host = await renderWithPatient(<Probe />, { location, guard: true, answers: { "/getPatientList": () => jsonAnswer([anna]) } });
+	/** Waits until the patient of the address is known; whether an action loses entries depends on it. */
+	const patientLoaded = () => waitFor(() => expect(status).toBe("found"));
+	return { ...host, latest: () => seen.at(-1)!, actions: () => actions!, patientLoaded };
 }
 const where = () => screen.getByTestId(locationTestId).textContent;
 
@@ -167,14 +176,89 @@ describe("useCoreDataEditing: leaving the creation", () => {
 	});
 });
 
+describe("useCoreDataEditing: the core asks for what the page does not do itself", () => {
+	afterEach(() => {
+		cleanup();
+		vi.restoreAllMocks();
+	});
+
+	it("asks once before the patient field switches the patient, and leaves address and entries when the user says no", async () => {
+		const { latest, actions } = await renderEditing(`${page}?piz=05687261&edit=1`);
+		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(false);
+		act(() => latest().setChanged(true));
+
+		act(() => actions().selectPatient("00000002"));
+
+		await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+		expect(where()).toBe(`${page}?piz=05687261&edit=1`);
+		expect(unsavedChanges.getSnapshot()).toHaveLength(1);
+	});
+
+	it("switches the patient through the field when the user agrees", async () => {
+		const { latest, actions } = await renderEditing(`${page}?piz=05687261&edit=1`);
+		vi.spyOn(modals, "confirm").mockResolvedValue(true);
+		act(() => latest().setChanged(true));
+
+		act(() => actions().selectPatient("00000002"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002`));
+	});
+
+	it("asks once before the back button leaves the form with entries", async () => {
+		const { latest, router } = await renderEditing(`${page}?piz=05687261`);
+		await act(() => router!.navigate(`${page}?piz=05687261&edit=1`));
+		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(false);
+		act(() => latest().setChanged(true));
+
+		await act(() => router!.navigate(-1));
+
+		await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+		expect(where()).toBe(`${page}?piz=05687261&edit=1`);
+	});
+
+	it("does not ask when the form has no changes", async () => {
+		const { actions } = await renderEditing(`${page}?piz=05687261&edit=1`);
+		const confirm = vi.spyOn(modals, "confirm");
+
+		act(() => actions().selectPatient("00000002"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002`));
+		expect(confirm).not.toHaveBeenCalled();
+	});
+
+	it("does not ask when the edit button of the patient being edited is pressed", async () => {
+		const { latest, patientLoaded } = await renderEditing(`${page}?piz=05687261&edit=1`);
+		await patientLoaded();
+		const confirm = vi.spyOn(modals, "confirm");
+		act(() => latest().setChanged(true));
+
+		act(() => latest().edit("05687261"));
+		await new Promise((resolve) => setTimeout(resolve, 20));
+
+		expect(where()).toBe(`${page}?piz=05687261&edit=1`);
+		expect(confirm).not.toHaveBeenCalled();
+	});
+
+	it("does not ask after saving, although the form had changes", async () => {
+		const { latest } = await renderEditing(`${page}?piz=05687261&edit=1`);
+		const confirm = vi.spyOn(modals, "confirm");
+		act(() => latest().setChanged(true));
+
+		act(() => latest().saved("05687261"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=05687261`));
+		expect(confirm).not.toHaveBeenCalled();
+	});
+});
+
 describe("useCoreDataEditing: unsaved entries are reported to the core", () => {
 	afterEach(() => {
 		cleanup();
 		expect(unsavedChanges.getSnapshot()).toEqual([]);
 	});
 
-	const newPatientText = { message: { key: "patient:newPatient.discard.message" } };
-	const coreDataText = { message: { key: "patient:coreData.discard.message" } };
+	const newPatientText = { message: { key: "patient:newPatient.discard.message" }, scope: "query" };
+	const coreDataText = { message: { key: "patient:coreData.discard.message" }, scope: "query" };
 
 	it("reports the creation with its text while it has entries, and not without", async () => {
 		const { latest } = await renderEditing(`${page}?edit=new`);

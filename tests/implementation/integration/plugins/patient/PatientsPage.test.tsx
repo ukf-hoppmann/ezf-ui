@@ -25,6 +25,8 @@ function renderPage(options: { location?: string; patients?: Patient[]; afterSav
 		</ThemeProvider>,
 		{
 			location,
+			// The core asks before an address change that loses entries, as in the app.
+			guard: true,
 			answers: {
 				// An exact PIZ (the lookup of the current patient) finds one patient; every other filter finds the whole list.
 				"/getPatientList": (request) => {

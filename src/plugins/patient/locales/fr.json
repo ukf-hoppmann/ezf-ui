@@ -50,10 +50,7 @@
 		"saveRejected": "Le patient n'a pas été enregistré",
 		"details": "Détails",
 		"discard": {
-			"title": "Abandonner les modifications ?",
-			"message": "Les données de base ont des modifications non enregistrées. Si vous continuez, elles seront perdues.",
-			"confirm": "Abandonner",
-			"cancel": "Continuer à modifier"
+			"message": "Les données de base ont des modifications non enregistrées. Si vous continuez, elles seront perdues."
 		}
 	},
 	"newPatient": {
