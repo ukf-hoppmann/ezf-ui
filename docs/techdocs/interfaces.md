@@ -397,7 +397,7 @@ src/plugins/<id>/
 ```
 
 - Die Plugin-ID ist der Ordnername, eindeutig und in kebab-case. Unter `src/plugins/` liegen nur Plugins: Jeder Ordner mit `plugin.json` oder `index.ts` gilt als Plugin, ein unvollständiger als kaputt (`failed`). Ein leerer Ordner ist für den Build unsichtbar.
-- Manifest `plugin.json`: `{ "requires": ["patient-table"] }`. `requires` ist Pflicht (Liste, darf leer sein), Einträge eindeutig und in kebab-case; weitere Felder sind nicht erlaubt. Schema: `src/core/plugins/pluginManifest.schema.json` (Draft-07, `ajv`). Nur `src/app` liest das Manifest.
+- Manifest `plugin.json`: `{ "requires": ["patient-table"] }`. `requires` ist Pflicht (Liste, darf leer sein), Einträge eindeutig und in kebab-case; `features` ist optional (Liste der Feature-IDs des Plugins, eindeutig und in kebab-case; ohne Angabe hat das Plugin keine Features); weitere Felder sind nicht erlaubt. Schema: `src/core/plugins/pluginManifest.schema.json` (Draft-07, `ajv`). Nur `src/app` liest das Manifest.
 - Definition `index.ts`: genau ein benannter Export `plugin`, erstellt mit `definePlugin(...)` aus dem Core. Weitere Exporte sind die öffentliche API des Plugins für Plugins, die es in `requires` haben. Der Import hat keine Seiteneffekte; statisch importiert werden nur kleine Teile (Texte, Konstanten), Seiten und große Komponenten später per `() => import(...)`.
 
   ```ts

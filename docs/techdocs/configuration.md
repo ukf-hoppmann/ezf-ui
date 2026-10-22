@@ -51,6 +51,7 @@ Mindestens nötig ist `{ "plugins": {} }`.
 | `plugins` | Objekt | – | ja | Schalter je Plugin; `{}` ist gültig. |
 | `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), gleich dem Ordnernamen unter `src/plugins/`. Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Eine ID ohne Plugin (auch mit `enabled: false`) stoppt den Start (`config-unknown-plugin`). Plugin-Settings (`settings`) gibt es noch nicht und sind nicht erlaubt. |
 | `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ein eingeschaltetes Plugin ist nur aktiv, wenn alle Plugins in seinen `requires` aktiv sind; sonst bleibt es inaktiv, ohne dass die App ausfällt. Abgeschaltete Plugins werden nicht geladen. |
+| `plugins.<id>.features` | Objekt (Feature-ID → Wahrheitswert) | – | nein | Schaltet einzelne Features des Plugins an oder aus (Architekturregel 3.6); auch bei `enabled: false` erlaubt. Die Schlüssel sind frei, nur ein leerer Schlüssel ist ungültig; ein Wert, der kein Wahrheitswert ist, stoppt den Start (`config-invalid`). Das Schema prüft nicht, ob ein Schlüssel zu einem Feature des Plugins gehört; das wertet der Core aus (Regel 6.3, TASK-058). |
 | `navigation` | Objekt | – | nein | Siehe Abschnitt „`navigation`“. |
 
 Beispiel:

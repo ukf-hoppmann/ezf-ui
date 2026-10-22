@@ -6,6 +6,8 @@ import type { AppLinks } from "../menu/types";
 /** The switch of one plugin. Settings follow with the first plugin that needs them. */
 export interface PluginConfig {
 	enabled: boolean;
+	/** Feature id to switch; a feature that is not entered with `true` is off. Names are not checked here. */
+	features?: Record<string, boolean>;
 }
 
 /**

@@ -13,6 +13,29 @@ describe("validatePluginManifest: valid manifests", () => {
 	});
 });
 
+describe("validatePluginManifest: features", () => {
+	it.each([
+		["a list of features", ["overview", "entry-form"]],
+		["an empty list", []],
+	])("accepts %s", (_name, features) => {
+		const manifest = { requires: [], features };
+
+		expect(validatePluginManifest(manifest)).toEqual({ ok: true, manifest });
+	});
+
+	it.each([
+		["duplicate entries", ["a", "a"], "/features: must NOT have duplicate items"],
+		["id not kebab-case", ["Entry_Form"], "/features/0: must match pattern"],
+		["entry is no string", [1], "/features/0: must be string"],
+		["features is no list", "overview", "/features: must be array"],
+	])("rejects %s", (_name, features, expected) => {
+		const result = validatePluginManifest({ requires: [], features });
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toContain(expected);
+	});
+});
+
 describe("validatePluginManifest: invalid manifests", () => {
 	it.each([
 		["no object", "requires", "must be object"],

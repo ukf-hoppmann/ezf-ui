@@ -24,6 +24,42 @@ describe("validatePluginSelection: valid selections", () => {
 	});
 });
 
+describe("validatePluginSelection: features", () => {
+	it.each([
+		["a map of features", { enabled: true, features: { overview: true, "entry-form": false } }],
+		["an empty map", { enabled: true, features: {} }],
+		["features of a switched-off plugin", { enabled: false, features: { overview: true } }],
+		["a key that is no kebab-case name", { enabled: true, features: { "Tippfehler_1": true } }],
+	])("accepts %s", (_name, plugin) => {
+		const selection = { plugins: { example: plugin } };
+
+		expect(validatePluginSelection(selection)).toEqual(selection);
+	});
+
+	it.each([
+		["a text", { overview: "yes" }],
+		["a number", { overview: 1 }],
+		["null", { overview: null }],
+	])("rejects a feature value that is %s", (_name, features) => {
+		const error = failure({ plugins: { example: { enabled: true, features } } });
+
+		expect(error.code).toBe("config-invalid");
+		expect(error.details[0]).toMatchObject({ path: "/plugins/example/features/overview", message: "must be boolean" });
+	});
+
+	it("rejects features that are no object", () => {
+		const error = failure({ plugins: { example: { enabled: true, features: [] } } });
+
+		expect(error.details[0]).toMatchObject({ path: "/plugins/example/features", message: "must be object" });
+	});
+
+	it("rejects an empty feature name", () => {
+		const error = failure({ plugins: { example: { enabled: true, features: { "": true } } } });
+
+		expect(error.code).toBe("config-invalid");
+	});
+});
+
 describe("validatePluginSelection: invalid selections", () => {
 	it.each([
 		["null", null],
