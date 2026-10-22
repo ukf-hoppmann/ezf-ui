@@ -468,8 +468,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Dependencies: `STORY-013`.
   - Goal: Unterformulare funktionieren wie in `src_old`, aber über die
     Baum-Navigation aus STORY-013: neue Einträge anlegen (Felder mit einem
-    oder mehreren Einträgen), Einträge kopieren und Einträge mit Werten aus
-    ihren Feldern beschriften.
+    oder mehreren Einträgen), Einträge kopieren und Einträge im Baum mit
+    „Label : Datum“ beschriften (Beschriftung aus Feldwerten später vom
+    Backend).
   - Completion criteria: 1. In einem Unterformular-Feld lässt sich ein neuer
     Eintrag anlegen; bei „nur ein Eintrag“ höchstens einer.
     2. Ein neuer, noch nicht gespeicherter Eintrag steht als ungespeichert
@@ -477,8 +478,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Nach dem Speichern steht der Eintrag im neu gezogenen Baum, die
     Ansicht bleibt bei ihm.
     4. Ein Eintrag lässt sich kopieren.
-    5. Ist die Option „Beschriftung aus Feldwerten“ gesetzt, zeigt der Baum
-    die gewählten Feldwerte statt Label und Datum.
+    5. Einträge zeigen im Baum „Label : Datum“, die neuesten oben.
   - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
     sinnvoll beschriften.
 
@@ -751,7 +751,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Neuziehen.
   - Summary: Formulare sichern, ohne den Platz im Vorgang zu verlieren.
 
-- `TASK-071` **Unterformular-Einträge kopieren und mit Feldwerten beschriften**
+- `TASK-071` **Unterformular-Einträge kopieren und beschriften**
   - Uid: 5467b3e2-9a89-452d-a25f-6267dde60471.
   - Type: Task.
   - Parent: `STORY-014`.
@@ -762,15 +762,14 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Priority: Normal.
   - Dependencies: `TASK-070`.
   - Goal: Ein Unterformular-Eintrag lässt sich kopieren (neue
-    `form_value_id`, eigene Unterformulare der Kopie leer). Ist die Option
-    „Beschriftung aus Feldwerten“ gesetzt, zeigt der Baum statt Label und
-    Datum die gewählten Feldwerte des Eintrags.
+    `form_value_id`, eigene Unterformulare der Kopie leer). Im Baum zeigt
+    jeder Eintrag „Label : Datum“; eine Beschriftung aus Feldwerten kommt
+    erst, wenn das Backend sie fertig im Gerippe liefert.
   - Completion criteria: 1. Kopieren legt einen neuen, ungespeicherten
     Eintrag mit den Werten des Originals an; seine Unterformular-Felder sind
     leer.
-    2. Mit der Option „Beschriftung aus Feldwerten“ zeigt der Baum die
-    gewählten Werte in Feldreihenfolge, verbunden mit „ - “; ohne sie Label
-    und Datum.
+    2. Jeder Eintrag zeigt im Baum „Label : Datum“ (z. B. „Vorerkrankungen :
+    2026-10-12 14:03“), die neuesten oben, ohne Einträge nachzuladen.
     3. Tests für Kopieren und Beschriftung.
   - Summary: Einträge kopieren und an ihren Werten erkennen.
 
@@ -851,11 +850,11 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Uid: 50f86a29-44da-430b-be37-0884c0948bc2.
   - Type: Task.
   - Parent: `EPIC-001`.
-  - Required for parent: No.
+  - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-10-22.
   - Area: Core.
-  - Priority: Normal.
+  - Priority: Urgent.
   - Dependencies: None.
   - Goal: Der Core-Schutz vor Datenverlust (TASK-054) hält auf Wunsch der
     meldenden Seite auch Wechsel an, bei denen sich nur die Query ändert:
