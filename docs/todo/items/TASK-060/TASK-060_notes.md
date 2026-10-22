@@ -2,9 +2,9 @@
 
 ## State
 
-Spec steht (TASK-060_spec.md), keine offenen Fragen. Entschieden: useFeature(feature) liest die Plugin-Id aus einem eigenen PluginIdContext, den PageHost setzt; nur das eigene Plugin ist abfragbar; ein nicht deklariertes Feature liefert false mit einmaliger Warnung. Umsetzung nicht begonnen.
+Umgesetzt und verifiziert (Branch worktree-task-060-use-feature, wird nach modularRefactor gemergt). Wartet auf Bestätigung durch den Owner. Weiter mit TASK-061 (Melden der Befunde).
 
-State confirmed after entry 2026-10-22 — Unbekanntes Feature im Hook (f75d844927df)
+State confirmed after entry 2026-10-22 — Umsetzung (342cd19dbbf0)
 
 ## 2026-10-22 — Prüfung vor der Umsetzung
 
@@ -42,3 +42,13 @@ State confirmed after entry 2026-10-22 — Unbekanntes Feature im Hook (f75d8449
 ### Decided
 
 - A (Owner, Empfehlung übernommen): false und eine einmalige Warnung; passt zur Grundregel, dass Features lieber versehentlich aus als versehentlich an sind.
+
+## 2026-10-22 — Umsetzung
+
+### Discussed
+
+- useFeature(feature) mit PluginIdContext, den PageHost für Plugin-Seiten setzt. Zwei Ergänzungen über die Spec hinaus: PluginRegistry.declaredFeatures(id), damit ein nicht deklariertes Feature erkannt wird (false und einmalige Warnung je Registry und Feature, Aktion use-feature), und usePageHeader trägt die Plugin-Id in den Kopfzeileninhalt, der außerhalb von PageHost gerendert wird. Tests zuerst; Techdocs interfaces.md und architecture.md ergänzt.
+
+### Decided
+
+- Alle Kriterien erfüllt; 1556 Tests, tsc und ESLint grün.
