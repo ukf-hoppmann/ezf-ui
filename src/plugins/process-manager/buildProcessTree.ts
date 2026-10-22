@@ -60,7 +60,7 @@ export async function buildProcessTree(ref: TreeRef, requests: TreeRequests): Pr
 				return nodeOf({ ...entry, form_value_id: stub.form_value_id, parent_form_value_id: parentId }, entryLabel(field, entry));
 			}),
 		);
-		return { field_id: field.field_id, label: field.field_label, options: field.field_options ?? [], entries };
+		return { field_id: field.field_id, label: field.field_label, child_form_id: field.child_form_id ?? "", options: field.field_options ?? [], entries };
 	}
 
 	const process = await requests.process(template, pid);

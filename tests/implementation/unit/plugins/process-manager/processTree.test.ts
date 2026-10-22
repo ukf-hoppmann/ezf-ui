@@ -7,9 +7,9 @@ const deep = node("f-deep", { form_value_id: "v-deep", parent_form_value_id: "v-
 const entry = node("f-child", {
 	form_value_id: "v-entry",
 	parent_form_value_id: "v-main",
-	subforms: [{ field_id: "fld-2", label: "Tiefer", options: [], entries: [deep] }],
+	subforms: [{ field_id: "fld-2", label: "Tiefer", child_form_id: "f-child", options: [], entries: [deep] }],
 });
-const main = node("f-main", { form_value_id: "v-main", subforms: [{ field_id: "fld-1", label: "Vorerkrankungen", options: [], entries: [entry] }] });
+const main = node("f-main", { form_value_id: "v-main", subforms: [{ field_id: "fld-1", label: "Vorerkrankungen", child_form_id: "f-child", options: [], entries: [entry] }] });
 const empty = node("f-empty");
 const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: "Aufnahme", current_step: 1, forms: [main, empty] };
 

@@ -30,6 +30,8 @@ export interface FormNode {
 	/** The finished text the tree shows. */
 	label: string;
 	active: boolean;
+	/** An entry the user started and the backend does not know yet: it lives on the page only until it is saved or discarded. */
+	provisional?: true;
 	/** The active subform fields of the form, by `field_order`. */
 	subforms: SubformNode[];
 }
@@ -39,6 +41,8 @@ export interface SubformNode {
 	field_id: string;
 	/** The label of the field. */
 	label: string;
+	/** The template form of the entries of this field. */
+	child_form_id: string;
 	/** The options of the field, e.g. `single_child_formvalue` (at most one entry). */
 	options: FieldOption[];
 	/** The entries, the newest first. */

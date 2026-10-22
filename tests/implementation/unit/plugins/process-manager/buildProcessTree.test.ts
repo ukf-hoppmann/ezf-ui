@@ -52,7 +52,7 @@ describe("buildProcessTree for a template", () => {
 			process_name: "Aufnahme",
 			current_step: 1,
 			forms: [
-				{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, form_position: 1, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", options: [], entries: [] }] },
+				{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, form_position: 1, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", child_form_id: "f-child", options: [], entries: [] }] },
 				{ form_id: "f-b", form_value_id: undefined, parent_form_value_id: undefined, form_position: 2, label: "Formular f-b", active: true, subforms: [] },
 			],
 		});
@@ -91,7 +91,7 @@ describe("buildProcessTree for a saved process", () => {
 		child_forms: [stub("f-child", "v-old", "v-main", "2026-01-01 08:00:00"), stub("f-child", "v-new", "v-main", "2026-10-12 14:03:00")],
 	});
 	const labelledField = field("sub", "form", { field_label: "Vorerkrankungen", field_options: [labelOption], child_form_id: "f-child", child_forms: subField.child_forms });
-	const deepField = field("deep", "form", { field_label: "Befunde", child_forms: [stub("f-deep", "v-deep", "v-new", "2026-10-13 09:00:00")] });
+	const deepField = field("deep", "form", { field_label: "Befunde", child_form_id: "f-deep", child_forms: [stub("f-deep", "v-deep", "v-new", "2026-10-13 09:00:00")] });
 	const entries: Record<string, Form | undefined> = {
 		"v-old": { ...withFields(stub("f-child", "v-old", "v-main", "2026-01-01 08:00:00"), field("name", "str", { field_value: "Asthma" })) },
 		"v-new": { ...withFields(stub("f-child", "v-new", "v-main", "2026-10-12 14:03:00"), field("name", "str", { field_value: "Diabetes" }), deepField) },
@@ -99,7 +99,7 @@ describe("buildProcessTree for a saved process", () => {
 	};
 	const forms = {
 		"f-main": withFields(formMeta("f-main", 1, { form_value_id: "v-main" }), subField),
-		"f-empty": withFields(formMeta("f-empty", 2), field("sub2", "form", { field_label: "Medikamente" })),
+		"f-empty": withFields(formMeta("f-empty", 2), field("sub2", "form", { field_label: "Medikamente", child_form_id: "f-med" })),
 	};
 
 	it("loads every entry with process, form, parent, and its own id, at any depth", async () => {
@@ -128,11 +128,11 @@ describe("buildProcessTree for a saved process", () => {
 			{
 				field_id: "deep",
 				label: "Befunde",
-				options: [],
+				child_form_id: "f-deep", options: [],
 				entries: [{ form_id: "f-deep", form_value_id: "v-deep", parent_form_value_id: "v-new", label: "Befunde : 2026-10-13 09:00", active: true, subforms: [] }],
 			},
 		]);
-		expect(empty).toEqual({ form_id: "f-empty", form_value_id: undefined, parent_form_value_id: undefined, form_position: 2, label: "Formular f-empty", active: true, subforms: [{ field_id: "sub2", label: "Medikamente", options: [], entries: [] }] });
+		expect(empty).toEqual({ form_id: "f-empty", form_value_id: undefined, parent_form_value_id: undefined, form_position: 2, label: "Formular f-empty", active: true, subforms: [{ field_id: "sub2", label: "Medikamente", child_form_id: "f-med", options: [], entries: [] }] });
 	});
 
 	it("labels the entries from their field values when the field asks for it", async () => {
