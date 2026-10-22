@@ -51,6 +51,21 @@ describe("createPluginRegistry: features", () => {
 		expect(registry.featureFindings()).toEqual({ unknown: [], notEntered: [] });
 	});
 
+	it("names the declared features of an active plugin, whether they are on or off", async () => {
+		const config = { plugins: { a: { enabled: true, features: { overview: true } } } };
+		const registry = await setup(config, { a: plugin("a", ["overview", "entry-form"]) });
+
+		expect([...registry.declaredFeatures("a")].sort()).toEqual(["entry-form", "overview"]);
+	});
+
+	it("names no declared features of a plugin that is not active or does not exist", async () => {
+		const config = { plugins: { a: { enabled: false } } };
+		const registry = await setup(config, { a: plugin("a", ["overview"]) });
+
+		expect(registry.declaredFeatures("a").size).toBe(0);
+		expect(registry.declaredFeatures("ghost").size).toBe(0);
+	});
+
 	it("gives an unknown plugin an empty set", async () => {
 		const registry = await setup({ plugins: {} }, {});
 

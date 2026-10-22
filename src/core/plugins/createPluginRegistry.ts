@@ -139,6 +139,7 @@ export async function createPluginRegistry({
 		active: () => frozenActive,
 		statuses: () => all,
 		features: (pluginId) => frozenActive.find((plugin) => plugin.id === pluginId)?.features ?? none,
+		declaredFeatures: (pluginId) => (activeIds.has(pluginId) ? new Set(declaredFeatures.get(pluginId)) : none),
 		featureFindings: () => findings,
 	};
 }
