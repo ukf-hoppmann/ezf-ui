@@ -2,9 +2,9 @@
 
 ## State
 
-Spec steht (TASK-057_spec.md), keine offenen Fragen. Umsetzung nicht begonnen.
+Umgesetzt und verifiziert (Branch worktree-task-057-features-schema, wird nach modularRefactor gemergt). Wartet auf Bestätigung durch den Owner. Weiter mit TASK-058.
 
-State confirmed after entry 2026-10-22 — Prüfung vor der Umsetzung (346ede276dc4)
+State confirmed after entry 2026-10-22 — Umsetzung (6b02d35207f5)
 
 ## 2026-10-22 — Prüfung vor der Umsetzung
 
