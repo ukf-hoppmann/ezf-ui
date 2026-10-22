@@ -10,8 +10,8 @@ export type NodeFormState = { status: "loading" } | { status: "error"; retry(): 
 
 /**
  * The form of a node of the tree, loaded as `nodeFormRequest` says. A form
- * from the template is new: it has no `form_value_id` and gets the yes/no
- * presets. An entry the backend does not deliver counts as an error.
+ * from the template is new: it has no `form_value_id` (a provisional entry
+ * keeps the ids it was given) and gets the yes/no presets. An entry the backend does not deliver counts as an error.
  */
 export function useNodeForm(tree: ProcessTree, node: FormNode): NodeFormState {
 	const request = nodeFormRequest(tree, node);
@@ -26,6 +26,9 @@ export function useNodeForm(tree: ProcessTree, node: FormNode): NodeFormState {
 	return useMemo((): NodeFormState => {
 		if (query.isError || data === null) return { status: "error", retry: () => void query.refetch() };
 		if (data === undefined) return { status: "loading" };
-		return { status: "ready", form: fromTemplate ? applyBoolPresets({ ...data, form_value_id: undefined }) : data };
-	}, [query, data, fromTemplate]);
+		if (!fromTemplate) return { status: "ready", form: data };
+		// A provisional entry has the ids it keeps when saved; any other form from the template is not saved yet and gets its id from the backend.
+		const ids = node.provisional ? { form_value_id: node.form_value_id, parent_form_value_id: node.parent_form_value_id } : { form_value_id: undefined };
+		return { status: "ready", form: applyBoolPresets({ ...data, ...ids }) };
+	}, [query, data, fromTemplate, node.provisional, node.form_value_id, node.parent_form_value_id]);
 }
