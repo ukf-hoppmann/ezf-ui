@@ -1,10 +1,5 @@
 {
   "plugins": {
-    "layout-header": { "enabled": true },
-    "layout-header-sidebar": { "enabled": true },
-    "layout-plain": { "enabled": true },
-    "layout-sidebar": { "enabled": true },
-    "example": { "enabled": true },
     "patient": { "enabled": true },
     "process-manager": { "enabled": true, "features": { "processes": true, "process-overview": true } }
   }
