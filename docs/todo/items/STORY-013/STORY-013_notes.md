@@ -1,0 +1,61 @@
+# STORY-013 — Prozesse erfassen: Prozessliste, Formulare im Baum, Speichern
+
+## State
+
+- Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag.
+- Seitenaufteilung: Prozesswahl und „Neuer Prozess“ in der Kopfzeile, darunter Baum und Formular (zum Ausprobieren, Wechsel zu kompakter Liste über dem Baum möglich). Auswahlfeld, Neuer Prozess, Prozessliste, Baum und `FormView` sind einzelne Komponenten ohne eigene Auswahl, die über einen gemeinsamen Hook an der URL hängen.
+- Ungespeicherte Formulare meldet der ProcessManager dem Core so, dass auch reine Query-Wechsel (Patient, Prozess, Formular, Zurück) angehalten werden; dafür wird der Core-Schutz erweitert (vor TASK-068).
+- Weitere Entscheidungen zur Aufteilung stehen in den Notizen von EPIC-002.
+- Offen: Task für die Core-Erweiterung anlegen, ob `patient` sie mitnutzt.
+
+State confirmed after entry 2026-10-22 — Ungespeicherte Änderungen bei Patienten-, Prozess- und Formularwechsel (6edcb87ab784)
+
+## 2026-10-22 — Prozess und Formular in der URL
+
+### Discussed
+
+- Der Core kennt Kontext-Parameter (wandern bei jedem Wechsel mit, z. B. `piz`) und Ansichts-Parameter (gehören der Seite, fallen beim Wechsel weg; Regel 4.3). Gebraucht werden der gewählte Prozess und das gewählte Formular im Baum.
+- a) Beides Ansichts-Parameter: nach einem Abstecher in eine andere Ansicht öffnet sich wieder der neueste Prozess; beim Patientenwechsel fallen beide automatisch weg (`selectPatient` verwirft Ansichts-Parameter), Prozess und Patient passen immer zusammen.
+- b) Prozess als Kontext-Parameter, Formular als Ansichts-Parameter: der Prozess bleibt beim Abstecher erhalten, aber der Core trägt ihn auch beim Patientenwechsel weiter, der ProcessManager müsste einen fremden Prozess erkennen und verwerfen.
+- c) Beides Kontext-Parameter: am bequemsten, das Problem aus b) doppelt.
+- Empfehlung a: keine widersprüchliche URL möglich; ein Sprung in einen bestimmten Prozess (z. B. aus der Prozessübersicht) geht trotzdem, weil beide Seiten zum selben Plugin gehören.
+- Schlüssel im Parameter `form`: Hauptformulare haben in einem neuen Prozess noch keine `form_value_id`. Vorschlag: `form_id` bei Hauptformularen (pro Prozess eindeutig), `form_value_id` bei Unterformularen; dann ändert sich die URL beim Speichern nie.
+- Zurück-Taste: jeder Wechsel von Prozess oder Formular ist ein eigener Verlaufsschritt; bei ungespeicherten Änderungen greift der vorhandene Schutz.
+
+### Decided
+
+- 2026-10-22: Option a. `process` (process_value_id) und `form` sind Ansichts-Parameter der Seite „Prozesse“. `form` trägt bei Hauptformularen die `form_id`, bei Unterformularen die `form_value_id`. Jeder Wechsel von Prozess oder Formular erzeugt einen Verlaufseintrag (push), „Zurück“ führt zum vorherigen. Ohne `process` öffnet sich der neueste Prozess. Betrifft TASK-063 und TASK-067.
+
+## 2026-10-22 — Seitenaufteilung
+
+### Discussed
+
+- Auf der Seite „Prozesse“ brauchen Prozessliste, Baum und Formular Platz; der Core belegt links schon die Sidebar (etwa ein Sechstel), oben die Kopfzeile mit dem Patientenfeld.
+- a) Drei Spalten Prozessliste, Baum, Formular: alles sichtbar, aber mit Sidebar vier Spalten, Baum und Formular schmal.
+- b) Prozesswahl (Auswahlfeld mit Name und Datum, neueste oben) und „Neuer Prozess“ in der Kopfzeile neben dem Patientenfeld, darunter Baum und Formular: Patient und Prozess als seitenweite Auswahl nebeneinander, Baum und Formular mit vollem Platz; Prozesse aber nicht mehr als Liste sichtbar.
+- c) Linke Spalte mit kompakter Prozessliste über dem Baum, rechts das Formular: beides sichtbar, aber viele Prozesse schieben den Baum nach unten.
+- Empfehlung b.
+
+### Decided
+
+- 2026-10-22: b wird ausprobiert, ein Wechsel zu c bleibt möglich. Deshalb werden Prozess-Auswahlfeld, „Neuer Prozess“ (Vorlagenauswahl), Prozessliste, Baum und `FormView` als einzelne, wiederverwendbare Komponenten gebaut, die der Owner frei an verschiedene Stellen legen kann. Keine von ihnen hält die Auswahl selbst: Prozess und Formular kommen aus der URL (Ansichts-Parameter `process`, `form`) über einen gemeinsamen Hook, damit jede Anordnung ohne Umbau funktioniert. Feinheiten (Breiten, Einklappen des Baums, Symbole für den Speicherstatus) werden in TASK-067 am Bildschirm geklärt. Betrifft TASK-063 und TASK-067.
+
+## 2026-10-22 — Ungespeicherte Änderungen bei Patienten-, Prozess- und Formularwechsel
+
+### Discussed
+
+- Der Core-Schutz (TASK-054) hält nur Wechsel des Pfads an; reine Query-Wechsel nicht, der Zurück-Knopf innerhalb einer Seite war als Lücke in Kauf genommen.
+- Auf der Seite „Prozesse“ ändern alle wichtigen Wechsel nur die Query: Formular (`form`), Prozess (`process`), Patient über das Patientenfeld (`piz`, das Feld gehört `patient` und kennt das Formular nicht), Browser-Zurück. Durch „Zurück = vorheriges Formular“ wird die Lücke zum Normalfall.
+- a) Umgehen im Plugin: Patientenfeld sperren, Formularwechsel ersetzen den Verlaufseintrag; ohne Core-Änderung, nimmt aber die Zurück-Entscheidung teilweise zurück.
+- b) Core-Schutz erweitern: eine Meldung kann auch reine Query-Wechsel anhalten lassen; deckt alle Fälle an einer Stelle; erster echter Nutzer ist der ProcessManager (Migrationsregel 3.2).
+- c) Einzeln verdrahten (eigene Klicks, Haken am Patientenfeld); verteilt, Zurück bleibt offen.
+- Empfehlung b. Beobachtung: Die Stammdaten von `patient` haben vermutlich dieselbe Lücke (`selectPatient` verwirft `?edit=`), nicht ausprobiert.
+
+### Decided
+
+- 2026-10-22: Option b. Der Core-Schutz hält auf Wunsch der meldenden Seite auch reine Query-Wechsel an (z. B. `useUnsavedChanges(isDirty, { scope: "query" })`); der ProcessManager meldet ungespeicherte Formulare so. Navigiert er nach einer bestätigten eigenen Rückfrage selbst weiter, nimmt er seine Meldung vorher zurück, damit nicht doppelt gefragt wird. Die Core-Erweiterung muss vor TASK-068 fertig sein.
+
+### Open
+
+- Task für die Core-Erweiterung unter EPIC-001 anlegen (Zustimmung des Owners ausstehend).
+- Prüfen, ob `patient` (Stammdaten) die Erweiterung ebenfalls nutzen soll.

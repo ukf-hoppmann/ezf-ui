@@ -2,14 +2,15 @@
 
 ## State
 
-- Aufgeteilt in STORY-013 „Prozesse erfassen“ (Tasks TASK-063 bis TASK-069), STORY-014 „Unterformulare“ (nach STORY-013, Tasks noch nicht angelegt) und STORY-015 „Prozessübersicht“ (frei einschiebbar nach TASK-063 und TASK-064); dazu TASK-062 für Feature-Schalter.
+- Aufgeteilt in STORY-013 „Prozesse erfassen“ (TASK-063 bis TASK-069), STORY-014 „Unterformulare“ (TASK-070, TASK-071, nach STORY-013) und STORY-015 „Prozessübersicht“ (TASK-072, TASK-073, frei einschiebbar nach TASK-063 und TASK-064); dazu TASK-062 für Feature-Schalter. Alle drei Stories haben eine Spec.
 - Ein Plugin `process-manager` (requires `patient`) mit den Sidebar-Einträgen „Prozesse“ und „Prozessübersicht“.
 - Formular-Engine: `FormView` mit Feldtyp-Register; Daten und `setForm` kommen per Props, Standard-Umrechnung `replaceFieldValue`, eigene Umrechnung optional; kennt weder Store noch Backend.
 - Viewer navigiert über das Gerippe des Prozesses als Baum, kein Stepper. Das Gerippe liefert vorerst eine Funktion aus den bestehenden Endpunkten; der echte Endpunkt kommt vom Backend-Team (Sprint-Liste, Punkt 9).
 - IDs neuer Knoten: Prozess und Unterformular vergibt das Frontend; ein neues Hauptformular wird ohne ID gespeichert und über `form_id` wiedergefunden.
-- Offen: Tasks von STORY-014 anlegen, gemeinsame Formular-Bausteine in `src/shared` (TASK-065), Altlasten beim Portieren vorlegen, Dialog-Demo entfernen, Zusatzparameter der geteilten Tabelle (mit STORY-015).
+- URL, Seitenaufteilung und ungespeicherte Änderungen: Notizen von STORY-013.
+- Offen: Task für die Core-Erweiterung (Query-Wechsel anhalten) unter EPIC-001; ungeprüfte Vorschläge in den Specs von STORY-014 und STORY-015; gemeinsame Bausteine in `src/shared` (TASK-065); Unterformular-Feld im Formular (TASK-070); Altlasten beim Portieren vorlegen; Dialog-Demo entfernen.
 
-State confirmed after entry 2026-10-22 — Tasks von STORY-013 angelegt (782cedab82e2)
+State confirmed after entry 2026-10-22 — Offene Punkte geklärt, Specs geschrieben (86099f86be51)
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -108,3 +109,29 @@ State confirmed after entry 2026-10-22 — Tasks von STORY-013 angelegt (782ceda
 ### Decided
 
 - 2026-10-22: Tasks unter STORY-013 nach dem Zuschnitt vom selben Tag: TASK-063 Plugin-Gerüst, Prozessliste, Vorlagenauswahl; TASK-064 Engine-Kern (nach keinem); TASK-065 FormView und Register (nach TASK-064); TASK-066 Gerippe und Baum-Modell (nach TASK-063); TASK-067 Baum-Navigation (nach TASK-065 und TASK-066); TASK-068 Speichern und Schutz vor Datenverlust (nach TASK-067); TASK-069 eindeutige Werte (nach TASK-068). TASK-063 und TASK-064 können parallel laufen. STORY-015 kann nach TASK-063 und TASK-064 eingeschoben werden. Die Bewertung gemeinsamer Bausteine in src/shared ist Teil von TASK-065.
+
+## 2026-10-22 — Tasks von STORY-014 und STORY-015 angelegt
+
+### Decided
+
+- 2026-10-22: Unter STORY-014 TASK-070 neue Einträge anlegen (inkl. Klärung des Unterformular-Felds im Formular) und TASK-071 Kopieren und Beschriftung aus Feldwerten (nach TASK-070). Unter STORY-015 TASK-072 Tabelle mit Spalten je Feld und festen Zusatzparametern der geteilten Tabelle, TASK-073 Formulare ausblenden und Patient wählen (nach TASK-072).
+
+### Open
+
+- Noch keine Specs für STORY-013, STORY-014, STORY-015.
+- Nicht besprochen: wie Prozess und Knoten in der URL stehen (View- oder Kontext-Parameter, Regel 4.3), Anordnung von Prozessliste, Baum und Formular auf der Seite, Verhalten bei Patientenwechsel mit ungespeicherten Änderungen.
+
+## 2026-10-22 — Offene Punkte geklärt, Specs geschrieben
+
+### Discussed
+
+- Die Punkte URL, Seitenaufteilung und ungespeicherte Änderungen wurden in den Notizen von STORY-013 entschieden.
+
+### Decided
+
+- 2026-10-22: Specs für STORY-013, STORY-014 und STORY-015 geschrieben. Der Core-Schutz vor Datenverlust wird so erweitert, dass eine Seite auch reine Query-Wechsel anhalten lassen kann (Notizen von STORY-013); dafür braucht es einen Task unter EPIC-001 vor TASK-068.
+
+### Open
+
+- Task für die Core-Erweiterung unter EPIC-001 anlegen (Zustimmung des Owners ausstehend).
+- Vorschläge in den Specs, die noch nicht besprochen wurden: STORY-015 Vorlage als Ansichts-Parameter `template`, Doppelklick öffnet „Prozesse“ des Patienten; STORY-014 Eintrag nur unter gespeichertem Elternformular (wie `src_old`), Beschriftung aus Feldwerten trotz Gerippe ohne Werte (TASK-071).
