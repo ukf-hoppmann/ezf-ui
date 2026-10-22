@@ -62,6 +62,16 @@ export const processManagerTestIds = {
 	treeNode: (key: string) => `process-manager.tree-node.${key}`,
 	/** The row of a subform field in the tree, below the node with key `parentKey`. */
 	treeSubform: (parentKey: string, fieldId: string) => `process-manager.tree-subform.${parentKey}.${fieldId}`,
+	/** The „+“ at the subform field `fieldId` of the node with key `parentKey` in the tree; it starts a new entry. */
+	treeAddEntry: (parentKey: string, fieldId: string) => `process-manager.tree-add-entry.${parentKey}.${fieldId}`,
+	/** The row of a subform field in a form (label, number of entries, button). */
+	subformRow: (fieldId: string) => `process-manager.subform-row.${fieldId}`,
+	/** The number of entries in that row. */
+	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
+	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
+	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
+	/** The button that gives up a provisional entry. */
+	formDiscardButton: "process-manager.form-discard-button",
 	/** The marker next to a node of the tree whose form has unsaved changes. */
 	treeUnsaved: (key: string) => `process-manager.tree-unsaved.${key}`,
 	/** The button that saves the form of the chosen node. */

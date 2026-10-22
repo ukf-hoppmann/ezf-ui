@@ -1,13 +1,15 @@
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
-import { Box, Typography } from "@mui/material";
+import AddIcon from "@mui/icons-material/Add";
+import { Box, IconButton, Typography } from "@mui/material";
 import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { FormNode, ProcessTree } from "./processTree";
+import { canAddEntry } from "./provisionalEntries";
 import { processManagerTestIds } from "./testIds";
 
 export interface ProcessTreeViewProps {
@@ -16,6 +18,8 @@ export interface ProcessTreeViewProps {
 	selectedKey: string | undefined;
 	/** The key of the node whose form has unsaved changes; it gets a marker. */
 	unsavedKey?: string;
+	/** Called with the key of a node and the id of one of its subform fields when the user chose „+“ there; without it the tree shows no „+“. */
+	onAddEntry?(parentKey: string, fieldId: string): void;
 	/** Called with the key of a node the user chose; not for the node that is already chosen. */
 	onSelect(key: string): void;
 }
@@ -47,7 +51,21 @@ type RowKind = "form" | "subform" | "entry";
 const icons = { form: DescriptionOutlinedIcon, subform: FolderOutlinedIcon, entry: FiberManualRecordIcon };
 
 /** The label of a row: an icon for its kind, the text, and for a subform field the number of its entries. */
-function RowLabel({ kind, itemId, text, count, unsaved }: { kind: RowKind; itemId: string; text: string; count?: { value: number; testId: string }; unsaved?: boolean }) {
+function RowLabel({
+	kind,
+	itemId,
+	text,
+	count,
+	unsaved,
+	add,
+}: {
+	kind: RowKind;
+	itemId: string;
+	text: string;
+	count?: { value: number; testId: string };
+	unsaved?: boolean;
+	add?: { testId: string; onClick(): void };
+}) {
 	const { t } = useTranslation("process-manager");
 	const Icon = icons[kind];
 	return (
@@ -84,11 +102,26 @@ function RowLabel({ kind, itemId, text, count, unsaved }: { kind: RowKind; itemI
 					{count.value}
 				</Box>
 			)}
+			{add && (
+				<IconButton
+					size="small"
+					aria-label={t("subform.newEntry")}
+					title={t("subform.newEntry")}
+					data-testid={add.testId}
+					sx={{ p: 0.25, flexShrink: 0 }}
+					onClick={(event) => {
+						event.stopPropagation();
+						add.onClick();
+					}}
+				>
+					<AddIcon sx={{ fontSize: 16 }} />
+				</IconButton>
+			)}
 		</Box>
 	);
 }
 
-function NodeItem({ node, main, unsavedKey }: { node: FormNode; main: boolean; unsavedKey: string | undefined }): ReactNode {
+function NodeItem({ node, main, unsavedKey, onAddEntry }: { node: FormNode; main: boolean; unsavedKey: string | undefined; onAddEntry: ProcessTreeViewProps["onAddEntry"] }): ReactNode {
 	const key = keyOf(node, main);
 	return (
 		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} />} slotProps={rowProps(processManagerTestIds.treeNode(key))}>
@@ -103,13 +136,14 @@ function NodeItem({ node, main, unsavedKey }: { node: FormNode; main: boolean; u
 								kind="subform"
 								itemId={itemId}
 								text={subform.label}
-								count={{ value: subform.entries.length, testId: processManagerTestIds.treeSubformCount(key, subform.field_id) }}
+								count={{ value: subform.entries.filter((entry) => !entry.provisional).length, testId: processManagerTestIds.treeSubformCount(key, subform.field_id) }}
+								add={onAddEntry && canAddEntry(subform) ? { testId: processManagerTestIds.treeAddEntry(key, subform.field_id), onClick: () => onAddEntry(key, subform.field_id) } : undefined}
 							/>
 						}
 						slotProps={rowProps(processManagerTestIds.treeSubform(key, subform.field_id))}
 					>
 						{subform.entries.map((entry) => (
-							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} />
+							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} onAddEntry={onAddEntry} />
 						))}
 					</TreeItem>
 				);
@@ -145,7 +179,7 @@ const treeStyle = (theme: Theme) => {
  * or collapses through the arrow only, so that a click always chooses. The
  * chosen node comes from outside (the address); the tree keeps none.
  */
-export function ProcessTreeView({ tree, selectedKey, unsavedKey, onSelect }: ProcessTreeViewProps) {
+export function ProcessTreeView({ tree, selectedKey, unsavedKey, onAddEntry, onSelect }: ProcessTreeViewProps) {
 	const expanded = useMemo(() => allItemIds(tree), [tree]);
 	return (
 		<SimpleTreeView
@@ -159,7 +193,7 @@ export function ProcessTreeView({ tree, selectedKey, unsavedKey, onSelect }: Pro
 			sx={treeStyle}
 		>
 			{tree.forms.map((form) => (
-				<NodeItem key={form.form_id} node={form} main unsavedKey={unsavedKey} />
+				<NodeItem key={form.form_id} node={form} main unsavedKey={unsavedKey} onAddEntry={onAddEntry} />
 			))}
 		</SimpleTreeView>
 	);

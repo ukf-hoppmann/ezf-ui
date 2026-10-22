@@ -13,7 +13,7 @@ const entry: FormNode = {
 	parent_form_value_id: "v-a",
 	label: "Asthma",
 	active: true,
-	subforms: [{ field_id: "fld-deep", label: "Befunde", options: [], entries: [deep] }],
+	subforms: [{ field_id: "fld-deep", label: "Befunde", child_form_id: "f-child", options: [], entries: [deep] }],
 };
 const first: FormNode = {
 	form_id: "f-a",
@@ -21,7 +21,7 @@ const first: FormNode = {
 	form_position: 0,
 	label: "Aufnahme",
 	active: true,
-	subforms: [{ field_id: "fld-sub", label: "Vorerkrankungen", options: [], entries: [entry] }],
+	subforms: [{ field_id: "fld-sub", label: "Vorerkrankungen", child_form_id: "f-child", options: [], entries: [entry] }],
 };
 const second: FormNode = { form_id: "f-b", form_position: 1, label: "Verlauf", active: true, subforms: [] };
 const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: "Prozess", current_step: 1, forms: [first, second] };

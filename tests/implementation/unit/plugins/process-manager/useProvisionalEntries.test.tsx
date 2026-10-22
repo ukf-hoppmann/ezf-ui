@@ -1,0 +1,143 @@
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { modals } from "../../../../../src/core";
+import { plugin } from "../../../../../src/plugins/process-manager";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
+import type { Process, FieldOption } from "../../../../../src/plugins/process-manager/types";
+import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/useProcessSelection";
+import { useProvisionalEntries, type ProvisionalEntries } from "../../../../../src/plugins/process-manager/useProvisionalEntries";
+import { activePlugin } from "../../../../helpers/fakePlugins";
+import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
+
+const page = "/patient/details/process-manager/processes";
+const withPatient = `${page}?piz=${anna.primary_hospital_id}&process=p-1`;
+const savedProcess: Process = { process_id: "t-1", process_name: "Aufnahme", process_value_id: "p-1", current_step: 1, changed_at: "2026-10-12 14:03:00", created_at: "2026-10-12 14:03:00" };
+const answers = { "/getPatientList": () => jsonAnswer([anna]), "/getProcessListById": () => jsonAnswer([savedProcess]) };
+
+const single: FieldOption = { id: "o-1", option: "single_child_formvalue", active: true };
+const entry = (id: string): FormNode => ({ form_id: "f-child", form_value_id: id, parent_form_value_id: "v-main", label: `Vorerkrankungen : ${id}`, active: true, subforms: [] });
+const mainNode = (extra: Partial<FormNode> = {}, options: FieldOption[] = [], entries: FormNode[] = [entry("v-old")]): FormNode => ({
+	form_id: "f-main",
+	form_value_id: "v-main",
+	label: "Aufnahme",
+	active: true,
+	subforms: [{ field_id: "fld-1", label: "Vorerkrankungen", child_form_id: "f-child", options, entries }],
+	...extra,
+});
+const treeOf = (main: FormNode): ProcessTree => ({ process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [main] });
+
+async function renderEntries(initial: ProcessTree | undefined, location = `${withPatient}&form=f-main`) {
+	let latest: ProvisionalEntries | undefined;
+	let selection!: ProcessSelectionState;
+	let setTree!: (tree: ProcessTree | undefined) => void;
+	function Probe({ tree }: { tree: ProcessTree | undefined }) {
+		selection = useProcessSelection();
+		latest = useProvisionalEntries(tree);
+		return null;
+	}
+	function Harness() {
+		const [tree, set] = useState(initial);
+		setTree = set;
+		return (
+			<ProcessSelectionProvider value={useProcessSelectionOfAddress()}>
+				<Probe tree={tree} />
+			</ProcessSelectionProvider>
+		);
+	}
+	const host = await renderWithPatient(<Harness />, { location, guard: true, answers, otherPlugins: [activePlugin("process-manager", plugin, ["processes"])] });
+	await waitFor(() => expect(selection.processValueId).toBe("p-1"));
+	return {
+		...host,
+		latest: () => latest!,
+		selectForm: (key: string) => selection.selectForm(key),
+		reload: (next: ProcessTree) => act(() => setTree(next)),
+	};
+}
+const where = () => screen.getByTestId(locationTestId).textContent;
+const entryIds = (entries: ProvisionalEntries) => entries.tree!.forms[0]!.subforms[0]!.entries.map((e) => e.form_value_id);
+
+describe("useProvisionalEntries", () => {
+	const alert = vi.spyOn(modals, "alert");
+	beforeEach(() => alert.mockReset().mockResolvedValue(undefined));
+	afterEach(cleanup);
+
+	it("has no tree while the tree is missing", async () => {
+		const { latest } = await renderEntries(undefined);
+
+		expect(latest().tree).toBeUndefined();
+	});
+
+	it("starts an entry: it hangs on top of its field as a provisional node, the address names it, with a new history entry", async () => {
+		const { latest, router } = await renderEntries(treeOf(mainNode()));
+
+		act(() => latest().startEntry("f-main", "fld-1"));
+
+		await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
+		const [fresh] = latest().tree!.forms[0]!.subforms[0]!.entries;
+		expect(fresh).toMatchObject({ form_id: "f-child", parent_form_value_id: "v-main", provisional: true, label: "Vorerkrankungen new" });
+		expect(fresh!.form_value_id).toMatch(/^[0-9a-f-]{36}$/);
+		expect(where()).toBe(`${withPatient}&form=${fresh!.form_value_id}`);
+		expect(router!.state.historyAction).toBe("PUSH");
+	});
+
+	it("does not start an entry below a form that is not saved yet, and tells the user to save first", async () => {
+		const { latest } = await renderEntries(treeOf(mainNode({ form_value_id: undefined })));
+
+		act(() => latest().startEntry("f-main", "fld-1"));
+
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning", title: "Save first" })));
+		expect(entryIds(latest())).toEqual(["v-old"]);
+		expect(where()).toBe(`${withPatient}&form=f-main`);
+	});
+
+	it("goes to the entry that exists in a field with only one entry, instead of starting another", async () => {
+		const { latest } = await renderEntries(treeOf(mainNode({}, [single])));
+
+		act(() => latest().startEntry("f-main", "fld-1"));
+
+		await waitFor(() => expect(where()).toBe(`${withPatient}&form=v-old`));
+		expect(entryIds(latest())).toEqual(["v-old"]);
+	});
+
+	it("starts the first entry of a field with only one entry when it has none", async () => {
+		const { latest } = await renderEntries(treeOf(mainNode({}, [single], [])));
+
+		act(() => latest().startEntry("f-main", "fld-1"));
+
+		await waitFor(() => expect(entryIds(latest())).toHaveLength(1));
+	});
+
+	it("drops the entry when the view moves to another node", async () => {
+		const { latest, selectForm } = await renderEntries(treeOf(mainNode()));
+		act(() => latest().startEntry("f-main", "fld-1"));
+		await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
+
+		act(() => selectForm("v-old"));
+
+		await waitFor(() => expect(entryIds(latest())).toEqual(["v-old"]));
+	});
+
+	it("discard goes back to the parent, and the entry is gone", async () => {
+		const { latest } = await renderEntries(treeOf(mainNode()));
+		act(() => latest().startEntry("f-main", "fld-1"));
+		await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
+		const key = entryIds(latest())[0]!;
+
+		act(() => latest().discard(key));
+
+		await waitFor(() => expect(where()).toBe(`${withPatient}&form=f-main`));
+		expect(entryIds(latest())).toEqual(["v-old"]);
+	});
+
+	it("does not hang the entry twice once the reloaded tree has it", async () => {
+		const { latest, reload } = await renderEntries(treeOf(mainNode()));
+		act(() => latest().startEntry("f-main", "fld-1"));
+		await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
+		const key = entryIds(latest())[0]!;
+
+		reload(treeOf(mainNode({}, [], [{ ...entry(key), label: "Vorerkrankungen : 2026-10-23 09:00" }, entry("v-old")])));
+
+		await waitFor(() => expect(latest().tree!.forms[0]!.subforms[0]!.entries.map((e) => e.label)).toEqual(["Vorerkrankungen : 2026-10-23 09:00", "Vorerkrankungen : v-old"]));
+	});
+});

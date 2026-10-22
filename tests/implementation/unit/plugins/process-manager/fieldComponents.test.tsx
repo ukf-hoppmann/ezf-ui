@@ -17,9 +17,8 @@ async function renderField(f: FormField, props: Partial<FieldComponentProps> = {
 }
 
 describe("fieldRegister", () => {
-	it("has a component for every type that can be filled in, and none for subforms yet", () => {
-		for (const type of ["str", "integer", "float", "date", "datetime", "enum", "bool"] as const) expect(fieldRegister[type]).toBeDefined();
-		expect(fieldRegister.form).toBeUndefined();
+	it("has a component for every field type, subforms included", () => {
+		for (const type of ["str", "integer", "float", "date", "datetime", "enum", "bool", "form"] as const) expect(fieldRegister[type]).toBeDefined();
 	});
 });
 

@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { ChoiceField } from "./ChoiceField";
 import { InputField } from "./InputField";
+import { SubformField } from "./SubformField";
 import type { FieldError, FieldType, FieldValue, FormField } from "./types";
 
 /** What a field component gets: the field, the error to show (none while it should not show one), and what it reports. */
@@ -17,7 +18,7 @@ export type FieldComponent = ComponentType<FieldComponentProps>;
 
 /**
  * The component of each field type. A new type that can be filled in needs only
- * an entry here. A type without an entry (subforms, until STORY-014) is not shown.
+ * an entry here. A type without an entry is not shown.
  */
 export const fieldRegister: Partial<Record<FieldType, FieldComponent>> = {
 	str: InputField,
@@ -27,4 +28,5 @@ export const fieldRegister: Partial<Record<FieldType, FieldComponent>> = {
 	datetime: InputField,
 	enum: ChoiceField,
 	bool: ChoiceField,
+	form: SubformField,
 };

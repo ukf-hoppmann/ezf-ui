@@ -19,6 +19,15 @@ describe("nodeFormRequest", () => {
 		expect(nodeFormRequest(fromTemplate, node({ form_position: 0 }))).toEqual({ kind: "form", template: true, pid: "t-1", formId: "f-1" });
 	});
 
+	it("loads a provisional entry from the template, though it has a form_value_id", () => {
+		expect(nodeFormRequest(saved, node({ form_id: "f-child", form_value_id: "v-new", parent_form_value_id: "v-1", provisional: true }))).toEqual({
+			kind: "form",
+			template: true,
+			pid: "t-1",
+			formId: "f-child",
+		});
+	});
+
 	it("loads an entry with process, form, parent, and its own id", () => {
 		expect(nodeFormRequest(saved, node({ form_id: "f-child", form_value_id: "v-e", parent_form_value_id: "v-1" }))).toEqual({
 			kind: "entry",

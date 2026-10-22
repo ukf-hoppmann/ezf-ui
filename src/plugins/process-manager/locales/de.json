@@ -26,6 +26,16 @@
 	"tree": {
 		"heading": "Formulare"
 	},
+	"subform": {
+		"newEntry": "Neuer Eintrag",
+		"openEntry": "Eintrag öffnen",
+		"entryCount_one": "{{count}} Eintrag",
+		"entryCount_other": "{{count}} Einträge",
+		"provisionalLabel": "{{field}} neu",
+		"discard": "Verwerfen",
+		"saveFirstTitle": "Zuerst speichern",
+		"saveFirstMessage": "Speichern Sie das Formular, dann lässt sich ein Eintrag anlegen."
+	},
 	"page": {
 		"loading": "Prozesse werden geladen …",
 		"error": "Prozesse konnten nicht geladen werden",

@@ -26,6 +26,16 @@
 	"tree": {
 		"heading": "Formulaires"
 	},
+	"subform": {
+		"newEntry": "Nouvelle entrée",
+		"openEntry": "Ouvrir l’entrée",
+		"entryCount_one": "{{count}} entrée",
+		"entryCount_other": "{{count}} entrées",
+		"provisionalLabel": "{{field}} nouveau",
+		"discard": "Abandonner",
+		"saveFirstTitle": "Enregistrez d’abord",
+		"saveFirstMessage": "Enregistrez ce formulaire avant d’ajouter une entrée."
+	},
 	"page": {
 		"loading": "Chargement des processus …",
 		"error": "Les processus n’ont pas pu être chargés",

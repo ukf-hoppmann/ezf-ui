@@ -218,7 +218,7 @@ describe("getProcessTree", () => {
 		expect(requests.map(byPath("/getProcessById")).filter(Boolean)).toEqual(["template=true&pid=t-1&includeInactives=false"]);
 		expect(requests.map(byPath("/getFormById")).filter(Boolean)).toEqual(["template=true&pid=t-1&fid=f-a&includeInactives=false"]);
 		expect(data?.forms).toEqual([
-			{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, form_position: 1, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", options: [], entries: [] }] },
+			{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, form_position: 1, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", child_form_id: "f-child", options: [], entries: [] }] },
 		]);
 	});
 
