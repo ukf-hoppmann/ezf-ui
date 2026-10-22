@@ -4,13 +4,16 @@ import type { Process } from "./types";
 export const processParameter = "process";
 /** View parameter next to `process=new`: the `process_id` of the template of the new process. */
 export const templateParameter = "template";
+/** View parameter of the chosen node of the tree: the `form_id` of a main form, the `form_value_id` of an entry. */
+export const formParameter = "form";
 /** The value of `process` for a new process that is not saved yet. */
 export const newProcessValue = "new";
 
-/** What the address says about the chosen process; `template` only together with `process=new`. */
+/** What the address says about the chosen process; `template` only together with `process=new`, `form` only with a `process`. */
 export interface SelectionParameters {
 	process?: string;
 	template?: string;
+	form?: string;
 }
 
 /** The chosen process, resolved against the processes of the patient and the templates. */
@@ -30,12 +33,17 @@ export type ProcessSelection =
 /** Where the page goes: a saved process, or a new one from a template. */
 export type SelectionTarget = { process: string } | { template: string };
 
-/** Reads `process` and `template` from the address; empty values count as missing, `template` without `process=new` is ignored. */
+/** Reads `process`, `template`, and `form` from the address; empty values count as missing, `template` without `process=new` and anything without `process` are ignored. */
 export function readSelectionParameters(searchParams: URLSearchParams): SelectionParameters {
 	const process = searchParams.get(processParameter) || undefined;
 	const template = searchParams.get(templateParameter) || undefined;
+	const form = searchParams.get(formParameter) || undefined;
 	if (process === undefined) return {};
-	return process === newProcessValue && template !== undefined ? { process, template } : { process };
+	return {
+		process,
+		...(process === newProcessValue && template !== undefined ? { template } : {}),
+		...(form !== undefined ? { form } : {}),
+	};
 }
 
 /**
@@ -61,8 +69,9 @@ export function resolveProcessSelection(parameters: SelectionParameters, process
 	return found ? { status: "existing", process: found } : { status: "unknownProcess", processValueId: process };
 }
 
-/** `link` (a view link without view parameters) with the view parameters for `target`. */
-export function linkWithSelection(link: string, target: SelectionTarget): string {
+/** `link` (a view link without view parameters) with the view parameters for `target` and, if given, the chosen node `form`. */
+export function linkWithSelection(link: string, target: SelectionTarget, form?: string): string {
 	const parameters = new URLSearchParams("process" in target ? { [processParameter]: target.process } : { [processParameter]: newProcessValue, [templateParameter]: target.template });
+	if (form !== undefined) parameters.set(formParameter, form);
 	return `${link}${link.includes("?") ? "&" : "?"}${parameters.toString()}`;
 }

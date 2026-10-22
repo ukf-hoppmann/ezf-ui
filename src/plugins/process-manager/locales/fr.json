@@ -26,7 +26,13 @@
 		"emptyHint": "Créez-en un avec « Nouveau processus ».",
 		"unknownProcess": "Ce processus n’existe pas pour le patient",
 		"unknownTemplate": "Ce modèle n’existe pas",
-		"newProcess": "Nouveau processus à partir du modèle « {{name}} », pas encore enregistré"
+		"newProcess": "Nouveau processus à partir du modèle « {{name}} », pas encore enregistré",
+		"treeLoading": "Chargement du processus …",
+		"treeError": "Le processus n’a pas pu être chargé",
+		"noForms": "Le processus n’a pas de formulaires",
+		"unknownForm": "Ce formulaire n’existe pas dans le processus",
+		"formLoading": "Chargement du formulaire …",
+		"formError": "Le formulaire n’a pas pu être chargé"
 	},
 	"form": {
 		"noSelection": "Aucune sélection",

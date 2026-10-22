@@ -21,8 +21,12 @@ export interface ProcessSelectionState {
 	processValueId: string | undefined;
 	/** Whether the chosen process is new: true until it is first saved, because the address then names it by its id. */
 	isNew: boolean;
+	/** The chosen node of the tree from `form` in the address: the `form_id` of a main form, the `form_value_id` of an entry; missing for the default form. */
+	formKey: string | undefined;
 	/** Chooses a saved process; a new entry in the history. The core asks first if that loses unsaved changes. */
 	select(processValueId: string): void;
+	/** Chooses a node of the tree of the chosen process; a new entry in the history. Does nothing without a chosen process. */
+	selectForm(key: string): void;
 	/** Chooses a new process from the template; a new entry in the history. The core asks first if that loses unsaved changes. */
 	startNew(templateId: string): void;
 	/** After the first save of a new process: the address names it by its id from now on, in place of the current entry and without a question. */
@@ -77,16 +81,27 @@ export function useProcessSelectionOfAddress(): ProcessSelectionState {
 	const newTemplateId = selection.status === "new" ? selection.template.process_id : undefined;
 	const newProcessValueId = useMemo(() => (newTemplateId === undefined ? undefined : uuid()), [newTemplateId]);
 	const processValueId = selection.status === "existing" ? selection.process.process_value_id : newProcessValueId;
+	const formKey = readSelectionParameters(searchParams).form;
+	/** The chosen process as a target of a link, so that choosing a node keeps it. */
+	const target: SelectionTarget | undefined =
+		selection.status === "existing" && processValueId ? { process: processValueId } : newTemplateId !== undefined ? { template: newTemplateId } : undefined;
 
-	const latest = useRef({ viewLink, navigate, processes, templates, wantsNew });
+	const latest = useRef({ viewLink, navigate, processes, templates, wantsNew, target, formKey });
 	useEffect(() => {
-		latest.current = { viewLink, navigate, processes, templates, wantsNew };
+		latest.current = { viewLink, navigate, processes, templates, wantsNew, target, formKey };
 	});
-	const go = useCallback((target: SelectionTarget) => void latest.current.navigate(linkWithSelection(latest.current.viewLink(), target)), []);
+	const go = useCallback((target: SelectionTarget, form?: string) => void latest.current.navigate(linkWithSelection(latest.current.viewLink(), target, form)), []);
 	const select = useCallback((id: string) => go({ process: id }), [go]);
 	const startNew = useCallback((templateId: string) => go({ template: templateId }), [go]);
+	const selectForm = useCallback(
+		(key: string) => {
+			const { target } = latest.current;
+			if (target) go(target, key);
+		},
+		[go],
+	);
 	const replaceWithSaved = useCallback(
-		(id: string) => navigateUnguarded(linkWithSelection(latest.current.viewLink(), { process: id }), { replace: true }),
+		(id: string) => navigateUnguarded(linkWithSelection(latest.current.viewLink(), { process: id }, latest.current.formKey), { replace: true }),
 		[navigateUnguarded],
 	);
 	const retry = useCallback(() => {
@@ -96,7 +111,7 @@ export function useProcessSelectionOfAddress(): ProcessSelectionState {
 
 	const list = processes.currentData;
 	return useMemo(
-		() => ({ selection, processes: list, processValueId, isNew: selection.status === "new", select, startNew, replaceWithSaved, retry }),
-		[selection, list, processValueId, select, startNew, replaceWithSaved, retry],
+		() => ({ selection, processes: list, processValueId, isNew: selection.status === "new", formKey, select, selectForm, startNew, replaceWithSaved, retry }),
+		[selection, list, processValueId, formKey, select, selectForm, startNew, replaceWithSaved, retry],
 	);
 }

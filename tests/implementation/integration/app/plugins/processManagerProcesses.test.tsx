@@ -28,6 +28,40 @@ const template: Process = { process_id: "t-1", process_name: "Aufnahme", current
 const processesOf: Record<string, Process[]> = { [anna.id]: [annaOlder, annaNewest], [bert.id]: [bertOnly] };
 const patients = [anna, bert];
 
+// The answer shapes of getProcessById, getFormById, and getRecursiveFormById are derived from src_old; the backend documents none.
+const textField = (field_id: string, field_label: string, field_value: string | null, field_order = 1) => ({
+	field_id,
+	field_name: field_id,
+	field_label,
+	field_type: "str",
+	field_order,
+	field_value,
+	active: true,
+});
+const formMeta = (form_id: string, form_position: number, form_label: string, form_value_id?: string) => ({
+	form_id,
+	form_name: form_id,
+	form_label,
+	form_position,
+	active: true,
+	created_at: "2026-10-01 08:00:00",
+	...(form_value_id ? { form_value_id } : {}),
+});
+/** A saved process has „Aufnahme“ filled in (form_value_id `v-<process>`) and „Verlauf“ not yet; `a-new` has an entry below „Aufnahme“. */
+function processAnswer(param: URLSearchParams) {
+	const pid = param.get("pid")!;
+	const isTemplate = param.get("template") === "true";
+	return { ...(isTemplate ? template : saved(pid, "")), forms: [formMeta("f-a", 0, "Aufnahme", isTemplate ? undefined : `v-${pid}`), formMeta("f-b", 1, "Verlauf")] };
+}
+const entryStub = { ...formMeta("f-child", 0, "Vorerkrankung", "e-1"), parent_form_value_id: "v-a-new", created_at: "2026-10-12 14:03:00" };
+function formAnswer(param: URLSearchParams) {
+	const [pid, fid, isTemplate] = [param.get("pid")!, param.get("fid")!, param.get("template") === "true"];
+	if (fid === "f-b") return { ...formMeta("f-b", 1, "Verlauf"), form_fields: [textField("verlauf", "Verlauf", null)] };
+	const subform = { ...textField("sub", "Vorerkrankungen", null, 2), field_type: "form", child_form_id: "f-child", child_forms: !isTemplate && pid === "a-new" ? [entryStub] : [] };
+	return { ...formMeta("f-a", 0, "Aufnahme", isTemplate ? undefined : `v-${pid}`), form_fields: [textField("notiz", "Notiz", isTemplate ? null : `Notiz ${pid}`), subform] };
+}
+const paramOf = (request: Request) => new URLSearchParams(new URL(request.url).searchParams.get("param")!);
+
 function answers(overrides: Record<string, FakeAnswer> = {}): Record<string, FakeAnswer> {
 	return {
 		"/getPatientList": (request) => {
@@ -36,10 +70,13 @@ function answers(overrides: Record<string, FakeAnswer> = {}): Record<string, Fak
 			return jsonAnswer(patients);
 		},
 		"/getProcessListById": (request) => {
-			const param = new URLSearchParams(new URL(request.url).searchParams.get("param")!);
+			const param = paramOf(request);
 			if (param.get("template") === "true") return jsonAnswer([template]);
 			return jsonAnswer(processesOf[param.get("pid")!] ?? []);
 		},
+		"/getProcessById": (request) => jsonAnswer(processAnswer(paramOf(request))),
+		"/getFormById": (request) => jsonAnswer(formAnswer(paramOf(request))),
+		"/getRecursiveFormById": () => jsonAnswer([{ ...entryStub, form_fields: [textField("diagnose", "Diagnose", "Asthma")] }]),
 		...overrides,
 	};
 }
@@ -75,21 +112,23 @@ async function reload(address: string, backend?: Record<string, FakeAnswer>) {
 }
 
 const select = () => screen.getByTestId(processManagerTestIds.processSelect) as HTMLSelectElement;
-const item = (id: string) => screen.queryByTestId(processManagerTestIds.processListItem(id));
+const node = (key: string) => screen.queryByTestId(processManagerTestIds.treeNode(key));
+const field = (id: string) => screen.queryByTestId(processManagerTestIds.formField(id)) as HTMLTextAreaElement | null;
 const annaPage = `${page}?piz=${anna.primary_hospital_id}`;
 
 describe("the page Prozesse", () => {
 	afterEach(cleanup);
 
-	it("chooses the newest process of the patient and lists all processes, the newest first", async () => {
+	it("chooses the newest process of the patient, shows its tree, and opens the form of current_step", async () => {
 		await startAt(annaPage);
 
 		await waitFor(() => expect(select().value).toBe("a-new"));
-		const list = screen.getByTestId(processManagerTestIds.processList);
-		expect([...list.querySelectorAll("[data-testid^='process-manager.process-list-item.']")].map((element) => element.getAttribute("data-testid"))).toEqual([
-			processManagerTestIds.processListItem("a-new"),
-			processManagerTestIds.processListItem("a-old"),
-		]);
+		expect(screen.queryByTestId(processManagerTestIds.processList)).toBeNull();
+		expect((await screen.findByTestId(processManagerTestIds.treeNode("f-a"))).textContent).toContain("Aufnahme");
+		expect(node("f-b")?.textContent).toContain("Verlauf");
+		expect(node("e-1")?.textContent).toContain("Vorerkrankungen : 2026-10-12 14:03");
+		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
+		expect(node("f-a")?.hasAttribute("data-selected")).toBe(true);
 	});
 
 	it("shows the processes of the new patient after a change of patient, starting at their newest", async () => {
@@ -101,7 +140,7 @@ describe("the page Prozesse", () => {
 		fireEvent.click(await screen.findByTestId(patientTestIds.patientFieldOption(bert.primary_hospital_id)));
 
 		await waitFor(() => expect(select().value).toBe("b-1"));
-		expect(item("a-new")).toBeNull();
+		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz b-1"));
 		expect(address()).toBe(`${page}?piz=${bert.primary_hospital_id}`);
 	});
 
@@ -114,7 +153,88 @@ describe("the page Prozesse", () => {
 		await reload(address());
 
 		await waitFor(() => expect(select().value).toBe("a-old"));
-		expect(item("a-old")?.getAttribute("aria-current")).toBe("true");
+		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-old"));
+	});
+
+	it("puts a clicked node into the address, loads an empty form from the template, and keeps the node over a reload", async () => {
+		const { address, router } = await startAt(annaPage);
+		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
+
+		fireEvent.click(node("f-b")!);
+
+		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-new&form=f-b`));
+		expect(router.state.historyAction).toBe("PUSH");
+		await waitFor(() => expect(field("verlauf")?.value).toBe(""));
+		expect(node("f-b")?.hasAttribute("data-selected")).toBe(true);
+
+		await reload(address());
+
+		await waitFor(() => expect(field("verlauf")).toBeTruthy());
+		expect(node("f-b")?.hasAttribute("data-selected")).toBe(true);
+	});
+
+	it("loads a subform entry when it is clicked", async () => {
+		const { address } = await startAt(annaPage);
+		await waitFor(() => expect(node("e-1")).toBeTruthy());
+
+		fireEvent.click(node("e-1")!);
+
+		await waitFor(() => expect(field("diagnose")?.value).toBe("Asthma"));
+		expect(address()).toBe(`${annaPage}&process=a-new&form=e-1`);
+	});
+
+	it("changes the form with what the user types", async () => {
+		await startAt(annaPage);
+		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
+
+		fireEvent.change(field("notiz")!, { target: { value: "neu getippt" } });
+
+		expect(field("notiz")?.value).toBe("neu getippt");
+	});
+
+	it("shows the tree and empty forms of a new process from the template", async () => {
+		await startAt(`${annaPage}&process=new&template=t-1`);
+
+		await waitFor(() => expect(node("f-a")).toBeTruthy());
+		await waitFor(() => expect(field("notiz")?.value).toBe(""));
+		expect(screen.getByTestId(processManagerTestIds.newProcessNotice)).toBeTruthy();
+	});
+
+	it("shows a notice for a form the process does not have", async () => {
+		await startAt(`${annaPage}&process=a-new&form=f-gone`);
+
+		expect(await screen.findByTestId(processManagerTestIds.processesNotice("unknownForm"))).toBeTruthy();
+		expect(node("f-a")?.hasAttribute("data-selected")).toBe(false);
+	});
+
+	it("shows an error when the tree cannot be loaded, and loads it again on request", async () => {
+		let fail = true;
+		await startAt(annaPage, answers({ "/getProcessById": (request) => (fail ? new Response(null, { status: 500 }) : jsonAnswer(processAnswer(paramOf(request)))) }));
+		await screen.findByTestId(processManagerTestIds.processesNotice("treeError"));
+
+		fail = false;
+		act(() => screen.getByTestId(processManagerTestIds.retryTreeButton).click());
+
+		await waitFor(() => expect(node("f-a")).toBeTruthy());
+	});
+
+	it("shows an error when the form cannot be loaded, and loads it again on request", async () => {
+		// The first request of „Aufnahme“ builds the tree, the second loads the form.
+		let failForm = true;
+		let loadsOfAufnahme = 0;
+		const formOrFailure = (request: Request) => {
+			const param = paramOf(request);
+			const isAufnahme = param.get("fid") === "f-a" && param.get("template") === "false";
+			if (isAufnahme && loadsOfAufnahme++ > 0 && failForm) return new Response(null, { status: 500 });
+			return jsonAnswer(formAnswer(param));
+		};
+		await startAt(annaPage, answers({ "/getFormById": formOrFailure }));
+		await screen.findByTestId(processManagerTestIds.processesNotice("formError"));
+
+		failForm = false;
+		act(() => screen.getByTestId(processManagerTestIds.retryFormButton).click());
+
+		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
 	});
 
 	it("makes a new process from a template, and shows it again as a new one from the same template after a reload", async () => {
@@ -160,6 +280,6 @@ describe("the page Prozesse", () => {
 		fail = false;
 		act(() => screen.getByTestId(processManagerTestIds.retryButton).click());
 
-		await waitFor(() => expect(item("a-new")).toBeTruthy());
+		await waitFor(() => expect(select().value).toBe("a-new"));
 	});
 });

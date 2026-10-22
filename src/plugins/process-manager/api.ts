@@ -1,11 +1,21 @@
 import { createPluginApi, type ConnectionError } from "../../core";
 import { buildProcessTree, type ProcessWithForms, type TreeRef, type TreeRequests } from "./buildProcessTree";
+import type { EntryRequest, FormRequest } from "./nodeFormRequest";
 import type { ProcessTree } from "./processTree";
 import { sortNewestFirst } from "./processes";
 import type { Form, Process } from "./types";
 
 /** The URL of an endpoint of the backend's ProcessTracker: its parameters go URL-encoded into `?param=`. */
 const withParam = (endpoint: string, param: string) => `${endpoint}?param=${encodeURIComponent(param)}`;
+
+type FormArgs = Omit<FormRequest, "kind">;
+type EntryArgs = Omit<EntryRequest, "kind">;
+
+/** `getFormById`: a main form with its fields. */
+const formUrl = ({ template, pid, formId }: FormArgs) => withParam("getFormById", `template=${template}&pid=${pid}&fid=${formId}&includeInactives=false`);
+/** `getRecursiveFormById`: an entry of a subform field with its fields, as a list. */
+const entryUrl = ({ pid, formId, parentFormValueId, formValueId }: EntryArgs) =>
+	withParam("getRecursiveFormById", `template=false&pid=${pid}&fid=${formId}&pfvid=${parentFormValueId}&cfvid=${formValueId}&includeInactives=false`);
 
 /** A failed request inside the assembly of the tree; carries the error of the connection out of it. */
 class RequestFailed extends Error {
@@ -39,17 +49,15 @@ export const processManagerApi = createPluginApi(
 		 */
 		getProcessTree: build.query<ProcessTree, TreeRef>({
 			queryFn: async (ref, _api, _extraOptions, baseQuery) => {
-				async function get<Answer>(endpoint: string, param: string): Promise<Answer> {
-					const result = await baseQuery({ url: withParam(endpoint, param) });
+				async function get<Answer>(url: string): Promise<Answer> {
+					const result = await baseQuery({ url });
 					if (result.error) throw new RequestFailed(result.error);
 					return result.data as Answer;
 				}
-				const template = (value: boolean) => `template=${value}`;
 				const requests: TreeRequests = {
-					process: (isTemplate, pid) => get<ProcessWithForms>("getProcessById", `${template(isTemplate)}&pid=${pid}&includeInactives=false`),
-					form: (isTemplate, pid, formId) => get<Form>("getFormById", `${template(isTemplate)}&pid=${pid}&fid=${formId}&includeInactives=false`),
-					entry: async (pid, formId, parentFormValueId, formValueId) =>
-						(await get<Form[]>("getRecursiveFormById", `template=false&pid=${pid}&fid=${formId}&pfvid=${parentFormValueId}&cfvid=${formValueId}&includeInactives=false`))[0],
+					process: (template, pid) => get<ProcessWithForms>(withParam("getProcessById", `template=${template}&pid=${pid}&includeInactives=false`)),
+					form: (template, pid, formId) => get<Form>(formUrl({ template, pid, formId })),
+					entry: async (pid, formId, parentFormValueId, formValueId) => (await get<Form[]>(entryUrl({ pid, formId, parentFormValueId, formValueId })))[0],
 				};
 				try {
 					return { data: await buildProcessTree(ref, requests) };
@@ -60,8 +68,19 @@ export const processManagerApi = createPluginApi(
 			},
 			providesTags: (_result, _error, ref) => [{ type: "ProcessTree", id: ref.pid }],
 		}),
+		/** A main form with its fields: with its values from a saved process, or empty from the template. */
+		getForm: build.query<Form, FormArgs>({
+			query: (args) => ({ url: formUrl(args) }),
+			providesTags: (_result, _error, { pid, formId }) => [{ type: "Form", id: `${pid}/${formId}` }],
+		}),
+		/** An entry of a subform field with its fields; `null` when the backend delivers none. */
+		getEntry: build.query<Form | null, EntryArgs>({
+			query: (args) => ({ url: entryUrl(args) }),
+			transformResponse: (forms: Form[]) => forms[0] ?? null,
+			providesTags: (_result, _error, { formValueId }) => [{ type: "Form", id: formValueId }],
+		}),
 	}),
-	{ tagTypes: ["ProcessList", "TemplateList", "ProcessTree"] },
+	{ tagTypes: ["ProcessList", "TemplateList", "ProcessTree", "Form"] },
 );
 
-export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery } = processManagerApi;
+export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery } = processManagerApi;

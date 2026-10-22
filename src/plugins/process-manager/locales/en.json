@@ -26,7 +26,13 @@
 		"emptyHint": "Create one with “New process”.",
 		"unknownProcess": "The patient has no such process",
 		"unknownTemplate": "There is no such template",
-		"newProcess": "New process from the template “{{name}}”, not saved yet"
+		"newProcess": "New process from the template “{{name}}”, not saved yet",
+		"treeLoading": "Loading process …",
+		"treeError": "The process could not be loaded",
+		"noForms": "The process has no forms",
+		"unknownForm": "The process has no such form",
+		"formLoading": "Loading form …",
+		"formError": "The form could not be loaded"
 	},
 	"form": {
 		"noSelection": "No selection",

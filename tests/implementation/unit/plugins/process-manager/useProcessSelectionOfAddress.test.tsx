@@ -97,6 +97,53 @@ describe("useProcessSelectionOfAddress", () => {
 		expect(latest().isNew).toBe(false);
 	});
 
+	it("reads the chosen node from form in the address", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-2`);
+
+		await waitFor(() => expect(latest().processValueId).toBe("p-old"));
+		expect(latest().formKey).toBe("f-2");
+	});
+
+	it("selectForm keeps the process and sets form, with a new entry in the history", async () => {
+		const { latest, router } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-1`);
+		await waitFor(() => expect(latest().processValueId).toBe("p-old"));
+
+		act(() => latest().selectForm("v-9"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=v-9`));
+		expect(router!.state.historyAction).toBe("PUSH");
+		expect(latest().formKey).toBe("v-9");
+	});
+
+	it("selectForm keeps a new process with its template and its id", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=new&template=t-1`);
+		await waitFor(() => expect(latest().isNew).toBe(true));
+		const id = latest().processValueId;
+
+		act(() => latest().selectForm("f-2"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=new&template=t-1&form=f-2`));
+		expect(latest().processValueId).toBe(id);
+	});
+
+	it("selectForm without a chosen process does nothing", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=p-gone`);
+		await waitFor(() => expect(latest().selection.status).toBe("unknownProcess"));
+
+		act(() => latest().selectForm("f-2"));
+
+		expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-gone`);
+	});
+
+	it("replaceWithSaved keeps the chosen node", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=new&template=t-1&form=f-2`);
+		await waitFor(() => expect(latest().isNew).toBe(true));
+
+		act(() => latest().replaceWithSaved("p-old"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old&form=f-2`));
+	});
+
 	it("reports an error when the processes cannot be loaded, and loads them again on retry", async () => {
 		let fail = true;
 		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}`, {

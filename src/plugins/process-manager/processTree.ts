@@ -25,6 +25,8 @@ export interface FormNode {
 	form_value_id?: string;
 	/** For an entry: the `form_value_id` of the form it belongs to. */
 	parent_form_value_id?: string;
+	/** For a main form: its position in the template, counted from 0 (`current_step` is this plus 1). */
+	form_position?: number;
 	/** The finished text the tree shows. */
 	label: string;
 	active: boolean;

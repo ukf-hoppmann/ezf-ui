@@ -1,5 +1,16 @@
-/** The states of the page „Prozesse“ in which it shows a notice instead of the processes. */
-export type ProcessesNotice = "loading" | "error" | "empty" | "unknownProcess" | "unknownTemplate";
+/** The states of the page „Prozesse“ in which it shows a notice instead of the processes, the tree, or the form. */
+export type ProcessesNotice =
+	| "loading"
+	| "error"
+	| "empty"
+	| "unknownProcess"
+	| "unknownTemplate"
+	| "treeLoading"
+	| "treeError"
+	| "noForms"
+	| "unknownForm"
+	| "formLoading"
+	| "formError";
 
 /** Test ids of the process manager plugin (architecture rule 7). */
 export const processManagerTestIds = {
@@ -21,8 +32,18 @@ export const processManagerTestIds = {
 	processesNotice: (notice: ProcessesNotice) => `process-manager.processes-notice.${notice}`,
 	/** The button of the error notice that loads the processes again. */
 	retryButton: "process-manager.retry-button",
+	/** The button of the error notice that loads the tree of the process again. */
+	retryTreeButton: "process-manager.retry-tree-button",
+	/** The button of the error notice that loads the form of the chosen node again. */
+	retryFormButton: "process-manager.retry-form-button",
 	/** The notice of the page for a new process that is not saved yet. */
 	newProcessNotice: "process-manager.new-process-notice",
+	/** The tree of the chosen process. */
+	processTree: "process-manager.process-tree",
+	/** The clickable row of a node of the tree, by its key (`form_id` of a main form, `form_value_id` of an entry); `data-selected` marks the chosen one. */
+	treeNode: (key: string) => `process-manager.tree-node.${key}`,
+	/** The row of a subform field in the tree, below the node with key `parentKey`. */
+	treeSubform: (parentKey: string, fieldId: string) => `process-manager.tree-subform.${parentKey}.${fieldId}`,
 	/** The container of a `FormView`. */
 	formView: "process-manager.form-view",
 	/** The input of the field with this `field_id` (the native input, textarea, or select). */

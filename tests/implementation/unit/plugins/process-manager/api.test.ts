@@ -53,6 +53,33 @@ describe("the process manager API", () => {
 	});
 });
 
+describe("getForm and getEntry", () => {
+	it("getForm asks getFormById with template, process, and form", async () => {
+		const form = { form_id: "f-1", form_name: "f", form_label: "F", form_position: 0, active: true, created_at: "", form_fields: [] };
+		const { store, requests } = storeOn({ "/getFormById": () => json(form) });
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.getForm.initiate({ template: false, pid: "p-1", formId: "f-1" }));
+
+		expect(param(requests[0]!)).toBe("template=false&pid=p-1&fid=f-1&includeInactives=false");
+		expect(data).toEqual(form);
+	});
+
+	it("getEntry asks getRecursiveFormById and gives its first form, or null for an empty answer", async () => {
+		const entry = { form_id: "f-c", form_value_id: "v-e", form_fields: [] };
+		let answer: unknown[] = [entry];
+		const { store, requests } = storeOn({ "/getRecursiveFormById": () => json(answer) });
+		const args = { pid: "p-1", formId: "f-c", parentFormValueId: "v-1", formValueId: "v-e" };
+
+		const first = await store.dispatch(processManagerApi.endpoints.getEntry.initiate(args));
+		expect(param(requests[0]!)).toBe("template=false&pid=p-1&fid=f-c&pfvid=v-1&cfvid=v-e&includeInactives=false");
+		expect(first.data).toEqual(entry);
+
+		answer = [];
+		const empty = await store.dispatch(processManagerApi.endpoints.getEntry.initiate(args, { forceRefetch: true }));
+		expect(empty.data).toBeNull();
+	});
+});
+
 // The answer shapes are derived from src_old; the OpenAPI description of the backend documents none.
 describe("getProcessTree", () => {
 	const formOf = (form_id: string, extra: Record<string, unknown> = {}) => ({
@@ -88,7 +115,7 @@ describe("getProcessTree", () => {
 		expect(requests.map(byPath("/getProcessById")).filter(Boolean)).toEqual(["template=true&pid=t-1&includeInactives=false"]);
 		expect(requests.map(byPath("/getFormById")).filter(Boolean)).toEqual(["template=true&pid=t-1&fid=f-a&includeInactives=false"]);
 		expect(data?.forms).toEqual([
-			{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", options: [], entries: [] }] },
+			{ form_id: "f-a", form_value_id: undefined, parent_form_value_id: undefined, form_position: 1, label: "Formular f-a", active: true, subforms: [{ field_id: "sub", label: "Vorerkrankungen", options: [], entries: [] }] },
 		]);
 	});
 
