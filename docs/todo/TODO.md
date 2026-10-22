@@ -278,7 +278,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-22.
   - Area: ProcessManager.
   - Priority: Normal.
@@ -368,28 +368,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     `pid=<process_id>`) mitschicken.
   - Summary: Gesamtsicht über alle Patienten eines Vorgangstyps als Tabelle.
 
-- `TASK-071` **Unterformular-Einträge kopieren**
-  - Uid: 5467b3e2-9a89-452d-a25f-6267dde60471.
-  - Type: Task.
-  - Parent: `STORY-014`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-22.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: `TASK-070`.
-  - Goal: Ein Unterformular-Eintrag lässt sich kopieren (neue
-    `form_value_id`, eigene Unterformulare der Kopie leer). Die Beschriftung
-    der Einträge liefert das Gerippe (TASK-066); der Baum zeigt nur dessen
-    Label.
-  - Completion criteria: 1. Kopieren legt einen neuen, ungespeicherten
-    Eintrag mit den Werten des Originals an; seine Unterformular-Felder sind
-    leer.
-    2. Nach dem Speichern zeigt der Baum die Kopie mit dem Label aus dem neu
-    geladenen Gerippe.
-    3. Tests für das Kopieren.
-  - Summary: Einträge kopieren und an ihren Werten erkennen.
-
 - `TASK-072` **Prozessübersicht: Tabelle mit Spalten je Feld**
   - Uid: 94f37a8d-9570-4bac-9f31-c10d9e83a64c.
   - Type: Task.
@@ -418,32 +396,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     fehlt er und die Seite ist nicht aufrufbar.
     6. Tests für Spaltenaufbau und Zusatzparameter; Test-IDs nach Regel 7.
   - Summary: Alle Patienten eines Vorgangstyps als Tabelle.
-
-- `TASK-070` **Neue Unterformular-Einträge anlegen**
-  - Uid: b311cda3-46dd-4c40-a1fd-ef8291de0ce9.
-  - Type: Task.
-  - Parent: `STORY-014`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-22.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: In einem Unterformular-Feld lässt sich ein neuer Eintrag anlegen,
-    bei Feldern mit „nur ein Eintrag“ höchstens einer. Der neue Eintrag
-    bekommt seine `form_value_id` im Frontend, steht bis zum Speichern als
-    ungespeicherter Knoten im Baum und bleibt nach dem Speichern und
-    Neuziehen des Baums gewählt. Dabei wird geklärt, wie das
-    Unterformular-Feld im Formular aussieht, wenn der Baum navigiert.
-  - Completion criteria: 1. Ein neuer Eintrag lässt sich anlegen; bei „nur
-    ein Eintrag“ ist das nur möglich, solange keiner existiert.
-    2. Der neue Eintrag steht als ungespeichert markierter Knoten im Baum
-    und verschwindet beim Abbrechen.
-    3. Nach dem Speichern steht er im neu gezogenen Baum und bleibt gewählt.
-    4. Das Aussehen des Unterformular-Felds im Formular ist mit dem Owner
-    geklärt und umgesetzt.
-    5. Tests für Anlegen, Abbrechen und Speichern; Test-IDs nach Regel 7.
-  - Summary: Neue Formulare in Formularen anlegen.
 
 - `TASK-073` **Prozessübersicht: Formulare ausblenden, Patient wählen und öffnen**
   - Uid: e79e3051-9e12-48d9-8fb8-0454515e95b1.

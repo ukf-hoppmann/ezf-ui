@@ -1772,3 +1772,59 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     mit Validierung, Dialog bei Backend-Fehlern, Rückfrage bei
     ungespeicherten Änderungen und stabile Position (7509d06b). Gegen das
     echte Backend zu diesem Zeitpunkt nicht geprüft.
+
+- `TASK-071` **Unterformular-Einträge kopieren**
+  - Uid: 5467b3e2-9a89-452d-a25f-6267dde60471.
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-070`.
+  - Goal: Ein Unterformular-Eintrag lässt sich kopieren (neue
+    `form_value_id`, eigene Unterformulare der Kopie leer). Die Beschriftung
+    der Einträge liefert das Gerippe (TASK-066); der Baum zeigt nur dessen
+    Label.
+  - Completion criteria: 1. Kopieren legt einen neuen, ungespeicherten
+    Eintrag mit den Werten des Originals an; seine Unterformular-Felder sind
+    leer.
+    2. Nach dem Speichern zeigt der Baum die Kopie mit dem Label aus dem neu
+    geladenen Gerippe.
+    3. Tests für das Kopieren.
+  - Summary: Einträge kopieren und an ihren Werten erkennen.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-10-23: Ein
+    gespeicherter Eintrag lässt sich kopieren; eindeutige Felder behalten
+    den Wert, die vergebenen Werte werden sofort geladen (8eb544dc). Gegen
+    das echte Backend zu diesem Zeitpunkt nicht geprüft.
+
+- `TASK-070` **Neue Unterformular-Einträge anlegen**
+  - Uid: b311cda3-46dd-4c40-a1fd-ef8291de0ce9.
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: In einem Unterformular-Feld lässt sich ein neuer Eintrag anlegen,
+    bei Feldern mit „nur ein Eintrag“ höchstens einer. Der neue Eintrag
+    bekommt seine `form_value_id` im Frontend, steht bis zum Speichern als
+    ungespeicherter Knoten im Baum und bleibt nach dem Speichern und
+    Neuziehen des Baums gewählt. Dabei wird geklärt, wie das
+    Unterformular-Feld im Formular aussieht, wenn der Baum navigiert.
+  - Completion criteria: 1. Ein neuer Eintrag lässt sich anlegen; bei „nur
+    ein Eintrag“ ist das nur möglich, solange keiner existiert.
+    2. Der neue Eintrag steht als ungespeichert markierter Knoten im Baum
+    und verschwindet beim Abbrechen.
+    3. Nach dem Speichern steht er im neu gezogenen Baum und bleibt gewählt.
+    4. Das Aussehen des Unterformular-Felds im Formular ist mit dem Owner
+    geklärt und umgesetzt.
+    5. Tests für Anlegen, Abbrechen und Speichern; Test-IDs nach Regel 7.
+  - Summary: Neue Formulare in Formularen anlegen.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-10-23: Neue
+    Unterformular-Einträge lassen sich über den Knopf im Formular und das
+    „+“ im Baum anlegen, speichern und verwerfen (f66639e2). Gegen das echte
+    Backend zu diesem Zeitpunkt nicht geprüft.
