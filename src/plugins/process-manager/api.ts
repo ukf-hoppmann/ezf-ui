@@ -4,6 +4,7 @@ import type { EntryRequest, FormRequest } from "./nodeFormRequest";
 import type { ProcessTree } from "./processTree";
 import { sortNewestFirst } from "./processes";
 import { buildSaveRequest, type SaveRequestInput } from "./saveRequest";
+import { flattenValues } from "./uniqueValues";
 import type { Form, Process } from "./types";
 
 /** What the backend answered to saving a form: nothing (saved), or a message why it did not accept the form. */
@@ -20,6 +21,17 @@ const formUrl = ({ template, pid, formId }: FormArgs) => withParam("getFormById"
 /** `getRecursiveFormById`: an entry of a subform field with its fields, as a list. */
 const entryUrl = ({ pid, formId, parentFormValueId, formValueId }: EntryArgs) =>
 	withParam("getRecursiveFormById", `template=false&pid=${pid}&fid=${formId}&pfvid=${parentFormValueId}&cfvid=${formValueId}&includeInactives=false`);
+
+/** What `getFieldExtension` asks for: the unique values of a field of a form; `formValueId` is missing while the form is not saved yet. */
+export interface FieldExtensionArgs {
+	fieldId: string;
+	formId: string;
+	formValueId?: string;
+}
+
+/** `getFieldExtension`: the values already given to a unique field. */
+const fieldExtensionUrl = ({ fieldId, formId, formValueId }: FieldExtensionArgs) =>
+	withParam("getFieldExtension", `fieldId=${fieldId}&formId=${formId}&optionNames=unique_fieldvalue${formValueId === undefined ? "" : `&formValueId=${formValueId}`}`);
 
 /** A failed request inside the assembly of the tree; carries the error of the connection out of it. */
 class RequestFailed extends Error {
@@ -84,6 +96,15 @@ export const processManagerApi = createPluginApi(
 			providesTags: (_result, _error, { formValueId }) => [{ type: "Form", id: formValueId }],
 		}),
 		/**
+		 * The values already given to a unique field, as one flat list. Nothing is
+		 * kept once nobody uses them, so values from before a save are never reused.
+		 */
+		getFieldExtension: build.query<unknown[], FieldExtensionArgs>({
+			query: (args) => ({ url: fieldExtensionUrl(args) }),
+			transformResponse: (response: { unique_field_values?: unknown } | null) => flattenValues(response?.unique_field_values),
+			keepUnusedDataFor: 0,
+		}),
+		/**
 		 * Saves the form of a node (`buildSaveRequest`). An empty answer means
 		 * saved; an answer with a body is the backend's message why it did not
 		 * accept the form. After a save the form, the tree of the process, and the
@@ -107,4 +128,4 @@ export const processManagerApi = createPluginApi(
 	{ tagTypes: ["ProcessList", "TemplateList", "ProcessTree", "Form"] },
 );
 
-export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery, usePersistFormMutation } = processManagerApi;
+export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery, useLazyGetFieldExtensionQuery, usePersistFormMutation } = processManagerApi;
