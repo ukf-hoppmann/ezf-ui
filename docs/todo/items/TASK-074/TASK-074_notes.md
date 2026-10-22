@@ -2,13 +2,10 @@
 
 ## State
 
-- Entschieden (in STORY-013, 2026-10-22): Core-Schutz erweitern, Option am Hook; Core-Teil vor TASK-068.
-- Option: `scope: "path" | "query"` (Standard `"path"`); `"query"` hält Wechsel von Pfad oder Query an.
-- Zurücknehmen: Core-Hilfe, die den Schutz für genau eine Navigation überspringt; die Meldung bleibt bestehen.
-- `patient` nutzt die Option, Umsetzung in TASK-075.
-- Offen: nichts; Spec und Abschlusskriterien sind nachgezogen.
+- Entschieden (in STORY-013, 2026-10-22): Core-Schutz erweitern; Option `scope: "path" | "query"` (Standard `"path"`); Core-Hilfe `useNavigateUnguarded` überspringt den Schutz für genau eine Navigation; `patient` nutzt die Option (TASK-075).
+- Umgesetzt und geprüft (Tests, Lint); Kriterien 1 bis 6 erfüllt. Offen: nichts in diesem Task; `npm run build` scheitert an bereits vorhandenen Typfehlern in Testdateien.
 
-State confirmed after entry 2026-10-22 — Zurücknehmen und Form der Option (b8af8fda56cf)
+State confirmed after entry 2026-10-22 — Umsetzung (8e8568ae2157)
 
 ## 2026-10-22 — Übernahme der Entscheidungen aus STORY-013
 
@@ -74,3 +71,15 @@ State confirmed after entry 2026-10-22 — Zurücknehmen und Form der Option (b8
 
 - 2026-10-22 (Owner): Core-Hilfe zum einmaligen Überspringen des Schutzes statt release(). Seiten nutzen sie nur bei bewusstem Wegnavigieren (nach Speichern, Setzen von process nach dem ersten Speichern); alle anderen Wechsel fragt der Core einmal, eigene Rückfragen der Seiten entfallen.
 - 2026-10-22 (Owner): Option scope: "path" | "query", Standard "path".
+
+## 2026-10-22 — Umsetzung
+
+### Discussed
+
+- Umgesetzt im Branch worktree-task-074-query-schutz: Register um scope, holdsQuery, bypassOnce und isBypassed erweitert; useUnsavedChanges nimmt scope an; UnsavedChangesGuard hält Query-Wechsel (auch Zurück) für Meldungen mit scope query an, Hash nie, und lässt Navigationen innerhalb von bypassOnce durch; neuer Hook useNavigateUnguarded; Techdocs (interfaces.md, architecture.md) nachgezogen, die Lücke ist entfernt.
+- Prüfung: npm test 1586 grün, npm run lint ohne Befund. npm run build bricht an 26 bereits vorhandenen Typfehlern in Testdateien ab (fehlendes features in ActivePlugin und PluginRegistry); keiner betrifft die geänderten Dateien. Nicht ausprobiert: Selenium und der Ablauf im Browser.
+- Ein Test (useNavigateUnguarded) wurde zusammen mit dem Code geschrieben, nicht vorher; die Tests für Register, Hook und Guard wurden zuerst geschrieben und schlugen aus dem erwarteten Grund fehl.
+
+### Open
+
+- Die 26 Typfehler in den Testdateien (features) sind ein eigener Befund und blockieren npm run build.
