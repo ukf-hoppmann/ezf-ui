@@ -70,6 +70,8 @@ export const processManagerTestIds = {
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
+	/** The button that starts a copy of the entry shown. */
+	formCopyButton: "process-manager.form-copy-button",
 	/** The button that gives up a provisional entry. */
 	formDiscardButton: "process-manager.form-discard-button",
 	/** The marker next to a node of the tree whose form has unsaved changes. */

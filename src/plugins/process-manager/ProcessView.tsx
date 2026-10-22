@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useGetProcessTreeQuery } from "./api";
 import type { TreeRef } from "./buildProcessTree";
 import { resolveFormSelection } from "./formSelection";
-import { EntryActionsProvider } from "./entryActions";
+import { EntryActionsProvider, useEntryActions } from "./entryActions";
 import { FormEditor } from "./FormEditor";
 import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
 import { ProcessesPanel } from "./ProcessesPanel";
@@ -106,7 +106,9 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 /** The form of one node: loaded, then edited and saved in the `FormEditor`. */
 function NodeView({ tree, node, onDirtyChange }: { tree: ProcessTree; node: FormNode; onDirtyChange(dirty: boolean): void }) {
 	const { t } = useTranslation("process-manager");
-	const state = useNodeForm(tree, node);
+	// A copy of an entry starts with the values of the original instead of the template.
+	const seed = useEntryActions()?.seedOf(formNodeKey(node));
+	const state = useNodeForm(tree, node, seed);
 	if (state.status === "loading") return <Loading notice="formLoading" text={t("page.formLoading")} />;
 	if (state.status === "error") return <Failed notice="formError" text={t("page.formError")} retry={state.retry} testId={processManagerTestIds.retryFormButton} />;
 	return <FormEditor tree={tree} node={node} initial={state.form} onDirtyChange={onDirtyChange} />;
