@@ -10,7 +10,7 @@ import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection, filterConditions, type FakeAnswer } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer } from "../../../../helpers/patientHost";
 
-const page = "/patient/overview/process-manager/processes";
+const page = "/patient/details/process-manager/processes";
 const bert: Patient = { ...anna, id: "id-2", first_name: "Bert", last_name: "Beispiel", primary_hospital_id: "07000001" };
 const saved = (id: string, created_at: string): Process => ({
 	process_id: "t-1",
@@ -129,6 +129,10 @@ describe("the page Prozesse", () => {
 		expect(node("e-1")?.textContent).toContain("Vorerkrankungen : 2026-10-12 14:03");
 		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
 		expect(node("f-a")?.hasAttribute("data-selected")).toBe(true);
+		const panel = screen.getByTestId(processManagerTestIds.treePanel);
+		expect(screen.getByTestId(processManagerTestIds.treePanelHeading).textContent).toBe("Formulare");
+		expect(panel.contains(node("f-a"))).toBe(true);
+		expect(panel.contains(field("notiz"))).toBe(false);
 	});
 
 	it("shows the processes of the new patient after a change of patient, starting at their newest", async () => {

@@ -18,6 +18,9 @@
 	"processList": {
 		"label": "Processes of the patient"
 	},
+	"tree": {
+		"heading": "Forms"
+	},
 	"page": {
 		"loading": "Loading processes …",
 		"error": "Processes could not be loaded",

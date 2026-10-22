@@ -18,6 +18,9 @@
 	"processList": {
 		"label": "Prozesse des Patienten"
 	},
+	"tree": {
+		"heading": "Formulare"
+	},
 	"page": {
 		"loading": "Prozesse werden geladen …",
 		"error": "Prozesse konnten nicht geladen werden",

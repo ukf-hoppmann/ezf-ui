@@ -38,8 +38,16 @@ export const processManagerTestIds = {
 	retryFormButton: "process-manager.retry-form-button",
 	/** The notice of the page for a new process that is not saved yet. */
 	newProcessNotice: "process-manager.new-process-notice",
+	/** The panel around the tree, set apart from the form. */
+	treePanel: "process-manager.tree-panel",
+	/** The heading of the tree panel („Formulare“). */
+	treePanelHeading: "process-manager.tree-panel-heading",
 	/** The tree of the chosen process. */
 	processTree: "process-manager.process-tree",
+	/** The icon of a row of the tree, by its item id; `data-kind` is `form`, `subform`, or `entry`. */
+	treeIcon: (itemId: string) => `process-manager.tree-icon.${itemId}`,
+	/** The number of entries next to a subform field in the tree. */
+	treeSubformCount: (parentKey: string, fieldId: string) => `process-manager.tree-subform-count.${parentKey}.${fieldId}`,
 	/** The clickable row of a node of the tree, by its key (`form_id` of a main form, `form_value_id` of an entry); `data-selected` marks the chosen one. */
 	treeNode: (key: string) => `process-manager.tree-node.${key}`,
 	/** The row of a subform field in the tree, below the node with key `parentKey`. */
