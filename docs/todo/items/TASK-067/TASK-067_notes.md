@@ -2,13 +2,10 @@
 
 ## State
 
-- Baum mit `@mui/x-tree-view` (freie MIT-Variante; vom Owner freigegeben, solange es nichts kostet).
-- Die Prozessliste aus TASK-063 verschwindet von der Seite, die Komponente bleibt.
-- „Prozesse“ hängt im neuen Haupt-Tab „Details“ von `patient` (Slot `patient.details`), nicht mehr in der Übersicht.
-- Der Baum steht in einem eigenen Panel mit Überschrift „Formulare“ und ist aufgewertet (Symbole je Art, Zahl der Einträge, Führungslinien, gewählter Knoten in der Primärfarbe mit Balken links).
-- Keine offenen Punkte.
+- Baum mit `@mui/x-tree-view` (freie MIT-Variante), Prozessliste aus TASK-063 jetzt als Panel über dem Baum; „Prozesse“ im Tab „Details“ von `patient`; Baum und Formular auf je einem Paper, auf Fensterhöhe begrenzt.
+- Offen: Drei Wege zu „Neuer Prozess“ stehen zum Vergleichen drin (Eintrag im Auswahlfeld, Knopf „Neu“ am Feld, Panel über dem Baum); der Owner entscheidet am 2026-10-23, welche bleiben (Erinnerung NOTE-011).
 
-State confirmed after entry 2026-10-22 — Durchsicht am Bildschirm: Trennung und Aussehen des Baums (Punkte 2 und 3) (49d01a825e3c)
+State confirmed after entry 2026-10-22 — Offene Entscheidung: Wege zu „Neuer Prozess“ (954240099e0e)
 
 ## 2026-10-22 — Planung: Baum-Baustein und Prozessliste
 
@@ -49,3 +46,13 @@ State confirmed after entry 2026-10-22 — Durchsicht am Bildschirm: Trennung un
 
 - 2026-10-22: Panel.
 - 2026-10-22: aufgewerteter Baum wie im Mockup.
+
+## 2026-10-22 — Offene Entscheidung: Wege zu „Neuer Prozess“
+
+### Discussed
+
+- Drei Wege stehen zum Vergleichen nebeneinander: A) Eintrag „Neuer Prozess …“ im Auswahlfeld der Kopfzeile (öffnet das Menü der Vorlagen), B) Knopf „Neu“ direkt am Feld (verbunden, gleich hoch), C) Panel „Prozesse“ mit Liste und Knopf über dem Baum. Alle rufen dasselbe auf (`startNew`). Weitere Skizzen: Prozesse als oberste Ebene im Baum mit Eintrag „Neuer Prozess“ am Ende.
+
+### Open
+
+- Welche Wege bleiben? Entscheidung des Owners am 2026-10-23 nach dem Ansehen in der App; die nicht gewählten werden dann entfernt (ProcessesPanel, Knopf „Neu“ bzw. Eintrag im Feld, ggf. die Spec von STORY-013 und die Techdocs anpassen).
