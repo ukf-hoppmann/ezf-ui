@@ -7,10 +7,12 @@
 - Validierungsfehler: Felder rot, kurzer Warn-Banner; nach dem Speichern Erfolgs-Banner; Backend-Fehler als Dialog.
 - Datenverlust-Schutz mit `scope: "query"`, eigenes Weiternavigieren mit `useNavigateUnguarded()`.
 - Gerippe mit fertigen Anzeige-Labels; Feature `processes`, gebunden in TASK-063.
+- Auswahlfelder vorerst nativ; ob sie bleiben, entscheidet TASK-076 (blockiert den Abschluss der Story).
+- Rückgabeformen des Backends sind nur aus dem Altcode abgeleitet (Swagger beschreibt keine Antworten); weiter ohne Beispielantworten.
 - Weitere Entscheidungen zur Aufteilung stehen in den Notizen von EPIC-002.
-- Keine offenen Punkte; Spec aktuell.
+- Offen: Rückgabeformen mit echten Antworten abgleichen; `param` oder `query` als Parametername; Schreibweise der Parameter von `getFieldExtension` (TASK-069).
 
-State confirmed after entry 2026-10-22 — Ungespeicherter neuer Prozess in der URL (28568b0960d1)
+State confirmed after entry 2026-10-22 — Rückgabeformen des Backends und Swagger-Abgleich (615c4700e0e6)
 
 ## 2026-10-22 — Prozess und Formular in der URL
 
@@ -111,3 +113,21 @@ State confirmed after entry 2026-10-22 — Ungespeicherter neuer Prozess in der 
 ### Decided
 
 - 2026-10-22: `process=new&template=<process_id>`, „Neuer Prozess“ als eigener Verlaufseintrag; die `process_value_id` erzeugt die Seite bei jedem Laden neu; nach dem ersten Speichern ersetzt `process=<process_value_id>` die URL ohne neuen Verlaufseintrag (`useNavigateUnguarded()`). Ersetzt die frühere Entscheidung „ungespeicherter neuer Prozess steht nicht in der URL“. Spec, TASK-063 und TASK-068 angepasst.
+
+## 2026-10-22 — Rückgabeformen des Backends und Swagger-Abgleich
+
+### Discussed
+
+- Die Swagger-UI des Backends (`/openapi.json`) beschreibt für `getProcessById`, `getFormById`, `getRecursiveFormById` und `getFieldExtension` nur die Abfrage, das Antwortschema ist leer. Die Rückgabeformen sind daher nur aus dem Altcode abgeleitet.
+- Abweichungen zwischen Swagger und Altcode/Plugin: Der Parameter heißt in Swagger `query`, die App schickt `param`; `getRecursiveFormById` nennt kein `template`; `getFieldExtension` schreibt `formid`, `fieldid`, `optionnames`, `formvalueid` klein, der Altcode in camelCase. Ohne Anmeldung antwortet das Backend auf beide Parameternamen mit 401, also ungeprüft.
+- Echte Beispielantworten (Vorlage und Testpatient) wären die sichere Grundlage für die Test-Fixtures; die Abfragen dafür sind vorbereitet, werden aber vorerst nicht abgerufen.
+
+### Decided
+
+- 2026-10-22: Weiter ohne Beispielantworten (Owner). TASK-066 baut auf den Formen aus dem Altcode; die Annahmen stehen in den Tests und in den Techdocs.
+
+### Open
+
+- Rückgabeformen mit echten Antworten abgleichen, sobald die App gegen das Backend läuft (spätestens im Selenium-Ablauf, STORY-012).
+- Klären, ob das Backend `param` oder `query` erwartet (betrifft alle ProcessTracker-Abrufe, auch die Prozessliste aus TASK-063).
+- Parameter von `getFieldExtension` (klein oder camelCase) in TASK-069 gegen das Backend prüfen.

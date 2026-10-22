@@ -37,6 +37,9 @@ Unterformular-Einträge lassen sich anlegen und kopieren, wie in `src_old`, aber
 - Der neue Eintrag hängt als vorläufiger, ungespeichert markierter Knoten im
   Baum, wird gewählt (`form=<form_value_id>`) und verschwindet beim
   Verwerfen.
+- Die reinen Baum-Funktionen dafür (vorläufigen Knoten unter einem
+  Unterformular-Feld einhängen und wieder entfernen) entstehen hier; TASK-066
+  baut nur den Baum und das Finden von Knoten.
 - Speichern über `persistRecursiveProcessForm/` mit `is_new: false` und dem
   Eintrag als `child_form`; Validierung, Markierung, Banner und Fehlerdialoge wie in STORY-013.
   Erfolg nur bei leerer Antwort (in `src_old` meldete `saveChildForm`

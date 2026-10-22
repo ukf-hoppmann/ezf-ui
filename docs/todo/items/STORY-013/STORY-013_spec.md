@@ -126,9 +126,10 @@ immer `false`.
   Eintrags in Feldreihenfolge (`field_order`), verbunden mit „ - “, leere
   Werte entfallen. Die Werte hat sie ohnehin, weil sie jeden Eintrag mit
   `getRecursiveFormById` lädt.
-- Reine Baum-Funktionen: Knoten finden (Hauptformular über `form_id`,
-  Unterformular über `form_value_id`), vorläufige Knoten einhängen und
-  entfernen.
+- Reine Baum-Funktion: Knoten finden (Hauptformular über `form_id`,
+  Unterformular über `form_value_id`), TASK-066. Vorläufige Knoten einhängen
+  und entfernen kommen erst mit ihrem ersten Nutzer, dem Anlegen von
+  Einträgen (TASK-070, Spec STORY-014).
 
 ## Seite „Prozesse“
 
