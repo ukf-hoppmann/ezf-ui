@@ -14,6 +14,10 @@ export type TemplatePickerProps = {
 	label?: ReactNode;
 	variant?: ButtonProps["variant"];
 	disabled?: boolean;
+	/** Stretches the button over the width of its container. */
+	fullWidth?: boolean;
+	/** The test id of the button, when more than one picker is on a page; `templatePickerButton` if missing. */
+	buttonTestId?: string;
 };
 
 /**
@@ -23,7 +27,7 @@ export type TemplatePickerProps = {
  * (STORY-015) can pick the template of its table. The templates are loaded with
  * the first rendering and shared through the cache of the plugin's API.
  */
-export function TemplatePicker({ onSelect, label, variant = "outlined", disabled = false }: TemplatePickerProps) {
+export function TemplatePicker({ onSelect, label, variant = "outlined", disabled = false, fullWidth = false, buttonTestId = processManagerTestIds.templatePickerButton }: TemplatePickerProps) {
 	const { t } = useTranslation("process-manager");
 	const { data: templates, isError } = useGetTemplatesQuery();
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -40,10 +44,11 @@ export function TemplatePicker({ onSelect, label, variant = "outlined", disabled
 				variant={variant}
 				startIcon={<AddCircleIcon />}
 				disabled={disabled}
+				fullWidth={fullWidth}
 				onClick={(event) => setAnchor(event.currentTarget)}
 				aria-haspopup="menu"
 				aria-expanded={anchor !== null}
-				data-testid={processManagerTestIds.templatePickerButton}
+				data-testid={buttonTestId}
 			>
 				{label ?? t("templatePicker.button")}
 			</Button>

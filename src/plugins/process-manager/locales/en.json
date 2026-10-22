@@ -18,6 +18,9 @@
 	"processList": {
 		"label": "Processes of the patient"
 	},
+	"processesPanel": {
+		"heading": "Processes"
+	},
 	"tree": {
 		"heading": "Forms"
 	},

@@ -38,6 +38,12 @@ export const processManagerTestIds = {
 	retryFormButton: "process-manager.retry-form-button",
 	/** The notice of the page for a new process that is not saved yet. */
 	newProcessNotice: "process-manager.new-process-notice",
+	/** The panel above the tree with the list of the processes and „Neuer Prozess“. */
+	processesPanel: "process-manager.processes-panel",
+	/** The heading of that panel („Prozesse“). */
+	processesPanelHeading: "process-manager.processes-panel-heading",
+	/** The button „Neuer Prozess“ in that panel (the one in the header keeps `templatePickerButton`). */
+	panelNewProcessButton: "process-manager.panel-new-process-button",
 	/** The panel around the tree, set apart from the form. */
 	treePanel: "process-manager.tree-panel",
 	/** The panel around the form of the chosen node (or the notice in its place), next to the tree panel. */
