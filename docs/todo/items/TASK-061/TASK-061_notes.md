@@ -2,9 +2,9 @@
 
 ## State
 
-Spec steht (TASK-061_spec.md), keine offenen Fragen. Entschieden: ein gemeinsamer Banner mit je einer Zeile pro Plugin (Wortlaut de, en, fr in der Spec), Backend-Log je Plugin; Regel 10.3 neu gefasst. Umsetzung nicht begonnen.
+Umgesetzt und verifiziert (Branch worktree-task-061-report-features, wird nach modularRefactor gemergt). Wartet auf Bestätigung durch den Owner. Nächster Schritt der Features: TASK-062 (ProcessManager als erster Nutzer).
 
-State confirmed after entry 2026-10-22 — Wortlaut des Banners (dc106703d64f)
+State confirmed after entry 2026-10-22 — Umsetzung (0338a63e2405)
 
 ## 2026-10-22 — Prüfung vor der Umsetzung
 
@@ -57,3 +57,13 @@ State confirmed after entry 2026-10-22 — Wortlaut des Banners (dc106703d64f)
 ### Decided
 
 - Wortlaut wie vorgeschlagen (Owner: "passt"); steht in der Spec.
+
+## 2026-10-22 — Umsetzung
+
+### Discussed
+
+- reportFeatureFindings(findings, { logger, banners }) im Core; startApp ruft es einmal nach dem Start der Plugins auf. Unbekannte Einträge: ein gemeinsamer Banner (warning, wegklickbar, ohne Auto-Ausblenden, Text je Plugin 'plugin: name, name' mit Semikolon) und je Plugin ein warn-Eintrag (Aktion resolve-features); nicht eingetragene deklarierte Features nur als warn-Eintrag. Texte de, en, fr unter plugins.featuresUnknown. Tests zuerst (Unit und startApp-Integration inkl. Abmelden). Techdocs interfaces.md und operations.md ergänzt.
+
+### Decided
+
+- Alle Kriterien erfüllt; 1564 Tests, tsc und ESLint grün.
