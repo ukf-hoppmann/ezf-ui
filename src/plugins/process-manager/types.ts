@@ -14,3 +14,71 @@ export interface Process {
 	changed_at: string;
 	created_at: string;
 }
+
+export type FieldType = "str" | "integer" | "float" | "date" | "datetime" | "enum" | "bool" | "form";
+
+/** The value of a field; `null` is empty. */
+export type FieldValue = string | number | boolean | null;
+
+export type FieldOptionType =
+	| "child_formvalue_label"
+	| "single_child_formvalue"
+	| "unique_fieldvalue"
+	| "required_field"
+	| "bool_preset_true"
+	| "bool_preset_false";
+
+/** An option of a field, e.g. that it is required. Only active options count. */
+export interface FieldOption {
+	id: string;
+	option: FieldOptionType;
+	active: boolean;
+}
+
+/** A choice of a field of type `enum`. */
+export interface EnumOption {
+	id: string;
+	option: string;
+	position: number;
+	active: boolean;
+}
+
+export interface FormField {
+	field_id: string;
+	field_name: string;
+	field_label: string;
+	field_type: FieldType;
+	field_order: number;
+	field_value: FieldValue;
+	active: boolean | null;
+	field_options?: FieldOption[] | null;
+	enum_options?: EnumOption[];
+	/** Pattern (as text) that every input must match to be taken over; the engine builds the `RegExp`. */
+	field_regex_restriction?: string;
+	/** Pattern (as text) that a filled value must match to be valid. */
+	field_regex_validation?: string;
+	/** Latest allowed date of a date field: a date as text or `today`. */
+	restriction_dateField_min_date?: string;
+}
+
+export interface Form {
+	form_id: string;
+	form_name: string | null;
+	form_label: string | null;
+	form_position: number;
+	active: boolean | null;
+	created_at: string;
+	form_fields?: FormField[];
+	/** Missing for a form that is not saved yet. */
+	form_value_id?: string;
+	parent_form_value_id?: string;
+}
+
+/** Why a field is invalid. */
+export type FieldError = "required" | "regex" | "unique";
+
+/** The result of the validation of a form: the reason per invalid field, by `field_id`. */
+export interface FormValidation {
+	valid: boolean;
+	errors: Record<string, FieldError>;
+}

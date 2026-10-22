@@ -69,6 +69,9 @@ Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
 | `isNewPatient` as global state. | An unsaved patient is not the current patient; the creation is dealt with in TASK-045. |
 | The master data form uses form building blocks and `FieldTypes` of the ProcessManager (`EntryFields`, `IFormField`). | `patient` MUST NOT use the ProcessManager; the form gets its own simple fields in `patient`, shared with the creation (TASK-050, decided 2026-10-20). Shared building blocks in `src/shared` are assessed when the ProcessManager is rebuilt. |
 | Entry `?newPatient=true&firstName=…` for other tools. | Dropped for now; if needed through STORY-011. |
+| The validation of a form (`validateEntries.ts`) returns the labels of the invalid fields; two fields with the same label cannot be told apart. | The validation returns the reason per `field_id` (`required`, `regex`, `unique`) (TASK-064, decided 2026-10-22). |
+| The regex validation also runs on an empty value (`regex.test(null)` tests the text "null"), so an optional empty field with a pattern is invalid. | The pattern is checked only for a filled value; for an empty required field the required check applies (TASK-064, decided 2026-10-22). |
+| `RegExp` objects in the field data (`field_regex_restriction`, `field_regex_validation`). | The data holds the pattern as text; the engine builds the `RegExp` (TASK-064). |
 
 ## Open
 
