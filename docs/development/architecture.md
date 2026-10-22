@@ -64,6 +64,15 @@ not production code and may import internals from `src`.
    (dynamic import) only when the plugin is active. The definition stays
    light: it references heavy parts (pages, large components) through lazy
    imports.
+6. A plugin MAY declare features in its manifest: independently switchable
+   parts of the plugin (for example an overview table and an entry form). A
+   feature is not a plugin: it shares store slices, endpoints, and owner with
+   its plugin, and features do not depend on each other. Route and slot
+   contributions of the definition MAY name the feature they belong to; a
+   contribution of an inactive feature is not registered, so it is neither
+   shown nor reachable by URL. A component asks whether a feature of its own
+   plugin is active through a hook of `core`; other plugins extend the UI of
+   a plugin only through its slots (rule 4).
 
 ### 4. Navigation and slots
 
@@ -79,6 +88,8 @@ not production code and may import internals from `src`.
    declared by exactly one plugin in its definition; `core` carries it over on
    every navigation without interpreting it. Only its owner reads and sets a
    context parameter; others use the owner's public API.
+4. The start page of a plugin is its first active sub-route. A plugin without
+   an active navigable contribution has no entry in the main navigation.
 
 Enforced by: the check of the plugin definition and the registry (a name
 declared twice, or a name `core` reads itself, makes the plugins concerned
@@ -110,6 +121,16 @@ parameter is not checked mechanically.
    or per-user later).
 2. Plugin settings live under `plugins.<id>.settings` and are validated
    against the plugin's own schema.
+3. The active features of a plugin are decided from the configuration
+   (`plugins.<id>.features`, a map of feature id to boolean) and the manifest.
+   A feature that is not entered with `true` is off, also when `features` is
+   missing. An entry the manifest does not declare counts as `false`; it never
+   stops the app or a plugin. Unknown entries are shown as a state banner
+   (rule 10) and reported to the backend; declared features that are not
+   entered are reported to the backend only. Exactly one function of `core`
+   evaluates configuration and manifest; everything else uses its result, so
+   the configuration format can change without touching registry, hook, or
+   plugins.
 
 ### 7. Test ids
 
