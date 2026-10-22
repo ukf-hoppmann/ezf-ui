@@ -1538,3 +1538,33 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner am 2026-10-22 bestätigt, nach eigener Prüfung in
     der App. Umgesetzt in 0f9d71ad (Plugin process-manager, Prozessliste,
     Auswahl in der URL, Vorlagenauswahl).
+
+- `TASK-064` **Kern der Formular-Engine: Modell, Validierung, Umrechnung von Eingaben**
+  - Uid: a176be1e-bd3f-4b3b-81c4-20f23ae00708.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die reine Logik der Formular-Engine ohne Oberfläche: Typen für
+    Prozess, Formular und Feld (ohne `RegExp` im State), die
+    Standard-Umrechnung `replaceFieldValue` (Wert ersetzen, Regex-Sperre,
+    leer wird `null`), die Ja/Nein-Voreinstellung und die Validierung
+    (Pflichtfeld, Regex, eindeutige Werte). Test zuerst.
+  - Completion criteria: 1. `replaceFieldValue(form, field, value)` liefert
+    ein neues Formular und lässt das alte unverändert; gesperrte Eingaben
+    ändern nichts, leere werden `null`.
+    2. Die Ja/Nein-Voreinstellung setzt Werte nur bei leeren Ja/Nein-Feldern
+    und nur bei eindeutiger Option.
+    3. Die Validierung meldet je Formular gültig/ungültig und je
+    fehlerhaftem Feld den Grund (Pflicht, Regex, eindeutiger Wert).
+    4. Alles ist mit Vitest abgedeckt; die Tests wurden vor dem Code
+    geschrieben.
+    5. Kein Store, kein Backend, keine Komponenten.
+  - Summary: Die Regeln der Formulare, ohne Oberfläche und gut testbar.
+  - Resolution: Vom Owner bestätigt am 2026-10-22: Typen, replaceFieldValue,
+    applyBoolPresets und validateForm umgesetzt, Tests zuerst, alle Tests
+    grün.
