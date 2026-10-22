@@ -1603,3 +1603,43 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt am 2026-10-22: FormView,
     Feldtyp-Register und Feldkomponenten umgesetzt, Tests zuerst, alle Tests
     grün. Auswahlfelder vorerst nativ, Entscheidung in TASK-076.
+
+- `TASK-066` **Gerippe eines Prozesses und Baum-Modell**
+  - Uid: 589cabc9-fc14-4a99-a65a-5e30306ccf7a.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-063`.
+  - Goal: Eine Funktion liefert das Gerippe eines Prozesses als festen Typ
+    `ProcessTree` (Formulare und Unterformular-Einträge, beliebig tief, nur
+    Labels und IDs). Vorerst baut sie es aus den bestehenden Endpunkten
+    (Prozess, Formulare, Unterformulare) zusammen; für einen neuen Prozess
+    aus der Vorlage mit leeren Formularen. Dazu reine Funktionen auf dem
+    Baum (Knoten finden über ID oder bei Hauptformularen über `form_id`).
+    Test zuerst.
+  - Completion criteria: 1. `ProcessTree` ist als Typ festgelegt und
+    dokumentiert, damit das Backend-Team ihn als Vorlage für den Endpunkt
+    nutzen kann.
+    2. Die Funktion liefert für einen gespeicherten Prozess den
+    vollständigen Baum, für eine Vorlage einen Baum mit Formularen ohne
+    `form_value_id`.
+    3. Knoten lassen sich über `form_value_id` und Hauptformulare über
+    `form_id` finden.
+    4. Vitest-Tests für Zusammenbau (mit Testdaten statt Backend) und
+    Baum-Funktionen, vor dem Code geschrieben.
+    5. Jeder Formularknoten trägt ein fertiges Anzeige-Label. Bei
+    Unterformular-Einträgen bildet es die Zwischenlösung wie künftig das
+    Backend: ohne Option `child_formvalue_label` „Label : Datum“ (Feld-Label
+    und `created_at`, z. B. „Vorerkrankungen : 2026-10-12 14:03“), mit der
+    Option aus den gewählten Feldwerten des Eintrags in Feldreihenfolge,
+    verbunden mit „ - “.
+    6. Das Innere der Funktion ist austauschbar, ohne dass Aufrufer sich
+    ändern.
+  - Summary: Den Bauplan eines Vorgangs ermitteln, ohne die Daten zu laden.
+  - Resolution: Vom Owner bestätigt am 2026-10-22: ProcessTree, Labels,
+    Zusammenbau und getProcessTree umgesetzt, Tests zuerst, alle Tests grün.
+    Abgleich mit echten Backend-Antworten offen (STORY-013).
