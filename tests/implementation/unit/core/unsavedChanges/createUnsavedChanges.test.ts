@@ -61,4 +61,71 @@ describe("createUnsavedChanges", () => {
 		registry.report({});
 		expect(listener).toHaveBeenCalledTimes(2);
 	});
+
+	it("holds the query only for reports that ask for it", () => {
+		const registry = createUnsavedChanges();
+		expect(registry.holdsQuery()).toBe(false);
+
+		registry.report({});
+		registry.report({ scope: "path" });
+		expect(registry.holdsQuery()).toBe(false);
+
+		const withdraw = registry.report({ scope: "query" });
+		expect(registry.holdsQuery()).toBe(true);
+		expect(registry.hasChanges()).toBe(true);
+
+		withdraw();
+		expect(registry.holdsQuery()).toBe(false);
+	});
+
+	describe("bypassOnce", () => {
+		it("is bypassed only while the action runs, and passes its result on", () => {
+			const registry = createUnsavedChanges();
+			expect(registry.isBypassed()).toBe(false);
+
+			const seen: boolean[] = [];
+			const result = registry.bypassOnce(() => {
+				seen.push(registry.isBypassed());
+				return 42;
+			});
+
+			expect(seen).toEqual([true]);
+			expect(result).toBe(42);
+			expect(registry.isBypassed()).toBe(false);
+		});
+
+		it("is not bypassed any more after the action threw", () => {
+			const registry = createUnsavedChanges();
+
+			expect(() =>
+				registry.bypassOnce(() => {
+					throw new Error("boom");
+				}),
+			).toThrow("boom");
+
+			expect(registry.isBypassed()).toBe(false);
+		});
+
+		it("stays bypassed until the outer action ends when nested", () => {
+			const registry = createUnsavedChanges();
+			const seen: boolean[] = [];
+
+			registry.bypassOnce(() => {
+				registry.bypassOnce(() => seen.push(registry.isBypassed()));
+				seen.push(registry.isBypassed());
+			});
+
+			expect(seen).toEqual([true, true]);
+			expect(registry.isBypassed()).toBe(false);
+		});
+
+		it("keeps the reports", () => {
+			const registry = createUnsavedChanges();
+			registry.report({});
+
+			registry.bypassOnce(() => undefined);
+
+			expect(registry.hasChanges()).toBe(true);
+		});
+	});
 });
