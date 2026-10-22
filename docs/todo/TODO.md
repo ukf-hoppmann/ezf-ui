@@ -392,7 +392,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     4. Ohne gewählten Knoten öffnet sich wie bisher das zuletzt benutzte
     aktive Formular oder das erste aktive.
     5. Tests für Navigation, Laden und URL; Test-IDs nach Regel 7.
-  - Summary: Im Vorgang über den Baum herumspringen und Formulare sehen.
+  - Summary: Der Baum eines Prozesses auf der Seite: Knoten anklicken,
+    Formular laden und anzeigen.
 
 - `TASK-069` **Eindeutige Feldwerte**
   - Uid: 8874c9eb-46b5-4772-b330-6d6c17cc64d1.
