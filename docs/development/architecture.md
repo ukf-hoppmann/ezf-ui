@@ -88,8 +88,10 @@ not production code and may import internals from `src`.
    declared by exactly one plugin in its definition; `core` carries it over on
    every navigation without interpreting it. Only its owner reads and sets a
    context parameter; others use the owner's public API.
-4. The start page of a plugin is its first active sub-route. A plugin without
-   an active navigable contribution has no entry in the main navigation.
+4. The start page of a plugin is its first active sub-route. A main route
+   whose own page belongs to an inactive feature is not registered. A main
+   route with a sidebar stays even when no entry is left; it shows the notice
+   for an empty sidebar, so that a misconfiguration is noticed.
 
 Enforced by: the check of the plugin definition and the registry (a name
 declared twice, or a name `core` reads itself, makes the plugins concerned
@@ -176,9 +178,12 @@ parameter is not checked mechanically.
    (something just happened) is short and closes itself. A state (something
    keeps holding) stays until it ends and its owner closes it. Severity only
    sets colour and icon.
-3. Banners are rare, on the level of a lost connection. `core` or a plugin
-   MAY show a state banner for a state it owns; the owner MUST close it as
-   soon as the state ends.
+3. A banner gives information that is useful to the user but not important
+   to act on, for example that a save succeeded. Banners MUST NOT report every
+   step, so that there is not always a banner at the top. A banner that stays
+   (a state) is extremely rare, on the level of a lost connection. `core` or a
+   plugin MAY show a state banner for a state it owns; the owner MUST close it
+   as soon as the state ends.
 
 Details and the current uses: `docs/techdocs/interfaces.md`, section "Banner".
 Not checked mechanically.
