@@ -54,6 +54,15 @@ Mindestens nötig ist `{ "plugins": {} }`.
 | `plugins.<id>.features` | Objekt (Feature-ID → Wahrheitswert) | – | nein | Schaltet einzelne Features des Plugins an oder aus (Architekturregel 3.6); auch bei `enabled: false` erlaubt. Die Schlüssel sind frei, nur ein leerer Schlüssel ist ungültig; ein Wert, der kein Wahrheitswert ist, stoppt den Start (`config-invalid`). Das Schema prüft nicht, ob ein Schlüssel zu einem Feature des Plugins gehört; das wertet der Core aus (Regel 6.3, TASK-058). |
 | `navigation` | Objekt | – | nein | Siehe Abschnitt „`navigation`“. |
 
+Features der Plugins (nicht eingetragen heißt aus):
+
+| Plugin | Feature | Schaltet |
+|---|---|---|
+| `process-manager` | `processes` | Eintrag „Prozesse“ in der Sidebar der Übersicht mit seiner Seite |
+| `process-manager` | `process-overview` | Prozessübersicht (STORY-015; noch ohne Beitrag) |
+
+`public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein.
+
 Beispiel:
 
 ```json

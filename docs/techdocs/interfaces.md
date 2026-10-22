@@ -395,6 +395,24 @@
 - Test-IDs: `patientTestIds.newPatientButton`, `patientTestIds.newPatientPanel` (`patient.new-patient-panel`); Formularfelder wie beim Bearbeiten.
 - Offen: Das Backend ist nicht mit der neuen UI gegen `is_new: true` und eine vom Browser erzeugte `id` geprüft (im Altcode ebenso). Entscheidungen und Gründe: Spec und Notizen von `TASK-045`.
 
+## Prozesse (Plugin-API von `process-manager`)
+
+- Zweck: Das Plugin `process-manager` (`src/plugins/process-manager`, `requires: ["patient"]`, Features `processes` und `process-overview`) zeigt die Prozesse des aktuellen Patienten und legt neue aus einer Vorlage an. Formulare, Baum und Speichern kommen mit den weiteren Tasks von STORY-013; der Stand hier ist der von TASK-063.
+- Öffentliche API (`index.ts`): die Definition `plugin`, die Komponente `TemplatePicker`, `processManagerTestIds`, der Typ `Process` (Felder wie im Backend: `process_id`, `process_name`, `process_value_id` nur bei gespeicherten Prozessen, `current_step`, `changed_at`, `created_at`). Wer sie nutzt, führt `process-manager` in `requires`.
+- `TemplatePicker`: Knopf „Neuer Prozess“, der die Vorlagen als Menü öffnet und die gewählte an `onSelect(template)` gibt. Props: `onSelect`, optional `label`, `variant` (Vorgabe `outlined`), `disabled`. Er kennt weder Adresse noch Patient und gehört zu keinem Feature, ist also da, solange das Plugin aktiv ist. Im Menü stehen Meldungen für „lädt“, „keine Vorlagen“ und „fehlgeschlagen“ (Texte `process-manager:templatePicker.*`).
+
+### Seite „Prozesse“
+
+- Beitrag: Eintrag `processes` („Prozesse“) an `patient.overview` mit `feature: "processes"`; Adresse `/patient/overview/process-manager/processes?piz=<PIZ>`. Ist das Feature aus, gibt es weder Eintrag noch Route.
+- Kopfzeile: `PatientField`, das Auswahlfeld des Prozesses (natives `select`, Name und Datum, die neuesten oben; ein neuer Prozess steht als „Neuer Prozess: <Vorlage>“ ganz oben) und `TemplatePicker` (ohne Patient gesperrt). Darunter vorerst die Prozessliste (Name, Datum, der gewählte markiert); Baum und Formular ersetzen sie mit TASK-067.
+- Ohne Patient steht die Meldung von `RequirePatient`. Weitere Meldungen statt der Liste: „Prozesse werden geladen …“, „Prozesse konnten nicht geladen werden“ mit „Erneut versuchen“, „Noch keine Prozesse“ (mit Hinweis auf „Neuer Prozess“, der nutzbar bleibt), ein unbekannter Prozess und eine unbekannte Vorlage.
+- Datum: `created_at` ohne Sekunden, so wie das Backend es schreibt (`2026-10-12 14:03`, ohne Umrechnung der Zeitzone).
+- Adresse: Ansichts-Parameter `process` (`process_value_id`) und, nur zusammen mit `process=new`, `template` (`process_id` der Vorlage); sie fallen beim Wechsel der Ansicht und des Patienten weg. Ohne `process` ist der neueste Prozess gewählt. Jeder Wechsel des Prozesses und „Neuer Prozess“ ist ein eigener Verlaufseintrag; der Core fragt dabei vorher, wenn ungespeicherte Änderungen gemeldet sind. Ein neuer Prozess bekommt seine `process_value_id` im Browser (UUID Version 4, Paket `uuid`), bei jedem Laden der Seite neu; ein Neuladen zeigt wieder einen leeren neuen Prozess aus derselben Vorlage. Nach dem ersten Speichern (TASK-068) ersetzt `replaceWithSaved(id)` die Adresse durch `process=<id>` ohne neuen Verlaufseintrag und ohne Rückfrage.
+- Intern: `useProcessSelectionOfAddress()` liest die Adresse und liefert `selection` (`loading`, `error`, `empty`, `existing`, `new`, `unknownProcess`, `unknownTemplate`), `processes`, `processValueId`, `isNew` (wahr bis zum ersten Speichern) und `select`, `startNew`, `replaceWithSaved`, `retry`. Die Seite ruft es einmal und reicht das Ergebnis mit `ProcessSelectionProvider` an Kopfzeile und Inhalt; Komponenten lesen es mit `useProcessSelection()` und halten keine eigene Auswahl. So teilen alle dieselbe `process_value_id` eines neuen Prozesses.
+- Eigene API (`process-manager.api`, nicht öffentlich): `getProcesses(patientId)` ruft `GET <api.url>/getProcessListById?param=<template=false&pid=<id des Patienten>>` (URL-kodiert) und sortiert die neuesten nach oben; `getTemplates()` ruft dasselbe mit `template=true`. Tags `ProcessList` (mit der ID des Patienten) und `TemplateList`.
+- Test-IDs (`processManagerTestIds`): `processesPage` (`process-manager.processes-page`), `processSelect` (das `select`, Wert `process_value_id` oder `new`), `templatePickerButton`, `templatePickerOption(processId)`, `templatePickerNotice`, `processList`, `processListItem(processValueId)` (`aria-current` am gewählten), `processesNotice(notice)` (`process-manager.processes-notice.<loading|error|empty|unknownProcess|unknownTemplate>`), `retryButton`, `newProcessNotice`.
+- Entscheidungen und Gründe: Spec und Notizen von `STORY-013` und `TASK-063`.
+
 ## Plugins
 
 ### Aufbau eines Plugins

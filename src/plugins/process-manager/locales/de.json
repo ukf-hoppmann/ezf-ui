@@ -1,0 +1,31 @@
+{
+	"entry": {
+		"processes": "Prozesse"
+	},
+	"process": {
+		"unnamed": "Prozess ohne Namen"
+	},
+	"processSelect": {
+		"label": "Prozess",
+		"newProcess": "Neuer Prozess: {{name}}"
+	},
+	"templatePicker": {
+		"button": "Neuer Prozess",
+		"loading": "Vorlagen werden geladen …",
+		"empty": "Keine Vorlagen vorhanden",
+		"error": "Vorlagen konnten nicht geladen werden"
+	},
+	"processList": {
+		"label": "Prozesse des Patienten"
+	},
+	"page": {
+		"loading": "Prozesse werden geladen …",
+		"error": "Prozesse konnten nicht geladen werden",
+		"retry": "Erneut versuchen",
+		"empty": "Noch keine Prozesse",
+		"emptyHint": "Legen Sie über „Neuer Prozess“ einen an.",
+		"unknownProcess": "Diesen Prozess gibt es beim Patienten nicht",
+		"unknownTemplate": "Diese Vorlage gibt es nicht",
+		"newProcess": "Neuer Prozess aus der Vorlage „{{name}}“, noch nicht gespeichert"
+	}
+}
