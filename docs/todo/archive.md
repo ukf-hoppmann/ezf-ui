@@ -1446,3 +1446,66 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     meldet unbekannte Einträge als Banner und Log, nicht eingetragene
     Features nur im Log; Tests, tsc und ESLint grün; gemergt in
     modularRefactor (3444fe56).
+
+- `STORY-003` **Plugin-Registry und Aktivierung per Config**
+  - Uid: 45498803-8d3b-423c-a604-33dce274f84d.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `STORY-001`, `TASK-002`.
+  - Goal: Der Core lädt die App-Config beim Start, prüft sie per
+    JSON-Schema, kennt eine Plugin-Definition, liest daraus die aktiven
+    Plugins, löst `requires` auf, lädt aktive Plugins per dynamischem Import
+    und bindet ihre i18n-Ressourcen ein; die Quelle der Config ist
+    austauschbar (Schnittstelle mit einer Implementierung). Plugin-Settings
+    (`plugins.<id>.settings`) kommen erst mit dem ersten Plugin, das sie
+    braucht.
+  - Completion criteria: Ein Beispiel-Plugin ohne Fachlogik lässt sich per
+    Config an- und abschalten; ein Plugin mit inaktivem `requires` bleibt
+    inaktiv; eine ungültige Config wird beim Start mit klarer Meldung
+    abgelehnt; der Code inaktiver Plugins wird nicht geladen; ein aktives
+    Plugin zeigt Texte aus seinen eigenen i18n-Ressourcen; die ESLint-Regel
+    `architecture/boundaries` erlaubt Imports in ein Plugin, das in
+    `requires` der Plugin-Definition steht, und meldet alle anderen
+    Plugin-zu-Plugin-Imports.
+  - Summary: Der Kern kann Plugins anhand einer Konfiguration ein- und
+    ausschalten und prüft diese Konfiguration beim Start.
+  - Resolution: Vom Owner bestätigt (2026-10-22). Alle Kriterien erfüllt
+    (Registry, Aktivierung per Config, requires, dynamischer Import, i18n,
+    ESLint-Regel); zuletzt um Features pro Plugin erweitert (TASK-056 bis
+    TASK-061).
+
+- `TASK-056` **Features pro Plugin: Konzept klären und spezifizieren**
+  - Uid: 97b56bc5-ed26-4120-80c5-7ae68c4c25fa.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein Plugin kann einzeln abschaltbare Features deklarieren. Die
+    Konfiguration entscheidet, welche aktiv sind. Beiträge (Routen,
+    Slot-Einträge) inaktiver Features werden nicht registriert, einzelne
+    Komponenten fragen den Zustand über einen Hook ab. Das Konzept ist
+    geklärt, als Spec festgehalten und in die Architekturregeln (3 und 6)
+    eingearbeitet.
+  - Completion criteria: 1. Die Spec beschreibt Feature-Liste im Manifest,
+    Konfiguration unter plugins.<id>.features, Verhalten ohne Angabe (alle
+    an), Fehlerfall bei unbekanntem Feature.
+    2. Die Spec beschreibt, wie Beiträge an ein Feature gebunden werden und
+    wie Komponenten den Zustand abfragen (Hook).
+    3. Die Architekturregeln 3 und 6 sind um Features ergänzt.
+    4. Folge-Tasks für die Umsetzung sind angelegt.
+  - Summary: Plugins sollen Teile von sich (z. B. Einträge machen,
+    Übersichtstabelle) als einzeln schaltbare Features anbieten. Eine
+    Konfiguration legt fest, welche an sind; abgeschaltete Teile erscheinen
+    weder in der Sidebar noch sind sie per URL aufrufbar.
+  - Resolution: Vom Owner bestätigt (2026-10-22). Konzept in der Spec,
+    Regeln 3.6, 4.4 und 6.3 in den Architekturregeln, Folge-Tasks TASK-057
+    bis TASK-061 umgesetzt und bestätigt.
