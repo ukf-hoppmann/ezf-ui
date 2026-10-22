@@ -23,4 +23,10 @@ export const processManagerTestIds = {
 	retryButton: "process-manager.retry-button",
 	/** The notice of the page for a new process that is not saved yet. */
 	newProcessNotice: "process-manager.new-process-notice",
+	/** The container of a `FormView`. */
+	formView: "process-manager.form-view",
+	/** The input of the field with this `field_id` (the native input, textarea, or select). */
+	formField: (fieldId: string) => `process-manager.form-field.${fieldId}`,
+	/** The error text below the field with this `field_id`; only there while the field shows an error. */
+	formFieldError: (fieldId: string) => `process-manager.form-field-error.${fieldId}`,
 } as const;

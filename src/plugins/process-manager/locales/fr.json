@@ -27,5 +27,15 @@
 		"unknownProcess": "Ce processus n’existe pas pour le patient",
 		"unknownTemplate": "Ce modèle n’existe pas",
 		"newProcess": "Nouveau processus à partir du modèle « {{name}} », pas encore enregistré"
+	},
+	"form": {
+		"noSelection": "Aucune sélection",
+		"yes": "Oui",
+		"no": "Non",
+		"errors": {
+			"required": "Ce champ est obligatoire.",
+			"regex": "La valeur n’a pas le bon format.",
+			"unique": "Cette valeur est déjà utilisée."
+		}
 	}
 }
