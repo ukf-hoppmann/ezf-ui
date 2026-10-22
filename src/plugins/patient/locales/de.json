@@ -50,10 +50,7 @@
 		"saveRejected": "Der Patient wurde nicht gespeichert",
 		"details": "Details",
 		"discard": {
-			"title": "Änderungen verwerfen?",
-			"message": "Die Stammdaten haben ungespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren.",
-			"confirm": "Verwerfen",
-			"cancel": "Weiter bearbeiten"
+			"message": "Die Stammdaten haben ungespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren."
 		}
 	},
 	"newPatient": {
