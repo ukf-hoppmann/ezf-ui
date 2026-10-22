@@ -72,6 +72,8 @@ Background and decisions: `../../todo/items/EPIC-001/EPIC-001_notes.md`.
 | The validation of a form (`validateEntries.ts`) returns the labels of the invalid fields; two fields with the same label cannot be told apart. | The validation returns the reason per `field_id` (`required`, `regex`, `unique`) (TASK-064, decided 2026-10-22). |
 | The regex validation also runs on an empty value (`regex.test(null)` tests the text "null"), so an optional empty field with a pattern is invalid. | The pattern is checked only for a filled value; for an empty required field the required check applies (TASK-064, decided 2026-10-22). |
 | `RegExp` objects in the field data (`field_regex_restriction`, `field_regex_validation`). | The data holds the pattern as text; the engine builds the `RegExp` (TASK-064). |
+| The label of a subform entry joins the raw `field_value` of the chosen fields: a choice shows its option id, `true` shows as "true", and `false` and `0` are dropped (`&& field_value`). The default label "label : created_at" keeps the seconds. | Choices show their option text (a value that is no option id stays as it is), booleans show "Ja"/"Nein", `false` and `0` stay; the default label has no seconds (TASK-066, decided 2026-10-22). |
+| Labels of subform entries are built in the component (`FormRecursionField`), each entry is fetched separately for it. | The skeleton (`getProcessTree`) delivers finished labels; for now it still fetches each entry, later the backend delivers the tree in one call (TASK-066). |
 
 ## Open
 

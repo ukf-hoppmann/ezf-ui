@@ -1,9 +1,18 @@
-import { createPluginApi } from "../../core";
+import { createPluginApi, type ConnectionError } from "../../core";
+import { buildProcessTree, type ProcessWithForms, type TreeRef, type TreeRequests } from "./buildProcessTree";
+import type { ProcessTree } from "./processTree";
 import { sortNewestFirst } from "./processes";
-import type { Process } from "./types";
+import type { Form, Process } from "./types";
 
 /** The URL of an endpoint of the backend's ProcessTracker: its parameters go URL-encoded into `?param=`. */
 const withParam = (endpoint: string, param: string) => `${endpoint}?param=${encodeURIComponent(param)}`;
+
+/** A failed request inside the assembly of the tree; carries the error of the connection out of it. */
+class RequestFailed extends Error {
+	constructor(readonly error: ConnectionError) {
+		super("request of the process tree failed");
+	}
+}
 
 /**
  * The plugin's own API with its own cache, key `process-manager.api`. For now
@@ -23,8 +32,36 @@ export const processManagerApi = createPluginApi(
 			query: () => ({ url: withParam("getProcessListById", "template=true") }),
 			providesTags: [{ type: "TemplateList" }],
 		}),
+		/**
+		 * The skeleton of a template or a saved process. For now assembled from
+		 * `getProcessById`, `getFormById`, and `getRecursiveFormById`
+		 * (`buildProcessTree`); a later backend endpoint replaces only this inside.
+		 */
+		getProcessTree: build.query<ProcessTree, TreeRef>({
+			queryFn: async (ref, _api, _extraOptions, baseQuery) => {
+				async function get<Answer>(endpoint: string, param: string): Promise<Answer> {
+					const result = await baseQuery({ url: withParam(endpoint, param) });
+					if (result.error) throw new RequestFailed(result.error);
+					return result.data as Answer;
+				}
+				const template = (value: boolean) => `template=${value}`;
+				const requests: TreeRequests = {
+					process: (isTemplate, pid) => get<ProcessWithForms>("getProcessById", `${template(isTemplate)}&pid=${pid}&includeInactives=false`),
+					form: (isTemplate, pid, formId) => get<Form>("getFormById", `${template(isTemplate)}&pid=${pid}&fid=${formId}&includeInactives=false`),
+					entry: async (pid, formId, parentFormValueId, formValueId) =>
+						(await get<Form[]>("getRecursiveFormById", `template=false&pid=${pid}&fid=${formId}&pfvid=${parentFormValueId}&cfvid=${formValueId}&includeInactives=false`))[0],
+				};
+				try {
+					return { data: await buildProcessTree(ref, requests) };
+				} catch (failure) {
+					if (failure instanceof RequestFailed) return { error: failure.error };
+					throw failure;
+				}
+			},
+			providesTags: (_result, _error, ref) => [{ type: "ProcessTree", id: ref.pid }],
+		}),
 	}),
-	{ tagTypes: ["ProcessList", "TemplateList"] },
+	{ tagTypes: ["ProcessList", "TemplateList", "ProcessTree"] },
 );
 
-export const { useGetProcessesQuery, useGetTemplatesQuery } = processManagerApi;
+export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery } = processManagerApi;
