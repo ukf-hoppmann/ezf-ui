@@ -24,7 +24,7 @@ function page(name: string) {
 }
 
 /** One plugin with two tabs; the loader is a spy, so a test can tell whether plugin code was loaded. */
-function plugins(order: string[], reducer: Reducer, api?: PluginApi) {
+function plugins(order: string[], reducer: Reducer, api?: PluginApi, features: string[] = []) {
 	const load = vi.fn(async () => {
 		order.push("plugin-code");
 		return {
@@ -39,7 +39,7 @@ function plugins(order: string[], reducer: Reducer, api?: PluginApi) {
 		}),
 		};
 	});
-	const catalogue: PluginCatalogue = { example: { manifest: { requires: [] }, load } };
+	const catalogue: PluginCatalogue = { example: { manifest: { requires: [], features }, load } };
 	return { catalogue, load };
 }
 
@@ -56,12 +56,14 @@ interface Setup {
 	reducer?: Reducer;
 	/** The API of the plugin `example`. */
 	api?: PluginApi;
+	/** The features that the manifest of the plugin `example` declares. */
+	features?: string[];
 	/** What the backend answers to the requests of the plugin APIs, by path. */
 	backend?: Record<string, FakeAnswer>;
 }
 
 /** Everything for one start, but not yet started: `start` runs `startApp`, which may wait for the backend. */
-async function prepare({ check =new Response(null, { status: 200 }), laterChecks = check, appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000, reducer = (state = { value: 1 }) => state, api, backend = {} }: Setup = {}) {
+async function prepare({ check =new Response(null, { status: 200 }), laterChecks = check, appConfig = { api: { url } }, selection = { plugins: { example: { enabled: true } } }, stored, now = 1_000, reducer = (state = { value: 1 }) => state, api, features, backend = {} }: Setup = {}) {
 	const order: string[] = [];
 	const i18n = await initI18n({ lng: "de" });
 	const logging = createLogging();
@@ -70,7 +72,7 @@ async function prepare({ check =new Response(null, { status: 200 }), laterChecks
 	const modals = createModals();
 	const errors = createErrors({ logging, modals });
 	const banners = createBanners();
-	const { catalogue, load } = plugins(order, reducer, api);
+	const { catalogue, load } = plugins(order, reducer, api, features);
 	const backendLogging = { connect: vi.fn() };
 	const apiBackend = fakeFetch(backend);
 	let checks = 0;
@@ -390,6 +392,47 @@ describe("startApp: banners", () => {
 		banners.show({ message: "Sie wurden abgemeldet." });
 
 		expect(messages(banners)).toEqual(["Sie wurden abgemeldet."]);
+	});
+});
+
+describe("startApp: features in the config", () => {
+	afterEach(cleanup);
+
+	const select = (features: Record<string, boolean>) => ({ plugins: { example: { enabled: true, features } } });
+
+	it("shows a banner naming an unknown entry, and writes it to the log", async () => {
+		const { banners, console } = await setup({ features: ["table"], selection: select({ tabel: true, table: true }) });
+
+		expect(banners.getSnapshot()).toHaveLength(1);
+		expect(banners.getSnapshot()[0]!.request).toMatchObject({
+			severity: "warning",
+			message: { key: "plugins.featuresUnknown.message", params: { entries: "example: tabel" } },
+		});
+		expect(console.entries.filter((entry) => entry.action === "resolve-features")).toHaveLength(1);
+	});
+
+	it("writes a declared feature that is not entered only to the log, without a banner", async () => {
+		const { banners, console } = await setup({ features: ["table"], selection: select({}) });
+
+		expect(banners.getSnapshot()).toEqual([]);
+		expect(console.entries.filter((entry) => entry.action === "resolve-features")).toMatchObject([{ level: "warn" }]);
+	});
+
+	it("shows no banner when the config fits the manifest", async () => {
+		const { banners, console } = await setup({ features: ["table"], selection: select({ table: true }) });
+
+		expect(banners.getSnapshot()).toEqual([]);
+		expect(console.entries.filter((entry) => entry.action === "resolve-features")).toEqual([]);
+	});
+
+	it("closes the banner when the user is logged out", async () => {
+		const { banners, backendLogging } = await setup({ features: [], selection: select({ tabel: true }) });
+		expect(banners.getSnapshot()).toHaveLength(1);
+		const connection = backendLogging.connect.mock.calls[0]![0] as { onFailure: (kind: string) => void };
+
+		connection.onFailure("unauthorized");
+
+		expect(banners.getSnapshot()).toEqual([]);
 	});
 });
 

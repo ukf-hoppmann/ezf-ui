@@ -12,6 +12,7 @@ import {
 	loadAppConfig,
 	loadPluginSelection,
 	logging as defaultLogging,
+	reportFeatureFindings,
 	type AppLinks,
 	type AppRouterInstance,
 	type AppRouterOptions,
@@ -141,6 +142,8 @@ export async function startApp({
 	// Only the plugins that are switched on and whose requirements are met are loaded.
 	const registry = await startPlugins({ config: selection, catalogue, i18n, logging, errors, coreContributions });
 	if (!registry) return { kind: "stopped", auth, menu };
+	// A typo in the features of the config switches something off unnoticed: the user and the support are told once.
+	reportFeatureFindings(registry.featureFindings(), { logger: logging.forOrigin("core"), banners });
 
 	// The one connection of all plugin APIs; it reaches them through the store. A failed request goes to the
 	// central handling, like a failure of the log output: 401 or 407 ends the login, no answer starts the test.

@@ -82,7 +82,11 @@
 	"plugins": {
 		"failed": "Some features are not available because extensions could not be loaded. Please contact support.\n\n{{list}}",
 		"failedWithAffected": "{{plugin}} (affected: {{affected}})",
-		"detailsPlugin": "Plugin {{plugin}}"
+		"detailsPlugin": "Plugin {{plugin}}",
+		"featuresUnknown": {
+			"title": "Unknown features in the configuration",
+			"message": "These entries were not recognised: {{entries}}. The related features may be switched off. Please contact support."
+		}
 	},
 	"banners": {
 		"close": "Close"

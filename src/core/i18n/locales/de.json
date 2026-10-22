@@ -82,7 +82,11 @@
 	"plugins": {
 		"failed": "Einige Funktionen sind nicht verfügbar, weil Erweiterungen nicht geladen werden konnten. Bitte wenden Sie sich an den Support.\n\n{{list}}",
 		"failedWithAffected": "{{plugin}} (betroffen: {{affected}})",
-		"detailsPlugin": "Plugin {{plugin}}"
+		"detailsPlugin": "Plugin {{plugin}}",
+		"featuresUnknown": {
+			"title": "Unbekannte Funktionen in der Konfiguration",
+			"message": "Diese Einträge wurden nicht erkannt: {{entries}}. Die zugehörigen Funktionen sind möglicherweise abgeschaltet. Bitte wenden Sie sich an den Support."
+		}
 	},
 	"banners": {
 		"close": "Schließen"
