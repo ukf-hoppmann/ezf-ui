@@ -81,6 +81,49 @@ describe("getForm and getEntry", () => {
 	});
 });
 
+describe("getFieldExtension", () => {
+	const args = { fieldId: "fld-1", formId: "f-1", formValueId: "v-1" };
+
+	it("asks getFieldExtension for the unique values of a field of a saved form", async () => {
+		const { store, requests } = storeOn({ "/getFieldExtension": () => json({ unique_field_values: ["a", "b"] }) });
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.getFieldExtension.initiate(args));
+
+		expect(param(requests[0]!)).toBe("fieldId=fld-1&formId=f-1&optionNames=unique_fieldvalue&formValueId=v-1");
+		expect(data).toEqual(["a", "b"]);
+	});
+
+	it("leaves out formValueId for a form that is not saved yet", async () => {
+		const { store, requests } = storeOn({ "/getFieldExtension": () => json({ unique_field_values: [] }) });
+
+		await store.dispatch(processManagerApi.endpoints.getFieldExtension.initiate({ fieldId: "fld-1", formId: "f-1" }));
+
+		expect(param(requests[0]!)).toBe("fieldId=fld-1&formId=f-1&optionNames=unique_fieldvalue");
+	});
+
+	it("flattens grouped values and gives none for an empty answer", async () => {
+		let answer: unknown = { unique_field_values: [["a", "b"], "c"] };
+		const { store } = storeOn({ "/getFieldExtension": () => json(answer) });
+
+		expect((await store.dispatch(processManagerApi.endpoints.getFieldExtension.initiate(args))).data).toEqual(["a", "b", "c"]);
+
+		answer = {};
+		expect((await store.dispatch(processManagerApi.endpoints.getFieldExtension.initiate(args, { forceRefetch: true }))).data).toEqual([]);
+	});
+
+	it("keeps nothing once nobody uses the values, so values from before a save are never reused", async () => {
+		const { store, requests } = storeOn({ "/getFieldExtension": () => json({ unique_field_values: ["a"] }) });
+
+		const first = store.dispatch(processManagerApi.endpoints.getFieldExtension.initiate(args));
+		await first;
+		first.unsubscribe();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		await store.dispatch(processManagerApi.endpoints.getFieldExtension.initiate(args));
+
+		expect(requests).toHaveLength(2);
+	});
+});
+
 describe("persistForm", () => {
 	const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
 	const main: FormNode = { form_id: "f-1", form_value_id: "v-1", label: "F", active: true, subforms: [] };
