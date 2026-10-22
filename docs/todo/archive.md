@@ -1373,3 +1373,28 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt (2026-10-22). resolveFeatures und
     Registry-Anbindung umgesetzt; Tests, tsc und ESLint grün; gemergt in
     modularRefactor (a3d5e55e).
+
+- `TASK-059` **Registry filtert Beiträge nach Feature, Startseitenregel**
+  - Uid: a1e66942-0a95-493b-abd7-71b4edb2a53d.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-058`.
+  - Goal: Route- und Slot-Beiträge können ein feature nennen; inaktive
+    werden nicht registriert. Spec: TASK-056 (Features pro Plugin).
+  - Completion criteria: 1. Ein Beitrag eines inaktiven Features erscheint
+    weder in Sidebar noch Slot und ist per URL nicht erreichbar.
+    2. Die Startseite eines Plugins ist die erste aktive Unterseite.
+    3. Ein Tab, dessen Seite zu einem inaktiven Feature gehört, entfällt;
+    ein Tab mit Sidebar bleibt auch ohne verbleibende Einträge und zeigt den
+    Hinweis (Fehlkonfiguration soll auffallen).
+    4. Unit- und Integrationstests decken die Fälle ab.
+  - Summary: Abgeschaltete Features verschwinden aus Navigation und URL; die
+    Startseite passt sich an.
+  - Resolution: Vom Owner bestätigt (2026-10-22). Beiträge werden nach
+    Feature gefiltert; Tests, tsc und ESLint grün; gemergt in
+    modularRefactor (8bbd0910).

@@ -349,28 +349,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Einzelne Teile einer Seite, etwa ein Button, lassen sich per
     Feature ausblenden.
 
-- `TASK-059` **Registry filtert Beiträge nach Feature, Startseitenregel**
-  - Uid: a1e66942-0a95-493b-abd7-71b4edb2a53d.
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-22.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-058`.
-  - Goal: Route- und Slot-Beiträge können ein feature nennen; inaktive
-    werden nicht registriert. Spec: TASK-056 (Features pro Plugin).
-  - Completion criteria: 1. Ein Beitrag eines inaktiven Features erscheint
-    weder in Sidebar noch Slot und ist per URL nicht erreichbar.
-    2. Die Startseite eines Plugins ist die erste aktive Unterseite.
-    3. Ein Tab, dessen Seite zu einem inaktiven Feature gehört, entfällt;
-    ein Tab mit Sidebar bleibt auch ohne verbleibende Einträge und zeigt den
-    Hinweis (Fehlkonfiguration soll auffallen).
-    4. Unit- und Integrationstests decken die Fälle ab.
-  - Summary: Abgeschaltete Features verschwinden aus Navigation und URL; die
-    Startseite passt sich an.
-
 - `TASK-061` **Warnungen zu Features: Banner und Log ans Backend**
   - Uid: 261d55f5-e216-4e7a-a5d6-0e08177e286d.
   - Type: Task.
