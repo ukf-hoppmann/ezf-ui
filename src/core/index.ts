@@ -99,6 +99,8 @@ export { PluginRegistryProvider } from "./plugins/PluginRegistryProvider";
 export type {
 	ActivePlugin,
 	Contribution,
+	FeatureFinding,
+	FeatureFindings,
 	MainContribution,
 	PluginCatalogue,
 	PluginCatalogueEntry,

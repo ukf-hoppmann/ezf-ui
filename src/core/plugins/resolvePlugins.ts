@@ -12,6 +12,8 @@ const reservedIds = ["core", "dev"];
 export interface PluginCandidate {
 	id: string;
 	requires: string[];
+	/** The features the manifest declares. */
+	features: string[];
 	load: () => Promise<unknown>;
 }
 
@@ -42,6 +44,7 @@ export function resolvePlugins(config: PluginSelection, catalogue: PluginCatalog
 	const ids = Object.keys(catalogue).sort();
 	const statuses = new Map<string, PluginStatus>();
 	const requires = new Map<string, string[]>();
+	const features = new Map<string, string[]>();
 	const fail = (id: string, code: PluginStatus["code"], message: string) =>
 		statuses.set(id, { id, status: "failed", code, message });
 
@@ -53,7 +56,10 @@ export function resolvePlugins(config: PluginSelection, catalogue: PluginCatalog
 		else if (reservedIds.includes(id)) fail(id, "id-invalid", `the folder name '${id}' is reserved`);
 		else if (!checked.ok) fail(id, "manifest-invalid", `plugin.json is missing or invalid: ${checked.message}`);
 		else if (!load) fail(id, "definition-missing", "index.ts is missing");
-		if (checked.ok) requires.set(id, checked.manifest.requires);
+		if (checked.ok) {
+			requires.set(id, checked.manifest.requires);
+			features.set(id, checked.manifest.features ?? []);
+		}
 	}
 
 	for (const [id, required] of requires) {
@@ -103,7 +109,7 @@ export function resolvePlugins(config: PluginSelection, catalogue: PluginCatalog
 			statuses.set(id, { id, status: "blocked", code: result.code, message, cause: result.cause });
 		} else {
 			// Post-order: the plugins it requires were added before.
-			candidates.push({ id, requires: requires.get(id)!, load: catalogue[id]!.load! });
+			candidates.push({ id, requires: requires.get(id)!, features: features.get(id)!, load: catalogue[id]!.load! });
 		}
 		return result;
 	}

@@ -114,8 +114,15 @@ describe("resolvePlugins: candidates", () => {
 		expect(order).toHaveLength(4);
 		expect(order.indexOf("c")).toBeLessThan(order.indexOf("b"));
 		expect(order.indexOf("b")).toBeLessThan(order.indexOf("a"));
-		expect(candidates.find((candidate) => candidate.id === "a")).toEqual({ id: "a", requires: ["b", "c"], load });
+		expect(candidates.find((candidate) => candidate.id === "a")).toEqual({ id: "a", requires: ["b", "c"], features: [], load });
 		expect(statuses.size).toBe(0);
+	});
+
+	it("carries the features that the manifest declares", () => {
+		const catalogue = { a: { manifest: { requires: [], features: ["overview", "entry-form"] }, load } };
+		const { candidates } = resolvePlugins(enabled("a"), catalogue);
+
+		expect(candidates[0]?.features).toEqual(["overview", "entry-form"]);
 	});
 
 	it("keeps plugins that do not depend on a broken one", () => {

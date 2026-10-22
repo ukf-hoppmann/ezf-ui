@@ -145,6 +145,22 @@ export interface PluginStatus {
 export interface ActivePlugin {
 	id: string;
 	definition: PluginDefinition;
+	/** The active features of the plugin (architecture rule 3.6). */
+	features: ReadonlySet<string>;
+}
+
+/** A feature name in the config or the manifest that does not fit the other. */
+export interface FeatureFinding {
+	plugin: string;
+	feature: string;
+}
+
+/** What is wrong with the features of the active plugins; sorted by plugin and feature. */
+export interface FeatureFindings {
+	/** Entries of the config that the manifest does not declare; they count as `false`. */
+	unknown: readonly FeatureFinding[];
+	/** Features the manifest declares that the config does not enter; they are off. */
+	notEntered: readonly FeatureFinding[];
 }
 
 /** The plugins of this start; unchangeable once created. */
@@ -153,4 +169,8 @@ export interface PluginRegistry {
 	active(): readonly ActivePlugin[];
 	/** Status of every plugin, sorted by id. */
 	statuses(): readonly PluginStatus[];
+	/** The active features of a plugin; empty for a plugin that is not active or does not exist. */
+	features(pluginId: string): ReadonlySet<string>;
+	/** Findings about the features of the active plugins; reporting them is up to the caller. */
+	featureFindings(): FeatureFindings;
 }

@@ -602,8 +602,11 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
 - Aufruf: alles aus `src/core` (`index.ts`). `createPluginRegistry({ config, catalogue, i18n, logger })` (`config` ist die `PluginSelection`) wird genau einmal je Start aufgerufen, in `src/app` über `startPlugins()`. Sie wirft `ConfigError` (`config-unknown-plugin`), bevor sie Plugin-Code lädt; `startPlugins` meldet ihn wie `loadAppConfig` (Hinweis „falsch konfiguriert“, `action: "activate-plugins"`) und gibt `undefined` zurück.
 - `PluginCatalogue`: `Record<id, { manifest: unknown; load?: () => Promise<unknown> }>`; `manifest` ist `undefined`, wenn `plugin.json` fehlt, `load` fehlt, wenn `index.ts` fehlt. `src/app/plugins/catalogue.ts` baut ihn aus zwei `import.meta.glob`-Aufrufen.
 - `PluginRegistry`, nach dem Erzeugen unveränderlich:
-  - `active()`: aktive Plugins als `{ id, definition }` in topologischer Reihenfolge der `requires`.
+  - `active()`: aktive Plugins als `{ id, definition, features }` in topologischer Reihenfolge der `requires`.
   - `statuses()`: Status aller Plugins, nach ID sortiert.
+  - `features(pluginId)`: die aktiven Features des Plugins als `ReadonlySet`; leer für ein Plugin, das nicht aktiv ist oder nicht existiert.
+  - `featureFindings()`: `{ unknown, notEntered }`, je eine nach Plugin und Feature sortierte Liste von `{ plugin, feature }`. `unknown`: Einträge unter `plugins.<id>.features`, die das Manifest nicht deklariert (gelten als `false`); `notEntered`: deklarierte Features ohne Eintrag (aus). Befunde gibt es nur für Plugins, die am Ende aktiv sind. Die Registry meldet sie nicht selbst (Log und Banner: TASK-061).
+- Aktive Features entscheidet allein `resolveFeatures` (`src/core/plugins/resolveFeatures.ts`, Regel 6.3): Ein deklariertes Feature ist aktiv, wenn sein Eintrag `true` ist; alles andere ist aus. Die Funktion wirft nie. Nur sie kennt das Config-Format der Features.
 - React: `PluginRegistryProvider registry={…}` und `usePluginRegistry()` (wirft außerhalb des Providers). `PluginErrorNotice` steht im `AppFrame`.
 - `PluginStatus`:
 
