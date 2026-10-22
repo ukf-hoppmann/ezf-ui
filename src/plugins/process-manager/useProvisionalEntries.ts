@@ -21,9 +21,10 @@ export interface ProvisionalEntries {
 
 /**
  * The entries the user started and has not saved yet, hung into the tree of
- * the process. They live on this page only: an entry is gone when the view moves
- * to another node, when the tree has it (it was saved), and on reload. It is
- * the page's own state because the backend does not know the entry.
+ * the process. They live on this page only: an entry shows only while it is the
+ * chosen node, so it is gone when the view moves to another node, when the tree
+ * has it (it was saved), and on reload. It is the page's own state because the
+ * backend does not know the entry.
  */
 export function useProvisionalEntries(tree: ProcessTree | undefined): ProvisionalEntries {
 	const { t } = useTranslation("process-manager");
@@ -31,13 +32,14 @@ export function useProvisionalEntries(tree: ProcessTree | undefined): Provisiona
 	const [entries, setEntries] = useState<ProvisionalEntry[]>([]);
 	const [previousKey, setPreviousKey] = useState(formKey);
 
-	// An entry that the view has left is gone, whether the user saved it or not.
+	// An entry hangs in the tree only while it is the chosen node: one the view has left is gone, whether the user saved it or not,
+	// and one whose move was declined (the core asked about unsaved changes) never shows up.
 	if (previousKey !== formKey) {
 		setPreviousKey(formKey);
-		if (entries.some((entry) => entry.node.form_value_id === previousKey)) setEntries(entries.filter((entry) => entry.node.form_value_id !== previousKey));
+		if (entries.some((entry) => entry.node.form_value_id !== formKey)) setEntries(entries.filter((entry) => entry.node.form_value_id === formKey));
 	}
 
-	const live = useMemo(() => (tree ? entries.filter((entry) => !droppedEntries(tree, [entry]).length) : []), [tree, entries]);
+	const live = useMemo(() => (tree ? entries.filter((entry) => entry.node.form_value_id === formKey && !droppedEntries(tree, [entry]).length) : []), [tree, entries, formKey]);
 	const merged = useMemo(() => (tree ? withProvisionalEntries(tree, live) : undefined), [tree, live]);
 
 	const startEntry = useCallback(

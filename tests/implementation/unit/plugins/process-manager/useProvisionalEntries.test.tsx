@@ -1,7 +1,7 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { modals } from "../../../../../src/core";
+import { modals, unsavedChanges } from "../../../../../src/core";
 import { plugin } from "../../../../../src/plugins/process-manager";
 import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
 import type { Process, FieldOption } from "../../../../../src/plugins/process-manager/types";
@@ -89,6 +89,23 @@ describe("useProvisionalEntries", () => {
 		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning", title: "Save first" })));
 		expect(entryIds(latest())).toEqual(["v-old"]);
 		expect(where()).toBe(`${withPatient}&form=f-main`);
+	});
+
+	it("leaves nothing in the tree when the question of the core before the move is declined", async () => {
+		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(false);
+		const { latest } = await renderEntries(treeOf(mainNode()));
+		const release = unsavedChanges.report({ scope: "query" });
+
+		try {
+			act(() => latest().startEntry("f-main", "fld-1"));
+
+			await waitFor(() => expect(confirm).toHaveBeenCalled());
+			expect(entryIds(latest())).toEqual(["v-old"]);
+			expect(where()).toBe(`${withPatient}&form=f-main`);
+		} finally {
+			release();
+			confirm.mockRestore();
+		}
 	});
 
 	it("goes to the entry that exists in a field with only one entry, instead of starting another", async () => {
