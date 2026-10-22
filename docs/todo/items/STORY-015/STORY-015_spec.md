@@ -21,8 +21,9 @@ Tasks jederzeit eingeschoben werden.
 ## Seite
 
 - Eintrag `process-overview` („Prozessübersicht“) im Slot
-  `patient.overview`, Seite per Lazy-Import. Einzeln abschaltbar wird er erst
-  mit den Feature-Schaltern (TASK-062).
+  `patient.overview`, Seite per Lazy-Import. Er gehört zum Feature
+  `process-overview`; die Bindung macht TASK-062 (siehe Spec von STORY-013,
+  „Features“).
 - Kopfzeile (`usePageHeader`): Vorlagenauswahl (dieselbe Komponente wie
   „Neuer Prozess“, hier mit vollständiger Vorlage samt Formularen und Feldern)
   und die Liste der Formulare zum Ein- und Ausblenden.
@@ -57,6 +58,10 @@ Tasks jederzeit eingeschoben werden.
 - Doppelklick öffnet die Seite „Prozesse“ dieses Patienten (Link über
   `linkToPatient` mit dem Ziel `processes`), wie der Sprung in die
   Detailansicht in `src_old`.
+- Features hängen nicht voneinander ab (Regel 3.6): Ist das Feature
+  `processes` aus, gibt es die Seite „Prozesse“ nicht. Dann wirkt der
+  Doppelklick wie der einfache Klick. Die Prüfung über `useFeature("processes")`
+  kommt mit TASK-062; bis dahin ist `processes` immer aktiv.
 
 ## Test-IDs und Tests
 

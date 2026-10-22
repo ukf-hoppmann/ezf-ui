@@ -32,6 +32,18 @@ andere Plugins (ProcessBuilder, EPIC-003) über die öffentliche API nutzen.
   Keine Kopie des Patienten im eigenen Store.
 - Die App läuft mit abgeschaltetem Plugin weiter (Regel 3.4).
 
+## Features
+
+- Das Plugin bietet zwei Features (Regel 3.6, Spec TASK-056): `processes`
+  (Sidebar-Eintrag „Prozesse“ mit Seite, diese Story) und `process-overview`
+  (Sidebar-Eintrag „Prozessübersicht“, STORY-015).
+- Ohne Feature, also immer da, solange das Plugin aktiv ist: Formular-Engine
+  und Vorlagenauswahl als Code und öffentliche API. Der ProcessBuilder kann
+  `FormView` damit auch nutzen, wenn beide Features aus sind.
+- Die Bindung der Beiträge an die Features (`feature` im Beitrag, Liste
+  `features` im Manifest) macht TASK-062. Bis dahin tragen die Beiträge kein
+  `feature` und sind immer aktiv.
+
 ## API (Zwischenstand bis zum neuen Backend-Endpunkt)
 
 Bestehende Endpunkte des Backends (`Plugins/ProcessTracker`), Parameter wie
@@ -118,6 +130,9 @@ immer `false`.
   ohne Umbau gewechselt werden. Die Vorlagenauswahl ist auch für STORY-015
   nutzbar.
 - Ohne Patient zeigt die Seite die Meldung von `RequirePatient`.
+- Hat der Patient keine Prozesse, zeigt die Seite den Hinweis „Noch keine
+  Prozesse“ statt Baum und Formular; „Neuer Prozess“ in der Kopfzeile bleibt
+  nutzbar.
 - Feinheiten der Anordnung (Breiten, Einklappen des Baums, Symbole für den
   Speicherstatus) werden in TASK-067 mit dem Owner am Bildschirm geklärt.
 
@@ -134,6 +149,10 @@ immer `false`.
   „Zurück“ führt zum vorherigen.
 - Ein unbekannter `process` oder `form` zeigt einen Hinweis statt eines
   leeren Formulars.
+- Ein neuer, noch nicht gespeicherter Prozess steht nicht in der URL
+  (`process` fehlt, `form` darf stehen); beim Neuladen ist er weg, davor warnt
+  der Schutz vor Datenverlust. Nach dem ersten Speichern wird `process`
+  gesetzt, als Ersetzen des aktuellen Verlaufseintrags, nicht als neuer.
 
 ## Neuer Prozess und neue Formulare
 
@@ -156,12 +175,15 @@ immer `false`.
 - Speichern: Validierung; bei Fehlern ein Dialog mit der Liste der Labels,
   es wird nicht gespeichert. Backend-Fehler erscheinen als Dialog (Regel 10).
   Nach Erfolg gilt das Formular als gespeichert; das Formular wird neu
-  geladen, damit Feld-IDs und vergebene Werte stimmen.
+  geladen, damit Feld-IDs und vergebene Werte stimmen, und ein kurzer
+  Erfolgs-Banner „Gespeichert“ erscheint (Ereignis, `success`, 4 s, wie
+  `usePatientSave()` in `patient`; Regel 10.3). Er entsteht an einer Stelle,
+  gemeinsam für Haupt- und Unterformulare.
 - Baum und Formular zeigen, ob das aktuelle Formular gespeichert ist.
 - Ungespeicherte Änderungen meldet die Seite dem Core mit der Erweiterung,
   die auch reine Query-Wechsel anhält (Patient, Prozess, Formular, Zurück).
-  Diese Erweiterung des Cores ist ein eigener Task unter EPIC-001 und muss
-  vor TASK-068 fertig sein. Navigiert die Seite nach einer bestätigten
+  Diese Erweiterung des Cores ist TASK-074 (EPIC-001) und muss vor TASK-068
+  fertig sein. Navigiert die Seite nach einer bestätigten
   eigenen Rückfrage selbst weiter, nimmt sie ihre Meldung vorher zurück.
 - Altlasten aus `src_old`, die nicht übernommen werden: „Speichern und
   weiter“ ohne Warten aufs Speichern, doppeltes `setCurForm` mit

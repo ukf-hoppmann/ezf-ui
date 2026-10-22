@@ -2,13 +2,14 @@
 
 ## State
 
-- Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag.
-- Seitenaufteilung: Prozesswahl und „Neuer Prozess“ in der Kopfzeile, darunter Baum und Formular (zum Ausprobieren, Wechsel zu kompakter Liste über dem Baum möglich). Auswahlfeld, Neuer Prozess, Prozessliste, Baum und `FormView` sind einzelne Komponenten ohne eigene Auswahl, die über einen gemeinsamen Hook an der URL hängen.
-- Ungespeicherte Formulare meldet der ProcessManager dem Core so, dass auch reine Query-Wechsel (Patient, Prozess, Formular, Zurück) angehalten werden; dafür wird der Core-Schutz erweitert (vor TASK-068).
+- Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag; ein ungespeicherter neuer Prozess steht nicht in der URL.
+- Seitenaufteilung: Prozesswahl und „Neuer Prozess“ in der Kopfzeile, darunter Baum und Formular (zum Ausprobieren). Auswahlfeld, Neuer Prozess, Prozessliste, Baum und `FormView` sind einzelne Komponenten ohne eigene Auswahl, die über einen gemeinsamen Hook an der URL hängen. Ohne Prozesse ein Hinweis.
+- Ungespeicherte Formulare halten auch reine Query-Wechsel an (TASK-074, vor TASK-068). Nach dem Speichern ein kurzer Erfolgs-Banner.
+- Feature `processes`; Engine und Vorlagenauswahl ohne Feature (Bindung TASK-062).
 - Weitere Entscheidungen zur Aufteilung stehen in den Notizen von EPIC-002.
-- Offen: Task für die Core-Erweiterung anlegen, ob `patient` sie mitnutzt.
+- Offen: Prüfung, ob `patient` TASK-074 mitnutzt.
 
-State confirmed after entry 2026-10-22 — Ungespeicherte Änderungen bei Patienten-, Prozess- und Formularwechsel (6edcb87ab784)
+State confirmed after entry 2026-10-22 — Prüfung der Spec: Features, neuer Prozess, leere Liste, Erfolgsmeldung (b0aa2e0b485f)
 
 ## 2026-10-22 — Prozess und Formular in der URL
 
@@ -59,3 +60,19 @@ State confirmed after entry 2026-10-22 — Ungespeicherte Änderungen bei Patien
 
 - Task für die Core-Erweiterung unter EPIC-001 anlegen (Zustimmung des Owners ausstehend).
 - Prüfen, ob `patient` (Stammdaten) die Erweiterung ebenfalls nutzen soll.
+
+## 2026-10-22 — Prüfung der Spec: Features, neuer Prozess, leere Liste, Erfolgsmeldung
+
+### Discussed
+
+- Ungespeicherter neuer Prozess: existiert nur im Frontend; stünde er in der URL, kennt das Backend ihn nach dem Neuladen nicht.
+- Patient ohne Prozesse: Anzeige war nicht festgelegt.
+- Erfolgsmeldung: Regel 10.3 nennt „Gespeichert“ als Beispiel für einen Banner; `patient` zeigt ihn nach jedem Speichern (`usePatientSave()`), `src_old` hatte nur das Häkchen.
+
+### Decided
+
+- 2026-10-22: Features `processes` (diese Story) und `process-overview` (STORY-015); Engine und Vorlagenauswahl ohne Feature; Bindung in TASK-062 (Notizen dort).
+- 2026-10-22: Ein ungespeicherter neuer Prozess steht nicht in der URL; nach dem ersten Speichern wird `process` gesetzt (Ersetzen, kein neuer Verlaufseintrag).
+- 2026-10-22: Ohne Prozesse zeigt die Seite „Noch keine Prozesse“; „Neuer Prozess“ bleibt nutzbar.
+- 2026-10-22: Nach erfolgreichem Speichern ein kurzer Erfolgs-Banner „Gespeichert“ (Ereignis, 4 s), an einer Stelle für Haupt- und Unterformulare.
+- 2026-10-22: Verweis auf die Core-Erweiterung in der Spec durch TASK-074 ersetzt.
