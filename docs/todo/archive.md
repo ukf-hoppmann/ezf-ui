@@ -1325,3 +1325,26 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt am 2026-10-21. Regeln als
     Architekturregel 10 und in den Techdocs („Banner“) festgehalten; die
     bestehenden Banner erfüllen sie, keine Codeänderung.
+
+- `TASK-057` **Features im Manifest- und Config-Schema**
+  - Uid: 45858519-88e5-47b9-9101-5c74a308b988.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Manifest und Config kennen Features. Spec: TASK-056 (Features pro
+    Plugin).
+  - Completion criteria: 1. Das Manifest-Schema erlaubt die Liste features
+    (kebab-case, eindeutig im Plugin).
+    2. Das Config-Schema erlaubt unter plugins.<id> die Map features (Id zu
+    boolean).
+    3. Unit-Tests decken gültige und ungültige Eingaben ab.
+  - Summary: Das Manifest eines Plugins kann Features auflisten, die Config
+    kann sie einzeln ein- und ausschalten.
+  - Resolution: Vom Owner bestätigt (2026-10-22). Manifest- und
+    Config-Schema kennen Features; Tests, tsc und ESLint grün; gemergt in
+    modularRefactor (2470b3e3).

@@ -349,26 +349,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Einzelne Teile einer Seite, etwa ein Button, lassen sich per
     Feature ausblenden.
 
-- `TASK-057` **Features im Manifest- und Config-Schema**
-  - Uid: 45858519-88e5-47b9-9101-5c74a308b988.
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-22.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Manifest und Config kennen Features. Spec: TASK-056 (Features pro
-    Plugin).
-  - Completion criteria: 1. Das Manifest-Schema erlaubt die Liste features
-    (kebab-case, eindeutig im Plugin).
-    2. Das Config-Schema erlaubt unter plugins.<id> die Map features (Id zu
-    boolean).
-    3. Unit-Tests decken gültige und ungültige Eingaben ab.
-  - Summary: Das Manifest eines Plugins kann Features auflisten, die Config
-    kann sie einzeln ein- und ausschalten.
-
 - `TASK-058` **Auflösung der aktiven Features mit Fehlerfällen**
   - Uid: 7cf64037-d728-4740-b04c-ae649003b692.
   - Type: Task.
