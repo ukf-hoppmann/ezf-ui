@@ -5,9 +5,9 @@ Stand: 2026-10-22. Entscheidungsweg in den Notizen dieses Tasks und in denen von
 ## Entschieden
 
 - Der Core-Schutz (`useUnsavedChanges`, `UnsavedChangesGuard`) hält auf Wunsch der meldenden Seite auch Wechsel an, bei denen sich nur die Query ändert: Patientenwechsel über `piz`, Ansichts-Parameter einer Seite (`process`, `form`) und der Zurück-Knopf innerhalb einer Seite.
-- Der Hook bekommt dafür eine Option, z. B. `useUnsavedChanges(isDirty, { scope: "query" })`. Ohne sie bleibt das Verhalten wie bisher (nur Pfadwechsel).
+- Der Hook bekommt dafür die Option `scope: "path" | "query"`, z. B. `useUnsavedChanges(isDirty, { scope: "query" })`. Standard ist `"path"` (Verhalten wie bisher). `"query"` hält jeden Wechsel von Pfad oder Query an; ein Wechsel nur des Hash bleibt ungeschützt. Ersetzende Navigation zählt wie jede Adressänderung.
 - Mehrere Meldungen, mit und ohne Option, ergeben weiterhin eine einzige Rückfrage.
-- Eine Seite kann ihre Meldung zurücknehmen, bevor sie selbst navigiert, damit nicht doppelt gefragt wird.
+- Navigiert eine Seite bewusst selbst weg (nach dem Speichern, Setzen von `process` nach dem ersten Speichern), nutzt sie eine Core-Hilfe (z. B. `navigateUnguarded(link, options)`), die den Schutz für genau diese eine Navigation überspringt. Die Meldung der Seite bleibt bestehen, es gibt keine Schutzlücke; das Überspringen wird auch zurückgesetzt, wenn die Navigation nicht stattfindet. Alle anderen Wechsel fragt der Core einmal; eigene Rückfragen der Seiten entfallen.
 - Erster Nutzer ist der ProcessManager (TASK-068); die Erweiterung muss davor fertig sein.
 - `patient` nutzt die Option ebenfalls und lässt seine eigene Rückfrage dort entfallen, wo der Core sie übernimmt; die Umsetzung ist TASK-075 (dieser Task liefert nur den Core-Teil).
 
@@ -19,5 +19,4 @@ Stand: 2026-10-22. Entscheidungsweg in den Notizen dieses Tasks und in denen von
 
 ## Offen
 
-- Sofort wirksames Zurücknehmen (die bisherige Meldung wird erst nach dem nächsten Render entfernt, `patient.saved()` und der ProcessManager navigieren aber sofort).
-- Name und Werte der Option.
+Nichts.

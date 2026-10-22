@@ -329,27 +329,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Konfiguration legt fest, welche an sind; abgeschaltete Teile erscheinen
     weder in der Sidebar noch sind sie per URL aufrufbar.
 
-- `TASK-061` **Warnungen zu Features: Banner und Log ans Backend**
-  - Uid: 261d55f5-e216-4e7a-a5d6-0e08177e286d.
-  - Type: Task.
-  - Parent: `STORY-003`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-22.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-058`.
-  - Goal: Befunde der Auflösung werden gemeldet. Spec: TASK-056 (Features
-    pro Plugin).
-  - Completion criteria: 1. Unbekannte Einträge zeigen einen Banner als
-    Zustand (mit dem Namen des Eintrags), der endet, wenn die Config
-    korrigiert ist, und gehen ans Backend-Log.
-    2. Deklarierte, nicht eingetragene Features gehen nur ans Backend-Log,
-    ohne Banner.
-    3. Banner folgt Architekturregel 10; Tests vorhanden.
-  - Summary: Tippfehler in der Feature-Config fallen auf: sichtbar in der
-    App und im Backend-Log.
-
 - `TASK-062` **ProcessManager-Teile als Features anbieten**
   - Uid: 7b3ac2ec-fd75-404a-88d1-99457b79c616.
   - Type: Task.
@@ -790,21 +769,25 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Zurück-Knopf des Browsers innerhalb einer Seite. Erster Nutzer ist der
     ProcessManager (STORY-013, TASK-068); entschieden in den Notizen von
     STORY-013 (2026-10-22).
-  - Completion criteria: 1. `useUnsavedChanges(isDirty, options)` nimmt eine
-    Option an (z. B. `scope: "query"`), mit der die Meldung auch reine
-    Query-Wechsel anhält; ohne sie bleibt das Verhalten wie heute (nur
-    Pfadwechsel).
+  - Completion criteria: 1. `useUnsavedChanges(isDirty, options)` nimmt die
+    Option `scope: "path" | "query"` an (Standard `"path"`); mit `"query"`
+    hält die Meldung auch Wechsel an, bei denen sich nur die Query ändert;
+    ohne die Option bleibt das Verhalten wie heute (nur Pfadwechsel).
     2. Bei einer solchen Meldung fragt der Core-Dialog vor jedem Wechsel der
     Adresse, auch beim Patientenwechsel und beim Zurück-Knopf; „Weiter
     bearbeiten“ lässt Adresse und Eingaben unverändert.
-    3. Eine Seite kann ihre Meldung zurücknehmen und dann selbst navigieren,
-    ohne dass ein zweites Mal gefragt wird.
+    3. Der Core bietet eine Hilfe, mit der eine Seite bewusst selbst
+    navigiert (z. B. nach dem Speichern), ohne dass gefragt wird: Der Schutz
+    wird für genau diese eine Navigation übersprungen, die Meldung der Seite
+    bleibt bestehen, und das Überspringen wird auch zurückgesetzt, wenn die
+    Navigation nicht stattfindet.
     4. Mehrere Meldungen mit und ohne Option ergeben weiterhin eine einzige
     Rückfrage.
-    5. Tests für Query-Wechsel, Zurück-Knopf, Zurücknehmen und das
-    unveränderte Verhalten ohne Option.
+    5. Tests für Query-Wechsel, Zurück-Knopf, die Navigations-Hilfe (auch
+    ohne stattfindende Navigation) und das unveränderte Verhalten ohne
+    Option.
     6. `docs/techdocs/interfaces.md` (Abschnitt „Ungespeicherte Änderungen“)
-    beschreibt die Option; die dort genannte Lücke ist aktualisiert.
+    beschreibt Option und Hilfe; die dort genannte Lücke ist aktualisiert.
   - Summary: Der Schutz vor verlorenen Eingaben greift auch, wenn sich nur
     die Adresszeile hinter dem Fragezeichen ändert, etwa beim
     Patientenwechsel oder bei Zurück.

@@ -1421,3 +1421,28 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt (2026-10-22). Hook useFeature mit
     PluginIdContext und declaredFeatures umgesetzt; Tests, tsc und ESLint
     grün; gemergt in modularRefactor (a53e4f4e).
+
+- `TASK-061` **Warnungen zu Features: Banner und Log ans Backend**
+  - Uid: 261d55f5-e216-4e7a-a5d6-0e08177e286d.
+  - Type: Task.
+  - Parent: `STORY-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-058`.
+  - Goal: Befunde der Auflösung werden gemeldet. Spec: TASK-056 (Features
+    pro Plugin).
+  - Completion criteria: 1. Unbekannte Einträge zeigen einen Banner als
+    Zustand (mit dem Namen des Eintrags), der endet, wenn die Config
+    korrigiert ist, und gehen ans Backend-Log.
+    2. Deklarierte, nicht eingetragene Features gehen nur ans Backend-Log,
+    ohne Banner.
+    3. Banner folgt Architekturregel 10; Tests vorhanden.
+  - Summary: Tippfehler in der Feature-Config fallen auf: sichtbar in der
+    App und im Backend-Log.
+  - Resolution: Vom Owner bestätigt (2026-10-22). reportFeatureFindings
+    meldet unbekannte Einträge als Banner und Log, nicht eingetragene
+    Features nur im Log; Tests, tsc und ESLint grün; gemergt in
+    modularRefactor (3444fe56).

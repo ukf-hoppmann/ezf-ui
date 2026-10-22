@@ -2,11 +2,13 @@
 
 ## State
 
-- Entschieden (in STORY-013, 2026-10-22): Core-Schutz erweitern, Option am Hook, z. B. `scope: "query"`; Zurücknehmen vor eigener Navigation, Core-Teil vor TASK-068.
-- Geprüft: `patient` hat dieselbe Lücke; entschieden: `patient` nutzt die Option, Umsetzung in TASK-075.
-- Offen: Wie nimmt eine Seite die Meldung sofort zurück (Handle oder Core-Hilfe)? Name und Werte der Option.
+- Entschieden (in STORY-013, 2026-10-22): Core-Schutz erweitern, Option am Hook; Core-Teil vor TASK-068.
+- Option: `scope: "path" | "query"` (Standard `"path"`); `"query"` hält Wechsel von Pfad oder Query an.
+- Zurücknehmen: Core-Hilfe, die den Schutz für genau eine Navigation überspringt; die Meldung bleibt bestehen.
+- `patient` nutzt die Option, Umsetzung in TASK-075.
+- Offen: nichts; Spec und Abschlusskriterien sind nachgezogen.
 
-State confirmed after entry 2026-10-22 — patient nutzt die Option (c65bbfc82668)
+State confirmed after entry 2026-10-22 — Zurücknehmen und Form der Option (b8af8fda56cf)
 
 ## 2026-10-22 — Übernahme der Entscheidungen aus STORY-013
 
@@ -60,3 +62,15 @@ State confirmed after entry 2026-10-22 — patient nutzt die Option (c65bbfc8266
 
 - Sofort wirksames Zurücknehmen (Handle mit release() oder Core-Hilfe).
 - Name und Werte der Option.
+
+## 2026-10-22 — Zurücknehmen und Form der Option
+
+### Discussed
+
+- Zurücknehmen: a) Handle mit release() am Hook: entfernt sofort, lässt das Formular aber ungeschützt, wenn die Navigation danach nicht stattfindet; der Hook meldet erst bei geändertem dirty wieder. b) Core-Hilfe navigateUnguarded(link, options): überspringt den Schutz für genau eine Navigation, die Meldung bleibt bestehen, keine Schutzlücke. Empfehlung b; Überspringen gilt einmal und wird auch ohne Navigation zurückgesetzt.
+- Option: scope: "path" | "query", Standard "path" (wie heute); "query" hält Wechsel von Pfad oder Query an, Hash bleibt ungeschützt. Alternative Boolean includeQuery: weniger eindeutig, schwerer erweiterbar. Eine Rückfrage für alle Meldungen, Texte aller aktiven Meldungen. Ersetzende Navigation zählt wie jede Adressänderung.
+
+### Decided
+
+- 2026-10-22 (Owner): Core-Hilfe zum einmaligen Überspringen des Schutzes statt release(). Seiten nutzen sie nur bei bewusstem Wegnavigieren (nach Speichern, Setzen von process nach dem ersten Speichern); alle anderen Wechsel fragt der Core einmal, eigene Rückfragen der Seiten entfallen.
+- 2026-10-22 (Owner): Option scope: "path" | "query", Standard "path".
