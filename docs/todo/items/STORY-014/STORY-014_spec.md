@@ -40,7 +40,7 @@ unterscheiden, wie in `src_old`, aber über den Baum aus STORY-013.
   Baum, wird gewählt (`form=<form_value_id>`) und verschwindet beim
   Verwerfen.
 - Speichern über `persistRecursiveProcessForm/` mit `is_new: false` und dem
-  Eintrag als `child_form`; Validierung und Fehlerdialoge wie in STORY-013.
+  Eintrag als `child_form`; Validierung, Markierung, Banner und Fehlerdialoge wie in STORY-013.
   Erfolg nur bei leerer Antwort (in `src_old` meldete `saveChildForm`
   fälschlich Erfolg auch bei Fehlern). Danach wird das Gerippe neu geladen
   und der Eintrag über seine `form_value_id` wiedergefunden.

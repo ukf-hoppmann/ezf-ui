@@ -334,7 +334,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-003`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-10-22.
   - Area: Core.
   - Priority: Normal.
@@ -456,9 +456,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     5. Alle Feldtypen aus `src_old` (Text, Ganzzahl, Kommazahl, Datum,
     Datum+Zeit, Auswahl, Ja/Nein) lassen sich ausfüllen, mit Regex-Sperre,
     Höchstdatum und Ja/Nein-Voreinstellung.
-    6. Speichern prüft Pflichtfelder, Regex und eindeutige Werte und zeigt
-    Fehler in einem Dialog; beim Verlassen ungespeicherter Änderungen kommt
-    eine Warnung.
+    6. Speichern prüft Pflichtfelder, Regex und eindeutige Werte; bei
+    Fehlern sind die Felder rot markiert und ein kurzer Warn-Banner
+    erscheint; beim Verlassen ungespeicherter Änderungen kommt eine Warnung.
     7. Nach dem Speichern eines neuen Formulars wird der Baum neu gezogen,
     die Ansicht bleibt beim gespeicherten Knoten.
     8. `FormView` bekommt `form` und `setForm` per Props, hat eine
@@ -659,14 +659,14 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     ändern nichts, leere werden `null`.
     2. Die Ja/Nein-Voreinstellung setzt Werte nur bei leeren Ja/Nein-Feldern
     und nur bei eindeutiger Option.
-    3. Die Validierung meldet je Formular gültig/ungültig und die Labels der
-    fehlerhaften Felder für Pflicht, Regex und eindeutige Werte.
+    3. Die Validierung meldet je Formular gültig/ungültig und je
+    fehlerhaftem Feld den Grund (Pflicht, Regex, eindeutiger Wert).
     4. Alles ist mit Vitest abgedeckt; die Tests wurden vor dem Code
     geschrieben.
     5. Kein Store, kein Backend, keine Komponenten.
   - Summary: Die Regeln der Formulare, ohne Oberfläche und gut testbar.
 
-- `TASK-068` **Speichern, Validierungsdialog und Schutz vor Datenverlust**
+- `TASK-068` **Speichern, Validierung und Schutz vor Datenverlust**
   - Uid: f5e1568d-e39f-4708-8bc6-ce5d8ee23289.
   - Type: Task.
   - Parent: `STORY-013`.
@@ -676,14 +676,17 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: ProcessManager.
   - Priority: Normal.
   - Dependencies: `TASK-067`, `TASK-074`.
-  - Goal: Ein Formular lässt sich speichern: vorher Validierung mit
-    Fehlerliste im Dialog, danach Markierung als gespeichert. Wer
-    ungespeicherte Änderungen verlässt (anderer Knoten, Prozess, Seite),
-    wird über `core/unsavedChanges` gewarnt. Entsteht beim Speichern ein
-    neues Formular, wird der Baum neu gezogen und die Ansicht bleibt beim
-    Knoten (Unterformular über seine ID, Hauptformular über `form_id`).
-  - Completion criteria: 1. Speichern validiert; Fehler erscheinen als Liste
-    in einem Dialog und es wird nicht gespeichert.
+  - Goal: Ein Formular lässt sich speichern: vorher Validierung mit roter
+    Markierung der Felder und kurzem Warn-Banner, danach Markierung als
+    gespeichert. Wer ungespeicherte Änderungen verlässt (anderer Knoten,
+    Prozess, Seite), wird über `core/unsavedChanges` gewarnt. Entsteht beim
+    Speichern ein neues Formular, wird der Baum neu gezogen und die Ansicht
+    bleibt beim Knoten (Unterformular über seine ID, Hauptformular über
+    `form_id`).
+  - Completion criteria: 1. Speichern validiert; bei Fehlern wird nicht
+    gespeichert, alle fehlerhaften Felder sind rot markiert (auch
+    unberührte) und ein kurzer Warn-Banner „Bitte prüfen Sie die markierten
+    Felder“ erscheint, wie in `patient`.
     2. Backend-Fehler beim Speichern erscheinen als Dialog; Erfolg gilt nur,
     wenn das Backend keinen Fehler meldet.
     3. Baum und Formular zeigen, ob gespeichert ist.

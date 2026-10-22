@@ -95,7 +95,8 @@ immer `false`.
   Ja/Nein-Voreinstellung (nur bei leerem Ja/Nein-Feld und eindeutiger Option
   `bool_preset_true`/`bool_preset_false`), Validierung (Pflicht
   `required_field`, Regex, eindeutiger Wert `unique_fieldvalue`; Ergebnis
-  gültig/ungültig plus Labels der fehlerhaften Felder).
+  gültig/ungültig und je fehlerhaftem Feld der Grund, damit `FormView` die
+  Felder markieren kann).
 - Felder wie in `src_old`: Datum mit Höchstdatum
   (`restriction_dateField_min_date`, auch `today`), Auswahl sortiert nach
   Position ohne inaktive Optionen und mit leerer Auswahl, inaktive Felder
@@ -172,8 +173,13 @@ immer `false`.
 
 ## Speichern und ungespeicherte Änderungen
 
-- Speichern: Validierung; bei Fehlern ein Dialog mit der Liste der Labels,
-  es wird nicht gespeichert. Backend-Fehler erscheinen als Dialog (Regel 10).
+- Speichern: Validierung; bei Fehlern wird nicht gespeichert, alle
+  fehlerhaften Felder des Formulars werden rot markiert und zeigen ihren
+  Fehlertext, auch solche, die noch nicht berührt wurden. Dazu ein kurzer
+  Warn-Banner „Bitte prüfen Sie die markierten Felder“ (Ereignis, `warning`,
+  4 s; ein neuer Versuch ersetzt ihn), wie `PatientForm` in `patient`
+  (Regel 10.1). Kein Dialog und kein automatisches Scrollen.
+  Backend-Fehler beim Speichern erscheinen als Dialog (Regel 10).
   Nach Erfolg gilt das Formular als gespeichert; das Formular wird neu
   geladen, damit Feld-IDs und vergebene Werte stimmen, und ein kurzer
   Erfolgs-Banner „Gespeichert“ erscheint (Ereignis, `success`, 4 s, wie
@@ -216,8 +222,8 @@ immer `false`.
    Formular und Werte sind da.
 3. Neuen Prozess aus einer Vorlage anlegen, erstes Formular speichern: der
    Prozess erscheint in der Auswahl, das Formular bleibt gewählt.
-4. Pflichtfeld leer lassen und speichern: Dialog mit dem Feld, nichts
-   gespeichert.
+4. Pflichtfeld leer lassen und speichern: das Feld ist rot, ein Warn-Banner
+   erscheint, nichts gespeichert.
 5. Ungespeichert Patient wechseln oder „Zurück“: Rückfrage.
 6. `process-manager` abschalten: App läuft.
 
