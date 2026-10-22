@@ -1497,3 +1497,44 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     über die öffentliche API nutzbar.
   - Summary: Der ProcessManager wird der erste Nutzer der Feature-Schalter.
   - Deleted: 2026-10-22.
+
+- `TASK-063` **Plugin-Gerüst, Prozessliste und Vorlagenauswahl**
+  - Uid: 58867f1f-1d05-4a78-842d-cf23b35ab5ed.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `process-manager` (requires `patient`) existiert mit
+    eigener API auf der Core-Verbindung und dem Sidebar-Eintrag „Prozesse“
+    in `patient.overview`. Es zeigt die Prozesse des aktuellen Patienten,
+    legt einen neuen Prozess aus einer Vorlage an (neue `process_value_id`
+    im Frontend, `isNew` nur beim ersten Speichern) und hält den gewählten
+    Prozess in der URL. Das Plugin deklariert seine Features `processes` und
+    `process-overview` (Regel 3.6), der Eintrag „Prozesse“ gehört zu
+    `processes`.
+  - Completion criteria: 1. Plugin mit `plugin.json` (requires `patient`),
+    Definition, API und Texten in de, en, fr; die App läuft mit
+    abgeschaltetem Plugin weiter.
+    2. Der Eintrag „Prozesse“ erscheint in der Sidebar und zeigt ohne
+    Patient die Meldung von `RequirePatient`.
+    3. Die Prozesse des Patienten erscheinen, die neuesten oben; ein
+    Patientenwechsel zeigt die Prozesse des neuen Patienten.
+    4. Über die Vorlagenauswahl lässt sich ein neuer Prozess anlegen; die
+    Vorlagenauswahl ist auch für die Prozessübersicht nutzbar.
+    5. Der gewählte Prozess steht in der URL und ist nach einem Neuladen
+    noch gewählt; ein neuer, ungespeicherter Prozess steht als
+    `process=new&template=<process_id>` darin und erscheint nach dem
+    Neuladen wieder leer aus derselben Vorlage.
+    6. Das Manifest deklariert die Features `processes` und
+    `process-overview`; der Eintrag „Prozesse“ trägt `feature: "processes"`;
+    die Config der Entwicklung trägt beide mit `true` ein; mit `processes`
+    aus fehlt der Eintrag und die Seite ist nicht aufrufbar (Spec TASK-056).
+    7. Tests für Liste, Auswahl und URL; Test-IDs nach Regel 7.
+  - Summary: Vorgänge eines Patienten sehen, auswählen und neu anlegen.
+  - Resolution: Vom Owner am 2026-10-22 bestätigt, nach eigener Prüfung in
+    der App. Umgesetzt in 0f9d71ad (Plugin process-manager, Prozessliste,
+    Auswahl in der URL, Vorlagenauswahl).
