@@ -1643,3 +1643,33 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt am 2026-10-22: ProcessTree, Labels,
     Zusammenbau und getProcessTree umgesetzt, Tests zuerst, alle Tests grün.
     Abgleich mit echten Backend-Antworten offen (STORY-013).
+
+- `TASK-067` **Baum-Navigation und Anzeige eines Knotens**
+  - Uid: 00a2d4b5-9a97-4e98-9f00-cfb3d746448d.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-065`, `TASK-066`.
+  - Goal: Neben der Prozessliste zeigt der Viewer das Gerippe des gewählten
+    Prozesses als Baum. Ein Klick springt zu einem Knoten, lädt dessen
+    Formular und zeigt es mit `FormView` an. Der gewählte Knoten steht in
+    der URL. Ein leerer Knoten (ohne `form_value_id`) wird aus der Vorlage
+    als leeres Formular angelegt.
+  - Completion criteria: 1. Der Baum zeigt alle Formulare und
+    Unterformular-Einträge mit Labels und markiert den gewählten Knoten.
+    2. Ein Klick lädt das Formular des Knotens und zeigt es an; Eingaben
+    ändern es.
+    3. Der gewählte Knoten steht in der URL und ist nach einem Neuladen noch
+    gewählt.
+    4. Ohne gewählten Knoten öffnet sich wie bisher das zuletzt benutzte
+    aktive Formular oder das erste aktive.
+    5. Tests für Navigation, Laden und URL; Test-IDs nach Regel 7.
+  - Summary: Der Baum eines Prozesses auf der Seite: Knoten anklicken,
+    Formular laden und anzeigen.
+  - Resolution: Vom Owner bestätigt am 2026-10-22: Baum und Formular auf der
+    Seite, Knoten in der Adresse, Prozesse im Tab Details von patient, Baum
+    im Panel und aufgewertet. Aussehen in der App vom Owner gesehen.
