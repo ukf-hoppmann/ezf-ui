@@ -44,7 +44,7 @@ export function checkContributions(contributions: unknown, { reservedNames = [] 
 			problems.push(`contribution #${index} is no object`);
 			return;
 		}
-		const { slot, name, title, icon, page, layout } = contribution;
+		const { slot, name, title, icon, page, layout, feature } = contribution;
 		const label = typeof name === "string" && name !== "" ? `contribution '${name}'` : `contribution #${index}`;
 		const problem = (message: string) => problems.push(`${label}: ${message}`);
 
@@ -55,6 +55,9 @@ export function checkContributions(contributions: unknown, { reservedNames = [] 
 		else if (reservedNames.includes(name)) problem("the name is reserved");
 		if (typeof title !== "string" || title === "") problem("`title` is missing");
 		if (!isComponent(icon)) problem("`icon` is no component");
+		if (feature !== undefined && (typeof feature !== "string" || !kebabCase.test(feature))) {
+			problem("`feature` is not a kebab-case name");
+		}
 
 		const isMain = slot === mainSlot;
 		const withSidebar = isMain && isObject(layout) && layout.sidebar === true;
