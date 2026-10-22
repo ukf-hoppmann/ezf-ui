@@ -8,6 +8,8 @@ import type { LogEntry } from "../logging/types";
 export interface PluginManifest {
 	/** Ids of the plugins this plugin needs. */
 	requires: string[];
+	/** Ids of the independently switchable parts of the plugin; none if missing. */
+	features?: string[];
 }
 
 /** Lazy import of a page; its default export is the component. */
