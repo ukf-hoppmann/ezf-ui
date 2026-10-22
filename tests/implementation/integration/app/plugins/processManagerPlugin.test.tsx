@@ -11,7 +11,7 @@ import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer } from "../../../../helpers/patientHost";
 
-const page = "/patient/overview/process-manager/processes";
+const page = "/patient/details/process-manager/processes";
 const answers = { "/getPatientList": () => jsonAnswer([anna]), "/getTableRowCount": jsonAnswer(1), "/getProcessListById": () => jsonAnswer([]) };
 
 const selection = (processManager: { enabled: boolean; features?: Record<string, boolean> }): PluginSelection => ({
@@ -41,7 +41,9 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 	return { registry, i18n };
 }
 
-const entry = () => screen.queryByTestId(coreTestIds.sidebarItem("patient.overview", "process-manager", "processes"));
+const entry = () => screen.queryByTestId(coreTestIds.sidebarItem("patient.details", "process-manager", "processes"));
+const entryInOverview = () => screen.queryByTestId(coreTestIds.sidebarItem("patient.overview", "process-manager", "processes"));
+const detailsTab = () => screen.queryByTestId(coreTestIds.navTab("patient", "details"));
 
 describe("the process manager plugin: catalogue and configuration", () => {
 	it("is in the catalogue, requires patient, declares its features, and is switched on with both features in public/plugins.json", () => {
@@ -68,10 +70,18 @@ describe("the process manager plugin: catalogue and configuration", () => {
 describe("the process manager plugin: the entry Prozesse", () => {
 	afterEach(cleanup);
 
-	it("hangs „Prozesse“ into the sidebar of Übersicht", async () => {
+	it("hangs „Prozesse“ into the sidebar of the tab Details of patient, not into Übersicht", async () => {
 		await startAt(`/patient/overview/patient/patients`, allOn);
 
 		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
+		expect(detailsTab()?.textContent).toBe("Details");
+		expect(entryInOverview()).toBeNull();
+	});
+
+	it("opens „Prozesse“ as the start page of the tab Details", async () => {
+		await startAt("/patient/details", allOn);
+
+		expect(await screen.findByTestId(processManagerTestIds.processesPage)).toBeTruthy();
 		expect(entry()?.textContent).toBe("Prozesse");
 	});
 
@@ -97,5 +107,12 @@ describe("the process manager plugin: the entry Prozesse", () => {
 		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
 		expect(entry()).toBeNull();
 		expect(registry.statuses().find((status) => status.id === "process-manager")?.status).toBe("disabled");
+	});
+
+	it("keeps the tab Details with the notice for an empty sidebar when the plugin is switched off (rule 4.4)", async () => {
+		await startAt("/patient/details", selection({ enabled: false }));
+
+		expect(await screen.findByTestId(coreTestIds.noEntries)).toBeTruthy();
+		expect(detailsTab()).toBeTruthy();
 	});
 });

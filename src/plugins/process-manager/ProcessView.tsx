@@ -62,7 +62,13 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const chosen = resolveFormSelection(tree.currentData, formKey);
 	return (
 		<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
-			<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%", overflow: "auto" }}>
+			<Box
+				data-testid={processManagerTestIds.treePanel}
+				sx={{ width: 320, flexShrink: 0, maxWidth: "40%", overflow: "auto", bgcolor: "background.paper", border: 1, borderColor: "divider", borderRadius: 1, p: 1 }}
+			>
+				<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
+					{t("tree.heading")}
+				</Typography>
 				<ProcessTreeView tree={tree.currentData} selectedKey={chosen.status === "found" ? keyOf(chosen.node) : undefined} onSelect={selectForm} />
 			</Box>
 			<Box sx={{ flex: 1, minWidth: 0 }}>

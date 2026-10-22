@@ -18,6 +18,9 @@
 	"processList": {
 		"label": "Processus du patient"
 	},
+	"tree": {
+		"heading": "Formulaires"
+	},
 	"page": {
 		"loading": "Chargement des processus …",
 		"error": "Les processus n’ont pas pu être chargés",

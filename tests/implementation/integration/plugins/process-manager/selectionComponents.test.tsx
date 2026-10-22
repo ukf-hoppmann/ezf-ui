@@ -9,7 +9,7 @@ import type { FakeAnswer } from "../../../../helpers/fakeBackend";
 import { activePlugin } from "../../../../helpers/fakePlugins";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 
-const page = "/patient/overview/process-manager/processes";
+const page = "/patient/details/process-manager/processes";
 const withPatient = `${page}?piz=${anna.primary_hospital_id}`;
 const saved = (id: string, name: string | null, created_at: string): Process => ({
 	process_id: "t-1",

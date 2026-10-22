@@ -1,7 +1,8 @@
 {
 	"title": "Patients",
 	"tab": {
-		"overview": "Overview"
+		"overview": "Overview",
+		"details": "Details"
 	},
 	"entry": {
 		"patients": "Patients"

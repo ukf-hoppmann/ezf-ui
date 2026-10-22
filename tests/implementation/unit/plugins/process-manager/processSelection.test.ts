@@ -80,7 +80,7 @@ describe("resolveProcessSelection", () => {
 
 describe("linkWithSelection", () => {
 	it("appends the process to a link with or without query", () => {
-		expect(linkWithSelection("/patient/overview/process-manager/processes?piz=1", { process: "p-old" })).toBe("/patient/overview/process-manager/processes?piz=1&process=p-old");
+		expect(linkWithSelection("/patient/details/process-manager/processes?piz=1", { process: "p-old" })).toBe("/patient/details/process-manager/processes?piz=1&process=p-old");
 		expect(linkWithSelection("/a", { process: "p-old" })).toBe("/a?process=p-old");
 	});
 

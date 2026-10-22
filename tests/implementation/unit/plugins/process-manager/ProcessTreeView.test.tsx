@@ -46,6 +46,19 @@ describe("ProcessTreeView", () => {
 		expect(node("v-deep").textContent).toContain("Befund : 2026-10-13 09:00");
 	});
 
+	it("shows the number of entries next to each subform field", () => {
+		renderTree("f-a");
+		expect(screen.getByTestId(processManagerTestIds.treeSubformCount("f-a", "fld-sub")).textContent).toBe("1");
+		expect(screen.getByTestId(processManagerTestIds.treeSubformCount("v-e", "fld-deep")).textContent).toBe("1");
+	});
+
+	it("tells the kind of each row by an icon", () => {
+		renderTree("f-a");
+		expect(screen.getByTestId(processManagerTestIds.treeIcon("f-a")).getAttribute("data-kind")).toBe("form");
+		expect(screen.getByTestId(processManagerTestIds.treeIcon("v-e")).getAttribute("data-kind")).toBe("entry");
+		expect(screen.getByTestId(processManagerTestIds.treeIcon("subform:f-a:fld-sub")).getAttribute("data-kind")).toBe("subform");
+	});
+
 	it("marks the chosen node only", () => {
 		renderTree("v-e");
 		expect(node("v-e").hasAttribute("data-selected")).toBe(true);
