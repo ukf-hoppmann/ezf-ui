@@ -4,8 +4,16 @@ import type { Logger } from "../logging/types";
 import { findContextParameterConflicts } from "./checkContextParameters";
 import { checkDefinition } from "./checkDefinition";
 import { checkSlots } from "./checkSlots";
+import { resolveFeatures } from "./resolveFeatures";
 import { resolvePlugins } from "./resolvePlugins";
-import type { ActivePlugin, Contribution, PluginCatalogue, PluginRegistry, PluginStatus } from "./types";
+import type {
+	ActivePlugin,
+	Contribution,
+	FeatureFindings,
+	PluginCatalogue,
+	PluginRegistry,
+	PluginStatus,
+} from "./types";
 
 interface PluginRegistryOptions {
 	config: PluginSelection;
@@ -33,6 +41,7 @@ export async function createPluginRegistry({
 	const { statuses, candidates } = resolvePlugins(config, catalogue);
 	const loaded = await Promise.allSettled(candidates.map((candidate) => candidate.load()));
 	const active: ActivePlugin[] = [];
+	const resolved = resolveFeatures(config.plugins, new Map(candidates.map(({ id, features }) => [id, features])));
 
 	// Context parameters are owned by exactly one plugin. Every enabled plugin with a valid definition
 	// counts, also one that is blocked below, so that a conflict cannot hide behind another failure.
@@ -88,7 +97,7 @@ export async function createPluginRegistry({
 		for (const [language, texts] of Object.entries(checked.definition.i18n)) {
 			i18n.addResourceBundle(language, id, texts);
 		}
-		active.push({ id, definition: checked.definition });
+		active.push({ id, definition: checked.definition, features: resolved.active.get(id)! });
 		statuses.set(id, { id, status: "active" });
 	});
 
@@ -99,9 +108,19 @@ export async function createPluginRegistry({
 	);
 	const frozenActive = Object.freeze(active);
 
+	// Findings only for plugins that ended up active: a switched-off or failed plugin reports nothing.
+	const activeIds = new Set(active.map((plugin) => plugin.id));
+	const findings: FeatureFindings = Object.freeze({
+		unknown: Object.freeze(resolved.findings.unknown.filter(({ plugin }) => activeIds.has(plugin))),
+		notEntered: Object.freeze(resolved.findings.notEntered.filter(({ plugin }) => activeIds.has(plugin))),
+	});
+	const none: ReadonlySet<string> = new Set();
+
 	return {
 		active: () => frozenActive,
 		statuses: () => all,
+		features: (pluginId) => frozenActive.find((plugin) => plugin.id === pluginId)?.features ?? none,
+		featureFindings: () => findings,
 	};
 }
 
