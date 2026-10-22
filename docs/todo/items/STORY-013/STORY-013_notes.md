@@ -4,12 +4,13 @@
 
 - Prozess und Formular stehen als Ansichts-Parameter `process` und `form` in der URL; `form` = `form_id` bei Hauptformularen, `form_value_id` bei Unterformularen; jeder Wechsel ist ein Verlaufseintrag; ein ungespeicherter neuer Prozess steht nicht in der URL.
 - Seitenaufteilung: Prozesswahl und „Neuer Prozess“ in der Kopfzeile, darunter Baum und Formular (zum Ausprobieren). Auswahlfeld, Neuer Prozess, Prozessliste, Baum und `FormView` sind einzelne Komponenten ohne eigene Auswahl, die über einen gemeinsamen Hook an der URL hängen. Ohne Prozesse ein Hinweis.
-- Ungespeicherte Formulare halten auch reine Query-Wechsel an (TASK-074, vor TASK-068). Nach dem Speichern ein kurzer Erfolgs-Banner.
+- Validierungsfehler: Felder rot markiert, kurzer Warn-Banner wie in `patient`, kein Dialog. Nach dem Speichern ein kurzer Erfolgs-Banner. Backend-Fehler als Dialog.
+- Ungespeicherte Formulare halten auch reine Query-Wechsel an (TASK-074, vor TASK-068).
 - Feature `processes`; Engine und Vorlagenauswahl ohne Feature (Bindung TASK-062).
 - Weitere Entscheidungen zur Aufteilung stehen in den Notizen von EPIC-002.
 - Offen: Prüfung, ob `patient` TASK-074 mitnutzt.
 
-State confirmed after entry 2026-10-22 — Prüfung der Spec: Features, neuer Prozess, leere Liste, Erfolgsmeldung (b0aa2e0b485f)
+State confirmed after entry 2026-10-22 — Rückmeldung bei Validierungsfehlern (203246f81115)
 
 ## 2026-10-22 — Prozess und Formular in der URL
 
@@ -76,3 +77,14 @@ State confirmed after entry 2026-10-22 — Prüfung der Spec: Features, neuer Pr
 - 2026-10-22: Ohne Prozesse zeigt die Seite „Noch keine Prozesse“; „Neuer Prozess“ bleibt nutzbar.
 - 2026-10-22: Nach erfolgreichem Speichern ein kurzer Erfolgs-Banner „Gespeichert“ (Ereignis, 4 s), an einer Stelle für Haupt- und Unterformulare.
 - 2026-10-22: Verweis auf die Core-Erweiterung in der Spec durch TASK-074 ersetzt.
+
+## 2026-10-22 — Rückmeldung bei Validierungsfehlern
+
+### Discussed
+
+- Die Spec übernahm aus `src_old` einen Dialog mit der Liste der Feld-Labels. Die Banner-Regeln (Regel 10.1, `interfaces.md` „Banner“) nennen „Bitte prüfen Sie die markierten Felder“ als Banner, weil die Felder ohnehin markiert sind; `patient` macht es so (`PatientForm`: Warn-Banner, 4 s, ein neuer Versuch ersetzt ihn).
+- Erwogen: beim Fehlschlag zum ersten fehlerhaften Feld scrollen, falls es außerhalb des sichtbaren Bereichs liegt.
+
+### Decided
+
+- 2026-10-22: Wie in `patient`: Warn-Banner „Bitte prüfen Sie die markierten Felder“ (Ereignis, 4 s), kein Dialog. Wichtig: alle fehlerhaften Felder sind rot markiert und zeigen ihren Fehlertext, auch unberührte. Kein automatisches Scrollen, der Nutzer scrollt selbst. Die Validierung liefert dafür je Feld den Grund statt einer Liste von Labels. Spec, STORY-013, TASK-064 und TASK-068 angepasst.
