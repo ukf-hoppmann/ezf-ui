@@ -84,26 +84,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Projektverantwortlichen bestätigt (2026-10-16).
     Simulation nach dem Test zurückgebaut.
 
-- `TASK-018` **Patientendaten in URLs und Zugriffslogs mit dem Team klären**
-  - Uid: 00f37400-facf-44ca-82a2-c692e8778658.
-  - Type: Task.
-  - Parent: `EPIC-006`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-02.
-  - Area: Team.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Mit dem Team ist geklärt, ob und wie Patientendaten aus URLs
-    (App-Links und Backend-Suche per GET-Filter) aus den Zugriffslogs
-    herausgehalten werden.
-  - Completion criteria: Das Ergebnis der Besprechung steht in den Notizen;
-    nötige Änderungen (z. B. nginx-Log-Format, Backend-Suche per POST) sind
-    als Backlog-Einträge angelegt oder bewusst verworfen.
-  - Summary: Im Team besprechen, ob Patientendaten, die in Adressen stehen,
-    in den Server-Logs landen dürfen und was dagegen getan wird.
-  - Deleted: 2026-10-15.
-
 - `TASK-036` **Konzept Store, API und Auth klären und spezifizieren**
   - Uid: 093540c1-53cc-444c-b842-0879bce44d08.
   - Type: Task.
@@ -320,34 +300,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Backend.
   - Resolution: Confirmed by the project owner on 2026-10-15.
 
-- `STORY-008` **Dialoge (Modals) als Hook im Core**
-  - Uid: 35d41f1e-0cd8-4130-bb41-ab83c22e33de.
-  - Type: Story.
-  - Parent: `EPIC-001`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-09-29.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `STORY-001`.
-  - Goal: Der Core stellt Hinweis- und Bestätigungsdialoge über einen Hook
-    `useModals()` bereit, den Core und Plugins nutzen. Übernommen und
-    bereinigt aus `src_old/Views/Basics/RootLayout/Modals/`: Hinweis mit
-    Schweregrad, Nutzertext und aufklappbaren technischen Details;
-    Bestätigung mit Ja/Nein als Promise; Bestätigung mit eigenem Inhalt, der
-    Daten zurückgibt.
-  - Completion criteria: `useModals()` ist über die öffentliche API des Core
-    nutzbar und meldet einen klaren Fehler außerhalb des Providers; ein
-    Hinweis zeigt Schweregrad, Titel, Nutzertext, Zeitpunkt und zugeklappte
-    Details; eine Bestätigung liefert `true` nur bei Bestätigen, sonst
-    `false`; eine Bestätigung mit eigenem Inhalt liefert Auswahl und die
-    zuletzt eingegebenen Daten; alle Texte kommen über i18n (de, en, fr);
-    alle bedienbaren Elemente tragen Test-IDs (Regel 7); die Altlasten aus
-    den Notizen sind entschieden und umgesetzt.
-  - Summary: Core und Plugins können einheitlich Meldungen und Rückfragen an
-    den Nutzer anzeigen.
-  - Deleted: 2026-09-29.
-
 - `TASK-022` **Theme (UKF-Farben) aus dem alten Stand übernehmen**
   - Uid: 5802f216-6f0f-47c0-bb50-c41fa7eff233.
   - Type: Task.
@@ -464,20 +416,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Log-Meldungen werden auch an den Server geschickt, damit Fehler
     bei Nutzern später nachvollziehbar sind.
   - Resolution: Vom Projektverantwortlichen am 2026-10-01 bestätigt.
-
-- `EPIC-006` **Test**
-  - Uid: 921c9f55-d752-43e6-828b-ed71f9eb3c16.
-  - Type: Epic.
-  - Status: Open.
-  - Created: 2026-10-14.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Platzhalter-Epic zum Ausprobieren des Backlogs.
-  - Completion criteria: Wird festgelegt, sobald der Epic einen echten
-    Inhalt bekommt.
-  - Summary: Test-Epic ohne fachlichen Inhalt.
-  - Deleted: 2026-10-14.
 
 - `TASK-015` **Konzept Navigation und Slots klären und spezifizieren**
   - Uid: b2c8101f-2a15-4551-88f2-4d24bf336bba.
@@ -930,32 +868,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     mit Plugin-Fächern, eigene APIs auf der gemeinsamen Verbindung,
     Login/Logout mit Routenschutz, Verbindungsverlust, Banner, gemeinsamer
     Kopfbereich und App-Menü sind umgesetzt; TASK-012 verworfen.
-
-- `TASK-041` **Abhängigkeitsmodell für Basis-Plugins prüfen und festlegen**
-  - Uid: 4e44f01e-d22f-4cbd-a069-5b3813b2d50a.
-  - Type: Task.
-  - Parent: `STORY-006`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-09.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Prüfen, ob `requires` samt Regeln 1.2, 3.4 und 5.3 ein zentrales
-    Basis-Plugin wie `patient` trägt, das fast alle anderen Plugins
-    brauchen, und falls nicht, festlegen, wie das Modell erweitert wird (z.
-    B. Stufen oder Ränge für Plugins, optionale Abhängigkeit, Verhalten beim
-    Ausfall des Basis-Plugins). Das Ergebnis geht als Vorschlag an den
-    Projektverantwortlichen; Regeländerungen brauchen dessen Freigabe.
-  - Completion criteria: Ein Vorschlag liegt vor, der die offenen Fragen aus
-    den Notizen von `STORY-006` beantwortet, mit Beispiel je Entscheidung;
-    der Projektverantwortliche hat ihn freigegeben. Die nötigen Änderungen
-    an den Architekturregeln und der Registry sind benannt (Umsetzung als
-    eigene Tasks).
-  - Summary: Es wird geprüft, ob die bestehenden Abhängigkeiten zwischen
-    Plugins ein zentrales Patienten-Plugin tragen, auf das fast alle anderen
-    aufbauen, oder was dafür ergänzt werden muss.
-  - Deleted: 2026-10-19.
 
 - `TASK-001` **STORY-006 klären und spezifizieren**
   - Uid: 385b7258-5f31-474f-8aef-40ec482849bd.
