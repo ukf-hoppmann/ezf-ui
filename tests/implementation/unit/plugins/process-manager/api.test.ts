@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { processManagerApi } from "../../../../../src/plugins/process-manager/api";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 import { fakeBackendUrl, fakeConnection, type FakeAnswer } from "../../../../helpers/fakeBackend";
 
@@ -77,6 +78,65 @@ describe("getForm and getEntry", () => {
 		answer = [];
 		const empty = await store.dispatch(processManagerApi.endpoints.getEntry.initiate(args, { forceRefetch: true }));
 		expect(empty.data).toBeNull();
+	});
+});
+
+describe("persistForm", () => {
+	const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
+	const main: FormNode = { form_id: "f-1", form_value_id: "v-1", label: "F", active: true, subforms: [] };
+	const entry: FormNode = { form_id: "f-c", form_value_id: "v-e", parent_form_value_id: "v-1", label: "E", active: true, subforms: [] };
+	const form = { form_id: "f-1", form_name: "f", form_label: "F", form_position: 0, active: true, created_at: "", form_fields: [] };
+	const args = (node: FormNode) => ({ tree, node, form, patientId: "pat", processValueId: "p-1" });
+
+	it("posts a main form as JSON to persistProcessForm/ and reports an empty answer as saved", async () => {
+		const { store, requests } = storeOn({ "/persistProcessForm/": new Response(null) });
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.persistForm.initiate(args(main)));
+
+		expect(data).toEqual({ status: "saved" });
+		expect(requests[0]!.method).toBe("POST");
+		expect(await requests[0]!.json()).toEqual({ is_new: false, process_value_id: "p-1", patient_id: "pat", process_id: "t-1", process_form: form });
+	});
+
+	it("posts an entry to persistRecursiveProcessForm/", async () => {
+		const { store, requests } = storeOn({ "/persistRecursiveProcessForm/": new Response(null) });
+
+		await store.dispatch(processManagerApi.endpoints.persistForm.initiate(args(entry)));
+
+		expect(new URL(requests[0]!.url).pathname).toBe("/persistRecursiveProcessForm/");
+		expect(await requests[0]!.json()).toMatchObject({ child_form: form });
+	});
+
+	it("reports an answer with content as rejected, with the backend's messages", async () => {
+		const { store } = storeOn({ "/persistProcessForm/": json({ userMessage: "Nicht gespeichert", detailedMessage: "Fehler 51005" }) });
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.persistForm.initiate(args(main)));
+
+		expect(data).toEqual({ status: "rejected", message: "Nicht gespeichert", details: "Fehler 51005" });
+	});
+
+	it("loads the form, the tree, and the processes of the patient anew after a save, but not after a rejection", async () => {
+		let saveAnswer = () => new Response(null);
+		const { store, requests } = storeOn({
+			"/getFormById": () => json(form),
+			"/getProcessListById": () => json([]),
+			"/persistProcessForm/": () => saveAnswer(),
+		});
+		const countOf = (path: string) => requests.filter((request) => new URL(request.url).pathname === path).length;
+		const subscriptions = [
+			store.dispatch(processManagerApi.endpoints.getForm.initiate({ template: false, pid: "p-1", formId: "f-1" })),
+			store.dispatch(processManagerApi.endpoints.getProcesses.initiate("pat")),
+		];
+		await Promise.all(subscriptions);
+
+		saveAnswer = () => new Response(JSON.stringify({ userMessage: "Nein" }), { headers: { "Content-Type": "application/json" } });
+		await store.dispatch(processManagerApi.endpoints.persistForm.initiate(args(main)));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect([countOf("/getFormById"), countOf("/getProcessListById")]).toEqual([1, 1]);
+
+		saveAnswer = () => new Response(null);
+		await store.dispatch(processManagerApi.endpoints.persistForm.initiate(args(main)));
+		await vi.waitFor(() => expect([countOf("/getFormById"), countOf("/getProcessListById")]).toEqual([2, 2]));
 	});
 });
 
