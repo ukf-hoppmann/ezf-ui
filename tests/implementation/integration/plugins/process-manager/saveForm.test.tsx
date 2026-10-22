@@ -43,7 +43,10 @@ function fakeProcessBackend() {
 	const formOf = (formId: string, withValueId: boolean) =>
 		formHead(formId, {
 			...(withValueId ? { form_value_id: `v-${formId}` } : {}),
-			form_fields: [field("name", "str", { field_value: values[formId], field_label: "Name", field_options: [option("required_field")] })],
+			form_fields: [
+				field("name", "str", { field_value: values[formId], field_label: "Name", field_options: [option("required_field")] }),
+				field("code", "str", { field_value: null, field_label: "Kennung", field_order: 1, field_options: [option("unique_fieldvalue")] }),
+			],
 		});
 
 	const answers = {
@@ -57,6 +60,7 @@ function fakeProcessBackend() {
 			const formId = param(request, "fid")!;
 			return jsonAnswer(formOf(formId, param(request, "template") === "false" && (formId === "f-a" || values[formId] !== null)));
 		},
+		"/getFieldExtension": () => jsonAnswer({ unique_field_values: [["A-1"], "B-2"] }),
 		"/persistProcessForm/": async (request: Request) => {
 			const body = await request.json();
 			if (rejectWith) return jsonAnswer(rejectWith);
@@ -79,8 +83,8 @@ function Harness({ treeRef }: { treeRef: TreeRef }) {
 
 async function renderProcess(location: string, treeRef: TreeRef) {
 	const backend = fakeProcessBackend();
-	await renderWithPatient(<Harness treeRef={treeRef} />, { location, guard: true, answers: backend.answers, otherPlugins: [activePlugin("process-manager", plugin, ["processes"])] });
-	return backend;
+	const host = await renderWithPatient(<Harness treeRef={treeRef} />, { location, guard: true, answers: backend.answers, otherPlugins: [activePlugin("process-manager", plugin, ["processes"])] });
+	return { ...backend, requests: host.requests };
 }
 const savedTreeRef: TreeRef = { template: false, pid: "p-1" };
 const where = () => screen.getByTestId(locationTestId).textContent;
@@ -208,5 +212,64 @@ describe("saving a form on the page", () => {
 		expect(processValueId).toMatch(/^[0-9a-f-]{36}$/);
 		await waitFor(() => expect(where()).toBe(`${withPatient}&process=${processValueId}&form=f-a`));
 		expect(confirm).not.toHaveBeenCalled();
+	});
+
+	describe("unique values", () => {
+		const code = () => screen.findByTestId(ids.formField("code")) as Promise<HTMLInputElement>;
+		const extensionRequests = (requests: Request[]) => requests.filter((request) => new URL(request.url).pathname === "/getFieldExtension");
+		const param = (request: Request) => new URL(request.url).searchParams.get("param");
+
+		it("loads the taken values when the unique field is entered, once, and marks a taken value", async () => {
+			const { requests } = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+			const input = await code();
+
+			fireEvent.focus(input);
+			await waitFor(() => expect(extensionRequests(requests)).toHaveLength(1));
+			fireEvent.focus(input);
+			fireEvent.change(input, { target: { value: "A-1" } });
+
+			expect(param(extensionRequests(requests)[0]!)).toBe("fieldId=code&formId=f-a&optionNames=unique_fieldvalue&formValueId=v-f-a");
+			await waitFor(() => expect(screen.getByTestId(ids.formFieldError("code"))).toBeTruthy());
+			expect(extensionRequests(requests)).toHaveLength(1);
+		});
+
+		it("does not save a taken value: nothing is sent and the warning appears", async () => {
+			const { requests, saved } = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+			const input = await code();
+			fireEvent.focus(input);
+			await waitFor(() => expect(extensionRequests(requests)).toHaveLength(1));
+			fireEvent.change(input, { target: { value: "B-2" } });
+			await waitFor(() => expect(screen.getByTestId(ids.formFieldError("code"))).toBeTruthy());
+
+			fireEvent.click(saveButton());
+
+			await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning" })));
+			expect(saved).toEqual([]);
+			expect(state()).toBe("unsaved");
+		});
+
+		it("saves a free value, then drops the loaded values so the next entry loads them anew", async () => {
+			const { requests, saved } = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+			const input = await code();
+			fireEvent.focus(input);
+			await waitFor(() => expect(extensionRequests(requests)).toHaveLength(1));
+			fireEvent.change(input, { target: { value: "C-3" } });
+
+			fireEvent.click(saveButton());
+			await waitFor(() => expect(saved).toHaveLength(1));
+			await waitFor(() => expect(state()).toBe("saved"));
+			fireEvent.focus(await code());
+
+			await waitFor(() => expect(extensionRequests(requests)).toHaveLength(2));
+		});
+
+		it("loads the taken values of a form that is not saved yet, without formValueId", async () => {
+			const { requests } = await renderProcess(`${withPatient}&process=new&template=t-1`, { template: true, pid: "t-1" });
+
+			fireEvent.focus(await code());
+
+			await waitFor(() => expect(extensionRequests(requests)).toHaveLength(1));
+			expect(param(extensionRequests(requests)[0]!)).toBe("fieldId=code&formId=f-a&optionNames=unique_fieldvalue");
+		});
 	});
 });

@@ -9,6 +9,7 @@ import { isFormDirty } from "./saveRequest";
 import { processManagerTestIds } from "./testIds";
 import type { Form } from "./types";
 import { useFormSave } from "./useFormSave";
+import { useUniqueValues } from "./useUniqueValues";
 import { useProcessSelection } from "./useProcessSelection";
 
 export interface FormEditorProps {
@@ -38,6 +39,7 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 	const { t } = useTranslation("process-manager");
 	const { processValueId, isNew, processes, replaceWithSaved, pinForm } = useProcessSelection();
 	const { save } = useFormSave();
+	const unique = useUniqueValues(node.form_id, node.form_value_id);
 	const current = useCurrentPatient();
 	const patientId = current.status === "found" ? current.patient.id : undefined;
 
@@ -71,19 +73,21 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 		if (saving || patientId === undefined || processValueId === undefined) return;
 		const form = state.draft;
 		setSaving(true);
-		const outcome = await save({ tree, node, form, patientId, processValueId });
+		const outcome = await save({ tree, node, form, patientId, processValueId }, unique.takenValues);
 		setSaving(false);
 		setShowAllErrors(outcome === "invalid");
 		if (outcome !== "saved") return;
 		setStored((latest) => ({ ...latest, baseline: form }));
 		setSavedHere(true);
+		// The saved value is now the form's own; values loaded before the save would count it as taken.
+		unique.reset();
 		if (isNew) setSavedNewProcess(processValueId);
 		else pinForm(key);
 	}
 
 	return (
 		<Box>
-			<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} showAllErrors={showAllErrors} />
+			<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} takenValues={unique.takenValues} onFieldFocus={unique.onFieldFocus} showAllErrors={showAllErrors} />
 			<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mt: 3 }}>
 				<Typography
 					variant="body2"
