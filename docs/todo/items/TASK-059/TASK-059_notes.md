@@ -2,9 +2,9 @@
 
 ## State
 
-Spec steht (TASK-059_spec.md), keine offenen Fragen. Entschieden: ein Tab mit Sidebar bleibt auch ohne Einträge und zeigt den Hinweis (Regel 4.4 und Abschlusskriterium 3 angepasst); die URL eines abgeschalteten Features führt zu not-found; Einträge anderer Plugins in den Slot eines abgeschalteten Hosts entfallen mit einer Warnung im Log, das Plugin bleibt aktiv. Umsetzung nicht begonnen.
+Umgesetzt und verifiziert (Branch worktree-task-059-filter-contributions, wird nach modularRefactor gemergt). Wartet auf Bestätigung durch den Owner. Weiter mit TASK-060 und TASK-061.
 
-State confirmed after entry 2026-10-22 — Einträge anderer Plugins in den Slot eines abgeschalteten Hosts (4c3ad84e688b)
+State confirmed after entry 2026-10-22 — Umsetzung (78f4897c2231)
 
 ## 2026-10-22 — Prüfung vor der Umsetzung
 
@@ -60,3 +60,13 @@ State confirmed after entry 2026-10-22 — Einträge anderer Plugins in den Slot
 ### Decided
 
 - A (Owner), mit Warnung im Log (warn, damit es ans Backend geht): die Lösung ist unschön, soll aber auffindbar sein. In der UI kein Hinweis, weil der fehlende Eintrag die Erwartung ist.
+
+## 2026-10-22 — Umsetzung
+
+### Discussed
+
+- ContributionBase.feature mit Formprüfung; checkDefinition prüft gegen die im Manifest deklarierten Features; checkSlots läuft auf ungefilterten Beiträgen und liefert problems und dropped; die Registry legt gefilterte Beiträge in ActivePlugin.definition ab und schreibt für entfallene Einträge eine Warnung (activate-plugin). Der Router blieb unverändert. Tests zuerst; Integrationstest über echte Registry und Router (createAppRouter.features.test.tsx). Techdocs interfaces.md und architecture.md ergänzt.
+
+### Decided
+
+- Alle Kriterien erfüllt; 1543 Tests, tsc und ESLint grün.
