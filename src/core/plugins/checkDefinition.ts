@@ -24,12 +24,22 @@ function checkApi(api: unknown, pluginId: string): string[] {
 	return problems;
 }
 
+/** A contribution may belong only to a feature that the manifest declares. */
+function checkContributionFeatures(contributions: unknown, declared: readonly string[]): string[] {
+	if (!Array.isArray(contributions)) return [];
+	return contributions.flatMap((contribution: unknown) => {
+		if (!isObject(contribution) || typeof contribution.feature !== "string" || declared.includes(contribution.feature)) return [];
+		return [`contribution '${String(contribution.name)}': the feature '${contribution.feature}' is not declared in plugin.json`];
+	});
+}
+
 /**
  * Checks a loaded `index.ts` module at runtime: the types of `definePlugin`
  * do not reach a plugin that was built wrong. The message is English and goes
- * to the log only.
+ * to the log only. `features` are those the manifest declares; a contribution
+ * may name only one of them.
  */
-export function checkDefinition(module: unknown, pluginId: string): DefinitionResult {
+export function checkDefinition(module: unknown, pluginId: string, features: readonly string[] = []): DefinitionResult {
 	if (!isObject(module)) return { ok: false, message: "the module is no object" };
 	if (!("plugin" in module)) return { ok: false, message: "the export `plugin` is missing" };
 	const { plugin } = module;
@@ -45,6 +55,7 @@ export function checkDefinition(module: unknown, pluginId: string): DefinitionRe
 	if (plugin.reducer !== undefined && typeof plugin.reducer !== "function") problems.push("`reducer` is no function");
 	if (plugin.api !== undefined) problems.push(...checkApi(plugin.api, pluginId));
 	problems.push(...checkContributions(plugin.contributions));
+	problems.push(...checkContributionFeatures(plugin.contributions, features));
 	problems.push(...checkContextParameters(plugin.contextParameters));
 	if (problems.length > 0) return { ok: false, message: problems.join("; ") };
 

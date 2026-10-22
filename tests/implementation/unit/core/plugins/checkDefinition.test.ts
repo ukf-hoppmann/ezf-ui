@@ -111,6 +111,24 @@ describe("checkDefinition: contributions", () => {
 	});
 });
 
+describe("checkDefinition: features of contributions", () => {
+	const withFeature = (feature: string) => ({ plugin: { i18n, contributions: [tab({ feature })] } });
+
+	it("accepts a contribution whose feature the manifest declares", () => {
+		expect(checkDefinition(withFeature("overview"), "example", ["overview", "entry-form"]).ok).toBe(true);
+	});
+
+	it.each([
+		["no feature is declared", []],
+		["another feature is declared", ["entry-form"]],
+	])("rejects a contribution whose feature the manifest does not declare when %s", (_name, declared) => {
+		const result = checkDefinition(withFeature("overview"), "example", declared);
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toContain("contribution 'overview': the feature 'overview' is not declared in plugin.json");
+	});
+});
+
 describe("checkDefinition: reducer", () => {
 	const reducer = (state: number = 0) => state;
 

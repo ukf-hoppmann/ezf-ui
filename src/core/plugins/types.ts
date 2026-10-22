@@ -22,6 +22,11 @@ interface ContributionBase {
 	title: string;
 	/** Icon component of the owner's choice (MUI icon or own SVG). */
 	icon: ComponentType;
+	/**
+	 * A feature of the owner's plugin (declared in `plugin.json`) this belongs to.
+	 * It is registered only while the feature is active (architecture rule 3.6).
+	 */
+	feature?: string;
 }
 
 /**

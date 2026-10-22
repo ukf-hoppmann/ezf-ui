@@ -41,7 +41,11 @@ export async function createPluginRegistry({
 	const { statuses, candidates } = resolvePlugins(config, catalogue);
 	const loaded = await Promise.allSettled(candidates.map((candidate) => candidate.load()));
 	const active: ActivePlugin[] = [];
-	const resolved = resolveFeatures(config.plugins, new Map(candidates.map(({ id, features }) => [id, features])));
+	const declaredFeatures = new Map(candidates.map(({ id, features }) => [id, features]));
+	const resolved = resolveFeatures(config.plugins, declaredFeatures);
+	// The contributions of the registered plugins before filtering, so that the slots of a sidebar of an inactive feature are still known.
+	const allContributions = new Map<string, readonly Contribution[]>();
+	const isActive = (pluginId: string, feature: string) => resolved.active.get(pluginId)?.has(feature) ?? false;
 
 	// Context parameters are owned by exactly one plugin. Every enabled plugin with a valid definition
 	// counts, also one that is blocked below, so that a conflict cannot hide behind another failure.
@@ -49,7 +53,7 @@ export async function createPluginRegistry({
 	candidates.forEach(({ id }, position) => {
 		const result = loaded[position]!;
 		if (result.status !== "fulfilled") return;
-		const checked = checkDefinition(result.value, id);
+		const checked = checkDefinition(result.value, id, declaredFeatures.get(id));
 		if (checked.ok) declared.set(id, checked.definition.contextParameters ?? []);
 	});
 	const conflicts = findContextParameterConflicts(declared);
@@ -69,7 +73,7 @@ export async function createPluginRegistry({
 			statuses.set(id, { id, status: "failed", code: "import-failed", message: "importing index.ts failed", error: result.reason });
 			return;
 		}
-		const checked = checkDefinition(result.value, id);
+		const checked = checkDefinition(result.value, id, declaredFeatures.get(id));
 		if (!checked.ok) {
 			statuses.set(id, { id, status: "failed", code: "definition-invalid", message: `the definition is invalid: ${checked.message}` });
 			return;
@@ -82,22 +86,37 @@ export async function createPluginRegistry({
 		}
 
 		const contributions = checked.definition.contributions ?? [];
-		const slotProblems = checkSlots({
+		const { problems: slotProblems, dropped } = checkSlots({
 			id,
 			requires,
 			contributions,
-			registered: new Map(active.map((plugin) => [plugin.id, plugin.definition.contributions ?? []])),
+			registered: allContributions,
 			core: coreContributions,
+			isActive,
 		});
 		if (slotProblems.length > 0) {
 			statuses.set(id, { id, status: "failed", code: "contribution-invalid", message: `the contributions are invalid: ${slotProblems.join("; ")}` });
 			return;
 		}
 
+		// Only contributions of active features are registered; an entry for a sidebar of an inactive feature is left out, the plugin stays active (rule 3.4).
+		const droppedEntries = new Set<Contribution>(dropped.map((entry) => entry.contribution));
+		const kept = contributions.filter(
+			(contribution) => (!contribution.feature || isActive(id, contribution.feature)) && !droppedEntries.has(contribution),
+		);
+		for (const { contribution, hostId, hostName, feature } of dropped) {
+			logger.warn({
+				action: "activate-plugin",
+				message: `plugin '${id}': the entry '${contribution.name}' for the slot '${hostId}.${hostName}' is left out because the feature '${feature}' of '${hostId}' is not active`,
+				data: { plugin: id, entry: contribution.name, slot: `${hostId}.${hostName}`, feature },
+			});
+		}
+		allContributions.set(id, contributions);
+
 		for (const [language, texts] of Object.entries(checked.definition.i18n)) {
 			i18n.addResourceBundle(language, id, texts);
 		}
-		active.push({ id, definition: checked.definition, features: resolved.active.get(id)! });
+		active.push({ id, definition: { ...checked.definition, contributions: kept }, features: resolved.active.get(id)! });
 		statuses.set(id, { id, status: "active" });
 	});
 
