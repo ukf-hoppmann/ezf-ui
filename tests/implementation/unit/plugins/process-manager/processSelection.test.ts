@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { linkWithSelection, readSelectionParameters, resolveProcessSelection } from "../../../../../src/plugins/process-manager/processSelection";
+import type { Process } from "../../../../../src/plugins/process-manager/types";
+
+const saved = (id: string, created_at: string): Process => ({
+	process_id: "template-1",
+	process_name: "Aufnahme",
+	process_value_id: id,
+	current_step: 1,
+	changed_at: created_at,
+	created_at,
+});
+const template = (id: string): Process => ({ process_id: id, process_name: `Vorlage ${id}`, current_step: 1, changed_at: "", created_at: "" });
+
+const newest = saved("p-new", "2026-10-12 14:03:00");
+const older = saved("p-old", "2026-01-01 08:00:00");
+/** The processes as the API gives them: the newest first. */
+const processes = [newest, older];
+const templates = [template("t-1"), template("t-2")];
+
+const read = (query: string) => readSelectionParameters(new URLSearchParams(query));
+
+describe("readSelectionParameters", () => {
+	it("reads process and template", () => {
+		expect(read("piz=1&process=p-old")).toEqual({ process: "p-old" });
+		expect(read("process=new&template=t-1")).toEqual({ process: "new", template: "t-1" });
+	});
+
+	it("ignores template without process=new", () => {
+		expect(read("process=p-old&template=t-1")).toEqual({ process: "p-old" });
+		expect(read("template=t-1")).toEqual({});
+	});
+
+	it("treats empty values as missing", () => {
+		expect(read("process=&template=")).toEqual({});
+	});
+});
+
+describe("resolveProcessSelection", () => {
+	it("chooses the newest process without process in the address", () => {
+		expect(resolveProcessSelection({}, processes, templates)).toEqual({ status: "existing", process: newest });
+	});
+
+	it("chooses the process of the address", () => {
+		expect(resolveProcessSelection({ process: "p-old" }, processes, undefined)).toEqual({ status: "existing", process: older });
+	});
+
+	it("is empty when the patient has no processes", () => {
+		expect(resolveProcessSelection({}, [], templates)).toEqual({ status: "empty" });
+	});
+
+	it("reports a process of the address that the patient does not have", () => {
+		expect(resolveProcessSelection({ process: "p-gone" }, processes, templates)).toEqual({ status: "unknownProcess", processValueId: "p-gone" });
+	});
+
+	it("is a new process from the template of the address, also when the patient has no processes", () => {
+		expect(resolveProcessSelection({ process: "new", template: "t-2" }, [], templates)).toEqual({ status: "new", template: templates[1] });
+	});
+
+	it("reports an unknown or missing template of a new process", () => {
+		expect(resolveProcessSelection({ process: "new", template: "t-9" }, processes, templates)).toEqual({ status: "unknownTemplate", templateId: "t-9" });
+		expect(resolveProcessSelection({ process: "new" }, processes, templates)).toEqual({ status: "unknownTemplate", templateId: undefined });
+	});
+
+	it("is loading while the list it needs is not there yet", () => {
+		expect(resolveProcessSelection({}, undefined, templates)).toEqual({ status: "loading" });
+		expect(resolveProcessSelection({ process: "new", template: "t-1" }, processes, undefined)).toEqual({ status: "loading" });
+	});
+});
+
+describe("linkWithSelection", () => {
+	it("appends the process to a link with or without query", () => {
+		expect(linkWithSelection("/patient/overview/process-manager/processes?piz=1", { process: "p-old" })).toBe("/patient/overview/process-manager/processes?piz=1&process=p-old");
+		expect(linkWithSelection("/a", { process: "p-old" })).toBe("/a?process=p-old");
+	});
+
+	it("appends a new process as process=new&template=<id>", () => {
+		expect(linkWithSelection("/a?piz=1", { template: "t-1" })).toBe("/a?piz=1&process=new&template=t-1");
+	});
+
+	it("encodes the values", () => {
+		expect(linkWithSelection("/a", { process: "a&b" })).toBe("/a?process=a%26b");
+	});
+});

@@ -1,0 +1,31 @@
+{
+	"entry": {
+		"processes": "Processes"
+	},
+	"process": {
+		"unnamed": "Unnamed process"
+	},
+	"processSelect": {
+		"label": "Process",
+		"newProcess": "New process: {{name}}"
+	},
+	"templatePicker": {
+		"button": "New process",
+		"loading": "Loading templates …",
+		"empty": "No templates available",
+		"error": "Templates could not be loaded"
+	},
+	"processList": {
+		"label": "Processes of the patient"
+	},
+	"page": {
+		"loading": "Loading processes …",
+		"error": "Processes could not be loaded",
+		"retry": "Try again",
+		"empty": "No processes yet",
+		"emptyHint": "Create one with “New process”.",
+		"unknownProcess": "The patient has no such process",
+		"unknownTemplate": "There is no such template",
+		"newProcess": "New process from the template “{{name}}”, not saved yet"
+	}
+}

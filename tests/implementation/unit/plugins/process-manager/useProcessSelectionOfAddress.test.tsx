@@ -1,0 +1,113 @@
+import { act, cleanup, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { plugin } from "../../../../../src/plugins/process-manager";
+import type { Process } from "../../../../../src/plugins/process-manager/types";
+import { useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/useProcessSelection";
+import type { FakeAnswer } from "../../../../helpers/fakeBackend";
+import { activePlugin } from "../../../../helpers/fakePlugins";
+import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
+
+const page = "/patient/overview/process-manager/processes";
+const saved = (id: string, created_at: string): Process => ({
+	process_id: "t-1",
+	process_name: "Aufnahme",
+	process_value_id: id,
+	current_step: 1,
+	changed_at: created_at,
+	created_at,
+});
+const newest = saved("p-new", "2026-10-12 14:03:00");
+const older = saved("p-old", "2026-01-01 08:00:00");
+const template: Process = { process_id: "t-1", process_name: "Aufnahme", current_step: 1, changed_at: "", created_at: "" };
+
+const answers = {
+	"/getPatientList": () => jsonAnswer([anna]),
+	"/getProcessListById": (request: Request) => jsonAnswer(new URL(request.url).searchParams.get("param") === "template=true" ? [template] : [older, newest]),
+};
+
+async function renderSelection(location: string, backend: Record<string, FakeAnswer> = answers) {
+	const seen: ProcessSelectionState[] = [];
+	function Probe() {
+		seen.push(useProcessSelectionOfAddress());
+		return null;
+	}
+	const host = await renderWithPatient(<Probe />, { location, guard: true, answers: backend, otherPlugins: [activePlugin("process-manager", plugin, ["processes"])] });
+	return { ...host, latest: () => seen.at(-1)! };
+}
+const where = () => screen.getByTestId(locationTestId).textContent;
+
+describe("useProcessSelectionOfAddress", () => {
+	afterEach(cleanup);
+
+	it("chooses the newest process of the patient without process in the address", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}`);
+
+		await waitFor(() => expect(latest().selection).toEqual({ status: "existing", process: newest }));
+		expect(latest().processes).toEqual([newest, older]);
+		expect(latest().processValueId).toBe("p-new");
+		expect(latest().isNew).toBe(false);
+	});
+
+	it("chooses the process of the address", async () => {
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=p-old`);
+
+		await waitFor(() => expect(latest().processValueId).toBe("p-old"));
+	});
+
+	it("is loading without a patient", async () => {
+		const { latest } = await renderSelection(page);
+
+		expect(latest().selection).toEqual({ status: "loading" });
+	});
+
+	it("select goes to the process with a new entry in the history and drops other view parameters", async () => {
+		const { latest, router } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&form=f-1`);
+		await waitFor(() => expect(latest().processes).toBeDefined());
+
+		act(() => latest().select("p-old"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old`));
+		expect(router!.state.historyAction).toBe("PUSH");
+	});
+
+	it("startNew sets process=new&template, gives the new process an id of its own, and keeps it over renderings", async () => {
+		const { latest, router } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}`);
+		await waitFor(() => expect(latest().processes).toBeDefined());
+
+		act(() => latest().startNew("t-1"));
+
+		await waitFor(() => expect(latest().selection).toEqual({ status: "new", template }));
+		expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=new&template=t-1`);
+		expect(router!.state.historyAction).toBe("PUSH");
+		expect(latest().isNew).toBe(true);
+		const id = latest().processValueId;
+		expect(id).toMatch(/^[0-9a-f-]{36}$/);
+		await act(async () => latest().retry());
+		expect(latest().processValueId).toBe(id);
+	});
+
+	it("replaceWithSaved names the saved process by its id in place of the current entry", async () => {
+		const { latest, router } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}&process=new&template=t-1`);
+		await waitFor(() => expect(latest().isNew).toBe(true));
+
+		act(() => latest().replaceWithSaved("p-old"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=${anna.primary_hospital_id}&process=p-old`));
+		expect(router!.state.historyAction).toBe("REPLACE");
+		expect(latest().isNew).toBe(false);
+	});
+
+	it("reports an error when the processes cannot be loaded, and loads them again on retry", async () => {
+		let fail = true;
+		const { latest } = await renderSelection(`${page}?piz=${anna.primary_hospital_id}`, {
+			"/getPatientList": () => jsonAnswer([anna]),
+			"/getProcessListById": () => (fail ? new Response(null, { status: 500 }) : jsonAnswer([newest])),
+		});
+		await waitFor(() => expect(latest().selection).toEqual({ status: "error" }));
+
+		fail = false;
+		act(() => latest().retry());
+
+		await waitFor(() => expect(latest().selection).toEqual({ status: "existing", process: newest }));
+	});
+});

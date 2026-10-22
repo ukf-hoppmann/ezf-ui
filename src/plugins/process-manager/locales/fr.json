@@ -1,0 +1,31 @@
+{
+	"entry": {
+		"processes": "Processus"
+	},
+	"process": {
+		"unnamed": "Processus sans nom"
+	},
+	"processSelect": {
+		"label": "Processus",
+		"newProcess": "Nouveau processus : {{name}}"
+	},
+	"templatePicker": {
+		"button": "Nouveau processus",
+		"loading": "Chargement des modèles …",
+		"empty": "Aucun modèle disponible",
+		"error": "Les modèles n’ont pas pu être chargés"
+	},
+	"processList": {
+		"label": "Processus du patient"
+	},
+	"page": {
+		"loading": "Chargement des processus …",
+		"error": "Les processus n’ont pas pu être chargés",
+		"retry": "Réessayer",
+		"empty": "Pas encore de processus",
+		"emptyHint": "Créez-en un avec « Nouveau processus ».",
+		"unknownProcess": "Ce processus n’existe pas pour le patient",
+		"unknownTemplate": "Ce modèle n’existe pas",
+		"newProcess": "Nouveau processus à partir du modèle « {{name}} », pas encore enregistré"
+	}
+}

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
 import { createMemoryRouter, MemoryRouter, RouterProvider } from "react-router";
 import type { ActivePlugin } from "../../src/core/plugins/types";
-import { initI18n, LoggerOriginProvider, PluginRegistryProvider, StoreProvider, type AppStore } from "../../src/core";
+import { initI18n, LoggerOriginProvider, PluginRegistryProvider, StoreProvider, type AppStore, type PluginApi } from "../../src/core";
 import { plugin } from "../../src/plugins/patient";
 import { patientApi } from "../../src/plugins/patient/api";
 import type { Patient } from "../../src/plugins/patient/types";
@@ -30,7 +30,8 @@ export const locationTestId = "test.location";
 /**
  * Renders `ui` as the patient plugin finds it in the app: its own API on a fake
  * backend, the plugin registered with its context parameter, a router at
- * `location`, and the logger of origin `patient`.
+ * `location`, and the logger of origin `patient`. `otherPlugins` are registered
+ * next to it, with their texts and their own API in the store.
  */
 export async function renderWithPatient(ui: ReactNode, options: { location?: string; answers?: Record<string, FakeAnswer>; lng?: string; otherPlugins?: ActivePlugin[]; guard?: boolean } = {}) {
 	const { location = "/patient/overview", answers = {}, lng = "en", otherPlugins = [], guard = false } = options;
@@ -38,10 +39,15 @@ export async function renderWithPatient(ui: ReactNode, options: { location?: str
 	i18n.addResourceBundle("de", "patient", plugin.i18n.de, true, true);
 	i18n.addResourceBundle("en", "patient", plugin.i18n.en, true, true);
 	i18n.addResourceBundle("fr", "patient", plugin.i18n.fr, true, true);
+	// Further plugins bring their texts (namespace = id) and their own API, as the app would register them.
+	for (const { id, definition } of otherPlugins) {
+		for (const lng of ["de", "en", "fr"] as const) i18n.addResourceBundle(lng, id, definition.i18n[lng], true, true);
+	}
+	const apis: PluginApi[] = [patientApi, ...otherPlugins.flatMap(({ definition }) => (definition.api ? [definition.api] : []))];
 	const backend = fakeConnection(answers);
 	const store: AppStore = configureStore({
-		reducer: { [patientApi.reducerPath]: patientApi.reducer },
-		middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection: backend.connection } } }).concat(patientApi.middleware),
+		reducer: Object.fromEntries(apis.map((api) => [api.reducerPath, api.reducer])),
+		middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection: backend.connection } } }).concat(apis.map((api) => api.middleware)),
 	}) as unknown as AppStore;
 	const registry = fakeRegistry([activePlugin("patient", plugin), ...otherPlugins]);
 	// With `guard` the data router of the app and its `UnsavedChangesGuard` stand around `ui`, so that the core asks before an address change.
