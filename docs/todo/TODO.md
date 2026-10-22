@@ -406,8 +406,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Completion criteria: 1. Ein Beitrag eines inaktiven Features erscheint
     weder in Sidebar noch Slot und ist per URL nicht erreichbar.
     2. Die Startseite eines Plugins ist die erste aktive Unterseite.
-    3. Ohne aktiven navigierbaren Beitrag entfällt der Hauptnavigationspunkt
-    des Plugins.
+    3. Ein Tab, dessen Seite zu einem inaktiven Feature gehört, entfällt;
+    ein Tab mit Sidebar bleibt auch ohne verbleibende Einträge und zeigt den
+    Hinweis (Fehlkonfiguration soll auffallen).
     4. Unit- und Integrationstests decken die Fälle ab.
   - Summary: Abgeschaltete Features verschwinden aus Navigation und URL; die
     Startseite passt sich an.
@@ -749,3 +750,99 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     6. Tests für Speichern, Validierung, Warnung und Position nach dem
     Neuziehen.
   - Summary: Formulare sichern, ohne den Platz im Vorgang zu verlieren.
+
+- `TASK-071` **Unterformular-Einträge kopieren und mit Feldwerten beschriften**
+  - Uid: 5467b3e2-9a89-452d-a25f-6267dde60471.
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-070`.
+  - Goal: Ein Unterformular-Eintrag lässt sich kopieren (neue
+    `form_value_id`, eigene Unterformulare der Kopie leer). Ist die Option
+    „Beschriftung aus Feldwerten“ gesetzt, zeigt der Baum statt Label und
+    Datum die gewählten Feldwerte des Eintrags.
+  - Completion criteria: 1. Kopieren legt einen neuen, ungespeicherten
+    Eintrag mit den Werten des Originals an; seine Unterformular-Felder sind
+    leer.
+    2. Mit der Option „Beschriftung aus Feldwerten“ zeigt der Baum die
+    gewählten Werte in Feldreihenfolge, verbunden mit „ - “; ohne sie Label
+    und Datum.
+    3. Tests für Kopieren und Beschriftung.
+  - Summary: Einträge kopieren und an ihren Werten erkennen.
+
+- `TASK-072` **Prozessübersicht: Tabelle mit Spalten je Feld**
+  - Uid: 94f37a8d-9570-4bac-9f31-c10d9e83a64c.
+  - Type: Task.
+  - Parent: `STORY-015`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein zweiter Sidebar-Eintrag „Prozessübersicht“ in
+    `patient.overview` zeigt nach Wahl einer Vorlage eine Tabelle aller
+    Patienten mit diesem Prozess: Patientenspalten und je Feld eine Spalte,
+    gefiltert und geblättert über das Backend. Die geteilte Tabelle in
+    `src/shared` wird um feste Zusatzparameter (`pid=<process_id>`)
+    erweitert.
+  - Completion criteria: 1. Der Eintrag „Prozessübersicht“ erscheint in der
+    Sidebar.
+    2. Nach Wahl einer Vorlage zeigt die Tabelle die Patienten mit diesem
+    Prozess, Patientenspalten und je Feld eine Spalte passend zum Feldtyp.
+    3. Filtern und Blättern laufen über das Backend; die Anfrage trägt den
+    festen Parameter `pid`.
+    4. Die geteilte Tabelle kann feste Zusatzparameter, ohne dass sich die
+    Patiententabelle ändert.
+    5. Tests für Spaltenaufbau und Zusatzparameter; Test-IDs nach Regel 7.
+  - Summary: Alle Patienten eines Vorgangstyps als Tabelle.
+
+- `TASK-070` **Neue Unterformular-Einträge anlegen**
+  - Uid: b311cda3-46dd-4c40-a1fd-ef8291de0ce9.
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: In einem Unterformular-Feld lässt sich ein neuer Eintrag anlegen,
+    bei Feldern mit „nur ein Eintrag“ höchstens einer. Der neue Eintrag
+    bekommt seine `form_value_id` im Frontend, steht bis zum Speichern als
+    ungespeicherter Knoten im Baum und bleibt nach dem Speichern und
+    Neuziehen des Baums gewählt. Dabei wird geklärt, wie das
+    Unterformular-Feld im Formular aussieht, wenn der Baum navigiert.
+  - Completion criteria: 1. Ein neuer Eintrag lässt sich anlegen; bei „nur
+    ein Eintrag“ ist das nur möglich, solange keiner existiert.
+    2. Der neue Eintrag steht als ungespeichert markierter Knoten im Baum
+    und verschwindet beim Abbrechen.
+    3. Nach dem Speichern steht er im neu gezogenen Baum und bleibt gewählt.
+    4. Das Aussehen des Unterformular-Felds im Formular ist mit dem Owner
+    geklärt und umgesetzt.
+    5. Tests für Anlegen, Abbrechen und Speichern; Test-IDs nach Regel 7.
+  - Summary: Neue Formulare in Formularen anlegen.
+
+- `TASK-073` **Prozessübersicht: Formulare ausblenden und Patient wählen**
+  - Uid: e79e3051-9e12-48d9-8fb8-0454515e95b1.
+  - Type: Task.
+  - Parent: `STORY-015`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-072`.
+  - Goal: In der Prozessübersicht lassen sich die Spalten einzelner
+    Formulare ein- und ausblenden. Ein Klick auf eine Zeile wählt den
+    Patienten über die öffentliche API von `patient`.
+  - Completion criteria: 1. Je Formular lässt sich seine Spaltengruppe ein-
+    und ausblenden.
+    2. Ein Klick auf eine Zeile wählt den Patienten (PIZ in der URL über
+    `usePatientActions`).
+    3. Tests für Ausblenden und Patientenwahl.
+  - Summary: Die Tabelle eingrenzen und von dort zum Patienten springen.

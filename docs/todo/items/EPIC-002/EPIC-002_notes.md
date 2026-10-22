@@ -2,14 +2,14 @@
 
 ## State
 
-- Aufgeteilt in STORY-013 „Prozesse erfassen“ (Prozessliste, Formular-Engine, Baum-Navigation, Speichern), STORY-014 „Unterformulare“ (nach STORY-013) und STORY-015 „Prozessübersicht“ (frei einschiebbar nach den ersten Tasks von STORY-013); dazu TASK-062 für Feature-Schalter.
+- Aufgeteilt in STORY-013 „Prozesse erfassen“ (Tasks TASK-063 bis TASK-069), STORY-014 „Unterformulare“ (nach STORY-013, Tasks noch nicht angelegt) und STORY-015 „Prozessübersicht“ (frei einschiebbar nach TASK-063 und TASK-064); dazu TASK-062 für Feature-Schalter.
 - Ein Plugin `process-manager` (requires `patient`) mit den Sidebar-Einträgen „Prozesse“ und „Prozessübersicht“.
 - Formular-Engine: `FormView` mit Feldtyp-Register; Daten und `setForm` kommen per Props, Standard-Umrechnung `replaceFieldValue`, eigene Umrechnung optional; kennt weder Store noch Backend.
 - Viewer navigiert über das Gerippe des Prozesses als Baum, kein Stepper. Das Gerippe liefert vorerst eine Funktion aus den bestehenden Endpunkten; der echte Endpunkt kommt vom Backend-Team (Sprint-Liste, Punkt 9).
 - IDs neuer Knoten: Prozess und Unterformular vergibt das Frontend; ein neues Hauptformular wird ohne ID gespeichert und über `form_id` wiedergefunden.
-- Offen: Tasks von STORY-013 und STORY-014 anlegen (Zuschnitt im Eintrag vom 2026-10-22), gemeinsame Formular-Bausteine in `src/shared`, Altlasten beim Portieren vorlegen, Dialog-Demo entfernen, Zusatzparameter der geteilten Tabelle (mit STORY-015).
+- Offen: Tasks von STORY-014 anlegen, gemeinsame Formular-Bausteine in `src/shared` (TASK-065), Altlasten beim Portieren vorlegen, Dialog-Demo entfernen, Zusatzparameter der geteilten Tabelle (mit STORY-015).
 
-State confirmed after entry 2026-10-22 — Aufteilung des ProcessManagers in Stories, Formular-Engine und neuer Viewer (92f398d0cf8c)
+State confirmed after entry 2026-10-22 — Tasks von STORY-013 angelegt (782cedab82e2)
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -102,3 +102,9 @@ State confirmed after entry 2026-10-22 — Aufteilung des ProcessManagers in Sto
 - Tasks von STORY-014: 1 neue Einträge anlegen (einer/mehrere); 2 Kopieren und Beschriftung aus Feldwerten. Wie das Unterformular-Feld im Formular aussieht, wenn der Baum navigiert (bisher Auswahlfeld mit allen Einträgen), wird mit STORY-014 geklärt.
 - Gemeinsame Formular-Bausteine in `src/shared`, die auch die Felder von `patient` ersetzen (aus TASK-050): in den Engine-Tasks von STORY-013 bewerten.
 - Altlasten aus `src_old` (Migrationsregel 2.2) dem Owner beim Portieren vorlegen: Speichern+Weiter wartet nicht aufs Speichern; „Verwerfen“ bei ungespeicherten Änderungen unklar (Speichern auskommentiert); `setCurForm` zweimal mit gegensätzlichen Flags; `saveChildForm` meldet `true` trotz Backend-Fehler; Entfernen der Feld-Erweiterungen wirkungslos; `updateFieldValue` doppelt; `current_step` ab 1, `form_position` ab 0; `RegExp` im Redux-State; Prozess nicht in der URL; feste englische Texte; Warnung bei ungespeicherten Unterformularen als Alert statt Dialog (Regel 10).
+
+## 2026-10-22 — Tasks von STORY-013 angelegt
+
+### Decided
+
+- 2026-10-22: Tasks unter STORY-013 nach dem Zuschnitt vom selben Tag: TASK-063 Plugin-Gerüst, Prozessliste, Vorlagenauswahl; TASK-064 Engine-Kern (nach keinem); TASK-065 FormView und Register (nach TASK-064); TASK-066 Gerippe und Baum-Modell (nach TASK-063); TASK-067 Baum-Navigation (nach TASK-065 und TASK-066); TASK-068 Speichern und Schutz vor Datenverlust (nach TASK-067); TASK-069 eindeutige Werte (nach TASK-068). TASK-063 und TASK-064 können parallel laufen. STORY-015 kann nach TASK-063 und TASK-064 eingeschoben werden. Die Bewertung gemeinsamer Bausteine in src/shared ist Teil von TASK-065.
