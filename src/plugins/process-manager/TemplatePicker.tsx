@@ -11,6 +11,10 @@ export type TemplatePickerProps = {
 	onSelect(template: Process): void;
 	/** The text of the button; „Neuer Prozess“ if missing. */
 	label?: ReactNode;
+	/** The icon in front of the text; a plus (new process) if missing, none with `null`. */
+	icon?: ReactNode | null;
+	/** An icon behind the text, e.g. an arrow for a button that chooses; none if missing. */
+	endIcon?: ReactNode;
 	variant?: ButtonProps["variant"];
 	disabled?: boolean;
 	/** Stretches the button over the width of its container. */
@@ -28,7 +32,7 @@ export type TemplatePickerProps = {
  * (STORY-015) can pick the template of its table. The templates are loaded with
  * the first rendering and shared through the cache of the plugin's API.
  */
-export function TemplatePicker({ onSelect, label, variant = "outlined", disabled = false, fullWidth = false, buttonTestId = processManagerTestIds.templatePickerButton, sx }: TemplatePickerProps) {
+export function TemplatePicker({ onSelect, label, icon, endIcon, variant = "outlined", disabled = false, fullWidth = false, buttonTestId = processManagerTestIds.templatePickerButton, sx }: TemplatePickerProps) {
 	const { t } = useTranslation("process-manager");
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
@@ -36,7 +40,8 @@ export function TemplatePicker({ onSelect, label, variant = "outlined", disabled
 		<>
 			<Button
 				variant={variant}
-				startIcon={<AddCircleIcon />}
+				startIcon={icon === undefined ? <AddCircleIcon /> : icon}
+				endIcon={endIcon}
 				disabled={disabled}
 				fullWidth={fullWidth}
 				sx={sx}

@@ -10,6 +10,13 @@
 		"unknownTemplate": "Ce modèle n’existe pas",
 		"templatesError": "Les modèles n’ont pas pu être chargés",
 		"formsError": "Le modèle n’a pas pu être chargé",
+		"forms": {
+			"label": "Formulaires",
+			"menu": "Formulaires · {{shown}} sur {{total}}",
+			"showAll": "Tout afficher",
+			"compareChips": "Variante A à comparer : puces",
+			"compareMenu": "Variante B à comparer : menu"
+		},
 		"columns": {
 			"piz": "PIZ",
 			"firstName": "Prénom",

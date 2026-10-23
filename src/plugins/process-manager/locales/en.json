@@ -10,6 +10,13 @@
 		"unknownTemplate": "This template does not exist",
 		"templatesError": "Templates could not be loaded",
 		"formsError": "The template could not be loaded",
+		"forms": {
+			"label": "Forms",
+			"menu": "Forms · {{shown}} of {{total}}",
+			"showAll": "Show all",
+			"compareChips": "Variant A for comparison: chips",
+			"compareMenu": "Variant B for comparison: menu"
+		},
 		"columns": {
 			"piz": "PIZ",
 			"firstName": "First name",

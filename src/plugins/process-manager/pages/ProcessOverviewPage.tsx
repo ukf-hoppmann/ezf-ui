@@ -1,4 +1,5 @@
-import { Box, Button, CircularProgress, FormControlLabel, Switch, Typography } from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import { skipToken } from "@reduxjs/toolkit/query";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +7,10 @@ import { useNavigate, useSearchParams } from "react-router";
 import { usePageHeader, useViewLink } from "../../../core";
 import { useGetTemplateFormsQuery, useGetTemplatesQuery } from "../api";
 import { linkWithTemplate } from "../overviewSelection";
+import { OverviewFormChips } from "../OverviewFormChips";
+import { OverviewFormsMenu } from "../OverviewFormsMenu";
 import { OverviewTable } from "../OverviewTable";
+import type { FormVisibilityProps } from "../overviewForms";
 import { processName } from "../processLabel";
 import { templateParameter } from "../processSelection";
 import { TemplatePicker } from "../TemplatePicker";
@@ -52,24 +56,43 @@ export default function ProcessOverviewPage() {
 		},
 		[templateId, hiddenFormIds],
 	);
+	const showAllForms = useCallback(() => setHiding({ templateId, ids: noHiddenForms }), [templateId]);
 	const formList = forms.currentData;
+	const visibility = useMemo<FormVisibilityProps | undefined>(
+		() => (template && formList ? { forms: formList.filter((form) => form.active !== false), hiddenFormIds, onToggle: toggleForm, onShowAll: showAllForms } : undefined),
+		[template, formList, hiddenFormIds, toggleForm, showAllForms],
+	);
 
 	usePageHeader(
 		useMemo(
 			() => (
-				<Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2, p: 2 }}>
-					<TemplatePicker label={template ? processName(template, t) : t("overview.chooseTemplate")} onSelect={(chosen) => void navigate(linkWithTemplate(viewLink(), chosen.process_id))} />
-					{template &&
-						formList?.map((form) => (
-							<FormControlLabel
-								key={form.form_id}
-								label={form.form_label ?? form.form_name ?? form.form_id}
-								control={<Switch size="small" checked={!hiddenFormIds.has(form.form_id)} onChange={() => toggleForm(form.form_id)} slotProps={{ input: { "data-testid": processManagerTestIds.overviewFormSwitch(form.form_id) } as object }} />}
-							/>
-						))}
+				<Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, p: 2 }}>
+					<TemplatePicker
+						label={template ? processName(template, t) : t("overview.chooseTemplate")}
+						icon={null}
+						endIcon={<ExpandMoreIcon />}
+						onSelect={(chosen) => void navigate(linkWithTemplate(viewLink(), chosen.process_id))}
+						sx={{ alignSelf: "flex-start" }}
+					/>
+					{visibility && (
+						<>
+							<Box>
+								<Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>
+									{t("overview.forms.compareChips")}
+								</Typography>
+								<OverviewFormChips {...visibility} />
+							</Box>
+							<Box>
+								<Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>
+									{t("overview.forms.compareMenu")}
+								</Typography>
+								<OverviewFormsMenu {...visibility} />
+							</Box>
+						</>
+					)}
 				</Box>
 			),
-			[template, formList, hiddenFormIds, toggleForm, t, navigate, viewLink],
+			[template, visibility, t, navigate, viewLink],
 		),
 	);
 
