@@ -19,8 +19,14 @@ export type OverviewNotice = "noTemplate" | "loading" | "unknownTemplate" | "tem
 export const processManagerTestIds = {
 	/** The page of the entry `process-overview`. */
 	overviewPage: "process-manager.overview-page",
-	/** The switch in the header that shows or hides the columns of the form with this `form_id` (the checkbox input; checked means shown). */
-	overviewFormSwitch: (formId: string) => `process-manager.overview-form-switch.${formId}`,
+	/** Variant A: the chip in the header that shows or hides the columns of the form with this `form_id`; `aria-pressed` is true while they are shown. */
+	overviewFormChip: (formId: string) => `process-manager.overview-form-chip.${formId}`,
+	/** Variant B: the button „Formulare · n von m“ that opens the menu of the forms. */
+	overviewFormsMenuButton: "process-manager.overview-forms-menu-button",
+	/** Variant B: the entry of the menu for the form with this `form_id`. */
+	overviewFormsMenuItem: (formId: string) => `process-manager.overview-forms-menu-item.${formId}`,
+	/** Variant B: the entry „Alle anzeigen“ of the menu. */
+	overviewFormsShowAll: "process-manager.overview-forms-show-all",
 	/** The table of the overview (around the grid). */
 	overviewTable: "process-manager.overview-table",
 	/** The notice of the overview in a state without a table to show. */

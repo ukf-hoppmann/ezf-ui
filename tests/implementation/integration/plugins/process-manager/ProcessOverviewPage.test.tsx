@@ -179,51 +179,114 @@ describe("the page of the process overview", () => {
 });
 
 describe("hiding the forms of the overview", () => {
-	const switchOf = (formId: string) => screen.findByTestId(ids.overviewFormSwitch(formId)) as Promise<HTMLInputElement>;
+	const chip = (formId: string) => screen.findByTestId(ids.overviewFormChip(formId));
+	const shown = async (formId: string) => (await chip(formId)).getAttribute("aria-pressed") === "true";
 	const hasColumn = async (colId: string) => (await table()).querySelector(`.ag-header-cell[col-id="${colId}"]`) !== null;
+	const menuButton = () => screen.findByTestId(ids.overviewFormsMenuButton);
+	const openMenu = async () => fireEvent.click(await menuButton());
 
-	it("offers a switch for each form of the template in the header, all on, labelled with the form", async () => {
-		await renderPage();
+	describe("variant A, the chips", () => {
+		it("offers a chip for each form of the template in the header, all shown, labelled with the form", async () => {
+			await renderPage();
 
-		const first = await switchOf("f-a");
-		const second = await switchOf("f-b");
-		expect([first.checked, second.checked]).toEqual([true, true]);
-		expect([first.closest("label")?.textContent, second.closest("label")?.textContent]).toEqual(["Aufnahme", "Verlauf"]);
+			expect([await shown("f-a"), await shown("f-b")]).toEqual([true, true]);
+			expect([(await chip("f-a")).textContent, (await chip("f-b")).textContent]).toEqual(["Aufnahme", "Verlauf"]);
+		});
+
+		it("takes the columns of a form away when its chip is turned off, and brings them back when it is turned on", async () => {
+			await renderPage();
+			await waitFor(async () => expect(await hasColumn("fld-count")).toBe(true));
+
+			fireEvent.click(await chip("f-b"));
+
+			await waitFor(async () => expect(await hasColumn("fld-count")).toBe(false));
+			expect(await shown("f-b")).toBe(false);
+			expect(await hasColumn("fld-day")).toBe(false);
+			expect(await hasColumn("fld-note")).toBe(true);
+			expect(await hasColumn("last_name")).toBe(true);
+
+			fireEvent.click(await chip("f-b"));
+
+			await waitFor(async () => expect(await hasColumn("fld-count")).toBe(true));
+			expect(await shown("f-b")).toBe(true);
+		});
+
+		it("shows all forms again after another template is chosen", async () => {
+			await renderPage();
+			fireEvent.click(await chip("f-b"));
+			await waitFor(async () => expect(await shown("f-b")).toBe(false));
+
+			fireEvent.click(screen.getByTestId(ids.templatePickerButton));
+			fireEvent.click(await screen.findByTestId(ids.templatePickerOption("t-2")));
+
+			await waitFor(() => expect(where()).toBe(`${page}?template=t-2`));
+			await waitFor(async () => expect(await shown("f-b")).toBe(true));
+		});
+
+		it("has no chips while no template is chosen", async () => {
+			await renderPage({ location: page });
+			await screen.findByTestId(ids.overviewNotice("noTemplate"));
+
+			expect(screen.queryByTestId(ids.overviewFormChip("f-a"))).toBeNull();
+			expect(screen.queryByTestId(ids.overviewFormsMenuButton)).toBeNull();
+		});
 	});
 
-	it("takes the columns of a form away when its switch is turned off, and brings them back when it is turned on", async () => {
-		await renderPage();
-		await waitFor(async () => expect(await hasColumn("fld-count")).toBe(true));
+	describe("variant B, the menu", () => {
+		it("counts the forms that are shown on its button", async () => {
+			await renderPage({ lng: "de" });
 
-		fireEvent.click(await switchOf("f-b"));
+			expect((await menuButton()).textContent).toBe("Formulare · 2 von 2");
+		});
 
-		await waitFor(async () => expect(await hasColumn("fld-count")).toBe(false));
-		expect(await hasColumn("fld-day")).toBe(false);
-		expect(await hasColumn("fld-note")).toBe(true);
-		expect(await hasColumn("last_name")).toBe(true);
+		it("lists the forms with a check for each one that is shown, and hides a form when its entry is chosen", async () => {
+			await renderPage({ lng: "de" });
+			await waitFor(async () => expect(await hasColumn("fld-count")).toBe(true));
+			await openMenu();
 
-		fireEvent.click(await switchOf("f-b"));
+			const item = await screen.findByTestId(ids.overviewFormsMenuItem("f-b"));
+			expect(item.textContent).toBe("Verlauf");
+			expect(item.querySelector("input")!.checked).toBe(true);
+			fireEvent.click(item);
 
-		await waitFor(async () => expect(await hasColumn("fld-count")).toBe(true));
+			await waitFor(async () => expect(await hasColumn("fld-count")).toBe(false));
+			expect((await menuButton()).textContent).toBe("Formulare · 1 von 2");
+			expect(screen.getByTestId(ids.overviewFormsMenuItem("f-b")).querySelector("input")!.checked).toBe(false);
+		});
+
+		it("shows all forms again with „Alle anzeigen“, which is not offered while all are shown", async () => {
+			await renderPage({ lng: "de" });
+			await openMenu();
+			expect(screen.getByTestId(ids.overviewFormsShowAll).getAttribute("aria-disabled")).toBe("true");
+			fireEvent.click(await screen.findByTestId(ids.overviewFormsMenuItem("f-a")));
+			fireEvent.click(screen.getByTestId(ids.overviewFormsMenuItem("f-b")));
+			await waitFor(async () => expect(await hasColumn("fld-note")).toBe(false));
+			expect((await menuButton()).textContent).toBe("Formulare · 0 von 2");
+
+			fireEvent.click(screen.getByTestId(ids.overviewFormsShowAll));
+
+			await waitFor(async () => expect(await hasColumn("fld-note")).toBe(true));
+			expect(await hasColumn("fld-count")).toBe(true);
+			expect((await menuButton()).textContent).toBe("Formulare · 2 von 2");
+		});
 	});
 
-	it("shows all forms again after another template is chosen", async () => {
-		await renderPage();
-		fireEvent.click(await switchOf("f-b"));
-		await waitFor(async () => expect((await switchOf("f-b")).checked).toBe(false));
+	it("keeps both variants in step: a form hidden with a chip is unchecked in the menu", async () => {
+		await renderPage({ lng: "de" });
 
-		fireEvent.click(screen.getByTestId(ids.templatePickerButton));
-		fireEvent.click(await screen.findByTestId(ids.templatePickerOption("t-2")));
+		fireEvent.click(await chip("f-a"));
+		await waitFor(async () => expect((await menuButton()).textContent).toBe("Formulare · 1 von 2"));
+		await openMenu();
 
-		await waitFor(() => expect(where()).toBe(`${page}?template=t-2`));
-		await waitFor(async () => expect((await switchOf("f-b")).checked).toBe(true));
+		expect((await screen.findByTestId(ids.overviewFormsMenuItem("f-a"))).querySelector("input")!.checked).toBe(false);
 	});
 
-	it("has no switches while no template is chosen", async () => {
-		await renderPage({ location: page });
-		await screen.findByTestId(ids.overviewNotice("noTemplate"));
+	it("shows the template button with an arrow and without the plus of a new process", async () => {
+		await renderPage();
 
-		expect(screen.queryByTestId(ids.overviewFormSwitch("f-a"))).toBeNull();
+		const button = await screen.findByTestId(ids.templatePickerButton);
+		expect(button.querySelector('[data-testid="AddCircleIcon"]')).toBeNull();
+		expect(button.querySelector('[data-testid="ExpandMoreIcon"]')).not.toBeNull();
 	});
 });
 

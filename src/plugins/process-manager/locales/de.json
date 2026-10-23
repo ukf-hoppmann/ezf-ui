@@ -10,6 +10,13 @@
 		"unknownTemplate": "Diese Vorlage gibt es nicht",
 		"templatesError": "Vorlagen konnten nicht geladen werden",
 		"formsError": "Die Vorlage konnte nicht geladen werden",
+		"forms": {
+			"label": "Formulare",
+			"menu": "Formulare · {{shown}} von {{total}}",
+			"showAll": "Alle anzeigen",
+			"compareChips": "Variante A zum Vergleich: Chips",
+			"compareMenu": "Variante B zum Vergleich: Menü"
+		},
 		"columns": {
 			"piz": "PIZ",
 			"firstName": "Vorname",
