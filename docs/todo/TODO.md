@@ -402,7 +402,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-015`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-10-22.
   - Area: ProcessManager.
   - Priority: Normal.
@@ -448,3 +448,35 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Begründung steht in den Notizen.
   - Summary: Die Auswahlfelder im Formular sind vorerst nativ gebaut; der
     Owner sieht beide Varianten in der App und entscheidet.
+
+- `TASK-077` **Prozessübersicht: Prozess des gewählten Patienten als Baum**
+  - Uid: 8e020604-9eb2-4868-860e-5923ddd83bae.
+  - Type: Task.
+  - Parent: `STORY-015`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-10-23.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-073`.
+  - Goal: In der Prozessübersicht zeigt ein Detailbereich neben der Tabelle
+    den Prozess des gewählten Patienten (zur gewählten Vorlage) als Baum mit
+    seinen Formularen, Unterformular-Feldern und Einträgen. Ein Klick auf
+    einen Knoten öffnet die Seite „Prozesse“ an diesem Prozess und Knoten,
+    solange das Feature `processes` aktiv ist. So sind Unterformulare in der
+    Übersicht erreichbar, ohne die Tabelle umzubauen.
+  - Completion criteria: 1. Nach Wahl eines Patienten in der Tabelle
+    erscheint neben ihr ein Detailbereich mit dem Baum des neuesten
+    Prozesses dieses Patienten zur gewählten Vorlage (vorhandener
+    `ProcessTreeView`, nur lesend).
+    2. Hat der Patient mehrere Prozesse zur Vorlage, lässt sich einer
+    wählen; ohne Prozess zeigt der Bereich einen Hinweis.
+    3. Ein Klick auf einen Knoten öffnet „Prozesse“ des Patienten an diesem
+    Prozess und Knoten (`process`, `form` in der Adresse); ist das Feature
+    `processes` aus (`useFeature`), ist der Baum nur zum Ansehen.
+    4. Der Doppelklick auf eine Zeile (TASK-073) öffnet den Prozess der
+    gewählten Vorlage statt des neuesten Prozesses.
+    5. Tests für Detailbereich, Prozesswahl und Sprung; Test-IDs nach Regel
+    7.
+  - Summary: Von der Übersicht in die Unterformular-Einträge eines Patienten
+    springen.
