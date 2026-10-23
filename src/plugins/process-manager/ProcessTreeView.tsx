@@ -30,7 +30,7 @@ export interface ProcessTreeViewProps {
 	unsavedKey?: string;
 	/** Called with the key of a node and the id of one of its subform fields when the user chose „+“ there; without it the tree shows no „+“. */
 	onAddEntry?(parentKey: string, fieldId: string): void;
-	/** Called with the key of a saved entry when the user chose its copy symbol; without it the tree shows no such symbol. The symbol is greyed out in a field that takes only one entry. */
+	/** Called with the key of a saved entry when the user chose its copy symbol; without it the tree shows no such symbol. A field that takes only one entry has no such symbol. */
 	onCopyEntry?(key: string): void;
 	/** Rows above the forms, one per process; the forms hang below the one that is `open`. Without them the tree starts at the forms. */
 	roots?: ProcessRoot[];
@@ -75,7 +75,7 @@ function RowLabel({
 	count?: { value: number; testId: string };
 	unsaved?: boolean;
 	add?: { testId: string; onClick(): void };
-	copy?: { testId: string; disabled: boolean; onClick(): void };
+	copy?: { testId: string; onClick(): void };
 }) {
 	const { t } = useTranslation("process-manager");
 	const testId = useTestId();
@@ -109,24 +109,19 @@ function RowLabel({
 				</Box>
 			)}
 			{copy && (
-				<Tooltip title={copy.disabled ? t("subform.copyOnlyOne") : t("subform.copyEntry")}>
-					{/* A greyed-out button takes no pointer events: the wrapper shows the tooltip and keeps the click from choosing the row. */}
-					<span style={{ display: "inline-flex", flexShrink: 0 }} onClick={(event) => event.stopPropagation()}>
-						<IconButton
-							size="small"
-							aria-label={t("subform.copyEntry")}
-							disabled={copy.disabled}
-							data-testid={testId(copy.testId)}
-							data-disabled={copy.disabled}
-							sx={{ p: 0.25 }}
-							onClick={(event) => {
-								event.stopPropagation();
-								copy.onClick();
-							}}
-						>
-							<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />
-						</IconButton>
-					</span>
+				<Tooltip title={t("subform.copyEntryHint")}>
+					<IconButton
+						size="small"
+						aria-label={t("subform.copyEntry")}
+						data-testid={testId(copy.testId)}
+						sx={{ p: 0.25, flexShrink: 0 }}
+						onClick={(event) => {
+							event.stopPropagation();
+							copy.onClick();
+						}}
+					>
+						<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />
+					</IconButton>
 				</Tooltip>
 			)}
 			{add && (
@@ -154,15 +149,15 @@ interface NodeItemProps {
 	unsavedKey: string | undefined;
 	onAddEntry: ProcessTreeViewProps["onAddEntry"];
 	onCopyEntry: ProcessTreeViewProps["onCopyEntry"];
-	/** Whether the field the entry belongs to takes no other entry. */
-	copyDisabled?: boolean;
+	/** Whether the field the entry belongs to takes another entry, so that the entry can be copied. */
+	canCopy?: boolean;
 }
 
-function NodeItem({ node, main, unsavedKey, onAddEntry, onCopyEntry, copyDisabled = false }: NodeItemProps): ReactNode {
+function NodeItem({ node, main, unsavedKey, onAddEntry, onCopyEntry, canCopy = false }: NodeItemProps): ReactNode {
 	const key = keyOf(node, main);
 	const testId = useTestId();
-	// Only a saved entry can be copied: a main form has no field to put the copy in, and a provisional entry is not saved.
-	const copy = onCopyEntry && !main && !node.provisional ? { testId: processManagerTestIds.treeCopyEntry(key), disabled: copyDisabled, onClick: () => onCopyEntry(key) } : undefined;
+	// Only a saved entry can be copied: a main form has no field to put the copy in, a provisional entry is not saved, and a field with only one entry has no room for a copy.
+	const copy = onCopyEntry && canCopy && !main && !node.provisional ? { testId: processManagerTestIds.treeCopyEntry(key), onClick: () => onCopyEntry(key) } : undefined;
 	return (
 		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} copy={copy} />} slotProps={rowProps(testId(processManagerTestIds.treeNode(key)))}>
 			{node.subforms.map((subform) => {
@@ -183,7 +178,7 @@ function NodeItem({ node, main, unsavedKey, onAddEntry, onCopyEntry, copyDisable
 						slotProps={rowProps(testId(processManagerTestIds.treeSubform(key, subform.field_id)))}
 					>
 						{subform.entries.map((entry) => (
-							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} onAddEntry={onAddEntry} onCopyEntry={onCopyEntry} copyDisabled={!canAddEntry(subform)} />
+							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} onAddEntry={onAddEntry} onCopyEntry={onCopyEntry} canCopy={canAddEntry(subform)} />
 						))}
 					</TreeItem>
 				);

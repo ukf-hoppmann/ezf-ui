@@ -65,7 +65,7 @@
 		"entryCount_other": "{{count}} entries",
 		"provisionalLabel": "{{field}} new",
 		"copyEntry": "Copy entry",
-		"copyOnlyOne": "This field allows only one entry",
+		"copyEntryHint": "Create a new entry with the values of this entry",
 		"copyFailedTitle": "Cannot copy",
 		"copyFailedMessage": "The entry could not be loaded.",
 		"discard": "Discard",

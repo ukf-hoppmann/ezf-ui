@@ -291,7 +291,7 @@ describe("copying an entry", () => {
 	it("offers the copy symbol at every saved entry in the tree, also when another node is chosen, and not at a main form", async () => {
 		await renderProcess({ entries: [older] });
 
-		expect(copyButton().getAttribute("data-disabled")).toBe("false");
+		expect(copyButton()).toBeTruthy();
 		expect(screen.queryByTestId(ids.treeCopyEntry("f-a"))).toBeNull();
 	});
 
@@ -301,13 +301,10 @@ describe("copying an entry", () => {
 		expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
 	});
 
-	it("greys the copy symbol out in a field with only one entry and starts no copy", async () => {
+	it("has no copy symbol in a field with only one entry", async () => {
 		await renderProcess({ single: true, entries: [older] }, "v-old");
 
-		expect(copyButton().getAttribute("data-disabled")).toBe("true");
-		expect((copyButton() as HTMLButtonElement).disabled).toBe(true);
-		fireEvent.click(copyButton());
-		expect(newKey()).toBe("v-old");
+		expect(screen.queryByTestId(ids.treeCopyEntry("v-old"))).toBeNull();
 	});
 
 	it("copies an entry that is not chosen: the view moves to the copy, which has the values of the original", async () => {

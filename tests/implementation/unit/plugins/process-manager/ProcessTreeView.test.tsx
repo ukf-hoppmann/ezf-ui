@@ -93,7 +93,7 @@ describe("ProcessTreeView", () => {
 		it("shows the symbol at saved entries at any depth, and not at main forms or subform fields", () => {
 			render(<ProcessTreeView tree={tree} selectedKey="f-a" onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
 
-			expect(screen.getByTestId(copyId("v-e")).getAttribute("data-disabled")).toBe("false");
+			expect(screen.getByTestId(copyId("v-e"))).toBeDefined();
 			expect(screen.getByTestId(copyId("v-deep"))).toBeDefined();
 			expect(screen.queryByTestId(copyId("f-a"))).toBeNull();
 			expect(allCopySymbols()).toHaveLength(2);
@@ -125,19 +125,20 @@ describe("ProcessTreeView", () => {
 			expect(onSelect).not.toHaveBeenCalled();
 		});
 
-		it("greys the symbol out in a field with only one entry: no call, no choosing the row", () => {
-			const onSelect = vi.fn();
-			const onCopyEntry = vi.fn();
+		it("shows no symbol in a field with only one entry, because a copy would be a second entry", () => {
 			const onlyOne: ProcessTree = { ...tree, forms: [{ ...first, subforms: [{ ...first.subforms[0]!, options: [single] }] }, second] };
-			render(<ProcessTreeView tree={onlyOne} selectedKey="f-a" onSelect={onSelect} onCopyEntry={onCopyEntry} />);
+			render(<ProcessTreeView tree={onlyOne} selectedKey="f-a" onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
 
-			const symbol = screen.getByTestId(copyId("v-e")) as HTMLButtonElement;
-			fireEvent.click(symbol);
+			expect(screen.queryByTestId(copyId("v-e"))).toBeNull();
+			expect(screen.getByTestId(copyId("v-deep"))).toBeDefined();
+		});
 
-			expect(symbol.disabled).toBe(true);
-			expect(symbol.getAttribute("data-disabled")).toBe("true");
-			expect(onCopyEntry).not.toHaveBeenCalled();
-			expect(onSelect).not.toHaveBeenCalled();
+		it("tells in its tooltip what the copy will be", async () => {
+			render(<ProcessTreeView tree={tree} selectedKey="f-a" onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
+
+			fireEvent.mouseOver(screen.getByTestId(copyId("v-e")));
+
+			expect((await screen.findByRole("tooltip", {}, { timeout: 2000 })).textContent).toBe("Create a new entry with the values of this entry");
 		});
 	});
 });

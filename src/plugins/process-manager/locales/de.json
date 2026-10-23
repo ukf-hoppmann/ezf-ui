@@ -65,7 +65,7 @@
 		"entryCount_other": "{{count}} Einträge",
 		"provisionalLabel": "{{field}} neu",
 		"copyEntry": "Eintrag kopieren",
-		"copyOnlyOne": "Dieses Feld erlaubt nur einen Eintrag",
+		"copyEntryHint": "Neuen Eintrag mit den Werten dieses Eintrags anlegen",
 		"copyFailedTitle": "Kopieren nicht möglich",
 		"copyFailedMessage": "Der Eintrag konnte nicht geladen werden.",
 		"discard": "Verwerfen",

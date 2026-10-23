@@ -87,7 +87,7 @@ export const processManagerTestIds = {
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
-	/** The symbol at a saved entry in the tree that starts a copy of it; `data-disabled` is `true` in a field with only one entry. */
+	/** The symbol at a saved entry in the tree that starts a copy of it; a field with only one entry has none. */
 	treeCopyEntry: (key: string) => `process-manager.tree-copy-entry.${key}`,
 	/** The switch above the tree for how a long name shows in full: `tooltip` or `expand` (a trial until the owner has decided). */
 	nameModeSwitch: "process-manager.name-mode-switch",
