@@ -20,6 +20,8 @@ export type BackendColumn = {
 export type StandardAdapterOptions = {
 	/** The backend table the rows come from, e.g. `patients`. */
 	table: string;
+	/** Fixed parameters every query carries between the table and the filter, e.g. `{ pid: "<process_id>" }`; values are URL-encoded. */
+	params?: Record<string, string>;
 	/** Deviations from the default per column id. */
 	columns?: Record<string, BackendColumn>;
 };
@@ -52,6 +54,7 @@ function endRow(rows: RowRange | undefined) {
  */
 export function createStandardAdapter(options: StandardAdapterOptions): TableAdapter<StandardQuery> {
 	const { table } = options;
+	const fixedParams = Object.entries(options.params ?? {}).map(([name, value]) => `${name}=${encodeURIComponent(value)}`);
 
 	function backendColumn(column: AdapterColumn) {
 		const override = options.columns?.[column.id];
@@ -91,7 +94,7 @@ export function createStandardAdapter(options: StandardAdapterOptions): TableAda
 				required: [],
 			},
 		};
-		return `table=${table}&filter=${toBase64(JSON.stringify(query))}`;
+		return [`table=${table}`, ...fixedParams, `filter=${toBase64(JSON.stringify(query))}`].join("&");
 	}
 
 	return {
