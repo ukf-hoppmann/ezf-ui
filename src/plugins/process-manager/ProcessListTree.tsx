@@ -2,7 +2,7 @@ import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import AddIcon from "@mui/icons-material/Add";
 import UnfoldLessIcon from "@mui/icons-material/UnfoldLess";
 import { Box, IconButton, Tooltip, Typography } from "@mui/material";
-import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useCurrentPatient } from "../patient";
 import { processName } from "./processLabel";
@@ -15,7 +15,10 @@ import { allItemIds, rootItemId } from "./treeItems";
 import { useProcessSelection } from "./useProcessSelection";
 
 /** The skeleton and the chosen node as for `ProcessTreeView`; all of it is missing where no process is open (no process yet, an unknown one). */
-type TreeProps = Partial<Pick<ComponentProps<typeof ProcessTreeView>, "tree" | "selectedKey" | "unsavedKey" | "onSelect">>;
+type TreeProps = Partial<Pick<ComponentProps<typeof ProcessTreeView>, "tree" | "selectedKey" | "unsavedKey" | "onSelect">> & {
+	/** The actions for the shown form (`EntryActionsBar`), left of the „+“ for a new process. */
+	actions?: ReactNode;
+};
 
 /** The label of the row of a process: the icon, name and date. */
 function ProcessRowLabel({ text, chosen }: { text: string; chosen: boolean }) {
@@ -52,6 +55,7 @@ const noop = () => {};
 function OpenProcessList({
 	tree,
 	onSelect = noop,
+	actions,
 	chosenId,
 	patientFound,
 	processes,
@@ -90,7 +94,9 @@ function OpenProcessList({
 
 	return (
 		<>
-			<Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 0.5, pb: 1, justifyContent: "flex-end" }}>
+			<Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 0.5, pb: 1, justifyContent: "space-between" }}>
+				<Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>{actions}</Box>
+				<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 				<Tooltip title={t("processRoot.add")}>
 					<span>
 						<IconButton
@@ -118,6 +124,7 @@ function OpenProcessList({
 						</IconButton>
 					</span>
 				</Tooltip>
+				</Box>
 			</Box>
 			<TemplateMenu anchor={templateAnchor} onClose={() => setTemplateAnchor(null)} onSelect={(template) => startNew(template.process_id)} />
 			<ProcessTreeView

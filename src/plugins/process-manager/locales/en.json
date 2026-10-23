@@ -54,9 +54,6 @@
 	"tree": {
 		"heading": "Forms",
 		"actions": "Actions for the form shown",
-		"nameMode": "Long names",
-		"nameModeTooltip": "Tooltip",
-		"nameModeExpand": "Expand",
 		"resize": "Change the width of the tree"
 	},
 	"subform": {

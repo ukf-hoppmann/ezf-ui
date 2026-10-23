@@ -13,13 +13,13 @@ const field = (id: string, entries: FormNode[] = []): SubformNode => ({ field_id
 const main = (subforms: SubformNode[], extra: Partial<FormNode> = {}): FormNode => ({ form_id: "f-main", form_value_id: "v-main", label: "Aufnahme", active: true, subforms, ...extra });
 const treeOf = (...forms: FormNode[]): ProcessTree => ({ process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms });
 
-function renderBar(node: FormNode, tree: ProcessTree = treeOf(node)) {
+function renderBar(node: FormNode, tree: ProcessTree = treeOf(node), withAdd = true) {
 	const startEntry = vi.fn();
 	const onCopy = vi.fn();
 	const actions = { startEntry, copyEntry: vi.fn(), seedOf: vi.fn(), discard: vi.fn() } satisfies EntryActions;
 	render(
 		<EntryActionsProvider value={actions}>
-			<EntryActionsBar tree={tree} node={node} place="tree" onCopy={onCopy} />
+			<EntryActionsBar tree={tree} node={node} place="tree" withAdd={withAdd} onCopy={onCopy} />
 		</EntryActionsProvider>,
 	);
 	return { startEntry, onCopy };
@@ -42,6 +42,14 @@ describe("EntryActionsBar", () => {
 		fireEvent.click(screen.getByTestId(ids.entryActionAddOption("tree", "b")));
 
 		expect(startEntry).toHaveBeenCalledWith("f-main", "b");
+	});
+
+	it("leaves out „+“ when the place does not want it, and keeps copying", () => {
+		const withField: FormNode = { ...entry("v-2"), subforms: [field("deep")] };
+		renderBar(withField, treeOf(main([field("a", [withField])])), false);
+
+		expect(screen.queryByTestId(ids.entryActionAdd("tree"))).toBeNull();
+		expect(screen.getByTestId(ids.entryActionCopy("tree"))).toBeTruthy();
 	});
 
 	it("copies the shown entry through the handler of the page", () => {

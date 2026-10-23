@@ -16,8 +16,8 @@ export type ProcessesNotice =
 export type OverviewNotice = "noTemplate" | "loading" | "unknownTemplate" | "templatesError" | "formsError";
 
 /** Test ids of the process manager plugin (architecture rule 7). */
-/** Where the bar of actions for the shown form stands. */
-export type ActionsPlace = "tree" | "form";
+/** Where a bar of actions for the shown form stands: above the tree, above the list of the processes, or in the head of the form. */
+export type ActionsPlace = "tree" | "list" | "form";
 
 export const processManagerTestIds = {
 	/** The page of the entry `process-overview`. */
@@ -90,7 +90,7 @@ export const processManagerTestIds = {
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
-	/** The bar of actions for the shown form; `place` is where it stands, `tree` or `form` (the same bar is shown in both for the comparison). */
+	/** The bar of actions for the shown form; `place` is where it stands, `tree`, `list`, or `form` (the same actions are shown in each for the comparison). */
 	entryActions: (place: ActionsPlace) => `process-manager.entry-actions.${place}`,
 	/** The button in that bar that starts a copy of the shown entry. */
 	entryActionCopy: (place: ActionsPlace) => `process-manager.entry-action-copy.${place}`,
@@ -100,11 +100,7 @@ export const processManagerTestIds = {
 	entryActionAddOption: (place: ActionsPlace, fieldId: string) => `process-manager.entry-action-add-option.${place}.${fieldId}`,
 	/** The title above the form that says which form it is. */
 	formTitle: "process-manager.form-title",
-	/** The switch above the tree for how a long name shows in full: `tooltip` or `expand` (a trial until the owner has decided). */
-	nameModeSwitch: "process-manager.name-mode-switch",
-	/** The option `mode` of that switch. */
-	nameModeOption: (mode: string) => `process-manager.name-mode-option.${mode}`,
-	/** The text of a row of the tree that shows in full over the rows beside it (name mode `expand`). */
+	/** The text of a row of the tree that shows in full over the rows beside it while the pointer is on a cut-off name. */
 	treeNameExpanded: "process-manager.tree-name-expanded",
 	/** The bar between the tree and the form that is dragged to change the width of the tree. */
 	treeResizeHandle: "process-manager.tree-resize-handle",
