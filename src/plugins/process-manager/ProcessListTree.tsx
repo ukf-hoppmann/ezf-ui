@@ -15,7 +15,7 @@ import { allItemIds, rootItemId } from "./treeItems";
 import { useProcessSelection } from "./useProcessSelection";
 
 /** The skeleton and the chosen node as for `ProcessTreeView`; all of it is missing where no process is open (no process yet, an unknown one). */
-type TreeProps = Partial<Pick<ComponentProps<typeof ProcessTreeView>, "tree" | "selectedKey" | "unsavedKey" | "onAddEntry" | "onCopyEntry" | "onSelect">>;
+type TreeProps = Partial<Pick<ComponentProps<typeof ProcessTreeView>, "tree" | "selectedKey" | "unsavedKey" | "onSelect">>;
 
 /** The label of the row of a process: the icon, name and date. */
 function ProcessRowLabel({ text, chosen }: { text: string; chosen: boolean }) {
