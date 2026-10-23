@@ -2,9 +2,9 @@
 
 ## State
 
-Das Kopier-Symbol steht im Baum an jedem gespeicherten Eintrag und ist gemergt (modularRefactor). Danach geändert, aber noch nicht gemergt und nicht in den Tests gelaufen: neuer Hovertext „Neuen Eintrag mit den Werten dieses Eintrags anlegen“, und in Feldern mit „nur ein Eintrag“ fehlt das Symbol statt ausgegraut zu sein. Offen: Der Owner entscheidet, ob die Aktionen (Kopieren, „+“) oben im Baum-Kopf statt an den Zeilen stehen und nur beim Überfahren erscheinen; Prüfung gegen das echte Backend.
+Das Kopieren ist gemergt (modularRefactor): Der gespeicherte Stand des Eintrags wird frisch geladen, die Kopie ist ein vorläufiger Eintrag mit den Werten des Originals. Hovertext „Neuen Eintrag mit den Werten dieses Eintrags anlegen“; bei „nur ein Eintrag“ gibt es keine Kopier-Aktion. Die Bedienung (Symbole an den Zeilen) wurde durch die Leiste aus TASK-080 ersetzt. Offen: Prüfung gegen das echte Backend.
 
-State confirmed after entry 2026-10-23 — Nach dem Ansehen: Hovertext, kein Symbol bei „nur ein Eintrag“, Aktionen oben statt an der Zeile (58ddb67ee6b3)
+State confirmed after entry 2026-10-23 — Symbole an den Zeilen ersetzt durch die Leiste (TASK-080) (7c424549331c)
 
 ## 2026-10-23 — Umsetzung: Kopieren per Symbol im Baum
 
@@ -44,3 +44,17 @@ State confirmed after entry 2026-10-23 — Nach dem Ansehen: Hovertext, kein Sym
 
 - Aktionen oben im Baum-Kopf statt an der Zeile: Haken und Gründe geprüft, Entscheidung des Owners steht aus. Betrifft auch das „+“ (TASK-070) und ersetzt die Symbole an den Zeilen.
 - Hovertext und Weglassen sind umgesetzt, aber nicht gemergt und nicht in den Tests gelaufen (Vitest startet im Haupt-Checkout nicht, Linux-Pakete in `node_modules`).
+
+## 2026-10-23 — Symbole an den Zeilen ersetzt durch die Leiste (TASK-080)
+
+### Discussed
+
+- Das Kopier-Symbol an den Zeilen wurde zugunsten der Leiste aus TASK-080 entfernt; das Kopieren selbst (Laden des gespeicherten Stands, Kopie als vorläufiger Eintrag) bleibt wie in dieser Aufgabe.
+
+### Decided
+
+- Die Bedienung gehört jetzt zu TASK-080; hier bleibt das Verhalten des Kopierens. Hovertext und das Weglassen bei „nur ein Eintrag“ gelten weiter, bei einem ungespeicherten Eintrag ist Kopieren ausgegraut.
+
+### Open
+
+- Gegen das echte Backend ungeprüft.
