@@ -19,6 +19,8 @@ export type OverviewNotice = "noTemplate" | "loading" | "unknownTemplate" | "tem
 export const processManagerTestIds = {
 	/** The page of the entry `process-overview`. */
 	overviewPage: "process-manager.overview-page",
+	/** The switch in the header that shows or hides the columns of the form with this `form_id` (the checkbox input; checked means shown). */
+	overviewFormSwitch: (formId: string) => `process-manager.overview-form-switch.${formId}`,
 	/** The table of the overview (around the grid). */
 	overviewTable: "process-manager.overview-table",
 	/** The notice of the overview in a state without a table to show. */

@@ -3,11 +3,12 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { coreTestIds } from "../../../../../src/core";
 import { SubLayout } from "../../../../../src/core/navigation/SubLayout";
+import { PluginIdProvider } from "../../../../../src/core/plugins/PluginIdProvider";
 import { theme } from "../../../../../src/core/theme/theme";
 import { plugin, processManagerTestIds } from "../../../../../src/plugins/process-manager";
 import ProcessOverviewPage from "../../../../../src/plugins/process-manager/pages/ProcessOverviewPage";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
-import type { FakeAnswer } from "../../../../helpers/fakeBackend";
+import { filterConditions, type FakeAnswer } from "../../../../helpers/fakeBackend";
 import { activePlugin } from "../../../../helpers/fakePlugins";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 import { field, option } from "../../../../helpers/processManagerForms";
@@ -15,6 +16,7 @@ import { field, option } from "../../../../helpers/processManagerForms";
 const ids = processManagerTestIds;
 const page = "/patient/overview/process-manager/process-overview";
 const template: Process = { process_id: "t-1", process_name: "Aufnahme", current_step: 1, changed_at: "", created_at: "" };
+const template2: Process = { process_id: "t-2", process_name: "Nachsorge", current_step: 1, changed_at: "", created_at: "" };
 const berta = { ...anna, id: "id-2", first_name: "Berta", last_name: "Beispiel", sex: "m", primary_hospital_id: "00000002", date_of_birth: "1975-12-31" };
 
 const formHead = (form_id: string, form_position: number, form_label: string) => ({ form_id, form_name: form_id, form_label, form_position, active: true, created_at: "2026-10-01 08:00:00" });
@@ -44,22 +46,31 @@ const rows = [
 
 const param = (request: Request, name: string) => new URLSearchParams(new URL(request.url).searchParams.get("param") ?? "").get(name);
 const backend = (override: Record<string, FakeAnswer> = {}): Record<string, FakeAnswer> => ({
-	"/getProcessListById": () => jsonAnswer([template]),
-	"/getProcessById": () => jsonAnswer({ ...template, forms: [formHead("f-b", 1, "Verlauf"), formHead("f-a", 0, "Aufnahme")] }),
+	"/getProcessListById": () => jsonAnswer([template, template2]),
+	"/getProcessById": (request) =>
+		param(request, "pid") === "t-2"
+			? jsonAnswer({ ...template2, forms: [formHead("f-b", 0, "Verlauf")] })
+			: jsonAnswer({ ...template, forms: [formHead("f-b", 1, "Verlauf"), formHead("f-a", 0, "Aufnahme")] }),
+	"/getPatientList": (request) => {
+		const exact = filterConditions(request).find((condition) => condition.expression.startsWith("equals+"));
+		return jsonAnswer(exact ? [anna, berta].filter((patient) => patient.primary_hospital_id === exact.expression.slice("equals+".length)) : [anna, berta]);
+	},
 	"/getFormById": (request) => jsonAnswer(forms[param(request, "fid")!]),
 	"/getViewByProcessId": () => jsonAnswer(rows),
 	"/getViewByProcessIdRowCount": () => jsonAnswer(rows.length),
 	...override,
 });
 
-const renderPage = (options: { location?: string; lng?: string; answers?: Record<string, FakeAnswer> } = {}) =>
+const renderPage = (options: { location?: string; lng?: string; answers?: Record<string, FakeAnswer>; features?: string[] } = {}) =>
 	renderWithPatient(
 		<ThemeProvider theme={theme}>
-			<SubLayout header>
-				<ProcessOverviewPage />
-			</SubLayout>
+			<PluginIdProvider id="process-manager">
+				<SubLayout header>
+					<ProcessOverviewPage />
+				</SubLayout>
+			</PluginIdProvider>
 		</ThemeProvider>,
-		{ location: options.location ?? `${page}?template=t-1`, guard: true, answers: backend(options.answers), lng: options.lng, otherPlugins: [activePlugin("process-manager", plugin, ["process-overview"])] },
+		{ location: options.location ?? `${page}?template=t-1`, guard: true, answers: backend(options.answers), lng: options.lng, otherPlugins: [activePlugin("process-manager", plugin, options.features ?? ["process-overview", "processes"])] },
 	);
 const table = () => screen.findByTestId(ids.overviewTable);
 /** Cells of a row, found by the stable attributes of the grid below the test id of the table (rule 7.4). */
@@ -164,5 +175,94 @@ describe("the page of the process overview", () => {
 
 		expect(await screen.findByTestId(coreTestIds.pageHeader)).toBeTruthy();
 		expect(screen.getByTestId(ids.templatePickerButton)).toBeTruthy();
+	});
+});
+
+describe("hiding the forms of the overview", () => {
+	const switchOf = (formId: string) => screen.findByTestId(ids.overviewFormSwitch(formId)) as Promise<HTMLInputElement>;
+	const hasColumn = async (colId: string) => (await table()).querySelector(`.ag-header-cell[col-id="${colId}"]`) !== null;
+
+	it("offers a switch for each form of the template in the header, all on, labelled with the form", async () => {
+		await renderPage();
+
+		const first = await switchOf("f-a");
+		const second = await switchOf("f-b");
+		expect([first.checked, second.checked]).toEqual([true, true]);
+		expect([first.closest("label")?.textContent, second.closest("label")?.textContent]).toEqual(["Aufnahme", "Verlauf"]);
+	});
+
+	it("takes the columns of a form away when its switch is turned off, and brings them back when it is turned on", async () => {
+		await renderPage();
+		await waitFor(async () => expect(await hasColumn("fld-count")).toBe(true));
+
+		fireEvent.click(await switchOf("f-b"));
+
+		await waitFor(async () => expect(await hasColumn("fld-count")).toBe(false));
+		expect(await hasColumn("fld-day")).toBe(false);
+		expect(await hasColumn("fld-note")).toBe(true);
+		expect(await hasColumn("last_name")).toBe(true);
+
+		fireEvent.click(await switchOf("f-b"));
+
+		await waitFor(async () => expect(await hasColumn("fld-count")).toBe(true));
+	});
+
+	it("shows all forms again after another template is chosen", async () => {
+		await renderPage();
+		fireEvent.click(await switchOf("f-b"));
+		await waitFor(async () => expect((await switchOf("f-b")).checked).toBe(false));
+
+		fireEvent.click(screen.getByTestId(ids.templatePickerButton));
+		fireEvent.click(await screen.findByTestId(ids.templatePickerOption("t-2")));
+
+		await waitFor(() => expect(where()).toBe(`${page}?template=t-2`));
+		await waitFor(async () => expect((await switchOf("f-b")).checked).toBe(true));
+	});
+
+	it("has no switches while no template is chosen", async () => {
+		await renderPage({ location: page });
+		await screen.findByTestId(ids.overviewNotice("noTemplate"));
+
+		expect(screen.queryByTestId(ids.overviewFormSwitch("f-a"))).toBeNull();
+	});
+});
+
+describe("choosing a patient in the overview", () => {
+	const rowCell = async (rowId: string) => (await cell(rowId, "last_name"))!;
+	const markedRows = async () => [...(await table()).querySelectorAll(".ag-row-selected")].map((row) => row.getAttribute("row-id"));
+
+	it("selects the patient of a clicked row: the address gets the PIZ and keeps the template, the row is marked", async () => {
+		await renderPage();
+		await waitFor(async () => expect(await cell("00000002", "last_name")).not.toBeNull());
+
+		fireEvent.click(await rowCell("00000002"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&template=t-1`));
+		await waitFor(async () => expect(await markedRows()).toEqual(["00000002"]));
+		expect(await table()).toBeTruthy();
+	});
+
+	it("marks the row of the patient who is already selected when the page opens", async () => {
+		await renderPage({ location: `${page}?piz=05687261&template=t-1` });
+
+		await waitFor(async () => expect(await markedRows()).toEqual(["05687261"]));
+	});
+
+	it("opens the page Prozesse of the patient on a double click", async () => {
+		await renderPage();
+		await waitFor(async () => expect(await cell("00000002", "last_name")).not.toBeNull());
+
+		fireEvent.doubleClick(await rowCell("00000002"));
+
+		await waitFor(() => expect(where()).toBe("/patient/details/process-manager/processes?piz=00000002"));
+	});
+
+	it("treats a double click like a click when the feature processes is switched off", async () => {
+		await renderPage({ features: ["process-overview"] });
+		await waitFor(async () => expect(await cell("00000002", "last_name")).not.toBeNull());
+
+		fireEvent.doubleClick(await rowCell("00000002"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&template=t-1`));
 	});
 });

@@ -1,6 +1,6 @@
-import { Box, Button, CircularProgress, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, FormControlLabel, Switch, Typography } from "@mui/material";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import { usePageHeader, useViewLink } from "../../../core";
@@ -11,6 +11,9 @@ import { processName } from "../processLabel";
 import { templateParameter } from "../processSelection";
 import { TemplatePicker } from "../TemplatePicker";
 import { processManagerTestIds, type OverviewNotice } from "../testIds";
+
+/** The forms nobody hid: the starting point for every template. */
+const noHiddenForms: ReadonlySet<string> = new Set();
 
 function Notice({ notice, children }: { notice: OverviewNotice; children: ReactNode }) {
 	return (
@@ -38,14 +41,35 @@ export default function ProcessOverviewPage() {
 	const template = templateId === undefined ? undefined : templates.currentData?.find((candidate) => candidate.process_id === templateId);
 	const forms = useGetTemplateFormsQuery(template ? template.process_id : skipToken);
 
+	// The forms the user hid belong to the template they were hid in; another template starts with all forms shown.
+	const [hiding, setHiding] = useState<{ templateId: string | undefined; ids: ReadonlySet<string> }>({ templateId, ids: noHiddenForms });
+	const hiddenFormIds = hiding.templateId === templateId ? hiding.ids : noHiddenForms;
+	const toggleForm = useCallback(
+		(formId: string) => {
+			const ids = new Set(hiddenFormIds);
+			if (!ids.delete(formId)) ids.add(formId);
+			setHiding({ templateId, ids });
+		},
+		[templateId, hiddenFormIds],
+	);
+	const formList = forms.currentData;
+
 	usePageHeader(
 		useMemo(
 			() => (
 				<Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2, p: 2 }}>
 					<TemplatePicker label={template ? processName(template, t) : t("overview.chooseTemplate")} onSelect={(chosen) => void navigate(linkWithTemplate(viewLink(), chosen.process_id))} />
+					{template &&
+						formList?.map((form) => (
+							<FormControlLabel
+								key={form.form_id}
+								label={form.form_label ?? form.form_name ?? form.form_id}
+								control={<Switch size="small" checked={!hiddenFormIds.has(form.form_id)} onChange={() => toggleForm(form.form_id)} slotProps={{ input: { "data-testid": processManagerTestIds.overviewFormSwitch(form.form_id) } as object }} />}
+							/>
+						))}
 				</Box>
 			),
-			[template, t, navigate, viewLink],
+			[template, formList, hiddenFormIds, toggleForm, t, navigate, viewLink],
 		),
 	);
 
@@ -86,7 +110,7 @@ export default function ProcessOverviewPage() {
 	} else if (!forms.currentData) {
 		content = loading;
 	} else {
-		content = <OverviewTable key={template.process_id} templateId={template.process_id} forms={forms.currentData} />;
+		content = <OverviewTable key={template.process_id} templateId={template.process_id} forms={forms.currentData} hiddenFormIds={hiddenFormIds} />;
 	}
 
 	return (

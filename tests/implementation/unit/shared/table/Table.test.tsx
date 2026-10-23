@@ -67,6 +67,30 @@ describe("Table", () => {
 			expect(onRowClick).not.toHaveBeenCalled();
 		});
 
+		it("counts a double click on a cell as a double click on the row", async () => {
+			const onRowClick = vi.fn();
+			const onRowDoubleClick = vi.fn();
+			renderWithAction({ onRowClick, onRowDoubleClick });
+			await screen.findByTestId("test.action.2");
+
+			await waitFor(() => {
+				const cell = screen.getByTestId("test.table").querySelector('.ag-row[row-id="2"] [col-id="name"]');
+				if (!cell) throw new Error("row not shown yet");
+				fireEvent.doubleClick(cell);
+				expect(onRowDoubleClick).toHaveBeenCalledWith(rows[1]);
+			});
+			expect(onRowClick).not.toHaveBeenCalled();
+		});
+
+		it("does not count a double click on a button in a cell as a double click on the row", async () => {
+			const onRowDoubleClick = vi.fn();
+			renderWithAction({ onRowDoubleClick });
+
+			fireEvent.doubleClick(await screen.findByTestId("test.action.2"));
+
+			expect(onRowDoubleClick).not.toHaveBeenCalled();
+		});
+
 		it("still counts a click on another cell of the row as a click on the row", async () => {
 			const onRowClick = vi.fn();
 			renderWithAction({ onRowClick });

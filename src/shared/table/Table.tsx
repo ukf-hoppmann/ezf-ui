@@ -17,6 +17,8 @@ export type TableProps<T> = {
 	/** Loads one page for a request; the table never fetches data itself. */
 	load: (request: TableRequest) => Promise<Page<T>>;
 	onRowClick?: (row: T) => void;
+	/** Called with the row that was double clicked; a double click comes after two clicks, so `onRowClick` is called as well. */
+	onRowDoubleClick?: (row: T) => void;
 	/** The id of a row; needed for `selectedRowId`. */
 	getRowId?: (row: T) => string;
 	/** The row to mark as selected, also after it is loaded later or the table is built anew; none if missing. */
@@ -52,7 +54,7 @@ function markRow(api: GridApi, rowId: string | undefined) {
  * column filters. It knows neither a backend format nor the app: columns and
  * the loading function come from outside (see `DataTable` for the usual way).
  */
-export function Table<T>({ columns, load, onRowClick, getRowId, selectedRowId, reloadKey, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
+export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId, selectedRowId, reloadKey, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
 	const theme = useAgGridTheme();
 	const columnDefs = useMemo(() => columnDefsFrom(columns), [columns]);
 	const container = useRef<HTMLDivElement>(null);
@@ -97,6 +99,11 @@ export function Table<T>({ columns, load, onRowClick, getRowId, selectedRowId, r
 					const target = event.event?.target;
 					if (target instanceof Element && target.closest("button, a")) return;
 					if (event.data) onRowClick?.(event.data);
+				}}
+				onRowDoubleClicked={(event) => {
+					const target = event.event?.target;
+					if (target instanceof Element && target.closest("button, a")) return;
+					if (event.data) onRowDoubleClick?.(event.data);
 				}}
 				onGridReady={(event) => {
 					gridApi.current = event.api;

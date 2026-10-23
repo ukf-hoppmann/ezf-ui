@@ -76,6 +76,30 @@ describe("overviewColumns: which fields", () => {
 	});
 });
 
+describe("overviewColumns: hidden forms", () => {
+	const forms = [mainForm("f-a", 0, [field("a1", "str"), field("a2", "str", { field_order: 1 })]), mainForm("f-b", 1, [field("b1", "integer")])];
+
+	it("leaves out all columns of a hidden form, with their backend deviations, and keeps the patient columns", () => {
+		const { columns, backendColumns } = overviewColumns(forms, t, "de", new Set(["f-a"]));
+
+		expect(columns.map((column) => column.id)).toEqual(["primary_hospital_id", "first_name", "last_name", "date_of_birth", "sex", "b1"]);
+		expect(Object.keys(backendColumns)).toEqual(["b1"]);
+	});
+
+	it("shows every form when none is hidden, also with an empty set", () => {
+		expect(overviewColumns(forms, t, "de").columns).toHaveLength(8);
+		expect(overviewColumns(forms, t, "de", new Set()).columns).toHaveLength(8);
+	});
+
+	it("ignores the id of a form the template does not have", () => {
+		expect(overviewColumns(forms, t, "de", new Set(["f-gone"])).columns).toHaveLength(8);
+	});
+
+	it("has only the patient columns when all forms are hidden", () => {
+		expect(overviewColumns(forms, t, "de", new Set(["f-a", "f-b"])).columns).toHaveLength(5);
+	});
+});
+
 describe("overviewColumns: how field values are shown", () => {
 	const enumOptions: EnumOption[] = [{ id: "o-1", option: "Typ 1", position: 0, active: true }];
 	const forms = [
