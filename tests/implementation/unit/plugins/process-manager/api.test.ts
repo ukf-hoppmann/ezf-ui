@@ -124,6 +124,70 @@ describe("getFieldExtension", () => {
 	});
 });
 
+describe("the overview of a process", () => {
+	const patientJson = { id: "id-1", first_name: "Anna", last_name: "Muster", date_of_birth: "1980-01-02", sex: "f", primary_hospital_id: "05687261", identifiers: [] };
+	const query = "table=patients&pid=t-1&filter=abc";
+
+	it("asks getViewByProcessId for the rows with the query as given and turns them into rows of patient and values", async () => {
+		const { store, requests } = storeOn({ "/getViewByProcessId": () => json([{ patient: patientJson, fieldsByForms: [{ fields: [{ field_id: "a", field_value: "x" }] }] }]) });
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.getOverviewRows.initiate(query));
+
+		expect(new URL(requests[0]!.url).searchParams.get("query")).toBe(query);
+		expect(data).toEqual([{ patient: patientJson, values: { a: "x" } }]);
+	});
+
+	it("asks getViewByProcessIdRowCount for the number of rows", async () => {
+		const { store, requests } = storeOn({ "/getViewByProcessIdRowCount": () => json(42) });
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.getOverviewCount.initiate(query));
+
+		expect(new URL(requests[0]!.url).pathname).toBe("/getViewByProcessIdRowCount");
+		expect(new URL(requests[0]!.url).searchParams.get("query")).toBe(query);
+		expect(data).toBe(42);
+	});
+
+	describe("getTemplateForms", () => {
+		const formHead = (form_id: string, form_position: number, extra: Record<string, unknown> = {}) => ({ form_id, form_name: form_id, form_label: form_id, form_position, active: true, created_at: "", ...extra });
+
+		it("loads the main forms of the template with their fields, by position", async () => {
+			const { store, requests } = storeOn({
+				"/getProcessById": () => json({ ...process("x", ""), process_value_id: undefined, process_id: "t-1", forms: [formHead("f-b", 1), formHead("f-a", 0)] }),
+				"/getFormById": (request: Request) => json({ ...formHead(param(request)!.split("fid=")[1]!.split("&")[0]!, 0), form_fields: [{ field_id: "fld", field_type: "str" }] }),
+			});
+
+			const { data } = await store.dispatch(processManagerApi.endpoints.getTemplateForms.initiate("t-1"));
+
+			expect(requests.map(param)).toEqual(expect.arrayContaining(["template=true&pid=t-1&includeInactives=false", "template=true&pid=t-1&fid=f-a&includeInactives=false", "template=true&pid=t-1&fid=f-b&includeInactives=false"]));
+			expect(data?.map((form) => form.form_id)).toEqual(["f-a", "f-b"]);
+			expect(data?.[0]?.form_fields).toEqual([{ field_id: "fld", field_type: "str" }]);
+		});
+
+		it("leaves out inactive forms", async () => {
+			const { store } = storeOn({
+				"/getProcessById": () => json({ ...process("x", ""), process_id: "t-1", forms: [formHead("f-a", 0), formHead("f-off", 1, { active: false })] }),
+				"/getFormById": () => json({ ...formHead("f-a", 0), form_fields: [] }),
+			});
+
+			const { data } = await store.dispatch(processManagerApi.endpoints.getTemplateForms.initiate("t-1"));
+
+			expect(data?.map((form) => form.form_id)).toEqual(["f-a"]);
+		});
+
+		it("reports the error of a failing request", async () => {
+			const { store } = storeOn({
+				"/getProcessById": () => json({ ...process("x", ""), process_id: "t-1", forms: [formHead("f-a", 0)] }),
+				"/getFormById": () => new Response(JSON.stringify({ message: "gone" }), { status: 404, headers: { "Content-Type": "application/json" } }),
+			});
+
+			const result = await store.dispatch(processManagerApi.endpoints.getTemplateForms.initiate("t-1"));
+
+			expect(result.isError).toBe(true);
+			expect(result.error).toMatchObject({ status: 404 });
+		});
+	});
+});
+
 describe("persistForm", () => {
 	const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
 	const main: FormNode = { form_id: "f-1", form_value_id: "v-1", label: "F", active: true, subforms: [] };

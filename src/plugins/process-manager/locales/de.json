@@ -1,6 +1,27 @@
 {
 	"entry": {
-		"processes": "Prozesse"
+		"processes": "Prozesse",
+		"processOverview": "Prozessübersicht"
+	},
+	"overview": {
+		"chooseTemplate": "Vorlage wählen",
+		"noTemplate": "Wählen Sie eine Vorlage, um die Patienten mit diesem Prozess zu sehen.",
+		"loading": "Vorlage wird geladen …",
+		"unknownTemplate": "Diese Vorlage gibt es nicht",
+		"templatesError": "Vorlagen konnten nicht geladen werden",
+		"formsError": "Die Vorlage konnte nicht geladen werden",
+		"columns": {
+			"piz": "PIZ",
+			"firstName": "Vorname",
+			"lastName": "Nachname",
+			"dateOfBirth": "Geburtsdatum",
+			"sex": "Geschlecht"
+		},
+		"sex": {
+			"m": "männlich",
+			"f": "weiblich",
+			"u": "unbekannt"
+		}
 	},
 	"process": {
 		"unnamed": "Prozess ohne Namen"

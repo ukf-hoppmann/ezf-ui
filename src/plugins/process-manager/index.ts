@@ -1,4 +1,5 @@
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
+import TableChartIcon from "@mui/icons-material/TableChart";
 import { definePlugin } from "../../core";
 import { processManagerApi } from "./api";
 import de from "./locales/de.json";
@@ -9,7 +10,10 @@ import fr from "./locales/fr.json";
  * The process manager plugin: the processes of the current patient (from the
  * plugin `patient`), new ones from a template, and their forms. It hangs the
  * entry `processes` (feature `processes`) into the sidebar of the tab
- * `details` of `patient` (slot `patient.details`). The template picker is
+ * `details` of `patient` (slot `patient.details`) and the entry
+ * `process-overview` (feature `process-overview`), a table of all patients
+ * with a process, into the sidebar of the tab `overview` (slot
+ * `patient.overview`). The template picker is
  * part of the public API without a feature, so that other parts and plugins
  * can use it. Texts are used with `useTranslation("process-manager")`.
  */
@@ -24,6 +28,14 @@ export const plugin = definePlugin({
 			icon: AccountTreeIcon,
 			feature: "processes",
 			page: () => import("./pages/ProcessesPage"),
+		},
+		{
+			slot: "patient.overview",
+			name: "process-overview",
+			title: "entry.processOverview",
+			icon: TableChartIcon,
+			feature: "process-overview",
+			page: () => import("./pages/ProcessOverviewPage"),
 		},
 	],
 });

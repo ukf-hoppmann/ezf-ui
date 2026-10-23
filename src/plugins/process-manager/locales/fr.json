@@ -1,6 +1,27 @@
 {
 	"entry": {
-		"processes": "Processus"
+		"processes": "Processus",
+		"processOverview": "Aperçu des processus"
+	},
+	"overview": {
+		"chooseTemplate": "Choisir un modèle",
+		"noTemplate": "Choisissez un modèle pour voir les patients ayant ce processus.",
+		"loading": "Chargement du modèle …",
+		"unknownTemplate": "Ce modèle n’existe pas",
+		"templatesError": "Les modèles n’ont pas pu être chargés",
+		"formsError": "Le modèle n’a pas pu être chargé",
+		"columns": {
+			"piz": "PIZ",
+			"firstName": "Prénom",
+			"lastName": "Nom",
+			"dateOfBirth": "Date de naissance",
+			"sex": "Sexe"
+		},
+		"sex": {
+			"m": "masculin",
+			"f": "féminin",
+			"u": "inconnu"
+		}
 	},
 	"process": {
 		"unnamed": "Processus sans nom"

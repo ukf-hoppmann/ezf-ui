@@ -4,6 +4,8 @@ import type { EntryRequest, FormRequest } from "./nodeFormRequest";
 import type { ProcessTree } from "./processTree";
 import { sortNewestFirst } from "./processes";
 import { buildSaveRequest, type SaveRequestInput } from "./saveRequest";
+import type { OverviewRow } from "./overviewColumns";
+import { overviewRowOf, type BackendOverviewRow } from "./overviewRows";
 import { flattenValues } from "./uniqueValues";
 import type { Form, Process } from "./types";
 
@@ -95,6 +97,30 @@ export const processManagerApi = createPluginApi(
 			transformResponse: (forms: Form[]) => forms[0] ?? null,
 			providesTags: (_result, _error, { formValueId }) => [{ type: "Form", id: formValueId }],
 		}),
+		/** One page of the overview of a process: the patients that have it, with the values of its fields. `query` is the rows part of the table adapter (`table=patients&pid=…&filter=…`). */
+		getOverviewRows: build.query<OverviewRow[], string>({
+			query: (query) => ({ url: `getViewByProcessId?query=${encodeURIComponent(query)}` }),
+			transformResponse: (rows: BackendOverviewRow[]) => rows.map(overviewRowOf),
+		}),
+		/** The number of all rows of the overview that match the filter; `query` is the count part of the table adapter. */
+		getOverviewCount: build.query<number, string>({
+			query: (query) => ({ url: `getViewByProcessIdRowCount?query=${encodeURIComponent(query)}` }),
+		}),
+		/**
+		 * The active main forms of a template with their fields, by position: what the
+		 * columns of the overview are built from. Subform entries are not loaded.
+		 */
+		getTemplateForms: build.query<Form[], string>({
+			queryFn: async (processId, _api, _extraOptions, baseQuery) => {
+				const process = await baseQuery({ url: withParam("getProcessById", `template=true&pid=${processId}&includeInactives=false`) });
+				if (process.error) return { error: process.error };
+				const mains = ((process.data as ProcessWithForms).forms ?? []).filter((form) => form.active !== false).sort((a, b) => a.form_position - b.form_position);
+				const loaded = await Promise.all(mains.map((meta) => baseQuery({ url: formUrl({ template: true, pid: processId, formId: meta.form_id }) })));
+				const failed = loaded.find((result) => result.error);
+				if (failed?.error) return { error: failed.error };
+				return { data: loaded.map((result, index) => ({ ...mains[index]!, ...(result.data as Form), form_id: mains[index]!.form_id, form_position: mains[index]!.form_position })) };
+			},
+		}),
 		/**
 		 * The values already given to a unique field, as one flat list. Nothing is
 		 * kept once nobody uses them, so values from before a save are never reused.
@@ -128,4 +154,4 @@ export const processManagerApi = createPluginApi(
 	{ tagTypes: ["ProcessList", "TemplateList", "ProcessTree", "Form"] },
 );
 
-export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery, useLazyGetFieldExtensionQuery, usePersistFormMutation } = processManagerApi;
+export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery, useLazyGetFieldExtensionQuery, usePersistFormMutation, useGetTemplateFormsQuery, useLazyGetOverviewRowsQuery, useLazyGetOverviewCountQuery } = processManagerApi;

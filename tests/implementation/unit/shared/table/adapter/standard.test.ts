@@ -35,6 +35,25 @@ describe("createStandardAdapter", () => {
 		expect(query.count.startsWith("table=patients&filter=")).toBe(true);
 	});
 
+	it("puts fixed parameters between the table and the filter, in the given order, in both queries", () => {
+		const withParams = createStandardAdapter({ table: "patients", params: { pid: "p-1", view: "all" } });
+
+		const query = withParams.translate(empty, columns);
+
+		expect(query.rows.startsWith("table=patients&pid=p-1&view=all&filter=")).toBe(true);
+		expect(query.count.startsWith("table=patients&pid=p-1&view=all&filter=")).toBe(true);
+	});
+
+	it("encodes the values of fixed parameters", () => {
+		const withParams = createStandardAdapter({ table: "patients", params: { pid: "a b&c" } });
+
+		expect(withParams.translate(empty, columns).rows.startsWith("table=patients&pid=a%20b%26c&filter=")).toBe(true);
+	});
+
+	it("leaves the query as it was without fixed parameters", () => {
+		expect(createStandardAdapter({ table: "patients", params: {} }).translate(empty, columns).rows).toBe(adapter.translate(empty, columns).rows);
+	});
+
 	it("writes the row range as the backend expects it", () => {
 		const first = decode(adapter.translate({ ...empty, rows: { startRow: 0, endRow: 100 } }, columns).rows);
 		expect(first.startrow).toEqual({ type: "integer", description: "", minimum: 0 });
