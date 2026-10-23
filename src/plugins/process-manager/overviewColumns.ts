@@ -76,13 +76,14 @@ function patientColumns(t: Translate, language: string): TableColumn<OverviewRow
  * for each active field of each active main form of the template (forms by
  * position, fields by `field_order`). Subform fields have no column: they hold
  * entries, not a value. The type of the column follows the type of the field;
- * the backend addresses a field column by the id of the field.
+ * the backend addresses a field column by the id of the field. The forms in
+ * `hiddenFormIds` have no columns at all.
  */
-export function overviewColumns(forms: readonly Form[], t: Translate, language: string): OverviewColumns {
+export function overviewColumns(forms: readonly Form[], t: Translate, language: string, hiddenFormIds: ReadonlySet<string> = new Set()): OverviewColumns {
 	const columns = patientColumns(t, language);
 	const backendColumns: Record<string, BackendColumn> = {};
 
-	const activeForms = forms.filter((form) => form.active !== false).sort((a, b) => a.form_position - b.form_position);
+	const activeForms = forms.filter((form) => form.active !== false && !hiddenFormIds.has(form.form_id)).sort((a, b) => a.form_position - b.form_position);
 	for (const form of activeForms) {
 		const fields = (form.form_fields ?? []).filter((field) => field.active !== false).sort((a, b) => a.field_order - b.field_order);
 		for (const field of fields) {
