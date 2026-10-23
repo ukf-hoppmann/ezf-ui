@@ -483,14 +483,37 @@ describe("the tree panel", () => {
 		expect(screen.getByTestId(ids.subformAddButton("sub"))).toBeTruthy();
 	});
 
-	it("puts the actions in the list of the processes left of the „+“ for a new process", async () => {
+	it("labels the two rows of buttons in the list of the processes: „Prozesse“ with the buttons for processes, below it „Formulare“ with the actions for the form", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
+		const processes = screen.getByTestId(ids.processListHeading);
+		const forms = screen.getByTestId(ids.processListFormsHeading);
 		const actions = screen.getByTestId(ids.entryActions("list"));
 		const newProcess = screen.getByTestId(ids.templatePickerButton);
-		expect(actions.compareDocumentPosition(newProcess) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		const collapse = screen.getByTestId(ids.collapseAllButton);
+		const follows = (first: HTMLElement, second: HTMLElement) => (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+		expect(processes.textContent).toBe("Processes");
+		expect(forms.textContent).toBe("Forms");
+		// Each row has its heading, then its buttons; the rows stand one below the other.
+		expect(follows(processes, newProcess)).toBe(true);
+		expect(processes.parentElement!.contains(newProcess)).toBe(true);
+		expect(processes.parentElement!.contains(collapse)).toBe(true);
+		expect(forms.parentElement!.contains(actions)).toBe(true);
+		expect(follows(processes, forms)).toBe(true);
+		expect(follows(newProcess, forms)).toBe(true);
 		expect(screen.getByTestId(ids.processListPanel).contains(actions)).toBe(true);
 		expect(screen.getByTestId(ids.entryActionCopy("list"))).toBeTruthy();
+	});
+
+	it("keeps the head of the list with its buttons outside the part that scrolls", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+
+		const scroll = screen.getByTestId(ids.processListScroll);
+		expect(scroll.contains(screen.getByTestId(ids.treeRoot("p-1")))).toBe(true);
+		expect(scroll.contains(screen.getByTestId(ids.entryActions("list")))).toBe(false);
+		expect(scroll.contains(screen.getByTestId(ids.templatePickerButton))).toBe(false);
+		expect(getComputedStyle(screen.getByTestId(ids.processListPanel)).overflow).toBe("hidden");
+		expect(getComputedStyle(scroll).overflowY).toBe("auto");
 	});
 
 	it("copies from the bar above the list of the processes as well", async () => {

@@ -43,6 +43,7 @@
 		"error": "Templates could not be loaded"
 	},
 	"processList": {
+		"heading": "Processes",
 		"collapseAll": "Collapse all"
 	},
 	"processRoot": {
