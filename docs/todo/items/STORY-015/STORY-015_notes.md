@@ -3,14 +3,14 @@
 ## State
 
 - Vorlage steht als Ansichts-Parameter `template` in der URL.
-- Klick wählt den Patienten, Doppelklick öffnet „Prozesse“ dieses Patienten, solange das Feature `processes` aktiv ist (TASK-073).
+- Klick wählt den Patienten, Doppelklick öffnet „Prozesse“ dieses Patienten, solange das Feature `processes` aktiv ist (TASK-073 erledigt).
 - Feature `process-overview` (Bindung in TASK-062 erledigt).
 - Die Übersicht nutzt die vorhandene geteilte Tabelle (ag-grid Community, `DataTable`); der Standard-Adapter schickt feste Zusatzparameter (`pid`) mit (TASK-072 erledigt).
-- Unterformular-Felder haben keine Spalte (Variante A).
-- Unterformulare werden über einen Detailbereich mit dem Baum des gewählten Patienten erreichbar (Variante C) im eigenen Task TASK-077; ag-grid Tree Data und Master/Detail sind Enterprise, nicht empfohlen.
-- Offen: Spalte „Anzahl Einträge“ (Variante B) nur, wenn das Backend die Zahl liefert und danach filtern kann (Frage an EPIC-005, noch nicht gestellt).
+- Unterformular-Felder haben keine Spalte (Variante A); Zugang zu den Unterformularen über den Baum-Detailbereich im eigenen Task TASK-077. ag-grid Tree Data und Master/Detail sind Enterprise, nicht empfohlen.
+- Formularauswahl in der Kopfzeile: Chips (A) und Menü (B) stehen zum Vergleich beide da; Entscheidung des Owners steht aus, danach die verlierende Variante löschen.
+- Offen: Spalte „Anzahl Einträge“ (Variante B der Unterformular-Frage) nur, wenn das Backend die Zahl liefert und danach filtern kann (Frage an EPIC-005, noch nicht gestellt).
 
-State confirmed after entry 2026-10-23 — Unterformulare in der Übersicht: Entscheidung für Variante C als eigenen Task (e3a02f407e83)
+State confirmed after entry 2026-10-23 — Formularauswahl der Übersicht: Design (515f1f482290)
 
 ## 2026-10-22 — Vorlage in der URL und Doppelklick
 
@@ -59,3 +59,19 @@ State confirmed after entry 2026-10-23 — Unterformulare in der Übersicht: Ent
 ### Open
 
 - Variante B (Spalte „Anzahl Einträge“ je Unterformular-Feld) braucht, dass das Backend die Zahl je Zeile liefert und danach filtern kann; Frage ans Backend-Team (EPIC-005), noch nicht gestellt.
+
+## 2026-10-23 — Formularauswahl der Übersicht: Design
+
+### Discussed
+
+- Der Owner war mit den Schaltern aus dem Altcode (je Formular einer) nicht zufrieden: gleiche graue Schalter wirken gesperrt, die Reihe wächst mit jedem Formular, das Plus am Vorlagenknopf sieht nach „neu anlegen“ aus, und es steht nirgends, wofür die Schalter sind.
+- Vorgeschlagen (mit Mockup): A) Chips mit Beschriftung „Formulare“ (gefüllt mit Haken = gezeigt, Umriss = ausgeblendet); B) ein Menü „Formulare · n von m“ mit Häkchen je Formular und „Alle anzeigen“; C) gruppierte Spaltenköpfe mit Einklappen (braucht Spaltengruppen in der geteilten Tabelle, größerer Umbau, zurückgestellt).
+
+### Decided
+
+- 2026-10-23: A und B werden zum Vergleich beide eingebaut (teilen denselben Zustand), der Vorlagenknopf bekommt einen Pfeil statt des Plus. Der Owner schaut beide in der App an und entscheidet; die verlierende Variante wird danach gelöscht.
+
+### Open
+
+- Entscheidung zwischen A und B.
+- Im Screenshot des Owners standen alle fünf Schalter auf „aus“; Code und Tests zeigen zu Beginn alle Formulare. Beim Ansehen in der App prüfen, ob die Formulare zu Beginn gezeigt sind.
