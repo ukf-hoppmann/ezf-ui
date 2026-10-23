@@ -52,7 +52,11 @@
 		"none": "Keine Prozesse"
 	},
 	"tree": {
-		"heading": "Formulare"
+		"heading": "Formulare",
+		"nameMode": "Lange Namen",
+		"nameModeTooltip": "Tooltip",
+		"nameModeExpand": "Aufklappen",
+		"resize": "Breite des Baums ändern"
 	},
 	"subform": {
 		"newEntry": "Neuer Eintrag",
@@ -60,7 +64,10 @@
 		"entryCount_one": "{{count}} Eintrag",
 		"entryCount_other": "{{count}} Einträge",
 		"provisionalLabel": "{{field}} neu",
-		"copy": "Kopieren",
+		"copyEntry": "Eintrag kopieren",
+		"copyOnlyOne": "Dieses Feld erlaubt nur einen Eintrag",
+		"copyFailedTitle": "Kopieren nicht möglich",
+		"copyFailedMessage": "Der Eintrag konnte nicht geladen werden.",
 		"discard": "Verwerfen",
 		"saveFirstTitle": "Zuerst speichern",
 		"saveFirstMessage": "Speichern Sie das Formular, dann lässt sich ein Eintrag anlegen."

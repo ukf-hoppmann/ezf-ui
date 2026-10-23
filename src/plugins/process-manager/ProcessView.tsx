@@ -10,6 +10,10 @@ import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
 import { ProcessListTree } from "./ProcessListTree";
 import { ProcessRootBlock } from "./ProcessRootBlock";
 import { ProcessTreeView } from "./ProcessTreeView";
+import { NameModeContext, useNameMode } from "./nameMode";
+import { NameModeSwitch } from "./TreeText";
+import { TreeResizeHandle } from "./TreeResizeHandle";
+import { useCopyEntry } from "./useCopyEntry";
 import { processManagerTestIds, type ProcessesNotice } from "./testIds";
 import { useNodeForm } from "./useNodeForm";
 import { useProvisionalEntries } from "./useProvisionalEntries";
@@ -52,6 +56,11 @@ function Failed({ notice, text, retry, testId }: { notice: ProcessesNotice; text
  * tree goes there. `treeRef` names the tree: the saved process, or for a new
  * one its template.
  */
+/** The width the tree starts with, and the least and most the user can drag it to. */
+const startTreeWidth = 320;
+const minTreeWidth = 240;
+const maxTreeWidth = 720;
+
 export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const { t } = useTranslation("process-manager");
 	const { formKey, selectForm } = useProcessSelection();
@@ -60,27 +69,32 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const [attachTree, treeMaxHeight] = useViewportMaxHeight();
 	const [attachForm, formMaxHeight] = useViewportMaxHeight();
 	const [unsaved, setUnsaved] = useState(false);
+	const [treeWidth, setTreeWidth] = useState(startTreeWidth);
+	const [nameMode, setNameMode] = useNameMode();
 
 	// The tree of the process with the entries the user started and has not saved yet.
 	const entries = useProvisionalEntries(tree.isError ? undefined : tree.currentData);
 	const data = entries.tree;
+	const copyEntry = useCopyEntry(data, entries);
 	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
 	const unsavedChosen = chosen?.status === "found" && (unsaved || chosen.node.provisional === true);
 
 	const content = (
-		<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
-			<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%", display: "flex", flexDirection: "column", gap: 2 }}>
+		<Box sx={{ display: "flex", alignItems: "flex-start" }}>
+			<Box sx={{ width: treeWidth, flexShrink: 0, maxWidth: "70%", display: "flex", flexDirection: "column", gap: 2 }}>
 				{data && chosen && (
 					<Paper ref={attachTree} data-testid={processManagerTestIds.treePanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ overflowY: "auto", p: 1 }}>
 						<ProcessRootBlock />
 						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
 							{t("tree.heading")}
 						</Typography>
+						<NameModeSwitch mode={nameMode} onChange={setNameMode} />
 						<ProcessTreeView
 							tree={data}
 							selectedKey={chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
 							unsavedKey={unsavedChosen && chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
 							onAddEntry={entries.startEntry}
+							onCopyEntry={(key) => void copyEntry(key)}
 							onSelect={selectForm}
 						/>
 					</Paper>
@@ -91,10 +105,12 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 						selectedKey={chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
 						unsavedKey={unsavedChosen && chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
 						onAddEntry={entries.startEntry}
+						onCopyEntry={(key) => void copyEntry(key)}
 						onSelect={selectForm}
 					/>
 				</Paper>
 			</Box>
+			<TreeResizeHandle width={treeWidth} minWidth={minTreeWidth} maxWidth={maxTreeWidth} onChange={setTreeWidth} />
 			<Paper ref={attachForm} data-testid={processManagerTestIds.formPanel} elevation={2} style={{ maxHeight: formMaxHeight }} sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflowY: "auto", p: 2 }}>
 				{tree.isError ? (
 					<Failed notice="treeError" text={t("page.treeError")} retry={() => void tree.refetch()} testId={processManagerTestIds.retryTreeButton} />
@@ -110,7 +126,11 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 			</Paper>
 		</Box>
 	);
-	return <EntryActionsProvider value={entries}>{content}</EntryActionsProvider>;
+	return (
+		<NameModeContext value={nameMode}>
+			<EntryActionsProvider value={entries}>{content}</EntryActionsProvider>
+		</NameModeContext>
+	);
 }
 
 /** The form of one node: loaded, then edited and saved in the `FormEditor`. */

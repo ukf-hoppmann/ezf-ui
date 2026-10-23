@@ -84,4 +84,60 @@ describe("ProcessTreeView", () => {
 		fireEvent.click(node("f-a"));
 		expect(onSelect).not.toHaveBeenCalled();
 	});
+
+	describe("copy symbol", () => {
+		const copyId = processManagerTestIds.treeCopyEntry;
+		const allCopySymbols = () => screen.queryAllByTestId(/^process-manager\.tree-copy-entry\./);
+		const single = { id: "o-1", option: "single_child_formvalue", active: true };
+
+		it("shows the symbol at saved entries at any depth, and not at main forms or subform fields", () => {
+			render(<ProcessTreeView tree={tree} selectedKey="f-a" onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
+
+			expect(screen.getByTestId(copyId("v-e")).getAttribute("data-disabled")).toBe("false");
+			expect(screen.getByTestId(copyId("v-deep"))).toBeDefined();
+			expect(screen.queryByTestId(copyId("f-a"))).toBeNull();
+			expect(allCopySymbols()).toHaveLength(2);
+		});
+
+		it("shows no symbol without a handler", () => {
+			renderTree("f-a");
+
+			expect(allCopySymbols()).toHaveLength(0);
+		});
+
+		it("shows no symbol at an entry that is not saved yet", () => {
+			const fresh: FormNode = { ...entry, form_value_id: "v-new", provisional: true, subforms: [] };
+			const withFresh: ProcessTree = { ...tree, forms: [{ ...first, subforms: [{ ...first.subforms[0]!, entries: [entry, fresh] }] }, second] };
+			render(<ProcessTreeView tree={withFresh} onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
+
+			expect(screen.queryByTestId(copyId("v-new"))).toBeNull();
+			expect(screen.getByTestId(copyId("v-e"))).toBeDefined();
+		});
+
+		it("calls the handler with the key of the entry and does not choose the row", () => {
+			const onSelect = vi.fn();
+			const onCopyEntry = vi.fn();
+			render(<ProcessTreeView tree={tree} selectedKey="f-a" onSelect={onSelect} onCopyEntry={onCopyEntry} />);
+
+			fireEvent.click(screen.getByTestId(copyId("v-e")));
+
+			expect(onCopyEntry).toHaveBeenCalledWith("v-e");
+			expect(onSelect).not.toHaveBeenCalled();
+		});
+
+		it("greys the symbol out in a field with only one entry: no call, no choosing the row", () => {
+			const onSelect = vi.fn();
+			const onCopyEntry = vi.fn();
+			const onlyOne: ProcessTree = { ...tree, forms: [{ ...first, subforms: [{ ...first.subforms[0]!, options: [single] }] }, second] };
+			render(<ProcessTreeView tree={onlyOne} selectedKey="f-a" onSelect={onSelect} onCopyEntry={onCopyEntry} />);
+
+			const symbol = screen.getByTestId(copyId("v-e")) as HTMLButtonElement;
+			fireEvent.click(symbol);
+
+			expect(symbol.disabled).toBe(true);
+			expect(symbol.getAttribute("data-disabled")).toBe("true");
+			expect(onCopyEntry).not.toHaveBeenCalled();
+			expect(onSelect).not.toHaveBeenCalled();
+		});
+	});
 });

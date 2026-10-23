@@ -52,7 +52,11 @@
 		"none": "No processes"
 	},
 	"tree": {
-		"heading": "Forms"
+		"heading": "Forms",
+		"nameMode": "Long names",
+		"nameModeTooltip": "Tooltip",
+		"nameModeExpand": "Expand",
+		"resize": "Change the width of the tree"
 	},
 	"subform": {
 		"newEntry": "New entry",
@@ -60,7 +64,10 @@
 		"entryCount_one": "{{count}} entry",
 		"entryCount_other": "{{count}} entries",
 		"provisionalLabel": "{{field}} new",
-		"copy": "Copy",
+		"copyEntry": "Copy entry",
+		"copyOnlyOne": "This field allows only one entry",
+		"copyFailedTitle": "Cannot copy",
+		"copyFailedMessage": "The entry could not be loaded.",
 		"discard": "Discard",
 		"saveFirstTitle": "Save first",
 		"saveFirstMessage": "Save this form before you add an entry."

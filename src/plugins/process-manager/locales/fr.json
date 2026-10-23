@@ -52,7 +52,11 @@
 		"none": "Aucun processus"
 	},
 	"tree": {
-		"heading": "Formulaires"
+		"heading": "Formulaires",
+		"nameMode": "Noms longs",
+		"nameModeTooltip": "Infobulle",
+		"nameModeExpand": "Déplier",
+		"resize": "Modifier la largeur de l’arborescence"
 	},
 	"subform": {
 		"newEntry": "Nouvelle entrée",
@@ -60,7 +64,10 @@
 		"entryCount_one": "{{count}} entrée",
 		"entryCount_other": "{{count}} entrées",
 		"provisionalLabel": "{{field}} nouveau",
-		"copy": "Copier",
+		"copyEntry": "Copier l’entrée",
+		"copyOnlyOne": "Ce champ n’accepte qu’une seule entrée",
+		"copyFailedTitle": "Copie impossible",
+		"copyFailedMessage": "L’entrée n’a pas pu être chargée.",
 		"discard": "Abandonner",
 		"saveFirstTitle": "Enregistrez d’abord",
 		"saveFirstMessage": "Enregistrez ce formulaire avant d’ajouter une entrée."
