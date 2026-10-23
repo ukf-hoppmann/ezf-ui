@@ -59,7 +59,7 @@ Features der Plugins (nicht eingetragen heißt aus):
 | Plugin | Feature | Schaltet |
 |---|---|---|
 | `process-manager` | `processes` | Eintrag „Prozesse“ in der Sidebar der Übersicht mit seiner Seite |
-| `process-manager` | `process-overview` | Prozessübersicht (STORY-015; noch ohne Beitrag) |
+| `process-manager` | `process-overview` | Eintrag „Prozessübersicht“ in der Sidebar der Übersicht mit seiner Seite |
 
 `public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein.
 
