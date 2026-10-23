@@ -2,9 +2,9 @@
 
 ## State
 
-Umgesetzt und gemergt (modularRefactor): Abgeschnittene Namen im Baum zeigen sich beim Überfahren voll, wahlweise als Tooltip oder aufgeklappt über den Rand (Schalter über dem Baum, Wahl bleibt im Browser). Die Breite des Baums ist über eine Leiste ziehbar (240 bis 720 Pixel). Tests, `tsc`, ESLint grün. Offen: Der Owner vergleicht im Browser und entscheidet, welche Variante bleibt.
+Der Owner hat das Aufklappen gewählt; es ist gemergt (modularRefactor). Ein abgeschnittener Name legt sich beim Überfahren voll über die Zeile; Tooltip und Schalter sind entfernt. Die Breite des Baums ist ziehbar. Tests, `tsc`, ESLint grün. Offen: Ziel und Kriterien nennen noch den Vergleich, vor dem Abschluss anpassen; Aussehen in der App nicht von der KI geprüft.
 
-State confirmed after entry 2026-10-23 — Umsetzung: lange Namen im Baum, Breite verstellbar (b56cbdcc5719)
+State confirmed after entry 2026-10-23 — Entscheidung nach dem Vergleich: Aufklappen bleibt, Tooltip entfällt (67abc8450e43)
 
 ## 2026-10-23 — Umsetzung: lange Namen im Baum, Breite verstellbar
 
@@ -25,3 +25,19 @@ State confirmed after entry 2026-10-23 — Umsetzung: lange Namen im Baum, Breit
 - Welche Variante bleibt (Owner nach dem Vergleich im Browser).
 - Ob die Breite des Baums auch nach dem Neuladen gelten soll.
 - Das Aussehen ist nur in Tests, nicht im Browser geprüft.
+
+## 2026-10-23 — Entscheidung nach dem Vergleich: Aufklappen bleibt, Tooltip entfällt
+
+### Discussed
+
+- Der Owner hat beide Varianten in der App gesehen.
+
+### Decided
+
+- Aufklappen bleibt (Owner, 2026-10-23), die Tooltip-Variante samt Schalter „Lange Namen“, Speicherung im Browser, Texten und Test-IDs ist entfernt. Der volle Name legt sich nur dann über die Zeile, wenn er abgeschnitten ist.
+- Die Breite des Baums ist weiter über die Leiste ziehbar.
+
+### Open
+
+- Ziel und Kriterien dieser Aufgabe nennen noch den Vergleich der beiden Varianten; vor dem Abschluss an den Stand anpassen (Zustimmung des Owners nötig).
+- Aussehen in der App nicht von der KI geprüft.

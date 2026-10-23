@@ -2,9 +2,9 @@
 
 ## State
 
-Umgesetzt und gemergt (modularRefactor): Eine feste Leiste mit Kopieren und „+“ gilt für das angezeigte Formular und steht zum Vergleich oben im Baum und im Kopf des Formulars; die Symbole an den Zeilen sind weg. Der Baum scrollt allein unter festem Kopf. Tests, `tsc`, ESLint grün. Offen: Ansicht in der App, Entscheidung des Owners, welcher Ort bleibt.
+Gemergt (modularRefactor): Die Leiste mit Kopieren und „+“ für das angezeigte Formular steht zum Vergleich an drei Orten: oben im Baum, über der Prozessliste (links von „neuer Prozess“) und im Kopf des Formulars (dort ohne „+“, das Feld hat einen eigenen Knopf). Symbole an den Zeilen sind weg, der Baum scrollt unter festem Kopf. Tests, `tsc`, ESLint grün. Offen: Ansicht in der App, welche Orte bleiben.
 
-State confirmed after entry 2026-10-23 — Umsetzung: Leiste der Aktionen statt Symbole an den Zeilen (f751e3405a30)
+State confirmed after entry 2026-10-23 — Feinschliff nach dem Ansehen: Leiste auch in der Prozessliste, kein „+“ im Formular-Kopf (8b76ade94eec)
 
 ## 2026-10-23 — Umsetzung: Leiste der Aktionen statt Symbole an den Zeilen
 
@@ -25,3 +25,20 @@ State confirmed after entry 2026-10-23 — Umsetzung: Leiste der Aktionen statt 
 
 - Aussehen und Verhalten in der App nicht gesehen, nur Tests (jsdom hat kein Layout).
 - Owner entscheidet, welcher Ort bleibt (Baum oder Formular-Kopf); danach den anderen samt Test-IDs entfernen.
+
+## 2026-10-23 — Feinschliff nach dem Ansehen: Leiste auch in der Prozessliste, kein „+“ im Formular-Kopf
+
+### Discussed
+
+- Im Kopf des Formulars hat das Unterformular-Feld schon einen eigenen Knopf „Neuer Eintrag“ (Zeile im Formular); das „+“ in der Leiste dort ist doppelt.
+- Über der Prozessliste (der zweite Baum mit den Prozessen als Liste) fehlte die Leiste; dort stehen rechts „+“ für einen neuen Prozess und „Alles einklappen“.
+
+### Decided
+
+- Das „+“ entfällt in der Leiste im Formular-Kopf (Owner); Kopieren bleibt dort.
+- Die Leiste steht zusätzlich über der Prozessliste, links von den Knöpfen für neuen Prozess und Einklappen (Owner): Kopieren und das „+“ für den Eintrag des Formulars links, „+“ neuer Prozess rechts. Jetzt drei Orte zum Vergleich: oben im Baum, über der Prozessliste, im Formular-Kopf (ohne „+“).
+
+### Open
+
+- Welche Orte bleiben (Owner nach dem Ansehen).
+- Aussehen in der App nicht von der KI geprüft.
