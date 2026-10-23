@@ -11,8 +11,6 @@ import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
 import { ProcessListTree } from "./ProcessListTree";
 import { ProcessRootBlock } from "./ProcessRootBlock";
 import { ProcessTreeView } from "./ProcessTreeView";
-import { NameModeContext, useNameMode } from "./nameMode";
-import { NameModeSwitch } from "./TreeText";
 import { TreeResizeHandle } from "./TreeResizeHandle";
 import { useCopyEntry } from "./useCopyEntry";
 import { processManagerTestIds, type ProcessesNotice } from "./testIds";
@@ -71,7 +69,6 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const [attachForm, formMaxHeight] = useViewportMaxHeight();
 	const [unsaved, setUnsaved] = useState(false);
 	const [treeWidth, setTreeWidth] = useState(startTreeWidth);
-	const [nameMode, setNameMode] = useNameMode();
 
 	// The tree of the process with the entries the user started and has not saved yet.
 	const entries = useProvisionalEntries(tree.isError ? undefined : tree.currentData);
@@ -97,7 +94,6 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 								</Typography>
 								{shown && <EntryActionsBar tree={data} node={shown} place="tree" onCopy={copy} />}
 							</Box>
-							<NameModeSwitch mode={nameMode} onChange={setNameMode} />
 						</Box>
 						<Box data-testid={processManagerTestIds.treeScroll} sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
 							<ProcessTreeView
@@ -111,6 +107,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 				)}
 				<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ maxHeight: 480, overflowY: "auto", p: 1 }}>
 					<ProcessListTree
+						actions={shown && <EntryActionsBar tree={data!} node={shown} place="list" onCopy={copy} />}
 						tree={data}
 						selectedKey={chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
 						unsavedKey={unsavedChosen && chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
@@ -130,7 +127,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 							<Typography variant="subtitle1" noWrap data-testid={processManagerTestIds.formTitle} sx={{ fontWeight: 500 }}>
 								{chosen.node.label}
 							</Typography>
-							<EntryActionsBar tree={data} node={chosen.node} place="form" onCopy={copy} />
+							<EntryActionsBar tree={data} node={chosen.node} place="form" withAdd={false} onCopy={copy} />
 						</Box>
 						<NodeView key={formNodeKey(chosen.node)} tree={data} node={chosen.node} onDirtyChange={setUnsaved} />
 					</>
@@ -142,11 +139,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 			</Paper>
 		</Box>
 	);
-	return (
-		<NameModeContext value={nameMode}>
-			<EntryActionsProvider value={entries}>{content}</EntryActionsProvider>
-		</NameModeContext>
-	);
+	return <EntryActionsProvider value={entries}>{content}</EntryActionsProvider>;
 }
 
 /** The form of one node: loaded, then edited and saved in the `FormEditor`. */

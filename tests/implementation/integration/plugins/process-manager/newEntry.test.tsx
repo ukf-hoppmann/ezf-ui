@@ -159,7 +159,7 @@ describe("starting an entry of a subform field", () => {
 		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
 	});
 
-	it.each(["tree", "form"] as const)("starts a new entry from the „+“ in the bar of actions in the head of the %s", async (place) => {
+	it.each(["tree", "list"] as const)("starts a new entry from the „+“ in the bar of actions above the %s", async (place) => {
 		await renderProcess({ entries: [older] });
 
 		fireEvent.click(screen.getByTestId(ids.entryActionAdd(place)));
@@ -187,7 +187,7 @@ describe("starting an entry of a subform field", () => {
 		fireEvent.mouseOver(copy);
 		expect((await screen.findByRole("tooltip", {}, { timeout: 2000 })).textContent).toBe("Create a new entry with the values of this entry");
 		fireEvent.mouseOut(copy);
-		fireEvent.mouseOver(screen.getByTestId(ids.entryActionAdd("form")).parentElement!);
+		fireEvent.mouseOver(screen.getByTestId(ids.entryActionAdd("tree")).parentElement!);
 		await waitFor(() => expect(screen.getByRole("tooltip").textContent).toBe("Add a new entry to “Befunde”"), { timeout: 2000 });
 	});
 
@@ -474,12 +474,32 @@ describe("the tree panel", () => {
 		expect(getComputedStyle(scroll).overflowY).toBe("auto");
 	});
 
-	it("offers the two ways to show a long name above the tree", async () => {
+	it("has the „+“ for a new entry in the bars above the tree and the list of the processes, but not in the head of the form, where the field has its own button", async () => {
 		await renderProcess({ entries: [older] });
 
-		expect(screen.getByTestId(ids.nameModeSwitch)).toBeTruthy();
-		expect(screen.getByTestId(ids.nameModeOption("tooltip"))).toBeTruthy();
-		expect(screen.getByTestId(ids.nameModeOption("expand"))).toBeTruthy();
+		expect(screen.getByTestId(ids.entryActionAdd("tree"))).toBeTruthy();
+		expect(screen.getByTestId(ids.entryActionAdd("list"))).toBeTruthy();
+		expect(screen.queryByTestId(ids.entryActionAdd("form"))).toBeNull();
+		expect(screen.getByTestId(ids.subformAddButton("sub"))).toBeTruthy();
+	});
+
+	it("puts the actions in the list of the processes left of the „+“ for a new process", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+
+		const actions = screen.getByTestId(ids.entryActions("list"));
+		const newProcess = screen.getByTestId(ids.templatePickerButton);
+		expect(actions.compareDocumentPosition(newProcess) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(screen.getByTestId(ids.processListPanel).contains(actions)).toBe(true);
+		expect(screen.getByTestId(ids.entryActionCopy("list"))).toBeTruthy();
+	});
+
+	it("copies from the bar above the list of the processes as well", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+
+		fireEvent.click(screen.getByTestId(ids.entryActionCopy("list")));
+
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+		expect(((await desc()) as HTMLInputElement).value).toBe("Diabetes");
 	});
 });
 

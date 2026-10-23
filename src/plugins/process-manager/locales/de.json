@@ -54,9 +54,6 @@
 	"tree": {
 		"heading": "Formulare",
 		"actions": "Aktionen für das gezeigte Formular",
-		"nameMode": "Lange Namen",
-		"nameModeTooltip": "Tooltip",
-		"nameModeExpand": "Aufklappen",
 		"resize": "Breite des Baums ändern"
 	},
 	"subform": {

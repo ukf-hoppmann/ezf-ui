@@ -12,8 +12,10 @@ export interface EntryActionsBarProps {
 	tree: ProcessTree;
 	/** The node whose form is shown. */
 	node: FormNode;
-	/** Where the bar stands; it only tells the test ids apart while the bar is shown in two places. */
+	/** Where the bar stands; it only tells the test ids apart while the bar is shown in several places. */
 	place: ActionsPlace;
+	/** Whether the bar has the „+“ for a new entry; the head of the form leaves it out, because the subform field in the form has its own button. */
+	withAdd?: boolean;
 	/** Called with the key of the saved entry to copy. */
 	onCopy(key: string): void;
 }
@@ -26,7 +28,7 @@ export interface EntryActionsBarProps {
  * the reason in its tooltip; what can never be done (copying in a field with
  * only one entry) is left out.
  */
-export function EntryActionsBar({ tree, node, place, onCopy }: EntryActionsBarProps) {
+export function EntryActionsBar({ tree, node, place, withAdd = true, onCopy }: EntryActionsBarProps) {
 	const { t } = useTranslation("process-manager");
 	const entryActions = useEntryActions();
 	const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -36,7 +38,7 @@ export function EntryActionsBar({ tree, node, place, onCopy }: EntryActionsBarPr
 	const addTitle = actions.addBlocked ? t("subform.addBlocked") : actions.add.length === 1 ? t("subform.newEntryIn", { field: first!.label }) : t("subform.newEntry");
 
 	return (
-		<Box role="toolbar" aria-label={t("tree.actions")} data-testid={ids.entryActions(place)} sx={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 0.5, minHeight: 32, minWidth: 32 }}>
+		<Box role="toolbar" aria-label={t("tree.actions")} data-testid={ids.entryActions(place)} sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 0.5, minHeight: 32, minWidth: 32 }}>
 			{actions.copy !== "none" && (
 				<Tooltip title={actions.copy === "ready" ? t("subform.copyEntryHint") : t("subform.copyUnsaved")}>
 					<span>
@@ -46,7 +48,7 @@ export function EntryActionsBar({ tree, node, place, onCopy }: EntryActionsBarPr
 					</span>
 				</Tooltip>
 			)}
-			{entryActions && actions.add.length > 0 && (
+			{withAdd && entryActions && actions.add.length > 0 && (
 				<>
 					<Tooltip title={addTitle}>
 						<span>
