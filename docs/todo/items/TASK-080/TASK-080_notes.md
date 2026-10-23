@@ -2,9 +2,9 @@
 
 ## State
 
-Gemergt (modularRefactor): Die Leiste mit Kopieren und „+“ für das angezeigte Formular steht zum Vergleich an drei Orten: oben im Baum, über der Prozessliste (links von „neuer Prozess“) und im Kopf des Formulars (dort ohne „+“, das Feld hat einen eigenen Knopf). Symbole an den Zeilen sind weg, der Baum scrollt unter festem Kopf. Tests, `tsc`, ESLint grün. Offen: Ansicht in der App, welche Orte bleiben.
+Gemergt (modularRefactor): Die Leiste mit Kopieren und „+“ für das angezeigte Formular steht zum Vergleich an drei Orten: oben im Baum, über der Prozessliste und im Kopf des Formulars (dort ohne „+“). In der Prozessliste stehen zwei beschriftete, feste Zeilen: „Prozesse“ mit neuem Prozess und Einklappen, darunter „Formulare“ mit den Aktionen; nur der Baum scrollt. Tests, `tsc`, ESLint grün. Offen: Ansicht in der App, welche Orte bleiben.
 
-State confirmed after entry 2026-10-23 — Feinschliff nach dem Ansehen: Leiste auch in der Prozessliste, kein „+“ im Formular-Kopf (8b76ade94eec)
+State confirmed after entry 2026-10-23 — Beschriftete Zeilen in der Prozessliste (aaecc3a8eff4)
 
 ## 2026-10-23 — Umsetzung: Leiste der Aktionen statt Symbole an den Zeilen
 
@@ -42,3 +42,20 @@ State confirmed after entry 2026-10-23 — Feinschliff nach dem Ansehen: Leiste 
 
 - Welche Orte bleiben (Owner nach dem Ansehen).
 - Aussehen in der App nicht von der KI geprüft.
+
+## 2026-10-23 — Beschriftete Zeilen in der Prozessliste
+
+### Discussed
+
+- Über der Prozessliste standen links Kopieren und „+“ für den Eintrag, rechts „+“ für einen neuen Prozess und „Alles einklappen“ in einer Zeile. Man sieht nicht, welches Symbol wozu gehört.
+- Vorschlag des Owners: oben „Prozesse“ mit seinen Symbolen, darunter „Formulare“ mit seinen. Eine Überschrift in der Mitte des Baums (über den Formularen des gewählten Prozesses) wäre natürlicher, scrollt aber weg; die Aktionen sollen nicht wegscrollen.
+
+### Decided
+
+- Zwei beschriftete Zeilen über der Liste (Owner-Vorschlag umgesetzt): „Prozesse“ mit „+“ neuer Prozess und „Alles einklappen“, darunter „Formulare“ mit Kopieren und „+“ für das angezeigte Formular. Die Zeile „Formulare“ steht nur, wenn ein Prozess offen ist.
+- Beide Zeilen stehen fest, nur der Baum darunter scrollt; das Panel ist höchstens 480 Pixel hoch.
+
+### Open
+
+- Aussehen in der App nicht von der KI geprüft.
+- Welche Orte der Leiste bleiben (Owner).
