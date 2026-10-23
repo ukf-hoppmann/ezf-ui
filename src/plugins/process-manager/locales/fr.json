@@ -6,22 +6,22 @@
 		"unnamed": "Processus sans nom"
 	},
 	"processSelect": {
-		"label": "Processus",
-		"newProcess": "Nouveau processus : {{name}}",
-		"add": "Nouveau processus …"
+		"newProcess": "Nouveau processus : {{name}}"
 	},
 	"templatePicker": {
 		"button": "Nouveau processus",
-		"buttonShort": "Nouveau",
 		"loading": "Chargement des modèles …",
 		"empty": "Aucun modèle disponible",
 		"error": "Les modèles n’ont pas pu être chargés"
 	},
 	"processList": {
-		"label": "Processus du patient"
+		"collapseAll": "Tout replier"
 	},
-	"processesPanel": {
-		"heading": "Processus"
+	"processRoot": {
+		"caption": "Processus",
+		"choose": "Choisir un processus",
+		"add": "Nouveau processus",
+		"none": "Aucun processus"
 	},
 	"tree": {
 		"heading": "Formulaires"

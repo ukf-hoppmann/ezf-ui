@@ -1,52 +1,29 @@
-import { Box, Button, CircularProgress, Typography } from "@mui/material";
-import { useMemo } from "react";
+import { Box, Button, CircularProgress, Paper, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "../../../core";
-import { PatientField, RequirePatient, useCurrentPatient } from "../../patient";
+import { PatientField, RequirePatient } from "../../patient";
 import { processName } from "../processLabel";
-import { ProcessesPanel } from "../ProcessesPanel";
-import { ProcessSelect } from "../ProcessSelect";
+import { ProcessListTree } from "../ProcessListTree";
 import { Notice, ProcessView } from "../ProcessView";
-import { TemplatePicker } from "../TemplatePicker";
 import { processManagerTestIds } from "../testIds";
 import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress } from "../useProcessSelection";
 
 /**
- * The page of the entry `processes`: in the header the patient field, the
- * selection of the process, and „Neuer Prozess“ (template picker); below the
- * tree of the chosen process and the form of the chosen node (`ProcessView`).
- * The chosen process and node come from the address
- * (`useProcessSelectionOfAddress`) and are handed to header and content alike.
+ * The page of the entry `processes`: in the header, on the right, the patient
+ * field; below the list of the processes with the tree of the chosen one and
+ * the form of the chosen node (`ProcessView`). The chosen process and node
+ * come from the address (`useProcessSelectionOfAddress`) and are handed to the
+ * content.
  * Without a patient the content shows the message of `RequirePatient`.
  */
 export default function ProcessesPage() {
-	const { t } = useTranslation("process-manager");
 	const selection = useProcessSelectionOfAddress();
-	const patientFound = useCurrentPatient().status === "found";
 	usePageHeader(
-		useMemo(
-			() => (
-				<ProcessSelectionProvider value={selection}>
-					<Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 2, p: 2 }}>
-						<Box sx={{ width: 320, maxWidth: "100%" }}>
-							<PatientField />
-						</Box>
-						<Box data-testid={processManagerTestIds.processSelectGroup} sx={{ display: "flex", alignItems: "stretch", width: 420, maxWidth: "100%" }}>
-							<Box sx={{ flex: 1, minWidth: 0 }}>
-								<ProcessSelect joinedRight />
-							</Box>
-							<TemplatePicker
-								label={t("templatePicker.buttonShort")}
-								disabled={!patientFound}
-								onSelect={(template) => selection.startNew(template.process_id)}
-								sx={{ height: 40, ml: "-1px", flexShrink: 0, whiteSpace: "nowrap", borderTopLeftRadius: 0, borderBottomLeftRadius: 0 }}
-							/>
-						</Box>
-					</Box>
-				</ProcessSelectionProvider>
-			),
-			[selection, patientFound, t],
-		),
+		<Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 2, p: 2 }}>
+			<Box sx={{ width: 320, maxWidth: "100%" }}>
+				<PatientField />
+			</Box>
+		</Box>,
 	);
 
 	return (
@@ -57,6 +34,17 @@ export default function ProcessesPage() {
 				</RequirePatient>
 			</Box>
 		</ProcessSelectionProvider>
+	);
+}
+
+/** The list of the processes on its own, where no process is open: the way to choose or to start one. */
+function ProcessListColumn() {
+	return (
+		<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%" }}>
+			<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ p: 1 }}>
+				<ProcessListTree />
+			</Paper>
+		</Box>
 	);
 }
 
@@ -85,9 +73,7 @@ function ProcessesContent() {
 		case "empty":
 			return (
 				<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
-					<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%" }}>
-						<ProcessesPanel />
-					</Box>
+					<ProcessListColumn />
 					<Notice notice="empty">
 						<Box>
 							<Typography variant="h6" component="p">
@@ -101,9 +87,12 @@ function ProcessesContent() {
 		case "unknownProcess":
 		case "unknownTemplate":
 			return (
-				<Notice notice={selection.status}>
-					<Typography>{t(`page.${selection.status}`)}</Typography>
-				</Notice>
+				<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
+					<ProcessListColumn />
+					<Notice notice={selection.status}>
+						<Typography>{t(`page.${selection.status}`)}</Typography>
+					</Notice>
+				</Box>
 			);
 		case "new":
 			return (

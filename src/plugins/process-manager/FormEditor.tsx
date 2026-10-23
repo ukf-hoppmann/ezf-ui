@@ -98,12 +98,15 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 		else pinForm(key);
 	}
 
+	// The fields scroll on their own, the row with the state and the buttons stands below them: the paper around (`ProcessView`) is as high as the window allows, and this fills it.
 	return (
-		<Box>
-			<FormNodeProvider value={node}>
-				<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} takenValues={unique.takenValues} onFieldFocus={unique.onFieldFocus} showAllErrors={showAllErrors} />
-			</FormNodeProvider>
-			<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, mt: 3 }}>
+		<Box sx={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0, gap: 1.5 }}>
+			<Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", pt: 0.5 }}>
+				<FormNodeProvider value={node}>
+					<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} takenValues={unique.takenValues} onFieldFocus={unique.onFieldFocus} showAllErrors={showAllErrors} />
+				</FormNodeProvider>
+			</Box>
+			<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, flexShrink: 0, pt: 1.5, borderTop: 1, borderColor: "divider" }}>
 				<Typography
 					variant="body2"
 					color="text.secondary"

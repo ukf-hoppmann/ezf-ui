@@ -6,22 +6,22 @@
 		"unnamed": "Prozess ohne Namen"
 	},
 	"processSelect": {
-		"label": "Prozess",
-		"newProcess": "Neuer Prozess: {{name}}",
-		"add": "Neuer Prozess …"
+		"newProcess": "Neuer Prozess: {{name}}"
 	},
 	"templatePicker": {
 		"button": "Neuer Prozess",
-		"buttonShort": "Neu",
 		"loading": "Vorlagen werden geladen …",
 		"empty": "Keine Vorlagen vorhanden",
 		"error": "Vorlagen konnten nicht geladen werden"
 	},
 	"processList": {
-		"label": "Prozesse des Patienten"
+		"collapseAll": "Alles einklappen"
 	},
-	"processesPanel": {
-		"heading": "Prozesse"
+	"processRoot": {
+		"caption": "Prozess",
+		"choose": "Prozess wählen",
+		"add": "Neuer Prozess",
+		"none": "Keine Prozesse"
 	},
 	"tree": {
 		"heading": "Formulare"

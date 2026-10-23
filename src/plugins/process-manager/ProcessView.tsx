@@ -7,7 +7,8 @@ import { resolveFormSelection } from "./formSelection";
 import { EntryActionsProvider, useEntryActions } from "./entryActions";
 import { FormEditor } from "./FormEditor";
 import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
-import { ProcessesPanel } from "./ProcessesPanel";
+import { ProcessListTree } from "./ProcessListTree";
+import { ProcessRootBlock } from "./ProcessRootBlock";
 import { ProcessTreeView } from "./ProcessTreeView";
 import { processManagerTestIds, type ProcessesNotice } from "./testIds";
 import { useNodeForm } from "./useNodeForm";
@@ -69,9 +70,9 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const content = (
 		<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
 			<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%", display: "flex", flexDirection: "column", gap: 2 }}>
-				<ProcessesPanel />
 				{data && chosen && (
 					<Paper ref={attachTree} data-testid={processManagerTestIds.treePanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ overflowY: "auto", p: 1 }}>
+						<ProcessRootBlock />
 						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
 							{t("tree.heading")}
 						</Typography>
@@ -84,8 +85,17 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 						/>
 					</Paper>
 				)}
+				<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ maxHeight: 480, overflowY: "auto", p: 1 }}>
+					<ProcessListTree
+						tree={data}
+						selectedKey={chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
+						unsavedKey={unsavedChosen && chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
+						onAddEntry={entries.startEntry}
+						onSelect={selectForm}
+					/>
+				</Paper>
 			</Box>
-			<Paper ref={attachForm} data-testid={processManagerTestIds.formPanel} elevation={2} style={{ maxHeight: formMaxHeight }} sx={{ flex: 1, minWidth: 0, overflowY: "auto", p: 2 }}>
+			<Paper ref={attachForm} data-testid={processManagerTestIds.formPanel} elevation={2} style={{ maxHeight: formMaxHeight }} sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflowY: "auto", p: 2 }}>
 				{tree.isError ? (
 					<Failed notice="treeError" text={t("page.treeError")} retry={() => void tree.refetch()} testId={processManagerTestIds.retryTreeButton} />
 				) : !data || !chosen ? (

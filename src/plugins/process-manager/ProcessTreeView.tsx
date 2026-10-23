@@ -1,54 +1,59 @@
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
-import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import AddIcon from "@mui/icons-material/Add";
 import { Box, IconButton, Typography } from "@mui/material";
 import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
-import { useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { FormNode, ProcessTree } from "./processTree";
 import { canAddEntry } from "./provisionalEntries";
+import { allItemIds, keyOf, rootItemId, subformItemId } from "./treeItems";
 import { processManagerTestIds } from "./testIds";
 
+/** A process as a row of the tree. */
+export interface ProcessRoot {
+	id: string;
+	label: ReactNode;
+	open: boolean;
+}
+
 export interface ProcessTreeViewProps {
-	tree: ProcessTree;
+	/** The skeleton of the open process; missing while it loads. */
+	tree: ProcessTree | undefined;
 	/** The key of the chosen node (`form_id` of a main form, `form_value_id` of an entry). */
-	selectedKey: string | undefined;
+	selectedKey?: string;
 	/** The key of the node whose form has unsaved changes; it gets a marker. */
 	unsavedKey?: string;
 	/** Called with the key of a node and the id of one of its subform fields when the user chose „+“ there; without it the tree shows no „+“. */
 	onAddEntry?(parentKey: string, fieldId: string): void;
+	/** Rows above the forms, one per process; the forms hang below the one that is `open`. Without them the tree starts at the forms. */
+	roots?: ProcessRoot[];
+	/** Called with the id of a root row the user chose. */
+	onSelectRoot?(id: string): void;
+	/** The expanded items (ids as in `rootItemId`, `subformItemId`, and the keys of nodes); without them the tree starts fully expanded and keeps the state itself. */
+	expandedItems?: string[];
+	onExpandedItemsChange?(items: string[]): void;
+	/** For a tree next to another one: no test ids on the tree and its nodes, so that nothing exists twice (the rows of the processes keep theirs). */
+	compare?: boolean;
 	/** Called with the key of a node the user chose; not for the node that is already chosen. */
 	onSelect(key: string): void;
 }
 
-/** The key of a node: what `form` in the address carries for it. */
-const keyOf = (node: FormNode, main: boolean) => (main ? node.form_id : node.form_value_id!);
-/** Item ids of subform fields; they cannot be chosen. */
-const subformItemId = (parentKey: string, fieldId: string) => `subform:${parentKey}:${fieldId}`;
-
-/** The ids of all items, so that the tree starts fully expanded. */
-function allItemIds(tree: ProcessTree): string[] {
-	const ids: string[] = [];
-	const walk = (node: FormNode, main: boolean) => {
-		const key = keyOf(node, main);
-		ids.push(key);
-		for (const subform of node.subforms) {
-			ids.push(subformItemId(key, subform.field_id));
-			subform.entries.forEach((entry) => walk(entry, false));
-		}
-	};
-	tree.forms.forEach((form) => walk(form, true));
-	return ids;
-}
-
 /** Puts a test id on the clickable row of an item. */
-const rowProps = (testId: string) => ({ content: { "data-testid": testId } as Record<string, string> });
+const rowProps = (testId: string | undefined) => ({ content: { "data-testid": testId } as Record<string, string | undefined> });
 
 type RowKind = "form" | "subform" | "entry";
-const icons = { form: DescriptionOutlinedIcon, subform: FolderOutlinedIcon, entry: FiberManualRecordIcon };
+const icons = { form: DescriptionOutlinedIcon, subform: FolderOutlinedIcon, entry: DescriptionOutlinedIcon };
+
+/** Whether the tree has no test ids (`compare`). */
+const CompareContext = createContext(false);
+/** The test id of an element, none in a tree for comparison. */
+const useTestId = () => {
+	const compare = useContext(CompareContext);
+	return (id: string) => (compare ? undefined : id);
+};
 
 /** The label of a row: an icon for its kind, the text, and for a subform field the number of its entries. */
 function RowLabel({
@@ -67,14 +72,15 @@ function RowLabel({
 	add?: { testId: string; onClick(): void };
 }) {
 	const { t } = useTranslation("process-manager");
+	const testId = useTestId();
 	const Icon = icons[kind];
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
 			<Icon
 				className="process-tree-icon"
-				data-testid={processManagerTestIds.treeIcon(itemId)}
+				data-testid={testId(processManagerTestIds.treeIcon(itemId))}
 				data-kind={kind}
-				sx={{ fontSize: kind === "entry" ? 8 : 18, mx: kind === "entry" ? "5px" : 0, color: "text.secondary", flexShrink: 0 }}
+				sx={{ fontSize: 18, color: "text.secondary", flexShrink: 0 }}
 			/>
 			<Typography
 				variant="body2"
@@ -89,14 +95,14 @@ function RowLabel({
 					role="img"
 					aria-label={t("form.stateUnsaved")}
 					title={t("form.stateUnsaved")}
-					data-testid={processManagerTestIds.treeUnsaved(itemId)}
+					data-testid={testId(processManagerTestIds.treeUnsaved(itemId))}
 					sx={{ ml: "auto", width: 8, height: 8, borderRadius: "50%", bgcolor: "warning.main", flexShrink: 0 }}
 				/>
 			)}
 			{count && (
 				<Box
 					component="span"
-					data-testid={count.testId}
+					data-testid={testId(count.testId)}
 					sx={{ ml: "auto", px: 0.75, lineHeight: "18px", fontSize: "0.6875rem", borderRadius: 2, border: 1, borderColor: "divider", color: "text.secondary", flexShrink: 0 }}
 				>
 					{count.value}
@@ -107,7 +113,7 @@ function RowLabel({
 					size="small"
 					aria-label={t("subform.newEntry")}
 					title={t("subform.newEntry")}
-					data-testid={add.testId}
+					data-testid={testId(add.testId)}
 					sx={{ p: 0.25, flexShrink: 0 }}
 					onClick={(event) => {
 						event.stopPropagation();
@@ -123,8 +129,9 @@ function RowLabel({
 
 function NodeItem({ node, main, unsavedKey, onAddEntry }: { node: FormNode; main: boolean; unsavedKey: string | undefined; onAddEntry: ProcessTreeViewProps["onAddEntry"] }): ReactNode {
 	const key = keyOf(node, main);
+	const testId = useTestId();
 	return (
-		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} />} slotProps={rowProps(processManagerTestIds.treeNode(key))}>
+		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} />} slotProps={rowProps(testId(processManagerTestIds.treeNode(key)))}>
 			{node.subforms.map((subform) => {
 				const itemId = subformItemId(key, subform.field_id);
 				return (
@@ -140,7 +147,7 @@ function NodeItem({ node, main, unsavedKey, onAddEntry }: { node: FormNode; main
 								add={onAddEntry && canAddEntry(subform) ? { testId: processManagerTestIds.treeAddEntry(key, subform.field_id), onClick: () => onAddEntry(key, subform.field_id) } : undefined}
 							/>
 						}
-						slotProps={rowProps(processManagerTestIds.treeSubform(key, subform.field_id))}
+						slotProps={rowProps(testId(processManagerTestIds.treeSubform(key, subform.field_id)))}
 					>
 						{subform.entries.map((entry) => (
 							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} onAddEntry={onAddEntry} />
@@ -174,27 +181,39 @@ const treeStyle = (theme: Theme) => {
 /**
  * The skeleton of a process as a tree: main forms, below them their subform
  * fields with the number of their entries, below those the entries, at any
- * depth. An icon tells the kind of each row. A click on a main form or an entry
+ * depth. An icon tells the kind of each row (forms and entries have the form icon). A click on a main form or an entry
  * chooses it; subform fields only group. It starts fully expanded and expands
  * or collapses through the arrow only, so that a click always chooses. The
  * chosen node comes from outside (the address); the tree keeps none.
  */
-export function ProcessTreeView({ tree, selectedKey, unsavedKey, onAddEntry, onSelect }: ProcessTreeViewProps) {
-	const expanded = useMemo(() => allItemIds(tree), [tree]);
+export function ProcessTreeView({ tree, selectedKey, unsavedKey, onAddEntry, roots, onSelectRoot, expandedItems, onExpandedItemsChange, compare = false, onSelect }: ProcessTreeViewProps) {
+	const initiallyExpanded = useMemo(() => (tree ? allItemIds(tree) : []), [tree]);
+	const testId = (id: string) => (compare ? undefined : id);
+	const forms = tree?.forms.map((form) => <NodeItem key={form.form_id} node={form} main unsavedKey={unsavedKey} onAddEntry={onAddEntry} />);
 	return (
-		<SimpleTreeView
-			data-testid={processManagerTestIds.processTree}
-			defaultExpandedItems={expanded}
-			expansionTrigger="iconContainer"
-			selectedItems={selectedKey ?? null}
-			onSelectedItemsChange={(_event, itemId) => {
-				if (itemId !== null && !itemId.startsWith("subform:") && itemId !== selectedKey) onSelect(itemId);
-			}}
-			sx={treeStyle}
-		>
-			{tree.forms.map((form) => (
-				<NodeItem key={form.form_id} node={form} main unsavedKey={unsavedKey} onAddEntry={onAddEntry} />
-			))}
-		</SimpleTreeView>
+		<CompareContext value={compare}>
+			<SimpleTreeView
+				data-testid={testId(processManagerTestIds.processTree)}
+				{...(expandedItems ? { expandedItems } : { defaultExpandedItems: initiallyExpanded })}
+				onExpandedItemsChange={(_event, items) => onExpandedItemsChange?.(items)}
+				expansionTrigger="iconContainer"
+				selectedItems={selectedKey ?? null}
+				onSelectedItemsChange={(_event, itemId) => {
+					if (itemId === null) return;
+					const root = roots?.find((entry) => rootItemId(entry.id) === itemId);
+					if (root) onSelectRoot?.(root.id);
+					else if (!itemId.startsWith("subform:") && itemId !== selectedKey) onSelect(itemId);
+				}}
+				sx={treeStyle}
+			>
+				{roots
+					? roots.map((root) => (
+							<TreeItem key={root.id} itemId={rootItemId(root.id)} label={root.label} slotProps={rowProps(processManagerTestIds.treeRoot(root.id))}>
+								{root.open && forms}
+							</TreeItem>
+						))
+					: forms}
+			</SimpleTreeView>
+		</CompareContext>
 	);
 }

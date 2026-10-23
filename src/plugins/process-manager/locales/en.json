@@ -6,22 +6,22 @@
 		"unnamed": "Unnamed process"
 	},
 	"processSelect": {
-		"label": "Process",
-		"newProcess": "New process: {{name}}",
-		"add": "New process …"
+		"newProcess": "New process: {{name}}"
 	},
 	"templatePicker": {
 		"button": "New process",
-		"buttonShort": "New",
 		"loading": "Loading templates …",
 		"empty": "No templates available",
 		"error": "Templates could not be loaded"
 	},
 	"processList": {
-		"label": "Processes of the patient"
+		"collapseAll": "Collapse all"
 	},
-	"processesPanel": {
-		"heading": "Processes"
+	"processRoot": {
+		"caption": "Process",
+		"choose": "Choose process",
+		"add": "New process",
+		"none": "No processes"
 	},
 	"tree": {
 		"heading": "Forms"

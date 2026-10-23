@@ -16,20 +16,12 @@ export type ProcessesNotice =
 export const processManagerTestIds = {
 	/** The page of the entry `processes`. */
 	processesPage: "process-manager.processes-page",
-	/** The (native) selection field of the process in the header; its value is the `process_value_id`, or `new` for a new process. */
-	processSelect: "process-manager.process-select",
-	/** The group in the header that joins the selection field of the process and its button „Neu“. */
-	processSelectGroup: "process-manager.process-select-group",
 	/** The button of the template picker (in the header: the short „Neu“, joined to the selection field). */
 	templatePickerButton: "process-manager.template-picker-button",
 	/** The entry of the open template picker for the template with this `process_id`. */
 	templatePickerOption: (processId: string) => `process-manager.template-picker-option.${processId}`,
 	/** The notice in the open template picker while the templates are loading, missing, or failed. */
 	templatePickerNotice: "process-manager.template-picker-notice",
-	/** The list of the processes of the patient. */
-	processList: "process-manager.process-list",
-	/** The entry of the list for the process with this `process_value_id`; `aria-current` marks the chosen one. */
-	processListItem: (processValueId: string) => `process-manager.process-list-item.${processValueId}`,
 	/** The notice of the page in a state without processes to show. */
 	processesNotice: (notice: ProcessesNotice) => `process-manager.processes-notice.${notice}`,
 	/** The button of the error notice that loads the processes again. */
@@ -40,18 +32,24 @@ export const processManagerTestIds = {
 	retryFormButton: "process-manager.retry-form-button",
 	/** The notice of the page for a new process that is not saved yet. */
 	newProcessNotice: "process-manager.new-process-notice",
-	/** The panel above the tree with the list of the processes and „Neuer Prozess“. */
-	processesPanel: "process-manager.processes-panel",
-	/** The heading of that panel („Prozesse“). */
-	processesPanelHeading: "process-manager.processes-panel-heading",
-	/** The button „Neuer Prozess“ in that panel (the one in the header keeps `templatePickerButton`). */
-	panelNewProcessButton: "process-manager.panel-new-process-button",
 	/** The panel around the tree, set apart from the form. */
 	treePanel: "process-manager.tree-panel",
 	/** The panel around the form of the chosen node (or the notice in its place), next to the tree panel. */
 	formPanel: "process-manager.form-panel",
 	/** The heading of the tree panel („Formulare“). */
 	treePanelHeading: "process-manager.tree-panel-heading",
+	/** The process block above the tree: the chosen process, which opens the menu of the processes. */
+	processRoot: "process-manager.process-root",
+	/** The „+“ of that block; it opens the template menu. */
+	processRootAdd: "process-manager.process-root-add",
+	/** The entry of the open menu of the processes for this `process_value_id`. */
+	processRootOption: (processValueId: string) => `process-manager.process-root-option.${processValueId}`,
+	/** The panel with the list of the processes (the tree whose top level is the processes). */
+	processListPanel: "process-manager.process-list-panel",
+	/** The row of a process in the list of the processes; `id` is its `process_value_id`, or `new`. */
+	treeRoot: (id: string) => `process-manager.tree-root.${id}`,
+	/** The button „Alles einklappen“ above the list of the processes. */
+	collapseAllButton: "process-manager.collapse-all-button",
 	/** The tree of the chosen process. */
 	processTree: "process-manager.process-tree",
 	/** The icon of a row of the tree, by its item id; `data-kind` is `form`, `subform`, or `entry`. */
