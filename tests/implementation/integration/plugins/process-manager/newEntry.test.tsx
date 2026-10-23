@@ -159,13 +159,42 @@ describe("starting an entry of a subform field", () => {
 		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
 	});
 
-	it("starts a new entry from the „+“ in the tree as well", async () => {
+	it.each(["tree", "form"] as const)("starts a new entry from the „+“ in the bar of actions in the head of the %s", async (place) => {
 		await renderProcess({ entries: [older] });
 
-		fireEvent.click(screen.getByTestId(ids.treeAddEntry("f-a", "sub")));
+		fireEvent.click(screen.getByTestId(ids.entryActionAdd(place)));
 
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 		expect(screen.getByTestId(ids.treeNode(newKey()))).toBeTruthy();
+	});
+
+	it("greys out „+“ and copying while the entry is not saved yet, and starts nothing", async () => {
+		await renderProcess({ entries: [older] });
+		fireEvent.click(addButton());
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+
+		expect((screen.getByTestId(ids.entryActionCopy("tree")) as HTMLButtonElement).disabled).toBe(true);
+		expect((screen.getByTestId(ids.entryActionCopy("form")) as HTMLButtonElement).disabled).toBe(true);
+		const key = newKey();
+		fireEvent.click(screen.getByTestId(ids.entryActionCopy("tree")));
+		expect(newKey()).toBe(key);
+	});
+
+	it("says in the tooltips what copying and „+“ will do", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+
+		const copy = screen.getByTestId(ids.entryActionCopy("form")).parentElement!;
+		fireEvent.mouseOver(copy);
+		expect((await screen.findByRole("tooltip", {}, { timeout: 2000 })).textContent).toBe("Create a new entry with the values of this entry");
+		fireEvent.mouseOut(copy);
+		fireEvent.mouseOver(screen.getByTestId(ids.entryActionAdd("form")).parentElement!);
+		await waitFor(() => expect(screen.getByRole("tooltip").textContent).toBe("Add a new entry to “Befunde”"), { timeout: 2000 });
+	});
+
+	it("names the shown form above the form", async () => {
+		await renderProcess({ entries: [older] });
+
+		expect(screen.getByTestId(ids.formTitle).textContent).toBe("Aufnahme");
 	});
 
 	it("saves the new entry as an entry of the form, and it stays chosen in the reloaded tree", async () => {
@@ -247,7 +276,7 @@ describe("starting an entry of a subform field", () => {
 		await renderProcess({ single: true, entries: [older] });
 
 		expect(addButton().textContent).toBe("Open entry");
-		expect(screen.queryByTestId(ids.treeAddEntry("f-a", "sub"))).toBeNull();
+		expect(screen.queryByTestId(ids.entryActionAdd("tree"))).toBeNull();
 		fireEvent.click(addButton());
 
 		await waitFor(() => expect(newKey()).toBe("v-old"));
@@ -277,7 +306,7 @@ describe("copying an entry", () => {
 	const alert = vi.spyOn(modals, "alert");
 	const confirm = vi.spyOn(modals, "confirm");
 	const show = vi.spyOn(banners, "show");
-	const copyButton = () => screen.getByTestId(ids.treeCopyEntry("v-old"));
+	const copyButton = (place: "tree" | "form" = "tree") => screen.getByTestId(ids.entryActionCopy(place));
 	const code = () => screen.findByTestId(ids.formField("code")) as Promise<HTMLInputElement>;
 	const extensionRequests = (requests: Request[]) => requests.filter((request) => new URL(request.url).pathname === "/getFieldExtension");
 
@@ -288,11 +317,16 @@ describe("copying an entry", () => {
 	});
 	afterEach(cleanup);
 
-	it("offers the copy symbol at every saved entry in the tree, also when another node is chosen, and not at a main form", async () => {
-		await renderProcess({ entries: [older] });
+	it("offers copying in the bar of the tree and of the form for a saved entry, and not for a main form", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
 
-		expect(copyButton()).toBeTruthy();
-		expect(screen.queryByTestId(ids.treeCopyEntry("f-a"))).toBeNull();
+		expect((copyButton("tree") as HTMLButtonElement).disabled).toBe(false);
+		expect((copyButton("form") as HTMLButtonElement).disabled).toBe(false);
+		cleanup();
+
+		await renderProcess({ entries: [older] });
+		expect(screen.queryByTestId(ids.entryActionCopy("tree"))).toBeNull();
+		expect(screen.queryByTestId(ids.entryActionCopy("form"))).toBeNull();
 	});
 
 	it("has no „Copy“ button in the form any more", async () => {
@@ -304,13 +338,14 @@ describe("copying an entry", () => {
 	it("has no copy symbol in a field with only one entry", async () => {
 		await renderProcess({ single: true, entries: [older] }, "v-old");
 
-		expect(screen.queryByTestId(ids.treeCopyEntry("v-old"))).toBeNull();
+		expect(screen.queryByTestId(ids.entryActionCopy("tree"))).toBeNull();
+		expect(screen.queryByTestId(ids.entryActionCopy("form"))).toBeNull();
 	});
 
-	it("copies an entry that is not chosen: the view moves to the copy, which has the values of the original", async () => {
-		await renderProcess({ entries: [older] });
+	it("copies the shown entry from the bar in the head of the form as well: the view moves to the copy, which has the values of the original", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
 
-		fireEvent.click(copyButton());
+		fireEvent.click(copyButton("form"));
 
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 		expect(((await desc()) as HTMLInputElement).value).toBe("Diabetes");
@@ -339,7 +374,8 @@ describe("copying an entry", () => {
 		expect((await code()).value).toBe("A-1");
 		expect(state()).toBe("unsaved");
 		expect(screen.getByTestId(ids.formDiscardButton)).toBeTruthy();
-		expect(screen.queryByTestId(ids.treeCopyEntry(key))).toBeNull();
+		expect(copyButton()).toHaveProperty("disabled", true);
+		expect(key).toMatch(/^[0-9a-f-]{36}$/);
 		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
 	});
 
@@ -425,6 +461,17 @@ describe("the tree panel", () => {
 		for (let step = 0; step < 40; step++) fireEvent.keyDown(handle, { key: "ArrowLeft" });
 
 		await waitFor(() => expect(panelWidth()).toBe("240px"));
+	});
+
+	it("keeps the head of the tree with its actions outside the part that scrolls", async () => {
+		await renderProcess({ entries: [older] });
+
+		const scroll = screen.getByTestId(ids.treeScroll);
+		expect(scroll.contains(screen.getByTestId(ids.processTree))).toBe(true);
+		expect(scroll.contains(screen.getByTestId(ids.entryActions("tree")))).toBe(false);
+		expect(screen.getByTestId(ids.treePanel).contains(screen.getByTestId(ids.entryActions("tree")))).toBe(true);
+		expect(getComputedStyle(screen.getByTestId(ids.treePanel)).overflow).toBe("hidden");
+		expect(getComputedStyle(scroll).overflowY).toBe("auto");
 	});
 
 	it("offers the two ways to show a long name above the tree", async () => {

@@ -85,60 +85,9 @@ describe("ProcessTreeView", () => {
 		expect(onSelect).not.toHaveBeenCalled();
 	});
 
-	describe("copy symbol", () => {
-		const copyId = processManagerTestIds.treeCopyEntry;
-		const allCopySymbols = () => screen.queryAllByTestId(/^process-manager\.tree-copy-entry\./);
-		const single = { id: "o-1", option: "single_child_formvalue", active: true };
+	it("has no actions at its rows: they stand in the bar above the form", () => {
+		renderTree("f-a");
 
-		it("shows the symbol at saved entries at any depth, and not at main forms or subform fields", () => {
-			render(<ProcessTreeView tree={tree} selectedKey="f-a" onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
-
-			expect(screen.getByTestId(copyId("v-e"))).toBeDefined();
-			expect(screen.getByTestId(copyId("v-deep"))).toBeDefined();
-			expect(screen.queryByTestId(copyId("f-a"))).toBeNull();
-			expect(allCopySymbols()).toHaveLength(2);
-		});
-
-		it("shows no symbol without a handler", () => {
-			renderTree("f-a");
-
-			expect(allCopySymbols()).toHaveLength(0);
-		});
-
-		it("shows no symbol at an entry that is not saved yet", () => {
-			const fresh: FormNode = { ...entry, form_value_id: "v-new", provisional: true, subforms: [] };
-			const withFresh: ProcessTree = { ...tree, forms: [{ ...first, subforms: [{ ...first.subforms[0]!, entries: [entry, fresh] }] }, second] };
-			render(<ProcessTreeView tree={withFresh} onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
-
-			expect(screen.queryByTestId(copyId("v-new"))).toBeNull();
-			expect(screen.getByTestId(copyId("v-e"))).toBeDefined();
-		});
-
-		it("calls the handler with the key of the entry and does not choose the row", () => {
-			const onSelect = vi.fn();
-			const onCopyEntry = vi.fn();
-			render(<ProcessTreeView tree={tree} selectedKey="f-a" onSelect={onSelect} onCopyEntry={onCopyEntry} />);
-
-			fireEvent.click(screen.getByTestId(copyId("v-e")));
-
-			expect(onCopyEntry).toHaveBeenCalledWith("v-e");
-			expect(onSelect).not.toHaveBeenCalled();
-		});
-
-		it("shows no symbol in a field with only one entry, because a copy would be a second entry", () => {
-			const onlyOne: ProcessTree = { ...tree, forms: [{ ...first, subforms: [{ ...first.subforms[0]!, options: [single] }] }, second] };
-			render(<ProcessTreeView tree={onlyOne} selectedKey="f-a" onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
-
-			expect(screen.queryByTestId(copyId("v-e"))).toBeNull();
-			expect(screen.getByTestId(copyId("v-deep"))).toBeDefined();
-		});
-
-		it("tells in its tooltip what the copy will be", async () => {
-			render(<ProcessTreeView tree={tree} selectedKey="f-a" onSelect={vi.fn()} onCopyEntry={vi.fn()} />);
-
-			fireEvent.mouseOver(screen.getByTestId(copyId("v-e")));
-
-			expect((await screen.findByRole("tooltip", {}, { timeout: 2000 })).textContent).toBe("Create a new entry with the values of this entry");
-		});
+		expect(screen.queryAllByRole("button")).toHaveLength(0);
 	});
 });

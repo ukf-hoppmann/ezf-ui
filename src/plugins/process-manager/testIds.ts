@@ -16,6 +16,9 @@ export type ProcessesNotice =
 export type OverviewNotice = "noTemplate" | "loading" | "unknownTemplate" | "templatesError" | "formsError";
 
 /** Test ids of the process manager plugin (architecture rule 7). */
+/** Where the bar of actions for the shown form stands. */
+export type ActionsPlace = "tree" | "form";
+
 export const processManagerTestIds = {
 	/** The page of the entry `process-overview`. */
 	overviewPage: "process-manager.overview-page",
@@ -69,6 +72,8 @@ export const processManagerTestIds = {
 	treeRoot: (id: string) => `process-manager.tree-root.${id}`,
 	/** The button „Alles einklappen“ above the list of the processes. */
 	collapseAllButton: "process-manager.collapse-all-button",
+	/** The part of the tree panel that scrolls; the head with the actions stands above it. */
+	treeScroll: "process-manager.tree-scroll",
 	/** The tree of the chosen process. */
 	processTree: "process-manager.process-tree",
 	/** The icon of a row of the tree, by its item id; `data-kind` is `form`, `subform`, or `entry`. */
@@ -79,16 +84,22 @@ export const processManagerTestIds = {
 	treeNode: (key: string) => `process-manager.tree-node.${key}`,
 	/** The row of a subform field in the tree, below the node with key `parentKey`. */
 	treeSubform: (parentKey: string, fieldId: string) => `process-manager.tree-subform.${parentKey}.${fieldId}`,
-	/** The „+“ at the subform field `fieldId` of the node with key `parentKey` in the tree; it starts a new entry. */
-	treeAddEntry: (parentKey: string, fieldId: string) => `process-manager.tree-add-entry.${parentKey}.${fieldId}`,
 	/** The row of a subform field in a form (label, number of entries, button). */
 	subformRow: (fieldId: string) => `process-manager.subform-row.${fieldId}`,
 	/** The number of entries in that row. */
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
-	/** The symbol at a saved entry in the tree that starts a copy of it; a field with only one entry has none. */
-	treeCopyEntry: (key: string) => `process-manager.tree-copy-entry.${key}`,
+	/** The bar of actions for the shown form; `place` is where it stands, `tree` or `form` (the same bar is shown in both for the comparison). */
+	entryActions: (place: ActionsPlace) => `process-manager.entry-actions.${place}`,
+	/** The button in that bar that starts a copy of the shown entry. */
+	entryActionCopy: (place: ActionsPlace) => `process-manager.entry-action-copy.${place}`,
+	/** The „+“ in that bar: it starts a new entry, or opens the menu of the subform fields when there are several. */
+	entryActionAdd: (place: ActionsPlace) => `process-manager.entry-action-add.${place}`,
+	/** The entry of that menu for the subform field `fieldId`. */
+	entryActionAddOption: (place: ActionsPlace, fieldId: string) => `process-manager.entry-action-add-option.${place}.${fieldId}`,
+	/** The title above the form that says which form it is. */
+	formTitle: "process-manager.form-title",
 	/** The switch above the tree for how a long name shows in full: `tooltip` or `expand` (a trial until the owner has decided). */
 	nameModeSwitch: "process-manager.name-mode-switch",
 	/** The option `mode` of that switch. */

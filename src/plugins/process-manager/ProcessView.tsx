@@ -5,6 +5,7 @@ import { useGetProcessTreeQuery } from "./api";
 import type { TreeRef } from "./buildProcessTree";
 import { resolveFormSelection } from "./formSelection";
 import { EntryActionsProvider, useEntryActions } from "./entryActions";
+import { EntryActionsBar } from "./EntryActionsBar";
 import { FormEditor } from "./FormEditor";
 import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
 import { ProcessListTree } from "./ProcessListTree";
@@ -78,25 +79,34 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const copyEntry = useCopyEntry(data, entries);
 	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
 	const unsavedChosen = chosen?.status === "found" && (unsaved || chosen.node.provisional === true);
+	// The node whose form is shown: the actions in the head of the tree and of the form are for it.
+	const shown = data && chosen?.status === "found" ? chosen.node : undefined;
+	const copy = (key: string) => void copyEntry(key);
 
 	const content = (
 		<Box sx={{ display: "flex", alignItems: "flex-start" }}>
 			<Box sx={{ width: treeWidth, flexShrink: 0, maxWidth: "70%", display: "flex", flexDirection: "column", gap: 2 }}>
 				{data && chosen && (
-					<Paper ref={attachTree} data-testid={processManagerTestIds.treePanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ overflowY: "auto", p: 1 }}>
-						<ProcessRootBlock />
-						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading} sx={{ px: 1, pb: 1 }}>
-							{t("tree.heading")}
-						</Typography>
-						<NameModeSwitch mode={nameMode} onChange={setNameMode} />
-						<ProcessTreeView
-							tree={data}
-							selectedKey={chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
-							unsavedKey={unsavedChosen && chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
-							onAddEntry={entries.startEntry}
-							onCopyEntry={(key) => void copyEntry(key)}
-							onSelect={selectForm}
-						/>
+					<Paper ref={attachTree} data-testid={processManagerTestIds.treePanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
+						{/* The head stands still; only the tree below it scrolls, so the actions never scroll away. */}
+						<Box sx={{ flexShrink: 0 }}>
+							<ProcessRootBlock />
+							<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, px: 1 }}>
+								<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading}>
+									{t("tree.heading")}
+								</Typography>
+								{shown && <EntryActionsBar tree={data} node={shown} place="tree" onCopy={copy} />}
+							</Box>
+							<NameModeSwitch mode={nameMode} onChange={setNameMode} />
+						</Box>
+						<Box data-testid={processManagerTestIds.treeScroll} sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
+							<ProcessTreeView
+								tree={data}
+								selectedKey={chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
+								unsavedKey={unsavedChosen && chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
+								onSelect={selectForm}
+							/>
+						</Box>
 					</Paper>
 				)}
 				<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ maxHeight: 480, overflowY: "auto", p: 1 }}>
@@ -104,8 +114,6 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 						tree={data}
 						selectedKey={chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
 						unsavedKey={unsavedChosen && chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
-						onAddEntry={entries.startEntry}
-						onCopyEntry={(key) => void copyEntry(key)}
 						onSelect={selectForm}
 					/>
 				</Paper>
@@ -117,7 +125,15 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 				) : !data || !chosen ? (
 					<Loading notice="treeLoading" text={t("page.treeLoading")} />
 				) : chosen.status === "found" ? (
-					<NodeView key={formNodeKey(chosen.node)} tree={data} node={chosen.node} onDirtyChange={setUnsaved} />
+					<>
+						<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, flexShrink: 0, pb: 1 }}>
+							<Typography variant="subtitle1" noWrap data-testid={processManagerTestIds.formTitle} sx={{ fontWeight: 500 }}>
+								{chosen.node.label}
+							</Typography>
+							<EntryActionsBar tree={data} node={chosen.node} place="form" onCopy={copy} />
+						</Box>
+						<NodeView key={formNodeKey(chosen.node)} tree={data} node={chosen.node} onDirtyChange={setUnsaved} />
+					</>
 				) : (
 					<Notice notice={chosen.status === "unknown" ? "unknownForm" : "noForms"}>
 						<Typography>{t(chosen.status === "unknown" ? "page.unknownForm" : "page.noForms")}</Typography>

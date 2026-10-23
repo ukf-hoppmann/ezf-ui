@@ -53,6 +53,7 @@
 	},
 	"tree": {
 		"heading": "Formulare",
+		"actions": "Aktionen für das gezeigte Formular",
 		"nameMode": "Lange Namen",
 		"nameModeTooltip": "Tooltip",
 		"nameModeExpand": "Aufklappen",
@@ -66,6 +67,9 @@
 		"provisionalLabel": "{{field}} neu",
 		"copyEntry": "Eintrag kopieren",
 		"copyEntryHint": "Neuen Eintrag mit den Werten dieses Eintrags anlegen",
+		"copyUnsaved": "Zuerst speichern, dann lässt sich der Eintrag kopieren",
+		"addBlocked": "Zuerst speichern, dann lässt sich ein Eintrag anlegen",
+		"newEntryIn": "Neuen Eintrag in „{{field}}“ anlegen",
 		"copyFailedTitle": "Kopieren nicht möglich",
 		"copyFailedMessage": "Der Eintrag konnte nicht geladen werden.",
 		"discard": "Verwerfen",
