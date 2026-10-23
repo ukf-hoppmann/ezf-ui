@@ -116,3 +116,40 @@ describe("the process manager plugin: the entry Prozesse", () => {
 		expect(detailsTab()).toBeTruthy();
 	});
 });
+
+describe("the process manager plugin: the entry Prozessübersicht", () => {
+	afterEach(cleanup);
+	const overviewPage = "/patient/overview/process-manager/process-overview";
+	const overviewEntry = () => screen.queryByTestId(coreTestIds.sidebarItem("patient.overview", "process-manager", "process-overview"));
+
+	it("hangs „Prozessübersicht“ into the sidebar of the tab Übersicht, next to the patients", async () => {
+		await startAt("/patient/overview/patient/patients", allOn);
+
+		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
+		expect(overviewEntry()?.textContent).toBe("Prozessübersicht");
+	});
+
+	it("opens the page of the overview with a hint to choose a template", async () => {
+		await startAt(overviewPage, allOn);
+
+		expect(await screen.findByTestId(processManagerTestIds.overviewPage)).toBeTruthy();
+		expect(await screen.findByTestId(processManagerTestIds.overviewNotice("noTemplate"))).toBeTruthy();
+		expect(overviewEntry()?.getAttribute("aria-current")).toBe("page");
+	});
+
+	it("has neither entry nor page with the feature process-overview switched off, while Prozesse stays", async () => {
+		await startAt(overviewPage, selection({ enabled: true, features: { processes: true, "process-overview": false } }));
+
+		expect(await screen.findByTestId(coreTestIds.notFound)).toBeTruthy();
+		expect(overviewEntry()).toBeNull();
+		expect(screen.queryByTestId(processManagerTestIds.overviewPage)).toBeNull();
+	});
+
+	it("keeps the entry of the overview when only the feature processes is switched off", async () => {
+		await startAt("/patient/overview/patient/patients", selection({ enabled: true, features: { processes: false, "process-overview": true } }));
+
+		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
+		expect(overviewEntry()).toBeTruthy();
+	});
+});
+

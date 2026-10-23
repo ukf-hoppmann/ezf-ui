@@ -1,6 +1,27 @@
 {
 	"entry": {
-		"processes": "Processes"
+		"processes": "Processes",
+		"processOverview": "Process overview"
+	},
+	"overview": {
+		"chooseTemplate": "Choose template",
+		"noTemplate": "Choose a template to see the patients with this process.",
+		"loading": "Loading template …",
+		"unknownTemplate": "This template does not exist",
+		"templatesError": "Templates could not be loaded",
+		"formsError": "The template could not be loaded",
+		"columns": {
+			"piz": "PIZ",
+			"firstName": "First name",
+			"lastName": "Last name",
+			"dateOfBirth": "Date of birth",
+			"sex": "Sex"
+		},
+		"sex": {
+			"m": "male",
+			"f": "female",
+			"u": "unknown"
+		}
 	},
 	"process": {
 		"unnamed": "Unnamed process"

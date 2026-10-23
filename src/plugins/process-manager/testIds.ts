@@ -12,8 +12,19 @@ export type ProcessesNotice =
 	| "formLoading"
 	| "formError";
 
+/** The states of the page „Prozessübersicht“ in which it shows a notice instead of the table. */
+export type OverviewNotice = "noTemplate" | "loading" | "unknownTemplate" | "templatesError" | "formsError";
+
 /** Test ids of the process manager plugin (architecture rule 7). */
 export const processManagerTestIds = {
+	/** The page of the entry `process-overview`. */
+	overviewPage: "process-manager.overview-page",
+	/** The table of the overview (around the grid). */
+	overviewTable: "process-manager.overview-table",
+	/** The notice of the overview in a state without a table to show. */
+	overviewNotice: (notice: OverviewNotice) => `process-manager.overview-notice.${notice}`,
+	/** The button of an error notice of the overview that loads the data again. */
+	overviewRetryButton: "process-manager.overview-retry-button",
 	/** The page of the entry `processes`. */
 	processesPage: "process-manager.processes-page",
 	/** The button of the template picker (in the header: the short „Neu“, joined to the selection field). */
