@@ -43,6 +43,7 @@
 		"error": "Les modèles n’ont pas pu être chargés"
 	},
 	"processList": {
+		"heading": "Processus",
 		"collapseAll": "Tout replier"
 	},
 	"processRoot": {

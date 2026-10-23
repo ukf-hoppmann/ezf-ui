@@ -93,54 +93,69 @@ function OpenProcessList({
 	}, [processes, chosenId, selection, t]);
 
 	return (
-		<>
-			<Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 0.5, pb: 1, justifyContent: "space-between" }}>
-				<Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>{actions}</Box>
-				<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-				<Tooltip title={t("processRoot.add")}>
-					<span>
-						<IconButton
-							size="small"
-							aria-label={t("processRoot.add")}
-							aria-haspopup="menu"
-							disabled={!patientFound}
-							data-testid={processManagerTestIds.templatePickerButton}
-							onClick={(event) => setTemplateAnchor(event.currentTarget)}
-						>
-							<AddIcon fontSize="small" />
-						</IconButton>
-					</span>
-				</Tooltip>
-				<Tooltip title={t("processList.collapseAll")}>
-					<span>
-						<IconButton
-							size="small"
-							aria-label={t("processList.collapseAll")}
-							disabled={expanded.length === 0}
-							data-testid={processManagerTestIds.collapseAllButton}
-							onClick={() => setExpanded([])}
-						>
-							<UnfoldLessIcon fontSize="small" />
-						</IconButton>
-					</span>
-				</Tooltip>
+		<Box sx={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0 }}>
+			{/* The head stands still; only the tree below it scrolls, so the buttons never scroll away. */}
+			<Box sx={{ flexShrink: 0 }}>
+				<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, px: 1 }}>
+					<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.processListHeading}>
+						{t("processList.heading")}
+					</Typography>
+					<Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+						<Tooltip title={t("processRoot.add")}>
+							<span>
+								<IconButton
+									size="small"
+									aria-label={t("processRoot.add")}
+									aria-haspopup="menu"
+									disabled={!patientFound}
+									data-testid={processManagerTestIds.templatePickerButton}
+									onClick={(event) => setTemplateAnchor(event.currentTarget)}
+								>
+									<AddIcon fontSize="small" />
+								</IconButton>
+							</span>
+						</Tooltip>
+						<Tooltip title={t("processList.collapseAll")}>
+							<span>
+								<IconButton
+									size="small"
+									aria-label={t("processList.collapseAll")}
+									disabled={expanded.length === 0}
+									data-testid={processManagerTestIds.collapseAllButton}
+									onClick={() => setExpanded([])}
+								>
+									<UnfoldLessIcon fontSize="small" />
+								</IconButton>
+							</span>
+						</Tooltip>
+					</Box>
 				</Box>
+				{tree && (
+					<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, px: 1, pb: 0.5 }}>
+						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.processListFormsHeading}>
+							{t("tree.heading")}
+						</Typography>
+						<Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>{actions}</Box>
+					</Box>
+				)}
 			</Box>
 			<TemplateMenu anchor={templateAnchor} onClose={() => setTemplateAnchor(null)} onSelect={(template) => startNew(template.process_id)} />
-			<ProcessTreeView
-				{...treeProps}
-				compare
-				tree={tree}
-				onSelect={onSelect}
-				roots={roots}
-				expandedItems={expanded}
-				onExpandedItemsChange={setExpanded}
-				onSelectRoot={(id) => {
-					if (id === newProcessValue) return;
-					if (id === chosenId) setExpanded((current) => (current.includes(rootItemId(id)) ? current : [...current, rootItemId(id)]));
-					else select(id);
-				}}
-			/>
-		</>
+			<Box data-testid={processManagerTestIds.processListScroll} sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
+				<ProcessTreeView
+					{...treeProps}
+					compare
+					tree={tree}
+					onSelect={onSelect}
+					roots={roots}
+					expandedItems={expanded}
+					onExpandedItemsChange={setExpanded}
+					onSelectRoot={(id) => {
+						if (id === newProcessValue) return;
+						if (id === chosenId) setExpanded((current) => (current.includes(rootItemId(id)) ? current : [...current, rootItemId(id)]));
+						else select(id);
+					}}
+				/>
+			</Box>
+		</Box>
 	);
 }

@@ -70,6 +70,12 @@ export const processManagerTestIds = {
 	processListPanel: "process-manager.process-list-panel",
 	/** The row of a process in the list of the processes; `id` is its `process_value_id`, or `new`. */
 	treeRoot: (id: string) => `process-manager.tree-root.${id}`,
+	/** The heading „Prozesse“ above the list of the processes; the buttons for a new process and „Alles einklappen“ stand in its row. */
+	processListHeading: "process-manager.process-list-heading",
+	/** The heading „Formulare“ below it, over the forms of the chosen process; the actions for the shown form stand in its row. */
+	processListFormsHeading: "process-manager.process-list-forms-heading",
+	/** The part of the panel of the list that scrolls; the head with the buttons stands above it. */
+	processListScroll: "process-manager.process-list-scroll",
 	/** The button „Alles einklappen“ above the list of the processes. */
 	collapseAllButton: "process-manager.collapse-all-button",
 	/** The part of the tree panel that scrolls; the head with the actions stands above it. */

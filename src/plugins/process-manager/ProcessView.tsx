@@ -105,7 +105,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 						</Box>
 					</Paper>
 				)}
-				<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ maxHeight: 480, overflowY: "auto", p: 1 }}>
+				<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ maxHeight: 480, display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
 					<ProcessListTree
 						actions={shown && <EntryActionsBar tree={data!} node={shown} place="list" onCopy={copy} />}
 						tree={data}

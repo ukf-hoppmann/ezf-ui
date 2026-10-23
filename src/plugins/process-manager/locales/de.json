@@ -43,6 +43,7 @@
 		"error": "Vorlagen konnten nicht geladen werden"
 	},
 	"processList": {
+		"heading": "Prozesse",
 		"collapseAll": "Alles einklappen"
 	},
 	"processRoot": {
