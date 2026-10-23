@@ -1,0 +1,36 @@
+import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { modals, useAppDispatch } from "../../core";
+import { processManagerApi } from "./api";
+import { nodeFormRequest } from "./nodeFormRequest";
+import { findFormNode, type ProcessTree } from "./processTree";
+import type { ProvisionalEntries } from "./useProvisionalEntries";
+
+/**
+ * Copies the saved entry with this key from the tree: loads its saved form
+ * (the tree only has its label) and starts the copy as `copyEntry` says. When
+ * the form cannot be loaded the user is told, and nothing is started.
+ */
+export function useCopyEntry(tree: ProcessTree | undefined, entries: Pick<ProvisionalEntries, "copyEntry">): (key: string) => Promise<void> {
+	const { t } = useTranslation("process-manager");
+	const dispatch = useAppDispatch();
+	const { copyEntry } = entries;
+
+	return useCallback(
+		async (key: string) => {
+			const node = tree && findFormNode(tree, key);
+			if (!tree || !node || node.provisional) return;
+			const request = nodeFormRequest(tree, node);
+			if (request.kind !== "entry") return;
+			const args = { pid: request.pid, formId: request.formId, parentFormValueId: request.parentFormValueId, formValueId: request.formValueId };
+			try {
+				const form = await dispatch(processManagerApi.endpoints.getEntry.initiate(args, { subscribe: false, forceRefetch: true })).unwrap();
+				if (!form) throw new Error("the backend delivered no form for the entry");
+				copyEntry(key, form);
+			} catch {
+				void modals.alert({ severity: "error", title: t("subform.copyFailedTitle"), message: t("subform.copyFailedMessage") });
+			}
+		},
+		[tree, dispatch, copyEntry, t],
+	);
+}

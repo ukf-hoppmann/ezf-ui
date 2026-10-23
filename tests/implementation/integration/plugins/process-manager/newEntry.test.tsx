@@ -43,6 +43,8 @@ const formHead = (extra: Record<string, unknown> = {}) => ({ form_id: "f-a", for
 /** A fake backend with one main form `f-a` that has a subform field `sub` (entries `f-child`), and that keeps what is saved. */
 function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend = {}) {
 	const saved = [...entries];
+	/** Set to make the backend fail when an entry is asked for. */
+	const control = { failEntries: false };
 	const requests: SavedRequest[] = [];
 	const param = (request: Request, name: string) => new URLSearchParams(new URL(request.url).searchParams.get("param") ?? "").get(name);
 	const stub = (entry: SavedEntry) => ({ form_id: "f-child", form_value_id: entry.form_value_id, parent_form_value_id: "v-f-a", created_at: entry.created_at, active: true });
@@ -85,7 +87,7 @@ function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend
 			});
 		},
 		"/getFieldExtension": () => jsonAnswer({ unique_field_values: [["A-1"]] }),
-		"/getRecursiveFormById": (request: Request) => jsonAnswer([entryForm(saved.find((entry) => entry.form_value_id === param(request, "cfvid")))]),
+		"/getRecursiveFormById": (request: Request) => (control.failEntries ? new Response(null, { status: 500 }) : jsonAnswer([entryForm(saved.find((entry) => entry.form_value_id === param(request, "cfvid")))])),
 		"/persistRecursiveProcessForm/": async (request: Request) => {
 			const body = await request.json();
 			requests.push(body);
@@ -93,7 +95,7 @@ function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend
 			return new Response(null);
 		},
 	};
-	return { answers, saved: requests, entries: saved };
+	return { answers, saved: requests, entries: saved, control };
 }
 
 function Harness({ treeRef }: { treeRef: TreeRef }) {
@@ -275,7 +277,7 @@ describe("copying an entry", () => {
 	const alert = vi.spyOn(modals, "alert");
 	const confirm = vi.spyOn(modals, "confirm");
 	const show = vi.spyOn(banners, "show");
-	const copyButton = () => screen.getByTestId(ids.formCopyButton);
+	const copyButton = () => screen.getByTestId(ids.treeCopyEntry("v-old"));
 	const code = () => screen.findByTestId(ids.formField("code")) as Promise<HTMLInputElement>;
 	const extensionRequests = (requests: Request[]) => requests.filter((request) => new URL(request.url).pathname === "/getFieldExtension");
 
@@ -286,19 +288,45 @@ describe("copying an entry", () => {
 	});
 	afterEach(cleanup);
 
-	it("offers „Copy“ at a saved entry, and not at a main form", async () => {
-		await renderProcess({ entries: [older] }, "v-old");
-		expect(copyButton()).toBeTruthy();
-		cleanup();
-
+	it("offers the copy symbol at every saved entry in the tree, also when another node is chosen, and not at a main form", async () => {
 		await renderProcess({ entries: [older] });
-		expect(screen.queryByTestId(ids.formCopyButton)).toBeNull();
+
+		expect(copyButton().getAttribute("data-disabled")).toBe("false");
+		expect(screen.queryByTestId(ids.treeCopyEntry("f-a"))).toBeNull();
 	});
 
-	it("does not offer „Copy“ in a field with only one entry", async () => {
+	it("has no „Copy“ button in the form any more", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+
+		expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
+	});
+
+	it("greys the copy symbol out in a field with only one entry and starts no copy", async () => {
 		await renderProcess({ single: true, entries: [older] }, "v-old");
 
-		expect(screen.queryByTestId(ids.formCopyButton)).toBeNull();
+		expect(copyButton().getAttribute("data-disabled")).toBe("true");
+		expect((copyButton() as HTMLButtonElement).disabled).toBe(true);
+		fireEvent.click(copyButton());
+		expect(newKey()).toBe("v-old");
+	});
+
+	it("copies an entry that is not chosen: the view moves to the copy, which has the values of the original", async () => {
+		await renderProcess({ entries: [older] });
+
+		fireEvent.click(copyButton());
+
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+		expect(((await desc()) as HTMLInputElement).value).toBe("Diabetes");
+	});
+
+	it("tells the user when the entry cannot be loaded for the copy, and starts no copy", async () => {
+		const { control } = await renderProcess({ entries: [older] }, "v-old");
+		control.failEntries = true;
+
+		fireEvent.click(copyButton());
+
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "Cannot copy" })));
+		expect(newKey()).toBe("v-old");
 	});
 
 	it("starts an unsaved copy with the values of the original, chosen and marked in the tree", async () => {
@@ -314,7 +342,7 @@ describe("copying an entry", () => {
 		expect((await code()).value).toBe("A-1");
 		expect(state()).toBe("unsaved");
 		expect(screen.getByTestId(ids.formDiscardButton)).toBeTruthy();
-		expect(screen.queryByTestId(ids.formCopyButton)).toBeNull();
+		expect(screen.queryByTestId(ids.treeCopyEntry(key))).toBeNull();
 		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
 	});
 
@@ -383,6 +411,31 @@ describe("copying an entry", () => {
 		expect(newKey()).toBe("v-old");
 		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
 		expect(screen.queryAllByTestId(/^process-manager\.tree-unsaved\./).length).toBe(1);
+	});
+});
+
+describe("the tree panel", () => {
+	afterEach(cleanup);
+	const panelWidth = () => getComputedStyle(screen.getByTestId(ids.treePanel).parentElement!).width;
+
+	it("changes its width with the bar between the tree and the form, within its limits", async () => {
+		await renderProcess({ entries: [older] });
+		expect(panelWidth()).toBe("320px");
+		const handle = screen.getByTestId(ids.treeResizeHandle);
+
+		fireEvent.keyDown(handle, { key: "ArrowRight" });
+		await waitFor(() => expect(panelWidth()).toBe("336px"));
+		for (let step = 0; step < 40; step++) fireEvent.keyDown(handle, { key: "ArrowLeft" });
+
+		await waitFor(() => expect(panelWidth()).toBe("240px"));
+	});
+
+	it("offers the two ways to show a long name above the tree", async () => {
+		await renderProcess({ entries: [older] });
+
+		expect(screen.getByTestId(ids.nameModeSwitch)).toBeTruthy();
+		expect(screen.getByTestId(ids.nameModeOption("tooltip"))).toBeTruthy();
+		expect(screen.getByTestId(ids.nameModeOption("expand"))).toBeTruthy();
 	});
 });
 

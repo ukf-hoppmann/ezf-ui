@@ -6,7 +6,6 @@ import { useCurrentPatient } from "../patient";
 import { FormNodeProvider, useEntryActions } from "./entryActions";
 import { FormView } from "./FormView";
 import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
-import { canAddEntry, findEntryOwner } from "./provisionalEntries";
 import { isFormDirty } from "./saveRequest";
 import { processManagerTestIds } from "./testIds";
 import type { Form } from "./types";
@@ -69,9 +68,6 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 	useEffect(() => {
 		if (isCopy) for (const field of initial.form_fields ?? []) onFieldFocus(field);
 	}, [isCopy, initial, onFieldFocus]);
-	// A saved entry can be copied unless its field takes only one entry (a main form is no entry, so it has no owner).
-	const owner = node.provisional ? undefined : findEntryOwner(tree, key);
-	const canCopy = entryActions !== undefined && owner !== undefined && canAddEntry(owner.subform);
 	useUnsavedChanges(dirty, { message: { key: "process-manager:form.unsavedMessage" }, scope: "query" });
 	useEffect(() => {
 		onDirtyChange(dirty);
@@ -116,11 +112,6 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 					{persisted && !dirty ? t("form.stateSaved") : t("form.stateUnsaved")}
 				</Typography>
 				<Box sx={{ display: "flex", gap: 1 }}>
-					{canCopy && (
-						<Button variant="text" onClick={() => entryActions.copyEntry(key, state.baseline)} disabled={saving} data-testid={processManagerTestIds.formCopyButton}>
-							{t("subform.copy")}
-						</Button>
-					)}
 					{node.provisional && entryActions && (
 						<Button variant="text" onClick={() => entryActions.discard(key)} disabled={saving} data-testid={processManagerTestIds.formDiscardButton}>
 							{t("subform.discard")}

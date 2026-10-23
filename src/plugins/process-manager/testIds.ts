@@ -87,8 +87,16 @@ export const processManagerTestIds = {
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
-	/** The button that starts a copy of the entry shown. */
-	formCopyButton: "process-manager.form-copy-button",
+	/** The symbol at a saved entry in the tree that starts a copy of it; `data-disabled` is `true` in a field with only one entry. */
+	treeCopyEntry: (key: string) => `process-manager.tree-copy-entry.${key}`,
+	/** The switch above the tree for how a long name shows in full: `tooltip` or `expand` (a trial until the owner has decided). */
+	nameModeSwitch: "process-manager.name-mode-switch",
+	/** The option `mode` of that switch. */
+	nameModeOption: (mode: string) => `process-manager.name-mode-option.${mode}`,
+	/** The text of a row of the tree that shows in full over the rows beside it (name mode `expand`). */
+	treeNameExpanded: "process-manager.tree-name-expanded",
+	/** The bar between the tree and the form that is dragged to change the width of the tree. */
+	treeResizeHandle: "process-manager.tree-resize-handle",
 	/** The button that gives up a provisional entry. */
 	formDiscardButton: "process-manager.form-discard-button",
 	/** The marker next to a node of the tree whose form has unsaved changes. */

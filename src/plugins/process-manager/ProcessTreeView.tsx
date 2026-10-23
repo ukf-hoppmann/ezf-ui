@@ -1,7 +1,8 @@
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import AddIcon from "@mui/icons-material/Add";
-import { Box, IconButton, Typography } from "@mui/material";
+import ContentCopyOutlinedIcon from "@mui/icons-material/ContentCopyOutlined";
+import { Box, IconButton, Tooltip } from "@mui/material";
 import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
@@ -11,6 +12,7 @@ import type { FormNode, ProcessTree } from "./processTree";
 import { canAddEntry } from "./provisionalEntries";
 import { allItemIds, keyOf, rootItemId, subformItemId } from "./treeItems";
 import { processManagerTestIds } from "./testIds";
+import { RowText } from "./TreeText";
 
 /** A process as a row of the tree. */
 export interface ProcessRoot {
@@ -28,6 +30,8 @@ export interface ProcessTreeViewProps {
 	unsavedKey?: string;
 	/** Called with the key of a node and the id of one of its subform fields when the user chose „+“ there; without it the tree shows no „+“. */
 	onAddEntry?(parentKey: string, fieldId: string): void;
+	/** Called with the key of a saved entry when the user chose its copy symbol; without it the tree shows no such symbol. The symbol is greyed out in a field that takes only one entry. */
+	onCopyEntry?(key: string): void;
 	/** Rows above the forms, one per process; the forms hang below the one that is `open`. Without them the tree starts at the forms. */
 	roots?: ProcessRoot[];
 	/** Called with the id of a root row the user chose. */
@@ -63,6 +67,7 @@ function RowLabel({
 	count,
 	unsaved,
 	add,
+	copy,
 }: {
 	kind: RowKind;
 	itemId: string;
@@ -70,6 +75,7 @@ function RowLabel({
 	count?: { value: number; testId: string };
 	unsaved?: boolean;
 	add?: { testId: string; onClick(): void };
+	copy?: { testId: string; disabled: boolean; onClick(): void };
 }) {
 	const { t } = useTranslation("process-manager");
 	const testId = useTestId();
@@ -82,13 +88,7 @@ function RowLabel({
 				data-kind={kind}
 				sx={{ fontSize: 18, color: "text.secondary", flexShrink: 0 }}
 			/>
-			<Typography
-				variant="body2"
-				noWrap
-				sx={kind === "form" ? { fontWeight: 500 } : kind === "subform" ? { fontSize: "0.8125rem", color: "text.secondary" } : undefined}
-			>
-				{text}
-			</Typography>
+			<RowText text={text} sx={kind === "form" ? { fontWeight: 500 } : kind === "subform" ? { fontSize: "0.8125rem", color: "text.secondary" } : undefined} />
 			{unsaved && (
 				<Box
 					component="span"
@@ -107,6 +107,27 @@ function RowLabel({
 				>
 					{count.value}
 				</Box>
+			)}
+			{copy && (
+				<Tooltip title={copy.disabled ? t("subform.copyOnlyOne") : t("subform.copyEntry")}>
+					{/* A greyed-out button takes no pointer events: the wrapper shows the tooltip and keeps the click from choosing the row. */}
+					<span style={{ display: "inline-flex", flexShrink: 0 }} onClick={(event) => event.stopPropagation()}>
+						<IconButton
+							size="small"
+							aria-label={t("subform.copyEntry")}
+							disabled={copy.disabled}
+							data-testid={testId(copy.testId)}
+							data-disabled={copy.disabled}
+							sx={{ p: 0.25 }}
+							onClick={(event) => {
+								event.stopPropagation();
+								copy.onClick();
+							}}
+						>
+							<ContentCopyOutlinedIcon sx={{ fontSize: 16 }} />
+						</IconButton>
+					</span>
+				</Tooltip>
 			)}
 			{add && (
 				<IconButton
@@ -127,11 +148,23 @@ function RowLabel({
 	);
 }
 
-function NodeItem({ node, main, unsavedKey, onAddEntry }: { node: FormNode; main: boolean; unsavedKey: string | undefined; onAddEntry: ProcessTreeViewProps["onAddEntry"] }): ReactNode {
+interface NodeItemProps {
+	node: FormNode;
+	main: boolean;
+	unsavedKey: string | undefined;
+	onAddEntry: ProcessTreeViewProps["onAddEntry"];
+	onCopyEntry: ProcessTreeViewProps["onCopyEntry"];
+	/** Whether the field the entry belongs to takes no other entry. */
+	copyDisabled?: boolean;
+}
+
+function NodeItem({ node, main, unsavedKey, onAddEntry, onCopyEntry, copyDisabled = false }: NodeItemProps): ReactNode {
 	const key = keyOf(node, main);
 	const testId = useTestId();
+	// Only a saved entry can be copied: a main form has no field to put the copy in, and a provisional entry is not saved.
+	const copy = onCopyEntry && !main && !node.provisional ? { testId: processManagerTestIds.treeCopyEntry(key), disabled: copyDisabled, onClick: () => onCopyEntry(key) } : undefined;
 	return (
-		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} />} slotProps={rowProps(testId(processManagerTestIds.treeNode(key)))}>
+		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} copy={copy} />} slotProps={rowProps(testId(processManagerTestIds.treeNode(key)))}>
 			{node.subforms.map((subform) => {
 				const itemId = subformItemId(key, subform.field_id);
 				return (
@@ -150,7 +183,7 @@ function NodeItem({ node, main, unsavedKey, onAddEntry }: { node: FormNode; main
 						slotProps={rowProps(testId(processManagerTestIds.treeSubform(key, subform.field_id)))}
 					>
 						{subform.entries.map((entry) => (
-							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} onAddEntry={onAddEntry} />
+							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} onAddEntry={onAddEntry} onCopyEntry={onCopyEntry} copyDisabled={!canAddEntry(subform)} />
 						))}
 					</TreeItem>
 				);
@@ -186,10 +219,10 @@ const treeStyle = (theme: Theme) => {
  * or collapses through the arrow only, so that a click always chooses. The
  * chosen node comes from outside (the address); the tree keeps none.
  */
-export function ProcessTreeView({ tree, selectedKey, unsavedKey, onAddEntry, roots, onSelectRoot, expandedItems, onExpandedItemsChange, compare = false, onSelect }: ProcessTreeViewProps) {
+export function ProcessTreeView({ tree, selectedKey, unsavedKey, onAddEntry, onCopyEntry, roots, onSelectRoot, expandedItems, onExpandedItemsChange, compare = false, onSelect }: ProcessTreeViewProps) {
 	const initiallyExpanded = useMemo(() => (tree ? allItemIds(tree) : []), [tree]);
 	const testId = (id: string) => (compare ? undefined : id);
-	const forms = tree?.forms.map((form) => <NodeItem key={form.form_id} node={form} main unsavedKey={unsavedKey} onAddEntry={onAddEntry} />);
+	const forms = tree?.forms.map((form) => <NodeItem key={form.form_id} node={form} main unsavedKey={unsavedKey} onAddEntry={onAddEntry} onCopyEntry={onCopyEntry} />);
 	return (
 		<CompareContext value={compare}>
 			<SimpleTreeView
