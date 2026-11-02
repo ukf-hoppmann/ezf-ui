@@ -2,10 +2,9 @@
 
 ## State
 
-- Goal/Status: Themen 1 und 2 entschieden bis auf 2.3d (Namen der Unterformulare); danach Thema 3 (2026-11-02).
-- Next step: 2.3d entscheiden, dann Thema 3 besprechen: Arbeitszustand und URL.
+- Goal/Status: Themen 1 und 2 entschieden; Thema 3 ist dran (2026-11-02).
+- Next step: Thema 3 besprechen: Arbeitszustand und URL.
 - Open:
-  - 2.3d: Namensteil der Unterformulare; Vorschlag liegt vor (2026-11-02)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - Noch nicht ins Detail gehen; erst Themen und Reihenfolge klären (2026-11-02)
@@ -20,10 +19,11 @@
   - Trenner in der Config des Plugins einstellbar (Standard `|$|`); er wird bei der Eingabe von Prozessname und Labels gesperrt und beim Speichern geprüft (2026-11-02)
   - Beim Speichern prüft die UI, dass alle Namen eindeutig und keine Labels leer sind, und zeigt sonst einen Fehler; das Backend prüft zusätzlich (2026-11-02)
   - Namen sind Pfade, eindeutig im Projekt, und werden bei jedem Speichern aus den aktuellen Labels neu gebildet; das Backend ordnet über IDs zu (2026-11-02)
+  - Ein Unterformular heißt im Builder wie sein Subformular-Feld und hat kein eigenes Label-Feld; beim Speichern bleibt `form_label` = Namensteil = `<Feld-Label>_child_form` (2026-11-02)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-02 — Thema 2.3: Schutz des Trenners, Eindeutigkeit, Umbenennen (8e5732a4b50f)
+State confirmed after entry 2026-11-02 — Thema 2.3d: Unterformulare benennen (d281bab0cbe1)
 
 ## 2026-11-02 — Themenplan
 
@@ -149,3 +149,15 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 
 - 2.3d: Namensteil der Unterformulare.
 - Welche Zeichenkette als Trenner gut passt. Hinweis: Ein Wechsel des Trenners ändert beim nächsten Speichern die Namen aller Elemente einer Vorlage.
+
+## 2026-11-02 — Thema 2.3d: Unterformulare benennen
+
+### Discussed
+
+- Owner: `form_label` ist reine UI, das Backend braucht es nicht. Frage, was der Builder nutzt, um ein Unterformular zu benennen.
+- Altcode: `form_label` wird nur bei Hauptformularen bearbeitet (Stepper) und angezeigt (Builder, ProcessManager). Ein Unterformular hat kein Eingabefeld für sein Label und wird nirgends mit `form_label` angezeigt; erreicht wird es über die Optionen seines Subformular-Felds. Wo es benannt wird, nimmt die UI das Label des Subformular-Felds (ProcessManager-Breadcrumb: erst `field_label`, dann `form_label`).
+- Eindeutigkeit: Jede Ebene des Namenspfads hat eine eigene Tiefe (Hauptformular 2 Teile, Feld 3, Unterformular 4, Feld darin 5 …), Geschwister sind durch 2.3b eindeutig, ein Subformular-Feld hat genau ein Unterformular. Der heutige Namensteil ist damit eindeutig; das Feld-Label darin ist doppelt, schadet aber nicht. Ein anderer Aufbau würde die Namen aller bestehenden Unterformulare ändern, ohne mehr Eindeutigkeit zu bringen.
+
+### Decided
+
+- Open from 2026-11-02 (2.3d) resolved: Im Builder heißt ein Unterformular wie sein Subformular-Feld (z. B. „Formular › Feld“), es bekommt kein eigenes Label-Feld. Beim Speichern bleibt es wie bisher: `form_label` und Namensteil = `<Feld-Label>_child_form`. Ein Test prüft für eine verschachtelte Beispielvorlage, dass alle Namen eindeutig sind.
