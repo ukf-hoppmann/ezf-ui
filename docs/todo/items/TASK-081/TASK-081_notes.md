@@ -2,11 +2,11 @@
 
 ## State
 
-- Goal/Status: Themen 1 und 2 entschieden, Thema 2.3 (Namensbildung) hat Nachfragen offen; danach Thema 3 (2026-11-02).
-- Next step: Nachfragen zu 2.3 klären, dann Thema 3 besprechen: Arbeitszustand und URL.
+- Goal/Status: Themen 1 und 2 entschieden bis auf 2.3d (Namen der Unterformulare); danach Thema 3 (2026-11-02).
+- Next step: 2.3d entscheiden, dann Thema 3 besprechen: Arbeitszustand und URL.
 - Open:
-  - 2.3: Wie wird verhindert, dass der Trenner in einem Label steht; was gilt bei gleichen Labels; ordnet das Backend über Namen oder IDs zu (2026-11-02)
-  - Ob `|$|` als Trenner bleibt oder ersetzt wird (2026-11-02)
+  - 2.3d: Namensteil der Unterformulare; Vorschlag liegt vor (2026-11-02)
+  - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - Noch nicht ins Detail gehen; erst Themen und Reihenfolge klären (2026-11-02)
   - Reihenfolge der Themen 1 bis 10 wie im Themenplan (2026-11-02)
@@ -17,10 +17,13 @@
   - Bestehende Vorlagen öffnen und bearbeiten gehört zum Umfang; Thema 9 geht in die erste Story auf (2026-11-02)
   - Änderungen an benutzten Vorlagen wie in `src_old`: umbenennen, umsortieren, entfernen = deaktivieren, Neues hinzufügen; Feldtyp bleibt fest (2026-11-02)
   - Namen von Formularen und Feldern werden aus Prozessname und Labels mit einem geschützten Trenner gebildet; der Trenner darf in keinem Label vorkommen (2026-11-02)
+  - Trenner in der Config des Plugins einstellbar (Standard `|$|`); er wird bei der Eingabe von Prozessname und Labels gesperrt und beim Speichern geprüft (2026-11-02)
+  - Beim Speichern prüft die UI, dass alle Namen eindeutig und keine Labels leer sind, und zeigt sonst einen Fehler; das Backend prüft zusätzlich (2026-11-02)
+  - Namen sind Pfade, eindeutig im Projekt, und werden bei jedem Speichern aus den aktuellen Labels neu gebildet; das Backend ordnet über IDs zu (2026-11-02)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-02 — Thema 2: Vorlagenmodell und Backend-Vertrag (04847bb331d7)
+State confirmed after entry 2026-11-02 — Thema 2.3: Schutz des Trenners, Eindeutigkeit, Umbenennen (8e5732a4b50f)
 
 ## 2026-11-02 — Themenplan
 
@@ -122,3 +125,27 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - 2.3: Wie der Schutz aussieht (Eingabe sperren oder Fehler beim Speichern); was bei zwei gleichen Labels im selben Formular gilt (gleicher Name); ob das Backend über Namen oder IDs zuordnet (Folge für Umbenennungen); ob `|$|` bleibt.
+
+## 2026-11-02 — Thema 2.3: Schutz des Trenners, Eindeutigkeit, Umbenennen
+
+### Discussed
+
+- Im neuen `src` liest niemand die Namen wieder auseinander; den Split macht, wenn überhaupt, das Backend. Der Trenner steht sonst nur in den alten Selenium-IDs.
+- 2.3a Schutz des Trenners: a Eingabe sperren, b Fehler beim Speichern, c beides (die Prüfung beim Speichern fängt bestehende Vorlagen ab). Empfehlung: c, und `|$|` behalten, weil er in allen bestehenden Namen steckt.
+  - Owner: c; zusätzlich den Trenner in der Config einstellbar machen. Die eingestellte Zeichenkette wird als Trenner genutzt und gesperrt; welche gut passt, wird später überlegt.
+- 2.3b Gleiche oder leere Labels ergeben gleiche Namen (der Altcode macht aus leeren Labels „unnamed“ und prüft nicht). Empfehlung: beim Speichern prüfen und markieren.
+  - Owner: ja, beim Speichern prüfen und Fehler zeigen; das Backend prüft auch, die Prüfung in der UI ist trotzdem sinnvoll.
+- 2.3c Umbenennen ändert den Namen; vorgeschlagen war, beim Backend-Team zu klären, ob es über Namen oder IDs zuordnet.
+  - Owner: Das Backend ordnet über IDs zu. Eine Namensänderung ist gewollt: Namen sind Pfade, die im Projekt eindeutig sind. Wird ein Formular umbenannt und ein neues mit dem alten Namen angelegt, gäbe es sonst einen Konflikt; der Name muss als Pfad daher immer aktuell sein.
+- 2.3d Der Altcode überschreibt das Label eines Unterformulars mit `<Feld-Label>_child_form`. Owner fragt nach einem besseren Vorschlag, der sicher eindeutige Namen erzeugt.
+
+### Decided
+
+- 2.3a: c. Der Trenner ist in den Einstellungen des Plugins einstellbar (`plugins.process-builder.settings`, Regel 6.2), Standard `|$|`. Er wird bei der Eingabe von Prozessname und Labels gesperrt und beim Speichern geprüft. Der Builder ist der erste echte Nutzer von Plugin-Einstellungen (`migration` 3.2).
+- 2.3b: Prüfung beim Speichern mit Fehler; doppelte und leere Labels werden markiert.
+- 2.3c: Kein Punkt für das Backend-Team. Namen werden bei jedem Speichern aus den aktuellen Labels neu gebildet, wie bisher.
+
+### Open
+
+- 2.3d: Namensteil der Unterformulare.
+- Welche Zeichenkette als Trenner gut passt. Hinweis: Ein Wechsel des Trenners ändert beim nächsten Speichern die Namen aller Elemente einer Vorlage.
