@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: Reihenfolge der Themen bestätigt; Thema 1 (Anbindung) entschieden, Thema 2 ist dran (2026-11-02).
-- Next step: Thema 2 besprechen: Vorlagenmodell und Backend-Vertrag.
+- Goal/Status: Themen 1 und 2 entschieden, Thema 2.3 (Namensbildung) hat Nachfragen offen; danach Thema 3 (2026-11-02).
+- Next step: Nachfragen zu 2.3 klären, dann Thema 3 besprechen: Arbeitszustand und URL.
 - Open:
-  - Gehört „Bestehende Vorlage bearbeiten“ (Thema 9) zum Umfang? Vorher prüfen, ob `src_old` das kann (2026-11-02)
+  - 2.3: Wie wird verhindert, dass der Trenner in einem Label steht; was gilt bei gleichen Labels; ordnet das Backend über Namen oder IDs zu (2026-11-02)
+  - Ob `|$|` als Trenner bleibt oder ersetzt wird (2026-11-02)
 - Decided:
   - Noch nicht ins Detail gehen; erst Themen und Reihenfolge klären (2026-11-02)
   - Reihenfolge der Themen 1 bis 10 wie im Themenplan (2026-11-02)
@@ -13,9 +14,13 @@
   - Eigener Haupt-Tab des Builders mit Sidebar `process-builder.<name>`, kein Slot im ProcessManager; Ziel von `EPIC-003` angepasst (2026-11-02)
   - `requires: ["process-manager"]`, vorerst keine Features (2026-11-02)
   - Nutzung wird über die Config gesteuert: wo der Builder eingeschaltet ist, darf er genutzt werden; sonst ist er nicht sichtbar. Keine Rollen (2026-11-02)
-- References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`
+  - Bestehende Vorlagen öffnen und bearbeiten gehört zum Umfang; Thema 9 geht in die erste Story auf (2026-11-02)
+  - Änderungen an benutzten Vorlagen wie in `src_old`: umbenennen, umsortieren, entfernen = deaktivieren, Neues hinzufügen; Feldtyp bleibt fest (2026-11-02)
+  - Namen von Formularen und Feldern werden aus Prozessname und Labels mit einem geschützten Trenner gebildet; der Trenner darf in keinem Label vorkommen (2026-11-02)
+  - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
+- References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-02 — Thema 1: Anbindung ans System (da14ae83cbb9)
+State confirmed after entry 2026-11-02 — Thema 2: Vorlagenmodell und Backend-Vertrag (04847bb331d7)
 
 ## 2026-11-02 — Themenplan
 
@@ -90,3 +95,30 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - Name des Tabs und der Sidebar-Einträge folgt mit den Editor-Themen.
+
+## 2026-11-02 — Thema 2: Vorlagenmodell und Backend-Vertrag
+
+### Discussed
+
+- Altcode: Laden über `getProcessById` mit `template=true&includeInactives=true`, Formulare und Unterformulare einzeln nachgeladen (`ProcessTemplateLoader`, Button „Öffnen“). Speichern der ganzen Vorlage per `POST persistProcessTemplate` (Liste mit einem Prozess); IDs neuer Elemente vergibt das Frontend. Entfernen setzt `active: false`, gelöscht wird nie. Der Feldtyp ist nach dem Anlegen fest. `form_name`/`field_name` entstehen beim Speichern aus Prozessname und Labels, verbunden mit `|$|`; leere Labels werden zu „unnamed“. Jede Antwort mit Inhalt gilt als Fehler (Alert); `any` und `console.log` im Speicherpfad.
+- 2.1 Bestehende Vorlage öffnen und bearbeiten: der alte Builder konnte das; Empfehlung: zum Umfang nehmen und in die erste Story aufgehen lassen.
+- 2.2 Änderungen an Vorlagen, die schon in Prozessen benutzt werden:
+  - a: wie `src_old` (alles umbenennen, umsortieren, deaktivieren, Neues hinzufügen; Feldtyp fest).
+  - b: wie a, mit Warnhinweis bei benutzten Vorlagen.
+  - c: Einschränkungen; braucht eine Info vom Backend, ob die Vorlage benutzt wird.
+  - Empfehlung: a, weil Deaktivieren die Daten schon schützt und das Frontend nicht weiß, ob eine Vorlage benutzt wird.
+- 2.3 Namensbildung mit `|$|`: als Altlast gemeldet; unklar, ob das Backend über Namen oder IDs zuordnet. Empfehlung: Regel als getestete reine Funktion übernehmen, Stabilität der Namen mit dem Backend-Team klären.
+  - Owner erklärt den Zweck: Der Name hat den Aufbau `Prozess|$|Formular|$|…`. Labels dürfen Leerzeichen, Semikolon usw. enthalten; ein gewöhnliches Trennzeichen würde dort einen falschen Split auslösen. Der Trenner ist eine Zeichenkette, die sonst nicht vorkommt. Welche Zeichenkette, kann überdacht werden; sie muss aber geschützt sein, damit sie nicht versehentlich in einem Label steht.
+- 2.4 Rückmeldung beim Speichern wie im ProcessManager: Erfolgs-Banner, Ablehnung als Dialog (Regel 10), danach Neuladen der Vorlagenliste des ProcessManagers über eine Erweiterung seiner öffentlichen API.
+
+### Decided
+
+- Open from 2026-11-02 (Thema 9) resolved: Der alte Builder konnte bestehende Vorlagen öffnen.
+- 2.1: Ja. Der Builder dient dem Erstellen und Bearbeiten von Vorlagen; Thema 9 geht in die erste Story auf.
+- 2.2: a.
+- 2.3: Namen werden weiter aus Prozessname und Labels mit einem Trenner gebildet. Der Trenner ist geschützt: er darf in keinem Label vorkommen, das in den Namen eingeht. `|$|` darf durch eine andere Zeichenkette ersetzt werden.
+- 2.4: Ja, die neue Variante mit Banner.
+
+### Open
+
+- 2.3: Wie der Schutz aussieht (Eingabe sperren oder Fehler beim Speichern); was bei zwei gleichen Labels im selben Formular gilt (gleicher Name); ob das Backend über Namen oder IDs zuordnet (Folge für Umbenennungen); ob `|$|` bleibt.
