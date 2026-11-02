@@ -31,7 +31,7 @@ export function Sidebar({ host, entries, contextParameters = [] }: SidebarProps)
 			component="nav"
 			aria-label={t("navigation.sidebar")}
 			data-testid={coreTestIds.sidebar}
-			sx={{ flex: "0 0 16.666%", minWidth: 200, p: 0 }}
+			sx={{ flex: "0 0 16.666%", minWidth: 200, p: 0, pt: 3 }}
 		>
 			{entries.map(({ ownerId, name, slot, contribution }) => {
 				const Icon = contribution.icon;

@@ -97,7 +97,7 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 	// The fields scroll on their own, the row with the state and the buttons stands below them: the paper around (`ProcessView`) is as high as the window allows, and this fills it.
 	return (
 		<Box sx={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0, gap: 1.5 }}>
-			<Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", pt: 0.5 }}>
+			<Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", pt: 1.25 }}>
 				<FormNodeProvider value={node}>
 					<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} takenValues={unique.takenValues} onFieldFocus={unique.onFieldFocus} showAllErrors={showAllErrors} />
 				</FormNodeProvider>
