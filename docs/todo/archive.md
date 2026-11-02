@@ -1891,3 +1891,35 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     öffnet Prozesse dieses Patienten, solange das Feature processes aktiv
     ist (063ec9e9). In der App und gegen das echte Backend zu diesem
     Zeitpunkt nicht geprüft.
+
+- `TASK-076` **Auswahlfelder: natives Select und MUI-Menü in der App vergleichen und entscheiden**
+  - Uid: dd73ab30-c006-40fe-bdba-bf28bf18984f.
+  - Type: Task.
+  - Parent: `STORY-013`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `TASK-065`.
+  - Goal: Die Auswahl- und Ja/Nein-Felder des `FormView` sind in TASK-065
+    vorerst als native Selects gebaut (wie das Geschlecht in `PatientForm`):
+    Das geschlossene Feld passt optisch zu den übrigen Feldern, die
+    aufgeklappte Liste kommt vom Browser und Betriebssystem. Der Owner sieht
+    sie neben einem MUI-Menü in der laufenden App (hell und dunkel) und
+    entscheidet, welche Variante bleibt. Fällt die Wahl auf das MUI-Menü,
+    wird `ChoiceField`, die eine gemeinsame Komponente beider Feldtypen,
+    umgebaut.
+  - Completion criteria: 1. Der Owner hat beide Varianten in der laufenden
+    App gesehen, in Hell und Dunkel, und die Entscheidung ist in den Notizen
+    vermerkt.
+    2. Bei Entscheidung für das MUI-Menü: `ChoiceField` ist umgebaut, Tests
+    und Test-IDs der Menüeinträge sind angepasst, alle Tests laufen.
+    3. Bei Entscheidung für das native Select: nichts ist umzubauen, die
+    Begründung steht in den Notizen.
+  - Summary: Die Auswahlfelder im Formular bleiben nativ; der Owner hat
+    sich dafür entschieden, es ist nichts umzubauen.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-02: Die
+    Auswahl- und Ja/Nein-Felder bleiben native Selects, nichts wird umgebaut.
+    Der Owner hat nur die native Variante in der App getestet, das MUI-Menü
+    nicht gesehen; er hat so entschieden.

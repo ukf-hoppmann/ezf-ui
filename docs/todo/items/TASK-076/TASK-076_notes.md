@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Auswahl- und Ja/Nein-Felder bleiben native Selects; Entscheidung des Owners liegt vor, wartet auf Bestätigung des Abschlusses (2026-11-02).
-- Next step: Owner bestätigt den Abschluss; danach wird der Task archiviert.
-- Open:
-  - Ob der Owner beide Varianten in der laufenden App (Hell und Dunkel) gesehen hat, ist nicht festgehalten (2026-11-02)
+- Goal/Status: Abgeschlossen; Auswahl- und Ja/Nein-Felder bleiben native Selects (2026-11-02).
+- Next step: Keiner.
+- Open: Keine.
 - Decided:
   - Es bleibt beim nativen Select in `ChoiceField`, nichts wird umgebaut (2026-11-02)
+  - Der Owner hat nur das native Select in der App getestet und braucht keinen Vergleich mit dem MUI-Menü (2026-11-02)
 - References: TASK-065, STORY-013; `src/plugins/process-manager/ChoiceField.tsx`
 
-State confirmed after entry 2026-11-02 — Entscheidung: natives Select bleibt (37aba41131ba)
+State confirmed after entry 2026-11-02 — Abschluss (a1bbd787e9a1)
 
 ## 2026-11-02 — Entscheidung: natives Select bleibt
 
@@ -27,3 +27,14 @@ State confirmed after entry 2026-11-02 — Entscheidung: natives Select bleibt (
 ### Open
 
 - Der Owner hat nicht gesagt, ob er beide Varianten in der App in Hell und Dunkel nebeneinander gesehen hat (Kriterium 1). Der Abschluss steht deshalb beim Owner.
+
+## 2026-11-02 — Abschluss
+
+### Discussed
+
+- Offene Frage zu Kriterium 1: Der Owner hat nur die native Variante getestet und das MUI-Menü nicht gesehen. Ein Umbau zum Ansehen wurde angeboten (drei Änderungen in `ChoiceField`, ob `displayEmpty` nötig ist, wurde nicht geprüft) und abgelehnt.
+
+### Decided
+
+- 2026-11-02: Kein Umbau, kein Vergleich; das native Select bleibt. Der Owner bestätigt den Abschluss des Tasks.
+- Offen vom 2026-11-02 (Entscheidung: natives Select bleibt) geklärt: der Vergleich in der App entfällt auf Wunsch des Owners.
