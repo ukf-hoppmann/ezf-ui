@@ -486,11 +486,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Kopieren und Neuer Eintrag als feste Leiste statt Symbole an
     den Zeilen, an zwei Orten zum Vergleich.
 
-- `NEW-builder-planung` **ProcessBuilder: Aufteilung und Reihenfolge der Besprechung klären**
+- `TASK-081` **ProcessBuilder: Aufteilung und Reihenfolge der Besprechung klären**
+  - Uid: 9c94a634-c792-4149-b9f2-30c58b452fee.
   - Type: Task.
   - Parent: `EPIC-003`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-11-02.
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: None.

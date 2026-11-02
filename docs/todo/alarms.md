@@ -7,7 +7,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
 
 - `ALARM-002`
   - Uid: 3e0e8b1f-f8dd-41e5-9d59-623efef4ac98.
-  - At: 2026-11-02T07:00:00Z.
+  - At: 2026-11-03T07:00:00Z.
   - Target: `NOTE-012`.
-  - Status: Due.
+  - Status: Pending.
   - Created: 2026-10-23.
