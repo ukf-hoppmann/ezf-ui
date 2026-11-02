@@ -129,13 +129,17 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: `EPIC-002`.
-  - Goal: Das Plugin `process-builder` hängt sich als Unterroute an einen
-    Slot des ProcessManagers und bietet den bisherigen Vorlagen-Editor.
+  - Goal: Das Plugin `process-builder` bringt einen eigenen Haupt-Tab mit
+    Sidebar (`process-builder.<name>`) und bietet darin den bisherigen
+    Vorlagen-Editor; die Formular-Engine nutzt es über die öffentliche API
+    des ProcessManagers.
   - Completion criteria: Vorlagen lassen sich wie in `src_old` anlegen,
     bearbeiten (Formulare, Felder, Optionen, Drag & Drop, Unterformulare),
     in der Vorschau prüfen und speichern; das Plugin deklariert
     `process-manager` in `requires` und nutzt nur dessen öffentliche API;
     ist der ProcessManager inaktiv, ist auch der Builder inaktiv.
+  - Summary: Der Vorlagen-Editor wird als eigenes Plugin mit eigenem Tab
+    neu gebaut; wer ihn nutzen darf, steuert die Config.
 
 - `STORY-011` **Einstiegs-URLs für andere Tools**
   - Uid: bce4e0e1-7797-490e-96ed-18ceb847fe15.
@@ -298,48 +302,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
     sinnvoll beschriften.
 
-- `STORY-013` **Prozesse erfassen: Prozessliste, Formulare im Baum, Speichern**
-  - Uid: dc812552-7f29-483e-9605-36b1b7a23b66.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-10-22.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Im Plugin `process-manager` (requires `patient`) sieht man die
-    Prozesse des aktuellen Patienten, legt neue aus einer Vorlage an und
-    füllt deren Formulare aus. Navigiert wird über das Gerippe des Prozesses
-    als Baum (kein Stepper); die Daten eines Knotens werden erst beim
-    Anklicken geladen. Die Formular-Engine (`FormView`) ist eine einfache
-    Komponente mit Feldtyp-Register, die Daten und Schreibziel per Props
-    bekommt und über die öffentliche API des Plugins auch anderen Plugins
-    (Builder) zur Verfügung steht.
-  - Completion criteria: 1. Die Sidebar des Tabs „Details“
-    (`patient.details`) hat einen Eintrag „Prozesse“; ohne Patient zeigt er
-    die Meldung von `RequirePatient`.
-    2. Die Prozesse des Patienten erscheinen, die neuesten oben; ein neuer
-    Prozess lässt sich aus einer Vorlage anlegen.
-    3. Gewählter Prozess und gewählter Knoten stehen in der URL und
-    überleben ein Neuladen.
-    4. Der Baum zeigt alle Formulare und Unterformular-Einträge mit Labels;
-    ein Klick springt zum Knoten und lädt seine Daten.
-    5. Alle Feldtypen aus `src_old` (Text, Ganzzahl, Kommazahl, Datum,
-    Datum+Zeit, Auswahl, Ja/Nein) lassen sich ausfüllen, mit Regex-Sperre,
-    Höchstdatum und Ja/Nein-Voreinstellung.
-    6. Speichern prüft Pflichtfelder, Regex und eindeutige Werte; bei
-    Fehlern sind die Felder rot markiert und ein kurzer Warn-Banner
-    erscheint; beim Verlassen ungespeicherter Änderungen kommt eine Warnung.
-    7. Nach dem Speichern eines neuen Formulars wird der Baum neu gezogen,
-    die Ansicht bleibt beim gespeicherten Knoten.
-    8. `FormView` bekommt `form` und `setForm` per Props, hat eine
-    Standard-Umrechnung von Eingaben (`replaceFieldValue`) und nimmt
-    optional eine eigene; sie kennt weder Store noch Backend.
-    9. Mit abgeschaltetem Plugin läuft die App weiter.
-  - Summary: Das Herzstück: Vorgänge eines Patienten auswählen, ihre
-    Formulare über einen Baum ansteuern, ausfüllen und speichern.
-
 - `STORY-015` **Prozessübersicht: Tabelle aller Patienten zu einer Vorlage**
   - Uid: e4e36e5d-34ab-40d5-9aa0-c1937d0c09c2.
   - Type: Story.
@@ -491,7 +453,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-003`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-11-02.
   - Area: ProcessBuilder.
   - Priority: Normal.

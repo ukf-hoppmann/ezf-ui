@@ -1923,3 +1923,48 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Auswahl- und Ja/Nein-Felder bleiben native Selects, nichts wird umgebaut.
     Der Owner hat nur die native Variante in der App getestet, das MUI-Menü
     nicht gesehen; er hat so entschieden.
+
+- `STORY-013` **Prozesse erfassen: Prozessliste, Formulare im Baum, Speichern**
+  - Uid: dc812552-7f29-483e-9605-36b1b7a23b66.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Im Plugin `process-manager` (requires `patient`) sieht man die
+    Prozesse des aktuellen Patienten, legt neue aus einer Vorlage an und
+    füllt deren Formulare aus. Navigiert wird über das Gerippe des Prozesses
+    als Baum (kein Stepper); die Daten eines Knotens werden erst beim
+    Anklicken geladen. Die Formular-Engine (`FormView`) ist eine einfache
+    Komponente mit Feldtyp-Register, die Daten und Schreibziel per Props
+    bekommt und über die öffentliche API des Plugins auch anderen Plugins
+    (Builder) zur Verfügung steht.
+  - Completion criteria: 1. Die Sidebar des Tabs „Details“
+    (`patient.details`) hat einen Eintrag „Prozesse“; ohne Patient zeigt er
+    die Meldung von `RequirePatient`.
+    2. Die Prozesse des Patienten erscheinen, die neuesten oben; ein neuer
+    Prozess lässt sich aus einer Vorlage anlegen.
+    3. Gewählter Prozess und gewählter Knoten stehen in der URL und
+    überleben ein Neuladen.
+    4. Der Baum zeigt alle Formulare und Unterformular-Einträge mit Labels;
+    ein Klick springt zum Knoten und lädt seine Daten.
+    5. Alle Feldtypen aus `src_old` (Text, Ganzzahl, Kommazahl, Datum,
+    Datum+Zeit, Auswahl, Ja/Nein) lassen sich ausfüllen, mit Regex-Sperre,
+    Höchstdatum und Ja/Nein-Voreinstellung.
+    6. Speichern prüft Pflichtfelder, Regex und eindeutige Werte; bei
+    Fehlern sind die Felder rot markiert und ein kurzer Warn-Banner
+    erscheint; beim Verlassen ungespeicherter Änderungen kommt eine Warnung.
+    7. Nach dem Speichern eines neuen Formulars wird der Baum neu gezogen,
+    die Ansicht bleibt beim gespeicherten Knoten.
+    8. `FormView` bekommt `form` und `setForm` per Props, hat eine
+    Standard-Umrechnung von Eingaben (`replaceFieldValue`) und nimmt
+    optional eine eigene; sie kennt weder Store noch Backend.
+    9. Mit abgeschaltetem Plugin läuft die App weiter.
+  - Summary: Das Herzstück: Vorgänge eines Patienten auswählen, ihre
+    Formulare über einen Baum ansteuern, ausfüllen und speichern.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-02: Alle
+    Pflicht-Tasks (TASK-063 bis TASK-069, TASK-076) sind abgeschlossen; der
+    Owner hat die Story abgeschlossen.
