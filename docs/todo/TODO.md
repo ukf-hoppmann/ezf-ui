@@ -373,7 +373,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-013`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-22.
   - Area: ProcessManager.
   - Priority: Normal.
@@ -393,8 +393,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     und Test-IDs der Menüeinträge sind angepasst, alle Tests laufen.
     3. Bei Entscheidung für das native Select: nichts ist umzubauen, die
     Begründung steht in den Notizen.
-  - Summary: Die Auswahlfelder im Formular sind vorerst nativ gebaut; der
-    Owner sieht beide Varianten in der App und entscheidet.
+  - Summary: Die Auswahlfelder im Formular bleiben nativ; der Owner hat
+    sich dafür entschieden, es ist nichts umzubauen.
 
 - `TASK-077` **Prozessübersicht: Prozess des gewählten Patienten als Baum**
   - Uid: 8e020604-9eb2-4868-860e-5923ddd83bae.
