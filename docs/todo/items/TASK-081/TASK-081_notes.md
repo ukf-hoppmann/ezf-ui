@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 7 entschieden; Thema 8 ist dran (2026-11-03).
-- Next step: Thema 8 besprechen: entfernte Elemente.
+- Goal/Status: Themen 1 bis 7 entschieden; Thema 8 bis auf 8.2 (2026-11-03).
+- Next step: 8.2 klären (entferntes Feld in ein anderes Formular zurückholen), dann Thema 10: Altlasten.
 - Open:
+  - 8.2: Wiederherstellen eines Feldes in ein anderes Formular per Ziehen; Vorschlag liegt vor (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -42,10 +43,12 @@
   - Entfernen eines Subformular-Feldes deaktiviert es; das Unterformular bleibt daran hängen und kommt beim Wiederherstellen mit (2026-11-03)
   - Vorschau über Umschalter „Bearbeiten / Vorschau“ auf derselben Seite (Ansichts-Parameter); Baum bleibt, rechts das Formular mit `FormView` des ProcessManagers; Testeingaben, Knopf „Prüfen“, nichts wird gespeichert (2026-11-03)
   - `FormView` bekommt eine optionale Prop zum Ersetzen der Komponente eines Feldtyps; der Builder zeigt damit am Subformular-Feld „Unterformular öffnen“ (Sprung im Entwurf, ohne Speichern) (2026-11-03)
+  - Entfernte Elemente erscheinen ausgegraut an ihrem Platz (Formulare im Baum, Felder in der Feldliste), eingeblendet über den Schalter „Entfernte anzeigen“ (standardmäßig aus); keine eigene Spalte (2026-11-03)
+  - Beim Entfernen hängen die Felder am Hauptformular und das Unterformular am Subformular-Feld und kommen beim Wiederherstellen mit (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 7: Vorschau (1393cb092e6b)
+State confirmed after entry 2026-11-03 — Thema 8: Entfernte Elemente (8d430019527d)
 
 ## 2026-11-02 — Themenplan
 
@@ -359,3 +362,23 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 
 - 7.1: a.
 - 7.2: wie vorgeschlagen, mit c: Die Vorschau entspricht damit dem erwarteten Verhalten.
+
+## 2026-11-03 — Thema 8: Entfernte Elemente
+
+### Discussed
+
+- Altcode: eigene Spalte „Entfernt“ mit allen deaktivierten Hauptformularen und Feldern der Vorlage (auch aus Unterformularen); wiederhergestellt wird durch Ziehen ins aktuelle Formular oder in die Formularliste, ein Feld auch in ein anderes Formular. Optionen einer Auswahl werden im Feld wieder aktiviert.
+- Rechts steht jetzt der Eigenschaftsbereich (4.2 C); eine dritte Spalte wäre zu eng.
+- 8.1: a ausgegraut an ihrem Platz mit Schalter „Entfernte anzeigen“, b eigener Abschnitt „Entfernt“ unten im Baum-Bereich, c eigene Spalte. Empfehlung: a.
+- 8.2: Vorschlag war, an den alten Platz wiederherzustellen und das Ziehen aus der Entfernt-Liste in ein beliebiges Formular als Sonderweg entfallen zu lassen.
+  - Owner: Das Ziehen in ein anderes Formular ist wichtig. Ist ein Feld und auch sein Formular entfernt, kann man das Feld sonst nicht zurückholen, ohne auch das Formular zurückzuholen. Deshalb war ein Feld per Ziehen in andere Formulare wiederherstellbar.
+- 8.3: Felder hängen am Hauptformular, das Unterformular am Subformular-Feld; gleiche Labels nach dem Wiederherstellen verhindern das Speichern (2.3b).
+
+### Decided
+
+- 8.1: a.
+- 8.3: wie vorgeschlagen.
+
+### Open
+
+- 8.2: Wiederherstellen eines entfernten Feldes in ein anderes Formular.
