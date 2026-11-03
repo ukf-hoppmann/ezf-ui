@@ -471,3 +471,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. `EPIC-003` hat danach mindestens ein Pflichtkind.
   - Summary: Erste Planungsrunde für den Builder: welche Themen es gibt und
     in welcher Reihenfolge wir sie besprechen.
+
+- `NEW-test` **Test**
+  - Type: Epic.
+  - Status: Open.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Leeres Test-Epic ohne Inhalt.
+  - Completion criteria: 1. Das Epic ist leer und dient nur zum Ausprobieren.
+  - Summary: Leeres Epic zum Testen.
