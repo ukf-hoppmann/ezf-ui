@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 6 entschieden; Thema 7 ist dran (2026-11-03).
-- Next step: Thema 7 besprechen: Vorschau.
+- Goal/Status: Themen 1 bis 7 entschieden; Thema 8 ist dran (2026-11-03).
+- Next step: Thema 8 besprechen: entfernte Elemente.
 - Open:
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
@@ -40,10 +40,12 @@
   - Unterformular entsteht leer sofort beim Anlegen des Subformular-Feldes; Verschachtelung ohne Grenze (2026-11-03)
   - „Label des Eintrags“ wird am Subformular-Feld eingestellt (Liste der Felder des Unterformulars mit Häkchen und Vorschau des Labels); Reihenfolge = Feldreihenfolge im Unterformular (2026-11-03)
   - Entfernen eines Subformular-Feldes deaktiviert es; das Unterformular bleibt daran hängen und kommt beim Wiederherstellen mit (2026-11-03)
+  - Vorschau über Umschalter „Bearbeiten / Vorschau“ auf derselben Seite (Ansichts-Parameter); Baum bleibt, rechts das Formular mit `FormView` des ProcessManagers; Testeingaben, Knopf „Prüfen“, nichts wird gespeichert (2026-11-03)
+  - `FormView` bekommt eine optionale Prop zum Ersetzen der Komponente eines Feldtyps; der Builder zeigt damit am Subformular-Feld „Unterformular öffnen“ (Sprung im Entwurf, ohne Speichern) (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 6: Unterformulare im Builder (270a43a4a7f0)
+State confirmed after entry 2026-11-03 — Thema 7: Vorschau (1393cb092e6b)
 
 ## 2026-11-02 — Themenplan
 
@@ -338,3 +340,22 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Decided
 
 - 6.1: ja. 6.2: a. 6.3: keine Grenze. 6.4: wie vorgeschlagen.
+
+## 2026-11-03 — Thema 7: Vorschau
+
+### Discussed
+
+- Altcode: Umschalten zwischen Editor und Vorschau; die Vorschau nutzte Stepper, Formular und Unterformular-Ansicht des alten ProcessManagers über einen eigenen Adapter.
+- Heute stellt der ProcessManager `FormView`, das Feldtyp-Register und die Validierung öffentlich bereit; `FormView` bekommt das Formular per Props.
+- 7.1 Ort: a Umschalter auf derselben Seite (Ansichts-Parameter), b eigener Sidebar-Eintrag (ungeeignet: der Entwurf lebt nur in der Seite, 3.1), c dauerhaft daneben (zu eng). Empfehlung: a.
+- 7.2 Inhalt: gewähltes Formular ausfüllen mit allen Regeln der Erfassung, Knopf „Prüfen“ zeigt Fehler wie beim Speichern, nichts wird gespeichert, Testeingaben verfallen beim Zurückschalten; Unterformulare über den Baum.
+- Owner fragt, ob der Knopf am Subformular-Feld dorthin führt, auch ohne Speichern. Befund (Korrektur der ersten Aussage „0 Einträge“): `SubformField` braucht Daten und Aktionen der Prozess-Seite und zeigt außerhalb davon nichts; `FormView` nimmt die Komponenten fest aus dem Register. Der Sprung ginge ohne Speichern (nur `form=` in der URL), braucht aber eine Änderung im ProcessManager.
+  - a nur Baum, Subformular-Feld unsichtbar, keine Änderung im ProcessManager.
+  - b Platzhalter ohne Knopf, sehr kleine Änderung an `SubformField`.
+  - c optionale Prop an `FormView` zum Ersetzen der Komponente eines Feldtyps, der Builder bringt einen Knopf „Unterformular öffnen“; kleine, allgemeine Änderung, auch für andere Plugins nützlich.
+  - Empfehlung: c.
+
+### Decided
+
+- 7.1: a.
+- 7.2: wie vorgeschlagen, mit c: Die Vorschau entspricht damit dem erwarteten Verhalten.
