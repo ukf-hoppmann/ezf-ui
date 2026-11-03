@@ -2,9 +2,13 @@
 
 ## State
 
-Das Kopieren ist gemergt (modularRefactor): Der gespeicherte Stand des Eintrags wird frisch geladen, die Kopie ist ein vorläufiger Eintrag mit den Werten des Originals. Hovertext „Neuen Eintrag mit den Werten dieses Eintrags anlegen“; bei „nur ein Eintrag“ gibt es keine Kopier-Aktion. Die Bedienung (Symbole an den Zeilen) wurde durch die Leiste aus TASK-080 ersetzt. Offen: Prüfung gegen das echte Backend.
+- Goal/Status: Umgesetzt und abgeschlossen: Kopieren in der Leiste im Formular-Kopf (2026-11-03)
+- Next step: keiner (2026-11-03)
+- Open: Speichern einer Kopie nicht gegen das echte Backend geprüft, nur mit Test-Backend (2026-11-03)
+- Decided: Ziel und Kriterien an den umgesetzten Stand angepasst; Ort der Aktion nach TASK-080 (2026-11-03)
+- References: TASK-071, TASK-080, STORY-014 (2026-11-03)
 
-State confirmed after entry 2026-10-23 — Symbole an den Zeilen ersetzt durch die Leiste (TASK-080) (7c424549331c)
+State confirmed after entry 2026-11-03 — Ziel und Kriterien an den umgesetzten Stand angepasst, Abschluss (f28081f4fccc)
 
 ## 2026-10-23 — Umsetzung: Kopieren per Symbol im Baum
 
@@ -58,3 +62,15 @@ State confirmed after entry 2026-10-23 — Symbole an den Zeilen ersetzt durch d
 ### Open
 
 - Gegen das echte Backend ungeprüft.
+
+## 2026-11-03 — Ziel und Kriterien an den umgesetzten Stand angepasst, Abschluss
+
+### Discussed
+
+- Ziel und Kriterien nannten noch ein Kopier-Symbol an jeder Zeile im Baum, bei „nur ein Eintrag“ ausgegraut. Seit TASK-080 steht Kopieren nur in der Leiste im Kopf des Formulars; bei „nur ein Eintrag“ fehlt die Aktion ganz.
+- Offen war laut Notizen die Prüfung gegen das echte Backend.
+
+### Decided
+
+- Owner (2026-11-03): Ziel und Kriterien an den umgesetzten Stand anpassen und die Aufgabe abschließen.
+- Die Prüfung des Speicherns einer Kopie gegen das echte Backend ist nicht erfolgt; abgeschlossen ohne diese Prüfung (Owner-Ja zum Vorschlag „anpassen und abschließen“).

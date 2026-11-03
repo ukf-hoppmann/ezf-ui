@@ -530,11 +530,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     die Schnittstellen-Doku soll pro Plugin aufgeteilt werden, damit sie
     nicht zu einer riesigen Datei wird.
 
-- `NEW-builder-vorlagen` **Builder: Vorlagen anlegen, öffnen, bearbeiten und speichern**
+- `STORY-017` **Builder: Vorlagen anlegen, öffnen, bearbeiten und speichern**
+  - Uid: c27c540f-9300-4ab7-b755-1529793b6358.
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: None.
@@ -551,11 +553,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Kern des Builders: Vorlagen bauen, öffnen und speichern,
     mit Baum links und Feldliste mit Eigenschaften rechts.
 
-- `NEW-builder-plugin-settings` **Core: Plugin-Einstellungen nach Regel 6.2**
+- `TASK-091` **Core: Plugin-Einstellungen nach Regel 6.2**
+  - Uid: a4346f07-a9ab-42ab-bb45-aa8955247bb5.
   - Type: Task.
-  - Parent: `NEW-builder-vorlagen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
@@ -572,14 +576,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Tests zuerst (Prüfung, Vorgaben, Hook); bestehende Tests laufen.
     4. Doku in `configuration.md` und `interfaces.md`.
 
-- `NEW-builder-geruest` **Builder: Plugin-Gerüst mit eigenem Tab**
+- `TASK-092` **Builder: Plugin-Gerüst mit eigenem Tab**
+  - Uid: 8be016bb-0c20-42df-a256-52b1fe604bae.
   - Type: Task.
-  - Parent: `NEW-builder-vorlagen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-plugin-settings`.
+  - Dependencies: `TASK-091`.
   - Goal: Plugin `process-builder` mit Manifest (`requires: ["process-manager"]`,
     keine Features), eigenem Haupt-Tab mit Sidebar und einem
     Eintrag mit leerer Editor-Seite, Einstellung `nameSeparator` (Vorgabe
@@ -593,11 +599,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Die Einstellung `nameSeparator` ist mit Vorgabe lesbar.
     3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
 
-- `NEW-builder-modell` **Builder: Vorlagenmodell als reine Funktionen**
+- `TASK-093` **Builder: Vorlagenmodell als reine Funktionen**
+  - Uid: 5f13e709-f00d-43db-898c-017d6d4d6ec8.
   - Type: Task.
-  - Parent: `NEW-builder-vorlagen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: None.
@@ -611,14 +619,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Namen eindeutig sind.
     3. Keine Abhängigkeit zu React, Store oder Backend.
 
-- `NEW-builder-laden-speichern` **Builder: Vorlage laden, neu anlegen und speichern**
+- `TASK-094` **Builder: Vorlage laden, neu anlegen und speichern**
+  - Uid: 3ac74f4a-321b-47a4-8fae-2ce21b509e1e.
   - Type: Task.
-  - Parent: `NEW-builder-vorlagen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-geruest`, `NEW-builder-modell`.
+  - Dependencies: `TASK-092`, `TASK-093`.
   - Goal: Eigene API (Vorlage zusammensetzen, `persistProcessTemplate`),
     Arbeitszustand `useTemplateDraft()`, „Neu“ und „Öffnen“
     (`TemplatePicker`), URL-Parameter `template`, Meldungen und Fehler über
@@ -634,14 +644,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     4. Ungespeicherte Änderungen lösen die Rückfrage des Core aus.
     5. Tests; Test-IDs nach Regel 7.
 
-- `NEW-builder-baum` **Builder: Baum der Vorlage und Hauptformulare**
+- `TASK-095` **Builder: Baum der Vorlage und Hauptformulare**
+  - Uid: d5e468a3-8c75-4a8b-9c51-8c42cbfe68ab.
   - Type: Task.
-  - Parent: `NEW-builder-vorlagen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-laden-speichern`.
+  - Dependencies: `TASK-094`.
   - Goal: Baum auf `SimpleTreeView` mit Hauptformularen und
     Unterformularen (benannt wie ihr Feld), Auswahl über den URL- Parameter
     `form`, Name der Vorlage, Formular hinzufügen, umbenennen, entfernen.
@@ -653,14 +665,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Unterformulare erscheinen verschachtelt unter ihrem Formular.
     4. Tests; Test-IDs nach Regel 7.
 
-- `NEW-builder-felder` **Builder: Feldliste und Eigenschaftsbereich**
+- `TASK-096` **Builder: Feldliste und Eigenschaftsbereich**
+  - Uid: fe7275fb-5d99-4e53-b73e-8f56d0af85c6.
   - Type: Task.
-  - Parent: `NEW-builder-vorlagen`.
+  - Parent: `STORY-017`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-baum`.
+  - Dependencies: `TASK-095`.
   - Goal: Feldliste nach Variante C mit eigenständiger Box für die
     Einstellungen, „+ Feld“ mit Typmenü, alle Einstellungen je Feldtyp
     (Pflicht, eindeutig, Ja/Nein-Voreinstellung, Optionen, Höchstdatum, „nur
@@ -674,14 +688,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     mit Props).
     3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
 
-- `NEW-builder-ziehen` **Builder: Vorlagen per Ziehen umbauen**
+- `STORY-018` **Builder: Vorlagen per Ziehen umbauen**
+  - Uid: f71aa9a0-9966-4022-b925-d210c9749ffd.
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-vorlagen`.
+  - Dependencies: `STORY-017`.
   - Goal: Felder, Hauptformulare und Optionen per Ziehen umsortieren (auch
     per Tastatur), neue Felder aus einer Palette ziehen, Felder und
     Unterformulare durch Ziehen auf ein Formular im Baum verschieben; mit
@@ -691,14 +707,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Ziehen statt Menüs: umsortieren, Felder aus einer Palette,
     verschieben über den Baum.
 
-- `NEW-builder-sortieren` **Builder: Umsortieren per Ziehen und Tastatur**
+- `TASK-097` **Builder: Umsortieren per Ziehen und Tastatur**
+  - Uid: 504bd266-69ef-4f20-95b3-e2f67d0bb0a5.
   - Type: Task.
-  - Parent: `NEW-builder-ziehen`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-felder`.
+  - Dependencies: `TASK-096`.
   - Goal: `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
     installieren (Regel 9, freigegeben) und Felder in der Feldliste,
     Hauptformulare im Baum und Optionen im Eigenschaftsbereich umsortierbar
@@ -709,14 +727,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Unterformulare lassen sich im Baum nicht umsortieren.
     3. Tests; Test-IDs nach Regel 7.
 
-- `NEW-builder-palette-verschieben` **Builder: Palette und Verschieben über den Baum**
+- `TASK-098` **Builder: Palette und Verschieben über den Baum**
+  - Uid: 055b8f22-e2de-4d52-becb-cc80b6f7666c.
   - Type: Task.
-  - Parent: `NEW-builder-ziehen`.
+  - Parent: `STORY-018`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-sortieren`.
+  - Dependencies: `TASK-097`.
   - Goal: Palette der acht Feldtypen zum Ziehen (gleiche Funktion wie „+
     Feld“); Felder aus der Liste und Unterformular-Knoten auf ein aktives
     Formular im Baum ziehen, mit den Regeln für Subformular- Felder.
@@ -727,14 +747,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     nicht in sich selbst.
     3. Tests; Test-IDs nach Regel 7.
 
-- `NEW-builder-vorschau` **Builder: Vorschau einer Vorlage**
+- `STORY-019` **Builder: Vorschau einer Vorlage**
+  - Uid: e7ccb42d-aee2-40d0-bfb1-92162229eee3.
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-felder`.
+  - Dependencies: `TASK-096`.
   - Goal: Umschalter „Bearbeiten / Vorschau“ auf derselben Seite; das
     gewählte Formular erscheint mit `FormView` des ProcessManagers, mit
     Testeingaben und „Prüfen“, ohne zu speichern; am Subformular-Feld ein
@@ -745,14 +767,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eine Vorlage so ausprobieren, wie sie in der Erfassung
     aussieht, ohne zu speichern.
 
-- `NEW-builder-entfernte` **Builder: Entfernte Elemente anzeigen und wiederherstellen**
+- `STORY-020` **Builder: Entfernte Elemente anzeigen und wiederherstellen**
+  - Uid: 31099d5f-4afb-4920-acce-2a4aca4c7951.
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-felder`, `NEW-builder-palette-verschieben`.
+  - Dependencies: `TASK-096`, `TASK-098`.
   - Goal: Schalter „Entfernte anzeigen“ blendet entfernte Formulare und
     Felder ausgegraut an ihrem Platz ein; „Wiederherstellen“ am alten Platz
     oder durch Ziehen eines entfernten Felds auf ein aktives Formular im
@@ -770,7 +794,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-builder-felder`.
+  - Dependencies: `TASK-096`.
   - Goal: Im Builder lässt sich für ein Feld ein Eingabemuster festlegen,
     ohne dass der Nutzer eine Regex sieht oder schreibt. Je Feld wird
     gewählt, ob das Muster die Eingabe sperrt (`field_regex_restriction`)
