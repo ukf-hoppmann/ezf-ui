@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 5 entschieden; Thema 6 ist dran (2026-11-03).
-- Next step: Thema 6 besprechen: Unterformulare im Builder.
+- Goal/Status: Themen 1 bis 6 entschieden; Thema 7 ist dran (2026-11-03).
+- Next step: Thema 7 besprechen: Vorschau.
 - Open:
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
@@ -37,10 +37,13 @@
   - Drag & Drop mit `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` (Laufzeit, Regel 9 freigegeben) (2026-11-03)
   - Baum des Builders auf `SimpleTreeView` (freies `@mui/x-tree-view`) mit `@dnd-kit`; keine weitere Baum-Bibliothek (2026-11-03)
   - Im Baum: Hauptformulare umsortieren, Unterformulare (= Subformular-Felder) auf ein anderes Formular ziehen; kein Umsortieren von Unterformularen im Baum; die Reihenfolge aller Felder gilt nur in der Feldliste (2026-11-03)
+  - Unterformular entsteht leer sofort beim Anlegen des Subformular-Feldes; Verschachtelung ohne Grenze (2026-11-03)
+  - „Label des Eintrags“ wird am Subformular-Feld eingestellt (Liste der Felder des Unterformulars mit Häkchen und Vorschau des Labels); Reihenfolge = Feldreihenfolge im Unterformular (2026-11-03)
+  - Entfernen eines Subformular-Feldes deaktiviert es; das Unterformular bleibt daran hängen und kommt beim Wiederherstellen mit (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 5: Baum und Ziehen im Baum (714d162391a9)
+State confirmed after entry 2026-11-03 — Thema 6: Unterformulare im Builder (270a43a4a7f0)
 
 ## 2026-11-02 — Themenplan
 
@@ -320,3 +323,18 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 
 - Open from 2026-11-03 (Baum-Bibliothek) resolved: `SimpleTreeView` mit `@dnd-kit`.
 - Im Baum: Hauptformulare umsortieren; Unterformulare auf ein anderes Formular ziehen (verschiebt das Subformular-Feld). Kein Umsortieren von Unterformularen im Baum. Die Reihenfolge aller Felder, auch der Subformular-Felder, gilt nur in der Feldliste. Normale Felder kommen nur aus der Feldliste in den Baum.
+
+## 2026-11-03 — Thema 6: Unterformulare im Builder
+
+### Discussed
+
+- Schon entschieden: Unterformulare im Baum (4.1), Name und `form_label` aus dem Feld (2.3d), im Baum verschiebbar, nicht sortierbar (Thema 5), Eigenschaftsbereich nach Variante C.
+- Altcode: Unterformular entsteht beim ersten Öffnen; Felder darin mit demselben Editor; beliebig tief; „nur ein Eintrag“ (`single_child_formvalue`) am Subformular-Feld; „Label des Eintrags“ (`child_formvalue_label`) wird am Subformular-Feld gespeichert, aber an jedem Feld im Unterformular umgeschaltet. Der ProcessManager verbindet die Werte der gewählten Felder nach `field_order` mit „ - “.
+- 6.1 Unterformular sofort beim Anlegen des Feldes, leer; es ist gleich Ablageziel; kein Subformular-Feld ohne Unterformular.
+- 6.2 „Label des Eintrags“: a am Subformular-Feld (Liste mit Häkchen und Vorschau), b an jedem Feld im Unterformular (wie bisher), c beides. Empfehlung: a.
+- 6.3 Keine Grenze der Tiefe; Frage nach einer Höchsttiefe.
+- 6.4 Entfernen deaktiviert; das Unterformular hängt am Feld und kommt beim Wiederherstellen mit.
+
+### Decided
+
+- 6.1: ja. 6.2: a. 6.3: keine Grenze. 6.4: wie vorgeschlagen.
