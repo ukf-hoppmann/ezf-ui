@@ -2,9 +2,12 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 3 entschieden; Thema 4 ist dran (2026-11-03).
-- Next step: Thema 4 besprechen: Editor für Formulare und Felder.
+- Goal/Status: Themen 1 bis 3 entschieden; Thema 4 läuft, 4.1 entschieden (2026-11-03).
+- Next step: Mockups zu 4.2 zeigen; Ideen für eine nutzerfreundliche Eingabe von Regex vorschlagen.
 - Open:
+  - 4.2: Bearbeitung eines Feldes; Owner möchte Mockups der Varianten (2026-11-03)
+  - 4.3: Höchstdatum im Builder einstellbar; für Regex wird ein nutzerfreundliches System gesucht (2026-11-03)
+  - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
@@ -25,10 +28,11 @@
   - Ansichts-Parameter `template` (`<process_id>` oder `new`, nach dem ersten Speichern die ID) und `form` (`form_id`, auch für Unterformulare); kein Navigationsstapel (2026-11-03)
   - Warnung vor Datenverlust über den Datenverlust-Schutz des Core (`useUnsavedChanges` mit `scope: "query"`); Formularwechsel in derselben Vorlage über `useNavigateUnguarded()` ohne Frage; kein eigener Schutz im Builder (2026-11-03)
   - Neue Architekturregel 11 „Core services“: Plugins nutzen die Dienste des Core für Querschnittsaufgaben und bauen keine eigenen (2026-11-03)
+  - Aufbau wie im ProcessManager: links Baum der Vorlage (Hauptformulare, Subformular-Felder mit Unterformularen), rechts der Editor des gewählten Formulars; kein Stepper (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Architekturregel für Dienste des Core (f430ff59039e)
+State confirmed after entry 2026-11-03 — Thema 4: Editor für Formulare und Felder (2dba0d4e57b1)
 
 ## 2026-11-02 — Themenplan
 
@@ -222,3 +226,26 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Decided
 
 - Open from 2026-11-03 (Architekturregel) resolved: Regel 11 „Core services“ übernommen, mit den exportierten Namen `useReportError` und `useLogger`.
+
+## 2026-11-03 — Thema 4: Editor für Formulare und Felder
+
+### Discussed
+
+- Funktionen des alten Editors (legen nur fest, was möglich sein muss): Name des Prozesses; Hauptformulare mit Label, wählen, hinzufügen, entfernen (= deaktivieren), umsortieren; je Feld Label, Pflichtfeld, entfernen, in ein anderes Hauptformular verschieben, umsortieren; „eindeutiger Wert“ für alle Typen außer Subformular; Ja/Nein mit Voreinstellung Ja, Nein oder keine; Auswahl mit Optionen hinzufügen, umbenennen, aktivieren und deaktivieren (kein Löschen); Subformular öffnen und zurück, „nur ein Eintrag“; Felder im Unterformular mit „gehört zum Label des Eintrags“. Regex-Sperre, Regex-Prüfung und Höchstdatum gibt es in den Daten, der alte Builder hat keine Eingabe dafür.
+- 4.1 Aufbau: a wie der ProcessManager (Baum links, Editor rechts) oder b wie `src_old` (Stepper, Unterformulare über „öffnen“/„zurück“). Empfehlung: a.
+- 4.2 Bearbeitung eines Feldes: a Vorschau mit Knöpfen (wie `src_old`), b Feldliste mit aufklappbaren Details, c Feldliste mit festem Eigenschaftsbereich. Empfehlung: b.
+- 4.3 Regex und Höchstdatum: a nicht im Builder, b im Builder einstellbar.
+  - Owner: Die Werte werden heute direkt in der Datenbank gesetzt. Ein Höchstdatum kann der Builder anbieten. Eine Regex kann man einem Nutzer nicht zumuten; dafür braucht es ein gut überlegtes System für die Oberfläche. Gerne, wenn es Ideen gibt.
+- 4.4 Verschieben eines Feldes in ein anderes Formular: Empfehlung war ein Menü am Feld, auch mit Unterformularen als Ziel.
+  - Owner: Mit dem Baum könnte das per Drag & Drop gehen. Die bisherige Art, Felder in andere Formulare zu schieben, ist nicht intuitiv und kann gute Verbesserung vertragen. Regex und Drag & Drop sind wahrscheinlich neu zu denken.
+
+### Decided
+
+- 4.1: a. Baum links, Editor des gewählten Formulars rechts.
+- 4.3: Das Höchstdatum wird im Builder einstellbar.
+- 4.4: Das Verschieben von Feldern wird zusammen mit Drag & Drop neu gedacht (Thema 5), auch im Baum; kein Übernehmen des alten Verschiebe-Menüs.
+
+### Open
+
+- 4.2: Mockups der Varianten für den Owner.
+- 4.3: Ideen für eine nutzerfreundliche Eingabe von Regex.
