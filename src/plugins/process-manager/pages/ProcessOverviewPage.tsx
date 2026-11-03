@@ -8,7 +8,6 @@ import { usePageHeader, useViewLink } from "../../../core";
 import { useGetTemplateFormsQuery, useGetTemplatesQuery } from "../api";
 import { linkWithTemplate } from "../overviewSelection";
 import { OverviewFormChips } from "../OverviewFormChips";
-import { OverviewFormsMenu } from "../OverviewFormsMenu";
 import { OverviewTable } from "../OverviewTable";
 import type { FormVisibilityProps } from "../overviewForms";
 import { processName } from "../processLabel";
@@ -56,40 +55,24 @@ export default function ProcessOverviewPage() {
 		},
 		[templateId, hiddenFormIds],
 	);
-	const showAllForms = useCallback(() => setHiding({ templateId, ids: noHiddenForms }), [templateId]);
 	const formList = forms.currentData;
 	const visibility = useMemo<FormVisibilityProps | undefined>(
-		() => (template && formList ? { forms: formList.filter((form) => form.active !== false), hiddenFormIds, onToggle: toggleForm, onShowAll: showAllForms } : undefined),
-		[template, formList, hiddenFormIds, toggleForm, showAllForms],
+		() => (template && formList ? { forms: formList.filter((form) => form.active !== false), hiddenFormIds, onToggle: toggleForm } : undefined),
+		[template, formList, hiddenFormIds, toggleForm],
 	);
 
 	usePageHeader(
 		useMemo(
 			() => (
-				<Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, p: 2 }}>
+				<Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5, p: 2 }}>
 					<TemplatePicker
 						label={template ? processName(template, t) : t("overview.chooseTemplate")}
 						icon={null}
 						endIcon={<ExpandMoreIcon />}
 						onSelect={(chosen) => void navigate(linkWithTemplate(viewLink(), chosen.process_id))}
-						sx={{ alignSelf: "flex-start" }}
+						sx={{ flexShrink: 0 }}
 					/>
-					{visibility && (
-						<>
-							<Box>
-								<Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>
-									{t("overview.forms.compareChips")}
-								</Typography>
-								<OverviewFormChips {...visibility} />
-							</Box>
-							<Box>
-								<Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>
-									{t("overview.forms.compareMenu")}
-								</Typography>
-								<OverviewFormsMenu {...visibility} />
-							</Box>
-						</>
-					)}
+					{visibility && <OverviewFormChips {...visibility} />}
 				</Box>
 			),
 			[template, visibility, t, navigate, viewLink],

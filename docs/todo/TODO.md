@@ -28,23 +28,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
     Patienten-Plugin aufbaut.
 
-- `EPIC-007` **Später und im Blick**
-  - Uid: 17067c71-82f6-48f6-b0ab-75ee0edac6a4.
-  - Type: Epic.
-  - Status: Open.
-  - Created: 2026-10-05.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Ablage für Ideen, Beobachtungen und Dinge, die bei späteren
-    Entscheidungen zu beachten sind, aber noch nicht umgesetzt werden, damit
-    sie nicht untergehen.
-  - Completion criteria: Wird nie abgeschlossen. Jeder Eintrag wird
-    umgesetzt, in eine passende Story verschoben oder verworfen; jeder
-    Eintrag nennt seinen Auslöser (wann er wieder angesehen wird).
-  - Summary: Merkliste für Ideen und Beobachtungen, die jetzt nicht gebaut
-    werden, aber später wichtig werden können.
-
 - `STORY-012` **Selenium für Systemtests einrichten**
   - Uid: 20724f17-8120-490c-b4b5-40ba70ccb552.
   - Type: Story.
@@ -472,18 +455,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Erste Planungsrunde für den Builder: welche Themen es gibt und
     in welcher Reihenfolge wir sie besprechen.
 
-- `EPIC-008` **Test**
-  - Uid: 7e860109-0ac9-4945-ac13-479b8d58c714.
-  - Type: Epic.
-  - Status: Open.
-  - Created: 2026-11-03.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Leeres Test-Epic ohne Inhalt.
-  - Completion criteria: 1. Das Epic ist leer und dient nur zum Ausprobieren.
-  - Summary: Leeres Epic zum Testen.
-
 - `TASK-083` **Detailansicht: Fläche hälftig auf Baum und Formular aufteilen**
   - Uid: 59e768ad-f3d6-4a67-b507-91d3cc66976d.
   - Type: Task.
@@ -590,11 +561,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     die Schnittstellen-Doku soll pro Plugin aufgeteilt werden, damit sie
     nicht zu einer riesigen Datei wird.
 
-- `NEW-regex-muster` **Builder: Eingabemuster für Felder ohne sichtbare Regex**
+- `STORY-016` **Builder: Eingabemuster für Felder ohne sichtbare Regex**
+  - Uid: 8710604d-2d62-4936-bb4a-335f9eb803af.
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: None.
@@ -615,11 +588,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eingabemuster wie „nur Ziffern“ per Auswahl statt Regex; vier
     Bausteine, die einzeln ausprobiert werden.
 
-- `NEW-regex-benannte-muster` **Regex: benannte Muster auswählen**
+- `TASK-087` **Regex: benannte Muster auswählen**
+  - Uid: 0438a8b0-ef7a-46b2-b406-100ad198d5d2.
   - Type: Task.
-  - Parent: `NEW-regex-muster`.
+  - Parent: `STORY-016`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: None.
@@ -635,14 +610,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     angezeigt; ein unbekanntes als solches gekennzeichnet.
     4. Tests; Test-IDs nach Regel 7.
 
-- `NEW-regex-testfeld` **Regex: Testfeld für Beispielwerte**
+- `TASK-088` **Regex: Testfeld für Beispielwerte**
+  - Uid: 1df89172-1a0a-49c7-bf2f-b893a4f575e1.
   - Type: Task.
-  - Parent: `NEW-regex-muster`.
+  - Parent: `STORY-016`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-regex-benannte-muster`.
+  - Dependencies: `TASK-087`.
   - Goal: Zum gewählten Muster eines Feldes gibt es ein Eingabefeld, in dem
     man Beispielwerte ausprobiert; es zeigt sofort, ob der Wert passt.
   - Completion criteria: 1. Das Testfeld zeigt „passt“ oder „passt nicht“
@@ -650,14 +627,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     behandeln würde.
     2. Tests; Test-IDs nach Regel 7.
 
-- `NEW-regex-baukasten` **Regex: Muster aus Bausteinen erzeugen**
+- `TASK-089` **Regex: Muster aus Bausteinen erzeugen**
+  - Uid: fe430149-af1b-488d-9e6d-86695aa39030.
   - Type: Task.
-  - Parent: `NEW-regex-muster`.
+  - Parent: `STORY-016`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-regex-benannte-muster`.
+  - Dependencies: `TASK-087`.
   - Goal: Statt eines benannten Musters lassen sich erlaubte Zeichen
     (Ziffern, Buchstaben, Sonderzeichen), Länge von/bis und ein fester
     Anfang wählen; der Builder erzeugt daraus die Regex.
@@ -665,14 +644,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     die im passenden Attribut gespeichert wird.
     2. Tests für die Erzeugung (Test zuerst); Test-IDs nach Regel 7.
 
-- `NEW-regex-expertenfeld` **Regex: Expertenfeld mit Syntaxprüfung**
+- `TASK-090` **Regex: Expertenfeld mit Syntaxprüfung**
+  - Uid: a3414fa5-8b61-4c3d-83a3-2063910275c2.
   - Type: Task.
-  - Parent: `NEW-regex-muster`.
+  - Parent: `STORY-016`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-regex-testfeld`.
+  - Dependencies: `TASK-088`.
   - Goal: Für Fälle, die Muster und Baukasten nicht abdecken, lässt sich
     eine Regex direkt eintragen; ungültige Syntax wird sofort gemeldet,
     das Testfeld steht zur Verfügung.

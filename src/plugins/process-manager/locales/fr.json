@@ -12,10 +12,8 @@
 		"formsError": "Le modèle n’a pas pu être chargé",
 		"forms": {
 			"label": "Formulaires",
-			"menu": "Formulaires · {{shown}} sur {{total}}",
-			"showAll": "Tout afficher",
-			"compareChips": "Variante A à comparer : puces",
-			"compareMenu": "Variante B à comparer : menu"
+			"hide": "Masquer les colonnes de « {{form}} »",
+			"show": "Afficher les colonnes de « {{form}} »"
 		},
 		"columns": {
 			"piz": "PIZ",

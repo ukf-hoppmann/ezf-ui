@@ -1,6 +1,6 @@
 import type { Form } from "./types";
 
-/** What the controls that show and hide the forms of the overview get; both variants take the same. */
+/** What the controls that show and hide the forms of the overview get. */
 export interface FormVisibilityProps {
 	/** The active main forms of the template. */
 	forms: readonly Form[];
@@ -8,8 +8,6 @@ export interface FormVisibilityProps {
 	hiddenFormIds: ReadonlySet<string>;
 	/** Shows a hidden form and hides a shown one. */
 	onToggle(formId: string): void;
-	/** Shows every form again. */
-	onShowAll(): void;
 }
 
 /** The text of a form for people: its label, else its name, else its id. */

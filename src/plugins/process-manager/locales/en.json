@@ -12,10 +12,8 @@
 		"formsError": "The template could not be loaded",
 		"forms": {
 			"label": "Forms",
-			"menu": "Forms · {{shown}} of {{total}}",
-			"showAll": "Show all",
-			"compareChips": "Variant A for comparison: chips",
-			"compareMenu": "Variant B for comparison: menu"
+			"hide": "Hide the columns of “{{form}}”",
+			"show": "Show the columns of “{{form}}”"
 		},
 		"columns": {
 			"piz": "PIZ",

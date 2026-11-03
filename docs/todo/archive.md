@@ -1237,6 +1237,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt am 2026-10-21. Regeln als
     Architekturregel 10 und in den Techdocs („Banner“) festgehalten; die
     bestehenden Banner erfüllen sie, keine Codeänderung.
+  - Deleted: 2026-11-03.
 
 - `TASK-057` **Features im Manifest- und Config-Schema**
   - Uid: 45858519-88e5-47b9-9101-5c74a308b988.
@@ -1968,3 +1969,34 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-02: Alle
     Pflicht-Tasks (TASK-063 bis TASK-069, TASK-076) sind abgeschlossen; der
     Owner hat die Story abgeschlossen.
+
+- `EPIC-008` **Test**
+  - Uid: 7e860109-0ac9-4945-ac13-479b8d58c714.
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-11-03.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Leeres Test-Epic ohne Inhalt.
+  - Completion criteria: 1. Das Epic ist leer und dient nur zum Ausprobieren.
+  - Summary: Leeres Epic zum Testen.
+  - Deleted: 2026-11-03.
+
+- `EPIC-007` **Später und im Blick**
+  - Uid: 17067c71-82f6-48f6-b0ab-75ee0edac6a4.
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-10-05.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ablage für Ideen, Beobachtungen und Dinge, die bei späteren
+    Entscheidungen zu beachten sind, aber noch nicht umgesetzt werden, damit
+    sie nicht untergehen.
+  - Completion criteria: Wird nie abgeschlossen. Jeder Eintrag wird
+    umgesetzt, in eine passende Story verschoben oder verworfen; jeder
+    Eintrag nennt seinen Auslöser (wann er wieder angesehen wird).
+  - Summary: Merkliste für Ideen und Beobachtungen, die jetzt nicht gebaut
+    werden, aber später wichtig werden können.
+  - Deleted: 2026-11-03.
