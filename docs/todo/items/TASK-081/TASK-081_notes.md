@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 7 entschieden; Thema 8 bis auf 8.2 (2026-11-03).
-- Next step: 8.2 klären (entferntes Feld in ein anderes Formular zurückholen), dann Thema 10: Altlasten.
+- Goal/Status: Alle Themen entschieden (9 ist in 2.1 aufgegangen); Altlasten in `migration.md` eingetragen (2026-11-03).
+- Next step: Schnitt in Stories und Tasks vorschlagen; nach Freigabe anlegen und Spec schreiben.
 - Open:
-  - 8.2: Wiederherstellen eines Feldes in ein anderes Formular per Ziehen; Vorschlag liegt vor (2026-11-03)
+  - Schnitt in Stories und Tasks (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -45,10 +45,16 @@
   - `FormView` bekommt eine optionale Prop zum Ersetzen der Komponente eines Feldtyps; der Builder zeigt damit am Subformular-Feld „Unterformular öffnen“ (Sprung im Entwurf, ohne Speichern) (2026-11-03)
   - Entfernte Elemente erscheinen ausgegraut an ihrem Platz (Formulare im Baum, Felder in der Feldliste), eingeblendet über den Schalter „Entfernte anzeigen“ (standardmäßig aus); keine eigene Spalte (2026-11-03)
   - Beim Entfernen hängen die Felder am Hauptformular und das Unterformular am Subformular-Feld und kommen beim Wiederherstellen mit (2026-11-03)
+  - Entferntes Feld: „Wiederherstellen“ am alten Platz (ausgegraut, wenn sein Formular entfernt ist) oder durch Ziehen auf ein aktives Formular im Baum (reaktivieren und verschieben, dieselbe Funktion wie Thema 5); auf entfernte Formulare kann nichts abgelegt werden (2026-11-03)
+  - `created_at` und `changed_at` setzt das Backend; das Frontend schickt sie nicht (2026-11-03)
+  - Laden der Vorlage: Die API des Builders setzt die ganze Vorlage vorerst aus den bestehenden Endpunkten zusammen; später liefert `getProcessTree` den ganzen Prozess bzw. die ganze Vorlage, der Baum wird daraus abgeleitet (2026-11-03)
+  - Arbeitszustand: reine, getestete Funktionen auf der Vorlage; ein Hook `useTemplateDraft()` mit einem Kontext hält den Entwurf und bietet sie als Aktionen an; Formular und Modus aus der URL; keine Arbeitskopie, kein Navigationsstapel (2026-11-03)
+  - Reihenfolge ohne `-1`: alle Elemente behalten ihre Reihenfolge, Listen filtern nach `active`; beim Speichern werden die aktiven fortlaufend nummeriert (2026-11-03)
+  - Erzeugen von Vorlage, Formular, Feld in eigenem Modul ohne React; typisierte Drag-Daten; neuer Vorlagenname leer und Pflicht; i18n de, en, fr (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 8: Entfernte Elemente (8d430019527d)
+State confirmed after entry 2026-11-03 — Thema 10: Abschluss (0fb5ffdabc9f)
 
 ## 2026-11-02 — Themenplan
 
@@ -382,3 +388,57 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - 8.2: Wiederherstellen eines entfernten Feldes in ein anderes Formular.
+
+## 2026-11-03 — Thema 8.2: Wiederherstellen in ein anderes Formular
+
+### Discussed
+
+- Mit 8.1 a wird ein entferntes Feld eine weitere Quelle für das Verschieben aus Thema 5: Schalter „Entfernte anzeigen“ zeigt auch entfernte Formulare im Baum, wählbar mit ihren ausgegrauten Feldern; ein entferntes Feld wird auf ein aktives Formular im Baum gezogen, dort reaktiviert und am Ende eingefügt. Der Knopf „Wiederherstellen“ stellt am alten Platz her und ist ausgegraut, wenn das Formular selbst entfernt ist (Hinweis: Feld auf ein Formular im Baum ziehen oder das Formular wiederherstellen). Entfernte Subformular-Felder nehmen ihr Unterformular mit. Auf entfernte Formulare kann nichts abgelegt werden.
+
+### Decided
+
+- Open from 2026-11-03 (8.2) resolved: wie vorgeschlagen. Beispiel des Owners (Feld und Formular entfernt, nur das Feld zurück) ist damit abgedeckt; das Formular bleibt entfernt.
+
+## 2026-11-03 — Thema 10: Altlasten aus `src_old`
+
+### Discussed
+
+- Vorgelegte Befunde mit Vorschlag (Nummern der Liste):
+  1. Speichern: jede Antwort mit Inhalt gilt als Fehler, `any` → entschieden in 2.4.
+  2. `console.log` im Speicherpfad → `useLogger` (Regel 11).
+  3. Ein Kontext (690 Zeilen) mit Vorlage, Arbeitskopie des aktuellen Formulars mit Zurückschreiben, Navigationsstapel und Vorschau-Schalter → ein Entwurf als einziger Zustand, Änderungen über getestete reine Funktionen, Formular und Modus in der URL.
+  4. Zirkelimport (`initProcess` aus der Hauptansicht im Kontext) → Erzeugen von Vorlage, Formular, Feld in einem eigenen Modul ohne React.
+  5. Drag-IDs als Strings mit Präfix, per `split("_")` zerlegt; Sensor liest die Verzögerung aus dem Präfix → typisierte Drag-Daten von `@dnd-kit`, Verzögerung je ziehbarem Element.
+  6. Neue Vorlagen heißen fest „New Process“ → leerer Name, Pflichtangabe, beim Speichern geprüft.
+  7. `created_at`/`changed_at` als `Date.toString()` ohne Uhrzeit.
+  8. `-1` als Position/Reihenfolge („noch keine“, inaktive Felder).
+  9. Laden der Vorlage mit einer Anfrage je Formular → eine Abfrage in der API des Builders.
+  10. Feste englische Texte in der UI → i18n de, en, fr.
+  11. `form_label` von Unterformularen überschrieben → entschieden in 2.3d.
+  12. Verschieben nur über Menü, nur zwischen Hauptformularen → entschieden in 5.3.
+- Owner fragt, wo Thema 9 geblieben ist: Thema 9 („Bestehende Vorlage bearbeiten“) ist am 2026-11-02 in 2.1 aufgegangen.
+- Zu 3: Owner sieht den Kontext als zu groß und unübersichtlich, aber er bündelte Daten und die für den Umbau wichtigen Funktionen und kapselte sie. Frage, wie es neu gemacht wird.
+- Zu 7: `created_at` und `changed_at` setzt das Backend.
+- Zu 8: `-1` nimmt inaktive Elemente aus der Reihenfolge, damit die aktiven richtig gezählt sind; nur für das Frontend relevant. Frage nach einer Alternative.
+- Zu 9: `getProcessTree` wird im Backend so vorbereitet, dass es auch eine Vorlage als Ganzes liefert, und zwar den ganzen Prozess, nicht nur den Baum. Bis dahin wird die Vorlage wie im alten Builder aus den bestehenden Endpunkten zusammengesetzt; den Baum leitet das Frontend selbst ab.
+
+### Decided
+
+- 7: Das Frontend schickt `created_at` und `changed_at` nicht.
+- 9: Eine Abfrage in der API des Builders setzt die ganze Vorlage vorerst aus den bestehenden Endpunkten zusammen; später wird sie durch den erweiterten Endpunkt ersetzt, der den ganzen Prozess liefert. Der Baum wird aus der Vorlage abgeleitet.
+
+### Open
+
+- 3 und 8: Vorschläge folgen. 4, 5, 6, 10: Zustimmung ausstehend.
+
+## 2026-11-03 — Thema 10: Abschluss
+
+### Discussed
+
+- 3: Die Kapselung bleibt, wird aber zerlegt: (1) reine Funktionen auf der Vorlage ohne React (z. B. `addField`, `moveField`, `removeField`, `restoreField`, `reorderFields`, `setFieldOption`, `addEnumOption`), je einzeln getestet; (2) ein Hook `useTemplateDraft()` mit einem Kontext, der den Entwurf hält, die Funktionen als Aktionen anbietet und weiß, ob es ungespeicherte Änderungen gibt; (3) Navigation (offenes Formular, Modus) aus der URL. Arbeitskopie mit Zurückschreiben und Navigationsstapel entfallen.
+- 8: `-1` verliert den alten Platz eines entfernten Elements, nach 8.2 soll „Wiederherstellen“ aber dorthin zurück. Vorschlag: alle Elemente behalten ihre Reihenfolge, Listen filtern nach `active` und sortieren (wie die Erfassung heute); beim Speichern werden die aktiven fortlaufend nummeriert, die inaktiven behalten ihre Position; gilt für Felder, Formulare und Optionen.
+
+### Decided
+
+- Open from 2026-11-03 (Altlasten 3, 4, 5, 6, 8, 10) resolved: alle wie vorgeschlagen.
+- Alle zwölf Befunde sind in `docs/development/architecture/migration.md` unter „Legacy findings“ eingetragen.
