@@ -15,12 +15,10 @@ export type ProcessesNotice =
 /** The states of the page „Prozessübersicht“ in which it shows a notice instead of the table. */
 export type OverviewNotice = "noTemplate" | "loading" | "unknownTemplate" | "templatesError" | "formsError";
 
-/** Test ids of the process manager plugin (architecture rule 7). */
-/** Where a bar of actions for the shown form stands: above the tree, or in the head of the form. */
-export type ActionsPlace = "tree" | "form";
-
 /** A choice of the menu that orders the cards of the processes: the order, or the direction. */
 export type ProcessSortOption = "time" | "template" | "newest" | "oldest";
+
+/** Test ids of the process manager plugin (architecture rule 7). */
 
 export const processManagerTestIds = {
 	/** The page of the entry `process-overview`. */
@@ -87,14 +85,10 @@ export const processManagerTestIds = {
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
-	/** The bar of actions for the shown form; `place` is where it stands, `tree` or `form` (the same actions are shown in both for the comparison). */
-	entryActions: (place: ActionsPlace) => `process-manager.entry-actions.${place}`,
+	/** The bar of actions in the head of the shown form. */
+	entryActions: "process-manager.entry-actions",
 	/** The button in that bar that starts a copy of the shown entry. */
-	entryActionCopy: (place: ActionsPlace) => `process-manager.entry-action-copy.${place}`,
-	/** The „+“ in that bar: it starts a new entry, or opens the menu of the subform fields when there are several. */
-	entryActionAdd: (place: ActionsPlace) => `process-manager.entry-action-add.${place}`,
-	/** The entry of that menu for the subform field `fieldId`. */
-	entryActionAddOption: (place: ActionsPlace, fieldId: string) => `process-manager.entry-action-add-option.${place}.${fieldId}`,
+	entryActionCopy: "process-manager.entry-action-copy",
 	/** The title above the form that says which form it is. */
 	formTitle: "process-manager.form-title",
 	/** The text of a row of the tree that shows in full over the rows beside it while the pointer is on a cut-off name. */

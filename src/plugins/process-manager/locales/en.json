@@ -65,8 +65,6 @@
 		"copyEntry": "Copy entry",
 		"copyEntryHint": "Create a new entry with the values of this entry",
 		"copyUnsaved": "Save first, then the entry can be copied",
-		"addBlocked": "Save first, then an entry can be added",
-		"newEntryIn": "Add a new entry to “{{field}}”",
 		"copyFailedTitle": "Cannot copy",
 		"copyFailedMessage": "The entry could not be loaded.",
 		"discard": "Discard",

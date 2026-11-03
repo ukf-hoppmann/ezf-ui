@@ -65,8 +65,6 @@
 		"copyEntry": "Copier l’entrée",
 		"copyEntryHint": "Créer une nouvelle entrée avec les valeurs de celle-ci",
 		"copyUnsaved": "Enregistrez d’abord, puis l’entrée pourra être copiée",
-		"addBlocked": "Enregistrez d’abord, puis une entrée pourra être ajoutée",
-		"newEntryIn": "Ajouter une nouvelle entrée à « {{field}} »",
 		"copyFailedTitle": "Copie impossible",
 		"copyFailedMessage": "L’entrée n’a pas pu être chargée.",
 		"discard": "Abandonner",

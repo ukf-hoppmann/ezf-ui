@@ -164,16 +164,16 @@ describe("starting an entry of a subform field", () => {
 		fireEvent.click(addButton());
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 
-		expect((screen.getByTestId(ids.entryActionCopy("form")) as HTMLButtonElement).disabled).toBe(true);
+		expect((screen.getByTestId(ids.entryActionCopy) as HTMLButtonElement).disabled).toBe(true);
 		const key = newKey();
-		fireEvent.click(screen.getByTestId(ids.entryActionCopy("form")));
+		fireEvent.click(screen.getByTestId(ids.entryActionCopy));
 		expect(newKey()).toBe(key);
 	});
 
 	it("says in the tooltip what copying will do", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
-		const copy = screen.getByTestId(ids.entryActionCopy("form")).parentElement!;
+		const copy = screen.getByTestId(ids.entryActionCopy).parentElement!;
 		fireEvent.mouseOver(copy);
 		expect((await screen.findByRole("tooltip", {}, { timeout: 2000 })).textContent).toBe("Create a new entry with the values of this entry");
 	});
@@ -292,7 +292,7 @@ describe("copying an entry", () => {
 	const alert = vi.spyOn(modals, "alert");
 	const confirm = vi.spyOn(modals, "confirm");
 	const show = vi.spyOn(banners, "show");
-	const copyButton = () => screen.getByTestId(ids.entryActionCopy("form"));
+	const copyButton = () => screen.getByTestId(ids.entryActionCopy);
 	const code = () => screen.findByTestId(ids.formField("code")) as Promise<HTMLInputElement>;
 	const extensionRequests = (requests: Request[]) => requests.filter((request) => new URL(request.url).pathname === "/getFieldExtension");
 
@@ -310,7 +310,7 @@ describe("copying an entry", () => {
 		cleanup();
 
 		await renderProcess({ entries: [older] });
-		expect(screen.queryByTestId(ids.entryActionCopy("form"))).toBeNull();
+		expect(screen.queryByTestId(ids.entryActionCopy)).toBeNull();
 	});
 
 	it("has no „Copy“ button in the form any more", async () => {
@@ -322,7 +322,7 @@ describe("copying an entry", () => {
 	it("has no copy symbol in a field with only one entry", async () => {
 		await renderProcess({ single: true, entries: [older] }, "v-old");
 
-		expect(screen.queryByTestId(ids.entryActionCopy("form"))).toBeNull();
+		expect(screen.queryByTestId(ids.entryActionCopy)).toBeNull();
 	});
 
 	it("copies the shown entry from the bar in the head of the form as well: the view moves to the copy, which has the values of the original", async () => {
@@ -446,7 +446,7 @@ describe("the tree panel", () => {
 		await waitFor(() => expect(panelWidth()).toBe("240px"));
 	});
 
-	it("has no labels and no bar of actions above the cards, only the card for a new process and the sort button; the head of the form has no „+“", async () => {
+	it("has no labels and no bar of actions above the cards, only the card for a new process and the sort button; the bar of actions stands in the head of the form", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
 		const panel = screen.getByTestId(ids.processListPanel);
@@ -454,9 +454,9 @@ describe("the tree panel", () => {
 		expect(panel.contains(screen.getByTestId(ids.processSortButton))).toBe(true);
 		expect(screen.queryByTestId("process-manager.process-list-heading")).toBeNull();
 		expect(screen.queryByTestId("process-manager.process-list-forms-heading")).toBeNull();
-		expect(screen.queryByTestId("process-manager.entry-actions.tree")).toBeNull();
-		expect(screen.getByTestId(ids.entryActions("form"))).toBeTruthy();
-		expect(screen.queryByTestId(ids.entryActionAdd("form"))).toBeNull();
+		expect(panel.contains(screen.getByTestId(ids.entryActions))).toBe(false);
+		expect(screen.getByTestId(ids.formPanel).contains(screen.getByTestId(ids.entryActions))).toBe(true);
+		expect(screen.getAllByTestId(ids.entryActions)).toHaveLength(1);
 	});
 
 	it("keeps the head with its buttons outside the part that scrolls; the cards and the tree scroll", async () => {

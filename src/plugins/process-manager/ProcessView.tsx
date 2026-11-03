@@ -100,7 +100,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 							<Typography variant="subtitle1" noWrap data-testid={processManagerTestIds.formTitle} sx={{ fontWeight: 500 }}>
 								{chosen.node.label}
 							</Typography>
-							<EntryActionsBar tree={data} node={chosen.node} place="form" withAdd={false} onCopy={copy} />
+							<EntryActionsBar tree={data} node={chosen.node} onCopy={copy} />
 						</Box>
 						<NodeView key={formNodeKey(chosen.node)} tree={data} node={chosen.node} onDirtyChange={setUnsaved} />
 					</>
