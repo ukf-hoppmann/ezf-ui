@@ -3,9 +3,8 @@
 ## State
 
 - Goal/Status: Themen 1 bis 3 entschieden; Thema 4 ist dran (2026-11-03).
-- Next step: Vorschlag einer Architekturregel für Querschnittsdienste des Core klären, dann Thema 4 besprechen: Editor für Formulare und Felder.
+- Next step: Thema 4 besprechen: Editor für Formulare und Felder.
 - Open:
-  - Architekturregel, dass Querschnittsdienste des Core (u. a. Datenverlust-Schutz) genutzt und nicht nachgebaut werden (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
@@ -25,10 +24,11 @@
   - Der Entwurf der Vorlage lebt lokal in der Builder-Seite, nicht im Store und nicht im Browser-Speicher (2026-11-03)
   - Ansichts-Parameter `template` (`<process_id>` oder `new`, nach dem ersten Speichern die ID) und `form` (`form_id`, auch für Unterformulare); kein Navigationsstapel (2026-11-03)
   - Warnung vor Datenverlust über den Datenverlust-Schutz des Core (`useUnsavedChanges` mit `scope: "query"`); Formularwechsel in derselben Vorlage über `useNavigateUnguarded()` ohne Frage; kein eigener Schutz im Builder (2026-11-03)
+  - Neue Architekturregel 11 „Core services“: Plugins nutzen die Dienste des Core für Querschnittsaufgaben und bauen keine eigenen (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Altlasten-Prüfung der Entscheidungen, Abschluss Thema 3 (39109fd940c3)
+State confirmed after entry 2026-11-03 — Architekturregel für Dienste des Core (f430ff59039e)
 
 ## 2026-11-02 — Themenplan
 
@@ -212,3 +212,13 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - Vorschlag einer Architekturregel für Querschnittsdienste des Core.
+
+## 2026-11-03 — Architekturregel für Dienste des Core
+
+### Discussed
+
+- Vorschlag einer Regel 11 in `docs/development/architecture.md`: Wo der Core einen Dienst für eine Querschnittsaufgabe anbietet, nutzen Plugins ihn und bauen keinen eigenen (Datenverlust-Schutz, Dialoge und Banner, Fehlermeldung, Logging, Backend-Verbindung, Links zwischen Ansichten, i18n). Fehlt einem Dienst etwas, wird er im Core erweitert. Damit stehen die Dienste bei jeder Planung vor Augen.
+
+### Decided
+
+- Open from 2026-11-03 (Architekturregel) resolved: Regel 11 „Core services“ übernommen, mit den exportierten Namen `useReportError` und `useLogger`.
