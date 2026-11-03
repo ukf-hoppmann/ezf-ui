@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 4 entschieden; Regex-Story angelegt; Thema 5 ist dran (2026-11-03).
-- Next step: Thema 5 besprechen: Auswahlpanel und Drag & Drop, auch im Baum.
+- Goal/Status: Themen 1 bis 4 entschieden, Thema 5 bis auf die Baum-Bibliothek (2026-11-03).
+- Next step: Alternativen zu `@mui/x-tree-view` mit eingebautem Drag & Drop prüfen und vorschlagen; dann Thema 6.
 - Open:
+  - Baum des Builders: eigene Ablageziele auf `SimpleTreeView` oder eine Baum-Bibliothek mit eingebautem Drag & Drop (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -31,10 +32,14 @@
   - Höchstdatum im Builder einstellbar (2026-11-03)
   - Regex-Eingabe ohne sichtbare Regex (benannte Muster, Baukasten, Testfeld, Expertenfeld) wird eigenständig und lose gekoppelt umgesetzt, damit sie ausprobiert und wieder verworfen werden kann (2026-11-03)
   - Regex als Story `NEW-regex-muster` (Pflicht für `EPIC-003`) mit vier Tasks: benannte Muster und Testfeld Pflicht, Baukasten und Expertenfeld optional (2026-11-03)
+  - Neue Felder über Button „+ Feld“ mit Typmenü und über eine Palette zum Ziehen; beide rufen dieselbe Funktion auf (2026-11-03)
+  - Umsortieren per Ziehen, auch per Tastatur: Felder im Formular, Hauptformulare im Baum, Optionen einer Auswahl (2026-11-03)
+  - Feld verschieben durch Ziehen auf ein Formular im Baum (Haupt- oder Unterformular), auch bei benutzten Vorlagen; Subformular-Feld nimmt sein Unterformular mit, nicht in sich selbst; gleiches Label im Ziel verhindert das Speichern (2026-11-03)
+  - Drag & Drop mit `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` (Laufzeit, Regel 9 freigegeben) (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Regex als Story angelegt (171188a8c234)
+State confirmed after entry 2026-11-03 — Thema 5: Hinzufügen, Umsortieren, Verschieben (d2a30d8cfc7e)
 
 ## 2026-11-02 — Themenplan
 
@@ -277,3 +282,26 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Decided
 
 - Open from 2026-11-03 (Regex) resolved: Story jetzt anlegen, `Required for parent: Yes`. Angelegt als `NEW-regex-muster` mit `NEW-regex-benannte-muster` und `NEW-regex-testfeld` (Pflicht) sowie `NEW-regex-baukasten` und `NEW-regex-expertenfeld` (optional, damit sie verworfen werden können, ohne die Story zu blockieren). Die Abhängigkeit von der ersten Builder-Story wird eingetragen, sobald diese existiert.
+
+## 2026-11-03 — Thema 5: Hinzufügen, Umsortieren, Verschieben
+
+### Discussed
+
+- Altcode: Palette mit den acht Feldtypen zum Ziehen ins Formular, Button für Formulare, Umsortieren durch Ziehen, Verschieben in ein anderes Formular über ein Menü (wenig intuitiv).
+- Der Baum des ProcessManagers nutzt `@mui/x-tree-view` (freie Version); Ziehen im Baum gibt es dort nur in der kostenpflichtigen Pro-Version. Der Builder bräuchte einen eigenen Baum auf `SimpleTreeView` mit eigenen Ablagezielen.
+- 5.1 Neues Feld: a Palette zum Ziehen, b Button „+ Feld“ mit Typmenü, c beides. Empfehlung: c.
+- 5.2 Umsortieren per Ziehen mit Tastatur-Alternative: Felder in der Liste, Hauptformulare im Baum, Optionen einer Auswahl.
+- 5.3 Feld auf ein Formular im Baum ziehen; Subformular-Feld nimmt sein Unterformular mit; nicht in sich selbst; gleiches Label im Ziel wird nach 2.3b gemeldet. Frage, ob das auch bei benutzten Vorlagen erlaubt ist.
+- 5.4 Technik: a `@dnd-kit` (Tastatur und Touch, Liste und Baum), b natives HTML5-Drag & Drop (keine Abhängigkeit, keine Tastatur, viel Eigenbau), c MUI X Pro (Lizenz, nur Baum). Empfehlung: a.
+- Owner fragt, ob es Alternativen zu `@mui/x-tree-view` gibt, die Ziehen im Baum schon können, auch außerhalb von MUI, und was `SimpleTreeView` ist.
+
+### Decided
+
+- 5.1: c. Button und Ziehen rufen dieselbe Funktion auf (Feld eines Typs an einer Stelle eines Formulars einfügen), damit eins von beiden ohne viel Aufwand ersetzt werden kann.
+- 5.2: Ja. Felder im Formular, Formulare im Baum.
+- 5.3: Ja, auch bei benutzten Vorlagen. Ein gleiches Label im Ziel ergibt einen gleichen `field_name`, der eindeutig sein muss; das Speichern wird verweigert (wie 2.3b).
+- 5.4: a, `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` als Laufzeit-Abhängigkeiten freigegeben (Regel 9).
+
+### Open
+
+- Ob der Baum des Builders eine Bibliothek mit eingebautem Drag & Drop nutzt statt eigener Ablageziele auf `SimpleTreeView`.
