@@ -2,10 +2,9 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 4 entschieden, Thema 5 bis auf die Baum-Bibliothek (2026-11-03).
-- Next step: Alternativen zu `@mui/x-tree-view` mit eingebautem Drag & Drop prüfen und vorschlagen; dann Thema 6.
+- Goal/Status: Themen 1 bis 5 entschieden; Thema 6 ist dran (2026-11-03).
+- Next step: Thema 6 besprechen: Unterformulare im Builder.
 - Open:
-  - Baum des Builders: eigene Ablageziele auf `SimpleTreeView` oder eine Baum-Bibliothek mit eingebautem Drag & Drop (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -36,10 +35,12 @@
   - Umsortieren per Ziehen, auch per Tastatur: Felder im Formular, Hauptformulare im Baum, Optionen einer Auswahl (2026-11-03)
   - Feld verschieben durch Ziehen auf ein Formular im Baum (Haupt- oder Unterformular), auch bei benutzten Vorlagen; Subformular-Feld nimmt sein Unterformular mit, nicht in sich selbst; gleiches Label im Ziel verhindert das Speichern (2026-11-03)
   - Drag & Drop mit `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities` (Laufzeit, Regel 9 freigegeben) (2026-11-03)
+  - Baum des Builders auf `SimpleTreeView` (freies `@mui/x-tree-view`) mit `@dnd-kit`; keine weitere Baum-Bibliothek (2026-11-03)
+  - Im Baum: Hauptformulare umsortieren, Unterformulare (= Subformular-Felder) auf ein anderes Formular ziehen; kein Umsortieren von Unterformularen im Baum; die Reihenfolge aller Felder gilt nur in der Feldliste (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 5: Hinzufügen, Umsortieren, Verschieben (d2a30d8cfc7e)
+State confirmed after entry 2026-11-03 — Thema 5: Baum und Ziehen im Baum (714d162391a9)
 
 ## 2026-11-02 — Themenplan
 
@@ -305,3 +306,17 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - Ob der Baum des Builders eine Bibliothek mit eingebautem Drag & Drop nutzt statt eigener Ablageziele auf `SimpleTreeView`.
+
+## 2026-11-03 — Thema 5: Baum und Ziehen im Baum
+
+### Discussed
+
+- `SimpleTreeView` ist die Baumansicht des freien `@mui/x-tree-view` (Einträge als JSX-Kinder; `RichTreeView` baut aus Daten). Ziehen im Baum (`itemsReordering`) gibt es nur in `RichTreeViewPro` aus `@mui/x-tree-view-pro` (kostenpflichtig).
+- Alternativen mit eingebautem Drag & Drop: `@headless-tree/react` (Nachfolger von react-complex-tree, MIT, 1.0.x, natives HTML5-Drag & Drop, Aussehen selbst gebaut; README warnt vor Brüchen in kleinen Versionen), `react-arborist` (MIT, 3.x, auf `react-dnd`, v4 mit Barrierefreiheit seit Längerem angekündigt), MUI X Pro (Lizenz).
+- Empfehlung `SimpleTreeView` mit `@dnd-kit`: Ein Feld wird aus der Feldliste auf den Baum gezogen; ein Baum mit eigenem Drag-&-Drop-System sähe diesen Zug nicht, man bräuchte zwei Systeme oder müsste Liste und Palette umstellen. Im Baum wird wenig gebraucht (Hauptformulare sortieren, Formulare als Ablageziel); Unterformulare hängen fest an ihrem Feld, beliebiges Umhängen müsste man eher einschränken. Gleiches Aussehen wie im ProcessManager, keine neue Abhängigkeit. Ausweichmöglichkeit: `@headless-tree/react` als eigener Versuch.
+- Owner fragt, ob auch Unterformulare im Baum gezogen werden können. Ein Unterformular-Knoten steht für ein Subformular-Feld samt Unterformular. Auf ein anderes Formular ziehen = Feld verschieben, dieselbe Funktion wie 5.3, geringer Aufwand. Umsortieren im Baum ist mehrdeutig, weil der Baum die normalen Felder dazwischen nicht zeigt.
+
+### Decided
+
+- Open from 2026-11-03 (Baum-Bibliothek) resolved: `SimpleTreeView` mit `@dnd-kit`.
+- Im Baum: Hauptformulare umsortieren; Unterformulare auf ein anderes Formular ziehen (verschiebt das Subformular-Feld). Kein Umsortieren von Unterformularen im Baum. Die Reihenfolge aller Felder, auch der Subformular-Felder, gilt nur in der Feldliste. Normale Felder kommen nur aus der Feldliste in den Baum.
