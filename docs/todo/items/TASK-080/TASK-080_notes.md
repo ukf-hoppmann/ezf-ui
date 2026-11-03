@@ -2,9 +2,13 @@
 
 ## State
 
-Gemergt (modularRefactor): Die Leiste mit Kopieren und „+“ für das angezeigte Formular steht zum Vergleich an drei Orten: oben im Baum, über der Prozessliste und im Kopf des Formulars (dort ohne „+“). In der Prozessliste stehen zwei beschriftete, feste Zeilen: „Prozesse“ mit neuem Prozess und Einklappen, darunter „Formulare“ mit den Aktionen; nur der Baum scrollt. Tests, `tsc`, ESLint grün. Offen: Ansicht in der App, welche Orte bleiben.
+- Goal/Status: Entschieden und umgesetzt: Leiste nur im Formular-Kopf, nur Kopieren (2026-11-03)
+- Next step: keiner (2026-11-03)
+- Open: keine (2026-11-03)
+- Decided: Ort der Leiste ist der Formular-Kopf; „+“ der Leiste entfällt, neue Einträge über den Knopf am Unterformular-Feld (2026-11-03)
+- References: STORY-014; Seite „Prozesse“ mit Prozess-Karten (Commits 3872c9b, 1a384d7) (2026-11-03)
 
-State confirmed after entry 2026-10-23 — Beschriftete Zeilen in der Prozessliste (aaecc3a8eff4)
+State confirmed after entry 2026-11-03 — Entscheidung: Leiste nur im Formular-Kopf, nur Kopieren (ef01b0b8e84f)
 
 ## 2026-10-23 — Umsetzung: Leiste der Aktionen statt Symbole an den Zeilen
 
@@ -59,3 +63,17 @@ State confirmed after entry 2026-10-23 — Beschriftete Zeilen in der Prozesslis
 
 - Aussehen in der App nicht von der KI geprüft.
 - Welche Orte der Leiste bleiben (Owner).
+
+## 2026-11-03 — Entscheidung: Leiste nur im Formular-Kopf, nur Kopieren
+
+### Discussed
+
+- Beim Umbau der Seite „Prozesse“ zu Prozess-Karten (zwei Baum-Varianten zusammengelegt) fiel der Ort über der Prozessliste (`list`) weg; die Leiste stand danach über den Karten (`tree`) und im Formular-Kopf (`form`).
+- Nach der Sichtprüfung wollte der Owner über den Karten nur noch den Sortier-Knopf: keine Überschriften „Prozesse“/„Formulare“ und keine Leiste mit „+“ für Unterformulare.
+- Damit waren „+“ in der Leiste und der Ort `tree` ungenutzter Code; Vorschlag: entfernen und TASK-080 abschließen.
+
+### Decided
+
+- Die Leiste steht nur im Kopf des Formulars und enthält nur Kopieren (Owner, 2026-11-03).
+- Neue Einträge entstehen über den Knopf „Neuer Eintrag“ am Unterformular-Feld im Formular; das „+“ der Leiste samt Menü der Felder entfällt.
+- `EntryActionsBar` ohne `place` und `withAdd`; `nodeActions` liefert nur noch `key` und `copy`; Test-IDs `entryActions` und `entryActionCopy` ohne Ort; Texte `subform.addBlocked` und `subform.newEntryIn` entfernt.
