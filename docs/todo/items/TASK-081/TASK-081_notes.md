@@ -2,12 +2,10 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 8 entschieden (9 ist in 2.1 aufgegangen); Thema 10 ist dran (2026-11-03).
-- Next step: Thema 10 abschließen (Punkte 3, 4, 5, 6, 8, 10), dann Altlasten in `migration.md` eintragen und Stories und Tasks schneiden.
+- Goal/Status: Alle Themen entschieden (9 ist in 2.1 aufgegangen); Altlasten in `migration.md` eingetragen (2026-11-03).
+- Next step: Schnitt in Stories und Tasks vorschlagen; nach Freigabe anlegen und Spec schreiben.
 - Open:
-  - Altlast 3: Aufbau des Arbeitszustands (reine Funktionen, ein Hook mit Kontext, Navigation aus der URL); Vorschlag liegt vor (2026-11-03)
-  - Altlast 8: Reihenfolge ohne `-1`; Vorschlag liegt vor (2026-11-03)
-  - Altlasten 4, 5, 6, 10: Zustimmung ausstehend (2026-11-03)
+  - Schnitt in Stories und Tasks (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -50,10 +48,13 @@
   - Entferntes Feld: „Wiederherstellen“ am alten Platz (ausgegraut, wenn sein Formular entfernt ist) oder durch Ziehen auf ein aktives Formular im Baum (reaktivieren und verschieben, dieselbe Funktion wie Thema 5); auf entfernte Formulare kann nichts abgelegt werden (2026-11-03)
   - `created_at` und `changed_at` setzt das Backend; das Frontend schickt sie nicht (2026-11-03)
   - Laden der Vorlage: Die API des Builders setzt die ganze Vorlage vorerst aus den bestehenden Endpunkten zusammen; später liefert `getProcessTree` den ganzen Prozess bzw. die ganze Vorlage, der Baum wird daraus abgeleitet (2026-11-03)
+  - Arbeitszustand: reine, getestete Funktionen auf der Vorlage; ein Hook `useTemplateDraft()` mit einem Kontext hält den Entwurf und bietet sie als Aktionen an; Formular und Modus aus der URL; keine Arbeitskopie, kein Navigationsstapel (2026-11-03)
+  - Reihenfolge ohne `-1`: alle Elemente behalten ihre Reihenfolge, Listen filtern nach `active`; beim Speichern werden die aktiven fortlaufend nummeriert (2026-11-03)
+  - Erzeugen von Vorlage, Formular, Feld in eigenem Modul ohne React; typisierte Drag-Daten; neuer Vorlagenname leer und Pflicht; i18n de, en, fr (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 10: Altlasten aus `src_old` (2ca5a1589ab9)
+State confirmed after entry 2026-11-03 — Thema 10: Abschluss (0fb5ffdabc9f)
 
 ## 2026-11-02 — Themenplan
 
@@ -429,3 +430,15 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - 3 und 8: Vorschläge folgen. 4, 5, 6, 10: Zustimmung ausstehend.
+
+## 2026-11-03 — Thema 10: Abschluss
+
+### Discussed
+
+- 3: Die Kapselung bleibt, wird aber zerlegt: (1) reine Funktionen auf der Vorlage ohne React (z. B. `addField`, `moveField`, `removeField`, `restoreField`, `reorderFields`, `setFieldOption`, `addEnumOption`), je einzeln getestet; (2) ein Hook `useTemplateDraft()` mit einem Kontext, der den Entwurf hält, die Funktionen als Aktionen anbietet und weiß, ob es ungespeicherte Änderungen gibt; (3) Navigation (offenes Formular, Modus) aus der URL. Arbeitskopie mit Zurückschreiben und Navigationsstapel entfallen.
+- 8: `-1` verliert den alten Platz eines entfernten Elements, nach 8.2 soll „Wiederherstellen“ aber dorthin zurück. Vorschlag: alle Elemente behalten ihre Reihenfolge, Listen filtern nach `active` und sortieren (wie die Erfassung heute); beim Speichern werden die aktiven fortlaufend nummeriert, die inaktiven behalten ihre Position; gilt für Felder, Formulare und Optionen.
+
+### Decided
+
+- Open from 2026-11-03 (Altlasten 3, 4, 5, 6, 8, 10) resolved: alle wie vorgeschlagen.
+- Alle zwölf Befunde sind in `docs/development/architecture/migration.md` unter „Legacy findings“ eingetragen.
