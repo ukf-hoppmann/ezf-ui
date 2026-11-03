@@ -148,7 +148,6 @@ describe("the page Prozesse", () => {
 		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
 		expect(node("f-a")?.hasAttribute("data-selected")).toBe(true);
 		const panel = screen.getByTestId(processManagerTestIds.processListPanel);
-		expect(screen.getByTestId(processManagerTestIds.processListFormsHeading).textContent).toBe("Formulare");
 		expect(panel.contains(node("f-a"))).toBe(true);
 		expect(panel.contains(field("notiz"))).toBe(false);
 		// Tree and form each stand on a paper of their own.

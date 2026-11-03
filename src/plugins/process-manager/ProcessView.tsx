@@ -74,8 +74,6 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const copyEntry = useCopyEntry(data, entries);
 	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
 	const unsavedChosen = chosen?.status === "found" && (unsaved || chosen.node.provisional === true);
-	// The node whose form is shown: the actions in the head of the tree and of the form are for it.
-	const shown = data && chosen?.status === "found" ? chosen.node : undefined;
 	const copy = (key: string) => void copyEntry(key);
 
 	const content = (
@@ -83,7 +81,6 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 			<Box sx={{ width: treeWidth, flexShrink: 0, maxWidth: "70%" }}>
 				<Paper ref={attachTree} data-testid={processManagerTestIds.processListPanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
 					<ProcessCardList
-						actions={shown && <EntryActionsBar tree={data!} node={shown} place="tree" onCopy={copy} />}
 						tree={data}
 						selectedKey={chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
 						unsavedKey={unsavedChosen && chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}

@@ -65,14 +65,10 @@ export const processManagerTestIds = {
 	processCard: (id: string) => `process-manager.process-card.${id}`,
 	/** The name of the template above its group of cards, when they are ordered by template. */
 	processGroup: (templateId: string) => `process-manager.process-group.${templateId}`,
-	/** The heading „Prozesse“ above the cards; the sort button stands in its row. */
-	processListHeading: "process-manager.process-list-heading",
 	/** The button that opens the menu of the order of the cards. */
 	processSortButton: "process-manager.process-sort-button",
 	/** A choice of that menu; `aria-checked` marks the current order and direction. */
 	processSortOption: (option: ProcessSortOption) => `process-manager.process-sort-option.${option}`,
-	/** The heading „Formulare“ below it, over the forms of the chosen process; the actions for the shown form stand in its row. */
-	processListFormsHeading: "process-manager.process-list-forms-heading",
 	/** The part of the panel that scrolls (the cards and the tree); the head with the buttons stands above it. */
 	processListScroll: "process-manager.process-list-scroll",
 	/** The tree of the chosen process. */

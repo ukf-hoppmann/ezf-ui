@@ -159,36 +159,23 @@ describe("starting an entry of a subform field", () => {
 		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
 	});
 
-	it("starts a new entry from the „+“ in the bar of actions above the tree", async () => {
-		await renderProcess({ entries: [older] });
-
-		fireEvent.click(screen.getByTestId(ids.entryActionAdd("tree")));
-
-		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
-		expect(screen.getByTestId(ids.treeNode(newKey()))).toBeTruthy();
-	});
-
-	it("greys out „+“ and copying while the entry is not saved yet, and starts nothing", async () => {
+	it("greys out copying while the entry is not saved yet, and starts nothing", async () => {
 		await renderProcess({ entries: [older] });
 		fireEvent.click(addButton());
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 
-		expect((screen.getByTestId(ids.entryActionCopy("tree")) as HTMLButtonElement).disabled).toBe(true);
 		expect((screen.getByTestId(ids.entryActionCopy("form")) as HTMLButtonElement).disabled).toBe(true);
 		const key = newKey();
-		fireEvent.click(screen.getByTestId(ids.entryActionCopy("tree")));
+		fireEvent.click(screen.getByTestId(ids.entryActionCopy("form")));
 		expect(newKey()).toBe(key);
 	});
 
-	it("says in the tooltips what copying and „+“ will do", async () => {
+	it("says in the tooltip what copying will do", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
 		const copy = screen.getByTestId(ids.entryActionCopy("form")).parentElement!;
 		fireEvent.mouseOver(copy);
 		expect((await screen.findByRole("tooltip", {}, { timeout: 2000 })).textContent).toBe("Create a new entry with the values of this entry");
-		fireEvent.mouseOut(copy);
-		fireEvent.mouseOver(screen.getByTestId(ids.entryActionAdd("tree")).parentElement!);
-		await waitFor(() => expect(screen.getByRole("tooltip").textContent).toBe("Add a new entry to “Befunde”"), { timeout: 2000 });
 	});
 
 	it("names the shown form above the form", async () => {
@@ -276,7 +263,6 @@ describe("starting an entry of a subform field", () => {
 		await renderProcess({ single: true, entries: [older] });
 
 		expect(addButton().textContent).toBe("Open entry");
-		expect(screen.queryByTestId(ids.entryActionAdd("tree"))).toBeNull();
 		fireEvent.click(addButton());
 
 		await waitFor(() => expect(newKey()).toBe("v-old"));
@@ -306,7 +292,7 @@ describe("copying an entry", () => {
 	const alert = vi.spyOn(modals, "alert");
 	const confirm = vi.spyOn(modals, "confirm");
 	const show = vi.spyOn(banners, "show");
-	const copyButton = (place: "tree" | "form" = "tree") => screen.getByTestId(ids.entryActionCopy(place));
+	const copyButton = () => screen.getByTestId(ids.entryActionCopy("form"));
 	const code = () => screen.findByTestId(ids.formField("code")) as Promise<HTMLInputElement>;
 	const extensionRequests = (requests: Request[]) => requests.filter((request) => new URL(request.url).pathname === "/getFieldExtension");
 
@@ -317,15 +303,13 @@ describe("copying an entry", () => {
 	});
 	afterEach(cleanup);
 
-	it("offers copying in the bar of the tree and of the form for a saved entry, and not for a main form", async () => {
+	it("offers copying in the head of the form for a saved entry, and not for a main form", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
-		expect((copyButton("tree") as HTMLButtonElement).disabled).toBe(false);
-		expect((copyButton("form") as HTMLButtonElement).disabled).toBe(false);
+		expect((copyButton() as HTMLButtonElement).disabled).toBe(false);
 		cleanup();
 
 		await renderProcess({ entries: [older] });
-		expect(screen.queryByTestId(ids.entryActionCopy("tree"))).toBeNull();
 		expect(screen.queryByTestId(ids.entryActionCopy("form"))).toBeNull();
 	});
 
@@ -338,14 +322,13 @@ describe("copying an entry", () => {
 	it("has no copy symbol in a field with only one entry", async () => {
 		await renderProcess({ single: true, entries: [older] }, "v-old");
 
-		expect(screen.queryByTestId(ids.entryActionCopy("tree"))).toBeNull();
 		expect(screen.queryByTestId(ids.entryActionCopy("form"))).toBeNull();
 	});
 
 	it("copies the shown entry from the bar in the head of the form as well: the view moves to the copy, which has the values of the original", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
-		fireEvent.click(copyButton("form"));
+		fireEvent.click(copyButton());
 
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 		expect(((await desc()) as HTMLInputElement).value).toBe("Diabetes");
@@ -463,30 +446,17 @@ describe("the tree panel", () => {
 		await waitFor(() => expect(panelWidth()).toBe("240px"));
 	});
 
-	it("has the „+“ for a new entry in the bar above the tree, but not in the head of the form, where the field has its own button", async () => {
-		await renderProcess({ entries: [older] });
-
-		expect(screen.getByTestId(ids.entryActionAdd("tree"))).toBeTruthy();
-		expect(screen.queryByTestId(ids.entryActionAdd("form"))).toBeNull();
-		expect(screen.getByTestId(ids.subformAddButton("sub"))).toBeTruthy();
-	});
-
-	it("labels the rows of the head: the card for a new process, „Prozesse“ with the sort button, below it „Formulare“ with the actions for the form", async () => {
+	it("has no labels and no bar of actions above the cards, only the card for a new process and the sort button; the head of the form has no „+“", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
-		const newProcess = screen.getByTestId(ids.newProcessCard);
-		const processes = screen.getByTestId(ids.processListHeading);
-		const sort = screen.getByTestId(ids.processSortButton);
-		const forms = screen.getByTestId(ids.processListFormsHeading);
-		const actions = screen.getByTestId(ids.entryActions("tree"));
-		const follows = (first: HTMLElement, second: HTMLElement) => (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-		expect(processes.textContent).toBe("Processes");
-		expect(forms.textContent).toBe("Forms");
-		expect(follows(newProcess, processes)).toBe(true);
-		expect(processes.parentElement!.contains(sort)).toBe(true);
-		expect(follows(processes, forms)).toBe(true);
-		expect(forms.parentElement!.contains(actions)).toBe(true);
-		expect(screen.getByTestId(ids.processListPanel).contains(actions)).toBe(true);
+		const panel = screen.getByTestId(ids.processListPanel);
+		expect(panel.contains(screen.getByTestId(ids.newProcessCard))).toBe(true);
+		expect(panel.contains(screen.getByTestId(ids.processSortButton))).toBe(true);
+		expect(screen.queryByTestId("process-manager.process-list-heading")).toBeNull();
+		expect(screen.queryByTestId("process-manager.process-list-forms-heading")).toBeNull();
+		expect(screen.queryByTestId("process-manager.entry-actions.tree")).toBeNull();
+		expect(screen.getByTestId(ids.entryActions("form"))).toBeTruthy();
+		expect(screen.queryByTestId(ids.entryActionAdd("form"))).toBeNull();
 	});
 
 	it("keeps the head with its buttons outside the part that scrolls; the cards and the tree scroll", async () => {
@@ -495,7 +465,6 @@ describe("the tree panel", () => {
 		const scroll = screen.getByTestId(ids.processListScroll);
 		expect(scroll.contains(screen.getByTestId(ids.processCard("p-1")))).toBe(true);
 		expect(scroll.contains(screen.getByTestId(ids.processTree))).toBe(true);
-		expect(scroll.contains(screen.getByTestId(ids.entryActions("tree")))).toBe(false);
 		expect(scroll.contains(screen.getByTestId(ids.newProcessCard))).toBe(false);
 		expect(scroll.contains(screen.getByTestId(ids.processSortButton))).toBe(false);
 		expect(getComputedStyle(screen.getByTestId(ids.processListPanel)).overflow).toBe("hidden");

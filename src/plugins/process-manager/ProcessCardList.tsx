@@ -5,7 +5,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import SwapVertIcon from "@mui/icons-material/SwapVert";
 import { Box, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { Fragment, useMemo, useState, type ComponentProps, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { NewProcessCard } from "./NewProcessCard";
 import { processName } from "./processLabel";
@@ -17,12 +17,9 @@ import { processManagerTestIds, type ProcessSortOption } from "./testIds";
 import { useProcessSelection } from "./useProcessSelection";
 
 /** The skeleton and the chosen node as for `ProcessTreeView`; all of it is missing where no process is open (no process yet, an unknown one). */
-type TreeProps = Partial<Pick<ComponentProps<typeof ProcessTreeView>, "tree" | "selectedKey" | "unsavedKey" | "onSelect">> & {
-	/** The actions for the shown form (`EntryActionsBar`), in the row of „Formulare“. */
-	actions?: ReactNode;
-};
+type TreeProps = Partial<Pick<ComponentProps<typeof ProcessTreeView>, "tree" | "selectedKey" | "unsavedKey" | "onSelect">>;
 
-/** The card of one process: icon, name, and date. The chosen one is set apart in the secondary color, open or closed. */
+/** The card of one process: icon, name, and date. The chosen one is set apart by a darker grey and a frame, open or closed. */
 function ProcessCard({ id, name, date, chosen, open, onClick }: { id: string; name: string; date?: string; chosen: boolean; open: boolean; onClick(): void }) {
 	const Chevron = open ? ExpandLessIcon : ExpandMoreIcon;
 	return (
@@ -34,8 +31,7 @@ function ProcessCard({ id, name, date, chosen, open, onClick }: { id: string; na
 			data-testid={processManagerTestIds.processCard(id)}
 			onClick={onClick}
 			sx={(theme) => {
-				const tint = alpha(theme.palette.secondary.main, theme.palette.action.selectedOpacity);
-				const tintHover = alpha(theme.palette.secondary.main, theme.palette.action.selectedOpacity + theme.palette.action.hoverOpacity);
+				const grey = (opacity: number) => alpha(theme.palette.text.primary, opacity);
 				return {
 					display: "flex",
 					alignItems: "center",
@@ -46,28 +42,28 @@ function ProcessCard({ id, name, date, chosen, open, onClick }: { id: string; na
 					py: 0.75,
 					borderRadius: 1,
 					border: 1,
-					borderColor: chosen ? "secondary.main" : "transparent",
-					bgcolor: chosen ? tint : "action.hover",
-					color: chosen ? "secondary.main" : "text.primary",
+					borderColor: chosen ? grey(0.3) : "transparent",
+					bgcolor: chosen ? grey(0.14) : "action.hover",
+					color: "text.primary",
 					font: "inherit",
 					textAlign: "left",
 					cursor: "pointer",
-					"&:hover": { bgcolor: chosen ? tintHover : "action.selected" },
+					"&:hover": { bgcolor: chosen ? grey(0.18) : grey(0.08) },
 				};
 			}}
 		>
-			<AccountTreeOutlinedIcon sx={{ fontSize: 18, flexShrink: 0, color: chosen ? "inherit" : "text.secondary" }} />
+			<AccountTreeOutlinedIcon sx={{ fontSize: 18, flexShrink: 0, color: chosen ? "text.primary" : "text.secondary" }} />
 			<Box sx={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
 				<Typography variant="body2" noWrap sx={{ fontWeight: 700 }}>
 					{name}
 				</Typography>
 				{date && (
-					<Typography variant="caption" sx={{ color: chosen ? "inherit" : "text.secondary" }}>
+					<Typography variant="caption" color="text.secondary">
 						{date}
 					</Typography>
 				)}
 			</Box>
-			<Chevron sx={{ fontSize: 20, flexShrink: 0, color: chosen ? "inherit" : "text.secondary" }} />
+			<Chevron sx={{ fontSize: 20, flexShrink: 0, color: chosen ? "text.primary" : "text.secondary" }} />
 		</Box>
 	);
 }
@@ -116,8 +112,8 @@ function ProcessSortMenu({ sort, onChange }: { sort: ProcessSort; onChange(chang
  * click on another card chooses it (through `useProcessSelection`), so that it
  * opens and the chosen one closes; a click on the chosen card only opens or
  * closes it, the process stays chosen and its form stays. It starts open, and
- * starts so again when another process is chosen. The head (new process, sort,
- * „Formulare“ with the actions) stands still; the cards and the tree scroll.
+ * starts so again when another process is chosen. The head (new process and
+ * the sort button, without labels) stands still; the cards and the tree scroll.
  */
 export function ProcessCardList(props: TreeProps) {
 	const { selection, processValueId } = useProcessSelection();
@@ -126,7 +122,7 @@ export function ProcessCardList(props: TreeProps) {
 	return <CardList key={`${chosenId}:${processValueId}`} {...props} chosenId={chosenId} />;
 }
 
-function CardList({ tree, selectedKey, unsavedKey, onSelect, actions, chosenId }: TreeProps & { chosenId: string | undefined }) {
+function CardList({ tree, selectedKey, unsavedKey, onSelect, chosenId }: TreeProps & { chosenId: string | undefined }) {
 	const { t } = useTranslation("process-manager");
 	const { selection, processes, select } = useProcessSelection();
 	const [sort, setSort] = useProcessSort();
@@ -149,22 +145,11 @@ function CardList({ tree, selectedKey, unsavedKey, onSelect, actions, chosenId }
 
 	return (
 		<Box sx={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0 }}>
-			<Box sx={{ flexShrink: 0, display: "flex", flexDirection: "column", gap: 0.5, pb: 0.5 }}>
+			<Box sx={{ flexShrink: 0, display: "flex", flexDirection: "column", pb: 0.5 }}>
 				<NewProcessCard />
-				<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, px: 1, pt: 0.5 }}>
-					<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.processListHeading}>
-						{t("processList.heading")}
-					</Typography>
+				<Box sx={{ display: "flex", justifyContent: "flex-end", pt: 0.5 }}>
 					<ProcessSortMenu sort={sort} onChange={setSort} />
 				</Box>
-				{tree && (
-					<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, px: 1 }}>
-						<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.processListFormsHeading}>
-							{t("tree.heading")}
-						</Typography>
-						<Box sx={{ display: "flex", alignItems: "center", minWidth: 0 }}>{actions}</Box>
-					</Box>
-				)}
 			</Box>
 			<Box data-testid={processManagerTestIds.processListScroll} sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 1 }}>
 				{selection.status === "new" && card(newProcessValue, t("processSelect.newProcess", { name: processName(selection.template, t) }))}

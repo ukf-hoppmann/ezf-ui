@@ -41,7 +41,6 @@
 		"error": "Les modèles n’ont pas pu être chargés"
 	},
 	"processList": {
-		"heading": "Processus",
 		"sort": "Trier",
 		"byTime": "Par date",
 		"byTemplate": "Par modèle",
@@ -54,7 +53,6 @@
 		"add": "Démarrer un processus à partir du modèle"
 	},
 	"tree": {
-		"heading": "Formulaires",
 		"actions": "Actions pour le formulaire affiché",
 		"resize": "Modifier la largeur de l’arborescence"
 	},

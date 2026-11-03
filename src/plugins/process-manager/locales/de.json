@@ -41,7 +41,6 @@
 		"error": "Vorlagen konnten nicht geladen werden"
 	},
 	"processList": {
-		"heading": "Prozesse",
 		"sort": "Sortieren",
 		"byTime": "Nach Zeit",
 		"byTemplate": "Nach Vorlage",
@@ -54,7 +53,6 @@
 		"add": "Prozess aus der Vorlage starten"
 	},
 	"tree": {
-		"heading": "Formulare",
 		"actions": "Aktionen für das gezeigte Formular",
 		"resize": "Breite des Baums ändern"
 	},
