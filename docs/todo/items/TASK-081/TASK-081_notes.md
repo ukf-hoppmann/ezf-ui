@@ -3,8 +3,11 @@
 ## State
 
 - Goal/Status: Themen 1 bis 8 entschieden (9 ist in 2.1 aufgegangen); Thema 10 ist dran (2026-11-03).
-- Next step: Thema 10: Altlasten aus `src_old` vorlegen und entscheiden; danach Stories und Tasks schneiden.
+- Next step: Thema 10 abschließen (Punkte 3, 4, 5, 6, 8, 10), dann Altlasten in `migration.md` eintragen und Stories und Tasks schneiden.
 - Open:
+  - Altlast 3: Aufbau des Arbeitszustands (reine Funktionen, ein Hook mit Kontext, Navigation aus der URL); Vorschlag liegt vor (2026-11-03)
+  - Altlast 8: Reihenfolge ohne `-1`; Vorschlag liegt vor (2026-11-03)
+  - Altlasten 4, 5, 6, 10: Zustimmung ausstehend (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -45,10 +48,12 @@
   - Entfernte Elemente erscheinen ausgegraut an ihrem Platz (Formulare im Baum, Felder in der Feldliste), eingeblendet über den Schalter „Entfernte anzeigen“ (standardmäßig aus); keine eigene Spalte (2026-11-03)
   - Beim Entfernen hängen die Felder am Hauptformular und das Unterformular am Subformular-Feld und kommen beim Wiederherstellen mit (2026-11-03)
   - Entferntes Feld: „Wiederherstellen“ am alten Platz (ausgegraut, wenn sein Formular entfernt ist) oder durch Ziehen auf ein aktives Formular im Baum (reaktivieren und verschieben, dieselbe Funktion wie Thema 5); auf entfernte Formulare kann nichts abgelegt werden (2026-11-03)
+  - `created_at` und `changed_at` setzt das Backend; das Frontend schickt sie nicht (2026-11-03)
+  - Laden der Vorlage: Die API des Builders setzt die ganze Vorlage vorerst aus den bestehenden Endpunkten zusammen; später liefert `getProcessTree` den ganzen Prozess bzw. die ganze Vorlage, der Baum wird daraus abgeleitet (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 8.2: Wiederherstellen in ein anderes Formular (de9f75257c59)
+State confirmed after entry 2026-11-03 — Thema 10: Altlasten aus `src_old` (2ca5a1589ab9)
 
 ## 2026-11-02 — Themenplan
 
@@ -392,3 +397,35 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Decided
 
 - Open from 2026-11-03 (8.2) resolved: wie vorgeschlagen. Beispiel des Owners (Feld und Formular entfernt, nur das Feld zurück) ist damit abgedeckt; das Formular bleibt entfernt.
+
+## 2026-11-03 — Thema 10: Altlasten aus `src_old`
+
+### Discussed
+
+- Vorgelegte Befunde mit Vorschlag (Nummern der Liste):
+  1. Speichern: jede Antwort mit Inhalt gilt als Fehler, `any` → entschieden in 2.4.
+  2. `console.log` im Speicherpfad → `useLogger` (Regel 11).
+  3. Ein Kontext (690 Zeilen) mit Vorlage, Arbeitskopie des aktuellen Formulars mit Zurückschreiben, Navigationsstapel und Vorschau-Schalter → ein Entwurf als einziger Zustand, Änderungen über getestete reine Funktionen, Formular und Modus in der URL.
+  4. Zirkelimport (`initProcess` aus der Hauptansicht im Kontext) → Erzeugen von Vorlage, Formular, Feld in einem eigenen Modul ohne React.
+  5. Drag-IDs als Strings mit Präfix, per `split("_")` zerlegt; Sensor liest die Verzögerung aus dem Präfix → typisierte Drag-Daten von `@dnd-kit`, Verzögerung je ziehbarem Element.
+  6. Neue Vorlagen heißen fest „New Process“ → leerer Name, Pflichtangabe, beim Speichern geprüft.
+  7. `created_at`/`changed_at` als `Date.toString()` ohne Uhrzeit.
+  8. `-1` als Position/Reihenfolge („noch keine“, inaktive Felder).
+  9. Laden der Vorlage mit einer Anfrage je Formular → eine Abfrage in der API des Builders.
+  10. Feste englische Texte in der UI → i18n de, en, fr.
+  11. `form_label` von Unterformularen überschrieben → entschieden in 2.3d.
+  12. Verschieben nur über Menü, nur zwischen Hauptformularen → entschieden in 5.3.
+- Owner fragt, wo Thema 9 geblieben ist: Thema 9 („Bestehende Vorlage bearbeiten“) ist am 2026-11-02 in 2.1 aufgegangen.
+- Zu 3: Owner sieht den Kontext als zu groß und unübersichtlich, aber er bündelte Daten und die für den Umbau wichtigen Funktionen und kapselte sie. Frage, wie es neu gemacht wird.
+- Zu 7: `created_at` und `changed_at` setzt das Backend.
+- Zu 8: `-1` nimmt inaktive Elemente aus der Reihenfolge, damit die aktiven richtig gezählt sind; nur für das Frontend relevant. Frage nach einer Alternative.
+- Zu 9: `getProcessTree` wird im Backend so vorbereitet, dass es auch eine Vorlage als Ganzes liefert, und zwar den ganzen Prozess, nicht nur den Baum. Bis dahin wird die Vorlage wie im alten Builder aus den bestehenden Endpunkten zusammengesetzt; den Baum leitet das Frontend selbst ab.
+
+### Decided
+
+- 7: Das Frontend schickt `created_at` und `changed_at` nicht.
+- 9: Eine Abfrage in der API des Builders setzt die ganze Vorlage vorerst aus den bestehenden Endpunkten zusammen; später wird sie durch den erweiterten Endpunkt ersetzt, der den ganzen Prozess liefert. Der Baum wird aus der Vorlage abgeleitet.
+
+### Open
+
+- 3 und 8: Vorschläge folgen. 4, 5, 6, 10: Zustimmung ausstehend.
