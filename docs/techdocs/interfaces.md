@@ -165,7 +165,6 @@
   - „Verwerfen“ lässt den Wechsel weiter; die Seite geht weg, ihre Meldung fällt damit weg. „Weiter bearbeiten“ lässt Adresse und Eingaben unverändert; ein späterer Versuch fragt erneut.
   - Neuladen und Schließen des Tabs: Der Guard setzt `preventDefault` auf `beforeunload`, solange eine Meldung aktiv ist; der Browser fragt dann mit seinem eigenen Dialog (Text nicht änderbar).
 - Selbst weiternavigieren: Verlässt eine Seite die Adresse bewusst, etwa nach dem Speichern oder nach einer eigenen Rückfrage, soll nicht ein zweites Mal gefragt werden. Dafür gibt es `useNavigateUnguarded()` (aus `src/core`): Es liefert eine Funktion `(to, options?)` wie `useNavigate`, die den Schutz für genau diese eine Navigation überspringt (`unsavedChanges.bypassOnce`). Die Meldung der Seite bleibt bestehen und gilt für den nächsten Wechsel wieder, auch wenn die Navigation nicht stattfand. Die Funktion bleibt über Renderings gleich. Ein Zurücknehmen der Meldung über `isDirty` wirkt erst nach dem nächsten Render und reicht dafür nicht.
-- Offen: Der ProcessManager (TASK-068) nutzt `scope: "query"` noch nicht; bis dahin gilt dort die Lücke, dass Patientenwechsel über das Patientenfeld und der Zurück-Knopf Eingaben ohne Rückfrage verwerfen können. `patient` (Stammdaten) nutzt die Option bereits.
 - Test-IDs: keine eigenen; der Dialog trägt `coreTestIds.modal*`.
 - Entscheidungen und Gründe: Notizen und Spec von `TASK-054` (Pfad) und `TASK-074` (Query, Überspringen).
 
