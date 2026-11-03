@@ -2,11 +2,10 @@
 
 ## State
 
-- Goal/Status: Themen 1 und 2 entschieden, Thema 3 bis auf die Bestätigung von 3.3 (2026-11-03).
-- Next step: 3.3 bestätigen; die bisherigen Entscheidungen auf übernommene Altlasten prüfen; dann Thema 4.
+- Goal/Status: Themen 1 bis 3 entschieden; Thema 4 ist dran (2026-11-03).
+- Next step: Vorschlag einer Architekturregel für Querschnittsdienste des Core klären, dann Thema 4 besprechen: Editor für Formulare und Felder.
 - Open:
-  - 3.3: Warnung über den Datenverlust-Schutz des Core; Bestätigung ausstehend (2026-11-03)
-  - Ob die Sicherung des Entwurfs im Browser (3.1 c) für später vorgemerkt wird (2026-11-03)
+  - Architekturregel, dass Querschnittsdienste des Core (u. a. Datenverlust-Schutz) genutzt und nicht nachgebaut werden (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
@@ -22,13 +21,14 @@
   - Trenner in der Config des Plugins einstellbar (Standard `|$|`); er wird bei der Eingabe von Prozessname und Labels gesperrt und beim Speichern geprüft (2026-11-02)
   - Beim Speichern prüft die UI, dass alle Namen eindeutig und keine Labels leer sind, und zeigt sonst einen Fehler; das Backend prüft zusätzlich (2026-11-02)
   - Namen sind Pfade, eindeutig im Projekt, und werden bei jedem Speichern aus den aktuellen Labels neu gebildet; das Backend ordnet über IDs zu (2026-11-02)
-  - Ein Unterformular heißt im Builder wie sein Subformular-Feld und hat kein eigenes Label-Feld; beim Speichern bleibt `form_label` = Namensteil = `<Feld-Label>_child_form` (2026-11-02)
+  - Ein Unterformular heißt im Builder wie sein Subformular-Feld und hat kein eigenes Label-Feld; sein `form_label` ist das Label des Feldes, der Namensteil bleibt `<Feld-Label>_child_form` (2026-11-03)
   - Der Entwurf der Vorlage lebt lokal in der Builder-Seite, nicht im Store und nicht im Browser-Speicher (2026-11-03)
   - Ansichts-Parameter `template` (`<process_id>` oder `new`, nach dem ersten Speichern die ID) und `form` (`form_id`, auch für Unterformulare); kein Navigationsstapel (2026-11-03)
+  - Warnung vor Datenverlust über den Datenverlust-Schutz des Core (`useUnsavedChanges` mit `scope: "query"`); Formularwechsel in derselben Vorlage über `useNavigateUnguarded()` ohne Frage; kein eigener Schutz im Builder (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 3: Arbeitszustand und URL (3dace46207b9)
+State confirmed after entry 2026-11-03 — Altlasten-Prüfung der Entscheidungen, Abschluss Thema 3 (39109fd940c3)
 
 ## 2026-11-02 — Themenplan
 
@@ -193,3 +193,22 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 - 3.3: Bestätigung des Vorgehens über den Datenverlust-Schutz des Core.
 - Die bisherigen Entscheidungen auf übernommene Altlasten prüfen.
 - Ob Variante c (Sicherung des Entwurfs im Browser) für später vorgemerkt wird.
+
+## 2026-11-03 — Altlasten-Prüfung der Entscheidungen, Abschluss Thema 3
+
+### Discussed
+
+- Prüfung der bisherigen Entscheidungen nach dem Grundsatz „`src_old` legt nur die Funktionen fest“: Fachlich oder neu entworfen sind 2.2 (Entfernen = Deaktivieren, fester Feldtyp), 2.3a–c (Namen als Pfade), 2.4, Thema 3. Übernommen statt neu entworfen war nur 2.3d: Das Label eines Unterformulars wurde mit dem technischen Text `<Feld-Label>_child_form` gefüllt, nur weil es im Bestand so ist.
+- Vorschlag: Namensteil `<Feld-Label>_child_form` bleibt (Teil des Pfads, eine Änderung würde alle bestehenden Unterformulare umbenennen); das Label bekommt das Label des Subformular-Felds, also den Text, den die UI ohnehin zeigt. Das Backend braucht das Label nicht.
+- Owner fragt, ob die Nutzung des Datenverlust-Schutzes des Core in den Architekturregeln steht. Befund: nein; er steht nur in den technischen Dokumenten (`docs/techdocs/architecture.md`, `docs/techdocs/interfaces.md`, Abschnitt „Ungespeicherte Änderungen“). Diese sind nicht bindend und werden nicht vor jeder Planung gelesen.
+
+### Decided
+
+- Open from 2026-11-03 (3.3) resolved: wie vorgeschlagen über den Datenverlust-Schutz des Core.
+- 2.3d geändert: `form_label` eines Unterformulars ist das Label seines Subformular-Felds; der Namensteil bleibt `<Feld-Label>_child_form`. Ersetzt die Entscheidung vom 2026-11-02 zum Label.
+- Open from 2026-11-03 (3.1 c) resolved: Die Sicherung des Entwurfs im Browser wird nicht für später vorgemerkt.
+- Open from 2026-11-03 (Altlasten-Prüfung) resolved: Nur 2.3d war betroffen und ist geändert.
+
+### Open
+
+- Vorschlag einer Architekturregel für Querschnittsdienste des Core.
