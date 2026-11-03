@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatProcessDate, sortNewestFirst } from "../../../../../src/plugins/process-manager/processes";
+import { arrangeProcesses, formatProcessDate, sortNewestFirst } from "../../../../../src/plugins/process-manager/processes";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 
 const process = (id: string, created_at: string): Process => ({
@@ -38,5 +38,49 @@ describe("formatProcessDate", () => {
 
 	it("shows a text it cannot read as it is", () => {
 		expect(formatProcessDate("gestern")).toBe("gestern");
+	});
+});
+
+describe("arrangeProcesses", () => {
+	const ofTemplate = (id: string, template: string, created_at: string): Process => ({ ...process(id, created_at), process_id: template });
+	const list = [
+		ofTemplate("a", "t1", "2026-10-01 08:00:00"),
+		ofTemplate("b", "t2", "2026-10-05 09:30:00"),
+		ofTemplate("c", "t1", "2026-10-12 14:03:00"),
+		ofTemplate("d", "t2", "2026-10-03 10:00:00"),
+	];
+	const ids = (groups: ReturnType<typeof arrangeProcesses<Process>>) => groups.map((group) => ({ templateId: group.templateId, ids: group.processes.map((entry) => entry.process_value_id) }));
+
+	it("by time, newest first: one group without a template", () => {
+		expect(ids(arrangeProcesses(list, { order: "time", direction: "newest" }))).toEqual([{ templateId: undefined, ids: ["c", "b", "d", "a"] }]);
+	});
+
+	it("by time, oldest first", () => {
+		expect(ids(arrangeProcesses(list, { order: "time", direction: "oldest" }))).toEqual([{ templateId: undefined, ids: ["a", "d", "b", "c"] }]);
+	});
+
+	it("by template, newest first: a group per template, the group with the newest process on top", () => {
+		expect(ids(arrangeProcesses(list, { order: "template", direction: "newest" }))).toEqual([
+			{ templateId: "t1", ids: ["c", "a"] },
+			{ templateId: "t2", ids: ["b", "d"] },
+		]);
+	});
+
+	it("by template, oldest first: the group with the oldest process on top", () => {
+		expect(ids(arrangeProcesses(list, { order: "template", direction: "oldest" }))).toEqual([
+			{ templateId: "t1", ids: ["a", "c"] },
+			{ templateId: "t2", ids: ["d", "b"] },
+		]);
+	});
+
+	it("gives no group for no processes", () => {
+		expect(arrangeProcesses([], { order: "time", direction: "newest" })).toEqual([]);
+		expect(arrangeProcesses([], { order: "template", direction: "newest" })).toEqual([]);
+	});
+
+	it("leaves the list it got unchanged", () => {
+		arrangeProcesses(list, { order: "template", direction: "oldest" });
+
+		expect(list.map((entry) => entry.process_value_id)).toEqual(["a", "b", "c", "d"]);
 	});
 });

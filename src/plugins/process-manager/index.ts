@@ -5,6 +5,7 @@ import { processManagerApi } from "./api";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
+import { processManagerReducer } from "./processSort";
 
 /**
  * The process manager plugin: the processes of the current patient (from the
@@ -20,6 +21,7 @@ import fr from "./locales/fr.json";
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
 	api: processManagerApi,
+	reducer: processManagerReducer,
 	contributions: [
 		{
 			slot: "patient.details",
