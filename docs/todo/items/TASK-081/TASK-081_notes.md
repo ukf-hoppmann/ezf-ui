@@ -2,10 +2,9 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 4 entschieden; Regex wird eigenständig und lose gekoppelt geplant (2026-11-03).
-- Next step: Form des Regex-Backlog-Eintrags klären (Story mit vier Tasks vorgeschlagen), dann Thema 5: Auswahlpanel und Drag & Drop.
+- Goal/Status: Themen 1 bis 4 entschieden; Regex-Story angelegt; Thema 5 ist dran (2026-11-03).
+- Next step: Thema 5 besprechen: Auswahlpanel und Drag & Drop, auch im Baum.
 - Open:
-  - Regex als eigene Story mit vier Tasks oder als ein Task; Vorschlag liegt vor (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -31,10 +30,11 @@
   - Feld-Editor nach Variante C: Feldliste, Einstellungen des gewählten Feldes in einem Eigenschaftsbereich rechts; die Einstellungen sind eine eigenständige Komponente, damit ein Wechsel zu Variante B (Aufklappen am Feld) nur ein Umhängen ist (2026-11-03)
   - Höchstdatum im Builder einstellbar (2026-11-03)
   - Regex-Eingabe ohne sichtbare Regex (benannte Muster, Baukasten, Testfeld, Expertenfeld) wird eigenständig und lose gekoppelt umgesetzt, damit sie ausprobiert und wieder verworfen werden kann (2026-11-03)
+  - Regex als Story `NEW-regex-muster` (Pflicht für `EPIC-003`) mit vier Tasks: benannte Muster und Testfeld Pflicht, Baukasten und Expertenfeld optional (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 4.2 und Regex (6641075239d9)
+State confirmed after entry 2026-11-03 — Regex als Story angelegt (171188a8c234)
 
 ## 2026-11-02 — Themenplan
 
@@ -267,3 +267,13 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - Ob Regex eine Story mit vier Tasks oder ein Task wird.
+
+## 2026-11-03 — Regex als Story angelegt
+
+### Discussed
+
+- Vorschlag: Story „Eingabemuster für Felder ohne sichtbare Regex“ unter `EPIC-003` mit den Tasks benannte Muster, Testfeld, Baukasten, Expertenfeld (Testfeld vor Baukasten, weil es sofort bei den benannten Mustern hilft); vorgeschlagen war `Required for parent: No`.
+
+### Decided
+
+- Open from 2026-11-03 (Regex) resolved: Story jetzt anlegen, `Required for parent: Yes`. Angelegt als `NEW-regex-muster` mit `NEW-regex-benannte-muster` und `NEW-regex-testfeld` (Pflicht) sowie `NEW-regex-baukasten` und `NEW-regex-expertenfeld` (optional, damit sie verworfen werden können, ohne die Story zu blockieren). Die Abhängigkeit von der ersten Builder-Story wird eingetragen, sobald diese existiert.

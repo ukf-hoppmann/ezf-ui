@@ -589,3 +589,93 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     (wie schon beim Schutz vor ungespeicherten Änderungen nachgeholt), und
     die Schnittstellen-Doku soll pro Plugin aufgeteilt werden, damit sie
     nicht zu einer riesigen Datei wird.
+
+- `NEW-regex-muster` **Builder: Eingabemuster für Felder ohne sichtbare Regex**
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Im Builder lässt sich für ein Feld ein Eingabemuster festlegen,
+    ohne dass der Nutzer eine Regex sieht oder schreibt. Je Feld wird
+    gewählt, ob das Muster die Eingabe sperrt (`field_regex_restriction`)
+    oder beim Speichern prüft (`field_regex_validation`). Die Umsetzung ist
+    lose an den Feld-Editor gekoppelt, damit einzelne Teile ausprobiert und
+    wieder verworfen werden können (Entscheidung in `TASK-081`, Thema 4).
+  - Completion criteria: 1. Für ein Feld lässt sich ein Muster wählen und
+    festlegen, ob es sperrt oder prüft; gespeichert wird die Regex im
+    passenden Attribut des Feldes.
+    2. Ein Testfeld zeigt für Beispielwerte, ob sie zum Muster passen.
+    3. Die Pflicht-Tasks sind abgeschlossen; optionale Tasks sind
+    abgeschlossen oder verworfen.
+    4. Die Teile hängen über eine schmale Schnittstelle am Feld-Editor und
+    lassen sich einzeln entfernen.
+  - Summary: Eingabemuster wie „nur Ziffern“ per Auswahl statt Regex; vier
+    Bausteine, die einzeln ausprobiert werden.
+
+- `NEW-regex-benannte-muster` **Regex: benannte Muster auswählen**
+  - Type: Task.
+  - Parent: `NEW-regex-muster`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Eine Liste benannter Muster (z. B. „nur Ziffern“, „Buchstaben und
+    Ziffern“) steht in den Einstellungen des Builders und wird vom Betreiber
+    gepflegt. Im Eigenschaftsbereich eines Feldes wählt man ein Muster per
+    Namen und legt fest, ob es sperrt oder prüft.
+  - Completion criteria: 1. Die Muster kommen aus den Einstellungen des
+    Plugins und werden gegen dessen Schema geprüft.
+    2. Auswahl von Muster und Art (Sperre oder Prüfung) im
+    Eigenschaftsbereich; die Regex wird im passenden Attribut gespeichert.
+    3. Ein vorhandenes Muster eines Feldes wird beim Öffnen erkannt und
+    angezeigt; ein unbekanntes als solches gekennzeichnet.
+    4. Tests; Test-IDs nach Regel 7.
+
+- `NEW-regex-testfeld` **Regex: Testfeld für Beispielwerte**
+  - Type: Task.
+  - Parent: `NEW-regex-muster`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-regex-benannte-muster`.
+  - Goal: Zum gewählten Muster eines Feldes gibt es ein Eingabefeld, in dem
+    man Beispielwerte ausprobiert; es zeigt sofort, ob der Wert passt.
+  - Completion criteria: 1. Das Testfeld zeigt „passt“ oder „passt nicht“
+    für den eingegebenen Wert, bei Sperre so, wie die Erfassung die Eingabe
+    behandeln würde.
+    2. Tests; Test-IDs nach Regel 7.
+
+- `NEW-regex-baukasten` **Regex: Muster aus Bausteinen erzeugen**
+  - Type: Task.
+  - Parent: `NEW-regex-muster`.
+  - Required for parent: No.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-regex-benannte-muster`.
+  - Goal: Statt eines benannten Musters lassen sich erlaubte Zeichen
+    (Ziffern, Buchstaben, Sonderzeichen), Länge von/bis und ein fester
+    Anfang wählen; der Builder erzeugt daraus die Regex.
+  - Completion criteria: 1. Aus den Bausteinen entsteht eine gültige Regex,
+    die im passenden Attribut gespeichert wird.
+    2. Tests für die Erzeugung (Test zuerst); Test-IDs nach Regel 7.
+
+- `NEW-regex-expertenfeld` **Regex: Expertenfeld mit Syntaxprüfung**
+  - Type: Task.
+  - Parent: `NEW-regex-muster`.
+  - Required for parent: No.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-regex-testfeld`.
+  - Goal: Für Fälle, die Muster und Baukasten nicht abdecken, lässt sich
+    eine Regex direkt eintragen; ungültige Syntax wird sofort gemeldet,
+    das Testfeld steht zur Verfügung.
+  - Completion criteria: 1. Ungültige Regex wird markiert und nicht
+    gespeichert.
+    2. Tests; Test-IDs nach Regel 7.
