@@ -2,10 +2,12 @@
 
 ## State
 
-- Goal/Status: Themen 1 und 2 entschieden, Thema 3 bis auf die Bestätigung von 3.3 (2026-11-03).
-- Next step: 3.3 bestätigen; die bisherigen Entscheidungen auf übernommene Altlasten prüfen; dann Thema 4.
+- Goal/Status: Themen 1 bis 3 entschieden; Thema 4 läuft, 4.1 entschieden (2026-11-03).
+- Next step: Mockups zu 4.2 zeigen; Ideen für eine nutzerfreundliche Eingabe von Regex vorschlagen.
 - Open:
-  - 3.3: Warnung über den Datenverlust-Schutz des Core; Bestätigung ausstehend (2026-11-03)
+  - 4.2: Bearbeitung eines Feldes; Owner möchte Mockups der Varianten (2026-11-03)
+  - 4.3: Höchstdatum im Builder einstellbar; für Regex wird ein nutzerfreundliches System gesucht (2026-11-03)
+  - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
@@ -21,13 +23,16 @@
   - Trenner in der Config des Plugins einstellbar (Standard `|$|`); er wird bei der Eingabe von Prozessname und Labels gesperrt und beim Speichern geprüft (2026-11-02)
   - Beim Speichern prüft die UI, dass alle Namen eindeutig und keine Labels leer sind, und zeigt sonst einen Fehler; das Backend prüft zusätzlich (2026-11-02)
   - Namen sind Pfade, eindeutig im Projekt, und werden bei jedem Speichern aus den aktuellen Labels neu gebildet; das Backend ordnet über IDs zu (2026-11-02)
-  - Ein Unterformular heißt im Builder wie sein Subformular-Feld und hat kein eigenes Label-Feld; beim Speichern bleibt `form_label` = Namensteil = `<Feld-Label>_child_form` (2026-11-02)
+  - Ein Unterformular heißt im Builder wie sein Subformular-Feld und hat kein eigenes Label-Feld; sein `form_label` ist das Label des Feldes, der Namensteil bleibt `<Feld-Label>_child_form` (2026-11-03)
   - Der Entwurf der Vorlage lebt lokal in der Builder-Seite, nicht im Store und nicht im Browser-Speicher (2026-11-03)
   - Ansichts-Parameter `template` (`<process_id>` oder `new`, nach dem ersten Speichern die ID) und `form` (`form_id`, auch für Unterformulare); kein Navigationsstapel (2026-11-03)
+  - Warnung vor Datenverlust über den Datenverlust-Schutz des Core (`useUnsavedChanges` mit `scope: "query"`); Formularwechsel in derselben Vorlage über `useNavigateUnguarded()` ohne Frage; kein eigener Schutz im Builder (2026-11-03)
+  - Neue Architekturregel 11 „Core services“: Plugins nutzen die Dienste des Core für Querschnittsaufgaben und bauen keine eigenen (2026-11-03)
+  - Aufbau wie im ProcessManager: links Baum der Vorlage (Hauptformulare, Subformular-Felder mit Unterformularen), rechts der Editor des gewählten Formulars; kein Stepper (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 3: Arbeitszustand und URL (3b4c440e487a)
+State confirmed after entry 2026-11-03 — Thema 4: Editor für Formulare und Felder (2dba0d4e57b1)
 
 ## 2026-11-02 — Themenplan
 
@@ -184,10 +189,63 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Decided
 
 - `src_old` legt nur die Funktionen fest; Aufbau und Umsetzung werden neu geplant, Altlasten werden nicht übernommen.
-- 3.1: a. Variante c wird nicht vorgemerkt.
+- 3.1: a.
 - 3.2: wie vorgeschlagen.
 
 ### Open
 
 - 3.3: Bestätigung des Vorgehens über den Datenverlust-Schutz des Core.
 - Die bisherigen Entscheidungen auf übernommene Altlasten prüfen.
+- Ob Variante c (Sicherung des Entwurfs im Browser) für später vorgemerkt wird.
+
+## 2026-11-03 — Altlasten-Prüfung der Entscheidungen, Abschluss Thema 3
+
+### Discussed
+
+- Prüfung der bisherigen Entscheidungen nach dem Grundsatz „`src_old` legt nur die Funktionen fest“: Fachlich oder neu entworfen sind 2.2 (Entfernen = Deaktivieren, fester Feldtyp), 2.3a–c (Namen als Pfade), 2.4, Thema 3. Übernommen statt neu entworfen war nur 2.3d: Das Label eines Unterformulars wurde mit dem technischen Text `<Feld-Label>_child_form` gefüllt, nur weil es im Bestand so ist.
+- Vorschlag: Namensteil `<Feld-Label>_child_form` bleibt (Teil des Pfads, eine Änderung würde alle bestehenden Unterformulare umbenennen); das Label bekommt das Label des Subformular-Felds, also den Text, den die UI ohnehin zeigt. Das Backend braucht das Label nicht.
+- Owner fragt, ob die Nutzung des Datenverlust-Schutzes des Core in den Architekturregeln steht. Befund: nein; er steht nur in den technischen Dokumenten (`docs/techdocs/architecture.md`, `docs/techdocs/interfaces.md`, Abschnitt „Ungespeicherte Änderungen“). Diese sind nicht bindend und werden nicht vor jeder Planung gelesen.
+
+### Decided
+
+- Open from 2026-11-03 (3.3) resolved: wie vorgeschlagen über den Datenverlust-Schutz des Core.
+- 2.3d geändert: `form_label` eines Unterformulars ist das Label seines Subformular-Felds; der Namensteil bleibt `<Feld-Label>_child_form`. Ersetzt die Entscheidung vom 2026-11-02 zum Label.
+- Open from 2026-11-03 (3.1 c) resolved: Die Sicherung des Entwurfs im Browser wird nicht für später vorgemerkt.
+- Open from 2026-11-03 (Altlasten-Prüfung) resolved: Nur 2.3d war betroffen und ist geändert.
+
+### Open
+
+- Vorschlag einer Architekturregel für Querschnittsdienste des Core.
+
+## 2026-11-03 — Architekturregel für Dienste des Core
+
+### Discussed
+
+- Vorschlag einer Regel 11 in `docs/development/architecture.md`: Wo der Core einen Dienst für eine Querschnittsaufgabe anbietet, nutzen Plugins ihn und bauen keinen eigenen (Datenverlust-Schutz, Dialoge und Banner, Fehlermeldung, Logging, Backend-Verbindung, Links zwischen Ansichten, i18n). Fehlt einem Dienst etwas, wird er im Core erweitert. Damit stehen die Dienste bei jeder Planung vor Augen.
+
+### Decided
+
+- Open from 2026-11-03 (Architekturregel) resolved: Regel 11 „Core services“ übernommen, mit den exportierten Namen `useReportError` und `useLogger`.
+
+## 2026-11-03 — Thema 4: Editor für Formulare und Felder
+
+### Discussed
+
+- Funktionen des alten Editors (legen nur fest, was möglich sein muss): Name des Prozesses; Hauptformulare mit Label, wählen, hinzufügen, entfernen (= deaktivieren), umsortieren; je Feld Label, Pflichtfeld, entfernen, in ein anderes Hauptformular verschieben, umsortieren; „eindeutiger Wert“ für alle Typen außer Subformular; Ja/Nein mit Voreinstellung Ja, Nein oder keine; Auswahl mit Optionen hinzufügen, umbenennen, aktivieren und deaktivieren (kein Löschen); Subformular öffnen und zurück, „nur ein Eintrag“; Felder im Unterformular mit „gehört zum Label des Eintrags“. Regex-Sperre, Regex-Prüfung und Höchstdatum gibt es in den Daten, der alte Builder hat keine Eingabe dafür.
+- 4.1 Aufbau: a wie der ProcessManager (Baum links, Editor rechts) oder b wie `src_old` (Stepper, Unterformulare über „öffnen“/„zurück“). Empfehlung: a.
+- 4.2 Bearbeitung eines Feldes: a Vorschau mit Knöpfen (wie `src_old`), b Feldliste mit aufklappbaren Details, c Feldliste mit festem Eigenschaftsbereich. Empfehlung: b.
+- 4.3 Regex und Höchstdatum: a nicht im Builder, b im Builder einstellbar.
+  - Owner: Die Werte werden heute direkt in der Datenbank gesetzt. Ein Höchstdatum kann der Builder anbieten. Eine Regex kann man einem Nutzer nicht zumuten; dafür braucht es ein gut überlegtes System für die Oberfläche. Gerne, wenn es Ideen gibt.
+- 4.4 Verschieben eines Feldes in ein anderes Formular: Empfehlung war ein Menü am Feld, auch mit Unterformularen als Ziel.
+  - Owner: Mit dem Baum könnte das per Drag & Drop gehen. Die bisherige Art, Felder in andere Formulare zu schieben, ist nicht intuitiv und kann gute Verbesserung vertragen. Regex und Drag & Drop sind wahrscheinlich neu zu denken.
+
+### Decided
+
+- 4.1: a. Baum links, Editor des gewählten Formulars rechts.
+- 4.3: Das Höchstdatum wird im Builder einstellbar.
+- 4.4: Das Verschieben von Feldern wird zusammen mit Drag & Drop neu gedacht (Thema 5), auch im Baum; kein Übernehmen des alten Verschiebe-Menüs.
+
+### Open
+
+- 4.2: Mockups der Varianten für den Owner.
+- 4.3: Ideen für eine nutzerfreundliche Eingabe von Regex.

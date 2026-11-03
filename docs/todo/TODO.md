@@ -558,3 +558,32 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     den gewählten Prozess.
   - Summary: Kombinierte Ansicht: oberer Button als Baumwurzel, Neu-Button
     als Prozess-Dropdown.
+
+- `NEW-architektur-doku` **Architektur- und Schnittstellen-Doku besser gliedern und Lücken schließen**
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die verbindlichen Architekturregeln nennen alle Dienste und
+    Bausteine, die Core, Shared und Plugins für andere anbieten, damit sie
+    bei jeder künftigen Planung automatisch berücksichtigt werden. Dauerhafte
+    Entscheidungen stehen nicht mehr nur in der temporären Scope
+    `migration`. Die technische Doku ist so gegliedert, dass Core und
+    einzelne Plugins ihre Schnittstellen getrennt dokumentieren, statt alles
+    in einer großen Datei.
+  - Completion criteria: 1. Die Lücken aus den Notizen sind entweder als
+    Regel oder Scope vom Owner freigegeben eingetragen oder bewusst
+    verworfen.
+    2. Jede dauerhafte Entscheidung aus „Legacy findings“ der Scope
+    `migration` steht in einer bleibenden Regel, einer Scope oder der
+    Techdoku, oder ist als nur für den Umbau gültig markiert.
+    3. Die Gliederung der Techdoku (Core gegenüber Plugins) ist entschieden
+    und umgesetzt; ein Konflikt mit den festen Dokumenten des Harness ist
+    mit dem Owner geklärt.
+  - Summary: Die Architekturregeln sollen alle wichtigen Dienste nennen
+    (wie schon beim Schutz vor ungespeicherten Änderungen nachgeholt), und
+    die Schnittstellen-Doku soll pro Plugin aufgeteilt werden, damit sie
+    nicht zu einer riesigen Datei wird.
