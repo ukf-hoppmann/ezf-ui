@@ -2035,3 +2035,61 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     im Kopf des Formulars und enthält nur Kopieren; neue Einträge über den
     Knopf am Unterformular-Feld. Der Vergleich der Orte ist damit
     entschieden, die übrigen Orte und das „+“ der Leiste sind entfernt.
+
+- `TASK-078` **Unterformular-Einträge kopieren**
+  - Uid: b40f52f3-c691-400c-b77e-22ccc8b899ff.
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-23.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Wer ein ausgefülltes Unterformular oft mit nur wenigen geänderten
+    Werten neu ausfüllen muss, kann den angezeigten Eintrag als Ganzes
+    kopieren, die Werte ändern und speichern. Kopieren steht in der Leiste
+    im Kopf des Formulars (Ort nach TASK-080). Die Kopie ist wie in TASK-071
+    ein ungespeicherter Eintrag mit den Werten des Originals, ohne dessen
+    eigene Unterformular-Einträge.
+  - Completion criteria: 1. Für einen gespeicherten Unterformular-Eintrag
+    steht in der Leiste im Formular-Kopf ein Kopier-Symbol mit Hovertext
+    „Neuen Eintrag mit den Werten dieses Eintrags anlegen“.
+    2. Bei Feldern mit „nur ein Eintrag“ gibt es keine Kopier-Aktion; bei
+    einem ungespeicherten Eintrag ist sie ausgegraut mit Grund.
+    3. Der Knopf „Kopieren“ im Formular entfällt.
+    4. Die Kopie verhält sich wie in TASK-071 (ungespeichert, Werte des
+    frisch geladenen Originals, eigene Unterformulare leer, Wert eindeutiger
+    Felder bleibt und wird markiert).
+    5. Tests für Symbol, Fehlen, Ausgrauen und Kopieren; Test-IDs nach Regel
+    7.
+  - Summary: Kopieren eines Unterformular-Eintrags über die Leiste im
+    Formular-Kopf.
+  - Resolution: Vom Owner am 2026-11-03 abgeschlossen: Kopieren über die
+    Leiste im Formular-Kopf (nach TASK-080), Verhalten wie in TASK-071. Das
+    Speichern einer Kopie ist nur mit Test-Backend geprüft, nicht gegen das
+    echte Backend.
+
+- `TASK-079` **Baum: lange Namen lesbar machen**
+  - Uid: c4ea65f6-c788-4972-bfe6-b4b8660cfbc8.
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-23.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Abgeschnittene Namen im Baum werden lesbar: Beim Überfahren legt
+    sich der volle Name über die Zeile und die Zeilen daneben, auch über den
+    Rand des Panels hinaus. Die Breite des Baums lässt sich ziehen.
+  - Completion criteria: 1. Ein abgeschnittener Name zeigt beim Überfahren
+    den vollen Text über der Zeile, nur wenn er wirklich abgeschnitten ist.
+    2. Die Breite der Leiste mit dem Baum lässt sich ziehen (Maus und
+    Pfeiltasten, mit Grenzen).
+    3. Tests; Test-IDs nach Regel 7.
+  - Summary: Lange Namen im Baum klappen beim Überfahren auf, Leiste
+    verbreiterbar.
+  - Resolution: Vom Owner am 2026-11-03 abgeschlossen: Aufklappen
+    abgeschnittener Namen beim Überfahren (Tooltip-Variante entfernt),
+    Breite des Baums ziehbar.

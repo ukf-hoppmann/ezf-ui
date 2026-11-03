@@ -2,12 +2,13 @@
 
 ## State
 
-- Eintrag nur unter gespeichertem Elternformular (Dialog des Cores).
-- Der Baum zeigt das fertige Label aus dem Gerippe (TASK-066); vorläufige Einträge zeigen Feld-Label + „neu“.
-- Offen: Aussehen des Unterformular-Felds im Formular (TASK-070).
-- Entscheidungen zur Aufteilung in den Notizen von EPIC-002.
+- Goal/Status: Alle Pflicht-Aufgaben abgeschlossen, wartet auf Bestätigung des Owners (2026-11-03)
+- Next step: Bestätigung durch den Owner (2026-11-03)
+- Open: Speichern einer Kopie nicht gegen das echte Backend geprüft (TASK-078) (2026-11-03)
+- Decided: Eintrag nur unter gespeichertem Elternformular; Baum zeigt das fertige Label aus dem Gerippe, vorläufige Einträge Feld-Label + „neu“; Kopieren nur in der Leiste im Formular-Kopf (TASK-080) (2026-11-03)
+- References: EPIC-002 (Aufteilung), TASK-070, TASK-071, TASK-078, TASK-079, TASK-080 (2026-11-03)
 
-State confirmed after entry 2026-10-22 — Beschriftung kommt aus dem Gerippe (5afab3a8858f)
+State confirmed after entry 2026-11-03 — Alle Pflicht-Aufgaben abgeschlossen, Story wartet auf Bestätigung (ad55a46b359c)
 
 ## 2026-10-22 — Elternformular speichern und Beschriftung von Einträgen
 
@@ -31,3 +32,18 @@ State confirmed after entry 2026-10-22 — Beschriftung kommt aus dem Gerippe (5
 
 - 2026-10-22: Das Gerippe liefert je Eintrag ein fertiges Anzeige-Label („Label : Datum“ oder aus den Feldern nach `child_formvalue_label`), gebildet in TASK-066. Diese Story bildet keine Beschriftung; TASK-071 heißt „Unterformular-Einträge kopieren“, die Story „Unterformulare: Einträge anlegen und kopieren“.
 - 2026-10-22 (Vorschlag in der Spec, beim Owner nachzufragen): Ein vorläufiger Eintrag zeigt bis zum Speichern das Label des Unterformular-Felds mit dem Zusatz „neu“.
+
+## 2026-11-03 — Alle Pflicht-Aufgaben abgeschlossen, Story wartet auf Bestätigung
+
+### Discussed
+
+- TASK-070, TASK-071, TASK-078, TASK-079 und TASK-080 sind abgeschlossen (2026-11-03).
+- Abschlusskriterien geprüft: neue Einträge (auch „nur ein Eintrag“), vorläufige Einträge im Baum markiert und verwerfbar, Ansicht bleibt nach dem Speichern beim Eintrag, Kopieren über die Leiste im Formular-Kopf, Labels aus dem Gerippe mit den neuesten Einträgen oben (`buildProcessTree`, `sortNewestFirst`).
+
+### Decided
+
+- Story auf „Awaiting confirmation“ gesetzt; der Owner bestätigt den Abschluss.
+
+### Open
+
+- Speichern einer Kopie nicht gegen das echte Backend geprüft (TASK-078).

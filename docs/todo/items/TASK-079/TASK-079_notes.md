@@ -2,9 +2,13 @@
 
 ## State
 
-Der Owner hat das Aufklappen gewählt; es ist gemergt (modularRefactor). Ein abgeschnittener Name legt sich beim Überfahren voll über die Zeile; Tooltip und Schalter sind entfernt. Die Breite des Baums ist ziehbar. Tests, `tsc`, ESLint grün. Offen: Ziel und Kriterien nennen noch den Vergleich, vor dem Abschluss anpassen; Aussehen in der App nicht von der KI geprüft.
+- Goal/Status: Umgesetzt und abgeschlossen: abgeschnittene Namen klappen beim Überfahren auf, Breite des Baums ziehbar (2026-11-03)
+- Next step: keiner (2026-11-03)
+- Open: keine (2026-11-03)
+- Decided: Aufklappen statt Tooltip; Ziel und Kriterien an diesen Stand angepasst (2026-11-03)
+- References: STORY-014 (2026-11-03)
 
-State confirmed after entry 2026-10-23 — Entscheidung nach dem Vergleich: Aufklappen bleibt, Tooltip entfällt (67abc8450e43)
+State confirmed after entry 2026-11-03 — Ziel und Kriterien an die Entscheidung angepasst, Abschluss (10cf150a0335)
 
 ## 2026-10-23 — Umsetzung: lange Namen im Baum, Breite verstellbar
 
@@ -41,3 +45,14 @@ State confirmed after entry 2026-10-23 — Entscheidung nach dem Vergleich: Aufk
 
 - Ziel und Kriterien dieser Aufgabe nennen noch den Vergleich der beiden Varianten; vor dem Abschluss an den Stand anpassen (Zustimmung des Owners nötig).
 - Aussehen in der App nicht von der KI geprüft.
+
+## 2026-11-03 — Ziel und Kriterien an die Entscheidung angepasst, Abschluss
+
+### Discussed
+
+- Ziel und Kriterien nannten noch den Vergleich zweier umschaltbarer Varianten (Tooltip und Aufklappen); entschieden und umgesetzt ist das Aufklappen, Tooltip und Schalter sind entfernt.
+- Der Owner hat den Baum in der App gesehen (Seite „Prozesse“ mit Prozess-Karten, 2026-11-03).
+
+### Decided
+
+- Owner (2026-11-03): Ziel und Kriterien an den umgesetzten Stand anpassen und die Aufgabe abschließen.

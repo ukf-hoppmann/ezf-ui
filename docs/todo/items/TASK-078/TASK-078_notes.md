@@ -1,4 +1,4 @@
-# TASK-078 — Unterformular-Einträge: Kopieren im Baum statt im Formular
+# TASK-078 — Unterformular-Einträge kopieren
 
 ## State
 

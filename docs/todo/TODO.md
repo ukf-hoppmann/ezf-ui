@@ -265,7 +265,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-22.
   - Area: ProcessManager.
   - Priority: Normal.
@@ -345,61 +345,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Von der Übersicht in die Unterformular-Einträge eines Patienten
     springen.
 
-- `TASK-078` **Unterformular-Einträge: Kopieren im Baum statt im Formular**
-  - Uid: b40f52f3-c691-400c-b77e-22ccc8b899ff.
-  - Type: Task.
-  - Parent: `STORY-014`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-23.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Wer ein ausgefülltes Unterformular oft mit nur wenigen geänderten
-    Werten neu ausfüllen muss, kann es mit einem eindeutigen Symbol am
-    Eintrag im Baum als Ganzes kopieren, die Werte ändern und speichern. Das
-    Symbol steht an jedem Eintrag; bei Feldern mit „nur ein Eintrag“ ist es
-    ausgegraut und erklärt, warum. Die Kopie bleibt wie in TASK-071 ein
-    ungespeicherter Eintrag mit den Werten des Originals, ohne dessen eigene
-    Unterformular-Einträge.
-  - Completion criteria: 1. Jeder gespeicherte Unterformular-Eintrag trägt
-    im Baum ein Kopier-Symbol mit Hovertext „Eintrag kopieren“.
-    2. Bei Feldern mit „nur ein Eintrag“ ist das Symbol ausgegraut, der
-    Hovertext nennt den Grund.
-    3. Der Knopf „Kopieren“ im Formular entfällt.
-    4. Die Kopie verhält sich wie in TASK-071 (ungespeichert, Werte des
-    Originals, eigene Unterformulare leer, Wert eindeutiger Felder bleibt
-    und wird markiert).
-    5. Tests für Symbol, ausgegraut und Kopieren; Test-IDs nach Regel 7.
-  - Summary: Kopieren eines Eintrags per Symbol im Baum, bei jedem
-    Unterformular auffindbar.
-
-- `TASK-079` **Baum: lange Namen lesbar machen**
-  - Uid: c4ea65f6-c788-4972-bfe6-b4b8660cfbc8.
-  - Type: Task.
-  - Parent: `STORY-014`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-23.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Abgeschnittene Namen im Baum werden lesbar. Zum Vergleich gibt es
-    zwei umschaltbare Darstellungen: Tooltip mit dem vollen Namen und
-    Aufklappen der Zeile über den Rand hinaus beim Überfahren. Die
-    Seitenleiste mit dem Baum lässt sich verbreitern. Nach dem Vergleich
-    bleibt eine Darstellung, die andere wird entfernt.
-  - Completion criteria: 1. Ein abgeschnittener Name zeigt den vollen Text
-    im Tooltip (Variante A).
-    2. Alternativ klappt die überfahrene Zeile über den Rand auf (Variante
-    B); zwischen A und B lässt sich umschalten.
-    3. Die Breite der Leiste mit dem Baum lässt sich ziehen.
-    4. Tests; Test-IDs nach Regel 7.
-    5. Der Owner entscheidet nach dem Vergleich; die andere Variante wird
-    entfernt.
-  - Summary: Lange Namen im Baum per Tooltip oder Aufklappen lesbar, Leiste
-    verbreiterbar.
-
 - `TASK-081` **ProcessBuilder: Aufteilung und Reihenfolge der Besprechung klären**
   - Uid: 9c94a634-c792-4149-b9f2-30c58b452fee.
   - Type: Task.
@@ -468,7 +413,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Status: Open.
   - Created: 2026-11-03.
   - Area: Core.
-  - Priority: Normal.
+  - Priority: Urgent.
   - Dependencies: None.
   - Goal: Wird in der Kopfzeile ein Patient gesucht und gewählt, wird er
     nicht nur als aktueller Patient gesetzt, sondern die Ansicht springt
