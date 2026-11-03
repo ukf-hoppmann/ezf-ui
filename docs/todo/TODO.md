@@ -559,11 +559,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Kombinierte Ansicht: oberer Button als Baumwurzel, Neu-Button
     als Prozess-Dropdown.
 
-- `NEW-architektur-doku` **Architektur- und Schnittstellen-Doku besser gliedern und Lücken schließen**
+- `TASK-086` **Architektur- und Schnittstellen-Doku besser gliedern und Lücken schließen**
+  - Uid: baa87a8b-07a2-4141-9176-cdeb1a43395c.
   - Type: Task.
   - Parent: `EPIC-001`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
