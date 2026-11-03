@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Alle Themen entschieden (9 ist in 2.1 aufgegangen); Altlasten in `migration.md` eingetragen (2026-11-03).
-- Next step: Schnitt in Stories und Tasks vorschlagen; nach Freigabe anlegen und Spec schreiben.
+- Goal/Status: Besprechung abgeschlossen; Stories, Tasks und Specs angelegt; wartet auf Bestätigung (2026-11-03).
+- Next step: Owner bestätigt den Abschluss; Umsetzung beginnt mit `NEW-builder-plugin-settings` und `NEW-builder-modell`.
 - Open:
-  - Schnitt in Stories und Tasks (2026-11-03)
+  - Namen von Tab und Sidebar-Eintrag des Builders; vor `NEW-builder-geruest` klären (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -31,7 +31,7 @@
   - Feld-Editor nach Variante C: Feldliste, Einstellungen des gewählten Feldes in einem Eigenschaftsbereich rechts; die Einstellungen sind eine eigenständige Komponente, damit ein Wechsel zu Variante B (Aufklappen am Feld) nur ein Umhängen ist (2026-11-03)
   - Höchstdatum im Builder einstellbar (2026-11-03)
   - Regex-Eingabe ohne sichtbare Regex (benannte Muster, Baukasten, Testfeld, Expertenfeld) wird eigenständig und lose gekoppelt umgesetzt, damit sie ausprobiert und wieder verworfen werden kann (2026-11-03)
-  - Regex als Story `NEW-regex-muster` (Pflicht für `EPIC-003`) mit vier Tasks: benannte Muster und Testfeld Pflicht, Baukasten und Expertenfeld optional (2026-11-03)
+  - Regex als Story `STORY-016` (Pflicht für `EPIC-003`) mit vier Tasks: benannte Muster und Testfeld Pflicht, Baukasten und Expertenfeld optional (2026-11-03)
   - Neue Felder über Button „+ Feld“ mit Typmenü und über eine Palette zum Ziehen; beide rufen dieselbe Funktion auf (2026-11-03)
   - Umsortieren per Ziehen, auch per Tastatur: Felder im Formular, Hauptformulare im Baum, Optionen einer Auswahl (2026-11-03)
   - Feld verschieben durch Ziehen auf ein Formular im Baum (Haupt- oder Unterformular), auch bei benutzten Vorlagen; Subformular-Feld nimmt sein Unterformular mit, nicht in sich selbst; gleiches Label im Ziel verhindert das Speichern (2026-11-03)
@@ -51,10 +51,11 @@
   - Arbeitszustand: reine, getestete Funktionen auf der Vorlage; ein Hook `useTemplateDraft()` mit einem Kontext hält den Entwurf und bietet sie als Aktionen an; Formular und Modus aus der URL; keine Arbeitskopie, kein Navigationsstapel (2026-11-03)
   - Reihenfolge ohne `-1`: alle Elemente behalten ihre Reihenfolge, Listen filtern nach `active`; beim Speichern werden die aktiven fortlaufend nummeriert (2026-11-03)
   - Erzeugen von Vorlage, Formular, Feld in eigenem Modul ohne React; typisierte Drag-Daten; neuer Vorlagenname leer und Pflicht; i18n de, en, fr (2026-11-03)
+  - Schnitt: Story `NEW-builder-vorlagen` (Tasks `NEW-builder-plugin-settings`, `NEW-builder-geruest`, `NEW-builder-modell`, `NEW-builder-laden-speichern`, `NEW-builder-baum`, `NEW-builder-felder`), Story `NEW-builder-ziehen` (Tasks `NEW-builder-sortieren`, `NEW-builder-palette-verschieben`), Stories `NEW-builder-vorschau` und `NEW-builder-entfernte` ohne Tasks; alle Pflicht; Specs je Story (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
-- References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
+- References: Specs der Stories `NEW-builder-vorlagen`, `NEW-builder-ziehen`, `NEW-builder-vorschau`, `NEW-builder-entfernte`, `STORY-016`; Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 10: Abschluss (0fb5ffdabc9f)
+State confirmed after entry 2026-11-03 — Schnitt in Stories und Tasks (e95ea67d584b)
 
 ## 2026-11-02 — Themenplan
 
@@ -442,3 +443,20 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 
 - Open from 2026-11-03 (Altlasten 3, 4, 5, 6, 8, 10) resolved: alle wie vorgeschlagen.
 - Alle zwölf Befunde sind in `docs/development/architecture/migration.md` unter „Legacy findings“ eingetragen.
+
+## 2026-11-03 — Schnitt in Stories und Tasks
+
+### Discussed
+
+- Vorschlag: Story A „Vorlagen anlegen, öffnen, bearbeiten und speichern“ mit A0 Core-Plugin-Einstellungen, A1 Gerüst, A2 Vorlagenmodell, A3 Laden und Speichern, A4 Baum und Formulare, A5 Feldliste und Eigenschaftsbereich; Story B „Per Ziehen umbauen“ mit B1 Umsortieren, B2 Palette und Verschieben; Story C Vorschau und Story D Entfernte Elemente ohne Tasks; Regex-Story hängt von A5 ab. Unterformulare (Thema 6) gehen in A4 und A5 auf.
+- Owner möchte alle Entscheidungen in den passenden Stories und Tasks, damit die Tasks Stück für Stück umgesetzt werden können.
+- Owner fragt, ob Fehler über den Core laufen und ob ein Wechsel bei ungespeicherten Daten durch den Core gesichert ist. Antwort: ja; festgehalten in Spec `NEW-builder-vorlagen`, Abschnitt 6.1 (Prüffehler: Markierung und Warn-Banner; Ablehnung des Backends: `modals.alert`; Kommunikationsfehler: `useReportError`, 401/407 und Verbindungsverlust in der Verbindung des Core; ungespeicherte Änderungen: `useUnsavedChanges` mit `scope: "query"`, Formularwechsel mit `useNavigateUnguarded`).
+
+### Decided
+
+- Open from 2026-11-03 (Schnitt) resolved: wie vorgeschlagen angelegt. Je Story eine Spec mit allen geltenden Entscheidungen; Ziel und Abschlusskriterien jedes Tasks verweisen auf ihren Abschnitt. Regex-Story `STORY-016` hängt von `NEW-builder-felder` ab und hat eine eigene Spec.
+- Für A0 entschieden (als Teil der Spec): ungültige Plugin-Einstellungen machen das Plugin `failed`, die App läuft weiter.
+
+### Open
+
+- Namen von Tab und Sidebar-Eintrag (Vorschlag `templates`/„Vorlagen“, `editor`/„Editor“), vor `NEW-builder-geruest`.

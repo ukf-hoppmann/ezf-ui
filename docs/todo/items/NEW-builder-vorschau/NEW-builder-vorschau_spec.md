@@ -1,0 +1,47 @@
+# NEW-builder-vorschau — Vorschau einer Vorlage
+
+Stand: 2026-11-03. Entscheidungen: Notizen von `TASK-081` (Thema 7).
+Baut auf `NEW-builder-vorlagen` auf.
+
+## 1. Ziel
+
+Man prüft im Builder, wie ein Formular der Vorlage in der Erfassung aussieht
+und sich verhält, ohne zu speichern.
+
+## 2. Verhalten
+
+- Umschalter „Bearbeiten / Vorschau“ auf derselben Seite; der Modus steht als
+  Ansichts-Parameter in der URL (z. B. `mode=preview`). Kein eigener
+  Sidebar-Eintrag: der Entwurf lebt nur in der Seite.
+- Der Baum bleibt links; rechts steht statt Feldliste und Eigenschaftsbereich
+  das gewählte Formular mit `FormView` von `process-manager`, gefüllt aus dem
+  Entwurf.
+- Alle Regeln der Erfassung wirken: Pflicht, Sperren, Voreinstellungen,
+  Höchstdatum, später Eingabemuster.
+- Knopf „Prüfen“ zeigt die Fehler wie beim Speichern (`showAllErrors`);
+  gesendet wird nichts.
+- Testeingaben bleiben, solange man in der Vorschau ist; beim Wechsel zurück
+  verfallen sie. Sie ändern den Entwurf nicht und zählen nicht als
+  ungespeicherte Änderung.
+- Subformular-Feld: zeigt sein Label und einen Knopf „Unterformular öffnen“,
+  der im Entwurf zum Unterformular springt (`form=` in der URL, ohne
+  Speichern, `useNavigateUnguarded`). Testeinträge in Unterformularen gibt es
+  nicht; ein Unterformular testet man, indem man es öffnet oder im Baum wählt.
+
+## 3. Änderung in `process-manager`
+
+- `FormView` bekommt eine optionale Prop, mit der man die Komponente eines
+  Feldtyps ersetzt (z. B. `fieldComponents={{ form: … }}`). Allgemein, ohne
+  Wissen über den Builder; Doku in `docs/techdocs/interfaces.md`
+  („Formular-Engine“). Heute zeigt `SubformField` außerhalb der Prozess-Seite
+  nichts.
+
+## 4. Abnahme
+
+1. Umschalten zwischen Bearbeiten und Vorschau; Neuladen bleibt im Modus.
+2. In der Vorschau verhalten sich alle Feldtypen wie in der Erfassung; „Prüfen“
+   markiert Fehler; nichts wird gesendet.
+3. „Unterformular öffnen“ springt zum Unterformular, ohne zu speichern und
+   ohne Rückfrage.
+4. Die Erfassung im ProcessManager ist unverändert; Tests; Test-IDs nach
+   Regel 7.

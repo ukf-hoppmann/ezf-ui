@@ -405,7 +405,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-003`.
   - Required for parent: No.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-02.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -530,6 +530,237 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     die Schnittstellen-Doku soll pro Plugin aufgeteilt werden, damit sie
     nicht zu einer riesigen Datei wird.
 
+- `NEW-builder-vorlagen` **Builder: Vorlagen anlegen, öffnen, bearbeiten und speichern**
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `process-builder` mit eigenem Tab: neue Vorlage
+    anlegen oder bestehende öffnen, Name, Hauptformulare, Unterformulare
+    (verschachtelt) und Felder aller Typen mit ihren Einstellungen
+    bearbeiten und speichern. Alle Entscheidungen stehen in der Spec dieser
+    Story; die Tasks setzen je einen Abschnitt um.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 10) ist
+    erfüllt.
+    2. Alle Pflicht-Tasks sind abgeschlossen.
+    3. Techdocs (`architecture.md`, `interfaces.md`, `configuration.md`)
+    beschreiben den Builder.
+  - Summary: Der Kern des Builders: Vorlagen bauen, öffnen und speichern,
+    mit Baum links und Feldliste mit Eigenschaften rechts.
+
+- `NEW-builder-plugin-settings` **Core: Plugin-Einstellungen nach Regel 6.2**
+  - Type: Task.
+  - Parent: `NEW-builder-vorlagen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Core liest `plugins.<id>.settings`, prüft sie gegen das
+    Schema aus der Definition des Plugins (mit Vorgaben) und gibt sie über
+    einen Hook an die Komponenten des Plugins. Ungültige Einstellungen
+    machen das Plugin `failed`, die App läuft weiter. Einzelheiten: Spec
+    `NEW-builder-vorlagen`, Abschnitt 3.
+  - Completion criteria: 1. Schema und Typ von `plugins.json` kennen
+    `settings`; die Definition kennt ein optionales Schema der
+    Einstellungen.
+    2. Gültige Einstellungen und Vorgaben kommen über den Hook an; ungültige
+    machen das Plugin `failed` mit klarer Meldung.
+    3. Tests zuerst (Prüfung, Vorgaben, Hook); bestehende Tests laufen.
+    4. Doku in `configuration.md` und `interfaces.md`.
+
+- `NEW-builder-geruest` **Builder: Plugin-Gerüst mit eigenem Tab**
+  - Type: Task.
+  - Parent: `NEW-builder-vorlagen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-plugin-settings`.
+  - Goal: Plugin `process-builder` mit Manifest (`requires: ["process-manager"]`,
+    keine Features), eigenem Haupt-Tab mit Sidebar und einem
+    Eintrag mit leerer Editor-Seite, Einstellung `nameSeparator` (Vorgabe
+    `|$|`), Eintrag im Katalog von `src/app` und abgeschaltet in
+    `configs/plugins.example.json`. Einzelheiten: Spec `NEW-builder-vorlagen`,
+    Abschnitte 2 und 4. Vor Beginn die Namen von Tab und Eintrag
+    mit dem Owner klären (Vorschlag `templates`/„Vorlagen“,
+    `editor`/„Editor“).
+  - Completion criteria: 1. Tab erscheint nur mit eingeschaltetem Builder;
+    ist `process-manager` aus, ist auch der Builder aus und die App läuft.
+    2. Die Einstellung `nameSeparator` ist mit Vorgabe lesbar.
+    3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
+
+- `NEW-builder-modell` **Builder: Vorlagenmodell als reine Funktionen**
+  - Type: Task.
+  - Parent: `NEW-builder-vorlagen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Typ der Vorlage und reine, getestete Funktionen ohne React:
+    Erzeugen (eigenes Modul, IDs per `uuid`), alle Änderungen, Reihenfolge
+    ohne `-1`, Namensbildung mit Trenner und Prüfung vor dem Speichern.
+    Einzelheiten: Spec `NEW-builder-vorlagen`, Abschnitt 5.
+  - Completion criteria: 1. Jede Funktion aus Abschnitt 5.2 bis 5.5 hat
+    Tests, geschrieben vor dem Code.
+    2. Ein Test prüft für eine verschachtelte Beispielvorlage, dass alle
+    Namen eindeutig sind.
+    3. Keine Abhängigkeit zu React, Store oder Backend.
+
+- `NEW-builder-laden-speichern` **Builder: Vorlage laden, neu anlegen und speichern**
+  - Type: Task.
+  - Parent: `NEW-builder-vorlagen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-geruest`, `NEW-builder-modell`.
+  - Goal: Eigene API (Vorlage zusammensetzen, `persistProcessTemplate`),
+    Arbeitszustand `useTemplateDraft()`, „Neu“ und „Öffnen“
+    (`TemplatePicker`), URL-Parameter `template`, Meldungen und Fehler über
+    den Core, Datenverlust-Schutz des Core; danach lädt `process-manager`
+    seine Vorlagenliste neu (kleine Erweiterung seiner öffentlichen API).
+    Einzelheiten: Spec `NEW-builder- vorlagen`, Abschnitte 6 und 6.1.
+  - Completion criteria: 1. Eine bestehende Vorlage öffnen, den Namen
+    ändern, speichern; Neuladen zeigt den gespeicherten Stand.
+    2. Eine neue Vorlage speichern; danach steht ihre ID in der URL und sie
+    erscheint im ProcessManager unter „Neuer Prozess“.
+    3. Prüffehler, Ablehnung und Verbindungsfehler laufen wie in Abschnitt
+    6.1.
+    4. Ungespeicherte Änderungen lösen die Rückfrage des Core aus.
+    5. Tests; Test-IDs nach Regel 7.
+
+- `NEW-builder-baum` **Builder: Baum der Vorlage und Hauptformulare**
+  - Type: Task.
+  - Parent: `NEW-builder-vorlagen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-laden-speichern`.
+  - Goal: Baum auf `SimpleTreeView` mit Hauptformularen und
+    Unterformularen (benannt wie ihr Feld), Auswahl über den URL- Parameter
+    `form`, Name der Vorlage, Formular hinzufügen, umbenennen, entfernen.
+    Einzelheiten: Spec `NEW-builder- vorlagen`, Abschnitt 7.
+  - Completion criteria: 1. Formulare lassen sich anlegen, umbenennen,
+    entfernen und speichern.
+    2. Die Auswahl steht in der URL und überlebt ein Neuladen;
+    Formularwechsel ohne Rückfrage.
+    3. Unterformulare erscheinen verschachtelt unter ihrem Formular.
+    4. Tests; Test-IDs nach Regel 7.
+
+- `NEW-builder-felder` **Builder: Feldliste und Eigenschaftsbereich**
+  - Type: Task.
+  - Parent: `NEW-builder-vorlagen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-baum`.
+  - Goal: Feldliste nach Variante C mit eigenständiger Box für die
+    Einstellungen, „+ Feld“ mit Typmenü, alle Einstellungen je Feldtyp
+    (Pflicht, eindeutig, Ja/Nein-Voreinstellung, Optionen, Höchstdatum, „nur
+    ein Eintrag“, „Label des Eintrags“), Feld entfernen; Subformular-Feld
+    legt sein Unterformular sofort an. Einzelheiten: Spec `NEW-builder-vorlagen`,
+    Abschnitt 8.
+  - Completion criteria: 1. Eine Vorlage mit allen acht Feldtypen und ihren
+    Einstellungen lässt sich bauen und speichern; Neuladen zeigt alles
+    wieder.
+    2. Die Box der Einstellungen kennt ihren Ort nicht (eigene Komponente
+    mit Props).
+    3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
+
+- `NEW-builder-ziehen` **Builder: Vorlagen per Ziehen umbauen**
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-vorlagen`.
+  - Goal: Felder, Hauptformulare und Optionen per Ziehen umsortieren (auch
+    per Tastatur), neue Felder aus einer Palette ziehen, Felder und
+    Unterformulare durch Ziehen auf ein Formular im Baum verschieben; mit
+    `@dnd-kit`. Einzelheiten in der Spec dieser Story.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 5) ist erfüllt.
+    2. Alle Pflicht-Tasks sind abgeschlossen.
+  - Summary: Ziehen statt Menüs: umsortieren, Felder aus einer Palette,
+    verschieben über den Baum.
+
+- `NEW-builder-sortieren` **Builder: Umsortieren per Ziehen und Tastatur**
+  - Type: Task.
+  - Parent: `NEW-builder-ziehen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-felder`.
+  - Goal: `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
+    installieren (Regel 9, freigegeben) und Felder in der Feldliste,
+    Hauptformulare im Baum und Optionen im Eigenschaftsbereich umsortierbar
+    machen, mit typisierten Drag-Daten und Tastatur. Einzelheiten: Spec
+    `NEW-builder-ziehen`, Abschnitte 2 und 3.
+  - Completion criteria: 1. Umsortieren per Maus und Tastatur an allen drei
+    Orten; Reihenfolge bleibt nach dem Speichern.
+    2. Unterformulare lassen sich im Baum nicht umsortieren.
+    3. Tests; Test-IDs nach Regel 7.
+
+- `NEW-builder-palette-verschieben` **Builder: Palette und Verschieben über den Baum**
+  - Type: Task.
+  - Parent: `NEW-builder-ziehen`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-sortieren`.
+  - Goal: Palette der acht Feldtypen zum Ziehen (gleiche Funktion wie „+
+    Feld“); Felder aus der Liste und Unterformular-Knoten auf ein aktives
+    Formular im Baum ziehen, mit den Regeln für Subformular- Felder.
+    Einzelheiten: Spec `NEW-builder-ziehen`, Abschnitt 4.
+  - Completion criteria: 1. Feldtyp aus der Palette landet an der
+    Ablagestelle.
+    2. Felder und Unterformulare lassen sich in ein anderes Formular ziehen;
+    nicht in sich selbst.
+    3. Tests; Test-IDs nach Regel 7.
+
+- `NEW-builder-vorschau` **Builder: Vorschau einer Vorlage**
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-felder`.
+  - Goal: Umschalter „Bearbeiten / Vorschau“ auf derselben Seite; das
+    gewählte Formular erscheint mit `FormView` des ProcessManagers, mit
+    Testeingaben und „Prüfen“, ohne zu speichern; am Subformular-Feld ein
+    Knopf „Unterformular öffnen“ über eine kleine, allgemeine Erweiterung
+    von `FormView`. Einzelheiten in der Spec dieser Story.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 4) ist erfüllt.
+    2. Die Erweiterung von `FormView` ist in `interfaces.md` beschrieben.
+  - Summary: Eine Vorlage so ausprobieren, wie sie in der Erfassung
+    aussieht, ohne zu speichern.
+
+- `NEW-builder-entfernte` **Builder: Entfernte Elemente anzeigen und wiederherstellen**
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-builder-felder`, `NEW-builder-palette-verschieben`.
+  - Goal: Schalter „Entfernte anzeigen“ blendet entfernte Formulare und
+    Felder ausgegraut an ihrem Platz ein; „Wiederherstellen“ am alten Platz
+    oder durch Ziehen eines entfernten Felds auf ein aktives Formular im
+    Baum. Einzelheiten in der Spec dieser Story.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 3) ist erfüllt.
+  - Summary: Entfernte Formulare und Felder wiederfinden und zurückholen,
+    auch in ein anderes Formular.
+
 - `STORY-016` **Builder: Eingabemuster für Felder ohne sichtbare Regex**
   - Uid: 8710604d-2d62-4936-bb4a-335f9eb803af.
   - Type: Story.
@@ -539,7 +770,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: None.
+  - Dependencies: `NEW-builder-felder`.
   - Goal: Im Builder lässt sich für ein Feld ein Eingabemuster festlegen,
     ohne dass der Nutzer eine Regex sieht oder schreibt. Je Feld wird
     gewählt, ob das Muster die Eingabe sperrt (`field_regex_restriction`)
