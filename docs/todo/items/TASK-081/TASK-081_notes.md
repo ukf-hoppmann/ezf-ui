@@ -6,6 +6,7 @@
 - Next step: 3.3 bestätigen; die bisherigen Entscheidungen auf übernommene Altlasten prüfen; dann Thema 4.
 - Open:
   - 3.3: Warnung über den Datenverlust-Schutz des Core; Bestätigung ausstehend (2026-11-03)
+  - Ob die Sicherung des Entwurfs im Browser (3.1 c) für später vorgemerkt wird (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
@@ -27,7 +28,7 @@
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 3: Arbeitszustand und URL (3b4c440e487a)
+State confirmed after entry 2026-11-03 — Thema 3: Arbeitszustand und URL (3dace46207b9)
 
 ## 2026-11-02 — Themenplan
 
@@ -184,10 +185,11 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Decided
 
 - `src_old` legt nur die Funktionen fest; Aufbau und Umsetzung werden neu geplant, Altlasten werden nicht übernommen.
-- 3.1: a. Variante c wird nicht vorgemerkt.
+- 3.1: a.
 - 3.2: wie vorgeschlagen.
 
 ### Open
 
 - 3.3: Bestätigung des Vorgehens über den Datenverlust-Schutz des Core.
 - Die bisherigen Entscheidungen auf übernommene Altlasten prüfen.
+- Ob Variante c (Sicherung des Entwurfs im Browser) für später vorgemerkt wird.
