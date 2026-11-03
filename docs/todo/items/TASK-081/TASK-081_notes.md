@@ -2,11 +2,10 @@
 
 ## State
 
-- Goal/Status: Themen 1 bis 3 entschieden; Thema 4 läuft, 4.1 entschieden (2026-11-03).
-- Next step: Mockups zu 4.2 zeigen; Ideen für eine nutzerfreundliche Eingabe von Regex vorschlagen.
+- Goal/Status: Themen 1 bis 4 entschieden; Regex wird eigenständig und lose gekoppelt geplant (2026-11-03).
+- Next step: Form des Regex-Backlog-Eintrags klären (Story mit vier Tasks vorgeschlagen), dann Thema 5: Auswahlpanel und Drag & Drop.
 - Open:
-  - 4.2: Bearbeitung eines Feldes; Owner möchte Mockups der Varianten (2026-11-03)
-  - 4.3: Höchstdatum im Builder einstellbar; für Regex wird ein nutzerfreundliches System gesucht (2026-11-03)
+  - Regex als eigene Story mit vier Tasks oder als ein Task; Vorschlag liegt vor (2026-11-03)
   - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
@@ -29,10 +28,13 @@
   - Warnung vor Datenverlust über den Datenverlust-Schutz des Core (`useUnsavedChanges` mit `scope: "query"`); Formularwechsel in derselben Vorlage über `useNavigateUnguarded()` ohne Frage; kein eigener Schutz im Builder (2026-11-03)
   - Neue Architekturregel 11 „Core services“: Plugins nutzen die Dienste des Core für Querschnittsaufgaben und bauen keine eigenen (2026-11-03)
   - Aufbau wie im ProcessManager: links Baum der Vorlage (Hauptformulare, Subformular-Felder mit Unterformularen), rechts der Editor des gewählten Formulars; kein Stepper (2026-11-03)
+  - Feld-Editor nach Variante C: Feldliste, Einstellungen des gewählten Feldes in einem Eigenschaftsbereich rechts; die Einstellungen sind eine eigenständige Komponente, damit ein Wechsel zu Variante B (Aufklappen am Feld) nur ein Umhängen ist (2026-11-03)
+  - Höchstdatum im Builder einstellbar (2026-11-03)
+  - Regex-Eingabe ohne sichtbare Regex (benannte Muster, Baukasten, Testfeld, Expertenfeld) wird eigenständig und lose gekoppelt umgesetzt, damit sie ausprobiert und wieder verworfen werden kann (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
-- References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
+- References: Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Thema 4: Editor für Formulare und Felder (2dba0d4e57b1)
+State confirmed after entry 2026-11-03 — Thema 4.2 und Regex (6641075239d9)
 
 ## 2026-11-02 — Themenplan
 
@@ -249,3 +251,19 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 
 - 4.2: Mockups der Varianten für den Owner.
 - 4.3: Ideen für eine nutzerfreundliche Eingabe von Regex.
+
+## 2026-11-03 — Thema 4.2 und Regex
+
+### Discussed
+
+- 4.2: Mockups der drei Varianten (https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ) mit derselben Beispielvorlage. A: Vorschau mit Knöpfen; nah an der Erfassung, bei vielen Einstellungen unruhig. B: Liste mit aufklappbaren Details am Feld. C: kompakte Liste, Einstellungen immer am selben Ort rechts; der Editor wird schmaler.
+- Regex: Der Nutzer soll keine Regex sehen. Ideen: 1 benannte Muster aus einer vom Betreiber gepflegten Liste, 2 Baukasten (erlaubte Zeichen, Länge, fester Anfang) erzeugt die Regex, 3 Testfeld mit Beispielwerten, 4 Expertenfeld mit Syntaxprüfung. Pro Feld wählbar, ob gesperrt wird (`field_regex_restriction`) oder beim Speichern geprüft (`field_regex_validation`). Empfehlung: 1 und 3 zuerst, 2 und 4 bei Bedarf; als eigenes Thema, damit Thema 4 nicht aufgehalten wird.
+
+### Decided
+
+- Open from 2026-11-03 (4.2) resolved: Variante C. Die Einstellungen eines Feldes sind eine eigenständige Komponente (Box), unabhängig davon, wo sie hängt; entscheidet man sich später für B, ist das im Wesentlichen ein Umhängen, nur Formatierung kann nachzuziehen sein.
+- Open from 2026-11-03 (4.3 Regex) resolved: Die Regex-Ideen gefallen dem Owner. Sie werden lose gekoppelt und eigenständig umgesetzt, damit der Owner sie ausprobieren und wieder verwerfen kann; als eigener Task oder als Story, in der die vier Punkte getrennt umgesetzt werden.
+
+### Open
+
+- Ob Regex eine Story mit vier Tasks oder ein Task wird.
