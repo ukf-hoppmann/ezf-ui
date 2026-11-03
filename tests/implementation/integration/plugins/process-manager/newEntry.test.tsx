@@ -159,10 +159,10 @@ describe("starting an entry of a subform field", () => {
 		expect(screen.getByTestId(ids.treeSubformCount("f-a", "sub")).textContent).toBe("1");
 	});
 
-	it.each(["tree", "list"] as const)("starts a new entry from the „+“ in the bar of actions above the %s", async (place) => {
+	it("starts a new entry from the „+“ in the bar of actions above the tree", async () => {
 		await renderProcess({ entries: [older] });
 
-		fireEvent.click(screen.getByTestId(ids.entryActionAdd(place)));
+		fireEvent.click(screen.getByTestId(ids.entryActionAdd("tree")));
 
 		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
 		expect(screen.getByTestId(ids.treeNode(newKey()))).toBeTruthy();
@@ -449,7 +449,7 @@ describe("copying an entry", () => {
 
 describe("the tree panel", () => {
 	afterEach(cleanup);
-	const panelWidth = () => getComputedStyle(screen.getByTestId(ids.treePanel).parentElement!).width;
+	const panelWidth = () => getComputedStyle(screen.getByTestId(ids.processListPanel).parentElement!).width;
 
 	it("changes its width with the bar between the tree and the form, within its limits", async () => {
 		await renderProcess({ entries: [older] });
@@ -463,66 +463,43 @@ describe("the tree panel", () => {
 		await waitFor(() => expect(panelWidth()).toBe("240px"));
 	});
 
-	it("keeps the head of the tree with its actions outside the part that scrolls", async () => {
-		await renderProcess({ entries: [older] });
-
-		const scroll = screen.getByTestId(ids.treeScroll);
-		expect(scroll.contains(screen.getByTestId(ids.processTree))).toBe(true);
-		expect(scroll.contains(screen.getByTestId(ids.entryActions("tree")))).toBe(false);
-		expect(screen.getByTestId(ids.treePanel).contains(screen.getByTestId(ids.entryActions("tree")))).toBe(true);
-		expect(getComputedStyle(screen.getByTestId(ids.treePanel)).overflow).toBe("hidden");
-		expect(getComputedStyle(scroll).overflowY).toBe("auto");
-	});
-
-	it("has the „+“ for a new entry in the bars above the tree and the list of the processes, but not in the head of the form, where the field has its own button", async () => {
+	it("has the „+“ for a new entry in the bar above the tree, but not in the head of the form, where the field has its own button", async () => {
 		await renderProcess({ entries: [older] });
 
 		expect(screen.getByTestId(ids.entryActionAdd("tree"))).toBeTruthy();
-		expect(screen.getByTestId(ids.entryActionAdd("list"))).toBeTruthy();
 		expect(screen.queryByTestId(ids.entryActionAdd("form"))).toBeNull();
 		expect(screen.getByTestId(ids.subformAddButton("sub"))).toBeTruthy();
 	});
 
-	it("labels the two rows of buttons in the list of the processes: „Prozesse“ with the buttons for processes, below it „Formulare“ with the actions for the form", async () => {
+	it("labels the rows of the head: the card for a new process, „Prozesse“ with the sort button, below it „Formulare“ with the actions for the form", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
+		const newProcess = screen.getByTestId(ids.newProcessCard);
 		const processes = screen.getByTestId(ids.processListHeading);
+		const sort = screen.getByTestId(ids.processSortButton);
 		const forms = screen.getByTestId(ids.processListFormsHeading);
-		const actions = screen.getByTestId(ids.entryActions("list"));
-		const newProcess = screen.getByTestId(ids.templatePickerButton);
-		const collapse = screen.getByTestId(ids.collapseAllButton);
+		const actions = screen.getByTestId(ids.entryActions("tree"));
 		const follows = (first: HTMLElement, second: HTMLElement) => (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 		expect(processes.textContent).toBe("Processes");
 		expect(forms.textContent).toBe("Forms");
-		// Each row has its heading, then its buttons; the rows stand one below the other.
-		expect(follows(processes, newProcess)).toBe(true);
-		expect(processes.parentElement!.contains(newProcess)).toBe(true);
-		expect(processes.parentElement!.contains(collapse)).toBe(true);
-		expect(forms.parentElement!.contains(actions)).toBe(true);
+		expect(follows(newProcess, processes)).toBe(true);
+		expect(processes.parentElement!.contains(sort)).toBe(true);
 		expect(follows(processes, forms)).toBe(true);
-		expect(follows(newProcess, forms)).toBe(true);
+		expect(forms.parentElement!.contains(actions)).toBe(true);
 		expect(screen.getByTestId(ids.processListPanel).contains(actions)).toBe(true);
-		expect(screen.getByTestId(ids.entryActionCopy("list"))).toBeTruthy();
 	});
 
-	it("keeps the head of the list with its buttons outside the part that scrolls", async () => {
+	it("keeps the head with its buttons outside the part that scrolls; the cards and the tree scroll", async () => {
 		await renderProcess({ entries: [older] }, "v-old");
 
 		const scroll = screen.getByTestId(ids.processListScroll);
-		expect(scroll.contains(screen.getByTestId(ids.treeRoot("p-1")))).toBe(true);
-		expect(scroll.contains(screen.getByTestId(ids.entryActions("list")))).toBe(false);
-		expect(scroll.contains(screen.getByTestId(ids.templatePickerButton))).toBe(false);
+		expect(scroll.contains(screen.getByTestId(ids.processCard("p-1")))).toBe(true);
+		expect(scroll.contains(screen.getByTestId(ids.processTree))).toBe(true);
+		expect(scroll.contains(screen.getByTestId(ids.entryActions("tree")))).toBe(false);
+		expect(scroll.contains(screen.getByTestId(ids.newProcessCard))).toBe(false);
+		expect(scroll.contains(screen.getByTestId(ids.processSortButton))).toBe(false);
 		expect(getComputedStyle(screen.getByTestId(ids.processListPanel)).overflow).toBe("hidden");
 		expect(getComputedStyle(scroll).overflowY).toBe("auto");
-	});
-
-	it("copies from the bar above the list of the processes as well", async () => {
-		await renderProcess({ entries: [older] }, "v-old");
-
-		fireEvent.click(screen.getByTestId(ids.entryActionCopy("list")));
-
-		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
-		expect(((await desc()) as HTMLInputElement).value).toBe("Diabetes");
 	});
 });
 

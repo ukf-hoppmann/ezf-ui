@@ -16,8 +16,8 @@ export interface TemplateMenuProps {
 /**
  * The menu of the templates a new process can be made from, with a notice
  * while they load, when there are none, and when loading failed. It belongs to
- * no button: `TemplatePicker` opens it from its button, `ProcessRootBlock` from
- * its „+“.
+ * no button: `TemplatePicker` opens it from its button, `NewProcessCard` from
+ * its template.
  */
 export function TemplateMenu({ anchor, onClose, onSelect }: TemplateMenuProps) {
 	const { t } = useTranslation("process-manager");

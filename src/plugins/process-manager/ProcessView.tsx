@@ -8,9 +8,7 @@ import { EntryActionsProvider, useEntryActions } from "./entryActions";
 import { EntryActionsBar } from "./EntryActionsBar";
 import { FormEditor } from "./FormEditor";
 import { formNodeKey, type FormNode, type ProcessTree } from "./processTree";
-import { ProcessListTree } from "./ProcessListTree";
-import { ProcessRootBlock } from "./ProcessRootBlock";
-import { ProcessTreeView } from "./ProcessTreeView";
+import { ProcessCardList } from "./ProcessCardList";
 import { TreeResizeHandle } from "./TreeResizeHandle";
 import { useCopyEntry } from "./useCopyEntry";
 import { processManagerTestIds, type ProcessesNotice } from "./testIds";
@@ -82,32 +80,10 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 
 	const content = (
 		<Box sx={{ display: "flex", alignItems: "flex-start" }}>
-			<Box sx={{ width: treeWidth, flexShrink: 0, maxWidth: "70%", display: "flex", flexDirection: "column", gap: 2 }}>
-				{data && chosen && (
-					<Paper ref={attachTree} data-testid={processManagerTestIds.treePanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
-						{/* The head stands still; only the tree below it scrolls, so the actions never scroll away. */}
-						<Box sx={{ flexShrink: 0 }}>
-							<ProcessRootBlock />
-							<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, px: 1 }}>
-								<Typography variant="subtitle2" color="text.secondary" data-testid={processManagerTestIds.treePanelHeading}>
-									{t("tree.heading")}
-								</Typography>
-								{shown && <EntryActionsBar tree={data} node={shown} place="tree" onCopy={copy} />}
-							</Box>
-						</Box>
-						<Box data-testid={processManagerTestIds.treeScroll} sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>
-							<ProcessTreeView
-								tree={data}
-								selectedKey={chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
-								unsavedKey={unsavedChosen && chosen.status === "found" ? formNodeKey(chosen.node) : undefined}
-								onSelect={selectForm}
-							/>
-						</Box>
-					</Paper>
-				)}
-				<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ maxHeight: 480, display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
-					<ProcessListTree
-						actions={shown && <EntryActionsBar tree={data!} node={shown} place="list" onCopy={copy} />}
+			<Box sx={{ width: treeWidth, flexShrink: 0, maxWidth: "70%" }}>
+				<Paper ref={attachTree} data-testid={processManagerTestIds.processListPanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
+					<ProcessCardList
+						actions={shown && <EntryActionsBar tree={data!} node={shown} place="tree" onCopy={copy} />}
 						tree={data}
 						selectedKey={chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
 						unsavedKey={unsavedChosen && chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}

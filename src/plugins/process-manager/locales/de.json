@@ -42,13 +42,16 @@
 	},
 	"processList": {
 		"heading": "Prozesse",
-		"collapseAll": "Alles einklappen"
+		"sort": "Sortieren",
+		"byTime": "Nach Zeit",
+		"byTemplate": "Nach Vorlage",
+		"newest": "Neueste oben",
+		"oldest": "Älteste oben"
 	},
-	"processRoot": {
-		"caption": "Prozess",
-		"choose": "Prozess wählen",
-		"add": "Neuer Prozess",
-		"none": "Keine Prozesse"
+	"newProcess": {
+		"caption": "Neuer Prozess",
+		"choose": "Vorlage wählen",
+		"add": "Prozess aus der Vorlage starten"
 	},
 	"tree": {
 		"heading": "Formulare",

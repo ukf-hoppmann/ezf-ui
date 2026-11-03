@@ -42,13 +42,16 @@
 	},
 	"processList": {
 		"heading": "Processes",
-		"collapseAll": "Collapse all"
+		"sort": "Sort",
+		"byTime": "By time",
+		"byTemplate": "By template",
+		"newest": "Newest first",
+		"oldest": "Oldest first"
 	},
-	"processRoot": {
-		"caption": "Process",
-		"choose": "Choose process",
-		"add": "New process",
-		"none": "No processes"
+	"newProcess": {
+		"caption": "New process",
+		"choose": "Choose template",
+		"add": "Start a process from the template"
 	},
 	"tree": {
 		"heading": "Forms",

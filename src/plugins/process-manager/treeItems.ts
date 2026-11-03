@@ -2,8 +2,6 @@ import type { FormNode, ProcessTree } from "./processTree";
 
 /** The key of a node: what `form` in the address carries for it. */
 export const keyOf = (node: FormNode, main: boolean) => (main ? node.form_id : node.form_value_id!);
-/** The item id of the row of a process; it cannot be chosen as a node. */
-export const rootItemId = (id: string) => `process:${id}`;
 /** Item ids of subform fields; they cannot be chosen. */
 export const subformItemId = (parentKey: string, fieldId: string) => `subform:${parentKey}:${fieldId}`;
 

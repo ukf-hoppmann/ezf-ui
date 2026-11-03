@@ -42,13 +42,16 @@
 	},
 	"processList": {
 		"heading": "Processus",
-		"collapseAll": "Tout replier"
+		"sort": "Trier",
+		"byTime": "Par date",
+		"byTemplate": "Par modèle",
+		"newest": "Plus récents d’abord",
+		"oldest": "Plus anciens d’abord"
 	},
-	"processRoot": {
-		"caption": "Processus",
-		"choose": "Choisir un processus",
-		"add": "Nouveau processus",
-		"none": "Aucun processus"
+	"newProcess": {
+		"caption": "Nouveau processus",
+		"choose": "Choisir un modèle",
+		"add": "Démarrer un processus à partir du modèle"
 	},
 	"tree": {
 		"heading": "Formulaires",

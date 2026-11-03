@@ -24,6 +24,7 @@ const annaNewest = saved("a-new", "2026-10-12 14:03:00");
 const annaOlder = saved("a-old", "2026-01-01 08:00:00");
 const bertOnly = saved("b-1", "2026-05-05 10:00:00");
 const template: Process = { process_id: "t-1", process_name: "Aufnahme", current_step: 1, changed_at: "", created_at: "" };
+const followUp: Process = { process_id: "t-2", process_name: "Nachsorge", current_step: 1, changed_at: "", created_at: "" };
 
 const processesOf: Record<string, Process[]> = { [anna.id]: [annaOlder, annaNewest], [bert.id]: [bertOnly] };
 const patients = [anna, bert];
@@ -111,13 +112,23 @@ async function reload(address: string, backend?: Record<string, FakeAnswer>) {
 	return startAt(address, backend);
 }
 
-const rootPrefix = "process-manager.tree-root.";
-const rootRow = (id: string) => screen.getByTestId(processManagerTestIds.treeRoot(id));
-/** The `process_value_id` of the process that is open in the list of the processes (`new` for a new one), none if all are closed; fails if more than one is open. */
-const chosen = () => {
-	const open = [...document.querySelectorAll(`[data-testid^='${rootPrefix}']`)].filter((row) => row.closest("[role='treeitem']")?.getAttribute("aria-expanded") === "true");
-	expect(open.length).toBeLessThanOrEqual(1);
-	return open[0]?.getAttribute("data-testid")?.slice(rootPrefix.length);
+const cardPrefix = "process-manager.process-card.";
+const card = (id: string) => screen.getByTestId(processManagerTestIds.processCard(id));
+/** The ids of the cards of the processes in the order they stand (`new` for a new process). */
+const cardOrder = () => [...document.querySelectorAll(`[data-testid^='${cardPrefix}']`)].map((element) => element.getAttribute("data-testid")!.slice(cardPrefix.length));
+/** The id of the card with the given state; fails if more than one has it. */
+const cardWith = (attribute: string) => {
+	const found = cardOrder().filter((id) => card(id).getAttribute(attribute) === "true");
+	expect(found.length).toBeLessThanOrEqual(1);
+	return found[0];
+};
+/** The `process_value_id` of the chosen process (`new` for a new one). */
+const chosen = () => cardWith("aria-current");
+/** The process whose forms are shown below its card; none if all cards are closed. */
+const opened = () => cardWith("aria-expanded");
+const sortBy = (value: "time" | "template" | "newest" | "oldest") => {
+	act(() => screen.getByTestId(processManagerTestIds.processSortButton).click());
+	act(() => screen.getByTestId(processManagerTestIds.processSortOption(value)).click());
 };
 const node = (key: string) => screen.queryByTestId(processManagerTestIds.treeNode(key));
 const field = (id: string) => screen.queryByTestId(processManagerTestIds.formField(id)) as HTMLTextAreaElement | null;
@@ -130,13 +141,14 @@ describe("the page Prozesse", () => {
 		await startAt(annaPage);
 
 		await waitFor(() => expect(chosen()).toBe("a-new"));
+		expect(opened()).toBe("a-new");
 		expect((await screen.findByTestId(processManagerTestIds.treeNode("f-a"))).textContent).toContain("Aufnahme");
 		expect(node("f-b")?.textContent).toContain("Verlauf");
 		expect(node("e-1")?.textContent).toContain("Vorerkrankungen : 2026-10-12 14:03");
 		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
 		expect(node("f-a")?.hasAttribute("data-selected")).toBe(true);
-		const panel = screen.getByTestId(processManagerTestIds.treePanel);
-		expect(screen.getByTestId(processManagerTestIds.treePanelHeading).textContent).toBe("Formulare");
+		const panel = screen.getByTestId(processManagerTestIds.processListPanel);
+		expect(screen.getByTestId(processManagerTestIds.processListFormsHeading).textContent).toBe("Formulare");
 		expect(panel.contains(node("f-a"))).toBe(true);
 		expect(panel.contains(field("notiz"))).toBe(false);
 		// Tree and form each stand on a paper of their own.
@@ -147,99 +159,150 @@ describe("the page Prozesse", () => {
 		expect(formPanel.contains(node("f-a"))).toBe(false);
 	});
 
-	it("lists the processes above the tree with only the chosen one open, and „Neuer Prozess“ and „Alles einklappen“ above the list", async () => {
+	it("shows a card per process, the newest first, with the forms below the chosen one, and the card for a new process above them", async () => {
 		await startAt(annaPage);
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 
 		const panel = await screen.findByTestId(processManagerTestIds.processListPanel);
-		expect([...panel.querySelectorAll(`[data-testid^='${rootPrefix}']`)].map((row) => row.getAttribute("data-testid"))).toEqual([
-			processManagerTestIds.treeRoot("a-new"),
-			processManagerTestIds.treeRoot("a-old"),
-		]);
-		expect(rootRow("a-new").textContent).toContain("Aufnahme · 2026-10-12 14:03");
-		expect(panel.contains(screen.getByTestId(processManagerTestIds.templatePickerButton))).toBe(true);
-		expect(panel.contains(screen.getByTestId(processManagerTestIds.collapseAllButton))).toBe(true);
-		// The forms of the chosen process hang below its row; the other process shows none.
-		expect(panel.querySelectorAll("[role='treeitem']").length).toBeGreaterThan(2);
-		expect(rootRow("a-old").closest("[role='treeitem']")?.querySelector("[role='group']")).toBeNull();
-		// There is no selection field and no panel of the processes any more.
-		expect(screen.queryByTestId("process-manager.process-select")).toBeNull();
-		const tree = await screen.findByTestId(processManagerTestIds.treePanel);
-		expect(tree.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(cardOrder()).toEqual(["a-new", "a-old"]);
+		expect(card("a-new").textContent).toContain("Aufnahme");
+		expect(card("a-new").textContent).toContain("2026-10-12 14:03");
+		const newProcess = screen.getByTestId(processManagerTestIds.newProcessCard);
+		expect(panel.contains(newProcess)).toBe(true);
+		expect(newProcess.compareDocumentPosition(card("a-new")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		// The forms of the chosen process stand between its card and the next one.
+		const tree = await screen.findByTestId(processManagerTestIds.processTree);
+		expect(card("a-new").compareDocumentPosition(tree) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(tree.compareDocumentPosition(card("a-old")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(card("a-old").getAttribute("aria-expanded")).toBe("false");
+		// There is one tree only: no block of the chosen process and no „Alles einklappen“ any more.
+		expect(screen.getAllByTestId(processManagerTestIds.processTree)).toHaveLength(1);
+		expect(screen.queryByTestId("process-manager.process-root")).toBeNull();
+		expect(screen.queryByTestId("process-manager.collapse-all-button")).toBeNull();
 	});
 
-	it("keeps the form panel within the window and lets it scroll", async () => {
+	it("keeps the panels within the window and lets them scroll", async () => {
 		await startAt(annaPage);
 		await waitFor(() => expect(field("notiz")).toBeTruthy());
 
 		const formPanel = screen.getByTestId(processManagerTestIds.formPanel);
 		expect(formPanel.style.maxHeight).toMatch(/^\d+px$/);
 		expect(getComputedStyle(formPanel).overflowY).toBe("auto");
-		expect(screen.getByTestId(processManagerTestIds.treePanel).style.maxHeight).toMatch(/^\d+px$/);
+		expect(screen.getByTestId(processManagerTestIds.processListPanel).style.maxHeight).toMatch(/^\d+px$/);
 	});
 
-	it("chooses another process from the list: it opens and the chosen one closes", async () => {
+	it("chooses another process by a click on its card: it opens and the chosen one closes", async () => {
 		const { address } = await startAt(annaPage);
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 
-		fireEvent.click(rootRow("a-old"));
+		fireEvent.click(card("a-old"));
 
 		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-old`));
 		await waitFor(() => expect(chosen()).toBe("a-old"));
+		expect(opened()).toBe("a-old");
 		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-old"));
 	});
 
-	it("closes everything with „Alles einklappen“ and opens the chosen process again by a click on it", async () => {
+	it("closes the card of the chosen process by a click on it, keeps it chosen with its form, and opens it again by another click", async () => {
 		const { address } = await startAt(annaPage);
 		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
 
-		act(() => screen.getByTestId(processManagerTestIds.collapseAllButton).click());
+		fireEvent.click(card("a-new"));
 
-		await waitFor(() => expect(chosen()).toBeUndefined());
+		await waitFor(() => expect(opened()).toBeUndefined());
+		expect(chosen()).toBe("a-new");
+		expect(screen.queryByTestId(processManagerTestIds.processTree)).toBeNull();
 		expect(field("notiz")?.value).toBe("Notiz a-new");
 		expect(address()).toBe(annaPage);
 
-		fireEvent.click(rootRow("a-new"));
+		fireEvent.click(card("a-new"));
 
-		await waitFor(() => expect(chosen()).toBe("a-new"));
+		await waitFor(() => expect(opened()).toBe("a-new"));
+		expect(node("f-a")?.hasAttribute("data-selected")).toBe(true);
 		expect(address()).toBe(annaPage);
 	});
 
-	it("makes a new process with the button above the list", async () => {
+	it("shows the template of the chosen process in the card for a new process, and starts a new process from it with „+“", async () => {
 		const { address } = await startAt(annaPage);
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 
-		act(() => screen.getByTestId(processManagerTestIds.templatePickerButton).click());
-		const option = await screen.findByTestId(processManagerTestIds.templatePickerOption("t-1"));
-		act(() => option.click());
+		expect(screen.getByTestId(processManagerTestIds.newProcessTemplate).textContent).toContain("Aufnahme");
+		act(() => screen.getByTestId(processManagerTestIds.newProcessAdd).click());
 
 		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-1`));
 		await waitFor(() => expect(chosen()).toBe("new"));
+		expect(opened()).toBe("new");
+		expect(cardOrder()).toEqual(["new", "a-new", "a-old"]);
+		await waitFor(() => expect(node("f-a")?.hasAttribute("data-selected")).toBe(true));
 		expect(screen.getByTestId(processManagerTestIds.newProcessNotice)).toBeTruthy();
 	});
 
-	it("shows the process as a block above the tree, to choose another one or to start a new one", async () => {
-		const { address } = await startAt(annaPage);
+	it("chooses the template in the card for a new process without starting it; „+“ starts it", async () => {
+		const { address } = await startAt(annaPage, answers({ "/getProcessListById": (request) => jsonAnswer(paramOf(request).get("template") === "true" ? [template, followUp] : processesOf[anna.id]) }));
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 
-		const root = await screen.findByTestId(processManagerTestIds.processRoot);
-		expect(root.textContent).toContain("Aufnahme");
-		act(() => root.click());
-		act(() => screen.getByTestId(processManagerTestIds.processRootOption("a-old")).click());
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-old`));
+		act(() => screen.getByTestId(processManagerTestIds.newProcessTemplate).click());
+		act(() => screen.getByTestId(processManagerTestIds.templatePickerOption("t-2")).click());
 
-		const add = await screen.findByTestId(processManagerTestIds.processRootAdd);
-		act(() => add.click());
-		act(() => screen.getByTestId(processManagerTestIds.templatePickerOption("t-1")).click());
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-1`));
+		await waitFor(() => expect(screen.getByTestId(processManagerTestIds.newProcessTemplate).textContent).toContain("Nachsorge"));
+		expect(address()).toBe(annaPage);
+		act(() => screen.getByTestId(processManagerTestIds.newProcessAdd).click());
+		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-2`));
 	});
 
-	it("shows the list with a usable button also while the patient has no processes", async () => {
+	it("asks for a template while the patient has no processes, and „+“ is locked until one is chosen", async () => {
 		await startAt(annaPage, answers({ "/getProcessListById": (request) => jsonAnswer(new URL(request.url).searchParams.get("param") === "template=true" ? [template] : []) }));
 
 		await screen.findByTestId(processManagerTestIds.processesNotice("empty"));
 		expect(screen.getByTestId(processManagerTestIds.processListPanel)).toBeTruthy();
-		expect((screen.getByTestId(processManagerTestIds.templatePickerButton) as HTMLButtonElement).disabled).toBe(false);
+		expect(screen.getByTestId(processManagerTestIds.newProcessTemplate).textContent).toContain("Vorlage wählen");
+		expect((screen.getByTestId(processManagerTestIds.newProcessAdd) as HTMLButtonElement).disabled).toBe(true);
+
+		act(() => screen.getByTestId(processManagerTestIds.newProcessTemplate).click());
+		act(() => screen.getByTestId(processManagerTestIds.templatePickerOption("t-1")).click());
+
+		await waitFor(() => expect((screen.getByTestId(processManagerTestIds.newProcessAdd) as HTMLButtonElement).disabled).toBe(false));
+	});
+
+	it("orders the cards by time, the oldest first, on request", async () => {
+		await startAt(annaPage);
+		await waitFor(() => expect(cardOrder()).toEqual(["a-new", "a-old"]));
+
+		sortBy("oldest");
+
+		expect(cardOrder()).toEqual(["a-old", "a-new"]);
+		expect(chosen()).toBe("a-new");
+	});
+
+	it("groups the cards by template on request, with the name of the template above each group", async () => {
+		const mid: Process = { ...saved("a-mid", "2026-05-05 10:00:00"), process_id: "t-2", process_name: "Nachsorge" };
+		await startAt(annaPage, answers({ "/getProcessListById": (request) => jsonAnswer(paramOf(request).get("template") === "true" ? [template, followUp] : [annaOlder, mid, annaNewest]) }));
+		await waitFor(() => expect(cardOrder()).toEqual(["a-new", "a-mid", "a-old"]));
+
+		sortBy("template");
+
+		expect(cardOrder()).toEqual(["a-new", "a-old", "a-mid"]);
+		expect(screen.getByTestId(processManagerTestIds.processGroup("t-1")).textContent).toBe("Aufnahme");
+		expect(screen.getByTestId(processManagerTestIds.processGroup("t-2")).textContent).toBe("Nachsorge");
+
+		sortBy("oldest");
+
+		expect(cardOrder()).toEqual(["a-old", "a-new", "a-mid"]);
+	});
+
+	it("keeps the order while the user works, and starts by time, the newest first, after a reload", async () => {
+		const { address } = await startAt(annaPage);
+		await waitFor(() => expect(cardOrder()).toEqual(["a-new", "a-old"]));
+		sortBy("oldest");
+
+		fireEvent.click(card("a-new"));
+		fireEvent.click(card("a-old"));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-old`));
+		expect(cardOrder()).toEqual(["a-old", "a-new"]);
+
+		await reload(address());
+
+		await waitFor(() => expect(cardOrder()).toEqual(["a-new", "a-old"]));
 	});
 
 	it("shows the processes of the new patient after a change of patient, starting at their newest", async () => {
@@ -258,7 +321,7 @@ describe("the page Prozesse", () => {
 	it("keeps the chosen process over a reload", async () => {
 		const { address } = await startAt(annaPage);
 		await waitFor(() => expect(chosen()).toBe("a-new"));
-		fireEvent.click(rootRow("a-old"));
+		fireEvent.click(card("a-old"));
 		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-old`));
 
 		await reload(address());
@@ -352,9 +415,7 @@ describe("the page Prozesse", () => {
 		const { address } = await startAt(annaPage);
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 
-		act(() => screen.getByTestId(processManagerTestIds.templatePickerButton).click());
-		const option = await screen.findByTestId(processManagerTestIds.templatePickerOption("t-1"));
-		act(() => option.click());
+		act(() => screen.getByTestId(processManagerTestIds.newProcessAdd).click());
 
 		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-1`));
 		expect(screen.getByTestId(processManagerTestIds.newProcessNotice).textContent).toBe("Neuer Prozess aus der Vorlage „Aufnahme“, noch nicht gespeichert");
@@ -366,11 +427,11 @@ describe("the page Prozesse", () => {
 		await waitFor(() => expect(chosen()).toBe("new"));
 	});
 
-	it("shows „Noch keine Prozesse“ for a patient without processes, and „Neuer Prozess“ stays usable", async () => {
+	it("shows „Noch keine Prozesse“ for a patient without processes, and the template can be chosen", async () => {
 		await startAt(annaPage, answers({ "/getProcessListById": (request) => jsonAnswer(new URL(request.url).searchParams.get("param") === "template=true" ? [template] : []) }));
 
 		expect((await screen.findByTestId(processManagerTestIds.processesNotice("empty"))).textContent).toContain("Noch keine Prozesse");
-		expect((screen.getByTestId(processManagerTestIds.templatePickerButton) as HTMLButtonElement).disabled).toBe(false);
+		expect((screen.getByTestId(processManagerTestIds.newProcessTemplate) as HTMLButtonElement).disabled).toBe(false);
 	});
 
 	it.each([

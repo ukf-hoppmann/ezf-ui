@@ -31,7 +31,7 @@ export const locationTestId = "test.location";
  * Renders `ui` as the patient plugin finds it in the app: its own API on a fake
  * backend, the plugin registered with its context parameter, a router at
  * `location`, and the logger of origin `patient`. `otherPlugins` are registered
- * next to it, with their texts and their own API in the store.
+ * next to it, with their texts, their compartment, and their own API in the store.
  */
 export async function renderWithPatient(ui: ReactNode, options: { location?: string; answers?: Record<string, FakeAnswer>; lng?: string; otherPlugins?: ActivePlugin[]; guard?: boolean } = {}) {
 	const { location = "/patient/overview", answers = {}, lng = "en", otherPlugins = [], guard = false } = options;
@@ -46,7 +46,10 @@ export async function renderWithPatient(ui: ReactNode, options: { location?: str
 	const apis: PluginApi[] = [patientApi, ...otherPlugins.flatMap(({ definition }) => (definition.api ? [definition.api] : []))];
 	const backend = fakeConnection(answers);
 	const store: AppStore = configureStore({
-		reducer: Object.fromEntries(apis.map((api) => [api.reducerPath, api.reducer])),
+		reducer: {
+			...Object.fromEntries(otherPlugins.flatMap(({ id, definition }) => (definition.reducer ? [[id, definition.reducer]] : []))),
+			...Object.fromEntries(apis.map((api) => [api.reducerPath, api.reducer])),
+		},
 		middleware: (getDefault) => getDefault({ thunk: { extraArgument: { connection: backend.connection } } }).concat(apis.map((api) => api.middleware)),
 	}) as unknown as AppStore;
 	const registry = fakeRegistry([activePlugin("patient", plugin), ...otherPlugins]);

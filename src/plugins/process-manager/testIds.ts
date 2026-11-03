@@ -16,8 +16,11 @@ export type ProcessesNotice =
 export type OverviewNotice = "noTemplate" | "loading" | "unknownTemplate" | "templatesError" | "formsError";
 
 /** Test ids of the process manager plugin (architecture rule 7). */
-/** Where a bar of actions for the shown form stands: above the tree, above the list of the processes, or in the head of the form. */
-export type ActionsPlace = "tree" | "list" | "form";
+/** Where a bar of actions for the shown form stands: above the tree, or in the head of the form. */
+export type ActionsPlace = "tree" | "form";
+
+/** A choice of the menu that orders the cards of the processes: the order, or the direction. */
+export type ProcessSortOption = "time" | "template" | "newest" | "oldest";
 
 export const processManagerTestIds = {
 	/** The page of the entry `process-overview`. */
@@ -32,7 +35,7 @@ export const processManagerTestIds = {
 	overviewRetryButton: "process-manager.overview-retry-button",
 	/** The page of the entry `processes`. */
 	processesPage: "process-manager.processes-page",
-	/** The button of the template picker (in the header: the short „Neu“, joined to the selection field). */
+	/** The button of the template picker. */
 	templatePickerButton: "process-manager.template-picker-button",
 	/** The entry of the open template picker for the template with this `process_id`. */
 	templatePickerOption: (processId: string) => `process-manager.template-picker-option.${processId}`,
@@ -48,32 +51,30 @@ export const processManagerTestIds = {
 	retryFormButton: "process-manager.retry-form-button",
 	/** The notice of the page for a new process that is not saved yet. */
 	newProcessNotice: "process-manager.new-process-notice",
-	/** The panel around the tree, set apart from the form. */
-	treePanel: "process-manager.tree-panel",
-	/** The panel around the form of the chosen node (or the notice in its place), next to the tree panel. */
+	/** The panel around the form of the chosen node (or the notice in its place), next to the panel of the processes. */
 	formPanel: "process-manager.form-panel",
-	/** The heading of the tree panel („Formulare“). */
-	treePanelHeading: "process-manager.tree-panel-heading",
-	/** The process block above the tree: the chosen process, which opens the menu of the processes. */
-	processRoot: "process-manager.process-root",
-	/** The „+“ of that block; it opens the template menu. */
-	processRootAdd: "process-manager.process-root-add",
-	/** The entry of the open menu of the processes for this `process_value_id`. */
-	processRootOption: (processValueId: string) => `process-manager.process-root-option.${processValueId}`,
-	/** The panel with the list of the processes (the tree whose top level is the processes). */
+	/** The panel with the card for a new process, the cards of the processes, and the tree below the chosen one. */
 	processListPanel: "process-manager.process-list-panel",
-	/** The row of a process in the list of the processes; `id` is its `process_value_id`, or `new`. */
-	treeRoot: (id: string) => `process-manager.tree-root.${id}`,
-	/** The heading „Prozesse“ above the list of the processes; the buttons for a new process and „Alles einklappen“ stand in its row. */
+	/** The card for a new process at the top of the panel. */
+	newProcessCard: "process-manager.new-process-card",
+	/** The button of that card that shows the chosen template and opens the menu of the templates; it does not start a process. */
+	newProcessTemplate: "process-manager.new-process-template",
+	/** The „+“ of that card: it starts a new process from the chosen template. */
+	newProcessAdd: "process-manager.new-process-add",
+	/** The card of a process; `id` is its `process_value_id`, or `new`. `aria-current` marks the chosen one, `aria-expanded` whether its forms are shown below it. */
+	processCard: (id: string) => `process-manager.process-card.${id}`,
+	/** The name of the template above its group of cards, when they are ordered by template. */
+	processGroup: (templateId: string) => `process-manager.process-group.${templateId}`,
+	/** The heading „Prozesse“ above the cards; the sort button stands in its row. */
 	processListHeading: "process-manager.process-list-heading",
+	/** The button that opens the menu of the order of the cards. */
+	processSortButton: "process-manager.process-sort-button",
+	/** A choice of that menu; `aria-checked` marks the current order and direction. */
+	processSortOption: (option: ProcessSortOption) => `process-manager.process-sort-option.${option}`,
 	/** The heading „Formulare“ below it, over the forms of the chosen process; the actions for the shown form stand in its row. */
 	processListFormsHeading: "process-manager.process-list-forms-heading",
-	/** The part of the panel of the list that scrolls; the head with the buttons stands above it. */
+	/** The part of the panel that scrolls (the cards and the tree); the head with the buttons stands above it. */
 	processListScroll: "process-manager.process-list-scroll",
-	/** The button „Alles einklappen“ above the list of the processes. */
-	collapseAllButton: "process-manager.collapse-all-button",
-	/** The part of the tree panel that scrolls; the head with the actions stands above it. */
-	treeScroll: "process-manager.tree-scroll",
 	/** The tree of the chosen process. */
 	processTree: "process-manager.process-tree",
 	/** The icon of a row of the tree, by its item id; `data-kind` is `form`, `subform`, or `entry`. */
@@ -90,7 +91,7 @@ export const processManagerTestIds = {
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
-	/** The bar of actions for the shown form; `place` is where it stands, `tree`, `list`, or `form` (the same actions are shown in each for the comparison). */
+	/** The bar of actions for the shown form; `place` is where it stands, `tree` or `form` (the same actions are shown in both for the comparison). */
 	entryActions: (place: ActionsPlace) => `process-manager.entry-actions.${place}`,
 	/** The button in that bar that starts a copy of the shown entry. */
 	entryActionCopy: (place: ActionsPlace) => `process-manager.entry-action-copy.${place}`,

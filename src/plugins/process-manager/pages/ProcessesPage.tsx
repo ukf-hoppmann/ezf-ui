@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { usePageHeader } from "../../../core";
 import { PatientField, RequirePatient } from "../../patient";
 import { processName } from "../processLabel";
-import { ProcessListTree } from "../ProcessListTree";
+import { ProcessCardList } from "../ProcessCardList";
 import { Notice, ProcessView } from "../ProcessView";
 import { processManagerTestIds } from "../testIds";
 import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress } from "../useProcessSelection";
@@ -42,7 +42,7 @@ function ProcessListColumn() {
 	return (
 		<Box sx={{ width: 320, flexShrink: 0, maxWidth: "40%" }}>
 			<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ p: 1 }}>
-				<ProcessListTree />
+				<ProcessCardList />
 			</Paper>
 		</Box>
 	);
