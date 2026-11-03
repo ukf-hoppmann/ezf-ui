@@ -188,6 +188,19 @@ parameter is not checked mechanically.
 Details and the current uses: `docs/techdocs/interfaces.md`, section "Banner".
 Not checked mechanically.
 
+### 11. Core services
+
+1. Where `core` offers a service for a cross-cutting concern, plugins MUST
+   use it and MUST NOT build their own: unsaved changes
+   (`useUnsavedChanges`, `useNavigateUnguarded`), dialogs and banners
+   (rule 10), error reporting (`useReportError`), logging (`useLogger`),
+   the backend connection (`createPluginApi`), links between views
+   (`useViewLink`), and i18n.
+2. If a plugin needs behaviour a core service does not cover, the service
+   is extended in `core`; the plugin does not work around it.
+
+Details: `docs/techdocs/interfaces.md`. Not checked mechanically.
+
 ## Scopes
 
 <!-- Areas with additional rules in architecture/<Scope>.md. A scope applies
