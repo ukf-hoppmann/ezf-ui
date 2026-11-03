@@ -472,12 +472,89 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Erste Planungsrunde für den Builder: welche Themen es gibt und
     in welcher Reihenfolge wir sie besprechen.
 
-- `NEW-test` **Test**
+- `EPIC-008` **Test**
+  - Uid: 7e860109-0ac9-4945-ac13-479b8d58c714.
   - Type: Epic.
   - Status: Open.
+  - Created: 2026-11-03.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Leeres Test-Epic ohne Inhalt.
   - Completion criteria: 1. Das Epic ist leer und dient nur zum Ausprobieren.
   - Summary: Leeres Epic zum Testen.
+
+- `TASK-083` **Detailansicht: Fläche hälftig auf Baum und Formular aufteilen**
+  - Uid: 59e768ad-f3d6-4a67-b507-91d3cc66976d.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-03.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: In der Detailansicht teilen sich Baum und Formular die Fläche
+    hälftig (50/50). Zu prüfen ist, ob zusätzlich zwischen Baum und Formular
+    umgeschaltet werden kann.
+  - Completion criteria: 1. Baum und Formular nehmen je die Hälfte der
+    Fläche der Detailansicht ein.
+    2. Entscheidung zum Umschalter zwischen Baum und Formular ist getroffen
+    und umgesetzt oder verworfen.
+  - Summary: Die Detailansicht teilt die Fläche hälftig zwischen Baum und
+    Formular auf.
+
+- `TASK-085` **Prozessübersicht: Bild an den Bildschirm anpassen**
+  - Uid: 8c97482b-d44f-404f-a688-905afcaa052b.
+  - Type: Task.
+  - Parent: `STORY-015`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-03.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Bild in der Übersicht ist zu groß und wird an die
+    Bildschirmgröße angepasst.
+  - Completion criteria: 1. Das Bild passt in die Übersicht, ohne Scrollen
+    oder Abschneiden, auf üblichen Bildschirmgrößen.
+  - Summary: Das Bild der Übersicht wird an den Bildschirm angepasst.
+
+- `TASK-082` **Patientensuche: Auswahl springt zum Patienten**
+  - Uid: 92feca73-5972-459d-a41e-b5b79252d505.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-03.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Wird in der Kopfzeile ein Patient gesucht und gewählt, wird er
+    nicht nur als aktueller Patient gesetzt, sondern die Ansicht springt
+    auch zu ihm.
+  - Completion criteria: 1. Nach der Auswahl eines Suchtreffers wird der
+    Patient aktueller Patient und seine Ansicht wird geöffnet.
+    2. Ein Test deckt das Verhalten ab.
+  - Summary: Die Patientensuche soll nach der Auswahl direkt zum Patienten
+    navigieren.
+
+- `TASK-084` **Kombinierte Ansicht: Prozess-Button als Wurzel, Neu-Button als Dropdown**
+  - Uid: d005f726-4dea-45a0-a14f-6cc75f3397d3.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-03.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: In der kombinierten UI wirkt der Prozess-Button oben wie die
+    Wurzel im Baum darunter. Der Neu-Button ganz oben ist ein Dropdown zur
+    Wahl des Prozesses; Plus startet ihn.
+  - Completion criteria: 1. Der obere Prozess-Button sieht aus und verhält
+    sich wie die Wurzel im Baum.
+    2. Der Neu-Button oben bietet ein Dropdown zur Prozesswahl; Plus startet
+    den gewählten Prozess.
+  - Summary: Kombinierte Ansicht: oberer Button als Baumwurzel, Neu-Button
+    als Prozess-Dropdown.
