@@ -2,11 +2,13 @@
 
 ## State
 
-- Goal/Status: Themen 1 und 2 entschieden; Thema 3 ist dran (2026-11-02).
-- Next step: Thema 3 besprechen: Arbeitszustand und URL.
+- Goal/Status: Themen 1 und 2 entschieden, Thema 3 bis auf die Bestätigung von 3.3 (2026-11-03).
+- Next step: 3.3 bestätigen; die bisherigen Entscheidungen auf übernommene Altlasten prüfen; dann Thema 4.
 - Open:
+  - 3.3: Warnung über den Datenverlust-Schutz des Core; Bestätigung ausstehend (2026-11-03)
   - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
+  - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
   - Noch nicht ins Detail gehen; erst Themen und Reihenfolge klären (2026-11-02)
   - Reihenfolge der Themen 1 bis 10 wie im Themenplan (2026-11-02)
   - Themen sind Besprechungseinheiten, keine Tasks; Stories und Tasks werden erst nach der Besprechung geschnitten und vom Owner freigegeben (2026-11-02)
@@ -20,10 +22,12 @@
   - Beim Speichern prüft die UI, dass alle Namen eindeutig und keine Labels leer sind, und zeigt sonst einen Fehler; das Backend prüft zusätzlich (2026-11-02)
   - Namen sind Pfade, eindeutig im Projekt, und werden bei jedem Speichern aus den aktuellen Labels neu gebildet; das Backend ordnet über IDs zu (2026-11-02)
   - Ein Unterformular heißt im Builder wie sein Subformular-Feld und hat kein eigenes Label-Feld; beim Speichern bleibt `form_label` = Namensteil = `<Feld-Label>_child_form` (2026-11-02)
+  - Der Entwurf der Vorlage lebt lokal in der Builder-Seite, nicht im Store und nicht im Browser-Speicher (2026-11-03)
+  - Ansichts-Parameter `template` (`<process_id>` oder `new`, nach dem ersten Speichern die ID) und `form` (`form_id`, auch für Unterformulare); kein Navigationsstapel (2026-11-03)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-02 — Thema 2.3d: Unterformulare benennen (d281bab0cbe1)
+State confirmed after entry 2026-11-03 — Thema 3: Arbeitszustand und URL (3b4c440e487a)
 
 ## 2026-11-02 — Themenplan
 
@@ -161,3 +165,29 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Decided
 
 - Open from 2026-11-02 (2.3d) resolved: Im Builder heißt ein Unterformular wie sein Subformular-Feld (z. B. „Formular › Feld“), es bekommt kein eigenes Label-Feld. Beim Speichern bleibt es wie bisher: `form_label` und Namensteil = `<Feld-Label>_child_form`. Ein Test prüft für eine verschachtelte Beispielvorlage, dass alle Namen eindeutig sind.
+
+## 2026-11-03 — Thema 3: Arbeitszustand und URL
+
+### Discussed
+
+- Altcode: Vorlage, offenes Formular und ein Navigationsstapel für Unterformulare in einem React-Kontext; nichts in der URL, keine Warnung vor Datenverlust. Der ProcessManager hat `process` und `form` in der URL und nutzt den Datenverlust-Schutz des Core mit `scope: "query"`. Bei Verbindungsverlust meldet die App nach einer Zeit ab, An- und Abmelden laden die Seite neu.
+- 3.1 Wo lebt der Entwurf:
+  - a: lokal in der Builder-Seite; einfach, kein globaler Zustand; weg beim Verlassen des Tabs, die Warnung fängt das ab.
+  - b: Store-Slice des Plugins; übersteht einen Tab-Wechsel, nicht das Neuladen; mehr globaler Zustand.
+  - c: wie a, zusätzlich im Browser gesichert; übersteht Neuladen und Abmelden; alte Entwürfe müssen erkannt und verworfen werden.
+  - Empfehlung: a; c als späteren Punkt vormerken.
+- 3.2 URL: `template=<process_id>` oder `template=new` (nach dem ersten Speichern die ID), `form=<form_id>` auch für Unterformulare; der Weg zurück ergibt sich aus der Vorlage. Neuladen öffnet dieselbe Vorlage und dasselbe Formular im gespeicherten Stand.
+- 3.3 Warnung bei ungespeicherten Änderungen beim Verlassen des Tabs, beim Wechsel der Vorlage, bei „Neu“ und beim Neuladen; keine Warnung beim Wechsel zwischen Formularen derselben Vorlage.
+  - Owner fragt, ob das über die zentrale Behandlung im Core läuft. Antwort: Ja, über den Datenverlust-Schutz des Core (nicht die Fehlerbehandlung). Der Builder meldet mit `useUnsavedChanges(dirty, { scope: "query" })`, dass er ungespeicherte Änderungen hält; der Core fragt dann bei Wechsel von Tab, Sidebar-Eintrag, Adresse, Query und beim Neuladen. Den Formularwechsel innerhalb der Vorlage führt der Builder mit `useNavigateUnguarded()` aus, damit dort nicht gefragt wird. Der Builder baut keinen eigenen Schutz.
+- Grundsatz des Owners: Der Builder aus `src_old` ist nur Vorlage und legt die Funktionen fest. Geplant wird neu, weil der Aufbau neu ist; falsche Altlasten werden nicht nachgezogen.
+
+### Decided
+
+- `src_old` legt nur die Funktionen fest; Aufbau und Umsetzung werden neu geplant, Altlasten werden nicht übernommen.
+- 3.1: a. Variante c wird nicht vorgemerkt.
+- 3.2: wie vorgeschlagen.
+
+### Open
+
+- 3.3: Bestätigung des Vorgehens über den Datenverlust-Schutz des Core.
+- Die bisherigen Entscheidungen auf übernommene Altlasten prüfen.
