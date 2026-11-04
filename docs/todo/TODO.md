@@ -430,7 +430,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-018`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -444,6 +444,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Felder und Unterformulare lassen sich in ein anderes Formular ziehen;
     nicht in sich selbst.
     3. Tests; Test-IDs nach Regel 7.
+  - Summary: Feldtypen aus einer Palette in die Liste oder auf ein Formular ziehen;
+    Felder und Unterformulare per Ziehen in ein anderes Formular im Baum verschieben.
 
 - `STORY-019` **Builder: Vorschau einer Vorlage**
   - Uid: e7ccb42d-aee2-40d0-bfb1-92162229eee3.
