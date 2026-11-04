@@ -4,15 +4,15 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
-import { TemplatePicker } from "../../process-manager";
 import { useGetTemplateQuery } from "../api";
 import { BuilderDnd } from "../dnd/BuilderDnd";
+import { EditableTitle } from "../EditableTitle";
 import { FormEditorPanel } from "../FormEditorPanel";
 import { FormTree } from "../FormTree";
-import { LabelTextField } from "../LabelTextField";
 import { newForm, newTemplate } from "../model/createTemplate";
 import { PreviewPanel } from "../PreviewPanel";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
+import { TemplateHeader } from "../TemplateHeader";
 import { TemplateDraftProvider } from "../TemplateDraftProvider";
 import { useFormSelection } from "../useFormSelection";
 import { usePreviewInputs } from "../usePreviewInputs";
@@ -25,19 +25,6 @@ function Notice({ kind, children }: { kind: EditorNotice; children: ReactNode })
 		<Box data-testid={processBuilderTestIds.notice(kind)} sx={{ py: 2 }}>
 			{children}
 		</Box>
-	);
-}
-
-function Toolbar({ onNew, onOpen, children }: { onNew(): void; onOpen(templateId: string): void; children?: ReactNode }) {
-	const { t } = useTranslation("process-builder");
-	return (
-		<Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-			<Button variant="outlined" onClick={onNew} data-testid={processBuilderTestIds.newButton}>
-				{t("toolbar.new")}
-			</Button>
-			<TemplatePicker label={t("toolbar.open")} icon={null} buttonTestId={processBuilderTestIds.openButton} onSelect={(template) => onOpen(template.process_id)} />
-			{children}
-		</Stack>
 	);
 }
 
@@ -74,27 +61,41 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 
 	return (
 		<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
-			<Toolbar onNew={handleNew} onOpen={onOpen}>
-				<ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, next: EditorMode | null) => next && setMode(next)} aria-label={t("toolbar.mode.label")} data-testid={processBuilderTestIds.modeToggle}>
-					<ToggleButton value="edit" data-testid={processBuilderTestIds.modeButton("edit")}>
-						{t("toolbar.mode.edit")}
-					</ToggleButton>
-					<ToggleButton value="preview" data-testid={processBuilderTestIds.modeButton("preview")}>
-						{t("toolbar.mode.preview")}
-					</ToggleButton>
-				</ToggleButtonGroup>
-				<Button variant="contained" onClick={handleSave} disabled={saving} data-testid={processBuilderTestIds.saveButton}>
-					{t("toolbar.save")}
-				</Button>
-			</Toolbar>
+			<TemplateHeader
+				onNew={handleNew}
+				onOpen={onOpen}
+				title={
+					<EditableTitle
+						label={t("name.label")}
+						value={template.process_name}
+						onChange={actions.renameTemplate}
+						problem={problems.find((problem) => problem.id === template.process_id)?.reason}
+						testId={processBuilderTestIds.nameField}
+						variant="h5"
+					/>
+				}
+				actions={
+					<>
+						<ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, next: EditorMode | null) => next && setMode(next)} aria-label={t("toolbar.mode.label")} data-testid={processBuilderTestIds.modeToggle}>
+							<ToggleButton value="edit" data-testid={processBuilderTestIds.modeButton("edit")}>
+								{t("toolbar.mode.edit")}
+							</ToggleButton>
+							<ToggleButton value="preview" data-testid={processBuilderTestIds.modeButton("preview")}>
+								{t("toolbar.mode.preview")}
+							</ToggleButton>
+						</ToggleButtonGroup>
+						{dirty && (
+							<Typography variant="body2" color="text.secondary" data-testid={processBuilderTestIds.unsavedHint}>
+								● {t("toolbar.unsaved")}
+							</Typography>
+						)}
+						<Button variant="contained" onClick={handleSave} disabled={saving} data-testid={processBuilderTestIds.saveButton}>
+							{t("toolbar.save")}
+						</Button>
+					</>
+				}
+			/>
 			<Stack spacing={2}>
-				<LabelTextField
-					label={t("name.label")}
-					value={template.process_name}
-					onChange={actions.renameTemplate}
-					problem={problems.find((problem) => problem.id === template.process_id)?.reason}
-					testId={processBuilderTestIds.nameField}
-				/>
 				<BuilderDnd>
 					<Box sx={{ display: "grid", gridTemplateColumns: "minmax(200px, 300px) 1fr", gap: 2 }}>
 						<Stack spacing={1}>
@@ -176,7 +177,7 @@ function LoadedSession({ id, ...props }: SessionProps & { id: string }) {
 	}
 	return (
 		<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
-			<Toolbar onNew={props.onNew} onOpen={props.onOpen} />
+			<TemplateHeader onNew={props.onNew} onOpen={props.onOpen} />
 			{notice}
 		</Box>
 	);
@@ -219,7 +220,7 @@ export default function EditorPage() {
 	if (param === undefined) {
 		return (
 			<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
-				<Toolbar onNew={startNew} onOpen={choose} />
+				<TemplateHeader onNew={startNew} onOpen={choose} />
 				<Notice kind="none">
 					<Typography>{t("notice.none")}</Typography>
 				</Notice>

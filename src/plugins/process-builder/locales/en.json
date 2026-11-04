@@ -9,6 +9,7 @@
 		"new": "New",
 		"open": "Open",
 		"save": "Save",
+		"unsaved": "unsaved",
 		"mode": {
 			"label": "View",
 			"edit": "Edit",
@@ -53,6 +54,7 @@
 		"label": "Form label",
 		"add": "Add form",
 		"remove": "Remove form",
+		"menu": "Form menu",
 		"subformHint": "A subform is named like its field. Change the label at the field.",
 		"none": "The template has no form. Add one."
 	},
