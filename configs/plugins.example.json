@@ -1,6 +1,7 @@
 {
   "plugins": {
-    "example": { "enabled": false }
+    "example": { "enabled": false },
+    "process-builder": { "enabled": false, "settings": { "nameSeparator": "|$|" } }
   },
   "navigation": {
     "start": "example/overview",

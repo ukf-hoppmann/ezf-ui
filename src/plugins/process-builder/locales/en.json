@@ -1,0 +1,11 @@
+{
+	"tab": {
+		"templates": "Templates"
+	},
+	"entry": {
+		"editor": "Editor"
+	},
+	"editor": {
+		"placeholder": "The editor for process templates will appear here."
+	}
+}
