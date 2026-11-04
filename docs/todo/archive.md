@@ -2399,3 +2399,26 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Felder, Hauptformulare und Möglichkeiten lassen sich am Griff ziehen
     oder mit der Tastatur umsortieren; die Reihenfolge bleibt beim Speichern.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-098` **Builder: Palette und Verschieben über den Baum**
+  - Uid: 055b8f22-e2de-4d52-becb-cc80b6f7666c.
+  - Type: Task.
+  - Parent: `STORY-018`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-097`.
+  - Goal: Palette der acht Feldtypen zum Ziehen (gleiche Funktion wie „+
+    Feld“); Felder aus der Liste und Unterformular-Knoten auf ein aktives
+    Formular im Baum ziehen, mit den Regeln für Subformular- Felder.
+    Einzelheiten: Spec `STORY-018`, Abschnitt 4.
+  - Completion criteria: 1. Feldtyp aus der Palette landet an der
+    Ablagestelle.
+    2. Felder und Unterformulare lassen sich in ein anderes Formular ziehen;
+    nicht in sich selbst.
+    3. Tests; Test-IDs nach Regel 7.
+  - Summary: Feldtypen aus einer Palette in die Liste oder auf ein Formular ziehen;
+    Felder und Unterformulare per Ziehen in ein anderes Formular im Baum verschieben.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.

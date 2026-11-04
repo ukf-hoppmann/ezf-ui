@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); wartet auf die Bestätigung des Owners (2026-11-04).
-- Next step: Bestätigung durch den Owner; danach Abnahme von `STORY-018` (Spec Abschnitt 5) durchgehen.
+- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach Abnahme von `STORY-018` (Spec Abschnitt 5) durchgehen.
 - Open:
   - Optik und Gefühl des Ziehens (Palette, Hervorheben, Strich vor der Zeile) in einem echten Browser nicht geprüft; alle Tests laufen in jsdom mit gestubbten Maßen (2026-11-04)
   - Verzögerung „je ziehbarem Element“ (Spec Abschnitt 2) weiter nur als Distanzschwelle; die Palette brauchte nichts anderes (2026-11-04)

@@ -411,7 +411,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -424,28 +424,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Alle Pflicht-Tasks sind abgeschlossen.
   - Summary: Ziehen statt Menüs: umsortieren, Felder aus einer Palette,
     verschieben über den Baum.
-
-- `TASK-098` **Builder: Palette und Verschieben über den Baum**
-  - Uid: 055b8f22-e2de-4d52-becb-cc80b6f7666c.
-  - Type: Task.
-  - Parent: `STORY-018`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-11-03.
-  - Area: ProcessBuilder.
-  - Priority: Normal.
-  - Dependencies: `TASK-097`.
-  - Goal: Palette der acht Feldtypen zum Ziehen (gleiche Funktion wie „+
-    Feld“); Felder aus der Liste und Unterformular-Knoten auf ein aktives
-    Formular im Baum ziehen, mit den Regeln für Subformular- Felder.
-    Einzelheiten: Spec `STORY-018`, Abschnitt 4.
-  - Completion criteria: 1. Feldtyp aus der Palette landet an der
-    Ablagestelle.
-    2. Felder und Unterformulare lassen sich in ein anderes Formular ziehen;
-    nicht in sich selbst.
-    3. Tests; Test-IDs nach Regel 7.
-  - Summary: Feldtypen aus einer Palette in die Liste oder auf ein Formular ziehen;
-    Felder und Unterformulare per Ziehen in ein anderes Formular im Baum verschieben.
 
 - `STORY-019` **Builder: Vorschau einer Vorlage**
   - Uid: e7ccb42d-aee2-40d0-bfb1-92162229eee3.
