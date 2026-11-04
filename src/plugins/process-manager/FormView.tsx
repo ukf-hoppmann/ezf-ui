@@ -1,9 +1,9 @@
 import { Box } from "@mui/material";
 import { useMemo, useState } from "react";
-import { fieldRegister, type FieldComponent } from "./fieldRegister";
+import { fieldRegister } from "./fieldRegister";
 import { replaceFieldValue } from "./replaceFieldValue";
 import { processManagerTestIds } from "./testIds";
-import type { FieldType, FieldValue, Form, FormField } from "./types";
+import type { FieldValue, Form, FormField } from "./types";
 import { validateForm, type TakenValues } from "./validateForm";
 
 export interface FormViewProps {
@@ -18,8 +18,6 @@ export interface FormViewProps {
 	onFieldFocus?(field: FormField): void;
 	/** Show the errors of all fields, also of untouched ones (after a failed save). */
 	showAllErrors?: boolean;
-	/** Replaces the component of a field type for this view only, e.g. `{ form: … }`; the other types keep the one of `fieldRegister`. */
-	fieldComponents?: Partial<Record<FieldType, FieldComponent>>;
 }
 
 /** The form a set of touched fields belongs to: a different form starts with none touched. */
@@ -27,12 +25,12 @@ const identityOf = (form: Form) => `${form.form_id}/${form.form_value_id ?? ""}`
 
 /**
  * Shows the active fields of a form, ordered by `field_order`, each with the
- * component of its type from `fieldRegister` (or from `fieldComponents`). It holds no form data: the form
+ * component of its type from `fieldRegister`. It holds no form data: the form
  * comes in as a prop, every input is converted with `applyChange` and given
  * to `setForm`. It knows neither store nor backend. A field shows its error
  * once the user changed or left it, or all of them with `showAllErrors`.
  */
-export function FormView({ form, setForm, applyChange = replaceFieldValue, takenValues, onFieldFocus, showAllErrors = false, fieldComponents }: FormViewProps) {
+export function FormView({ form, setForm, applyChange = replaceFieldValue, takenValues, onFieldFocus, showAllErrors = false }: FormViewProps) {
 	const identity = identityOf(form);
 	const [touchedState, setTouchedState] = useState<{ identity: string; ids: ReadonlySet<string> }>({ identity, ids: new Set() });
 	const touched = touchedState.identity === identity ? touchedState.ids : new Set<string>();
@@ -42,13 +40,12 @@ export function FormView({ form, setForm, applyChange = replaceFieldValue, taken
 			return ids.has(fieldId) ? current : { identity, ids: new Set(ids).add(fieldId) };
 		});
 	const { errors } = useMemo(() => validateForm(form, takenValues), [form, takenValues]);
-	const components = fieldComponents ? { ...fieldRegister, ...fieldComponents } : fieldRegister;
-	const fields = [...(form.form_fields ?? [])].filter((field) => field.active !== false && components[field.field_type]).sort((a, b) => a.field_order - b.field_order);
+	const fields = [...(form.form_fields ?? [])].filter((field) => field.active !== false && fieldRegister[field.field_type]).sort((a, b) => a.field_order - b.field_order);
 
 	return (
 		<Box data-testid={processManagerTestIds.formView} sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
 			{fields.map((field) => {
-				const Component = components[field.field_type]!;
+				const Component = fieldRegister[field.field_type]!;
 				return (
 					<Component
 						key={field.field_id}

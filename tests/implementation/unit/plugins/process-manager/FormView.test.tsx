@@ -2,7 +2,6 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fieldRegister, type FieldComponentProps } from "../../../../../src/plugins/process-manager/fieldRegister";
 import { FormView, type FormViewProps } from "../../../../../src/plugins/process-manager/FormView";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
 import type { Form } from "../../../../../src/plugins/process-manager/types";
@@ -132,36 +131,5 @@ describe("FormView", () => {
 		fireEvent.change(input("e"), { target: { value: "x" } });
 		expect(input("b").value).toBe("true");
 		expect(input("e").value).toBe("x");
-	});
-
-	it("shows the replacement component of a field type instead of the one of the register", async () => {
-		const f = form(field("a", "str", { field_order: 1 }), field("sub", "form", { field_order: 2, field_label: "Unter" }), field("b", "integer", { field_order: 3 }));
-		const Replacement = ({ field: own }: FieldComponentProps) => <div data-testid={`ersatz.${own.field_id}`}>{own.field_label}</div>;
-		await renderWithFormTexts(<Holder initial={f} fieldComponents={{ form: Replacement }} />);
-		expect(screen.getByTestId("ersatz.sub").textContent).toBe("Unter");
-		expect(input("a")).toBeDefined();
-		expect(input("b")).toBeDefined();
-	});
-
-	it("replaces only the named types and leaves the register itself unchanged", async () => {
-		const f = form(field("a", "str"));
-		const Replacement = () => <div data-testid="ersatz" />;
-		await renderWithFormTexts(<Holder initial={f} fieldComponents={{ integer: Replacement }} />);
-		expect(input("a")).toBeDefined();
-		expect(screen.queryByTestId("ersatz")).toBeNull();
-		expect(fieldRegister.integer).not.toBe(Replacement);
-	});
-
-	it("gives a replacement component the same props as a component of the register", async () => {
-		const f = form(field("a", "str", { field_value: "alt" }));
-		const setForm = vi.fn();
-		const Replacement = ({ field: own, onChange }: FieldComponentProps) => (
-			<button data-testid="ersatz" onClick={() => onChange("neu")}>
-				{own.field_id}
-			</button>
-		);
-		await renderWithFormTexts(<FormView form={f} setForm={setForm} fieldComponents={{ str: Replacement }} />);
-		fireEvent.click(screen.getByTestId("ersatz"));
-		expect(setForm.mock.calls[0][0].form_fields[0].field_value).toBe("neu");
 	});
 });

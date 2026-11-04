@@ -17,6 +17,7 @@
 	},
 	"preview": {
 		"check": "Check",
+		"openSubform": "Open subform",
 		"allValid": "All fine",
 		"errors_one": "{{count}} field with errors",
 		"errors_other": "{{count}} fields with errors"

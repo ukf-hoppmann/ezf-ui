@@ -33,9 +33,13 @@ und sich verhält, ohne zu speichern.
 
 ## 3. Änderung in `process-manager`
 
-- `FormView` bekommt eine optionale Prop, mit der man die Komponente eines
-  Feldtyps ersetzt (z. B. `fieldComponents={{ form: … }}`). Allgemein, ohne
-  Wissen über den Builder; Doku in `docs/techdocs/interfaces.md`
+- `SubformField` (das Subformular-Feld der Erfassung) bekommt einen kleinen,
+  optionalen Kontext `SubformOpenProvider` mit Text und Aktion des Knopfs. Ohne
+  ihn ändert sich nichts. Mit ihm zeigt das Feld nur sein Label und einen
+  Knopf (ohne Eintragszahl) und braucht weder Knoten noch Aktionen der
+  Prozess-Seite. So nutzt die Vorschau dieselbe Komponente wie die Erfassung;
+  die Vorschau liefert Text „Unterformular öffnen“ und die Aktion. Allgemein,
+  ohne Wissen über den Builder; Doku in `docs/techdocs/interfaces.md`
   („Formular-Engine“). Heute zeigt `SubformField` außerhalb der Prozess-Seite
   nichts.
 

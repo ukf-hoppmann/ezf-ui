@@ -1,9 +1,9 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { FormView, validateForm } from "../process-manager";
+import { FormView, SubformOpenProvider, validateForm, type FormField } from "../process-manager";
 import { previewForm } from "./model/previewForm";
-import { findForm } from "./model/query";
+import { findField, findForm } from "./model/query";
 import { processBuilderTestIds } from "./testIds";
 import type { PreviewInputs } from "./usePreviewInputs";
 import { useFormSelection } from "./useFormSelection";
@@ -19,7 +19,7 @@ import { useTemplateDraft } from "./useTemplateDraft";
 export function PreviewPanel({ inputs }: { inputs: PreviewInputs }) {
 	const { t } = useTranslation("process-builder");
 	const { template } = useTemplateDraft();
-	const { selectedId } = useFormSelection();
+	const { selectedId, select } = useFormSelection();
 	const draftForm = selectedId === undefined ? undefined : findForm(template, selectedId);
 	const source = useMemo(() => (draftForm ? previewForm(draftForm) : undefined), [draftForm]);
 
@@ -31,6 +31,14 @@ export function PreviewPanel({ inputs }: { inputs: PreviewInputs }) {
 		);
 	}
 	const form = inputs.formOf(draftForm, source);
+	// A subform field leads to the subform of the draft; a field that was just added has no `child_form_id` yet, so the draft is asked.
+	const subformOpen = {
+		label: t("preview.openSubform"),
+		open: (field: FormField) => {
+			const subform = findField(template, field.field_id)?.child_forms[0];
+			if (subform) select(subform.form_id);
+		},
+	};
 	const errorCount = inputs.checked ? Object.keys(validateForm(form).errors).length : 0;
 	return (
 		<Box data-testid={processBuilderTestIds.previewPanel} data-form-id={source.form_id}>
@@ -44,7 +52,9 @@ export function PreviewPanel({ inputs }: { inputs: PreviewInputs }) {
 					</Typography>
 				)}
 			</Stack>
-			<FormView key={source.form_id} form={form} setForm={(next) => inputs.setForm(draftForm, next)} showAllErrors={inputs.checked} />
+			<SubformOpenProvider value={subformOpen}>
+				<FormView key={source.form_id} form={form} setForm={(next) => inputs.setForm(draftForm, next)} showAllErrors={inputs.checked} />
+			</SubformOpenProvider>
 		</Box>
 	);
 }

@@ -288,3 +288,75 @@ describe("checking and test inputs in the preview", () => {
 		expect(byId(processBuilderTestIds.checkResult)).toBeDefined();
 	});
 });
+
+describe("opening a subform from the preview", () => {
+	beforeEach(resetHost);
+	afterEach(() => {
+		cleanup();
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
+	});
+
+	const row = (fieldId: string) => queryId(processManagerTestIds.subformRow(fieldId));
+	const openButton = (fieldId: string) => byId(processManagerTestIds.subformOpenButton(fieldId));
+
+	it("shows a subform field with its label and the button „Unterformular öffnen“, without a number of entries", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		await screen.findByTestId(processManagerTestIds.formField("a"));
+
+		expect(row("s")!.textContent).toContain("Medikation");
+		expect(openButton("s").textContent).toBe("Unterformular öffnen");
+		expect(queryId(processManagerTestIds.subformCount("s"))).toBeNull();
+	});
+
+	it("goes to the subform of the draft, stays in the preview, asks nothing, and saves nothing", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		fireEvent.change(input(processBuilderTestIds.nameField), { target: { value: "Geändert" } });
+		await waitFor(() => expect(unsavedChanges.getSnapshot().length).toBeGreaterThan(0));
+
+		fireEvent.click(openButton("s"));
+
+		await waitFor(() => expect(formField("m")).toBeDefined());
+		expect(host.where()).toContain("form=c1");
+		expect(host.where()).toContain("mode=preview");
+		expect(queryId(processBuilderTestIds.previewPanel)).not.toBeNull();
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(host.saved).toEqual([]);
+		fireEvent.change(input(processBuilderTestIds.nameField), { target: { value: "Studie" } });
+		await waitFor(() => expect(unsavedChanges.getSnapshot()).toEqual([]));
+	});
+
+	it("also opens the subform of a field that was just added and not saved", async () => {
+		await open(`${t1}&mode=preview`);
+		fireEvent.click(modeButton("edit"));
+		fireEvent.click(await screen.findByTestId(processBuilderTestIds.addFieldButton));
+		fireEvent.click(await screen.findByTestId(processBuilderTestIds.addFieldType("form")));
+		fireEvent.click(modeButton("preview"));
+		await screen.findByTestId(processBuilderTestIds.previewPanel);
+		const rows = [...document.querySelectorAll("[data-testid^='process-manager.subform-row.']")];
+		const added = rows.map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!).find((id) => id !== "s")!;
+
+		fireEvent.click(openButton(added));
+
+		await waitFor(() => expect(host.where()).not.toContain("form=f1"));
+		expect(host.where()).toContain("mode=preview");
+		expect(byId(processBuilderTestIds.previewPanel).getAttribute("data-form-id")).not.toBe("f1");
+	});
+
+	it("does not show a removed subform field", async () => {
+		await open(t1);
+		fireEvent.click(byId(processBuilderTestIds.fieldRow("s")));
+		fireEvent.click(await screen.findByTestId(processBuilderTestIds.removeFieldButton));
+
+		fireEvent.click(modeButton("preview"));
+		await screen.findByTestId(processBuilderTestIds.previewPanel);
+
+		expect(row("s")).toBeNull();
+	});
+
+	it("stays in the subform after a reload on its address", async () => {
+		await open(`${t1}&form=c1&mode=preview`);
+
+		await screen.findByTestId(processBuilderTestIds.previewPanel);
+		expect(formField("m")).toBeDefined();
+	});
+});

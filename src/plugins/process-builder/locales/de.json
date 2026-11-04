@@ -17,6 +17,7 @@
 	},
 	"preview": {
 		"check": "Prüfen",
+		"openSubform": "Unterformular öffnen",
 		"allValid": "Alles in Ordnung",
 		"errors_one": "{{count}} Feld mit Fehlern",
 		"errors_other": "{{count}} Felder mit Fehlern"

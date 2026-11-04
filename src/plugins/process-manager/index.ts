@@ -47,6 +47,7 @@ export { processManagerTestIds, type ProcessesNotice } from "./testIds";
 export { applyBoolPresets } from "./applyBoolPresets";
 export { fieldRegister, type FieldComponent, type FieldComponentProps } from "./fieldRegister";
 export { FormView, type FormViewProps } from "./FormView";
+export { SubformOpenProvider, type SubformOpen } from "./subformOpen";
 export { useGetProcessTreeQuery } from "./api";
 export { invalidateTemplateList } from "./invalidateTemplateList";
 export type { TreeRef } from "./buildProcessTree";
