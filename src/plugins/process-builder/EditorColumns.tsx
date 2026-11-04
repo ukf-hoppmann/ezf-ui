@@ -20,7 +20,7 @@ export function EditorColumns({ mode, previewInputs }: { mode: EditorMode; previ
 	return (
 		<Box
 			data-testid={processBuilderTestIds.columns}
-			sx={{ display: "grid", gridTemplateColumns: preview ? "minmax(200px, 300px) minmax(0, 1fr)" : "minmax(200px, 300px) minmax(0, 1fr) minmax(260px, 360px)", gap: 2, alignItems: "start" }}
+			sx={{ display: "grid", gridTemplateColumns: preview ? "minmax(200px, 300px) minmax(0, 1fr)" : "minmax(200px, 300px) minmax(0, 1fr) minmax(260px, 360px)", gap: 2, alignItems: "stretch" }}
 		>
 			<Stack spacing={2}>
 				<StructurePanel />
