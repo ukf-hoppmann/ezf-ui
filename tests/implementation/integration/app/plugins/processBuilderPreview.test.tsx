@@ -16,8 +16,18 @@ const formField = (fieldId: string) => input(processManagerTestIds.formField(fie
 
 /** The form `f1` with the rules the preview must show: required, yes/no at a preset, a date with a latest day. */
 const rich = {
-	"/getFormById": () =>
-		jsonAnswer({
+	"/getFormById": (request: Request) =>
+		new URL(request.url).searchParams.get("param")?.includes("fid=c1")
+			? jsonAnswer({
+					form_id: "c1",
+					form_name: "k",
+					form_label: "Medikation",
+					form_position: 0,
+					active: true,
+					created_at: "x",
+					form_fields: [{ field_id: "m", field_name: "x", field_label: "Name", field_type: "str", field_order: 0, field_value: null, active: true }],
+				})
+			: jsonAnswer({
 			form_id: "f1",
 			form_name: "Studie|$|Basis",
 			form_label: "Basis",
@@ -28,6 +38,7 @@ const rich = {
 				{ field_id: "a", field_name: "x", field_label: "Alter", field_type: "integer", field_order: 0, field_value: null, active: true, field_regex_restriction: "^\\d+$", field_options: [{ id: "o1", option: "required_field", active: true }] },
 				{ field_id: "j", field_name: "x", field_label: "Raucher", field_type: "bool", field_order: 1, field_value: null, active: true, field_options: [{ id: "o2", option: "bool_preset_true", active: true }] },
 				{ field_id: "d", field_name: "x", field_label: "Datum", field_type: "date", field_order: 2, field_value: null, active: true, restriction_dateField_min_date: "today" },
+				{ field_id: "s", field_name: "x", field_label: "Medikation", field_type: "form", field_order: 3, field_value: null, active: true, child_form_id: "c1" },
 			],
 		}),
 };
@@ -166,5 +177,114 @@ describe("the preview of the process builder", () => {
 		fireEvent.click(modeButton("preview"));
 
 		expect(await screen.findByTestId(processBuilderTestIds.noFormNotice)).toBeDefined();
+	});
+});
+
+describe("checking and test inputs in the preview", () => {
+	beforeEach(resetHost);
+	afterEach(() => {
+		cleanup();
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
+	});
+
+	const errorOf = (id: string) =>
+		queryId(processManagerTestIds.formFieldError(id));
+
+	it("shows the errors of all fields at once with „Prüfen“, also of untouched ones, and says how many", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		await screen.findByTestId(processManagerTestIds.formField("a"));
+		expect(errorOf("a")).toBeNull();
+		expect(queryId(processBuilderTestIds.checkResult)).toBeNull();
+
+		fireEvent.click(byId(processBuilderTestIds.checkButton));
+
+		expect(
+			await screen.findByTestId(
+				processManagerTestIds.formFieldError("a"),
+			),
+		).toBeDefined();
+		expect(byId(processBuilderTestIds.checkResult).textContent).toBe(
+			"1 Feld mit Fehlern",
+		);
+		expect(host.saved).toEqual([]);
+	});
+
+	it("says that everything is fine when no field has an error", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		fireEvent.change(
+			await screen.findByTestId(processManagerTestIds.formField("a")),
+			{ target: { value: "42" } },
+		);
+
+		fireEvent.click(byId(processBuilderTestIds.checkButton));
+
+		await waitFor(() =>
+			expect(byId(processBuilderTestIds.checkResult).textContent).toBe(
+				"Alles in Ordnung",
+			),
+		);
+		expect(errorOf("a")).toBeNull();
+	});
+
+	it("keeps the test inputs when another form is chosen and back", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		fireEvent.change(
+			await screen.findByTestId(processManagerTestIds.formField("a")),
+			{ target: { value: "42" } },
+		);
+
+		fireEvent.click(byId(processBuilderTestIds.treeItem("c1")));
+		await waitFor(() => expect(formField("m")).toBeDefined());
+		fireEvent.change(formField("m"), { target: { value: "Aspirin" } });
+		fireEvent.click(byId(processBuilderTestIds.treeItem("f1")));
+
+		await waitFor(() => expect(formField("a").value).toBe("42"));
+		fireEvent.click(byId(processBuilderTestIds.treeItem("c1")));
+		await waitFor(() => expect(formField("m").value).toBe("Aspirin"));
+	});
+
+	it("drops the test inputs and the check when the user goes back to editing", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		fireEvent.change(
+			await screen.findByTestId(processManagerTestIds.formField("a")),
+			{ target: { value: "42" } },
+		);
+		fireEvent.click(byId(processBuilderTestIds.checkButton));
+
+		fireEvent.click(modeButton("edit"));
+		await screen.findByTestId(processBuilderTestIds.formEditor);
+		fireEvent.click(modeButton("preview"));
+
+		await screen.findByTestId(processBuilderTestIds.previewPanel);
+		expect(formField("a").value).toBe("");
+		expect(queryId(processBuilderTestIds.checkResult)).toBeNull();
+		expect(errorOf("a")).toBeNull();
+	});
+
+	it("does not change the draft or count as an unsaved change", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		fireEvent.change(
+			await screen.findByTestId(processManagerTestIds.formField("a")),
+			{ target: { value: "42" } },
+		);
+		fireEvent.click(byId(processBuilderTestIds.checkButton));
+
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
+		fireEvent.click(modeButton("edit"));
+		await screen.findByTestId(processBuilderTestIds.formEditor);
+		expect(unsavedChanges.getSnapshot()).toEqual([]);
+		expect(host.saved).toEqual([]);
+	});
+
+	it("shows the check also in the other form after choosing it", async () => {
+		await open(`${t1}&mode=preview`, rich);
+		fireEvent.click(
+			await screen.findByTestId(processBuilderTestIds.checkButton),
+		);
+
+		fireEvent.click(byId(processBuilderTestIds.treeItem("c1")));
+
+		await waitFor(() => expect(formField("m")).toBeDefined());
+		expect(byId(processBuilderTestIds.checkResult)).toBeDefined();
 	});
 });

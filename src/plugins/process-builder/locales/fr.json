@@ -15,6 +15,12 @@
 			"preview": "Aperçu"
 		}
 	},
+	"preview": {
+		"check": "Vérifier",
+		"allValid": "Tout est en ordre",
+		"errors_one": "{{count}} champ avec des erreurs",
+		"errors_other": "{{count}} champs avec des erreurs"
+	},
 	"name": {
 		"label": "Nom du modèle"
 	},

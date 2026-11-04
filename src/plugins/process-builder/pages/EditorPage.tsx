@@ -1,6 +1,6 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
@@ -15,6 +15,7 @@ import { PreviewPanel } from "../PreviewPanel";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
 import { TemplateDraftProvider } from "../TemplateDraftProvider";
 import { useFormSelection } from "../useFormSelection";
+import { usePreviewInputs } from "../usePreviewInputs";
 import { usePreviewMode, type EditorMode } from "../usePreviewMode";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { useTemplateSave } from "../useTemplateSave";
@@ -46,7 +47,14 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	const { template, dirty, actions, problems } = useTemplateDraft();
 	const { select } = useFormSelection();
 	const { mode, setMode } = usePreviewMode();
+	const previewInputs = usePreviewInputs();
+	const { reset: resetPreviewInputs } = previewInputs;
 	const { save, saving } = useTemplateSave();
+
+	// The test inputs of the preview end when the user goes back to editing.
+	useEffect(() => {
+		if (mode === "edit") resetPreviewInputs();
+	}, [mode, resetPreviewInputs]);
 
 	useUnsavedChanges(dirty, { message: { key: "process-builder:discard.message" }, scope: "query" });
 
@@ -95,7 +103,7 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 							</Button>
 							<FormTree />
 						</Stack>
-						{mode === "preview" ? <PreviewPanel /> : <FormEditorPanel />}
+						{mode === "preview" ? <PreviewPanel inputs={previewInputs} /> : <FormEditorPanel />}
 					</Box>
 				</BuilderDnd>
 			</Stack>

@@ -15,6 +15,12 @@
 			"preview": "Vorschau"
 		}
 	},
+	"preview": {
+		"check": "Prüfen",
+		"allValid": "Alles in Ordnung",
+		"errors_one": "{{count}} Feld mit Fehlern",
+		"errors_other": "{{count}} Felder mit Fehlern"
+	},
 	"name": {
 		"label": "Name der Vorlage"
 	},

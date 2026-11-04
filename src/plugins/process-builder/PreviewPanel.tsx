@@ -1,42 +1,50 @@
-import { Box, Typography } from "@mui/material";
-import { useMemo, useState } from "react";
+import { Box, Button, Stack, Typography } from "@mui/material";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { FormView, type Form } from "../process-manager";
-import { findForm } from "./model/query";
+import { FormView, validateForm } from "../process-manager";
 import { previewForm } from "./model/previewForm";
+import { findForm } from "./model/query";
 import { processBuilderTestIds } from "./testIds";
+import type { PreviewInputs } from "./usePreviewInputs";
 import { useFormSelection } from "./useFormSelection";
 import { useTemplateDraft } from "./useTemplateDraft";
-
-/** The form of the draft with the test inputs of the user; a different form or a changed draft starts empty again. */
-function PreviewForm({ source }: { source: Form }) {
-	const [entered, setEntered] = useState<{ source: Form; form: Form }>({ source, form: source });
-	const form = entered.source === source ? entered.form : source;
-	return <FormView form={form} setForm={(next) => setEntered({ source, form: next })} />;
-}
 
 /**
  * The preview of the selected form, right of the tree: the form as the entry of
  * a process shows it, filled from the draft, with the rules of the entry. The
- * user may type test inputs; they change neither the draft nor the backend.
+ * user may type test inputs (kept in `inputs`); they change neither the draft
+ * nor the backend. „Prüfen“ shows the errors of all fields and says how many
+ * the form has; nothing is sent.
  */
-export function PreviewPanel() {
+export function PreviewPanel({ inputs }: { inputs: PreviewInputs }) {
 	const { t } = useTranslation("process-builder");
 	const { template } = useTemplateDraft();
 	const { selectedId } = useFormSelection();
 	const draftForm = selectedId === undefined ? undefined : findForm(template, selectedId);
 	const source = useMemo(() => (draftForm ? previewForm(draftForm) : undefined), [draftForm]);
 
-	if (!source) {
+	if (!draftForm || !source) {
 		return (
 			<Typography color="text.secondary" data-testid={processBuilderTestIds.noFormNotice}>
 				{t("form.none")}
 			</Typography>
 		);
 	}
+	const form = inputs.formOf(draftForm, source);
+	const errorCount = inputs.checked ? Object.keys(validateForm(form).errors).length : 0;
 	return (
 		<Box data-testid={processBuilderTestIds.previewPanel} data-form-id={source.form_id}>
-			<PreviewForm key={source.form_id} source={source} />
+			<Stack direction="row" spacing={2} sx={{ alignItems: "center", mb: 2 }}>
+				<Button variant="outlined" onClick={inputs.check} data-testid={processBuilderTestIds.checkButton}>
+					{t("preview.check")}
+				</Button>
+				{inputs.checked && (
+					<Typography color={errorCount === 0 ? "success.main" : "error"} role="status" data-testid={processBuilderTestIds.checkResult}>
+						{errorCount === 0 ? t("preview.allValid") : t("preview.errors", { count: errorCount })}
+					</Typography>
+				)}
+			</Stack>
+			<FormView key={source.form_id} form={form} setForm={(next) => inputs.setForm(draftForm, next)} showAllErrors={inputs.checked} />
 		</Box>
 	);
 }
