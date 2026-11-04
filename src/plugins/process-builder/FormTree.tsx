@@ -6,6 +6,9 @@ import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
+import { useDroppable } from "@dnd-kit/core";
+import { DragItem } from "./dnd/DragItem";
+import { useDropMark, type DropMark } from "./dnd/dropMark";
 import { SortableItem } from "./dnd/SortableItem";
 import { buildFormTree, markedForms, type FormTreeNode } from "./model/formTree";
 import { processBuilderTestIds } from "./testIds";
@@ -22,6 +25,11 @@ const treeStyle = (theme: Theme) => ({
 		pl: 0.5,
 		borderLeft: `1px solid ${theme.palette.divider}`,
 	},
+	"& .MuiTreeItem-content[data-drop-target]": {
+		bgcolor: alpha(theme.palette.primary.main, 0.2),
+		outline: `2px dashed ${theme.palette.primary.main}`,
+		outlineOffset: -2,
+	},
 	"& .MuiTreeItem-content[data-selected], & .MuiTreeItem-content[data-selected][data-focused]": {
 		bgcolor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
 		color: "primary.main",
@@ -31,11 +39,11 @@ const treeStyle = (theme: Theme) => ({
 	},
 });
 
-function Row({ node, marked, handle }: { node: FormTreeNode; marked: boolean; handle: ReactNode }) {
+function Row({ node, marked, handle, targetRef }: { node: FormTreeNode; marked: boolean; handle: ReactNode; targetRef: Ref<HTMLElement> }) {
 	const { t } = useTranslation("process-builder");
 	const text = node.label.trim() === "" ? t("tree.unnamed") : node.label;
 	return (
-		<Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
+		<Box ref={targetRef} sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
 			{handle}
 			<DescriptionOutlinedIcon sx={{ fontSize: 18, color: marked ? "error.main" : "text.secondary", flexShrink: 0 }} />
 			<Typography variant="body2" noWrap title={text} sx={{ color: marked ? "error.main" : undefined, fontStyle: node.label.trim() === "" ? "italic" : undefined }}>
@@ -45,30 +53,51 @@ function Row({ node, marked, handle }: { node: FormTreeNode; marked: boolean; ha
 	);
 }
 
-function Node({ node, marks }: { node: FormTreeNode; marks: ReadonlySet<string> }) {
+type Root = { ref: Ref<HTMLElement>; style: CSSProperties };
+
+/** One row of the tree. It shows a mark while something may be dropped on it (`isOver`) and for a moment after a drop. */
+function Item({ node, marks, handle, root }: { node: FormTreeNode; marks: ReadonlySet<string>; handle: ReactNode; root: Root }) {
 	const marked = marks.has(node.id);
-	const children = node.children.map((child) => <Node key={child.id} node={child} marks={marks} />);
-	const item = (handle: ReactNode, root?: { ref: Ref<HTMLElement>; style: CSSProperties }) => (
+	// The row alone is the target (not the whole branch with the nodes below), so that the pointer over a subform does not hit its parent.
+	const { setNodeRef, isOver } = useDroppable({ id: `${node.id}.target`, data: { kind: "formTarget", formId: node.id } });
+	const mark: DropMark | undefined = useDropMark(node.id, isOver);
+	return (
 		<TreeItem
 			itemId={node.id}
-			label={<Row node={node} marked={marked} handle={handle} />}
+			label={<Row node={node} marked={marked} handle={handle} targetRef={setNodeRef} />}
 			slotProps={{
 				content: {
 					"data-testid": processBuilderTestIds.treeItem(node.id),
 					"data-problem": String(marked),
+					...(mark ? { "data-drop-target": mark } : {}),
 				} as Record<string, string>,
-				...(root ? { root: root as unknown as Record<string, unknown> } : {}),
+				root: root as unknown as Record<string, unknown>,
 			}}
 		>
-			{children}
+			{node.children.map((child) => (
+				<Node key={child.id} node={child} marks={marks} />
+			))}
 		</TreeItem>
 	);
-	// Only main forms are sorted (they carry their subforms along); the order of subforms is the order of the fields (spec STORY-018, section 3).
-	if (node.kind !== "form") return item(null);
+}
+
+/**
+ * A main form is sorted among the main forms (its subforms travel with it); a
+ * subform is dragged to move its field, and is not sorted: its order is the order
+ * of the fields (spec STORY-018, sections 3 and 4). Every row is also a target (`formTarget`) for fields, subforms, and new fields.
+ */
+function Node({ node, marks }: { node: FormTreeNode; marks: ReadonlySet<string> }) {
+	if (node.kind === "form") {
+		return (
+			<SortableItem id={node.id} data={{ kind: "form", formId: node.id }}>
+				{({ handle, ref, style }) => <Item node={node} marks={marks} handle={handle} root={{ ref, style }} />}
+			</SortableItem>
+		);
+	}
 	return (
-		<SortableItem id={node.id} data={{ kind: "form", formId: node.id }}>
-			{({ handle, ref, style }) => item(handle, { ref, style })}
-		</SortableItem>
+		<DragItem id={node.id} data={{ kind: "subform", formId: node.id, fieldId: node.fieldId ?? "" }}>
+			{({ handle, ref, style }) => <Item node={node} marks={marks} handle={handle} root={{ ref, style }} />}
+		</DragItem>
 	);
 }
 
@@ -78,7 +107,7 @@ function Node({ node, marks }: { node: FormTreeNode; marks: ReadonlySet<string> 
  * STORY-017, section 7). A click chooses the form (`useFormSelection`); the
  * arrow expands and collapses. Forms with problems after a refused save are marked.
  * The main forms can be sorted by their handle (inside the `BuilderDnd` of the
- * page); subforms cannot.
+ * page), and fields and subforms dragged onto a form move into it.
  */
 export function FormTree() {
 	const { template, problems } = useTemplateDraft();

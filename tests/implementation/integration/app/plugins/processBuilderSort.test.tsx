@@ -1,6 +1,7 @@
-import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
+import { keyboardDrag, mouseDrag, settle } from "../../../../helpers/dndActions";
 import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
@@ -52,41 +53,15 @@ async function addOptions(...texts: string[]) {
 	}
 }
 
-/** Lets dnd-kit render after a key: the next key reads the state that the last one produced. */
-const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 30))));
+const keyboardMove = (id: string, steps: number) => keyboardDrag(byId(ids.dragHandle(id)), Array<string>(Math.abs(steps)).fill(steps > 0 ? "ArrowDown" : "ArrowUp"));
 
-/** Picks the element up at its handle with Enter, moves it by `steps` with the arrow keys, and drops it with Enter. */
-async function keyboardMove(id: string, steps: number) {
-	const handle = byId(ids.dragHandle(id));
-	handle.focus();
-	fireEvent.keyDown(handle, { code: "Enter", key: "Enter" });
-	for (let step = 0; step < Math.abs(steps); step++) {
-		await settle();
-		fireEvent.keyDown(document, { code: steps > 0 ? "ArrowDown" : "ArrowUp", key: steps > 0 ? "ArrowDown" : "ArrowUp" });
-	}
-	await settle();
-	fireEvent.keyDown(document, { code: "Enter", key: "Enter" });
-}
-
-// jsdom has no PointerEvent; dnd-kit reads `isPrimary`, `button`, and the coordinates from it.
-class FakePointerEvent extends MouseEvent {
-	isPrimary = true;
-	pointerId = 1;
-}
-
-/** Presses the handle with the mouse, drags it down or up by `rows` rows (each 40 high), and lets go. */
-async function mouseMove(id: string, rows: number) {
-	const handle = byId(ids.dragHandle(id));
-	const at = (y: number) => ({ clientX: 350, clientY: y, button: 0, bubbles: true });
-	handle.dispatchEvent(new FakePointerEvent("pointerdown", at(20)));
-	await settle();
-	for (const y of [30, 20 + rows * 40]) {
-		document.dispatchEvent(new FakePointerEvent("pointermove", at(y)));
-		await settle();
-	}
-	document.dispatchEvent(new FakePointerEvent("pointerup", at(20 + rows * 40)));
-	await settle();
-}
+/** Drags a handle with the mouse down or up by `rows` rows (each 40 high) in the column of the list. */
+const mouseMove = (id: string, rows: number) =>
+	mouseDrag(byId(ids.dragHandle(id)), [
+		[350, 20],
+		[350, 30],
+		[350, 20 + rows * 40],
+	]);
 
 beforeEach(() => {
 	resetHost();
@@ -208,12 +183,12 @@ describe("sorting forms", () => {
 		]);
 	});
 
-	it("gives a subform no handle", async () => {
+	it("gives a subform a handle to move it, but does not sort it", async () => {
 		await startEditor(t1);
 		await screen.findByTestId(ids.fieldList);
 
 		expect(maybe(ids.dragHandle("f1"))).not.toBeNull();
 		expect(treeItems()).toContain("c1");
-		expect(maybe(ids.dragHandle("c1"))).toBeNull();
+		expect(byId(ids.dragHandle("c1")).getAttribute("aria-label")).toBe("Zum Verschieben in ein anderes Formular ziehen");
 	});
 });

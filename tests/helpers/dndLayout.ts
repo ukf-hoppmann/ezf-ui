@@ -10,8 +10,11 @@ const treeTestId = "process-builder.tree";
 
 export function stubDndLayout() {
 	Element.prototype.getBoundingClientRect = function (this: Element) {
-		const index = this.parentElement ? [...this.parentElement.children].indexOf(this) : 0;
-		const left = this.closest(`[data-testid='${treeTestId}']`) ? 0 : 300;
+		const tree = this.closest(`[data-testid='${treeTestId}']`);
+		// Rows of the tree lie one below the other in document order, whatever their nesting; what is inside a row sits where the row sits.
+		const row = tree ? (this.matches("[role=treeitem]") ? this : this.closest("[role=treeitem]")) : null;
+		const index = tree && row ? [...tree.querySelectorAll("[role=treeitem]")].indexOf(row) : this.parentElement ? [...this.parentElement.children].indexOf(this) : 0;
+		const left = tree ? 0 : 300;
 		const top = index * 40;
 		return { x: left, y: top, top, bottom: top + 40, left, right: left + 200, width: 200, height: 40, toJSON: () => ({}) } as DOMRect;
 	};

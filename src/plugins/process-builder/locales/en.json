@@ -106,6 +106,7 @@
 		"start": "Picked up.",
 		"over": "Moved.",
 		"end": "Dropped.",
-		"cancel": "Cancelled, put back in its old place."
+		"cancel": "Cancelled, put back in its old place.",
+		"moveHandle": "Drag to move into another form"
 	}
 }

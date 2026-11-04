@@ -106,6 +106,7 @@
 		"start": "Saisi.",
 		"over": "Déplacé.",
 		"end": "Déposé.",
-		"cancel": "Annulé, remis à sa place."
+		"cancel": "Annulé, remis à sa place.",
+		"moveHandle": "Faire glisser pour déplacer dans un autre formulaire"
 	}
 }

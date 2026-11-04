@@ -9,10 +9,12 @@ import { findField, findForm, isFormInsideField } from "../model/query";
 export type DragData =
 	/** A field in the list of its form. */
 	| { kind: "field"; fieldId: string; formId: string }
-	/** A main form in the tree: sorted among the main forms, and a target for fields. */
+	/** A main form in the tree: sorted among the main forms (its whole branch moves). */
 	| { kind: "form"; formId: string }
-	/** The subform of a subform field in the tree: dragged to move its field, and a target for fields. */
+	/** The subform of a subform field in the tree: dragged to move its field. */
 	| { kind: "subform"; formId: string; fieldId: string }
+	/** The row of a form in the tree (main form or subform): the target of a field, a subform, or a new field. */
+	| { kind: "formTarget"; formId: string }
 	/** A choice of an enum field. */
 	| { kind: "option"; fieldId: string; optionId: string }
 	/** A field type of the palette: a field that does not exist yet. */
@@ -30,6 +32,7 @@ export function isDragData(value: unknown): value is DragData {
 		case "field":
 			return isText(data.fieldId) && isText(data.formId);
 		case "form":
+		case "formTarget":
 		case "fieldList":
 			return isText(data.formId);
 		case "subform":
@@ -52,13 +55,12 @@ export function sameList(left: DragData, right: DragData): boolean {
 }
 
 /** The form a target puts a field into: a form of the tree, the end of a list, or the form of a row. */
-const formOfTarget = (target: DragData): string | undefined =>
-	target.kind === "form" || target.kind === "subform" || target.kind === "fieldList" || target.kind === "field" ? target.formId : undefined;
+const formOfTarget = (target: DragData): string | undefined => (target.kind === "formTarget" || target.kind === "fieldList" || target.kind === "field" ? target.formId : undefined);
 
 /**
  * Whether `target` is a place `moved` can be dropped on. Sorting: the elements
  * of its own list, itself included (the list needs it to show the gap). Moving a
- * field or a subform: any active form of the tree except the subform of the field
+ * field or a subform: the row of any active form of the tree except the subform of the field
  * itself and the forms below it. A new field: a row, the end of a list, or an
  * active form. Whether the drop then changes anything is up to `applyDrop`.
  */
@@ -73,7 +75,7 @@ export function canDrop(template: Template, moved: DragData, target: DragData): 
 			return true;
 		case "field":
 		case "subform":
-			if (target.kind !== "form" && target.kind !== "subform") return false;
+			if (target.kind !== "formTarget") return false;
 			return findField(template, moved.fieldId) !== undefined && !isFormInsideField(template, formId, moved.fieldId);
 		default:
 			return false;

@@ -12,11 +12,12 @@ import {
 	type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Template } from "../model/types";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { applyDrop } from "./applyDrop";
+import { DropFlashContext, dropFlashMs } from "./dropMark";
 import { canDrop, isDragData } from "./dragData";
 
 /** Whether the droppable is a place the dragged element can be dropped on (`canDrop`): only those count for the target. */
@@ -25,22 +26,30 @@ const accepts = (template: Template, moved: unknown) => (container: DroppableCon
 	return isDragData(moved) && isDragData(data) && canDrop(template, moved, data);
 };
 
-/** The place under the pointer; with the keyboard, which has no pointer, the nearest one. */
+/** The place under the pointer, none outside the places that accept the drop; with the keyboard, which has no pointer, the nearest one. */
 const collisionFor =
 	(template: Template): CollisionDetection =>
 	(args) => {
 		const droppableContainers = args.droppableContainers.filter(accepts(template, args.active.data.current));
-		const within = pointerWithin({ ...args, droppableContainers });
-		return within.length > 0 ? within : closestCenter({ ...args, droppableContainers });
+		return args.pointerCoordinates ? pointerWithin({ ...args, droppableContainers }) : closestCenter({ ...args, droppableContainers });
 	};
 
-/** The keyboard moves to the neighbour among the places the dragged element accepts, never to a place it cannot be dropped on. */
+/**
+ * The keyboard moves to the neighbour among the places the dragged element accepts, never to a place it cannot be dropped on.
+ * `sortableKeyboardCoordinates` looks up the dragged element among the droppables; one that is only dragged, not sorted
+ * (a subform node), has none, so it gets an empty stand-in.
+ */
 const keyboardFor =
 	(template: Template): KeyboardCoordinateGetter =>
 	(event, args) => {
 		const droppableContainers = args.context.droppableContainers;
+		const activeId = args.context.active?.id;
 		const accepted = accepts(template, args.context.active?.data.current);
-		const filtered = { get: (id: Parameters<typeof droppableContainers.get>[0]) => droppableContainers.get(id), getEnabled: () => droppableContainers.getEnabled().filter(accepted) };
+		const filtered = {
+			get: (id: Parameters<typeof droppableContainers.get>[0]) =>
+				droppableContainers.get(id) ?? (id === activeId ? ({ id, data: { current: undefined } } as unknown as DroppableContainer) : undefined),
+			getEnabled: () => droppableContainers.getEnabled().filter(accepted),
+		};
 		return sortableKeyboardCoordinates(event, { ...args, context: { ...args.context, droppableContainers: filtered as unknown as typeof droppableContainers } });
 	};
 
@@ -66,11 +75,24 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 	const keyboardOptions = useMemo(() => ({ coordinateGetter }), [coordinateGetter]);
 	const sensors = useSensors(useSensor(PointerSensor, pointerOptions), useSensor(KeyboardSensor, keyboardOptions));
 
+	// The form of the tree that took a drop is marked for a moment, so that the user sees where a field that left the list went.
+	const [flashed, setFlashed] = useState<string | undefined>(undefined);
+	const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	useEffect(() => () => clearTimeout(flashTimer.current), []);
+	const flash = useCallback((formId: string | undefined) => {
+		clearTimeout(flashTimer.current);
+		setFlashed(formId);
+		if (formId !== undefined) flashTimer.current = setTimeout(() => setFlashed(undefined), dropFlashMs);
+	}, []);
+
 	const handleDragEnd = ({ active, over }: DragEndEvent) => {
 		const moved = active.data.current;
 		const target = over?.data.current;
 		if (!isDragData(moved) || !isDragData(target)) return;
-		update((current) => applyDrop(current, moved, target).template);
+		const result = applyDrop(template, moved, target);
+		if (result.template === template) return;
+		update(() => result.template);
+		flash(result.flashFormId);
 	};
 
 	return (
@@ -88,7 +110,7 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 				},
 			}}
 		>
-			{children}
+			<DropFlashContext.Provider value={flashed}>{children}</DropFlashContext.Provider>
 		</DndContext>
 	);
 }

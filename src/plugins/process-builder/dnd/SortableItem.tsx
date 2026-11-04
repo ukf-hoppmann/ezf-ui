@@ -26,7 +26,11 @@ export interface SortableParts {
  */
 export function SortableItem({ id, data, disabled = false, children }: { id: string; data: DragData; disabled?: boolean; children(parts: SortableParts): ReactNode }) {
 	const { t } = useTranslation("process-builder");
-	const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id, data, disabled: disabled ? { draggable: true, droppable: true } : false });
+	const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+		id,
+		data,
+		disabled: disabled ? { draggable: true, droppable: true } : false,
+	});
 	const handle = disabled ? null : (
 		<IconButton
 			size="small"
@@ -37,6 +41,11 @@ export function SortableItem({ id, data, disabled = false, children }: { id: str
 			sx={{ cursor: "grab", touchAction: "none", flexShrink: 0 }}
 			{...attributes}
 			{...listeners}
+			// The keys of a drag belong to the drag: they must not reach the tree item around the handle (Enter would choose it).
+			onKeyDown={(event) => {
+				listeners?.onKeyDown?.(event);
+				event.stopPropagation();
+			}}
 			onClick={(event) => event.stopPropagation()}
 		>
 			<DragIndicatorIcon fontSize="small" />

@@ -47,7 +47,7 @@ export function applyDrop(template: Template, moved: DragData, target: DragData)
 		if (at < 0 || !options.some((candidate) => candidate.id === moved.optionId)) return unchanged;
 		return { template: reorderEnumOption(template, moved.fieldId, moved.optionId, at) };
 	}
-	if ((moved.kind === "field" || moved.kind === "subform") && (target.kind === "form" || target.kind === "subform")) {
+	if ((moved.kind === "field" || moved.kind === "subform") && target.kind === "formTarget") {
 		if (formOfField(template, moved.fieldId)?.form_id === target.formId) return unchanged;
 		return { template: moveField(template, moved.fieldId, target.formId), flashFormId: target.formId };
 	}
@@ -59,7 +59,7 @@ export function applyDrop(template: Template, moved: DragData, target: DragData)
 			if (at < 0) return unchanged;
 			return { template: insertField(template, target.formId, created, at), addedFieldId: created.field_id };
 		}
-		if (target.kind === "fieldList" || target.kind === "form" || target.kind === "subform") {
+		if (target.kind === "fieldList" || target.kind === "formTarget") {
 			const result: DropResult = { template: insertField(template, target.formId, created), addedFieldId: created.field_id };
 			return target.kind === "fieldList" ? result : { ...result, flashFormId: target.formId };
 		}

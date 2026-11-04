@@ -106,6 +106,7 @@
 		"start": "Aufgenommen.",
 		"over": "Verschoben.",
 		"end": "Abgelegt.",
-		"cancel": "Abgebrochen, an den alten Platz zurückgelegt."
+		"cancel": "Abgebrochen, an den alten Platz zurückgelegt.",
+		"moveHandle": "Zum Verschieben in ein anderes Formular ziehen"
 	}
 }
