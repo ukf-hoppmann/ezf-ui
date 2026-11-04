@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
+import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 const byId = (id: string) => screen.getByTestId(id);
@@ -51,15 +52,6 @@ async function addOptions(...texts: string[]) {
 	}
 }
 
-// jsdom has no layout: every element gets a box by its place among its siblings, so that the keyboard finds the neighbour below or above.
-const realRect = Element.prototype.getBoundingClientRect;
-function stubLayout() {
-	Element.prototype.getBoundingClientRect = function (this: Element) {
-		const index = this.parentElement ? [...this.parentElement.children].indexOf(this) : 0;
-		return { x: 0, y: index * 40, top: index * 40, bottom: index * 40 + 40, left: 0, right: 200, width: 200, height: 40, toJSON: () => ({}) } as DOMRect;
-	};
-}
-
 /** Lets dnd-kit render after a key: the next key reads the state that the last one produced. */
 const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 30))));
 
@@ -85,7 +77,7 @@ class FakePointerEvent extends MouseEvent {
 /** Presses the handle with the mouse, drags it down or up by `rows` rows (each 40 high), and lets go. */
 async function mouseMove(id: string, rows: number) {
 	const handle = byId(ids.dragHandle(id));
-	const at = (y: number) => ({ clientX: 10, clientY: y, button: 0, bubbles: true });
+	const at = (y: number) => ({ clientX: 350, clientY: y, button: 0, bubbles: true });
 	handle.dispatchEvent(new FakePointerEvent("pointerdown", at(20)));
 	await settle();
 	for (const y of [30, 20 + rows * 40]) {
@@ -98,11 +90,11 @@ async function mouseMove(id: string, rows: number) {
 
 beforeEach(() => {
 	resetHost();
-	stubLayout();
+	stubDndLayout();
 });
 afterEach(() => {
 	cleanup();
-	Element.prototype.getBoundingClientRect = realRect;
+	restoreDndLayout();
 });
 
 describe("sorting fields", () => {

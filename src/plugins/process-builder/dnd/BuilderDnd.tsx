@@ -3,6 +3,7 @@ import {
 	DndContext,
 	KeyboardSensor,
 	PointerSensor,
+	pointerWithin,
 	useSensor,
 	useSensors,
 	type CollisionDetection,
@@ -11,27 +12,37 @@ import {
 	type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import type { Template } from "../model/types";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { applyDrop } from "./applyDrop";
-import { isDragData, sameList } from "./dragData";
+import { canDrop, isDragData } from "./dragData";
 
-/** Whether the droppable belongs to the list of the dragged element: only those count for the target. */
-const inListOf = (moved: unknown) => (container: DroppableContainer) => {
+/** Whether the droppable is a place the dragged element can be dropped on (`canDrop`): only those count for the target. */
+const accepts = (template: Template, moved: unknown) => (container: DroppableContainer) => {
 	const data = container.data.current;
-	return isDragData(moved) && isDragData(data) && sameList(moved, data);
+	return isDragData(moved) && isDragData(data) && canDrop(template, moved, data);
 };
 
-const sameListCollision: CollisionDetection = (args) => closestCenter({ ...args, droppableContainers: args.droppableContainers.filter(inListOf(args.active.data.current)) });
+/** The place under the pointer; with the keyboard, which has no pointer, the nearest one. */
+const collisionFor =
+	(template: Template): CollisionDetection =>
+	(args) => {
+		const droppableContainers = args.droppableContainers.filter(accepts(template, args.active.data.current));
+		const within = pointerWithin({ ...args, droppableContainers });
+		return within.length > 0 ? within : closestCenter({ ...args, droppableContainers });
+	};
 
-/** The keyboard moves to the neighbour in the list of the dragged element, never into another list (the tree beside the fields, say). */
-const sameListKeyboard: KeyboardCoordinateGetter = (event, args) => {
-	const droppableContainers = args.context.droppableContainers;
-	const inList = inListOf(args.context.active?.data.current);
-	const filtered = { get: (id: Parameters<typeof droppableContainers.get>[0]) => droppableContainers.get(id), getEnabled: () => droppableContainers.getEnabled().filter(inList) };
-	return sortableKeyboardCoordinates(event, { ...args, context: { ...args.context, droppableContainers: filtered as unknown as typeof droppableContainers } });
-};
+/** The keyboard moves to the neighbour among the places the dragged element accepts, never to a place it cannot be dropped on. */
+const keyboardFor =
+	(template: Template): KeyboardCoordinateGetter =>
+	(event, args) => {
+		const droppableContainers = args.context.droppableContainers;
+		const accepted = accepts(template, args.context.active?.data.current);
+		const filtered = { get: (id: Parameters<typeof droppableContainers.get>[0]) => droppableContainers.get(id), getEnabled: () => droppableContainers.getEnabled().filter(accepted) };
+		return sortableKeyboardCoordinates(event, { ...args, context: { ...args.context, droppableContainers: filtered as unknown as typeof droppableContainers } });
+	};
 
 /**
  * The one drag-and-drop system of the editor (spec STORY-018, section 2): it
@@ -43,25 +54,29 @@ const sameListKeyboard: KeyboardCoordinateGetter = (event, args) => {
  */
 export function BuilderDnd({ children }: { children: ReactNode }) {
 	const { t } = useTranslation("process-builder");
-	const { update } = useTemplateDraft();
-	const sensors = useSensors(
-		useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-		useSensor(KeyboardSensor, {
-			coordinateGetter: sameListKeyboard,
-		}),
-	);
+	const { template, update } = useTemplateDraft();
+	const collisionDetection = useMemo(() => collisionFor(template), [template]);
+	// The sensors must stay the same while a drag runs, so the keyboard reads the template through a ref.
+	const templateRef = useRef(template);
+	useEffect(() => {
+		templateRef.current = template;
+	}, [template]);
+	const coordinateGetter = useMemo<KeyboardCoordinateGetter>(() => (event, args) => keyboardFor(templateRef.current)(event, args), []);
+	const pointerOptions = useMemo(() => ({ activationConstraint: { distance: 5 } }), []);
+	const keyboardOptions = useMemo(() => ({ coordinateGetter }), [coordinateGetter]);
+	const sensors = useSensors(useSensor(PointerSensor, pointerOptions), useSensor(KeyboardSensor, keyboardOptions));
 
 	const handleDragEnd = ({ active, over }: DragEndEvent) => {
 		const moved = active.data.current;
 		const target = over?.data.current;
 		if (!isDragData(moved) || !isDragData(target)) return;
-		update((template) => applyDrop(template, moved, target).template);
+		update((current) => applyDrop(current, moved, target).template);
 	};
 
 	return (
 		<DndContext
 			sensors={sensors}
-			collisionDetection={sameListCollision}
+			collisionDetection={collisionDetection}
 			onDragEnd={handleDragEnd}
 			accessibility={{
 				screenReaderInstructions: { draggable: t("drag.instructions") },
