@@ -2093,3 +2093,33 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner am 2026-11-03 abgeschlossen: Aufklappen
     abgeschnittener Namen beim Überfahren (Tooltip-Variante entfernt),
     Breite des Baums ziehbar.
+
+- `STORY-014` **Unterformulare: Einträge anlegen und kopieren**
+  - Uid: 8a9a60f3-0fbd-49fa-ae60-7fddfa375dbd.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-22.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `STORY-013`.
+  - Goal: Unterformulare funktionieren wie in `src_old`, aber über die
+    Baum-Navigation aus STORY-013: neue Einträge anlegen (Felder mit einem
+    oder mehreren Einträgen), Einträge kopieren. Die Beschriftung der
+    Einträge im Baum kommt fertig aus dem Gerippe (STORY-013, TASK-066).
+  - Completion criteria: 1. In einem Unterformular-Feld lässt sich ein neuer
+    Eintrag anlegen; bei „nur ein Eintrag“ höchstens einer.
+    2. Ein neuer, noch nicht gespeicherter Eintrag steht als ungespeichert
+    markierter Knoten im Baum und verschwindet beim Abbrechen.
+    3. Nach dem Speichern steht der Eintrag im neu gezogenen Baum, die
+    Ansicht bleibt bei ihm.
+    4. Ein Eintrag lässt sich kopieren.
+    5. Einträge zeigen im Baum das Label aus dem Gerippe, die neuesten oben.
+  - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
+    sinnvoll beschriften.
+  - Resolution: Vom Owner am 2026-11-04 bestätigt: Neue Einträge, vorläufige
+    Einträge im Baum, Speichern mit Position, Kopieren über die Leiste im
+    Formular-Kopf und Labels aus dem Gerippe sind umgesetzt (TASK-070,
+    TASK-071, TASK-078, TASK-079, TASK-080). Das Speichern einer Kopie ist
+    nicht gegen das echte Backend geprüft.
