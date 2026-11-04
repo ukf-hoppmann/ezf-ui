@@ -404,7 +404,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessManager.
   - Priority: Normal.
@@ -416,8 +416,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     sich wie die Wurzel im Baum.
     2. Der Neu-Button oben bietet ein Dropdown zur Prozesswahl; Plus startet
     den gewählten Prozess.
-  - Summary: Kombinierte Ansicht: oberer Button als Baumwurzel, Neu-Button
-    als Prozess-Dropdown.
+  - Summary: Prozesse als Karten mit Baum darunter, oben Karte „Neuer
+    Prozess“ mit Vorlagenwahl und Plus, Sortieren nach Zeit oder Vorlage.
 
 - `TASK-086` **Architektur- und Schnittstellen-Doku besser gliedern und Lücken schließen**
   - Uid: baa87a8b-07a2-4141-9176-cdeb1a43395c.
