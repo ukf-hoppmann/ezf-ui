@@ -37,6 +37,3 @@ Docker/ghcr.login
 
 # Test artifacts
 screenshots/
-
-# Private notes mirrored by the ToDo-Viewer
-docs/todo/notes/
