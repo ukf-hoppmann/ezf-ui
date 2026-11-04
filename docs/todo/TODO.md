@@ -673,3 +673,38 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Beide Bäume (Detailansicht und Builder) bekommen dasselbe
     Aussehen aus einem gemeinsamen Baustein, ohne ihre eigene Logik zu
     teilen.
+
+- `TASK-108` **Builder: Kopfzeile schlanker, Prozessname und Neu/Öffnen in den Baum**
+  - Uid: e2d33f58-e58f-4e5f-a452-fae9e35c1842.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Auf Wunsch des Owners (2026-11-04) die Kopfzeile des Builders
+    ausdünnen: Der Prozessname wird die erste Zeile des Baums links, als
+    bearbeitbares Textfeld; „Neu“ und „Öffnen“ stehen dort als Symbole mit
+    Hover-Text; „Bearbeiten / Vorschau“, „ungespeichert“ und „Speichern“
+    bekommen einen besseren Platz, sodass die Kopfzeile entfallen oder auf
+    diese drei Elemente schrumpfen kann. Das Paper „Aufbau“ bekommt einen
+    besseren Namen oder keinen Titel. Offene Entscheidungen stehen in den
+    Notizen.
+  - Completion criteria: 1. Der Prozessname steht als bearbeitbares Textfeld
+    als erste Zeile im Baum (Prüffehler und Trenner-Hinweis wie bisher am
+    Titel)
+    2. „Neu“ und „Öffnen“ stehen im Baum als Symbole mit Hover-Text,
+    Verhalten unverändert (Rückfrage bei ungespeicherten Änderungen,
+    Vorlagenauswahl des ProcessManagers)
+    3. „Bearbeiten / Vorschau“, „ungespeichert“ und „Speichern“ sind an
+    einem festen, gut erreichbaren Platz; die Kopfzeile entfällt oder
+    enthält nur diese Elemente (Entscheidung des Owners)
+    4. Das Paper „Aufbau“ hat den vom Owner gewählten Namen (oder keinen
+    Titel)
+    5. Tests und Techdocs angepasst, Texte in de, en, fr
+  - Summary: Die Kopfzeile des Builders wird schlanker oder entfällt: Der
+    Prozessname steht als erste Zeile im Baum, Neu und Öffnen wandern
+    dorthin, Bearbeiten/Vorschau und Speichern bekommen einen besseren
+    Platz.
