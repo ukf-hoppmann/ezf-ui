@@ -781,11 +781,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     gespeichert.
     2. Tests; Test-IDs nach Regel 7.
 
-- `NEW-routen-neu-denken` **Navigation: Aufbau der Routen und Einhängepunkte neu denken**
+- `STORY-021` **Navigation: Aufbau der Routen und Einhängepunkte neu denken**
+  - Uid: 63fb5776-2984-44b3-8b65-e1f905a29dce.
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-11-04.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
