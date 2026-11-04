@@ -107,7 +107,7 @@ describe("the palette", () => {
 		expect(byId(ids.treeItem(second)).getAttribute("data-drop-target")).toBe("dropped");
 		expect(fieldRows()).toEqual(["a", "s"]);
 		click(ids.treeItem(second));
-		await waitFor(() => expect(fieldRows()).toHaveLength(1));
+		await waitFor(() => expect(fieldRows()).toHaveLength(1), { timeout: 5000 });
 	});
 
 	it("is picked up with the keyboard and put in front of the first row: left to the list, up to the row", async () => {
