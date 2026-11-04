@@ -569,3 +569,30 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     oder Tasks angelegt und vom Owner freigegeben.
   - Summary: Gemeinsam überlegen, wie Tabs, Sidebars und Einhängepunkte
     künftig aufgebaut sein sollen; der Builder nutzt bis dahin den Vorschlag.
+
+- `TASK-099` **Builder: Layout der Bearbeitungsseite klären**
+  - Uid: 7d6c61d1-e043-410b-a054-c552cdfe6608.
+  - Type: Task.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Aufteilung der Bearbeitungsseite im Builder ist mit dem Owner
+    besprochen und entschieden: wo neue Elemente entstehen (Palette), wo
+    Vorlage und Formulare stehen, wo Feld-Einstellungen und entfernte
+    Elemente erscheinen, und wo Neu/Öffnen/Speichern sitzen. Ergebnis ist
+    eine Spec mit Mockup, aus der Umsetzungs-Tasks entstehen.
+  - Completion criteria: 1. Gesamtaufteilung der Seite entschieden und mit
+    Mockup festgehalten
+    2. Ort und Form von Neu/Öffnen/Speichern entschieden
+    3. Ort der Palette (Formular und Feldtypen) entschieden
+    4. Verhältnis zu STORY-019 (Vorschau) und STORY-020 (entfernte Elemente)
+    geklärt
+    5. Spec geschrieben und Umsetzungs-Tasks vorgeschlagen
+  - Summary: Die Bearbeitungsseite des Builders wirkt unaufgeräumt; wir
+    besprechen ein neues Layout (angelehnt an den alten Stand mit Werkzeugen
+    links, Arbeitsfläche in der Mitte, Papierkorb rechts) und halten es
+    fest.
