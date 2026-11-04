@@ -15,6 +15,12 @@
 			"preview": "Preview"
 		}
 	},
+	"preview": {
+		"check": "Check",
+		"allValid": "All fine",
+		"errors_one": "{{count}} field with errors",
+		"errors_other": "{{count}} fields with errors"
+	},
 	"name": {
 		"label": "Template name"
 	},

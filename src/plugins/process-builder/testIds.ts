@@ -14,6 +14,10 @@ export const processBuilderTestIds = {
 	modeButton: (mode: string) => `process-builder.mode-button.${mode}`,
 	/** The preview of the selected form (right of the tree, in place of the editor). */
 	previewPanel: "process-builder.preview-panel",
+	/** The button „Prüfen“ of the preview: shows the errors of all fields. */
+	checkButton: "process-builder.check-button",
+	/** The result of „Prüfen“: how many fields have an error, or that all are fine. */
+	checkResult: "process-builder.check-result",
 	/** The input for the name of the template. */
 	nameField: "process-builder.name-field",
 	/** The input for the label of the selected main form. */
