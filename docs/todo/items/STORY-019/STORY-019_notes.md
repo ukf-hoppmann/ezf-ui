@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle vier Tasks umgesetzt und warten auf Bestätigung; Story wartet auf Bestätigung (2026-11-04)
-- Next step: Owner prüft die Vorschau im Browser und bestätigt die Tasks und die Story
+- Goal/Status: Abgeschlossen; Owner hat die Story und TASK-100 bis TASK-103 am 2026-11-04 bestätigt
+- Next step: Keiner; offen bleibt nur die Vormerkung zu unvollständigen Eingaben (STORY-013_spec_incomplete-input.md)
 - Open:
   - Baum des Builders und `ProcessTreeView` nur im Aussehen teilen (z. B. Stil in `src/shared`)? Eigene Task, nicht Teil dieser Story (2026-11-04)
 - Decided:
@@ -18,7 +18,7 @@
   - Beobachtung aus der Sichtprüfung: Halb getippte Datums- und Zahleneingaben gelten als „leer“ und gültig (Erfassung und Vorschau); Entwurf einer Task und Umsetzungsvorschlag in `STORY-013_spec_incomplete-input.md`, Owner greift es später auf (2026-11-04)
 - References: Spec STORY-019_spec.md; Vormerkung STORY-013_spec_incomplete-input.md; TASK-099 (Layout); TASK-100, TASK-101, TASK-102, TASK-103
 
-State confirmed after entry 2026-11-04 — Beobachtung außerhalb der Story: unvollständige Eingaben (723c3dd5b023)
+State confirmed after entry 2026-11-04 — Abschluss (bb84d67aa565)
 
 ## 2026-11-04 — Zerlegung und Entscheidungen der ersten drei Tasks
 
@@ -94,3 +94,17 @@ State confirmed after entry 2026-11-04 — Beobachtung außerhalb der Story: unv
 ### Open
 
 - Wohin die Task kommt (`STORY-013` wieder öffnen oder `EPIC-002`), Wortlaut des Fehlertextes, Reichweite; siehe die Datei.
+
+## 2026-11-04 — Abschluss
+
+### Discussed
+
+- Der Owner hat die Vorschau angeschaut und dabei die Lücke bei unvollständigen Datumseingaben gefunden (siehe Eintrag davor); sie gehört nicht zu dieser Story.
+
+### Decided
+
+- Der Owner schließt TASK-100 bis TASK-103 und die Story ab (Resolution: freigegeben am 2026-11-04).
+
+### Open
+
+- Keine für diese Story; die Vormerkung zu unvollständigen Eingaben liegt in `STORY-013_spec_incomplete-input.md`.
