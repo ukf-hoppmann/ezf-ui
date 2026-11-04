@@ -63,6 +63,8 @@ export const processBuilderTestIds = {
 	/** The preview of the label of an entry. */
 	childLabelPreview: "process-builder.child-label-preview",
 	removeFieldButton: "process-builder.remove-field-button",
+	/** The handle that drags an element (field, main form, or choice), by its id; it also takes the keyboard (Enter picks up, arrows move, Enter drops). */
+	dragHandle: (id: string) => `process-builder.drag-handle.${id}`,
 	/** The hint in place of the editor while the template has no active main form. */
 	noFormNotice: "process-builder.no-form-notice",
 	/** The hint in the editor of a subform that its label is the label of its field. */

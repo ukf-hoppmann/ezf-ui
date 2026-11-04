@@ -99,5 +99,13 @@
 			"noFields": "Das Unterformular hat noch kein Feld.",
 			"preview": "Vorschau"
 		}
+	},
+	"drag": {
+		"handle": "Zum Umsortieren ziehen",
+		"instructions": "Mit Enter aufnehmen, mit den Pfeiltasten verschieben, mit Enter ablegen, mit Escape abbrechen.",
+		"start": "Aufgenommen.",
+		"over": "Verschoben.",
+		"end": "Abgelegt.",
+		"cancel": "Abgebrochen, an den alten Platz zurückgelegt."
 	}
 }

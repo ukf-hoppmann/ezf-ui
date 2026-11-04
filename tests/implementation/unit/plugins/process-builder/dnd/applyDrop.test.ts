@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyDrop } from "../../../../../../src/plugins/process-builder/dnd/applyDrop";
-import { isDragData } from "../../../../../../src/plugins/process-builder/dnd/dragData";
+import { isDragData, sameList } from "../../../../../../src/plugins/process-builder/dnd/dragData";
 import { activeEnumOptions, activeFields, activeForms, findField, findForm } from "../../../../../../src/plugins/process-builder/model/query";
 import { field, form, sample } from "../model/fixture";
 import type { Template } from "../../../../../../src/plugins/process-builder/model/types";
@@ -91,5 +91,16 @@ describe("applyDrop", () => {
 		const template = sample();
 
 		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "form", formId: "B" })).toBe(template);
+	});
+});
+
+describe("sameList", () => {
+	it("is true only for elements of one list", () => {
+		expect(sameList({ kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "a2", formId: "A" })).toBe(true);
+		expect(sameList({ kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "b1", formId: "B" })).toBe(false);
+		expect(sameList({ kind: "form", formId: "A" }, { kind: "form", formId: "B" })).toBe(true);
+		expect(sameList({ kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "e", optionId: "o2" })).toBe(true);
+		expect(sameList({ kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "f", optionId: "o2" })).toBe(false);
+		expect(sameList({ kind: "field", fieldId: "a1", formId: "A" }, { kind: "form", formId: "A" })).toBe(false);
 	});
 });

@@ -58,7 +58,7 @@ export function FieldsEditor({ formId }: { formId: string }) {
 						})}
 					</Menu>
 				</Box>
-				<FieldList fields={fields} selectedId={selectedId} marked={marked} onSelect={setChosen} />
+				<FieldList formId={formId} fields={fields} selectedId={selectedId} marked={marked} onSelect={setChosen} />
 			</Stack>
 			<Box>
 				{selectedId === undefined ? (
