@@ -8,7 +8,12 @@
 	"toolbar": {
 		"new": "Nouveau",
 		"open": "Ouvrir",
-		"save": "Enregistrer"
+		"save": "Enregistrer",
+		"mode": {
+			"label": "Affichage",
+			"edit": "Modifier",
+			"preview": "Aperçu"
+		}
 	},
 	"name": {
 		"label": "Nom du modèle"

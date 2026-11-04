@@ -8,6 +8,12 @@ export const processBuilderTestIds = {
 	openButton: "process-builder.open-button",
 	/** The button „Speichern“. */
 	saveButton: "process-builder.save-button",
+	/** The switch between editing and the preview. */
+	modeToggle: "process-builder.mode-toggle",
+	/** A button of that switch, by mode: `edit` or `preview`; `aria-pressed` is true for the mode that is shown. */
+	modeButton: (mode: string) => `process-builder.mode-button.${mode}`,
+	/** The preview of the selected form (right of the tree, in place of the editor). */
+	previewPanel: "process-builder.preview-panel",
 	/** The input for the name of the template. */
 	nameField: "process-builder.name-field",
 	/** The input for the label of the selected main form. */

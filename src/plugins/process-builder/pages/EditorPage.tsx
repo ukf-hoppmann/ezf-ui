@@ -1,5 +1,5 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -11,9 +11,11 @@ import { FormEditorPanel } from "../FormEditorPanel";
 import { FormTree } from "../FormTree";
 import { LabelTextField } from "../LabelTextField";
 import { newForm, newTemplate } from "../model/createTemplate";
+import { PreviewPanel } from "../PreviewPanel";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
 import { TemplateDraftProvider } from "../TemplateDraftProvider";
 import { useFormSelection } from "../useFormSelection";
+import { usePreviewMode, type EditorMode } from "../usePreviewMode";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { useTemplateSave } from "../useTemplateSave";
 
@@ -43,6 +45,7 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	const { t } = useTranslation("process-builder");
 	const { template, dirty, actions, problems } = useTemplateDraft();
 	const { select } = useFormSelection();
+	const { mode, setMode } = usePreviewMode();
 	const { save, saving } = useTemplateSave();
 
 	useUnsavedChanges(dirty, { message: { key: "process-builder:discard.message" }, scope: "query" });
@@ -64,6 +67,14 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	return (
 		<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
 			<Toolbar onNew={handleNew} onOpen={onOpen}>
+				<ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, next: EditorMode | null) => next && setMode(next)} aria-label={t("toolbar.mode.label")} data-testid={processBuilderTestIds.modeToggle}>
+					<ToggleButton value="edit" data-testid={processBuilderTestIds.modeButton("edit")}>
+						{t("toolbar.mode.edit")}
+					</ToggleButton>
+					<ToggleButton value="preview" data-testid={processBuilderTestIds.modeButton("preview")}>
+						{t("toolbar.mode.preview")}
+					</ToggleButton>
+				</ToggleButtonGroup>
 				<Button variant="contained" onClick={handleSave} disabled={saving} data-testid={processBuilderTestIds.saveButton}>
 					{t("toolbar.save")}
 				</Button>
@@ -84,7 +95,7 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 							</Button>
 							<FormTree />
 						</Stack>
-						<FormEditorPanel />
+						{mode === "preview" ? <PreviewPanel /> : <FormEditorPanel />}
 					</Box>
 				</BuilderDnd>
 			</Stack>
@@ -184,6 +195,7 @@ export default function EditorPage() {
 			const next = new URLSearchParams(previous);
 			next.set("template", value);
 			next.delete("form");
+			next.delete("mode");
 			return next;
 		});
 	const startNew = () => (param === "new" ? setNewRuns((runs) => runs + 1) : choose("new"));
