@@ -53,9 +53,9 @@
 	"form": {
 		"label": "Form label",
 		"remove": "Remove form",
-		"menu": "Form menu",
 		"subformHint": "A subform is named like its field. Change the label at the field.",
-		"none": "The template has no form. Add one."
+		"none": "The template has no form. Add one.",
+		"removeHint": "Remove form (it is deactivated together with its fields)"
 	},
 	"separatorHint": "The character {{separator}} is not allowed.",
 	"panel": {
@@ -128,7 +128,6 @@
 	"add": {
 		"title": "Add",
 		"forms": "Forms",
-		"fields": "Fields",
 		"form": "Form",
 		"formHint": "Click adds a main form at the end. Drag: into the tree as a main form, into the field list as a subform.",
 		"noForm": "Choose a form first to add fields.",
@@ -141,6 +140,13 @@
 		"newSubform": "New subform",
 		"gap": "A new main form is inserted here",
 		"handle": "Drag to add",
-		"collapse": "Expand or collapse group"
+		"fieldHint": "A click adds the field behind the chosen field. Drag it to a place in the list or onto a form in the tree."
+	},
+	"hint": {
+		"new": "Start a new, empty template",
+		"open": "Open an existing template to edit it",
+		"save": "Save the template",
+		"edit": "Edit the forms and fields of the template",
+		"preview": "View and try the template the way it will be filled in later"
 	}
 }

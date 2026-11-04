@@ -13,7 +13,6 @@ const selected = () => byId(processBuilderTestIds.formEditor).getAttribute("data
 const labelField = () => input(processBuilderTestIds.formLabelField);
 const t1 = `${editor}?template=t1`;
 const removeSelectedForm = () => {
-	fireEvent.click(byId(processBuilderTestIds.formMenuButton));
 	fireEvent.click(byId(processBuilderTestIds.removeFormButton));
 };
 
@@ -148,7 +147,7 @@ describe("forms in the tree", () => {
 
 		await waitFor(() => expect(items()).toEqual([]));
 		expect(byId(processBuilderTestIds.noFormNotice)).toBeTruthy();
-		expect(screen.queryByTestId(processBuilderTestIds.formMenuButton)).toBeNull();
+		expect(screen.queryByTestId(processBuilderTestIds.removeFormButton)).toBeNull();
 		fireEvent.click(byId(processBuilderTestIds.saveButton));
 		await waitFor(() => expect(host.saved).toHaveLength(1));
 		expect(savedForms().map((form) => [form.form_id, form.active])).toEqual([["f1", false]]);
@@ -169,7 +168,7 @@ describe("forms in the tree", () => {
 	it("does not offer to remove a subform: it goes with its field", async () => {
 		await openT1(`${t1}&form=c1`);
 
-		expect(screen.queryByTestId(processBuilderTestIds.formMenuButton)).toBeNull();
+		expect(screen.queryByTestId(processBuilderTestIds.removeFormButton)).toBeNull();
 		expect(screen.queryByTestId(processBuilderTestIds.formLabelField)).toBeNull();
 		expect(byId(processBuilderTestIds.subformHint)).toBeTruthy();
 	});

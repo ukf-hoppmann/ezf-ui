@@ -1,4 +1,4 @@
-import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from "@mui/material";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -68,10 +68,10 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 				actions={
 					<>
 						<ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, next: EditorMode | null) => next && setMode(next)} aria-label={t("toolbar.mode.label")} data-testid={processBuilderTestIds.modeToggle}>
-							<ToggleButton value="edit" data-testid={processBuilderTestIds.modeButton("edit")}>
+							<ToggleButton value="edit" title={t("hint.edit")} data-testid={processBuilderTestIds.modeButton("edit")}>
 								{t("toolbar.mode.edit")}
 							</ToggleButton>
-							<ToggleButton value="preview" data-testid={processBuilderTestIds.modeButton("preview")}>
+							<ToggleButton value="preview" title={t("hint.preview")} data-testid={processBuilderTestIds.modeButton("preview")}>
 								{t("toolbar.mode.preview")}
 							</ToggleButton>
 						</ToggleButtonGroup>
@@ -80,9 +80,13 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 								● {t("toolbar.unsaved")}
 							</Typography>
 						)}
-						<Button variant="contained" onClick={handleSave} disabled={saving} data-testid={processBuilderTestIds.saveButton}>
-							{t("toolbar.save")}
-						</Button>
+						<Tooltip title={t("hint.save")}>
+							<span>
+								<Button variant="contained" onClick={handleSave} disabled={saving} data-testid={processBuilderTestIds.saveButton}>
+									{t("toolbar.save")}
+								</Button>
+							</span>
+						</Tooltip>
 					</>
 				}
 			/>

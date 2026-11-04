@@ -53,9 +53,9 @@
 	"form": {
 		"label": "Libellé du formulaire",
 		"remove": "Supprimer le formulaire",
-		"menu": "Menu du formulaire",
 		"subformHint": "Un sous-formulaire porte le nom de son champ. Modifiez le libellé sur le champ.",
-		"none": "Le modèle n'a pas de formulaire. Ajoutez-en un."
+		"none": "Le modèle n'a pas de formulaire. Ajoutez-en un.",
+		"removeHint": "Supprimer le formulaire (il est désactivé avec ses champs)"
 	},
 	"separatorHint": "Le caractère {{separator}} n'est pas autorisé.",
 	"panel": {
@@ -128,7 +128,6 @@
 	"add": {
 		"title": "Ajouter",
 		"forms": "Formulaires",
-		"fields": "Champs",
 		"form": "Formulaire",
 		"formHint": "Un clic ajoute un formulaire principal à la fin. Glisser : dans l'arbre comme formulaire principal, dans la liste des champs comme sous-formulaire.",
 		"noForm": "Choisissez d'abord un formulaire pour ajouter des champs.",
@@ -141,6 +140,13 @@
 		"newSubform": "Nouveau sous-formulaire",
 		"gap": "Un nouveau formulaire principal sera inséré ici",
 		"handle": "Glisser pour ajouter",
-		"collapse": "Déplier ou replier le groupe"
+		"fieldHint": "Un clic ajoute le champ après le champ choisi. Glissez-le à un endroit de la liste ou sur un formulaire de l’arbre."
+	},
+	"hint": {
+		"new": "Commencer un nouveau modèle vide",
+		"open": "Ouvrir un modèle existant pour le modifier",
+		"save": "Enregistrer le modèle",
+		"edit": "Modifier les formulaires et les champs du modèle",
+		"preview": "Voir et essayer le modèle tel qu’il sera rempli plus tard"
 	}
 }
