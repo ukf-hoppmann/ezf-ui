@@ -1,12 +1,12 @@
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
-import { Box, Typography } from "@mui/material";
 import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { useDroppable } from "@dnd-kit/core";
+import { TreeRow, treeStyle as sharedTreeStyle } from "../../shared";
 import { DragItem } from "./dnd/DragItem";
 import { useDropMark, type DropMark } from "./dnd/dropMark";
 import { SortableItem } from "./dnd/SortableItem";
@@ -17,25 +17,13 @@ import { useTemplateDraft } from "./useTemplateDraft";
 
 const allIds = (nodes: readonly FormTreeNode[]): string[] => nodes.flatMap((node) => [node.id, ...allIds(node.children)]);
 
-/** The look of the tree, from the theme: a guide line for each level, the chosen row in the primary color with a bar on the left. */
+/** The look of the tree: the shared one, and the mark of the form that something may be dropped on. */
 const treeStyle = (theme: Theme) => ({
-	"& .MuiTreeItem-content": { borderRadius: 1, py: 0.5 },
-	"& .MuiTreeItem-groupTransition": {
-		ml: 1.5,
-		pl: 0.5,
-		borderLeft: `1px solid ${theme.palette.divider}`,
-	},
+	...sharedTreeStyle(theme),
 	"& .MuiTreeItem-content[data-drop-target]": {
 		bgcolor: alpha(theme.palette.primary.main, 0.2),
 		outline: `2px dashed ${theme.palette.primary.main}`,
 		outlineOffset: -2,
-	},
-	"& .MuiTreeItem-content[data-selected], & .MuiTreeItem-content[data-selected][data-focused]": {
-		bgcolor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
-		color: "primary.main",
-		boxShadow: `inset 3px 0 0 ${theme.palette.primary.main}`,
-		borderTopLeftRadius: 0,
-		borderBottomLeftRadius: 0,
 	},
 });
 
@@ -43,13 +31,15 @@ function Row({ node, marked, handle, targetRef }: { node: FormTreeNode; marked: 
 	const { t } = useTranslation("process-builder");
 	const text = node.label.trim() === "" ? t("tree.unnamed") : node.label;
 	return (
-		<Box ref={targetRef} sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-			{handle}
-			<DescriptionOutlinedIcon sx={{ fontSize: 18, color: marked ? "error.main" : "text.secondary", flexShrink: 0 }} />
-			<Typography variant="body2" noWrap title={text} sx={{ color: marked ? "error.main" : undefined, fontStyle: node.label.trim() === "" ? "italic" : undefined }}>
-				{text}
-			</Typography>
-		</Box>
+		<TreeRow
+			rowRef={targetRef}
+			left={handle}
+			icon={DescriptionOutlinedIcon}
+			iconColor={marked ? "error.main" : undefined}
+			text={text}
+			textSx={{ color: marked ? "error.main" : undefined, fontStyle: node.label.trim() === "" ? "italic" : undefined }}
+			expandedTestId={processBuilderTestIds.treeNameExpanded}
+		/>
 	);
 }
 

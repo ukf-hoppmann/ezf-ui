@@ -1,15 +1,14 @@
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import { Box } from "@mui/material";
-import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { TreeRow, treeStyle } from "../../shared";
 import type { FormNode, ProcessTree } from "./processTree";
 import { allItemIds, keyOf, subformItemId } from "./treeItems";
 import { processManagerTestIds } from "./testIds";
-import { RowText } from "./TreeText";
 
 export interface ProcessTreeViewProps {
 	/** The skeleton of the open process; missing while it loads. */
@@ -44,35 +43,33 @@ function RowLabel({
 }) {
 	const { t } = useTranslation("process-manager");
 	const Icon = icons[kind];
-	return (
-		<Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-			<Icon
-				className="process-tree-icon"
-				data-testid={processManagerTestIds.treeIcon(itemId)}
-				data-kind={kind}
-				sx={{ fontSize: 18, color: "text.secondary", flexShrink: 0 }}
-			/>
-			<RowText text={text} sx={kind === "form" ? { fontWeight: 500 } : kind === "subform" ? { fontSize: "0.8125rem", color: "text.secondary" } : undefined} />
-			{unsaved && (
-				<Box
-					component="span"
-					role="img"
-					aria-label={t("form.stateUnsaved")}
-					title={t("form.stateUnsaved")}
-					data-testid={processManagerTestIds.treeUnsaved(itemId)}
-					sx={{ ml: "auto", width: 8, height: 8, borderRadius: "50%", bgcolor: "warning.main", flexShrink: 0 }}
-				/>
-			)}
-			{count && (
-				<Box
-					component="span"
-					data-testid={count.testId}
-					sx={{ ml: "auto", px: 0.75, lineHeight: "18px", fontSize: "0.6875rem", borderRadius: 2, border: 1, borderColor: "divider", color: "text.secondary", flexShrink: 0 }}
-				>
-					{count.value}
-				</Box>
-			)}
+	const right = unsaved ? (
+		<Box
+			component="span"
+			role="img"
+			aria-label={t("form.stateUnsaved")}
+			title={t("form.stateUnsaved")}
+			data-testid={processManagerTestIds.treeUnsaved(itemId)}
+			sx={{ ml: "auto", width: 8, height: 8, borderRadius: "50%", bgcolor: "warning.main", flexShrink: 0 }}
+		/>
+	) : count ? (
+		<Box
+			component="span"
+			data-testid={count.testId}
+			sx={{ ml: "auto", px: 0.75, lineHeight: "18px", fontSize: "0.6875rem", borderRadius: 2, border: 1, borderColor: "divider", color: "text.secondary", flexShrink: 0 }}
+		>
+			{count.value}
 		</Box>
+	) : undefined;
+	return (
+		<TreeRow
+			icon={Icon}
+			iconProps={{ "data-testid": processManagerTestIds.treeIcon(itemId), "data-kind": kind }}
+			text={text}
+			textSx={kind === "form" ? { fontWeight: 500 } : kind === "subform" ? { fontSize: "0.8125rem", color: "text.secondary" } : undefined}
+			expandedTestId={processManagerTestIds.treeNameExpanded}
+			right={right}
+		/>
 	);
 }
 
@@ -105,25 +102,6 @@ function NodeItem({ node, main, unsavedKey }: { node: FormNode; main: boolean; u
 		</TreeItem>
 	);
 }
-
-/** The look of the tree, from the theme: a guide line for each level, the chosen row in the primary color with a bar on the left. */
-const treeStyle = (theme: Theme) => {
-	const chosen = alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity);
-	const chosenHover = alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity + theme.palette.action.hoverOpacity);
-	return {
-		"& .MuiTreeItem-content": { borderRadius: 1, py: 0.5 },
-		"& .MuiTreeItem-groupTransition": { ml: 1.5, pl: 0.5, borderLeft: `1px solid ${theme.palette.divider}` },
-		"& .MuiTreeItem-content[data-selected], & .MuiTreeItem-content[data-selected][data-focused]": {
-			bgcolor: chosen,
-			color: "primary.main",
-			boxShadow: `inset 3px 0 0 ${theme.palette.primary.main}`,
-			borderTopLeftRadius: 0,
-			borderBottomLeftRadius: 0,
-		},
-		"& .MuiTreeItem-content[data-selected]:hover": { bgcolor: chosenHover },
-		"& .MuiTreeItem-content[data-selected] .process-tree-icon": { color: "primary.main" },
-	};
-};
 
 /**
  * The skeleton of a process as a tree: main forms, below them their subform

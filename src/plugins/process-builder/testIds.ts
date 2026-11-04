@@ -30,6 +30,8 @@ export const processBuilderTestIds = {
 	tree: "process-builder.tree",
 	/** The clickable row of a form in the tree, by `form_id` (main forms and subforms); `data-problem` is `true` while it is marked after a refused save. */
 	treeItem: (formId: string) => `process-builder.tree-item.${formId}`,
+	/** The full name of a form in the tree, laid over the row while the pointer is on a cut-off name. */
+	treeNameExpanded: "process-builder.tree-name-expanded",
 	/** The button that adds a main form behind the others. */
 	addFormButton: "process-builder.add-form-button",
 	/** The button ⋯ next to the title of the selected main form that opens its menu. */

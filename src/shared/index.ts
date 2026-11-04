@@ -4,6 +4,9 @@
  */
 export { DataTable, type DataTableProps } from "./table/DataTable";
 export { Table, type TableProps } from "./table/Table";
+export { TreeRow, type TreeRowProps } from "./tree/TreeRow";
+export { TreeRowText, type TreeRowTextProps } from "./tree/TreeRowText";
+export { treeStyle } from "./tree/treeStyle";
 export { createStandardAdapter, type BackendColumn, type StandardAdapterOptions, type StandardQuery } from "./table/adapter/standard";
 export type {
 	AdapterColumn,

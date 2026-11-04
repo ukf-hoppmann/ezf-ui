@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
-import { RowText } from "../../../../../src/plugins/process-manager/TreeText";
+import { TreeRowText } from "../../../../../src/shared/tree/TreeRowText";
 
-const ids = processManagerTestIds;
+/** `src/shared` knows no test ids of a plugin: the owner of the tree passes its own; here a local one. */
+const expandedId = "test.tree-name-expanded";
 const longName = "Aliquots : 2026-10-23 14:03 (Zellkultur, Passage 12)";
 
 /** jsdom has no layout: it says how wide the text is and how much room it has. */
@@ -17,26 +17,26 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe("RowText", () => {
+describe("TreeRowText", () => {
 	it("shows the full name over the rows beside it while the pointer is on a cut-off text, and takes it away after", async () => {
 		layout(300, 120);
-		render(<RowText text={longName} />);
+		render(<TreeRowText text={longName} expandedTestId={expandedId} />);
 		const text = screen.getByText(longName);
-		expect(screen.queryByTestId(ids.treeNameExpanded)).toBeNull();
+		expect(screen.queryByTestId(expandedId)).toBeNull();
 
 		fireEvent.mouseEnter(text);
 
-		expect((await screen.findByTestId(ids.treeNameExpanded)).textContent).toBe(longName);
+		expect((await screen.findByTestId(expandedId)).textContent).toBe(longName);
 		fireEvent.mouseLeave(text);
-		await waitFor(() => expect(screen.queryByTestId(ids.treeNameExpanded)).toBeNull());
+		await waitFor(() => expect(screen.queryByTestId(expandedId)).toBeNull());
 	});
 
 	it("shows nothing extra when the text fits", () => {
 		layout(100, 120);
-		render(<RowText text={longName} />);
+		render(<TreeRowText text={longName} expandedTestId={expandedId} />);
 
 		fireEvent.mouseEnter(screen.getByText(longName));
 
-		expect(screen.queryByTestId(ids.treeNameExpanded)).toBeNull();
+		expect(screen.queryByTestId(expandedId)).toBeNull();
 	});
 });
