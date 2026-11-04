@@ -2150,3 +2150,40 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04 unter der
     Bedingung, dass alle Entscheidungen auf die passenden Specs verteilt sind;
     Abgleich durchgeführt und Lücken in der Spec von `STORY-017` ergänzt.
+
+- `TASK-084` **Kombinierte Ansicht: Prozess-Karten mit Baum, Karte „Neuer Prozess“**
+  - Uid: d005f726-4dea-45a0-a14f-6cc75f3397d3.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die beiden Baum-Varianten der Seite „Prozesse“ sind zu einer
+    Ansicht kombiniert: Jeder Prozess des Patienten ist eine Karte, unter
+    der gewählten hängt ihr Formular-Baum, sodass mehrere Prozesse auf einen
+    Blick sichtbar sind. Oben steht eine Karte „Neuer Prozess“ mit
+    Vorlagenwahl; Plus startet die gewählte Vorlage. Die Karten lassen sich
+    sortieren.
+  - Completion criteria: 1. Je Prozess eine Karte; die gewählte ist
+    abgehoben (dunkleres Grau mit Rahmen), unter ihr hängt der Baum. Ein
+    Klick auf eine andere Karte wählt sie und schließt die vorherige; ein
+    Klick auf die gewählte klappt nur auf oder zu, Auswahl und Formular
+    bleiben.
+    2. Karte „Neuer Prozess“ oben: Vorlagenwahl per Dropdown (zuerst die
+    Vorlage des gewählten Prozesses, sonst „Vorlage wählen“), Plus startet;
+    ein neuer Prozess steht oben, klappt auf, das erste Formular ist
+    gewählt.
+    3. Sortier-Knopf: nach Zeit oder nach Vorlage gruppiert, neueste oder
+    älteste oben; Vorgabe nach Zeit, neueste oben; gemerkt bis zum Neuladen.
+    4. Der Kopf (Karte „Neuer Prozess“, Sortier-Knopf) steht, Karten und
+    Baum scrollen; keine Überschriften, kein „alle zuklappen“.
+    5. Tests; Test-IDs nach Regel 7.
+  - Summary: Prozesse als Karten mit Baum darunter, oben Karte „Neuer
+    Prozess“ mit Vorlagenwahl und Plus, Sortieren nach Zeit oder Vorlage.
+  - Resolution: Vom Owner am 2026-11-04 abgeschlossen: Prozess-Karten mit
+    Baum unter der gewählten, Karte „Neuer Prozess“ mit Vorlagenwahl und
+    Plus, Sortieren nach Zeit oder Vorlage (Commits 2e6b54b, 1a384d7,
+    3872c9b). Ein voller Testlauf unter normaler Last steht noch aus.
