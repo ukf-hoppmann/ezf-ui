@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); wartet auf Bestätigung durch den Owner (2026-11-04).
-- Next step: Owner bestätigt; danach Abnahme von `STORY-017` (Spec Abschnitt 10) durchgehen.
+- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach: Abnahme von `STORY-017` (Spec Abschnitt 10) durchgehen.
 - Open:
   - Optik in einem echten Browser nicht geprüft; alle Tests laufen in jsdom (2026-11-04)
   - Backend-Formen weiter nicht gegen ein echtes Backend geprüft (2026-11-04)

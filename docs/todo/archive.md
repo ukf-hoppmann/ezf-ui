@@ -2324,3 +2324,31 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Formulare lassen sich hinzufügen, umbenennen und entfernen; die Auswahl
     steht in der Adresse und überlebt ein Neuladen.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-096` **Builder: Feldliste und Eigenschaftsbereich**
+  - Uid: fe7275fb-5d99-4e53-b73e-8f56d0af85c6.
+  - Type: Task.
+  - Parent: `STORY-017`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-095`.
+  - Goal: Feldliste nach Variante C mit eigenständiger Box für die
+    Einstellungen, „+ Feld“ mit Typmenü, alle Einstellungen je Feldtyp
+    (Pflicht, eindeutig, Ja/Nein-Voreinstellung, Optionen, Höchstdatum, „nur
+    ein Eintrag“, „Label des Eintrags“), Feld entfernen; Subformular-Feld
+    legt sein Unterformular sofort an. Einzelheiten: Spec `STORY-017`,
+    Abschnitt 8.
+  - Completion criteria: 1. Eine Vorlage mit allen acht Feldtypen und ihren
+    Einstellungen lässt sich bauen und speichern; Neuladen zeigt alles
+    wieder.
+    2. Die Box der Einstellungen kennt ihren Ort nicht (eigene Komponente
+    mit Props).
+    3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
+  - Summary: Im Builder zeigt jedes Formular seine Felder als Liste mit „+ Feld“
+    (Menü der acht Typen). Rechts stehen die Einstellungen des gewählten
+    Felds je nach Typ: Pflicht, eindeutig, Voreinstellung, Möglichkeiten,
+    Höchstdatum, „nur ein Eintrag“ und „Label des Eintrags“.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.

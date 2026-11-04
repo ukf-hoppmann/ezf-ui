@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: `TASK-091` bis `TASK-094` sind abgeschlossen, `TASK-095` wartet auf Bestätigung, `TASK-096` (Feldliste und Eigenschaften) steht aus (2026-11-04).
-- Next step: `TASK-096` in `FormEditorPanel`; danach Techdocs prüfen (Abnahme 3) und die Abnahme der Spec durchgehen.
+- Goal/Status: Alle sechs Pflicht-Tasks (`TASK-091` bis `TASK-096`) sind abgeschlossen; die Abnahme der Spec ist durchgegangen, die Story wartet auf Bestätigung durch den Owner (2026-11-04).
+- Next step: Owner bestätigt die Story; danach die Folgestories `STORY-018` bis `STORY-020` und `STORY-016`.
 - Open:
   - Abgleich der Formen von Antworten und Körper mit dem echten Backend (2026-11-04)
   - Ein Duplikat zweier entfernter Elemente blockiert das Speichern unsichtbar bis `STORY-020` (2026-11-04)
@@ -14,7 +14,7 @@
   - Gemeinsamer Testhelfer `tests/helpers/processBuilderHost.tsx` startet die App mit dem Builder auf einem Fake-Backend, das die Vorlage `t1` kennt (2026-11-04)
 - References: Specs `STORY-017_spec.md`; Notizen `TASK-091` bis `TASK-095`
 
-State confirmed after entry 2026-11-04 — Gemeinsame Entscheidungen der ersten Tasks (09c07a65583d)
+State confirmed after entry 2026-11-04 — Abnahme der Spec (Abschnitt 10) (79fb89b24eb6)
 
 ## 2026-11-04 — Gemeinsame Entscheidungen der ersten Tasks
 
@@ -26,6 +26,26 @@ State confirmed after entry 2026-11-04 — Gemeinsame Entscheidungen der ersten 
 ### Decided
 
 - Siehe Kopf.
+
+### Open
+
+- Siehe Kopf.
+
+## 2026-11-04 — Abnahme der Spec (Abschnitt 10)
+
+### Discussed
+
+- Punkt 1 (Tab nur mit eingeschaltetem Builder, aus mit abgeschaltetem ProcessManager, App läuft): belegt durch `processBuilderPlugin.test.tsx`.
+- Punkt 2 (neue Vorlage mit Hauptformularen, Unterformular auch verschachtelt, allen Feldtypen samt Einstellungen anlegen und speichern; danach im ProcessManager unter „Neuer Prozess“): Anlegen und Speichern belegt (`processBuilderFields.test.tsx`, auch Unterformular im Unterformular im Baum und im Körper); „Neuer Prozess“ zeigt die Vorlage, weil die Liste nach dem Speichern neu geladen wird (belegt als Neuladen, nicht gegen ein echtes Backend).
+- Punkt 3 (bestehende Vorlage öffnen, ändern, speichern; Neuladen zeigt den gespeicherten Stand am selben Formular): Öffnen, Ändern, Speichern und das Formular in der Adresse sind belegt; der Rundlauf ins Backend-Format und zurück ist gleich (`wire.test.ts`); das echte Neuladen vom Backend ist nicht belegt.
+- Punkt 4 (leere oder doppelte Labels und der Trenner verhindern das Speichern mit Markierung und Warn-Banner): belegt.
+- Punkt 5 (Rückfrage des Cores bei Verlassen, „Neu“, „Öffnen“, Neuladen; nicht beim Formularwechsel): Verlassen, „Neu“, „Öffnen“ und der Formularwechsel sind belegt; das Neuladen der Seite (Browser-Rückfrage) liegt beim Core und ist hier nicht einzeln getestet.
+- Punkt 6 (alle Tests, `tsc`, `eslint`): `tsc` und `eslint` ohne Fehler; 2235 von 2235 Tests grün, zweimal hintereinander. Dafür wurde der instabile Test `ProcessOverviewPage.test.tsx` durch ein größeres Zeitlimit stabilisiert (8 von 8 Läufen).
+- Techdocs (`architecture.md`, `interfaces.md`, `configuration.md`) beschreiben den Builder.
+
+### Decided
+
+- Die Story ist nach den Kriterien erfüllt; zwei Dinge sind nicht belegt und bleiben offen: der Abgleich mit einem echten Backend und die Optik im Browser.
 
 ### Open
 

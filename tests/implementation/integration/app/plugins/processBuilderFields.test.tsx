@@ -407,6 +407,32 @@ describe("removing and marking fields", () => {
 	});
 });
 
+describe("subforms inside subforms", () => {
+	beforeEach(resetHost);
+	afterEach(cleanup);
+
+	it("nests a subform below a subform without a limit and saves the nesting", async () => {
+		await startNew();
+		const outer = await addField("form", "Außen");
+		fireEvent.click(byId(ids.treeItem(treeItems()[1]!)));
+		const middle = await addField("form", "Mitte");
+		fireEvent.click(byId(ids.treeItem(treeItems()[2]!)));
+		await addField("form", "Innen");
+		fireEvent.click(byId(ids.treeItem(treeItems()[3]!)));
+		const leaf = await addField("str", "Blatt");
+
+		expect(treeItems()).toHaveLength(4);
+		expect(byId(ids.treeItem(treeItems()[3]!)).textContent).toBe("Innen");
+		await save();
+
+		const first = savedFields().find((f) => f.field_id === outer)!.child_forms![0]!;
+		const second = first.form_fields.find((f) => f.field_id === middle)!.child_forms![0]!;
+		const third = second.form_fields[0]!.child_forms![0]!;
+		expect([first.form_label, second.form_label, third.form_label]).toEqual(["Außen", "Mitte", "Innen"]);
+		expect(third.form_fields.map((f) => f.field_id)).toEqual([leaf]);
+	});
+});
+
 describe("all eight field types in one template", () => {
 	beforeEach(resetHost);
 	afterEach(cleanup);
