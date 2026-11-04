@@ -2298,3 +2298,29 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Core, ungespeicherte Änderungen lösen seine Rückfrage aus, und
     „Neuer Prozess“ im ProcessManager zeigt eine gespeicherte Vorlage.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-095` **Builder: Baum der Vorlage und Hauptformulare**
+  - Uid: d5e468a3-8c75-4a8b-9c51-8c42cbfe68ab.
+  - Type: Task.
+  - Parent: `STORY-017`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-094`.
+  - Goal: Baum auf `SimpleTreeView` mit Hauptformularen und
+    Unterformularen (benannt wie ihr Feld), Auswahl über den URL- Parameter
+    `form`, Name der Vorlage, Formular hinzufügen, umbenennen, entfernen.
+    Einzelheiten: Spec `STORY-017`, Abschnitt 7.
+  - Completion criteria: 1. Formulare lassen sich anlegen, umbenennen,
+    entfernen und speichern.
+    2. Die Auswahl steht in der URL und überlebt ein Neuladen;
+    Formularwechsel ohne Rückfrage.
+    3. Unterformulare erscheinen verschachtelt unter ihrem Formular.
+    4. Tests; Test-IDs nach Regel 7.
+  - Summary: Der Builder zeigt links den Baum der Formulare (Hauptformulare mit
+    ihren Unterformularen verschachtelt) und rechts das gewählte Formular.
+    Formulare lassen sich hinzufügen, umbenennen und entfernen; die Auswahl
+    steht in der Adresse und überlebt ein Neuladen.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.

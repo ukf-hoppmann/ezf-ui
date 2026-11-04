@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); wartet auf Bestätigung durch den Owner (2026-11-04).
-- Next step: Owner bestätigt; `TASK-096` hängt Feldliste und Eigenschaftsbereich in `FormEditorPanel`.
+- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach: `TASK-096` hängt Feldliste und Eigenschaftsbereich in `FormEditorPanel`.
 - Open:
   - Das letzte aktive Hauptformular lässt sich nicht entfernen; das ist meine Annahme, die Spec sagt dazu nichts (2026-11-04)
 - Decided:
