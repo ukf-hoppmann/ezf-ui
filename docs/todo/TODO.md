@@ -638,9 +638,9 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
 - `TASK-099` **Builder: Layout der Bearbeitungsseite klären**
   - Uid: 7d6c61d1-e043-410b-a054-c552cdfe6608.
   - Type: Task.
-  - Parent: `EPIC-003`.
+  - Parent: `STORY-022`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-04.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -661,3 +661,98 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     besprechen ein neues Layout (angelehnt an den alten Stand mit Werkzeugen
     links, Arbeitsfläche in der Mitte, Papierkorb rechts) und halten es
     fest.
+
+- `STORY-022` **Builder: Bearbeitungsseite im neuen Layout**
+  - Uid: b52a23e4-8fb7-44e9-a5af-5f2fb9d749a1.
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Bearbeitungsseite des Builders hat das Layout aus der Spec von
+    `TASK-099`: Kopfzeile mit Vorlagenname, Neu, Öffnen, Vorschau-Umschalter
+    und Speichern; links „Aufbau“ und „Hinzufügen“, in der Mitte das
+    Formular mit Titel und Feldliste, rechts „Eigenschaften“; jede
+    Komponente in einem eigenen Paper.
+  - Completion criteria: 1. Die Abnahme der Spec von `TASK-099` (Abschnitt 9) ist erfüllt
+    2. Alle Tasks dieser Story sind abgeschlossen
+  - Summary: Die Bearbeitungsseite des Builders bekommt das besprochene,
+    aufgeräumte Layout: Werkzeuge links, Formular in der Mitte,
+    Eigenschaften rechts.
+
+- `TASK-105` **Builder: Drei Spalten mit Papers, Eigenschaften rechts**
+  - Uid: 11c8568f-4c30-4d4a-b497-fd471cfe59d4.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-104`.
+  - Goal: Die Seite wird dreispaltig nach Spec `TASK-099`, Abschnitte 2, 5
+    und 6: links „Aufbau“ (Baum), Mitte Formular mit Feldliste, rechts
+    „Eigenschaften“ des gewählten Felds mit Hinweis ohne Wahl; die Wahl des
+    Felds gilt für die ganze Seite statt lokal in `FieldsEditor`; jede
+    Komponente in einem eigenen Paper, in Hell und Dunkel geprüft. Die
+    Palette bleibt bis zum Folgetask an ihrem Platz.
+  - Completion criteria: 1. Drei Spalten mit Papers wie in Spec `TASK-099`,
+    Abschnitt 2
+    2. Einstellungen des gewählten Felds stehen rechts; Auswahl in der Liste
+    und Eigenschaften arbeiten zusammen
+    3. Sichtprüfung in Hell und Dunkel
+    4. Tests angepasst und grün
+  - Summary: Die Seite bekommt drei abgesetzte Spalten; die Einstellungen
+    eines Felds stehen rechts.
+
+- `TASK-104` **Builder: Kopfzeile und Formulartitel**
+  - Uid: 523beaee-792d-4386-99be-d1aa2aedb5e0.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-101`, `TASK-102`.
+  - Goal: Kopfzeile über allen Spalten nach Spec `TASK-099`, Abschnitt 3:
+    Vorlagenname als direkt bearbeitbarer Titel, Knöpfe „Neu“ und „Öffnen
+    ▾“, Umschalter „Bearbeiten | Vorschau“ (aus der bisherigen Knopfleiste
+    umgezogen), Hinweis „ungespeichert“ und „Speichern“. In der Mitte der
+    Formularname als direkt bearbeitbarer Titel mit Menü ⋯ „Formular
+    entfernen“ (Abschnitt 5). Die Felder „Name der Vorlage“ und „Label des
+    Formulars“ und der rote Knopf entfallen.
+  - Completion criteria: 1. Kopfzeile wie in Spec `TASK-099`, Abschnitt 3;
+    Verhalten von Neu, Öffnen, Vorschau und Speichern unverändert
+    2. Vorlagen- und Formularname im Titel bearbeitbar, Prüffehler am Titel
+    3. „Formular entfernen“ im Menü ⋯
+    4. Tests angepasst und grün; Test-IDs nach Regel 7
+  - Summary: Vorlagenname, Neu, Öffnen, Vorschau und Speichern kommen in
+    eine schlanke Kopfzeile; der Formularname wird zum Titel.
+
+- `TASK-106` **Builder: Bausteinliste „Hinzufügen“ statt Knöpfe**
+  - Uid: c51185ac-8491-42a1-8abe-68467a9b3001.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-105`.
+  - Goal: Links unter „Aufbau“ ein Paper „Hinzufügen“ nach Spec `TASK-099`,
+    Abschnitt 4: Gruppe „Formulare“ mit „Neues Hauptformular“, Trennlinie,
+    Gruppe „Felder“ mit Zwischentiteln; aufklappbar, eingerückt, Griff beim
+    Darüberfahren. Klick fügt ein, Ziehen wie die bisherige Palette. Die
+    Knöpfe „+ Formular hinzufügen“ und „+ Feld“ und die bisherige Palette
+    entfallen.
+  - Completion criteria: 1. Liste wie in Spec `TASK-099`, Abschnitt 4
+    2. Klick auf einen Feldtyp fügt hinter dem gewählten Feld ein, sonst am
+    Ende; Klick auf „Neues Hauptformular“ legt es an und wählt es
+    3. Ziehen in Liste und Baum wie bisher, auch per Tastatur
+    4. Tests angepasst und grün
+  - Summary: Formulare und Felder legt man über eine übersichtliche
+    Bausteinliste links an, per Klick oder Ziehen.

@@ -2,23 +2,17 @@
 
 ## State
 
-- Goal/Status: Besprechung läuft; Themen 1 bis 5 entschieden, Thema 6 (Vorschau) vorgelegt (2026-11-04)
-- Next step: Entscheidung des Owners zu Thema 6, dann Spec schreiben und Umsetzungs-Tasks vorschlagen
+- Goal/Status: Besprechung abgeschlossen, Spec geschrieben, Umsetzung in STORY-022 angelegt; wartet auf Bestätigung (2026-11-04)
+- Next step: Bestätigung durch den Owner; Umsetzung beginnt mit TASK-104, sobald TASK-101 und TASK-102 zusammengeführt sind
 - Open:
-  - Thema 6: Umschalter „Bearbeiten | Vorschau“ (2026-11-04)
   - Später prüfen: Vorlage als Wurzel im Baum mit Bearbeitung rechts statt Titel (2026-11-04)
 - Decided:
-  - Kern-Seitenleiste bleibt; später einer von mehreren Einträgen (2026-11-04)
-  - Variante B: Baum und Bausteine links, Felder Mitte, Eigenschaften und Entfernt rechts; Elemente bleiben einzeln umstellbar (2026-11-04)
-  - Kopfzeile über allen Spalten: Name als Titel, Knöpfe „Neu“ und „Öffnen ▾“, Speichern rechts (2026-11-04)
-  - Bausteine als Liste ohne Knöpfe, Vorschlag 2: Gruppen Formulare und Felder, Felder mit Zwischentiteln, aufklappbar, Optik wie früher (2026-11-04)
-  - Überschriften „Aufbau“ (Baum) und „Hinzufügen“ (Bausteine) (2026-11-04)
-  - Formularname als bearbeitbarer Titel der Mitte, Entfernen im Menü ⋯, rechts nur Feld-Einstellungen (2026-11-04)
-  - Jede Komponente in einem eigenen Paper (2026-11-04)
-  - Bereich „Entfernt“ rechts statt am Platz; Umsetzung in STORY-020, deren Spec angepasst (2026-11-04)
-- References: `STORY-019` (Vorschau), `STORY-020` (entfernte Elemente), `TASK-081` (Thema 8), `TASK-098` (Palette)
+  - Alle Layout-Entscheidungen der Themen 1 bis 6 stehen in der Spec (2026-11-04)
+  - Bereich „Entfernt“ in STORY-020, Vorschau in STORY-019; deren Specs angepasst (2026-11-04)
+  - Umsetzung: STORY-022 mit TASK-104, TASK-105, TASK-106 (2026-11-04)
+- References: `TASK-099_spec.md`, `STORY-022`, `TASK-104`, `TASK-105`, `TASK-106`, `STORY-019`, `STORY-020`
 
-State confirmed after entry 2026-11-04 — Thema 5: entfernte Elemente im Bereich rechts (93f4930c129f)
+State confirmed after entry 2026-11-04 — Umsetzung angelegt: STORY-022 mit drei Tasks (0d42839e6971)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -133,3 +127,28 @@ State confirmed after entry 2026-11-04 — Thema 5: entfernte Elemente im Bereic
 ### Open
 
 - Thema 6: Ort und Wirkung des Umschalters „Bearbeiten | Vorschau“ (STORY-019)
+
+## 2026-11-04 — Thema 6: Vorschau-Umschalter in der Kopfzeile; Spec geschrieben
+
+### Discussed
+
+- Optionen: a Umschalter in der Kopfzeile, Vorschau auf derselben Seite (links nur „Aufbau“, Mitte `FormView`, rechts und „Hinzufügen“ ausgeblendet); b eigene Seite oder großer Dialog. Empfehlung a.
+
+### Decided
+
+- Variante a. Grund: Entscheidung des Owners; passt zur Spec von STORY-019, die am 2026-11-04 angepasst wurde.
+- Spec `TASK-099_spec.md` mit allen Entscheidungen der Themen 1 bis 6 geschrieben.
+
+### Open
+
+- Umsetzungs-Tasks vorgeschlagen, Freigabe des Owners steht aus
+
+## 2026-11-04 — Umsetzung angelegt: STORY-022 mit drei Tasks
+
+### Discussed
+
+- Vorschlag: neue Story unter EPIC-003 mit der Spec dieses Tasks als Grundlage, drei Tasks nacheinander (alle ändern die Bearbeitungsseite), Start erst nach TASK-101 und TASK-102 der Vorschau.
+
+### Decided
+
+- Freigegeben vom Owner: STORY-022 „Builder: Bearbeitungsseite im neuen Layout“ mit TASK-104 (Kopfzeile und Formulartitel), TASK-105 (drei Spalten mit Papers, Eigenschaften rechts), TASK-106 (Bausteinliste „Hinzufügen“). Abhängigkeiten: TASK-104 nach TASK-101 und TASK-102, dann TASK-105, dann TASK-106. TASK-099 hängt jetzt unter STORY-022.
