@@ -434,7 +434,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -451,6 +451,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Die Box der Einstellungen kennt ihren Ort nicht (eigene Komponente
     mit Props).
     3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
+  - Summary: Im Builder zeigt jedes Formular seine Felder als Liste mit „+ Feld“
+    (Menü der acht Typen). Rechts stehen die Einstellungen des gewählten
+    Felds je nach Typ: Pflicht, eindeutig, Voreinstellung, Möglichkeiten,
+    Höchstdatum, „nur ein Eintrag“ und „Label des Eintrags“.
 
 - `STORY-018` **Builder: Vorlagen per Ziehen umbauen**
   - Uid: f71aa9a0-9966-4022-b925-d210c9749ffd.

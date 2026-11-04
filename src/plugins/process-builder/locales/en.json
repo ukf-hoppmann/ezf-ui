@@ -47,5 +47,57 @@
 	"separatorHint": "The character {{separator}} is not allowed.",
 	"tree": {
 		"unnamed": "(unnamed)"
+	},
+	"fieldType": {
+		"str": "Text",
+		"integer": "Integer",
+		"float": "Decimal",
+		"date": "Date",
+		"datetime": "Date and time",
+		"enum": "Choice",
+		"bool": "Yes/No",
+		"form": "Subform"
+	},
+	"fields": {
+		"add": "Field",
+		"none": "The form has no field yet.",
+		"noneSelected": "Choose a field to see its settings.",
+		"unnamed": "(unnamed)",
+		"badge": {
+			"required": "Required",
+			"unique": "Unique",
+			"singleEntry": "One entry"
+		}
+	},
+	"field": {
+		"label": "Field label",
+		"required": "Required",
+		"unique": "Unique value",
+		"singleEntry": "Only one entry",
+		"remove": "Remove field",
+		"boolPreset": {
+			"label": "Preset",
+			"none": "None",
+			"yes": "Yes",
+			"no": "No"
+		},
+		"maxDate": {
+			"label": "Latest date",
+			"none": "None",
+			"today": "Today",
+			"date": "Date"
+		},
+		"enum": {
+			"label": "Choices",
+			"newPlaceholder": "New choice",
+			"add": "Add",
+			"deactivate": "Deactivate",
+			"activate": "Activate"
+		},
+		"childLabel": {
+			"label": "Label of the entry",
+			"noFields": "The subform has no field yet.",
+			"preview": "Preview"
+		}
 	}
 }

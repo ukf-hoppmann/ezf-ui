@@ -1,5 +1,6 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { FieldsEditor } from "./FieldsEditor";
 import { FormLabelField } from "./FormLabelField";
 import { processBuilderTestIds } from "./testIds";
 import { useFormSelection } from "./useFormSelection";
@@ -9,8 +10,8 @@ import { useTemplateDraft } from "./useTemplateDraft";
  * The editor of the selected form, right of the tree. For a main form: its
  * label and the button that removes it (also the last one: a template without
  * forms is allowed). A subform
- * has no label of its own, it is labelled like its field. The fields of the
- * form follow with the next task of STORY-017.
+ * has no label of its own, it is labelled like its field. Below: the fields
+ * of the form (`FieldsEditor`).
  */
 export function FormEditorPanel() {
 	const { t } = useTranslation("process-builder");
@@ -46,6 +47,7 @@ export function FormEditorPanel() {
 					{t("form.subformHint")}
 				</Typography>
 			)}
+			<FieldsEditor key={selectedId} formId={selectedId} />
 		</Box>
 	);
 }
