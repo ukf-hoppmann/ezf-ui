@@ -603,7 +603,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-04.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -620,8 +620,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     und Eigenschaften arbeiten zusammen
     3. Sichtprüfung in Hell und Dunkel
     4. Tests angepasst und grün
-  - Summary: Die Seite bekommt drei abgesetzte Spalten; die Einstellungen
-    eines Felds stehen rechts.
+  - Summary: Die Seite ist dreispaltig mit Papers; die Einstellungen eines
+    Felds stehen rechts.
 
 - `TASK-104` **Builder: Kopfzeile und Formulartitel**
   - Uid: 523beaee-792d-4386-99be-d1aa2aedb5e0.
