@@ -2,7 +2,7 @@
 
 ## State
 
-- Goal/Status: Besprechung abgeschlossen, Spec geschrieben, Umsetzung in STORY-022 angelegt; wartet auf Bestätigung (2026-11-04)
+- Goal/Status: Besprechung abgeschlossen, Spec geschrieben, Umsetzung in STORY-022 angelegt, Task-Specs geschrieben; wartet auf Bestätigung (2026-11-04)
 - Next step: Bestätigung durch den Owner; Umsetzung beginnt mit TASK-104, sobald TASK-101 und TASK-102 zusammengeführt sind
 - Open:
   - Später prüfen: Vorlage als Wurzel im Baum mit Bearbeitung rechts statt Titel (2026-11-04)
@@ -10,9 +10,10 @@
   - Alle Layout-Entscheidungen der Themen 1 bis 6 stehen in der Spec (2026-11-04)
   - Bereich „Entfernt“ in STORY-020, Vorschau in STORY-019; deren Specs angepasst (2026-11-04)
   - Umsetzung: STORY-022 mit TASK-104, TASK-105, TASK-106 (2026-11-04)
-- References: `TASK-099_spec.md`, `STORY-022`, `TASK-104`, `TASK-105`, `TASK-106`, `STORY-019`, `STORY-020`
+  - Spec bleibt hier; Umsetzungs-Tasks haben eigene Specs mit Auszügen (2026-11-04)
+- References: `TASK-099_spec.md`, `STORY-022`, `TASK-104_spec.md`, `TASK-105_spec.md`, `TASK-106_spec.md`, `STORY-019`, `STORY-020`
 
-State confirmed after entry 2026-11-04 — Umsetzung angelegt: STORY-022 mit drei Tasks (0d42839e6971)
+State confirmed after entry 2026-11-04 — Specs der Umsetzungs-Tasks (1efcdbec969f)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -152,3 +153,13 @@ State confirmed after entry 2026-11-04 — Umsetzung angelegt: STORY-022 mit dre
 ### Decided
 
 - Freigegeben vom Owner: STORY-022 „Builder: Bearbeitungsseite im neuen Layout“ mit TASK-104 (Kopfzeile und Formulartitel), TASK-105 (drei Spalten mit Papers, Eigenschaften rechts), TASK-106 (Bausteinliste „Hinzufügen“). Abhängigkeiten: TASK-104 nach TASK-101 und TASK-102, dann TASK-105, dann TASK-106. TASK-099 hängt jetzt unter STORY-022.
+
+## 2026-11-04 — Specs der Umsetzungs-Tasks
+
+### Discussed
+
+- Vorschlag: Spec von TASK-099 zu STORY-022 umziehen. Owner lehnt ab: Die Spec gehört in die Klärung; die relevanten Teile kommen zusätzlich in die Umsetzungs-Tasks, damit sie sich einzeln umsetzen lassen.
+
+### Decided
+
+- Spec bleibt bei TASK-099. TASK-104, TASK-105 und TASK-106 haben je eine eigene Spec mit dem relevanten Auszug, Voraussetzungen, betroffenen Komponenten, Abgrenzung und Abnahme.
