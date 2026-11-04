@@ -429,63 +429,12 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Kern des Builders: Vorlagen bauen, öffnen und speichern,
     mit Baum links und Feldliste mit Eigenschaften rechts.
 
-- `TASK-094` **Builder: Vorlage laden, neu anlegen und speichern**
-  - Uid: 3ac74f4a-321b-47a4-8fae-2ce21b509e1e.
-  - Type: Task.
-  - Parent: `STORY-017`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-11-03.
-  - Area: ProcessBuilder.
-  - Priority: Normal.
-  - Dependencies: `TASK-092`, `TASK-093`.
-  - Goal: Eigene API (Vorlage zusammensetzen, `persistProcessTemplate`),
-    Arbeitszustand `useTemplateDraft()`, „Neu“ und „Öffnen“
-    (`TemplatePicker`), URL-Parameter `template`, Meldungen und Fehler über
-    den Core, Datenverlust-Schutz des Core; danach lädt `process-manager`
-    seine Vorlagenliste neu (kleine Erweiterung seiner öffentlichen API).
-    Einzelheiten: Spec `STORY-017`, Abschnitte 6 und 6.1.
-  - Completion criteria: 1. Eine bestehende Vorlage öffnen, den Namen
-    ändern, speichern; Neuladen zeigt den gespeicherten Stand.
-    2. Eine neue Vorlage speichern; danach steht ihre ID in der URL und sie
-    erscheint im ProcessManager unter „Neuer Prozess“.
-    3. Prüffehler, Ablehnung und Verbindungsfehler laufen wie in Abschnitt
-    6.1.
-    4. Ungespeicherte Änderungen lösen die Rückfrage des Core aus.
-    5. Tests; Test-IDs nach Regel 7.
-  - Summary: Der Builder kann eine bestehende Vorlage öffnen oder eine neue
-    beginnen, ihren Namen und das Label des ersten Formulars ändern und
-    speichern. Prüffehler, Ablehnung und Verbindungsfehler laufen über den
-    Core, ungespeicherte Änderungen lösen seine Rückfrage aus, und
-    „Neuer Prozess“ im ProcessManager zeigt eine gespeicherte Vorlage.
-
-- `TASK-095` **Builder: Baum der Vorlage und Hauptformulare**
-  - Uid: d5e468a3-8c75-4a8b-9c51-8c42cbfe68ab.
-  - Type: Task.
-  - Parent: `STORY-017`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-11-03.
-  - Area: ProcessBuilder.
-  - Priority: Normal.
-  - Dependencies: `TASK-094`.
-  - Goal: Baum auf `SimpleTreeView` mit Hauptformularen und
-    Unterformularen (benannt wie ihr Feld), Auswahl über den URL- Parameter
-    `form`, Name der Vorlage, Formular hinzufügen, umbenennen, entfernen.
-    Einzelheiten: Spec `STORY-017`, Abschnitt 7.
-  - Completion criteria: 1. Formulare lassen sich anlegen, umbenennen,
-    entfernen und speichern.
-    2. Die Auswahl steht in der URL und überlebt ein Neuladen;
-    Formularwechsel ohne Rückfrage.
-    3. Unterformulare erscheinen verschachtelt unter ihrem Formular.
-    4. Tests; Test-IDs nach Regel 7.
-
 - `TASK-096` **Builder: Feldliste und Eigenschaftsbereich**
   - Uid: fe7275fb-5d99-4e53-b73e-8f56d0af85c6.
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -502,6 +451,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Die Box der Einstellungen kennt ihren Ort nicht (eigene Komponente
     mit Props).
     3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
+  - Summary: Im Builder zeigt jedes Formular seine Felder als Liste mit „+ Feld“
+    (Menü der acht Typen). Rechts stehen die Einstellungen des gewählten
+    Felds je nach Typ: Pflicht, eindeutig, Voreinstellung, Möglichkeiten,
+    Höchstdatum, „nur ein Eintrag“ und „Label des Eintrags“.
 
 - `STORY-018` **Builder: Vorlagen per Ziehen umbauen**
   - Uid: f71aa9a0-9966-4022-b925-d210c9749ffd.

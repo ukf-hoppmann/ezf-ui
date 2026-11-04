@@ -12,6 +12,61 @@ export const processBuilderTestIds = {
 	nameField: "process-builder.name-field",
 	/** The input for the label of the selected main form. */
 	formLabelField: "process-builder.form-label-field",
+	/** The tree of the forms of the template. */
+	tree: "process-builder.tree",
+	/** The clickable row of a form in the tree, by `form_id` (main forms and subforms); `data-problem` is `true` while it is marked after a refused save. */
+	treeItem: (formId: string) => `process-builder.tree-item.${formId}`,
+	/** The button that adds a main form behind the others. */
+	addFormButton: "process-builder.add-form-button",
+	/** The button that removes the selected main form. */
+	removeFormButton: "process-builder.remove-form-button",
+	/** The editor of the selected form (right of the tree); `data-form-id` is its `form_id`. */
+	formEditor: "process-builder.form-editor",
+	/** The list of the fields of the selected form. */
+	fieldList: "process-builder.field-list",
+	/** The row of a field in the list, by `field_id`; `aria-selected` marks the chosen field, `data-problem` is `true` while it is marked after a refused save. */
+	fieldRow: (fieldId: string) => `process-builder.field-row.${fieldId}`,
+	/** A short info in the row of a field (`required`, `unique`, `singleEntry`). */
+	fieldBadge: (fieldId: string, badge: string) => `process-builder.field-badge.${fieldId}.${badge}`,
+	/** The hint instead of the list while the form has no active field. */
+	noFieldsNotice: "process-builder.no-fields-notice",
+	/** The button „+ Feld“ that opens the menu of the field types. */
+	addFieldButton: "process-builder.add-field-button",
+	/** An entry of that menu, by field type. */
+	addFieldType: (type: string) => `process-builder.add-field-type.${type}`,
+	/** The box with the settings of the chosen field; `data-field-id` is its `field_id`. */
+	fieldSettings: "process-builder.field-settings",
+	/** The hint in place of the settings while no field is chosen. */
+	noFieldSelectedNotice: "process-builder.no-field-selected-notice",
+	/** The type of the chosen field, shown as text (it cannot be changed). */
+	fieldTypeInfo: "process-builder.field-type-info",
+	/** The input for the label of the chosen field. */
+	fieldLabelField: "process-builder.field-label-field",
+	requiredSwitch: "process-builder.required-switch",
+	uniqueSwitch: "process-builder.unique-switch",
+	singleEntrySwitch: "process-builder.single-entry-switch",
+	/** A radio of the preset of a bool field: `yes`, `no`, or `none`. */
+	boolPreset: (preset: string) => `process-builder.bool-preset.${preset}`,
+	/** The list of the choices of an enum field. */
+	enumOptions: "process-builder.enum-options",
+	/** The input with the text of a choice, by its id. */
+	enumOption: (optionId: string) => `process-builder.enum-option.${optionId}`,
+	/** The button that removes a choice from use or brings it back, by its id; `aria-pressed` is true while the choice is active. */
+	enumOptionToggle: (optionId: string) => `process-builder.enum-option-toggle.${optionId}`,
+	enumNewOption: "process-builder.enum-new-option",
+	enumAddButton: "process-builder.enum-add-button",
+	/** A radio of the latest allowed date: `none`, `today`, or `date`. */
+	maxDateMode: (mode: string) => `process-builder.max-date-mode.${mode}`,
+	maxDateInput: "process-builder.max-date-input",
+	/** The checkbox of a field of the subform for the label of an entry, by `field_id`. */
+	childLabelField: (fieldId: string) => `process-builder.child-label-field.${fieldId}`,
+	/** The preview of the label of an entry. */
+	childLabelPreview: "process-builder.child-label-preview",
+	removeFieldButton: "process-builder.remove-field-button",
+	/** The hint in place of the editor while the template has no active main form. */
+	noFormNotice: "process-builder.no-form-notice",
+	/** The hint in the editor of a subform that its label is the label of its field. */
+	subformHint: "process-builder.subform-hint",
 	/** The notice that replaces the editor: `none` (nothing opened), `loading`, `error`, `unknownTemplate`. */
 	notice: (kind: EditorNotice) => `process-builder.notice.${kind}`,
 	/** The button in the notice `error` that loads the template again. */

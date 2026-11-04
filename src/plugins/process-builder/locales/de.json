@@ -38,7 +38,66 @@
 		"confirm": "Verwerfen"
 	},
 	"form": {
-		"label": "Label des Formulars"
+		"label": "Label des Formulars",
+		"add": "Formular hinzufügen",
+		"remove": "Formular entfernen",
+		"subformHint": "Ein Unterformular heißt wie sein Feld. Das Label ändert man am Feld.",
+		"none": "Die Vorlage hat kein Formular. Füge eines hinzu."
 	},
-	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt."
+	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt.",
+	"tree": {
+		"unnamed": "(ohne Namen)"
+	},
+	"fieldType": {
+		"str": "Text",
+		"integer": "Ganzzahl",
+		"float": "Dezimalzahl",
+		"date": "Datum",
+		"datetime": "Datum und Uhrzeit",
+		"enum": "Auswahl",
+		"bool": "Ja/Nein",
+		"form": "Unterformular"
+	},
+	"fields": {
+		"add": "Feld",
+		"none": "Das Formular hat noch kein Feld.",
+		"noneSelected": "Wähle ein Feld, um seine Einstellungen zu sehen.",
+		"unnamed": "(ohne Namen)",
+		"badge": {
+			"required": "Pflicht",
+			"unique": "Eindeutig",
+			"singleEntry": "Ein Eintrag"
+		}
+	},
+	"field": {
+		"label": "Label des Feldes",
+		"required": "Pflichtfeld",
+		"unique": "Eindeutiger Wert",
+		"singleEntry": "Nur ein Eintrag",
+		"remove": "Feld entfernen",
+		"boolPreset": {
+			"label": "Voreinstellung",
+			"none": "Keine",
+			"yes": "Ja",
+			"no": "Nein"
+		},
+		"maxDate": {
+			"label": "Höchstdatum",
+			"none": "Keines",
+			"today": "Heute",
+			"date": "Datum"
+		},
+		"enum": {
+			"label": "Auswahlmöglichkeiten",
+			"newPlaceholder": "Neue Möglichkeit",
+			"add": "Hinzufügen",
+			"deactivate": "Deaktivieren",
+			"activate": "Aktivieren"
+		},
+		"childLabel": {
+			"label": "Label des Eintrags",
+			"noFields": "Das Unterformular hat noch kein Feld.",
+			"preview": "Vorschau"
+		}
+	}
 }

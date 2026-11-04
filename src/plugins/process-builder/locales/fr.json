@@ -38,7 +38,66 @@
 		"confirm": "Abandonner"
 	},
 	"form": {
-		"label": "Libellé du formulaire"
+		"label": "Libellé du formulaire",
+		"add": "Ajouter un formulaire",
+		"remove": "Supprimer le formulaire",
+		"subformHint": "Un sous-formulaire porte le nom de son champ. Modifiez le libellé sur le champ.",
+		"none": "Le modèle n'a pas de formulaire. Ajoutez-en un."
 	},
-	"separatorHint": "Le caractère {{separator}} n'est pas autorisé."
+	"separatorHint": "Le caractère {{separator}} n'est pas autorisé.",
+	"tree": {
+		"unnamed": "(sans nom)"
+	},
+	"fieldType": {
+		"str": "Texte",
+		"integer": "Entier",
+		"float": "Décimal",
+		"date": "Date",
+		"datetime": "Date et heure",
+		"enum": "Choix",
+		"bool": "Oui/Non",
+		"form": "Sous-formulaire"
+	},
+	"fields": {
+		"add": "Champ",
+		"none": "Le formulaire n'a pas encore de champ.",
+		"noneSelected": "Choisissez un champ pour voir ses paramètres.",
+		"unnamed": "(sans nom)",
+		"badge": {
+			"required": "Obligatoire",
+			"unique": "Unique",
+			"singleEntry": "Une entrée"
+		}
+	},
+	"field": {
+		"label": "Libellé du champ",
+		"required": "Obligatoire",
+		"unique": "Valeur unique",
+		"singleEntry": "Une seule entrée",
+		"remove": "Supprimer le champ",
+		"boolPreset": {
+			"label": "Valeur par défaut",
+			"none": "Aucune",
+			"yes": "Oui",
+			"no": "Non"
+		},
+		"maxDate": {
+			"label": "Date maximale",
+			"none": "Aucune",
+			"today": "Aujourd'hui",
+			"date": "Date"
+		},
+		"enum": {
+			"label": "Choix possibles",
+			"newPlaceholder": "Nouveau choix",
+			"add": "Ajouter",
+			"deactivate": "Désactiver",
+			"activate": "Activer"
+		},
+		"childLabel": {
+			"label": "Libellé de l'entrée",
+			"noFields": "Le sous-formulaire n'a pas encore de champ.",
+			"preview": "Aperçu"
+		}
+	}
 }

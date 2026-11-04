@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { templateFromBackend, templateToRequest, type BackendForm, type BackendProcess } from "../../../../../../src/plugins/process-builder/model/wire";
-import { newField, newTemplate } from "../../../../../../src/plugins/process-builder/model/createTemplate";
-import { insertField, removeField, renameMainForm, renameTemplate, setFieldOption } from "../../../../../../src/plugins/process-builder/model/edit";
+import { newEnumOption, newField, newForm, newTemplate } from "../../../../../../src/plugins/process-builder/model/createTemplate";
+import { addEnumOption, addMainForm, insertField, removeField, removeForm, renameMainForm, renameTemplate, setBoolPreset, setChildLabelFields, setFieldLabel, setFieldOption, setMaxDate } from "../../../../../../src/plugins/process-builder/model/edit";
+import { buildNames } from "../../../../../../src/plugins/process-builder/model/names";
+import { numberForSave } from "../../../../../../src/plugins/process-builder/model/order";
 import { findField, findForm } from "../../../../../../src/plugins/process-builder/model/query";
 
 const SEP = "|$|";
@@ -142,5 +144,30 @@ describe("templateToRequest", () => {
 		templateToRequest(loaded, SEP);
 
 		expect(loaded).toEqual(snapshot);
+	});
+});
+
+describe("a template with all field types survives saving and loading again", () => {
+	it("reads back what was sent, every setting of every type, removed elements included", () => {
+		const base = renameTemplate(newTemplate(), "Alles");
+		const main = base.forms[0]!.form_id;
+		let template = renameMainForm(base, main, "Basis");
+		const fields = (["str", "integer", "float", "date", "datetime", "enum", "bool", "form"] as const).map((type) => newField(type, `F ${type}`));
+		for (const field of fields) template = insertField(template, main, field);
+		const [text, , , date, , choice, bool, subform] = fields.map((field) => field.field_id) as [string, string, string, string, string, string, string, string];
+		template = setFieldOption(setFieldOption(template, text, "required_field", true), text, "unique_fieldvalue", true);
+		template = setMaxDate(template, date, "today");
+		template = setBoolPreset(template, bool, "yes");
+		template = addEnumOption(addEnumOption(template, choice, newEnumOption("A")), choice, newEnumOption("B"));
+		const inner = newField("str", "Innen");
+		template = insertField(template, template.forms[0]!.form_fields.find((f) => f.field_id === subform)!.child_forms[0]!.form_id, inner);
+		template = setChildLabelFields(setFieldOption(template, subform, "single_child_formvalue", true), subform, [inner.field_id]);
+		template = setFieldLabel(removeField(template, text), text, "F str (entfernt)");
+		template = removeForm(addMainForm(template, newForm("Zweites")), template.forms[0]!.form_id);
+
+		const request = templateToRequest(template, SEP);
+		const reloaded = templateFromBackend({ process_id: request[0]!.process_id, process_name: request[0]!.process_name } as BackendProcess, request[0]!.forms as unknown as BackendForm[]);
+
+		expect(reloaded).toEqual(numberForSave(buildNames(template, SEP)));
 	});
 });
