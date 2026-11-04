@@ -2,6 +2,8 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { unsavedChanges } from "../../../../../src/core";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
+import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
+import { dropFormBlockOnList } from "../../../../helpers/processBuilderBlocks";
 import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 const byId = (id: string) => screen.getByTestId(id);
@@ -43,11 +45,14 @@ async function startNew() {
 	type(ids.formLabelField, "Basis");
 }
 
-/** Adds a field of a type through the menu; returns its id (the row that is new). */
+beforeEach(stubDndLayout);
+afterEach(restoreDndLayout);
+
+/** Adds a field of a type from „Hinzufügen“ (a click; the subform field by dragging the block „Formular“ to the end of the list); returns its id (the row that is new). */
 async function addField(fieldType: string, label?: string) {
 	const before = new Set(rows());
-	click(ids.addFieldButton);
-	fireEvent.click(await screen.findByTestId(ids.addFieldType(fieldType)));
+	if (fieldType === "form") await dropFormBlockOnList();
+	else click(ids.addItem(fieldType));
 	await waitFor(() => expect(rows().length).toBe(before.size + 1));
 	const added = rows().find((id) => !before.has(id))!;
 	if (label !== undefined) type(ids.fieldLabelField, label);
@@ -139,14 +144,13 @@ describe("adding fields", () => {
 	beforeEach(resetHost);
 	afterEach(cleanup);
 
-	it("offers all eight types in the menu", async () => {
+	it("offers the seven field types and the block „Formular“ for subforms, and no field type „Unterformular“", async () => {
 		await startNew();
 
-		click(ids.addFieldButton);
-
-		for (const fieldType of ["str", "integer", "float", "date", "datetime", "enum", "bool", "form"]) {
-			expect(await screen.findByTestId(ids.addFieldType(fieldType))).toBeTruthy();
+		for (const block of ["str", "integer", "float", "date", "datetime", "enum", "bool", "form"]) {
+			expect(byId(ids.addItem(block))).toBeTruthy();
 		}
+		expect(within(byId(ids.addPanel)).queryByText("Unterformular")).toBeNull();
 	});
 
 	it("adds a field at the end, chooses it, and shows its settings with an empty label", async () => {

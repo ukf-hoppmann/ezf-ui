@@ -8,11 +8,21 @@ import TextFieldsIcon from "@mui/icons-material/TextFields";
 import type { ComponentType } from "react";
 import type { FieldType } from "../process-manager";
 
-/** The types a field can have, in the order of the menu „+ Feld“. The type of a field is fixed once it is created. */
-export const fieldTypes = ["str", "integer", "float", "date", "datetime", "enum", "bool", "form"] as const satisfies readonly FieldType[];
+/**
+ * The types of the paper „Hinzufügen“, grouped under the subtitles of the list. A subform field is not
+ * among them: it comes from the building block „Formular“. The type of a field is fixed once it is created.
+ */
+export const fieldTypeGroups = [
+	{ id: "textAndNumbers", types: ["str", "integer", "float"] },
+	{ id: "time", types: ["date", "datetime"] },
+	{ id: "choice", types: ["enum", "bool"] },
+] as const satisfies readonly { id: string; types: readonly FieldType[] }[];
 
-/** The icon of a type in the list of the fields and in the menu. */
-export const fieldTypeIcons: Record<(typeof fieldTypes)[number], ComponentType<{ fontSize?: "small" }>> = {
+/** The types a field can be created with by a click, in the order of the list. */
+export const fieldTypes = fieldTypeGroups.flatMap((group) => group.types);
+
+/** The icon of a type in the list of the fields and in the paper „Hinzufügen“. */
+export const fieldTypeIcons: Record<"str" | "integer" | "float" | "date" | "datetime" | "enum" | "bool" | "form", ComponentType<{ fontSize?: "small" }>> = {
 	str: TextFieldsIcon,
 	integer: NumbersIcon,
 	float: NumbersIcon,

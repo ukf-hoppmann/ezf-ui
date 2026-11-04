@@ -1,5 +1,5 @@
-import { newField } from "../model/createTemplate";
-import { insertField, moveField, reorderEnumOption, reorderField, reorderForm } from "../model/edit";
+import { newField, newForm } from "../model/createTemplate";
+import { insertField, insertMainForm, moveField, reorderEnumOption, reorderField, reorderForm } from "../model/edit";
 import { activeEnumOptions, activeFields, activeForms, findField, findForm, formOfField } from "../model/query";
 import type { Template } from "../model/types";
 import { canDrop, type DragData } from "./dragData";
@@ -10,6 +10,8 @@ export interface DropResult {
 	addedFieldId?: string;
 	/** The form the new field was put into. */
 	addedToFormId?: string;
+	/** The main form a new form block became. */
+	addedFormId?: string;
 	flashFormId?: string;
 }
 
@@ -53,8 +55,12 @@ export function applyDrop(template: Template, moved: DragData, target: DragData)
 		if (formOfField(template, moved.fieldId)?.form_id === target.formId) return unchanged;
 		return { template: moveField(template, moved.fieldId, target.formId), flashFormId: target.formId };
 	}
-	if (moved.kind === "newField") {
-		const created = newField(moved.fieldType);
+	if (moved.kind === "newForm" && target.kind === "formGap") {
+		const created = newForm();
+		return { template: insertMainForm(template, created, target.index), addedFormId: created.form_id };
+	}
+	if (moved.kind === "newField" || moved.kind === "newForm") {
+		const created = newField(moved.kind === "newForm" ? "form" : moved.fieldType);
 		if (target.kind === "field") {
 			const form = findForm(template, target.formId);
 			const at = form ? activeFields(form).findIndex((candidate) => candidate.field_id === target.fieldId) : -1;

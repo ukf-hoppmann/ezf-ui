@@ -52,7 +52,6 @@
 	},
 	"form": {
 		"label": "Form label",
-		"add": "Add form",
 		"remove": "Remove form",
 		"menu": "Form menu",
 		"subformHint": "A subform is named like its field. Change the label at the field.",
@@ -77,7 +76,6 @@
 		"form": "Subform"
 	},
 	"fields": {
-		"add": "Field",
 		"none": "The form has no field yet.",
 		"noneSelected": "Choose a field to see its settings.",
 		"unnamed": "(unnamed)",
@@ -127,8 +125,22 @@
 		"cancel": "Cancelled, put back in its old place.",
 		"moveHandle": "Drag to move into another form"
 	},
-	"palette": {
-		"title": "Field types to drag in",
-		"hint": "Drag a field type into the list or onto a form in the tree"
+	"add": {
+		"title": "Add",
+		"forms": "Forms",
+		"fields": "Fields",
+		"form": "Form",
+		"formHint": "Click adds a main form at the end. Drag: into the tree as a main form, into the field list as a subform.",
+		"noForm": "Choose a form first to add fields.",
+		"group": {
+			"textAndNumbers": "Text and numbers",
+			"time": "Time",
+			"choice": "Choice"
+		},
+		"newMainForm": "New main form",
+		"newSubform": "New subform",
+		"gap": "A new main form is inserted here",
+		"handle": "Drag to add",
+		"collapse": "Expand or collapse group"
 	}
 }

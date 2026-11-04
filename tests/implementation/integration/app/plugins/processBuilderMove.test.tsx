@@ -35,7 +35,7 @@ async function save() {
 async function openWithSecondForm() {
 	await startEditor(t1);
 	await screen.findByTestId(ids.fieldList);
-	click(ids.addFormButton);
+	click(ids.addItem("form"));
 	await waitFor(() => expect(treeItems()).toHaveLength(3));
 	type(ids.formLabelField, "Zweite");
 	const second = treeItems()[2]!;
@@ -129,8 +129,7 @@ describe("moving a field onto a form of the tree", () => {
 		const second = await openWithSecondForm();
 		click(ids.treeItem(second));
 		await waitFor(() => expect(byId(ids.formEditor).getAttribute("data-form-id")).toBe(second));
-		click(ids.addFieldButton);
-		fireEvent.click(await screen.findByTestId(ids.addFieldType("str")));
+		click(ids.addItem("str"));
 		await waitFor(() => expect(fieldRows()).toHaveLength(1));
 		type(ids.fieldLabelField, "Alter");
 		click(ids.treeItem("f1"));

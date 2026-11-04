@@ -52,7 +52,6 @@
 	},
 	"form": {
 		"label": "Libellé du formulaire",
-		"add": "Ajouter un formulaire",
 		"remove": "Supprimer le formulaire",
 		"menu": "Menu du formulaire",
 		"subformHint": "Un sous-formulaire porte le nom de son champ. Modifiez le libellé sur le champ.",
@@ -77,7 +76,6 @@
 		"form": "Sous-formulaire"
 	},
 	"fields": {
-		"add": "Champ",
 		"none": "Le formulaire n'a pas encore de champ.",
 		"noneSelected": "Choisissez un champ pour voir ses paramètres.",
 		"unnamed": "(sans nom)",
@@ -127,8 +125,22 @@
 		"cancel": "Annulé, remis à sa place.",
 		"moveHandle": "Faire glisser pour déplacer dans un autre formulaire"
 	},
-	"palette": {
-		"title": "Types de champ à glisser",
-		"hint": "Glisser un type de champ dans la liste ou sur un formulaire de l'arbre"
+	"add": {
+		"title": "Ajouter",
+		"forms": "Formulaires",
+		"fields": "Champs",
+		"form": "Formulaire",
+		"formHint": "Un clic ajoute un formulaire principal à la fin. Glisser : dans l'arbre comme formulaire principal, dans la liste des champs comme sous-formulaire.",
+		"noForm": "Choisissez d'abord un formulaire pour ajouter des champs.",
+		"group": {
+			"textAndNumbers": "Texte et nombres",
+			"time": "Temps",
+			"choice": "Choix"
+		},
+		"newMainForm": "Nouveau formulaire principal",
+		"newSubform": "Nouveau sous-formulaire",
+		"gap": "Un nouveau formulaire principal sera inséré ici",
+		"handle": "Glisser pour ajouter",
+		"collapse": "Déplier ou replier le groupe"
 	}
 }

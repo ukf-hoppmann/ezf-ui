@@ -3,6 +3,7 @@ import { newEnumOption, newField, newForm } from "../../../../../../src/plugins/
 import {
 	addEnumOption,
 	addMainForm,
+	insertMainForm,
 	insertField,
 	moveField,
 	removeField,
@@ -57,6 +58,34 @@ describe("main forms", () => {
 
 		expect(activeForms(result.forms).map((f) => f.form_id)).toEqual(["A", "B", added.form_id]);
 		expect(findForm(result, added.form_id)!.form_position).toBeGreaterThan(1);
+	});
+
+	it("inserts a main form at an index among the active main forms", () => {
+		const added = newForm("C");
+
+		const result = insertMainForm(sample(), added, 1);
+
+		expect(activeForms(result.forms).map((f) => f.form_id)).toEqual(["A", added.form_id, "B"]);
+	});
+
+	it("inserts a main form in front of all others at index 0 and behind all at the end or without index", () => {
+		const first = newForm("C");
+		const last = newForm("D");
+
+		expect(activeForms(insertMainForm(sample(), first, 0).forms).map((f) => f.form_id)).toEqual([first.form_id, "A", "B"]);
+		expect(activeForms(insertMainForm(sample(), last, 2).forms).map((f) => f.form_id)).toEqual(["A", "B", last.form_id]);
+		expect(activeForms(insertMainForm(sample(), last).forms).map((f) => f.form_id)).toEqual(["A", "B", last.form_id]);
+		expect(activeForms(insertMainForm(sample(), last, 99).forms).map((f) => f.form_id)).toEqual(["A", "B", last.form_id]);
+	});
+
+	it("counts only active main forms for the index", () => {
+		const added = newForm("C");
+		const template = removeForm(sample(), "A");
+
+		const result = insertMainForm(template, added, 1);
+
+		expect(activeForms(result.forms).map((f) => f.form_id)).toEqual(["B", added.form_id]);
+		expect(findForm(result, "A")!.active).toBe(false);
 	});
 
 	it("renames a main form", () => {
