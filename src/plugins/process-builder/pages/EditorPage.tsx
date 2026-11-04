@@ -1,4 +1,3 @@
-import AddIcon from "@mui/icons-material/Add";
 import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,14 +6,12 @@ import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
 import { useGetTemplateQuery } from "../api";
 import { BuilderDnd } from "../dnd/BuilderDnd";
 import { EditableTitle } from "../EditableTitle";
-import { FormEditorPanel } from "../FormEditorPanel";
-import { FormTree } from "../FormTree";
-import { newForm, newTemplate } from "../model/createTemplate";
-import { PreviewPanel } from "../PreviewPanel";
+import { EditorColumns } from "../EditorColumns";
+import { FieldSelectionProvider } from "../FieldSelectionProvider";
+import { newTemplate } from "../model/createTemplate";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
 import { TemplateHeader } from "../TemplateHeader";
 import { TemplateDraftProvider } from "../TemplateDraftProvider";
-import { useFormSelection } from "../useFormSelection";
 import { usePreviewInputs } from "../usePreviewInputs";
 import { usePreviewMode, type EditorMode } from "../usePreviewMode";
 import { useTemplateDraft } from "../useTemplateDraft";
@@ -32,7 +29,6 @@ function Notice({ kind, children }: { kind: EditorNotice; children: ReactNode })
 function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew(): void; onOpen(templateId: string): void; onSaved(processId: string): void }) {
 	const { t } = useTranslation("process-builder");
 	const { template, dirty, actions, problems } = useTemplateDraft();
-	const { select } = useFormSelection();
 	const { mode, setMode } = usePreviewMode();
 	const previewInputs = usePreviewInputs();
 	const { reset: resetPreviewInputs } = previewInputs;
@@ -49,11 +45,6 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 		// Already on a new template the address does not change, so the core cannot ask: ask here.
 		if (isNew && dirty && !(await modals.confirm({ title: t("discard.title"), message: t("discard.message"), confirmText: t("discard.confirm") }))) return;
 		onNew();
-	};
-	const handleAddForm = () => {
-		const form = newForm();
-		actions.addMainForm(form);
-		select(form.form_id);
 	};
 	const handleSave = async () => {
 		if ((await save()) === "saved" && isNew) onSaved(template.process_id);
@@ -95,19 +86,11 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 					</>
 				}
 			/>
-			<Stack spacing={2}>
-				<BuilderDnd>
-					<Box sx={{ display: "grid", gridTemplateColumns: "minmax(200px, 300px) 1fr", gap: 2 }}>
-						<Stack spacing={1}>
-							<Button variant="outlined" startIcon={<AddIcon />} onClick={handleAddForm} data-testid={processBuilderTestIds.addFormButton}>
-								{t("form.add")}
-							</Button>
-							<FormTree />
-						</Stack>
-						{mode === "preview" ? <PreviewPanel inputs={previewInputs} /> : <FormEditorPanel />}
-					</Box>
-				</BuilderDnd>
-			</Stack>
+			<BuilderDnd>
+				<FieldSelectionProvider>
+					<EditorColumns mode={mode} previewInputs={previewInputs} />
+				</FieldSelectionProvider>
+			</BuilderDnd>
 		</Box>
 	);
 }
