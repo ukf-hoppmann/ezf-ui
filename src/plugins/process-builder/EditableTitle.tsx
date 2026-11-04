@@ -10,6 +10,8 @@ import { useProcessBuilderSettings } from "./settings";
  * focus. The separator that joins the names cannot be typed in (spec
  * STORY-017, section 5.5); a problem found on saving is shown at the title.
  * The hint about the separator is shown only while the title has the focus.
+ * An empty title shows its name as a placeholder, so that one sees where to
+ * type (without it the borderless input would be invisible).
  */
 export function EditableTitle({
 	label,
@@ -19,7 +21,7 @@ export function EditableTitle({
 	testId,
 	variant = "h6",
 }: {
-	/** The accessible name of the input (not shown). */
+	/** The accessible name of the input; shown as the placeholder while the title is empty. */
 	label: string;
 	value: string;
 	onChange(value: string): void;
@@ -34,6 +36,7 @@ export function EditableTitle({
 	return (
 		<TextField
 			value={value}
+			placeholder={label}
 			error={problem !== undefined}
 			helperText={helperText}
 			onChange={(event) => {
@@ -48,6 +51,7 @@ export function EditableTitle({
 						...theme.typography[variant],
 						"& fieldset": { borderColor: "transparent" },
 						"&:hover fieldset": { borderColor: theme.palette.divider },
+						"& input::placeholder": { color: theme.palette.text.secondary, opacity: 1, fontStyle: "italic" },
 					}),
 				},
 			}}

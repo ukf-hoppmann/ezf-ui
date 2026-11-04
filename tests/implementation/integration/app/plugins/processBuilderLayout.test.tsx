@@ -63,4 +63,12 @@ describe("the three columns of the editor", () => {
 		expect(maybe(ids.propertiesPanel)).toBeNull();
 		expect(within(byId(ids.structurePanel)).getByTestId(ids.tree)).toBeTruthy();
 	});
+
+	it("shows the name of an empty title as a placeholder, so that one sees where to type", async () => {
+		await startEditor(`${editor}?template=new`);
+
+		expect((byId(ids.nameField) as HTMLInputElement).placeholder).toBe("Name der Vorlage");
+		expect((byId(ids.formLabelField) as HTMLInputElement).placeholder).toBe("Label des Formulars");
+		expect((byId(ids.formLabelField) as HTMLInputElement).value).toBe("");
+	});
 });
