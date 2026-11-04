@@ -444,7 +444,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: `NEW-fieldcomponents`.
