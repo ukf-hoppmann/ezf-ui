@@ -692,7 +692,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-11-04.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `TASK-104`.
+  - Dependencies: `TASK-104`, `TASK-107`.
   - Goal: Die Seite wird dreispaltig nach Spec `TASK-099`, Abschnitte 2, 5
     und 6: links „Aufbau“ (Baum), Mitte Formular mit Feldliste, rechts
     „Eigenschaften“ des gewählten Felds mit Hinweis ohne Wahl; die Wahl des
@@ -756,3 +756,29 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     4. Tests angepasst und grün
   - Summary: Formulare und Felder legt man über eine übersichtliche
     Bausteinliste links an, per Klick oder Ziehen.
+
+- `TASK-107` **Gemeinsames Aussehen der Bäume in `src/shared`**
+  - Uid: acf0d681-5ae7-4e79-a5aa-aa166fa0eb4f.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Baum der Detailansicht (`ProcessTreeView`, ProcessManager) und
+    der Baum des Builders (`FormTree`) nutzen dasselbe Aussehen aus
+    `src/shared`: Stil des Baums, eine schlichte Zeile (Symbol, Text,
+    optional etwas rechts) und den Text, der lange Namen beim Darüberfahren
+    ganz zeigt. Jeder Baum behält seine Daten und seine Logik.
+  - Completion criteria: 1. Stil, Zeile und Zeilentext liegen in
+    `src/shared` und sind über dessen `index.ts` erreichbar
+    2. `ProcessTreeView` und `FormTree` nutzen sie; keine Kopie des Stils
+    mehr
+    3. Detailansicht sieht und verhält sich unverändert; der Builder-Baum
+    zeigt lange Namen wie die Detailansicht
+    4. Tests grün, Test-IDs nach Regel 7
+  - Summary: Beide Bäume (Detailansicht und Builder) bekommen dasselbe
+    Aussehen aus einem gemeinsamen Baustein, ohne ihre eigene Logik zu
+    teilen.

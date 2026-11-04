@@ -9,11 +9,12 @@
 - Decided:
   - Alle Layout-Entscheidungen der Themen 1 bis 6 stehen in der Spec (2026-11-04)
   - Bereich „Entfernt“ in STORY-020, Vorschau in STORY-019; deren Specs angepasst (2026-11-04)
-  - Umsetzung: STORY-022 mit TASK-104, TASK-105, TASK-106 (2026-11-04)
+  - Umsetzung: STORY-022 mit TASK-104, TASK-107, TASK-105, TASK-106 (2026-11-04)
   - Spec bleibt hier; Umsetzungs-Tasks haben eigene Specs mit Auszügen (2026-11-04)
-- References: `TASK-099_spec.md`, `STORY-022`, `TASK-104_spec.md`, `TASK-105_spec.md`, `TASK-106_spec.md`, `STORY-019`, `STORY-020`
+  - Bäume teilen nur das Aussehen über `src/shared` (TASK-107) (2026-11-04)
+- References: `TASK-099_spec.md`, `STORY-022`, `TASK-104_spec.md`, `TASK-105_spec.md`, `TASK-106_spec.md`, `TASK-107_spec.md`, `STORY-019`, `STORY-020`
 
-State confirmed after entry 2026-11-04 — Specs der Umsetzungs-Tasks (1efcdbec969f)
+State confirmed after entry 2026-11-04 — Baum: nur Aussehen teilen (8e2e17abac6d)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -163,3 +164,24 @@ State confirmed after entry 2026-11-04 — Specs der Umsetzungs-Tasks (1efcdbec9
 ### Decided
 
 - Spec bleibt bei TASK-099. TASK-104, TASK-105 und TASK-106 haben je eine eigene Spec mit dem relevanten Auszug, Voraussetzungen, betroffenen Komponenten, Abgrenzung und Abnahme.
+
+## 2026-11-04 — Baum der Detailansicht im Builder wiederverwenden?
+
+### Discussed
+
+- Frage des Owners: Lässt sich der Baum der Detailansicht (`ProcessTreeView`, ProcessManager) für den Builder konfigurierbar wiederverwenden, statt einer eigenen Komponente?
+- Befund: Es ist heute nicht so. Beide nutzen `SimpleTreeView` von MUI; das Aussehen (`treeStyle`: Führungslinie, gewählte Zeile mit Balken) ist fast wörtlich kopiert. `ProcessTreeView` ist schon öffentliche API des ProcessManagers.
+- Unterschiede: Daten (Prozess mit Einträgen, Subform-Feldern als Gruppen mit Anzahl gegen Vorlage mit verschachtelten Unterformularen ohne Einträge); Auswahl (Subform-Gruppen nicht wählbar gegen Unterformulare wählbar); Zusätze (Punkt „ungespeichert“ und Zähler gegen Griff, Sortieren, Ablageziel, Hervorheben beim Drop und Fehlermarke).
+- Optionen: A ein Baum für beide, konfigurierbar (Daten, Zeilenaufbau, wählbare Knoten, Hülle je Zeile für Ziehen und Ablegen). Spart wenig, weil der gemeinsame Teil klein ist; die öffentliche API des ProcessManagers würde um Bedürfnisse des Builders wachsen; jede Änderung an einem Baum gefährdet den anderen. B nur das Aussehen teilen: `treeStyle` und eine schlichte Zeile (Symbol, Text, optionales Element rechts) nach `src/shared`; jede Seite behält ihre Logik. Beseitigt die Kopie und hält beide Bäume gleich aussehend. C so lassen.
+- Empfehlung: B.
+
+### Open
+
+- Baum: nur Aussehen teilen (B), ein Baum für beide (A) oder so lassen (C)
+
+## 2026-11-04 — Baum: nur Aussehen teilen
+
+### Decided
+
+- Option B: Stil des Baums, schlichte Zeile und Zeilentext (`RowText`, lange Namen) nach `src/shared`; `ProcessTreeView` und `FormTree` behalten Daten und Logik. Grund: Entscheidung des Owners nach Empfehlung; beseitigt die Kopie des Stils, ohne die API des ProcessManagers um Builder-Bedürfnisse zu erweitern.
+- Umsetzung in TASK-107 (mit Spec) unter STORY-022, vor TASK-105; TASK-105 hängt jetzt auch von TASK-107 ab.
