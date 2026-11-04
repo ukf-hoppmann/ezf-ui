@@ -2422,3 +2422,23 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Feldtypen aus einer Palette in die Liste oder auf ein Formular ziehen;
     Felder und Unterformulare per Ziehen in ein anderes Formular im Baum verschieben.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `STORY-018` **Builder: Vorlagen per Ziehen umbauen**
+  - Uid: f71aa9a0-9966-4022-b925-d210c9749ffd.
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `STORY-017`.
+  - Goal: Felder, Hauptformulare und Optionen per Ziehen umsortieren (auch
+    per Tastatur), neue Felder aus einer Palette ziehen, Felder und
+    Unterformulare durch Ziehen auf ein Formular im Baum verschieben; mit
+    `@dnd-kit`. Einzelheiten in der Spec dieser Story.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 5) ist erfüllt.
+    2. Alle Pflicht-Tasks sind abgeschlossen.
+  - Summary: Ziehen statt Menüs: umsortieren, Felder aus einer Palette,
+    verschieben über den Baum.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
