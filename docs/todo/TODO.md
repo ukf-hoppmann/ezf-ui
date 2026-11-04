@@ -489,7 +489,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     `configs/plugins.example.json`. Einzelheiten: Spec `STORY-017`,
     Abschnitte 2 und 4. Namen vorerst nach Vorschlag: Tab `templates`
     („Vorlagen“), Eintrag `editor` („Editor“); der Aufbau der Routen wird in
-    `NEW-routen-neu-denken` neu gedacht.
+    `STORY-021` neu gedacht.
   - Completion criteria: 1. Tab erscheint nur mit eingeschaltetem Builder;
     ist `process-manager` aus, ist auch der Builder aus und die App läuft.
     2. Die Einstellung `nameSeparator` ist mit Vorgabe lesbar.

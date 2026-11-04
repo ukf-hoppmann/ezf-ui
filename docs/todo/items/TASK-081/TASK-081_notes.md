@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Abgeschlossen: alle Entscheidungen stehen in den Specs von `STORY-016` bis `STORY-020`; vom Owner bestätigt (2026-11-04).
-- Next step: Umsetzung beginnt mit `TASK-091` und `TASK-093`; Routen werden in `NEW-routen-neu-denken` besprochen.
+- Next step: Umsetzung beginnt mit `TASK-091` und `TASK-093`; Routen werden in `STORY-021` besprochen.
 - Open:
 - Decided:
   - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
@@ -49,7 +49,7 @@
   - Reihenfolge ohne `-1`: alle Elemente behalten ihre Reihenfolge, Listen filtern nach `active`; beim Speichern werden die aktiven fortlaufend nummeriert (2026-11-03)
   - Erzeugen von Vorlage, Formular, Feld in eigenem Modul ohne React; typisierte Drag-Daten; neuer Vorlagenname leer und Pflicht; i18n de, en, fr (2026-11-03)
   - Schnitt: Story `STORY-017` (Tasks `TASK-091`, `TASK-092`, `TASK-093`, `TASK-094`, `TASK-095`, `TASK-096`), Story `STORY-018` (Tasks `TASK-097`, `TASK-098`), Stories `STORY-019` und `STORY-020` ohne Tasks; alle Pflicht; Specs je Story (2026-11-03)
-  - Tab und Sidebar-Eintrag des Builders vorerst nach Vorschlag (`templates`/„Vorlagen“, `editor`/„Editor“); der Aufbau der Routen wird in `NEW-routen-neu-denken` neu gedacht (2026-11-04)
+  - Tab und Sidebar-Eintrag des Builders vorerst nach Vorschlag (`templates`/„Vorlagen“, `editor`/„Editor“); der Aufbau der Routen wird in `STORY-021` neu gedacht (2026-11-04)
   - Ungültige Plugin-Einstellungen machen das Plugin `failed`, die App läuft weiter (2026-11-04)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
 - References: Specs der Stories `STORY-017`, `STORY-018`, `STORY-019`, `STORY-020`, `STORY-016`; Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`

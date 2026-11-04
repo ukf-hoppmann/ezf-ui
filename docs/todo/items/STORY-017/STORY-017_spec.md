@@ -65,7 +65,7 @@ Nicht in dieser Story: Ziehen und Palette (`STORY-018`), Vorschau
 - `configs/plugins.example.json` bekommt den Builder (abgeschaltet).
 - Namen vorerst nach Vorschlag: Tab `templates` („Vorlagen“), Sidebar-Eintrag
   `editor` („Editor“). Der Aufbau der Routen und Einhängepunkte wird in der
-  Story `NEW-routen-neu-denken` mit dem Owner neu gedacht; was dort
+  Story `STORY-021` mit dem Owner neu gedacht; was dort
   entschieden wird, kann Tab und Eintrag des Builders später ändern.
 - Welche Zeichenkette als Trenner am besten passt, wird später überlegt. Ein
   Wechsel ändert beim nächsten Speichern die Namen aller Elemente einer
