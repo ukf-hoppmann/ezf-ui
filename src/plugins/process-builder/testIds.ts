@@ -44,9 +44,7 @@ export const processBuilderTestIds = {
 	addItem: (block: string) => `process-builder.add-item.${block}`,
 	/** The line on the level of the main forms in the tree where the block „Formular“ is dropped to become a main form, by the index of the main form behind it (the number of main forms for the end). */
 	formGap: (index: number) => `process-builder.form-gap.${index}`,
-	/** The button ⋯ next to the title of the selected main form that opens its menu. */
-	formMenuButton: "process-builder.form-menu-button",
-	/** The entry „Formular entfernen“ in that menu: removes the selected main form. */
+	/** The icon „Formular entfernen“ next to the title of the selected main form: removes it. */
 	removeFormButton: "process-builder.remove-form-button",
 	/** The editor of the selected form (right of the tree); `data-form-id` is its `form_id`. */
 	formEditor: "process-builder.form-editor",

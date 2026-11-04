@@ -53,9 +53,9 @@
 	"form": {
 		"label": "Label des Formulars",
 		"remove": "Formular entfernen",
-		"menu": "Menü des Formulars",
 		"subformHint": "Ein Unterformular heißt wie sein Feld. Das Label ändert man am Feld.",
-		"none": "Die Vorlage hat kein Formular. Füge eines hinzu."
+		"none": "Die Vorlage hat kein Formular. Füge eines hinzu.",
+		"removeHint": "Formular entfernen (es wird samt seinen Feldern deaktiviert)"
 	},
 	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt.",
 	"panel": {
@@ -128,7 +128,6 @@
 	"add": {
 		"title": "Hinzufügen",
 		"forms": "Formulare",
-		"fields": "Felder",
 		"form": "Formular",
 		"formHint": "Klicken legt ein Hauptformular am Ende an. Ziehen: in den Baum als Hauptformular, in die Feldliste als Unterformular.",
 		"noForm": "Wähle zuerst ein Formular, um Felder hinzuzufügen.",
@@ -141,6 +140,13 @@
 		"newSubform": "Neues Unterformular",
 		"gap": "Hier wird ein neues Hauptformular eingefügt",
 		"handle": "Zum Hinzufügen ziehen",
-		"collapse": "Gruppe auf- oder zuklappen"
+		"fieldHint": "Klicken fügt das Feld hinter dem gewählten Feld ein. Ziehen legt es an eine Stelle in der Liste oder auf ein Formular im Baum."
+	},
+	"hint": {
+		"new": "Neue, leere Vorlage beginnen",
+		"open": "Eine vorhandene Vorlage zum Bearbeiten öffnen",
+		"save": "Vorlage speichern",
+		"edit": "Formulare und Felder der Vorlage bearbeiten",
+		"preview": "Die Vorlage so ansehen und ausprobieren, wie sie später ausgefüllt wird"
 	}
 }

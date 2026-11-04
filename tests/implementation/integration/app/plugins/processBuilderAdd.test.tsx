@@ -50,29 +50,21 @@ const listEnd = () => {
 };
 
 describe("the list „Hinzufügen“", () => {
-	it("is a paper under „Aufbau“ with the group „Formulare“, a line, and the group „Felder“ with its subtitles", async () => {
+	it("is a paper under „Aufbau“ with the small headings „Formulare“, „Text und Zahlen“, „Zeit“ and „Auswahl“, and no accordion", async () => {
 		await open();
 
 		const panel = byId(ids.addPanel);
 		expect(byId(ids.structurePanel).contains(panel)).toBe(false);
 		const text = panel.textContent ?? "";
-		for (const word of ["Hinzufügen", "Formulare", "Formular", "Felder", "Text und Zahlen", "Zeit", "Auswahl"]) expect(text).toContain(word);
-		expect(text.indexOf("Formulare")).toBeLessThan(text.indexOf("Felder"));
-		expect(panel.querySelector("hr")).not.toBeNull();
+		for (const word of ["Hinzufügen", "Formulare", "Formular", "Text und Zahlen", "Zeit", "Auswahl"]) expect(text).toContain(word);
+		expect(text.indexOf("Formulare")).toBeLessThan(text.indexOf("Text und Zahlen"));
+		expect(text).not.toContain("Felder");
+		expect(panel.querySelector("hr")).toBeNull();
+		expect(panel.querySelector("[aria-expanded]")).toBeNull();
 		for (const type of ["str", "integer", "float", "date", "datetime", "enum", "bool"]) expect(within(panel).getByTestId(ids.addItem(type))).toBeTruthy();
 		expect(within(panel).getByTestId(ids.addItem("form"))).toBeTruthy();
 		expect(text).not.toContain("Verschachtelung");
 		expect(text).not.toContain("Unterformular");
-	});
-
-	it("collapses and expands a group", async () => {
-		await open();
-		const header = within(byId(ids.addPanel)).getByText("Felder").closest("button")!;
-		expect(header.getAttribute("aria-expanded")).toBe("true");
-
-		fireEvent.click(header);
-
-		expect(header.getAttribute("aria-expanded")).toBe("false");
 	});
 
 	it("has no buttons „+ Formular hinzufügen“ and „+ Feld“ and no palette above the list any more", async () => {
@@ -81,6 +73,17 @@ describe("the list „Hinzufügen“", () => {
 		expect(screen.queryByText("Formular hinzufügen")).toBeNull();
 		expect(screen.queryByText("Feld")).toBeNull();
 		expect(screen.queryByText("Feldtyp in die Liste oder auf ein Formular im Baum ziehen")).toBeNull();
+	});
+
+	it("explains each block and the buttons of the bar with a hover text", async () => {
+		await open();
+
+		expect(byId(ids.addItem("form")).parentElement!.getAttribute("aria-label")).toContain("Hauptformular");
+		expect(byId(ids.addItem("str")).parentElement!.getAttribute("aria-label")).toContain("Klicken fügt das Feld hinter dem gewählten Feld ein");
+		expect(byId(ids.modeButton("preview")).getAttribute("title")).toContain("ausprobieren");
+		expect(byId(ids.newButton).getAttribute("aria-label")).toContain("leere Vorlage");
+		expect(byId(ids.saveButton).parentElement!.getAttribute("aria-label")).toContain("speichern");
+		expect(byId(ids.removeFormButton).getAttribute("aria-label")).toBe("Formular entfernen");
 	});
 
 	it("is not shown in the preview", async () => {
@@ -126,8 +129,7 @@ describe("a click on a building block", () => {
 
 	it("disables the field types while no form exists", async () => {
 		await startEditor(`${editor}?template=new`);
-		click(ids.formMenuButton);
-		fireEvent.click(await screen.findByTestId(ids.removeFormButton));
+		click(ids.removeFormButton);
 		await waitFor(() => expect(maybe(ids.noFormNotice)).not.toBeNull());
 
 		expect((byId(ids.addItem("str")) as HTMLButtonElement).disabled).toBe(true);
