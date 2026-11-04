@@ -15,9 +15,10 @@
   - TASK-103: „Unterformular öffnen“ bleibt im Vorschau-Modus; keine Eintragszahl am Subformular-Feld (2026-11-04)
   - TASK-103: Die Vorschau soll die echte `SubformField` nutzen; ihr Knopf wird über einen kleinen Kontext konfigurierbar (Standard oder eigene Aktion mit Text) statt eines Nachbaus im Builder (2026-11-04)
   - `fieldComponents` wurde entfernt; TASK-100 ist auf den konfigurierbaren Knopf von `SubformField` (`SubformOpenProvider`) umgewidmet; Spec Abschnitt 3 und Abnahmekriterium 2 der Story sind angepasst (2026-11-04)
-- References: Spec STORY-019_spec.md; TASK-099 (Layout); TASK-100, TASK-101, TASK-102, TASK-103
+  - Beobachtung aus der Sichtprüfung: Halb getippte Datums- und Zahleneingaben gelten als „leer“ und gültig (Erfassung und Vorschau); Entwurf einer Task und Umsetzungsvorschlag in `STORY-013_spec_incomplete-input.md`, Owner greift es später auf (2026-11-04)
+- References: Spec STORY-019_spec.md; Vormerkung STORY-013_spec_incomplete-input.md; TASK-099 (Layout); TASK-100, TASK-101, TASK-102, TASK-103
 
-State confirmed after entry 2026-11-04 — fieldComponents entfernt, TASK-100 umgewidmet (f372dbcb810a)
+State confirmed after entry 2026-11-04 — Beobachtung außerhalb der Story: unvollständige Eingaben (723c3dd5b023)
 
 ## 2026-11-04 — Zerlegung und Entscheidungen der ersten drei Tasks
 
@@ -78,3 +79,18 @@ State confirmed after entry 2026-11-04 — fieldComponents entfernt, TASK-100 um
 ### Open
 
 - Keine.
+
+## 2026-11-04 — Beobachtung außerhalb der Story: unvollständige Eingaben
+
+### Discussed
+
+- Bei der Sichtprüfung der Vorschau meldete „Prüfen“ „Alles in Ordnung“, obwohl ein Datumsfeld nur halb getippt war (`TT.MM.0004`). Ursache: Der Browser meldet für unvollständige Eingaben den Wert `""`, die Engine hält das Feld für leer und gültig. Das gilt für die Erfassung genauso; es ist kein Fehler der Vorschau.
+- Eine Task dafür sollte unter `STORY-013` stehen; die ist abgeschlossen und müsste dafür wieder geöffnet werden. Der Owner will sich später darum kümmern.
+
+### Decided
+
+- Nichts im Backlog angelegt; Ursache, Umsetzungsvorschlag, Entscheidungen und Task-Entwurf stehen in `STORY-013_spec_incomplete-input.md`. Das Notizen-Verzeichnis des Projekts ist in `.gitignore`, deshalb eine Datei im Item-Ordner.
+
+### Open
+
+- Wohin die Task kommt (`STORY-013` wieder öffnen oder `EPIC-002`), Wortlaut des Fehlertextes, Reichweite; siehe die Datei.
