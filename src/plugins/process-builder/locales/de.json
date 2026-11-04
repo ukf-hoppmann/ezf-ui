@@ -144,7 +144,6 @@
 	},
 	"hint": {
 		"new": "Neue, leere Vorlage beginnen",
-		"open": "Eine vorhandene Vorlage zum Bearbeiten öffnen",
 		"save": "Vorlage speichern",
 		"edit": "Formulare und Felder der Vorlage bearbeiten",
 		"preview": "Die Vorlage so ansehen und ausprobieren, wie sie später ausgefüllt wird"

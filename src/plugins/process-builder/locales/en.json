@@ -144,7 +144,6 @@
 	},
 	"hint": {
 		"new": "Start a new, empty template",
-		"open": "Open an existing template to edit it",
 		"save": "Save the template",
 		"edit": "Edit the forms and fields of the template",
 		"preview": "View and try the template the way it will be filled in later"

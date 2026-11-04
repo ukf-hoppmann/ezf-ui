@@ -144,7 +144,6 @@
 	},
 	"hint": {
 		"new": "Commencer un nouveau modèle vide",
-		"open": "Ouvrir un modèle existant pour le modifier",
 		"save": "Enregistrer le modèle",
 		"edit": "Modifier les formulaires et les champs du modèle",
 		"preview": "Voir et essayer le modèle tel qu’il sera rempli plus tard"
