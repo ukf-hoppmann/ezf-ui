@@ -12,32 +12,59 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
 ## 2. Verhalten
 
 - Bereich „Entfernt“ als eigenes Paper in der rechten Spalte, unter
-  „Eigenschaften“, aufklappbar. Er zeigt die entfernten Elemente der ganzen
-  Vorlage, gruppiert nach „Formulare“ (Haupt- und Unterformulare) und
-  „Felder“ (mit dem Formular, aus dem sie stammen). Ohne entfernte Elemente
-  ist er zugeklappt bzw. zeigt einen kurzen Hinweis.
+  „Eigenschaften“, aufklappbar, mit Anzahl in der Überschrift („Entfernt (3)“).
+  Er zeigt die entfernten Elemente der ganzen Vorlage, gruppiert nach
+  „Formulare“ und „Felder“. Ohne entfernte Elemente ist er zugeklappt bzw.
+  zeigt einen kurzen Hinweis. Ein Klick auf einen Eintrag hat keine Wirkung.
+- „Formulare“ enthält nur entfernte Hauptformulare. Unterformulare stehen nie
+  dort: Feld und Unterformular hängen untrennbar zusammen, ein Unterformular
+  wird über sein Feld entfernt und wiederhergestellt.
+- „Felder“ enthält (mit dem Formular, aus dem sie stammen)
+  - einzeln entfernte Felder, auch Formular-Felder mit ihrem Unterformular
+    (ein Eintrag), und
+  - die aktiven Felder eines entfernten Hauptformulars; sie bleiben aktiv,
+    kommen mit dem Formular zurück und sind hier, damit sie nicht verloren
+    gehen.
 - Baum und Feldliste zeigen nur aktive Elemente; kein Schalter
   „Entfernte anzeigen“, kein Einblenden am Platz.
 - „Wiederherstellen“ am Eintrag stellt das Element an seinem alten Platz her
   (die Reihenfolge bleibt dafür erhalten, Spec `STORY-017` 5.3). Bei einem
-  Feld, dessen Formular selbst entfernt ist, ist der Knopf ausgegraut mit dem
+  Feld, dessen Formular entfernt ist, ist der Knopf ausgegraut mit dem
   Hinweis: Feld auf ein Formular im Baum ziehen oder das Formular
   wiederherstellen.
-- Ein entferntes Feld (auch Subformular-Feld mit seinem Unterformular) lässt
-  sich aus dem Bereich auf ein aktives Formular im Baum ziehen: es wird
-  reaktiviert und am Ende eingefügt (dieselbe Funktion wie Verschieben).
-  Auf entfernte Formulare kann nichts abgelegt werden.
-- Mit dem Formular kommen seine Felder, mit dem Subformular-Feld sein
-  Unterformular zurück.
+- Mit dem Hauptformular kommen seine Felder zurück, mit dem Formular-Feld
+  sein Unterformular.
+- Ein Feld (auch Formular-Feld mit seinem Unterformular) lässt sich aus dem
+  Bereich auf jedes aktive Formular im Baum ziehen, Unterformulare
+  eingeschlossen. Es wird dort am Ende eingefügt (dieselbe Funktion wie
+  Verschieben) und ist aktiv; ein Feld eines entfernten Formulars gehört dann
+  dem neuen Formular, das alte Formular bleibt entfernt. Auf entfernte
+  Formulare kann nichts abgelegt werden.
+- Umwandlung beim Ziehen, wie bei der Palette: ein entferntes Hauptformular in
+  die Feldliste eines Formulars wird dort zum Formular-Feld; ein entferntes
+  Formular-Feld auf die Hauptformulare im Baum wird zum Hauptformular.
+  Umgesetzt in dieser Story, mit den Funktionen der Palette (Formular auf
+  den Baum = Hauptformular, in die Feldliste = Formular-Feld). Nach dem
+  UI-Umbau gegen den neuen Stand prüfen und die Spec dort angleichen.
+- Tastaturweg: Menü „Wiederherstellen in …“ mit den aktiven Formularen, nur
+  wenn der Aufwand klein ist und Optik und Mausbedienung nicht leiden;
+  Hauptbedienung bleibt die Maus.
+- Entfernen eines nie gespeicherten Elements löscht es (es wird nicht
+  inaktiv und taucht nicht im Bereich auf); nur einmal gespeicherte Elemente
+  werden inaktiv. Erweitert „gelöscht wird nie“ aus `STORY-017` 5.3.
 - Optionen einer Auswahl werden weiter im Eigenschaftsbereich aktiviert.
-- Ein gleiches Label nach dem Wiederherstellen verhindert das Speichern
-  (Prüfung im Vorlagenmodell).
+- Ein gleiches Label nach dem Wiederherstellen ist ein normaler Prüffehler
+  (Vorlagenmodell), sichtbar am Element; Speichern ist gesperrt.
 
 ## 3. Abnahme
 
-1. Der Bereich „Entfernt“ listet entfernte Formulare und Felder gruppiert;
-   Baum und Feldliste zeigen sie nicht.
-2. Wiederherstellen am alten Platz für Formulare und Felder; mit Inhalt.
+1. Der Bereich „Entfernt“ listet entfernte Hauptformulare und Felder
+   gruppiert (Unterformulare nur über ihr Feld); Baum und Feldliste zeigen
+   sie nicht.
+2. Wiederherstellen am alten Platz für Hauptformulare und Felder; mit Inhalt.
 3. Ein Feld eines entfernten Formulars lässt sich aus dem Bereich in ein
-   aktives Formular im Baum ziehen; das Formular bleibt entfernt.
-4. Tests; Test-IDs nach Regel 7.
+   aktives Formular im Baum (auch Unterformular) ziehen; das Formular bleibt
+   entfernt, das Feld ist aktiv im neuen Formular.
+4. Die Umwandlung beim Ziehen funktioniert in beide Richtungen.
+5. Nie gespeicherte Elemente verschwinden beim Entfernen ganz.
+6. Tests; Test-IDs nach Regel 7.
