@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); wartet auf die Bestätigung des Owners (2026-11-04).
-- Next step: Bestätigung durch den Owner; danach `TASK-098` (Palette und Verschieben über den Baum) auf demselben Drag-&-Drop-System.
+- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach `TASK-098` (Palette und Verschieben über den Baum) auf demselben Drag-&-Drop-System.
 - Open:
   - Optik und Gefühl des Ziehens in einem echten Browser nicht geprüft; alle Tests laufen in jsdom mit gestubbten Maßen (2026-11-04)
   - Verzögerung „je ziehbarem Element“ (Spec Abschnitt 2): hier nur eine Distanzschwelle am Griff; je Element erst mit der Palette in `TASK-098` (2026-11-04)
