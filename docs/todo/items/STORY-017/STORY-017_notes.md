@@ -5,16 +5,17 @@
 - Goal/Status: Alle sechs Pflicht-Tasks (`TASK-091` bis `TASK-096`) sind abgeschlossen; die Abnahme der Spec ist durchgegangen, die Story wartet auf Bestätigung durch den Owner (2026-11-04).
 - Next step: Owner bestätigt die Story; danach die Folgestories `STORY-018` bis `STORY-020` und `STORY-016`.
 - Open:
-  - Abgleich der Formen von Antworten und Körper mit dem echten Backend (2026-11-04)
+  - Speichern gegen das echte Backend ist nicht bestätigt; das Laden einer echten Vorlage zeigt der Screenshot des Owners (2026-11-04)
   - Ein Duplikat zweier entfernter Elemente blockiert das Speichern unsichtbar bis `STORY-020` (2026-11-04)
 - Decided:
   - Jede geöffnete Vorlage ist eine Sitzung mit eigenem Entwurf (`TemplateDraftProvider`); die Seite arbeitet ohne Effekte, weil die Lint-Regel `set-state-in-effect` sie verbietet (2026-11-04)
   - Der Entwurf bietet alle Funktionen aus `model/edit.ts` als Aktionen gleichen Namens an; neue Änderungen des Modells stehen damit automatisch bereit (2026-11-04)
   - `FormLabelField` und `LabelTextField` sind die Eingabefelder für Labels mit gesperrtem Trenner; `TASK-096` nutzt `LabelTextField` für Feld-Labels (2026-11-04)
+  - Die erste Fassung der Oberfläche passt dem Owner; die Anpassung der Optik gehört nicht zu `STORY-017` (Owner, 2026-11-04)
   - Gemeinsamer Testhelfer `tests/helpers/processBuilderHost.tsx` startet die App mit dem Builder auf einem Fake-Backend, das die Vorlage `t1` kennt (2026-11-04)
 - References: Specs `STORY-017_spec.md`; Notizen `TASK-091` bis `TASK-095`
 
-State confirmed after entry 2026-11-04 — Abnahme der Spec (Abschnitt 10) (79fb89b24eb6)
+State confirmed after entry 2026-11-04 — Erster Blick des Owners auf die Oberfläche (dfe2d12e3365)
 
 ## 2026-11-04 — Gemeinsame Entscheidungen der ersten Tasks
 
@@ -50,3 +51,19 @@ State confirmed after entry 2026-11-04 — Abnahme der Spec (Abschnitt 10) (79fb
 ### Open
 
 - Siehe Kopf.
+
+## 2026-11-04 — Erster Blick des Owners auf die Oberfläche
+
+### Discussed
+
+- Der Owner hat die Seite mit einer echten Vorlage gesehen (Screenshot: Baum mit fünf Formularen, Feldliste, Eigenschaften eines Datumsfelds). Urteil: Die erste Fassung passt, die Optik muss noch angepasst werden, aber nicht in dieser Story.
+- Beobachtung beim Screenshot: Der Hinweis „Das Zeichen |$| ist nicht erlaubt.“ steht dauerhaft unter jedem Eingabefeld (Name, Formular-Label, Feld-Label).
+
+### Decided
+
+- Die Optik wird außerhalb von `STORY-017` angepasst (Owner).
+
+### Open
+
+- Ob für die Anpassung der Optik ein Backlog-Eintrag angelegt wird (braucht die Freigabe des Owners); der dauerhafte Hinweis zum Trenner wäre ein Punkt davon.
+- Speichern gegen das echte Backend.
