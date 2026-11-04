@@ -1,8 +1,9 @@
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
-import { Box, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import { Box, IconButton, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { FieldsEditor } from "./FieldsEditor";
 import { FormLabelField } from "./FormLabelField";
+import { HintTooltip } from "./HintTooltip";
 import { processBuilderTestIds } from "./testIds";
 import { useFormSelection } from "./useFormSelection";
 import { useTemplateDraft } from "./useTemplateDraft";
@@ -34,11 +35,11 @@ export function FormEditorPanel() {
 					<Box sx={{ flexGrow: 1 }}>
 						<FormLabelField formId={selectedId} />
 					</Box>
-					<Tooltip title={t("form.removeHint")}>
+					<HintTooltip title={t("form.removeHint")}>
 						<IconButton size="small" aria-label={t("form.remove")} onClick={() => actions.removeForm(selectedId)} data-testid={processBuilderTestIds.removeFormButton}>
 							<DeleteOutlinedIcon />
 						</IconButton>
-					</Tooltip>
+					</HintTooltip>
 				</Stack>
 			) : (
 				<Typography color="text.secondary" data-testid={processBuilderTestIds.subformHint}>

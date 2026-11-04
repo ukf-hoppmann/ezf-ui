@@ -1,12 +1,13 @@
 import { useDraggable } from "@dnd-kit/core";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import NoteAddOutlinedIcon from "@mui/icons-material/NoteAddOutlined";
-import { Box, ButtonBase, Tooltip, Typography } from "@mui/material";
+import { Box, ButtonBase, Typography } from "@mui/material";
 import { useEffect, useRef, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import type { FieldType } from "../process-manager";
 import type { DragData } from "./dnd/dragData";
 import { EditorPanel } from "./EditorPanel";
+import { HintTooltip } from "./HintTooltip";
 import { fieldTypeGroups, fieldTypeIcons } from "./fieldTypes";
 import { newField, newForm } from "./model/createTemplate";
 import { activeFields, findForm } from "./model/query";
@@ -48,7 +49,7 @@ function Block({
 		if (isDragging) dragged.current = true;
 	}, [isDragging]);
 	return (
-		<Tooltip title={hint} placement="right" enterDelay={600}>
+		<HintTooltip title={hint} placement="right">
 			<span style={{ display: "block" }}>
 				<ButtonBase
 					ref={setNodeRef}
@@ -98,7 +99,7 @@ function Block({
 					</Typography>
 				</ButtonBase>
 			</span>
-		</Tooltip>
+		</HintTooltip>
 	);
 }
 

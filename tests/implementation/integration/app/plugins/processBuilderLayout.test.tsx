@@ -71,4 +71,18 @@ describe("the three columns of the editor", () => {
 		expect((byId(ids.formLabelField) as HTMLInputElement).placeholder).toBe("Label des Formulars");
 		expect((byId(ids.formLabelField) as HTMLInputElement).value).toBe("");
 	});
+
+	it("shows a hover text only after a delay and closes it as soon as the element is pressed, so that it never covers the list it opens", async () => {
+		await openT1();
+		const open = byId(ids.openButton);
+
+		fireEvent.mouseOver(open);
+		expect(screen.queryByRole("tooltip")).toBeNull();
+		const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+		expect(tip.textContent).toContain("vorhandene Vorlage");
+
+		fireEvent.pointerDown(open);
+
+		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+	});
 });

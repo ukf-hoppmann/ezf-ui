@@ -1,4 +1,4 @@
-import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -6,6 +6,7 @@ import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
 import { useGetTemplateQuery } from "../api";
 import { BuilderDnd } from "../dnd/BuilderDnd";
 import { EditableTitle } from "../EditableTitle";
+import { HintTooltip } from "../HintTooltip";
 import { EditorColumns } from "../EditorColumns";
 import { FieldSelectionProvider } from "../FieldSelectionProvider";
 import { newTemplate } from "../model/createTemplate";
@@ -80,13 +81,13 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 								● {t("toolbar.unsaved")}
 							</Typography>
 						)}
-						<Tooltip title={t("hint.save")}>
+						<HintTooltip title={t("hint.save")}>
 							<span>
 								<Button variant="contained" onClick={handleSave} disabled={saving} data-testid={processBuilderTestIds.saveButton}>
 									{t("toolbar.save")}
 								</Button>
 							</span>
-						</Tooltip>
+						</HintTooltip>
 					</>
 				}
 			/>
