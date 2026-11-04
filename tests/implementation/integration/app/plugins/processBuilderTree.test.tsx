@@ -12,6 +12,10 @@ const items = () => [...byId(processBuilderTestIds.tree).querySelectorAll("[data
 const selected = () => byId(processBuilderTestIds.formEditor).getAttribute("data-form-id");
 const labelField = () => input(processBuilderTestIds.formLabelField);
 const t1 = `${editor}?template=t1`;
+const removeSelectedForm = () => {
+	fireEvent.click(byId(processBuilderTestIds.formMenuButton));
+	fireEvent.click(byId(processBuilderTestIds.removeFormButton));
+};
 
 async function openT1(path = t1) {
 	await startEditor(path);
@@ -128,7 +132,7 @@ describe("forms in the tree", () => {
 		await waitFor(() => expect(items()).toHaveLength(3));
 		type(processBuilderTestIds.formLabelField, "Zweites");
 
-		fireEvent.click(byId(processBuilderTestIds.removeFormButton));
+		removeSelectedForm();
 
 		await waitFor(() => expect(items()).toEqual(["f1", "c1"]));
 		expect(selected()).toBe("f1");
@@ -140,11 +144,11 @@ describe("forms in the tree", () => {
 	it("also removes the last main form: a template without forms is allowed, and the editor says so", async () => {
 		await openT1();
 
-		fireEvent.click(byId(processBuilderTestIds.removeFormButton));
+		removeSelectedForm();
 
 		await waitFor(() => expect(items()).toEqual([]));
 		expect(byId(processBuilderTestIds.noFormNotice)).toBeTruthy();
-		expect(screen.queryByTestId(processBuilderTestIds.removeFormButton)).toBeNull();
+		expect(screen.queryByTestId(processBuilderTestIds.formMenuButton)).toBeNull();
 		fireEvent.click(byId(processBuilderTestIds.saveButton));
 		await waitFor(() => expect(host.saved).toHaveLength(1));
 		expect(savedForms().map((form) => [form.form_id, form.active])).toEqual([["f1", false]]);
@@ -152,7 +156,7 @@ describe("forms in the tree", () => {
 
 	it("starts again from a template without forms by adding one", async () => {
 		await openT1();
-		fireEvent.click(byId(processBuilderTestIds.removeFormButton));
+		removeSelectedForm();
 		await waitFor(() => expect(items()).toEqual([]));
 
 		fireEvent.click(byId(processBuilderTestIds.addFormButton));
@@ -165,7 +169,9 @@ describe("forms in the tree", () => {
 	it("does not offer to remove a subform: it goes with its field", async () => {
 		await openT1(`${t1}&form=c1`);
 
-		expect(screen.queryByTestId(processBuilderTestIds.removeFormButton)).toBeNull();
+		expect(screen.queryByTestId(processBuilderTestIds.formMenuButton)).toBeNull();
+		expect(screen.queryByTestId(processBuilderTestIds.formLabelField)).toBeNull();
+		expect(byId(processBuilderTestIds.subformHint)).toBeTruthy();
 	});
 
 	it("marks the forms with problems after a refused save, and takes the mark away when fixed", async () => {

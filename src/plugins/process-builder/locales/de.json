@@ -9,6 +9,7 @@
 		"new": "Neu",
 		"open": "Öffnen",
 		"save": "Speichern",
+		"unsaved": "ungespeichert",
 		"mode": {
 			"label": "Ansicht",
 			"edit": "Bearbeiten",
@@ -53,6 +54,7 @@
 		"label": "Label des Formulars",
 		"add": "Formular hinzufügen",
 		"remove": "Formular entfernen",
+		"menu": "Menü des Formulars",
 		"subformHint": "Ein Unterformular heißt wie sein Feld. Das Label ändert man am Feld.",
 		"none": "Die Vorlage hat kein Formular. Füge eines hinzu."
 	},
