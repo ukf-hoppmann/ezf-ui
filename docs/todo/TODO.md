@@ -411,7 +411,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -426,7 +426,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eine Vorlage so ausprobieren, wie sie in der Erfassung
     aussieht, ohne zu speichern.
 
-- `TASK-100` **FormView: Feldkomponenten ersetzbar machen**
+- `TASK-100` **SubformField: Knopf konfigurierbar (SubformOpenProvider)**
   - Uid: 07ea39eb-f103-4cba-a3c8-bc6515767739.
   - Type: Task.
   - Parent: `STORY-019`.
@@ -436,11 +436,22 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: ProcessManager.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: `FormView` bekommt eine optionale Prop (z. B. `fieldComponents`), mit der man die Komponente eines Feldtyps ersetzt; ohne Prop bleibt alles wie heute. Einzelheiten: Spec `STORY-019`, Abschnitt 3.
-  - Completion criteria: 1. Ein ersetzter Feldtyp (z. B. `form`) wird mit der Ersatzkomponente gezeigt, die anderen Typen unverändert.
-    2. Ohne die Prop verhält sich `FormView` wie bisher; die Erfassung ist unverändert.
-    3. Die Prop ist in `docs/techdocs/interfaces.md` („Formular-Engine“) beschrieben; Tests.
-  - Summary: Ein Formular der Erfassung lässt sich mit eigenen Feldkomponenten zeigen, ohne die Erfassung zu ändern.
+  - Goal: `SubformField` bekommt einen kleinen, optionalen Kontext
+    `SubformOpenProvider` mit Text und Aktion des Knopfs; ohne ihn bleibt
+    alles wie heute. Mit ihm zeigt das Feld nur sein Label und den Knopf (ohne
+    Eintragszahl) und braucht weder Knoten noch Aktionen der Prozess-Seite.
+    Einzelheiten: Spec `STORY-019`, Abschnitt 3. (Umgewidmet am 2026-11-04 mit
+    Zustimmung des Owners; vorher: `FormView`-Prop `fieldComponents`, wieder
+    entfernt.)
+  - Completion criteria: 1. Mit dem Kontext zeigt `SubformField` Label und
+    Knopf mit dem gegebenen Text, ohne Eintragszahl, und ruft die Aktion mit
+    dem Feld auf.
+    2. Ohne den Kontext verhält sich `SubformField` wie bisher; die Erfassung
+    ist unverändert.
+    3. Der Kontext ist in `docs/techdocs/interfaces.md` („Formular-Engine“)
+    beschrieben; Tests; Test-ID nach Regel 7.
+  - Summary: Das Subformular-Feld der Erfassung lässt sich auch ohne Prozess
+    zeigen, mit eigenem Knopf und eigener Aktion.
 
 - `TASK-101` **Builder: Umschalter Bearbeiten/Vorschau und Vorschau-Ansicht**
   - Uid: d43aeb57-fda0-480b-b7be-dfd0c6c4f009.
