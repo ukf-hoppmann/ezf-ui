@@ -1,7 +1,7 @@
-# NEW-builder-entfernte — Entfernte Elemente anzeigen und wiederherstellen
+# STORY-020 — Entfernte Elemente anzeigen und wiederherstellen
 
 Stand: 2026-11-03. Entscheidungen: Notizen von `TASK-081` (Thema 8).
-Baut auf `NEW-builder-vorlagen` und `NEW-builder-ziehen` auf.
+Baut auf `STORY-017` und `STORY-018` auf.
 
 ## 1. Ziel
 
@@ -15,7 +15,7 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
   Felder ausgegraut in der Feldliste, an ihrem Platz. Keine eigene Spalte.
 - Entfernte Formulare sind wählbar; ihre Felder erscheinen ausgegraut.
 - „Wiederherstellen“ am Element stellt es an seinem alten Platz her (die
-  Reihenfolge bleibt dafür erhalten, Spec `NEW-builder-vorlagen` 5.3). Bei
+  Reihenfolge bleibt dafür erhalten, Spec `STORY-017` 5.3). Bei
   einem Feld, dessen Formular selbst entfernt ist, ist der Knopf ausgegraut
   mit dem Hinweis: Feld auf ein Formular im Baum ziehen oder das Formular
   wiederherstellen.

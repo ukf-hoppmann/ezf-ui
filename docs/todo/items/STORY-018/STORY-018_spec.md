@@ -1,7 +1,7 @@
-# NEW-builder-ziehen — Vorlagen per Ziehen umbauen
+# STORY-018 — Vorlagen per Ziehen umbauen
 
 Stand: 2026-11-03. Entscheidungen: Notizen von `TASK-081` (Thema 5, Altlast 5).
-Baut auf `NEW-builder-vorlagen` auf (Spec dort, Abschnitte 5, 7, 8).
+Baut auf `STORY-017` auf (Spec dort, Abschnitte 5, 7, 8).
 
 ## 1. Ziel
 
@@ -23,7 +23,7 @@ Ziehen auf ein Formular im Baum verschieben.
 - Das Ablegen ruft die Funktionen des Vorlagenmodells auf (einfügen,
   verschieben, umsortieren); keine eigene Logik im Drag-&-Drop-Code.
 
-## 3. Umsortieren (`NEW-builder-sortieren`)
+## 3. Umsortieren (`TASK-097`)
 
 | Wo | Was |
 |---|---|
@@ -34,7 +34,7 @@ Ziehen auf ein Formular im Baum verschieben.
 Unterformulare werden im Baum nicht umsortiert (der Baum zeigt die normalen
 Felder dazwischen nicht); ihre Reihenfolge gilt in der Feldliste.
 
-## 4. Palette und Verschieben (`NEW-builder-palette-verschieben`)
+## 4. Palette und Verschieben (`TASK-098`)
 
 - Palette mit den acht Feldtypen; Ziehen in die Feldliste an eine Stelle oder
   auf ein Formular im Baum (dann ans Ende). Dieselbe Funktion wie „+ Feld“.
