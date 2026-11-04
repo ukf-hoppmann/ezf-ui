@@ -1,0 +1,11 @@
+{
+	"tab": {
+		"templates": "Modèles"
+	},
+	"entry": {
+		"editor": "Éditeur"
+	},
+	"editor": {
+		"placeholder": "L'éditeur de modèles de processus apparaîtra ici."
+	}
+}

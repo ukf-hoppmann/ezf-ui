@@ -64,7 +64,13 @@ Features der Plugins (nicht eingetragen heißt aus):
 
 `public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein.
 
-Einstellungen der Plugins (`plugins.<id>.settings`): bisher hat noch kein Plugin welche.
+Einstellungen der Plugins (`plugins.<id>.settings`; ein Plugin legt sie in seiner Definition fest, siehe `interfaces.md`, „Aufbau eines Plugins“):
+
+| Plugin | Einstellung | Typ | Standard | Wirkung |
+|---|---|---|---|---|
+| `process-builder` | `nameSeparator` | nicht leerer Text | `\|$\|` | Trenner, mit dem der Builder Namen von Formularen und Feldern aus den Labels bildet (`Prozess<T>Formular<T>…<T>Feld`). Er darf in keinem Namen oder Label vorkommen; ein Wechsel ändert beim nächsten Speichern die Namen aller Elemente einer Vorlage. Unbekannte Einstellungen oder ein leerer Trenner machen das Plugin `failed` (`settings-invalid`) |
+
+`process-builder` hat keine Features und braucht `process-manager` (und damit `patient`); ist eines davon aus, ist auch der Builder aus. Wer ihn nutzen darf, steuert allein diese Config: wo er eingeschaltet ist, erscheint sein Tab „Vorlagen“. `configs/plugins.example.json` führt ihn abgeschaltet auf.
 
 Beispiel mit Einstellungen:
 

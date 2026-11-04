@@ -481,7 +481,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -498,13 +498,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     ist `process-manager` aus, ist auch der Builder aus und die App läuft.
     2. Die Einstellung `nameSeparator` ist mit Vorgabe lesbar.
     3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
+  - Summary: Der Builder ist als Plugin `process-builder` da: eigener Tab
+    „Vorlagen“ mit Sidebar-Eintrag „Editor“ (vorerst eine leere Seite), nur
+    sichtbar, wo er eingeschaltet ist, und die Einstellung `nameSeparator`.
 
 - `TASK-093` **Builder: Vorlagenmodell als reine Funktionen**
   - Uid: 5f13e709-f00d-43db-898c-017d6d4d6ec8.
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -518,6 +521,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Ein Test prüft für eine verschachtelte Beispielvorlage, dass alle
     Namen eindeutig sind.
     3. Keine Abhängigkeit zu React, Store oder Backend.
+  - Summary: Das Vorlagenmodell des Builders steht als reine, getestete
+    Funktionen: Vorlage anlegen, Formulare, Felder und Optionen ändern,
+    umsortieren und verschieben, Namen bilden, vor dem Speichern prüfen und
+    nummerieren. Entfernen deaktiviert nur.
 
 - `TASK-094` **Builder: Vorlage laden, neu anlegen und speichern**
   - Uid: 3ac74f4a-321b-47a4-8fae-2ce21b509e1e.

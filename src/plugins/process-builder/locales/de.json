@@ -1,0 +1,11 @@
+{
+	"tab": {
+		"templates": "Vorlagen"
+	},
+	"entry": {
+		"editor": "Editor"
+	},
+	"editor": {
+		"placeholder": "Hier entsteht der Editor für Prozessvorlagen."
+	}
+}
