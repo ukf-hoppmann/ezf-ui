@@ -85,4 +85,20 @@ describe("the three columns of the editor", () => {
 
 		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
 	});
+
+	it("stays away after a press until the pointer has left, also when it moves on the element again", async () => {
+		await openT1();
+		const open = byId(ids.openButton);
+		fireEvent.mouseOver(open);
+		fireEvent.pointerDown(open);
+
+		fireEvent.mouseOver(open);
+		await new Promise((resolve) => setTimeout(resolve, 1200));
+		expect(screen.queryByRole("tooltip")).toBeNull();
+
+		fireEvent.pointerLeave(open);
+		fireEvent.mouseLeave(open);
+		fireEvent.mouseOver(open);
+		await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+	});
 });
