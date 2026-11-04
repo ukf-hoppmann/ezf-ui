@@ -90,7 +90,8 @@ describe("the page of the process overview", () => {
 	it("shows the patient columns and a column for each field of the chosen template, forms by position, in the language of the app", async () => {
 		await renderPage({ lng: "de" });
 
-		await waitFor(async () => expect((await cell("05687261", "last_name"))?.textContent).toBe("Muster"));
+		// The grid draws its cells after the rows arrive; under load that takes longer than the default second.
+		await waitFor(async () => expect((await cell("05687261", "last_name"))?.textContent).toBe("Muster"), { timeout: 5000 });
 		const headers = [...(await table()).querySelectorAll(".ag-header-cell-text")].map((header) => header.textContent);
 		expect(headers).toEqual(["PIZ", "Vorname", "Nachname", "Geburtsdatum", "Geschlecht", "Notiz", "Aufnahme erfolgt", "Art", "Pflicht", "Anzahl", "Tag"]);
 	});

@@ -411,7 +411,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -428,33 +428,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     beschreiben den Builder.
   - Summary: Der Kern des Builders: Vorlagen bauen, öffnen und speichern,
     mit Baum links und Feldliste mit Eigenschaften rechts.
-
-- `TASK-096` **Builder: Feldliste und Eigenschaftsbereich**
-  - Uid: fe7275fb-5d99-4e53-b73e-8f56d0af85c6.
-  - Type: Task.
-  - Parent: `STORY-017`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-11-03.
-  - Area: ProcessBuilder.
-  - Priority: Normal.
-  - Dependencies: `TASK-095`.
-  - Goal: Feldliste nach Variante C mit eigenständiger Box für die
-    Einstellungen, „+ Feld“ mit Typmenü, alle Einstellungen je Feldtyp
-    (Pflicht, eindeutig, Ja/Nein-Voreinstellung, Optionen, Höchstdatum, „nur
-    ein Eintrag“, „Label des Eintrags“), Feld entfernen; Subformular-Feld
-    legt sein Unterformular sofort an. Einzelheiten: Spec `STORY-017`,
-    Abschnitt 8.
-  - Completion criteria: 1. Eine Vorlage mit allen acht Feldtypen und ihren
-    Einstellungen lässt sich bauen und speichern; Neuladen zeigt alles
-    wieder.
-    2. Die Box der Einstellungen kennt ihren Ort nicht (eigene Komponente
-    mit Props).
-    3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
-  - Summary: Im Builder zeigt jedes Formular seine Felder als Liste mit „+ Feld“
-    (Menü der acht Typen). Rechts stehen die Einstellungen des gewählten
-    Felds je nach Typ: Pflicht, eindeutig, Voreinstellung, Möglichkeiten,
-    Höchstdatum, „nur ein Eintrag“ und „Label des Eintrags“.
 
 - `STORY-018` **Builder: Vorlagen per Ziehen umbauen**
   - Uid: f71aa9a0-9966-4022-b925-d210c9749ffd.
