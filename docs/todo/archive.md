@@ -2376,3 +2376,26 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Kern des Builders: Vorlagen bauen, öffnen und speichern,
     mit Baum links und Feldliste mit Eigenschaften rechts.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-097` **Builder: Umsortieren per Ziehen und Tastatur**
+  - Uid: 504bd266-69ef-4f20-95b3-e2f67d0bb0a5.
+  - Type: Task.
+  - Parent: `STORY-018`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-096`.
+  - Goal: `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
+    installieren (Regel 9, freigegeben) und Felder in der Feldliste,
+    Hauptformulare im Baum und Optionen im Eigenschaftsbereich umsortierbar
+    machen, mit typisierten Drag-Daten und Tastatur. Einzelheiten: Spec
+    `STORY-018`, Abschnitte 2 und 3.
+  - Completion criteria: 1. Umsortieren per Maus und Tastatur an allen drei
+    Orten; Reihenfolge bleibt nach dem Speichern.
+    2. Unterformulare lassen sich im Baum nicht umsortieren.
+    3. Tests; Test-IDs nach Regel 7.
+  - Summary: Felder, Hauptformulare und Möglichkeiten lassen sich am Griff ziehen
+    oder mit der Tastatur umsortieren; die Reihenfolge bleibt beim Speichern.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.

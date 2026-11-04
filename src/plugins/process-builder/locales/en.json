@@ -99,5 +99,13 @@
 			"noFields": "The subform has no field yet.",
 			"preview": "Preview"
 		}
+	},
+	"drag": {
+		"handle": "Drag to reorder",
+		"instructions": "Press Enter to pick up, the arrow keys to move, Enter to drop, Escape to cancel.",
+		"start": "Picked up.",
+		"over": "Moved.",
+		"end": "Dropped.",
+		"cancel": "Cancelled, put back in its old place."
 	}
 }

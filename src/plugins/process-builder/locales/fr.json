@@ -99,5 +99,13 @@
 			"noFields": "Le sous-formulaire n'a pas encore de champ.",
 			"preview": "Aperçu"
 		}
+	},
+	"drag": {
+		"handle": "Faire glisser pour réordonner",
+		"instructions": "Entrée pour saisir, flèches pour déplacer, Entrée pour déposer, Échap pour annuler.",
+		"start": "Saisi.",
+		"over": "Déplacé.",
+		"end": "Déposé.",
+		"cancel": "Annulé, remis à sa place."
 	}
 }

@@ -15,6 +15,8 @@ export interface TemplateDraft {
 	/** Whether the draft differs from the state that was loaded or saved last. */
 	dirty: boolean;
 	actions: TemplateActions;
+	/** Replaces the template by the result of a function on the current one (like the actions, chained; used by the drop of a drag). */
+	update(change: (template: Template) => Template): void;
 	/** Takes `saved` (what was sent) as the saved state: after a save. Hides the problems. Edits made while the request ran stay unsaved changes. */
 	markSaved(saved: Template): void;
 	/** The problems of the draft, by element id; empty until `showProblems` was called, then current while the user edits. */

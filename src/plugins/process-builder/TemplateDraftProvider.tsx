@@ -28,6 +28,7 @@ export function TemplateDraftProvider({ initial, children }: { initial: Template
 		[],
 	);
 
+	const update = useCallback((change: (current: Template) => Template) => setTemplate(change), []);
 	const markSaved = useCallback((sent: Template) => {
 		setSaved(sent);
 		setShowing(false);
@@ -39,8 +40,8 @@ export function TemplateDraftProvider({ initial, children }: { initial: Template
 	const problems = useMemo(() => (showing ? validateTemplate(template, nameSeparator) : []), [showing, template, nameSeparator]);
 
 	const value = useMemo<TemplateDraft>(
-		() => ({ template, dirty, actions, markSaved, problems, showProblems, validate }),
-		[template, dirty, actions, markSaved, problems, showProblems, validate],
+		() => ({ template, dirty, actions, update, markSaved, problems, showProblems, validate }),
+		[template, dirty, actions, update, markSaved, problems, showProblems, validate],
 	);
 	return <TemplateDraftContext.Provider value={value}>{children}</TemplateDraftContext.Provider>;
 }

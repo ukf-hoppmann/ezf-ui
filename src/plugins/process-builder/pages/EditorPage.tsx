@@ -6,6 +6,7 @@ import { useSearchParams } from "react-router";
 import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
 import { TemplatePicker } from "../../process-manager";
 import { useGetTemplateQuery } from "../api";
+import { BuilderDnd } from "../dnd/BuilderDnd";
 import { FormEditorPanel } from "../FormEditorPanel";
 import { FormTree } from "../FormTree";
 import { LabelTextField } from "../LabelTextField";
@@ -75,15 +76,17 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 					problem={problems.find((problem) => problem.id === template.process_id)?.reason}
 					testId={processBuilderTestIds.nameField}
 				/>
-				<Box sx={{ display: "grid", gridTemplateColumns: "minmax(200px, 300px) 1fr", gap: 2 }}>
-					<Stack spacing={1}>
-						<Button variant="outlined" startIcon={<AddIcon />} onClick={handleAddForm} data-testid={processBuilderTestIds.addFormButton}>
-							{t("form.add")}
-						</Button>
-						<FormTree />
-					</Stack>
-					<FormEditorPanel />
-				</Box>
+				<BuilderDnd>
+					<Box sx={{ display: "grid", gridTemplateColumns: "minmax(200px, 300px) 1fr", gap: 2 }}>
+						<Stack spacing={1}>
+							<Button variant="outlined" startIcon={<AddIcon />} onClick={handleAddForm} data-testid={processBuilderTestIds.addFormButton}>
+								{t("form.add")}
+							</Button>
+							<FormTree />
+						</Stack>
+						<FormEditorPanel />
+					</Box>
+				</BuilderDnd>
 			</Stack>
 		</Box>
 	);
