@@ -411,7 +411,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -430,7 +430,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-018`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -444,6 +444,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Orten; Reihenfolge bleibt nach dem Speichern.
     2. Unterformulare lassen sich im Baum nicht umsortieren.
     3. Tests; Test-IDs nach Regel 7.
+  - Summary: Felder, Hauptformulare und Möglichkeiten lassen sich am Griff ziehen
+    oder mit der Tastatur umsortieren; die Reihenfolge bleibt beim Speichern.
 
 - `TASK-098` **Builder: Palette und Verschieben über den Baum**
   - Uid: 055b8f22-e2de-4d52-becb-cc80b6f7666c.
