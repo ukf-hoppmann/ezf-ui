@@ -2,22 +2,22 @@
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude-harness/runtime/scripts/session_start.py\"",
-            "timeout": 30
-          }
-        ]
-      },
-      {
         "matcher": "startup|resume",
         "hooks": [
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh",
             "timeout": 600
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$CLAUDE_CODE_REMOTE\" != \"true\" ] || python3 \"${CLAUDE_PROJECT_DIR:-.}/.claude-harness/runtime/scripts/session_start.py\"",
+            "timeout": 30
           }
         ]
       }
