@@ -5,7 +5,40 @@
 	"entry": {
 		"editor": "Editor"
 	},
-	"editor": {
-		"placeholder": "Hier entsteht der Editor für Prozessvorlagen."
-	}
+	"toolbar": {
+		"new": "Neu",
+		"open": "Öffnen",
+		"save": "Speichern"
+	},
+	"name": {
+		"label": "Name der Vorlage"
+	},
+	"problem": {
+		"empty": "Der Name darf nicht leer sein.",
+		"separator": "Das Zeichen {{separator}} ist nicht erlaubt.",
+		"duplicate": "Dieser Name ist schon vergeben."
+	},
+	"notice": {
+		"none": "Öffne eine Vorlage oder lege eine neue an.",
+		"loading": "Vorlage wird geladen …",
+		"error": "Die Vorlage konnte nicht geladen werden.",
+		"retry": "Erneut versuchen",
+		"unknownTemplate": "Diese Vorlage gibt es nicht."
+	},
+	"save": {
+		"invalid": "Die Vorlage wurde nicht gespeichert. Bitte die markierten Angaben prüfen.",
+		"saved": "Vorlage gespeichert.",
+		"rejected": "Die Vorlage wurde nicht gespeichert",
+		"details": "Details",
+		"failed": "Die Vorlage konnte nicht gespeichert werden."
+	},
+	"discard": {
+		"title": "Änderungen verwerfen?",
+		"message": "Ungespeicherte Änderungen an der Vorlage gehen verloren.",
+		"confirm": "Verwerfen"
+	},
+	"form": {
+		"label": "Label des Formulars"
+	},
+	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt."
 }

@@ -477,6 +477,32 @@
 - `findFormNode(tree, key)`: das Hauptformular mit dieser `form_id` oder den Eintrag mit dieser `form_value_id` (der Schlüssel in `form` der Adresse), sonst `undefined`.
 - Entscheidungen und Gründe: Spec und Notizen von `STORY-013` und `TASK-066`; vorläufige Knoten (neue Einträge) kommen mit `TASK-070`.
 
+## Vorlagen-Editor (Plugin-API von `process-builder`)
+
+- Zweck: Das Plugin `process-builder` (`src/plugins/process-builder`, `requires: ["process-manager"]`, keine Features) legt Prozessvorlagen an, öffnet bestehende, bearbeitet und speichert sie. Eigener Tab „Vorlagen“ (`templates`) mit dem Sidebar-Eintrag „Editor“; Tab und Eintrag können sich mit `STORY-021` noch ändern.
+- Öffentliche API (`index.ts`): die Definition `plugin`, `processBuilderTestIds`, `useProcessBuilderSettings()` und `ProcessBuilderSettings`.
+- Einstellung `nameSeparator` (Schema in `settings.ts`): siehe `configuration.md`.
+- Adresse (Ansichts-Parameter): `template=<process_id>` öffnet eine gespeicherte Vorlage, `template=new` beginnt eine leere; nach dem ersten Speichern ersetzt die ID `new` (ohne Rückfrage, derselbe Verlaufseintrag), die Sitzung und ihr Entwurf bleiben. Ohne `template` zeigt die Seite einen Hinweis. Jede geöffnete Vorlage ist eine eigene Sitzung mit eigenem Entwurf.
+- Eigene API `process-builder.api` (`api.ts`), vorerst auf den bestehenden Endpunkten:
+  - `getTemplate(processId)`: die ganze Vorlage mit allen Formularen und Feldern, inaktive eingeschlossen (`getProcessById` mit `template=true`, `includeInactives=true`, je Hauptformular `getFormById`, Unterformulare über `child_form_id` ebenfalls mit `getFormById`); `null`, wenn das Backend die Vorlage nicht kennt. Ein späterer Endpunkt des Backends ersetzt nur das Innere der Abfrage. Geladen wird bei jedem Öffnen neu (`refetchOnMountOrArgChange`).
+  - `persistTemplate(request)`: `POST persistProcessTemplate`, Körper eine Liste mit der einen Vorlage. Eine leere Antwort heißt gespeichert (`{ status: "saved" }`); eine Antwort mit Inhalt (`userMessage`, `detailedMessage`) ist eine Ablehnung (`{ status: "rejected", message, details }`). Nach dem Speichern wird die zwischengespeicherte Vorlage ungültig.
+- Wire-Format (`model/wire.ts`): `templateFromBackend` behält von Formularen und Feldern alles außer Werten und Datumsangaben, auch was der Editor noch nicht kennt (Muster `field_regex_*`, `child_form_id`, unbekannte Felder), und liest `active: null` als aktiv. `templateToRequest(template, separator)` bildet die Namen, nummeriert die aktiven Elemente ab 0 und sendet jedes Feld mit `field_value: null`; `created_at` und `changed_at` gehören nicht dazu, das Backend setzt sie.
+- Entwurf (`useTemplateDraft()`, Provider `TemplateDraftProvider`): liefert `template`, `dirty` (der Entwurf weicht vom zuletzt geladenen oder gespeicherten Stand ab), `actions` (alle Änderungen aus `model/edit.ts` unter denselben Namen, ohne das Template-Argument; mehrere Aufrufe in einem Handler bauen aufeinander auf), `markSaved(gesendeterStand)`, `problems`, `showProblems()` und `validate()`. Der Entwurf lebt nur in der Seite, weder im Store noch im Browser-Speicher.
+- Speichern (`useTemplateSave()`):
+
+  | Fall | Weg |
+  |---|---|
+  | Prüfung schlägt fehl (`validate()`: leer, Trenner, doppeltes Label) | nichts senden; die Probleme erscheinen am Feld (`showProblems()`), kurzer Warn-Banner (Ereignis) |
+  | gespeichert | kurzer Erfolgs-Banner (Ereignis), `markSaved`, die Vorlagenliste des ProcessManagers lädt neu (`invalidateTemplateList()`) |
+  | Backend lehnt ab | Dialog `modals.alert` mit `userMessage` und `detailedMessage`; kein Log; die Änderungen bleiben |
+  | Kommunikation fehlgeschlagen | `useReportError` (Art B, geloggt und angezeigt); die Änderungen bleiben; 401/407 und Verbindungsverlust behandelt die Verbindung des Cores |
+
+- Ungespeicherte Änderungen: `useUnsavedChanges(dirty, { scope: "query" })`; der Core fragt vor dem Wechsel von Tab, Sidebar-Eintrag, Adresse, Vorlage („Neu“, „Öffnen“) und beim Neuladen. Nur „Neu“ auf einer schon neuen Vorlage ändert die Adresse nicht; die Seite fragt dort selbst (`modals.confirm`).
+- Vorlagenmodell (`model/`, reine Funktionen ohne React, Store und Backend): `createTemplate.ts` (Erzeugen, IDs per `uuid`), `query.ts` (aktive Listen nach Position, Suchen), `edit.ts` (alle Änderungen; Entfernen setzt `active: false`; Verschieben nimmt das Unterformular mit, nicht in sich selbst), `order.ts` (`numberForSave`), `names.ts` (`buildNames`: Namen als Pfade der Labels, Unterformular `<Feld-Label>_child_form`), `validate.ts` (`validateTemplate`: leer und Trenner bei aktiven Elementen, doppelte Labels unter allen Geschwistern, entfernte eingeschlossen), `wire.ts`.
+- Erweiterung der API von `process-manager`: `invalidateTemplateList()` (Action für `dispatch`) lässt dessen Vorlagenliste („Neuer Prozess“) neu laden.
+- Annahme: Die Formen der Antworten und des Körpers sind aus dem Altcode abgeleitet; ein Abgleich mit dem echten Backend steht aus. Insbesondere sendet der Builder `child_form_id` nur dort, wo er sie geladen hat; ein neues Subformular-Feld trägt sie nicht (im Altcode ebenso).
+- Entscheidungen und Gründe: Spec und Notizen von `STORY-017`, `TASK-093` und `TASK-094`.
+
 ## Plugins
 
 ### Aufbau eines Plugins

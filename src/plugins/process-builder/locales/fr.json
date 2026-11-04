@@ -5,7 +5,40 @@
 	"entry": {
 		"editor": "Éditeur"
 	},
-	"editor": {
-		"placeholder": "L'éditeur de modèles de processus apparaîtra ici."
-	}
+	"toolbar": {
+		"new": "Nouveau",
+		"open": "Ouvrir",
+		"save": "Enregistrer"
+	},
+	"name": {
+		"label": "Nom du modèle"
+	},
+	"problem": {
+		"empty": "Le nom ne doit pas être vide.",
+		"separator": "Le caractère {{separator}} n'est pas autorisé.",
+		"duplicate": "Ce nom est déjà utilisé."
+	},
+	"notice": {
+		"none": "Ouvrez un modèle ou créez-en un nouveau.",
+		"loading": "Chargement du modèle …",
+		"error": "Le modèle n'a pas pu être chargé.",
+		"retry": "Réessayer",
+		"unknownTemplate": "Ce modèle n'existe pas."
+	},
+	"save": {
+		"invalid": "Le modèle n'a pas été enregistré. Veuillez vérifier les entrées marquées.",
+		"saved": "Modèle enregistré.",
+		"rejected": "Le modèle n'a pas été enregistré",
+		"details": "Détails",
+		"failed": "Le modèle n'a pas pu être enregistré."
+	},
+	"discard": {
+		"title": "Annuler les modifications ?",
+		"message": "Les modifications non enregistrées du modèle seront perdues.",
+		"confirm": "Abandonner"
+	},
+	"form": {
+		"label": "Libellé du formulaire"
+	},
+	"separatorHint": "Le caractère {{separator}} n'est pas autorisé."
 }

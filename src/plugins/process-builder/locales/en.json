@@ -5,7 +5,40 @@
 	"entry": {
 		"editor": "Editor"
 	},
-	"editor": {
-		"placeholder": "The editor for process templates will appear here."
-	}
+	"toolbar": {
+		"new": "New",
+		"open": "Open",
+		"save": "Save"
+	},
+	"name": {
+		"label": "Template name"
+	},
+	"problem": {
+		"empty": "The name must not be empty.",
+		"separator": "The character {{separator}} is not allowed.",
+		"duplicate": "This name is already taken."
+	},
+	"notice": {
+		"none": "Open a template or start a new one.",
+		"loading": "Loading template …",
+		"error": "The template could not be loaded.",
+		"retry": "Try again",
+		"unknownTemplate": "This template does not exist."
+	},
+	"save": {
+		"invalid": "The template was not saved. Please check the marked entries.",
+		"saved": "Template saved.",
+		"rejected": "The template was not saved",
+		"details": "Details",
+		"failed": "The template could not be saved."
+	},
+	"discard": {
+		"title": "Discard changes?",
+		"message": "Unsaved changes to the template will be lost.",
+		"confirm": "Discard"
+	},
+	"form": {
+		"label": "Form label"
+	},
+	"separatorHint": "The character {{separator}} is not allowed."
 }
