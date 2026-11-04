@@ -1,14 +1,14 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { FormLabelField } from "./FormLabelField";
-import { activeForms } from "./model/query";
 import { processBuilderTestIds } from "./testIds";
 import { useFormSelection } from "./useFormSelection";
 import { useTemplateDraft } from "./useTemplateDraft";
 
 /**
  * The editor of the selected form, right of the tree. For a main form: its
- * label and the button that removes it (the last main form stays). A subform
+ * label and the button that removes it (also the last one: a template without
+ * forms is allowed). A subform
  * has no label of its own, it is labelled like its field. The fields of the
  * form follow with the next task of STORY-017.
  */
@@ -16,7 +16,13 @@ export function FormEditorPanel() {
 	const { t } = useTranslation("process-builder");
 	const { template, actions } = useTemplateDraft();
 	const { selectedId } = useFormSelection();
-	if (selectedId === undefined) return null;
+	if (selectedId === undefined) {
+		return (
+			<Typography color="text.secondary" data-testid={processBuilderTestIds.noFormNotice}>
+				{t("form.none")}
+			</Typography>
+		);
+	}
 
 	const isMain = template.forms.some((form) => form.form_id === selectedId);
 	return (
@@ -29,7 +35,6 @@ export function FormEditorPanel() {
 					<Button
 						color="error"
 						variant="outlined"
-						disabled={activeForms(template.forms).length <= 1}
 						onClick={() => actions.removeForm(selectedId)}
 						data-testid={processBuilderTestIds.removeFormButton}
 					>

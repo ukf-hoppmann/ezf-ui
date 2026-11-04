@@ -41,7 +41,8 @@
 		"label": "Label des Formulars",
 		"add": "Formular hinzufügen",
 		"remove": "Formular entfernen",
-		"subformHint": "Ein Unterformular heißt wie sein Feld. Das Label ändert man am Feld."
+		"subformHint": "Ein Unterformular heißt wie sein Feld. Das Label ändert man am Feld.",
+		"none": "Die Vorlage hat kein Formular. Füge eines hinzu."
 	},
 	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt.",
 	"tree": {

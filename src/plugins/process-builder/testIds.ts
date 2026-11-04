@@ -22,6 +22,8 @@ export const processBuilderTestIds = {
 	removeFormButton: "process-builder.remove-form-button",
 	/** The editor of the selected form (right of the tree); `data-form-id` is its `form_id`. */
 	formEditor: "process-builder.form-editor",
+	/** The hint in place of the editor while the template has no active main form. */
+	noFormNotice: "process-builder.no-form-notice",
 	/** The hint in the editor of a subform that its label is the label of its field. */
 	subformHint: "process-builder.subform-hint",
 	/** The notice that replaces the editor: `none` (nothing opened), `loading`, `error`, `unknownTemplate`. */

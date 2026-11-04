@@ -137,10 +137,29 @@ describe("forms in the tree", () => {
 		expect(savedForms().map((form) => [form.form_label, form.active])).toEqual([["Basis", true], ["Zweites", false]]);
 	});
 
-	it("does not remove the last main form", async () => {
+	it("also removes the last main form: a template without forms is allowed, and the editor says so", async () => {
 		await openT1();
 
-		expect((byId(processBuilderTestIds.removeFormButton) as HTMLButtonElement).disabled).toBe(true);
+		fireEvent.click(byId(processBuilderTestIds.removeFormButton));
+
+		await waitFor(() => expect(items()).toEqual([]));
+		expect(byId(processBuilderTestIds.noFormNotice)).toBeTruthy();
+		expect(screen.queryByTestId(processBuilderTestIds.removeFormButton)).toBeNull();
+		fireEvent.click(byId(processBuilderTestIds.saveButton));
+		await waitFor(() => expect(host.saved).toHaveLength(1));
+		expect(savedForms().map((form) => [form.form_id, form.active])).toEqual([["f1", false]]);
+	});
+
+	it("starts again from a template without forms by adding one", async () => {
+		await openT1();
+		fireEvent.click(byId(processBuilderTestIds.removeFormButton));
+		await waitFor(() => expect(items()).toEqual([]));
+
+		fireEvent.click(byId(processBuilderTestIds.addFormButton));
+
+		await waitFor(() => expect(items()).toHaveLength(1));
+		expect(labelField().value).toBe("");
+		expect(screen.queryByTestId(processBuilderTestIds.noFormNotice)).toBeNull();
 	});
 
 	it("does not offer to remove a subform: it goes with its field", async () => {

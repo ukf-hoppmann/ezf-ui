@@ -41,7 +41,8 @@
 		"label": "Libellé du formulaire",
 		"add": "Ajouter un formulaire",
 		"remove": "Supprimer le formulaire",
-		"subformHint": "Un sous-formulaire porte le nom de son champ. Modifiez le libellé sur le champ."
+		"subformHint": "Un sous-formulaire porte le nom de son champ. Modifiez le libellé sur le champ.",
+		"none": "Le modèle n'a pas de formulaire. Ajoutez-en un."
 	},
 	"separatorHint": "Le caractère {{separator}} n'est pas autorisé.",
 	"tree": {
