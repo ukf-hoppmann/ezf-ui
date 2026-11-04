@@ -14,7 +14,7 @@ import { useInsertMark } from "./dropMark";
 export interface SortableParts {
 	/** The handle: a button that takes the pointer and the keyboard. Put it into the row. */
 	handle: ReactNode;
-	ref: Ref<HTMLElement>;
+	ref: Ref<HTMLDivElement>;
 	style: CSSProperties;
 	dragging: boolean;
 	/** Whether a new field from the palette is dragged over the element: it would be put in front of it. */
