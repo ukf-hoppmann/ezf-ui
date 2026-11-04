@@ -186,18 +186,33 @@ describe("field settings", () => {
 		expect(findField(setMaxDate(withDate, "a1", undefined), "a1")!.restriction_dateField_min_date).toBeUndefined();
 	});
 
-	it("sets which fields of the subform form the label of an entry", () => {
-		const result = setChildLabelFields(sample(), "s1", ["x1"]);
+	it("sets which fields of the subform form the label of an entry, in the order given", () => {
+		const result = setChildLabelFields(sample(), "s1", ["x1", "d1"]);
 		const option = findField(result, "s1")!.field_options.find((o) => o.option === "child_formvalue_label")!;
 
 		expect(option.active).toBe(true);
-		expect(option.value).toEqual({ active: ["x1"], inactive: ["d1"] });
+		expect(option.value).toEqual({ active: ["x1", "d1"], inactive: [] });
 	});
 
-	it("switches the label option off for an empty choice", () => {
+	it("moves a field that is no longer chosen to the inactive values, and back when it is chosen again", () => {
+		const both = setChildLabelFields(sample(), "s1", ["x1", "d1"]);
+
+		const one = setChildLabelFields(both, "s1", ["x1"]);
+		expect(findField(one, "s1")!.field_options[0]!.value).toEqual({ active: ["x1"], inactive: ["d1"] });
+
+		const again = setChildLabelFields(one, "s1", ["d1"]);
+		expect(findField(again, "s1")!.field_options[0]!.value).toEqual({ active: ["d1"], inactive: ["x1"] });
+	});
+
+	it("switches the label option off for an empty choice and keeps the fields as inactive values", () => {
 		const result = setChildLabelFields(setChildLabelFields(sample(), "s1", ["x1"]), "s1", []);
 
 		expect(optionOn(result, "s1", "child_formvalue_label")).toBe(false);
+		expect(findField(result, "s1")!.field_options[0]!.value).toEqual({ active: [], inactive: ["x1"] });
+	});
+
+	it("does not create the label option for an empty choice", () => {
+		expect(findField(setChildLabelFields(sample(), "s1", []), "s1")!.field_options).toEqual([]);
 	});
 });
 

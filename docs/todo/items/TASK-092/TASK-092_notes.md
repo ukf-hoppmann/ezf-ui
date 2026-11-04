@@ -5,15 +5,15 @@
 - Goal/Status: Umgesetzt und geprüft (14 Tests, `tsc`, `eslint`); wartet auf Bestätigung durch den Owner (2026-11-04).
 - Next step: Owner bestätigt; `TASK-094` füllt die Seite „Editor“.
 - Open:
-  - `public/plugins.json` (Entwicklung) schaltet den Builder nicht ein; nach Bedarf einschalten (2026-11-04)
 - Decided:
   - Tab `templates` („Vorlagen“) und Eintrag `editor` („Editor“) wie vorgeschlagen; endgültig erst nach `STORY-021` (2026-11-04)
   - Einstellung `nameSeparator`: nicht leerer Text, Standard `|$|`, unbekannte Einstellungen sind ungültig (`additionalProperties: false`) (2026-11-04)
   - Der Builder steht abgeschaltet in `configs/plugins.example.json`, mit seiner Einstellung als Beispiel (2026-11-04)
   - Hook `useProcessBuilderSettings` und der Typ `ProcessBuilderSettings` sind öffentliche API des Plugins (2026-11-04)
+  - Der Builder ist in `public/plugins.json` (Entwicklung) eingeschaltet (Owner, 2026-11-04)
 - References: Spec STORY-017 (Abschnitte 2 und 4); `src/plugins/process-builder/`; Test `tests/implementation/integration/app/plugins/processBuilderPlugin.test.tsx`
 
-State confirmed after entry 2026-11-04 — Umsetzung (e39fac24a6f3)
+State confirmed after entry 2026-11-04 — Builder in der Entwicklungs-Config einschalten (4dfbd8e4fecf)
 
 ## 2026-11-04 — Umsetzung
 
@@ -29,3 +29,11 @@ State confirmed after entry 2026-11-04 — Umsetzung (e39fac24a6f3)
 ### Open
 
 - `public/plugins.json`: Soll der Builder in der Entwicklung eingeschaltet sein?
+
+## 2026-11-04 — Builder in der Entwicklungs-Config einschalten
+
+### Decided
+
+- Der Owner will den Builder in `public/plugins.json` eingeschaltet haben; eingetragen mit `{ "enabled": true }`.
+
+Open from 2026-11-04 (`public/plugins.json`) resolved: eingeschaltet.

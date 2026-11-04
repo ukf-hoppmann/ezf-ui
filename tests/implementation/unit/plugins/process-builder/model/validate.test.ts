@@ -84,10 +84,39 @@ describe("validateTemplate", () => {
 		expect(problems).toEqual([{ id: "s1", element: "field", reason: "empty" }]);
 	});
 
-	it("ignores removed elements", () => {
-		const base = setFieldLabel(renameMainForm(sample(), "B", ""), "a1", "");
+	it("does not check empty labels or the separator of removed elements", () => {
+		const base = setFieldLabel(renameMainForm(sample(), "B", ""), "a1", `x${SEP}`);
 
 		expect(validateTemplate(removeField(removeForm(base, "B"), "a1"), SEP)).toEqual([]);
+	});
+
+	it("flags a label that a removed sibling has as well, both of them", () => {
+		const template = setFieldLabel(removeField(sample(), "a2"), "a1", "a2");
+
+		expect(validateTemplate(template, SEP)).toEqual([
+			{ id: "a1", element: "field", reason: "duplicate" },
+			{ id: "a2", element: "field", reason: "duplicate" },
+		]);
+	});
+
+	it("flags a main form that has the label of a removed main form", () => {
+		const template = renameMainForm(removeForm(sample(), "B"), "A", "B");
+
+		expect(validateTemplate(template, SEP)).toEqual(
+			expect.arrayContaining([
+				{ id: "A", element: "form", reason: "duplicate" },
+				{ id: "B", element: "form", reason: "duplicate" },
+			]),
+		);
+	});
+
+	it("checks duplicates inside the subform of a removed subform field", () => {
+		const template = setFieldLabel(removeField(sample(), "s1"), "x1", "d1");
+
+		expect(validateTemplate(template, SEP)).toEqual([
+			{ id: "x1", element: "field", reason: "duplicate" },
+			{ id: "d1", element: "field", reason: "duplicate" },
+		]);
 	});
 
 	it("names a problem once per element, the first reason (empty before separator before duplicate)", () => {

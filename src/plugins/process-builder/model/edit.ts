@@ -128,11 +128,16 @@ export function setMaxDate(template: Template, fieldId: string, value: string | 
 	});
 }
 
-/** The fields of the subform whose values form the label of an entry; an empty choice switches the option off. */
+/**
+ * The fields of the subform whose values form the label of an entry, in the
+ * order given. A field that was chosen before and is not any more moves to the
+ * inactive values (nothing is deleted); an empty choice switches the option off.
+ */
 export function setChildLabelFields(template: Template, fieldId: string, chosen: readonly string[]): Template {
 	return updateField(template, fieldId, (field) => {
-		const own = (field.child_forms[0]?.form_fields ?? []).filter((candidate) => candidate.active).map((candidate) => candidate.field_id);
-		const value = { active: [...chosen], inactive: own.filter((id) => !chosen.includes(id)) };
+		const previous = field.field_options.find((candidate) => candidate.option === "child_formvalue_label")?.value;
+		const known = [...(previous?.active ?? []), ...(previous?.inactive ?? [])];
+		const value = { active: [...chosen], inactive: [...new Set(known)].filter((id) => !chosen.includes(id)) };
 		return withOption(field, "child_formvalue_label", (existing) => ({ ...existing, active: chosen.length > 0, value }), chosen.length > 0);
 	});
 }
