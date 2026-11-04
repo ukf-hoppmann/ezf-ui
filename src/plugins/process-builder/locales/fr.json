@@ -9,6 +9,7 @@
 		"new": "Nouveau",
 		"open": "Ouvrir",
 		"save": "Enregistrer",
+		"unsaved": "non enregistré",
 		"mode": {
 			"label": "Affichage",
 			"edit": "Modifier",
@@ -53,6 +54,7 @@
 		"label": "Libellé du formulaire",
 		"add": "Ajouter un formulaire",
 		"remove": "Supprimer le formulaire",
+		"menu": "Menu du formulaire",
 		"subformHint": "Un sous-formulaire porte le nom de son champ. Modifiez le libellé sur le champ.",
 		"none": "Le modèle n'a pas de formulaire. Ajoutez-en un."
 	},

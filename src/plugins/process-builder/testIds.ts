@@ -6,6 +6,10 @@ export const processBuilderTestIds = {
 	newButton: "process-builder.new-button",
 	/** The button „Öffnen“ that opens the list of the templates (the picker of the process manager). */
 	openButton: "process-builder.open-button",
+	/** The bar over all columns of the editor (title of the template, „Neu“, „Öffnen“, mode, save). */
+	header: "process-builder.header",
+	/** The hint „ungespeichert“ in the bar; shown only while the draft has unsaved changes. */
+	unsavedHint: "process-builder.unsaved-hint",
 	/** The button „Speichern“. */
 	saveButton: "process-builder.save-button",
 	/** The switch between editing and the preview. */
@@ -30,7 +34,9 @@ export const processBuilderTestIds = {
 	treeNameExpanded: "process-builder.tree-name-expanded",
 	/** The button that adds a main form behind the others. */
 	addFormButton: "process-builder.add-form-button",
-	/** The button that removes the selected main form. */
+	/** The button ⋯ next to the title of the selected main form that opens its menu. */
+	formMenuButton: "process-builder.form-menu-button",
+	/** The entry „Formular entfernen“ in that menu: removes the selected main form. */
 	removeFormButton: "process-builder.remove-form-button",
 	/** The editor of the selected form (right of the tree); `data-form-id` is its `form_id`. */
 	formEditor: "process-builder.form-editor",

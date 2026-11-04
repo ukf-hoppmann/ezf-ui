@@ -107,6 +107,32 @@ describe("the editor of the process builder: saving", () => {
 		await waitFor(() => expect(listRequests()).toBeGreaterThan(before));
 	});
 
+	it("shows the header over the editor and the hint „ungespeichert“ only while there are unsaved changes", async () => {
+		await openT1();
+		const header = byId(processBuilderTestIds.header);
+		expect(header.contains(name())).toBe(true);
+		for (const id of [processBuilderTestIds.newButton, processBuilderTestIds.openButton, processBuilderTestIds.modeToggle, processBuilderTestIds.saveButton]) {
+			expect(header.contains(byId(id))).toBe(true);
+		}
+		expect(screen.queryByTestId(processBuilderTestIds.unsavedHint)).toBeNull();
+
+		type(processBuilderTestIds.nameField, "Neue Studie");
+		expect(byId(processBuilderTestIds.unsavedHint).textContent).toContain("ungespeichert");
+
+		save();
+		await waitFor(() => expect(screen.queryByTestId(processBuilderTestIds.unsavedHint)).toBeNull());
+	});
+
+	it("shows only „Neu“ and „Öffnen“ in the header while no template is opened", async () => {
+		await startEditor(editor);
+
+		const header = byId(processBuilderTestIds.header);
+		expect(header.contains(byId(processBuilderTestIds.newButton))).toBe(true);
+		expect(header.contains(byId(processBuilderTestIds.openButton))).toBe(true);
+		expect(screen.queryByTestId(processBuilderTestIds.nameField)).toBeNull();
+		expect(screen.queryByTestId(processBuilderTestIds.saveButton)).toBeNull();
+	});
+
 	it("is not dirty after a save: the core does not ask when the user leaves", async () => {
 		await openT1();
 		type(processBuilderTestIds.nameField, "Neue Studie");
