@@ -1,6 +1,7 @@
 # STORY-019 — Vorschau einer Vorlage
 
-Stand: 2026-11-03. Entscheidungen: Notizen von `TASK-081` (Thema 7).
+Stand: 2026-11-04. Entscheidungen: Notizen von `TASK-081` (Thema 7);
+Ort des Umschalters und Layout aus `TASK-099` (Thema 6).
 Baut auf `STORY-017` auf.
 
 ## 1. Ziel
@@ -10,11 +11,13 @@ und sich verhält, ohne zu speichern.
 
 ## 2. Verhalten
 
-- Umschalter „Bearbeiten / Vorschau“ auf derselben Seite; der Modus steht als
+- Umschalter „Bearbeiten | Vorschau“ in der Kopfzeile der Seite (Spec
+  `TASK-099`, Abschnitt 3); der Modus steht als
   Ansichts-Parameter in der URL (z. B. `mode=preview`). Kein eigener
   Sidebar-Eintrag: der Entwurf lebt nur in der Seite.
-- Der Baum bleibt links; rechts steht statt Feldliste und Eigenschaftsbereich
-  das gewählte Formular mit `FormView` von `process-manager`, gefüllt aus dem
+- Links bleibt nur „Aufbau“ (der Baum); „Hinzufügen“ und die rechte Spalte
+  sind ausgeblendet. In der Mitte steht statt der Feldliste das gewählte
+  Formular mit `FormView` von `process-manager`, gefüllt aus dem
   Entwurf.
 - Alle Regeln der Erfassung wirken: Pflicht, Sperren, Voreinstellungen,
   Höchstdatum, später Eingabemuster.

@@ -501,10 +501,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: `TASK-096`, `TASK-098`.
-  - Goal: Schalter „Entfernte anzeigen“ blendet entfernte Formulare und
-    Felder ausgegraut an ihrem Platz ein; „Wiederherstellen“ am alten Platz
-    oder durch Ziehen eines entfernten Felds auf ein aktives Formular im
-    Baum. Einzelheiten in der Spec dieser Story.
+  - Goal: Bereich „Entfernt“ in der rechten Spalte listet entfernte
+    Formulare und Felder der Vorlage; „Wiederherstellen“ am alten Platz oder
+    durch Ziehen eines entfernten Felds aus dem Bereich auf ein aktives
+    Formular im Baum. Einzelheiten in der Spec dieser Story.
   - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 3) ist erfüllt.
   - Summary: Entfernte Formulare und Felder wiederfinden und zurückholen,
     auch in ein anderes Formular.

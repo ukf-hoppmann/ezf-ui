@@ -2,18 +2,23 @@
 
 ## State
 
-- Goal/Status: Besprechung läuft; Themen 1 und 2 entschieden, Thema 3 im Grundsatz entschieden, Gestaltung offen (2026-11-04)
-- Next step: Entscheidung des Owners zur Gestaltung der Bausteine, danach Thema 4 (Feld-Einstellungen)
+- Goal/Status: Besprechung läuft; Themen 1 bis 5 entschieden, Thema 6 (Vorschau) vorgelegt (2026-11-04)
+- Next step: Entscheidung des Owners zu Thema 6, dann Spec schreiben und Umsetzungs-Tasks vorschlagen
 - Open:
-  - Thema 3: Gestaltung der Trennung von Formular und Feldern (2026-11-04)
+  - Thema 6: Umschalter „Bearbeiten | Vorschau“ (2026-11-04)
+  - Später prüfen: Vorlage als Wurzel im Baum mit Bearbeitung rechts statt Titel (2026-11-04)
 - Decided:
   - Kern-Seitenleiste bleibt; später einer von mehreren Einträgen (2026-11-04)
   - Variante B: Baum und Bausteine links, Felder Mitte, Eigenschaften und Entfernt rechts; Elemente bleiben einzeln umstellbar (2026-11-04)
   - Kopfzeile über allen Spalten: Name als Titel, Knöpfe „Neu“ und „Öffnen ▾“, Speichern rechts (2026-11-04)
-  - Bausteine als Liste ohne Knöpfe „+ Formular“/„+ Feld“, Formular und Felder klar getrennt, Optik wie früher (2026-11-04)
-- References: `STORY-019` (Vorschau), `STORY-020` (entfernte Elemente), `TASK-098` (Palette)
+  - Bausteine als Liste ohne Knöpfe, Vorschlag 2: Gruppen Formulare und Felder, Felder mit Zwischentiteln, aufklappbar, Optik wie früher (2026-11-04)
+  - Überschriften „Aufbau“ (Baum) und „Hinzufügen“ (Bausteine) (2026-11-04)
+  - Formularname als bearbeitbarer Titel der Mitte, Entfernen im Menü ⋯, rechts nur Feld-Einstellungen (2026-11-04)
+  - Jede Komponente in einem eigenen Paper (2026-11-04)
+  - Bereich „Entfernt“ rechts statt am Platz; Umsetzung in STORY-020, deren Spec angepasst (2026-11-04)
+- References: `STORY-019` (Vorschau), `STORY-020` (entfernte Elemente), `TASK-081` (Thema 8), `TASK-098` (Palette)
 
-State confirmed after entry 2026-11-04 — Thema 2 Detail und Thema 3: zwei Knöpfe, Bausteine als Liste (6cd3e8cf3de9)
+State confirmed after entry 2026-11-04 — Thema 5: entfernte Elemente im Bereich rechts (93f4930c129f)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -77,3 +82,54 @@ State confirmed after entry 2026-11-04 — Thema 2 Detail und Thema 3: zwei Knö
 ### Open
 
 - Thema 3: Gestaltung der Trennung von Formular und Feldern (Vorschläge vorgelegt)
+
+## 2026-11-04 — Thema 3: Gestaltung der Bausteine (Vorschlag 2)
+
+### Discussed
+
+- Vorschläge: 1 zwei Gruppen „Formulare“ und „Felder“ wie früher; 2 wie 1, Felder mit Zwischentiteln „Text und Zahlen“, „Zeit“, „Auswahl“, „Verschachtelung“; 3 „Neues Hauptformular“ als gestrichelte Fläche über einem gerahmten Block „Felder“; 4 „+ Hauptformular“ als letzte Zeile im Baum, Bausteine nur Felder. Gemeinsam: aufklappbare Überschriften mit Pfeil, eingerückte Einträge, eigenes Symbol für Formulare (Blatt mit Plus), Unterformular als Doppelordner, Griff erst beim Darüberfahren. Empfehlung 2.
+- Hinweis: Baum und Bausteine stehen untereinander; heißen beide „Formulare“, ist es missverständlich. Vorschlag: Baum „Aufbau“, Bausteine „Hinzufügen“.
+
+### Decided
+
+- Vorschlag 2: Gruppen „Formulare“ (Neues Hauptformular) und „Felder“ mit Zwischentiteln, aufklappbar, eingerückt, Optik wie früher. Grund: Entscheidung des Owners nach Empfehlung.
+
+### Open
+
+- Benennung der Überschriften von Baum und Bausteinen
+- Thema 4: Ort der Formular- und Feld-Einstellungen
+
+## 2026-11-04 — Benennung, Thema 4 (Einstellungen) und Abgrenzung durch Paper
+
+### Discussed
+
+- Thema 4 Varianten: a Formularname als direkt bearbeitbarer Titel der Mitte, „Formular entfernen“ im Menü ⋯ daneben, rechts nur die Einstellungen des gewählten Felds; b rechts immer die Eigenschaften des gewählten Elements (Feld, sonst Formular). Empfehlung a.
+- Idee des Owners: Im Baum über den Formularen wieder die Vorlage als Wurzel; Klick auf Vorlage oder Formular öffnet rechts den Editor dieses Elements (nur Name änderbar). Damit könnten die zwei breiten Namensfelder entfallen. Das entspricht Variante b. Bestätigt: Bei Vorlage und Formular ist heute nur der Name bearbeitbar (dazu Formular entfernen).
+- Idee des Owners: Die einzelnen Komponenten durch Paper abtrennen, wie im alten Stand, damit jedes Element abgehoben ist und sich gruppiert. Einschätzung: gut; je Komponente ein Paper (links „Aufbau“ und „Hinzufügen“, Mitte Feldliste, rechts „Eigenschaften“ und „Entfernt“), kein Paper im Paper, schlicht (outlined bzw. leicht abgehobene Fläche) und in Hell und Dunkel prüfen.
+
+### Decided
+
+- Überschriften: Baum „Aufbau“, Bausteine „Hinzufügen“. Grund: vermeidet zweimal „Formulare“; kann später geändert werden.
+- Thema 4 Variante a als Plan. Grund: Entscheidung des Owners nach Empfehlung; später prüfen, ob b besser ist.
+- Komponenten werden durch Paper abgetrennt, je Komponente eines. Grund: Idee des Owners, gruppiert wie im alten Stand.
+
+### Open
+
+- Später prüfen: Vorlage als Wurzel im Baum mit Bearbeitung rechts (Variante b) statt Titel
+- Thema 5: entfernte Elemente (Spalte gegen Einblenden am Platz, STORY-020)
+
+## 2026-11-04 — Thema 5: entfernte Elemente im Bereich rechts
+
+### Discussed
+
+- Konflikt: Spec STORY-020 sah „keine eigene Spalte“ vor (Schalter, Einblenden am Platz). Optionen: Bereich „Entfernt“ rechts wie früher, nur am Platz, beides. Empfehlung: Bereich rechts.
+- Frage des Owners: Wird das hier umgesetzt oder in STORY-020? Antwort: in STORY-020; die Layout-Umsetzung legt nur die rechte Spalte an, das Paper „Entfernt“ kommt mit STORY-020.
+
+### Decided
+
+- Bereich „Entfernt“ als Paper rechts unter „Eigenschaften“, gruppiert nach Formularen und Feldern; kein Einblenden am Platz. Grund: Entscheidung des Owners. Ziel, Spec und Notizen von STORY-020 am 2026-11-04 angepasst.
+- Umsetzung des Bereichs in STORY-020, nicht in den Layout-Tasks.
+
+### Open
+
+- Thema 6: Ort und Wirkung des Umschalters „Bearbeiten | Vorschau“ (STORY-019)
