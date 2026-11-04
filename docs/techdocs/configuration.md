@@ -49,9 +49,10 @@ Mindestens nötig ist `{ "plugins": {} }`.
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
 | `plugins` | Objekt | – | ja | Schalter je Plugin; `{}` ist gültig. |
-| `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), gleich dem Ordnernamen unter `src/plugins/`. Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Eine ID ohne Plugin (auch mit `enabled: false`) stoppt den Start (`config-unknown-plugin`). Plugin-Settings (`settings`) gibt es noch nicht und sind nicht erlaubt. |
+| `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), gleich dem Ordnernamen unter `src/plugins/`. Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Eine ID ohne Plugin (auch mit `enabled: false`) stoppt den Start (`config-unknown-plugin`). |
 | `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ein eingeschaltetes Plugin ist nur aktiv, wenn alle Plugins in seinen `requires` aktiv sind; sonst bleibt es inaktiv, ohne dass die App ausfällt. Abgeschaltete Plugins werden nicht geladen. |
 | `plugins.<id>.features` | Objekt (Feature-ID → Wahrheitswert) | – | nein | Schaltet einzelne Features des Plugins an oder aus (Architekturregel 3.6); auch bei `enabled: false` erlaubt. Die Schlüssel sind frei, nur ein leerer Schlüssel ist ungültig; ein Wert, der kein Wahrheitswert ist, stoppt den Start (`config-invalid`). Das Schema prüft nicht, ob ein Schlüssel zu einem Feature des Plugins gehört; das wertet der Core aus (Regel 6.3, TASK-058). |
+| `plugins.<id>.settings` | Objekt | Vorgaben des Plugins | nein | Einstellungen des Plugins (Architekturregel 6.2); auch bei `enabled: false` erlaubt. Das Schema der Datei verlangt nur ein Objekt (alles andere stoppt den Start mit `config-invalid`); den Inhalt prüft der Core beim Laden gegen das Einstellungs-Schema (`settingsSchema`) der Plugin-Definition und füllt dessen Vorgaben (`default`) ein. Ungültige Einstellungen machen nur dieses Plugin `failed` (`settings-invalid`) und die davon abhängigen `blocked`; die App läuft weiter. Ein Plugin ohne `settingsSchema` hat keine Einstellungen, ein Eintrag hier wird ignoriert. Welche Einstellungen ein Plugin kennt, steht in der Tabelle „Einstellungen der Plugins“. |
 | `navigation` | Objekt | – | nein | Siehe Abschnitt „`navigation`“. |
 
 Features der Plugins (nicht eingetragen heißt aus):
@@ -62,6 +63,18 @@ Features der Plugins (nicht eingetragen heißt aus):
 | `process-manager` | `process-overview` | Eintrag „Prozessübersicht“ in der Sidebar der Übersicht mit seiner Seite |
 
 `public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein.
+
+Einstellungen der Plugins (`plugins.<id>.settings`): bisher hat noch kein Plugin welche.
+
+Beispiel mit Einstellungen:
+
+```json
+{
+  "plugins": {
+    "process-builder": { "enabled": true, "settings": { "nameSeparator": "|$|" } }
+  }
+}
+```
 
 Beispiel:
 

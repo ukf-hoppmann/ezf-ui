@@ -1,6 +1,7 @@
 import { supportedLanguages } from "../i18n/initI18n";
 import { checkContextParameters } from "./checkContextParameters";
 import { checkContributions } from "./checkContributions";
+import { checkSettingsSchema } from "./resolveSettings";
 import type { PluginDefinition } from "./types";
 
 export type DefinitionResult = { ok: true; definition: PluginDefinition } | { ok: false; message: string };
@@ -57,6 +58,10 @@ export function checkDefinition(module: unknown, pluginId: string, features: rea
 	problems.push(...checkContributions(plugin.contributions));
 	problems.push(...checkContributionFeatures(plugin.contributions, features));
 	problems.push(...checkContextParameters(plugin.contextParameters));
+	if (plugin.settingsSchema !== undefined) {
+		const problem = checkSettingsSchema(plugin.settingsSchema);
+		if (problem) problems.push(problem);
+	}
 	if (problems.length > 0) return { ok: false, message: problems.join("; ") };
 
 	return { ok: true, definition: plugin as unknown as PluginDefinition };

@@ -110,14 +110,6 @@ describe("validatePluginSelection: invalid selections", () => {
 		expect(error.details).toEqual([{ path: "", message: `must NOT have additional properties: ${section}` }]);
 	});
 
-	it("rejects settings of a plugin, which do not exist yet", () => {
-		const error = failure({ plugins: { example: { enabled: true, settings: {} } } });
-
-		expect(error.details).toEqual([
-			{ path: "/plugins/example", message: "must NOT have additional properties: settings" },
-		]);
-	});
-
 	it.each(["Example", "my_plugin", "-a", "a--b", "a b"])("rejects the plugin id %s that is not kebab-case", (id) => {
 		const error = failure({ plugins: { [id]: { enabled: true } } });
 

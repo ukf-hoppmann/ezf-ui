@@ -12,6 +12,12 @@ export interface PluginManifest {
 	features?: string[];
 }
 
+/**
+ * JSON schema (draft-07) of the settings of a plugin, `type: "object"`. `default`
+ * values are filled into settings that are missing (architecture rule 6.2).
+ */
+export type SettingsSchema = Record<string, unknown>;
+
 /** Lazy import of a page; its default export is the component. */
 export type PageLoader = () => Promise<{ default: ComponentType }>;
 
@@ -96,6 +102,13 @@ export interface PluginDefinition {
 	 * active; a key that is not exactly that makes the plugin `failed`.
 	 */
 	api?: PluginApi;
+	/**
+	 * Schema of `plugins.<id>.settings` in the config. The core checks the
+	 * settings against it when the plugin is loaded and fills in the defaults;
+	 * invalid settings make the plugin `failed` (`settings-invalid`). Without a
+	 * schema the plugin has no settings. Components read them with `usePluginSettings`.
+	 */
+	settingsSchema?: SettingsSchema;
 }
 
 /** One plugin as `src/app` finds it: the raw manifest and the loader of its `index.ts`. */
@@ -128,6 +141,8 @@ export type PluginStatusCode =
 	| "contribution-invalid"
 	/** Another enabled plugin declares the same context parameter; every plugin concerned fails. */
 	| "context-parameter-invalid"
+	/** `plugins.<id>.settings` in the config violates the settings schema of the definition. */
+	| "settings-invalid"
 	/** A required plugin failed, directly or indirectly. */
 	| "requires-failed"
 	/** A required plugin is switched off, directly or indirectly. */
@@ -152,6 +167,8 @@ export interface ActivePlugin {
 	definition: PluginDefinition;
 	/** The active features of the plugin (architecture rule 3.6). */
 	features: ReadonlySet<string>;
+	/** The checked settings with the defaults of the schema filled in; empty without a settings schema (architecture rule 6.2). */
+	settings: Readonly<Record<string, unknown>>;
 }
 
 /** A feature name in the config or the manifest that does not fit the other. */

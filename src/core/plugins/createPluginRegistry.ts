@@ -6,6 +6,7 @@ import { checkDefinition } from "./checkDefinition";
 import { checkSlots } from "./checkSlots";
 import { resolveFeatures } from "./resolveFeatures";
 import { resolvePlugins } from "./resolvePlugins";
+import { resolveSettings } from "./resolveSettings";
 import type {
 	ActivePlugin,
 	Contribution,
@@ -85,6 +86,12 @@ export async function createPluginRegistry({
 			return;
 		}
 
+		const settings = resolveSettings(checked.definition.settingsSchema, config.plugins[id]?.settings);
+		if (!settings.ok) {
+			statuses.set(id, { id, status: "failed", code: "settings-invalid", message: `the settings are invalid: ${settings.message}` });
+			return;
+		}
+
 		const contributions = checked.definition.contributions ?? [];
 		const { problems: slotProblems, dropped } = checkSlots({
 			id,
@@ -116,7 +123,12 @@ export async function createPluginRegistry({
 		for (const [language, texts] of Object.entries(checked.definition.i18n)) {
 			i18n.addResourceBundle(language, id, texts);
 		}
-		active.push({ id, definition: { ...checked.definition, contributions: kept }, features: resolved.active.get(id)! });
+		active.push({
+			id,
+			definition: { ...checked.definition, contributions: kept },
+			features: resolved.active.get(id)!,
+			settings: settings.settings,
+		});
 		statuses.set(id, { id, status: "active" });
 	});
 

@@ -11,7 +11,7 @@ export const emptyI18n = { de: {}, en: {}, fr: {} };
  * `activePlugin("patient", plugin)`.
  */
 export function activePlugin(id: string, definition: Partial<PluginDefinition> = {}, features: Iterable<string> = []): ActivePlugin {
-	return { id, definition: { i18n: emptyI18n, ...definition }, features: new Set(features) };
+	return { id, definition: { i18n: emptyI18n, ...definition }, features: new Set(features), settings: {} };
 }
 
 /**

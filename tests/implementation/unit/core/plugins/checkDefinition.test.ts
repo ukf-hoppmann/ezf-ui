@@ -215,3 +215,27 @@ describe("checkDefinition: api", () => {
 		expect(checkDefinition({ plugin: { i18n, api: api() } }, "other").ok).toBe(false);
 	});
 });
+
+describe("checkDefinition: settingsSchema", () => {
+	it("accepts a definition without a settings schema", () => {
+		expect(checkDefinition({ plugin: { i18n } }, "example").ok).toBe(true);
+	});
+
+	it("accepts a valid settings schema", () => {
+		const settingsSchema = { type: "object", properties: { a: { type: "string", default: "x" } } };
+
+		expect(checkDefinition({ plugin: { i18n, settingsSchema } }, "example").ok).toBe(true);
+	});
+
+	it.each([
+		["no object", "x", "`settingsSchema` is no object"],
+		["a list", [], "`settingsSchema` is no object"],
+		["not a schema for an object", { type: "string" }, "`settingsSchema` must describe an object"],
+		["an invalid schema", { type: "object", properties: { a: { type: "nope" } } }, "`settingsSchema` is not a valid JSON schema"],
+	])("rejects a settings schema that is %s", (_name, settingsSchema, expected) => {
+		const result = checkDefinition({ plugin: { i18n, settingsSchema } }, "example");
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toContain(expected);
+	});
+});

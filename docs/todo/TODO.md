@@ -411,7 +411,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -434,7 +434,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: Core.
   - Priority: Normal.
@@ -451,6 +451,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     machen das Plugin `failed` mit klarer Meldung.
     3. Tests zuerst (Prüfung, Vorgaben, Hook); bestehende Tests laufen.
     4. Doku in `configuration.md` und `interfaces.md`.
+  - Summary: Der Core kennt jetzt Einstellungen je Plugin: Sie stehen in
+    `plugins.json`, werden gegen das Schema der Plugin-Definition geprüft
+    (mit Vorgaben) und kommen über `usePluginSettings()` bei den
+    Komponenten an. Ungültige Einstellungen schalten nur ihr Plugin ab.
 
 - `TASK-092` **Builder: Plugin-Gerüst mit eigenem Tab**
   - Uid: 8be016bb-0c20-42df-a256-52b1fe604bae.
@@ -469,7 +473,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     `configs/plugins.example.json`. Einzelheiten: Spec `STORY-017`,
     Abschnitte 2 und 4. Namen vorerst nach Vorschlag: Tab `templates`
     („Vorlagen“), Eintrag `editor` („Editor“); der Aufbau der Routen wird in
-    `NEW-routen-neu-denken` neu gedacht.
+    `STORY-021` neu gedacht.
   - Completion criteria: 1. Tab erscheint nur mit eingeschaltetem Builder;
     ist `process-manager` aus, ist auch der Builder aus und die App läuft.
     2. Die Einstellung `nameSeparator` ist mit Vorgabe lesbar.
