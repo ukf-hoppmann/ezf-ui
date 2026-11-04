@@ -204,6 +204,7 @@ describe("applyDrop, moving a field into a form of the tree", () => {
 		const template = sample();
 
 		expect(applyDrop(template, fieldS1, targetS1).template).toBe(template);
+		expect(applyDrop(template, fieldS1, targetS1).addedToFormId).toBeUndefined();
 		expect(applyDrop(template, fieldS1, targetD1).template).toBe(template);
 		expect(applyDrop(template, subS1, targetD1).template).toBe(template);
 		expect(applyDrop(template, fieldA1, targetA).template).toBe(template);
@@ -228,6 +229,7 @@ describe("applyDrop, a new field from the palette", () => {
 		const ids = fieldIds(result.template, "A");
 		expect(ids).toHaveLength(4);
 		expect(ids[1]).toBe(result.addedFieldId);
+		expect(result.addedToFormId).toBe("A");
 		expect(ids.filter((id) => id !== result.addedFieldId)).toEqual(["a1", "a2", "s1"]);
 		expect(findField(result.template, result.addedFieldId!)).toMatchObject({ field_type: "enum", active: true });
 	});
@@ -236,12 +238,14 @@ describe("applyDrop, a new field from the palette", () => {
 		const result = applyDrop(sample(), palette, { kind: "fieldList", formId: "A" });
 
 		expect(fieldIds(result.template, "A").at(-1)).toBe(result.addedFieldId);
+		expect(result.addedToFormId).toBe("A");
 	});
 
 	it("goes to the end of a form in the tree, and that form is named for the highlight", () => {
 		const result = applyDrop(sample(), palette, targetB);
 
 		expect(fieldIds(result.template, "B")).toEqual(["b1", result.addedFieldId]);
+		expect(result.addedToFormId).toBe("B");
 		expect(result.flashFormId).toBe("B");
 	});
 

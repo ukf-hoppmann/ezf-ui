@@ -108,5 +108,9 @@
 		"end": "Abgelegt.",
 		"cancel": "Abgebrochen, an den alten Platz zurückgelegt.",
 		"moveHandle": "Zum Verschieben in ein anderes Formular ziehen"
+	},
+	"palette": {
+		"title": "Feldtypen zum Hineinziehen",
+		"hint": "Feldtyp in die Liste oder auf ein Formular im Baum ziehen"
 	}
 }

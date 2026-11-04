@@ -108,5 +108,9 @@
 		"end": "Dropped.",
 		"cancel": "Cancelled, put back in its old place.",
 		"moveHandle": "Drag to move into another form"
+	},
+	"palette": {
+		"title": "Field types to drag in",
+		"hint": "Drag a field type into the list or onto a form in the tree"
 	}
 }

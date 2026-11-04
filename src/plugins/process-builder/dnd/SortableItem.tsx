@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { processBuilderTestIds } from "../testIds";
 import type { DragData } from "./dragData";
+import { useInsertMark } from "./dropMark";
 
 // `disabled: true` of `useSortable` only stops the dragging; a disabled element must not be a target either.
 
@@ -16,6 +17,8 @@ export interface SortableParts {
 	ref: Ref<HTMLElement>;
 	style: CSSProperties;
 	dragging: boolean;
+	/** Whether a new field from the palette is dragged over the element: it would be put in front of it. */
+	insertMark: boolean;
 }
 
 /**
@@ -26,11 +29,12 @@ export interface SortableParts {
  */
 export function SortableItem({ id, data, disabled = false, children }: { id: string; data: DragData; disabled?: boolean; children(parts: SortableParts): ReactNode }) {
 	const { t } = useTranslation("process-builder");
-	const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+	const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, isOver } = useSortable({
 		id,
 		data,
 		disabled: disabled ? { draggable: true, droppable: true } : false,
 	});
+	const insertMark = useInsertMark(isOver);
 	const handle = disabled ? null : (
 		<IconButton
 			size="small"
@@ -62,5 +66,6 @@ export function SortableItem({ id, data, disabled = false, children }: { id: str
 			zIndex: isDragging ? 1 : undefined,
 		},
 		dragging: isDragging,
+		insertMark,
 	});
 }

@@ -2,7 +2,9 @@ import AddIcon from "@mui/icons-material/Add";
 import { Box, Button, ListItemIcon, ListItemText, Menu, MenuItem, Stack, Typography } from "@mui/material";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDropListener } from "./dnd/dropEvents";
 import { FieldList } from "./FieldList";
+import { FieldPalette } from "./FieldPalette";
 import { FieldSettings } from "./FieldSettings";
 import { fieldTypeIcons, fieldTypes } from "./fieldTypes";
 import { newField } from "./model/createTemplate";
@@ -14,7 +16,8 @@ import { findForm } from "./model/query";
 /**
  * The fields of one form (variant C of the mockup): the list with „+ Feld“ on
  * the left, the settings of the chosen field beside it. A new field is placed
- * behind the chosen one, else at the end, and is chosen at once. The chosen
+ * behind the chosen one, else at the end, and is chosen at once. Below the
+ * button is the palette of the field types to drag in (`FieldPalette`). The chosen
  * field is a matter of the view only; a new form starts without one.
  */
 export function FieldsEditor({ formId }: { formId: string }) {
@@ -22,6 +25,11 @@ export function FieldsEditor({ formId }: { formId: string }) {
 	const { template, actions, problems } = useTemplateDraft();
 	const [chosen, setChosen] = useState<string | undefined>(undefined);
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+
+	// A field type dropped into this form is chosen at once, like one added with „+ Feld“.
+	useDropListener((result) => {
+		if (result.addedFieldId !== undefined && result.addedToFormId === formId) setChosen(result.addedFieldId);
+	});
 
 	const form = findForm(template, formId);
 	if (!form) return null;
@@ -58,6 +66,7 @@ export function FieldsEditor({ formId }: { formId: string }) {
 						})}
 					</Menu>
 				</Box>
+				<FieldPalette />
 				<FieldList formId={formId} fields={fields} selectedId={selectedId} marked={marked} onSelect={setChosen} />
 			</Stack>
 			<Box>

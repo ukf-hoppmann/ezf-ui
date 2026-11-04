@@ -1,6 +1,9 @@
+import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { Box, Chip, List, ListItemButton, Typography } from "@mui/material";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useInsertMark } from "./dnd/dropMark";
 import { SortableItem } from "./dnd/SortableItem";
 import { fieldTypeIcons } from "./fieldTypes";
 import { fieldBadges } from "./model/fieldInfo";
@@ -25,13 +28,35 @@ export interface FieldListProps {
  * handle (inside the `BuilderDnd` of the page); the list does not change the
  * order itself. It knows nothing of the draft.
  */
+/**
+ * The place where a field type of the palette is dropped to put it last: the
+ * space behind the last row, or the whole list while the form has no field.
+ */
+function ListEnd({ formId, as, children }: { formId: string; as: "li" | "div"; children?: ReactNode }) {
+	const { setNodeRef, isOver } = useDroppable({ id: `${formId}.list-end`, data: { kind: "fieldList", formId } });
+	const mark = useInsertMark(isOver);
+	return (
+		<Box
+			component={as}
+			ref={setNodeRef}
+			aria-hidden={children ? undefined : true}
+			data-testid={processBuilderTestIds.fieldListEnd}
+			sx={{ minHeight: 32, borderRadius: 1, ...(mark ? { outline: "2px dashed", outlineColor: "primary.main", outlineOffset: -2 } : {}) }}
+		>
+			{children}
+		</Box>
+	);
+}
+
 export function FieldList({ formId, fields, selectedId, marked, onSelect }: FieldListProps) {
 	const { t } = useTranslation("process-builder");
 	if (fields.length === 0) {
 		return (
-			<Typography color="text.secondary" data-testid={processBuilderTestIds.noFieldsNotice} sx={{ py: 1 }}>
-				{t("fields.none")}
-			</Typography>
+			<ListEnd formId={formId} as="div">
+				<Typography color="text.secondary" data-testid={processBuilderTestIds.noFieldsNotice} sx={{ py: 1 }}>
+					{t("fields.none")}
+				</Typography>
+			</ListEnd>
 		);
 	}
 	return (
@@ -51,13 +76,14 @@ export function FieldList({ formId, fields, selectedId, marked, onSelect }: Fiel
 								formId,
 							}}
 						>
-							{({ handle, ref, style }) => (
+							{({ handle, ref, style, insertMark }) => (
 								<Box
 									ref={ref}
 									style={style}
 									sx={{
 										display: "flex",
 										alignItems: "center",
+										...(insertMark ? { boxShadow: (theme) => `0 -2px 0 ${theme.palette.primary.main}` } : {}),
 									}}
 								>
 									{handle}
@@ -103,6 +129,7 @@ export function FieldList({ formId, fields, selectedId, marked, onSelect }: Fiel
 						</SortableItem>
 					);
 				})}
+				<ListEnd formId={formId} as="li" />
 			</List>
 		</SortableContext>
 	);

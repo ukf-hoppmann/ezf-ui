@@ -108,5 +108,9 @@
 		"end": "Déposé.",
 		"cancel": "Annulé, remis à sa place.",
 		"moveHandle": "Faire glisser pour déplacer dans un autre formulaire"
+	},
+	"palette": {
+		"title": "Types de champ à glisser",
+		"hint": "Glisser un type de champ dans la liste ou sur un formulaire de l'arbre"
 	}
 }

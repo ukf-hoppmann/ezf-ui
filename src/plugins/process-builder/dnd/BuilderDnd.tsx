@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import type { Template } from "../model/types";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { applyDrop } from "./applyDrop";
+import { DropEventsContext, type DropListener } from "./dropEvents";
 import { DropFlashContext, dropFlashMs } from "./dropMark";
 import { canDrop, isDragData } from "./dragData";
 
@@ -85,6 +86,17 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 		if (formId !== undefined) flashTimer.current = setTimeout(() => setFlashed(undefined), dropFlashMs);
 	}, []);
 
+	const listeners = useRef(new Set<DropListener>());
+	const events = useMemo(
+		() => ({
+			subscribe: (listener: DropListener) => {
+				listeners.current.add(listener);
+				return () => void listeners.current.delete(listener);
+			},
+		}),
+		[],
+	);
+
 	const handleDragEnd = ({ active, over }: DragEndEvent) => {
 		const moved = active.data.current;
 		const target = over?.data.current;
@@ -93,6 +105,7 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 		if (result.template === template) return;
 		update(() => result.template);
 		flash(result.flashFormId);
+		for (const listener of listeners.current) listener(result);
 	};
 
 	return (
@@ -110,7 +123,9 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 				},
 			}}
 		>
-			<DropFlashContext.Provider value={flashed}>{children}</DropFlashContext.Provider>
+			<DropEventsContext.Provider value={events}>
+				<DropFlashContext.Provider value={flashed}>{children}</DropFlashContext.Provider>
+			</DropEventsContext.Provider>
 		</DndContext>
 	);
 }

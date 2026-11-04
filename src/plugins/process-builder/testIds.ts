@@ -34,6 +34,12 @@ export const processBuilderTestIds = {
 	addFieldButton: "process-builder.add-field-button",
 	/** An entry of that menu, by field type. */
 	addFieldType: (type: string) => `process-builder.add-field-type.${type}`,
+	/** The palette of the field types, to drag into the list or onto a form of the tree. */
+	palette: "process-builder.palette",
+	/** A field type of the palette, by type. */
+	paletteItem: (type: string) => `process-builder.palette-item.${type}`,
+	/** The place behind the last row of the list (the whole list while the form has no field) where a field type of the palette is dropped to put it last. */
+	fieldListEnd: "process-builder.field-list-end",
 	/** The box with the settings of the chosen field; `data-field-id` is its `field_id`. */
 	fieldSettings: "process-builder.field-settings",
 	/** The hint in place of the settings while no field is chosen. */

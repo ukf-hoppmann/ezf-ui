@@ -8,6 +8,8 @@ import { canDrop, type DragData } from "./dragData";
 export interface DropResult {
 	template: Template;
 	addedFieldId?: string;
+	/** The form the new field was put into. */
+	addedToFormId?: string;
 	flashFormId?: string;
 }
 
@@ -57,10 +59,10 @@ export function applyDrop(template: Template, moved: DragData, target: DragData)
 			const form = findForm(template, target.formId);
 			const at = form ? activeFields(form).findIndex((candidate) => candidate.field_id === target.fieldId) : -1;
 			if (at < 0) return unchanged;
-			return { template: insertField(template, target.formId, created, at), addedFieldId: created.field_id };
+			return { template: insertField(template, target.formId, created, at), addedFieldId: created.field_id, addedToFormId: target.formId };
 		}
 		if (target.kind === "fieldList" || target.kind === "formTarget") {
-			const result: DropResult = { template: insertField(template, target.formId, created), addedFieldId: created.field_id };
+			const result: DropResult = { template: insertField(template, target.formId, created), addedFieldId: created.field_id, addedToFormId: target.formId };
 			return target.kind === "fieldList" ? result : { ...result, flashFormId: target.formId };
 		}
 	}

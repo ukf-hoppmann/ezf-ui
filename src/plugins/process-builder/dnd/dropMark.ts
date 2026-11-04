@@ -20,3 +20,10 @@ export function useDropMark(formId: string, isOver: boolean): DropMark | undefin
 	if (isOver && moving) return "over";
 	return flashed === formId ? "dropped" : undefined;
 }
+
+/** Whether a new field from the palette is dragged over the element: the row shows where it would be put (in front of it). */
+export function useInsertMark(isOver: boolean): boolean {
+	const { active } = useDndContext();
+	const moved = active?.data.current;
+	return isOver && isDragData(moved) && moved.kind === "newField";
+}
