@@ -1,5 +1,4 @@
-import { activeFields, activeForms } from "./query";
-import type { Template, TemplateForm } from "./types";
+import type { Template, TemplateField, TemplateForm } from "./types";
 
 export type ProblemReason = "empty" | "separator" | "duplicate";
 
@@ -22,10 +21,12 @@ function duplicates(labels: readonly string[]): Set<string> {
 }
 
 /**
- * Checks the active elements before saving: no empty name or label, no
- * separator in a name or label, no two siblings (main forms; fields of one form)
- * with the same label. One problem per element, the first of: empty, separator,
- * duplicate. Removed elements are not checked; the backend checks as well.
+ * Checks the template before saving. Empty names and labels and the separator
+ * in them are checked on active elements only: a removed element keeps what it
+ * had. Two siblings (main forms; fields of one form) with the same label are
+ * flagged whether active or removed, because names are built for all of them
+ * and must be unique. One problem per element, the first of: empty, separator,
+ * duplicate. The backend checks as well.
  */
 export function validateTemplate(template: Template, separator: string): TemplateProblem[] {
 	const problems: TemplateProblem[] = [];
@@ -35,20 +36,22 @@ export function validateTemplate(template: Template, separator: string): Templat
 
 	add(template.process_id, "template", labelProblem(template.process_name, separator));
 
-	const checkFields = (form: TemplateForm) => {
-		const fields = activeFields(form);
+	const checkForms = (forms: readonly TemplateForm[], isMain: boolean) => {
+		const same = duplicates(forms.map((form) => form.form_label));
+		for (const form of forms) {
+			// A subform is labelled like its field; the field reports the label.
+			if (isMain) add(form.form_id, "form", (form.active ? labelProblem(form.form_label, separator) : undefined) ?? (same.has(form.form_label) ? "duplicate" : undefined));
+			checkFields(form.form_fields);
+		}
+	};
+	const checkFields = (fields: readonly TemplateField[]) => {
 		const same = duplicates(fields.map((field) => field.field_label));
 		for (const field of fields) {
-			add(field.field_id, "field", labelProblem(field.field_label, separator) ?? (same.has(field.field_label) ? "duplicate" : undefined));
-			for (const child of field.child_forms.filter((candidate) => candidate.active)) checkFields(child);
+			add(field.field_id, "field", (field.active ? labelProblem(field.field_label, separator) : undefined) ?? (same.has(field.field_label) ? "duplicate" : undefined));
+			checkForms(field.child_forms, false);
 		}
 	};
 
-	const mainForms = activeForms(template.forms);
-	const sameForms = duplicates(mainForms.map((form) => form.form_label));
-	for (const form of mainForms) {
-		add(form.form_id, "form", labelProblem(form.form_label, separator) ?? (sameForms.has(form.form_label) ? "duplicate" : undefined));
-		checkFields(form);
-	}
+	checkForms(template.forms, true);
 	return problems;
 }

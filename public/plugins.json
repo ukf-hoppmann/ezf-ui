@@ -1,6 +1,7 @@
 {
   "plugins": {
     "patient": { "enabled": true },
-    "process-manager": { "enabled": true, "features": { "processes": true, "process-overview": true } }
+    "process-manager": { "enabled": true, "features": { "processes": true, "process-overview": true } },
+    "process-builder": { "enabled": true }
   }
 }

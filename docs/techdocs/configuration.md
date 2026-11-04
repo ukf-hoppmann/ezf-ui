@@ -62,7 +62,7 @@ Features der Plugins (nicht eingetragen heißt aus):
 | `process-manager` | `processes` | Eintrag „Prozesse“ in der Sidebar der Übersicht mit seiner Seite |
 | `process-manager` | `process-overview` | Eintrag „Prozessübersicht“ in der Sidebar der Übersicht mit seiner Seite |
 
-`public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein.
+`public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein und das Plugin `process-builder`.
 
 Einstellungen der Plugins (`plugins.<id>.settings`; ein Plugin legt sie in seiner Definition fest, siehe `interfaces.md`, „Aufbau eines Plugins“):
 
