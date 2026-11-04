@@ -2,14 +2,16 @@
 
 ## State
 
-- Goal/Status: Besprechung läuft; Thema 1 (Gesamtaufteilung) mit drei Mockups vorgelegt (2026-11-04)
-- Next step: Entscheidung des Owners zu Thema 1, danach Thema 2 (Neu/Öffnen/Speichern)
+- Goal/Status: Besprechung läuft; Thema 1 entschieden, Thema 2 (Neu/Öffnen/Speichern) vorgelegt (2026-11-04)
+- Next step: Entscheidung des Owners zu Thema 2, danach Thema 3 (Palette)
 - Open:
-  - Thema 1: Variante A, B oder C; Empfehlung B (2026-11-04)
+  - Thema 2: Ort und Form von Neu/Öffnen/Speichern (2026-11-04)
 - Decided:
+  - Kern-Seitenleiste bleibt; später einer von mehreren Einträgen (2026-11-04)
+  - Variante B: Baum und Bausteine links, Felder Mitte, Eigenschaften und Entfernt rechts; Elemente bleiben einzeln umstellbar (2026-11-04)
 - References: `STORY-019` (Vorschau), `STORY-020` (entfernte Elemente), `TASK-098` (Palette)
 
-State confirmed after entry 2026-11-04 — Themenplan und erste Layout-Varianten (825e60748698)
+State confirmed after entry 2026-11-04 — Thema 1: Gesamtaufteilung entschieden (Variante B), Seitenleiste bleibt (536a2237351a)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -24,3 +26,19 @@ State confirmed after entry 2026-11-04 — Themenplan und erste Layout-Varianten
 ### Open
 
 - Thema 1: Wahl zwischen A, B und C
+
+## 2026-11-04 — Thema 1: Gesamtaufteilung entschieden (Variante B), Seitenleiste bleibt
+
+### Discussed
+
+- Annahme in den Mockups war, die Kern-Seitenleiste mit dem einzigen Eintrag „Editor“ wegzulassen.
+- Code-Stand: `FormTree` und `FieldPalette` sind eigene Komponenten. Die Palette steckt heute aber in `FieldsEditor` zusammen mit `FieldList` und `FieldSettings`; das gewählte Feld ist dort lokaler Zustand. Für Variante B müssen Palette und Einstellungen aus `FieldsEditor` herausgelöst und die Feldauswahl nach oben gezogen werden (Kontext oder Adresse).
+
+### Decided
+
+- Seitenleiste bleibt. Grund: Sie wird später umgehängt, dann ist der Builder einer von mehreren Einträgen.
+- Variante B als Plan: Baum und Bausteine links, Felder in der Mitte, Eigenschaften und Entfernt rechts. Grund: Baum und Bausteine sind einzelne Elemente; sieht es nicht gut aus, werden sie anders angeordnet.
+
+### Open
+
+- Thema 2: Neu/Öffnen/Speichern

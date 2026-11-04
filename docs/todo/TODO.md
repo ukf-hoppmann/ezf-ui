@@ -426,11 +426,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eine Vorlage so ausprobieren, wie sie in der Erfassung
     aussieht, ohne zu speichern.
 
-- `NEW-fieldcomponents` **FormView: Feldkomponenten ersetzbar machen**
+- `TASK-100` **FormView: Feldkomponenten ersetzbar machen**
+  - Uid: 07ea39eb-f103-4cba-a3c8-bc6515767739.
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-04.
   - Area: ProcessManager.
   - Priority: Normal.
   - Dependencies: None.
@@ -440,28 +442,32 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Die Prop ist in `docs/techdocs/interfaces.md` („Formular-Engine“) beschrieben; Tests.
   - Summary: Ein Formular der Erfassung lässt sich mit eigenen Feldkomponenten zeigen, ohne die Erfassung zu ändern.
 
-- `NEW-previewmode` **Builder: Umschalter Bearbeiten/Vorschau und Vorschau-Ansicht**
+- `TASK-101` **Builder: Umschalter Bearbeiten/Vorschau und Vorschau-Ansicht**
+  - Uid: d43aeb57-fda0-480b-b7be-dfd0c6c4f009.
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-04.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-fieldcomponents`.
+  - Dependencies: `TASK-100`.
   - Goal: Umschalter „Bearbeiten / Vorschau“ auf der Bearbeitungsseite; der Modus steht als Ansichts-Parameter `mode=preview` in der URL. In der Vorschau bleibt der Baum links, rechts zeigt `FormView` das gewählte Formular aus dem Entwurf. Einzelheiten: Spec `STORY-019`, Abschnitt 2.
   - Completion criteria: 1. Umschalten zwischen Bearbeiten und Vorschau; Neuladen bleibt im Modus; `mode` fällt beim Wechsel der Ansicht weg.
     2. Die Vorschau zeigt das gewählte Formular aus dem Entwurf; Regeln wie Pflicht, Sperren, Voreinstellungen und Höchstdatum wirken.
     3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
   - Summary: Auf der Bearbeitungsseite lässt sich zwischen Bearbeiten und Vorschau umschalten; die Vorschau zeigt das Formular wie in der Erfassung.
 
-- `NEW-previewcheck` **Builder: Prüfen, Testeingaben und Moduswechsel**
+- `TASK-102` **Builder: Prüfen, Testeingaben und Moduswechsel**
+  - Uid: 671d6040-d51a-4281-af57-8fbce5fb60bd.
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-04.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-previewmode`.
+  - Dependencies: `TASK-101`.
   - Goal: Knopf „Prüfen“ zeigt die Fehler wie beim Speichern (`showAllErrors`) und sendet nichts. Testeingaben bleiben in der Vorschau, verfallen beim Zurückwechseln, ändern den Entwurf nicht und zählen nicht als ungespeicherte Änderung. Einzelheiten: Spec `STORY-019`, Abschnitt 2.
   - Completion criteria: 1. „Prüfen“ markiert alle Fehler; es wird nichts gesendet.
     2. Testeingaben bleiben beim Wechsel zwischen Formularen der Vorschau nicht verloren, verfallen beim Zurück zu „Bearbeiten“.
@@ -469,14 +475,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     4. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
   - Summary: In der Vorschau lässt sich ein Formular mit Testwerten ausfüllen und prüfen, ohne dass etwas gespeichert oder der Entwurf verändert wird.
 
-- `NEW-previewsubform` **Builder: „Unterformular öffnen“ in der Vorschau**
+- `TASK-103` **Builder: „Unterformular öffnen“ in der Vorschau**
+  - Uid: 7a02062a-1899-4f7c-99d3-3729eaaf9efc.
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-04.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-fieldcomponents`, `NEW-previewmode`.
+  - Dependencies: `TASK-100`, `TASK-101`.
   - Goal: Das Subformular-Feld zeigt in der Vorschau sein Label und den Knopf „Unterformular öffnen“, der im Entwurf zum Unterformular springt (`form=` in der URL, ohne Speichern und ohne Rückfrage, `useNavigateUnguarded`). Testeinträge in Unterformularen gibt es nicht. Einzelheiten: Spec `STORY-019`, Abschnitt 2 und 4.
   - Completion criteria: 1. „Unterformular öffnen“ springt zum Unterformular, ohne zu speichern und ohne Rückfrage.
     2. Die Erfassung im ProcessManager ist unverändert (Gesamtabnahme Spec, Abschnitt 4).
