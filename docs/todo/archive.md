@@ -2543,3 +2543,32 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eine Vorlage so ausprobieren, wie sie in der Erfassung
     aussieht, ohne zu speichern.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-106` **Builder: Bausteinliste „Hinzufügen“ statt Knöpfe**
+  - Uid: c51185ac-8491-42a1-8abe-68467a9b3001.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-105`.
+  - Goal: Links unter „Aufbau“ ein Paper „Hinzufügen“ nach Spec `TASK-099`,
+    Abschnitt 4: Gruppe „Formulare“ mit dem Baustein „Formular“, Trennlinie,
+    Gruppe „Felder“ mit Zwischentiteln; aufklappbar, eingerückt, Griff beim
+    Darüberfahren. „Formular“ ergibt im Baum ein Hauptformular, in der
+    Feldliste ein Unterformular, per Klick ein Hauptformular. Feldtypen per
+    Klick oder Ziehen wie die bisherige Palette. Die Knöpfe „+ Formular
+    hinzufügen“ und „+ Feld“ und die bisherige Palette entfallen.
+  - Completion criteria: 1. Liste wie in der Spec dieses Tasks, Abschnitt 2
+    2. Klick auf einen Feldtyp fügt hinter dem gewählten Feld ein, sonst am
+    Ende; Klick auf „Formular“ legt ein Hauptformular an und wählt es
+    3. „Formular“ ergibt im Baum ein Hauptformular an der Linie, in der
+    Feldliste ein Unterformular; das Schild zeigt es vorher
+    4. Ziehen in Liste und Baum auch per Tastatur
+    5. Tests angepasst und grün
+  - Summary: Formulare und Felder legt man über eine übersichtliche
+    Bausteinliste links an, per Klick oder Ziehen.
+  - Resolution: Vom Owner bestätigt am 2026-11-04 nach Sichtprüfung ("sieht
+    gut aus"). Bausteinliste Hinzufügen umgesetzt und gemergt (485bf8dd).
