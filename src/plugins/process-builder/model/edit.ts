@@ -48,7 +48,12 @@ function requireMainForm(template: Template, formId: string): TemplateForm {
 
 /** Adds a main form behind all others. */
 export function addMainForm(template: Template, form: TemplateForm): Template {
-	return { ...template, forms: reposition(template.forms, [...activeForms(template.forms), form], formPosition) };
+	return insertMainForm(template, form);
+}
+
+/** Inserts a new main form at an index among the active main forms (at the end without an index, clamped). */
+export function insertMainForm(template: Template, form: TemplateForm, index?: number): Template {
+	return { ...template, forms: reposition(template.forms, placed(activeForms(template.forms), form, index, (a, b) => a.form_id === b.form_id), formPosition) };
 }
 
 export function renameMainForm(template: Template, formId: string, label: string): Template {

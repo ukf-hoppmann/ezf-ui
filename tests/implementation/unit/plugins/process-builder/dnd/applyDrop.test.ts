@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyDrop } from "../../../../../../src/plugins/process-builder/dnd/applyDrop";
 import { canDrop, isDragData, sameList } from "../../../../../../src/plugins/process-builder/dnd/dragData";
+import { removeForm } from "../../../../../../src/plugins/process-builder/model/edit";
 import { activeEnumOptions, activeFields, activeForms, findField, findForm } from "../../../../../../src/plugins/process-builder/model/query";
 import { field, form, sample } from "../model/fixture";
 import type { Template } from "../../../../../../src/plugins/process-builder/model/types";
@@ -269,5 +270,87 @@ describe("applyDrop, a new field from the palette", () => {
 
 		expect(applyDrop(template, palette, { kind: "option", fieldId: "e", optionId: "o1" }).template).toBe(template);
 		expect(applyDrop(removed, palette, targetB).template).toBe(removed);
+	});
+});
+
+describe("a new form from the building blocks", () => {
+	const block = { kind: "newForm" } as const;
+	const gap = (index: number) => ({ kind: "formGap", index }) as const;
+	const mainIds = (template: Template) => activeForms(template.forms).map((f) => f.form_id);
+
+	it("is recognised as drag data, the gap needs an index", () => {
+		expect(isDragData({ kind: "newForm" })).toBe(true);
+		expect(isDragData({ kind: "formGap", index: 1 })).toBe(true);
+		expect(isDragData({ kind: "formGap" })).toBe(false);
+		expect(isDragData({ kind: "formGap", index: "1" })).toBe(false);
+	});
+
+	it("is accepted on a line between the main forms and on the list, never on the row of a form", () => {
+		const template = sample();
+
+		expect(canDrop(template, block, gap(0))).toBe(true);
+		expect(canDrop(template, block, gap(2))).toBe(true);
+		expect(canDrop(template, block, { kind: "field", fieldId: "a1", formId: "A" })).toBe(true);
+		expect(canDrop(template, block, { kind: "fieldList", formId: "B" })).toBe(true);
+		expect(canDrop(template, block, targetB)).toBe(false);
+		expect(canDrop(template, block, targetS1)).toBe(false);
+		expect(canDrop(template, block, { kind: "form", formId: "A" })).toBe(false);
+		expect(canDrop(template, block, { kind: "option", fieldId: "e", optionId: "o1" })).toBe(false);
+	});
+
+	it("does not accept the list of an inactive form", () => {
+		expect(canDrop(removeForm(sample(), "B"), block, { kind: "fieldList", formId: "B" })).toBe(false);
+	});
+
+	it("accepts a line only for the new form, not for fields or field types", () => {
+		const template = sample();
+
+		expect(canDrop(template, fieldA1, gap(1))).toBe(false);
+		expect(canDrop(template, subS1, gap(1))).toBe(false);
+		expect(canDrop(template, { kind: "newField", fieldType: "str" }, gap(1))).toBe(false);
+		expect(canDrop(template, { kind: "form", formId: "A" }, gap(1))).toBe(false);
+	});
+
+	it("becomes a main form at the line and names it", () => {
+		const result = applyDrop(sample(), block, gap(1));
+
+		expect(mainIds(result.template)).toEqual(["A", result.addedFormId, "B"]);
+		expect(findForm(result.template, result.addedFormId!)!.form_fields).toEqual([]);
+	});
+
+	it("becomes the first or the last main form at the outer lines", () => {
+		const first = applyDrop(sample(), block, gap(0));
+		const last = applyDrop(sample(), block, gap(2));
+
+		expect(mainIds(first.template)).toEqual([first.addedFormId, "A", "B"]);
+		expect(mainIds(last.template)).toEqual(["A", "B", last.addedFormId]);
+	});
+
+	it("becomes a subform field in front of the row it is dropped on", () => {
+		const result = applyDrop(sample(), block, { kind: "field", fieldId: "a2", formId: "A" });
+
+		expect(fieldIds(result.template, "A")).toEqual(["a1", result.addedFieldId, "a2", "s1"]);
+		const added = findField(result.template, result.addedFieldId!)!;
+		expect(added.field_type).toBe("form");
+		expect(added.child_forms).toHaveLength(1);
+		expect(result.addedToFormId).toBe("A");
+		expect(mainIds(result.template)).toEqual(["A", "B"]);
+	});
+
+	it("becomes the last subform field at the end of the list, also in an empty form", () => {
+		const end = applyDrop(sample(), block, { kind: "fieldList", formId: "B" });
+		const empty: Template = { process_id: "p", process_name: "P", forms: [form("E", "E", 0)] };
+		const inEmpty = applyDrop(empty, block, { kind: "fieldList", formId: "E" });
+
+		expect(fieldIds(end.template, "B")).toEqual(["b1", end.addedFieldId]);
+		expect(fieldIds(inEmpty.template, "E")).toEqual([inEmpty.addedFieldId]);
+		expect(findField(inEmpty.template, inEmpty.addedFieldId!)!.field_type).toBe("form");
+	});
+
+	it("leaves the template as it is on a place it does not accept", () => {
+		const template = sample();
+
+		expect(applyDrop(template, block, targetB).template).toBe(template);
+		expect(applyDrop(template, block, targetS1).template).toBe(template);
 	});
 });

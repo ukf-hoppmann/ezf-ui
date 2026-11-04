@@ -20,7 +20,11 @@ export type DragData =
 	/** A field type of the palette: a field that does not exist yet. */
 	| { kind: "newField"; fieldType: FieldType }
 	/** The end of the list of the fields of a form (also the whole list of an empty form). */
-	| { kind: "fieldList"; formId: string };
+	| { kind: "fieldList"; formId: string }
+	/** The building block „Formular“: a main form in the tree, a subform field in the list; the zone decides. */
+	| { kind: "newForm" }
+	/** A line in the tree on the level of the main forms: in front of the active main form with this index (`index` = number of main forms for the end). */
+	| { kind: "formGap"; index: number };
 
 const isText = (value: unknown): value is string => typeof value === "string";
 
@@ -41,6 +45,10 @@ export function isDragData(value: unknown): value is DragData {
 			return isText(data.fieldId) && isText(data.optionId);
 		case "newField":
 			return isText(data.fieldType);
+		case "newForm":
+			return true;
+		case "formGap":
+			return typeof data.index === "number";
 		default:
 			return false;
 	}
@@ -62,16 +70,21 @@ const formOfTarget = (target: DragData): string | undefined => (target.kind === 
  * of its own list, itself included (the list needs it to show the gap). Moving a
  * field or a subform: the row of any active form of the tree except the subform of the field
  * itself and the forms below it. A new field: a row, the end of a list, or an
- * active form. Whether the drop then changes anything is up to `applyDrop`.
+ * active form. A new form: a line of the tree, a row, or the end of a list. Whether the drop then changes anything is up to `applyDrop`.
  */
 export function canDrop(template: Template, moved: DragData, target: DragData): boolean {
 	if (sameList(moved, target)) return true;
+	// The building block „Formular“ never goes into a form of the tree: on a line it is a main form, in the list a subform field.
+	if (moved.kind === "newForm" && target.kind === "formGap") return true;
+	if (target.kind === "formGap") return false;
+	if (moved.kind === "newForm" && target.kind === "formTarget") return false;
 	const formId = formOfTarget(target);
 	if (formId === undefined) return false;
 	const form = findForm(template, formId);
 	if (!form?.active) return false;
 	switch (moved.kind) {
 		case "newField":
+		case "newForm":
 			return true;
 		case "field":
 		case "subform":
