@@ -55,7 +55,7 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 		const moved = active.data.current;
 		const target = over?.data.current;
 		if (!isDragData(moved) || !isDragData(target)) return;
-		update((template) => applyDrop(template, moved, target));
+		update((template) => applyDrop(template, moved, target).template);
 	};
 
 	return (

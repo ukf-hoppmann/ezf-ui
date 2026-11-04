@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyDrop } from "../../../../../../src/plugins/process-builder/dnd/applyDrop";
-import { isDragData, sameList } from "../../../../../../src/plugins/process-builder/dnd/dragData";
+import { canDrop, isDragData, sameList } from "../../../../../../src/plugins/process-builder/dnd/dragData";
 import { activeEnumOptions, activeFields, activeForms, findField, findForm } from "../../../../../../src/plugins/process-builder/model/query";
 import { field, form, sample } from "../model/fixture";
 import type { Template } from "../../../../../../src/plugins/process-builder/model/types";
@@ -31,19 +31,19 @@ describe("isDragData", () => {
 
 describe("applyDrop", () => {
 	it("moves a field to the place of the field it is dropped on", () => {
-		const result = applyDrop(sample(), { kind: "field", fieldId: "s1", formId: "A" }, { kind: "field", fieldId: "a1", formId: "A" });
+		const result = applyDrop(sample(), { kind: "field", fieldId: "s1", formId: "A" }, { kind: "field", fieldId: "a1", formId: "A" }).template;
 
 		expect(fieldIds(result, "A")).toEqual(["s1", "a1", "a2"]);
 	});
 
 	it("moves a field down behind the field it is dropped on", () => {
-		const result = applyDrop(sample(), { kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "a2", formId: "A" });
+		const result = applyDrop(sample(), { kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "a2", formId: "A" }).template;
 
 		expect(fieldIds(result, "A")).toEqual(["a2", "a1", "s1"]);
 	});
 
 	it("sorts the fields of a subform too", () => {
-		const result = applyDrop(sample(), { kind: "field", fieldId: "d1", formId: "S1" }, { kind: "field", fieldId: "x1", formId: "S1" });
+		const result = applyDrop(sample(), { kind: "field", fieldId: "d1", formId: "S1" }, { kind: "field", fieldId: "x1", formId: "S1" }).template;
 
 		expect(fieldIds(result, "S1")).toEqual(["d1", "x1"]);
 	});
@@ -51,17 +51,17 @@ describe("applyDrop", () => {
 	it("leaves the template as it is when a field is dropped on itself", () => {
 		const template = sample();
 
-		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "a1", formId: "A" })).toBe(template);
+		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "a1", formId: "A" }).template).toBe(template);
 	});
 
 	it("leaves the template as it is when a field is dropped on a field of another form", () => {
 		const template = sample();
 
-		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "b1", formId: "B" })).toBe(template);
+		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "field", fieldId: "b1", formId: "B" }).template).toBe(template);
 	});
 
 	it("moves a main form to the place of the form it is dropped on", () => {
-		const result = applyDrop(sample(), { kind: "form", formId: "B" }, { kind: "form", formId: "A" });
+		const result = applyDrop(sample(), { kind: "form", formId: "B" }, { kind: "form", formId: "A" }).template;
 
 		expect(activeForms(result.forms).map((f) => f.form_id)).toEqual(["B", "A"]);
 	});
@@ -69,12 +69,12 @@ describe("applyDrop", () => {
 	it("does not move a form that is not a main form", () => {
 		const template = sample();
 
-		expect(applyDrop(template, { kind: "form", formId: "S1" }, { kind: "form", formId: "A" })).toBe(template);
-		expect(applyDrop(template, { kind: "form", formId: "A" }, { kind: "form", formId: "S1" })).toBe(template);
+		expect(applyDrop(template, { kind: "form", formId: "S1" }, { kind: "form", formId: "A" }).template).toBe(template);
+		expect(applyDrop(template, { kind: "form", formId: "A" }, { kind: "form", formId: "S1" }).template).toBe(template);
 	});
 
 	it("moves a choice among the active choices and leaves the inactive one where it is", () => {
-		const result = applyDrop(withOptions(), { kind: "option", fieldId: "e", optionId: "o4" }, { kind: "option", fieldId: "e", optionId: "o1" });
+		const result = applyDrop(withOptions(), { kind: "option", fieldId: "e", optionId: "o4" }, { kind: "option", fieldId: "e", optionId: "o1" }).template;
 
 		expect(activeEnumOptions(findField(result, "e")!).map((o) => o.id)).toEqual(["o4", "o1", "o2"]);
 		expect(findField(result, "e")!.enum_options.find((o) => o.id === "o3")).toMatchObject({ active: false, position: 2 });
@@ -83,14 +83,15 @@ describe("applyDrop", () => {
 	it("does not move a choice onto an inactive choice or onto a choice of another field", () => {
 		const template = withOptions();
 
-		expect(applyDrop(template, { kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "e", optionId: "o3" })).toBe(template);
-		expect(applyDrop(template, { kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "x", optionId: "o2" })).toBe(template);
+		expect(applyDrop(template, { kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "e", optionId: "o3" }).template).toBe(template);
+		expect(applyDrop(template, { kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "x", optionId: "o2" }).template).toBe(template);
 	});
 
-	it("does nothing when the kinds differ", () => {
+	it("does nothing when the kinds do not fit", () => {
 		const template = sample();
 
-		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "form", formId: "B" })).toBe(template);
+		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "option", fieldId: "e", optionId: "o1" }).template).toBe(template);
+		expect(applyDrop(template, { kind: "form", formId: "B" }, { kind: "field", fieldId: "a1", formId: "A" }).template).toBe(template);
 	});
 });
 
@@ -102,5 +103,164 @@ describe("sameList", () => {
 		expect(sameList({ kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "e", optionId: "o2" })).toBe(true);
 		expect(sameList({ kind: "option", fieldId: "e", optionId: "o1" }, { kind: "option", fieldId: "f", optionId: "o2" })).toBe(false);
 		expect(sameList({ kind: "field", fieldId: "a1", formId: "A" }, { kind: "form", formId: "A" })).toBe(false);
+	});
+});
+
+describe("isDragData (further kinds)", () => {
+	it("recognises subform, new field and the end of the list", () => {
+		expect(isDragData({ kind: "subform", formId: "S1", fieldId: "s1" })).toBe(true);
+		expect(isDragData({ kind: "subform", formId: "S1" })).toBe(false);
+		expect(isDragData({ kind: "newField", fieldType: "enum" })).toBe(true);
+		expect(isDragData({ kind: "newField" })).toBe(false);
+		expect(isDragData({ kind: "fieldList", formId: "A" })).toBe(true);
+		expect(isDragData({ kind: "fieldList" })).toBe(false);
+	});
+});
+
+const fieldA1 = { kind: "field", fieldId: "a1", formId: "A" } as const;
+const fieldS1 = { kind: "field", fieldId: "s1", formId: "A" } as const;
+const formA = { kind: "form", formId: "A" } as const;
+const formB = { kind: "form", formId: "B" } as const;
+const subS1 = { kind: "subform", formId: "S1", fieldId: "s1" } as const;
+const subD1 = { kind: "subform", formId: "D1", fieldId: "d1" } as const;
+
+describe("canDrop", () => {
+	const template = sample();
+
+	it("accepts the elements of the list a field or choice is sorted in, itself included", () => {
+		expect(canDrop(template, fieldA1, { kind: "field", fieldId: "a2", formId: "A" })).toBe(true);
+		expect(canDrop(template, fieldA1, fieldA1)).toBe(true);
+		expect(canDrop(template, fieldA1, { kind: "field", fieldId: "b1", formId: "B" })).toBe(false);
+		expect(canDrop(template, { kind: "form", formId: "A" }, formB)).toBe(true);
+		expect(canDrop(template, { kind: "form", formId: "A" }, subS1)).toBe(false);
+	});
+
+	it("accepts any active form of the tree as a target for a field", () => {
+		expect(canDrop(template, fieldA1, formB)).toBe(true);
+		expect(canDrop(template, fieldA1, subS1)).toBe(true);
+	});
+
+	it("does not accept a form a subform field would be moved into: its own subform or one below it", () => {
+		expect(canDrop(template, fieldS1, subS1)).toBe(false);
+		expect(canDrop(template, fieldS1, subD1)).toBe(false);
+		expect(canDrop(template, subS1, subS1)).toBe(false);
+		expect(canDrop(template, subS1, subD1)).toBe(false);
+		expect(canDrop(template, subS1, formB)).toBe(true);
+		expect(canDrop(template, subD1, formA)).toBe(true);
+	});
+
+	it("does not accept an inactive form or an unknown one as a target", () => {
+		const removed = { ...template, forms: template.forms.map((f) => (f.form_id === "B" ? { ...f, active: false } : f)) };
+
+		expect(canDrop(removed, fieldA1, formB)).toBe(false);
+		expect(canDrop(template, fieldA1, { kind: "form", formId: "nope" })).toBe(false);
+	});
+
+	it("accepts a new field on a row of the list, on the end of the list, and on a form of the tree", () => {
+		const palette = { kind: "newField", fieldType: "str" } as const;
+
+		expect(canDrop(template, palette, { kind: "field", fieldId: "a1", formId: "A" })).toBe(true);
+		expect(canDrop(template, palette, { kind: "fieldList", formId: "A" })).toBe(true);
+		expect(canDrop(template, palette, formB)).toBe(true);
+		expect(canDrop(template, palette, subS1)).toBe(true);
+		expect(canDrop(template, palette, { kind: "option", fieldId: "e", optionId: "o1" })).toBe(false);
+	});
+});
+
+describe("applyDrop, moving a field into a form of the tree", () => {
+	it("moves a field to the end of a main form and names the target", () => {
+		const result = applyDrop(sample(), fieldA1, formB);
+
+		expect(fieldIds(result.template, "A")).toEqual(["a2", "s1"]);
+		expect(fieldIds(result.template, "B")).toEqual(["b1", "a1"]);
+		expect(result.flashFormId).toBe("B");
+	});
+
+	it("moves a field into a subform", () => {
+		const result = applyDrop(sample(), fieldA1, subS1);
+
+		expect(fieldIds(result.template, "S1")).toEqual(["x1", "d1", "a1"]);
+	});
+
+	it("takes the subform of a subform field along", () => {
+		const result = applyDrop(sample(), fieldS1, formB);
+
+		expect(fieldIds(result.template, "B")).toEqual(["b1", "s1"]);
+		expect(findField(result.template, "s1")!.child_forms.map((c) => c.form_id)).toEqual(["S1"]);
+	});
+
+	it("moves the subform field of a node, with its subform, onto another form", () => {
+		const result = applyDrop(sample(), subD1, formB);
+
+		expect(fieldIds(result.template, "B")).toEqual(["b1", "d1"]);
+		expect(fieldIds(result.template, "S1")).toEqual(["x1"]);
+		expect(findField(result.template, "d1")!.child_forms[0]!.form_fields.map((f) => f.field_id)).toEqual(["y1"]);
+	});
+
+	it("leaves the template as it is for its own subform, for a form below it, and for the form it is in", () => {
+		const template = sample();
+
+		expect(applyDrop(template, fieldS1, subS1).template).toBe(template);
+		expect(applyDrop(template, fieldS1, subD1).template).toBe(template);
+		expect(applyDrop(template, subS1, subD1).template).toBe(template);
+		expect(applyDrop(template, fieldA1, formA).template).toBe(template);
+		expect(applyDrop(template, fieldA1, formA).flashFormId).toBeUndefined();
+	});
+
+	it("keeps the fields of the target when the label is the same; the model finds the clash on saving", () => {
+		const template: Template = { process_id: "p", process_name: "P", forms: [form("A", "A", 0, [field("a1", "Name", 0)]), form("B", "B", 1, [field("b1", "Name", 0)])] };
+
+		const result = applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, formB);
+
+		expect(fieldIds(result.template, "B")).toEqual(["b1", "a1"]);
+	});
+});
+
+describe("applyDrop, a new field from the palette", () => {
+	const palette = { kind: "newField", fieldType: "enum" } as const;
+
+	it("is put in front of the row it is dropped on", () => {
+		const result = applyDrop(sample(), palette, { kind: "field", fieldId: "a2", formId: "A" });
+
+		const ids = fieldIds(result.template, "A");
+		expect(ids).toHaveLength(4);
+		expect(ids[1]).toBe(result.addedFieldId);
+		expect(ids.filter((id) => id !== result.addedFieldId)).toEqual(["a1", "a2", "s1"]);
+		expect(findField(result.template, result.addedFieldId!)).toMatchObject({ field_type: "enum", active: true });
+	});
+
+	it("goes to the end on the end of the list", () => {
+		const result = applyDrop(sample(), palette, { kind: "fieldList", formId: "A" });
+
+		expect(fieldIds(result.template, "A").at(-1)).toBe(result.addedFieldId);
+	});
+
+	it("goes to the end of a form in the tree, and that form is named for the highlight", () => {
+		const result = applyDrop(sample(), palette, formB);
+
+		expect(fieldIds(result.template, "B")).toEqual(["b1", result.addedFieldId]);
+		expect(result.flashFormId).toBe("B");
+	});
+
+	it("comes with an empty subform for the type form, like „+ Feld“", () => {
+		const result = applyDrop(sample(), { kind: "newField", fieldType: "form" }, { kind: "fieldList", formId: "B" });
+
+		expect(findField(result.template, result.addedFieldId!)!.child_forms).toHaveLength(1);
+	});
+
+	it("fills an empty form", () => {
+		const template: Template = { process_id: "p", process_name: "P", forms: [form("A", "A", 0, [])] };
+
+		const result = applyDrop(template, palette, { kind: "fieldList", formId: "A" });
+
+		expect(fieldIds(result.template, "A")).toEqual([result.addedFieldId]);
+	});
+
+	it("does nothing on a choice or an inactive form", () => {
+		const template = sample();
+		const removed = { ...template, forms: template.forms.map((f) => (f.form_id === "B" ? { ...f, active: false } : f)) };
+
+		expect(applyDrop(template, palette, { kind: "option", fieldId: "e", optionId: "o1" }).template).toBe(template);
+		expect(applyDrop(removed, palette, formB).template).toBe(removed);
 	});
 });

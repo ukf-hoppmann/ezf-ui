@@ -1,8 +1,24 @@
+import type { FieldType } from "../../process-manager";
+import type { Template } from "../model/types";
+import { findField, findForm, isFormInsideField } from "../model/query";
+
 /**
- * What a draggable element of the builder carries (`data` of `@dnd-kit`):
- * typed, with the real ids of the template, no ids with a prefix.
+ * What a draggable or droppable element of the builder carries (`data` of
+ * `@dnd-kit`): typed, with the real ids of the template, no ids with a prefix.
  */
-export type DragData = { kind: "field"; fieldId: string; formId: string } | { kind: "form"; formId: string } | { kind: "option"; fieldId: string; optionId: string };
+export type DragData =
+	/** A field in the list of its form. */
+	| { kind: "field"; fieldId: string; formId: string }
+	/** A main form in the tree: sorted among the main forms, and a target for fields. */
+	| { kind: "form"; formId: string }
+	/** The subform of a subform field in the tree: dragged to move its field, and a target for fields. */
+	| { kind: "subform"; formId: string; fieldId: string }
+	/** A choice of an enum field. */
+	| { kind: "option"; fieldId: string; optionId: string }
+	/** A field type of the palette: a field that does not exist yet. */
+	| { kind: "newField"; fieldType: FieldType }
+	/** The end of the list of the fields of a form (also the whole list of an empty form). */
+	| { kind: "fieldList"; formId: string };
 
 const isText = (value: unknown): value is string => typeof value === "string";
 
@@ -14,9 +30,14 @@ export function isDragData(value: unknown): value is DragData {
 		case "field":
 			return isText(data.fieldId) && isText(data.formId);
 		case "form":
+		case "fieldList":
 			return isText(data.formId);
+		case "subform":
+			return isText(data.formId) && isText(data.fieldId);
 		case "option":
 			return isText(data.fieldId) && isText(data.optionId);
+		case "newField":
+			return isText(data.fieldType);
 		default:
 			return false;
 	}
@@ -28,4 +49,33 @@ export function sameList(left: DragData, right: DragData): boolean {
 	if (left.kind === "form" && right.kind === "form") return true;
 	if (left.kind === "option" && right.kind === "option") return left.fieldId === right.fieldId;
 	return false;
+}
+
+/** The form a target puts a field into: a form of the tree, the end of a list, or the form of a row. */
+const formOfTarget = (target: DragData): string | undefined =>
+	target.kind === "form" || target.kind === "subform" || target.kind === "fieldList" || target.kind === "field" ? target.formId : undefined;
+
+/**
+ * Whether `target` is a place `moved` can be dropped on. Sorting: the elements
+ * of its own list, itself included (the list needs it to show the gap). Moving a
+ * field or a subform: any active form of the tree except the subform of the field
+ * itself and the forms below it. A new field: a row, the end of a list, or an
+ * active form. Whether the drop then changes anything is up to `applyDrop`.
+ */
+export function canDrop(template: Template, moved: DragData, target: DragData): boolean {
+	if (sameList(moved, target)) return true;
+	const formId = formOfTarget(target);
+	if (formId === undefined) return false;
+	const form = findForm(template, formId);
+	if (!form?.active) return false;
+	switch (moved.kind) {
+		case "newField":
+			return true;
+		case "field":
+		case "subform":
+			if (target.kind !== "form" && target.kind !== "subform") return false;
+			return findField(template, moved.fieldId) !== undefined && !isFormInsideField(template, formId, moved.fieldId);
+		default:
+			return false;
+	}
 }

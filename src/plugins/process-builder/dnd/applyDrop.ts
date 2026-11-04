@@ -1,41 +1,68 @@
-import { reorderEnumOption, reorderField, reorderForm } from "../model/edit";
-import { activeEnumOptions, activeFields, activeForms, findField, findForm } from "../model/query";
+import { newField } from "../model/createTemplate";
+import { insertField, moveField, reorderEnumOption, reorderField, reorderForm } from "../model/edit";
+import { activeEnumOptions, activeFields, activeForms, findField, findForm, formOfField } from "../model/query";
 import type { Template } from "../model/types";
-import type { DragData } from "./dragData";
+import { canDrop, type DragData } from "./dragData";
+
+/** What a drop did: the new template, the new field if one was made, and the form of the tree to highlight for a moment. */
+export interface DropResult {
+	template: Template;
+	addedFieldId?: string;
+	flashFormId?: string;
+}
 
 /**
- * The template after `moved` was dropped on `target` in a sortable list: the
- * element takes the place of the target among the active elements of the same
- * list. The template itself comes back when nothing changes: dropped on itself,
- * on an element of another list, on an inactive choice, on another kind, or a
- * subform (only main forms are sorted here). It only picks the model function;
- * the order is the model's business.
+ * The template after `moved` was dropped on `target` (spec STORY-018, sections
+ * 3 and 4): it takes the place of the target among its list, goes to the end of
+ * a form of the tree, or, for a field type of the palette, becomes a new field
+ * in front of a row or at the end. The template itself comes back when nothing
+ * changes: dropped on itself, on a place `canDrop` does not accept, on an
+ * inactive choice, or on the form the field is in already. It only picks the
+ * model function; the order and the rules of moving are the model's business.
  */
-export function applyDrop(template: Template, moved: DragData, target: DragData): Template {
+export function applyDrop(template: Template, moved: DragData, target: DragData): DropResult {
+	const unchanged: DropResult = { template };
+	if (!canDrop(template, moved, target)) return unchanged;
+
 	if (moved.kind === "field" && target.kind === "field") {
-		if (moved.formId !== target.formId || moved.fieldId === target.fieldId) return template;
+		if (moved.fieldId === target.fieldId) return unchanged;
 		const form = findForm(template, moved.formId);
-		if (!form) return template;
-		const fields = activeFields(form);
+		const fields = form ? activeFields(form) : [];
 		const at = fields.findIndex((candidate) => candidate.field_id === target.fieldId);
-		if (at < 0 || !fields.some((candidate) => candidate.field_id === moved.fieldId)) return template;
-		return reorderField(template, moved.fieldId, at);
+		if (at < 0 || !fields.some((candidate) => candidate.field_id === moved.fieldId)) return unchanged;
+		return { template: reorderField(template, moved.fieldId, at) };
 	}
 	if (moved.kind === "form" && target.kind === "form") {
-		if (moved.formId === target.formId) return template;
+		if (moved.formId === target.formId) return unchanged;
 		const forms = activeForms(template.forms);
 		const at = forms.findIndex((candidate) => candidate.form_id === target.formId);
-		if (at < 0 || !forms.some((candidate) => candidate.form_id === moved.formId)) return template;
-		return reorderForm(template, moved.formId, at);
+		if (at < 0 || !forms.some((candidate) => candidate.form_id === moved.formId)) return unchanged;
+		return { template: reorderForm(template, moved.formId, at) };
 	}
 	if (moved.kind === "option" && target.kind === "option") {
-		if (moved.fieldId !== target.fieldId || moved.optionId === target.optionId) return template;
+		if (moved.optionId === target.optionId) return unchanged;
 		const field = findField(template, moved.fieldId);
-		if (!field) return template;
-		const options = activeEnumOptions(field);
+		const options = field ? activeEnumOptions(field) : [];
 		const at = options.findIndex((candidate) => candidate.id === target.optionId);
-		if (at < 0 || !options.some((candidate) => candidate.id === moved.optionId)) return template;
-		return reorderEnumOption(template, moved.fieldId, moved.optionId, at);
+		if (at < 0 || !options.some((candidate) => candidate.id === moved.optionId)) return unchanged;
+		return { template: reorderEnumOption(template, moved.fieldId, moved.optionId, at) };
 	}
-	return template;
+	if ((moved.kind === "field" || moved.kind === "subform") && (target.kind === "form" || target.kind === "subform")) {
+		if (formOfField(template, moved.fieldId)?.form_id === target.formId) return unchanged;
+		return { template: moveField(template, moved.fieldId, target.formId), flashFormId: target.formId };
+	}
+	if (moved.kind === "newField") {
+		const created = newField(moved.fieldType);
+		if (target.kind === "field") {
+			const form = findForm(template, target.formId);
+			const at = form ? activeFields(form).findIndex((candidate) => candidate.field_id === target.fieldId) : -1;
+			if (at < 0) return unchanged;
+			return { template: insertField(template, target.formId, created, at), addedFieldId: created.field_id };
+		}
+		if (target.kind === "fieldList" || target.kind === "form" || target.kind === "subform") {
+			const result: DropResult = { template: insertField(template, target.formId, created), addedFieldId: created.field_id };
+			return target.kind === "fieldList" ? result : { ...result, flashFormId: target.formId };
+		}
+	}
+	return unchanged;
 }
