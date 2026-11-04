@@ -2,16 +2,18 @@
 
 ## State
 
-- Goal/Status: Besprechung läuft; Thema 1 entschieden, Thema 2 (Neu/Öffnen/Speichern) vorgelegt (2026-11-04)
-- Next step: Entscheidung des Owners zu Thema 2, danach Thema 3 (Palette)
+- Goal/Status: Besprechung läuft; Themen 1 und 2 entschieden, Thema 3 im Grundsatz entschieden, Gestaltung offen (2026-11-04)
+- Next step: Entscheidung des Owners zur Gestaltung der Bausteine, danach Thema 4 (Feld-Einstellungen)
 - Open:
-  - Thema 2: Ort und Form von Neu/Öffnen/Speichern (2026-11-04)
+  - Thema 3: Gestaltung der Trennung von Formular und Feldern (2026-11-04)
 - Decided:
   - Kern-Seitenleiste bleibt; später einer von mehreren Einträgen (2026-11-04)
   - Variante B: Baum und Bausteine links, Felder Mitte, Eigenschaften und Entfernt rechts; Elemente bleiben einzeln umstellbar (2026-11-04)
+  - Kopfzeile über allen Spalten: Name als Titel, Knöpfe „Neu“ und „Öffnen ▾“, Speichern rechts (2026-11-04)
+  - Bausteine als Liste ohne Knöpfe „+ Formular“/„+ Feld“, Formular und Felder klar getrennt, Optik wie früher (2026-11-04)
 - References: `STORY-019` (Vorschau), `STORY-020` (entfernte Elemente), `TASK-098` (Palette)
 
-State confirmed after entry 2026-11-04 — Thema 1: Gesamtaufteilung entschieden (Variante B), Seitenleiste bleibt (536a2237351a)
+State confirmed after entry 2026-11-04 — Thema 2 Detail und Thema 3: zwei Knöpfe, Bausteine als Liste (6cd3e8cf3de9)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -42,3 +44,36 @@ State confirmed after entry 2026-11-04 — Thema 1: Gesamtaufteilung entschieden
 ### Open
 
 - Thema 2: Neu/Öffnen/Speichern
+
+## 2026-11-04 — Thema 2: Neu/Öffnen/Speichern in der Kopfzeile (a)
+
+### Discussed
+
+- Varianten: a Kopfzeile über allen Spalten (Name als Titel direkt bearbeitbar, Menü „Vorlage“ mit Neu und Öffnen, Speichern rechts mit Hinweis „ungespeichert“); b Abschnitt „Vorlage“ oben in der linken Spalte wie früher, Speichern oben rechts. Empfehlung a.
+- Frage des Owners: Ist das ohne echten neuen Code verschiebbar? Antwort: Teilweise. Heute ist die Knopfleiste eine lokale Funktion `Toolbar` in `EditorPage.tsx`, der Name ein eigenes `LabelTextField`. Für a braucht es eine kleine neue Komponente `TemplateHeader` (Titel, Knöpfe, Hinweis), danach ist sie frei platzierbar. Neu für a: der direkt bearbeitbare Titel. Das Menü „Vorlage ▾“ mit „Öffnen…“ als Untermenü bräuchte `TemplateMenu` aus der öffentlichen API des ProcessManagers (heute nur `TemplatePicker` exportiert). Ohne API-Änderung geht: „Neu“ und „Öffnen ▾“ (`TemplatePicker` mit Pfeil) als zwei schlanke Knöpfe in der Kopfzeile.
+
+### Decided
+
+- Variante a als Plan, wird ausprobiert. Grund: Owner folgt der Empfehlung, Bausteine bleiben einzeln umstellbar.
+
+### Open
+
+- Thema 2: Menü „Vorlage ▾“ (braucht Export von `TemplateMenu`) oder zwei schlanke Knöpfe „Neu“ und „Öffnen ▾“ ohne API-Änderung
+- Thema 3: Form der Bausteine
+
+## 2026-11-04 — Thema 2 Detail und Thema 3: zwei Knöpfe, Bausteine als Liste
+
+### Discussed
+
+- Thema 2 Detail: Menü „Vorlage ▾“ (braucht Export von `TemplateMenu`) gegen zwei Knöpfe „Neu“ und „Öffnen ▾“ ohne API-Änderung.
+- Thema 3 Varianten: i Liste aller Bausteine untereinander, ersetzt die Knöpfe „+ Formular hinzufügen“ und „+ Feld“ (Klick fügt beim gewählten Element ein, Ziehen legt gezielt ab); ii Raster in zwei Spalten mit gekürzten Namen; iii Knöpfe bleiben, Palette dazu. Empfehlung i.
+- Einwand des Owners zu i: „Formular“ als erster Eintrag der Liste wirkt wie ein Feld. Formulare und Felder müssen gut trennbar sein. Optisch eher wie der alte Stand (Überschriften mit Pfeil, eingerückte Einträge mit Symbol, Trennlinie).
+
+### Decided
+
+- Start mit zwei Knöpfen „Neu“ und „Öffnen“ in der Kopfzeile, ohne Menü. Grund: Entscheidung des Owners; kein Eingriff in die API des ProcessManagers.
+- Bausteine als Liste ohne Knöpfe (Variante i), aber mit klarer Trennung zwischen Formular und Feldern und Optik nach dem alten Stand. Grund: Owner findet die Liste gut, die gemeinsame Liste ist missverständlich.
+
+### Open
+
+- Thema 3: Gestaltung der Trennung von Formular und Feldern (Vorschläge vorgelegt)
