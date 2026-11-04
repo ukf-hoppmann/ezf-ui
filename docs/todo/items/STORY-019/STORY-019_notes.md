@@ -2,12 +2,10 @@
 
 ## State
 
-- Goal/Status: In Arbeit; TASK-100, TASK-101 und TASK-102 warten auf Bestätigung, TASK-103 ist offen (2026-11-04)
-- Next step: Owner entscheidet über die Umsetzung von TASK-103 und über `fieldComponents` (TASK-100); danach umsetzen
+- Goal/Status: Alle vier Tasks umgesetzt und warten auf Bestätigung; Story wartet auf Bestätigung (2026-11-04)
+- Next step: Owner prüft die Vorschau im Browser und bestätigt die Tasks und die Story
 - Open:
   - Platz des Umschalters in der Kopfzeile hängt an TASK-099, Thema 6 (2026-11-04)
-  - `fieldComponents` (TASK-100) lassen oder entfernen, wenn TASK-103 die echte `SubformField` mit konfigurierbarem Knopf nutzt; Spec Abschnitt 3 und Abnahmekriterium 2 der Story müssten dann angepasst werden (2026-11-04)
-  - Baum des Builders und `ProcessTreeView` nur im Aussehen teilen (z. B. Stil in `src/shared`)? Eigene Task, nicht Teil dieser Story (2026-11-04)
 - Decided:
   - Aufteilung in vier Tasks: Prop an `FormView` (TASK-100), Umschalter und Vorschau (TASK-101), Prüfen und Testeingaben (TASK-102), Unterformular öffnen (TASK-103) (2026-11-04)
   - „Neu“ und „Öffnen“ springen zurück zu „Bearbeiten“ (2026-11-04)
@@ -15,9 +13,10 @@
   - Ändert sich der Entwurf eines Formulars, beginnen dessen Testeingaben neu (2026-11-04)
   - TASK-103: „Unterformular öffnen“ bleibt im Vorschau-Modus; keine Eintragszahl am Subformular-Feld (2026-11-04)
   - TASK-103: Die Vorschau soll die echte `SubformField` nutzen; ihr Knopf wird über einen kleinen Kontext konfigurierbar (Standard oder eigene Aktion mit Text) statt eines Nachbaus im Builder (2026-11-04)
+  - `fieldComponents` wurde entfernt; TASK-100 ist auf den konfigurierbaren Knopf von `SubformField` (`SubformOpenProvider`) umgewidmet; Spec Abschnitt 3 und Abnahmekriterium 2 der Story sind angepasst (2026-11-04)
 - References: Spec STORY-019_spec.md; TASK-099 (Layout); TASK-100, TASK-101, TASK-102, TASK-103
 
-State confirmed after entry 2026-11-04 — TASK-103: Subformular-Feld der Vorschau (a6a24c0d173f)
+State confirmed after entry 2026-11-04 — fieldComponents entfernt, TASK-100 umgewidmet (f372dbcb810a)
 
 ## 2026-11-04 — Zerlegung und Entscheidungen der ersten drei Tasks
 
@@ -53,3 +52,18 @@ State confirmed after entry 2026-11-04 — TASK-103: Subformular-Feld der Vorsch
 
 - `fieldComponents` lassen oder entfernen; Anpassung von Spec Abschnitt 3 und Abnahmekriterium 2.
 - Teilen des Baum-Stils als eigene Task.
+
+## 2026-11-04 — fieldComponents entfernt, TASK-100 umgewidmet
+
+### Discussed
+
+- Mit der echten `SubformField` und konfigurierbarem Knopf hat die Prop `fieldComponents` keinen Nutzer. Optionen: Prop behalten (allgemein, aber ohne Nutzer, gegen die Staffelung des Migrations-Scopes) oder entfernen. TASK-100 beschrieb die Prop; Optionen dafür: ablehnen (Pflicht-Kind, dann „Required for parent: No“) oder auf den neuen Kontext umwidmen (kleinerer Eingriff).
+
+### Decided
+
+- Der Owner lässt `fieldComponents` entfernen und TASK-100 auf `SubformOpenProvider` umwidmen. TASK-103 ist umgesetzt: echte `SubformField` mit Text „Unterformular öffnen“, Sprung per `select`, Vorschau-Modus bleibt.
+- Das Tree-Thema (Stil teilen) ist nicht Teil dieser Story; der Owner sagte, es gehöre in einen anderen Chat.
+
+### Open
+
+- Keine.
