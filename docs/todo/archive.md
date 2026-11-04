@@ -2352,3 +2352,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Felds je nach Typ: Pflicht, eindeutig, Voreinstellung, Möglichkeiten,
     Höchstdatum, „nur ein Eintrag“ und „Label des Eintrags“.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `STORY-017` **Builder: Vorlagen anlegen, öffnen, bearbeiten und speichern**
+  - Uid: c27c540f-9300-4ab7-b755-1529793b6358.
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `process-builder` mit eigenem Tab: neue Vorlage
+    anlegen oder bestehende öffnen, Name, Hauptformulare, Unterformulare
+    (verschachtelt) und Felder aller Typen mit ihren Einstellungen
+    bearbeiten und speichern. Alle Entscheidungen stehen in der Spec dieser
+    Story; die Tasks setzen je einen Abschnitt um.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 10) ist
+    erfüllt.
+    2. Alle Pflicht-Tasks sind abgeschlossen.
+    3. Techdocs (`architecture.md`, `interfaces.md`, `configuration.md`)
+    beschreiben den Builder.
+  - Summary: Der Kern des Builders: Vorlagen bauen, öffnen und speichern,
+    mit Baum links und Feldliste mit Eigenschaften rechts.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
