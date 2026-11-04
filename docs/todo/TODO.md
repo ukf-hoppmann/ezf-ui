@@ -434,7 +434,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -453,6 +453,11 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     6.1.
     4. Ungespeicherte Änderungen lösen die Rückfrage des Core aus.
     5. Tests; Test-IDs nach Regel 7.
+  - Summary: Der Builder kann eine bestehende Vorlage öffnen oder eine neue
+    beginnen, ihren Namen und das Label des ersten Formulars ändern und
+    speichern. Prüffehler, Ablehnung und Verbindungsfehler laufen über den
+    Core, ungespeicherte Änderungen lösen seine Rückfrage aus, und
+    „Neuer Prozess“ im ProcessManager zeigt eine gespeicherte Vorlage.
 
 - `TASK-095` **Builder: Baum der Vorlage und Hauptformulare**
   - Uid: d5e468a3-8c75-4a8b-9c51-8c42cbfe68ab.

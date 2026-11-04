@@ -48,6 +48,7 @@ export { applyBoolPresets } from "./applyBoolPresets";
 export { fieldRegister, type FieldComponent, type FieldComponentProps } from "./fieldRegister";
 export { FormView, type FormViewProps } from "./FormView";
 export { useGetProcessTreeQuery } from "./api";
+export { invalidateTemplateList } from "./invalidateTemplateList";
 export type { TreeRef } from "./buildProcessTree";
 export { findFormNode, type FormNode, type ProcessTree, type SubformNode } from "./processTree";
 export { ProcessTreeView, type ProcessTreeViewProps } from "./ProcessTreeView";

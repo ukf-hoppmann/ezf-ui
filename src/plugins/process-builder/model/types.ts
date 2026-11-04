@@ -5,7 +5,7 @@ import type { EnumOption, FieldOption, Form, FormField } from "../../process-man
  * `process-manager`; the value of a field has no place in a template.
  * Removed fields stay in the list with `active: false`.
  */
-export interface TemplateField extends Pick<FormField, "field_id" | "field_name" | "field_label" | "field_type" | "field_order" | "restriction_dateField_min_date"> {
+export interface TemplateField extends Pick<FormField, "field_id" | "field_name" | "field_label" | "field_type" | "field_order" | "restriction_dateField_min_date" | "field_regex_restriction" | "field_regex_validation" | "child_form_id"> {
 	active: boolean;
 	field_options: FieldOption[];
 	enum_options: EnumOption[];
