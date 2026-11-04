@@ -1,7 +1,7 @@
 import { act, fireEvent } from "@testing-library/react";
 
 /** Lets dnd-kit render after an event: the next one reads the state that the last one produced. */
-export const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 30))));
+export const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 100))));
 
 /** Picks the element up at its handle with Enter, presses the keys, and drops it with Enter (`drop: false` leaves it in the air). */
 export async function keyboardDrag(handle: HTMLElement, keys: readonly string[], drop = true) {
