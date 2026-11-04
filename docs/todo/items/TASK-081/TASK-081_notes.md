@@ -2,12 +2,9 @@
 
 ## State
 
-- Goal/Status: Besprechung abgeschlossen; Stories, Tasks und Specs angelegt; wartet auf Bestätigung (2026-11-03).
-- Next step: Owner bestätigt den Abschluss; Umsetzung beginnt mit `NEW-builder-plugin-settings` und `NEW-builder-modell`.
+- Goal/Status: Abgeschlossen: alle Entscheidungen stehen in den Specs von `STORY-016` bis `STORY-020`; vom Owner bestätigt (2026-11-04).
+- Next step: Umsetzung beginnt mit `TASK-091` und `TASK-093`; Routen werden in `NEW-routen-neu-denken` besprochen.
 - Open:
-  - Namen von Tab und Sidebar-Eintrag des Builders; vor `NEW-builder-geruest` klären (2026-11-03)
-  - Drag & Drop wird neu gedacht, auch im Baum; Verschieben von Feldern zwischen Formularen gehört dazu (Thema 5) (2026-11-03)
-  - Welche Zeichenkette als Trenner gut passt; Standard vorerst `|$|` (2026-11-02)
 - Decided:
   - `src_old` ist nur Vorlage für die Funktionen; der Builder wird neu geplant, ohne Altlasten nachzuziehen (2026-11-03)
   - Noch nicht ins Detail gehen; erst Themen und Reihenfolge klären (2026-11-02)
@@ -51,11 +48,13 @@
   - Arbeitszustand: reine, getestete Funktionen auf der Vorlage; ein Hook `useTemplateDraft()` mit einem Kontext hält den Entwurf und bietet sie als Aktionen an; Formular und Modus aus der URL; keine Arbeitskopie, kein Navigationsstapel (2026-11-03)
   - Reihenfolge ohne `-1`: alle Elemente behalten ihre Reihenfolge, Listen filtern nach `active`; beim Speichern werden die aktiven fortlaufend nummeriert (2026-11-03)
   - Erzeugen von Vorlage, Formular, Feld in eigenem Modul ohne React; typisierte Drag-Daten; neuer Vorlagenname leer und Pflicht; i18n de, en, fr (2026-11-03)
-  - Schnitt: Story `NEW-builder-vorlagen` (Tasks `NEW-builder-plugin-settings`, `NEW-builder-geruest`, `NEW-builder-modell`, `NEW-builder-laden-speichern`, `NEW-builder-baum`, `NEW-builder-felder`), Story `NEW-builder-ziehen` (Tasks `NEW-builder-sortieren`, `NEW-builder-palette-verschieben`), Stories `NEW-builder-vorschau` und `NEW-builder-entfernte` ohne Tasks; alle Pflicht; Specs je Story (2026-11-03)
+  - Schnitt: Story `STORY-017` (Tasks `TASK-091`, `TASK-092`, `TASK-093`, `TASK-094`, `TASK-095`, `TASK-096`), Story `STORY-018` (Tasks `TASK-097`, `TASK-098`), Stories `STORY-019` und `STORY-020` ohne Tasks; alle Pflicht; Specs je Story (2026-11-03)
+  - Tab und Sidebar-Eintrag des Builders vorerst nach Vorschlag (`templates`/„Vorlagen“, `editor`/„Editor“); der Aufbau der Routen wird in `NEW-routen-neu-denken` neu gedacht (2026-11-04)
+  - Ungültige Plugin-Einstellungen machen das Plugin `failed`, die App läuft weiter (2026-11-04)
   - Speichern: Erfolg als kurzer Banner, Ablehnung des Backends als Dialog; danach lädt die Vorlagenliste des ProcessManagers neu (2026-11-02)
-- References: Specs der Stories `NEW-builder-vorlagen`, `NEW-builder-ziehen`, `NEW-builder-vorschau`, `NEW-builder-entfernte`, `STORY-016`; Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
+- References: Specs der Stories `STORY-017`, `STORY-018`, `STORY-019`, `STORY-020`, `STORY-016`; Mockups 4.2 https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ; `EPIC-003` (Notizen), `EPIC-002`; Altcode `src_old/Views/ProcessBuilder`, `src_old/Views/Basics/Navigation/Routes.tsx`, `src_old/Views/Basics/FunctionalElements/TemplateLoader.tsx`
 
-State confirmed after entry 2026-11-03 — Schnitt in Stories und Tasks (e95ea67d584b)
+State confirmed after entry 2026-11-04 — Abschluss: Entscheidungen in den Specs (bc74af1f4ebb)
 
 ## 2026-11-02 — Themenplan
 
@@ -460,3 +459,18 @@ Aus den Themen werden voraussichtlich eine Story „Vorlage anlegen und speicher
 ### Open
 
 - Namen von Tab und Sidebar-Eintrag (Vorschlag `templates`/„Vorlagen“, `editor`/„Editor“), vor `NEW-builder-geruest`.
+
+## 2026-11-04 — Abschluss: Entscheidungen in den Specs
+
+### Discussed
+
+- Die neuen Einträge sind synchronisiert: `STORY-017` (Tasks `TASK-091` bis `TASK-096`), `STORY-018` (`TASK-097`, `TASK-098`), `STORY-019`, `STORY-020`. Die Platzhalter im Fließtext von Backlog und Specs sind durch diese IDs ersetzt.
+- Owner bestätigt den Abschluss, wenn alle Entscheidungen auf die passenden Specs verteilt sind. Abgleich des Kopfs (`Decided`) mit den Specs; nachgetragen in der Spec von `STORY-017`: Sperre des Trenners schon bei der Eingabe (2.3a), Änderungen auch an benutzten Vorlagen (2.2), offene Wahl der Trenner-Zeichenkette mit Hinweis auf die Folge, Bestätigung zu ungültigen Plugin-Einstellungen, vorläufige Namen von Tab und Eintrag. Die übrigen Entscheidungen standen bereits in den Specs von `STORY-016` bis `STORY-020`.
+- Namen von Tab und Sidebar-Eintrag: Owner möchte den Aufbau der Routen (Einhängepunkte) neu denken, in einer eigenen Story; bis dahin wird nach Vorschlag umgesetzt.
+- Ungültige Plugin-Einstellungen machen das Plugin `failed`: vom Owner bestätigt.
+- Open from 2026-11-03 resolved: „Drag & Drop wird neu gedacht“ ist mit Thema 5 entschieden; „welche Zeichenkette als Trenner“ steht als spätere Überlegung in der Spec von `STORY-017`.
+
+### Decided
+
+- Tab `templates` („Vorlagen“) und Eintrag `editor` („Editor“) vorerst nach Vorschlag; Story `NEW-routen-neu-denken` unter `EPIC-001` (nicht Pflicht) für das Neudenken der Routen angelegt.
+- `TASK-081` vom Owner abgeschlossen.

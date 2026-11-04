@@ -2123,3 +2123,30 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Formular-Kopf und Labels aus dem Gerippe sind umgesetzt (TASK-070,
     TASK-071, TASK-078, TASK-079, TASK-080). Das Speichern einer Kopie ist
     nicht gegen das echte Backend geprüft.
+
+- `TASK-081` **ProcessBuilder: Aufteilung und Reihenfolge der Besprechung klären**
+  - Uid: 9c94a634-c792-4149-b9f2-30c58b452fee.
+  - Type: Task.
+  - Parent: `EPIC-003`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-02.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Umfang von `EPIC-003` wird in besprechbare Teile geschnitten.
+    Dieser Task hält die Liste der Themen und die Reihenfolge fest, in der
+    sie besprochen werden; aus jedem Thema entsteht nach der Besprechung ein
+    Story- oder Task-Vorschlag, den der Owner freigibt. Noch keine
+    technischen Details.
+  - Completion criteria: 1. Die Themenliste und die Reihenfolge der
+    Besprechung stehen in den Notizen dieses Tasks und sind vom Owner
+    bestätigt.
+    2. Für jedes besprochene Thema liegt ein freigegebener Vorschlag für
+    Story oder Task vor (oder die Entscheidung, es zu streichen).
+    3. `EPIC-003` hat danach mindestens ein Pflichtkind.
+  - Summary: Erste Planungsrunde für den Builder: welche Themen es gibt und
+    in welcher Reihenfolge wir sie besprechen.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04 unter der
+    Bedingung, dass alle Entscheidungen auf die passenden Specs verteilt sind;
+    Abgleich durchgeführt und Lücken in der Spec von `STORY-017` ergänzt.

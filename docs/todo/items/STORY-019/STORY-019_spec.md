@@ -1,7 +1,7 @@
-# NEW-builder-vorschau — Vorschau einer Vorlage
+# STORY-019 — Vorschau einer Vorlage
 
 Stand: 2026-11-03. Entscheidungen: Notizen von `TASK-081` (Thema 7).
-Baut auf `NEW-builder-vorlagen` auf.
+Baut auf `STORY-017` auf.
 
 ## 1. Ziel
 

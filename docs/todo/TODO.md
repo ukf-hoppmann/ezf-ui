@@ -320,30 +320,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Von der Übersicht in die Unterformular-Einträge eines Patienten
     springen.
 
-- `TASK-081` **ProcessBuilder: Aufteilung und Reihenfolge der Besprechung klären**
-  - Uid: 9c94a634-c792-4149-b9f2-30c58b452fee.
-  - Type: Task.
-  - Parent: `EPIC-003`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-11-02.
-  - Area: ProcessBuilder.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Der Umfang von `EPIC-003` wird in besprechbare Teile geschnitten.
-    Dieser Task hält die Liste der Themen und die Reihenfolge fest, in der
-    sie besprochen werden; aus jedem Thema entsteht nach der Besprechung ein
-    Story- oder Task-Vorschlag, den der Owner freigibt. Noch keine
-    technischen Details.
-  - Completion criteria: 1. Die Themenliste und die Reihenfolge der
-    Besprechung stehen in den Notizen dieses Tasks und sind vom Owner
-    bestätigt.
-    2. Für jedes besprochene Thema liegt ein freigegebener Vorschlag für
-    Story oder Task vor (oder die Entscheidung, es zu streichen).
-    3. `EPIC-003` hat danach mindestens ein Pflichtkind.
-  - Summary: Erste Planungsrunde für den Builder: welche Themen es gibt und
-    in welcher Reihenfolge wir sie besprechen.
-
 - `TASK-083` **Detailansicht: Fläche hälftig auf Baum und Formular aufteilen**
   - Uid: 59e768ad-f3d6-4a67-b507-91d3cc66976d.
   - Type: Task.
@@ -487,7 +463,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Schema aus der Definition des Plugins (mit Vorgaben) und gibt sie über
     einen Hook an die Komponenten des Plugins. Ungültige Einstellungen
     machen das Plugin `failed`, die App läuft weiter. Einzelheiten: Spec
-    `NEW-builder-vorlagen`, Abschnitt 3.
+    `STORY-017`, Abschnitt 3.
   - Completion criteria: 1. Schema und Typ von `plugins.json` kennen
     `settings`; die Definition kennt ein optionales Schema der
     Einstellungen.
@@ -506,14 +482,14 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: `TASK-091`.
-  - Goal: Plugin `process-builder` mit Manifest (`requires: ["process-manager"]`,
-    keine Features), eigenem Haupt-Tab mit Sidebar und einem
-    Eintrag mit leerer Editor-Seite, Einstellung `nameSeparator` (Vorgabe
-    `|$|`), Eintrag im Katalog von `src/app` und abgeschaltet in
-    `configs/plugins.example.json`. Einzelheiten: Spec `NEW-builder-vorlagen`,
-    Abschnitte 2 und 4. Vor Beginn die Namen von Tab und Eintrag
-    mit dem Owner klären (Vorschlag `templates`/„Vorlagen“,
-    `editor`/„Editor“).
+  - Goal: Plugin `process-builder` mit Manifest (`requires:
+    ["process-manager"]`, keine Features), eigenem Haupt-Tab mit Sidebar und
+    einem Eintrag mit leerer Editor-Seite, Einstellung `nameSeparator`
+    (Vorgabe `|$|`), Eintrag im Katalog von `src/app` und abgeschaltet in
+    `configs/plugins.example.json`. Einzelheiten: Spec `STORY-017`,
+    Abschnitte 2 und 4. Namen vorerst nach Vorschlag: Tab `templates`
+    („Vorlagen“), Eintrag `editor` („Editor“); der Aufbau der Routen wird in
+    `NEW-routen-neu-denken` neu gedacht.
   - Completion criteria: 1. Tab erscheint nur mit eingeschaltetem Builder;
     ist `process-manager` aus, ist auch der Builder aus und die App läuft.
     2. Die Einstellung `nameSeparator` ist mit Vorgabe lesbar.
@@ -532,7 +508,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Goal: Typ der Vorlage und reine, getestete Funktionen ohne React:
     Erzeugen (eigenes Modul, IDs per `uuid`), alle Änderungen, Reihenfolge
     ohne `-1`, Namensbildung mit Trenner und Prüfung vor dem Speichern.
-    Einzelheiten: Spec `NEW-builder-vorlagen`, Abschnitt 5.
+    Einzelheiten: Spec `STORY-017`, Abschnitt 5.
   - Completion criteria: 1. Jede Funktion aus Abschnitt 5.2 bis 5.5 hat
     Tests, geschrieben vor dem Code.
     2. Ein Test prüft für eine verschachtelte Beispielvorlage, dass alle
@@ -554,7 +530,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     (`TemplatePicker`), URL-Parameter `template`, Meldungen und Fehler über
     den Core, Datenverlust-Schutz des Core; danach lädt `process-manager`
     seine Vorlagenliste neu (kleine Erweiterung seiner öffentlichen API).
-    Einzelheiten: Spec `NEW-builder- vorlagen`, Abschnitte 6 und 6.1.
+    Einzelheiten: Spec `STORY-017`, Abschnitte 6 und 6.1.
   - Completion criteria: 1. Eine bestehende Vorlage öffnen, den Namen
     ändern, speichern; Neuladen zeigt den gespeicherten Stand.
     2. Eine neue Vorlage speichern; danach steht ihre ID in der URL und sie
@@ -577,7 +553,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Goal: Baum auf `SimpleTreeView` mit Hauptformularen und
     Unterformularen (benannt wie ihr Feld), Auswahl über den URL- Parameter
     `form`, Name der Vorlage, Formular hinzufügen, umbenennen, entfernen.
-    Einzelheiten: Spec `NEW-builder- vorlagen`, Abschnitt 7.
+    Einzelheiten: Spec `STORY-017`, Abschnitt 7.
   - Completion criteria: 1. Formulare lassen sich anlegen, umbenennen,
     entfernen und speichern.
     2. Die Auswahl steht in der URL und überlebt ein Neuladen;
@@ -599,7 +575,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Einstellungen, „+ Feld“ mit Typmenü, alle Einstellungen je Feldtyp
     (Pflicht, eindeutig, Ja/Nein-Voreinstellung, Optionen, Höchstdatum, „nur
     ein Eintrag“, „Label des Eintrags“), Feld entfernen; Subformular-Feld
-    legt sein Unterformular sofort an. Einzelheiten: Spec `NEW-builder-vorlagen`,
+    legt sein Unterformular sofort an. Einzelheiten: Spec `STORY-017`,
     Abschnitt 8.
   - Completion criteria: 1. Eine Vorlage mit allen acht Feldtypen und ihren
     Einstellungen lässt sich bauen und speichern; Neuladen zeigt alles
@@ -641,7 +617,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     installieren (Regel 9, freigegeben) und Felder in der Feldliste,
     Hauptformulare im Baum und Optionen im Eigenschaftsbereich umsortierbar
     machen, mit typisierten Drag-Daten und Tastatur. Einzelheiten: Spec
-    `NEW-builder-ziehen`, Abschnitte 2 und 3.
+    `STORY-018`, Abschnitte 2 und 3.
   - Completion criteria: 1. Umsortieren per Maus und Tastatur an allen drei
     Orten; Reihenfolge bleibt nach dem Speichern.
     2. Unterformulare lassen sich im Baum nicht umsortieren.
@@ -660,7 +636,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Goal: Palette der acht Feldtypen zum Ziehen (gleiche Funktion wie „+
     Feld“); Felder aus der Liste und Unterformular-Knoten auf ein aktives
     Formular im Baum ziehen, mit den Regeln für Subformular- Felder.
-    Einzelheiten: Spec `NEW-builder-ziehen`, Abschnitt 4.
+    Einzelheiten: Spec `STORY-018`, Abschnitt 4.
   - Completion criteria: 1. Feldtyp aus der Palette landet an der
     Ablagestelle.
     2. Felder und Unterformulare lassen sich in ein anderes Formular ziehen;
@@ -804,3 +780,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Completion criteria: 1. Ungültige Regex wird markiert und nicht
     gespeichert.
     2. Tests; Test-IDs nach Regel 7.
+
+- `NEW-routen-neu-denken` **Navigation: Aufbau der Routen und Einhängepunkte neu denken**
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Owner möchte den Aufbau der Routen mit Claude neu durchdenken:
+    Haupt-Tabs, Sidebars, Slots als Einhängepunkte, Pfade und wie Plugins
+    sich einhängen. Anlass ist der Builder (`STORY-017`), der vorerst nach
+    Vorschlag einen eigenen Tab `templates` mit Eintrag `editor` bekommt.
+    Die Besprechung findet in dieser Story statt; Ergebnis sind Entscheidungen
+    und daraus abgeleitete Stories oder Tasks.
+  - Completion criteria: 1. Die Besprechung ist in den Notizen dieser Story
+    dokumentiert, mit den Entscheidungen des Owners.
+    2. Geänderte Regeln stehen nach Freigabe in
+    `docs/development/architecture.md` (Regel 4) oder den technischen
+    Dokumenten.
+    3. Nötige Umbauten (Core, bestehende Plugins, Builder) sind als Stories
+    oder Tasks angelegt und vom Owner freigegeben.
+  - Summary: Gemeinsam überlegen, wie Tabs, Sidebars und Einhängepunkte
+    künftig aufgebaut sein sollen; der Builder nutzt bis dahin den Vorschlag.

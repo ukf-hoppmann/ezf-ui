@@ -1,7 +1,7 @@
 # STORY-016 — Eingabemuster für Felder ohne sichtbare Regex
 
 Stand: 2026-11-03. Entscheidungen: Notizen von `TASK-081` (Thema 4.3).
-Baut auf `NEW-builder-vorlagen` auf (Eigenschaftsbereich, Spec dort
+Baut auf `STORY-017` auf (Eigenschaftsbereich, Spec dort
 Abschnitt 8).
 
 ## 1. Ziel

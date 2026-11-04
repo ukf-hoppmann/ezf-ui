@@ -1,9 +1,9 @@
-# NEW-builder-vorlagen — Vorlagen anlegen, öffnen, bearbeiten und speichern
+# STORY-017 — Vorlagen anlegen, öffnen, bearbeiten und speichern
 
 Stand: 2026-11-03. Entscheidungen und ihre Begründung: Notizen von `TASK-081`
 (Themen 1 bis 4, 6, 10). Diese Spec ist der aktuelle Stand; die Tasks
-`NEW-builder-plugin-settings`, `NEW-builder-geruest`, `NEW-builder-modell`,
-`NEW-builder-laden-speichern`, `NEW-builder-baum` und `NEW-builder-felder`
+`TASK-091`, `TASK-092`, `TASK-093`,
+`TASK-094`, `TASK-095` und `TASK-096`
 setzen je einen Abschnitt um.
 
 ## 1. Ziel und Abgrenzung
@@ -13,9 +13,9 @@ Das Plugin `process-builder` ersetzt den Vorlagen-Editor aus
 bestehende, bearbeitet Name, Hauptformulare, Unterformulare und Felder samt
 Einstellungen und speichert sie.
 
-Nicht in dieser Story: Ziehen und Palette (`NEW-builder-ziehen`), Vorschau
-(`NEW-builder-vorschau`), Anzeigen und Wiederherstellen entfernter Elemente
-(`NEW-builder-entfernte`), Eingabemuster/Regex (`STORY-016`).
+Nicht in dieser Story: Ziehen und Palette (`STORY-018`), Vorschau
+(`STORY-019`), Anzeigen und Wiederherstellen entfernter Elemente
+(`STORY-020`), Eingabemuster/Regex (`STORY-016`).
 
 ## 2. Grundsätze
 
@@ -31,7 +31,7 @@ Nicht in dieser Story: Ziehen und Palette (`NEW-builder-ziehen`), Vorschau
 - Formular-Engine, Typen und Vorlagenliste nur über die öffentliche API von
   `process-manager`.
 
-## 3. Core: Plugin-Einstellungen (`NEW-builder-plugin-settings`)
+## 3. Core: Plugin-Einstellungen (`TASK-091`)
 
 - Regel 6.2 wird umgesetzt: `plugins.<id>.settings` in `plugins.json`
   (Schema `src/core/config/pluginSelection.schema.json`, Typ in
@@ -41,8 +41,8 @@ Nicht in dieser Story: Ziehen und Palette (`NEW-builder-ziehen`), Vorschau
   Plugins, mit Vorgaben (`default`).
 - Der Core prüft die Einstellungen beim Laden des Plugins gegen dieses Schema.
   Ungültige Einstellungen machen das Plugin `failed` mit klarer Meldung (wie
-  eine ungültige Definition); die App läuft weiter (Regel 3.4). Fehlen sie,
-  gelten die Vorgaben des Schemas.
+  eine ungültige Definition); die App läuft weiter (Regel 3.4; vom Owner
+  bestätigt am 2026-11-04). Fehlen sie, gelten die Vorgaben des Schemas.
 - Ein Hook des Core liefert einer Komponente die geprüften Einstellungen ihres
   eigenen Plugins (über die Plugin-ID des Kontexts, wie `useFeature`).
 - Erweiterungen des Plugin-Vertrags entstehen mit dem ersten echten Nutzer
@@ -50,7 +50,7 @@ Nicht in dieser Story: Ziehen und Palette (`NEW-builder-ziehen`), Vorschau
 - Doku: `docs/techdocs/configuration.md` (Abschnitt `plugins.json`),
   `docs/techdocs/interfaces.md` (Plugin-Vertrag).
 
-## 4. Plugin und Navigation (`NEW-builder-geruest`)
+## 4. Plugin und Navigation (`TASK-092`)
 
 - Plugin-ID `process-builder`, Manifest `{"requires": ["process-manager"]}`,
   keine Features. Ist `process-manager` (und damit `patient`) aus, ist der
@@ -63,10 +63,15 @@ Nicht in dieser Story: Ziehen und Palette (`NEW-builder-ziehen`), Vorschau
 - Einstellung `nameSeparator` (Text, nicht leer, Vorgabe `|$|`): der Trenner
   der Namen (Abschnitt 5.4).
 - `configs/plugins.example.json` bekommt den Builder (abgeschaltet).
-- Offen: die Namen von Tab und Sidebar-Eintrag. Vorschlag: Tab `templates`
-  („Vorlagen“), Eintrag `editor` („Editor“).
+- Namen vorerst nach Vorschlag: Tab `templates` („Vorlagen“), Sidebar-Eintrag
+  `editor` („Editor“). Der Aufbau der Routen und Einhängepunkte wird in der
+  Story `NEW-routen-neu-denken` mit dem Owner neu gedacht; was dort
+  entschieden wird, kann Tab und Eintrag des Builders später ändern.
+- Welche Zeichenkette als Trenner am besten passt, wird später überlegt. Ein
+  Wechsel ändert beim nächsten Speichern die Namen aller Elemente einer
+  Vorlage.
 
-## 5. Vorlagenmodell (`NEW-builder-modell`)
+## 5. Vorlagenmodell (`TASK-093`)
 
 Reine Funktionen ohne React, jede einzeln getestet (Test zuerst). Sie nehmen
 eine Vorlage und geben eine neue zurück.
@@ -102,6 +107,9 @@ Optionen umsortieren.
   seine Felder, am Subformular-Feld sein Unterformular; beim Wiederherstellen
   kommen sie mit.
 - Der Feldtyp ist nach dem Anlegen fest.
+- Alle Änderungen sind auch an Vorlagen erlaubt, die schon in Prozessen
+  benutzt werden (umbenennen, umsortieren, entfernen = deaktivieren, Neues
+  hinzufügen, verschieben); das Deaktivieren schützt die Daten.
 - Verschieben: ein Subformular-Feld nimmt sein Unterformular mit; kein Feld in
   sein eigenes Unterformular oder darunter; Ziel ist ein aktives Formular; das
   Feld landet am Ende.
@@ -132,7 +140,11 @@ gespeichert:
 
 Das Backend prüft zusätzlich.
 
-## 6. Laden und Speichern (`NEW-builder-laden-speichern`)
+Zusätzlich sperren die Eingabefelder für den Namen der Vorlage und alle Labels
+den Trenner schon bei der Eingabe, mit kurzem Hinweis am Feld (Abschnitte 7
+und 8). Die Prüfung beim Speichern fängt Vorlagen ab, die ihn schon enthalten.
+
+## 6. Laden und Speichern (`TASK-094`)
 
 - Eigene API `process-builder.api` mit `createPluginApi`.
 - Laden: eine Abfrage setzt die ganze Vorlage samt inaktiver Elemente aus den
@@ -168,20 +180,21 @@ Das Backend prüft zusätzlich.
 | Kommunikation fehlgeschlagen (nicht erreichbar, 500, Timeout) | `useReportError` (Art B); 401/407 und Verbindungsverlust behandelt die Verbindung des Core |
 | Ungespeicherte Änderungen | `useUnsavedChanges(dirty, { message, scope: "query" })`: der Core fragt vor Wechsel von Tab, Sidebar-Eintrag, Adresse, Vorlage („Neu“, „Öffnen“) und beim Neuladen. Formularwechsel innerhalb der Vorlage mit `useNavigateUnguarded()` ohne Rückfrage. Kein eigener Schutz im Builder. |
 
-## 7. Baum und Formulare (`NEW-builder-baum`)
+## 7. Baum und Formulare (`TASK-095`)
 
 - Aufbau wie der ProcessManager: links der Baum, rechts der Editor des
   gewählten Formulars. Kein Stepper.
 - Eigener Baum des Builders auf `SimpleTreeView` (`@mui/x-tree-view`, frei);
   nicht `ProcessTreeView` des ProcessManagers, weil der Builder Ablageziele
-  braucht (`NEW-builder-ziehen`).
+  braucht (`STORY-018`).
 - Knoten: aktive Hauptformulare nach Position; darunter je Subformular-Feld
   sein Unterformular, benannt wie das Feld, rekursiv. Ein Klick setzt `form`.
-- Name der Vorlage, Label des gewählten Hauptformulars bearbeiten; Formular
+- Name der Vorlage, Label des gewählten Hauptformulars bearbeiten (Trenner bei
+  der Eingabe gesperrt, Abschnitt 5.5); Formular
   hinzufügen (am Ende), entfernen (deaktivieren). Unterformulare haben kein
   eigenes Label-Feld.
 
-## 8. Feldliste und Eigenschaftsbereich (`NEW-builder-felder`)
+## 8. Feldliste und Eigenschaftsbereich (`TASK-096`)
 
 - Variante C (Mockup: https://claude.ai/artifact/RCkwEkb5GAYbt3485qBHTJ):
   rechts im Editor die Feldliste (Zeile mit Typ, Label, Kurzinfos wie
@@ -197,7 +210,7 @@ Das Backend prüft zusätzlich.
 
 | Feldtyp | Einstellungen |
 |---|---|
-| alle | Label, Pflichtfeld (`required_field`), entfernen |
+| alle | Label (Trenner bei der Eingabe gesperrt, Abschnitt 5.5), Pflichtfeld (`required_field`), entfernen |
 | alle außer `form` | eindeutiger Wert (`unique_fieldvalue`) |
 | `bool` | Voreinstellung Ja, Nein oder keine (`bool_preset_true`/`bool_preset_false`) |
 | `enum` | Optionen hinzufügen, umbenennen, deaktivieren, aktivieren; nie löschen |
