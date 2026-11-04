@@ -3,11 +3,13 @@ import type { ConnectionSettings } from "../backend/types";
 import type { LoggingConfig } from "../logging/types";
 import type { AppLinks } from "../menu/types";
 
-/** The switch of one plugin. Settings follow with the first plugin that needs them. */
+/** The switch and the settings of one plugin. */
 export interface PluginConfig {
 	enabled: boolean;
 	/** Feature id to switch; a feature that is not entered with `true` is off. Names are not checked here. */
 	features?: Record<string, boolean>;
+	/** Settings of the plugin (architecture rule 6.2); checked against the schema of its definition, not here. */
+	settings?: Record<string, unknown>;
 }
 
 /**

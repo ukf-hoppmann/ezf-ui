@@ -47,6 +47,10 @@
 					"type": "object",
 					"propertyNames": { "minLength": 1 },
 					"additionalProperties": { "type": "boolean" }
+				},
+				"settings": {
+					"description": "Settings of the plugin; checked against the settings schema of its definition when the plugin is loaded. Any object here.",
+					"type": "object"
 				}
 			}
 		}

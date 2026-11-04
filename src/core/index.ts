@@ -109,9 +109,11 @@ export type {
 	PluginRegistry,
 	PluginStatus,
 	PluginStatusCode,
+	SettingsSchema,
 } from "./plugins/types";
 export { reportFeatureFindings } from "./plugins/reportFeatureFindings";
 export { useFeature } from "./plugins/useFeature";
+export { usePluginSettings } from "./plugins/usePluginSettings";
 export { usePluginRegistry } from "./plugins/usePluginRegistry";
 export { createAppStore, type AppState, type AppStore } from "./store/createAppStore";
 export { useAppDispatch, useAppSelector } from "./store/hooks";

@@ -431,7 +431,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-11-03.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -454,7 +454,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-017`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-03.
   - Area: Core.
   - Priority: Normal.
@@ -471,6 +471,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     machen das Plugin `failed` mit klarer Meldung.
     3. Tests zuerst (Prüfung, Vorgaben, Hook); bestehende Tests laufen.
     4. Doku in `configuration.md` und `interfaces.md`.
+  - Summary: Der Core kennt jetzt Einstellungen je Plugin: Sie stehen in
+    `plugins.json`, werden gegen das Schema der Plugin-Definition geprüft
+    (mit Vorgaben) und kommen über `usePluginSettings()` bei den
+    Komponenten an. Ungültige Einstellungen schalten nur ihr Plugin ab.
 
 - `TASK-092` **Builder: Plugin-Gerüst mit eigenem Tab**
   - Uid: 8be016bb-0c20-42df-a256-52b1fe604bae.
