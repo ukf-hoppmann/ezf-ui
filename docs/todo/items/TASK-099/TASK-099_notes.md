@@ -12,9 +12,10 @@
   - Umsetzung: STORY-022 mit TASK-104, TASK-107, TASK-105, TASK-106 (2026-11-04)
   - Spec bleibt hier; Umsetzungs-Tasks haben eigene Specs mit Auszügen (2026-11-04)
   - Bäume teilen nur das Aussehen über `src/shared` (TASK-107) (2026-11-04)
+  - Ein Baustein „Formular“: im Baum Hauptformular, in der Feldliste Unterformular, Klick Hauptformular (TASK-106) (2026-11-04)
 - References: `TASK-099_spec.md`, `STORY-022`, `TASK-104_spec.md`, `TASK-105_spec.md`, `TASK-106_spec.md`, `TASK-107_spec.md`, `STORY-019`, `STORY-020`
 
-State confirmed after entry 2026-11-04 — Baum: nur Aussehen teilen (8e2e17abac6d)
+State confirmed after entry 2026-11-04 — Baustein „Formular“: Ablage-Regel nach Bereich (743f1d0364d7)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -185,3 +186,28 @@ State confirmed after entry 2026-11-04 — Baum: nur Aussehen teilen (8e2e17abac
 
 - Option B: Stil des Baums, schlichte Zeile und Zeilentext (`RowText`, lange Namen) nach `src/shared`; `ProcessTreeView` und `FormTree` behalten Daten und Logik. Grund: Entscheidung des Owners nach Empfehlung; beseitigt die Kopie des Stils, ohne die API des ProcessManagers um Builder-Bedürfnisse zu erweitern.
 - Umsetzung in TASK-107 (mit Spec) unter STORY-022, vor TASK-105; TASK-105 hängt jetzt auch von TASK-107 ab.
+
+## 2026-11-04 — Idee: ein Baustein „Formular“, die Ablage entscheidet
+
+### Discussed
+
+- Idee des Owners: Statt „Neues Hauptformular“ und Feldtyp „Unterformular“ ein Baustein „Formular“. Ablage zwischen die Hauptformulare im Baum ergibt ein Hauptformular; Ablage auf ein Formular im Baum oder in die Feldliste ergibt ein Unterformular (Subform-Feld).
+- Einschätzung: sinnvoll. Ein Begriff weniger; die Gruppe „Verschachtelung“ in „Felder“ entfällt. Technisch klein: Feldtyp `form` in Liste und auf `formTarget` gibt es schon (TASK-098); neu ist nur die Einfügestelle zwischen Hauptformularen für einen neuen Baustein (`canDrop`/`applyDrop`).
+- Bedingungen: deutlich unterscheidbare Ziele (Linie zwischen Hauptformularen = Einfügestelle, Fläche auf einem Formular = hinein); das gezogene Schild zeigt, was entsteht („Neues Hauptformular“ oder „Neues Unterformular“); Klick ohne Ziehen braucht eine feste Regel, Vorschlag: Klick legt ein Hauptformular am Ende an, ein Unterformular nur per Ziehen; Tastatur wie beim Ziehen.
+- Folgen: Abschnitt 4 der Spec ändern (Gruppe „Formulare“ mit Baustein „Formular“, Feldtyp „Unterformular“ raus aus „Felder“), Spec von TASK-106 anpassen; Ziehen eines Hauptformulars war dort ausgeschlossen.
+
+### Open
+
+- Ein Baustein „Formular“ mit Ablage-Regel: übernehmen? Klick-Regel? Teil von TASK-106 oder eigener Task?
+
+## 2026-11-04 — Baustein „Formular“: Ablage-Regel nach Bereich
+
+### Discussed
+
+- Vorschlag des Owners statt Unterscheidung im Baum: Ablage im Baum ergibt immer ein Hauptformular, Ablage in der Feldliste immer ein Unterformular (Subform-Feld). Die Ablagezone macht klar, was entsteht; im Baum muss nicht zwischen „zwischen“ und „hinein“ unterschieden werden.
+- Einschätzung: passt und ist eindeutiger als die Unterscheidung im Baum. Folge: Der Baustein „Formular“ auf einem Formular im Baum legt kein Unterformular mehr dort an (für Feldtypen bleibt die Ablage auf ein Formular im Baum wie in TASK-098). Position im Baum: Linie auf Ebene der Hauptformulare an der Stelle des Zeigers; über einem Unterformular gilt die Stelle hinter dessen Hauptformular.
+
+### Decided
+
+- Ein Baustein „Formular“ in der Gruppe „Formulare“; Feldtyp „Unterformular“ und Zwischentitel „Verschachtelung“ entfallen aus „Felder“. Ablage im Baum = Hauptformular an der Linie; Ablage in der Feldliste (auch leeres Formular) = Unterformular-Feld an der Stelle; Klick = Hauptformular am Ende. Das gezogene Schild zeigt „Neues Hauptformular“ oder „Neues Unterformular“. Grund: Entscheidung des Owners, eindeutig durch die Zone.
+- Umsetzung in TASK-106; Specs von TASK-099 (Abschnitt 4) und TASK-106 angepasst.

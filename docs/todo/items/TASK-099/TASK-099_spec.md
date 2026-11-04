@@ -48,17 +48,28 @@ Kopfzeile: [Vorlagenname, direkt bearbeitbar]  [Neu] [Öffnen ▾]   [Bearbeiten
 - „Hinzufügen“: Liste der Bausteine ohne Knöpfe, Optik wie im alten Stand:
   aufklappbare Überschriften mit Pfeil, eingerückte Einträge mit Symbol,
   Griff erst beim Darüberfahren.
-  - Gruppe „Formulare“: „Neues Hauptformular“ (eigenes Symbol, Blatt mit Plus).
+  - Gruppe „Formulare“: ein Baustein „Formular“ (eigenes Symbol, Blatt mit
+    Plus).
   - Trennlinie.
   - Gruppe „Felder“ mit Zwischentiteln: „Text und Zahlen“ (Text, Ganzzahl,
     Dezimalzahl), „Zeit“ (Datum, Datum und Uhrzeit), „Auswahl“ (Auswahl,
-    Ja/Nein), „Verschachtelung“ (Unterformular, Symbol Doppelordner).
+    Ja/Nein). Der Feldtyp „Unterformular“ steht nicht mehr hier.
+- Baustein „Formular“: der Ort der Ablage entscheidet, was entsteht.
+  - Ablage im Baum: immer ein neues Hauptformular, eingefügt an der Linie auf
+    Ebene der Hauptformulare an der Stelle des Zeigers (über einem
+    Unterformular: hinter dessen Hauptformular). Im Baum wird nicht zwischen
+    „zwischen“ und „hinein“ unterschieden.
+  - Ablage in der Feldliste (auch in ein leeres Formular): immer ein neues
+    Unterformular-Feld an dieser Stelle.
+  - Das gezogene Schild zeigt, was entsteht: „Neues Hauptformular“ oder
+    „Neues Unterformular“.
+  - Klick ohne Ziehen: Hauptformular am Ende, wird gewählt (wie bisher
+    „+ Formular hinzufügen“). Unterformulare entstehen nur per Ziehen (auch
+    Tastatur); ein Hinweis am Baustein sagt das.
 - Klick auf einen Feldtyp fügt ein neues Feld hinter dem gewählten Feld des
   gewählten Formulars ein (wie bisher „+ Feld“); ohne gewähltes Feld ans Ende.
-  Ziehen wie bisher die Palette (`TASK-098`). Der Knopf „+ Feld“ entfällt.
-- Klick auf „Neues Hauptformular“ legt ein Hauptformular am Ende an und wählt
-  es (wie bisher „+ Formular hinzufügen“). Ziehen eines Hauptformulars in den
-  Baum ist nicht Teil dieses Layouts.
+  Ziehen wie bisher die Palette (`TASK-098`), auch auf ein Formular im Baum.
+  Der Knopf „+ Feld“ entfällt.
 
 ## 5. Mitte: Formular
 
@@ -94,7 +105,9 @@ Kopfzeile: [Vorlagenname, direkt bearbeitbar]  [Neu] [Öffnen ▾]   [Bearbeiten
 1. Seite zeigt Kopfzeile und drei Spalten mit Papers wie in Abschnitt 2.
 2. Name der Vorlage und des Formulars sind im Titel bearbeitbar, mit
    Prüffehlern; die alten Namensfelder und Knöpfe sind weg.
-3. Bausteine per Klick und per Ziehen; „Neues Hauptformular“ per Klick.
+3. Bausteine per Klick und per Ziehen; „Formular“ ergibt im Baum ein
+   Hauptformular, in der Feldliste ein Unterformular, per Klick ein
+   Hauptformular.
 4. Einstellungen des gewählten Felds stehen rechts.
 5. Bestehende Tests angepasst und grün; Test-IDs nach Regel 7; Sichtprüfung
    in Hell und Dunkel.

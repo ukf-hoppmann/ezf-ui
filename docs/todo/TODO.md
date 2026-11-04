@@ -659,16 +659,19 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Priority: Normal.
   - Dependencies: `TASK-105`.
   - Goal: Links unter „Aufbau“ ein Paper „Hinzufügen“ nach Spec `TASK-099`,
-    Abschnitt 4: Gruppe „Formulare“ mit „Neues Hauptformular“, Trennlinie,
+    Abschnitt 4: Gruppe „Formulare“ mit dem Baustein „Formular“, Trennlinie,
     Gruppe „Felder“ mit Zwischentiteln; aufklappbar, eingerückt, Griff beim
-    Darüberfahren. Klick fügt ein, Ziehen wie die bisherige Palette. Die
-    Knöpfe „+ Formular hinzufügen“ und „+ Feld“ und die bisherige Palette
-    entfallen.
-  - Completion criteria: 1. Liste wie in Spec `TASK-099`, Abschnitt 4
+    Darüberfahren. „Formular“ ergibt im Baum ein Hauptformular, in der
+    Feldliste ein Unterformular, per Klick ein Hauptformular. Feldtypen per
+    Klick oder Ziehen wie die bisherige Palette. Die Knöpfe „+ Formular
+    hinzufügen“ und „+ Feld“ und die bisherige Palette entfallen.
+  - Completion criteria: 1. Liste wie in der Spec dieses Tasks, Abschnitt 2
     2. Klick auf einen Feldtyp fügt hinter dem gewählten Feld ein, sonst am
-    Ende; Klick auf „Neues Hauptformular“ legt es an und wählt es
-    3. Ziehen in Liste und Baum wie bisher, auch per Tastatur
-    4. Tests angepasst und grün
+    Ende; Klick auf „Formular“ legt ein Hauptformular an und wählt es
+    3. „Formular“ ergibt im Baum ein Hauptformular an der Linie, in der
+    Feldliste ein Unterformular; das Schild zeigt es vorher
+    4. Ziehen in Liste und Baum auch per Tastatur
+    5. Tests angepasst und grün
   - Summary: Formulare und Felder legt man über eine übersichtliche
     Bausteinliste links an, per Klick oder Ziehen.
 
