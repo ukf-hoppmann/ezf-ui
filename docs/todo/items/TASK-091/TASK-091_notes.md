@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (Tests, `tsc`, `eslint`, Doku); wartet auf Bestätigung durch den Owner (2026-11-04).
-- Next step: Owner bestätigt; danach `TASK-092` (Plugin-Gerüst) und `TASK-093` (Vorlagenmodell).
+- Goal/Status: Umgesetzt und geprüft (Tests, `tsc`, `eslint`, Doku); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach: `TASK-092` (Plugin-Gerüst) und `TASK-093` (Vorlagenmodell).
 - Open:
   - `ProcessOverviewPage.test.tsx` ("shows the patient columns …") ist instabil, auch ohne diese Änderung (2026-11-04)
 - Decided:

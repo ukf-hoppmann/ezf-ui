@@ -2187,3 +2187,83 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Baum unter der gewählten, Karte „Neuer Prozess“ mit Vorlagenwahl und
     Plus, Sortieren nach Zeit oder Vorlage (Commits 2e6b54b, 1a384d7,
     3872c9b). Ein voller Testlauf unter normaler Last steht noch aus.
+
+- `TASK-091` **Core: Plugin-Einstellungen nach Regel 6.2**
+  - Uid: a4346f07-a9ab-42ab-bb45-aa8955247bb5.
+  - Type: Task.
+  - Parent: `STORY-017`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Core liest `plugins.<id>.settings`, prüft sie gegen das
+    Schema aus der Definition des Plugins (mit Vorgaben) und gibt sie über
+    einen Hook an die Komponenten des Plugins. Ungültige Einstellungen
+    machen das Plugin `failed`, die App läuft weiter. Einzelheiten: Spec
+    `STORY-017`, Abschnitt 3.
+  - Completion criteria: 1. Schema und Typ von `plugins.json` kennen
+    `settings`; die Definition kennt ein optionales Schema der
+    Einstellungen.
+    2. Gültige Einstellungen und Vorgaben kommen über den Hook an; ungültige
+    machen das Plugin `failed` mit klarer Meldung.
+    3. Tests zuerst (Prüfung, Vorgaben, Hook); bestehende Tests laufen.
+    4. Doku in `configuration.md` und `interfaces.md`.
+  - Summary: Der Core kennt jetzt Einstellungen je Plugin: Sie stehen in
+    `plugins.json`, werden gegen das Schema der Plugin-Definition geprüft
+    (mit Vorgaben) und kommen über `usePluginSettings()` bei den
+    Komponenten an. Ungültige Einstellungen schalten nur ihr Plugin ab.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-092` **Builder: Plugin-Gerüst mit eigenem Tab**
+  - Uid: 8be016bb-0c20-42df-a256-52b1fe604bae.
+  - Type: Task.
+  - Parent: `STORY-017`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-091`.
+  - Goal: Plugin `process-builder` mit Manifest (`requires:
+    ["process-manager"]`, keine Features), eigenem Haupt-Tab mit Sidebar und
+    einem Eintrag mit leerer Editor-Seite, Einstellung `nameSeparator`
+    (Vorgabe `|$|`), Eintrag im Katalog von `src/app` und abgeschaltet in
+    `configs/plugins.example.json`. Einzelheiten: Spec `STORY-017`,
+    Abschnitte 2 und 4. Namen vorerst nach Vorschlag: Tab `templates`
+    („Vorlagen“), Eintrag `editor` („Editor“); der Aufbau der Routen wird in
+    `STORY-021` neu gedacht.
+  - Completion criteria: 1. Tab erscheint nur mit eingeschaltetem Builder;
+    ist `process-manager` aus, ist auch der Builder aus und die App läuft.
+    2. Die Einstellung `nameSeparator` ist mit Vorgabe lesbar.
+    3. Tests; Test-IDs nach Regel 7; Texte de, en, fr.
+  - Summary: Der Builder ist als Plugin `process-builder` da: eigener Tab
+    „Vorlagen“ mit Sidebar-Eintrag „Editor“ (vorerst eine leere Seite), nur
+    sichtbar, wo er eingeschaltet ist, und die Einstellung `nameSeparator`.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-093` **Builder: Vorlagenmodell als reine Funktionen**
+  - Uid: 5f13e709-f00d-43db-898c-017d6d4d6ec8.
+  - Type: Task.
+  - Parent: `STORY-017`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Typ der Vorlage und reine, getestete Funktionen ohne React:
+    Erzeugen (eigenes Modul, IDs per `uuid`), alle Änderungen, Reihenfolge
+    ohne `-1`, Namensbildung mit Trenner und Prüfung vor dem Speichern.
+    Einzelheiten: Spec `STORY-017`, Abschnitt 5.
+  - Completion criteria: 1. Jede Funktion aus Abschnitt 5.2 bis 5.5 hat
+    Tests, geschrieben vor dem Code.
+    2. Ein Test prüft für eine verschachtelte Beispielvorlage, dass alle
+    Namen eindeutig sind.
+    3. Keine Abhängigkeit zu React, Store oder Backend.
+  - Summary: Das Vorlagenmodell des Builders steht als reine, getestete
+    Funktionen: Vorlage anlegen, Formulare, Felder und Optionen ändern,
+    umsortieren und verschieben, Namen bilden, vor dem Speichern prüfen und
+    nummerieren. Entfernen deaktiviert nur.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
