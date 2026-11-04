@@ -1,5 +1,4 @@
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
-import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
 import { Box, Typography } from "@mui/material";
 import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
@@ -28,11 +27,10 @@ const treeStyle = (theme: Theme) => ({
 
 function Row({ node, marked }: { node: FormTreeNode; marked: boolean }) {
 	const { t } = useTranslation("process-builder");
-	const Icon = node.kind === "form" ? DescriptionOutlinedIcon : FolderOutlinedIcon;
 	const text = node.label.trim() === "" ? t("tree.unnamed") : node.label;
 	return (
 		<Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth: 0 }}>
-			<Icon sx={{ fontSize: 18, color: marked ? "error.main" : "text.secondary", flexShrink: 0 }} />
+			<DescriptionOutlinedIcon sx={{ fontSize: 18, color: marked ? "error.main" : "text.secondary", flexShrink: 0 }} />
 			<Typography variant="body2" noWrap title={text} sx={{ color: marked ? "error.main" : undefined, fontStyle: node.label.trim() === "" ? "italic" : undefined }}>
 				{text}
 			</Typography>
