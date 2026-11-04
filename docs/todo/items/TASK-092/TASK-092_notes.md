@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (14 Tests, `tsc`, `eslint`); wartet auf Bestätigung durch den Owner (2026-11-04).
-- Next step: Owner bestätigt; `TASK-094` füllt die Seite „Editor“.
+- Goal/Status: Umgesetzt und geprüft (14 Tests, `tsc`, `eslint`); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach: `TASK-094` füllt die Seite „Editor“.
 - Open:
 - Decided:
   - Tab `templates` („Vorlagen“) und Eintrag `editor` („Editor“) wie vorgeschlagen; endgültig erst nach `STORY-021` (2026-11-04)

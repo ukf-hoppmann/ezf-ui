@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (98 Tests, `tsc`, `eslint`); wartet auf Bestätigung durch den Owner (2026-11-04).
-- Next step: Owner bestätigt; `TASK-094` nutzt das Modell zum Laden und Speichern.
+- Goal/Status: Umgesetzt und geprüft (98 Tests, `tsc`, `eslint`); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach: `TASK-094` nutzt das Modell zum Laden und Speichern.
 - Open:
   - Ein doppeltes Label zwischen zwei entfernten Elementen blockiert das Speichern, obwohl der Nutzer sie bis `STORY-020` nicht sieht (2026-11-04)
 - Decided:
