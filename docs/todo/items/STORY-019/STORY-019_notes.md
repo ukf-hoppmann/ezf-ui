@@ -3,17 +3,21 @@
 ## State
 
 - Goal/Status: In Arbeit; TASK-100, TASK-101 und TASK-102 warten auf Bestätigung, TASK-103 ist offen (2026-11-04)
-- Next step: TASK-103 planen und umsetzen (Knopf „Unterformular öffnen“)
+- Next step: Owner entscheidet über die Umsetzung von TASK-103 und über `fieldComponents` (TASK-100); danach umsetzen
 - Open:
+  - `fieldComponents` (TASK-100) lassen oder entfernen, wenn TASK-103 die echte `SubformField` mit konfigurierbarem Knopf nutzt; Spec Abschnitt 3 und Abnahmekriterium 2 der Story müssten dann angepasst werden (2026-11-04)
+  - Baum des Builders und `ProcessTreeView` nur im Aussehen teilen (z. B. Stil in `src/shared`)? Eigene Task, nicht Teil dieser Story (2026-11-04)
 - Decided:
   - Aufteilung in vier Tasks: Prop an `FormView` (TASK-100), Umschalter und Vorschau (TASK-101), Prüfen und Testeingaben (TASK-102), Unterformular öffnen (TASK-103) (2026-11-04)
   - „Neu“ und „Öffnen“ springen zurück zu „Bearbeiten“ (2026-11-04)
   - „Prüfen“ wirkt auf die ganze Vorschau, das Ergebnis steht als Text unter dem Knopf, nicht als Banner (2026-11-04)
   - Ändert sich der Entwurf eines Formulars, beginnen dessen Testeingaben neu (2026-11-04)
   - Umschalter in der Kopfzeile; in der Vorschau nur „Aufbau“ links, Mitte `FormView`; Umzug mit dem Layout aus TASK-099 (2026-11-04)
-- References: Spec STORY-019_spec.md; TASK-099 (Layout, Thema 6); TASK-100, TASK-101, TASK-102, TASK-103
+  - TASK-103: „Unterformular öffnen“ bleibt im Vorschau-Modus; keine Eintragszahl am Subformular-Feld (2026-11-04)
+  - TASK-103: Die Vorschau soll die echte `SubformField` nutzen; ihr Knopf wird über einen kleinen Kontext konfigurierbar (Standard oder eigene Aktion mit Text) statt eines Nachbaus im Builder (2026-11-04)
+- References: Spec STORY-019_spec.md; TASK-099 (Layout); TASK-100, TASK-101, TASK-102, TASK-103
 
-State confirmed after entry 2026-11-04 — Ort des Umschalters: Kopfzeile (TASK-099, Thema 6) (6a27f5ce3518)
+State confirmed after entry 2026-11-04 — TASK-103: Subformular-Feld der Vorschau (a6a24c0d173f)
 
 ## 2026-11-04 — Zerlegung und Entscheidungen der ersten drei Tasks
 
@@ -40,3 +44,22 @@ State confirmed after entry 2026-11-04 — Ort des Umschalters: Kopfzeile (TASK-
 ### Decided
 
 - Umschalter „Bearbeiten | Vorschau“ in der Kopfzeile neben „Speichern“; in der Vorschau bleibt links nur „Aufbau“, „Hinzufügen“ und rechte Spalte sind ausgeblendet, die Mitte zeigt `FormView`. Grund: Entscheidung des Owners. Spec Abschnitt 2 angepasst. Das Umziehen in die neue Kopfzeile gehört zur Umsetzung des Layouts (TASK-099), nicht zu TASK-101.
+
+## 2026-11-04 — TASK-103: Subformular-Feld der Vorschau
+
+### Discussed
+
+- Vorschlag war eine eigene Komponente `PreviewSubformField` im Builder (Optik nachgebaut), damit `process-manager` keine neue API bekommt. Der Owner will stattdessen die echte Komponente nutzen, damit Änderungen in der Erfassung auch in der Vorschau gelten; nur der Knopf soll konfigurierbar sein (Standard oder eigene Aktion, die die Vorschau setzt).
+- Umsetzung dafür: ein kleiner Kontext in `process-manager` mit Text und Aktion. Ist er gesetzt, zeigt `SubformField` Label und Knopf ohne Eintragszahl; sonst unverändert. Die Vorschau setzt Text „Unterformular öffnen“ und die Aktion `select` auf das Unterformular im Entwurf.
+- Folge: `fieldComponents` (TASK-100) hat in dieser Story keinen Nutzer mehr. Spec Abschnitt 3 und das Abnahmekriterium 2 der Story nennen aber diese Erweiterung von `FormView`.
+- Baum: `FormTree` (Vorlage, Unterformular direkt unter dem Formular, Ziehen, Ablegen, Fehlermarkierung) und `ProcessTreeView` (Prozess, Unterformular-Feld mit Zähler als Gruppe, Einträge darunter, Marker „ungespeichert“) haben dieselbe Basis (`SimpleTreeView`) und fast denselben Stil, unterscheiden sich aber in Daten und Verhalten.
+
+### Decided
+
+- Knopf bleibt im Vorschau-Modus; keine Eintragszahl.
+- Die echte `SubformField` wird mit konfigurierbarem Knopf genutzt.
+
+### Open
+
+- `fieldComponents` lassen oder entfernen; Anpassung von Spec Abschnitt 3 und Abnahmekriterium 2.
+- Teilen des Baum-Stils als eigene Task.

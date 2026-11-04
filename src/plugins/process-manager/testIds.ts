@@ -85,6 +85,8 @@ export const processManagerTestIds = {
 	subformCount: (fieldId: string) => `process-manager.subform-count.${fieldId}`,
 	/** The button in that row: „Neuer Eintrag“, or „Eintrag öffnen“ when the field takes only one entry and has it. */
 	subformAddButton: (fieldId: string) => `process-manager.subform-add-button.${fieldId}`,
+	/** The button in that row while the field opens its subform by `SubformOpenProvider` (no entries, no number). */
+	subformOpenButton: (fieldId: string) => `process-manager.subform-open-button.${fieldId}`,
 	/** The bar of actions in the head of the shown form. */
 	entryActions: "process-manager.entry-actions",
 	/** The button in that bar that starts a copy of the shown entry. */

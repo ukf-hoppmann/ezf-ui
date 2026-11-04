@@ -419,10 +419,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Goal: Umschalter „Bearbeiten / Vorschau“ auf derselben Seite; das
     gewählte Formular erscheint mit `FormView` des ProcessManagers, mit
     Testeingaben und „Prüfen“, ohne zu speichern; am Subformular-Feld ein
-    Knopf „Unterformular öffnen“ über eine kleine, allgemeine Erweiterung
-    von `FormView`. Einzelheiten in der Spec dieser Story.
+    Knopf „Unterformular öffnen“ über einen kleinen, allgemeinen Kontext
+    an `SubformField`. Einzelheiten in der Spec dieser Story.
   - Completion criteria: 1. Die Abnahme der Spec (Abschnitt 4) ist erfüllt.
-    2. Die Erweiterung von `FormView` ist in `interfaces.md` beschrieben.
+    2. Der Kontext von `SubformField` ist in `interfaces.md` beschrieben.
   - Summary: Eine Vorlage so ausprobieren, wie sie in der Erfassung
     aussieht, ohne zu speichern.
 
@@ -480,7 +480,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-019`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-04.
   - Area: ProcessBuilder.
   - Priority: Normal.
