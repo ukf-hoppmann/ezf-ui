@@ -43,7 +43,9 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
 - Umwandlung beim Ziehen, wie bei der Palette: ein entferntes Hauptformular in
   die Feldliste eines Formulars wird dort zum Formular-Feld; ein entferntes
   Formular-Feld auf die Hauptformulare im Baum wird zum Hauptformular.
-  (Offen, ob in dieser Story; siehe Notizen.)
+  Umgesetzt in dieser Story, mit den Funktionen der Palette (Formular auf
+  den Baum = Hauptformular, in die Feldliste = Formular-Feld). Nach dem
+  UI-Umbau gegen den neuen Stand prüfen und die Spec dort angleichen.
 - Tastaturweg: Menü „Wiederherstellen in …“ mit den aktiven Formularen, nur
   wenn der Aufwand klein ist und Optik und Mausbedienung nicht leiden;
   Hauptbedienung bleibt die Maus.
@@ -63,5 +65,6 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
 3. Ein Feld eines entfernten Formulars lässt sich aus dem Bereich in ein
    aktives Formular im Baum (auch Unterformular) ziehen; das Formular bleibt
    entfernt, das Feld ist aktiv im neuen Formular.
-4. Nie gespeicherte Elemente verschwinden beim Entfernen ganz.
-5. Tests; Test-IDs nach Regel 7.
+4. Die Umwandlung beim Ziehen funktioniert in beide Richtungen.
+5. Nie gespeicherte Elemente verschwinden beim Entfernen ganz.
+6. Tests; Test-IDs nach Regel 7.

@@ -3,10 +3,11 @@
 ## State
 
 - Goal/Status: Offen; Spec am 2026-11-04 nach Klärung der Randfälle angepasst (2026-11-04)
-- Next step: Offenen Punkt zur Umwandlung klären, dann Umsetzung nach dem Layout aus TASK-099
+- Next step: Nach dem UI-Umbau Umwandlung gegen den neuen Stand prüfen, dann Umsetzung nach dem Layout aus TASK-099
 - Open:
-  - Umwandlung Hauptformular ↔ Subformular-Feld beim Ziehen aus „Entfernt“: in dieser Story oder zusammen mit dem Mechanismus der Palette (neues Formular auf Baum = Hauptformular, in Feldliste = Formular-Feld)? (2026-11-04)
+  - Umwandlung Hauptformular ↔ Formular-Feld: Umsetzung nach dem UI-Umbau des Owners neu prüfen, Funktionen der Palette wiederverwenden (2026-11-04)
 - Decided:
+  - Umwandlung beim Ziehen wird in dieser Story umgesetzt, mit wiederverwendeten Funktionen der Palette (2026-11-04)
   - Bereich „Entfernt“ rechts statt Einblenden am Platz; Umsetzung in dieser Story (2026-11-04)
   - Ein entferntes Formular-Feld ist ein Eintrag unter „Felder“; Subformulare stehen nie unter „Formulare“ (2026-11-04)
   - Felder eines entfernten Hauptformulars bleiben aktiv und stehen zusätzlich im Bereich; ausziehbar in ein anderes Formular (2026-11-04)
@@ -17,7 +18,7 @@
   - Anzahl in der Überschrift, zugeklappt ohne Einträge; Klick auf Eintrag tut nichts (2026-11-04)
 - References: `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
 
-State confirmed after entry 2026-11-04 — Randfälle des Bereichs „Entfernt“ (e3dd89b1b44f)
+State confirmed after entry 2026-11-04 — Umwandlung beim Ziehen: Ort der Umsetzung (c5e59cd8494b)
 
 ## 2026-11-04 — Ort der Anzeige: Bereich „Entfernt“ statt Einblenden am Platz
 
@@ -54,3 +55,17 @@ State confirmed after entry 2026-11-04 — Randfälle des Bereichs „Entfernt�
 ### Open
 
 - Ob die Umwandlung in dieser Story umgesetzt wird oder mit dem Mechanismus der Palette.
+
+## 2026-11-04 — Umwandlung beim Ziehen: Ort der Umsetzung
+
+### Discussed
+
+- Offen war, ob die Umwandlung (Hauptformular ↔ Formular-Feld) in dieser Story umgesetzt wird oder mit dem Mechanismus der Palette.
+
+### Decided
+
+- Die Umwandlung wird auf jeden Fall umgesetzt, und zwar in dieser Story. Der Owner baut gerade die UI um (Palette: Formular auf den Baum = Hauptformular, in die Feldliste = Formular-Feld). Danach prüfe ich den Stand neu und verwende die Funktionen soweit möglich wieder; die Spec wird so angepasst, dass sie auch hier gilt. Grund: Owner.
+
+### Open
+
+- Konkrete Funktionen und Ablageziele nach dem UI-Umbau.
