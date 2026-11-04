@@ -1,3 +1,4 @@
+import AddIcon from "@mui/icons-material/Add";
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,12 +6,13 @@ import { useSearchParams } from "react-router";
 import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
 import { TemplatePicker } from "../../process-manager";
 import { useGetTemplateQuery } from "../api";
-import { FormLabelField } from "../FormLabelField";
+import { FormEditorPanel } from "../FormEditorPanel";
+import { FormTree } from "../FormTree";
 import { LabelTextField } from "../LabelTextField";
-import { newTemplate } from "../model/createTemplate";
-import { activeForms } from "../model/query";
+import { newForm, newTemplate } from "../model/createTemplate";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
 import { TemplateDraftProvider } from "../TemplateDraftProvider";
+import { useFormSelection } from "../useFormSelection";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { useTemplateSave } from "../useTemplateSave";
 
@@ -39,8 +41,7 @@ function Toolbar({ onNew, onOpen, children }: { onNew(): void; onOpen(templateId
 function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew(): void; onOpen(templateId: string): void; onSaved(processId: string): void }) {
 	const { t } = useTranslation("process-builder");
 	const { template, dirty, actions, problems } = useTemplateDraft();
-	// Until the tree of the next task chooses a form, the editor shows the label of the first main form.
-	const firstForm = activeForms(template.forms)[0];
+	const { select } = useFormSelection();
 	const { save, saving } = useTemplateSave();
 
 	useUnsavedChanges(dirty, { message: { key: "process-builder:discard.message" }, scope: "query" });
@@ -49,6 +50,11 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 		// Already on a new template the address does not change, so the core cannot ask: ask here.
 		if (isNew && dirty && !(await modals.confirm({ title: t("discard.title"), message: t("discard.message"), confirmText: t("discard.confirm") }))) return;
 		onNew();
+	};
+	const handleAddForm = () => {
+		const form = newForm();
+		actions.addMainForm(form);
+		select(form.form_id);
 	};
 	const handleSave = async () => {
 		if ((await save()) === "saved" && isNew) onSaved(template.process_id);
@@ -69,7 +75,15 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 					problem={problems.find((problem) => problem.id === template.process_id)?.reason}
 					testId={processBuilderTestIds.nameField}
 				/>
-				{firstForm && <FormLabelField formId={firstForm.form_id} />}
+				<Box sx={{ display: "grid", gridTemplateColumns: "minmax(200px, 300px) 1fr", gap: 2 }}>
+					<Stack spacing={1}>
+						<Button variant="outlined" startIcon={<AddIcon />} onClick={handleAddForm} data-testid={processBuilderTestIds.addFormButton}>
+							{t("form.add")}
+						</Button>
+						<FormTree />
+					</Stack>
+					<FormEditorPanel />
+				</Box>
 			</Stack>
 		</Box>
 	);

@@ -38,7 +38,13 @@
 		"confirm": "Abandonner"
 	},
 	"form": {
-		"label": "Libellé du formulaire"
+		"label": "Libellé du formulaire",
+		"add": "Ajouter un formulaire",
+		"remove": "Supprimer le formulaire",
+		"subformHint": "Un sous-formulaire porte le nom de son champ. Modifiez le libellé sur le champ."
 	},
-	"separatorHint": "Le caractère {{separator}} n'est pas autorisé."
+	"separatorHint": "Le caractère {{separator}} n'est pas autorisé.",
+	"tree": {
+		"unnamed": "(sans nom)"
+	}
 }

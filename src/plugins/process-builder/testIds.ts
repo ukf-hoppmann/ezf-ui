@@ -12,6 +12,18 @@ export const processBuilderTestIds = {
 	nameField: "process-builder.name-field",
 	/** The input for the label of the selected main form. */
 	formLabelField: "process-builder.form-label-field",
+	/** The tree of the forms of the template. */
+	tree: "process-builder.tree",
+	/** The clickable row of a form in the tree, by `form_id` (main forms and subforms); `data-problem` is `true` while it is marked after a refused save. */
+	treeItem: (formId: string) => `process-builder.tree-item.${formId}`,
+	/** The button that adds a main form behind the others. */
+	addFormButton: "process-builder.add-form-button",
+	/** The button that removes the selected main form. */
+	removeFormButton: "process-builder.remove-form-button",
+	/** The editor of the selected form (right of the tree); `data-form-id` is its `form_id`. */
+	formEditor: "process-builder.form-editor",
+	/** The hint in the editor of a subform that its label is the label of its field. */
+	subformHint: "process-builder.subform-hint",
 	/** The notice that replaces the editor: `none` (nothing opened), `loading`, `error`, `unknownTemplate`. */
 	notice: (kind: EditorNotice) => `process-builder.notice.${kind}`,
 	/** The button in the notice `error` that loads the template again. */

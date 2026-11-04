@@ -38,7 +38,13 @@
 		"confirm": "Verwerfen"
 	},
 	"form": {
-		"label": "Label des Formulars"
+		"label": "Label des Formulars",
+		"add": "Formular hinzufügen",
+		"remove": "Formular entfernen",
+		"subformHint": "Ein Unterformular heißt wie sein Feld. Das Label ändert man am Feld."
 	},
-	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt."
+	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt.",
+	"tree": {
+		"unnamed": "(ohne Namen)"
+	}
 }

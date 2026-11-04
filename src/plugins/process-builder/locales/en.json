@@ -38,7 +38,13 @@
 		"confirm": "Discard"
 	},
 	"form": {
-		"label": "Form label"
+		"label": "Form label",
+		"add": "Add form",
+		"remove": "Remove form",
+		"subformHint": "A subform is named like its field. Change the label at the field."
 	},
-	"separatorHint": "The character {{separator}} is not allowed."
+	"separatorHint": "The character {{separator}} is not allowed.",
+	"tree": {
+		"unnamed": "(unnamed)"
+	}
 }

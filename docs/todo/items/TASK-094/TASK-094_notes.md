@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); wartet auf Bestätigung durch den Owner (2026-11-04).
-- Next step: Owner bestätigt; `TASK-095` (Baum und Hauptformulare) und `TASK-096` (Feldliste) bauen auf Entwurf und Seite auf.
+- Goal/Status: Umgesetzt und geprüft (Unit- und Integrationstests, `tsc`, `eslint`, Doku); vom Owner bestätigt (2026-11-04).
+- Next step: Keiner, abgeschlossen. Danach: `TASK-095` (Baum und Hauptformulare) und `TASK-096` (Feldliste) bauen auf Entwurf und Seite auf.
 - Open:
   - Formen der Antworten und des Körpers sind aus dem Altcode abgeleitet und nicht gegen das echte Backend geprüft; insbesondere `child_form_id` bei neuen Subformular-Feldern (2026-11-04)
   - Ein Duplikat zweier entfernter Elemente blockiert das Speichern unsichtbar bis `STORY-020` (2026-11-04)

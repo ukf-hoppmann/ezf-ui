@@ -2230,3 +2230,34 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     umsortieren und verschieben, Namen bilden, vor dem Speichern prüfen und
     nummerieren. Entfernen deaktiviert nur.
   - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.
+
+- `TASK-094` **Builder: Vorlage laden, neu anlegen und speichern**
+  - Uid: 3ac74f4a-321b-47a4-8fae-2ce21b509e1e.
+  - Type: Task.
+  - Parent: `STORY-017`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-092`, `TASK-093`.
+  - Goal: Eigene API (Vorlage zusammensetzen, `persistProcessTemplate`),
+    Arbeitszustand `useTemplateDraft()`, „Neu“ und „Öffnen“
+    (`TemplatePicker`), URL-Parameter `template`, Meldungen und Fehler über
+    den Core, Datenverlust-Schutz des Core; danach lädt `process-manager`
+    seine Vorlagenliste neu (kleine Erweiterung seiner öffentlichen API).
+    Einzelheiten: Spec `STORY-017`, Abschnitte 6 und 6.1.
+  - Completion criteria: 1. Eine bestehende Vorlage öffnen, den Namen
+    ändern, speichern; Neuladen zeigt den gespeicherten Stand.
+    2. Eine neue Vorlage speichern; danach steht ihre ID in der URL und sie
+    erscheint im ProcessManager unter „Neuer Prozess“.
+    3. Prüffehler, Ablehnung und Verbindungsfehler laufen wie in Abschnitt
+    6.1.
+    4. Ungespeicherte Änderungen lösen die Rückfrage des Core aus.
+    5. Tests; Test-IDs nach Regel 7.
+  - Summary: Der Builder kann eine bestehende Vorlage öffnen oder eine neue
+    beginnen, ihren Namen und das Label des ersten Formulars ändern und
+    speichern. Prüffehler, Ablehnung und Verbindungsfehler laufen über den
+    Core, ungespeicherte Änderungen lösen seine Rückfrage aus, und
+    „Neuer Prozess“ im ProcessManager zeigt eine gespeicherte Vorlage.
+  - Resolution: Vom Owner zum Abschluss freigegeben am 2026-11-04.

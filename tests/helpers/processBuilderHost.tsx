@@ -1,0 +1,92 @@
+import { act, render } from "@testing-library/react";
+import { I18nextProvider } from "react-i18next";
+import { catalogue } from "../../src/app/plugins/catalogue";
+import { startPlugins } from "../../src/app/plugins/startPlugins";
+import { AppRouter, AuthProvider, createAppRouter, createAppStore, initI18n, ModalHost, PluginRegistryProvider, StoreProvider, type PluginSelection } from "../../src/core";
+import { fakeAuth } from "./fakeAuth";
+import { fakeConnection, type FakeAnswer } from "./fakeBackend";
+import { jsonAnswer } from "./patientHost";
+
+export const editor = "/process-builder/templates/process-builder/editor";
+
+const param = (request: Request) => new URL(request.url).searchParams.get("param") ?? "";
+
+const field = (id: string, label: string, order: number, extra: Record<string, unknown> = {}) => ({
+	field_id: id,
+	field_name: `Studie|$|Basis|$|${label}`,
+	field_label: label,
+	field_type: "str",
+	field_order: order,
+	field_value: null,
+	active: true,
+	field_regex_restriction: id === "a" ? "^\\d+$" : undefined,
+	...extra,
+});
+
+/** The backend knows the template `t1` "Studie" with the main form "Basis" (Alter, Medikation with a subform "Name"). */
+export const loadAnswers: Record<string, FakeAnswer> = {
+	"/getProcessById": (request) => jsonAnswer(param(request).includes("pid=t1") ? { process_id: "t1", process_name: "Studie", forms: [{ form_id: "f1" }] } : null),
+	"/getFormById": (request) => {
+		if (param(request).includes("fid=c1")) {
+			return jsonAnswer({ form_id: "c1", form_name: "k", form_label: "Medikation", form_position: 0, active: true, created_at: "x", form_fields: [field("m", "Name", 0)] });
+		}
+		return jsonAnswer({
+			form_id: "f1",
+			form_name: "Studie|$|Basis",
+			form_label: "Basis",
+			form_position: 0,
+			active: null,
+			created_at: "x",
+			form_fields: [field("a", "Alter", 0, { field_type: "integer" }), field("s", "Medikation", 1, { field_type: "form", child_form_id: "c1" })],
+		});
+	},
+	"/getProcessListById": () =>
+		jsonAnswer([
+			{ process_id: "t1", process_name: "Studie", current_step: 0, changed_at: "x", created_at: "x" },
+			{ process_id: "t2", process_name: "Zweite", current_step: 0, changed_at: "x", created_at: "x" },
+		]),
+};
+
+/** What the running test sees of the app: the saved bodies, the answer to saving, the address, the fake backend. */
+export const host = {
+	saved: [] as { url: string; body: unknown }[],
+	saveAnswer: (): Response => new Response(null),
+	where: () => "",
+	backend: undefined as unknown as ReturnType<typeof fakeConnection>,
+};
+
+export function resetHost() {
+	host.saved = [];
+	host.saveAnswer = () => new Response(null);
+}
+
+const persistAnswer: FakeAnswer = async (request) => {
+	host.saved.push({ url: request.url, body: await request.clone().json() });
+	return host.saveAnswer();
+};
+
+/** The app started at `path` on a fake backend that knows the template `t1`. */
+export async function startEditor(path: string, extra: Record<string, FakeAnswer> = {}, lng = "de", settings?: Record<string, unknown>) {
+	const i18n = await initI18n({ lng });
+	const config: PluginSelection = { plugins: { patient: { enabled: true }, "process-manager": { enabled: true }, "process-builder": { enabled: true, ...(settings ? { settings } : {}) } } };
+	const registry = await startPlugins({ config, catalogue, i18n });
+	if (!registry) throw new Error("the plugins did not start");
+	host.backend = fakeConnection({ ...loadAnswers, "/persistProcessTemplate": persistAnswer, ...extra });
+	const store = createAppStore({ registry, connection: host.backend.connection });
+	const router = createAppRouter({ registry, initialEntries: [path] });
+	host.where = () => router.state.location.pathname + router.state.location.search;
+	await act(async () => {
+		render(
+			<I18nextProvider i18n={i18n}>
+				<AuthProvider auth={fakeAuth()}>
+					<PluginRegistryProvider registry={registry}>
+						<StoreProvider store={store}>
+							<ModalHost />
+							<AppRouter router={router} />
+						</StoreProvider>
+					</PluginRegistryProvider>
+				</AuthProvider>
+			</I18nextProvider>,
+		);
+	});
+}
