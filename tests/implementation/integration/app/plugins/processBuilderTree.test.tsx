@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { coreTestIds, unsavedChanges } from "../../../../../src/core";
 import { processBuilderTestIds } from "../../../../../src/plugins/process-builder";
 import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
@@ -195,5 +195,18 @@ describe("forms in the tree", () => {
 		await waitFor(() => expect(item(added).getAttribute("data-problem")).toBe("true"));
 		expect(item("f1").getAttribute("data-problem")).toBe("true");
 		expect(screen.getByText("Dieser Name ist schon vergeben.")).toBeTruthy();
+	});
+
+	it("shows the full name over the rows while the pointer is on a cut-off name, as the tree of the process manager does", async () => {
+		await openT1();
+		// jsdom has no layout: the name is wider than its room.
+		vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(300);
+		vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(120);
+		expect(screen.queryByTestId(processBuilderTestIds.treeNameExpanded)).toBeNull();
+
+		fireEvent.mouseEnter(within(item("f1")).getByText("Basis"));
+
+		expect((await screen.findByTestId(processBuilderTestIds.treeNameExpanded)).textContent).toBe("Basis");
+		vi.restoreAllMocks();
 	});
 });
