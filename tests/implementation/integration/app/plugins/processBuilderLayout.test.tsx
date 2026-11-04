@@ -25,7 +25,9 @@ describe("the three columns of the editor", () => {
 		const properties = byId(ids.propertiesPanel);
 		const middle = byId(ids.formEditor);
 		expect(within(structure).getByTestId(ids.tree)).toBeTruthy();
-		expect(within(structure).getByTestId(ids.addFormButton)).toBeTruthy();
+		expect(within(byId(ids.addPanel)).getByTestId(ids.addItem("form"))).toBeTruthy();
+		expect(structure.contains(byId(ids.addPanel))).toBe(false);
+		expect(structure.parentElement!.contains(byId(ids.addPanel))).toBe(true);
 		expect(within(middle).getByTestId(ids.fieldList)).toBeTruthy();
 		expect(within(properties).getByTestId(ids.noFieldSelectedNotice)).toBeTruthy();
 		expect(structure.contains(middle) || middle.contains(structure) || properties.contains(middle)).toBe(false);

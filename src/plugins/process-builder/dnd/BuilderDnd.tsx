@@ -1,6 +1,8 @@
 import {
 	closestCenter,
 	DndContext,
+	DragOverlay,
+	useDndContext,
 	KeyboardSensor,
 	PointerSensor,
 	pointerWithin,
@@ -12,9 +14,11 @@ import {
 	type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { Chip } from "@mui/material";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { Template } from "../model/types";
+import { processBuilderTestIds } from "../testIds";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { applyDrop } from "./applyDrop";
 import { DropEventsContext, type DropListener } from "./dropEvents";
@@ -53,6 +57,32 @@ const keyboardFor =
 		};
 		return sortableKeyboardCoordinates(event, { ...args, context: { ...args.context, droppableContainers: filtered as unknown as typeof droppableContainers } });
 	};
+
+/**
+ * The label that follows the pointer while a building block of „Hinzufügen“ is
+ * dragged: for the block „Formular“ what it would become here (main form over
+ * the tree line, subform over the list), for a field type its name. Other drags
+ * move their own element and get no overlay (it would take the place of the
+ * dragged element in the measuring).
+ */
+function DragLabel() {
+	const { t } = useTranslation("process-builder");
+	const { active, over } = useDndContext();
+	const moved = active?.data.current;
+	const target = over?.data.current;
+	let text: string | undefined;
+	if (isDragData(moved) && moved.kind === "newForm") {
+		text = !isDragData(target) ? t("add.form") : target.kind === "formGap" ? t("add.newMainForm") : t("add.newSubform");
+	} else if (isDragData(moved) && moved.kind === "newField") {
+		text = t(`fieldType.${moved.fieldType}`);
+	}
+	if (text === undefined) return null;
+	return (
+		<DragOverlay dropAnimation={null}>
+			<Chip label={text} color="primary" size="small" data-testid={processBuilderTestIds.dragLabel} sx={{ cursor: "grabbing" }} />
+		</DragOverlay>
+	);
+}
 
 /**
  * The one drag-and-drop system of the editor (spec STORY-018, section 2): it
@@ -124,7 +154,10 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 			}}
 		>
 			<DropEventsContext.Provider value={events}>
-				<DropFlashContext.Provider value={flashed}>{children}</DropFlashContext.Provider>
+				<DropFlashContext.Provider value={flashed}>
+					{children}
+					<DragLabel />
+				</DropFlashContext.Provider>
 			</DropEventsContext.Provider>
 		</DndContext>
 	);

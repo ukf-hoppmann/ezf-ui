@@ -38,8 +38,7 @@ async function startNew() {
 
 async function addField(fieldType: string, label: string) {
 	const before = new Set(fieldRows());
-	click(ids.addFieldButton);
-	fireEvent.click(await screen.findByTestId(ids.addFieldType(fieldType)));
+	click(ids.addItem(fieldType));
 	await waitFor(() => expect(fieldRows().length).toBe(before.size + 1));
 	type(ids.fieldLabelField, label);
 	return fieldRows().find((id) => !before.has(id))!;
@@ -164,7 +163,7 @@ describe("sorting choices", () => {
 describe("sorting forms", () => {
 	it("moves a main form in the tree with the keyboard and keeps the order after saving", async () => {
 		await startNew();
-		click(ids.addFormButton);
+		click(ids.addItem("form"));
 		await waitFor(() => expect(treeItems().length).toBe(2));
 		const [first, second] = treeItems();
 		type(ids.formLabelField, "Zweite");

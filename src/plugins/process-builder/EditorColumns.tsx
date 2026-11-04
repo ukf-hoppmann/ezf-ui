@@ -1,4 +1,5 @@
 import { Box, Stack } from "@mui/material";
+import { AddPanel } from "./AddPanel";
 import { EditorPanel } from "./EditorPanel";
 import { FormEditorPanel } from "./FormEditorPanel";
 import { PreviewPanel } from "./PreviewPanel";
@@ -10,10 +11,10 @@ import type { EditorMode } from "./usePreviewMode";
 
 /**
  * The three columns under the bar, each component in a paper of its own: left
- * „Aufbau“ (the tree), in the middle the form with its fields (or the
+ * „Aufbau“ (the tree) and below it „Hinzufügen“ (the building blocks), in the middle the form with its fields (or the
  * preview), right „Eigenschaften“ of the chosen field. Each side column is a
  * stack, so that a further paper can be added below it. In the preview the
- * right column is gone.
+ * right column and „Hinzufügen“ are gone.
  */
 export function EditorColumns({ mode, previewInputs }: { mode: EditorMode; previewInputs: ReturnType<typeof usePreviewInputs> }) {
 	const preview = mode === "preview";
@@ -24,6 +25,7 @@ export function EditorColumns({ mode, previewInputs }: { mode: EditorMode; previ
 		>
 			<Stack spacing={2}>
 				<StructurePanel />
+				{!preview && <AddPanel />}
 			</Stack>
 			<Stack spacing={2}>
 				<EditorPanel>{preview ? <PreviewPanel inputs={previewInputs} /> : <FormEditorPanel />}</EditorPanel>

@@ -3,11 +3,14 @@ import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
-import { useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
+import { Box } from "@mui/material";
+import { Fragment, useCallback, useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
-import { useDroppable } from "@dnd-kit/core";
+import { useDndContext, useDroppable } from "@dnd-kit/core";
 import { TreeRow, treeStyle as sharedTreeStyle } from "../../shared";
 import { DragItem } from "./dnd/DragItem";
+import { useDropListener } from "./dnd/dropEvents";
+import { isDragData } from "./dnd/dragData";
 import { useDropMark, type DropMark } from "./dnd/dropMark";
 import { SortableItem } from "./dnd/SortableItem";
 import { buildFormTree, markedForms, type FormTreeNode } from "./model/formTree";
@@ -46,10 +49,19 @@ function Row({ node, marked, handle, targetRef }: { node: FormTreeNode; marked: 
 type Root = { ref: Ref<HTMLElement>; style: CSSProperties };
 
 /** One row of the tree. It shows a mark while something may be dropped on it (`isOver`) and for a moment after a drop. */
-function Item({ node, marks, handle, root }: { node: FormTreeNode; marks: ReadonlySet<string>; handle: ReactNode; root: Root }) {
+function Item({ node, marks, handle, root, mainIndex }: { node: FormTreeNode; marks: ReadonlySet<string>; handle: ReactNode; root: Root; mainIndex: number }) {
 	const marked = marks.has(node.id);
 	// The row alone is the target (not the whole branch with the nodes below), so that the pointer over a subform does not hit its parent.
-	const { setNodeRef, isOver } = useDroppable({ id: `${node.id}.target`, data: { kind: "formTarget", formId: node.id } });
+	const { setNodeRef: setTargetRef, isOver } = useDroppable({ id: `${node.id}.target`, data: { kind: "formTarget", formId: node.id } });
+	// A row of a subform also stands for the line behind its main form: the block „Formular“ dropped on it becomes the next main form.
+	const { setNodeRef: setAfterRef } = useDroppable({ id: `${node.id}.after`, disabled: node.kind !== "subform", data: { kind: "formGap", index: mainIndex + 1 } });
+	const setNodeRef = useCallback(
+		(element: HTMLElement | null) => {
+			setTargetRef(element);
+			setAfterRef(element);
+		},
+		[setTargetRef, setAfterRef],
+	);
 	const mark: DropMark | undefined = useDropMark(node.id, isOver);
 	return (
 		<TreeItem
@@ -65,7 +77,7 @@ function Item({ node, marks, handle, root }: { node: FormTreeNode; marks: Readon
 			}}
 		>
 			{node.children.map((child) => (
-				<Node key={child.id} node={child} marks={marks} />
+				<Node key={child.id} node={child} marks={marks} mainIndex={mainIndex} />
 			))}
 		</TreeItem>
 	);
@@ -76,18 +88,36 @@ function Item({ node, marks, handle, root }: { node: FormTreeNode; marks: Readon
  * subform is dragged to move its field, and is not sorted: its order is the order
  * of the fields (spec STORY-018, sections 3 and 4). Every row is also a target (`formTarget`) for fields, subforms, and new fields.
  */
-function Node({ node, marks }: { node: FormTreeNode; marks: ReadonlySet<string> }) {
+function Node({ node, marks, mainIndex }: { node: FormTreeNode; marks: ReadonlySet<string>; mainIndex: number }) {
 	if (node.kind === "form") {
 		return (
 			<SortableItem id={node.id} data={{ kind: "form", formId: node.id }}>
-				{({ handle, ref, style }) => <Item node={node} marks={marks} handle={handle} root={{ ref, style }} />}
+				{({ handle, ref, style }) => <Item node={node} marks={marks} handle={handle} root={{ ref, style }} mainIndex={mainIndex} />}
 			</SortableItem>
 		);
 	}
 	return (
 		<DragItem id={node.id} data={{ kind: "subform", formId: node.id, fieldId: node.fieldId ?? "" }}>
-			{({ handle, ref, style }) => <Item node={node} marks={marks} handle={handle} root={{ ref, style }} />}
+			{({ handle, ref, style }) => <Item node={node} marks={marks} handle={handle} root={{ ref, style }} mainIndex={mainIndex} />}
 		</DragItem>
+	);
+}
+
+/**
+ * The line on the level of the main forms where the block „Formular“ becomes a
+ * main form, in front of the main form with this index (`count` for the end).
+ * It is thin and invisible, and shows a bar while the block is over it (here or
+ * over a subform row that stands for it).
+ */
+function Gap({ index }: { index: number }) {
+	const { setNodeRef } = useDroppable({ id: `gap.${index}`, data: { kind: "formGap", index } });
+	const { over } = useDndContext();
+	const target = over?.data.current;
+	const marked = isDragData(target) && target.kind === "formGap" && target.index === index;
+	return (
+		<Box component="li" role="presentation" ref={setNodeRef} data-testid={processBuilderTestIds.formGap(index)} data-drop-target={marked ? "over" : undefined} sx={{ position: "relative", height: 8, listStyle: "none" }}>
+			{marked && <Box sx={{ position: "absolute", left: 0, right: 0, top: 2, height: 4, borderRadius: 2, bgcolor: "primary.main" }} />}
+		</Box>
 	);
 }
 
@@ -105,6 +135,10 @@ export function FormTree() {
 	const nodes = useMemo(() => buildFormTree(template), [template]);
 	const marks = useMemo(() => markedForms(template, problems), [template, problems]);
 	const ids = useMemo(() => allIds(nodes), [nodes]);
+	// A main form dropped from the building block „Formular“ is chosen at once.
+	useDropListener((result) => {
+		if (result.addedFormId !== undefined) select(result.addedFormId);
+	});
 
 	// Everything starts expanded; only what the user collapsed stays collapsed, so that new forms show up.
 	const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
@@ -123,9 +157,13 @@ export function FormTree() {
 			sx={treeStyle}
 		>
 			<SortableContext items={nodes.map((node) => node.id)} strategy={verticalListSortingStrategy}>
-				{nodes.map((node) => (
-					<Node key={node.id} node={node} marks={marks} />
+				{nodes.map((node, index) => (
+					<Fragment key={node.id}>
+						<Gap index={index} />
+						<Node node={node} marks={marks} mainIndex={index} />
+					</Fragment>
 				))}
+				<Gap index={nodes.length} />
 			</SortableContext>
 		</SimpleTreeView>
 	);

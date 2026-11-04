@@ -3,8 +3,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { unsavedChanges } from "../../../../../src/core";
 import { processBuilderTestIds } from "../../../../../src/plugins/process-builder";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager";
+import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { jsonAnswer } from "../../../../helpers/patientHost";
+import { dropFormBlockOnList } from "../../../../helpers/processBuilderBlocks";
 import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+
+beforeEach(stubDndLayout);
+afterEach(restoreDndLayout);
 
 const byId = (id: string) => screen.getByTestId(id);
 const queryId = (id: string) => screen.queryByTestId(id);
@@ -122,8 +127,7 @@ describe("the preview of the process builder", () => {
 	it("shows what the draft holds now, not what was loaded", async () => {
 		await open();
 		fireEvent.change(input(processBuilderTestIds.formLabelField), { target: { value: "Neu" } });
-		fireEvent.click(byId(processBuilderTestIds.addFieldButton));
-		fireEvent.click(await screen.findByTestId(processBuilderTestIds.addFieldType("str")));
+		fireEvent.click(byId(processBuilderTestIds.addItem("str")));
 		const before = byId(processBuilderTestIds.fieldList).querySelectorAll("[data-testid^='process-builder.field-row.']").length;
 
 		fireEvent.click(modeButton("preview"));
@@ -328,8 +332,7 @@ describe("opening a subform from the preview", () => {
 	it("also opens the subform of a field that was just added and not saved", async () => {
 		await open(`${t1}&mode=preview`);
 		fireEvent.click(modeButton("edit"));
-		fireEvent.click(await screen.findByTestId(processBuilderTestIds.addFieldButton));
-		fireEvent.click(await screen.findByTestId(processBuilderTestIds.addFieldType("form")));
+		await dropFormBlockOnList();
 		fireEvent.click(modeButton("preview"));
 		await screen.findByTestId(processBuilderTestIds.previewPanel);
 		const rows = [...document.querySelectorAll("[data-testid^='process-manager.subform-row.']")];

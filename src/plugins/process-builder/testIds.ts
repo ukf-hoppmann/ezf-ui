@@ -38,8 +38,12 @@ export const processBuilderTestIds = {
 	treeItem: (formId: string) => `process-builder.tree-item.${formId}`,
 	/** The full name of a form in the tree, laid over the row while the pointer is on a cut-off name. */
 	treeNameExpanded: "process-builder.tree-name-expanded",
-	/** The button that adds a main form behind the others. */
-	addFormButton: "process-builder.add-form-button",
+	/** The paper „Hinzufügen“ under „Aufbau“: the building blocks for new forms and fields. */
+	addPanel: "process-builder.add-panel",
+	/** A building block of the paper „Hinzufügen“: `form` or a field type (`str`, `integer`, …); a click adds it, a drag places it. */
+	addItem: (block: string) => `process-builder.add-item.${block}`,
+	/** The line on the level of the main forms in the tree where the block „Formular“ is dropped to become a main form, by the index of the main form behind it (the number of main forms for the end). */
+	formGap: (index: number) => `process-builder.form-gap.${index}`,
 	/** The button ⋯ next to the title of the selected main form that opens its menu. */
 	formMenuButton: "process-builder.form-menu-button",
 	/** The entry „Formular entfernen“ in that menu: removes the selected main form. */
@@ -54,14 +58,6 @@ export const processBuilderTestIds = {
 	fieldBadge: (fieldId: string, badge: string) => `process-builder.field-badge.${fieldId}.${badge}`,
 	/** The hint instead of the list while the form has no active field. */
 	noFieldsNotice: "process-builder.no-fields-notice",
-	/** The button „+ Feld“ that opens the menu of the field types. */
-	addFieldButton: "process-builder.add-field-button",
-	/** An entry of that menu, by field type. */
-	addFieldType: (type: string) => `process-builder.add-field-type.${type}`,
-	/** The palette of the field types, to drag into the list or onto a form of the tree. */
-	palette: "process-builder.palette",
-	/** A field type of the palette, by type. */
-	paletteItem: (type: string) => `process-builder.palette-item.${type}`,
 	/** The place behind the last row of the list (the whole list while the form has no field) where a field type of the palette is dropped to put it last. */
 	fieldListEnd: "process-builder.field-list-end",
 	/** The box with the settings of the chosen field; `data-field-id` is its `field_id`. */
@@ -95,6 +91,8 @@ export const processBuilderTestIds = {
 	removeFieldButton: "process-builder.remove-field-button",
 	/** The handle that drags an element (field, main form, or choice), by its id; it also takes the keyboard (Enter picks up, arrows move, Enter drops). */
 	dragHandle: (id: string) => `process-builder.drag-handle.${id}`,
+	/** The label that follows the pointer while a building block is dragged („Neues Hauptformular“, „Neues Unterformular“, or a field type). */
+	dragLabel: "process-builder.drag-label",
 	/** The hint in place of the editor while the template has no active main form. */
 	noFormNotice: "process-builder.no-form-notice",
 	/** The hint in the editor of a subform that its label is the label of its field. */

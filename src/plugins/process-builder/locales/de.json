@@ -52,7 +52,6 @@
 	},
 	"form": {
 		"label": "Label des Formulars",
-		"add": "Formular hinzufügen",
 		"remove": "Formular entfernen",
 		"menu": "Menü des Formulars",
 		"subformHint": "Ein Unterformular heißt wie sein Feld. Das Label ändert man am Feld.",
@@ -77,7 +76,6 @@
 		"form": "Unterformular"
 	},
 	"fields": {
-		"add": "Feld",
 		"none": "Das Formular hat noch kein Feld.",
 		"noneSelected": "Wähle ein Feld, um seine Einstellungen zu sehen.",
 		"unnamed": "(ohne Namen)",
@@ -127,8 +125,22 @@
 		"cancel": "Abgebrochen, an den alten Platz zurückgelegt.",
 		"moveHandle": "Zum Verschieben in ein anderes Formular ziehen"
 	},
-	"palette": {
-		"title": "Feldtypen zum Hineinziehen",
-		"hint": "Feldtyp in die Liste oder auf ein Formular im Baum ziehen"
+	"add": {
+		"title": "Hinzufügen",
+		"forms": "Formulare",
+		"fields": "Felder",
+		"form": "Formular",
+		"formHint": "Klicken legt ein Hauptformular am Ende an. Ziehen: in den Baum als Hauptformular, in die Feldliste als Unterformular.",
+		"noForm": "Wähle zuerst ein Formular, um Felder hinzuzufügen.",
+		"group": {
+			"textAndNumbers": "Text und Zahlen",
+			"time": "Zeit",
+			"choice": "Auswahl"
+		},
+		"newMainForm": "Neues Hauptformular",
+		"newSubform": "Neues Unterformular",
+		"gap": "Hier wird ein neues Hauptformular eingefügt",
+		"handle": "Zum Hinzufügen ziehen",
+		"collapse": "Gruppe auf- oder zuklappen"
 	}
 }

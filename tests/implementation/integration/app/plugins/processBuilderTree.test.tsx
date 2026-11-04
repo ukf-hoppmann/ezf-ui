@@ -103,7 +103,7 @@ describe("forms in the tree", () => {
 	it("adds a main form behind the others, selects it, and saves it with the next position", async () => {
 		await openT1();
 
-		fireEvent.click(byId(processBuilderTestIds.addFormButton));
+		fireEvent.click(byId(processBuilderTestIds.addItem("form")));
 
 		await waitFor(() => expect(items()).toHaveLength(3));
 		const added = items().find((id) => id !== "f1" && id !== "c1")!;
@@ -128,7 +128,7 @@ describe("forms in the tree", () => {
 
 	it("removes a main form by deactivating it: gone from the tree, sent as inactive with its position", async () => {
 		await openT1();
-		fireEvent.click(byId(processBuilderTestIds.addFormButton));
+		fireEvent.click(byId(processBuilderTestIds.addItem("form")));
 		await waitFor(() => expect(items()).toHaveLength(3));
 		type(processBuilderTestIds.formLabelField, "Zweites");
 
@@ -159,7 +159,7 @@ describe("forms in the tree", () => {
 		removeSelectedForm();
 		await waitFor(() => expect(items()).toEqual([]));
 
-		fireEvent.click(byId(processBuilderTestIds.addFormButton));
+		fireEvent.click(byId(processBuilderTestIds.addItem("form")));
 
 		await waitFor(() => expect(items()).toHaveLength(1));
 		expect(labelField().value).toBe("");
@@ -176,7 +176,7 @@ describe("forms in the tree", () => {
 
 	it("marks the forms with problems after a refused save, and takes the mark away when fixed", async () => {
 		await openT1();
-		fireEvent.click(byId(processBuilderTestIds.addFormButton));
+		fireEvent.click(byId(processBuilderTestIds.addItem("form")));
 		await waitFor(() => expect(items()).toHaveLength(3));
 		const added = items().find((id) => id !== "f1" && id !== "c1")!;
 
@@ -191,7 +191,7 @@ describe("forms in the tree", () => {
 
 	it("marks a form again when its label equals the label of another form", async () => {
 		await openT1();
-		fireEvent.click(byId(processBuilderTestIds.addFormButton));
+		fireEvent.click(byId(processBuilderTestIds.addItem("form")));
 		await waitFor(() => expect(items()).toHaveLength(3));
 		const added = items().find((id) => id !== "f1" && id !== "c1")!;
 		type(processBuilderTestIds.formLabelField, "Basis");
