@@ -1,0 +1,64 @@
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
+import { editor, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+
+const byId = (id: string) => screen.getByTestId(id);
+const maybe = (id: string) => screen.queryByTestId(id);
+const rowIds = () => [...byId(ids.fieldList).querySelectorAll("[data-testid^='process-builder.field-row.']")].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
+
+async function openT1() {
+	await startEditor(`${editor}?template=t1`);
+	await screen.findByTestId(ids.fieldList);
+}
+
+describe("the three columns of the editor", () => {
+	beforeEach(resetHost);
+	afterEach(() => {
+		cleanup();
+	});
+
+	it("puts the tree left, the form with its fields in the middle, and the properties right, each in a paper of its own", async () => {
+		await openT1();
+
+		const structure = byId(ids.structurePanel);
+		const properties = byId(ids.propertiesPanel);
+		const middle = byId(ids.formEditor);
+		expect(within(structure).getByTestId(ids.tree)).toBeTruthy();
+		expect(within(structure).getByTestId(ids.addFormButton)).toBeTruthy();
+		expect(within(middle).getByTestId(ids.fieldList)).toBeTruthy();
+		expect(within(properties).getByTestId(ids.noFieldSelectedNotice)).toBeTruthy();
+		expect(structure.contains(middle) || middle.contains(structure) || properties.contains(middle)).toBe(false);
+		expect(byId(ids.columns).contains(structure) && byId(ids.columns).contains(properties)).toBe(true);
+	});
+
+	it("shows the settings of a field chosen in the list in the properties on the right", async () => {
+		await openT1();
+		const first = rowIds()[0]!;
+
+		fireEvent.click(byId(ids.fieldRow(first)));
+
+		const settings = within(byId(ids.propertiesPanel)).getByTestId(ids.fieldSettings);
+		expect(settings.getAttribute("data-field-id")).toBe(first);
+		expect(within(byId(ids.formEditor)).queryByTestId(ids.fieldSettings)).toBeNull();
+	});
+
+	it("ends the choice when the field is removed", async () => {
+		await openT1();
+		fireEvent.click(byId(ids.fieldRow(rowIds()[0]!)));
+
+		fireEvent.click(within(byId(ids.propertiesPanel)).getByTestId(ids.removeFieldButton));
+
+		await waitFor(() => expect(within(byId(ids.propertiesPanel)).getByTestId(ids.noFieldSelectedNotice)).toBeTruthy());
+	});
+
+	it("hides the properties in the preview and keeps the structure", async () => {
+		await openT1();
+
+		fireEvent.click(byId(ids.modeButton("preview")));
+
+		await screen.findByTestId(ids.previewPanel);
+		expect(maybe(ids.propertiesPanel)).toBeNull();
+		expect(within(byId(ids.structurePanel)).getByTestId(ids.tree)).toBeTruthy();
+	});
+});

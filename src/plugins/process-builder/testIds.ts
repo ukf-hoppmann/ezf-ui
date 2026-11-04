@@ -26,6 +26,12 @@ export const processBuilderTestIds = {
 	nameField: "process-builder.name-field",
 	/** The input for the label of the selected main form. */
 	formLabelField: "process-builder.form-label-field",
+	/** The columns under the bar: three while editing, two in the preview. */
+	columns: "process-builder.columns",
+	/** The paper „Aufbau“ on the left: the button for a new form and the tree. */
+	structurePanel: "process-builder.structure-panel",
+	/** The paper „Eigenschaften“ on the right: the settings of the chosen field; gone in the preview. */
+	propertiesPanel: "process-builder.properties-panel",
 	/** The tree of the forms of the template. */
 	tree: "process-builder.tree",
 	/** The clickable row of a form in the tree, by `form_id` (main forms and subforms); `data-problem` is `true` while it is marked after a refused save. */

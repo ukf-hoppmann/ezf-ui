@@ -59,6 +59,10 @@
 		"none": "Le modèle n'a pas de formulaire. Ajoutez-en un."
 	},
 	"separatorHint": "Le caractère {{separator}} n'est pas autorisé.",
+	"panel": {
+		"structure": "Structure",
+		"properties": "Propriétés"
+	},
 	"tree": {
 		"unnamed": "(sans nom)"
 	},

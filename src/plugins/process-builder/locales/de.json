@@ -59,6 +59,10 @@
 		"none": "Die Vorlage hat kein Formular. Füge eines hinzu."
 	},
 	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt.",
+	"panel": {
+		"structure": "Aufbau",
+		"properties": "Eigenschaften"
+	},
 	"tree": {
 		"unnamed": "(ohne Namen)"
 	},

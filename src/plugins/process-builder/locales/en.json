@@ -59,6 +59,10 @@
 		"none": "The template has no form. Add one."
 	},
 	"separatorHint": "The character {{separator}} is not allowed.",
+	"panel": {
+		"structure": "Structure",
+		"properties": "Properties"
+	},
 	"tree": {
 		"unnamed": "(unnamed)"
 	},
