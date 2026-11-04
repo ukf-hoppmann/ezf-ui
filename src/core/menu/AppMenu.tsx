@@ -51,7 +51,12 @@ export function AppMenu({ entries }: AppMenuProps) {
 				data-testid={coreTestIds.appMenuButton}
 				sx={{ mr: 4, p: 0 }}
 			>
-				<Avatar src="/favicon/DNA_Ball_no_BG.png" alt={t("app.title")} />
+				{/* White ground and ring: the ball's blue is close to the app bar's, so it needs to stand out. */}
+				<Avatar
+					src="/favicon/DNA_Ball_no_BG.png"
+					alt={t("app.title")}
+					sx={{ bgcolor: "common.white", border: "2px solid", borderColor: "common.white", boxSizing: "border-box" }}
+				/>
 			</IconButton>
 			<Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)} data-testid={coreTestIds.appMenu}>
 				{entries.map((entry) => {
