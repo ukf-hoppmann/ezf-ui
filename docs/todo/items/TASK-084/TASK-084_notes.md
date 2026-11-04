@@ -1,11 +1,10 @@
-# TASK-084 — Kombinierte Ansicht: Prozess-Button als Wurzel, Neu-Button als Dropdown
+# TASK-084 — Kombinierte Ansicht: Prozess-Karten mit Baum, Karte „Neuer Prozess“
 
 ## State
 
-- Goal/Status: Umgesetzt, wartet auf Bestätigung: Prozess-Karten mit Baum, Vorlagen-Karte mit Plus, Sortieren (2026-11-04)
-- Next step: Owner bestätigt; vorher Ziel und Kriterien an die Karten-Lösung anpassen (2026-11-04)
+- Goal/Status: Abgeschlossen: Prozess-Karten mit Baum, Karte „Neuer Prozess“, Sortieren (2026-11-04)
+- Next step: keiner (2026-11-04)
 - Open:
-  - Ziel und Kriterien veraltet (2026-11-04)
   - Voller Testlauf unter normaler Last wiederholen (2026-11-04)
 - Decided:
   - Neuer Prozess klappt auf, erstes Formular gewählt (2026-11-03)
@@ -13,9 +12,10 @@
   - Klick auf gewählte Karte klappt nur auf oder zu; kein „alle zuklappen“ (2026-11-03)
   - Vorlagen-Karte `primary`, gewählte Karte dunkleres Grau mit Rahmen (2026-11-03)
   - Kopf steht, Karten und Baum scrollen; keine Überschriften, nur Sortieren (2026-11-03)
+  - Ziel und Kriterien an die Karten-Lösung angepasst (2026-11-04)
 - References: TASK-080, STORY-014, EPIC-002; Commits 2e6b54b, 1a384d7, 3872c9b (2026-11-04)
 
-State confirmed after entry 2026-11-04 — Kombinierter Tree-View: Besprechung und Umsetzung (2026-11-03) (71e23768ec5e)
+State confirmed after entry 2026-11-04 — Ziel und Kriterien angepasst, Abschluss (a257e8ed2c73)
 
 ## 2026-11-04 — Kombinierter Tree-View: Besprechung und Umsetzung (2026-11-03)
 
@@ -44,3 +44,17 @@ State confirmed after entry 2026-11-04 — Kombinierter Tree-View: Besprechung u
 
 - Ziel und Kriterien beschreiben noch den Zwischenstand („Prozess-Button als Wurzel“, „Neu-Button als Dropdown zur Prozesswahl“); Anpassung an die Karten-Lösung braucht das Ja des Owners.
 - Voller Testlauf nach 169c344 nicht stabil wegen Last auf dem Laptop (auch ohne die Änderung); Wiederholung steht aus.
+
+## 2026-11-04 — Ziel und Kriterien angepasst, Abschluss
+
+### Discussed
+
+- Ziel und Kriterien beschrieben den Zwischenstand vor der Besprechung (Prozess-Button als Wurzel, Neu-Button als Dropdown zur Prozesswahl).
+
+### Decided
+
+- Owner (2026-11-04): Titel, Ziel und Kriterien an die Karten-Lösung angepasst und die Aufgabe abgeschlossen.
+
+### Open
+
+- Voller Testlauf unter normaler Last steht aus (der letzte scheiterte an der Last, auch ohne die Änderung).

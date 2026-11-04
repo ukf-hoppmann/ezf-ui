@@ -375,26 +375,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Die Patientensuche soll nach der Auswahl direkt zum Patienten
     navigieren.
 
-- `TASK-084` **Kombinierte Ansicht: Prozess-Button als Wurzel, Neu-Button als Dropdown**
-  - Uid: d005f726-4dea-45a0-a14f-6cc75f3397d3.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-11-03.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: In der kombinierten UI wirkt der Prozess-Button oben wie die
-    Wurzel im Baum darunter. Der Neu-Button ganz oben ist ein Dropdown zur
-    Wahl des Prozesses; Plus startet ihn.
-  - Completion criteria: 1. Der obere Prozess-Button sieht aus und verhält
-    sich wie die Wurzel im Baum.
-    2. Der Neu-Button oben bietet ein Dropdown zur Prozesswahl; Plus startet
-    den gewählten Prozess.
-  - Summary: Prozesse als Karten mit Baum darunter, oben Karte „Neuer
-    Prozess“ mit Vorlagenwahl und Plus, Sortieren nach Zeit oder Vorlage.
-
 - `TASK-086` **Architektur- und Schnittstellen-Doku besser gliedern und Lücken schließen**
   - Uid: baa87a8b-07a2-4141-9176-cdeb1a43395c.
   - Type: Task.
