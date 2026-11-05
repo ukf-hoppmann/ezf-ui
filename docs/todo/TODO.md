@@ -708,3 +708,34 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Prozessname steht als erste Zeile im Baum, Neu und Öffnen wandern
     dorthin, Bearbeiten/Vorschau und Speichern bekommen einen besseren
     Platz.
+- `NEW-unsaved-on-logout` **Ungespeicherte Eingaben bei Abmeldung während der Arbeit nicht still verlieren**
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Endet die Anmeldung während der Arbeit (eine Anfrage bekommt 401
+    oder 407, oder die lokale Abmeldung nach `logoutAfterSeconds` beim
+    Verbindungsverlust), gehen ungespeicherte Eingaben heute ohne Rückfrage
+    und ohne Hinweis verloren: Der `AuthGuard` ersetzt den App-Rahmen samt
+    Seite durch die Login-Seite, die Anmeldung lädt die Seite neu. Der
+    Schutz vor Datenverlust (`useUnsavedChanges`) greift dabei nicht, weil
+    kein Wechsel der Adresse stattfindet. Ziel: Es ist geklärt und
+    umgesetzt, was in diesem Fall mit gemeldeten ungespeicherten Änderungen
+    geschieht (z. B. Nutzer wird gewarnt, Eingaben bleiben bis zur
+    erneuten Anmeldung erhalten oder werden bewusst verworfen).
+  - Completion criteria: 1. Die Varianten sind mit dem Owner geklärt und in
+    den Notizen festgehalten (u. a.: Hinweis vor dem Ersetzen, Eingaben
+    erhalten über die Anmeldung hinweg, Anmeldung in neuem Fenster ohne
+    Neuladen, bewusst verwerfen mit Hinweis).
+    2. Die gewählte Variante ist im Core umgesetzt; Plugins brauchen dafür
+    nichts außer ihrer bestehenden Meldung über `useUnsavedChanges`.
+    3. Tests für 401/407 mit und ohne gemeldete Änderungen und für die
+    lokale Abmeldung nach Verbindungsverlust.
+    4. `docs/techdocs/interfaces.md` (Abschnitte „Ungespeicherte
+    Änderungen“, „Anmeldung“, „Verbindungsverlust“) beschreibt das
+    Verhalten.
+  - Summary: Wenn man mitten im Bearbeiten abgemeldet wird, sind die
+    Eingaben heute ohne Warnung weg. Das soll geklärt und behoben werden.
