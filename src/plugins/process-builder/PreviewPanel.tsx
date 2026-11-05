@@ -2,6 +2,7 @@ import { Box, Button, Stack, Typography } from "@mui/material";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { FormView, SubformOpenProvider, validateForm, type FormField } from "../process-manager";
+import { HintTooltip } from "./HintTooltip";
 import { previewForm } from "./model/previewForm";
 import { findField, findForm } from "./model/query";
 import { processBuilderTestIds } from "./testIds";
@@ -43,9 +44,11 @@ export function PreviewPanel({ inputs }: { inputs: PreviewInputs }) {
 	return (
 		<Box data-testid={processBuilderTestIds.previewPanel} data-form-id={source.form_id}>
 			<Stack direction="row" spacing={2} sx={{ alignItems: "center", mb: 2 }}>
-				<Button variant="outlined" onClick={inputs.check} data-testid={processBuilderTestIds.checkButton}>
-					{t("preview.check")}
-				</Button>
+				<HintTooltip title={t("preview.checkHint")}>
+					<Button variant="outlined" aria-label={t("preview.check")} onClick={inputs.check} data-testid={processBuilderTestIds.checkButton}>
+						{t("preview.check")}
+					</Button>
+				</HintTooltip>
 				{inputs.checked && (
 					<Typography color={errorCount === 0 ? "success.main" : "error"} role="status" data-testid={processBuilderTestIds.checkResult}>
 						{errorCount === 0 ? t("preview.allValid") : t("preview.errors", { count: errorCount })}

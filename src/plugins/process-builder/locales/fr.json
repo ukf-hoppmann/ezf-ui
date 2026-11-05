@@ -17,6 +17,7 @@
 	},
 	"preview": {
 		"check": "Vérifier",
+		"checkHint": "Vérifie les saisies de tous les champs de ce formulaire selon les règles du modèle et affiche les erreurs. Rien n’est enregistré.",
 		"openSubform": "Ouvrir le sous-formulaire",
 		"allValid": "Tout est en ordre",
 		"errors_one": "{{count}} champ avec des erreurs",

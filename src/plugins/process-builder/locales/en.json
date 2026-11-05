@@ -17,6 +17,7 @@
 	},
 	"preview": {
 		"check": "Check",
+		"checkHint": "Checks the entries of all fields of this form against the rules of the template and shows the errors. Nothing is saved.",
 		"openSubform": "Open subform",
 		"allValid": "All fine",
 		"errors_one": "{{count}} field with errors",

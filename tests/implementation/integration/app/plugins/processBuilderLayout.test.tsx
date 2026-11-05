@@ -128,6 +128,17 @@ describe("the three columns of the editor", () => {
 		expect(screen.queryByRole("tooltip")).toBeNull();
 	});
 
+	it("explains „Prüfen“ of the preview with a hover text", async () => {
+		await startEditor(`${editor}?template=t1&mode=preview`);
+		const check = await screen.findByTestId(ids.checkButton);
+		expect(check.getAttribute("aria-label")).toBe("Prüfen");
+
+		fireEvent.mouseOver(check);
+
+		const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+		expect(tip.textContent).toContain("Es wird nichts gespeichert");
+	});
+
 	it("stays away after a press until the pointer has left, also when it moves on the element again", async () => {
 		await openT1();
 		const open = byId(ids.newButton);

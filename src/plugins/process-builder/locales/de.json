@@ -17,6 +17,7 @@
 	},
 	"preview": {
 		"check": "Prüfen",
+		"checkHint": "Prüft die Eingaben aller Felder dieses Formulars nach den Regeln der Vorlage und zeigt die Fehler an. Es wird nichts gespeichert.",
 		"openSubform": "Unterformular öffnen",
 		"allValid": "Alles in Ordnung",
 		"errors_one": "{{count}} Feld mit Fehlern",
