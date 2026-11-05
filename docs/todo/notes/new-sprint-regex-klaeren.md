@@ -24,7 +24,7 @@ Das Frontend kann beides (ProcessManager). Story `STORY-016` soll es im ProcessB
 
 Laut ERD gibt es in der Datenbank keine Spalte dafür, weder in `fields` noch in `form_fields`. Im Altcode wurden die Muster nur im Frontend gesetzt (Stammdaten-Formular). Aus dem Builder gesendete Muster würden also nicht gespeichert.
 
-Gleiches gilt für das **Höchstdatum** von Datumsfeldern (`restriction_dateField_min_date`), das der Builder seit `TASK-096` schon anbietet: Es hat laut ERD ebenfalls keinen Ort und geht beim Speichern vermutlich verloren.
+Gleiches gilt für das **Höchstdatum** von Datumsfeldern (`restriction_dateField_min_date`), das der Builder seit `TASK-096` schon anbietet: Es hat laut ERD ebenfalls keinen Ort und geht beim Speichern verloren (vom Owner bestätigt, 2026-11-05). Der Builder schickt es als Attribut des Feldes im JSON von `persistProcessTemplate` mit; die Datenbank wurde nicht erweitert, die Tests prüfen nur den gesendeten Request gegen ein simuliertes Backend.
 
 ## Im Team zu klären
 
