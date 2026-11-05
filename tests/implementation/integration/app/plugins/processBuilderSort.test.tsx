@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
 import { keyboardDrag, mouseDrag, settle } from "../../../../helpers/dndActions";
 import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
-import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { editor, host, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 const byId = (id: string) => screen.getByTestId(id);
 const maybe = (id: string) => screen.queryByTestId(id);
 const click = (id: string) => fireEvent.click(byId(id));
-const input = (id: string) => byId(id) as HTMLInputElement;
+const input = (id: string) => (id === ids.nameField ? nameInput() : (byId(id) as HTMLInputElement));
 const type = (id: string, value: string) => fireEvent.change(input(id), { target: { value } });
 const t1 = `${editor}?template=t1`;
 const idsIn = (container: HTMLElement, prefix: string) => [...container.querySelectorAll(`[data-testid^='${prefix}']`)].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
@@ -31,7 +31,7 @@ async function save() {
 /** A new template with a named first form, so that it can be saved. */
 async function startNew() {
 	await startEditor(`${editor}?template=new`);
-	await screen.findByTestId(ids.nameField);
+	await screen.findByTestId(ids.nameButton);
 	type(ids.nameField, "Neu");
 	type(ids.formLabelField, "Basis");
 }

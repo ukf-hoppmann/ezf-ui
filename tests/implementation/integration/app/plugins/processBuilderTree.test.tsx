@@ -2,10 +2,10 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { coreTestIds, unsavedChanges } from "../../../../../src/core";
 import { processBuilderTestIds } from "../../../../../src/plugins/process-builder";
-import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { editor, host, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 const byId = (id: string) => screen.getByTestId(id);
-const input = (id: string) => byId(id) as HTMLInputElement;
+const input = (id: string) => (id === processBuilderTestIds.nameField ? nameInput() : (byId(id) as HTMLInputElement));
 const type = (id: string, value: string) => fireEvent.change(input(id), { target: { value } });
 const item = (formId: string) => byId(processBuilderTestIds.treeItem(formId));
 const items = () => [...byId(processBuilderTestIds.tree).querySelectorAll("[data-testid^='process-builder.tree-item.']")].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);

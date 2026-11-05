@@ -4,11 +4,11 @@ import { unsavedChanges } from "../../../../../src/core";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
 import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { dropFormBlockOnList } from "../../../../helpers/processBuilderBlocks";
-import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { editor, host, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 const byId = (id: string) => screen.getByTestId(id);
 const maybe = (id: string) => screen.queryByTestId(id);
-const input = (id: string) => byId(id) as HTMLInputElement;
+const input = (id: string) => (id === ids.nameField ? nameInput() : (byId(id) as HTMLInputElement));
 const type = (id: string, value: string) => fireEvent.change(input(id), { target: { value } });
 const click = (id: string) => fireEvent.click(byId(id));
 const rows = () => [...(maybe(ids.fieldList)?.querySelectorAll("[data-testid^='process-builder.field-row.']") ?? [])].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);

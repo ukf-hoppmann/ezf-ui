@@ -9,7 +9,6 @@
 		"new": "New",
 		"open": "Open",
 		"save": "Save",
-		"unsaved": "unsaved",
 		"mode": {
 			"label": "View",
 			"edit": "Edit",
@@ -59,7 +58,6 @@
 	},
 	"separatorHint": "The character {{separator}} is not allowed.",
 	"panel": {
-		"structure": "Structure",
 		"properties": "Properties"
 	},
 	"tree": {
@@ -144,6 +142,7 @@
 	},
 	"hint": {
 		"new": "Start a new, empty template",
+		"open": "Open another template",
 		"save": "Save the template",
 		"edit": "Edit the forms and fields of the template",
 		"preview": "View and try the template the way it will be filled in later"

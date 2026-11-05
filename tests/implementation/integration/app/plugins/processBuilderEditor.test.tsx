@@ -2,12 +2,16 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { banners, coreTestIds, unsavedChanges } from "../../../../../src/core";
 import { processBuilderTestIds } from "../../../../../src/plugins/process-builder";
-import { editor, host, loadAnswers, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { editor, host, loadAnswers, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 import { jsonAnswer } from "../../../../helpers/patientHost";
 
 const byId = (id: string) => screen.getByTestId(id);
-const input = (id: string) => byId(id) as HTMLInputElement;
-const type = (id: string, value: string) => fireEvent.change(input(id), { target: { value } });
+const input = (id: string) => (id === processBuilderTestIds.nameField ? nameInput() : (byId(id) as HTMLInputElement));
+const type = (id: string, value: string) => {
+	fireEvent.change(input(id), { target: { value } });
+	// The input of the name closes when it loses the focus; then „Neu“ and „Öffnen“ are back.
+	if (id === processBuilderTestIds.nameField) fireEvent.blur(input(id));
+};
 const name = () => input(processBuilderTestIds.nameField);
 const save = () => fireEvent.click(byId(processBuilderTestIds.saveButton));
 const dialogText = async () => (await screen.findByTestId(coreTestIds.modalMessage)).textContent ?? "";
@@ -15,7 +19,7 @@ const listRequests = () => host.backend.requests.filter((request) => new URL(req
 
 async function openT1() {
 	await startEditor(`${editor}?template=t1`);
-	await waitFor(() => expect(name().value).toBe("Studie"));
+	await waitFor(() => expect(byId(processBuilderTestIds.nameButton).textContent).toBe("Studie"));
 }
 
 describe("the editor of the process builder: opening", () => {
@@ -107,30 +111,74 @@ describe("the editor of the process builder: saving", () => {
 		await waitFor(() => expect(listRequests()).toBeGreaterThan(before));
 	});
 
-	it("shows the header over the editor and the hint „ungespeichert“ only while there are unsaved changes", async () => {
+	it("shows no header: the card with name, „Neu“ and „Öffnen“ stands in the left column over the tree, the foot with the switch and „Speichern“ under it", async () => {
 		await openT1();
-		const header = byId(processBuilderTestIds.header);
-		expect(header.contains(name())).toBe(true);
-		for (const id of [processBuilderTestIds.newButton, processBuilderTestIds.openButton, processBuilderTestIds.modeToggle, processBuilderTestIds.saveButton]) {
-			expect(header.contains(byId(id))).toBe(true);
-		}
-		expect(screen.queryByTestId(processBuilderTestIds.unsavedHint)).toBeNull();
-
-		type(processBuilderTestIds.nameField, "Neue Studie");
-		expect(byId(processBuilderTestIds.unsavedHint).textContent).toContain("ungespeichert");
-
-		save();
-		await waitFor(() => expect(screen.queryByTestId(processBuilderTestIds.unsavedHint)).toBeNull());
+		expect(document.querySelector("[data-testid='process-builder.header']")).toBeNull();
+		const card = byId(processBuilderTestIds.templateCard);
+		const panel = byId(processBuilderTestIds.structurePanel);
+		expect(panel.contains(card)).toBe(true);
+		expect(panel.contains(byId(processBuilderTestIds.tree))).toBe(true);
+		expect(byId(processBuilderTestIds.nameButton).textContent).toBe("Studie");
+		for (const id of [processBuilderTestIds.newButton, processBuilderTestIds.openButton]) expect(card.contains(byId(id))).toBe(true);
+		const footer = byId(processBuilderTestIds.editorFooter);
+		for (const id of [processBuilderTestIds.modeToggle, processBuilderTestIds.saveButton]) expect(footer.contains(byId(id))).toBe(true);
+		expect(byId(processBuilderTestIds.openButton).getAttribute("aria-label")).toBe("Öffnen");
+		expect(byId(processBuilderTestIds.newButton).getAttribute("aria-label")).toBe("Neu");
 	});
 
-	it("shows only „Neu“ and „Öffnen“ in the header while no template is opened", async () => {
+	it("turns the name into an input on a click, hides „Neu“ and „Öffnen“ meanwhile, and shows the name again when the input loses the focus", async () => {
+		await openT1();
+
+		fireEvent.click(byId(processBuilderTestIds.nameButton));
+
+		expect(input(processBuilderTestIds.nameField).value).toBe("Studie");
+		expect(screen.queryByTestId(processBuilderTestIds.newButton)).toBeNull();
+		expect(screen.queryByTestId(processBuilderTestIds.openButton)).toBeNull();
+		fireEvent.blur(input(processBuilderTestIds.nameField));
+		expect(byId(processBuilderTestIds.nameButton).textContent).toBe("Studie");
+		expect(byId(processBuilderTestIds.newButton)).toBeTruthy();
+	});
+
+	it("makes „Speichern“ active only while there are unsaved changes", async () => {
+		await openT1();
+		const button = () => byId(processBuilderTestIds.saveButton) as HTMLButtonElement;
+		expect(button().disabled).toBe(true);
+		expect(document.body.textContent).not.toContain("ungespeichert");
+
+		type(processBuilderTestIds.nameField, "Neue Studie");
+		expect(button().disabled).toBe(false);
+
+		save();
+		await waitFor(() => expect(button().disabled).toBe(true));
+	});
+
+	it("keeps „Speichern“ active after a refused save", async () => {
+		await startEditor(`${editor}?template=new`);
+		const show = vi.spyOn(banners, "show");
+		type(processBuilderTestIds.nameField, "Name");
+		save();
+		await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning" })));
+
+		expect((byId(processBuilderTestIds.saveButton) as HTMLButtonElement).disabled).toBe(false);
+	});
+
+	it("shows only „Neu“ and „Öffnen“ in the card while no template is opened", async () => {
 		await startEditor(editor);
 
-		const header = byId(processBuilderTestIds.header);
-		expect(header.contains(byId(processBuilderTestIds.newButton))).toBe(true);
-		expect(header.contains(byId(processBuilderTestIds.openButton))).toBe(true);
-		expect(screen.queryByTestId(processBuilderTestIds.nameField)).toBeNull();
+		const card = byId(processBuilderTestIds.templateCard);
+		expect(card.contains(byId(processBuilderTestIds.newButton))).toBe(true);
+		expect(card.contains(byId(processBuilderTestIds.openButton))).toBe(true);
+		expect(screen.queryByTestId(processBuilderTestIds.nameButton)).toBeNull();
 		expect(screen.queryByTestId(processBuilderTestIds.saveButton)).toBeNull();
+	});
+
+	it("keeps „Neu“ and „Öffnen“ reachable while the template loads, fails, or is unknown", async () => {
+		await startEditor(`${editor}?template=nope`);
+		await screen.findByTestId(processBuilderTestIds.notice("unknownTemplate"));
+
+		expect(byId(processBuilderTestIds.newButton)).toBeTruthy();
+		expect(byId(processBuilderTestIds.openButton)).toBeTruthy();
+		expect(screen.queryByTestId(processBuilderTestIds.nameButton)).toBeNull();
 	});
 
 	it("is not dirty after a save: the core does not ask when the user leaves", async () => {
@@ -162,26 +210,33 @@ describe("the editor of the process builder: saving", () => {
 		expect((host.saved[1]!.body as { process_id: string }[])[0]!.process_id).toBe(process!.process_id);
 	});
 
-	it("does not send a template with problems, marks them, and warns", async () => {
+	it("does not send a template with problems, marks them at the card, and warns", async () => {
 		await startEditor(`${editor}?template=new`);
 		const show = vi.spyOn(banners, "show");
+		// A new template is saved only after a change: the label of the form is filled, the name stays empty.
+		type(processBuilderTestIds.formLabelField, "Basis");
 
 		save();
 
 		await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning" })));
 		expect(host.saved).toHaveLength(0);
-		expect(screen.getAllByText("Der Name darf nicht leer sein.")).toHaveLength(2);
-		expect(name().getAttribute("aria-invalid")).toBe("true");
+		expect(screen.getAllByText("Der Name darf nicht leer sein.")).toHaveLength(1);
+		expect(byId(processBuilderTestIds.nameButton).getAttribute("data-problem")).toBe("true");
+		expect(byId(processBuilderTestIds.nameButton).textContent).toBe("Name der Vorlage");
 	});
 
-	it("takes a mark away as soon as the problem is fixed", async () => {
+	it("shows the mark in the input of the name while it is edited and takes it away as soon as the problem is fixed", async () => {
 		await startEditor(`${editor}?template=new`);
+		type(processBuilderTestIds.formLabelField, "Basis");
 		save();
-		await waitFor(() => expect(name().getAttribute("aria-invalid")).toBe("true"));
+		await waitFor(() => expect(byId(processBuilderTestIds.nameButton).getAttribute("data-problem")).toBe("true"));
+		expect(name().getAttribute("aria-invalid")).toBe("true");
 
-		type(processBuilderTestIds.nameField, "Name");
+		fireEvent.change(name(), { target: { value: "Name" } });
 
 		expect(name().getAttribute("aria-invalid")).toBe("false");
+		fireEvent.blur(name());
+		expect(byId(processBuilderTestIds.nameButton).getAttribute("data-problem")).toBe("false");
 	});
 
 	it("does not accept the separator in a name or label", async () => {

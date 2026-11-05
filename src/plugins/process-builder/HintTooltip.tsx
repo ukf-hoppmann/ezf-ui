@@ -4,12 +4,14 @@ import { cloneElement, useState, type ReactElement } from "react";
 type Handlers = {
 	onPointerDown?: (event: unknown) => void;
 	onPointerLeave?: (event: unknown) => void;
+	onClick?: (event: unknown) => void;
+	onBlur?: (event: unknown) => void;
 };
 
 /**
  * A hover text for an element of the builder. It comes after a short delay,
  * does not take the pointer (`disableInteractive`), and stays away from the
- * moment the element is pressed until the pointer has left it, so that it never
+ * moment the element is pressed (or clicked from the keyboard) until the pointer has left it (or the focus), so that it never
  * covers what the press opened (the list of „Öffnen“, for example, which one
  * could neither read nor click). A text that was about to appear when the press
  * came is dropped too.
@@ -30,6 +32,16 @@ export function HintTooltip({
 			setPressed(true);
 			setOpen(false);
 			children.props.onPointerDown?.(event);
+		},
+		// A key can open the list as well (Enter, Space): the text stays away for a click from the keyboard too, until the focus leaves.
+		onClick: (event: unknown) => {
+			setPressed(true);
+			setOpen(false);
+			children.props.onClick?.(event);
+		},
+		onBlur: (event: unknown) => {
+			setPressed(false);
+			children.props.onBlur?.(event);
 		},
 		onPointerLeave: (event: unknown) => {
 			setPressed(false);

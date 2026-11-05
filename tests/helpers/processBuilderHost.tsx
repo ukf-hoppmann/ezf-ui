@@ -1,5 +1,6 @@
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
+import { processBuilderTestIds } from "../../src/plugins/process-builder";
 import { catalogue } from "../../src/app/plugins/catalogue";
 import { startPlugins } from "../../src/app/plugins/startPlugins";
 import { AppRouter, AuthProvider, createAppRouter, createAppStore, initI18n, ModalHost, PluginRegistryProvider, StoreProvider, type PluginSelection } from "../../src/core";
@@ -89,4 +90,11 @@ export async function startEditor(path: string, extra: Record<string, FakeAnswer
 			</I18nextProvider>,
 		);
 	});
+}
+
+/** The input for the name of the template: a click on the name in the card turns it into the input (it stays one while it is open). */
+export function nameInput(): HTMLInputElement {
+	const name = screen.queryByTestId(processBuilderTestIds.nameButton);
+	if (name) fireEvent.click(name);
+	return screen.getByTestId(processBuilderTestIds.nameField) as HTMLInputElement;
 }
