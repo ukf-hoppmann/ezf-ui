@@ -9,8 +9,8 @@ UI must know what already exists here. Applies in addition to
 
 | Concern | Owner | Others do | Others don't | Details |
 |---|---|---|---|---|
-| Tables with paging, sorting, and filters | shared (`DataTable`, `Table`, `createStandardAdapter`) | `DataTable` with a load function; an own `adapter` for another backend format | use ag-grid directly | [Geteilte Tabelle](../../techdocs/interfaces.md#geteilte-tabelle-shared-api) |
-| Look of trees | shared (`treeStyle`, `TreeRow`, `TreeRowText`) | build trees with `@mui/x-tree-view` and this look | own tree styles or row layouts | [Geteiltes Aussehen der Bäume](../../techdocs/interfaces.md#geteiltes-aussehen-der-bäume-shared-api) |
+| Tables with paging, sorting, and filters | shared (`DataTable`, `Table`, `createStandardAdapter`) | `DataTable` with a load function; an own `adapter` for another backend format | use ag-grid directly | [table](../interfaces/shared/table.md) |
+| Look of trees | shared (`treeStyle`, `TreeRow`, `TreeRowText`) | build trees with `@mui/x-tree-view` and this look | own tree styles or row layouts | [tree look](../interfaces/shared/tree.md) |
 
 ## Rules
 
@@ -31,8 +31,7 @@ UI must know what already exists here. Applies in addition to
 
 ## Required on use
 
-<!-- Filled when the interface docs below docs/development/interfaces/ exist
-(TASK-086). -->
-
 | Uses | Read |
 |---|---|
+| `DataTable`, `Table`, `createStandardAdapter`, `AgGridReact` | `docs/development/interfaces/shared/table.md` |
+| `treeStyle`, `TreeRow`, `TreeRowText`, `SimpleTreeView` | `docs/development/interfaces/shared/tree.md` |

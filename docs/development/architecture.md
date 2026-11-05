@@ -120,21 +120,21 @@ the project root in backticks, comma-separated; `*` stays within one path
 part, `**` spans any number of parts. Example row:
 | llm-integration | `src/llm/**`, `src/prompts/*.py` | Model calls and prompts | -->
 
-| Scope | Paths | Covers |
-|---|---|---|
-| core | `src/**` | Services of `core` every layer uses, messages, errors of requests |
-| shared | `src/**` | What belongs into `src/shared`, its building blocks |
-| plugins | `src/plugins/**`, `src/core/plugins/**`, `src/core/navigation/**`, `src/core/config/**`, `src/app/**` | Plugin contract, navigation and slots, activation, what plugins offer each other |
-| plugins/patient | `src/plugins/patient/**` | Current patient |
-| plugins/process-manager | `src/plugins/process-manager/**`, `src/plugins/process-builder/**` | Form engine and process tree, also for the builder |
-| plugins/process-builder | `src/plugins/process-builder/**` | Draft, saving, and dragging in the template editor |
-| migration | `src/**`, `src_old/**`, `tests/**`, `configs/**`, `package.json` | Temporary rules for the rebuild into core and plugins |
+| Scope | Paths | Required reading | Covers |
+|---|---|---|---|
+| core | `src/**` | `docs/development/interfaces/core.md` | Services of `core` every layer uses, messages, errors of requests |
+| shared | `src/**` | `docs/development/interfaces/shared.md` | What belongs into `src/shared`, its building blocks |
+| plugins | `src/plugins/**`, `src/core/plugins/**`, `src/core/navigation/**`, `src/core/config/**`, `src/app/**` |  | Plugin contract, navigation and slots, activation, what plugins offer each other |
+| plugins/patient | `src/plugins/patient/**` |  | Current patient |
+| plugins/process-manager | `src/plugins/process-manager/**`, `src/plugins/process-builder/**` |  | Form engine and process tree, also for the builder |
+| plugins/process-builder | `src/plugins/process-builder/**` |  | Draft, saving, and dragging in the template editor |
+| migration | `src/**`, `src_old/**`, `tests/**`, `configs/**`, `package.json` |  | Temporary rules for the rebuild into core and plugins |
 
 ## Required on use
 
 <!-- Files that must be read in full before new code uses certain
-identifiers. Filled when the interface docs below docs/development/interfaces/
-exist (TASK-086). -->
+identifiers. The tables for `core` and `shared` are in their scope files
+(they apply to all of `src/**`). -->
 
 | Uses | Read |
 |---|---|

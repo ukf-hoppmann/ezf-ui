@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Architektur-Dateien freigegeben und Verweise nachgezogen; Schnittstellen-Dateien folgen (2026-11-05).
-- Next step: Schnittstellen-Dateien und Katalog für den Core anlegen (2026-11-05)
+- Goal/Status: Architektur freigegeben; Schnittstellen-Doku für Core und Shared angelegt und eingebunden; Plugins fehlen (2026-11-05).
+- Next step: Schnittstellen-Doku und Kataloge der Plugins anlegen (2026-11-05)
 - Open:
-  - Schnittstellen-Dateien und Kataloge unter `docs/development/interfaces/`, dann `Required reading`, `Required on use`, `public_api` (2026-11-05)
+  - Schnittstellen-Doku der Plugins, dann deren `Required reading` (2026-11-05)
 - Decided:
   - Eigener Task für die Gliederung der Architektur-Doku (2026-11-03)
   - Hierarchie für Architektur und Schnittstellen, feste Verweise statt Kopien (2026-11-05)
@@ -17,7 +17,7 @@
   - Fehlerbehandlung bei Anfragen: `TASK-110`; Lade-/Fehleranzeige in `src/shared`: `TASK-111` (2026-11-05)
 - References: `docs/development/architecture.md` und `architecture/**`, `docs/techdocs/interfaces.md`; `TASK-081`, `TASK-110`, `TASK-111`, `EPIC-003`; Harness 0.13.0
 
-State confirmed after entry 2026-11-05 — Entwurf freigegeben (1cc3905c5e55)
+State confirmed after entry 2026-11-05 — Schnittstellen-Doku für Core und Shared (db4c540a46b8)
 
 ## 2026-11-03 — Bestandsaufnahme und Themenplan
 
@@ -147,3 +147,21 @@ Der Code hält sich bereits daran: keine festen Farbwerte, kein `fetch`, kein `c
 ### Open
 
 - Schnittstellen-Dateien für den Core unter `docs/development/interfaces/`, danach Shared und Plugins.
+
+## 2026-11-05 — Schnittstellen-Doku für Core und Shared
+
+### Discussed
+
+- Englische Schnittstellen-Doku für die AI angelegt: Index `docs/development/interfaces.md`, Katalog `interfaces/core.md` mit Dateien je Dienst (`modals`, `banners`, `errors`, `logging`, `unsaved-changes`, `navigation`, `connection`, `auth`, `store`, `plugins`, `config`, `i18n-theme`), Katalog `interfaces/shared.md` mit `table` und `tree`. Inhalt aus `docs/techdocs/interfaces.md` übertragen und gekürzt, nur das Wie.
+- `core.md` und `shared.md` verweisen jetzt auf diese Dateien. Pflichtlektüre (`Required reading`): die Kataloge `interfaces/core.md` und `interfaces/shared.md` für `src/**`. `Required on use` in den Scopes `core` und `shared`: die Dienste selbst und die Eigenbau-Alternativen (`Dialog`, `Snackbar`, `useBlocker`, `beforeunload`, `fetch`, `console.*`, `AgGridReact`, `SimpleTreeView` …) verlangen das Lesen der zugehörigen Datei.
+- `[development].public_api` in `.claude-harness/config.toml` auf `src/core/index.ts`, `src/shared/index.ts`, `src/plugins/*/index.ts` gesetzt.
+- Geprüft mit den Funktionen des Harness: keine Fehler in Scopes und `Required on use`, keine toten Links.
+
+### Decided
+
+- Keine neuen Entscheidungen; Umsetzung nach den Beschlüssen vom 2026-11-05.
+
+### Open
+
+- Schnittstellen-Doku der Plugins (`patient`, `process-manager`, `process-builder`) und ihre Kataloge; danach `Required reading` der Plugin-Scopes und die Verweise in `plugins.md`.
+- Kürzung von `docs/techdocs/interfaces.md` macht der Owner über den Harness.
