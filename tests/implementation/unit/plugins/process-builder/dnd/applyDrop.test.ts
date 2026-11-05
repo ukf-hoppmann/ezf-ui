@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyDrop } from "../../../../../../src/plugins/process-builder/dnd/applyDrop";
-import { canDrop, isDragData, sameList } from "../../../../../../src/plugins/process-builder/dnd/dragData";
+import { canDrop, conversionEnabled, isDragData, sameList } from "../../../../../../src/plugins/process-builder/dnd/dragData";
 import { removeField, removeForm, setFieldOption } from "../../../../../../src/plugins/process-builder/model/edit";
 import { activeEnumOptions, activeFields, activeForms, findField, findForm } from "../../../../../../src/plugins/process-builder/model/query";
 import { field, form, sample } from "../model/fixture";
@@ -400,15 +400,17 @@ describe("dragging from „Entfernt“", () => {
 		it("takes a removed field on a line of the main forms only when it is a subform field with a single entry", () => {
 			expect(canDrop(removeField(sample(), "a1"), removedField, { kind: "formGap", index: 0 })).toBe(false);
 			expect(canDrop(removeField(sample(), "s1"), { kind: "removedField", fieldId: "s1" }, { kind: "formGap", index: 0 })).toBe(false);
-			expect(canDrop(removeField(single(), "s1"), { kind: "removedField", fieldId: "s1" }, { kind: "formGap", index: 0 })).toBe(true);
+			// Becoming a main form is a conversion: accepted only while `conversionEnabled`.
+			expect(canDrop(removeField(single(), "s1"), { kind: "removedField", fieldId: "s1" }, { kind: "formGap", index: 0 })).toBe(conversionEnabled);
 		});
 
 		it("takes a removed main form on a line of the main forms and in a list, but not on the row of a form", () => {
 			const template = removeForm(sample(), "B");
 
 			expect(canDrop(template, removedForm, { kind: "formGap", index: 1 })).toBe(true);
-			expect(canDrop(template, removedForm, { kind: "fieldList", formId: "A" })).toBe(true);
-			expect(canDrop(template, removedForm, { kind: "field", fieldId: "a1", formId: "A" })).toBe(true);
+			// In a list it would become a subform field: a conversion, accepted only while `conversionEnabled`.
+			expect(canDrop(template, removedForm, { kind: "fieldList", formId: "A" })).toBe(conversionEnabled);
+			expect(canDrop(template, removedForm, { kind: "field", fieldId: "a1", formId: "A" })).toBe(conversionEnabled);
 			expect(canDrop(template, removedForm, { kind: "formTarget", formId: "A" })).toBe(false);
 		});
 
@@ -462,7 +464,7 @@ describe("dragging from „Entfernt“", () => {
 			expect(findForm(result.template, "B")!.form_fields).toEqual([]);
 		});
 
-		it("turns a removed subform field with a single entry into a main form on a line, and shows the form", () => {
+		it.skipIf(!conversionEnabled)("turns a removed subform field with a single entry into a main form on a line, and shows the form", () => {
 			const result = applyDrop(removeField(single(), "s1"), { kind: "removedField", fieldId: "s1" }, { kind: "formGap", index: 1 });
 
 			expect(activeForms(result.template.forms).map((f) => f.form_id)).toEqual(["A", "S1", "B"]);
@@ -476,7 +478,7 @@ describe("dragging from „Entfernt“", () => {
 			expect(result.addedFormId).toBe("B");
 		});
 
-		it("turns a removed main form into a subform field in the list, and shows the field", () => {
+		it.skipIf(!conversionEnabled)("turns a removed main form into a subform field in the list, and shows the field", () => {
 			const result = applyDrop(removeForm(sample(), "B"), { kind: "removedForm", formId: "B" }, { kind: "fieldList", formId: "A" });
 
 			const created = activeFields(findForm(result.template, "A")!).at(-1)!;
@@ -487,7 +489,7 @@ describe("dragging from „Entfernt“", () => {
 			expect(result.template.forms.map((f) => f.form_id)).toEqual(["A"]);
 		});
 
-		it("puts the new subform field before the field it is dropped on", () => {
+		it.skipIf(!conversionEnabled)("puts the new subform field before the field it is dropped on", () => {
 			const result = applyDrop(removeForm(sample(), "B"), { kind: "removedForm", formId: "B" }, { kind: "field", fieldId: "a2", formId: "A" });
 
 			expect(activeFields(findForm(result.template, "A")!).map((f) => f.field_label)).toEqual(["a1", "B", "a2", "s1"]);

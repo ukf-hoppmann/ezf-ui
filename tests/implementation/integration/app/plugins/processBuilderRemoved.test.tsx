@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
+import { conversionEnabled } from "../../../../../src/plugins/process-builder/dnd/dragData";
 import { mouseDrag, releaseMouse } from "../../../../helpers/dndActions";
 import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
@@ -227,7 +228,7 @@ describe("dragging from „Entfernt“", () => {
 		await waitFor(() => expect(rowIds()).toEqual([field]));
 	});
 
-	it("turns a removed main form into a subform field when it is dropped in the list", async () => {
+	it.skipIf(!conversionEnabled)("turns a removed main form into a subform field when it is dropped in the list", async () => {
 		await openT1();
 		const removedId = await removedMainForm();
 		const before = rowIds();
@@ -251,7 +252,7 @@ describe("dragging from „Entfernt“", () => {
 		expect(entries()).toEqual([]);
 	});
 
-	it("turns a removed subform field with a single entry into a main form on a line, with the same id", async () => {
+	it.skipIf(!conversionEnabled)("turns a removed subform field with a single entry into a main form on a line, with the same id", async () => {
 		await openT1();
 		const subformField = rowIds()[1]!;
 		fireEvent.click(byId(ids.fieldRow(subformField)));
@@ -281,7 +282,7 @@ describe("dragging from „Entfernt“", () => {
 		expect(treeItems()).toEqual(["f1"]);
 	});
 
-	it("says what the entry becomes while it is held over a line or a list", async () => {
+	it.skipIf(!conversionEnabled)("says what the entry becomes while it is held over a line or a list", async () => {
 		await openT1();
 		const removedId = await removedMainForm();
 		const end = byId(ids.fieldListEnd).getBoundingClientRect();
@@ -348,7 +349,7 @@ describe("„Wiederherstellen in …“ without dragging", () => {
 		expect(maybe(ids.removedItem("f1"))).not.toBeNull();
 	});
 
-	it("offers „Als Hauptformular“ only for a subform field with a single entry, and makes it a main form", async () => {
+	it.skipIf(!conversionEnabled)("offers „Als Hauptformular“ only for a subform field with a single entry, and makes it a main form", async () => {
 		await openT1();
 		const subformField = rowIds()[1]!;
 		removeField(subformField);
@@ -372,7 +373,7 @@ describe("„Wiederherstellen in …“ without dragging", () => {
 		expect(byId(ids.treeItem("c1")).textContent).toBe("Medikation");
 	});
 
-	it("offers a removed main form the lists of the active forms, and turns it into a subform field there", async () => {
+	it.skipIf(!conversionEnabled)("offers a removed main form the lists of the active forms, and turns it into a subform field there", async () => {
 		await openT1();
 		const removedId = await removedMainForm();
 		const before = rowIds();
@@ -383,5 +384,15 @@ describe("„Wiederherstellen in …“ without dragging", () => {
 
 		await waitFor(() => expect(rowIds()).toHaveLength(before.length + 1));
 		expect(byId(ids.treeItem(removedId)).textContent).toBe("Zweite");
+	});
+
+	it.runIf(!conversionEnabled)("has no menu for a removed main form while the conversion is switched off, and still restores it with „Wiederherstellen“", async () => {
+		await openT1();
+		const removedId = await removedMainForm();
+
+		expect(maybe(ids.removedMenuButton(removedId))).toBeNull();
+		click(ids.removedRestoreButton(removedId));
+
+		await waitFor(() => expect(treeItems()).toContain(removedId));
 	});
 });
