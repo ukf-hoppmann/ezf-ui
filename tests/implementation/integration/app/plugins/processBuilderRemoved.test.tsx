@@ -31,22 +31,20 @@ describe("„Entfernt“ on the right", () => {
 		cleanup();
 	});
 
-	it("stands under „Eigenschaften“, closed, with the number of entries in its head", async () => {
+	it("stands under „Eigenschaften“, open, with the number of entries in its head", async () => {
 		await openT1();
 
 		const properties = byId(ids.propertiesPanel);
 		const removed = byId(ids.removedPanel);
 		expect(properties.parentElement).toBe(removed.parentElement);
 		expect(properties.compareDocumentPosition(removed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-		expect(toggle().getAttribute("aria-expanded")).toBe("false");
+		expect(toggle().getAttribute("aria-expanded")).toBe("true");
 		expect(toggle().textContent).toContain("(0)");
 		expect(entries()).toEqual([]);
 	});
 
-	it("says that nothing is removed when it is opened without entries", async () => {
+	it("says that nothing is removed when it is open without entries", async () => {
 		await openT1();
-
-		open();
 
 		expect(toggle().getAttribute("aria-expanded")).toBe("true");
 		expect(maybe(ids.removedEmptyNotice)).not.toBeNull();

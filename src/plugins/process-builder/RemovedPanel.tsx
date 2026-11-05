@@ -139,7 +139,7 @@ function Entry({
  * „Entfernt“, the right column under „Eigenschaften“ (spec STORY-020, section
  * 2): the removed main forms and the removed fields of the template, grouped,
  * with the number in the heading. The head (an accordion of `EditorPanel`) opens and closes the list; it starts
- * closed, so that the paper only takes the room of its head. „Wiederherstellen“
+ * open (closed, the paper only takes the room of its head). „Wiederherstellen“
  * puts an entry back at its old place; for a field of a removed form it is
  * disabled, as the form has to come back first (or the field is dragged out).
  */
@@ -147,7 +147,7 @@ export function RemovedPanel() {
 	const { t } = useTranslation("process-builder");
 	const { template, actions } = useTemplateDraft();
 	const removed = useMemo(() => removedElements(template), [template]);
-	const [expanded, setExpanded] = useState(false);
+	const [expanded, setExpanded] = useState(true);
 	const count = removed.forms.length + removed.fields.length;
 
 	return (

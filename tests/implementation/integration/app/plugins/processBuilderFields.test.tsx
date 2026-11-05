@@ -408,8 +408,6 @@ describe("removing and marking fields", () => {
 
 		await waitFor(() => expect(rows()).toEqual(["s"]));
 		expect(maybe(ids.fieldSettings)).toBeNull();
-		expect(maybe(ids.removedItem("a"))).toBeNull();
-		click(ids.removedToggle);
 		expect(byId(ids.removedItem("a"))).toBeTruthy();
 	});
 

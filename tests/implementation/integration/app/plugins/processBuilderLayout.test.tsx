@@ -66,27 +66,32 @@ describe("the three columns of the editor", () => {
 		const removed = () => byId(ids.removedToggle);
 		const grow = (panelId: string) => getComputedStyle(byId(panelId)).flexGrow;
 
-		it("always shows the two heads; „Eigenschaften“ starts closed without a chosen field and shows nothing of its content", async () => {
+		it("always shows the two heads, both open at the start; „Eigenschaften“ shows the hint while no field is chosen", async () => {
 			await openT1();
 
 			expect(properties().textContent).toContain("Eigenschaften");
 			expect(removed().textContent).toContain("Entfernt");
-			expect(properties().getAttribute("aria-expanded")).toBe("false");
-			expect(maybe(ids.noFieldSelectedNotice)).toBeNull();
+			expect(properties().getAttribute("aria-expanded")).toBe("true");
+			expect(removed().getAttribute("aria-expanded")).toBe("true");
+			expect(within(byId(ids.propertiesPanel)).getByTestId(ids.noFieldSelectedNotice)).toBeTruthy();
 			expect(maybe(ids.fieldSettings)).toBeNull();
 		});
 
-		it("shows the hint when opened by hand without a chosen field", async () => {
+		it("shows nothing of its content when „Eigenschaften“ is closed by hand, and the hint again when it is opened", async () => {
 			await openT1();
 
 			fireEvent.click(properties());
+			expect(properties().getAttribute("aria-expanded")).toBe("false");
+			expect(maybe(ids.noFieldSelectedNotice)).toBeNull();
 
-			expect(properties().getAttribute("aria-expanded")).toBe("true");
+			fireEvent.click(properties());
 			expect(within(byId(ids.propertiesPanel)).getByTestId(ids.noFieldSelectedNotice)).toBeTruthy();
 		});
 
-		it("opens by itself when a field is chosen, and stays open when another one is chosen", async () => {
+		it("opens by itself when a field is chosen after it was closed, and stays open when another one is chosen", async () => {
 			await openT1();
+			fireEvent.click(properties());
+			expect(properties().getAttribute("aria-expanded")).toBe("false");
 			const [first, second] = rowIds();
 
 			fireEvent.click(byId(ids.fieldRow(first!)));
@@ -115,14 +120,6 @@ describe("the three columns of the editor", () => {
 		it("gives each of two open papers an equal share of the height, one open paper all of it, two closed papers none", async () => {
 			await openT1();
 
-			expect(grow(ids.propertiesPanel)).toBe("0");
-			expect(grow(ids.removedPanel)).toBe("0");
-
-			fireEvent.click(properties());
-			expect(grow(ids.propertiesPanel)).toBe("1");
-			expect(grow(ids.removedPanel)).toBe("0");
-
-			fireEvent.click(removed());
 			expect(grow(ids.propertiesPanel)).toBe("1");
 			expect(grow(ids.removedPanel)).toBe("1");
 			expect(getComputedStyle(byId(ids.propertiesPanel)).flexBasis).toBe(getComputedStyle(byId(ids.removedPanel)).flexBasis);
@@ -130,6 +127,14 @@ describe("the three columns of the editor", () => {
 			fireEvent.click(properties());
 			expect(grow(ids.propertiesPanel)).toBe("0");
 			expect(grow(ids.removedPanel)).toBe("1");
+
+			fireEvent.click(removed());
+			expect(grow(ids.propertiesPanel)).toBe("0");
+			expect(grow(ids.removedPanel)).toBe("0");
+
+			fireEvent.click(properties());
+			expect(grow(ids.propertiesPanel)).toBe("1");
+			expect(grow(ids.removedPanel)).toBe("0");
 		});
 	});
 
