@@ -582,7 +582,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-021`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-05.
   - Area: Core.
   - Priority: Normal.
@@ -610,5 +610,5 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     navigation), Zuständigkeitstabelle im Scope plugins (Slots
     `patient.details`/`patient.overview` entfallen) und technische Doku sind
     nachgezogen.
-  - Summary: Die Seiten neu auf zwei Tabs verteilen: Übersicht mit
-    Patienten, Prozesse mit Prozessen, Prozessübersicht und Builder.
+  - Summary: Die Seiten auf zwei Tabs verteilen: Übersicht mit Patienten,
+    Prozesse mit Prozessen, Prozessübersicht und Builder.
