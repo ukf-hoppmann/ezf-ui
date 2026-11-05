@@ -138,7 +138,24 @@ describe("forms in the tree", () => {
 		expect(item("f1").textContent).toBe("Kern");
 	});
 
-	it("removes a main form by deactivating it: gone from the tree, sent as inactive with its position", async () => {
+	it("removes a saved main form by deactivating it: gone from the tree, sent as inactive with its position", async () => {
+		await openT1();
+		fireEvent.click(byId(processBuilderTestIds.addItem("form")));
+		await waitFor(() => expect(items()).toHaveLength(3));
+		type(processBuilderTestIds.formLabelField, "Zweites");
+		fireEvent.click(byId(processBuilderTestIds.saveButton));
+		await waitFor(() => expect(host.saved).toHaveLength(1));
+
+		removeSelectedForm();
+
+		await waitFor(() => expect(items()).toEqual(["f1", "c1"]));
+		expect(selected()).toBe("f1");
+		fireEvent.click(byId(processBuilderTestIds.saveButton));
+		await waitFor(() => expect(host.saved).toHaveLength(2));
+		expect((host.saved[1]!.body as Saved)[0]!.forms.map((form) => [form.form_label, form.active])).toEqual([["Basis", true], ["Zweites", false]]);
+	});
+
+	it("deletes a main form that was never saved when it is removed: it is not sent at all", async () => {
 		await openT1();
 		fireEvent.click(byId(processBuilderTestIds.addItem("form")));
 		await waitFor(() => expect(items()).toHaveLength(3));
@@ -148,9 +165,7 @@ describe("forms in the tree", () => {
 
 		await waitFor(() => expect(items()).toEqual(["f1", "c1"]));
 		expect(selected()).toBe("f1");
-		fireEvent.click(byId(processBuilderTestIds.saveButton));
-		await waitFor(() => expect(host.saved).toHaveLength(1));
-		expect(savedForms().map((form) => [form.form_label, form.active])).toEqual([["Basis", true], ["Zweites", false]]);
+		expect(unsavedChanges.hasChanges()).toBe(false);
 	});
 
 	it("also removes the last main form: a template without forms is allowed, and the editor says so", async () => {
