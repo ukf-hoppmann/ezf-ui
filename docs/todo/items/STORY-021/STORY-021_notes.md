@@ -2,18 +2,19 @@
 
 ## State
 
-- Goal/Status: 2026-11-05 Neusortierung entschieden; Umbau als TASK-119 angelegt.
-- Next step: 2026-11-05 TASK-119 umsetzen (Plan vorlegen).
+- Goal/Status: 2026-11-05 Neusortierung umgesetzt und bestätigt (TASK-119); alle Abschlusskriterien erfüllt, Story wartet auf Bestätigung.
+- Next step: 2026-11-05 Owner bestätigt die Story.
 - Open:
-  - 2026-11-05 Themen 3–6 (Ebenen, weitere Einhängepunkte, Konfiguration pro Nutzer) nicht berührt; ob noch besprochen, entscheidet der Owner.
+  - 2026-11-05 Themen 3–6 nicht besprochen; bei Bedarf später eigene Besprechung.
 - Decided:
   - 2026-11-05 Haupt-Tabs gehören grundsätzlich den Plugins (Option A), Übersicht hält core.
   - 2026-11-05 Tab Details entfällt; Übersicht vorerst nur mit Patienten; Übersicht mit Kopfbereich und Sidebar.
   - 2026-11-05 Einhängepunkt bleibt im Plugin-Code, nicht in der Konfiguration.
   - 2026-11-05 Tab Prozesse heißt `processes`; keine Weiterleitung alter Adressen; Builder-Eintrag heißt „Builder“.
-- References: 2026-11-05 TASK-119, Scope plugins Regel 1.1 und 2, Schnittstelle navigation, STORY-017.
+  - 2026-11-05 TASK-119 umgesetzt und bestätigt.
+- References: 2026-11-05 TASK-119, Merge d0f1615a, Scope plugins Regel 1.1 und 2, Schnittstelle navigation, STORY-017.
 
-State confirmed after entry 2026-11-05 — Umbau-Task freigegeben (7e6e41911a2c)
+State confirmed after entry 2026-11-05 — Abschlussprüfung der Story (19abb9151e15)
 
 ## 2026-11-05 — Ist-Stand und Themenplan
 
@@ -126,3 +127,19 @@ State confirmed after entry 2026-11-05 — Umbau-Task freigegeben (7e6e41911a2c)
 ### Open
 
 - Themen 3–6 nicht berührt; ob sie in dieser Story noch besprochen werden, entscheidet der Owner.
+
+## 2026-11-05 — Abschlussprüfung der Story
+
+### Discussed
+
+- TASK-119 umgesetzt, gemergt (d0f1615a) und vom Owner nach Sichtprüfung bestätigt.
+- Kriterium 1 erfüllt: Besprechung und Entscheidungen stehen in diesen Notizen. Kriterium 2 erfüllt: Die Architekturregeln selbst blieben unverändert; die Zuständigkeitstabelle im Scope plugins ist angepasst (Einhängepunkte von patient entfallen, `process-manager.processes` neu), Schnittstellen- und Techdoku nachgezogen. Kriterium 3 erfüllt: Der nötige Umbau war TASK-119, freigegeben und abgeschlossen.
+- Themen 3–6 des ursprünglichen Plans (weitere Ebenen, Einhängepunkte außerhalb der Navigation, Konfiguration pro Nutzer, Folgen über die Neusortierung hinaus) wurden auf Wunsch des Owners nicht besprochen; Schwerpunkt war die Neusortierung.
+
+### Decided
+
+- TASK-119 abgeschlossen (Owner).
+
+### Open
+
+- Owner: Story bestätigen; Themen 3–6 bei Bedarf später als eigene Besprechung.
