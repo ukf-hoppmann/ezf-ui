@@ -645,3 +645,76 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eine gemeinsame Anzeige für „wird geladen“ und „konnte nicht
     geladen werden“, damit alle Seiten gleich aussehen und nichts doppelt
     gebaut wird.
+- `NEW-removed-model` **Builder: Modell für entfernte Elemente, echtes Löschen und Umwandlung**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Reine Funktionen und Entwurfs-Aktionen für `STORY-020`: Abfrage der
+    entfernten Elemente, echtes Löschen nie gespeicherter Elemente, `moveField`
+    mit Stelle, Umwandlung Hauptformular ↔ Formular-Feld mit gleichbleibenden
+    Ids. Ohne Oberfläche.
+  - Completion criteria: 1. `removedElements` liefert Hauptformulare und Felder
+    nach Spec `STORY-020` Abschnitt 2. 2. Entfernen löscht nie gespeicherte
+    Elemente, gespeicherte werden inaktiv. 3. `formToField` und `fieldToForm`
+    hängen um, Ids bleiben, nur `single_child_formvalue`-Felder werden zum
+    Hauptformular. 4. Tests dazu grün.
+  - Summary: Die Rechenlogik hinter „Entfernt“: was entfernt ist, echtes
+    Löschen von Neuem und das Umwandeln zwischen Formular und Formular-Feld.
+- `NEW-removed-panel` **Builder: Bereich „Entfernt“ mit Liste und Wiederherstellen**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-removed-model`.
+  - Goal: Paper „Entfernt“ in der rechten Spalte unter „Eigenschaften“ mit der
+    Liste der entfernten Hauptformulare und Felder und dem Knopf
+    „Wiederherstellen“ (Spec `STORY-020` Abschnitte 2 und 4).
+  - Completion criteria: 1. Der Bereich ist aufklappbar, zeigt die Anzahl und
+    gruppiert nach Formularen und Feldern. 2. „Wiederherstellen“ stellt am alten
+    Platz her, bei Feldern entfernter Formulare ausgegraut mit Hinweis.
+    3. Tests; Test-IDs nach Regel 7; Texte in de, en, fr.
+  - Summary: Entfernte Formulare und Felder werden rechts aufgelistet und
+    lassen sich mit einem Knopf zurückholen.
+- `NEW-removed-drag` **Builder: Ziehen aus „Entfernt“ mit Umwandlung**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-removed-panel`.
+  - Goal: Entfernte Einträge lassen sich in den Baum und in die Feldliste
+    ziehen; dabei werden Formulare zu Formular-Feldern und Formular-Felder zu
+    Hauptformularen (Spec `STORY-020` Abschnitte 2 und 4).
+  - Completion criteria: 1. Entfernte Felder lassen sich auf Formulare im Baum
+    und in die Feldliste ziehen. 2. Ein entferntes Hauptformular wird in der
+    Feldliste zum Formular-Feld, ein geeignetes Formular-Feld auf der Linie
+    der Hauptformulare zum Hauptformular, mit gleichbleibenden Ids. 3. Tests
+    (`canDrop`, `applyDrop`, Integration).
+  - Summary: Entfernte Elemente werden per Ziehen zurückgeholt, auch in ein
+    anderes Formular oder in der anderen Form.
+- `NEW-removed-keyboard` **Builder: „Wiederherstellen in …“ per Menü**
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `NEW-removed-drag`.
+  - Goal: Tastaturweg zum Ziehen: Menü je Eintrag in „Entfernt“, das die
+    Ziele nennt (Spec `STORY-020` Abschnitt 2), nur wenn der Aufwand klein
+    bleibt und Optik und Mausbedienung nicht leiden.
+  - Completion criteria: 1. Das Menü bietet die Ziele, die `canDrop` zulässt,
+    und ruft dieselben Aktionen wie das Ziehen. 2. Tests; Test-IDs nach Regel 7.
+  - Summary: Wer nicht ziehen kann oder will, holt entfernte Elemente über ein
+    Menü in ein Formular zurück.
