@@ -106,7 +106,7 @@ export async function createPluginRegistry({
 			return;
 		}
 
-		// Only contributions of active features are registered; an entry for a sidebar of an inactive feature is left out, the plugin stays active (rule 3.4).
+		// Only contributions of active features are registered; an entry for a sidebar of an inactive feature is left out, the plugin stays active (rule plugins 1.4).
 		const droppedEntries = new Set<Contribution>(dropped.map((entry) => entry.contribution));
 		const kept = contributions.filter(
 			(contribution) => (!contribution.feature || isActive(id, contribution.feature)) && !droppedEntries.has(contribution),

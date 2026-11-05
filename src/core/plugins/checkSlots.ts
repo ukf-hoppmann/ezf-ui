@@ -36,7 +36,7 @@ export interface SlotCheck {
  * of the slot is the plugin itself, a plugin it requires, or the core, and the
  * host has a main route of that name with a sidebar. A sidebar that exists but
  * belongs to an inactive feature is no mistake of the plugin: its entry is
- * returned in `dropped` (architecture rule 3.4), unless the entry is off by its
+ * returned in `dropped` (architecture rule plugins 1.4), unless the entry is off by its
  * own feature anyway.
  */
 export function checkSlots({ id, requires, contributions, registered, core, isActive }: CheckSlotsInput): SlotCheck {

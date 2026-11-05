@@ -29,7 +29,7 @@ export function checkSettingsSchema(schema: unknown): string | undefined {
 
 /**
  * Checks the settings from `plugins.<id>.settings` against the schema of the
- * plugin's definition and fills in its defaults (architecture rule 6.2). The raw
+ * plugin's definition and fills in its defaults (architecture rule plugins 3.2). The raw
  * settings are not changed. Without a schema a plugin has no settings: the
  * result is empty. Invalid settings are returned as a result, not thrown: they
  * disable only their plugin.

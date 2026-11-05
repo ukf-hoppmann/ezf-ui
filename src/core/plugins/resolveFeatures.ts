@@ -12,7 +12,7 @@ const byPluginAndFeature = (left: FeatureFinding, right: FeatureFinding) =>
 
 /**
  * Decides from the config and the manifests which features are active
- * (architecture rule 6.3). The only place that knows the config format of
+ * (architecture rule plugins 3.3). The only place that knows the config format of
  * the features. A declared feature is active only if its entry is `true`;
  * everything else is off. An entry the manifest does not declare is `unknown`
  * and counts as `false`, a declared feature without an entry is `notEntered`.

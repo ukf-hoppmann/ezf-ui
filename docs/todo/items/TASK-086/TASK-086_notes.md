@@ -2,10 +2,9 @@
 
 ## State
 
-- Goal/Status: Entwurf der Architektur-Dateien liegt vor, wartet auf Freigabe (2026-11-05).
-- Next step: Owner gibt den Entwurf frei; danach Verweise auf alte Regelnummern nachziehen (2026-11-05)
+- Goal/Status: Architektur-Dateien freigegeben und Verweise nachgezogen; Schnittstellen-Dateien folgen (2026-11-05).
+- Next step: Schnittstellen-Dateien und Katalog für den Core anlegen (2026-11-05)
 - Open:
-  - Freigabe des Entwurfs (2026-11-05)
   - Schnittstellen-Dateien und Kataloge unter `docs/development/interfaces/`, dann `Required reading`, `Required on use`, `public_api` (2026-11-05)
 - Decided:
   - Eigener Task für die Gliederung der Architektur-Doku (2026-11-03)
@@ -14,10 +13,11 @@
   - Regeln 3, 4, 6, 10, 11 wandern in die Scopes; Nummern nicht wiederverwendet (2026-11-05)
   - `docs/techdocs/interfaces.md` wird zum Überblick gekürzt, Umbau über den Harness (2026-11-05)
   - Vorgehen: erst Architektur, dann Schnittstellen Bereich für Bereich (2026-11-05)
+  - Architektur-Dateien freigegeben, Zeile „Dialogs“ präzisiert (2026-11-05)
   - Fehlerbehandlung bei Anfragen: `TASK-110`; Lade-/Fehleranzeige in `src/shared`: `TASK-111` (2026-11-05)
 - References: `docs/development/architecture.md` und `architecture/**`, `docs/techdocs/interfaces.md`; `TASK-081`, `TASK-110`, `TASK-111`, `EPIC-003`; Harness 0.13.0
 
-State confirmed after entry 2026-11-05 — Aufbau entschieden, Entwurf der Architektur (b01e972e39b3)
+State confirmed after entry 2026-11-05 — Entwurf freigegeben (1cc3905c5e55)
 
 ## 2026-11-03 — Bestandsaufnahme und Themenplan
 
@@ -131,3 +131,19 @@ Der Code hält sich bereits daran: keine festen Farbwerte, kein `fetch`, kein `c
 
 - Freigabe des Entwurfs der Architektur-Dateien.
 - Danach: Verweise auf alte Regelnummern in Code und Doku nachziehen; Schnittstellen-Dateien und Kataloge, dann `Required reading`, `Required on use` und `public_api` füllen.
+
+## 2026-11-05 — Entwurf freigegeben
+
+### Discussed
+
+- Frage des Owners zur Spalte „Others don't“: warum verbieten, was der Code heute nicht tut? Antwort: Jede Zeile hat in „Others do“ die fertige Lösung; das Verbot nennt den naheliegenden Eigenbau und was dabei schiefgeht (z. B. eigener Dialog ohne Warteschlange, `fetch` ohne 401/407 und Verbindungsverlust, `useBlocker` neben dem Blocker des Core). Die Namen dienen später für `Required on use`. Eine Suche in `src/plugins` und `src/shared` fand keinen dieser Eigenbauten.
+
+### Decided
+
+- Die Zeile „Dialogs“ in `core.md` ist präzisiert: Dialoge mit eigenem Inhalt über `modals.confirmWithBody`, reicht das nicht, wird `modals` erweitert; kein eigener MUI-`Dialog` (Owner, 2026-11-05).
+- Der Entwurf der Architektur-Dateien ist freigegeben (Owner, 2026-11-05).
+- Verweise auf die alten Regeln 3, 4, 6, 10 im Code, in Tests und in der Techdoku zeigen jetzt auf die Scopes (Form „rule plugins 1.5“, „Regel core 1“).
+
+### Open
+
+- Schnittstellen-Dateien für den Core unter `docs/development/interfaces/`, danach Shared und Plugins.

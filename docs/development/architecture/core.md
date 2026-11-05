@@ -13,7 +13,7 @@ their own.
 
 | Concern | Owner | Others do | Others don't | Details |
 |---|---|---|---|---|
-| Dialogs | core (`modals`) | `modals.alert`, `modals.confirm`, `useModals` (rule 1) | own MUI `Dialog` for messages, `window.alert`/`confirm` | [Dialoge](../../techdocs/interfaces.md#dialoge-core-api) |
+| Dialogs | core (`modals`) | `modals.alert`, `modals.confirm`, `useModals` (rule 1); a dialog with own content through `modals.confirmWithBody`; if that does not fit, `modals` is extended (rule 2.1) | own MUI `Dialog`, `window.alert`/`confirm` | [Dialoge](../../techdocs/interfaces.md#dialoge-core-api) |
 | Banners | core (`banners`) | `banners.show`, `useBanners` (rules 1–3) | own `Snackbar` or banner area | [Banner](../../techdocs/interfaces.md#banner-core-api) |
 | Errors the backend reports (answer with a user message) | core (display) | show the backend's message as a dialog, no log entry (rule 4) | log them again | [reportError](../../techdocs/interfaces.md#reporterror-core-api) |
 | Failures on the way (no answer, 401/407, 5xx, other unusable answers) and frontend errors | core (`reportError`) | `useReportError` / `errors.forOrigin`; nothing extra for `unauthorized` (rule 4) | only `modals.alert` in a `catch`, own log calls for the same error | [reportError](../../techdocs/interfaces.md#reporterror-core-api) |

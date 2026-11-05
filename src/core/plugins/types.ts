@@ -14,7 +14,7 @@ export interface PluginManifest {
 
 /**
  * JSON schema (draft-07) of the settings of a plugin, `type: "object"`. `default`
- * values are filled into settings that are missing (architecture rule 6.2).
+ * values are filled into settings that are missing (architecture rule plugins 3.2).
  */
 export type SettingsSchema = Record<string, unknown>;
 
@@ -30,14 +30,14 @@ interface ContributionBase {
 	icon: ComponentType;
 	/**
 	 * A feature of the owner's plugin (declared in `plugin.json`) this belongs to.
-	 * It is registered only while the feature is active (architecture rule 3.6).
+	 * It is registered only while the feature is active (architecture rule plugins 1.6).
 	 */
 	feature?: string;
 }
 
 /**
  * A main route with a page: a tab of the app bar and the page behind it.
- * Reachable at `/<owner id>/<name>` (architecture rule 4).
+ * Reachable at `/<owner id>/<name>` (architecture rule plugins 2).
  */
 export interface MainPageContribution extends ContributionBase {
 	slot: "core.main";
@@ -82,7 +82,7 @@ export interface PluginDefinition {
 	contributions?: readonly Contribution[];
 	/**
 	 * Names of the query parameters this plugin owns as context parameters
-	 * (architecture rule 4.3). The core carries them over when the view changes
+	 * (architecture rule plugins 2.3). The core carries them over when the view changes
 	 * and interprets none of them. Kebab-case; each name has exactly one owner:
 	 * a name that another plugin declares as well, or that the core reads itself
 	 * (`lng`), makes the plugins concerned `failed`.
@@ -165,9 +165,9 @@ export interface PluginStatus {
 export interface ActivePlugin {
 	id: string;
 	definition: PluginDefinition;
-	/** The active features of the plugin (architecture rule 3.6). */
+	/** The active features of the plugin (architecture rule plugins 1.6). */
 	features: ReadonlySet<string>;
-	/** The checked settings with the defaults of the schema filled in; empty without a settings schema (architecture rule 6.2). */
+	/** The checked settings with the defaults of the schema filled in; empty without a settings schema (architecture rule plugins 3.2). */
 	settings: Readonly<Record<string, unknown>>;
 }
 

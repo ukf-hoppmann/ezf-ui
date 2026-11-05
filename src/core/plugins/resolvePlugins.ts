@@ -28,7 +28,7 @@ type Blocked = { code: "requires-failed" | "requires-disabled"; cause: string[] 
 
 /**
  * Decides from config and manifests alone which plugins are loaded
- * (architecture rule 3.5); no plugin code runs here. Throws `ConfigError`
+ * (architecture rule plugins 1.5); no plugin code runs here. Throws `ConfigError`
  * (`config-unknown-plugin`) if the config names a plugin that does not exist.
  */
 export function resolvePlugins(config: PluginSelection, catalogue: PluginCatalogue): Resolution {
