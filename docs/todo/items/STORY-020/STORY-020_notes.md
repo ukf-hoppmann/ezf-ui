@@ -3,13 +3,12 @@
 ## State
 
 - Goal/Status: Offen; Spec am 2026-11-05 nach dem UI-Umbau gegen den Code geprüft und gültig (2026-11-05)
-- Next step: Herkunft von `single_value` klären, dann Umsetzung, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
+- Next step: Umsetzung, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
 - Open:
-  - Woher kommt `single_value`: Feld in Vorlage/Backend (im Builder-Modell nicht vorhanden) oder aus den Daten? (2026-11-05)
   - Das leere, inaktive Formular-Feld nach „Feld → Hauptformular“ bleibt in der Vorlage, wird aber nicht gelistet (so verstanden) (2026-11-05)
 - Decided:
   - Umwandlung hängt das Formular echt um, alle Ids bleiben, Werte gehen nicht verloren; Backend soll es können, sonst nachbessern (2026-11-05)
-  - Nur `single_value`-Formular-Felder lassen sich zum Hauptformular machen (2026-11-05)
+  - Nur Formular-Felder mit `single_child_formvalue` lassen sich zum Hauptformular machen (2026-11-05)
   - Entfernte Felder lassen sich auch in die Feldliste der Mitte ziehen, an eine Stelle (2026-11-05)
   - Keine Abhängigkeit von `STORY-022` nötig, die Story ist abgeschlossen (2026-11-05)
   - Umwandlung beim Ziehen wird in dieser Story umgesetzt, mit wiederverwendeten Funktionen der Palette (2026-11-04)
@@ -23,7 +22,7 @@
   - Anzahl in der Überschrift, zugeklappt ohne Einträge; Klick auf Eintrag tut nichts (2026-11-04)
 - References: `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
 
-State confirmed after entry 2026-11-05 — Umwandlung: Ids bleiben (5018916a49fa)
+State confirmed after entry 2026-11-05 — Herkunft von `single_value` (fc149f14b77e)
 
 ## 2026-11-04 — Ort der Anzeige: Bereich „Entfernt“ statt Einblenden am Platz
 
@@ -121,3 +120,9 @@ State confirmed after entry 2026-11-05 — Umwandlung: Ids bleiben (5018916a49fa
 ### Open
 
 - Herkunft von `single_value`; im Modell des Builders (`TemplateField`) gibt es das Merkmal nicht.
+
+## 2026-11-05 — Herkunft von `single_value`
+
+### Decided
+
+- `single_value` ist die Feld-Option `single_child_formvalue` („Einzelnes Kindformular“) aus dem alten Stand. Sie ist im neuen Builder schon übernommen (Schalter „Einzelner Eintrag“ in `FieldSettings`, `fieldInfo`, Prozess-Manager nutzt sie in `provisionalEntries`). Die Umwandlung braucht nichts Neues. Alle sechs Optionen des alten Stands (`required_field`, `unique_fieldvalue`, `bool_preset_true`/`false`, `single_child_formvalue`, `child_formvalue_label`) sind im Builder vorhanden; die Regex-Muster kommen mit `STORY-016`.

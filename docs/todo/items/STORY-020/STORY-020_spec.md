@@ -54,7 +54,9 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
     Formular-Feld bleibt inaktiv in der Vorlage, steht aber nicht im Bereich
     „Entfernt“, denn ohne Unterformular gibt es nichts mehr, was man
     wiederherstellen könnte.
-  - Nur Formular-Felder, die genau einen Wert halten (`single_value`), lassen
+  - Nur Formular-Felder mit der Feld-Option `single_child_formvalue` („Einzelnes
+    Kindformular“, im Builder der Schalter „Einzelner Eintrag“; höchstens ein
+    Eintrag), lassen
     sich zum Hauptformular machen: ein Hauptformular zeigt nur einen Wert, ein
     Feld mit mehreren Einträgen ginge dabei verloren. Andere Formular-Felder
     sind im Bereich nicht auf die Hauptformulare ablegbar.
