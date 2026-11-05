@@ -6,7 +6,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { Box, Divider, IconButton, List, ListItem, ListSubheader, Menu, MenuItem, Typography } from "@mui/material";
 import { useMemo, useState, type ComponentType, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import type { DragData } from "./dnd/dragData";
+import { conversionEnabled, type DragData } from "./dnd/dragData";
 import { useDrop } from "./dnd/dropEvents";
 import { restoreTargets, type RemovedEntry } from "./dnd/restoreTargets";
 import { EditorPanel } from "./EditorPanel";
@@ -55,6 +55,8 @@ function Entry({
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const targets = useMemo(() => (anchor === null ? undefined : restoreTargets(template, data)), [anchor, template, data]);
 	const unnamedForm = t("tree.unnamed");
+	// The menu of a removed main form only offers lists, where it would become a subform field: a conversion, switched off (see `conversionEnabled`), so there is no menu.
+	const hasMenu = data.kind === "removedField" || conversionEnabled;
 	const pick = (target: DragData) => {
 		setAnchor(null);
 		drop(data, target);
@@ -100,6 +102,7 @@ function Entry({
 					</IconButton>
 				</span>
 			</HintTooltip>
+			{hasMenu && (
 			<IconButton
 				size="small"
 				className="removed-menu-button"
@@ -112,6 +115,8 @@ function Entry({
 			>
 				<MoreVertIcon fontSize="small" />
 			</IconButton>
+			)}
+			{hasMenu && (
 			<Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
 				<ListSubheader sx={{ lineHeight: "32px" }}>{data.kind === "removedField" ? t("removed.restoreIn") : t("removed.insertIn")}</ListSubheader>
 				{targets?.forms.map((form) => (
@@ -131,6 +136,7 @@ function Entry({
 					</MenuItem>
 				)}
 			</Menu>
+			)}
 		</ListItem>
 	);
 }

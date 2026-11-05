@@ -4,6 +4,20 @@ import { isOptionOn } from "../model/fieldInfo";
 import { findField, findForm, isFormInsideField, isFormWithin } from "../model/query";
 
 /**
+ * Whether dragging may turn a main form into a subform field and back
+ * (`formToField` / `fieldToForm`; spec TASK-117 and STORY-020, section 2).
+ * Switched off ON PURPOSE, not forgotten: the backend does not remove the old
+ * main form when a saved form is turned into a subform field. After the save the
+ * same `form_id` comes back twice (main form and subform), and the tree
+ * (MUI `SimpleTreeView`, which needs unique ids) crashes. Everything that decides
+ * or shows a conversion asks this constant, so the code stays compiled and
+ * tested. Switch it on only when the backend handles it (collected under EPIC-005);
+ * the tests marked `skipIf(!conversionEnabled)` then run again.
+ * Restoring a removed main form on a line of the tree is no conversion and stays.
+ */
+export const conversionEnabled = false;
+
+/**
  * What a draggable or droppable element of the builder carries (`data` of
  * `@dnd-kit`): typed, with the real ids of the template, no ids with a prefix.
  */
@@ -86,8 +100,9 @@ export function canDrop(template: Template, moved: DragData, target: DragData): 
 	// The building block „Formular“ never goes into a form of the tree: on a line it is a main form, in the list a subform field.
 	if (moved.kind === "newForm" && target.kind === "formGap") return true;
 	// An active element changes its kind: a subform field on a line becomes a main form, a main form in a list a subform field.
-	if (target.kind === "formGap" && (moved.kind === "subform" || moved.kind === "field")) return canBecomeMainForm(template, moved.fieldId);
-	if (moved.kind === "form" && (target.kind === "fieldList" || target.kind === "field")) return canBecomeSubformField(template, moved.formId, target.formId);
+	// Switched off (see `conversionEnabled`): without these two lines the cases fall through to the refusals below.
+	if (conversionEnabled && target.kind === "formGap" && (moved.kind === "subform" || moved.kind === "field")) return canBecomeMainForm(template, moved.fieldId);
+	if (conversionEnabled && moved.kind === "form" && (target.kind === "fieldList" || target.kind === "field")) return canBecomeSubformField(template, moved.formId, target.formId);
 	if (target.kind === "formGap") return false;
 	if (moved.kind === "newForm" && target.kind === "formTarget") return false;
 	const formId = formOfTarget(target);
@@ -119,15 +134,18 @@ function canDropRemoved(template: Template, moved: Extract<DragData, { kind: "re
 	if (moved.kind === "removedField") {
 		const field = findField(template, moved.fieldId);
 		if (!field) return false;
-		if (target.kind === "formGap") return field.field_type === "form" && field.child_forms.length > 0 && isOptionOn(field, "single_child_formvalue");
+		// A subform field on a line would become a main form: a conversion, switched off (see `conversionEnabled`).
+		if (target.kind === "formGap") return conversionEnabled && canBecomeMainForm(template, moved.fieldId);
 		const formId = formOfTarget(target);
 		if (formId === undefined) return false;
 		if (!findForm(template, formId)?.active) return false;
 		return !isFormInsideField(template, formId, moved.fieldId);
 	}
 	if (!template.forms.some((form) => form.form_id === moved.formId)) return false;
+	// On a line the form is only restored (no conversion, stays on).
 	if (target.kind === "formGap") return true;
-	if (target.kind !== "fieldList" && target.kind !== "field") return false;
+	// In a list it would become a subform field: a conversion, switched off (see `conversionEnabled`).
+	if (!conversionEnabled || (target.kind !== "fieldList" && target.kind !== "field")) return false;
 	return canBecomeSubformField(template, moved.formId, target.formId);
 }
 
@@ -151,6 +169,8 @@ export type DropBlock = "needsSingleEntry" | "inside";
  * accepted or refused for another reason.
  */
 export function dropBlock(template: Template, moved: DragData, target: DragData): DropBlock | undefined {
+	// No conversion, so no reason to tell why one is refused (see `conversionEnabled`).
+	if (!conversionEnabled) return undefined;
 	if (target.kind === "formGap" && (moved.kind === "subform" || moved.kind === "field")) {
 		const field = findField(template, moved.fieldId);
 		const subformField = field !== undefined && field.field_type === "form" && field.child_forms.length > 0;

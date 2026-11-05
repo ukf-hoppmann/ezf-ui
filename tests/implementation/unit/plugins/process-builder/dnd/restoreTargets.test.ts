@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { conversionEnabled } from "../../../../../../src/plugins/process-builder/dnd/dragData";
 import { restoreTargets } from "../../../../../../src/plugins/process-builder/dnd/restoreTargets";
 import { removeField, removeForm, setFieldOption } from "../../../../../../src/plugins/process-builder/model/edit";
 import { sample } from "../model/fixture";
@@ -27,7 +28,8 @@ describe("restoreTargets", () => {
 		const targets = restoreTargets(template, { kind: "removedField", fieldId: "s1" });
 
 		expect(formIds(targets)).toEqual(["A", "B"]);
-		expect(targets.mainForm).toEqual({ kind: "formGap", index: 2 });
+		// The main form is offered only while the conversion is switched on (`conversionEnabled`).
+		expect(targets.mainForm).toEqual(conversionEnabled ? { kind: "formGap", index: 2 } : undefined);
 	});
 
 	it("does not offer the main form for a subform field without a single entry", () => {
@@ -41,7 +43,8 @@ describe("restoreTargets", () => {
 
 		const targets = restoreTargets(template, { kind: "removedForm", formId: "B" });
 
-		expect(formIds(targets)).toEqual(["A", "S1", "D1"]);
+		// Lists are offered only while the conversion is switched on (`conversionEnabled`): a main form in a list becomes a subform field.
+		expect(formIds(targets)).toEqual(conversionEnabled ? ["A", "S1", "D1"] : []);
 		expect(targets.forms.every((item) => item.target.kind === "fieldList")).toBe(true);
 		expect(targets.mainForm).toBeUndefined();
 	});
