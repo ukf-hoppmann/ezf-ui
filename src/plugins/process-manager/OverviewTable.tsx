@@ -13,8 +13,8 @@ import { useOverviewLoader } from "./useOverviewLoader";
 /** The PIZ is the id of a row, as in the patient table. */
 const rowId = (row: OverviewRow) => row.patient.primary_hospital_id;
 
-/** The page „Prozesse“ in the tab „Details“ of `patient`: where a double click on a row leads. */
-const processesPage: ViewTarget = { ownerId: "process-manager", name: "processes", host: { ownerId: "patient", name: "details" } };
+/** The page „Prozesse“ in the own tab „Prozesse“: where a double click on a row leads. */
+const processesPage: ViewTarget = { ownerId: "process-manager", name: "processes", host: { ownerId: "process-manager", name: "processes" } };
 
 export interface OverviewTableProps {
 	templateId: string;

@@ -15,13 +15,20 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   notices. `invalidateTemplateList()` (action for `dispatch`) reloads the
   template list. Type `Process` (`process_id`, `process_name`,
   `process_value_id?`, `current_step`, `changed_at`, `created_at`).
-- Page "Prozesse": entry `processes` in `patient.details`, feature
+- Tab "Prozesse": `processes` at `core.main` with header and sidebar, slot
+  `process-manager.processes`, no page of its own; the first entry is its
+  start page. Plugins that require `process-manager` hang further entries
+  into it (today the builder). Without entries it shows the notice for an
+  empty sidebar.
+- Page "Prozesse": entry `processes` in `process-manager.processes`
+  (`/process-manager/processes/process-manager/processes`), feature
   `processes`. View parameters `process` (`process_value_id`, or `new`
   together with `template`) and `form` (node key). `useProcessSelectionOfAddress()`
   reads the address once per page; components get it through
   `useProcessSelection()` (`ProcessSelectionProvider`) and keep no own
   selection.
-- Page "Prozessübersicht": entry `process-overview` in `patient.overview`,
+- Page "Prozessübersicht": entry `process-overview` in
+  `process-manager.processes`, after "Prozesse",
   feature `process-overview`, view parameter `template`; `DataTable` with the
   standard adapter (table `patients`, `params: pid=<process_id>`), one column
   per active field of the active main forms.

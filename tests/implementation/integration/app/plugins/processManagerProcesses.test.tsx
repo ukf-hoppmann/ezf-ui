@@ -9,8 +9,9 @@ import { processManagerTestIds, type Process } from "../../../../../src/plugins/
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection, filterConditions, type FakeAnswer } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer } from "../../../../helpers/patientHost";
+import { coreContributions } from "../../../../../src/app/coreContributions";
 
-const page = "/patient/details/process-manager/processes";
+const page = "/process-manager/processes/process-manager/processes";
 const bert: Patient = { ...anna, id: "id-2", first_name: "Bert", last_name: "Beispiel", primary_hospital_id: "07000001" };
 const saved = (id: string, created_at: string): Process => ({
 	process_id: "t-1",
@@ -87,11 +88,11 @@ const config: PluginSelection = { plugins: { patient: { enabled: true }, "proces
 /** Starts the app at `path`; calling it again with the address of the last start is a reload. */
 async function startAt(path: string, backend = answers()) {
 	const i18n = await initI18n({ lng: "de" });
-	const registry = await startPlugins({ config, catalogue, i18n });
+	const registry = await startPlugins({ config, catalogue, i18n, coreContributions });
 	if (!registry) throw new Error("the plugins did not start");
 	const { connection } = fakeConnection(backend);
 	const store = createAppStore({ registry, connection });
-	const router = createAppRouter({ registry, initialEntries: [path] });
+	const router = createAppRouter({ registry, coreContributions, initialEntries: [path] });
 	await act(async () => {
 		render(
 			<I18nextProvider i18n={i18n}>

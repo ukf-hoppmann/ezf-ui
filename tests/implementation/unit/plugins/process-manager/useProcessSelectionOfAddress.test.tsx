@@ -8,7 +8,7 @@ import type { FakeAnswer } from "../../../../helpers/fakeBackend";
 import { activePlugin } from "../../../../helpers/fakePlugins";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 
-const page = "/patient/details/process-manager/processes";
+const page = "/process-manager/processes/process-manager/processes";
 const saved = (id: string, created_at: string): Process => ({
 	process_id: "t-1",
 	process_name: "Aufnahme",

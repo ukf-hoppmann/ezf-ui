@@ -24,10 +24,10 @@ and its scopes. -->
 | [shared/tree.md](interfaces/shared/tree.md) | Common look of trees |
 | [plugins/patient.md](interfaces/plugins/patient.md) | Catalog of the plugin `patient` |
 | [plugins/patient/current-patient.md](interfaces/plugins/patient/current-patient.md) | Current patient, actions, `RequirePatient`, `PatientField` |
-| [plugins/patient/pages.md](interfaces/plugins/patient/pages.md) | Patient table, master data, creation, slots |
+| [plugins/patient/pages.md](interfaces/plugins/patient/pages.md) | Entry "Patienten" in the overview of `core`: patient table, master data, creation |
 | [plugins/process-manager.md](interfaces/plugins/process-manager.md) | Catalog of the plugin `process-manager` |
 | [plugins/process-manager/form-engine.md](interfaces/plugins/process-manager/form-engine.md) | Form engine: `FormView`, field register, validation |
 | [plugins/process-manager/process-tree.md](interfaces/plugins/process-manager/process-tree.md) | Skeleton of a process, `ProcessTreeView` |
-| [plugins/process-manager/pages.md](interfaces/plugins/process-manager/pages.md) | Pages "Prozesse" and "Prozessübersicht", saving, subform entries, `TemplatePicker` |
+| [plugins/process-manager/pages.md](interfaces/plugins/process-manager/pages.md) | Tab "Prozesse" (slot `process-manager.processes`), pages "Prozesse" and "Prozessübersicht", saving, subform entries, `TemplatePicker` |
 | [plugins/process-builder.md](interfaces/plugins/process-builder.md) | Catalog of the plugin `process-builder` |
 | [plugins/process-builder/editor.md](interfaces/plugins/process-builder/editor.md) | Template editor: draft, model, saving, drag and drop, preview |

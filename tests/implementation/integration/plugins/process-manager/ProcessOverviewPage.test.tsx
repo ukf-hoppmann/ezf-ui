@@ -14,7 +14,7 @@ import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../..
 import { field, option } from "../../../../helpers/processManagerForms";
 
 const ids = processManagerTestIds;
-const page = "/patient/overview/process-manager/process-overview";
+const page = "/process-manager/processes/process-manager/process-overview";
 const template: Process = { process_id: "t-1", process_name: "Aufnahme", current_step: 1, changed_at: "", created_at: "" };
 const template2: Process = { process_id: "t-2", process_name: "Nachsorge", current_step: 1, changed_at: "", created_at: "" };
 const berta = { ...anna, id: "id-2", first_name: "Berta", last_name: "Beispiel", sex: "m", primary_hospital_id: "00000002", date_of_birth: "1975-12-31" };
@@ -264,7 +264,7 @@ describe("choosing a patient in the overview", () => {
 
 		fireEvent.doubleClick(await rowCell("00000002"));
 
-		await waitFor(() => expect(where()).toBe("/patient/details/process-manager/processes?piz=00000002"));
+		await waitFor(() => expect(where()).toBe("/process-manager/processes/process-manager/processes?piz=00000002"));
 	});
 
 	it("treats a double click like a click when the feature processes is switched off", async () => {

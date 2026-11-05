@@ -1,9 +1,5 @@
 {
 	"title": "Patienten",
-	"tab": {
-		"overview": "Übersicht",
-		"details": "Details"
-	},
 	"entry": {
 		"patients": "Patienten"
 	},

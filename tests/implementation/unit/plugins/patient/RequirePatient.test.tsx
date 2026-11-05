@@ -12,14 +12,14 @@ describe("RequirePatient", () => {
 	afterEach(cleanup);
 
 	it("shows the content only for a found patient", async () => {
-		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/patient/overview?piz=05687261", answers: list(anna) });
+		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/core/overview?piz=05687261", answers: list(anna) });
 
 		await waitFor(() => expect(screen.getByTestId("content")).toBeTruthy());
 		expect(screen.queryByTestId(patientTestIds.requirePatientMessage("loading"))).toBeNull();
 	});
 
 	it("shows a loading indicator and no content while the patient loads", async () => {
-		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/patient/overview?piz=1", answers: { "/getPatientList": () => new Promise<Response>(() => {}) } });
+		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/core/overview?piz=1", answers: { "/getPatientList": () => new Promise<Response>(() => {}) } });
 
 		expect(message("loading").textContent).toContain("Loading patient");
 		expect(screen.queryByTestId("content")).toBeNull();
@@ -33,7 +33,7 @@ describe("RequirePatient", () => {
 	});
 
 	it("tells that the patient was not found", async () => {
-		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/patient/overview?piz=1", answers: list() });
+		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/core/overview?piz=1", answers: list() });
 
 		await waitFor(() => expect(message("notFound").textContent).toBe("Patient not found"));
 		expect(screen.queryByTestId("content")).toBeNull();
@@ -43,7 +43,7 @@ describe("RequirePatient", () => {
 		["the backend fails", { "/getPatientList": new Response(null, { status: 404 }) }],
 		["several patients share the PIZ", list(anna, { ...anna, id: "id-2" })],
 	])("tells that the patient could not be loaded when %s", async (_name, answers) => {
-		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/patient/overview?piz=05687261", answers });
+		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/core/overview?piz=05687261", answers });
 
 		await waitFor(() => expect(message("error").textContent).toBe("The patient could not be loaded"));
 		expect(screen.queryByTestId("content")).toBeNull();

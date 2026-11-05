@@ -1,4 +1,7 @@
 {
+	"tab": {
+		"processes": "Processes"
+	},
 	"entry": {
 		"processes": "Processes",
 		"processOverview": "Process overview"

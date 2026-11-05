@@ -11,6 +11,7 @@ it only with `process-manager` in `requires`. Rules:
 | `validateForm`, `replaceFieldValue`, `applyBoolPresets` | check a form, convert an input, apply yes/no presets | checking or changing form data without UI | [form engine](process-manager/form-engine.md) |
 | `useGetProcessTreeQuery`, `findFormNode`, types `ProcessTree`, `FormNode`, `SubformNode`, `TreeRef` | skeleton of a process or template as a tree | navigating the forms of a process | [process tree](process-manager/process-tree.md) |
 | `ProcessTreeView` | tree of a process on `@mui/x-tree-view` | showing a process tree | [process tree](process-manager/process-tree.md) |
+| slot `process-manager.processes` | sidebar of the tab "Prozesse" | adding a view that works with processes or templates | [pages](process-manager/pages.md) |
 | `TemplatePicker` | button with the menu of templates | choosing a template | [pages](process-manager/pages.md) |
 | `invalidateTemplateList` | action that reloads the template list | after a template was saved | [pages](process-manager/pages.md) |
 | `processManagerTestIds`, type `Process` | test ids; process as in the backend | tests, typing | [pages](process-manager/pages.md) |

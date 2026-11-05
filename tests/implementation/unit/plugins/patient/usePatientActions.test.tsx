@@ -21,19 +21,19 @@ describe("usePatientActions", () => {
 	afterEach(cleanup);
 
 	it("selects a patient: sets piz in the current view, keeps the other context, drops view parameters", async () => {
-		const { latest } = await renderActions("/patient/overview?ward=2&formId=3");
+		const { latest } = await renderActions("/core/overview?ward=2&formId=3");
 
 		act(() => latest().selectPatient("05687261"));
 
-		expect(where()).toBe("/patient/overview?ward=2&piz=05687261");
+		expect(where()).toBe("/core/overview?ward=2&piz=05687261");
 	});
 
 	it("replaces the piz of the patient that is selected", async () => {
-		const { latest } = await renderActions("/patient/overview?piz=1&ward=2");
+		const { latest } = await renderActions("/core/overview?piz=1&ward=2");
 
 		act(() => latest().selectPatient("2"));
 
-		expect(where()).toBe("/patient/overview?ward=2&piz=2");
+		expect(where()).toBe("/core/overview?ward=2&piz=2");
 	});
 
 	it("clears the patient: removes piz, keeps the view and the other context", async () => {
@@ -45,22 +45,22 @@ describe("usePatientActions", () => {
 	});
 
 	it("builds the link to a view with a patient and does not navigate", async () => {
-		const { latest } = await renderActions("/patient/overview?ward=2");
+		const { latest } = await renderActions("/core/overview?ward=2");
 
 		const link = latest().linkToPatient({ ownerId: "visit", name: "list" }, "05687261");
 
 		expect(link).toBe("/visit/list?ward=2&piz=05687261");
-		expect(where()).toBe("/patient/overview?ward=2");
+		expect(where()).toBe("/core/overview?ward=2");
 	});
 
 	it("builds the link to the current view when no view is given", async () => {
-		const { latest } = await renderActions("/patient/overview?piz=1");
+		const { latest } = await renderActions("/core/overview?piz=1");
 
-		expect(latest().linkToPatient(undefined, "2")).toBe("/patient/overview?piz=2");
+		expect(latest().linkToPatient(undefined, "2")).toBe("/core/overview?piz=2");
 	});
 
 	it("keeps the functions and the object the same over renderings, also when the address changes", async () => {
-		const { latest, seen } = await renderActions("/patient/overview?piz=1");
+		const { latest, seen } = await renderActions("/core/overview?piz=1");
 		const first = latest();
 
 		act(() => first.selectPatient("2"));
@@ -74,21 +74,21 @@ describe("usePatientActions", () => {
 	});
 
 	it("uses the address of the moment of the call, not the one of the first rendering", async () => {
-		const { latest } = await renderActions("/patient/overview?ward=2");
+		const { latest } = await renderActions("/core/overview?ward=2");
 		const first = latest();
 
 		act(() => first.selectPatient("1"));
 		act(() => first.clearPatient());
 
-		expect(where()).toBe("/patient/overview?ward=2");
+		expect(where()).toBe("/core/overview?ward=2");
 	});
 
 	it("does not need a click: the functions work outside event handlers too", async () => {
-		const { latest } = await renderActions("/patient/overview");
+		const { latest } = await renderActions("/core/overview");
 		fireEvent.click(document.body);
 
 		act(() => latest().selectPatient("7"));
 
-		expect(where()).toBe("/patient/overview?piz=7");
+		expect(where()).toBe("/core/overview?piz=7");
 	});
 });

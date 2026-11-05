@@ -15,6 +15,9 @@
 			"system": "System"
 		}
 	},
+	"tab": {
+		"overview": "Übersicht"
+	},
 	"navigation": {
 		"home": "Zur Startseite",
 		"sidebar": "Seitenleiste",

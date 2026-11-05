@@ -22,6 +22,7 @@ import { patientTestIds } from "../../../../../src/plugins/patient";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer } from "../../../../helpers/patientHost";
+import { coreContributions } from "../../../../../src/app/coreContributions";
 
 const otherPageTestId = "test.other-page";
 const addonPageTestId = "test.addon-page";
@@ -46,7 +47,7 @@ const withNeighbours: PluginCatalogue = {
 			plugin: definePlugin({
 				i18n: { de: { entry: { extra: "Zusatz" } }, en: { entry: { extra: "Extra" } }, fr: { entry: { extra: "Extra" } } },
 				contributions: [
-					{ slot: "patient.overview", name: "extra", title: "entry.extra", icon: () => null, page: async () => ({ default: () => <p data-testid={addonPageTestId}>addon</p> }) },
+					{ slot: "core.overview", name: "extra", title: "entry.extra", icon: () => null, page: async () => ({ default: () => <p data-testid={addonPageTestId}>addon</p> }) },
 				],
 			}),
 		}),
@@ -55,18 +56,18 @@ const withNeighbours: PluginCatalogue = {
 
 const selection: PluginSelection = { plugins: { patient: { enabled: true }, other: { enabled: true }, "needs-patient": { enabled: true } } };
 const answers = { "/getPatientList": () => jsonAnswer([anna]), "/getTableRowCount": jsonAnswer(1) };
-const page = "/patient/overview/patient/patients";
+const page = "/core/overview/patient/patients";
 
 /** The address of the router of the running test. */
 let where = () => "";
 
 async function startAt(path: string) {
 	const i18n = await initI18n({ lng: "en" });
-	const registry = await startPlugins({ config: selection, catalogue: withNeighbours, i18n });
+	const registry = await startPlugins({ config: selection, catalogue: withNeighbours, i18n, coreContributions });
 	if (!registry) throw new Error("the plugins did not start");
 	const backend = fakeConnection(answers);
 	const store = createAppStore({ registry, connection: backend.connection });
-	const router = createAppRouter({ registry, initialEntries: [path] });
+	const router = createAppRouter({ registry, coreContributions, initialEntries: [path] });
 	where = () => router.state.location.pathname + router.state.location.search;
 	await act(async () => {
 		render(
@@ -88,7 +89,7 @@ const input = (testId: string) => screen.getByTestId(testId) as HTMLInputElement
 const firstName = () => input(patientTestIds.formField("first_name"));
 const type = (value: string) => fireEvent.change(firstName(), { target: { value } });
 const otherTab = () => screen.getByTestId(coreTestIds.navTab("other", "page"));
-const extraEntry = () => screen.getByTestId(coreTestIds.sidebarItem("patient.overview", "needs-patient", "extra"));
+const extraEntry = () => screen.getByTestId(coreTestIds.sidebarItem("core.overview", "needs-patient", "extra"));
 const dialogText = async () => (await screen.findByTestId(coreTestIds.modalMessage)).textContent ?? "";
 const dialogGone = () => waitFor(() => expect(screen.queryByTestId(coreTestIds.modal)).toBeNull());
 

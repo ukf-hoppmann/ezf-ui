@@ -2,8 +2,11 @@
 
 ## Purpose
 
-`process-builder` creates, opens, edits, and saves process templates. Tab
-`templates` with the sidebar entry "Editor". Owner: `process-builder`. Rules:
+`process-builder` creates, opens, edits, and saves process templates. No tab
+of its own: the entry `editor` ("Builder") hangs into the sidebar of the tab
+"Prozesse" of `process-manager` (slot `process-manager.processes`), address
+`/process-manager/processes/process-builder/editor`. Owner:
+`process-builder`. Rules:
 [process-builder scope](../../../architecture/plugins/process-builder.md)
 and the form-engine rules of the
 [process-manager scope](../../../architecture/plugins/process-manager.md).

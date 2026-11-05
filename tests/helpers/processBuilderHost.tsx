@@ -7,8 +7,9 @@ import { AppRouter, AuthProvider, createAppRouter, createAppStore, initI18n, Mod
 import { fakeAuth } from "./fakeAuth";
 import { fakeConnection, type FakeAnswer } from "./fakeBackend";
 import { jsonAnswer } from "./patientHost";
+import { coreContributions } from "../../src/app/coreContributions";
 
-export const editor = "/process-builder/templates/process-builder/editor";
+export const editor = "/process-manager/processes/process-builder/editor";
 
 const param = (request: Request) => new URL(request.url).searchParams.get("param") ?? "";
 
@@ -70,11 +71,11 @@ const persistAnswer: FakeAnswer = async (request) => {
 export async function startEditor(path: string, extra: Record<string, FakeAnswer> = {}, lng = "de", settings?: Record<string, unknown>) {
 	const i18n = await initI18n({ lng });
 	const config: PluginSelection = { plugins: { patient: { enabled: true }, "process-manager": { enabled: true }, "process-builder": { enabled: true, ...(settings ? { settings } : {}) } } };
-	const registry = await startPlugins({ config, catalogue, i18n });
+	const registry = await startPlugins({ config, catalogue, i18n, coreContributions });
 	if (!registry) throw new Error("the plugins did not start");
 	host.backend = fakeConnection({ ...loadAnswers, "/persistProcessTemplate": persistAnswer, ...extra });
 	const store = createAppStore({ registry, connection: host.backend.connection });
-	const router = createAppRouter({ registry, initialEntries: [path] });
+	const router = createAppRouter({ registry, coreContributions, initialEntries: [path] });
 	host.where = () => router.state.location.pathname + router.state.location.search;
 	await act(async () => {
 		render(

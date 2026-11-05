@@ -42,18 +42,18 @@ describe("PatientTable", () => {
 	});
 
 	it("selects the patient of a clicked row: the address gets the PIZ, the row is marked", async () => {
-		await renderTable({ location: "/patient/overview/patient/patients" });
+		await renderTable({ location: "/core/overview/patient/patients" });
 		await waitFor(() => expect(cell("00000002", "last_name")).not.toBeNull());
 
 		fireEvent.click(cell("00000002", "last_name")!);
 
-		await waitFor(() => expect(screen.getByTestId(locationTestId).textContent).toBe("/patient/overview/patient/patients?piz=00000002"));
+		await waitFor(() => expect(screen.getByTestId(locationTestId).textContent).toBe("/core/overview/patient/patients?piz=00000002"));
 		expect(markedRows()).toEqual(["00000002"]);
 	});
 
 	it("marks the row of the patient who is already selected when the page opens", async () => {
 		// The lookup of the current patient and the table use the same endpoint, so the stub holds one patient.
-		await renderTable({ location: "/patient/overview/patient/patients?piz=05687261", patients: [anna] });
+		await renderTable({ location: "/core/overview/patient/patients?piz=05687261", patients: [anna] });
 
 		await waitFor(() => expect(markedRows()).toEqual(["05687261"]));
 	});

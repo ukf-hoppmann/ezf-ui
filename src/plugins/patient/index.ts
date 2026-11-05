@@ -1,6 +1,4 @@
-import AssignmentIndIcon from "@mui/icons-material/AssignmentInd";
 import PeopleIcon from "@mui/icons-material/People";
-import ViewListIcon from "@mui/icons-material/ViewList";
 import { definePlugin } from "../../core";
 import { patientApi } from "./api";
 import { pizParameter } from "./currentPatient";
@@ -12,11 +10,9 @@ import fr from "./locales/fr.json";
  * The patient plugin: it knows the current patient and offers it to other
  * plugins. The patient is not kept in the store: the PIZ stands in the URL
  * (context parameter `piz`), the data in the cache of the plugin's own API.
- * It contributes the tab `overview` with a sidebar (slot `patient.overview`)
- * and the entry `patients` with the patient table, and the tab `details` with
- * a sidebar of its own (slot `patient.details`) for views of the current
- * patient. Plugins that require `patient` hang further entries into these
- * sidebars; without any, `details` shows the notice for an empty sidebar.
+ * It has no tab of its own: it hangs the entry `patients` with the patient
+ * table into the sidebar of the tab `overview` of the core (slot
+ * `core.overview`).
  * Texts are used with `useTranslation("patient")`.
  */
 export const plugin = definePlugin({
@@ -25,25 +21,11 @@ export const plugin = definePlugin({
 	contextParameters: [pizParameter],
 	contributions: [
 		{
-			slot: "core.main",
-			name: "overview",
-			title: "tab.overview",
-			icon: ViewListIcon,
-			layout: { header: true, sidebar: true },
-		},
-		{
-			slot: "patient.overview",
+			slot: "core.overview",
 			name: "patients",
 			title: "entry.patients",
 			icon: PeopleIcon,
 			page: () => import("./pages/PatientsPage"),
-		},
-		{
-			slot: "core.main",
-			name: "details",
-			title: "tab.details",
-			icon: AssignmentIndIcon,
-			layout: { header: true, sidebar: true },
 		},
 	],
 });

@@ -1,4 +1,3 @@
-import EditNoteIcon from "@mui/icons-material/EditNote";
 import EditIcon from "@mui/icons-material/Edit";
 import { definePlugin } from "../../core";
 import { processBuilderApi } from "./api";
@@ -9,8 +8,9 @@ import { processBuilderSettingsSchema } from "./settings";
 
 /**
  * The process builder plugin: creates, opens, edits, and saves process
- * templates. It has its own tab `templates` with a sidebar (slot
- * `process-builder.templates`) and one entry `editor`. It requires
+ * templates. It hangs the entry `editor` ("Builder") into the sidebar of the
+ * tab `processes` of `process-manager` (slot `process-manager.processes`).
+ * It requires
  * `process-manager` for the form engine, the types, and the template list;
  * who may use it is decided by the configuration alone: where the plugin is
  * switched on, it is shown. Settings: see `settings.ts`. Texts are used with
@@ -22,14 +22,7 @@ export const plugin = definePlugin({
 	api: processBuilderApi,
 	contributions: [
 		{
-			slot: "core.main",
-			name: "templates",
-			title: "tab.templates",
-			icon: EditNoteIcon,
-			layout: { sidebar: true },
-		},
-		{
-			slot: "process-builder.templates",
+			slot: "process-manager.processes",
 			name: "editor",
 			title: "entry.editor",
 			icon: EditIcon,

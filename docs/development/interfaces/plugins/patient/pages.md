@@ -2,20 +2,15 @@
 
 ## Purpose
 
-The views of `patient`: tab "Übersicht" with the patient table, editing of
-master data and creation of a patient, and tab "Details" as a host for views
-of the current patient. Internal to `patient` except the slots. Owner:
-`patient`.
+The views of `patient`: the entry "Patienten" with the patient table,
+editing of master data and creation of a patient. `patient` has no tab and
+no slot of its own; the entry hangs into the tab "Übersicht" of `core`.
+Internal to `patient`. Owner: `patient`.
 
 ## Use
 
-- Slots for other plugins (with `patient` in `requires`):
-  - `patient.overview`: sidebar of the tab `overview`; entry `patients` of
-    `patient` is there, `process-manager` adds `process-overview`.
-  - `patient.details`: sidebar of the tab `details`, no own page; views of
-    the current patient (today `process-manager`'s `processes`). Without
-    entries the tab shows the empty-sidebar notice.
-- Page `patients` (`/patient/overview/patient/patients`): header with "Neuer
+- Page `patients`: entry in `core.overview`
+  (`/core/overview/patient/patients`), the start view of the app; header with "Neuer
   Patient" left and `PatientField` right; `DataTable` (standard adapter,
   table `patients`), row id = PIZ, the current patient's row selected; a
   click selects, the pencil opens the form.

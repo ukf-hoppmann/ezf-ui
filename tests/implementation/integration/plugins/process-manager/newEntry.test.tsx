@@ -10,7 +10,7 @@ import { activePlugin } from "../../../../helpers/fakePlugins";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 import { field, option } from "../../../../helpers/processManagerForms";
 
-const page = "/patient/details/process-manager/processes";
+const page = "/process-manager/processes/process-manager/processes";
 const withPatient = `${page}?piz=${anna.primary_hospital_id}`;
 const ids = processManagerTestIds;
 const savedProcess: Process = { process_id: "t-1", process_name: "Aufnahme", process_value_id: "p-1", current_step: 1, changed_at: "2026-10-12 14:03:00", created_at: "2026-10-12 14:03:00" };

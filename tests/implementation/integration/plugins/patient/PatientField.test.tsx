@@ -34,19 +34,19 @@ describe("PatientField: display", () => {
 	});
 
 	it("shows the name and the PIZ of the current patient", async () => {
-		await renderWithPatient(<PatientField />, { location: "/patient/overview?piz=05687261", answers: list(anna) });
+		await renderWithPatient(<PatientField />, { location: "/core/overview?piz=05687261", answers: list(anna) });
 
 		await waitFor(() => expect(shown()).toBe("Anna Muster (05687261)"));
 	});
 
 	it("shows a loading text while the patient loads", async () => {
-		await renderWithPatient(<PatientField />, { location: "/patient/overview?piz=1", answers: { "/getPatientList": () => new Promise<Response>(() => {}) } });
+		await renderWithPatient(<PatientField />, { location: "/core/overview?piz=1", answers: { "/getPatientList": () => new Promise<Response>(() => {}) } });
 
 		expect(shown()).toBe("Loading patient …");
 	});
 
 	it("says that the patient was not found", async () => {
-		await renderWithPatient(<PatientField />, { location: "/patient/overview?piz=1", answers: list() });
+		await renderWithPatient(<PatientField />, { location: "/core/overview?piz=1", answers: list() });
 
 		await waitFor(() => expect(shown()).toBe("Patient not found"));
 	});
@@ -55,13 +55,13 @@ describe("PatientField: display", () => {
 		["the backend fails", { "/getPatientList": new Response(null, { status: 404 }) }],
 		["several patients share the PIZ", list(anna, { ...anna, id: "id-2" })],
 	])("says that the patient could not be loaded when %s", async (_name, answers) => {
-		await renderWithPatient(<PatientField />, { location: "/patient/overview?piz=05687261", answers });
+		await renderWithPatient(<PatientField />, { location: "/core/overview?piz=05687261", answers });
 
 		await waitFor(() => expect(shown()).toBe("The patient could not be loaded"));
 	});
 
 	it("shows the texts in the language of the app", async () => {
-		await renderWithPatient(<PatientField />, { lng: "de", location: "/patient/overview?piz=1", answers: list() });
+		await renderWithPatient(<PatientField />, { lng: "de", location: "/core/overview?piz=1", answers: list() });
 
 		await waitFor(() => expect(shown()).toBe("Patient nicht gefunden"));
 		expect(screen.getByLabelText("Patient")).toBeTruthy();
@@ -77,7 +77,7 @@ describe("PatientField: display", () => {
 				<PatientField />
 				<ChangePatient piz="00000002" />
 			</>,
-			{ location: "/patient/overview?piz=05687261", answers: { "/getPatientList": byPiz } },
+			{ location: "/core/overview?piz=05687261", answers: { "/getPatientList": byPiz } },
 		);
 		await waitFor(() => expect(shown()).toBe("Anna Muster (05687261)"));
 
@@ -87,7 +87,7 @@ describe("PatientField: display", () => {
 	});
 
 	it("is disabled when only the display is wanted", async () => {
-		await renderWithPatient(<PatientField disabled />, { location: "/patient/overview?piz=05687261", answers: list(anna) });
+		await renderWithPatient(<PatientField disabled />, { location: "/core/overview?piz=05687261", answers: list(anna) });
 
 		await waitFor(() => expect(shown()).toBe("Anna Muster (05687261)"));
 		expect(input().disabled).toBe(true);
@@ -112,7 +112,7 @@ describe("PatientField: search", () => {
 	});
 
 	it("shows the typed text instead of the current patient, and the patient again after leaving the field", async () => {
-		await renderWithPatient(<PatientField />, { location: "/patient/overview?piz=05687261", answers: list(anna) });
+		await renderWithPatient(<PatientField />, { location: "/core/overview?piz=05687261", answers: list(anna) });
 		await waitFor(() => expect(shown()).toBe("Anna Muster (05687261)"));
 
 		type("Mus");
@@ -136,12 +136,12 @@ describe("PatientField: search", () => {
 	});
 
 	it("selects the chosen patient: the address gets the PIZ and the field shows them", async () => {
-		await renderWithPatient(<PatientField />, { location: "/patient/overview/patient/patients", answers: list(berta) });
+		await renderWithPatient(<PatientField />, { location: "/core/overview/patient/patients", answers: list(berta) });
 		type("Beisp");
 
 		fireEvent.click(await option("00000002"));
 
-		await waitFor(() => expect(screen.getByTestId(locationTestId).textContent).toBe("/patient/overview/patient/patients?piz=00000002"));
+		await waitFor(() => expect(screen.getByTestId(locationTestId).textContent).toBe("/core/overview/patient/patients?piz=00000002"));
 		await waitFor(() => expect(shown()).toBe("Berta Beispiel (00000002)"));
 	});
 
