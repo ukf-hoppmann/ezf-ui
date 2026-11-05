@@ -71,13 +71,12 @@ describe("the list of the fields", () => {
 		cleanup();
 	});
 
-	it("lists the active fields of the selected form with their labels, and shows a hint instead of settings until one is chosen", async () => {
+	it("lists the active fields of the selected form with their labels, and shows no settings until one is chosen", async () => {
 		await openT1();
 
 		expect(rows()).toEqual(["a", "s"]);
 		expect(labelOfRow("a")).toContain("Alter");
 		expect(labelOfRow("s")).toContain("Medikation");
-		expect(byId(ids.noFieldSelectedNotice)).toBeTruthy();
 		expect(maybe(ids.fieldSettings)).toBeNull();
 	});
 

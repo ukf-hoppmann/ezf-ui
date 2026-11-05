@@ -37,6 +37,8 @@ export const processBuilderTestIds = {
 	/** The paper „Entfernt“ on the right under „Eigenschaften“: the removed main forms and fields; gone in the preview. */
 	removedPanel: "process-builder.removed-panel",
 	/** The head of „Entfernt“ with the number of entries; a click opens and closes the list (`aria-expanded`). */
+	/** The head of „Eigenschaften“ that opens and closes the panel. */
+	propertiesToggle: "process-builder.properties-toggle",
 	removedToggle: "process-builder.removed-toggle",
 	/** The hint in „Entfernt“ while nothing is removed. */
 	removedEmptyNotice: "process-builder.removed-empty-notice",
