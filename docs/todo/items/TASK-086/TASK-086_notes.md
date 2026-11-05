@@ -2,19 +2,21 @@
 
 ## State
 
-- Goal/Status: Bestandsaufnahme der Lücken erledigt; noch nichts besprochen oder entschieden (2026-11-03).
-- Next step: Mit dem Owner die Themen in der Reihenfolge des Themenplans besprechen, beginnend mit Thema 1 (Regel 11 ergänzen).
+- Goal/Status: Harness 0.13.0 kann die gewünschte Hierarchie; Grundsätze entschieden, konkreter Aufbau vorgeschlagen (2026-11-05).
+- Next step: Owner entscheidet über den Vorschlag zum Aufbau (Scopes, Pflichtlektüre, Schnittstellen-Dateien, Umgang mit `docs/techdocs/interfaces.md`) (2026-11-05)
 - Open:
-  - Thema 1: Welche Core-Dienste Regel 11 zusätzlich nennt (`usePageHeader`, `viewPath`, Verbindungsverlust, Anmeldung, Theme, `useFeature`) (2026-11-03)
-  - Thema 2: Ob Regel 11 auch für `src/shared` gilt (`DataTable`) (2026-11-03)
-  - Thema 3: Ob eine Regel 11.3 verlangt, vor einem Eigenbau die öffentlichen APIs der Plugins zu prüfen (2026-11-03)
-  - Thema 4: Wohin die dauerhaften Entscheidungen aus „Legacy findings“ der Scope `migration` wandern (2026-11-03)
-  - Thema 5: Gliederung der Techdoku in Core und einzelne Plugins (2026-11-03)
+  - Konkreter Aufbau der Scopes und der Schnittstellen-Doku (2026-11-05)
+  - Umgang mit `docs/techdocs/interfaces.md` (2026-11-05)
+  - Themen 1 bis 4: Verteilung auf die neue Struktur (2026-11-03, 2026-11-05)
 - Decided:
-  - Eigener Task für die Gliederung der Architektur-Doku; die Bestandsaufnahme vom 2026-11-03 steht hier in den Notizen (2026-11-03)
-- References: `docs/development/architecture.md` (Regel 11), `docs/development/architecture/migration.md`, `docs/techdocs/architecture.md`, `docs/techdocs/interfaces.md`; `TASK-081` (Herkunft von Regel 11), `EPIC-003`
+  - Eigener Task für die Gliederung der Architektur-Doku (2026-11-03)
+  - Hierarchie für Architektur und Schnittstellen, feste Verweise statt Kopien (2026-11-05)
+  - Je Plugin eine Scope neben einer allgemeinen für Plugins (2026-11-05)
+  - Katalog der geteilten Bausteine mit Verweis aus der Architektur (2026-11-05)
+  - Fehlerbehandlung bei Anfragen: `TASK-110`; Lade-/Fehleranzeige in `src/shared`: `TASK-111` (2026-11-05)
+- References: `docs/development/architecture.md`, `docs/development/architecture/migration.md`, `docs/techdocs/interfaces.md`; `TASK-081`, `TASK-110`, `TASK-111`, `EPIC-003`; Harness 0.13.0 (Skills `harness-architecture`, `harness-interfaces`)
 
-State confirmed after entry 2026-11-03 — Bestandsaufnahme und Themenplan (185bd9dac33c)
+State confirmed after entry 2026-11-05 — Hierarchische Gliederung und Harness 0.13.0 (7b06bf5b351c)
 
 ## 2026-11-03 — Bestandsaufnahme und Themenplan
 
@@ -83,3 +85,28 @@ Der Code hält sich bereits daran: keine festen Farbwerte, kein `fetch`, kein `c
 - Thema 3: Ob eine Regel 11.3 die Prüfung der Plugin-APIs vor einem Eigenbau verlangt.
 - Thema 4: Wohin die dauerhaften „Legacy findings“ wandern; ob eine Scope `form-engine` entsteht.
 - Thema 5: Gliederung der Techdoku in Core und Plugins (A, B oder C); Klärung mit den festen Dokumenten des Harness.
+
+## 2026-11-05 — Hierarchische Gliederung und Harness 0.13.0
+
+### Discussed
+
+- Prüfung der Regeln (Gespräch 2026-11-04/05): Was der Core übernimmt, wo Plugins sich eintragen und welche geteilten Bausteine es gibt, steht fast nur in der Techdoku; dadurch wird Entschiedenes versehentlich anders gelöst. Beispiel: `usePatientSave`, `useFormSave` und `useCopyEntry` zeigen Fehler unterwegs nur als `modals.alert` ohne Log, `useTemplateSave` meldet sie richtig über `reportError`.
+- Idee des Owners: hierarchische Doku (allgemeine Datei verweist auf Bereiche, Bereiche auf einzelne Teile) für Architektur und Schnittstellen, mit dem Ziel, dass die AI garantiert das Passende und wenig Unnötiges liest; dazu ein Katalog der geteilten Bausteine. Weil das Harness das nicht konnte (flache Scopes, feste Techdocs-Liste, keine Verweise), wurde zuerst das Harness erweitert (Prompt vom 2026-11-05).
+- Harness 0.13.0 bringt: Scopes in Unterordnern (höchstens zwei Ebenen), Spalte `Required reading` je Scope, Tabelle `Required on use` (Bezeichner im neuen Code erzwingen das Lesen einer Datei), Schnittstellen-Doku für die AI auf Englisch unter `docs/development/interfaces.md` + `interfaces/**` mit Katalogen je Besitzer (Skill `harness-interfaces`), Vorlage `scope.md` mit Tabelle der Zuständigkeiten, Erinnerung über `[development].public_api`, Katalog-Prüfung beim Planen (Skill `harness-decomposition`). Die Techdoku bleibt Doku für Menschen auf Deutsch; Dopplungen sind vorerst erlaubt.
+- Damit ist Thema 5 neu gestellt: Die Aufteilung betrifft die Schnittstellen-Doku der AI unter `docs/development/`, nicht `docs/techdocs/interfaces.md`.
+
+### Decided
+
+- Hierarchische Struktur für Architektur und Schnittstellen; Architektur sagt was wohin gehört und was Pflicht ist, die Schnittstellen sagen wie; feste Verweise statt Kopien (Owner, 2026-11-04).
+- Je Plugin eine eigene Scope neben einer allgemeinen für Plugins (Owner, 2026-11-04).
+- Katalog der geteilten Bausteine mit Verweis aus der Architektur (Owner, 2026-11-05).
+- Fehler, die das Backend meldet, werden nur angezeigt; Fehler unterwegs (401, 5xx, keine Antwort …) behandelt und loggt die UI, wenn möglich: `TASK-110` (Owner, 2026-11-05).
+- Gemeinsame Komponente für Lade- und Fehlerzustände einer Seite in `src/shared`: `TASK-111` (Owner, 2026-11-05).
+- Nebenbefund Eingabeverlust bei Abmeldung während der Arbeit als eigener Task (Owner, 2026-11-05).
+- Harness zuerst umbauen, dann die Struktur hier (Owner, 2026-11-05); erledigt mit Harness 0.13.0.
+
+### Open
+
+- Konkreter Aufbau der Scopes, `Required reading`, `Required on use` und der Schnittstellen-Dateien (Vorschlag 2026-11-05).
+- Was mit `docs/techdocs/interfaces.md` geschieht (behalten, kürzen oder auf die englische Doku verweisen).
+- Themen 1 bis 4 vom 2026-11-03 werden im Vorschlag auf die neue Struktur verteilt.
