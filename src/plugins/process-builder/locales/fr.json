@@ -78,6 +78,10 @@
 		"asMainForm": "Comme formulaire principal",
 		"noTarget": "Aucune destination disponible."
 	},
+	"convert": {
+		"needsSingleEntry": "{{name}} ne devient un formulaire principal que si « Une seule entrée » est activé",
+		"inside": "{{name}} ne peut pas être déposé dans lui-même ni en dessous"
+	},
 	"tree": {
 		"unnamed": "(sans nom)"
 	},

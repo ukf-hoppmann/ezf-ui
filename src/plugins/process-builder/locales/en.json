@@ -78,6 +78,10 @@
 		"asMainForm": "As a main form",
 		"noTarget": "No place available."
 	},
+	"convert": {
+		"needsSingleEntry": "{{name}} can only become a main form when “Only one entry” is on",
+		"inside": "{{name}} cannot be dropped into itself or below itself"
+	},
 	"tree": {
 		"unnamed": "(unnamed)"
 	},

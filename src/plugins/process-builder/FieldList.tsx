@@ -43,7 +43,7 @@ const removeClass = "field-row-remove";
  */
 function ListEnd({ formId, as, children }: { formId: string; as: "li" | "div"; children?: ReactNode }) {
 	const { setNodeRef, isOver } = useDroppable({ id: `${formId}.list-end`, data: { kind: "fieldList", formId } });
-	const mark = useInsertMark(isOver);
+	const mark = useInsertMark(isOver, { kind: "fieldList", formId });
 	return (
 		<Box
 			component={as}

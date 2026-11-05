@@ -1,6 +1,7 @@
 import { useDndContext } from "@dnd-kit/core";
 import { createContext, useContext } from "react";
-import { isDragData } from "./dragData";
+import { useTemplateDraft } from "../useTemplateDraft";
+import { canDrop, isDragData, type DragData } from "./dragData";
 
 /** The form of the tree that was the target of the last drop; it is shown for a moment (set by `BuilderDnd`). */
 export const DropFlashContext = createContext<string | undefined>(undefined);
@@ -12,18 +13,50 @@ export const dropFlashMs = 1500;
 export type DropMark = "over" | "dropped";
 
 /** The mark of a form of the tree; `isOver` is the state of its droppable. Only a drag that moves something into a form marks it (sorting main forms does not). */
-export function useDropMark(formId: string, isOver: boolean): DropMark | undefined {
+export function useDropMark(
+	formId: string,
+	isOver: boolean,
+): DropMark | undefined {
 	const { active } = useDndContext();
 	const flashed = useContext(DropFlashContext);
 	const moved = active?.data.current;
-	const moving = isDragData(moved) && (moved.kind === "field" || moved.kind === "subform" || moved.kind === "newField");
+	const moving =
+		isDragData(moved) &&
+		(moved.kind === "field" ||
+			moved.kind === "subform" ||
+			moved.kind === "newField");
 	if (isOver && moving) return "over";
 	return flashed === formId ? "dropped" : undefined;
 }
 
-/** Whether a new field from the palette is dragged over the element: the row shows where it would be put (in front of it). */
-export function useInsertMark(isOver: boolean): boolean {
+/**
+ * Whether the element shows where the dragged one would be put: a new field from the palette in front of the row (or at the end),
+ * a main form that would become a subform field there. Only a place that accepts the drop is marked (`canDrop`), not one that only shows a hint.
+ */
+export function useInsertMark(isOver: boolean, target: DragData): boolean {
 	const { active } = useDndContext();
+	const { template } = useTemplateDraft();
 	const moved = active?.data.current;
-	return isOver && isDragData(moved) && moved.kind === "newField";
+	if (!isOver || !isDragData(moved)) return false;
+	return (
+		moved.kind === "newField" ||
+		(moved.kind === "form" &&
+			(target.kind === "field" || target.kind === "fieldList") &&
+			canDrop(template, moved, target))
+	);
+}
+
+/** Whether the line of the main forms with this index is the place the dragged element would be dropped on (not one that only shows a hint). */
+export function useLineMark(index: number): boolean {
+	const { active, over } = useDndContext();
+	const { template } = useTemplateDraft();
+	const moved = active?.data.current;
+	const target = over?.data.current;
+	return (
+		isDragData(moved) &&
+		isDragData(target) &&
+		target.kind === "formGap" &&
+		target.index === index &&
+		canDrop(template, moved, target)
+	);
 }

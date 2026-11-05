@@ -34,7 +34,7 @@ export function SortableItem({ id, data, disabled = false, children }: { id: str
 		data,
 		disabled: disabled ? { draggable: true, droppable: true } : false,
 	});
-	const insertMark = useInsertMark(isOver);
+	const insertMark = useInsertMark(isOver, data);
 	const handle = disabled ? null : (
 		<IconButton
 			size="small"
