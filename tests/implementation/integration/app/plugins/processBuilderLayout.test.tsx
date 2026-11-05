@@ -113,6 +113,21 @@ describe("the three columns of the editor", () => {
 		expect(screen.queryByRole("tooltip")).toBeNull();
 	});
 
+	it("does not bring the hover text of „Öffnen“ back when the pointer moves over its open list", async () => {
+		await openT1();
+		const open = byId(ids.openButton);
+		fireEvent.pointerDown(open);
+		fireEvent.click(open);
+		const entry = await screen.findByText("Zweite");
+		fireEvent.pointerLeave(open);
+		fireEvent.mouseLeave(open);
+
+		fireEvent.mouseOver(entry);
+		await new Promise((resolve) => setTimeout(resolve, 1200));
+
+		expect(screen.queryByRole("tooltip")).toBeNull();
+	});
+
 	it("stays away after a press until the pointer has left, also when it moves on the element again", async () => {
 		await openT1();
 		const open = byId(ids.newButton);
