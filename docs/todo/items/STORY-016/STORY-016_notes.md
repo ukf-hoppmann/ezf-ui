@@ -3,16 +3,19 @@
 ## State
 
 - Goal/Status: Offen; Planung begonnen, Spec vom 2026-11-03 gegen den Code geprüft (2026-11-05)
-- Next step: Owner entscheidet die Themen 1, 3 und 4 nach Erklärung, danach Spec anpassen und Umsetzung von `TASK-087` planen (2026-11-05)
+- Next step: Owner klärt mit dem Backend, wo die Muster gespeichert werden (Thema 5); davor keine Umsetzung (2026-11-05)
 - Open:
   - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); erklärt, Entscheidung offen (2026-11-05)
   - 3 Form der Musterliste in den Einstellungen; erklärt, Entscheidung offen (2026-11-05)
   - 4 Schnittstelle der Bausteine und gemeinsame Prüffunktion mit dem ProcessManager; erklärt, Entscheidung offen (2026-11-05)
+  - 5 Die Datenbank (ERD) kennt `field_regex_restriction`, `field_regex_validation` und `restriction_dateField_min_date` nicht; Speicherort offen (2026-11-05)
+  - 5 Prüfen, ob das Höchstdatum aus `TASK-096` beim Speichern verloren geht (2026-11-05)
 - Decided:
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
 - References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`
 
-State confirmed after entry 2026-11-05 — Zwei Arten von Regex, Feldtypen (ddaecdfa537c)
+State confirmed after entry 2026-11-05 — ERD: Regex gibt es in der Datenbank nicht (12c2a84b376a)
+
 
 
 ## 2026-11-05 — Themenplan und Befund im Code
@@ -41,3 +44,13 @@ State confirmed after entry 2026-11-05 — Zwei Arten von Regex, Feldtypen (ddae
 ### Decided
 
 - Open from 2026-11-05 (2 Feldtypen) resolved: nur `str`; die Komponente wird allgemein gehalten (bekommt Feld-Id bzw. Muster, nicht den Feldtyp), damit sie an andere Feldtypen gehängt werden kann.
+
+## 2026-11-05 — ERD: Regex gibt es in der Datenbank nicht
+
+### Discussed
+
+- Owner vermutet anhand des ERD (`erd.drawio`, hochgeladen), dass es die Regex in der Datenbank noch nicht gibt.
+- Befund im ERD: `fields` hat `field_name`, `field_abbreviation`, `field_label`, `active`, `field_type`; `form_fields` hat `field_mandatory`, `field_position`, `active`. Keine Spalte für `field_regex_restriction`, `field_regex_validation` oder `restriction_dateField_min_date`. Optionen liegen in `field_options` (`option_name`, eindeutig, also global), verknüpft über `field_field_option` bzw. `form_field_options`; `field_option_attributes` hängt am Option-Eintrag, nicht an der Verknüpfung mit dem Feld, trägt also keinen Wert je Feld.
+- Befund im Altcode: Regex und Höchstdatum werden nur in `PatientCoreToForm.ts` gesetzt, dem im Frontend gebauten Stammdaten-Formular (PIZ: Sperre `^\d*$`, Prüfung `^\d{8}$`; Name: Prüfung `^\S.*$`; Geburtsdatum: höchstens heute). Aus dem Backend kamen sie nie. Die Aussage aus `TASK-081` 4.3 („werden heute direkt in der Datenbank gesetzt“) stimmt danach nicht.
+- Folge für `TASK-096` (abgeschlossen): Das Höchstdatum wird im Builder gesetzt und mitgesendet, hat laut ERD aber keinen Ort; es geht beim Speichern vermutlich verloren. Nicht gegen das echte Backend geprüft. Ebenso unklar, wo der Wert von `child_formvalue_label` (Feld-Ids) gespeichert wird; vielleicht ist das ERD nicht aktuell.
+- Optionen für den Speicherort: a drei Text-Spalten in `fields` (eine Eigenschaft der Felddefinition; einfach, Frontend bleibt wie es ist). b eine Tabelle benannter Muster im Backend (`id`, Name, Sperre, Prüfung), das Feld verweist auf ein Muster; die Musterliste aus Thema 3 lebt dann in der Datenbank statt in den Plugin-Einstellungen, eigene Muster bräuchten aber trotzdem einen Ort. c als Feld-Optionen mit Wert je Feld (wie `child_formvalue_label`, falls das so gespeichert wird). Empfehlung: a, weil Engine und Builder genau diese Attribute schon lesen und schreiben; die Musterliste bleibt in den Einstellungen.
