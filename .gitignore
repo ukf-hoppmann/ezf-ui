@@ -37,3 +37,6 @@ Docker/ghcr.login
 
 # Test artifacts
 screenshots/
+
+# Worktrees der Claude-Sitzungen
+.claude/worktrees/
