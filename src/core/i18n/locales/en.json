@@ -15,6 +15,9 @@
 			"system": "System"
 		}
 	},
+	"tab": {
+		"overview": "Overview"
+	},
 	"navigation": {
 		"home": "Go to start page",
 		"sidebar": "Sidebar",

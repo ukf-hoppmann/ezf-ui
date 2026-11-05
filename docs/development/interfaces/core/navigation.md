@@ -36,9 +36,13 @@ contributions: [
 | `layout` | only `core.main` | `{ header?, sidebar? }`, default `false` |
 | `feature` | no | feature of the own plugin the contribution belongs to |
 
+- `core` contributes the tab `core/overview` ("Übersicht", header and
+  sidebar; `src/app/coreContributions.ts`). Every plugin may hang entries into
+  its slot `core.overview`.
 - A sidebar entry needs the host in `requires` (not for a host of `core`).
   Order of tabs and entries and the start view come from `navigation` in
-  `plugins.json`.
+  `plugins.json`. Without it, the tabs of `core` come first, then those of
+  the plugins by id; in a sidebar the host's own entries come first.
 - Invalid contributions make the plugin `failed` (`definition-invalid`,
   `contribution-invalid`).
 
