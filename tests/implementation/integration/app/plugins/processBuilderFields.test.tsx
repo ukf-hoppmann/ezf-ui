@@ -71,13 +71,12 @@ describe("the list of the fields", () => {
 		cleanup();
 	});
 
-	it("lists the active fields of the selected form with their labels, and shows a hint instead of settings until one is chosen", async () => {
+	it("lists the active fields of the selected form with their labels, and shows no settings until one is chosen", async () => {
 		await openT1();
 
 		expect(rows()).toEqual(["a", "s"]);
 		expect(labelOfRow("a")).toContain("Alter");
 		expect(labelOfRow("s")).toContain("Medikation");
-		expect(byId(ids.noFieldSelectedNotice)).toBeTruthy();
 		expect(maybe(ids.fieldSettings)).toBeNull();
 	});
 
@@ -208,6 +207,34 @@ describe("settings of the field types", () => {
 		const field = savedFields().find((candidate) => candidate.field_id === text)!;
 		expect(flagged(field, "required_field")).toBe(true);
 		expect(flagged(field, "unique_fieldvalue")).toBe(true);
+	});
+
+	it("explains the settings with a hover text that is gone after a click", async () => {
+		await startNew();
+		await addField("bool", "Raucher");
+		const hints: [string, string][] = [
+			[ids.requiredSwitch, "Das Feld muss ausgefüllt sein"],
+			[ids.uniqueSwitch, "nicht schon in einem anderen Prozess vergeben"],
+			[ids.boolPresetLabel, "vorbelegt"],
+		];
+		for (const [id, text] of hints) {
+			fireEvent.mouseOver(byId(id));
+			const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+			expect(tip.textContent).toContain(text);
+			fireEvent.pointerDown(byId(id));
+			await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+			fireEvent.pointerLeave(byId(id));
+		}
+	});
+
+	it("explains the single-entry setting of a subform field with a hover text", async () => {
+		await startNew();
+		await addField("form", "Medikation");
+
+		fireEvent.mouseOver(byId(ids.singleEntrySwitch));
+
+		const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+		expect(tip.textContent).toContain("nur einmal ausgefüllt");
 	});
 
 	it("saves the preset of a bool field: yes, then no, then none", async () => {
@@ -371,6 +398,43 @@ describe("removing and marking fields", () => {
 		expect(maybe(ids.fieldSettings)).toBeNull();
 		await save();
 		expect(Object.fromEntries(savedFields().map((f) => [f.field_id, f.active]))).toEqual({ a: false, s: true });
+	});
+
+	it("removes a field with the icon in its row at once, without asking and without choosing the row first", async () => {
+		await openT1();
+		expect(maybe(ids.fieldSettings)).toBeNull();
+
+		click(ids.fieldRemoveButton("a"));
+
+		await waitFor(() => expect(rows()).toEqual(["s"]));
+		expect(maybe(ids.fieldSettings)).toBeNull();
+		expect(maybe(ids.removedItem("a"))).toBeNull();
+		click(ids.removedToggle);
+		expect(byId(ids.removedItem("a"))).toBeTruthy();
+	});
+
+	it("ends the choice when the chosen field is removed with the icon, and keeps the choice when another one is", async () => {
+		await openT1();
+		click(ids.fieldRow("s"));
+
+		click(ids.fieldRemoveButton("a"));
+		await waitFor(() => expect(rows()).toEqual(["s"]));
+		expect(settingsFor()).toBe("s");
+
+		click(ids.fieldRemoveButton("s"));
+		await waitFor(() => expect(rows()).toEqual([]));
+		expect(maybe(ids.fieldSettings)).toBeNull();
+	});
+
+	it("keeps a place for the icon in every row and names it with a hover text", async () => {
+		await openT1();
+
+		expect(byId(ids.fieldRemoveButton("a")).getAttribute("aria-label")).toBe("Feld entfernen");
+		expect(byId(ids.fieldRow("a")).parentElement!.contains(byId(ids.fieldRemoveButton("a")))).toBe(true);
+		expect(byId(ids.fieldRow("a")).contains(byId(ids.fieldRemoveButton("a")))).toBe(false);
+		fireEvent.mouseOver(byId(ids.fieldRemoveButton("a")));
+		const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+		expect(tip.textContent).toBe("Feld entfernen");
 	});
 
 	it("removes a subform field together with its subform, which leaves the tree", async () => {

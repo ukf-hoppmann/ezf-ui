@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { BoolPresetSetting } from "./BoolPresetSetting";
 import { ChildLabelSetting } from "./ChildLabelSetting";
 import { EnumOptionsSetting } from "./EnumOptionsSetting";
+import { HintTooltip } from "./HintTooltip";
 import { LabelTextField } from "./LabelTextField";
 import { MaxDateSetting } from "./MaxDateSetting";
 import { isOptionOn } from "./model/fieldInfo";
@@ -24,11 +25,13 @@ export function FieldSettings({ fieldId, onRemoved }: { fieldId: string; onRemov
 	if (!field) return null;
 
 	const type = field.field_type;
-	const sw = (testId: string, label: string, option: Parameters<typeof isOptionOn>[1]) => (
-		<FormControlLabel
-			label={label}
-			control={<Switch checked={isOptionOn(field, option)} onChange={(event) => actions.setFieldOption(fieldId, option, event.target.checked)} slotProps={{ input: { "data-testid": testId } as object }} />}
-		/>
+	const sw = (testId: string, label: string, option: Parameters<typeof isOptionOn>[1], hint: string) => (
+		<HintTooltip title={hint} placement="left">
+			<FormControlLabel
+				label={label}
+				control={<Switch checked={isOptionOn(field, option)} onChange={(event) => actions.setFieldOption(fieldId, option, event.target.checked)} slotProps={{ input: { "data-testid": testId } as object }} />}
+			/>
+		</HintTooltip>
 	);
 
 	return (
@@ -44,14 +47,14 @@ export function FieldSettings({ fieldId, onRemoved }: { fieldId: string; onRemov
 					problem={problems.find((problem) => problem.id === fieldId)?.reason}
 					testId={processBuilderTestIds.fieldLabelField}
 				/>
-				{sw(processBuilderTestIds.requiredSwitch, t("field.required"), "required_field")}
-				{type !== "form" && sw(processBuilderTestIds.uniqueSwitch, t("field.unique"), "unique_fieldvalue")}
+				{sw(processBuilderTestIds.requiredSwitch, t("field.required"), "required_field", t("field.requiredHint"))}
+				{type !== "form" && sw(processBuilderTestIds.uniqueSwitch, t("field.unique"), "unique_fieldvalue", t("field.uniqueHint"))}
 				{type === "bool" && <BoolPresetSetting fieldId={fieldId} />}
 				{type === "enum" && <EnumOptionsSetting fieldId={fieldId} />}
 				{(type === "date" || type === "datetime") && <MaxDateSetting fieldId={fieldId} />}
 				{type === "form" && (
 					<>
-						{sw(processBuilderTestIds.singleEntrySwitch, t("field.singleEntry"), "single_child_formvalue")}
+						{sw(processBuilderTestIds.singleEntrySwitch, t("field.singleEntry"), "single_child_formvalue", t("field.singleEntryHint"))}
 						<ChildLabelSetting fieldId={fieldId} />
 					</>
 				)}

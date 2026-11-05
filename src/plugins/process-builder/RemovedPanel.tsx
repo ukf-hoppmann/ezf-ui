@@ -1,11 +1,9 @@
 import { useDraggable } from "@dnd-kit/core";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RestoreFromTrashOutlinedIcon from "@mui/icons-material/RestoreFromTrashOutlined";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import { Box, ButtonBase, Divider, IconButton, List, ListItem, ListSubheader, Menu, MenuItem, Typography } from "@mui/material";
+import { Box, Divider, IconButton, List, ListItem, ListSubheader, Menu, MenuItem, Typography } from "@mui/material";
 import { useMemo, useState, type ComponentType, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { DragData } from "./dnd/dragData";
@@ -140,7 +138,7 @@ function Entry({
 /**
  * „Entfernt“, the right column under „Eigenschaften“ (spec STORY-020, section
  * 2): the removed main forms and the removed fields of the template, grouped,
- * with the number in the heading. The head opens and closes the list; it starts
+ * with the number in the heading. The head (an accordion of `EditorPanel`) opens and closes the list; it starts
  * closed, so that the paper only takes the room of its head. „Wiederherstellen“
  * puts an entry back at its old place; for a field of a removed form it is
  * disabled, as the form has to come back first (or the field is dragged out).
@@ -152,23 +150,12 @@ export function RemovedPanel() {
 	const [expanded, setExpanded] = useState(false);
 	const count = removed.forms.length + removed.fields.length;
 
-	const header = (
-		<ButtonBase
-			onClick={() => setExpanded((current) => !current)}
-			aria-expanded={expanded}
-			aria-label={t("removed.toggle")}
-			data-testid={processBuilderTestIds.removedToggle}
-			sx={{ display: "flex", justifyContent: "space-between", width: "100%", borderRadius: 1, textAlign: "left" }}
-		>
-			<Typography variant="subtitle1" component="h2">
-				{`${t("removed.title")} (${count})`}
-			</Typography>
-			{expanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
-		</ButtonBase>
-	);
-
 	return (
-		<EditorPanel header={header} grow={expanded} testId={processBuilderTestIds.removedPanel}>
+		<EditorPanel
+			title={`${t("removed.title")} (${count})`}
+			testId={processBuilderTestIds.removedPanel}
+			accordion={{ expanded, onToggle: () => setExpanded((current) => !current), testId: processBuilderTestIds.removedToggle, label: t("removed.toggle") }}
+		>
 			{expanded &&
 				(count === 0 ? (
 					<Typography color="text.secondary" variant="body2" data-testid={processBuilderTestIds.removedEmptyNotice} sx={{ pt: 1 }}>

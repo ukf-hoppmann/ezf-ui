@@ -18,8 +18,9 @@ import type { EditorMode } from "./usePreviewMode";
  * always whole), the card of the template with the tree (`StructurePanel`),
  * the only part of the column that scrolls, and the foot (`footer`) of fixed
  * size. In the middle the form with its fields (or the preview), right
- * „Eigenschaften“ of the chosen field and under it „Entfernt“ (only its head
- * while it is closed); each scrolls inside its paper. In the preview the right
+ * „Eigenschaften“ of the chosen field and under it „Entfernt“, both accordions
+ * (closed: only the head; both open: half the height each; one open: all the
+ * rest); each scrolls inside its paper. In the preview the right
  * column and „Hinzufügen“ are gone.
  */
 export function EditorColumns({ mode, previewInputs, card, footer }: { mode: EditorMode; previewInputs: ReturnType<typeof usePreviewInputs>; card: ReactNode; footer: ReactNode }) {

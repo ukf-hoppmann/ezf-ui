@@ -32,7 +32,6 @@
 		"duplicate": "This name is already taken."
 	},
 	"notice": {
-		"none": "Open a template or start a new one.",
 		"loading": "Loading template …",
 		"error": "The template could not be loaded.",
 		"retry": "Try again",
@@ -105,11 +104,15 @@
 	"field": {
 		"label": "Field label",
 		"required": "Required",
+		"requiredHint": "The field must be filled in, otherwise the form cannot be saved.",
 		"unique": "Unique value",
+		"uniqueHint": "The value must not already be used in another process, e.g. a case number. A duplicate value prevents saving.",
 		"singleEntry": "Only one entry",
+		"singleEntryHint": "The subform can be filled in only once per process.",
 		"remove": "Remove field",
 		"boolPreset": {
 			"label": "Preset",
+			"hint": "What the field is prefilled with in a new process.",
 			"none": "None",
 			"yes": "Yes",
 			"no": "No"

@@ -1,5 +1,6 @@
 import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup } from "@mui/material";
 import { useTranslation } from "react-i18next";
+import { HintTooltip } from "./HintTooltip";
 import { boolPresetOf } from "./model/fieldInfo";
 import { findField } from "./model/query";
 import { processBuilderTestIds } from "./testIds";
@@ -15,7 +16,9 @@ export function BoolPresetSetting({ fieldId }: { fieldId: string }) {
 	if (!field) return null;
 	return (
 		<FormControl>
-			<FormLabel>{t("field.boolPreset.label")}</FormLabel>
+			<HintTooltip title={t("field.boolPreset.hint")} placement="left">
+				<FormLabel data-testid={processBuilderTestIds.boolPresetLabel}>{t("field.boolPreset.label")}</FormLabel>
+			</HintTooltip>
 			<RadioGroup row value={boolPresetOf(field)} onChange={(event) => actions.setBoolPreset(fieldId, event.target.value as (typeof presets)[number])}>
 				{presets.map((preset) => (
 					<FormControlLabel

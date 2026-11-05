@@ -37,6 +37,8 @@ export const processBuilderTestIds = {
 	/** The paper „Entfernt“ on the right under „Eigenschaften“: the removed main forms and fields; gone in the preview. */
 	removedPanel: "process-builder.removed-panel",
 	/** The head of „Entfernt“ with the number of entries; a click opens and closes the list (`aria-expanded`). */
+	/** The head of „Eigenschaften“ that opens and closes the panel. */
+	propertiesToggle: "process-builder.properties-toggle",
 	removedToggle: "process-builder.removed-toggle",
 	/** The hint in „Entfernt“ while nothing is removed. */
 	removedEmptyNotice: "process-builder.removed-empty-notice",
@@ -73,6 +75,8 @@ export const processBuilderTestIds = {
 	/** The row of a field in the list, by `field_id`; `aria-selected` marks the chosen field, `data-problem` is `true` while it is marked after a refused save. */
 	fieldRow: (fieldId: string) => `process-builder.field-row.${fieldId}`,
 	/** A short info in the row of a field (`required`, `unique`, `singleEntry`). */
+	/** The icon „Feld entfernen“ at the end of a row of the field list, by `field_id`; removes the field at once. */
+	fieldRemoveButton: (fieldId: string) => `process-builder.field-remove-button.${fieldId}`,
 	fieldBadge: (fieldId: string, badge: string) => `process-builder.field-badge.${fieldId}.${badge}`,
 	/** The hint instead of the list while the form has no active field. */
 	noFieldsNotice: "process-builder.no-fields-notice",
@@ -89,6 +93,8 @@ export const processBuilderTestIds = {
 	requiredSwitch: "process-builder.required-switch",
 	uniqueSwitch: "process-builder.unique-switch",
 	singleEntrySwitch: "process-builder.single-entry-switch",
+	/** The heading of the preset of a bool field (it carries the hover text). */
+	boolPresetLabel: "process-builder.bool-preset-label",
 	/** A radio of the preset of a bool field: `yes`, `no`, or `none`. */
 	boolPreset: (preset: string) => `process-builder.bool-preset.${preset}`,
 	/** The list of the choices of an enum field. */
@@ -115,11 +121,11 @@ export const processBuilderTestIds = {
 	noFormNotice: "process-builder.no-form-notice",
 	/** The hint in the editor of a subform that its label is the label of its field. */
 	subformHint: "process-builder.subform-hint",
-	/** The notice that replaces the editor: `none` (nothing opened), `loading`, `error`, `unknownTemplate`. */
+	/** The notice that replaces the editor: `loading`, `error`, `unknownTemplate`. */
 	notice: (kind: EditorNotice) => `process-builder.notice.${kind}`,
 	/** The button in the notice `error` that loads the template again. */
 	retryButton: "process-builder.retry-button",
 } as const;
 
 /** The states of the page in which it shows a notice instead of the editor. */
-export type EditorNotice = "none" | "loading" | "error" | "unknownTemplate";
+export type EditorNotice = "loading" | "error" | "unknownTemplate";
