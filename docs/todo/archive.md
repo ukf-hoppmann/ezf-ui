@@ -2715,29 +2715,3 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     dorthin, Bearbeiten/Vorschau und Speichern bekommen einen besseren
     Platz.
   - Resolution: Vom Owner am 2026-11-05 bestätigt.
-
-- `STORY-022` **Builder: Bearbeitungsseite im neuen Layout**
-  - Uid: b52a23e4-8fb7-44e9-a5af-5f2fb9d749a1.
-  - Type: Story.
-  - Parent: `EPIC-003`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-11-04.
-  - Area: ProcessBuilder.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Bearbeitungsseite des Builders hat das Layout aus der Spec von
-    `TASK-099`: Kopfzeile mit Vorlagenname, Neu, Öffnen, Vorschau-Umschalter
-    und Speichern; links „Aufbau“ und „Hinzufügen“, in der Mitte das
-    Formular mit Titel und Feldliste, rechts „Eigenschaften“; jede
-    Komponente in einem eigenen Paper.
-  - Completion criteria: 1. Die Abnahme der Spec von `TASK-099` (Abschnitt 9) ist erfüllt
-    2. Alle Tasks dieser Story sind abgeschlossen
-  - Summary: Die Bearbeitungsseite des Builders bekommt das besprochene,
-    aufgeräumte Layout: Werkzeuge links, Formular in der Mitte,
-    Eigenschaften rechts.
-  - Resolution: Vom Owner am 2026-11-05 bestätigt. Alle Tasks abgeschlossen
-    (TASK-099, TASK-104 bis TASK-108). Abweichend von der Spec von TASK-099
-    gibt es keine Kopfzeile mehr: Vorlagenname, Neu und Öffnen stehen in der
-    Prozess-Karte, Vorschau und Speichern im Fuß der linken Spalte
-    (TASK-108).

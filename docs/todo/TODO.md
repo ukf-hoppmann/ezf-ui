@@ -645,7 +645,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eine gemeinsame Anzeige für „wird geladen“ und „konnte nicht
     geladen werden“, damit alle Seiten gleich aussehen und nichts doppelt
     gebaut wird.
-- `NEW-removed-model` **Builder: Modell für entfernte Elemente, echtes Löschen und Umwandlung**
+- `TASK-112` **Builder: Modell für entfernte Elemente, echtes Löschen und Umwandlung**
+  - Uid: a6db5b2f-4686-4793-830f-2320c8da6e7b.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
@@ -665,7 +666,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Hauptformular. 4. Tests dazu grün.
   - Summary: Die Rechenlogik hinter „Entfernt“: was entfernt ist, echtes
     Löschen von Neuem und das Umwandeln zwischen Formular und Formular-Feld.
-- `NEW-removed-panel` **Builder: Bereich „Entfernt“ mit Liste und Wiederherstellen**
+- `TASK-113` **Builder: Bereich „Entfernt“ mit Liste und Wiederherstellen**
+  - Uid: 66df144c-5665-476d-8a37-53ed18144dfe.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
@@ -673,7 +675,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-11-05.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-removed-model`.
+  - Dependencies: `TASK-112`.
   - Goal: Paper „Entfernt“ in der rechten Spalte unter „Eigenschaften“ mit der
     Liste der entfernten Hauptformulare und Felder und dem Knopf
     „Wiederherstellen“ (Spec `STORY-020` Abschnitte 2 und 4).
@@ -683,7 +685,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Tests; Test-IDs nach Regel 7; Texte in de, en, fr.
   - Summary: Entfernte Formulare und Felder werden rechts aufgelistet und
     lassen sich mit einem Knopf zurückholen.
-- `NEW-removed-drag` **Builder: Ziehen aus „Entfernt“ mit Umwandlung**
+- `TASK-114` **Builder: Ziehen aus „Entfernt“ mit Umwandlung**
+  - Uid: e05f7f69-c5d0-4f69-8225-c1070e82e762.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: Yes.
@@ -691,7 +694,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-11-05.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-removed-panel`.
+  - Dependencies: `TASK-113`.
   - Goal: Entfernte Einträge lassen sich in den Baum und in die Feldliste
     ziehen; dabei werden Formulare zu Formular-Feldern und Formular-Felder zu
     Hauptformularen (Spec `STORY-020` Abschnitte 2 und 4).
@@ -702,7 +705,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     (`canDrop`, `applyDrop`, Integration).
   - Summary: Entfernte Elemente werden per Ziehen zurückgeholt, auch in ein
     anderes Formular oder in der anderen Form.
-- `NEW-removed-keyboard` **Builder: „Wiederherstellen in …“ per Menü**
+- `TASK-115` **Builder: „Wiederherstellen in …“ per Menü**
+  - Uid: 0318cb12-3732-407d-9836-2d5bd2e98bfc.
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: No.
@@ -710,7 +714,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Created: 2026-11-05.
   - Area: ProcessBuilder.
   - Priority: Normal.
-  - Dependencies: `NEW-removed-drag`.
+  - Dependencies: `TASK-114`.
   - Goal: Tastaturweg zum Ziehen: Menü je Eintrag in „Entfernt“, das die
     Ziele nennt (Spec `STORY-020` Abschnitt 2), nur wenn der Aufwand klein
     bleibt und Optik und Mausbedienung nicht leiden.
@@ -718,3 +722,45 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     und ruft dieselben Aktionen wie das Ziehen. 2. Tests; Test-IDs nach Regel 7.
   - Summary: Wer nicht ziehen kann oder will, holt entfernte Elemente über ein
     Menü in ein Formular zurück.
+
+- `TASK-116` **Builder: Feinschliff – Start mit neuem Prozess, Akkordeons rechts, Hover-Texte, Papierkorb an Feldern**
+  - Uid: 32b2e3c7-4360-452d-8a24-9beff9f095e0.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `STORY-020`.
+  - Goal: Fünf kleine Änderungen des Owners (2026-11-05) am Builder: ohne
+    Vorlage in der Adresse startet eine neue Vorlage; „Eigenschaften“ und
+    „Entfernt“ sind beide Akkordeons, Eigenschaften klappt bei Feldauswahl
+    auf; beide offen teilen sich die Höhe hälftig; die Schalter der
+    Eigenschaften bekommen erklärende Hover-Texte; Feldzeilen bekommen ein
+    Papierkorb-Symbol. Einzelheiten in der Spec.
+  - Completion criteria: 1. Die Abnahme der Spec ist erfüllt
+    2. Tests und Techdocs angepasst, Texte in de, en, fr
+  - Summary: Kleiner Feinschliff am Builder: startet gleich mit einer neuen
+    Vorlage, rechte Spalte als zwei Akkordeons, erklärende Hover-Texte an
+    den Einstellungen und ein Papierkorb direkt an jedem Feld.
+
+- `STORY-022` **Builder: Bearbeitungsseite im neuen Layout**
+  - Uid: b52a23e4-8fb7-44e9-a5af-5f2fb9d749a1.
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Bearbeitungsseite des Builders hat das Layout aus der Spec von
+    `TASK-099`: Kopfzeile mit Vorlagenname, Neu, Öffnen, Vorschau-Umschalter
+    und Speichern; links „Aufbau“ und „Hinzufügen“, in der Mitte das
+    Formular mit Titel und Feldliste, rechts „Eigenschaften“; jede
+    Komponente in einem eigenen Paper.
+  - Completion criteria: 1. Die Abnahme der Spec von `TASK-099` (Abschnitt 9) ist erfüllt
+    2. Alle Tasks dieser Story sind abgeschlossen
+  - Summary: Die Bearbeitungsseite des Builders bekommt das neue Layout;
+    zuletzt wieder geöffnet für einen kleinen Feinschliff.
