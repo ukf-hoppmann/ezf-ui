@@ -1,10 +1,14 @@
-# NEW
+# NOTE-013
+Uid: 39da52e8-2595-4880-a70b-ae4f6d4bc505
 Summary: Sprint: Regex klären – sollen Eingabemuster für Felder umgesetzt werden? Das Backend speichert sie bisher nicht
 Status: waiting
 Topic: TOPIC-003
 Review: 2026-11-17T08:00:00Z
 Mode: any
-Triggers:
+Created: 2026-11-05T10:32:29.654136Z
+Updated: 2026-11-05T10:32:29.654136Z
+Archived: false
+Deleted:
 Links:
 - reference ezf-ui:STORY-016
 - reference ezf-ui:TASK-096

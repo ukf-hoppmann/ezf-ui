@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Offen, zurückgestellt: das Backend speichert keine Regex; Owner klärt im Team, ob die Story umgesetzt wird (2026-11-05)
-- Next step: Entscheidung des Teams abwarten (Erinnerung `note:new-sprint-regex-klaeren`, 17.11.2026); bei Ja Speicherort festlegen, dann Themen 1, 3, 4 entscheiden, Spec anpassen, `TASK-087` planen (2026-11-05)
+- Next step: Entscheidung des Teams abwarten (Erinnerung `note:NOTE-013`, 17.11.2026); bei Ja Speicherort festlegen, dann Themen 1, 3, 4 entscheiden, Spec anpassen, `TASK-087` planen (2026-11-05)
 - Open:
   - Ob die Story umgesetzt wird; Owner klärt im Team (2026-11-05)
   - 5 Speicherort der Regex im Backend; Vorschlag a: zwei Text-Spalten in `fields` (2026-11-05)
@@ -14,7 +14,7 @@
 - Decided:
   - Story zurückgestellt, bis das Team über Backend-Unterstützung entschieden hat (2026-11-05)
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
-- References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:new-sprint-regex-klaeren`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
+- References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:NOTE-013`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
 
 State confirmed after entry 2026-11-05 — Zurückgestellt: Backend unterstützt Regex nicht (e7523e3fa7a5)
 
