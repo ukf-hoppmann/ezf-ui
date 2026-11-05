@@ -7,7 +7,7 @@
 - Open:
   - Ob die Story umgesetzt wird; Owner klärt im Team (2026-11-05)
   - 5 Speicherort der Regex im Backend; Vorschlag a: zwei Text-Spalten in `fields` (2026-11-05)
-  - 5 Prüfen, ob das Höchstdatum aus `TASK-096` beim Speichern verloren geht (auch dort kein Ort im ERD) (2026-11-05)
+  - 5 Höchstdatum aus `TASK-096` geht beim Speichern verloren (bestätigt); Spalte im Backend oder Einstellung im Builder entfernen, Klärung im Team (2026-11-05)
   - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); Ziel und Abschlusskriterien der Story („sperrt oder prüft“) wären dann anzupassen (2026-11-05)
   - 3 Musterliste in den Plugin-Einstellungen: `patterns` mit `{ id, label: { de, en, fr }, restriction?, validation? }`; ungültige Regex weglassen und loggen oder Plugin aus; Label übersetzt oder ein Text (2026-11-05)
   - 4 Abschnitt `PatternSetting`, eine Aktion `setFieldPattern` für alle Bausteine, Prüffunktion `meetsPattern` aus dem ProcessManager öffentlich (2026-11-05)
@@ -16,7 +16,7 @@
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
 - References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:NOTE-013`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
 
-State confirmed after entry 2026-11-05 — Zurückgestellt: Backend unterstützt Regex nicht (e7523e3fa7a5)
+State confirmed after entry 2026-11-05 — Höchstdatum geht verloren (060e98e6d447)
 
 ## 2026-11-05 — Themenplan und Befund im Code
 
@@ -66,3 +66,14 @@ State confirmed after entry 2026-11-05 — Zurückgestellt: Backend unterstützt
 ### Decided
 
 - Story zurückgestellt, bis das Team entschieden hat. Die Themen 1, 3 und 4 bleiben mit Vorschlag offen; der Stand ist so festgehalten, dass die Arbeit ohne diese Sitzung wieder aufgenommen werden kann (Spec Abschnitt 0).
+
+## 2026-11-05 — Höchstdatum geht verloren
+
+### Discussed
+
+- Owner bestätigt: Das Höchstdatum geht beim Speichern verloren. Frage, ob das Feld erweitert wurde oder wie es bisher gespeichert wird.
+- Antwort: Die Datenbank wurde nicht erweitert. `restriction_dateField_min_date` ist ein Attribut im Feld-Typ des Frontends (aus dem Altcode übernommen); der Builder setzt es (`setMaxDate`) und `templateToRequest` sendet das ganze Feld im JSON von `persistProcessTemplate` mit. Das Backend verwirft es. Die Tests von `TASK-096` prüfen nur den gesendeten Request gegen ein simuliertes Backend (`processBuilderFields.test.tsx`), deshalb fiel es nicht auf. Für die Regex gilt dasselbe.
+
+### Decided
+
+- Wird zusammen mit der Regex im Team geklärt (Notiz `note:new-sprint-regex-klaeren`).
