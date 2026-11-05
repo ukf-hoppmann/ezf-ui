@@ -739,3 +739,62 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Verhalten.
   - Summary: Wenn man mitten im Bearbeiten abgemeldet wird, sind die
     Eingaben heute ohne Warnung weg. Das soll geklärt und behoben werden.
+- `NEW-request-failures` **Fehlgeschlagene Anfragen einheitlich behandeln und loggen**
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: Core.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Was das Backend als fachlichen Fehler meldet (Antwort mit
+    `userMessage`/`detailedMessage`), zeigt die UI nur an, ohne Log; das
+    Backend hat selbst geloggt. Fehler, die unterwegs entstehen (keine
+    Antwort, 401/407, 5xx, 404, unbrauchbare Antwort), behandelt die UI und
+    loggt sie, wenn möglich. Der Core bietet dafür eine Hilfe, die nach
+    `kind` unterscheidet (`unauthorized`: nichts zusätzlich, die Login-Seite
+    übernimmt; sonst `reportError` mit Log-Eintrag und Fehler-ID, Dialog
+    weil Eingaben nicht gespeichert sind). `process-builder`
+    (`useTemplateSave`) macht es schon so; `patient` und `process-manager`
+    zeigen im `catch` heute nur `modals.alert` ohne Log.
+  - Completion criteria: 1. Der Core bietet eine öffentliche Hilfe für
+    fehlgeschlagene Anfragen (Name und Form im Plan), die `unauthorized`
+    ohne zusätzliche Meldung durchlässt und alles andere über `reportError`
+    meldet.
+    2. `usePatientSave`, `useFormSave`, `useCopyEntry` und
+    `useTemplateSave` nutzen sie; fachliche Ablehnungen des Backends bleiben
+    Dialoge ohne Log.
+    3. Tests für Ablehnung, `unauthorized`, `unreachable` und sonstige
+    Fehler.
+    4. Die Regel steht in der Architektur (Core-Dienste) mit Verweis auf
+    die Schnittstellen-Doku; `interfaces` (reportError) beschreibt die
+    Hilfe.
+  - Summary: Fehler beim Speichern sollen überall gleich behandelt werden:
+    Fehler vom Backend nur anzeigen, technische Fehler unterwegs zusätzlich
+    loggen, damit der Support sie findet.
+- `NEW-page-state` **Wiederverwendbare Anzeige für Laden und Fehler einer Seite**
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Lade- und Fehlerzustände innerhalb einer Seite (Spinner mit Text,
+    Fehlertext mit „Erneut versuchen“) baut heute jedes Plugin selbst
+    (`Notice`/`Failed` im ProcessManager, `RequirePatient`, eigene Texte in
+    `example` und `process-builder`). Eine domänenfreie Komponente in
+    `src/shared` übernimmt das; die Test-IDs übergibt der Besitzer
+    (Architekturregel 7).
+  - Completion criteria: 1. Eine Komponente in `src/shared` (öffentlich über
+    `src/shared/index.ts`) zeigt Laden und Fehler mit optionalem
+    „Erneut versuchen“; eigene Texte in de, en, fr; Farben aus dem Theme.
+    2. `patient`, `process-manager`, `process-builder` und `example` nutzen
+    sie statt eigener Lösungen.
+    3. Tests der Komponente; bestehende Tests der Plugins grün.
+    4. Die Architektur legt fest, dass Lade- und Fehlerzustände einer Seite
+    diese Komponente nutzen (dritte Form neben Dialog und Banner); die
+    Komponente ist im Katalog der geteilten Bausteine beschrieben.
+  - Summary: Eine gemeinsame Anzeige für „wird geladen“ und „konnte nicht
+    geladen werden“, damit alle Seiten gleich aussehen und nichts doppelt
+    gebaut wird.
