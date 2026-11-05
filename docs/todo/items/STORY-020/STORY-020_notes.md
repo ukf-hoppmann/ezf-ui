@@ -3,10 +3,13 @@
 ## State
 
 - Goal/Status: Offen; Spec am 2026-11-05 nach dem UI-Umbau gegen den Code geprüft und gültig (2026-11-05)
-- Next step: Frage zur Umwandlung klären, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
+- Next step: Herkunft von `single_value` klären, dann Umsetzung, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
 - Open:
-  - Umwandlung bereits gespeicherter Formulare/Felder: dieselben Ids umhängen oder Kopie mit neuen Ids (Empfehlung) oder weglassen? (2026-11-05)
+  - Woher kommt `single_value`: Feld in Vorlage/Backend (im Builder-Modell nicht vorhanden) oder aus den Daten? (2026-11-05)
+  - Das leere, inaktive Formular-Feld nach „Feld → Hauptformular“ bleibt in der Vorlage, wird aber nicht gelistet (so verstanden) (2026-11-05)
 - Decided:
+  - Umwandlung hängt das Formular echt um, alle Ids bleiben, Werte gehen nicht verloren; Backend soll es können, sonst nachbessern (2026-11-05)
+  - Nur `single_value`-Formular-Felder lassen sich zum Hauptformular machen (2026-11-05)
   - Entfernte Felder lassen sich auch in die Feldliste der Mitte ziehen, an eine Stelle (2026-11-05)
   - Keine Abhängigkeit von `STORY-022` nötig, die Story ist abgeschlossen (2026-11-05)
   - Umwandlung beim Ziehen wird in dieser Story umgesetzt, mit wiederverwendeten Funktionen der Palette (2026-11-04)
@@ -20,7 +23,7 @@
   - Anzahl in der Überschrift, zugeklappt ohne Einträge; Klick auf Eintrag tut nichts (2026-11-04)
 - References: `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
 
-State confirmed after entry 2026-11-05 — Antworten zu den offenen Fragen (052fdb1580ed)
+State confirmed after entry 2026-11-05 — Umwandlung: Ids bleiben (5018916a49fa)
 
 ## 2026-11-04 — Ort der Anzeige: Bereich „Entfernt“ statt Einblenden am Platz
 
@@ -101,3 +104,20 @@ State confirmed after entry 2026-11-05 — Antworten zu den offenen Fragen (052f
 ### Open
 
 - Umwandlung gespeicherter Elemente: Der Owner verstand die Frage nicht; sie wird einfacher neu gestellt (Optionen: dieselben Ids umhängen, Kopie mit neuen Ids, weglassen).
+
+## 2026-11-05 — Umwandlung: Ids bleiben
+
+### Discussed
+
+- Optionen: A dieselben Ids umhängen, B Kopie mit neuen Ids, C weglassen. Empfehlung war B (kein Datenrisiko).
+
+### Decided
+
+- A: Das Formular wird echt umgehängt, die Ids bleiben. Grund: Vorhandene Werte dürfen nicht verloren gehen, ein ausgefülltes Hauptformular muss als ausgefülltes Unterformular wiederzufinden sein. Das Backend soll das können; wenn nicht, wird es nachgebessert.
+- Wichtiger ist die Richtung Formular-Feld → Hauptformular. Nur Formular-Felder mit einem einzigen Wert (`single_value`) werden umgewandelt; ein Hauptformular zeigt nur einen Wert.
+- Hauptformular → Feld: Das Formular bekommt einen Elternteil (neues Feld, neue `field_id`). Feld → Hauptformular: Das Formular verliert den Elternteil; das leere Feld bleibt inaktiv, wird aber nicht im Bereich „Entfernt“ gelistet.
+- Rejected: B (Kopie mit neuen Ids), weil die Werte sonst am alten Formular hängen blieben.
+
+### Open
+
+- Herkunft von `single_value`; im Modell des Builders (`TemplateField`) gibt es das Merkmal nicht.

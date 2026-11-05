@@ -41,12 +41,26 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
   Verschieben) und ist aktiv; ein Feld eines entfernten Formulars gehört dann
   dem neuen Formular, das alte Formular bleibt entfernt. Auf entfernte
   Formulare kann nichts abgelegt werden.
-- Umwandlung beim Ziehen, wie bei der Palette: ein entferntes Hauptformular in
-  die Feldliste eines Formulars wird dort zum Formular-Feld; ein entferntes
-  Formular-Feld auf die Hauptformulare im Baum wird zum Hauptformular.
-  Umgesetzt in dieser Story, mit den Funktionen der Palette (Formular auf
-  den Baum = Hauptformular, in die Feldliste = Formular-Feld). Nach dem
-  UI-Umbau gegen den neuen Stand prüfen und die Spec dort angleichen.
+- Umwandlung beim Ziehen, wie bei der Palette. Das Formular wird echt
+  umgehängt, nicht kopiert: `form_id` und alle Ids darunter bleiben, damit
+  vorhandene Werte nicht verloren gehen und ein ausgefülltes Hauptformular als
+  ausgefülltes Unterformular wiedergefunden wird (und umgekehrt).
+  - Ein entferntes Hauptformular in die Feldliste eines Formulars: es bekommt
+    einen Elternteil. Dafür entsteht ein neues Formular-Feld (neue `field_id`,
+    `child_form_id` = die `form_id`), und das Formular hängt als dessen
+    Unterformular daran.
+  - Ein entferntes Formular-Feld auf die Hauptformulare im Baum: sein
+    Unterformular verliert den Elternteil und wird Hauptformular. Das leere
+    Formular-Feld bleibt inaktiv in der Vorlage, steht aber nicht im Bereich
+    „Entfernt“, denn ohne Unterformular gibt es nichts mehr, was man
+    wiederherstellen könnte.
+  - Nur Formular-Felder, die genau einen Wert halten (`single_value`), lassen
+    sich zum Hauptformular machen: ein Hauptformular zeigt nur einen Wert, ein
+    Feld mit mehreren Einträgen ginge dabei verloren. Andere Formular-Felder
+    sind im Bereich nicht auf die Hauptformulare ablegbar.
+  Das Backend soll das können; sonst wird nachgebessert (Absicht des Owners,
+  2026-11-05). Umgesetzt in dieser Story, mit den Funktionen der Palette
+  (Formular auf den Baum = Hauptformular, in die Feldliste = Formular-Feld).
 - Tastaturweg: Menü „Wiederherstellen in …“ mit den aktiven Formularen, nur
   wenn der Aufwand klein ist und Optik und Mausbedienung nicht leiden;
   Hauptbedienung bleibt die Maus.
@@ -66,7 +80,7 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
 3. Ein Feld eines entfernten Formulars lässt sich aus dem Bereich in ein
    aktives Formular im Baum (auch Unterformular) ziehen; das Formular bleibt
    entfernt, das Feld ist aktiv im neuen Formular.
-4. Die Umwandlung beim Ziehen funktioniert in beide Richtungen.
+4. Die Umwandlung beim Ziehen funktioniert in beide Richtungen, mit gleichbleibenden Ids; Formular-Felder mit mehreren Werten sind davon ausgenommen.
 5. Nie gespeicherte Elemente verschwinden beim Entfernen ganz.
 6. Tests; Test-IDs nach Regel 7.
 
