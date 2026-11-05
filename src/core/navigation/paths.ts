@@ -1,5 +1,5 @@
 /**
- * URL form A (architecture rule 4): every part of a path starts with the id of
+ * URL form A (architecture rule plugins 2): every part of a path starts with the id of
  * whoever contributes it. Paths are never put together by hand; views are
  * addressed with these functions.
  */

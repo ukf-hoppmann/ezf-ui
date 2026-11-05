@@ -1,0 +1,65 @@
+# Interface: process-manager pages
+
+## Purpose
+
+The views of `process-manager` and the parts others use: the page
+"Prozesse" (processes of the current patient, tree and form, saving, subform
+entries), the page "Prozessübersicht" (all patients of a template), and the
+`TemplatePicker`. Owner: `process-manager`.
+
+## Use
+
+- Public: `TemplatePicker` (props `onSelect(template)`, optional `label`,
+  `icon` (`null` for none), `endIcon`, `aria-label`, `variant`, `disabled`,
+  `fullWidth`, `sx`, `buttonTestId`); its menu shows loading, empty, and error
+  notices. `invalidateTemplateList()` (action for `dispatch`) reloads the
+  template list. Type `Process` (`process_id`, `process_name`,
+  `process_value_id?`, `current_step`, `changed_at`, `created_at`).
+- Page "Prozesse": entry `processes` in `patient.details`, feature
+  `processes`. View parameters `process` (`process_value_id`, or `new`
+  together with `template`) and `form` (node key). `useProcessSelectionOfAddress()`
+  reads the address once per page; components get it through
+  `useProcessSelection()` (`ProcessSelectionProvider`) and keep no own
+  selection.
+- Page "Prozessübersicht": entry `process-overview` in `patient.overview`,
+  feature `process-overview`, view parameter `template`; `DataTable` with the
+  standard adapter (table `patients`, `params: pid=<process_id>`), one column
+  per active field of the active main forms.
+
+## Behavior
+
+- Saving a node (`FormEditor`, `useFormSave().save(input, takenValues?)` →
+  `saved`, `invalid`, `failed`): `validateForm` first (invalid: nothing sent,
+  all errors shown, event banner); main forms to `persistProcessForm/`,
+  entries to `persistRecursiveProcessForm/`; an answer with content is a
+  rejection (dialog, no log); a failed request is a failure on the way (rule
+  4 of the core scope; until `TASK-110` only a dialog). Success: event banner,
+  form, tree, and process list reload; the view stays at the node.
+- Unsaved changes: `useUnsavedChanges(dirty, { scope: "query" })` in the
+  editor; the tree shows a dot at the node.
+- Unique values: `useUniqueValues` loads the taken values of a field with
+  `unique_fieldvalue` when it is first entered (`getFieldExtension`) and drops
+  them after saving.
+- Subform entries: "Neuer Eintrag" at the subform field creates a provisional
+  node (UUID in the browser, parent `form_value_id`), only while it is the
+  selected node; the parent form must be saved first. Copying a saved entry
+  (`EntryActionsBar` in the form header) loads it fresh and creates a
+  provisional copy without its own subform entries. `single_child_formvalue`
+  allows one entry and no copy.
+- A new process gets its `process_value_id` in the browser; after the first
+  save the address is replaced by the saved id.
+- Own API (not public): `getProcesses`, `getTemplates`, `getProcessTree`,
+  `getForm`, `getEntry`, `persistForm`, `getFieldExtension`,
+  `getOverviewRows`, `getOverviewCount`, `getTemplateForms`; tags
+  `ProcessList`, `TemplateList`, `ProcessTree`, `Form`.
+- Sort choice of the process cards lives in the plugin's store slice
+  (`processSort.ts`), not in the browser.
+- Test ids: see `processManagerTestIds` (`processesPage`, `processCard(id)`,
+  `processesNotice(notice)`, `formSaveButton`, `formState`, `entryActions`,
+  `overviewPage`, `overviewTable`, `overviewFormChip(formId)`, …).
+
+## Related
+
+- [Catalog process-manager](../process-manager.md),
+  [form engine](form-engine.md), [process tree](process-tree.md),
+  [current patient](../patient/current-patient.md).

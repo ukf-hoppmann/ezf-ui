@@ -15,10 +15,10 @@ function groupByPlugin(findings: readonly FeatureFinding[]): Map<string, string[
 }
 
 /**
- * Reports the findings about the features (architecture rule 6.3). Unknown
+ * Reports the findings about the features (architecture rule plugins 3.3). Unknown
  * entries of the config are a typo that switches something off unnoticed:
  * one banner for all of them (a state, closed by the user or by the reload;
- * rule 10) and a log entry per plugin. Declared features without an entry are
+ * rule core 1) and a log entry per plugin. Declared features without an entry are
  * only logged. The log entries are `warn` because the backend takes them from
  * that level on. Nothing happens without findings.
  */

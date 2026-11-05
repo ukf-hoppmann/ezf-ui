@@ -56,7 +56,7 @@ decomposition = true
 worktree = true
 testing = true
 tests = "tests"
-public_api = []
+public_api = ["src/core/index.ts", "src/shared/index.ts", "src/plugins/*/index.ts"]
 
 # Release versions (SemVer). file: version file relative to docs.root, holding
 # only MAJOR.MINOR.PATCH. sync: files relative to the project root that must

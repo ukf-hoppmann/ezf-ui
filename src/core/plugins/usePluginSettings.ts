@@ -4,7 +4,7 @@ import { usePluginRegistry } from "./usePluginRegistry";
 
 /**
  * The checked settings of the plugin the component belongs to (architecture
- * rule 6.2), defaults filled in; empty for a plugin without a settings schema.
+ * rule plugins 3.2), defaults filled in; empty for a plugin without a settings schema.
  * Only the own plugin can be asked. `T` is the shape the plugin's schema
  * describes; the core cannot check it. Throws outside the area of a plugin,
  * outside a `PluginRegistryProvider`, and for a plugin that is not active.

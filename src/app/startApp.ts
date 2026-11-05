@@ -82,7 +82,7 @@ export type StartResult =
 /**
  * The start of the application in its fixed order: app config, then the check
  * of the login, and only for a logged-in user the plugin selection, the
- * plugins, and the router (architecture rule 3.5: no plugin code before the
+ * plugins, and the router (architecture rule plugins 1.5: no plugin code before the
  * login). A backend that does not answer is waited for (banner, no dialog);
  * every other failure is reported to the user and ends in `stopped`. The
  * caller renders what the result says.

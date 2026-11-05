@@ -15,7 +15,7 @@ export interface ViewTarget {
 export type ContextChanges = Readonly<Record<string, string | undefined>>;
 
 /**
- * Builds links to views for plugins (architecture rule 4.3): the path of
+ * Builds links to views for plugins (architecture rule plugins 2.3): the path of
  * `target` (the current view if missing) with the context parameters of the
  * current address, view parameters dropped. `context` sets or removes single
  * context parameters; it may name only parameters that an active plugin

@@ -9,7 +9,7 @@ const reported = new WeakMap<PluginRegistry, Set<string>>();
 
 /**
  * Whether a feature of the plugin the component belongs to is active
- * (architecture rule 3.6). Only the own plugin can be asked: other plugins
+ * (architecture rule plugins 1.6). Only the own plugin can be asked: other plugins
  * extend the UI through slots. A feature the manifest does not declare is
  * `false` and logged once. Throws outside the area of a plugin and outside a
  * `PluginRegistryProvider`.

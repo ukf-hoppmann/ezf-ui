@@ -8,7 +8,7 @@ export interface PluginConfig {
 	enabled: boolean;
 	/** Feature id to switch; a feature that is not entered with `true` is off. Names are not checked here. */
 	features?: Record<string, boolean>;
-	/** Settings of the plugin (architecture rule 6.2); checked against the schema of its definition, not here. */
+	/** Settings of the plugin (architecture rule plugins 3.2); checked against the schema of its definition, not here. */
 	settings?: Record<string, unknown>;
 }
 

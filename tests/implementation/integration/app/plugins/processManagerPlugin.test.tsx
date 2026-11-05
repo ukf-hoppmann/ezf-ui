@@ -109,7 +109,7 @@ describe("the process manager plugin: the entry Prozesse", () => {
 		expect(registry.statuses().find((status) => status.id === "process-manager")?.status).toBe("disabled");
 	});
 
-	it("keeps the tab Details with the notice for an empty sidebar when the plugin is switched off (rule 4.4)", async () => {
+	it("keeps the tab Details with the notice for an empty sidebar when the plugin is switched off (rule plugins 2.4)", async () => {
 		await startAt("/patient/details", selection({ enabled: false }));
 
 		expect(await screen.findByTestId(coreTestIds.noEntries)).toBeTruthy();

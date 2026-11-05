@@ -1,5 +1,5 @@
 /**
- * Context parameters (architecture rule 4.3): query parameters that a plugin
+ * Context parameters (architecture rule plugins 2.3): query parameters that a plugin
  * declares in its definition and the core carries over when the view changes,
  * without interpreting them. All other parameters belong to the page that
  * reads them and are dropped (view parameters).
