@@ -579,3 +579,50 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Wenn im Builder ein Formular in ein Formular-Feld umgewandelt
     wird, soll das Backend es nach dem Speichern nicht mehr zusätzlich als
     eigenes Hauptformular behalten.
+
+- `STORY-024` **Builder: Umwandeln Hauptformular ↔ Formular-Feld wieder einschalten**
+  - Uid: a565a9de-0df5-44a5-8e82-57aef79b2ed0.
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Formulare und Formular-Felder lassen sich im Builder wieder
+    ineinander umwandeln (per Ziehen, auch aus „Entfernt“). Die Umwandlung
+    ist seit 2026-11-05 abgeschaltet (`conversionEnabled = false` in
+    `dnd/dragData.ts`), weil das Backend das Formular nach dem Speichern
+    doppelt hält und der Baum abbricht. Sie wird eingeschaltet, sobald das
+    Backend (STORY-023, EPIC-005) das sauber behandelt. Der Stand und die
+    Schritte stehen im Task dieser Story.
+  - Completion criteria: 1. Die Umwandlung ist eingeschaltet und gegen das
+    echte Backend geprüft
+    2. Alle Tasks dieser Story sind abgeschlossen
+  - Summary: Das Umwandeln von Formularen und Formular-Feldern im Builder
+    ist vorübergehend aus und soll wieder angehen, sobald das Backend es
+    kann.
+
+- `TASK-118` **Builder: Umwandeln einschalten, wenn das Backend es kann**
+  - Uid: 1f153361-79a2-452c-a890-c82e1aebe192.
+  - Type: Task.
+  - Parent: `STORY-024`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `STORY-023`.
+  - Goal: Der Schalter `conversionEnabled` in `dnd/dragData.ts` steht auf
+    `true`, und die Umwandlung Hauptformular ↔ Formular-Feld (Ziehen aktiver
+    Elemente und aus „Entfernt“) arbeitet gegen das echte Backend. Aktueller
+    Stand: abgeschaltet seit 2026-11-05, weil das Backend ein umgewandeltes
+    Formular nach dem Speichern doppelt hält (dieselbe `form_id` als
+    Hauptformular und im Feld) und der Baum mit „Two items were provided
+    with the same id“ abbricht. Die Backend-Änderung ist STORY-023
+    (EPIC-005). Einzelheiten in der Spec.
+  - Completion criteria: 1. Die Abnahme der Spec ist erfüllt
+    2. Tests und Techdocs angepasst
+  - Summary: Sobald das Backend umgewandelte Formulare richtig speichert,
+    wird das Umwandeln im Builder wieder eingeschaltet und geprüft.
