@@ -15,7 +15,14 @@ import {
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Chip } from "@mui/material";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { findField, findForm } from "../model/query";
 import type { Template } from "../model/types";
@@ -24,20 +31,47 @@ import { useTemplateDraft } from "../useTemplateDraft";
 import { applyDrop } from "./applyDrop";
 import { DropEventsContext, type DropListener } from "./dropEvents";
 import { DropFlashContext, dropFlashMs } from "./dropMark";
-import { canDrop, isDragData, type DragData } from "./dragData";
+import { canDrop, dropBlock, isDragData, type DragData } from "./dragData";
 
-/** Whether the droppable is a place the dragged element can be dropped on (`canDrop`): only those count for the target. */
-const accepts = (template: Template, moved: unknown) => (container: DroppableContainer) => {
-	const data = container.data.current;
-	return isDragData(moved) && isDragData(data) && canDrop(template, moved, data);
-};
+/** Whether the droppable is a place the dragged element can be dropped on (`canDrop`): only those count for the target when it is moved with the keyboard. */
+const accepts =
+	(template: Template, moved: unknown) => (container: DroppableContainer) => {
+		const data = container.data.current;
+		return (
+			isDragData(moved) &&
+			isDragData(data) &&
+			canDrop(template, moved, data)
+		);
+	};
 
-/** The place under the pointer, none outside the places that accept the drop; with the keyboard, which has no pointer, the nearest one. */
+/**
+ * Like `accepts`, and the places where a conversion is refused (`dropBlock`): the pointer finds them, so that the
+ * drag label can say why; the drop there does nothing (`applyDrop` asks `canDrop`).
+ */
+const shows =
+	(template: Template, moved: unknown) => (container: DroppableContainer) => {
+		const data = container.data.current;
+		return (
+			accepts(template, moved)(container) ||
+			(isDragData(moved) &&
+				isDragData(data) &&
+				dropBlock(template, moved, data) !== undefined)
+		);
+	};
+
+/** The place under the pointer, none outside the places that accept the drop or tell why not; with the keyboard, which has no pointer, the nearest one that accepts. */
 const collisionFor =
 	(template: Template): CollisionDetection =>
 	(args) => {
-		const droppableContainers = args.droppableContainers.filter(accepts(template, args.active.data.current));
-		return args.pointerCoordinates ? pointerWithin({ ...args, droppableContainers }) : closestCenter({ ...args, droppableContainers });
+		const droppableContainers = args.droppableContainers.filter(
+			(args.pointerCoordinates ? shows : accepts)(
+				template,
+				args.active.data.current,
+			),
+		);
+		return args.pointerCoordinates
+			? pointerWithin({ ...args, droppableContainers })
+			: closestCenter({ ...args, droppableContainers });
 	};
 
 /**
@@ -53,10 +87,23 @@ const keyboardFor =
 		const accepted = accepts(template, args.context.active?.data.current);
 		const filtered = {
 			get: (id: Parameters<typeof droppableContainers.get>[0]) =>
-				droppableContainers.get(id) ?? (id === activeId ? ({ id, data: { current: undefined } } as unknown as DroppableContainer) : undefined),
+				droppableContainers.get(id) ??
+				(id === activeId
+					? ({
+							id,
+							data: { current: undefined },
+						} as unknown as DroppableContainer)
+					: undefined),
 			getEnabled: () => droppableContainers.getEnabled().filter(accepted),
 		};
-		return sortableKeyboardCoordinates(event, { ...args, context: { ...args.context, droppableContainers: filtered as unknown as typeof droppableContainers } });
+		return sortableKeyboardCoordinates(event, {
+			...args,
+			context: {
+				...args.context,
+				droppableContainers:
+					filtered as unknown as typeof droppableContainers,
+			},
+		});
 	};
 
 /**
@@ -75,21 +122,76 @@ function DragLabel() {
 	const target = over?.data.current;
 	let text: string | undefined;
 	if (isDragData(moved) && moved.kind === "newForm") {
-		text = !isDragData(target) ? t("add.form") : target.kind === "formGap" ? t("add.newMainForm") : t("add.newSubform");
+		text = !isDragData(target)
+			? t("add.form")
+			: target.kind === "formGap"
+				? t("add.newMainForm")
+				: t("add.newSubform");
 	} else if (isDragData(moved) && moved.kind === "newField") {
 		text = t(`fieldType.${moved.fieldType}`);
-	} else if (isDragData(moved) && (moved.kind === "removedField" || moved.kind === "removedForm")) {
+	} else if (
+		isDragData(moved) &&
+		(moved.kind === "removedField" || moved.kind === "removedForm")
+	) {
 		// An entry of „Entfernt“ is dragged out of its paper, so it needs a label of its own; the label also says when it changes its kind.
-		const label = moved.kind === "removedField" ? findField(template, moved.fieldId)?.field_label : findForm(template, moved.formId)?.form_label;
-		const name = label === undefined || label.trim() === "" ? t("tree.unnamed") : label;
-		const toMainForm = moved.kind === "removedField" && isDragData(target) && target.kind === "formGap";
-		const toSubform = moved.kind === "removedForm" && isDragData(target) && (target.kind === "fieldList" || target.kind === "field");
-		text = toMainForm ? t("removed.dragToMainForm", { name }) : toSubform ? t("removed.dragToSubform", { name }) : name;
+		const label =
+			moved.kind === "removedField"
+				? findField(template, moved.fieldId)?.field_label
+				: findForm(template, moved.formId)?.form_label;
+		const name =
+			label === undefined || label.trim() === ""
+				? t("tree.unnamed")
+				: label;
+		const toMainForm =
+			moved.kind === "removedField" &&
+			isDragData(target) &&
+			target.kind === "formGap";
+		const toSubform =
+			moved.kind === "removedForm" &&
+			isDragData(target) &&
+			(target.kind === "fieldList" || target.kind === "field");
+		text = toMainForm
+			? t("removed.dragToMainForm", { name })
+			: toSubform
+				? t("removed.dragToSubform", { name })
+				: name;
+	} else if (
+		isDragData(moved) &&
+		isDragData(target) &&
+		(moved.kind === "form" ||
+			moved.kind === "subform" ||
+			moved.kind === "field")
+	) {
+		// An active element is dragged by its own paper, so it gets a label only where it changes its kind or is refused for that.
+		const label =
+			moved.kind === "form"
+				? findForm(template, moved.formId)?.form_label
+				: findField(template, moved.fieldId)?.field_label;
+		const name =
+			label === undefined || label.trim() === ""
+				? t("tree.unnamed")
+				: label;
+		const block = dropBlock(template, moved, target);
+		if (block !== undefined) text = t(`convert.${block}`, { name });
+		else if (canDrop(template, moved, target))
+			text =
+				moved.kind === "form" &&
+				(target.kind === "fieldList" || target.kind === "field")
+					? t("removed.dragToSubform", { name })
+					: target.kind === "formGap"
+						? t("removed.dragToMainForm", { name })
+						: undefined;
 	}
 	if (text === undefined) return null;
 	return (
 		<DragOverlay dropAnimation={null}>
-			<Chip label={text} color="primary" size="small" data-testid={processBuilderTestIds.dragLabel} sx={{ cursor: "grabbing" }} />
+			<Chip
+				label={text}
+				color="primary"
+				size="small"
+				data-testid={processBuilderTestIds.dragLabel}
+				sx={{ cursor: "grabbing" }}
+			/>
 		</DragOverlay>
 	);
 }
@@ -105,25 +207,46 @@ function DragLabel() {
 export function BuilderDnd({ children }: { children: ReactNode }) {
 	const { t } = useTranslation("process-builder");
 	const { template, update } = useTemplateDraft();
-	const collisionDetection = useMemo(() => collisionFor(template), [template]);
+	const collisionDetection = useMemo(
+		() => collisionFor(template),
+		[template],
+	);
 	// The sensors must stay the same while a drag runs, so the keyboard reads the template through a ref.
 	const templateRef = useRef(template);
 	useEffect(() => {
 		templateRef.current = template;
 	}, [template]);
-	const coordinateGetter = useMemo<KeyboardCoordinateGetter>(() => (event, args) => keyboardFor(templateRef.current)(event, args), []);
-	const pointerOptions = useMemo(() => ({ activationConstraint: { distance: 5 } }), []);
-	const keyboardOptions = useMemo(() => ({ coordinateGetter }), [coordinateGetter]);
-	const sensors = useSensors(useSensor(PointerSensor, pointerOptions), useSensor(KeyboardSensor, keyboardOptions));
+	const coordinateGetter = useMemo<KeyboardCoordinateGetter>(
+		() => (event, args) => keyboardFor(templateRef.current)(event, args),
+		[],
+	);
+	const pointerOptions = useMemo(
+		() => ({ activationConstraint: { distance: 5 } }),
+		[],
+	);
+	const keyboardOptions = useMemo(
+		() => ({ coordinateGetter }),
+		[coordinateGetter],
+	);
+	const sensors = useSensors(
+		useSensor(PointerSensor, pointerOptions),
+		useSensor(KeyboardSensor, keyboardOptions),
+	);
 
 	// The form of the tree that took a drop is marked for a moment, so that the user sees where a field that left the list went.
 	const [flashed, setFlashed] = useState<string | undefined>(undefined);
-	const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+		undefined,
+	);
 	useEffect(() => () => clearTimeout(flashTimer.current), []);
 	const flash = useCallback((formId: string | undefined) => {
 		clearTimeout(flashTimer.current);
 		setFlashed(formId);
-		if (formId !== undefined) flashTimer.current = setTimeout(() => setFlashed(undefined), dropFlashMs);
+		if (formId !== undefined)
+			flashTimer.current = setTimeout(
+				() => setFlashed(undefined),
+				dropFlashMs,
+			);
 	}, []);
 
 	const listeners = useRef(new Set<DropListener>());

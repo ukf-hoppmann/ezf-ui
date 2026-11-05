@@ -31,6 +31,9 @@ export function applyDrop(template: Template, moved: DragData, target: DragData)
 	if (!canDrop(template, moved, target)) return unchanged;
 	if (moved.kind === "removedField" || moved.kind === "removedForm") return applyRemovedDrop(template, moved, target);
 
+	if (target.kind === "formGap" && (moved.kind === "field" || moved.kind === "subform")) return fieldBecomesMainForm(template, moved.fieldId, target.index);
+	if (moved.kind === "form" && (target.kind === "fieldList" || target.kind === "field")) return formBecomesField(template, moved.formId, target);
+
 	if (moved.kind === "field" && target.kind === "field") {
 		if (moved.fieldId === target.fieldId) return unchanged;
 		const form = findForm(template, moved.formId);
@@ -106,9 +109,18 @@ function applyRemovedDrop(template: Template, moved: Extract<DragData, { kind: "
 		return target.kind === "formTarget" ? { ...result, flashFormId: formId } : result;
 	}
 	if (target.kind === "formGap") return { template: reorderForm(restoreForm(template, moved.formId), moved.formId, target.index), addedFormId: moved.formId };
-	if (target.kind === "fieldList" || target.kind === "field") {
-		const result = formToField(template, moved.formId, target.formId, indexOfTargetField(template, target));
-		return { template: result, addedFieldId: parentFieldOfForm(result, moved.formId)!.field_id, addedToFormId: target.formId, showFormId: target.formId };
-	}
+	if (target.kind === "fieldList" || target.kind === "field") return formBecomesField(template, moved.formId, target);
 	return { template };
+}
+
+/** A subform field with a single entry becomes a main form on a line (also for an active one, spec TASK-117): the new form is named so that it is shown. */
+function fieldBecomesMainForm(template: Template, fieldId: string, index: number): DropResult {
+	const formId = findField(template, fieldId)!.child_forms[0]!.form_id;
+	return { template: fieldToForm(template, fieldId, index), addedFormId: formId };
+}
+
+/** A main form becomes a subform field in a list, at the end or before the field it is dropped on; the form of the list stays shown. */
+function formBecomesField(template: Template, formId: string, target: Extract<DragData, { kind: "fieldList" | "field" }>): DropResult {
+	const result = formToField(template, formId, target.formId, indexOfTargetField(template, target));
+	return { template: result, addedFieldId: parentFieldOfForm(result, formId)!.field_id, addedToFormId: target.formId, showFormId: target.formId };
 }

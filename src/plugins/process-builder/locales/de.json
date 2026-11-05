@@ -78,6 +78,10 @@
 		"asMainForm": "Als Hauptformular",
 		"noTarget": "Kein Ziel verfügbar."
 	},
+	"convert": {
+		"needsSingleEntry": "{{name}} wird erst Hauptformular, wenn „Nur ein Eintrag“ eingeschaltet ist",
+		"inside": "{{name}} kann nicht in sich selbst oder darunter abgelegt werden"
+	},
 	"tree": {
 		"unnamed": "(ohne Namen)"
 	},

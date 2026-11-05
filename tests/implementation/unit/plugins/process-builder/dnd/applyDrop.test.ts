@@ -92,7 +92,7 @@ describe("applyDrop", () => {
 		const template = sample();
 
 		expect(applyDrop(template, { kind: "field", fieldId: "a1", formId: "A" }, { kind: "option", fieldId: "e", optionId: "o1" }).template).toBe(template);
-		expect(applyDrop(template, { kind: "form", formId: "B" }, { kind: "field", fieldId: "a1", formId: "A" }).template).toBe(template);
+		expect(applyDrop(template, { kind: "form", formId: "A" }, { kind: "field", fieldId: "a1", formId: "A" }).template).toBe(template);
 	});
 });
 
