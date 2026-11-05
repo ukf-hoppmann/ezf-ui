@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,7 +9,7 @@ import { processBuilderTestIds } from "../../../../../src/plugins/process-builde
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
 
-const page = "/process-builder/templates/process-builder/editor";
+const page = "/process-manager/processes/process-builder/editor";
 
 const base = { patient: { enabled: true }, "process-manager": { enabled: true } };
 const builderOn = (settings?: Record<string, unknown>): PluginSelection => ({ plugins: { ...base, "process-builder": { enabled: true, ...(settings ? { settings } : {}) } } });
@@ -37,7 +37,7 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 }
 
 const status = (registry: Awaited<ReturnType<typeof startPlugins>>) => registry!.statuses().find((s) => s.id === "process-builder");
-const tab = () => screen.queryByTestId(coreTestIds.navTab("process-builder", "templates"));
+const entry = () => screen.queryByTestId(coreTestIds.sidebarItem("process-manager.processes", "process-builder", "editor"));
 
 describe("the process builder plugin: catalogue and configuration", () => {
 	it("is in the catalogue, requires process-manager, and has no features", () => {
@@ -59,7 +59,6 @@ describe("the process builder plugin: catalogue and configuration", () => {
 
 		expect(status(registry)).toEqual({ id: "process-builder", status: "active" });
 		for (const lng of ["de", "en", "fr"]) {
-			expect(i18n.getFixedT(lng, "process-builder")("tab.templates")).not.toBe("tab.templates");
 			expect(i18n.getFixedT(lng, "process-builder")("entry.editor")).not.toBe("entry.editor");
 		}
 	});
@@ -116,25 +115,35 @@ describe("the process builder plugin: settings", () => {
 describe("the process builder plugin: navigation", () => {
 	afterEach(cleanup);
 
-	it("shows its tab „Vorlagen“ and, behind the entry „Editor“, the page of the editor", async () => {
+	it("has no tab of its own; behind the entry „Builder“ in the tab Prozesse, after the entries of process-manager, is the page of the editor", async () => {
 		await startAt(page, builderOn());
 
 		expect(await screen.findByTestId(processBuilderTestIds.editorPage)).toBeTruthy();
-		expect(tab()?.textContent).toBe("Vorlagen");
-		expect(screen.getByTestId(coreTestIds.sidebarItem("process-builder.templates", "process-builder", "editor")).textContent).toBe("Editor");
+		expect(screen.queryByTestId(coreTestIds.navTab("process-builder", "templates"))).toBeNull();
+		expect(entry()?.textContent).toBe("Builder");
+		expect(entry()?.getAttribute("aria-current")).toBe("page");
+		const entries = within(screen.getByTestId(coreTestIds.sidebar)).getAllByRole("link").map((link) => link.getAttribute("data-testid"));
+		expect(entries.at(-1)).toBe(coreTestIds.sidebarItem("process-manager.processes", "process-builder", "editor"));
 	});
 
 	it("shows the texts in the language of the app", async () => {
 		await startAt(page, builderOn(), "en");
 
 		expect(await screen.findByTestId(processBuilderTestIds.editorPage)).toBeTruthy();
-		expect(tab()?.textContent).toBe("Templates");
+		expect(entry()?.textContent).toBe("Builder");
 	});
 
-	it("has no tab when the builder is not switched on", async () => {
-		await startAt("/patient/overview/patient/patients", { plugins: base });
+	it("is no longer reachable under the old address of the tab „Vorlagen“", async () => {
+		await startAt("/process-builder/templates/process-builder/editor", builderOn());
 
-		expect(await screen.findByTestId(coreTestIds.tabBar)).toBeTruthy();
-		expect(tab()).toBeNull();
+		expect(await screen.findByTestId(coreTestIds.notFound)).toBeTruthy();
+		expect(screen.queryByTestId(processBuilderTestIds.editorPage)).toBeNull();
+	});
+
+	it("has no entry when the builder is not switched on", async () => {
+		await startAt("/process-manager/processes", { plugins: base });
+
+		expect(await screen.findByTestId(coreTestIds.sidebar)).toBeTruthy();
+		expect(entry()).toBeNull();
 	});
 });

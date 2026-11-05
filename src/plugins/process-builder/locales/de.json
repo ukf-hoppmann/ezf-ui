@@ -1,9 +1,6 @@
 {
-	"tab": {
-		"templates": "Vorlagen"
-	},
 	"entry": {
-		"editor": "Editor"
+		"editor": "Builder"
 	},
 	"toolbar": {
 		"new": "Neu",

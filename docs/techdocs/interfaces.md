@@ -486,7 +486,7 @@
 
 ## Vorlagen-Editor (Plugin-API von `process-builder`)
 
-- Zweck: Das Plugin `process-builder` (`src/plugins/process-builder`, `requires: ["process-manager"]`, keine Features) legt Prozessvorlagen an, öffnet bestehende, bearbeitet und speichert sie. Eigener Tab „Vorlagen“ (`templates`) mit dem Sidebar-Eintrag „Editor“; Tab und Eintrag können sich mit `STORY-021` noch ändern.
+- Zweck: Das Plugin `process-builder` (`src/plugins/process-builder`, `requires: ["process-manager"]`, keine Features) legt Prozessvorlagen an, öffnet bestehende, bearbeitet und speichert sie. Kein eigener Tab: der Eintrag `editor` („Builder“) hängt in der Sidebar des Tabs „Prozesse“ von `process-manager` (Slot `process-manager.processes`), nach dessen eigenen Einträgen; Adresse `/process-manager/processes/process-builder/editor` (Entscheidung in den Notizen von `STORY-021`).
 - Öffentliche API (`index.ts`): die Definition `plugin`, `processBuilderTestIds`, `useProcessBuilderSettings()` und `ProcessBuilderSettings`.
 - Einstellung `nameSeparator` (Schema in `settings.ts`): siehe `configuration.md`.
 - Adresse (Ansichts-Parameter): `template=<process_id>` öffnet eine gespeicherte Vorlage, `template=new` beginnt eine leere; nach dem ersten Speichern ersetzt die ID `new` (ohne Rückfrage, derselbe Verlaufseintrag), die Sitzung und ihr Entwurf bleiben. Ohne `template` beginnt die Seite sofort eine neue Vorlage (die Adresse wird per `replace` zu `template=new`, kein zusätzlicher Verlaufseintrag; eine unberührte neue Vorlage gilt als unverändert). Jede geöffnete Vorlage ist eine eigene Sitzung mit eigenem Entwurf.

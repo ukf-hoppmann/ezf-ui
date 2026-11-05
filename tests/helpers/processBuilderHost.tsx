@@ -8,7 +8,7 @@ import { fakeAuth } from "./fakeAuth";
 import { fakeConnection, type FakeAnswer } from "./fakeBackend";
 import { jsonAnswer } from "./patientHost";
 
-export const editor = "/process-builder/templates/process-builder/editor";
+export const editor = "/process-manager/processes/process-builder/editor";
 
 const param = (request: Request) => new URL(request.url).searchParams.get("param") ?? "";
 
