@@ -1,0 +1,43 @@
+# STORY-016 — Builder: Eingabemuster für Felder ohne sichtbare Regex
+
+## State
+
+- Goal/Status: Offen; Planung begonnen, Spec vom 2026-11-03 gegen den Code geprüft (2026-11-05)
+- Next step: Owner entscheidet die Themen 1, 3 und 4 nach Erklärung, danach Spec anpassen und Umsetzung von `TASK-087` planen (2026-11-05)
+- Open:
+  - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); erklärt, Entscheidung offen (2026-11-05)
+  - 3 Form der Musterliste in den Einstellungen; erklärt, Entscheidung offen (2026-11-05)
+  - 4 Schnittstelle der Bausteine und gemeinsame Prüffunktion mit dem ProcessManager; erklärt, Entscheidung offen (2026-11-05)
+- Decided:
+  - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
+- References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`
+
+State confirmed after entry 2026-11-05 — Zwei Arten von Regex, Feldtypen (ddaecdfa537c)
+
+
+## 2026-11-05 — Themenplan und Befund im Code
+
+### Discussed
+
+- Themenplan: 1 Sperre und unvollständige Eingaben, 2 Feldtypen, 3 Form der Musterliste, 4 Schnittstelle der Bausteine.
+- Befund: Die Sperre (`replaceFieldValue`) prüft jede Eingabe sofort gegen das ganze Muster. Ein Muster wie „genau 5 Ziffern“ (`^\d{5}$`) sperrt damit schon die erste Ziffer; das Feld lässt sich nie füllen. Als Sperre taugen nur Muster, die auch jede angefangene Eingabe erlauben (`^\d{0,5}$`).
+- Befund: Zahlenfelder (`integer`, `float`) prüfen das Muster gegen die gelesene Zahl (`String(Number)`); führende Nullen und ein angefangenes „-“ gehen dabei verloren, das Muster sieht nicht, was getippt wurde.
+- Befund: Builder liest und schreibt `field_regex_restriction` und `field_regex_validation` schon unverändert mit (`wire.ts`), die Vorschau übernimmt sie (`previewForm.ts`). Die Einstellungen des Plugins (`settings.ts`) haben bisher nur `nameSeparator`.
+- 1 Optionen: a Muster haben eine Form; wer sperrt, ist selbst schuld (Betreiber pflegt passende Muster). b Jedes benannte Muster hat eine Prüfform (vollständig) und optional eine Sperrform (für angefangene Eingaben); „Sperren“ setzt beide Attribute, „Prüfen“ nur die Prüfung; Muster ohne Sperrform bieten nur „Prüfen“. c Die Engine leitet aus dem Muster ab, ob eine Eingabe noch passen kann (allgemein nicht machbar). Empfehlung: b.
+- 2 Optionen: a nur `str`; b `str`, `integer`, `float`; c alle Typen mit Texteingabe. Empfehlung: a, Zahlenfelder haben schon ihre eigene Sperre.
+- 3 Vorschlag: `patterns`: Liste von `{ id, label: { de, en, fr }, validation, restriction? }`; das Schema prüft die Form, eine ungültige Regex lässt der Builder weg und meldet sie über `useLogger`.
+- 4 Vorschlag: eine Komponente `PatternSetting` als eigener Abschnitt in `FieldSettings`; die Bausteine (Auswahl, Baukasten, Expertenfeld) liefern je `{ restriction?, validation? }` über dieselbe Aktion `setFieldPattern`; das Testfeld bekommt nur die Muster. Die Prüffunktion (`meetsPattern`) wird aus dem ProcessManager exportiert, damit Testfeld und Erfassung gleich urteilen.
+
+## 2026-11-05 — Zwei Arten von Regex, Feldtypen
+
+### Discussed
+
+- Owner fragt, ob es nicht zwei Arten gibt: eine Prüfung „on the fly“, die das Feld rot markiert, und eine harte. Im Altcode war bei der PIZ „genau 8 Zeichen“ die weiche Prüfung (rot, solange ungleich 8) und „keine Buchstaben“ die harte (Buchstaben lassen sich nicht tippen).
+- Befund: So ist es übernommen. `field_regex_restriction` sperrt das Tippen (`replaceFieldValue`, wie `FlexibleTypeFields.tsx` im Altcode). `field_regex_validation` markiert das Feld rot, sobald es berührt wurde (`FormView`), und verweigert das Speichern (`useFormSave` gibt `invalid`; im Altcode ein Fehlerdialog in `ProductiveRecursiveFormApi.tsx`). Die PIZ nutzt beide Attribute mit verschiedenen Mustern; genau das ist Option b von Thema 1: ein benanntes Muster bringt beide Teile mit (z. B. Sperre `^\d*$`, Prüfung `^\d{8}$`).
+- Die Frage aus dem ersten Eintrag „sperrt oder prüft je Feld“ ist damit zu eng: ein Feld kann beides haben.
+- 2: Owner: nur Textfelder erst mal, für den Rest kann nachgezogen werden; daher eine nicht zu spezielle Komponente, die man an andere Felder hängen kann.
+- 3 und 4: Owner bittet um Erklärung und fragt, ob 4 von dem abweicht, was die Feldstruktur kann.
+
+### Decided
+
+- Open from 2026-11-05 (2 Feldtypen) resolved: nur `str`; die Komponente wird allgemein gehalten (bekommt Feld-Id bzw. Muster, nicht den Feldtyp), damit sie an andere Feldtypen gehängt werden kann.
