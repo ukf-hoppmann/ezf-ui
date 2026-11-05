@@ -2,20 +2,20 @@
 
 ## State
 
-- Goal/Status: Besprechung abgeschlossen, Spec geschrieben, Umsetzung in STORY-022 angelegt, Task-Specs geschrieben; wartet auf Bestätigung (2026-11-04)
-- Next step: Bestätigung durch den Owner; Umsetzung beginnt mit TASK-104, sobald TASK-101 und TASK-102 zusammengeführt sind
+- Goal/Status: Besprechung abgeschlossen, Spec geschrieben, Umsetzung in STORY-022; wartet auf Bestätigung (2026-11-04)
+- Next step: Bestätigung durch den Owner
 - Open:
-  - Später prüfen: Vorlage als Wurzel im Baum mit Bearbeitung rechts statt Titel (2026-11-04)
 - Decided:
   - Alle Layout-Entscheidungen der Themen 1 bis 6 stehen in der Spec (2026-11-04)
   - Bereich „Entfernt“ in STORY-020, Vorschau in STORY-019; deren Specs angepasst (2026-11-04)
-  - Umsetzung: STORY-022 mit TASK-104, TASK-107, TASK-105, TASK-106 (2026-11-04)
+  - Umsetzung: STORY-022 mit TASK-104, TASK-107, TASK-105, TASK-106, TASK-108 (2026-11-05)
   - Spec bleibt hier; Umsetzungs-Tasks haben eigene Specs mit Auszügen (2026-11-04)
   - Bäume teilen nur das Aussehen über `src/shared` (TASK-107) (2026-11-04)
-  - Ein Baustein „Formular“: im Baum Hauptformular, in der Feldliste Unterformular, Klick Hauptformular (TASK-106) (2026-11-04)
-- References: `TASK-099_spec.md`, `STORY-022`, `TASK-104_spec.md`, `TASK-105_spec.md`, `TASK-106_spec.md`, `TASK-107_spec.md`, `STORY-019`, `STORY-020`
+  - Ein Baustein „Formular“: im Baum Hauptformular, in der Feldliste Unterformular (TASK-106) (2026-11-04)
+  - Kopfzeile und Vorlagenname neu geregelt in TASK-108 (2026-11-05)
+- References: `TASK-099_spec.md`, `STORY-022`, `TASK-104` bis `TASK-108`, `STORY-019`, `STORY-020`
 
-State confirmed after entry 2026-11-04 — Baustein „Formular“: Ablage-Regel nach Bereich (743f1d0364d7)
+State confirmed after entry 2026-11-05 — „Später prüfen“ erledigt durch TASK-108 (ad3f05fc63dd)
 
 ## 2026-11-04 — Themenplan und erste Layout-Varianten
 
@@ -211,3 +211,9 @@ State confirmed after entry 2026-11-04 — Baustein „Formular“: Ablage-Regel
 
 - Ein Baustein „Formular“ in der Gruppe „Formulare“; Feldtyp „Unterformular“ und Zwischentitel „Verschachtelung“ entfallen aus „Felder“. Ablage im Baum = Hauptformular an der Linie; Ablage in der Feldliste (auch leeres Formular) = Unterformular-Feld an der Stelle; Klick = Hauptformular am Ende. Das gezogene Schild zeigt „Neues Hauptformular“ oder „Neues Unterformular“. Grund: Entscheidung des Owners, eindeutig durch die Zone.
 - Umsetzung in TASK-106; Specs von TASK-099 (Abschnitt 4) und TASK-106 angepasst.
+
+## 2026-11-05 — „Später prüfen“ erledigt durch TASK-108
+
+### Decided
+
+- Der offene Punkt „Vorlage als Wurzel im Baum“ ist in TASK-108 entschieden: Kopfzeile entfällt, Vorlagenname als Prozess-Karte oben im Baum mit Neu/Öffnen, Vorschau und Speichern im Fuß der linken Spalte. Abschnitte 2, 3 und 8 dieser Spec gelten insoweit als überholt; maßgeblich ist die Spec von TASK-108.
