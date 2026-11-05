@@ -1,8 +1,8 @@
 # STORY-020 — Entfernte Elemente anzeigen und wiederherstellen
 
-Stand: 2026-11-04. Entscheidungen: Notizen von `TASK-081` (Thema 8);
+Stand: 2026-11-05 (nach dem UI-Umbau geprüft). Entscheidungen: Notizen von `TASK-081` (Thema 8);
 Ort der Anzeige geändert in `TASK-099` (Thema 5).
-Baut auf `STORY-017` und `STORY-018` auf; Layout nach Spec `TASK-099`.
+Baut auf `STORY-017` und `STORY-018` auf; Layout nach Spec `TASK-099` (umgesetzt in `STORY-022`).
 
 ## 1. Ziel
 
@@ -68,3 +68,24 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
 4. Die Umwandlung beim Ziehen funktioniert in beide Richtungen.
 5. Nie gespeicherte Elemente verschwinden beim Entfernen ganz.
 6. Tests; Test-IDs nach Regel 7.
+
+## 4. Anknüpfung an den Bestand (Stand 2026-11-05)
+
+- Rechte Spalte: `EditorColumns` hat sie als eigene Spalte mit `PropertiesPanel`
+  in einem `EditorPanel`; „Entfernt“ wird ein zweites `EditorPanel` darunter.
+  Die Spalte hat feste Höhe; zugeklappt braucht „Entfernt“ nur die Kopfzeile,
+  aufgeklappt teilt es sich die Höhe mit „Eigenschaften“, beide scrollen in
+  ihrem Paper. Im Vorschau-Modus fehlt die Spalte.
+- Modell (`model/edit.ts`) kann schon: `removeForm`/`restoreForm` (Hauptformular,
+  Felder bleiben aktiv), `removeField`/`restoreField` (mit Unterformular),
+  `moveField` (aktiviert, hängt ans Ende). Die Aktionen des Entwurfs
+  (`useTemplateDraft`) entstehen aus den Funktionen des Modells automatisch.
+- Ziehen: `DragData` (`dnd/dragData.ts`) bekommt Arten für entfernte Hauptformulare
+  und Felder; Ziele sind `formTarget` (Zeile im Baum), `fieldList`/`field`
+  (Feldliste, Palette-Logik) und für die Umwandlung `formGap` (Baum). Bisher
+  nimmt `canDrop` bei vorhandenen Feldern nur `formTarget` an.
+- Löschen nie gespeicherter Elemente: Der Entwurf kennt den gespeicherten
+  Stand (`saved` in `TemplateDraftProvider`). Entfernt der Nutzer ein Element,
+  das dort nicht vorkommt, löscht die Aktion es wirklich (neue Modellfunktionen);
+  sonst setzt sie `active: false`. Betrifft `FieldSettings`, `FormTree`,
+  `FormEditorPanel`.
