@@ -61,6 +61,16 @@
 	"panel": {
 		"properties": "Propriétés"
 	},
+	"removed": {
+		"title": "Supprimés",
+		"forms": "Formulaires",
+		"fields": "Champs",
+		"none": "Rien de supprimé.",
+		"restore": "Restaurer",
+		"from": "de {{form}}",
+		"toggle": "Afficher ou masquer les éléments supprimés",
+		"formRemovedHint": "Le formulaire est supprimé : faites glisser le champ sur un formulaire de l’arbre ou restaurez le formulaire."
+	},
 	"tree": {
 		"unnamed": "(sans nom)"
 	},

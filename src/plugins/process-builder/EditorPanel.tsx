@@ -6,11 +6,12 @@ import type { ReactNode } from "react";
  * out and groups like in the old editor: a raised surface without a frame, an
  * optional heading above the content. It fills the height of its column; the
  * heading and the optional `header` stay in place, and the content scrolls
- * inside the paper when it is too high. A paper never holds another paper.
+ * inside the paper when it is too high. With `grow` off the paper is only as
+ * high as its content (a paper that can be folded). A paper never holds another paper.
  */
-export function EditorPanel({ title, header, testId, children }: { title?: string; header?: ReactNode; testId?: string; children: ReactNode }) {
+export function EditorPanel({ title, header, testId, grow = true, children }: { title?: string; header?: ReactNode; testId?: string; grow?: boolean; children: ReactNode }) {
 	return (
-		<Paper sx={{ p: 2, flexGrow: 1, minHeight: 0, display: "flex", flexDirection: "column" }} data-testid={testId}>
+		<Paper sx={{ p: 2, flexGrow: grow ? 1 : 0, minHeight: 0, display: "flex", flexDirection: "column" }} data-testid={testId}>
 			{title && (
 				<Typography variant="subtitle1" component="h2" sx={{ mb: 1, flexShrink: 0 }}>
 					{title}

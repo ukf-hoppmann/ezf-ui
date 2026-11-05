@@ -61,6 +61,16 @@
 	"panel": {
 		"properties": "Eigenschaften"
 	},
+	"removed": {
+		"title": "Entfernt",
+		"forms": "Formulare",
+		"fields": "Felder",
+		"none": "Nichts entfernt.",
+		"restore": "Wiederherstellen",
+		"from": "aus {{form}}",
+		"toggle": "Entfernte Elemente anzeigen oder verbergen",
+		"formRemovedHint": "Das Formular ist entfernt: Feld auf ein Formular im Baum ziehen oder das Formular wiederherstellen."
+	},
 	"tree": {
 		"unnamed": "(ohne Namen)"
 	},

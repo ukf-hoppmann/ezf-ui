@@ -5,6 +5,7 @@ import { EditorPanel } from "./EditorPanel";
 import { FormEditorPanel } from "./FormEditorPanel";
 import { PreviewPanel } from "./PreviewPanel";
 import { PropertiesPanel } from "./PropertiesPanel";
+import { RemovedPanel } from "./RemovedPanel";
 import { StructurePanel } from "./StructurePanel";
 import { processBuilderTestIds } from "./testIds";
 import type { usePreviewInputs } from "./usePreviewInputs";
@@ -17,8 +18,9 @@ import type { EditorMode } from "./usePreviewMode";
  * always whole), the card of the template with the tree (`StructurePanel`),
  * the only part of the column that scrolls, and the foot (`footer`) of fixed
  * size. In the middle the form with its fields (or the preview), right
- * „Eigenschaften“ of the chosen field; both scroll inside their paper. In the
- * preview the right column and „Hinzufügen“ are gone.
+ * „Eigenschaften“ of the chosen field and under it „Entfernt“ (only its head
+ * while it is closed); each scrolls inside its paper. In the preview the right
+ * column and „Hinzufügen“ are gone.
  */
 export function EditorColumns({ mode, previewInputs, card, footer }: { mode: EditorMode; previewInputs: ReturnType<typeof usePreviewInputs>; card: ReactNode; footer: ReactNode }) {
 	const preview = mode === "preview";
@@ -49,6 +51,7 @@ export function EditorColumns({ mode, previewInputs, card, footer }: { mode: Edi
 			{!preview && (
 				<Stack spacing={2} sx={{ minHeight: 0 }}>
 					<PropertiesPanel />
+					<RemovedPanel />
 				</Stack>
 			)}
 		</Box>

@@ -61,6 +61,16 @@
 	"panel": {
 		"properties": "Properties"
 	},
+	"removed": {
+		"title": "Removed",
+		"forms": "Forms",
+		"fields": "Fields",
+		"none": "Nothing removed.",
+		"restore": "Restore",
+		"from": "from {{form}}",
+		"toggle": "Show or hide the removed elements",
+		"formRemovedHint": "The form is removed: drag the field onto a form in the tree or restore the form."
+	},
 	"tree": {
 		"unnamed": "(unnamed)"
 	},
