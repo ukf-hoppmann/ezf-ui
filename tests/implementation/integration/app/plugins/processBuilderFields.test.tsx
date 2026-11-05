@@ -400,6 +400,43 @@ describe("removing and marking fields", () => {
 		expect(Object.fromEntries(savedFields().map((f) => [f.field_id, f.active]))).toEqual({ a: false, s: true });
 	});
 
+	it("removes a field with the icon in its row at once, without asking and without choosing the row first", async () => {
+		await openT1();
+		expect(maybe(ids.fieldSettings)).toBeNull();
+
+		click(ids.fieldRemoveButton("a"));
+
+		await waitFor(() => expect(rows()).toEqual(["s"]));
+		expect(maybe(ids.fieldSettings)).toBeNull();
+		expect(maybe(ids.removedItem("a"))).toBeNull();
+		click(ids.removedToggle);
+		expect(byId(ids.removedItem("a"))).toBeTruthy();
+	});
+
+	it("ends the choice when the chosen field is removed with the icon, and keeps the choice when another one is", async () => {
+		await openT1();
+		click(ids.fieldRow("s"));
+
+		click(ids.fieldRemoveButton("a"));
+		await waitFor(() => expect(rows()).toEqual(["s"]));
+		expect(settingsFor()).toBe("s");
+
+		click(ids.fieldRemoveButton("s"));
+		await waitFor(() => expect(rows()).toEqual([]));
+		expect(maybe(ids.fieldSettings)).toBeNull();
+	});
+
+	it("keeps a place for the icon in every row and names it with a hover text", async () => {
+		await openT1();
+
+		expect(byId(ids.fieldRemoveButton("a")).getAttribute("aria-label")).toBe("Feld entfernen");
+		expect(byId(ids.fieldRow("a")).parentElement!.contains(byId(ids.fieldRemoveButton("a")))).toBe(true);
+		expect(byId(ids.fieldRow("a")).contains(byId(ids.fieldRemoveButton("a")))).toBe(false);
+		fireEvent.mouseOver(byId(ids.fieldRemoveButton("a")));
+		const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+		expect(tip.textContent).toBe("Feld entfernen");
+	});
+
 	it("removes a subform field together with its subform, which leaves the tree", async () => {
 		await openT1();
 		click(ids.fieldRow("s"));

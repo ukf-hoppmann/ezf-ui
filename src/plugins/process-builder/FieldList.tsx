@@ -1,11 +1,13 @@
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { Box, Chip, List, ListItemButton, Typography } from "@mui/material";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
+import { Box, Chip, IconButton, List, ListItemButton, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useInsertMark } from "./dnd/dropMark";
 import { SortableItem } from "./dnd/SortableItem";
 import { fieldTypeIcons } from "./fieldTypes";
+import { HintTooltip } from "./HintTooltip";
 import { fieldBadges } from "./model/fieldInfo";
 import type { TemplateField } from "./model/types";
 import { processBuilderTestIds } from "./testIds";
@@ -19,11 +21,18 @@ export interface FieldListProps {
 	/** Fields to mark as wrong, by id. */
 	marked: ReadonlySet<string>;
 	onSelect(fieldId: string): void;
+	/** The icon in a row was clicked: remove the field (no question). */
+	onRemove(fieldId: string): void;
 }
+
+const removeClass = "field-row-remove";
 
 /**
  * The list of the fields of a form: one row each with the type, the label, and
- * short infos about the settings (required, unique, single entry). The chosen
+ * short infos about the settings (required, unique, single entry) and an icon
+ * „Feld entfernen“ (it shows while the pointer is over the row, on the chosen
+ * row, and with the focus in the row; its place is always kept, so that the
+ * row does not jump). The chosen
  * row and rows with problems are marked. The rows can be sorted by their
  * handle (inside the `BuilderDnd` of the page); the list does not change the
  * order itself. It knows nothing of the draft.
@@ -48,7 +57,7 @@ function ListEnd({ formId, as, children }: { formId: string; as: "li" | "div"; c
 	);
 }
 
-export function FieldList({ formId, fields, selectedId, marked, onSelect }: FieldListProps) {
+export function FieldList({ formId, fields, selectedId, marked, onSelect, onRemove }: FieldListProps) {
 	const { t } = useTranslation("process-builder");
 	if (fields.length === 0) {
 		return (
@@ -83,6 +92,8 @@ export function FieldList({ formId, fields, selectedId, marked, onSelect }: Fiel
 									sx={{
 										display: "flex",
 										alignItems: "center",
+										[`& .${removeClass}`]: { opacity: field.field_id === selectedId ? 1 : 0 },
+										[`&:hover .${removeClass}, &:focus-within .${removeClass}, & .${removeClass}:focus-visible`]: { opacity: 1 },
 										...(insertMark ? { boxShadow: (theme) => `0 -2px 0 ${theme.palette.primary.main}` } : {}),
 									}}
 								>
@@ -124,6 +135,18 @@ export function FieldList({ formId, fields, selectedId, marked, onSelect }: Fiel
 											))}
 										</Box>
 									</ListItemButton>
+									<HintTooltip title={t("field.remove")} placement="left">
+										<IconButton
+											size="small"
+											className={removeClass}
+											aria-label={t("field.remove")}
+											onClick={() => onRemove(field.field_id)}
+											data-testid={processBuilderTestIds.fieldRemoveButton(field.field_id)}
+											sx={{ p: 0.25, flexShrink: 0 }}
+										>
+											<DeleteOutlinedIcon sx={{ fontSize: 18 }} />
+										</IconButton>
+									</HintTooltip>
 								</Box>
 							)}
 						</SortableItem>

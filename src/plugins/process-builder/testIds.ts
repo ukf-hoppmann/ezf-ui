@@ -75,6 +75,8 @@ export const processBuilderTestIds = {
 	/** The row of a field in the list, by `field_id`; `aria-selected` marks the chosen field, `data-problem` is `true` while it is marked after a refused save. */
 	fieldRow: (fieldId: string) => `process-builder.field-row.${fieldId}`,
 	/** A short info in the row of a field (`required`, `unique`, `singleEntry`). */
+	/** The icon „Feld entfernen“ at the end of a row of the field list, by `field_id`; removes the field at once. */
+	fieldRemoveButton: (fieldId: string) => `process-builder.field-remove-button.${fieldId}`,
 	fieldBadge: (fieldId: string, badge: string) => `process-builder.field-badge.${fieldId}.${badge}`,
 	/** The hint instead of the list while the form has no active field. */
 	noFieldsNotice: "process-builder.no-fields-notice",

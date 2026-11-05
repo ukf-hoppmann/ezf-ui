@@ -11,8 +11,14 @@ import { useTemplateDraft } from "./useTemplateDraft";
  * on the right (`PropertiesPanel`).
  */
 export function FieldsEditor({ formId }: { formId: string }) {
-	const { template, problems } = useTemplateDraft();
+	const { template, actions, problems } = useTemplateDraft();
 	const { selectedId, select } = useFieldSelection();
+
+	// A removed field that was chosen ends the choice; the choice of another field stays.
+	const remove = (fieldId: string) => {
+		actions.removeField(fieldId);
+		if (selectedId === fieldId) select(undefined);
+	};
 
 	const form = findForm(template, formId);
 	if (!form) return null;
@@ -21,7 +27,7 @@ export function FieldsEditor({ formId }: { formId: string }) {
 
 	return (
 		<Stack spacing={1} sx={{ mt: 2 }}>
-			<FieldList formId={formId} fields={fields} selectedId={selectedId} marked={marked} onSelect={select} />
+			<FieldList formId={formId} fields={fields} selectedId={selectedId} marked={marked} onSelect={select} onRemove={remove} />
 		</Stack>
 	);
 }
