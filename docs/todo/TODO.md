@@ -385,7 +385,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-11-04.
   - Area: Core.
   - Priority: Normal.
@@ -576,3 +576,39 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Tests und Techdocs angepasst
   - Summary: Sobald das Backend umgewandelte Formulare richtig speichert,
     wird das Umwandeln im Builder wieder eingeschaltet und geprüft.
+
+- `TASK-119` **Navigation umsortieren: Übersicht (core) und Prozesse (process-manager)**
+  - Uid: 23401ab8-42c8-44c3-8cbf-aef6e17992c7.
+  - Type: Task.
+  - Parent: `STORY-021`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Navigation besteht aus zwei Tabs: „Übersicht“ (core,
+    Kopfbereich und Sidebar, einziger Eintrag Patienten) und „Prozesse“
+    (`process-manager`, Tab-Name `processes`, Kopfbereich und Sidebar,
+    Einträge Prozesse, Prozessübersicht, Builder). Die Tabs
+    `patient/overview`, `patient/details` und `process-builder/templates`
+    entfallen. Umgehängt wird nur über das Feld `slot` der Contributions;
+    die Navigation selbst ändert sich nicht. Der Builder-Eintrag heißt
+    „Builder“ (Pfadname bleibt `editor`). Alte Adressen werden nicht
+    weitergeleitet. Entscheidungen: Notizen von STORY-021.
+  - Completion criteria: 1. Die App startet in Übersicht → Patienten; die
+    Tab-Leiste zeigt genau Übersicht und Prozesse, in dieser Reihenfolge.
+    2. Prozesse zeigt die Einträge Prozesse, Prozessübersicht, Builder in
+    dieser Reihenfolge; jeder ist unter seinem neuen Pfad erreichbar (z. B.
+    `/process-manager/processes/process-builder/editor`).
+    3. Der Sprung aus der Prozessübersicht zu Prozesse führt an den neuen
+    Ort.
+    4. Alte Pfade zeigen „Diese Seite gibt es nicht.“.
+    5. Tests und Testhelfer sind auf die neuen Pfade umgestellt; alle Tests
+    sind grün.
+    6. Schnittstellendoku (`patient`, `process-manager`, `process-builder`,
+    navigation), Zuständigkeitstabelle im Scope plugins (Slots
+    `patient.details`/`patient.overview` entfallen) und technische Doku sind
+    nachgezogen.
+  - Summary: Die Seiten neu auf zwei Tabs verteilen: Übersicht mit
+    Patienten, Prozesse mit Prozessen, Prozessübersicht und Builder.
