@@ -72,7 +72,12 @@
 		"formRemovedHint": "Le formulaire est supprimé : faites glisser le champ sur un formulaire de l’arbre ou restaurez le formulaire.",
 		"dragToMainForm": "{{name}} devient un formulaire principal",
 		"dragToSubform": "{{name}} devient un champ de sous-formulaire",
-		"dragHandle": "Faire glisser pour restaurer"
+		"dragHandle": "Faire glisser pour restaurer",
+		"more": "Plus d’options",
+		"restoreIn": "Restaurer dans …",
+		"insertIn": "Insérer comme champ de sous-formulaire dans …",
+		"asMainForm": "Comme formulaire principal",
+		"noTarget": "Aucune destination disponible."
 	},
 	"tree": {
 		"unnamed": "(sans nom)"

@@ -44,6 +44,10 @@ export const processBuilderTestIds = {
 	removedItem: (id: string) => `process-builder.removed-item.${id}`,
 	/** The handle of an entry of „Entfernt“, by `form_id` or `field_id`: dragging it restores the entry elsewhere. */
 	removedDragHandle: (id: string) => `process-builder.removed-drag-handle.${id}`,
+	/** The button ⋯ of an entry of „Entfernt“, by `form_id` or `field_id`: opens the menu „Wiederherstellen in …“ (the way without dragging). It shows while the pointer is on the entry or the focus is in it. */
+	removedMenuButton: (id: string) => `process-builder.removed-menu-button.${id}`,
+	/** An item of that menu, by the id of the entry and the id of the form it goes to, or `main` for „Als Hauptformular“. */
+	removedMenuItem: (id: string, target: string) => `process-builder.removed-menu-item.${id}.${target}`,
 	/** The button „Wiederherstellen“ of an entry of „Entfernt“, by `form_id` or `field_id`; disabled for a field whose form is removed. */
 	removedRestoreButton: (id: string) => `process-builder.removed-restore-button.${id}`,
 	/** The tree of the forms of the template. */

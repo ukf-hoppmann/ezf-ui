@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
-import { mouseDrag } from "../../../../helpers/dndActions";
+import { mouseDrag, releaseMouse } from "../../../../helpers/dndActions";
 import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
@@ -291,5 +291,99 @@ describe("dragging from „Entfernt“", () => {
 		await dragEntry(removedId, [point(end.left + 50, end.top + 20)], false);
 		expect(dragLabel()).toContain("Formular-Feld");
 		expect(dragLabel()).toContain("Zweite");
+		await releaseMouse(point(end.left + 50, end.top + 20));
+	});
+});
+
+describe("„Wiederherstellen in …“ without dragging", () => {
+	beforeEach(resetHost);
+	afterEach(() => {
+		cleanup();
+	});
+
+	const menuItems = (id: string) => [...document.querySelectorAll(`[data-testid^='process-builder.removed-menu-item.${id}.']`)].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
+
+	it("offers a removed field every active form of the tree, and puts the field into the one that is chosen", async () => {
+		await openT1();
+		const first = rowIds()[0]!;
+		removeField(first);
+		await waitFor(() => expect(rowIds()).not.toContain(first));
+		open();
+
+		click(ids.removedMenuButton(first));
+
+		expect(menuItems(first)).toEqual(["f1", "c1"]);
+		click(ids.removedMenuItem(first, "c1"));
+		await waitFor(() => expect(entries()).toEqual([]));
+		fireEvent.click(byId(ids.treeItem("c1")));
+		await waitFor(() => expect(rowIds()).toContain(first));
+	});
+
+	it("does the same as a drop: the field lands in the shown form and is chosen", async () => {
+		await openT1();
+		const before = rowIds();
+		removeField(before[0]!);
+		await waitFor(() => expect(rowIds()).toEqual(before.slice(1)));
+		open();
+
+		click(ids.removedMenuButton(before[0]!));
+		click(ids.removedMenuItem(before[0]!, "f1"));
+
+		await waitFor(() => expect(rowIds()).toEqual([before[1], before[0]]));
+		expect(byId(ids.fieldRow(before[0]!)).getAttribute("aria-selected")).toBe("true");
+	});
+
+	it("offers a field of a removed form the forms outside it, so that it can be taken out", async () => {
+		await openT1();
+		click(ids.addItem("form"));
+		await waitFor(() => expect(treeItems()).toHaveLength(3));
+		const other = treeItems()[2]!;
+		fireEvent.click(byId(ids.treeRemoveButton("f1")));
+		await waitFor(() => expect(maybe(ids.treeItem("f1"))).toBeNull());
+		open();
+
+		click(ids.removedMenuButton("a"));
+		expect(menuItems("a")).toEqual([other]);
+		click(ids.removedMenuItem("a", other));
+
+		await waitFor(() => expect(maybe(ids.removedItem("a"))).toBeNull());
+		expect(maybe(ids.removedItem("f1"))).not.toBeNull();
+	});
+
+	it("offers „Als Hauptformular“ only for a subform field with a single entry, and makes it a main form", async () => {
+		await openT1();
+		const subformField = rowIds()[1]!;
+		removeField(subformField);
+		await waitFor(() => expect(maybe(ids.treeItem("c1"))).toBeNull());
+		open();
+		click(ids.removedMenuButton(subformField));
+		expect(menuItems(subformField)).toEqual(["f1"]);
+		fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+		click(ids.removedRestoreButton(subformField));
+		await waitFor(() => expect(maybe(ids.treeItem("c1"))).not.toBeNull());
+		fireEvent.click(byId(ids.fieldRow(subformField)));
+		fireEvent.click(byId(ids.singleEntrySwitch));
+		removeField(subformField);
+		await waitFor(() => expect(maybe(ids.treeItem("c1"))).toBeNull());
+
+		click(ids.removedMenuButton(subformField));
+		expect(menuItems(subformField)).toEqual(["f1", "main"]);
+		click(ids.removedMenuItem(subformField, "main"));
+
+		await waitFor(() => expect(treeItems()).toEqual(["f1", "c1"]));
+		expect(byId(ids.treeItem("c1")).textContent).toBe("Medikation");
+	});
+
+	it("offers a removed main form the lists of the active forms, and turns it into a subform field there", async () => {
+		await openT1();
+		const removedId = await removedMainForm();
+		const before = rowIds();
+
+		click(ids.removedMenuButton(removedId));
+		expect(menuItems(removedId)).toEqual(["f1", "c1"]);
+		click(ids.removedMenuItem(removedId, "f1"));
+
+		await waitFor(() => expect(rowIds()).toHaveLength(before.length + 1));
+		expect(byId(ids.treeItem(removedId)).textContent).toBe("Zweite");
 	});
 });

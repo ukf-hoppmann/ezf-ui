@@ -24,7 +24,7 @@ import { useTemplateDraft } from "../useTemplateDraft";
 import { applyDrop } from "./applyDrop";
 import { DropEventsContext, type DropListener } from "./dropEvents";
 import { DropFlashContext, dropFlashMs } from "./dropMark";
-import { canDrop, isDragData } from "./dragData";
+import { canDrop, isDragData, type DragData } from "./dragData";
 
 /** Whether the droppable is a place the dragged element can be dropped on (`canDrop`): only those count for the target. */
 const accepts = (template: Template, moved: unknown) => (container: DroppableContainer) => {
@@ -127,25 +127,33 @@ export function BuilderDnd({ children }: { children: ReactNode }) {
 	}, []);
 
 	const listeners = useRef(new Set<DropListener>());
+	// What the end of a drag does, also for a drop that was not dragged (a menu): it reads the template through the ref, so it stays the same function.
+	const drop = useCallback(
+		(moved: DragData, target: DragData) => {
+			const result = applyDrop(templateRef.current, moved, target);
+			if (result.template === templateRef.current) return;
+			update(() => result.template);
+			flash(result.flashFormId);
+			for (const listener of listeners.current) listener(result);
+		},
+		[update, flash],
+	);
 	const events = useMemo(
 		() => ({
 			subscribe: (listener: DropListener) => {
 				listeners.current.add(listener);
 				return () => void listeners.current.delete(listener);
 			},
+			drop,
 		}),
-		[],
+		[drop],
 	);
 
 	const handleDragEnd = ({ active, over }: DragEndEvent) => {
 		const moved = active.data.current;
 		const target = over?.data.current;
 		if (!isDragData(moved) || !isDragData(target)) return;
-		const result = applyDrop(template, moved, target);
-		if (result.template === template) return;
-		update(() => result.template);
-		flash(result.flashFormId);
-		for (const listener of listeners.current) listener(result);
+		drop(moved, target);
 	};
 
 	return (

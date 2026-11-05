@@ -21,6 +21,7 @@ function setup(path = "/?form=A") {
 			listeners.add(listener);
 			return () => void listeners.delete(listener);
 		},
+		drop() {},
 	};
 	const current: { selection?: ReturnType<typeof useFieldSelection>; draft?: ReturnType<typeof useTemplateDraft>; go?: (to: string) => void } = {};
 	function Probe() {

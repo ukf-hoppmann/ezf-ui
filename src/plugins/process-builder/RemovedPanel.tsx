@@ -4,10 +4,13 @@ import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RestoreFromTrashOutlinedIcon from "@mui/icons-material/RestoreFromTrashOutlined";
-import { Box, ButtonBase, IconButton, List, ListItem, Typography } from "@mui/material";
-import { useMemo, useState, type ComponentType } from "react";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import { Box, ButtonBase, Divider, IconButton, List, ListItem, ListSubheader, Menu, MenuItem, Typography } from "@mui/material";
+import { useMemo, useState, type ComponentType, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { DragData } from "./dnd/dragData";
+import { useDrop } from "./dnd/dropEvents";
+import { restoreTargets, type RemovedEntry } from "./dnd/restoreTargets";
 import { EditorPanel } from "./EditorPanel";
 import { fieldTypeIcons } from "./fieldTypes";
 import { HintTooltip } from "./HintTooltip";
@@ -38,8 +41,8 @@ function Entry({
 }: {
 	id: string;
 	kind: "form" | "field";
-	/** What the entry carries when it is dragged. */
-	data: DragData;
+	/** What the entry carries when it is dragged; the menu „Wiederherstellen in …“ drops the same. */
+	data: RemovedEntry;
 	icon: ComponentType<{ fontSize?: "small" }>;
 	label: string;
 	unnamed: string;
@@ -49,9 +52,26 @@ function Entry({
 }) {
 	const { t } = useTranslation("process-builder");
 	const empty = label.trim() === "";
+	const { template } = useTemplateDraft();
+	const drop = useDrop();
+	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+	const targets = useMemo(() => (anchor === null ? undefined : restoreTargets(template, data)), [anchor, template, data]);
+	const unnamedForm = t("tree.unnamed");
+	const pick = (target: DragData) => {
+		setAnchor(null);
+		drop(data, target);
+	};
 	const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({ id: `removed.${id}`, data });
 	return (
-		<ListItem ref={setNodeRef} disableGutters dense data-testid={processBuilderTestIds.removedItem(id)} data-kind={kind} sx={{ gap: 0.5, py: 0.25, opacity: isDragging ? 0.5 : 1 }}>
+		<ListItem ref={setNodeRef} disableGutters dense data-testid={processBuilderTestIds.removedItem(id)} data-kind={kind} sx={{
+				gap: 0.5,
+				py: 0.25,
+				opacity: isDragging ? 0.5 : 1,
+				// The button ⋯ shows while the pointer is on the entry and while the focus is in it, so that the list stays quiet.
+				"& .removed-menu-button": { opacity: 0 },
+				"&:hover .removed-menu-button, &:focus-within .removed-menu-button, & .removed-menu-button.Mui-focusVisible": { opacity: 1 },
+			}}
+		>
 			<IconButton
 				size="small"
 				ref={setActivatorNodeRef}
@@ -82,6 +102,37 @@ function Entry({
 					</IconButton>
 				</span>
 			</HintTooltip>
+			<IconButton
+				size="small"
+				className="removed-menu-button"
+				aria-label={t("removed.more")}
+				aria-haspopup="menu"
+				aria-expanded={anchor !== null}
+				onClick={(event: MouseEvent<HTMLElement>) => setAnchor(event.currentTarget)}
+				data-testid={processBuilderTestIds.removedMenuButton(id)}
+				sx={{ p: 0.25 }}
+			>
+				<MoreVertIcon fontSize="small" />
+			</IconButton>
+			<Menu anchorEl={anchor} open={anchor !== null} onClose={() => setAnchor(null)}>
+				<ListSubheader sx={{ lineHeight: "32px" }}>{data.kind === "removedField" ? t("removed.restoreIn") : t("removed.insertIn")}</ListSubheader>
+				{targets?.forms.map((form) => (
+					<MenuItem key={form.formId} dense onClick={() => pick(form.target)} data-testid={processBuilderTestIds.removedMenuItem(id, form.formId)} sx={{ pl: 2 + form.depth * 2 }}>
+						{form.label.trim() === "" ? unnamedForm : form.label}
+					</MenuItem>
+				))}
+				{targets?.forms.length === 0 && targets.mainForm === undefined && (
+					<MenuItem dense disabled>
+						{t("removed.noTarget")}
+					</MenuItem>
+				)}
+				{targets?.mainForm !== undefined && <Divider />}
+				{targets?.mainForm !== undefined && (
+					<MenuItem dense onClick={() => pick(targets.mainForm!)} data-testid={processBuilderTestIds.removedMenuItem(id, "main")}>
+						{t("removed.asMainForm")}
+					</MenuItem>
+				)}
+			</Menu>
 		</ListItem>
 	);
 }

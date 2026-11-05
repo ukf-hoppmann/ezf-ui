@@ -72,7 +72,12 @@
 		"formRemovedHint": "Das Formular ist entfernt: Feld auf ein Formular im Baum ziehen oder das Formular wiederherstellen.",
 		"dragToMainForm": "{{name}} wird Hauptformular",
 		"dragToSubform": "{{name}} wird Formular-Feld",
-		"dragHandle": "Zum Wiederherstellen ziehen"
+		"dragHandle": "Zum Wiederherstellen ziehen",
+		"more": "Weitere Möglichkeiten",
+		"restoreIn": "Wiederherstellen in …",
+		"insertIn": "Einfügen als Formular-Feld in …",
+		"asMainForm": "Als Hauptformular",
+		"noTarget": "Kein Ziel verfügbar."
 	},
 	"tree": {
 		"unnamed": "(ohne Namen)"

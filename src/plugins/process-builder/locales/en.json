@@ -72,7 +72,12 @@
 		"formRemovedHint": "The form is removed: drag the field onto a form in the tree or restore the form.",
 		"dragToMainForm": "{{name}} becomes a main form",
 		"dragToSubform": "{{name}} becomes a subform field",
-		"dragHandle": "Drag to restore"
+		"dragHandle": "Drag to restore",
+		"more": "More options",
+		"restoreIn": "Restore into …",
+		"insertIn": "Insert as a subform field into …",
+		"asMainForm": "As a main form",
+		"noTarget": "No place available."
 	},
 	"tree": {
 		"unnamed": "(unnamed)"
