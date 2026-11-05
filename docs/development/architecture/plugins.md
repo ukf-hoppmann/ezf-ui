@@ -14,7 +14,7 @@ What plugins offer each other. A plugin uses it only if it lists the owner in
 | Concern | Owner | Others do | Others don't | Details |
 |---|---|---|---|---|
 | Current patient (`piz`) | patient | `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField`; hang views into `patient.details` and `patient.overview` | read or set `piz` themselves, own patient search or "no patient" notices | [catalog patient](../interfaces/plugins/patient.md) |
-| Form engine and process tree | process-manager | `FormView`, `fieldRegister`, `validateForm`, `ProcessTreeView`, `useGetProcessTreeQuery`, `TemplatePicker` | own form rendering, validation, or tree of a process | [catalog process-manager](../interfaces/plugins/process-manager.md) |
+| Form engine and process tree | process-manager | `FormView`, `fieldRegister`, `validateForm`, `ProcessTreeView`, `useGetProcessTreeQuery`, `TemplatePicker`; hang views into `process-manager.processes` | own form rendering, validation, or tree of a process | [catalog process-manager](../interfaces/plugins/process-manager.md) |
 
 ## Rules
 

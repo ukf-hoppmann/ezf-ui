@@ -10,7 +10,7 @@ import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection, filterConditions, type FakeAnswer } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer } from "../../../../helpers/patientHost";
 
-const page = "/patient/details/process-manager/processes";
+const page = "/process-manager/processes/process-manager/processes";
 const bert: Patient = { ...anna, id: "id-2", first_name: "Bert", last_name: "Beispiel", primary_hospital_id: "07000001" };
 const saved = (id: string, created_at: string): Process => ({
 	process_id: "t-1",

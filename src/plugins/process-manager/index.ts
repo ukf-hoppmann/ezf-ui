@@ -9,14 +9,15 @@ import { processManagerReducer } from "./processSort";
 
 /**
  * The process manager plugin: the processes of the current patient (from the
- * plugin `patient`), new ones from a template, and their forms. It hangs the
- * entry `processes` (feature `processes`) into the sidebar of the tab
- * `details` of `patient` (slot `patient.details`) and the entry
- * `process-overview` (feature `process-overview`), a table of all patients
- * with a process, into the sidebar of the tab `overview` (slot
- * `patient.overview`). The template picker is
- * part of the public API without a feature, so that other parts and plugins
- * can use it. Texts are used with `useTranslation("process-manager")`.
+ * plugin `patient`), new ones from a template, and their forms. It
+ * contributes the tab `processes` with header and sidebar (slot
+ * `process-manager.processes`) and hangs into it the entry `processes`
+ * (feature `processes`) and the entry `process-overview` (feature
+ * `process-overview`), a table of all patients with a process. Plugins that
+ * require `process-manager` hang further entries into this sidebar. The
+ * template picker is part of the public API without a feature, so that other
+ * parts and plugins can use it. Texts are used with
+ * `useTranslation("process-manager")`.
  */
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
@@ -24,7 +25,14 @@ export const plugin = definePlugin({
 	reducer: processManagerReducer,
 	contributions: [
 		{
-			slot: "patient.details",
+			slot: "core.main",
+			name: "processes",
+			title: "tab.processes",
+			icon: AccountTreeIcon,
+			layout: { header: true, sidebar: true },
+		},
+		{
+			slot: "process-manager.processes",
 			name: "processes",
 			title: "entry.processes",
 			icon: AccountTreeIcon,
@@ -32,7 +40,7 @@ export const plugin = definePlugin({
 			page: () => import("./pages/ProcessesPage"),
 		},
 		{
-			slot: "patient.overview",
+			slot: "process-manager.processes",
 			name: "process-overview",
 			title: "entry.processOverview",
 			icon: TableChartIcon,

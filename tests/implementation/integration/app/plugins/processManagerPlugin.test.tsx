@@ -1,7 +1,8 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
+import { coreContributions } from "../../../../../src/app/coreContributions";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
 import { AppRouter, AuthProvider, coreTestIds, createAppRouter, createAppStore, initI18n, PluginRegistryProvider, StoreProvider, type PluginSelection } from "../../../../../src/core";
@@ -11,7 +12,9 @@ import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer } from "../../../../helpers/patientHost";
 
-const page = "/patient/details/process-manager/processes";
+const tabPath = "/process-manager/processes";
+const page = "/process-manager/processes/process-manager/processes";
+const slot = "process-manager.processes";
 const answers = { "/getPatientList": () => jsonAnswer([anna]), "/getTableRowCount": jsonAnswer(1), "/getProcessListById": () => jsonAnswer([]) };
 
 const selection = (processManager: { enabled: boolean; features?: Record<string, boolean> }): PluginSelection => ({
@@ -21,7 +24,7 @@ const allOn = selection({ enabled: true, features: { processes: true, "process-o
 
 async function startAt(path: string, config: PluginSelection, lng = "de") {
 	const i18n = await initI18n({ lng });
-	const registry = await startPlugins({ config, catalogue, i18n });
+	const registry = await startPlugins({ config, catalogue, i18n, coreContributions });
 	if (!registry) throw new Error("the plugins did not start");
 	const backend = fakeConnection(answers);
 	const store = createAppStore({ registry, connection: backend.connection });
@@ -31,7 +34,7 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 				<AuthProvider auth={fakeAuth()}>
 					<PluginRegistryProvider registry={registry}>
 						<StoreProvider store={store}>
-							<AppRouter router={createAppRouter({ registry, initialEntries: [path] })} />
+							<AppRouter router={createAppRouter({ registry, coreContributions, initialEntries: [path] })} />
 						</StoreProvider>
 					</PluginRegistryProvider>
 				</AuthProvider>
@@ -41,9 +44,8 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 	return { registry, i18n };
 }
 
-const entry = () => screen.queryByTestId(coreTestIds.sidebarItem("patient.details", "process-manager", "processes"));
-const entryInOverview = () => screen.queryByTestId(coreTestIds.sidebarItem("patient.overview", "process-manager", "processes"));
-const detailsTab = () => screen.queryByTestId(coreTestIds.navTab("patient", "details"));
+const entry = () => screen.queryByTestId(coreTestIds.sidebarItem(slot, "process-manager", "processes"));
+const processesTab = () => coreTestIds.navTab("process-manager", "processes");
 
 describe("the process manager plugin: catalogue and configuration", () => {
 	it("is in the catalogue, requires patient, declares its features, and is switched on with both features in public/plugins.json", () => {
@@ -67,22 +69,43 @@ describe("the process manager plugin: catalogue and configuration", () => {
 	});
 });
 
+describe("the process manager plugin: the tab Prozesse", () => {
+	afterEach(cleanup);
+
+	it("has its own tab Prozesse after the tab Übersicht of the core", async () => {
+		await startAt(page, allOn);
+
+		expect(await screen.findByTestId(processManagerTestIds.processesPage)).toBeTruthy();
+		const tabs = within(screen.getByTestId(coreTestIds.tabBar)).getAllByRole("tab").map((tab) => tab.getAttribute("data-testid"));
+		expect(tabs.indexOf(processesTab())).toBeGreaterThan(tabs.indexOf(coreTestIds.navTab("core", "overview")));
+		expect(screen.getByTestId(processesTab()).textContent).toBe("Prozesse");
+	});
+
+	it("keeps the tab Prozesse with the notice for an empty sidebar when both features are switched off (rule plugins 2.4)", async () => {
+		await startAt(tabPath, selection({ enabled: true, features: { processes: false, "process-overview": false } }));
+
+		expect(await screen.findByTestId(coreTestIds.noEntries)).toBeTruthy();
+		expect(screen.queryByTestId(processesTab())).toBeTruthy();
+	});
+
+	it("has no tab Prozesse with the plugin switched off, and the app runs", async () => {
+		const { registry } = await startAt("/core/overview", selection({ enabled: false }));
+
+		expect(await screen.findByTestId(coreTestIds.tabBar)).toBeTruthy();
+		expect(screen.queryByTestId(processesTab())).toBeNull();
+		expect(registry.statuses().find((status) => status.id === "process-manager")?.status).toBe("disabled");
+	});
+});
+
 describe("the process manager plugin: the entry Prozesse", () => {
 	afterEach(cleanup);
 
-	it("hangs „Prozesse“ into the sidebar of the tab Details of patient, not into Übersicht", async () => {
-		await startAt(`/patient/overview/patient/patients`, allOn);
-
-		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
-		expect(detailsTab()?.textContent).toBe("Details");
-		expect(entryInOverview()).toBeNull();
-	});
-
-	it("opens „Prozesse“ as the start page of the tab Details", async () => {
-		await startAt("/patient/details", allOn);
+	it("opens „Prozesse“ as the start page of the tab Prozesse", async () => {
+		await startAt(tabPath, allOn);
 
 		expect(await screen.findByTestId(processManagerTestIds.processesPage)).toBeTruthy();
 		expect(entry()?.textContent).toBe("Prozesse");
+		expect(entry()?.getAttribute("aria-current")).toBe("page");
 	});
 
 	it("shows the message of RequirePatient without a patient", async () => {
@@ -101,31 +124,25 @@ describe("the process manager plugin: the entry Prozesse", () => {
 		expect(screen.queryByTestId(processManagerTestIds.processesPage)).toBeNull();
 	});
 
-	it("leaves the app running with the plugin switched off", async () => {
-		const { registry } = await startAt("/patient/overview/patient/patients", selection({ enabled: false }));
+	it("is no longer reachable under the old address in the tab Details of patient", async () => {
+		await startAt("/patient/details/process-manager/processes", allOn);
 
-		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
-		expect(entry()).toBeNull();
-		expect(registry.statuses().find((status) => status.id === "process-manager")?.status).toBe("disabled");
-	});
-
-	it("keeps the tab Details with the notice for an empty sidebar when the plugin is switched off (rule plugins 2.4)", async () => {
-		await startAt("/patient/details", selection({ enabled: false }));
-
-		expect(await screen.findByTestId(coreTestIds.noEntries)).toBeTruthy();
-		expect(detailsTab()).toBeTruthy();
+		expect(await screen.findByTestId(coreTestIds.notFound)).toBeTruthy();
+		expect(screen.queryByTestId(processManagerTestIds.processesPage)).toBeNull();
 	});
 });
 
 describe("the process manager plugin: the entry Prozessübersicht", () => {
 	afterEach(cleanup);
-	const overviewPage = "/patient/overview/process-manager/process-overview";
-	const overviewEntry = () => screen.queryByTestId(coreTestIds.sidebarItem("patient.overview", "process-manager", "process-overview"));
+	const overviewPage = "/process-manager/processes/process-manager/process-overview";
+	const overviewEntry = () => screen.queryByTestId(coreTestIds.sidebarItem(slot, "process-manager", "process-overview"));
 
-	it("hangs „Prozessübersicht“ into the sidebar of the tab Übersicht, next to the patients", async () => {
-		await startAt("/patient/overview/patient/patients", allOn);
+	it("hangs „Prozessübersicht“ into the tab Prozesse, after „Prozesse“", async () => {
+		await startAt(page, allOn);
 
-		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
+		expect(await screen.findByTestId(processManagerTestIds.processesPage)).toBeTruthy();
+		const entries = within(screen.getByTestId(coreTestIds.sidebar)).getAllByRole("link").map((link) => link.getAttribute("data-testid"));
+		expect(entries.slice(0, 2)).toEqual([coreTestIds.sidebarItem(slot, "process-manager", "processes"), coreTestIds.sidebarItem(slot, "process-manager", "process-overview")]);
 		expect(overviewEntry()?.textContent).toBe("Prozessübersicht");
 	});
 
@@ -143,13 +160,13 @@ describe("the process manager plugin: the entry Prozessübersicht", () => {
 		expect(await screen.findByTestId(coreTestIds.notFound)).toBeTruthy();
 		expect(overviewEntry()).toBeNull();
 		expect(screen.queryByTestId(processManagerTestIds.overviewPage)).toBeNull();
+		expect(entry()).toBeTruthy();
 	});
 
 	it("keeps the entry of the overview when only the feature processes is switched off", async () => {
-		await startAt("/patient/overview/patient/patients", selection({ enabled: true, features: { processes: false, "process-overview": true } }));
+		await startAt(tabPath, selection({ enabled: true, features: { processes: false, "process-overview": true } }));
 
-		expect(await screen.findByTestId(patientTestIds.patientsPage)).toBeTruthy();
+		expect(await screen.findByTestId(processManagerTestIds.overviewPage)).toBeTruthy();
 		expect(overviewEntry()).toBeTruthy();
 	});
 });
-
