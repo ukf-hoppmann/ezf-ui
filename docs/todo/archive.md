@@ -3066,3 +3066,34 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner am 2026-11-05 nach Sichtprüfung bestätigt:
     Übersicht (core) mit Patienten, Prozesse (process-manager) mit Prozesse,
     Prozessübersicht und Builder; gemergt in modularRefactor (d0f1615a).
+
+- `STORY-021` **Navigation: Aufbau der Routen und Einhängepunkte neu denken**
+  - Uid: 63fb5776-2984-44b3-8b65-e1f905a29dce.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Owner möchte den Aufbau der Routen mit Claude neu durchdenken:
+    Haupt-Tabs, Sidebars, Slots als Einhängepunkte, Pfade und wie Plugins
+    sich einhängen. Anlass ist der Builder (`STORY-017`), der vorerst nach
+    Vorschlag einen eigenen Tab `templates` mit Eintrag `editor` bekommt.
+    Die Besprechung findet in dieser Story statt; Ergebnis sind Entscheidungen
+    und daraus abgeleitete Stories oder Tasks.
+  - Completion criteria: 1. Die Besprechung ist in den Notizen dieser Story
+    dokumentiert, mit den Entscheidungen des Owners.
+    2. Geänderte Regeln stehen nach Freigabe in
+    `docs/development/architecture.md` (Regel 4) oder den technischen
+    Dokumenten.
+    3. Nötige Umbauten (Core, bestehende Plugins, Builder) sind als Stories
+    oder Tasks angelegt und vom Owner freigegeben.
+  - Summary: Gemeinsam überlegen, wie Tabs, Sidebars und Einhängepunkte
+    künftig aufgebaut sein sollen; der Builder nutzt bis dahin den Vorschlag.
+  - Resolution: Vom Owner am 2026-11-05 bestätigt: Navigation neu sortiert
+    (Übersicht von core mit Patienten, Prozesse von process-manager mit
+    Prozesse, Prozessübersicht und Builder) über TASK-119. Themen 3–6
+    (weitere Ebenen, Einhängepunkte außerhalb der Navigation, Einstellungen
+    pro Nutzer) nicht besprochen; bei Bedarf eigene Besprechung.
