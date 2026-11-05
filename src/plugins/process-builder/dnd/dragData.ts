@@ -85,6 +85,9 @@ export function canDrop(template: Template, moved: DragData, target: DragData): 
 	if (sameList(moved, target)) return true;
 	// The building block „Formular“ never goes into a form of the tree: on a line it is a main form, in the list a subform field.
 	if (moved.kind === "newForm" && target.kind === "formGap") return true;
+	// An active element changes its kind: a subform field on a line becomes a main form, a main form in a list a subform field.
+	if (target.kind === "formGap" && (moved.kind === "subform" || moved.kind === "field")) return canBecomeMainForm(template, moved.fieldId);
+	if (moved.kind === "form" && (target.kind === "fieldList" || target.kind === "field")) return canBecomeSubformField(template, moved.formId, target.formId);
 	if (target.kind === "formGap") return false;
 	if (moved.kind === "newForm" && target.kind === "formTarget") return false;
 	const formId = formOfTarget(target);
@@ -125,5 +128,36 @@ function canDropRemoved(template: Template, moved: Extract<DragData, { kind: "re
 	if (!template.forms.some((form) => form.form_id === moved.formId)) return false;
 	if (target.kind === "formGap") return true;
 	if (target.kind !== "fieldList" && target.kind !== "field") return false;
-	return findForm(template, target.formId)?.active === true && !isFormWithin(template, target.formId, moved.formId);
+	return canBecomeSubformField(template, moved.formId, target.formId);
+}
+
+/** Whether a subform field can become a main form on a line: it has a subform and holds a single entry. */
+function canBecomeMainForm(template: Template, fieldId: string): boolean {
+	const field = findField(template, fieldId);
+	return field !== undefined && field.field_type === "form" && field.child_forms.length > 0 && isOptionOn(field, "single_child_formvalue");
+}
+
+/** Whether a main form can become a subform field in the list of `targetFormId`: the form is active and neither the form itself nor below it. */
+function canBecomeSubformField(template: Template, formId: string, targetFormId: string): boolean {
+	return findForm(template, targetFormId)?.active === true && !isFormWithin(template, targetFormId, formId);
+}
+
+/** Why a drop that would convert the dragged element is not possible: a subform field needs „Nur ein Eintrag“, a main form cannot go into itself or below it. Nothing for any other refusal. */
+export type DropBlock = "needsSingleEntry" | "inside";
+
+/**
+ * The reason `canDrop` refuses a drop that is meant to convert an active element
+ * (spec TASK-117), so that the drag label can tell it; `undefined` when the drop is
+ * accepted or refused for another reason.
+ */
+export function dropBlock(template: Template, moved: DragData, target: DragData): DropBlock | undefined {
+	if (target.kind === "formGap" && (moved.kind === "subform" || moved.kind === "field")) {
+		const field = findField(template, moved.fieldId);
+		const subformField = field !== undefined && field.field_type === "form" && field.child_forms.length > 0;
+		return subformField && !canBecomeMainForm(template, moved.fieldId) ? "needsSingleEntry" : undefined;
+	}
+	if (moved.kind === "form" && (target.kind === "fieldList" || target.kind === "field")) {
+		return findForm(template, target.formId)?.active === true && isFormWithin(template, target.formId, moved.formId) ? "inside" : undefined;
+	}
+	return undefined;
 }
