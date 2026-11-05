@@ -2,10 +2,12 @@
 
 ## State
 
-- Goal/Status: Offen; Spec am 2026-11-04 nach Klärung der Randfälle angepasst (2026-11-04)
-- Next step: Nach dem UI-Umbau Umwandlung gegen den neuen Stand prüfen, dann Umsetzung nach dem Layout aus TASK-099
+- Goal/Status: Offen; Spec am 2026-11-05 nach dem UI-Umbau gegen den Code geprüft und gültig (2026-11-05)
+- Next step: Offene Fragen mit dem Owner klären, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
 - Open:
-  - Umwandlung Hauptformular ↔ Formular-Feld: Umsetzung nach dem UI-Umbau des Owners neu prüfen, Funktionen der Palette wiederverwenden (2026-11-04)
+  - Umwandlung bereits gespeicherter Formulare/Felder (Hauptformular ↔ Formular-Feld): Ids und gespeicherte Prozessdaten; erlauben, mit welchen Ids, oder weglassen? (2026-11-05)
+  - Ablage entfernter Felder auch in der Feldliste der Mitte (nicht nur Baum)? (2026-11-05)
+  - Abhängigkeit `STORY-022` ergänzen? (2026-11-05)
 - Decided:
   - Umwandlung beim Ziehen wird in dieser Story umgesetzt, mit wiederverwendeten Funktionen der Palette (2026-11-04)
   - Bereich „Entfernt“ rechts statt Einblenden am Platz; Umsetzung in dieser Story (2026-11-04)
@@ -18,7 +20,7 @@
   - Anzahl in der Überschrift, zugeklappt ohne Einträge; Klick auf Eintrag tut nichts (2026-11-04)
 - References: `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
 
-State confirmed after entry 2026-11-04 — Umwandlung beim Ziehen: Ort der Umsetzung (c5e59cd8494b)
+State confirmed after entry 2026-11-05 — Prüfung nach dem UI-Umbau (508432142e4a)
 
 ## 2026-11-04 — Ort der Anzeige: Bereich „Entfernt“ statt Einblenden am Platz
 
@@ -69,3 +71,22 @@ State confirmed after entry 2026-11-04 — Umwandlung beim Ziehen: Ort der Umset
 ### Open
 
 - Konkrete Funktionen und Ablageziele nach dem UI-Umbau.
+
+## 2026-11-05 — Prüfung nach dem UI-Umbau
+
+### Discussed
+
+- Beschlüsse vom 2026-11-04 gegen den Stand `c38ae01` (Layout, Palette, Modell, Entwurf) geprüft.
+- Bestätigt: Alle Beschlüsse gelten. Die rechte Spalte (`PropertiesPanel`) ist da, „Entfernt“ passt als zweites Paper darunter. Das Modell hat `removeForm`/`restoreForm`, `removeField`/`restoreField` und `moveField`; meine frühere Aussage, `restoreField` fehle, stimmte nicht.
+- Palette: Baustein „Formular“ wird auf einer Zeile (`formGap`) zum Hauptformular und in der Feldliste zum Formular-Feld; das ist die Logik, die die Umwandlung wiederverwenden kann. Für vorhandene Elemente gibt es keine Umwandlungsfunktion.
+- Neu zu beachten: (1) „nie gespeichert → löschen“ braucht den gespeicherten Stand; der Entwurf hat ihn (`saved`), das Modell nicht. (2) `canDrop` nimmt vorhandene Felder bisher nur auf Baumzeilen an. (3) Umwandlung eines bereits gespeicherten Elements ändert Ids und könnte gespeicherte Prozessdaten betreffen; da nie gespeicherte Elemente gelöscht werden, trifft die Umwandlung im Bereich immer gespeicherte.
+
+### Decided
+
+- Spec um Abschnitt 4 (Anknüpfung an den Bestand) ergänzt; Beschlüsse unverändert.
+
+### Open
+
+- Umwandlung gespeicherter Elemente: Ids, Prozessdaten, oder weglassen.
+- Ablage entfernter Felder auch in der Feldliste.
+- Abhängigkeit `STORY-022`.
