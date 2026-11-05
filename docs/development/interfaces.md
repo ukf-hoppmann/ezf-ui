@@ -2,8 +2,7 @@
 
 <!-- Index of the interface docs for the AI: how things are done. One line
 per file below interfaces/. What is mandatory is decided in architecture.md
-and its scopes. Plugins follow (TASK-086); until then their interfaces are
-described in docs/techdocs/interfaces.md. -->
+and its scopes. -->
 
 | File | Covers |
 |---|---|
@@ -23,3 +22,12 @@ described in docs/techdocs/interfaces.md. -->
 | [shared.md](interfaces/shared.md) | Catalog of `src/shared` |
 | [shared/table.md](interfaces/shared/table.md) | Table with paging, sorting, filters, adapter |
 | [shared/tree.md](interfaces/shared/tree.md) | Common look of trees |
+| [plugins/patient.md](interfaces/plugins/patient.md) | Catalog of the plugin `patient` |
+| [plugins/patient/current-patient.md](interfaces/plugins/patient/current-patient.md) | Current patient, actions, `RequirePatient`, `PatientField` |
+| [plugins/patient/pages.md](interfaces/plugins/patient/pages.md) | Patient table, master data, creation, slots |
+| [plugins/process-manager.md](interfaces/plugins/process-manager.md) | Catalog of the plugin `process-manager` |
+| [plugins/process-manager/form-engine.md](interfaces/plugins/process-manager/form-engine.md) | Form engine: `FormView`, field register, validation |
+| [plugins/process-manager/process-tree.md](interfaces/plugins/process-manager/process-tree.md) | Skeleton of a process, `ProcessTreeView` |
+| [plugins/process-manager/pages.md](interfaces/plugins/process-manager/pages.md) | Pages "Prozesse" and "Prozessübersicht", saving, subform entries, `TemplatePicker` |
+| [plugins/process-builder.md](interfaces/plugins/process-builder.md) | Catalog of the plugin `process-builder` |
+| [plugins/process-builder/editor.md](interfaces/plugins/process-builder/editor.md) | Template editor: draft, model, saving, drag and drop, preview |

@@ -13,8 +13,8 @@ What plugins offer each other. A plugin uses it only if it lists the owner in
 
 | Concern | Owner | Others do | Others don't | Details |
 |---|---|---|---|---|
-| Current patient (`piz`) | patient | `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField`; hang views into `patient.details` and `patient.overview` | read or set `piz` themselves, own patient search or "no patient" notices | [Aktueller Patient](../../techdocs/interfaces.md#aktueller-patient-plugin-api-von-patient), [plugins/patient](plugins/patient.md) |
-| Form engine and process tree | process-manager | `FormView`, `fieldRegister`, `validateForm`, `ProcessTreeView`, `useGetProcessTreeQuery`, `TemplatePicker` | own form rendering, validation, or tree of a process | [Prozesse](../../techdocs/interfaces.md#prozesse-plugin-api-von-process-manager), [plugins/process-manager](plugins/process-manager.md) |
+| Current patient (`piz`) | patient | `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField`; hang views into `patient.details` and `patient.overview` | read or set `piz` themselves, own patient search or "no patient" notices | [catalog patient](../interfaces/plugins/patient.md) |
+| Form engine and process tree | process-manager | `FormView`, `fieldRegister`, `validateForm`, `ProcessTreeView`, `useGetProcessTreeQuery`, `TemplatePicker` | own form rendering, validation, or tree of a process | [catalog process-manager](../interfaces/plugins/process-manager.md) |
 
 ## Rules
 
@@ -100,3 +100,12 @@ parameter is not checked mechanically.
 1. A plugin knows only the plugins it lists in `requires`, never the plugins
    that depend on it. Dependent plugins react to changes of the owner (e.g.
    a change of patient) themselves.
+
+## Required on use
+
+| Uses | Read |
+|---|---|
+| `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField` | `docs/development/interfaces/plugins/patient/current-patient.md` |
+| `FormView`, `fieldRegister`, `validateForm`, `replaceFieldValue`, `applyBoolPresets`, `SubformOpenProvider` | `docs/development/interfaces/plugins/process-manager/form-engine.md` |
+| `useGetProcessTreeQuery`, `findFormNode`, `ProcessTreeView` | `docs/development/interfaces/plugins/process-manager/process-tree.md` |
+| `TemplatePicker`, `invalidateTemplateList` | `docs/development/interfaces/plugins/process-manager/pages.md` |

@@ -125,9 +125,9 @@ part, `**` spans any number of parts. Example row:
 | core | `src/**` | `docs/development/interfaces/core.md` | Services of `core` every layer uses, messages, errors of requests |
 | shared | `src/**` | `docs/development/interfaces/shared.md` | What belongs into `src/shared`, its building blocks |
 | plugins | `src/plugins/**`, `src/core/plugins/**`, `src/core/navigation/**`, `src/core/config/**`, `src/app/**` |  | Plugin contract, navigation and slots, activation, what plugins offer each other |
-| plugins/patient | `src/plugins/patient/**` |  | Current patient |
-| plugins/process-manager | `src/plugins/process-manager/**`, `src/plugins/process-builder/**` |  | Form engine and process tree, also for the builder |
-| plugins/process-builder | `src/plugins/process-builder/**` |  | Draft, saving, and dragging in the template editor |
+| plugins/patient | `src/plugins/patient/**` | `docs/development/interfaces/plugins/patient.md` | Current patient |
+| plugins/process-manager | `src/plugins/process-manager/**`, `src/plugins/process-builder/**` | `docs/development/interfaces/plugins/process-manager.md` | Form engine and process tree, also for the builder |
+| plugins/process-builder | `src/plugins/process-builder/**` | `docs/development/interfaces/plugins/process-builder.md` | Draft, saving, and dragging in the template editor |
 | migration | `src/**`, `src_old/**`, `tests/**`, `configs/**`, `package.json` |  | Temporary rules for the rebuild into core and plugins |
 
 ## Required on use

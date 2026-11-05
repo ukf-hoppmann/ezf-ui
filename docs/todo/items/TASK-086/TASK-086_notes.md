@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Architektur freigegeben; Schnittstellen-Doku für Core und Shared angelegt und eingebunden; Plugins fehlen (2026-11-05).
-- Next step: Schnittstellen-Doku und Kataloge der Plugins anlegen (2026-11-05)
+- Goal/Status: Architektur gegliedert, Schnittstellen-Doku für Core, Shared und Plugins angelegt und eingebunden; wartet auf Bestätigung (2026-11-05).
+- Next step: Owner bestätigt den Abschluss (2026-11-05)
 - Open:
-  - Schnittstellen-Doku der Plugins, dann deren `Required reading` (2026-11-05)
+  - Kürzung von `docs/techdocs/interfaces.md` über den Harness (Owner) (2026-11-05)
 - Decided:
   - Eigener Task für die Gliederung der Architektur-Doku (2026-11-03)
   - Hierarchie für Architektur und Schnittstellen, feste Verweise statt Kopien (2026-11-05)
@@ -17,7 +17,7 @@
   - Fehlerbehandlung bei Anfragen: `TASK-110`; Lade-/Fehleranzeige in `src/shared`: `TASK-111` (2026-11-05)
 - References: `docs/development/architecture.md` und `architecture/**`, `docs/techdocs/interfaces.md`; `TASK-081`, `TASK-110`, `TASK-111`, `EPIC-003`; Harness 0.13.0
 
-State confirmed after entry 2026-11-05 — Schnittstellen-Doku für Core und Shared (db4c540a46b8)
+State confirmed after entry 2026-11-05 — Schnittstellen-Doku der Plugins, Abschluss (7171a185364a)
 
 ## 2026-11-03 — Bestandsaufnahme und Themenplan
 
@@ -165,3 +165,21 @@ Der Code hält sich bereits daran: keine festen Farbwerte, kein `fetch`, kein `c
 
 - Schnittstellen-Doku der Plugins (`patient`, `process-manager`, `process-builder`) und ihre Kataloge; danach `Required reading` der Plugin-Scopes und die Verweise in `plugins.md`.
 - Kürzung von `docs/techdocs/interfaces.md` macht der Owner über den Harness.
+
+## 2026-11-05 — Schnittstellen-Doku der Plugins, Abschluss
+
+### Discussed
+
+- Englische Schnittstellen-Doku der Plugins angelegt: je Plugin ein Katalog (`interfaces/plugins/patient.md`, `process-manager.md`, `process-builder.md`) und darunter die Teile (`patient/current-patient.md`, `patient/pages.md`; `process-manager/form-engine.md`, `process-tree.md`, `pages.md`; `process-builder/editor.md`). Inhalt aus `docs/techdocs/interfaces.md` übertragen und auf das Wie gekürzt; alle genannten Namen per Suche im Code bestätigt.
+- Eingebunden: Die Plugin-Scopes haben ihren Katalog als Pflichtlektüre; `plugins.md` verweist auf die Kataloge und hat `Required on use` für die öffentliche API von `patient` und `process-manager` (z. B. `FormView`, `validateForm`, `useCurrentPatient`, `TemplatePicker`). Index `interfaces.md` vollständig.
+- Prüfung mit den Funktionen des Harness: Scopes und `Required on use` fehlerfrei, keine toten Links. Pflichtlektüre beim ersten Ändern: 7 Dateien für ein Plugin ohne eigene Scope, 9 für `patient`, 11 für `process-builder`.
+- Abgleich mit den Abschlusskriterien: (1) Lücken der Bestandsaufnahme als Regeln, Scopes und Kataloge eingetragen; (2) bleibende „Legacy findings“ nennen ihre neue Regel, der Rest gilt nur für den Umbau; (3) Gliederung entschieden und umgesetzt, der Konflikt mit den festen Dokumenten des Harness ist durch Harness 0.13.0 gelöst (englische Doku für die AI unter `docs/development/`). Die Kürzung von `docs/techdocs/interfaces.md` macht der Owner über den Harness.
+
+### Decided
+
+- Status `Awaiting confirmation` (Abschlusskriterien erfüllt, Bestätigung durch den Owner offen).
+
+### Open
+
+- Bestätigung durch den Owner.
+- Kürzung von `docs/techdocs/interfaces.md` (Owner, über den Harness).
