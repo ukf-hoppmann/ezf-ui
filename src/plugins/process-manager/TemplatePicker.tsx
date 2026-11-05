@@ -21,6 +21,8 @@ export type TemplatePickerProps = {
 	fullWidth?: boolean;
 	/** The test id of the button, when more than one picker is on a page; `templatePickerButton` if missing. */
 	buttonTestId?: string;
+	/** The accessible name of the button, for a button that shows only an icon. */
+	"aria-label"?: string;
 	/** Styles of the button, e.g. to join it to a field next to it. */
 	sx?: ButtonProps["sx"];
 };
@@ -32,7 +34,7 @@ export type TemplatePickerProps = {
  * (STORY-015) can pick the template of its table. The templates are loaded with
  * the first rendering and shared through the cache of the plugin's API.
  */
-export function TemplatePicker({ onSelect, label, icon, endIcon, variant = "outlined", disabled = false, fullWidth = false, buttonTestId = processManagerTestIds.templatePickerButton, sx }: TemplatePickerProps) {
+export function TemplatePicker({ onSelect, label, icon, endIcon, variant = "outlined", disabled = false, fullWidth = false, buttonTestId = processManagerTestIds.templatePickerButton, sx, "aria-label": ariaLabel }: TemplatePickerProps) {
 	const { t } = useTranslation("process-manager");
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
@@ -46,6 +48,7 @@ export function TemplatePicker({ onSelect, label, icon, endIcon, variant = "outl
 				fullWidth={fullWidth}
 				sx={sx}
 				onClick={(event) => setAnchor(event.currentTarget)}
+				aria-label={ariaLabel}
 				aria-haspopup="menu"
 				aria-expanded={anchor !== null}
 				data-testid={buttonTestId}

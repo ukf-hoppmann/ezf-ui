@@ -41,6 +41,19 @@ describe("the tree of the process builder", () => {
 		expect(within(rows[0] as HTMLElement).getByTestId(processBuilderTestIds.treeItem("c1"))).toBeTruthy();
 	});
 
+	it("removes a main form with the icon in its row, without a question and without choosing the row, and gives a subform no icon", async () => {
+		await openT1();
+		await waitFor(() => expect(selected()).toBe("f1"));
+		expect(screen.queryByTestId(processBuilderTestIds.treeRemoveButton("c1"))).toBeNull();
+		expect(byId(processBuilderTestIds.treeRemoveButton("f1")).getAttribute("aria-label")).toBe("Formular entfernen");
+
+		fireEvent.click(byId(processBuilderTestIds.treeRemoveButton("f1")));
+
+		await waitFor(() => expect(screen.queryByTestId(processBuilderTestIds.treeItem("f1"))).toBeNull());
+		expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
+		expect(unsavedChanges.hasChanges()).toBe(true);
+	});
+
 	it("selects the first main form when the address names none, and the one it names otherwise", async () => {
 		await openT1();
 		expect(selected()).toBe("f1");

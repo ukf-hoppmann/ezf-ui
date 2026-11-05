@@ -45,6 +45,12 @@ describe("TemplatePicker", () => {
 		await waitFor(() => expect(screen.queryByTestId(processManagerTestIds.templatePickerOption("t-2"))).toBeNull());
 	});
 
+	it("gives an icon-only button its accessible name", async () => {
+		await renderWithPatient(<TemplatePicker onSelect={vi.fn()} label={<span>▾</span>} icon={null} aria-label="Vorlage öffnen" />, { answers: backend(), otherPlugins, lng: "de" });
+
+		expect(screen.getByTestId(processManagerTestIds.templatePickerButton).getAttribute("aria-label")).toBe("Vorlage öffnen");
+	});
+
 	it.each([
 		["no templates", () => jsonAnswer([]), "Keine Vorlagen vorhanden"],
 		["a failure", () => new Response(null, { status: 500 }), "Vorlagen konnten nicht geladen werden"],

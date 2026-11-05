@@ -36,6 +36,8 @@ export const processBuilderTestIds = {
 	tree: "process-builder.tree",
 	/** The clickable row of a form in the tree, by `form_id` (main forms and subforms); `data-problem` is `true` while it is marked after a refused save. */
 	treeItem: (formId: string) => `process-builder.tree-item.${formId}`,
+	/** The icon „Formular entfernen“ at the end of the row of a main form in the tree, by `form_id`; removes the form at once. */
+	treeRemoveButton: (formId: string) => `process-builder.tree-remove-button.${formId}`,
 	/** The full name of a form in the tree, laid over the row while the pointer is on a cut-off name. */
 	treeNameExpanded: "process-builder.tree-name-expanded",
 	/** The paper „Hinzufügen“ under „Aufbau“: the building blocks for new forms and fields. */
