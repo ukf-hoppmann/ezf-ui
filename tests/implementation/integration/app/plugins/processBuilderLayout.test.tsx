@@ -18,6 +18,14 @@ describe("the three columns of the editor", () => {
 		cleanup();
 	});
 
+	it("stacks „Hinzufügen“, the tree, and the foot in this order in the left column", async () => {
+		await openT1();
+
+		const left = byId(ids.structurePanel).parentElement!;
+		const order = [ids.addPanel, ids.structurePanel, ids.editorFooter].map((id) => [...left.children].findIndex((child) => child.contains(byId(id))));
+		expect(order).toEqual([0, 1, 2]);
+	});
+
 	it("puts the tree left, the form with its fields in the middle, and the properties right, each in a paper of its own", async () => {
 		await openT1();
 

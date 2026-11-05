@@ -1,21 +1,23 @@
-import { Paper, Typography } from "@mui/material";
+import { Box, Paper, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
 /**
  * One component of the editor page in a paper of its own, so that it stands
  * out and groups like in the old editor: a raised surface without a frame, an
- * optional heading above the content. It fills the height of its column (the
- * columns are equally high). A paper never holds another paper.
+ * optional heading above the content. It fills the height of its column; the
+ * heading and the optional `header` stay in place, and the content scrolls
+ * inside the paper when it is too high. A paper never holds another paper.
  */
-export function EditorPanel({ title, testId, children }: { title?: string; testId?: string; children: ReactNode }) {
+export function EditorPanel({ title, header, testId, children }: { title?: string; header?: ReactNode; testId?: string; children: ReactNode }) {
 	return (
-		<Paper sx={{ p: 2, flexGrow: 1 }} data-testid={testId}>
+		<Paper sx={{ p: 2, flexGrow: 1, minHeight: 0, display: "flex", flexDirection: "column" }} data-testid={testId}>
 			{title && (
-				<Typography variant="subtitle1" component="h2" sx={{ mb: 1 }}>
+				<Typography variant="subtitle1" component="h2" sx={{ mb: 1, flexShrink: 0 }}>
 					{title}
 				</Typography>
 			)}
-			{children}
+			{header && <Box sx={{ flexShrink: 0 }}>{header}</Box>}
+			<Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto" }}>{children}</Box>
 		</Paper>
 	);
 }

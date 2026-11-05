@@ -11,35 +11,43 @@ import type { usePreviewInputs } from "./usePreviewInputs";
 import type { EditorMode } from "./usePreviewMode";
 
 /**
- * The three columns of the editor, each component in a paper of its own: the
- * left column holds the card of the template (`card`) with the tree
- * (`StructurePanel`) and below it „Hinzufügen“ (the building blocks) in a
- * scroll area of its own, and the foot (`footer`) fixed at its lower edge; in
- * the middle the form with its fields (or the preview), right „Eigenschaften“
- * of the chosen field. The columns are equally high: the left one takes the
- * height the others give and scrolls inside. In the preview the right column
- * and „Hinzufügen“ are gone.
+ * The three columns of the editor, each component in a paper of its own, as
+ * high as the page gives them (the page has a fixed height, so nothing makes
+ * the page grow). Left from top to bottom: „Hinzufügen“ (the building blocks,
+ * always whole), the card of the template with the tree (`StructurePanel`),
+ * the only part of the column that scrolls, and the foot (`footer`) of fixed
+ * size. In the middle the form with its fields (or the preview), right
+ * „Eigenschaften“ of the chosen field; both scroll inside their paper. In the
+ * preview the right column and „Hinzufügen“ are gone.
  */
 export function EditorColumns({ mode, previewInputs, card, footer }: { mode: EditorMode; previewInputs: ReturnType<typeof usePreviewInputs>; card: ReactNode; footer: ReactNode }) {
 	const preview = mode === "preview";
 	return (
 		<Box
 			data-testid={processBuilderTestIds.columns}
-			sx={{ display: "grid", gridTemplateColumns: preview ? "minmax(200px, 300px) minmax(0, 1fr)" : "minmax(200px, 300px) minmax(0, 1fr) minmax(260px, 360px)", gap: 2, alignItems: "stretch" }}
+			sx={{
+				display: "grid",
+				gridTemplateColumns: preview ? "minmax(200px, 300px) minmax(0, 1fr)" : "minmax(200px, 300px) minmax(0, 1fr) minmax(260px, 360px)",
+				gridTemplateRows: "minmax(0, 1fr)",
+				gap: 2,
+				flex: "1 1 auto",
+				minHeight: 0,
+			}}
 		>
-			{/* `height: 0` with `min-height: 100%`: the column does not widen the row by its content, it takes the height the other columns give. */}
-			<Box sx={{ display: "flex", flexDirection: "column", gap: 2, height: 0, minHeight: "100%" }}>
-				<Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", gap: 2, p: 0.5, m: -0.5 }}>
-					<StructurePanel card={card} />
-					{!preview && <AddPanel />}
-				</Box>
+			<Stack spacing={2} sx={{ minHeight: 0 }}>
+				{!preview && (
+					<Box sx={{ flexShrink: 0, display: "flex" }}>
+						<AddPanel />
+					</Box>
+				)}
+				<StructurePanel card={card} />
 				{footer}
-			</Box>
-			<Stack spacing={2}>
+			</Stack>
+			<Stack spacing={2} sx={{ minHeight: 0 }}>
 				<EditorPanel>{preview ? <PreviewPanel inputs={previewInputs} /> : <FormEditorPanel />}</EditorPanel>
 			</Stack>
 			{!preview && (
-				<Stack spacing={2}>
+				<Stack spacing={2} sx={{ minHeight: 0 }}>
 					<PropertiesPanel />
 				</Stack>
 			)}

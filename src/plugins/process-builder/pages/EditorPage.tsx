@@ -1,5 +1,5 @@
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
@@ -12,6 +12,7 @@ import { newTemplate } from "../model/createTemplate";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
 import { TemplateCard } from "../TemplateCard";
 import { TemplateDraftProvider } from "../TemplateDraftProvider";
+import { useFillViewportHeight } from "../useFillViewportHeight";
 import { usePreviewInputs } from "../usePreviewInputs";
 import { usePreviewMode } from "../usePreviewMode";
 import { useTemplateDraft } from "../useTemplateDraft";
@@ -25,6 +26,9 @@ function Notice({ kind, children }: { kind: EditorNotice; children: ReactNode })
 	);
 }
 
+/** The lowest height of the editor page; in a smaller window the page scrolls. */
+const minimumHeight = 520;
+
 /** The editor of the opened template. */
 function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew(): void; onOpen(templateId: string): void; onSaved(processId: string): void }) {
 	const { t } = useTranslation("process-builder");
@@ -33,6 +37,9 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	const previewInputs = usePreviewInputs();
 	const { reset: resetPreviewInputs } = previewInputs;
 	const { save, saving } = useTemplateSave();
+	// The page is as high as the window leaves it; the columns scroll inside (a small window scrolls the page instead).
+	const pageRef = useRef<HTMLDivElement>(null);
+	const height = useFillViewportHeight(pageRef, minimumHeight);
 
 	// The test inputs of the preview end when the user goes back to editing.
 	useEffect(() => {
@@ -51,7 +58,7 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	};
 
 	return (
-		<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
+		<Box ref={pageRef} data-testid={processBuilderTestIds.editorPage} sx={{ p: 2, height, boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
 			<BuilderDnd>
 				<FieldSelectionProvider>
 					<EditorColumns
