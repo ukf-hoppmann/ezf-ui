@@ -1,6 +1,7 @@
 import type { FieldType } from "../../process-manager";
 import type { Template } from "../model/types";
-import { findField, findForm, isFormInsideField } from "../model/query";
+import { isOptionOn } from "../model/fieldInfo";
+import { findField, findForm, isFormInsideField, isFormWithin } from "../model/query";
 
 /**
  * What a draggable or droppable element of the builder carries (`data` of
@@ -19,6 +20,10 @@ export type DragData =
 	| { kind: "option"; fieldId: string; optionId: string }
 	/** A field type of the palette: a field that does not exist yet. */
 	| { kind: "newField"; fieldType: FieldType }
+	/** A removed field (or a field of a removed main form) in „Entfernt“: dragged out to restore it elsewhere. */
+	| { kind: "removedField"; fieldId: string }
+	/** A removed main form in „Entfernt“: dragged to a line of the tree to restore it, or into a list to become a subform field. */
+	| { kind: "removedForm"; formId: string }
 	/** The end of the list of the fields of a form (also the whole list of an empty form). */
 	| { kind: "fieldList"; formId: string }
 	/** The building block „Formular“: a main form in the tree, a subform field in the list; the zone decides. */
@@ -38,7 +43,10 @@ export function isDragData(value: unknown): value is DragData {
 		case "form":
 		case "formTarget":
 		case "fieldList":
+		case "removedForm":
 			return isText(data.formId);
+		case "removedField":
+			return isText(data.fieldId);
 		case "subform":
 			return isText(data.formId) && isText(data.fieldId);
 		case "option":
@@ -73,6 +81,7 @@ const formOfTarget = (target: DragData): string | undefined => (target.kind === 
  * active form. A new form: a line of the tree, a row, or the end of a list. Whether the drop then changes anything is up to `applyDrop`.
  */
 export function canDrop(template: Template, moved: DragData, target: DragData): boolean {
+	if (moved.kind === "removedField" || moved.kind === "removedForm") return canDropRemoved(template, moved, target);
 	if (sameList(moved, target)) return true;
 	// The building block „Formular“ never goes into a form of the tree: on a line it is a main form, in the list a subform field.
 	if (moved.kind === "newForm" && target.kind === "formGap") return true;
@@ -93,4 +102,28 @@ export function canDrop(template: Template, moved: DragData, target: DragData): 
 		default:
 			return false;
 	}
+}
+
+/**
+ * Where an entry of „Entfernt“ can be dropped (spec STORY-020, section 2). A
+ * field: on the row of any active form, in a list, or on a field of a list, but
+ * not into its own subform or below it; on a line of the main forms only if it
+ * is a subform field with a single entry (it becomes a main form). A main form:
+ * on a line of the main forms (restored there), or in a list of an active form
+ * that is not part of it (it becomes a subform field); never on the row of a form.
+ */
+function canDropRemoved(template: Template, moved: Extract<DragData, { kind: "removedField" | "removedForm" }>, target: DragData): boolean {
+	if (moved.kind === "removedField") {
+		const field = findField(template, moved.fieldId);
+		if (!field) return false;
+		if (target.kind === "formGap") return field.field_type === "form" && field.child_forms.length > 0 && isOptionOn(field, "single_child_formvalue");
+		const formId = formOfTarget(target);
+		if (formId === undefined) return false;
+		if (!findForm(template, formId)?.active) return false;
+		return !isFormInsideField(template, formId, moved.fieldId);
+	}
+	if (!template.forms.some((form) => form.form_id === moved.formId)) return false;
+	if (target.kind === "formGap") return true;
+	if (target.kind !== "fieldList" && target.kind !== "field") return false;
+	return findForm(template, target.formId)?.active === true && !isFormWithin(template, target.formId, moved.formId);
 }

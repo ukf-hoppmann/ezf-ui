@@ -42,6 +42,8 @@ export const processBuilderTestIds = {
 	removedEmptyNotice: "process-builder.removed-empty-notice",
 	/** The entry of a removed main form or field in „Entfernt“, by `form_id` or `field_id`; `data-kind` is `form` or `field`. */
 	removedItem: (id: string) => `process-builder.removed-item.${id}`,
+	/** The handle of an entry of „Entfernt“, by `form_id` or `field_id`: dragging it restores the entry elsewhere. */
+	removedDragHandle: (id: string) => `process-builder.removed-drag-handle.${id}`,
 	/** The button „Wiederherstellen“ of an entry of „Entfernt“, by `form_id` or `field_id`; disabled for a field whose form is removed. */
 	removedRestoreButton: (id: string) => `process-builder.removed-restore-button.${id}`,
 	/** The tree of the forms of the template. */

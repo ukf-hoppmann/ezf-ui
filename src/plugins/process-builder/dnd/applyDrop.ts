@@ -1,6 +1,6 @@
 import { newField, newForm } from "../model/createTemplate";
-import { insertField, insertMainForm, moveField, reorderEnumOption, reorderField, reorderForm } from "../model/edit";
-import { activeEnumOptions, activeFields, activeForms, findField, findForm, formOfField } from "../model/query";
+import { fieldToForm, formToField, insertField, insertMainForm, moveField, reorderEnumOption, reorderField, reorderForm, restoreForm } from "../model/edit";
+import { activeEnumOptions, activeFields, activeForms, findField, findForm, formOfField, parentFieldOfForm } from "../model/query";
 import type { Template } from "../model/types";
 import { canDrop, type DragData } from "./dragData";
 
@@ -10,8 +10,10 @@ export interface DropResult {
 	addedFieldId?: string;
 	/** The form the new field was put into. */
 	addedToFormId?: string;
-	/** The main form a new form block became. */
+	/** The main form a new form block became, or an entry of „Entfernt“ turned into or came back as. */
 	addedFormId?: string;
+	/** The form the editor has to show after the drop: the form of the list a removed form was dropped into (the address may still name the removed form, which is now a subform). */
+	showFormId?: string;
 	flashFormId?: string;
 }
 
@@ -27,6 +29,7 @@ export interface DropResult {
 export function applyDrop(template: Template, moved: DragData, target: DragData): DropResult {
 	const unchanged: DropResult = { template };
 	if (!canDrop(template, moved, target)) return unchanged;
+	if (moved.kind === "removedField" || moved.kind === "removedForm") return applyRemovedDrop(template, moved, target);
 
 	if (moved.kind === "field" && target.kind === "field") {
 		if (moved.fieldId === target.fieldId) return unchanged;
@@ -73,4 +76,39 @@ export function applyDrop(template: Template, moved: DragData, target: DragData)
 		}
 	}
 	return unchanged;
+}
+
+/** The index of the field a drop lands on among the active fields of its form (none for a drop on the end of a list or on a row). */
+function indexOfTargetField(template: Template, target: DragData): number | undefined {
+	if (target.kind !== "field") return undefined;
+	const form = findForm(template, target.formId);
+	const at = form ? activeFields(form).findIndex((candidate) => candidate.field_id === target.fieldId) : -1;
+	return at < 0 ? undefined : at;
+}
+
+/**
+ * A drop of an entry of „Entfernt“ (spec STORY-020, section 2): a field goes
+ * into a form (active again, at the end or before the field it is dropped on),
+ * or becomes a main form on a line of the tree (a subform field with a single
+ * entry); a main form is restored on a line, or becomes a subform field in a
+ * list. The result names what to show: the field that is now in a form, or the
+ * main form that came back.
+ */
+function applyRemovedDrop(template: Template, moved: Extract<DragData, { kind: "removedField" | "removedForm" }>, target: DragData): DropResult {
+	if (moved.kind === "removedField") {
+		if (target.kind === "formGap") {
+			const formId = findField(template, moved.fieldId)!.child_forms[0]!.form_id;
+			return { template: fieldToForm(template, moved.fieldId, target.index), addedFormId: formId };
+		}
+		const formId = target.kind === "formTarget" || target.kind === "fieldList" || target.kind === "field" ? target.formId : undefined;
+		if (formId === undefined) return { template };
+		const result: DropResult = { template: moveField(template, moved.fieldId, formId, indexOfTargetField(template, target)), addedFieldId: moved.fieldId, addedToFormId: formId };
+		return target.kind === "formTarget" ? { ...result, flashFormId: formId } : result;
+	}
+	if (target.kind === "formGap") return { template: reorderForm(restoreForm(template, moved.formId), moved.formId, target.index), addedFormId: moved.formId };
+	if (target.kind === "fieldList" || target.kind === "field") {
+		const result = formToField(template, moved.formId, target.formId, indexOfTargetField(template, target));
+		return { template: result, addedFieldId: parentFieldOfForm(result, moved.formId)!.field_id, addedToFormId: target.formId, showFormId: target.formId };
+	}
+	return { template };
 }

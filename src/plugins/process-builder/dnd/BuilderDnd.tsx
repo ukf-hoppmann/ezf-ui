@@ -17,6 +17,7 @@ import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Chip } from "@mui/material";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { findField, findForm } from "../model/query";
 import type { Template } from "../model/types";
 import { processBuilderTestIds } from "../testIds";
 import { useTemplateDraft } from "../useTemplateDraft";
@@ -61,12 +62,14 @@ const keyboardFor =
 /**
  * The label that follows the pointer while a building block of „Hinzufügen“ is
  * dragged: for the block „Formular“ what it would become here (main form over
- * the tree line, subform over the list), for a field type its name. Other drags
- * move their own element and get no overlay (it would take the place of the
- * dragged element in the measuring).
+ * the tree line, subform over the list), for a field type its name; likewise for
+ * an entry of „Entfernt“ (its name, and what it becomes over a line or a list).
+ * Other drags move their own element and get no overlay (it would take the
+ * place of the dragged element in the measuring).
  */
 function DragLabel() {
 	const { t } = useTranslation("process-builder");
+	const { template } = useTemplateDraft();
 	const { active, over } = useDndContext();
 	const moved = active?.data.current;
 	const target = over?.data.current;
@@ -75,6 +78,13 @@ function DragLabel() {
 		text = !isDragData(target) ? t("add.form") : target.kind === "formGap" ? t("add.newMainForm") : t("add.newSubform");
 	} else if (isDragData(moved) && moved.kind === "newField") {
 		text = t(`fieldType.${moved.fieldType}`);
+	} else if (isDragData(moved) && (moved.kind === "removedField" || moved.kind === "removedForm")) {
+		// An entry of „Entfernt“ is dragged out of its paper, so it needs a label of its own; the label also says when it changes its kind.
+		const label = moved.kind === "removedField" ? findField(template, moved.fieldId)?.field_label : findForm(template, moved.formId)?.form_label;
+		const name = label === undefined || label.trim() === "" ? t("tree.unnamed") : label;
+		const toMainForm = moved.kind === "removedField" && isDragData(target) && target.kind === "formGap";
+		const toSubform = moved.kind === "removedForm" && isDragData(target) && (target.kind === "fieldList" || target.kind === "field");
+		text = toMainForm ? t("removed.dragToMainForm", { name }) : toSubform ? t("removed.dragToSubform", { name }) : name;
 	}
 	if (text === undefined) return null;
 	return (

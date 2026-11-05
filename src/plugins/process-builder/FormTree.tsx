@@ -166,9 +166,10 @@ export function FormTree() {
 	const nodes = useMemo(() => buildFormTree(template), [template]);
 	const marks = useMemo(() => markedForms(template, problems), [template, problems]);
 	const ids = useMemo(() => allIds(nodes), [nodes]);
-	// A main form dropped from the building block „Formular“ is chosen at once.
+	// A main form dropped from the building block „Formular“ (or brought back from „Entfernt“) is chosen at once; after a removed form became a subform field the form of the list stays shown.
 	useDropListener((result) => {
 		if (result.addedFormId !== undefined) select(result.addedFormId);
+		else if (result.showFormId !== undefined) select(result.showFormId);
 	});
 
 	// Everything starts expanded; only what the user collapsed stays collapsed, so that new forms show up.

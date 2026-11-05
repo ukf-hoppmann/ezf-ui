@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyDrop } from "../../../../../../src/plugins/process-builder/dnd/applyDrop";
 import { canDrop, isDragData, sameList } from "../../../../../../src/plugins/process-builder/dnd/dragData";
-import { removeForm } from "../../../../../../src/plugins/process-builder/model/edit";
+import { removeField, removeForm, setFieldOption } from "../../../../../../src/plugins/process-builder/model/edit";
 import { activeEnumOptions, activeFields, activeForms, findField, findForm } from "../../../../../../src/plugins/process-builder/model/query";
 import { field, form, sample } from "../model/fixture";
 import type { Template } from "../../../../../../src/plugins/process-builder/model/types";
@@ -352,5 +352,151 @@ describe("a new form from the building blocks", () => {
 
 		expect(applyDrop(template, block, targetB).template).toBe(template);
 		expect(applyDrop(template, block, targetS1).template).toBe(template);
+	});
+});
+
+describe("dragging from „Entfernt“", () => {
+	const single = () => setFieldOption(sample(), "s1", "single_child_formvalue", true);
+
+	describe("isDragData", () => {
+		it("knows the removed field and the removed form", () => {
+			expect(isDragData({ kind: "removedField", fieldId: "a1" })).toBe(true);
+			expect(isDragData({ kind: "removedForm", formId: "B" })).toBe(true);
+			expect(isDragData({ kind: "removedField" })).toBe(false);
+			expect(isDragData({ kind: "removedForm" })).toBe(false);
+		});
+	});
+
+	describe("canDrop", () => {
+		const removedField: Parameters<typeof canDrop>[1] = { kind: "removedField", fieldId: "a1" };
+		const removedForm: Parameters<typeof canDrop>[1] = { kind: "removedForm", formId: "B" };
+
+		it("takes a removed field on the row of any active form, a subform included, and on its list", () => {
+			const template = removeField(sample(), "a1");
+
+			expect(canDrop(template, removedField, { kind: "formTarget", formId: "A" })).toBe(true);
+			expect(canDrop(template, removedField, { kind: "formTarget", formId: "B" })).toBe(true);
+			expect(canDrop(template, removedField, { kind: "formTarget", formId: "S1" })).toBe(true);
+			expect(canDrop(template, removedField, { kind: "fieldList", formId: "B" })).toBe(true);
+			expect(canDrop(template, removedField, { kind: "field", fieldId: "b1", formId: "B" })).toBe(true);
+		});
+
+		it("does not take a removed field on a form that is removed", () => {
+			const template = removeForm(removeField(sample(), "a1"), "B");
+
+			expect(canDrop(template, removedField, { kind: "formTarget", formId: "B" })).toBe(false);
+			expect(canDrop(template, removedField, { kind: "fieldList", formId: "B" })).toBe(false);
+		});
+
+		it("does not take a removed subform field in its own subform or below it", () => {
+			const template = removeField(sample(), "s1");
+			const moved = { kind: "removedField", fieldId: "s1" } as const;
+
+			expect(canDrop(template, moved, { kind: "formTarget", formId: "S1" })).toBe(false);
+			expect(canDrop(template, moved, { kind: "fieldList", formId: "D1" })).toBe(false);
+			expect(canDrop(template, moved, { kind: "formTarget", formId: "B" })).toBe(true);
+		});
+
+		it("takes a removed field on a line of the main forms only when it is a subform field with a single entry", () => {
+			expect(canDrop(removeField(sample(), "a1"), removedField, { kind: "formGap", index: 0 })).toBe(false);
+			expect(canDrop(removeField(sample(), "s1"), { kind: "removedField", fieldId: "s1" }, { kind: "formGap", index: 0 })).toBe(false);
+			expect(canDrop(removeField(single(), "s1"), { kind: "removedField", fieldId: "s1" }, { kind: "formGap", index: 0 })).toBe(true);
+		});
+
+		it("takes a removed main form on a line of the main forms and in a list, but not on the row of a form", () => {
+			const template = removeForm(sample(), "B");
+
+			expect(canDrop(template, removedForm, { kind: "formGap", index: 1 })).toBe(true);
+			expect(canDrop(template, removedForm, { kind: "fieldList", formId: "A" })).toBe(true);
+			expect(canDrop(template, removedForm, { kind: "field", fieldId: "a1", formId: "A" })).toBe(true);
+			expect(canDrop(template, removedForm, { kind: "formTarget", formId: "A" })).toBe(false);
+		});
+
+		it("does not take a removed main form in its own subforms or in a form that is removed", () => {
+			const template = removeForm(sample(), "A");
+
+			expect(canDrop(template, { kind: "removedForm", formId: "A" }, { kind: "fieldList", formId: "S1" })).toBe(false);
+			expect(canDrop(removeForm(template, "B"), { kind: "removedForm", formId: "B" }, { kind: "fieldList", formId: "A" })).toBe(false);
+		});
+
+		it("does not take anything else", () => {
+			const template = removeField(sample(), "a1");
+
+			expect(canDrop(template, removedField, { kind: "option", fieldId: "e", optionId: "o1" })).toBe(false);
+			expect(canDrop(template, removedField, { kind: "form", formId: "A" })).toBe(false);
+			expect(canDrop(template, removedField, { kind: "removedField", fieldId: "a1" })).toBe(false);
+		});
+	});
+
+	describe("applyDrop", () => {
+		it("puts a removed field at the end of the form whose row it is dropped on, active, and shows it", () => {
+			const result = applyDrop(removeField(sample(), "a1"), { kind: "removedField", fieldId: "a1" }, { kind: "formTarget", formId: "B" });
+
+			expect(fieldIds(result.template, "B")).toEqual(["b1", "a1"]);
+			expect(findField(result.template, "a1")!.active).toBe(true);
+			expect(result.addedFieldId).toBe("a1");
+			expect(result.addedToFormId).toBe("B");
+			expect(result.flashFormId).toBe("B");
+		});
+
+		it("puts it at the end of a list when dropped on the end of the list", () => {
+			const result = applyDrop(removeField(sample(), "a1"), { kind: "removedField", fieldId: "a1" }, { kind: "fieldList", formId: "B" });
+
+			expect(fieldIds(result.template, "B")).toEqual(["b1", "a1"]);
+			expect(result.addedToFormId).toBe("B");
+		});
+
+		it("puts it before the field it is dropped on", () => {
+			const result = applyDrop(removeField(sample(), "a1"), { kind: "removedField", fieldId: "a1" }, { kind: "field", fieldId: "a2", formId: "A" });
+
+			expect(fieldIds(result.template, "A")).toEqual(["a1", "a2", "s1"]);
+			const other = applyDrop(removeField(sample(), "b1"), { kind: "removedField", fieldId: "b1" }, { kind: "field", fieldId: "a2", formId: "A" });
+			expect(fieldIds(other.template, "A")).toEqual(["a1", "b1", "a2", "s1"]);
+		});
+
+		it("takes the field of a removed form out of it: the form stays removed, the field is active in the new form", () => {
+			const result = applyDrop(removeForm(sample(), "B"), { kind: "removedField", fieldId: "b1" }, { kind: "formTarget", formId: "A" });
+
+			expect(fieldIds(result.template, "A")).toEqual(["a1", "a2", "s1", "b1"]);
+			expect(findForm(result.template, "B")!.active).toBe(false);
+			expect(findForm(result.template, "B")!.form_fields).toEqual([]);
+		});
+
+		it("turns a removed subform field with a single entry into a main form on a line, and shows the form", () => {
+			const result = applyDrop(removeField(single(), "s1"), { kind: "removedField", fieldId: "s1" }, { kind: "formGap", index: 1 });
+
+			expect(activeForms(result.template.forms).map((f) => f.form_id)).toEqual(["A", "S1", "B"]);
+			expect(result.addedFormId).toBe("S1");
+		});
+
+		it("restores a removed main form in front of the main form of the line", () => {
+			const result = applyDrop(removeForm(sample(), "B"), { kind: "removedForm", formId: "B" }, { kind: "formGap", index: 0 });
+
+			expect(activeForms(result.template.forms).map((f) => f.form_id)).toEqual(["B", "A"]);
+			expect(result.addedFormId).toBe("B");
+		});
+
+		it("turns a removed main form into a subform field in the list, and shows the field", () => {
+			const result = applyDrop(removeForm(sample(), "B"), { kind: "removedForm", formId: "B" }, { kind: "fieldList", formId: "A" });
+
+			const created = activeFields(findForm(result.template, "A")!).at(-1)!;
+			expect(created.child_forms.map((f) => f.form_id)).toEqual(["B"]);
+			expect(result.addedFieldId).toBe(created.field_id);
+			expect(result.addedToFormId).toBe("A");
+			expect(result.showFormId).toBe("A");
+			expect(result.template.forms.map((f) => f.form_id)).toEqual(["A"]);
+		});
+
+		it("puts the new subform field before the field it is dropped on", () => {
+			const result = applyDrop(removeForm(sample(), "B"), { kind: "removedForm", formId: "B" }, { kind: "field", fieldId: "a2", formId: "A" });
+
+			expect(activeFields(findForm(result.template, "A")!).map((f) => f.field_label)).toEqual(["a1", "B", "a2", "s1"]);
+		});
+
+		it("leaves the template as it is when the drop is not accepted", () => {
+			const template = removeField(sample(), "a1");
+
+			expect(applyDrop(template, { kind: "removedField", fieldId: "a1" }, { kind: "formGap", index: 0 }).template).toBe(template);
+		});
 	});
 });

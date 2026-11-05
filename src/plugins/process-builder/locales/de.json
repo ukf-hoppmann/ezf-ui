@@ -69,7 +69,10 @@
 		"restore": "Wiederherstellen",
 		"from": "aus {{form}}",
 		"toggle": "Entfernte Elemente anzeigen oder verbergen",
-		"formRemovedHint": "Das Formular ist entfernt: Feld auf ein Formular im Baum ziehen oder das Formular wiederherstellen."
+		"formRemovedHint": "Das Formular ist entfernt: Feld auf ein Formular im Baum ziehen oder das Formular wiederherstellen.",
+		"dragToMainForm": "{{name}} wird Hauptformular",
+		"dragToSubform": "{{name}} wird Formular-Feld",
+		"dragHandle": "Zum Wiederherstellen ziehen"
 	},
 	"tree": {
 		"unnamed": "(ohne Namen)"

@@ -69,7 +69,10 @@
 		"restore": "Restaurer",
 		"from": "de {{form}}",
 		"toggle": "Afficher ou masquer les éléments supprimés",
-		"formRemovedHint": "Le formulaire est supprimé : faites glisser le champ sur un formulaire de l’arbre ou restaurez le formulaire."
+		"formRemovedHint": "Le formulaire est supprimé : faites glisser le champ sur un formulaire de l’arbre ou restaurez le formulaire.",
+		"dragToMainForm": "{{name}} devient un formulaire principal",
+		"dragToSubform": "{{name}} devient un champ de sous-formulaire",
+		"dragHandle": "Faire glisser pour restaurer"
 	},
 	"tree": {
 		"unnamed": "(sans nom)"

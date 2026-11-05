@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
-import { editor, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { mouseDrag } from "../../../../helpers/dndActions";
+import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
+import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 const byId = (id: string) => screen.getByTestId(id);
 const maybe = (id: string) => screen.queryByTestId(id);
@@ -126,5 +128,168 @@ describe("„Entfernt“ on the right", () => {
 		fireEvent.click(byId(ids.modeButton("preview")));
 
 		await waitFor(() => expect(maybe(ids.removedPanel)).toBeNull());
+	});
+});
+
+const treeItems = () => [...byId(ids.tree).querySelectorAll("[data-testid^='process-builder.tree-item.']")].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
+const point = (x: number, y: number) => [x, y] as const;
+const middleOf = (id: string) => {
+	const rect = byId(id).getBoundingClientRect();
+	return point(rect.left + 50, rect.top + 20);
+};
+const gapY = (index: number) => byId(ids.formGap(index)).getBoundingClientRect().top + 6;
+const dragLabel = () => byId(ids.dragLabel).textContent;
+const click = (id: string) => fireEvent.click(byId(id));
+
+/** Drags an entry of „Entfernt“ over the points (the first one is where the handle is). */
+const dragEntry = (id: string, to: readonly (readonly [number, number])[], release = true) => mouseDrag(byId(ids.removedDragHandle(id)), [point(650, 200), point(640, 190), ...to], release);
+
+/** A second main form, saved, then removed: a removed main form that exists in the saved template. Returns its id. */
+async function removedMainForm(): Promise<string> {
+	click(ids.addItem("form"));
+	await waitFor(() => expect(treeItems()).toHaveLength(3));
+	const added = treeItems()[2]!;
+	fireEvent.change(byId(ids.formLabelField), { target: { value: "Zweite" } });
+	click(ids.saveButton);
+	await waitFor(() => expect(host.saved).toHaveLength(1));
+	fireEvent.click(byId(ids.treeRemoveButton(added)));
+	await waitFor(() => expect(maybe(ids.treeItem(added))).toBeNull());
+	await screen.findByTestId(ids.fieldList);
+	open();
+	return added;
+}
+
+describe("dragging from „Entfernt“", () => {
+	beforeEach(() => {
+		resetHost();
+		stubDndLayout();
+	});
+	afterEach(() => {
+		cleanup();
+		restoreDndLayout();
+	});
+
+	it("puts a removed field on a form of the tree, where it is active again and gone from „Entfernt“", async () => {
+		await openT1();
+		const first = rowIds()[0]!;
+		removeField(first);
+		await waitFor(() => expect(rowIds()).not.toContain(first));
+		open();
+
+		await dragEntry(first, [middleOf(ids.treeItem("c1"))]);
+
+		expect(entries()).toEqual([]);
+		fireEvent.click(byId(ids.treeItem("c1")));
+		await waitFor(() => expect(rowIds()).toContain(first));
+	});
+
+	it("puts a removed field at the end of the list of the shown form", async () => {
+		await openT1();
+		const before = rowIds();
+		removeField(before[0]!);
+		await waitFor(() => expect(rowIds()).toEqual(before.slice(1)));
+		open();
+		const end = byId(ids.fieldListEnd).getBoundingClientRect();
+
+		await dragEntry(before[0]!, [point(end.left + 50, end.top + 20)]);
+
+		await waitFor(() => expect(rowIds()).toEqual([before[1], before[0]]));
+		expect(entries()).toEqual([]);
+	});
+
+	it("shows the field that was put into the shown form as chosen", async () => {
+		await openT1();
+		const before = rowIds();
+		removeField(before[0]!);
+		await waitFor(() => expect(rowIds()).toEqual(before.slice(1)));
+		open();
+
+		await dragEntry(before[0]!, [point(byId(ids.fieldRow(before[1]!)).getBoundingClientRect().left + 50, 10)]);
+
+		await waitFor(() => expect(rowIds()).toContain(before[0]));
+		expect(byId(ids.fieldRow(before[0]!)).getAttribute("aria-selected")).toBe("true");
+	});
+
+	it("takes a field out of a removed main form into another form: the form stays removed", async () => {
+		await openT1();
+		click(ids.addItem("form"));
+		await waitFor(() => expect(treeItems()).toHaveLength(3));
+		const other = treeItems()[2]!;
+		fireEvent.click(byId(ids.treeRemoveButton("f1")));
+		await waitFor(() => expect(maybe(ids.treeItem("f1"))).toBeNull());
+		open();
+		const field = "a";
+
+		expect((byId(ids.removedRestoreButton(field)) as HTMLButtonElement).disabled).toBe(true);
+		await dragEntry(field, [middleOf(ids.treeItem(other))]);
+
+		expect(maybe(ids.removedItem("f1"))).not.toBeNull();
+		expect(maybe(ids.removedItem(field))).toBeNull();
+		fireEvent.click(byId(ids.treeItem(other)));
+		await waitFor(() => expect(rowIds()).toEqual([field]));
+	});
+
+	it("turns a removed main form into a subform field when it is dropped in the list", async () => {
+		await openT1();
+		const removedId = await removedMainForm();
+		const before = rowIds();
+		const end = byId(ids.fieldListEnd).getBoundingClientRect();
+
+		await dragEntry(removedId, [point(end.left + 50, end.top + 20)]);
+
+		await waitFor(() => expect(rowIds()).toHaveLength(before.length + 1));
+		expect(treeItems()).toContain(removedId);
+		expect(byId(ids.treeItem(removedId)).textContent).toBe("Zweite");
+		expect(entries()).toEqual([]);
+	});
+
+	it("restores a removed main form on a line of the tree, in front of the form of the line", async () => {
+		await openT1();
+		const removedId = await removedMainForm();
+
+		await dragEntry(removedId, [point(50, gapY(0))]);
+
+		await waitFor(() => expect(treeItems()[0]).toBe(removedId));
+		expect(entries()).toEqual([]);
+	});
+
+	it("turns a removed subform field with a single entry into a main form on a line, with the same id", async () => {
+		await openT1();
+		const subformField = rowIds()[1]!;
+		fireEvent.click(byId(ids.fieldRow(subformField)));
+		fireEvent.click(byId(ids.singleEntrySwitch));
+		removeField(subformField);
+		await waitFor(() => expect(maybe(ids.treeItem("c1"))).toBeNull());
+		open();
+
+		await dragEntry(subformField, [point(50, gapY(1))]);
+
+		await waitFor(() => expect(treeItems()).toEqual(["f1", "c1"]));
+		expect(byId(ids.treeItem("c1")).textContent).toBe("Medikation");
+		expect(entries()).toEqual([]);
+		expect(byId(ids.removedPanel).textContent).toContain("(0)");
+	});
+
+	it("does not take a removed subform field without a single entry on a line: nothing happens", async () => {
+		await openT1();
+		const subformField = rowIds()[1]!;
+		removeField(subformField);
+		await waitFor(() => expect(maybe(ids.treeItem("c1"))).toBeNull());
+		open();
+
+		await dragEntry(subformField, [point(50, gapY(1))]);
+
+		expect(entries()).toEqual([subformField]);
+		expect(treeItems()).toEqual(["f1"]);
+	});
+
+	it("says what the entry becomes while it is held over a line or a list", async () => {
+		await openT1();
+		const removedId = await removedMainForm();
+		const end = byId(ids.fieldListEnd).getBoundingClientRect();
+
+		await dragEntry(removedId, [point(end.left + 50, end.top + 20)], false);
+		expect(dragLabel()).toContain("Formular-Feld");
+		expect(dragLabel()).toContain("Zweite");
 	});
 });

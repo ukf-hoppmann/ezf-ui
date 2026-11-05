@@ -1,10 +1,13 @@
+import { useDraggable } from "@dnd-kit/core";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RestoreFromTrashOutlinedIcon from "@mui/icons-material/RestoreFromTrashOutlined";
 import { Box, ButtonBase, IconButton, List, ListItem, Typography } from "@mui/material";
 import { useMemo, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
+import type { DragData } from "./dnd/dragData";
 import { EditorPanel } from "./EditorPanel";
 import { fieldTypeIcons } from "./fieldTypes";
 import { HintTooltip } from "./HintTooltip";
@@ -25,6 +28,7 @@ function Heading({ children }: { children: string }) {
 function Entry({
 	id,
 	kind,
+	data,
 	icon: Icon,
 	label,
 	unnamed,
@@ -34,6 +38,8 @@ function Entry({
 }: {
 	id: string;
 	kind: "form" | "field";
+	/** What the entry carries when it is dragged. */
+	data: DragData;
 	icon: ComponentType<{ fontSize?: "small" }>;
 	label: string;
 	unnamed: string;
@@ -43,8 +49,21 @@ function Entry({
 }) {
 	const { t } = useTranslation("process-builder");
 	const empty = label.trim() === "";
+	const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({ id: `removed.${id}`, data });
 	return (
-		<ListItem disableGutters dense data-testid={processBuilderTestIds.removedItem(id)} data-kind={kind} sx={{ gap: 1, py: 0.25 }}>
+		<ListItem ref={setNodeRef} disableGutters dense data-testid={processBuilderTestIds.removedItem(id)} data-kind={kind} sx={{ gap: 0.5, py: 0.25, opacity: isDragging ? 0.5 : 1 }}>
+			<IconButton
+				size="small"
+				ref={setActivatorNodeRef}
+				aria-label={t("removed.dragHandle")}
+				title={t("removed.dragHandle")}
+				data-testid={processBuilderTestIds.removedDragHandle(id)}
+				sx={{ cursor: "grab", touchAction: "none", flexShrink: 0, p: 0.25 }}
+				{...attributes}
+				{...listeners}
+			>
+				<DragIndicatorIcon fontSize="small" />
+			</IconButton>
 			<Icon fontSize="small" />
 			<Box sx={{ minWidth: 0, flexGrow: 1 }}>
 				<Typography variant="body2" noWrap sx={{ fontStyle: empty ? "italic" : undefined }}>
@@ -111,7 +130,7 @@ export function RemovedPanel() {
 								<Heading>{t("removed.forms")}</Heading>
 								<List disablePadding>
 									{removed.forms.map((form) => (
-										<Entry key={form.formId} id={form.formId} kind="form" icon={DescriptionOutlinedIcon} label={form.label} unnamed={t("tree.unnamed")} restorable onRestore={() => actions.restoreForm(form.formId)} />
+										<Entry key={form.formId} id={form.formId} kind="form" data={{ kind: "removedForm", formId: form.formId }} icon={DescriptionOutlinedIcon} label={form.label} unnamed={t("tree.unnamed")} restorable onRestore={() => actions.restoreForm(form.formId)} />
 									))}
 								</List>
 							</>
@@ -125,6 +144,7 @@ export function RemovedPanel() {
 											key={field.fieldId}
 											id={field.fieldId}
 											kind="field"
+											data={{ kind: "removedField", fieldId: field.fieldId }}
 											icon={fieldTypeIcons[field.type as keyof typeof fieldTypeIcons] ?? DescriptionOutlinedIcon}
 											label={field.label}
 											unnamed={t("fields.unnamed")}
