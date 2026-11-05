@@ -2572,3 +2572,172 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Bausteinliste links an, per Klick oder Ziehen.
   - Resolution: Vom Owner bestätigt am 2026-11-04 nach Sichtprüfung ("sieht
     gut aus"). Bausteinliste Hinzufügen umgesetzt und gemergt (485bf8dd).
+
+- `TASK-104` **Builder: Kopfzeile und Formulartitel**
+  - Uid: 523beaee-792d-4386-99be-d1aa2aedb5e0.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-101`, `TASK-102`.
+  - Goal: Kopfzeile über allen Spalten nach Spec `TASK-099`, Abschnitt 3:
+    Vorlagenname als direkt bearbeitbarer Titel, Knöpfe „Neu“ und „Öffnen
+    ▾“, Umschalter „Bearbeiten | Vorschau“ (aus der bisherigen Knopfleiste
+    umgezogen), Hinweis „ungespeichert“ und „Speichern“. In der Mitte der
+    Formularname als direkt bearbeitbarer Titel mit Menü ⋯ „Formular
+    entfernen“ (Abschnitt 5). Die Felder „Name der Vorlage“ und „Label des
+    Formulars“ und der rote Knopf entfallen.
+  - Completion criteria: 1. Kopfzeile wie in Spec `TASK-099`, Abschnitt 3;
+    Verhalten von Neu, Öffnen, Vorschau und Speichern unverändert
+    2. Vorlagen- und Formularname im Titel bearbeitbar, Prüffehler am Titel
+    3. „Formular entfernen“ im Menü ⋯
+    4. Tests angepasst und grün; Test-IDs nach Regel 7
+  - Summary: Vorlagenname, Neu, Öffnen, Vorschau und Speichern kommen in
+    eine schlanke Kopfzeile; der Formularname wird zum Titel.
+  - Resolution: Vom Owner am 2026-11-05 bestätigt.
+
+- `TASK-099` **Builder: Layout der Bearbeitungsseite klären**
+  - Uid: 7d6c61d1-e043-410b-a054-c552cdfe6608.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Aufteilung der Bearbeitungsseite im Builder ist mit dem Owner
+    besprochen und entschieden: wo neue Elemente entstehen (Palette), wo
+    Vorlage und Formulare stehen, wo Feld-Einstellungen und entfernte
+    Elemente erscheinen, und wo Neu/Öffnen/Speichern sitzen. Ergebnis ist
+    eine Spec mit Mockup, aus der Umsetzungs-Tasks entstehen.
+  - Completion criteria: 1. Gesamtaufteilung der Seite entschieden und mit
+    Mockup festgehalten
+    2. Ort und Form von Neu/Öffnen/Speichern entschieden
+    3. Ort der Palette (Formular und Feldtypen) entschieden
+    4. Verhältnis zu STORY-019 (Vorschau) und STORY-020 (entfernte Elemente)
+    geklärt
+    5. Spec geschrieben und Umsetzungs-Tasks vorgeschlagen
+  - Summary: Die Bearbeitungsseite des Builders wirkt unaufgeräumt; wir
+    besprechen ein neues Layout (angelehnt an den alten Stand mit Werkzeugen
+    links, Arbeitsfläche in der Mitte, Papierkorb rechts) und halten es
+    fest.
+  - Resolution: Vom Owner am 2026-11-05 bestätigt.
+
+- `TASK-105` **Builder: Drei Spalten mit Papers, Eigenschaften rechts**
+  - Uid: 11c8568f-4c30-4d4a-b497-fd471cfe59d4.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: `TASK-104`, `TASK-107`.
+  - Goal: Die Seite wird dreispaltig nach Spec `TASK-099`, Abschnitte 2, 5
+    und 6: links „Aufbau“ (Baum), Mitte Formular mit Feldliste, rechts
+    „Eigenschaften“ des gewählten Felds mit Hinweis ohne Wahl; die Wahl des
+    Felds gilt für die ganze Seite statt lokal in `FieldsEditor`; jede
+    Komponente in einem eigenen Paper, in Hell und Dunkel geprüft. Die
+    Palette bleibt bis zum Folgetask an ihrem Platz.
+  - Completion criteria: 1. Drei Spalten mit Papers wie in Spec `TASK-099`,
+    Abschnitt 2
+    2. Einstellungen des gewählten Felds stehen rechts; Auswahl in der Liste
+    und Eigenschaften arbeiten zusammen
+    3. Sichtprüfung in Hell und Dunkel
+    4. Tests angepasst und grün
+  - Summary: Die Seite ist dreispaltig mit Papers; die Einstellungen eines
+    Felds stehen rechts.
+  - Resolution: Vom Owner am 2026-11-05 bestätigt.
+
+- `TASK-107` **Gemeinsames Aussehen der Bäume in `src/shared`**
+  - Uid: acf0d681-5ae7-4e79-a5aa-aa166fa0eb4f.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Baum der Detailansicht (`ProcessTreeView`, ProcessManager) und
+    der Baum des Builders (`FormTree`) nutzen dasselbe Aussehen aus
+    `src/shared`: Stil des Baums, eine schlichte Zeile (Symbol, Text,
+    optional etwas rechts) und den Text, der lange Namen beim Darüberfahren
+    ganz zeigt. Jeder Baum behält seine Daten und seine Logik.
+  - Completion criteria: 1. Stil, Zeile und Zeilentext liegen in
+    `src/shared` und sind über dessen `index.ts` erreichbar
+    2. `ProcessTreeView` und `FormTree` nutzen sie; keine Kopie des Stils
+    mehr
+    3. Detailansicht sieht und verhält sich unverändert; der Builder-Baum
+    zeigt lange Namen wie die Detailansicht
+    4. Tests grün, Test-IDs nach Regel 7
+  - Summary: Beide Bäume (Detailansicht und Builder) bekommen dasselbe
+    Aussehen aus einem gemeinsamen Baustein, ohne ihre eigene Logik zu
+    teilen.
+  - Resolution: Vom Owner am 2026-11-05 bestätigt.
+
+- `TASK-108` **Builder: Kopfzeile schlanker, Prozessname und Neu/Öffnen in den Baum**
+  - Uid: e2d33f58-e58f-4e5f-a452-fae9e35c1842.
+  - Type: Task.
+  - Parent: `STORY-022`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Auf Wunsch des Owners (2026-11-04) die Kopfzeile des Builders
+    ausdünnen: Der Prozessname wird die erste Zeile des Baums links, als
+    bearbeitbares Textfeld; „Neu“ und „Öffnen“ stehen dort als Symbole mit
+    Hover-Text; „Bearbeiten / Vorschau“, „ungespeichert“ und „Speichern“
+    bekommen einen besseren Platz, sodass die Kopfzeile entfallen oder auf
+    diese drei Elemente schrumpfen kann. Das Paper „Aufbau“ bekommt einen
+    besseren Namen oder keinen Titel. Offene Entscheidungen stehen in den
+    Notizen.
+  - Completion criteria: 1. Der Prozessname steht als bearbeitbares Textfeld
+    als erste Zeile im Baum (Prüffehler und Trenner-Hinweis wie bisher am
+    Titel)
+    2. „Neu“ und „Öffnen“ stehen im Baum als Symbole mit Hover-Text,
+    Verhalten unverändert (Rückfrage bei ungespeicherten Änderungen,
+    Vorlagenauswahl des ProcessManagers)
+    3. „Bearbeiten / Vorschau“, „ungespeichert“ und „Speichern“ sind an
+    einem festen, gut erreichbaren Platz; die Kopfzeile entfällt oder
+    enthält nur diese Elemente (Entscheidung des Owners)
+    4. Das Paper „Aufbau“ hat den vom Owner gewählten Namen (oder keinen
+    Titel)
+    5. Tests und Techdocs angepasst, Texte in de, en, fr
+  - Summary: Die Kopfzeile des Builders wird schlanker oder entfällt: Der
+    Prozessname steht als erste Zeile im Baum, Neu und Öffnen wandern
+    dorthin, Bearbeiten/Vorschau und Speichern bekommen einen besseren
+    Platz.
+  - Resolution: Vom Owner am 2026-11-05 bestätigt.
+
+- `STORY-022` **Builder: Bearbeitungsseite im neuen Layout**
+  - Uid: b52a23e4-8fb7-44e9-a5af-5f2fb9d749a1.
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-04.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Bearbeitungsseite des Builders hat das Layout aus der Spec von
+    `TASK-099`: Kopfzeile mit Vorlagenname, Neu, Öffnen, Vorschau-Umschalter
+    und Speichern; links „Aufbau“ und „Hinzufügen“, in der Mitte das
+    Formular mit Titel und Feldliste, rechts „Eigenschaften“; jede
+    Komponente in einem eigenen Paper.
+  - Completion criteria: 1. Die Abnahme der Spec von `TASK-099` (Abschnitt 9) ist erfüllt
+    2. Alle Tasks dieser Story sind abgeschlossen
+  - Summary: Die Bearbeitungsseite des Builders bekommt das besprochene,
+    aufgeräumte Layout: Werkzeuge links, Formular in der Mitte,
+    Eigenschaften rechts.
+  - Resolution: Vom Owner am 2026-11-05 bestätigt. Alle Tasks abgeschlossen
+    (TASK-099, TASK-104 bis TASK-108). Abweichend von der Spec von TASK-099
+    gibt es keine Kopfzeile mehr: Vorlagenname, Neu und Öffnen stehen in der
+    Prozess-Karte, Vorschau und Speichern im Fuß der linken Spalte
+    (TASK-108).
