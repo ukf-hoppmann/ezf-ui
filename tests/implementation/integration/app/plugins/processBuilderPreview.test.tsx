@@ -6,14 +6,14 @@ import { processManagerTestIds } from "../../../../../src/plugins/process-manage
 import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { jsonAnswer } from "../../../../helpers/patientHost";
 import { dropFormBlockOnList } from "../../../../helpers/processBuilderBlocks";
-import { editor, host, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { editor, host, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 beforeEach(stubDndLayout);
 afterEach(restoreDndLayout);
 
 const byId = (id: string) => screen.getByTestId(id);
 const queryId = (id: string) => screen.queryByTestId(id);
-const input = (id: string) => byId(id) as HTMLInputElement;
+const input = (id: string) => (id === processBuilderTestIds.nameField ? nameInput() : (byId(id) as HTMLInputElement));
 const t1 = `${editor}?template=t1`;
 const modeButton = (mode: string) => byId(processBuilderTestIds.modeButton(mode));
 const shown = (mode: string) => modeButton(mode).getAttribute("aria-pressed") === "true";

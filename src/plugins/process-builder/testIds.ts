@@ -6,10 +6,12 @@ export const processBuilderTestIds = {
 	newButton: "process-builder.new-button",
 	/** The button „Öffnen“ that opens the list of the templates (the picker of the process manager). */
 	openButton: "process-builder.open-button",
-	/** The bar over all columns of the editor (title of the template, „Neu“, „Öffnen“, mode, save). */
-	header: "process-builder.header",
-	/** The hint „ungespeichert“ in the bar; shown only while the draft has unsaved changes. */
-	unsavedHint: "process-builder.unsaved-hint",
+	/** The card of the template at the top of the left column: its name, „Neu“ and „Öffnen“. It stands also while no template is opened. */
+	templateCard: "process-builder.template-card",
+	/** The name in the card as long as it is not edited; a click turns it into the input `nameField`. `data-problem` is `true` while it is marked after a refused save. */
+	nameButton: "process-builder.name-button",
+	/** The foot of the left column: the switch between editing and preview, and „Speichern“. It stays while the column scrolls. */
+	editorFooter: "process-builder.editor-footer",
 	/** The button „Speichern“. */
 	saveButton: "process-builder.save-button",
 	/** The switch between editing and the preview. */
@@ -22,13 +24,13 @@ export const processBuilderTestIds = {
 	checkButton: "process-builder.check-button",
 	/** The result of „Prüfen“: how many fields have an error, or that all are fine. */
 	checkResult: "process-builder.check-result",
-	/** The input for the name of the template. */
+	/** The input for the name of the template; it replaces the name in the card while the name is edited. */
 	nameField: "process-builder.name-field",
 	/** The input for the label of the selected main form. */
 	formLabelField: "process-builder.form-label-field",
-	/** The columns under the bar: three while editing, two in the preview. */
+	/** The columns of the editor: three while editing, two in the preview. */
 	columns: "process-builder.columns",
-	/** The paper „Aufbau“ on the left: the button for a new form and the tree. */
+	/** The paper on the left with the tree of the forms (and the card of the template above it). */
 	structurePanel: "process-builder.structure-panel",
 	/** The paper „Eigenschaften“ on the right: the settings of the chosen field; gone in the preview. */
 	propertiesPanel: "process-builder.properties-panel",
@@ -36,9 +38,11 @@ export const processBuilderTestIds = {
 	tree: "process-builder.tree",
 	/** The clickable row of a form in the tree, by `form_id` (main forms and subforms); `data-problem` is `true` while it is marked after a refused save. */
 	treeItem: (formId: string) => `process-builder.tree-item.${formId}`,
+	/** The icon „Formular entfernen“ at the end of the row of a main form in the tree, by `form_id`; removes the form at once. */
+	treeRemoveButton: (formId: string) => `process-builder.tree-remove-button.${formId}`,
 	/** The full name of a form in the tree, laid over the row while the pointer is on a cut-off name. */
 	treeNameExpanded: "process-builder.tree-name-expanded",
-	/** The paper „Hinzufügen“ under „Aufbau“: the building blocks for new forms and fields. */
+	/** The paper „Hinzufügen“ under the tree: the building blocks for new forms and fields. */
 	addPanel: "process-builder.add-panel",
 	/** A building block of the paper „Hinzufügen“: `form` or a field type (`str`, `integer`, …); a click adds it, a drag places it. */
 	addItem: (block: string) => `process-builder.add-item.${block}`,

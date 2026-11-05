@@ -1,13 +1,15 @@
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import { alpha, type Theme } from "@mui/material/styles";
 import { SimpleTreeView } from "@mui/x-tree-view/SimpleTreeView";
 import { TreeItem } from "@mui/x-tree-view/TreeItem";
-import { Box } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
 import { Fragment, useCallback, useMemo, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { useDndContext, useDroppable } from "@dnd-kit/core";
 import { TreeRow, treeStyle as sharedTreeStyle } from "../../shared";
+import { HintTooltip } from "./HintTooltip";
 import { DragItem } from "./dnd/DragItem";
 import { useDropListener } from "./dnd/dropEvents";
 import { isDragData } from "./dnd/dragData";
@@ -20,9 +22,14 @@ import { useTemplateDraft } from "./useTemplateDraft";
 
 const allIds = (nodes: readonly FormTreeNode[]): string[] => nodes.flatMap((node) => [node.id, ...allIds(node.children)]);
 
+const rowActionClass = "form-tree-row-action";
+
 /** The look of the tree: the shared one, and the mark of the form that something may be dropped on. */
 const treeStyle = (theme: Theme) => ({
 	...sharedTreeStyle(theme),
+	// The icon at the end of a main form shows while the pointer is over the row, on the chosen row, and with the focus in the row.
+	[`& .${rowActionClass}`]: { opacity: 0 },
+	[`& .MuiTreeItem-content:hover .${rowActionClass}, & .MuiTreeItem-content[data-selected] .${rowActionClass}, & .MuiTreeItem-content:focus-within .${rowActionClass}, & .${rowActionClass}:focus-visible`]: { opacity: 1 },
 	"& .MuiTreeItem-content[data-drop-target]": {
 		bgcolor: alpha(theme.palette.primary.main, 0.2),
 		outline: `2px dashed ${theme.palette.primary.main}`,
@@ -32,7 +39,30 @@ const treeStyle = (theme: Theme) => ({
 
 function Row({ node, marked, handle, targetRef }: { node: FormTreeNode; marked: boolean; handle: ReactNode; targetRef: Ref<HTMLElement> }) {
 	const { t } = useTranslation("process-builder");
+	const { actions } = useTemplateDraft();
 	const text = node.label.trim() === "" ? t("tree.unnamed") : node.label;
+	// Only a main form has the icon; a subform goes with its field. A click on it neither chooses the row nor starts a drag.
+	const stop = (event: { stopPropagation(): void }) => event.stopPropagation();
+	const remove =
+		node.kind === "form" ? (
+			<HintTooltip title={t("form.removeHint")}>
+				<IconButton
+					size="small"
+					className={rowActionClass}
+					aria-label={t("form.remove")}
+					onClick={(event) => {
+						stop(event);
+						actions.removeForm(node.id);
+					}}
+					onPointerDown={stop}
+					onKeyDown={stop}
+					data-testid={processBuilderTestIds.treeRemoveButton(node.id)}
+					sx={{ ml: "auto", p: 0.25 }}
+				>
+					<DeleteOutlinedIcon sx={{ fontSize: 18 }} />
+				</IconButton>
+			</HintTooltip>
+		) : undefined;
 	return (
 		<TreeRow
 			rowRef={targetRef}
@@ -42,6 +72,7 @@ function Row({ node, marked, handle, targetRef }: { node: FormTreeNode; marked: 
 			text={text}
 			textSx={{ color: marked ? "error.main" : undefined, fontStyle: node.label.trim() === "" ? "italic" : undefined }}
 			expandedTestId={processBuilderTestIds.treeNameExpanded}
+			right={remove}
 		/>
 	);
 }

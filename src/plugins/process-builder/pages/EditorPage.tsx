@@ -1,20 +1,19 @@
-import { Alert, Box, Button, CircularProgress, Stack, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
 import { useGetTemplateQuery } from "../api";
 import { BuilderDnd } from "../dnd/BuilderDnd";
-import { EditableTitle } from "../EditableTitle";
-import { HintTooltip } from "../HintTooltip";
 import { EditorColumns } from "../EditorColumns";
+import { EditorFooter } from "../EditorFooter";
 import { FieldSelectionProvider } from "../FieldSelectionProvider";
 import { newTemplate } from "../model/createTemplate";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
-import { TemplateHeader } from "../TemplateHeader";
+import { TemplateCard } from "../TemplateCard";
 import { TemplateDraftProvider } from "../TemplateDraftProvider";
 import { usePreviewInputs } from "../usePreviewInputs";
-import { usePreviewMode, type EditorMode } from "../usePreviewMode";
+import { usePreviewMode } from "../usePreviewMode";
 import { useTemplateDraft } from "../useTemplateDraft";
 import { useTemplateSave } from "../useTemplateSave";
 
@@ -53,47 +52,24 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 
 	return (
 		<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
-			<TemplateHeader
-				onNew={handleNew}
-				onOpen={onOpen}
-				title={
-					<EditableTitle
-						label={t("name.label")}
-						value={template.process_name}
-						onChange={actions.renameTemplate}
-						problem={problems.find((problem) => problem.id === template.process_id)?.reason}
-						testId={processBuilderTestIds.nameField}
-						variant="h5"
-					/>
-				}
-				actions={
-					<>
-						<ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, next: EditorMode | null) => next && setMode(next)} aria-label={t("toolbar.mode.label")} data-testid={processBuilderTestIds.modeToggle}>
-							<ToggleButton value="edit" title={t("hint.edit")} data-testid={processBuilderTestIds.modeButton("edit")}>
-								{t("toolbar.mode.edit")}
-							</ToggleButton>
-							<ToggleButton value="preview" title={t("hint.preview")} data-testid={processBuilderTestIds.modeButton("preview")}>
-								{t("toolbar.mode.preview")}
-							</ToggleButton>
-						</ToggleButtonGroup>
-						{dirty && (
-							<Typography variant="body2" color="text.secondary" data-testid={processBuilderTestIds.unsavedHint}>
-								● {t("toolbar.unsaved")}
-							</Typography>
-						)}
-						<HintTooltip title={t("hint.save")}>
-							<span>
-								<Button variant="contained" onClick={handleSave} disabled={saving} data-testid={processBuilderTestIds.saveButton}>
-									{t("toolbar.save")}
-								</Button>
-							</span>
-						</HintTooltip>
-					</>
-				}
-			/>
 			<BuilderDnd>
 				<FieldSelectionProvider>
-					<EditorColumns mode={mode} previewInputs={previewInputs} />
+					<EditorColumns
+						mode={mode}
+						previewInputs={previewInputs}
+						card={
+							<TemplateCard
+								name={{
+									value: template.process_name,
+									onChange: actions.renameTemplate,
+									problem: problems.find((problem) => problem.id === template.process_id)?.reason,
+								}}
+								onNew={handleNew}
+								onOpen={onOpen}
+							/>
+						}
+						footer={<EditorFooter mode={mode} onModeChange={setMode} dirty={dirty} saving={saving} onSave={handleSave} />}
+					/>
 				</FieldSelectionProvider>
 			</BuilderDnd>
 		</Box>
@@ -165,7 +141,9 @@ function LoadedSession({ id, ...props }: SessionProps & { id: string }) {
 	}
 	return (
 		<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
-			<TemplateHeader onNew={props.onNew} onOpen={props.onOpen} />
+			<Box sx={{ maxWidth: 300 }}>
+				<TemplateCard onNew={props.onNew} onOpen={props.onOpen} />
+			</Box>
 			{notice}
 		</Box>
 	);
@@ -208,7 +186,9 @@ export default function EditorPage() {
 	if (param === undefined) {
 		return (
 			<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
-				<TemplateHeader onNew={startNew} onOpen={choose} />
+				<Box sx={{ maxWidth: 300 }}>
+					<TemplateCard onNew={startNew} onOpen={choose} />
+				</Box>
 				<Notice kind="none">
 					<Typography>{t("notice.none")}</Typography>
 				</Notice>

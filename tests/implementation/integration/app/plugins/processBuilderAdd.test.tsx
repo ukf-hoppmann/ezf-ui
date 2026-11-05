@@ -81,7 +81,7 @@ describe("the list „Hinzufügen“", () => {
 		expect(byId(ids.addItem("form")).parentElement!.getAttribute("aria-label")).toContain("Hauptformular");
 		expect(byId(ids.addItem("str")).parentElement!.getAttribute("aria-label")).toContain("Klicken fügt das Feld hinter dem gewählten Feld ein");
 		expect(byId(ids.modeButton("preview")).getAttribute("title")).toContain("ausprobieren");
-		expect(byId(ids.newButton).getAttribute("aria-label")).toContain("leere Vorlage");
+		expect(byId(ids.newButton).getAttribute("aria-label")).toBe("Neu");
 		expect(byId(ids.saveButton).parentElement!.getAttribute("aria-label")).toContain("speichern");
 		expect(byId(ids.removeFormButton).getAttribute("aria-label")).toBe("Formular entfernen");
 	});

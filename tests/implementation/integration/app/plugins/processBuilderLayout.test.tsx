@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { processBuilderTestIds as ids } from "../../../../../src/plugins/process-builder";
-import { editor, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { editor, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 
 const byId = (id: string) => screen.getByTestId(id);
 const maybe = (id: string) => screen.queryByTestId(id);
@@ -67,7 +67,8 @@ describe("the three columns of the editor", () => {
 	it("shows the name of an empty title as a placeholder, so that one sees where to type", async () => {
 		await startEditor(`${editor}?template=new`);
 
-		expect((byId(ids.nameField) as HTMLInputElement).placeholder).toBe("Name der Vorlage");
+		expect(byId(ids.nameButton).textContent).toBe("Name der Vorlage");
+		expect(nameInput().placeholder).toBe("Name der Vorlage");
 		expect((byId(ids.formLabelField) as HTMLInputElement).placeholder).toBe("Label des Formulars");
 		expect((byId(ids.formLabelField) as HTMLInputElement).value).toBe("");
 	});
@@ -84,6 +85,24 @@ describe("the three columns of the editor", () => {
 		fireEvent.pointerDown(open);
 
 		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+	});
+
+	it("gives „Öffnen“ a hover text that is gone when its list opens, also after a click from the keyboard, and does not come back over the list", async () => {
+		await openT1();
+		const open = byId(ids.openButton);
+
+		fireEvent.mouseOver(open);
+		const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+		expect(tip.textContent).toBe("Eine andere Vorlage öffnen");
+
+		// A click without a press of the pointer: Enter or Space on the focused button.
+		fireEvent.click(open);
+
+		await screen.findByText("Zweite");
+		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+		fireEvent.mouseOver(open);
+		await new Promise((resolve) => setTimeout(resolve, 1200));
+		expect(screen.queryByRole("tooltip")).toBeNull();
 	});
 
 	it("stays away after a press until the pointer has left, also when it moves on the element again", async () => {

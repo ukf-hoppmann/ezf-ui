@@ -18,6 +18,8 @@ export function EditableTitle({
 	problem,
 	testId,
 	variant = "h6",
+	autoFocus = false,
+	onFinish,
 }: {
 	/** The accessible name of the input; shown as the placeholder while the title is empty. */
 	label: string;
@@ -26,6 +28,10 @@ export function EditableTitle({
 	problem?: ProblemReason;
 	testId: string;
 	variant?: "h5" | "h6";
+	/** Puts the cursor in the input when it appears (a title that is opened by a click). */
+	autoFocus?: boolean;
+	/** Called when the input loses the focus or Enter is pressed. */
+	onFinish?(): void;
 }) {
 	const { t } = useTranslation("process-builder");
 	const { nameSeparator } = useProcessBuilderSettings();
@@ -38,6 +44,11 @@ export function EditableTitle({
 			helperText={helperText}
 			onChange={(event) => {
 				if (!event.target.value.includes(nameSeparator)) onChange(event.target.value);
+			}}
+			autoFocus={autoFocus}
+			onBlur={onFinish}
+			onKeyDown={(event) => {
+				if (event.key === "Enter" || event.key === "Escape") onFinish?.();
 			}}
 			slotProps={{
 				htmlInput: { "data-testid": testId, "aria-label": label },

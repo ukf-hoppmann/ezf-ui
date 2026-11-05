@@ -9,7 +9,6 @@
 		"new": "Neu",
 		"open": "Öffnen",
 		"save": "Speichern",
-		"unsaved": "ungespeichert",
 		"mode": {
 			"label": "Ansicht",
 			"edit": "Bearbeiten",
@@ -59,7 +58,6 @@
 	},
 	"separatorHint": "Das Zeichen {{separator}} ist nicht erlaubt.",
 	"panel": {
-		"structure": "Aufbau",
 		"properties": "Eigenschaften"
 	},
 	"tree": {
@@ -144,6 +142,7 @@
 	},
 	"hint": {
 		"new": "Neue, leere Vorlage beginnen",
+		"open": "Eine andere Vorlage öffnen",
 		"save": "Vorlage speichern",
 		"edit": "Formulare und Felder der Vorlage bearbeiten",
 		"preview": "Die Vorlage so ansehen und ausprobieren, wie sie später ausgefüllt wird"
