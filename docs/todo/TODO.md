@@ -260,66 +260,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
 
-- `STORY-015` **Prozessübersicht: Tabelle aller Patienten zu einer Vorlage**
-  - Uid: e4e36e5d-34ab-40d5-9aa0-c1937d0c09c2.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-22.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Im Plugin `process-manager` gibt es einen zweiten Sidebar-Eintrag
-    in `patient.overview` mit der Prozessübersicht wie in `src_old`: eine
-    Tabelle aller Patienten zu einer gewählten Prozessvorlage, mit einer
-    Spalte je Feld, auf Basis der geteilten Tabelle aus `src/shared`.
-    Braucht aus STORY-013 nur Vorlagenauswahl, Prozessmodell und Feldtypen
-    und kann deshalb nach deren Fertigstellung eingeschoben werden.
-  - Completion criteria: 1. Die Sidebar von `patient.overview` hat einen
-    Eintrag „Prozessübersicht“.
-    2. Nach Wahl einer Vorlage zeigt die Tabelle alle Patienten mit diesem
-    Prozess, Patientenspalten und je Feld eine Spalte; Filtern und Blättern
-    laufen über das Backend.
-    3. Formulare lassen sich ein- und ausblenden.
-    4. Ein Klick auf eine Zeile wählt den Patienten über die öffentliche API
-    von `patient`.
-    5. Die geteilte Tabelle kann feste Zusatzparameter (z. B.
-    `pid=<process_id>`) mitschicken.
-  - Summary: Gesamtsicht über alle Patienten eines Vorgangstyps als Tabelle.
-
-- `TASK-077` **Prozessübersicht: Prozess des gewählten Patienten als Baum**
-  - Uid: 8e020604-9eb2-4868-860e-5923ddd83bae.
-  - Type: Task.
-  - Parent: `STORY-015`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-10-23.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: `TASK-073`.
-  - Goal: In der Prozessübersicht zeigt ein Detailbereich neben der Tabelle
-    den Prozess des gewählten Patienten (zur gewählten Vorlage) als Baum mit
-    seinen Formularen, Unterformular-Feldern und Einträgen. Ein Klick auf
-    einen Knoten öffnet die Seite „Prozesse“ an diesem Prozess und Knoten,
-    solange das Feature `processes` aktiv ist. So sind Unterformulare in der
-    Übersicht erreichbar, ohne die Tabelle umzubauen.
-  - Completion criteria: 1. Nach Wahl eines Patienten in der Tabelle
-    erscheint neben ihr ein Detailbereich mit dem Baum des neuesten
-    Prozesses dieses Patienten zur gewählten Vorlage (vorhandener
-    `ProcessTreeView`, nur lesend).
-    2. Hat der Patient mehrere Prozesse zur Vorlage, lässt sich einer
-    wählen; ohne Prozess zeigt der Bereich einen Hinweis.
-    3. Ein Klick auf einen Knoten öffnet „Prozesse“ des Patienten an diesem
-    Prozess und Knoten (`process`, `form` in der Adresse); ist das Feature
-    `processes` aus (`useFeature`), ist der Baum nur zum Ansehen.
-    4. Der Doppelklick auf eine Zeile (TASK-073) öffnet den Prozess der
-    gewählten Vorlage statt des neuesten Prozesses.
-    5. Tests für Detailbereich, Prozesswahl und Sprung; Test-IDs nach Regel
-    7.
-  - Summary: Von der Übersicht in die Unterformular-Einträge eines Patienten
-    springen.
-
 - `TASK-083` **Detailansicht: Fläche hälftig auf Baum und Formular aufteilen**
   - Uid: 59e768ad-f3d6-4a67-b507-91d3cc66976d.
   - Type: Task.
@@ -339,22 +279,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     und umgesetzt oder verworfen.
   - Summary: Die Detailansicht teilt die Fläche hälftig zwischen Baum und
     Formular auf.
-
-- `TASK-085` **Prozessübersicht: Bild an den Bildschirm anpassen**
-  - Uid: 8c97482b-d44f-404f-a688-905afcaa052b.
-  - Type: Task.
-  - Parent: `STORY-015`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-11-03.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Das Bild in der Übersicht ist zu groß und wird an die
-    Bildschirmgröße angepasst.
-  - Completion criteria: 1. Das Bild passt in die Übersicht, ohne Scrollen
-    oder Abschneiden, auf üblichen Bildschirmgrößen.
-  - Summary: Das Bild der Übersicht wird an den Bildschirm angepasst.
 
 - `TASK-082` **Patientensuche: Auswahl springt zum Patienten**
   - Uid: 92feca73-5972-459d-a41e-b5b79252d505.
@@ -768,7 +692,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-020`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-11-05.
   - Area: ProcessBuilder.
   - Priority: Normal.
