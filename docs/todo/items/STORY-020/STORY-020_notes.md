@@ -3,12 +3,12 @@
 ## State
 
 - Goal/Status: Offen; Spec am 2026-11-05 nach dem UI-Umbau gegen den Code geprüft und gültig (2026-11-05)
-- Next step: Offene Fragen mit dem Owner klären, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
+- Next step: Frage zur Umwandlung klären, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
 - Open:
-  - Umwandlung bereits gespeicherter Formulare/Felder (Hauptformular ↔ Formular-Feld): Ids und gespeicherte Prozessdaten; erlauben, mit welchen Ids, oder weglassen? (2026-11-05)
-  - Ablage entfernter Felder auch in der Feldliste der Mitte (nicht nur Baum)? (2026-11-05)
-  - Abhängigkeit `STORY-022` ergänzen? (2026-11-05)
+  - Umwandlung bereits gespeicherter Formulare/Felder: dieselben Ids umhängen oder Kopie mit neuen Ids (Empfehlung) oder weglassen? (2026-11-05)
 - Decided:
+  - Entfernte Felder lassen sich auch in die Feldliste der Mitte ziehen, an eine Stelle (2026-11-05)
+  - Keine Abhängigkeit von `STORY-022` nötig, die Story ist abgeschlossen (2026-11-05)
   - Umwandlung beim Ziehen wird in dieser Story umgesetzt, mit wiederverwendeten Funktionen der Palette (2026-11-04)
   - Bereich „Entfernt“ rechts statt Einblenden am Platz; Umsetzung in dieser Story (2026-11-04)
   - Ein entferntes Formular-Feld ist ein Eintrag unter „Felder“; Subformulare stehen nie unter „Formulare“ (2026-11-04)
@@ -20,7 +20,7 @@
   - Anzahl in der Überschrift, zugeklappt ohne Einträge; Klick auf Eintrag tut nichts (2026-11-04)
 - References: `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
 
-State confirmed after entry 2026-11-05 — Prüfung nach dem UI-Umbau (508432142e4a)
+State confirmed after entry 2026-11-05 — Antworten zu den offenen Fragen (052fdb1580ed)
 
 ## 2026-11-04 — Ort der Anzeige: Bereich „Entfernt“ statt Einblenden am Platz
 
@@ -90,3 +90,14 @@ State confirmed after entry 2026-11-05 — Prüfung nach dem UI-Umbau (508432142
 - Umwandlung gespeicherter Elemente: Ids, Prozessdaten, oder weglassen.
 - Ablage entfernter Felder auch in der Feldliste.
 - Abhängigkeit `STORY-022`.
+
+## 2026-11-05 — Antworten zu den offenen Fragen
+
+### Decided
+
+- Ablage entfernter Felder auch in der Feldliste der Mitte, an einer Stelle (wie neue Felder der Palette). Grund: Owner.
+- Keine Abhängigkeit von `STORY-022`: Die Story und `TASK-099`, `TASK-104` bis `TASK-108` sind abgeschlossen (Stand `18e726d`), das Layout ist da. Dependencies bleiben `TASK-096`, `TASK-098`.
+
+### Open
+
+- Umwandlung gespeicherter Elemente: Der Owner verstand die Frage nicht; sie wird einfacher neu gestellt (Optionen: dieselben Ids umhängen, Kopie mit neuen Ids, weglassen).

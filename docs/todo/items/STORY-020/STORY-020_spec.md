@@ -35,7 +35,8 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
 - Mit dem Hauptformular kommen seine Felder zurück, mit dem Formular-Feld
   sein Unterformular.
 - Ein Feld (auch Formular-Feld mit seinem Unterformular) lässt sich aus dem
-  Bereich auf jedes aktive Formular im Baum ziehen, Unterformulare
+  Bereich auf jedes aktive Formular im Baum oder in die Feldliste der Mitte
+  (an eine Stelle) ziehen, Unterformulare
   eingeschlossen. Es wird dort am Ende eingefügt (dieselbe Funktion wie
   Verschieben) und ist aktiv; ein Feld eines entfernten Formulars gehört dann
   dem neuen Formular, das alte Formular bleibt entfernt. Auf entfernte
@@ -82,7 +83,7 @@ zurückholen, an ihren alten Platz oder in ein anderes Formular.
   (`useTemplateDraft`) entstehen aus den Funktionen des Modells automatisch.
 - Ziehen: `DragData` (`dnd/dragData.ts`) bekommt Arten für entfernte Hauptformulare
   und Felder; Ziele sind `formTarget` (Zeile im Baum), `fieldList`/`field`
-  (Feldliste, Palette-Logik) und für die Umwandlung `formGap` (Baum). Bisher
+  (Feldliste der Mitte, an einer Stelle, Palette-Logik; beschlossen 2026-11-05) und für die Umwandlung `formGap` (Baum). Bisher
   nimmt `canDrop` bei vorhandenen Feldern nur `formTarget` an.
 - Löschen nie gespeicherter Elemente: Der Entwurf kennt den gespeicherten
   Stand (`saved` in `TemplateDraftProvider`). Entfernt der Nutzer ein Element,
