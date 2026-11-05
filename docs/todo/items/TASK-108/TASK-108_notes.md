@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: Besprechung abgeschlossen, Spec geschrieben; bereit zur Umsetzung (2026-11-05)
-- Next step: Umsetzung nach Spec (Plan zur Freigabe vorlegen)
+- Goal/Status: Umgesetzt und in modularRefactor gemergt, wartet auf Bestätigung (2026-11-05)
+- Next step: Sichtprüfung durch den Owner, dann Bestätigung
 - Open:
+  - Sichtprüfung in der App, Hell und Dunkel (2026-11-05)
 - Decided:
   - Task unter STORY-022 angelegt, required_for_parent Ja (2026-11-04)
   - Kopfzeile entfällt; Umschalter und Speichern im festen Fuß unten links (2026-11-05)
@@ -13,9 +14,10 @@
   - Vorlagenname als Karte im Stil der Detailansicht, bis zwei Zeilen, feste Höhe (2026-11-05)
   - Kein Titel über dem Baum (2026-11-05)
   - Papierkorb auch im Baum bei Hauptformularen, ohne Rückfrage; Titel behält seinen (2026-11-05)
-- References: `TASK-108_spec.md`, TASK-106 (HintTooltip), TASK-104, TASK-105, TASK-107, STORY-020, `ProcessCardList.tsx`, Notizen TASK-099
+  - Neue unberührte Vorlage: Speichern grau bis zur ersten Änderung (2026-11-05)
+- References: `TASK-108_spec.md`, Commit a87bc391, TASK-106 (HintTooltip), TASK-104, TASK-105, TASK-107, STORY-020
 
-State confirmed after entry 2026-11-05 — Thema 4 entschieden; Spec geschrieben (1e11bb6d5f67)
+State confirmed after entry 2026-11-05 — Umgesetzt und gemergt (b15cfd3dcdc2)
 
 ## 2026-11-04 — Anlass und Bewertung der Vorschläge des Owners
 
@@ -110,3 +112,18 @@ State confirmed after entry 2026-11-05 — Thema 4 entschieden; Spec geschrieben
 
 - Papierkorb zum Entfernen von Hauptformularen auch im Baum: nur beim Darüberfahren oder an der gewählten Zeile, rechts am Zeilenende, mit Hover-Text, ohne Rückfrage (a). Zusätzlich bleibt der Papierkorb im Formulartitel an seinem Platz. Grund: Entscheidung des Owners; einheitlich mit dem Titel, Zurückholen kommt mit STORY-020.
 - Spec `TASK-108_spec.md` geschrieben. Ergänzt: Auch beim Laden, bei Fehlern und bei unbekannter Vorlage (heute `TemplateHeader` ohne Titel) bleiben Neu und Öffnen erreichbar, dann in der Prozess-Karte ohne Namen.
+
+## 2026-11-05 — Umgesetzt und gemergt
+
+### Discussed
+
+- Umsetzung nach Spec in a87bc391: Prozess-Karte `TemplateCard`, Fuß `EditorFooter`, Papierkorb im Baum, `TemplatePicker` mit `aria-label`, `HintTooltip` bleibt auch nach Tastatur-Klick weg
+- Tests (2379), eslint und tsc grün; Techdocs und Texte de/en/fr angepasst. Layout der Spalte mit festem Fuß in einer Testseite im Browser bestätigt, Sicht in der App (Hell und Dunkel) nicht geprüft
+
+### Decided
+
+- Eine neue, unberührte Vorlage hat keine Änderungen, Speichern ist dort grau (folgt aus der Spec: nur bei ungespeicherten Änderungen aktiv)
+
+### Open
+
+- Sichtprüfung in der App, Hell und Dunkel (Owner)
