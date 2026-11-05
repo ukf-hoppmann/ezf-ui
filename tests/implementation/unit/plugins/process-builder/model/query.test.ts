@@ -4,6 +4,7 @@ import {
 	activeFields,
 	activeForms,
 	allForms,
+	elementIds,
 	findField,
 	findForm,
 	formOfField,
@@ -78,5 +79,14 @@ describe("finding", () => {
 		expect(isFormInsideField(template, "D1", "s1")).toBe(true);
 		expect(isFormInsideField(template, "A", "s1")).toBe(false);
 		expect(isFormInsideField(template, "S1", "d1")).toBe(false);
+	});
+});
+
+describe("elementIds", () => {
+	it("holds the ids of all forms and fields, nested and inactive ones included", () => {
+		const template = sample();
+		template.forms[1]!.active = false;
+
+		expect([...elementIds(template)].sort()).toEqual(["A", "B", "D1", "S1", "a1", "a2", "b1", "d1", "s1", "x1", "y1"]);
 	});
 });

@@ -47,3 +47,15 @@ const subtree = (form: TemplateForm): TemplateForm[] => [form, ...form.form_fiel
 /** Whether the form is the subform of the field or lies below it, at any depth. */
 export const isFormInsideField = (template: Template, formId: string, fieldId: string): boolean =>
 	(findField(template, fieldId)?.child_forms ?? []).flatMap(subtree).some((form) => form.form_id === formId);
+
+/** Whether the form is `outerFormId` itself or lies below it, at any depth. */
+export function isFormWithin(template: Template, formId: string, outerFormId: string): boolean {
+	const outer = findForm(template, outerFormId);
+	return outer !== undefined && subtree(outer).some((form) => form.form_id === formId);
+}
+
+/** The ids of all forms and fields of the template, nested and inactive ones included. */
+export function elementIds(template: Template): Set<string> {
+	const forms = allForms(template);
+	return new Set([...forms.map((form) => form.form_id), ...forms.flatMap((form) => form.form_fields.map((field) => field.field_id))]);
+}

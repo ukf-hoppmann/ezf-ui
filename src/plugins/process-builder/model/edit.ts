@@ -1,7 +1,9 @@
 import { v4 as uuid } from "uuid";
 import type { EnumOption, FieldOptionType } from "../../process-manager";
+import { newField } from "./createTemplate";
+import { isOptionOn } from "./fieldInfo";
 import { reposition } from "./position";
-import { activeEnumOptions, activeFields, activeForms, findField, findForm, formOfField, isFormInsideField } from "./query";
+import { activeEnumOptions, activeFields, activeForms, findField, findForm, formOfField, isFormInsideField, isFormWithin } from "./query";
 import type { Template, TemplateField, TemplateForm } from "./types";
 
 // Every function takes a template and returns a new one; ids name the elements.
@@ -186,12 +188,13 @@ export const removeField = (template: Template, fieldId: string): Template => up
 export const restoreField = (template: Template, fieldId: string): Template => updateField(template, fieldId, (field) => setActive(field, true));
 
 /**
- * Moves a field to the end of another form, reactivating it. A subform field
- * takes its subform along. Throws if the target is not active, or is the
- * field's own subform or below it. Returns the template itself if the field is
- * in the target already.
+ * Moves a field into another form, reactivating it: to the end, or to an index
+ * among the active fields of the target. A subform field takes its subform
+ * along. Throws if the target is not active, or is the field's own subform or
+ * below it. Returns the template itself if an active field is in the target
+ * already and no index is given; a removed field of the target is restored.
  */
-export function moveField(template: Template, fieldId: string, targetFormId: string): Template {
+export function moveField(template: Template, fieldId: string, targetFormId: string, index?: number): Template {
 	const field = findField(template, fieldId);
 	if (!field) throw new Error(`unknown field '${fieldId}'`);
 	const target = findForm(template, targetFormId);
@@ -199,10 +202,61 @@ export function moveField(template: Template, fieldId: string, targetFormId: str
 	if (!target.active) throw new Error(`the form '${targetFormId}' is not active`);
 	if (isFormInsideField(template, targetFormId, fieldId)) throw new Error(`a field cannot be moved inside itself ('${fieldId}' to '${targetFormId}')`);
 	const source = formOfField(template, fieldId)!;
-	if (source.form_id === targetFormId) return template;
+	if (source.form_id === targetFormId && field.active && index === undefined) return template;
 
 	const moved = setActive(field, true);
 	const without = updateForm(template, source.form_id, (form) => ({ ...form, form_fields: form.form_fields.filter((candidate) => candidate.field_id !== fieldId) }));
-	return insertField(without, targetFormId, moved);
+	return insertField(without, targetFormId, moved, index);
 }
 
+/** Deletes a field for good, with its subform; for an element that was never saved (a saved one is only removed). */
+export function discardField(template: Template, fieldId: string): Template {
+	const form = formOfField(template, fieldId);
+	if (!form) throw new Error(`unknown field '${fieldId}'`);
+	return updateForm(template, form.form_id, (current) => ({ ...current, form_fields: current.form_fields.filter((candidate) => candidate.field_id !== fieldId) }));
+}
+
+/** Deletes a main form for good, with its fields; for a form that was never saved (a saved one is only removed). */
+export function discardForm(template: Template, formId: string): Template {
+	requireMainForm(template, formId);
+	return { ...template, forms: template.forms.filter((form) => form.form_id !== formId) };
+}
+
+/**
+ * Turns a main form into a subform field of another form: the form keeps its
+ * ids and everything below it, gets active, and hangs below a new subform
+ * field (new id, labelled like the form) at the end of the target or at an
+ * index among its active fields. Throws if the target is not active, or is
+ * the form itself or lies below it, or if the form is not a main form.
+ */
+export function formToField(template: Template, formId: string, targetFormId: string, index?: number): Template {
+	const form = requireMainForm(template, formId);
+	const target = findForm(template, targetFormId);
+	if (!target) throw new Error(`unknown form '${targetFormId}'`);
+	if (isFormWithin(template, targetFormId, formId)) throw new Error(`a form cannot be moved inside itself ('${formId}' to '${targetFormId}')`);
+	if (!target.active) throw new Error(`the form '${targetFormId}' is not active`);
+
+	const created = newField("form", form.form_label);
+	const field: TemplateField = { ...created, child_forms: [{ ...form, active: true }] };
+	return insertField(discardForm(template, formId), targetFormId, field, index);
+}
+
+/**
+ * Turns a subform field with the option for a single entry into a main form:
+ * its subform keeps its ids and everything below it, gets active, takes the
+ * label of the field, and becomes a main form at an index among the active
+ * main forms (the end without one). The field stays in its form, inactive and
+ * without a subform. Throws for any other field.
+ */
+export function fieldToForm(template: Template, fieldId: string, index?: number): Template {
+	const field = findField(template, fieldId);
+	if (!field) throw new Error(`unknown field '${fieldId}'`);
+	const child = field.child_forms[0];
+	if (field.field_type !== "form" || !child) throw new Error(`'${fieldId}' is not a subform field`);
+	if (!isOptionOn(field, "single_child_formvalue")) throw new Error(`'${fieldId}' does not hold a single entry`);
+
+	const remainder: TemplateField = { ...field, active: false, child_forms: [] };
+	delete remainder.child_form_id;
+	const withRemainder = updateField(template, fieldId, () => remainder);
+	return insertMainForm(withRemainder, { ...child, active: true, form_label: field.field_label }, index);
+}

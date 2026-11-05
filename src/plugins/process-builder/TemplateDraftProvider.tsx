@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import * as edit from "./model/edit";
+import { elementIds } from "./model/query";
 import type { Template } from "./model/types";
 import { validateTemplate } from "./model/validate";
 import { useProcessBuilderSettings } from "./settings";
@@ -16,17 +17,23 @@ export function TemplateDraftProvider({ initial, children }: { initial: Template
 	const [saved, setSaved] = useState(initial);
 	const [showing, setShowing] = useState(false);
 
+	// The ids of the forms and fields of the saved state: what is not in it was never saved and is deleted when removed.
+	const savedIds = useMemo(() => elementIds(saved), [saved]);
+
 	// Functional updates chain, so several actions in one event handler each act on the result of the last.
-	const actions = useMemo(
-		() =>
-			Object.fromEntries(
-				Object.entries(edit).map(([name, change]) => [
-					name,
-					(...args: unknown[]) => setTemplate((current) => (change as (template: Template, ...rest: unknown[]) => Template)(current, ...args)),
-				]),
-			) as unknown as TemplateActions,
-		[],
-	);
+	const actions = useMemo(() => {
+		const changes: Record<string, (template: Template, ...args: never[]) => Template> = {
+			...edit,
+			removeField: (current, fieldId: string) => (savedIds.has(fieldId) ? edit.removeField(current, fieldId) : edit.discardField(current, fieldId)),
+			removeForm: (current, formId: string) => (savedIds.has(formId) ? edit.removeForm(current, formId) : edit.discardForm(current, formId)),
+		};
+		return Object.fromEntries(
+			Object.entries(changes).map(([name, change]) => [
+				name,
+				(...args: unknown[]) => setTemplate((current) => (change as (template: Template, ...rest: unknown[]) => Template)(current, ...args)),
+			]),
+		) as unknown as TemplateActions;
+	}, [savedIds]);
 
 	const update = useCallback((change: (current: Template) => Template) => setTemplate(change), []);
 	const markSaved = useCallback((sent: Template) => {

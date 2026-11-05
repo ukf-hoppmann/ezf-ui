@@ -3,6 +3,10 @@ import { newEnumOption, newField, newForm } from "../../../../../../src/plugins/
 import {
 	addEnumOption,
 	addMainForm,
+	discardField,
+	discardForm,
+	formToField,
+	fieldToForm,
 	insertMainForm,
 	insertField,
 	moveField,
@@ -365,5 +369,177 @@ describe("ids stay stable", () => {
 
 		expect(findField(result, "a2")).toEqual(field("a2", "a2", 1));
 		expect(findForm(result, "B")).toEqual(form("B", "B", 1, [field("b1", "b1", 0)]));
+	});
+});
+
+describe("moveField to a place", () => {
+	it("puts the field at the index among the active fields of the target", () => {
+		const result = moveField(sample(), "b1", "A", 1);
+
+		expect(ids(activeFields(findForm(result, "A")!))).toEqual(["a1", "b1", "a2", "s1"]);
+	});
+
+	it("restores a removed field of its own form at the index", () => {
+		const result = moveField(removeField(sample(), "a2"), "a2", "A", 0);
+
+		expect(ids(activeFields(findForm(result, "A")!))).toEqual(["a2", "a1", "s1"]);
+	});
+
+	it("restores a removed field of its own form at the end without an index", () => {
+		const result = moveField(removeField(sample(), "a1"), "a1", "A");
+
+		expect(ids(activeFields(findForm(result, "A")!))).toEqual(["a2", "s1", "a1"]);
+	});
+
+	it("moves the field of a removed main form into another form and keeps it active", () => {
+		const result = moveField(removeForm(sample(), "A"), "a1", "B");
+
+		expect(findField(result, "a1")!.active).toBe(true);
+		expect(ids(activeFields(findForm(result, "B")!))).toEqual(["b1", "a1"]);
+		expect(findForm(result, "A")!.active).toBe(false);
+	});
+});
+
+describe("discardField and discardForm", () => {
+	it("deletes a field for good", () => {
+		const result = discardField(sample(), "a1");
+
+		expect(findField(result, "a1")).toBeUndefined();
+		expect(ids(findForm(result, "A")!.form_fields)).toEqual(["a2", "s1"]);
+	});
+
+	it("deletes a subform field together with its subform", () => {
+		const result = discardField(sample(), "s1");
+
+		expect(findField(result, "s1")).toBeUndefined();
+		expect(findForm(result, "S1")).toBeUndefined();
+		expect(findField(result, "x1")).toBeUndefined();
+	});
+
+	it("deletes a main form with its fields", () => {
+		const result = discardForm(sample(), "A");
+
+		expect(findForm(result, "A")).toBeUndefined();
+		expect(findField(result, "a1")).toBeUndefined();
+		expect(findForm(result, "B")).toBeDefined();
+	});
+
+	it("rejects an unknown id and a subform", () => {
+		expect(() => discardField(sample(), "nope")).toThrow("unknown field");
+		expect(() => discardForm(sample(), "nope")).toThrow("unknown form");
+		expect(() => discardForm(sample(), "S1")).toThrow("not a main form");
+	});
+});
+
+describe("formToField", () => {
+	it("turns a removed main form into a subform field of the target, with its ids", () => {
+		const result = formToField(removeForm(sample(), "B"), "B", "A");
+
+		expect(result.forms.map((item) => item.form_id)).toEqual(["A"]);
+		const created = activeFields(findForm(result, "A")!).at(-1)!;
+		expect(created.field_type).toBe("form");
+		expect(created.field_label).toBe("B");
+		expect(created.active).toBe(true);
+		expect(created.child_forms.map((item) => item.form_id)).toEqual(["B"]);
+		expect(findForm(result, "B")!.active).toBe(true);
+		expect(ids(findForm(result, "B")!.form_fields)).toEqual(["b1"]);
+	});
+
+	it("creates a new field id and never reuses an id of the template", () => {
+		const result = formToField(removeForm(sample(), "B"), "B", "A");
+		const created = activeFields(findForm(result, "A")!).at(-1)!;
+
+		expect(["a1", "a2", "s1", "b1", "x1", "d1", "y1"]).not.toContain(created.field_id);
+	});
+
+	it("puts the new field at the index", () => {
+		const result = formToField(removeForm(sample(), "B"), "B", "A", 1);
+
+		expect(activeFields(findForm(result, "A")!).map((item) => item.field_label)).toEqual(["a1", "B", "a2", "s1"]);
+	});
+
+	it("can put the form into a subform", () => {
+		const result = formToField(removeForm(sample(), "B"), "B", "S1");
+
+		expect(activeFields(findForm(result, "S1")!).map((item) => item.field_label)).toEqual(["x1", "d1", "B"]);
+	});
+
+	it("rejects a target that is the form itself or lies below it, and a target that is not active", () => {
+		expect(() => formToField(sample(), "A", "A")).toThrow("inside itself");
+		expect(() => formToField(sample(), "A", "D1")).toThrow("inside itself");
+		expect(() => formToField(removeForm(sample(), "A"), "B", "A")).toThrow("not active");
+	});
+
+	it("rejects a subform and an unknown form", () => {
+		expect(() => formToField(sample(), "S1", "B")).toThrow("not a main form");
+		expect(() => formToField(sample(), "nope", "B")).toThrow("unknown form");
+	});
+
+	it("leaves the input untouched", () => {
+		const template = removeForm(sample(), "B");
+		const snapshot = structuredClone(template);
+
+		formToField(template, "B", "A");
+
+		expect(template).toEqual(snapshot);
+	});
+});
+
+describe("fieldToForm", () => {
+	const single = () => setFieldOption(sample(), "s1", "single_child_formvalue", true);
+
+	it("turns a subform field with a single entry into a main form with the same ids", () => {
+		const result = fieldToForm(removeField(single(), "s1"), "s1");
+
+		const created = findForm(result, "S1")!;
+		expect(result.forms.map((item) => item.form_id)).toContain("S1");
+		expect(created.active).toBe(true);
+		expect(created.form_label).toBe("s1");
+		expect(ids(created.form_fields)).toEqual(["x1", "d1"]);
+		expect(findForm(result, "D1")!.form_fields.map((item) => item.field_id)).toEqual(["y1"]);
+	});
+
+	it("leaves the field behind in its form, inactive and without a subform", () => {
+		const result = fieldToForm(removeField(single(), "s1"), "s1");
+
+		const remainder = findField(result, "s1")!;
+		expect(remainder.active).toBe(false);
+		expect(remainder.child_forms).toEqual([]);
+		expect(remainder.child_form_id).toBeUndefined();
+		expect(ids(findForm(result, "A")!.form_fields)).toContain("s1");
+	});
+
+	it("puts the main form at the index among the active main forms", () => {
+		const result = fieldToForm(removeField(single(), "s1"), "s1", 1);
+
+		expect(activeForms(result.forms).map((item) => item.form_id)).toEqual(["A", "S1", "B"]);
+	});
+
+	it("puts the main form last without an index", () => {
+		const result = fieldToForm(removeField(single(), "s1"), "s1");
+
+		expect(activeForms(result.forms).map((item) => item.form_id)).toEqual(["A", "B", "S1"]);
+	});
+
+	it("works for an active field too", () => {
+		const result = fieldToForm(single(), "s1");
+
+		expect(findForm(result, "S1")!.active).toBe(true);
+		expect(activeFields(findForm(result, "A")!).map((item) => item.field_id)).toEqual(["a1", "a2"]);
+	});
+
+	it("rejects a field that is no subform field, one without the single entry option, and an unknown field", () => {
+		expect(() => fieldToForm(sample(), "a1")).toThrow("not a subform field");
+		expect(() => fieldToForm(sample(), "s1")).toThrow("single entry");
+		expect(() => fieldToForm(sample(), "nope")).toThrow("unknown field");
+	});
+
+	it("is the way back of formToField: the form is where it was, the new field remains inactive", () => {
+		const there = formToField(removeForm(sample(), "B"), "B", "A");
+		const created = activeFields(findForm(there, "A")!).at(-1)!;
+		const back = fieldToForm(setFieldOption(there, created.field_id, "single_child_formvalue", true), created.field_id);
+
+		expect(activeForms(back.forms).map((item) => item.form_id)).toEqual(["A", "B"]);
+		expect(ids(findForm(back, "B")!.form_fields)).toEqual(["b1"]);
 	});
 });

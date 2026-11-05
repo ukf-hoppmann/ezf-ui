@@ -6,6 +6,7 @@ import { PluginIdProvider } from "../../../../../src/core/plugins/PluginIdProvid
 import { TemplateDraftProvider } from "../../../../../src/plugins/process-builder/TemplateDraftProvider";
 import { useTemplateDraft } from "../../../../../src/plugins/process-builder/useTemplateDraft";
 import { fakeRegistry, activePlugin } from "../../../../helpers/fakePlugins";
+import { newField, newForm } from "../../../../../src/plugins/process-builder/model/createTemplate";
 import { sample } from "./model/fixture";
 
 const builder = { ...activePlugin("process-builder"), settings: { nameSeparator: "|$|" } };
@@ -130,5 +131,52 @@ describe("useTemplateDraft", () => {
 		} finally {
 			console.error = original;
 		}
+	});
+
+	describe("removing", () => {
+		it("sets a saved field inactive", () => {
+			const { result } = renderHook(() => useTemplateDraft(), { wrapper: wrapperFor() });
+
+			act(() => result.current.actions.removeField("a1"));
+
+			expect(result.current.template.forms[0]!.form_fields.find((f) => f.field_id === "a1")!.active).toBe(false);
+		});
+
+		it("deletes a field that was never saved", () => {
+			const { result } = renderHook(() => useTemplateDraft(), { wrapper: wrapperFor() });
+			act(() => result.current.actions.insertField("A", newField("str", "neu")));
+			const added = result.current.template.forms[0]!.form_fields.find((f) => f.field_label === "neu")!;
+
+			act(() => result.current.actions.removeField(added.field_id));
+
+			expect(result.current.template.forms[0]!.form_fields.some((f) => f.field_id === added.field_id)).toBe(false);
+			expect(result.current.dirty).toBe(false);
+		});
+
+		it("deletes a main form that was never saved, and sets a saved one inactive", () => {
+			const { result } = renderHook(() => useTemplateDraft(), { wrapper: wrapperFor() });
+			const created = newForm("neu");
+			act(() => result.current.actions.addMainForm(created));
+
+			act(() => {
+				result.current.actions.removeForm(created.form_id);
+				result.current.actions.removeForm("B");
+			});
+
+			expect(result.current.template.forms.map((f) => f.form_id)).toEqual(["A", "B"]);
+			expect(result.current.template.forms[1]!.active).toBe(false);
+		});
+
+		it("treats an element as saved once markSaved took it", () => {
+			const { result } = renderHook(() => useTemplateDraft(), { wrapper: wrapperFor() });
+			act(() => result.current.actions.insertField("A", newField("str", "neu")));
+			const added = result.current.template.forms[0]!.form_fields.find((f) => f.field_label === "neu")!;
+			act(() => result.current.markSaved(result.current.template));
+
+			act(() => result.current.actions.removeField(added.field_id));
+
+			const kept = result.current.template.forms[0]!.form_fields.find((f) => f.field_id === added.field_id);
+			expect(kept?.active).toBe(false);
+		});
 	});
 });
