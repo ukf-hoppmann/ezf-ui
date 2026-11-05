@@ -2,21 +2,22 @@
 
 ## State
 
-- Goal/Status: Harness 0.13.0 kann die gewünschte Hierarchie; Grundsätze entschieden, konkreter Aufbau vorgeschlagen (2026-11-05).
-- Next step: Owner entscheidet über den Vorschlag zum Aufbau (Scopes, Pflichtlektüre, Schnittstellen-Dateien, Umgang mit `docs/techdocs/interfaces.md`) (2026-11-05)
+- Goal/Status: Entwurf der Architektur-Dateien liegt vor, wartet auf Freigabe (2026-11-05).
+- Next step: Owner gibt den Entwurf frei; danach Verweise auf alte Regelnummern nachziehen (2026-11-05)
 - Open:
-  - Konkreter Aufbau der Scopes und der Schnittstellen-Doku (2026-11-05)
-  - Umgang mit `docs/techdocs/interfaces.md` (2026-11-05)
-  - Themen 1 bis 4: Verteilung auf die neue Struktur (2026-11-03, 2026-11-05)
+  - Freigabe des Entwurfs (2026-11-05)
+  - Schnittstellen-Dateien und Kataloge unter `docs/development/interfaces/`, dann `Required reading`, `Required on use`, `public_api` (2026-11-05)
 - Decided:
   - Eigener Task für die Gliederung der Architektur-Doku (2026-11-03)
   - Hierarchie für Architektur und Schnittstellen, feste Verweise statt Kopien (2026-11-05)
-  - Je Plugin eine Scope neben einer allgemeinen für Plugins (2026-11-05)
-  - Katalog der geteilten Bausteine mit Verweis aus der Architektur (2026-11-05)
+  - Aufbau der Scopes: `core`, `shared` für `src/**`, `plugins`, je Plugin eine Scope, Formular-Engine-Regeln auch für den Builder (2026-11-05)
+  - Regeln 3, 4, 6, 10, 11 wandern in die Scopes; Nummern nicht wiederverwendet (2026-11-05)
+  - `docs/techdocs/interfaces.md` wird zum Überblick gekürzt, Umbau über den Harness (2026-11-05)
+  - Vorgehen: erst Architektur, dann Schnittstellen Bereich für Bereich (2026-11-05)
   - Fehlerbehandlung bei Anfragen: `TASK-110`; Lade-/Fehleranzeige in `src/shared`: `TASK-111` (2026-11-05)
-- References: `docs/development/architecture.md`, `docs/development/architecture/migration.md`, `docs/techdocs/interfaces.md`; `TASK-081`, `TASK-110`, `TASK-111`, `EPIC-003`; Harness 0.13.0 (Skills `harness-architecture`, `harness-interfaces`)
+- References: `docs/development/architecture.md` und `architecture/**`, `docs/techdocs/interfaces.md`; `TASK-081`, `TASK-110`, `TASK-111`, `EPIC-003`; Harness 0.13.0
 
-State confirmed after entry 2026-11-05 — Hierarchische Gliederung und Harness 0.13.0 (7b06bf5b351c)
+State confirmed after entry 2026-11-05 — Aufbau entschieden, Entwurf der Architektur (b01e972e39b3)
 
 ## 2026-11-03 — Bestandsaufnahme und Themenplan
 
@@ -110,3 +111,23 @@ Der Code hält sich bereits daran: keine festen Farbwerte, kein `fetch`, kein `c
 - Konkreter Aufbau der Scopes, `Required reading`, `Required on use` und der Schnittstellen-Dateien (Vorschlag 2026-11-05).
 - Was mit `docs/techdocs/interfaces.md` geschieht (behalten, kürzen oder auf die englische Doku verweisen).
 - Themen 1 bis 4 vom 2026-11-03 werden im Vorschlag auf die neue Struktur verteilt.
+
+## 2026-11-05 — Aufbau entschieden, Entwurf der Architektur
+
+### Discussed
+
+- Vorschlag: Scopes `core` und `shared` für `src/**` (Plugin-Code muss wissen, was es schon gibt), `plugins` für Plugins und die Teile von Core und App, die den Vertrag umsetzen, je Plugin eine Scope; die Regeln der Formular-Engine in `plugins/process-manager` gelten auch für den Builder. Pflichtlektüre nur die kurzen Kataloge, Details über Verweise; `Required on use` auch für die Eigenbau-Alternativen (`useBlocker`, `beforeunload`, `fetch`, `Snackbar`).
+- Entwurf geschrieben: `architecture.md` als Index (Regeln 0, 1, 2, 5, 7, 8, 9 bleiben mit ihren Nummern, neu Regel 12 „Reuse before building“), `architecture/core.md` (Zuständigkeiten, Regeln aus 10 und 11, Fehler bei Anfragen, Verbindung und Anmeldung, i18n), `architecture/shared.md`, `architecture/plugins.md` (Regeln aus 3, 4, 6, dazu „URL ist die Wahrheit“ und „Plugin kennt nur seine requires“), `architecture/plugins/patient.md`, `plugins/process-manager.md`, `plugins/process-builder.md`. Bleibende „Legacy findings“ der Scope `migration` nennen ihre neue Regel.
+- Die Spalte `Details` verweist vorerst auf die Abschnitte von `docs/techdocs/interfaces.md`; `Required reading` und `Required on use` bleiben leer, bis die englischen Schnittstellen-Dateien existieren (der Harness verlangt vorhandene Dateien).
+
+### Decided
+
+- Aufbau wie vorgeschlagen, auch `core`/`shared` für `src/**` und die Formular-Engine-Regeln für den Builder (Owner, 2026-11-05).
+- `docs/techdocs/interfaces.md` wird zu einem Überblick für Menschen gekürzt, der auf die englischen Dateien verweist; den Umbau dafür geht der Owner im Harness an (Owner, 2026-11-05).
+- Regeln 3, 4, 6, 10 und 11 wandern in die Scopes `plugins` und `core` (Owner, 2026-11-05); ihre Nummern im Index werden nicht wiederverwendet (Vorschlag, damit alte Verweise nicht falsch zeigen).
+- Vorgehen: erst die Architektur-Dateien zur Freigabe, dann die Schnittstellen-Dateien Bereich für Bereich (Owner, 2026-11-05).
+
+### Open
+
+- Freigabe des Entwurfs der Architektur-Dateien.
+- Danach: Verweise auf alte Regelnummern in Code und Doku nachziehen; Schnittstellen-Dateien und Kataloge, dann `Required reading`, `Required on use` und `public_api` füllen.
