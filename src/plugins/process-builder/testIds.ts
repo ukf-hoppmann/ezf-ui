@@ -115,11 +115,11 @@ export const processBuilderTestIds = {
 	noFormNotice: "process-builder.no-form-notice",
 	/** The hint in the editor of a subform that its label is the label of its field. */
 	subformHint: "process-builder.subform-hint",
-	/** The notice that replaces the editor: `none` (nothing opened), `loading`, `error`, `unknownTemplate`. */
+	/** The notice that replaces the editor: `loading`, `error`, `unknownTemplate`. */
 	notice: (kind: EditorNotice) => `process-builder.notice.${kind}`,
 	/** The button in the notice `error` that loads the template again. */
 	retryButton: "process-builder.retry-button",
 } as const;
 
 /** The states of the page in which it shows a notice instead of the editor. */
-export type EditorNotice = "none" | "loading" | "error" | "unknownTemplate";
+export type EditorNotice = "loading" | "error" | "unknownTemplate";

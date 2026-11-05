@@ -32,10 +32,13 @@ describe("the editor of the process builder: opening", () => {
 		expect(unsavedChanges.getSnapshot()).toEqual([]);
 	});
 
-	it("asks nothing and shows a hint without a template in the address", async () => {
+	it("starts a new template without a template in the address, without a hint and without asking", async () => {
 		await startEditor(editor);
 
-		expect(await screen.findByTestId(processBuilderTestIds.notice("none"))).toBeTruthy();
+		await waitFor(() => expect(byId(processBuilderTestIds.saveButton)).toBeTruthy());
+		expect(screen.queryByTestId("process-builder.notice.none")).toBeNull();
+		expect(name().value).toBe("");
+		expect((byId(processBuilderTestIds.saveButton) as HTMLButtonElement).disabled).toBe(true);
 		expect(host.backend.requests.filter((r) => new URL(r.url).pathname !== "/getProcessListById")).toHaveLength(0);
 	});
 
@@ -160,16 +163,6 @@ describe("the editor of the process builder: saving", () => {
 		await waitFor(() => expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning" })));
 
 		expect((byId(processBuilderTestIds.saveButton) as HTMLButtonElement).disabled).toBe(false);
-	});
-
-	it("shows only „Neu“ and „Öffnen“ in the card while no template is opened", async () => {
-		await startEditor(editor);
-
-		const card = byId(processBuilderTestIds.templateCard);
-		expect(card.contains(byId(processBuilderTestIds.newButton))).toBe(true);
-		expect(card.contains(byId(processBuilderTestIds.openButton))).toBe(true);
-		expect(screen.queryByTestId(processBuilderTestIds.nameButton)).toBeNull();
-		expect(screen.queryByTestId(processBuilderTestIds.saveButton)).toBeNull();
 	});
 
 	it("keeps „Neu“ and „Öffnen“ reachable while the template loads, fails, or is unknown", async () => {

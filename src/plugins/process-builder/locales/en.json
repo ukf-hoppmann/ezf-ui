@@ -32,7 +32,6 @@
 		"duplicate": "This name is already taken."
 	},
 	"notice": {
-		"none": "Open a template or start a new one.",
 		"loading": "Loading template …",
 		"error": "The template could not be loaded.",
 		"retry": "Try again",

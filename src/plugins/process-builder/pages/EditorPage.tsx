@@ -163,7 +163,6 @@ function LoadedSession({ id, ...props }: SessionProps & { id: string }) {
  * its own draft. Tree and fields follow in the next tasks of STORY-017.
  */
 export default function EditorPage() {
-	const { t } = useTranslation("process-builder");
 	const [params, setParams] = useSearchParams();
 	const navigateUnguarded = useNavigateUnguarded();
 	const param = params.get("template") ?? undefined;
@@ -187,21 +186,22 @@ export default function EditorPage() {
 		next.set("template", processId);
 		navigateUnguarded({ search: `?${next.toString()}` }, { replace: true });
 	};
+	useEffect(() => {
+		if (param !== undefined) return;
+		setParams(
+			(previous) => {
+				const next = new URLSearchParams(previous);
+				next.set("template", "new");
+				return next;
+			},
+			{ replace: true },
+		);
+	}, [param, setParams]);
 	const props: SessionProps = { onNew: startNew, onOpen: choose, onSaved: afterFirstSave };
 
 	if (param === "new") return <NewSession key={`new#${newRuns}`} {...props} />;
-	if (param === undefined) {
-		return (
-			<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2 }}>
-				<Box sx={{ maxWidth: 300 }}>
-					<TemplateCard onNew={startNew} onOpen={choose} />
-				</Box>
-				<Notice kind="none">
-					<Typography>{t("notice.none")}</Typography>
-				</Notice>
-			</Box>
-		);
-	}
+	// No template in the address: start a new one at once (the address is replaced, so „back“ does not return here).
+	if (param === undefined) return null;
 	// After the first save the address names the saved id, but the session is still the new one.
 	if (saved[param] !== undefined) return <NewSession key={saved[param]} {...props} />;
 	return <LoadedSession key={param} id={param} {...props} />;
