@@ -7,6 +7,7 @@
 - Open:
   - Das leere, inaktive Formular-Feld nach „Feld → Hauptformular“ bleibt in der Vorlage, wird aber nicht gelistet (so verstanden) (2026-11-05)
 - Decided:
+  - Umwandeln aktiver Elemente per Ziehen als TASK-117 ergänzt, nicht Pflicht für die Story (2026-11-05)
   - Umwandlung hängt das Formular echt um, alle Ids bleiben, Werte gehen nicht verloren; Backend soll es können, sonst nachbessern (2026-11-05)
   - Nur Formular-Felder mit `single_child_formvalue` lassen sich zum Hauptformular machen (2026-11-05)
   - Entfernte Felder lassen sich auch in die Feldliste der Mitte ziehen, an eine Stelle (2026-11-05)
@@ -20,9 +21,9 @@
   - Namenskollision nach dem Wiederherstellen als normaler Prüffehler (2026-11-04)
   - Nie gespeicherte Elemente werden beim Entfernen gelöscht, nur einmal gespeicherte werden inaktiv (2026-11-04)
   - Anzahl in der Überschrift, zugeklappt ohne Einträge; Klick auf Eintrag tut nichts (2026-11-04)
-- References: `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
+- References: `TASK-117`, `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
 
-State confirmed after entry 2026-11-05 — Herkunft von `single_value` (fc149f14b77e)
+State confirmed after entry 2026-11-05 — TASK-117 ergänzt (5a3b42da19d5)
 
 ## 2026-11-04 — Ort der Anzeige: Bereich „Entfernt“ statt Einblenden am Platz
 
@@ -126,3 +127,13 @@ State confirmed after entry 2026-11-05 — Herkunft von `single_value` (fc149f14
 ### Decided
 
 - `single_value` ist die Feld-Option `single_child_formvalue` („Einzelnes Kindformular“) aus dem alten Stand. Sie ist im neuen Builder schon übernommen (Schalter „Einzelner Eintrag“ in `FieldSettings`, `fieldInfo`, Prozess-Manager nutzt sie in `provisionalEntries`). Die Umwandlung braucht nichts Neues. Alle sechs Optionen des alten Stands (`required_field`, `unique_fieldvalue`, `bool_preset_true`/`false`, `single_child_formvalue`, `child_formvalue_label`) sind im Builder vorhanden; die Regex-Muster kommen mit `STORY-016`.
+
+## 2026-11-05 — TASK-117 ergänzt
+
+### Discussed
+
+- Owner will Formular ↔ Formular-Feld auch ohne Umweg über „Entfernt“ per Ziehen umwandeln; Einzelheiten in TASK-117.
+
+### Decided
+
+- Task TASK-117 unter dieser Story.
