@@ -1,5 +1,5 @@
 import { Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { EditorPanel } from "./EditorPanel";
 import { FieldSettings } from "./FieldSettings";
@@ -16,9 +16,12 @@ export function PropertiesPanel() {
 	const { t } = useTranslation("process-builder");
 	const { selectedId, select } = useFieldSelection();
 	const [expanded, setExpanded] = useState(selectedId !== undefined);
-	useEffect(() => {
+	// A new choice opens the panel (adjusted while rendering, as React advises for state that follows a change of a value).
+	const [seen, setSeen] = useState(selectedId);
+	if (seen !== selectedId) {
+		setSeen(selectedId);
 		if (selectedId !== undefined) setExpanded(true);
-	}, [selectedId]);
+	}
 	return (
 		<EditorPanel
 			title={t("panel.properties")}
