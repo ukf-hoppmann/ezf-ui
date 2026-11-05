@@ -2,21 +2,21 @@
 
 ## State
 
-- Goal/Status: Offen; Planung begonnen, Spec vom 2026-11-03 gegen den Code geprüft (2026-11-05)
-- Next step: Owner klärt mit dem Backend, wo die Muster gespeichert werden (Thema 5); davor keine Umsetzung (2026-11-05)
+- Goal/Status: Offen, zurückgestellt: das Backend speichert keine Regex; Owner klärt im Team, ob die Story umgesetzt wird (2026-11-05)
+- Next step: Entscheidung des Teams abwarten (Erinnerung `note:new-sprint-regex-klaeren`, 17.11.2026); bei Ja Speicherort festlegen, dann Themen 1, 3, 4 entscheiden, Spec anpassen, `TASK-087` planen (2026-11-05)
 - Open:
-  - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); erklärt, Entscheidung offen (2026-11-05)
-  - 3 Form der Musterliste in den Einstellungen; erklärt, Entscheidung offen (2026-11-05)
-  - 4 Schnittstelle der Bausteine und gemeinsame Prüffunktion mit dem ProcessManager; erklärt, Entscheidung offen (2026-11-05)
-  - 5 Die Datenbank (ERD) kennt `field_regex_restriction`, `field_regex_validation` und `restriction_dateField_min_date` nicht; Speicherort offen (2026-11-05)
-  - 5 Prüfen, ob das Höchstdatum aus `TASK-096` beim Speichern verloren geht (2026-11-05)
+  - Ob die Story umgesetzt wird; Owner klärt im Team (2026-11-05)
+  - 5 Speicherort der Regex im Backend; Vorschlag a: zwei Text-Spalten in `fields` (2026-11-05)
+  - 5 Prüfen, ob das Höchstdatum aus `TASK-096` beim Speichern verloren geht (auch dort kein Ort im ERD) (2026-11-05)
+  - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); Ziel und Abschlusskriterien der Story („sperrt oder prüft“) wären dann anzupassen (2026-11-05)
+  - 3 Musterliste in den Plugin-Einstellungen: `patterns` mit `{ id, label: { de, en, fr }, restriction?, validation? }`; ungültige Regex weglassen und loggen oder Plugin aus; Label übersetzt oder ein Text (2026-11-05)
+  - 4 Abschnitt `PatternSetting`, eine Aktion `setFieldPattern` für alle Bausteine, Prüffunktion `meetsPattern` aus dem ProcessManager öffentlich (2026-11-05)
 - Decided:
+  - Story zurückgestellt, bis das Team über Backend-Unterstützung entschieden hat (2026-11-05)
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
-- References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`
+- References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:new-sprint-regex-klaeren`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
 
-State confirmed after entry 2026-11-05 — ERD: Regex gibt es in der Datenbank nicht (12c2a84b376a)
-
-
+State confirmed after entry 2026-11-05 — Zurückgestellt: Backend unterstützt Regex nicht (e7523e3fa7a5)
 
 ## 2026-11-05 — Themenplan und Befund im Code
 
@@ -54,3 +54,15 @@ State confirmed after entry 2026-11-05 — ERD: Regex gibt es in der Datenbank n
 - Befund im Altcode: Regex und Höchstdatum werden nur in `PatientCoreToForm.ts` gesetzt, dem im Frontend gebauten Stammdaten-Formular (PIZ: Sperre `^\d*$`, Prüfung `^\d{8}$`; Name: Prüfung `^\S.*$`; Geburtsdatum: höchstens heute). Aus dem Backend kamen sie nie. Die Aussage aus `TASK-081` 4.3 („werden heute direkt in der Datenbank gesetzt“) stimmt danach nicht.
 - Folge für `TASK-096` (abgeschlossen): Das Höchstdatum wird im Builder gesetzt und mitgesendet, hat laut ERD aber keinen Ort; es geht beim Speichern vermutlich verloren. Nicht gegen das echte Backend geprüft. Ebenso unklar, wo der Wert von `child_formvalue_label` (Feld-Ids) gespeichert wird; vielleicht ist das ERD nicht aktuell.
 - Optionen für den Speicherort: a drei Text-Spalten in `fields` (eine Eigenschaft der Felddefinition; einfach, Frontend bleibt wie es ist). b eine Tabelle benannter Muster im Backend (`id`, Name, Sperre, Prüfung), das Feld verweist auf ein Muster; die Musterliste aus Thema 3 lebt dann in der Datenbank statt in den Plugin-Einstellungen, eigene Muster bräuchten aber trotzdem einen Ort. c als Feld-Optionen mit Wert je Feld (wie `child_formvalue_label`, falls das so gespeichert wird). Empfehlung: a, weil Engine und Builder genau diese Attribute schon lesen und schreiben; die Musterliste bleibt in den Einstellungen.
+
+## 2026-11-05 — Zurückgestellt: Backend unterstützt Regex nicht
+
+### Discussed
+
+- 3 erklärt: Die Musterliste steht in `plugins.json` unter `plugins.process-builder.settings.patterns` (neben `nameSeparator`), der Betreiber pflegt sie; Beispiel PIZ `{ id: "piz", label: {…}, restriction: "^\d*$", validation: "^\d{8}$" }`. Das Schema prüft nur die Form, nicht die Regex selbst; ein Feld mit genau den Mustern eines Eintrags zeigt dessen Namen, sonst „eigenes Muster“.
+- 4 erklärt: Es weicht nicht von der Feldstruktur des Frontends ab: geschrieben werden nur die zwei vorhandenen Text-Attribute, die Builder (`wire.ts`) und Vorschau schon durchreichen. Neu wären nur der Abschnitt in den Feldeinstellungen und die öffentliche Prüffunktion des ProcessManagers. Die Abweichung liegt im Backend (Eintrag davor).
+- Owner: Das Backend unterstützt das noch nicht; ob die Story umgesetzt wird, klärt der Owner im Team. Erinnerung als Notiz im Thema Sprint zum 17.11.2026.
+
+### Decided
+
+- Story zurückgestellt, bis das Team entschieden hat. Die Themen 1, 3 und 4 bleiben mit Vorschlag offen; der Stand ist so festgehalten, dass die Arbeit ohne diese Sitzung wieder aufgenommen werden kann (Spec Abschnitt 0).
