@@ -2,19 +2,19 @@
 
 ## State
 
-- Goal/Status: Spezifiziert, offen; wartet auf STORY-020 (2026-11-05)
-- Next step: Umsetzung in eigener Session nach Abschluss von STORY-020
+- Goal/Status: Umgesetzt und in modularRefactor eingespielt; wartet auf Bestätigung des Owners (2026-11-05)
+- Next step: Abnahme durch den Owner
 - Open:
-  - keine
+  - Abnahme der fünf Punkte
 - Decided:
   - Builder startet ohne Vorlage in der Adresse mit neuer Vorlage (2026-11-05)
   - Eigenschaften und Entfernt als Akkordeons; Eigenschaften klappt bei Feldauswahl auf (2026-11-05)
   - Beide offen je halbe Höhe, einer offen volle Höhe (2026-11-05)
   - Hover-Texte für Pflichtfeld, Eindeutiger Wert, Nur ein Eintrag, Voreinstellung wie in der Spec (2026-11-05)
-  - Papierkorb in der Feldzeile bei Hover/Auswahl, ohne Rückfrage, Platz reserviert (2026-11-05)
+  - Papierkorb in der Feldzeile bei Hover/Auswahl, ohne Rückfrage, Platz reserviert; opacity statt visibility für Tastaturfokus (2026-11-05)
 - References: `TASK-116_spec.md`, STORY-020, TASK-108, `FieldList.tsx`, `PropertiesPanel.tsx`, `RemovedPanel.tsx`
 
-State confirmed after entry 2026-11-05 — Fünf Wünsche zum Feinschliff geklärt (c1ae2146daea)
+State confirmed after entry 2026-11-05 — Umsetzung abgeschlossen (a31b1eb53830)
 
 ## 2026-11-05 — Fünf Wünsche zum Feinschliff geklärt
 
@@ -30,3 +30,18 @@ State confirmed after entry 2026-11-05 — Fünf Wünsche zum Feinschliff geklä
 - Hover-Texte wie vorgeschlagen.
 - Papierkorb ohne Rückfrage, Platz reserviert.
 - Ablage: STORY-022 wieder geöffnet, diese Task darunter; Umsetzung nach STORY-020.
+
+## 2026-11-05 — Umsetzung abgeschlossen
+
+### Discussed
+
+- Alle fünf Punkte der Spec umgesetzt: Start mit neuer Vorlage, Akkordeons mit gemeinsamem Kopf in EditorPanel, Höhenverteilung per Flex, Hover-Texte, Papierkorb pro Feldzeile (neben der Zeile, damit kein Button im Button entsteht)
+
+### Decided
+
+- Papierkorb nutzt opacity statt visibility, damit er per Tastatur fokussierbar bleibt
+- Tests und Techdocs angepasst, Texte in de, en, fr
+
+### Open
+
+- Abnahme durch den Owner

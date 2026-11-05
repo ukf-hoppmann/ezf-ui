@@ -728,7 +728,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Type: Task.
   - Parent: `STORY-022`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-05.
   - Area: ProcessBuilder.
   - Priority: Normal.
@@ -741,9 +741,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Papierkorb-Symbol. Einzelheiten in der Spec.
   - Completion criteria: 1. Die Abnahme der Spec ist erfüllt
     2. Tests und Techdocs angepasst, Texte in de, en, fr
-  - Summary: Kleiner Feinschliff am Builder: startet gleich mit einer neuen
-    Vorlage, rechte Spalte als zwei Akkordeons, erklärende Hover-Texte an
-    den Einstellungen und ein Papierkorb direkt an jedem Feld.
+  - Summary: Umgesetzt, Tests grün (2476), wartet auf Bestätigung.
 
 - `STORY-022` **Builder: Bearbeitungsseite im neuen Layout**
   - Uid: b52a23e4-8fb7-44e9-a5af-5f2fb9d749a1.
