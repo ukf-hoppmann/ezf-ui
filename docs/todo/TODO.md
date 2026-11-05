@@ -280,25 +280,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Die Detailansicht teilt die Fläche hälftig zwischen Baum und
     Formular auf.
 
-- `TASK-082` **Patientensuche: Auswahl springt zum Patienten**
-  - Uid: 92feca73-5972-459d-a41e-b5b79252d505.
-  - Type: Task.
-  - Parent: `EPIC-001`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-11-03.
-  - Area: Core.
-  - Priority: Urgent.
-  - Dependencies: None.
-  - Goal: Wird in der Kopfzeile ein Patient gesucht und gewählt, wird er
-    nicht nur als aktueller Patient gesetzt, sondern die Ansicht springt
-    auch zu ihm.
-  - Completion criteria: 1. Nach der Auswahl eines Suchtreffers wird der
-    Patient aktueller Patient und seine Ansicht wird geöffnet.
-    2. Ein Test deckt das Verhalten ab.
-  - Summary: Die Patientensuche soll nach der Auswahl direkt zum Patienten
-    navigieren.
-
 - `STORY-016` **Builder: Eingabemuster für Felder ohne sichtbare Regex**
   - Uid: 8710604d-2d62-4936-bb4a-335f9eb803af.
   - Type: Story.

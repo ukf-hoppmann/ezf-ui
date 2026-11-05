@@ -3003,3 +3003,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Pflichtlektüre und Required on use eingetragen; gemergt in
     modularRefactor (eaa80a0). Kürzung von docs/techdocs/interfaces.md
     folgt über den Harness.
+
+- `TASK-082` **Patiententabelle: Auswahl springt zum Patienten**
+  - Uid: 92feca73-5972-459d-a41e-b5b79252d505.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-11-03.
+  - Area: Core.
+  - Priority: Urgent.
+  - Dependencies: None.
+  - Goal: Wird in der Übersicht ein Patient über das Suchfeld Patient
+    gewählt, springt die Patiententabelle zur Seite und Zeile dieses
+    Patienten, sodass er in der Tabelle sichtbar und markiert ist.
+  - Completion criteria: 1. Nach der Auswahl eines Patienten über das
+    Suchfeld zeigt die Tabelle die Seite mit diesem Patienten und hebt seine
+    Zeile hervor.
+    2. Ein Test deckt das Verhalten ab.
+  - Summary: Die Patiententabelle soll nach der Auswahl im Suchfeld zum
+    gewählten Patienten springen.
+  - Resolution: Verworfen durch den Owner am 2026-11-05: Der Nutzen
+    rechtfertigt den Aufwand nicht. Die Tabelle kann nicht zu einer Zeile
+    springen und das Backend liefert keine Position des Patienten; eine
+    Lösung bräuchte eine Backend-Änderung oder einen ungenauen Workaround.
