@@ -6,7 +6,7 @@ import { useCurrentPatient } from "../../../../../src/plugins/patient/useCurrent
 import { usePatientActions, type PatientActions } from "../../../../../src/plugins/patient/usePatientActions";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 
-const page = "/patient/overview/patient/patients";
+const page = "/core/overview/patient/patients";
 
 /** Hands the editing state of each render to the test. */
 async function renderEditing(location: string) {

@@ -20,6 +20,7 @@ import { patientTestIds, type Patient } from "../../../../../src/plugins/patient
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection, filterConditions } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer } from "../../../../helpers/patientHost";
+import { coreContributions } from "../../../../../src/app/coreContributions";
 
 /**
  * The whole flow of the patient story in the running app (real router, plugin
@@ -36,18 +37,18 @@ const withAddon: PluginCatalogue = {
 		load: async () => ({
 			plugin: definePlugin({
 				i18n: { de: { entry: { extra: "Zusatz" } }, en: { entry: { extra: "Extra" } }, fr: { entry: { extra: "Extra" } } },
-				contributions: [{ slot: "patient.overview", name: "extra", title: "entry.extra", icon: () => null, page: async () => ({ default: () => <p data-testid={addonTestId}>addon</p> }) }],
+				contributions: [{ slot: "core.overview", name: "extra", title: "entry.extra", icon: () => null, page: async () => ({ default: () => <p data-testid={addonTestId}>addon</p> }) }],
 			}),
 		}),
 	},
 };
 const selection: PluginSelection = { plugins: { patient: { enabled: true }, "needs-patient": { enabled: true } } };
 const berta: Patient = { ...anna, id: "id-2", first_name: "Berta", last_name: "Beispiel", sex: "m", primary_hospital_id: "00000002" };
-const patientsEntry = "/patient/overview/patient/patients";
+const patientsEntry = "/core/overview/patient/patients";
 
 async function start(path: string, backend: { list: Patient[]; onSave?: () => void }) {
 	const i18n = await initI18n({ lng: "en" });
-	const registry = await startPlugins({ config: selection, catalogue: withAddon, i18n });
+	const registry = await startPlugins({ config: selection, catalogue: withAddon, i18n, coreContributions });
 	if (!registry) throw new Error("the plugins did not start");
 	const fake = fakeConnection({
 		"/getPatientList": (request) => {
@@ -61,7 +62,7 @@ async function start(path: string, backend: { list: Patient[]; onSave?: () => vo
 		},
 	});
 	const store = createAppStore({ registry, connection: fake.connection });
-	const router = createAppRouter({ registry, initialEntries: [path] });
+	const router = createAppRouter({ registry, coreContributions, initialEntries: [path] });
 	await act(async () => {
 		render(
 			<I18nextProvider i18n={i18n}>
@@ -102,10 +103,10 @@ describe("the patient story: the whole flow", () => {
 		const { router } = await start(`${patientsEntry}?piz=05687261&edit=1`, { list: [anna] });
 		await waitFor(() => expect(field("first_name").value).toBe("Anna"));
 
-		fireEvent.click(screen.getByTestId(coreTestIds.sidebarItem("patient.overview", "needs-patient", "extra")));
+		fireEvent.click(screen.getByTestId(coreTestIds.sidebarItem("core.overview", "needs-patient", "extra")));
 
 		await screen.findByTestId(addonTestId);
-		expect(where(router)).toBe("/patient/overview/needs-patient/extra?piz=05687261");
+		expect(where(router)).toBe("/core/overview/needs-patient/extra?piz=05687261");
 		expect(screen.queryByTestId(patientTestIds.coreDataPanel)).toBeNull();
 	});
 
@@ -168,10 +169,10 @@ describe("the patient story: the whole flow", () => {
 		const { router } = await start(`${patientsEntry}?piz=05687261&edit=new`, { list: [anna] });
 		await screen.findByTestId(patientTestIds.newPatientPanel);
 
-		fireEvent.click(screen.getByTestId(coreTestIds.sidebarItem("patient.overview", "needs-patient", "extra")));
+		fireEvent.click(screen.getByTestId(coreTestIds.sidebarItem("core.overview", "needs-patient", "extra")));
 
 		await screen.findByTestId(addonTestId);
-		expect(where(router)).toBe("/patient/overview/needs-patient/extra?piz=05687261");
+		expect(where(router)).toBe("/core/overview/needs-patient/extra?piz=05687261");
 		expect(screen.queryByTestId(patientTestIds.newPatientPanel)).toBeNull();
 	});
 });

@@ -22,7 +22,7 @@ const fillValid = () => {
 	type("primary_hospital_id", "00000003");
 };
 
-async function renderPanel(persist: FakeAnswer = new Response(null), location = "/patient/overview/patient/patients?edit=new") {
+async function renderPanel(persist: FakeAnswer = new Response(null), location = "/core/overview/patient/patients?edit=new") {
 	const onSaved = vi.fn();
 	const onCancel = vi.fn();
 	const onDirtyChange = vi.fn();

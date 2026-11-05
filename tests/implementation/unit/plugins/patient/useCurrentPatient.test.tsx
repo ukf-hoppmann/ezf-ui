@@ -27,33 +27,33 @@ describe("useCurrentPatient", () => {
 	});
 
 	it("is none without a piz, and asks nothing", async () => {
-		const { requests } = await renderWithPatient(<Probe />, { location: "/patient/overview" });
+		const { requests } = await renderWithPatient(<Probe />, { location: "/core/overview" });
 
 		expect(shown()).toBe("none");
 		expect(requests).toHaveLength(0);
 	});
 
 	it("is none for an empty piz", async () => {
-		await renderWithPatient(<Probe />, { location: "/patient/overview?piz=" });
+		await renderWithPatient(<Probe />, { location: "/core/overview?piz=" });
 
 		expect(shown()).toBe("none");
 	});
 
 	it("is loading until the backend answers, then found with the patient", async () => {
-		await renderWithPatient(<Probe />, { location: "/patient/overview?piz=05687261", answers: getPatientList(anna) });
+		await renderWithPatient(<Probe />, { location: "/core/overview?piz=05687261", answers: getPatientList(anna) });
 
 		expect(shown()).toBe("loading");
 		await waitFor(() => expect(shown()).toBe("found:Muster"));
 	});
 
 	it("is notFound when no patient has the piz", async () => {
-		await renderWithPatient(<Probe />, { location: "/patient/overview?piz=1", answers: getPatientList() });
+		await renderWithPatient(<Probe />, { location: "/core/overview?piz=1", answers: getPatientList() });
 
 		await waitFor(() => expect(shown()).toBe("notFound"));
 	});
 
 	it("is error when several patients have the piz, and logs it", async () => {
-		await renderWithPatient(<Probe />, { location: "/patient/overview?piz=05687261", answers: getPatientList(anna, { ...anna, id: "id-2" }) });
+		await renderWithPatient(<Probe />, { location: "/core/overview?piz=05687261", answers: getPatientList(anna, { ...anna, id: "id-2" }) });
 
 		await waitFor(() => expect(shown()).toBe("error"));
 		expect(sink.entries).toHaveLength(1);
@@ -61,7 +61,7 @@ describe("useCurrentPatient", () => {
 	});
 
 	it("is error when the backend fails", async () => {
-		await renderWithPatient(<Probe />, { location: "/patient/overview?piz=1", answers: { "/getPatientList": new Response(null, { status: 404 }) } });
+		await renderWithPatient(<Probe />, { location: "/core/overview?piz=1", answers: { "/getPatientList": new Response(null, { status: 404 }) } });
 
 		await waitFor(() => expect(shown()).toBe("error"));
 	});
@@ -72,7 +72,7 @@ describe("useCurrentPatient", () => {
 				<Probe />
 				<Probe />
 			</>,
-			{ location: "/patient/overview?piz=05687261", answers: getPatientList(anna) },
+			{ location: "/core/overview?piz=05687261", answers: getPatientList(anna) },
 		);
 
 		await waitFor(() => expect(screen.getAllByTestId("probe").map((node) => node.textContent)).toEqual(["found:Muster", "found:Muster"]));
@@ -90,7 +90,7 @@ describe("useCurrentPatient", () => {
 				</button>
 			);
 		}
-		await renderWithPatient(<Collect />, { location: "/patient/overview?piz=05687261", answers: getPatientList(anna) });
+		await renderWithPatient(<Collect />, { location: "/core/overview?piz=05687261", answers: getPatientList(anna) });
 		await waitFor(() => expect((seen.at(-1) as { status: string }).status).toBe("found"));
 		const before = seen.at(-1);
 

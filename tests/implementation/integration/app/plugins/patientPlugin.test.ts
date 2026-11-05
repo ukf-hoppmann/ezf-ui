@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
 import { definePlugin, initI18n, type PluginCatalogue } from "../../../../../src/core";
+import { coreContributions } from "../../../../../src/app/coreContributions";
 
 describe("the patient plugin: catalogue and activation", () => {
 	it("is in the catalogue and switched on in public/plugins.json", () => {
@@ -14,7 +15,7 @@ describe("the patient plugin: catalogue and activation", () => {
 
 	it("starts active, declares the context parameter piz, and has its texts in de, en, and fr", async () => {
 		const i18n = await initI18n({ lng: "en" });
-		const registry = await startPlugins({ config: { plugins: { patient: { enabled: true } } }, catalogue, i18n });
+		const registry = await startPlugins({ config: { plugins: { patient: { enabled: true } } }, catalogue, i18n, coreContributions });
 
 		const patient = registry?.active().find((plugin) => plugin.id === "patient");
 		expect(patient?.definition.contextParameters).toEqual(["piz"]);
@@ -39,7 +40,7 @@ describe("a plugin that requires the patient plugin", () => {
 	it("is inactive when the patient plugin is switched off, and the app keeps running", async () => {
 		const { catalogue: withDependent, loadPatient } = catalogueWithDependent();
 
-		const registry = await startPlugins({ config: selection(false), catalogue: withDependent, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config: selection(false), catalogue: withDependent, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(registry).toBeTruthy();
 		const statuses = Object.fromEntries(registry!.statuses().map((status) => [status.id, status.status]));
@@ -52,7 +53,7 @@ describe("a plugin that requires the patient plugin", () => {
 	it("is active when the patient plugin is switched on", async () => {
 		const { catalogue: withDependent } = catalogueWithDependent();
 
-		const registry = await startPlugins({ config: selection(true), catalogue: withDependent, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config: selection(true), catalogue: withDependent, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(registry!.active().map((plugin) => plugin.id)).toEqual(expect.arrayContaining(["patient", "needs-patient", "free"]));
 	});

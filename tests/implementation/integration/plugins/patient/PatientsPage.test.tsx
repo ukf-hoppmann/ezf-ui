@@ -11,7 +11,7 @@ import { filterConditions } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 
 const berta: Patient = { ...anna, id: "id-2", first_name: "Berta", last_name: "Beispiel", sex: "m", primary_hospital_id: "00000002", date_of_birth: "1975-12-31" };
-const page = "/patient/overview/patient/patients";
+const page = "/core/overview/patient/patients";
 
 /** The backend: the list holds what `patients` says; saving switches it to `afterSave`. */
 function renderPage(options: { location?: string; patients?: Patient[]; afterSave?: Patient[]; persistAnswer?: Response } = {}) {

@@ -8,6 +8,7 @@ import { AppRouter, AuthProvider, coreTestIds, createAppRouter, createAppStore, 
 import { processBuilderTestIds } from "../../../../../src/plugins/process-builder";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
+import { coreContributions } from "../../../../../src/app/coreContributions";
 
 const page = "/process-manager/processes/process-builder/editor";
 
@@ -16,7 +17,7 @@ const builderOn = (settings?: Record<string, unknown>): PluginSelection => ({ pl
 
 async function startAt(path: string, config: PluginSelection, lng = "de") {
 	const i18n = await initI18n({ lng });
-	const registry = await startPlugins({ config, catalogue, i18n });
+	const registry = await startPlugins({ config, catalogue, i18n, coreContributions });
 	if (!registry) throw new Error("the plugins did not start");
 	const backend = fakeConnection({});
 	const store = createAppStore({ registry, connection: backend.connection });
@@ -26,7 +27,7 @@ async function startAt(path: string, config: PluginSelection, lng = "de") {
 				<AuthProvider auth={fakeAuth()}>
 					<PluginRegistryProvider registry={registry}>
 						<StoreProvider store={store}>
-							<AppRouter router={createAppRouter({ registry, initialEntries: [path] })} />
+							<AppRouter router={createAppRouter({ registry, coreContributions, initialEntries: [path] })} />
 						</StoreProvider>
 					</PluginRegistryProvider>
 				</AuthProvider>
@@ -55,7 +56,7 @@ describe("the process builder plugin: catalogue and configuration", () => {
 
 	it("starts active with its texts in de, en, and fr", async () => {
 		const i18n = await initI18n({ lng: "en" });
-		const registry = await startPlugins({ config: builderOn(), catalogue, i18n });
+		const registry = await startPlugins({ config: builderOn(), catalogue, i18n, coreContributions });
 
 		expect(status(registry)).toEqual({ id: "process-builder", status: "active" });
 		for (const lng of ["de", "en", "fr"]) {
@@ -66,14 +67,14 @@ describe("the process builder plugin: catalogue and configuration", () => {
 
 describe("the process builder plugin: activation", () => {
 	it("is off when it is not switched on", async () => {
-		const registry = await startPlugins({ config: { plugins: base }, catalogue, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config: { plugins: base }, catalogue, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(status(registry)).toMatchObject({ status: "disabled" });
 	});
 
 	it("is blocked, not failed, when process-manager is switched off, and the app runs", async () => {
 		const config: PluginSelection = { plugins: { patient: { enabled: true }, "process-manager": { enabled: false }, "process-builder": { enabled: true } } };
-		const registry = await startPlugins({ config, catalogue, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config, catalogue, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(status(registry)).toMatchObject({ status: "blocked", code: "requires-disabled", cause: ["process-manager"] });
 		expect(registry!.statuses().find((s) => s.id === "patient")).toEqual({ id: "patient", status: "active" });
@@ -81,7 +82,7 @@ describe("the process builder plugin: activation", () => {
 
 	it("is blocked when patient is switched off, which process-manager needs", async () => {
 		const config: PluginSelection = { plugins: { "process-manager": { enabled: true }, "process-builder": { enabled: true } } };
-		const registry = await startPlugins({ config, catalogue, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config, catalogue, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(status(registry)).toMatchObject({ status: "blocked", cause: ["process-manager", "patient"] });
 	});
@@ -89,13 +90,13 @@ describe("the process builder plugin: activation", () => {
 
 describe("the process builder plugin: settings", () => {
 	it("uses | $ | as the separator of names without a setting", async () => {
-		const registry = await startPlugins({ config: builderOn(), catalogue, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config: builderOn(), catalogue, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(registry!.active().find((p) => p.id === "process-builder")!.settings).toEqual({ nameSeparator: "|$|" });
 	});
 
 	it("reads the separator from the config", async () => {
-		const registry = await startPlugins({ config: builderOn({ nameSeparator: "##" }), catalogue, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config: builderOn({ nameSeparator: "##" }), catalogue, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(registry!.active().find((p) => p.id === "process-builder")!.settings).toEqual({ nameSeparator: "##" });
 	});
@@ -105,7 +106,7 @@ describe("the process builder plugin: settings", () => {
 		["a separator that is no text", { nameSeparator: 3 }],
 		["an unknown setting", { nameSepperator: "#" }],
 	])("fails only the builder for %s", async (_name, settings) => {
-		const registry = await startPlugins({ config: builderOn(settings), catalogue, i18n: await initI18n({ lng: "en" }) });
+		const registry = await startPlugins({ config: builderOn(settings), catalogue, i18n: await initI18n({ lng: "en" }), coreContributions });
 
 		expect(status(registry)).toMatchObject({ status: "failed", code: "settings-invalid" });
 		expect(registry!.statuses().find((s) => s.id === "process-manager")).toEqual({ id: "process-manager", status: "active" });

@@ -59,7 +59,7 @@ describe("the process manager plugin: catalogue and configuration", () => {
 
 	it("starts active with its texts in de, en, and fr", async () => {
 		const i18n = await initI18n({ lng: "en" });
-		const registry = await startPlugins({ config: allOn, catalogue, i18n });
+		const registry = await startPlugins({ config: allOn, catalogue, i18n, coreContributions });
 
 		expect(registry!.statuses().find((status) => status.id === "process-manager")).toEqual({ id: "process-manager", status: "active" });
 		expect([...registry!.features("process-manager")].sort()).toEqual(["process-overview", "processes"]);

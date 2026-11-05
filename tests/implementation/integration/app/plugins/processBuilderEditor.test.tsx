@@ -329,7 +329,7 @@ describe("the editor of the process builder: unsaved changes", () => {
 		await openT1();
 		type(processBuilderTestIds.nameField, "Geändert");
 
-		fireEvent.click(screen.getByTestId(coreTestIds.navTab("patient", "overview")));
+		fireEvent.click(screen.getByTestId(coreTestIds.navTab("core", "overview")));
 
 		expect(await dialogText()).toContain("Ungespeicherte Änderungen an der Vorlage");
 		fireEvent.click(screen.getByTestId(coreTestIds.modalCancel));

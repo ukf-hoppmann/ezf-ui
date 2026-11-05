@@ -34,7 +34,7 @@ export const locationTestId = "test.location";
  * next to it, with their texts, their compartment, and their own API in the store.
  */
 export async function renderWithPatient(ui: ReactNode, options: { location?: string; answers?: Record<string, FakeAnswer>; lng?: string; otherPlugins?: ActivePlugin[]; guard?: boolean } = {}) {
-	const { location = "/patient/overview", answers = {}, lng = "en", otherPlugins = [], guard = false } = options;
+	const { location = "/core/overview", answers = {}, lng = "en", otherPlugins = [], guard = false } = options;
 	const i18n = await initI18n({ lng });
 	i18n.addResourceBundle("de", "patient", plugin.i18n.de, true, true);
 	i18n.addResourceBundle("en", "patient", plugin.i18n.en, true, true);

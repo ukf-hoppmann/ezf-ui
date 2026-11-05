@@ -337,7 +337,7 @@
 
 ## Aktueller Patient (Plugin-API von `patient`)
 
-- Zweck: Das Plugin `patient` (`src/plugins/patient`, `requires: []`) kennt den Patienten, dessen PIZ als Kontext-Parameter `piz` in der Adresse steht, und bietet ihn anderen Plugins an. Es bringt den Tab „Übersicht“ mit Patiententabelle (siehe unten) und den Tab „Details“ (siehe „Tab „Details““) und hat kein Fach im Store: Die URL ist die Wahrheit, die Daten liegen im Cache der eigenen API (`patient.api`).
+- Zweck: Das Plugin `patient` (`src/plugins/patient`, `requires: []`) kennt den Patienten, dessen PIZ als Kontext-Parameter `piz` in der Adresse steht, und bietet ihn anderen Plugins an. Es hat keinen eigenen Tab: Die Patiententabelle hängt als Eintrag „Patienten“ im Tab „Übersicht“ des Cores (siehe unten). Es hat kein Fach im Store: Die URL ist die Wahrheit, die Daten liegen im Cache der eigenen API (`patient.api`).
 - Aufruf: nur aus `src/plugins/patient` (`index.ts`); wer es nutzt, führt `patient` in `requires`.
 
   ```tsx
@@ -371,14 +371,9 @@
 - Weitere Endpunkte der eigenen API: `searchPatients` (`GET <api.url>/getPatientList?query=…` mit dem Filter „PIZ, Vorname oder Nachname enthält den Text“, `OR`, Zeilen 0 bis 100; Tag-Typ `PatientList`), `getPatientPage` (`GET <api.url>/getPatientList?query=…`, eine Seite der Liste) und `getPatientCount` (`GET <api.url>/getTableRowCount?query=…`, Anzahl aller Treffer); beide nehmen die Teile `rows` und `count` des Standard-Adapters und tragen den Tag-Typ `PatientList`. Die Ladefunktion für die Tabelle ruft beide zusammen auf; scheitert eine, scheitert das Laden.
 - Test-IDs: `patientTestIds.requirePatientMessage(status)` liefert `patient.require-patient.<status>` (`loading`, `none`, `notFound`, `error`); `patientTestIds.patientsPage` ist `patient.patients-page`, `patientTestIds.patientTable` ist `patient.patient-table`; `patientTestIds.patientField` ist `patient.patient-field` (das Eingabefeld, sein Wert ist der angezeigte Text oder der Suchtext) und `patientTestIds.patientFieldOption(piz)` liefert `patient.patient-field-option.<piz>` (ein Eintrag der Trefferliste).
 
-### Tab „Details“
+### Eintrag „Patienten“ und Patiententabelle
 
-- Beitrag: der Tab `details` („Details“) an `core.main` mit Kopfzeile und eigener Sidebar, Slot `patient.details`. Er hat keine eigene Seite: Plugins mit `requires: ["patient"]` hängen dort Ansichten des gewählten Patienten ein, heute „Prozesse“ von `process-manager`; der erste Eintrag ist die Startseite (`/patient/details` führt dorthin). Ohne Einträge, etwa mit abgeschaltetem `process-manager`, bleibt der Tab und zeigt den Hinweis für eine leere Sidebar (Regel plugins 2.4).
-- Entscheidungen und Gründe: Notizen von `TASK-067`.
-
-### Tab „Übersicht“ und Patiententabelle
-
-- Beiträge: der Tab `overview` an `core.main` (Kopfzeile und Sidebar) und der Eintrag `patients` an `patient.overview`. Adresse der Liste: `/patient/overview/patient/patients`, mit gewähltem Patienten `…?piz=05687261`. Plugins mit `requires: ["patient"]` hängen weitere Einträge in `patient.overview` ein. In der Kopfzeile der Seite stehen links der Knopf „Neuer Patient“ (siehe „Neuer Patient“) und rechts `PatientField`.
+- Beitrag: der Eintrag `patients` an `core.overview`, der Sidebar des Tabs „Übersicht“ des Cores; er ist die Startansicht der App. Adresse der Liste: `/core/overview/patient/patients`, mit gewähltem Patienten `…?piz=05687261`. Die früheren Tabs „Übersicht“ und „Details“ von `patient` gibt es nicht mehr; ihre Adressen zeigen „Diese Seite gibt es nicht.“ (Entscheidungen in den Notizen von `STORY-021`). In der Kopfzeile der Seite stehen links der Knopf „Neuer Patient“ (siehe „Neuer Patient“) und rechts `PatientField`.
 - Spalten: PIZ (`primary_hospital_id`), Vorname, Nachname, Geburtsdatum (Datumsfilter, angezeigt im Format der Sprache der App), Geschlecht (`m`, `f`, `u` als Wort angezeigt; gefiltert wird mit dem Wert des Backends, also `m`, `f` oder `u`). Laden, Sortieren und Spaltenfilter laufen über die geteilte Tabelle mit dem Standard-Adapter und der Tabelle `patients`.
 - Ein Klick auf eine Zeile wählt den Patienten (ein geöffnetes Formular bleibt offen und zeigt dann den neuen Patienten); die Zeile des aktuellen Patienten ist markiert (`getRowId` = PIZ, `selectedRowId` aus `useCurrentPatient()`), auch nach einem Neuladen. Zellen werden in Tests unterhalb von `patient.patient-table` über `row-id` und `col-id` gewählt (Regel 7.4).
 - Nach dem Speichern eines Patienten lädt die Tabelle neu (`reloadKey` aus dem Zustand von `persistPatient`).
@@ -651,7 +646,7 @@ Die Namen `link` und `login` hält der Core frei (die Login-Seite hat keine eige
 
 Texte in de, en, fr im Namespace `core` (`navigation.*`).
 
-**Router.** `createAppRouter({ registry, navigation, devRoutes, coreContributions? })` aus `src/core` baut den Router einmal nach dem Start der Plugins aus der Registry; `AppRouter` rendert ihn. `src/app/main.tsx` ruft beides auf und übergibt dieselbe Liste `coreContributions` (`src/app/coreContributions.ts`, bisher leer) auch an die Registry (`startPlugins`), damit Einträge in eine Sidebar des Cores geprüft werden können. Alle Ansichten hängen unter einer gemeinsamen Route, dem App-Rahmen (`AppFrame`, gebaut auf dem `RootLayout`), damit ein Schutz später einmal darum gelegt werden kann. Mit `initialEntries` entsteht ein Router im Speicher (Tests). `src/app/dev/devRoutes.ts` übergibt die Entwicklungsrouten nur im Entwicklungsmodus.
+**Router.** `createAppRouter({ registry, navigation, devRoutes, coreContributions? })` aus `src/core` baut den Router einmal nach dem Start der Plugins aus der Registry; `AppRouter` rendert ihn. `src/app/main.tsx` ruft beides auf und übergibt dieselbe Liste `coreContributions` (`src/app/coreContributions.ts`: der Tab „Übersicht“ `core/overview` mit Kopfzeile und Sidebar `core.overview`, in die jedes Plugin ohne `requires` Einträge hängen darf; er steht als erster Tab vorn und ist mit seinem ersten Eintrag die Startansicht) auch an die Registry (`startPlugins`), damit Einträge in eine Sidebar des Cores geprüft werden können. Alle Ansichten hängen unter einer gemeinsamen Route, dem App-Rahmen (`AppFrame`, gebaut auf dem `RootLayout`), damit ein Schutz später einmal darum gelegt werden kann. Mit `initialEntries` entsteht ein Router im Speicher (Tests). `src/app/dev/devRoutes.ts` übergibt die Entwicklungsrouten nur im Entwicklungsmodus.
 
 **Test-IDs.** `coreTestIds.navTab(ownerId, name)` liefert `core.nav-tab.<Besitzer-ID>.<Name>`, `coreTestIds.sidebarItem(slot, ownerId, name)` liefert `core.sidebar-item.<Stelle>.<Besitzer-ID>.<Name>`, z. B. `core.sidebar-item.example.hub.example-addon.panel` (Regel 7.2). Feste IDs: `tabBar`, `pageHeader`, `content`, `loading`, `noViews`, `noEntries`, `notFound`, `unavailable`, `homeButton`, `sidebar` (alle `core.…`); `core.root-layout`, `core.app-bar` und `core.main` gehören dem `RootLayout`.
 
