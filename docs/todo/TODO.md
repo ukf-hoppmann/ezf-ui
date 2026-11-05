@@ -762,3 +762,22 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Alle Tasks dieser Story sind abgeschlossen
   - Summary: Die Bearbeitungsseite des Builders bekommt das neue Layout;
     zuletzt wieder geöffnet für einen kleinen Feinschliff.
+
+- `TASK-117` **Builder: Formular und Formular-Feld per Ziehen umwandeln, ohne Umweg über „Entfernt“**
+  - Uid: 1675c09d-f7f8-4e54-9962-ccfd95a92c85.
+  - Type: Task.
+  - Parent: `STORY-020`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Aktive Hauptformulare werden per Ziehen in eine Feldliste zum
+    Formular-Feld; aktive Formular-Felder mit „Nur ein Eintrag“ werden per
+    Ziehen (Unterformular im Baum oder Feldzeile) auf eine Linie der
+    Hauptformulare zum Hauptformular. Einzelheiten in der Spec.
+  - Completion criteria: 1. Die Abnahme der Spec ist erfüllt
+    2. Tests und Techdocs angepasst, Texte in de, en, fr
+  - Summary: Formulare und Formular-Felder lassen sich direkt durch Ziehen
+    ineinander umwandeln, ohne sie erst zu entfernen.
