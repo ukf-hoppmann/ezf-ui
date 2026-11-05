@@ -708,11 +708,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Prozessname steht als erste Zeile im Baum, Neu und Öffnen wandern
     dorthin, Bearbeiten/Vorschau und Speichern bekommen einen besseren
     Platz.
-- `NEW-unsaved-on-logout` **Ungespeicherte Eingaben bei Abmeldung während der Arbeit nicht still verlieren**
+- `TASK-109` **Ungespeicherte Eingaben bei Abmeldung während der Arbeit nicht still verlieren**
+  - Uid: 3e2ba1eb-b7a1-44a5-ace4-ee9815e50c6e.
   - Type: Task.
   - Parent: `EPIC-001`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-11-05.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
@@ -739,11 +741,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Verhalten.
   - Summary: Wenn man mitten im Bearbeiten abgemeldet wird, sind die
     Eingaben heute ohne Warnung weg. Das soll geklärt und behoben werden.
-- `NEW-request-failures` **Fehlgeschlagene Anfragen einheitlich behandeln und loggen**
+- `TASK-110` **Fehlgeschlagene Anfragen einheitlich behandeln und loggen**
+  - Uid: 841cab4c-56d4-425f-b778-cb4dbadc6200.
   - Type: Task.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-05.
   - Area: Core.
   - Priority: Important.
   - Dependencies: None.
@@ -772,11 +776,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Fehler beim Speichern sollen überall gleich behandelt werden:
     Fehler vom Backend nur anzeigen, technische Fehler unterwegs zusätzlich
     loggen, damit der Support sie findet.
-- `NEW-page-state` **Wiederverwendbare Anzeige für Laden und Fehler einer Seite**
+- `TASK-111` **Wiederverwendbare Anzeige für Laden und Fehler einer Seite**
+  - Uid: 4b5887ed-864f-4115-9ffc-84d5fc24a4fe.
   - Type: Task.
   - Parent: `EPIC-001`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-05.
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
