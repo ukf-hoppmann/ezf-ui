@@ -9,7 +9,10 @@ tests/architecture/test_layers.py". -->
 ## Rules
 
 The UI mirrors the backend: a small `core` plus plugins that are switched on
-or off at runtime.
+or off at runtime. This file holds the rules for the whole project; what
+`core`, `shared`, and the plugins offer and what others must not build
+themselves is in the scopes below. Rules 3, 4, 6, 10, and 11 moved to the
+scopes `plugins` and `core`; their numbers are not reused.
 
 ### 0. Legacy code
 
@@ -45,62 +48,6 @@ listed in the importer's `plugin.json` `requires`.
 Enforced by: ESLint rule `architecture/boundaries` (see rule 0). Tests are
 not production code and may import internals from `src`.
 
-### 3. Plugin contract
-
-1. Each plugin has a manifest `plugin.json` at its root that declares
-   `requires`. It holds data only and is validated against a JSON schema of
-   `core`. Each plugin exports exactly one plugin definition from its
-   `index.ts`: store slices, its own API (endpoints and cache, built on the
-   connection `core` provides), route and slot
-   contributions, slots it provides, context parameters it owns, i18n
-   resources, optional settings schema.
-2. Importing a plugin has no side effects. Registration happens only through
-   the definition.
-3. The plugin id is the name of its folder, unique, and kebab-case.
-4. The app MUST work with any plugin disabled. If a required plugin is
-   inactive or fails to load, the dependent plugin is inactive too.
-5. Whether a plugin is active is decided from the configuration and the
-   manifests alone, before any plugin code is loaded. Plugin code is loaded
-   (dynamic import) only when the plugin is active. The definition stays
-   light: it references heavy parts (pages, large components) through lazy
-   imports.
-6. A plugin MAY declare features in its manifest: independently switchable
-   parts of the plugin (for example an overview table and an entry form). A
-   feature is not a plugin: it shares store slices, endpoints, and owner with
-   its plugin, and features do not depend on each other. Route and slot
-   contributions of the definition MAY name the feature they belong to; a
-   contribution of an inactive feature is not registered, so it is neither
-   shown nor reachable by URL. A component asks whether a feature of its own
-   plugin is active through a hook of `core`; other plugins extend the UI of
-   a plugin only through its slots (rule 4).
-
-### 4. Navigation and slots
-
-1. Contributions to the UI of `core` or another plugin happen only through
-   slots. The owner declares a slot as `<owner-id>.<name>` with a typed
-   contribution shape.
-2. First navigation level: `core` main routes. Second level (sidebar):
-   sub-routes of the host plugin. Every navigable view MUST be reachable by
-   URL.
-3. The path of a URL selects the view only. Query parameters are either view
-   parameters or context parameters. A view parameter belongs to the page
-   that reads it and is dropped when the view changes. A context parameter is
-   declared by exactly one plugin in its definition; `core` carries it over on
-   every navigation without interpreting it. Only its owner reads and sets a
-   context parameter; others use the owner's public API.
-4. The start page of a plugin is its first active sub-route. A main route
-   whose own page belongs to an inactive feature is not registered. A main
-   route with a sidebar stays even when no entry is left; it shows the notice
-   for an empty sidebar, so that a misconfiguration is noticed.
-
-Enforced by: the check of the plugin definition and the registry (a name
-declared twice, or a name `core` reads itself, makes the plugins concerned
-`failed`; `tests/implementation/unit/core/plugins/checkContextParameters.test.ts`,
-`createPluginRegistry.contextParameters.test.ts`) and the tests of carrying
-over (`tests/implementation/unit/core/navigation/contextParameters.test.ts`,
-`createAppRouter.context.test.tsx`). That only the owner reads a context
-parameter is not checked mechanically.
-
 ### 5. State ownership
 
 1. Every global store slice and every API endpoint has exactly one owner
@@ -115,24 +62,6 @@ parameter is not checked mechanically.
    all require (it MAY have no UI of its own); otherwise each plugin brings
    its own. A plugin shares state and endpoints only through its public API,
    and only with plugins that list it in `requires`.
-
-### 6. Activation
-
-1. Active plugins are decided at runtime from configuration validated against
-   a JSON schema. `core` MUST treat the source as replaceable (file now, API
-   or per-user later).
-2. Plugin settings live under `plugins.<id>.settings` and are validated
-   against the plugin's own schema.
-3. The active features of a plugin are decided from the configuration
-   (`plugins.<id>.features`, a map of feature id to boolean) and the manifest.
-   A feature that is not entered with `true` is off, also when `features` is
-   missing. An entry the manifest does not declare counts as `false`; it never
-   stops the app or a plugin. Unknown entries are shown as a state banner
-   (rule 10) and reported to the backend; declared features that are not
-   entered are reported to the backend only. Exactly one function of `core`
-   evaluates configuration and manifest; everything else uses its result, so
-   the configuration format can change without touching registry, hook, or
-   plugins.
 
 ### 7. Test ids
 
@@ -169,37 +98,19 @@ parameter is not checked mechanically.
    (`@types/*`) and peer dependencies that must be installed explicitly.
 2. Transitive dependencies that npm installs on its own are not covered.
 
-### 10. Messages to the user
+### 12. Reuse before building
 
-1. A message is a dialog (`modals`) if the user must act or something can be
-   lost when it is overlooked; otherwise it MAY be a banner (`banners`). The
-   consequence decides, not the severity.
-2. How long a banner stays depends on its kind, not on its severity. An event
-   (something just happened) is short and closes itself. A state (something
-   keeps holding) stays until it ends and its owner closes it. Severity only
-   sets colour and icon.
-3. A banner gives information that is useful to the user but not important
-   to act on, for example that a save succeeded. Banners MUST NOT report every
-   step, so that there is not always a banner at the top. A banner that stays
-   (a state) is extremely rare, on the level of a lost connection. `core` or a
-   plugin MAY show a state banner for a state it owns; the owner MUST close it
-   as soon as the state ends.
+1. Before a function, component, or helper is built, the responsibilities
+   tables of the scopes are checked (`core`, `shared`, and `plugins` for what
+   the plugins in `requires` offer). What exists MUST be used.
+2. If it does not fit, it is extended at its owner; it is not worked around
+   or copied.
+3. What two owners need goes into `src/shared` if it has no domain
+   knowledge, otherwise into the plugin that owns the domain (rule 5.3).
+4. A change that adds, changes, or removes something others use updates the
+   row in the owner's responsibilities table in the same change.
 
-Details and the current uses: `docs/techdocs/interfaces.md`, section "Banner".
 Not checked mechanically.
-
-### 11. Core services
-
-1. Where `core` offers a service for a cross-cutting concern, plugins MUST
-   use it and MUST NOT build their own: unsaved changes
-   (`useUnsavedChanges`, `useNavigateUnguarded`), dialogs and banners
-   (rule 10), error reporting (`useReportError`), logging (`useLogger`),
-   the backend connection (`createPluginApi`), links between views
-   (`useViewLink`), and i18n.
-2. If a plugin needs behaviour a core service does not cover, the service
-   is extended in `core`; the plugin does not work around it.
-
-Details: `docs/techdocs/interfaces.md`. Not checked mechanically.
 
 ## Scopes
 
@@ -211,7 +122,22 @@ part, `**` spans any number of parts. Example row:
 
 | Scope | Paths | Covers |
 |---|---|---|
+| core | `src/**` | Services of `core` every layer uses, messages, errors of requests |
+| shared | `src/**` | What belongs into `src/shared`, its building blocks |
+| plugins | `src/plugins/**`, `src/core/plugins/**`, `src/core/navigation/**`, `src/core/config/**`, `src/app/**` | Plugin contract, navigation and slots, activation, what plugins offer each other |
+| plugins/patient | `src/plugins/patient/**` | Current patient |
+| plugins/process-manager | `src/plugins/process-manager/**`, `src/plugins/process-builder/**` | Form engine and process tree, also for the builder |
+| plugins/process-builder | `src/plugins/process-builder/**` | Draft, saving, and dragging in the template editor |
 | migration | `src/**`, `src_old/**`, `tests/**`, `configs/**`, `package.json` | Temporary rules for the rebuild into core and plugins |
+
+## Required on use
+
+<!-- Files that must be read in full before new code uses certain
+identifiers. Filled when the interface docs below docs/development/interfaces/
+exist (TASK-086). -->
+
+| Uses | Read |
+|---|---|
 
 ## Inherited rules
 
