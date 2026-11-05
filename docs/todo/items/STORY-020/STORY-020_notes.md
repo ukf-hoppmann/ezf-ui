@@ -2,11 +2,13 @@
 
 ## State
 
-- Goal/Status: Offen; Spec am 2026-11-05 nach dem UI-Umbau gegen den Code geprüft und gültig (2026-11-05)
-- Next step: Umsetzung, dann Umsetzung (Spec Abschnitt 4 zeigt den Bestand)
+- Goal/Status: Umgesetzt bis auf das Umwandeln: Hauptformular ↔ Formular-Feld ist abgeschaltet (`conversionEnabled = false`), bis das Backend es kann (STORY-023) (2026-11-05)
+- Next step: STORY-023 abwarten, dann `conversionEnabled` einschalten und die übersprungenen Tests laufen lassen; Abnahme der Kinder klären
 - Open:
   - Das leere, inaktive Formular-Feld nach „Feld → Hauptformular“ bleibt in der Vorlage, wird aber nicht gelistet (so verstanden) (2026-11-05)
+  - Abnahme von TASK-114, TASK-115, TASK-117 nur für den abgeschalteten Stand oder erst nach dem Einschalten (2026-11-05)
 - Decided:
+  - Umwandeln ist abgeschaltet, für beide Wege; Backend-Änderung als STORY-023 unter EPIC-005 (2026-11-05)
   - Umwandeln aktiver Elemente per Ziehen als TASK-117 ergänzt, nicht Pflicht für die Story (2026-11-05)
   - Umwandlung hängt das Formular echt um, alle Ids bleiben, Werte gehen nicht verloren; Backend soll es können, sonst nachbessern (2026-11-05)
   - Nur Formular-Felder mit `single_child_formvalue` lassen sich zum Hauptformular machen (2026-11-05)
@@ -21,9 +23,9 @@
   - Namenskollision nach dem Wiederherstellen als normaler Prüffehler (2026-11-04)
   - Nie gespeicherte Elemente werden beim Entfernen gelöscht, nur einmal gespeicherte werden inaktiv (2026-11-04)
   - Anzahl in der Überschrift, zugeklappt ohne Einträge; Klick auf Eintrag tut nichts (2026-11-04)
-- References: `TASK-117`, `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
+- References: `TASK-117`, `STORY-023`, `TASK-099` (Thema 5), `TASK-081` (Thema 8), Spec `STORY-017` 5.3
 
-State confirmed after entry 2026-11-05 — TASK-117 ergänzt (5a3b42da19d5)
+State confirmed after entry 2026-11-05 — Umwandeln (Hauptformular ↔ Formular-Feld) abgeschaltet (4ae07d7962f8)
 
 ## 2026-11-04 — Ort der Anzeige: Bereich „Entfernt“ statt Einblenden am Platz
 
@@ -137,3 +139,20 @@ State confirmed after entry 2026-11-05 — TASK-117 ergänzt (5a3b42da19d5)
 ### Decided
 
 - Task TASK-117 unter dieser Story.
+
+## 2026-11-05 — Umwandeln (Hauptformular ↔ Formular-Feld) abgeschaltet
+
+### Discussed
+
+- Beim Test von TASK-117 zeigte sich: Nach dem Umwandeln und Speichern liefert das Backend dieselbe `form_id` doppelt (als Hauptformular und verschachtelt im Feld), der Baum bricht ab. Das betrifft auch die Umwandlung aus „Entfernt“ (TASK-114, TASK-115), denn alle nutzen `formToField` und `fieldToForm`. Die frühere Annahme „Backend soll es können, sonst nachbessern“ ist damit eingetreten: das Backend kann es noch nicht.
+- Optionen: komplett entfernen, abschalten und später wieder einschalten, oder beim Laden doppelte Hauptformulare verwerfen (versteckt den Fehler). Details in den Notizen von TASK-117.
+
+### Decided
+
+- Die Umwandlung ist über `conversionEnabled = false` in `dnd/dragData.ts` abgeschaltet, für beide Wege. Sortieren, Verschieben, Wiederherstellen und das Zurückholen eines entfernten Hauptformulars auf eine Linie bleiben (Owner, 2026-11-05).
+- Die Backend-Änderung steht als STORY-023 unter EPIC-005 mit Spec; danach wird der Schalter eingeschaltet. Betroffene Kinder: TASK-114 (Ziehen aus „Entfernt“ mit Umwandlung), TASK-115 (Menü „Wiederherstellen in …“, ohne Liste für entfernte Hauptformulare und ohne „Als Hauptformular“), TASK-117.
+
+### Open
+
+- Wann STORY-023 umgesetzt wird
+- Abnahme von TASK-114, TASK-115 und TASK-117 nur für den abgeschalteten Stand oder erst nach dem Einschalten

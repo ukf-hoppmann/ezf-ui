@@ -705,3 +705,32 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Tests und Techdocs angepasst, Texte in de, en, fr
   - Summary: Formulare und Formular-Felder lassen sich direkt durch Ziehen
     ineinander umwandeln, ohne sie erst zu entfernen.
+
+- `STORY-023` **Vorlage speichern: umgewandelte Formulare nicht doppelt halten**
+  - Uid: 3d76b06d-b102-4849-876c-825675d116df.
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-05.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Endpunkt `persistProcessTemplate` hält ein Formular, das der
+    Builder von einem Hauptformular in ein Formular-Feld (Unterformular)
+    umgewandelt hat, danach nur noch einmal: als Unterformular des Feldes,
+    nicht zusätzlich als Hauptformular. Das Gleiche gilt in der
+    Gegenrichtung (Formular-Feld wird Hauptformular). Beschreibung der
+    Änderung in der Spec dieser Story; Frontend-Seite: TASK-117 und die
+    Umwandlung aus „Entfernt“ (STORY-020), die bis dahin abgeschaltet sind.
+  - Completion criteria: 1. Eine umgewandelte Vorlage kommt nach dem
+    Speichern und Neuladen mit jeder `form_id` genau einmal zurück
+    2. Die Gegenrichtung (Formular-Feld wird Hauptformular) ist geprüft und
+    ebenso eindeutig
+    3. Die bereits doppelt gespeicherte Vorlage „Modellvorhaben“ ist
+    bereinigt
+    4. Das Frontend kann `conversionEnabled` einschalten (Funktionstest
+    gegen das echte Backend)
+  - Summary: Wenn im Builder ein Formular in ein Formular-Feld umgewandelt
+    wird, soll das Backend es nach dem Speichern nicht mehr zusätzlich als
+    eigenes Hauptformular behalten.
