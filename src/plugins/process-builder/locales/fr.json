@@ -104,11 +104,15 @@
 	"field": {
 		"label": "Libellé du champ",
 		"required": "Obligatoire",
+		"requiredHint": "Le champ doit être rempli, sinon le formulaire ne peut pas être enregistré.",
 		"unique": "Valeur unique",
+		"uniqueHint": "La valeur ne doit pas déjà exister dans un autre processus, par ex. un numéro de dossier. Une valeur en double empêche l’enregistrement.",
 		"singleEntry": "Une seule entrée",
+		"singleEntryHint": "Le sous-formulaire ne peut être rempli qu’une seule fois par processus.",
 		"remove": "Supprimer le champ",
 		"boolPreset": {
 			"label": "Valeur par défaut",
+			"hint": "Valeur par défaut du champ dans un nouveau processus.",
 			"none": "Aucune",
 			"yes": "Oui",
 			"no": "Non"

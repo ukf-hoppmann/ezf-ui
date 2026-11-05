@@ -209,6 +209,34 @@ describe("settings of the field types", () => {
 		expect(flagged(field, "unique_fieldvalue")).toBe(true);
 	});
 
+	it("explains the settings with a hover text that is gone after a click", async () => {
+		await startNew();
+		await addField("bool", "Raucher");
+		const hints: [string, string][] = [
+			[ids.requiredSwitch, "Das Feld muss ausgefüllt sein"],
+			[ids.uniqueSwitch, "nicht schon in einem anderen Prozess vergeben"],
+			[ids.boolPresetLabel, "vorbelegt"],
+		];
+		for (const [id, text] of hints) {
+			fireEvent.mouseOver(byId(id));
+			const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+			expect(tip.textContent).toContain(text);
+			fireEvent.pointerDown(byId(id));
+			await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
+			fireEvent.pointerLeave(byId(id));
+		}
+	});
+
+	it("explains the single-entry setting of a subform field with a hover text", async () => {
+		await startNew();
+		await addField("form", "Medikation");
+
+		fireEvent.mouseOver(byId(ids.singleEntrySwitch));
+
+		const tip = await screen.findByRole("tooltip", undefined, { timeout: 3000 });
+		expect(tip.textContent).toContain("nur einmal ausgefüllt");
+	});
+
 	it("saves the preset of a bool field: yes, then no, then none", async () => {
 		await startNew();
 		const bool = await addField("bool", "Raucher");

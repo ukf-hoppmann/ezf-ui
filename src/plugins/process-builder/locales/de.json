@@ -104,11 +104,15 @@
 	"field": {
 		"label": "Label des Feldes",
 		"required": "Pflichtfeld",
+		"requiredHint": "Das Feld muss ausgefüllt sein, sonst lässt sich das Formular nicht speichern.",
 		"unique": "Eindeutiger Wert",
+		"uniqueHint": "Der Wert darf nicht schon in einem anderen Prozess vergeben sein, z. B. eine Fallnummer. Ein doppelter Wert verhindert das Speichern.",
 		"singleEntry": "Nur ein Eintrag",
+		"singleEntryHint": "Das Unterformular kann pro Prozess nur einmal ausgefüllt werden.",
 		"remove": "Feld entfernen",
 		"boolPreset": {
 			"label": "Voreinstellung",
+			"hint": "Womit das Feld in einem neuen Prozess vorbelegt ist.",
 			"none": "Keine",
 			"yes": "Ja",
 			"no": "Nein"

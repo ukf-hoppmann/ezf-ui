@@ -91,6 +91,8 @@ export const processBuilderTestIds = {
 	requiredSwitch: "process-builder.required-switch",
 	uniqueSwitch: "process-builder.unique-switch",
 	singleEntrySwitch: "process-builder.single-entry-switch",
+	/** The heading of the preset of a bool field (it carries the hover text). */
+	boolPresetLabel: "process-builder.bool-preset-label",
 	/** A radio of the preset of a bool field: `yes`, `no`, or `none`. */
 	boolPreset: (preset: string) => `process-builder.bool-preset.${preset}`,
 	/** The list of the choices of an enum field. */
