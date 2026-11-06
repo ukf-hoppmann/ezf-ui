@@ -69,6 +69,9 @@
 			"stack": "Trace d'appels"
 		}
 	},
+	"requestErrors": {
+		"details": "Détails"
+	},
 	"config": {
 		"invalid": "L'application est mal configurée. Veuillez contacter le support."
 	},

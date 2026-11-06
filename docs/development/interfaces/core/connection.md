@@ -53,10 +53,11 @@ export const { useGetVersionQuery } = exampleApi;
   and shows an info banner on the login page.
 - At start, `waitForBackend()` repeats the check until the backend answers;
   the layout shows a warning banner meanwhile, no dialog, no end.
-- What callers do: show their own error for answers without `kind`; for
-  `unreachable` the user still gets a dialog if input was not saved
-  (`reportError`, [errors](errors.md)); for `unauthorized` nothing extra. A
-  page MAY offer a button to load again.
+- What callers do: hand the caught error of a request to
+  `useReportRequestError` ([errors](errors.md)). It shows the backend's
+  message of an answer without `kind` without logging it, reports everything
+  else (also `unreachable`, so the user learns that input was not saved), and
+  does nothing for `unauthorized`. A page MAY offer a button to load again.
 - The cache lives as long as the loaded page; login and logout reload it.
 - Tests: `fakeFetch`, `fakeConnection` in `tests/helpers/fakeBackend.ts`.
 
