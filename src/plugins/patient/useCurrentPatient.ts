@@ -16,7 +16,7 @@ export function useCurrentPatient(): CurrentPatient {
 	const [searchParams] = useSearchParams();
 	const piz = searchParams.get(pizParameter) || undefined;
 	// `currentData` is empty while the PIZ changes; `data` would still show the previous patient.
-	const { currentData, isError } = useGetPatientByPizQuery(piz ?? skipToken);
+	const { currentData, isError, error, refetch } = useGetPatientByPizQuery(piz ?? skipToken);
 	const ambiguousCount = currentData?.status === "ambiguous" ? currentData.count : undefined;
 
 	useEffect(() => {
@@ -25,7 +25,7 @@ export function useCurrentPatient(): CurrentPatient {
 
 	return useMemo((): CurrentPatient => {
 		if (piz === undefined) return { status: "none" };
-		if (isError) return { status: "error" };
+		if (isError) return { status: "error", error, retry: () => void refetch() };
 		if (!currentData) return { status: "loading" };
 		switch (currentData.status) {
 			case "found":
@@ -35,5 +35,5 @@ export function useCurrentPatient(): CurrentPatient {
 			case "ambiguous":
 				return { status: "error" };
 		}
-	}, [piz, isError, currentData]);
+	}, [piz, isError, error, refetch, currentData]);
 }

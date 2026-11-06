@@ -66,6 +66,33 @@ describe("useCurrentPatient", () => {
 		await waitFor(() => expect(shown()).toBe("error"));
 	});
 
+	it("gives the error of the request and a retry when the backend fails", async () => {
+		const seen: ReturnType<typeof useCurrentPatient>[] = [];
+		function Capture() {
+			seen.push(useCurrentPatient());
+			return null;
+		}
+		const latest = () => seen.at(-1);
+		await renderWithPatient(<Capture />, { location: "/core/overview?piz=1", answers: { "/getPatientList": new Response(null, { status: 404 }) } });
+		await waitFor(() => expect(latest()?.status).toBe("error"));
+
+		expect(latest()).toMatchObject({ status: "error", error: { status: 404 } });
+		expect(typeof (latest() as { retry?: unknown }).retry).toBe("function");
+	});
+
+	it("gives neither error nor retry for several patients with the piz", async () => {
+		const seen: ReturnType<typeof useCurrentPatient>[] = [];
+		function Capture() {
+			seen.push(useCurrentPatient());
+			return null;
+		}
+		const latest = () => seen.at(-1);
+		await renderWithPatient(<Capture />, { location: "/core/overview?piz=05687261", answers: getPatientList(anna, { ...anna, id: "id-2" }) });
+		await waitFor(() => expect(latest()?.status).toBe("error"));
+
+		expect(latest()).toEqual({ status: "error" });
+	});
+
 	it("asks once for several users of the same piz", async () => {
 		const { requests } = await renderWithPatient(
 			<>

@@ -38,4 +38,6 @@ export const patientTestIds = {
 	editButton: (piz: string) => `patient.edit-button.${piz}`,
 	/** The message of `RequirePatient` for a state without a patient. */
 	requirePatientMessage: (status: Exclude<CurrentPatientStatus, "found">) => `patient.require-patient.${status}`,
+	/** The retry button of `RequirePatient` after a failed request. */
+	requirePatientRetry: "patient.require-patient-retry",
 } as const;

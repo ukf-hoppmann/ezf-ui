@@ -11,7 +11,11 @@ export type CurrentPatient =
 	| { status: "found"; patient: Patient }
 	/** No patient has this PIZ. */
 	| { status: "notFound" }
-	/** The request failed, or several patients have this PIZ. */
-	| { status: "error" };
+	/**
+	 * The request failed (`error` is the error of the request, `retry` loads
+	 * again), or several patients have this PIZ (neither is set; the data is
+	 * wrong, a new request does not help, and it is logged).
+	 */
+	| { status: "error"; error?: unknown; retry?(): void };
 
 export type CurrentPatientStatus = CurrentPatient["status"];

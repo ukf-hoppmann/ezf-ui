@@ -25,16 +25,23 @@ selectPatient("05687261");                           // current view with ?piz=0
 | `loading` | request running, also on a change of PIZ (never the previous patient) |
 | `found` | exactly one patient; `patient` is set |
 | `notFound` | no patient with this PIZ |
-| `error` | request failed or several patients have this PIZ (logged, `action: "load-patient"`) |
+| `error` | request failed (`error` is the error of the request, `retry()` loads again) or several patients have this PIZ (logged, `action: "load-patient"`; neither `error` nor `retry` is set) |
 
 - `usePatientActions()`: `selectPatient(piz)` and `clearPatient()` navigate to
   the current view and set or remove `piz` (other context parameters stay,
   view parameters drop); `linkToPatient(target?, piz)` only builds the
   address. All through `useViewLink`; `?piz=` is never built by hand. The
   object is stable across renders.
-- `RequirePatient`: children only for `found`; otherwise a spinner or the
-  notices "Kein Patient gewählt", "Patient nicht gefunden", "Patient konnte
-  nicht geladen werden" (`patient:requirePatient.*`).
+- `RequirePatient`: children only for `found`; otherwise `LoadingState`
+  ([loading](../../shared/loading.md)) while loading, or the notices "Kein
+  Patient gewählt" and "Patient nicht gefunden", or for several patients with
+  one PIZ "Patient konnte nicht geladen werden" (`patient:requirePatient.*`).
+  After a failed request it shows only the retry button
+  (`patientTestIds.requirePatientRetry`) and reports the failure as a banner
+  with that text (`useReportRequestError`, `display: "banner"`, rule 4.3 of
+  the core scope). A page that uses `RequirePatient` needs no handling of
+  `error` itself; a page that reads `useCurrentPatient()` on its own and shows
+  the placeholder reports `error` the same way.
 - `PatientField` (prop `disabled`): shows "First Last (PIZ)" or the state;
   typing searches partial matches in PIZ, first and last name (max 100,
   after 300 ms rest); a choice calls `selectPatient`.
@@ -50,7 +57,7 @@ selectPatient("05687261");                           // current view with ?piz=0
   plugins; there is no action to open the creation of a patient from other
   plugins.
 - Test ids: `patientTestIds.requirePatientMessage(status)`, `patientField`,
-  `patientFieldOption(piz)`.
+  `patientFieldOption(piz)`, `requirePatientRetry`.
 
 ## Related
 

@@ -1,5 +1,6 @@
-import { cleanup, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { banners } from "../../../../../src/core";
 import { patientTestIds } from "../../../../../src/plugins/patient";
 import { RequirePatient } from "../../../../../src/plugins/patient/RequirePatient";
 import { anna, jsonAnswer, renderWithPatient } from "../../../../helpers/patientHost";
@@ -39,14 +40,41 @@ describe("RequirePatient", () => {
 		expect(screen.queryByTestId("content")).toBeNull();
 	});
 
-	it.each([
-		["the backend fails", { "/getPatientList": new Response(null, { status: 404 }) }],
-		["several patients share the PIZ", list(anna, { ...anna, id: "id-2" })],
-	])("tells that the patient could not be loaded when %s", async (_name, answers) => {
-		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/core/overview?piz=05687261", answers });
+	it("shows only a retry button when the backend fails, and reports the failure as a banner with the own text", async () => {
+		const show = vi.spyOn(banners, "show");
+		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/core/overview?piz=05687261", answers: { "/getPatientList": new Response(null, { status: 404 }) } });
+
+		await waitFor(() => expect(message("error").textContent).toBe("Try again"));
+
+		expect(screen.queryByTestId("content")).toBeNull();
+		await waitFor(() => expect(show).toHaveBeenCalledWith({ severity: "error", message: "The patient could not be loaded", autoHideMs: 6000 }));
+		expect(show).toHaveBeenCalledTimes(1);
+		show.mockRestore();
+	});
+
+	it("loads the patient again when the retry button is pressed", async () => {
+		let fail = true;
+		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, {
+			location: "/core/overview?piz=05687261",
+			answers: { "/getPatientList": () => (fail ? new Response(null, { status: 404 }) : jsonAnswer([anna])) },
+		});
+		await waitFor(() => expect(message("error").textContent).toBe("Try again"));
+
+		fail = false;
+		fireEvent.click(screen.getByTestId(patientTestIds.requirePatientRetry));
+
+		await waitFor(() => expect(screen.getByTestId("content")).toBeTruthy());
+	});
+
+	it("tells in its own text that several patients share the PIZ, and shows no banner", async () => {
+		const show = vi.spyOn(banners, "show");
+		await renderWithPatient(<RequirePatient>{content()}</RequirePatient>, { location: "/core/overview?piz=05687261", answers: list(anna, { ...anna, id: "id-2" }) });
 
 		await waitFor(() => expect(message("error").textContent).toBe("The patient could not be loaded"));
+
 		expect(screen.queryByTestId("content")).toBeNull();
+		expect(show).not.toHaveBeenCalled();
+		show.mockRestore();
 	});
 
 	it.each([
