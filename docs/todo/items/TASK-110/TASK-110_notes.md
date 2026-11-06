@@ -2,18 +2,21 @@
 
 ## State
 
-- Goal/Status: Abgleich erledigt: Regel steht schon in der Architektur; es fehlen Core-Hilfe, Umstellung der vier Hooks, Tests und die Doku der Hilfe (2026-11-06)
-- Next step: Owner entscheidet zwischen A und B zur Behandlung von 4xx; danach Implementierungsplan (2026-11-06)
+- Goal/Status: Behandlung von Fehlerantworten entschieden; es fehlen Core-Hilfe, Umstellung der vier Hooks, Tests und die Doku der Hilfe (2026-11-06)
+- Next step: Implementierungsplan entwerfen, Name und Form der Hilfe festlegen (2026-11-06)
 - Open:
-  - 4xx: A (immer loggen, Meldung anzeigen, Regel 4.1 anpassen) oder B (Regel unverändert)? Empfehlung A (2026-11-06)
   - Name und Form der Core-Hilfe (2026-11-06)
-  - Tragen 400/402/403 eine `userMessage`, und ist 401 immer „nicht angemeldet“? Owner weiß es noch nicht (2026-11-06)
+  - Ist 401 immer „nicht angemeldet“? Für die Umsetzung ohne Folgen (2026-11-06)
   - Lade-Fehler ohne Log außerhalb der Task (2026-11-06)
 - Decided:
-  - Noch nichts entschieden (2026-11-06)
+  - Antwort mit `userMessage` (2xx oder 4xx): nur Dialog mit Meldung, kein Log; Annahme: Backend hat geloggt (2026-11-06)
+  - Fehlerantwort ohne `userMessage`: `reportError` mit Log und Fehler-ID (2026-11-06)
+  - 401/407 bleibt `unauthorized`, keine zusätzliche Meldung (2026-11-06)
+  - Die Core-Hilfe erkennt `userMessage` auch im Body von Fehlerantworten (2026-11-06)
+  - Regel 4.1 im Core-Scope bleibt unverändert (2026-11-06)
 - References: docs/development/architecture/core.md (Regel 4), docs/development/interfaces/core/errors.md, connection.md; src/core/backend/classifyFailure.ts; usePatientSave, useFormSave, useCopyEntry, useTemplateSave
 
-State confirmed after entry 2026-11-06 — Vorschlag Owner: 4xx loggen, Meldung anzeigen (92956197a97d)
+State confirmed after entry 2026-11-06 — Entscheidung: 4xx mit Meldung nur anzeigen (7f24eaa96744)
 
 ## 2026-11-06 — Abgleich Architektur und Ist-Stand
 
@@ -61,3 +64,21 @@ State confirmed after entry 2026-11-06 — Vorschlag Owner: 4xx loggen, Meldung 
 ### Open
 
 - Entscheidung zwischen A (Regel 4.1 auf 2xx-Ablehnungen begrenzen, 4xx immer loggen) und B (Regel unverändert)
+
+## 2026-11-06 — Entscheidung: 4xx mit Meldung nur anzeigen
+
+### Discussed
+
+- Offen vom 2026-11-06 (A oder B) beantwortet: Der Owner hat den Vorschlag „4xx immer loggen“ zurückgezogen, das war ein Versehen. Damit gilt B, und Regel 4.1 bleibt unverändert.
+- Offen vom 2026-11-06 (Tragen 400/402/403 eine `userMessage`?) für die Umsetzung geklärt: Hat die Antwort eine Meldung, wird sie gezeigt. Hat sie keine, wird der Fehler geloggt. Ob das Backend eine bestimmte Antwort wirklich mitschickt, muss nicht vorher feststehen.
+- Folge für die Umsetzung: Heute erkennen die Plugin-APIs eine Meldung nur in einer 2xx-Antwort (`transformResponse`). Die Core-Hilfe muss deshalb auch im Body einer Fehlerantwort (400, 402, 403 …) nach `userMessage`/`detailedMessage` suchen.
+
+### Decided
+
+- Antwort mit `userMessage` (2xx oder 4xx): nur ein Dialog mit der Meldung des Backends und `detailedMessage` als Detail, kein Log-Eintrag. Wir nehmen an, dass das Backend sie geloggt hat (Regel 4.1 unverändert).
+- Fehlerantwort ohne `userMessage`: über `reportError` mit Log-Eintrag, Fehler-ID und allgemeinem Text.
+- 401/407 bleibt `unauthorized`: Abmelden und Login-Seite, keine zusätzliche Meldung.
+
+### Open
+
+- Ist 401 immer „nicht angemeldet“? Bleibt offen, ändert an der Umsetzung aber nichts.
