@@ -39,8 +39,8 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   `saved`, `invalid`, `failed`): `validateForm` first (invalid: nothing sent,
   all errors shown, event banner); main forms to `persistProcessForm/`,
   entries to `persistRecursiveProcessForm/`; an answer with content is a
-  rejection (dialog, no log); a failed request is a failure on the way (rule
-  4 of the core scope; until `TASK-110` only a dialog). Success: event banner,
+  rejection (dialog, no log); a failed request goes to
+  `useReportRequestError` (rule 4 of the core scope). Success: event banner,
   form, tree, and process list reload; the view stays at the node.
 - Unsaved changes: `useUnsavedChanges(dirty, { scope: "query" })` in the
   editor; the tree shows a dot at the node.
@@ -51,7 +51,8 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   node (UUID in the browser, parent `form_value_id`), only while it is the
   selected node; the parent form must be saved first. Copying a saved entry
   (`EntryActionsBar` in the form header) loads it fresh and creates a
-  provisional copy without its own subform entries. `single_child_formvalue`
+  provisional copy without its own subform entries; if loading fails, the
+  error goes to `useReportRequestError` and nothing is created. `single_child_formvalue`
   allows one entry and no copy.
 - A new process gets its `process_value_id` in the browser; after the first
   save the address is replaced by the saved id.

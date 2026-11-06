@@ -1,6 +1,6 @@
 import { act, cleanup, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { banners, modals } from "../../../../../src/core";
+import { banners, LoggerOriginProvider, logging, MemorySink, modals } from "../../../../../src/core";
 import { plugin } from "../../../../../src/plugins/process-manager";
 import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
 import type { SaveRequestInput } from "../../../../../src/plugins/process-manager/saveRequest";
@@ -22,19 +22,32 @@ async function renderSave(answers: Record<string, FakeAnswer>) {
 		latest = useFormSave();
 		return null;
 	}
-	await renderWithPatient(<Probe />, { answers, otherPlugins: [activePlugin("process-manager", plugin, ["processes"])] });
+	// In the app the hook runs on a page of `process-manager`, whose boundary sets the origin.
+	await renderWithPatient(
+		<LoggerOriginProvider origin="process-manager">
+			<Probe />
+		</LoggerOriginProvider>,
+		{ answers, otherPlugins: [activePlugin("process-manager", plugin, ["processes"])] },
+	);
 	return { save: (...args: Parameters<FormSave["save"]>) => act(() => latest.save(...args)) };
 }
 
 describe("useFormSave", () => {
 	const show = vi.spyOn(banners, "show");
 	const alert = vi.spyOn(modals, "alert");
+	const sink = new MemorySink("useFormSave-test");
+	const errorEntries = () => sink.entries.filter((entry) => entry.level === "error");
 
 	beforeEach(() => {
 		show.mockReset().mockReturnValue({ update: vi.fn(), close: vi.fn() });
 		alert.mockReset().mockResolvedValue(undefined);
+		logging.addSink(sink, { level: "debug" });
 	});
-	afterEach(cleanup);
+	afterEach(() => {
+		logging.removeSink(sink.name);
+		sink.clear();
+		cleanup();
+	});
 
 	it("does not save an invalid form: no request, only the warning banner, outcome invalid", async () => {
 		const requests = vi.fn(() => new Response(null));
@@ -86,12 +99,42 @@ describe("useFormSave", () => {
 		expect(show).not.toHaveBeenCalled();
 	});
 
-	it("tells the user in a dialog when the request fails, and reports failed", async () => {
+	it("logs a failed request, tells the user in a dialog with the error id, and reports failed", async () => {
 		const { save } = await renderSave({ "/persistProcessForm/": new Response(null, { status: 500 }) });
 
 		await expect(save(input(valid))).resolves.toBe("failed");
 
-		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "The form could not be saved" })));
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", message: "The form could not be saved" })));
+		expect(errorEntries()).toEqual([expect.objectContaining({ origin: "process-manager", action: "save-form" })]);
+		expect(show).not.toHaveBeenCalled();
+	});
+
+	it("logs an error answer without a message and tells the user", async () => {
+		const { save } = await renderSave({ "/persistProcessForm/": new Response(null, { status: 400 }) });
+
+		await expect(save(input(valid))).resolves.toBe("failed");
+
+		expect(alert).toHaveBeenCalledWith(expect.objectContaining({ message: "The form could not be saved" }));
+		expect(errorEntries()).toHaveLength(1);
+	});
+
+	it("shows the message of an error answer of the backend like a rejection, without a log entry", async () => {
+		const answer = new Response(JSON.stringify({ userMessage: "Keine Berechtigung", detailedMessage: "role missing" }), { status: 403, headers: { "Content-Type": "application/json" } });
+		const { save } = await renderSave({ "/persistProcessForm/": answer });
+
+		await expect(save(input(valid))).resolves.toBe("failed");
+
+		expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "The form was not saved", message: "Keine Berechtigung" }));
+		expect(errorEntries()).toEqual([]);
+	});
+
+	it("shows nothing and logs nothing when the user is no longer logged in", async () => {
+		const { save } = await renderSave({ "/persistProcessForm/": new Response(null, { status: 401 }) });
+
+		await expect(save(input(valid))).resolves.toBe("failed");
+
+		expect(alert).not.toHaveBeenCalled();
+		expect(errorEntries()).toEqual([]);
 		expect(show).not.toHaveBeenCalled();
 	});
 });
