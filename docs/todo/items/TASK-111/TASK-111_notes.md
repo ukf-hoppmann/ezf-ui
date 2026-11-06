@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Klärung läuft; Themen 1 bis 3 entschieden (2026-11-06)
-- Next step: Owner entscheidet Thema 4 (Core-Anzeigen mit umstellen?) (2026-11-06)
+- Goal/Status: Klärung läuft; Themen 1 bis 4 entschieden (2026-11-06)
+- Next step: Owner entscheidet Thema 5 (Loggen von Lade-Fehlern) (2026-11-06)
 - Open:
-  - Thema 4: Core-Anzeigen mit umstellen? (2026-11-06)
   - Thema 5: Loggen von Lade-Fehlern (2026-11-06)
 - Decided:
   - Umfang: Laden, Fehler mit optionalem Retry und Hinweise; Ziel und Kriterien angepasst (2026-11-06)
   - Aussehen: Fehler und Hinweise als `Alert` (error/info nach Art, nicht wählbar), Laden als Spinner mit Text (2026-11-06)
   - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
-- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/LoadingIndicator.tsx, NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/i18n/initI18n.ts; docs/development/architecture/shared.md
+  - Core: NavigationNotice und ErrorBoundary-Fallback nutzen die Komponente, LoadingIndicator bleibt; Knopf frei beschriftbar (2026-11-06)
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/i18n/initI18n.ts; docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Thema 3: Texte der Shared-Schicht (814405927d23)
+State confirmed after entry 2026-11-06 — Thema 4: Core-Anzeigen (764bc71174c8)
 
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
@@ -77,3 +77,18 @@ State confirmed after entry 2026-11-06 — Thema 3: Texte der Shared-Schicht (81
 
 - A mit Erweiterung des Owners: Die Grundtexte der Komponente liegen im Namespace `shared` (`src/shared/locales/{de,en,fr}.json`), den der Core beim Start anmeldet. Jeder Text lässt sich zusätzlich als Prop überschreiben, damit der Aufrufer eigene, nicht standardmäßige Texte mitgeben kann (z. B. „Der Prozessbaum konnte nicht geladen werden.“).
 - Folge: Die Shared-Architektur bekommt einen Satz zum Namespace `shared`; der Wortlaut kommt mit dem Plan. Die Plugin-Texte für „Erneut versuchen“ (`page.retry`, `notice.retry`) können entfallen.
+
+## 2026-11-06 — Thema 4: Core-Anzeigen
+
+### Discussed
+
+- Frage: Nutzt der Core die Komponente auch für seine eigenen Anzeigen (NavigationNotice, Fallback von ErrorBoundary, LoadingIndicator)?
+- Option A, alle drei: nur eine Lösung in der App. Die Komponente braucht dafür einen frei beschrifteten Knopf und einen zentrierten Ladezustand ohne Text. Nachteil: Beim kurzen Nachladen einer Seite würde ein Text flackern.
+- Option B, die zwei Alerts (NavigationNotice und Fallback von ErrorBoundary): ein Baustein für alle Fehler und Hinweise; der Spinner beim Nachladen bleibt dezent. Die Komponente braucht dafür einen frei beschrifteten Knopf.
+- Option C, der Core bleibt, wie er ist: kleinster Umfang, aber zwei parallele Lösungen; Regel 12 wäre im Core nicht eingehalten.
+- Empfehlung: B.
+
+### Decided
+
+- B: `NavigationNotice` und der Fallback von `ErrorBoundary` nutzen die Komponente; `LoadingIndicator` bleibt, wie er ist. Grund: Fehler und Hinweise kommen überall aus einem Baustein, das kurze Nachladen einer Seite ist ein anderer Fall.
+- Folge: Die Komponente bekommt statt nur „Erneut versuchen“ einen allgemeinen Knopf mit eigener Beschriftung (für „Zur Startseite“ und „Neu laden“); „Erneut versuchen“ bleibt der Standardtext. Abschlusskriterium 2 wird um die beiden Core-Anzeigen ergänzt.
