@@ -1,4 +1,4 @@
-# TASK-111 — Wiederverwendbare Anzeige für Laden, Fehler und Hinweise einer Seite
+# TASK-111 — Wiederverwendbare Ladeanzeige einer Seite; Lade-Fehler über den Core
 
 ## State
 
