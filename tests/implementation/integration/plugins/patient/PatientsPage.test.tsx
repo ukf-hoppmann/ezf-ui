@@ -224,7 +224,7 @@ describe("the page of the entry patients: saving", () => {
 		type("first_name", "Anne");
 		save();
 
-		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "The patient could not be saved" })));
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", message: "The patient could not be saved" })));
 		expect(input("first_name").value).toBe("Anne");
 	});
 });

@@ -26,8 +26,8 @@ Internal to `patient`. Owner: `patient`.
 - Saving (`usePatientSave()`, shared by edit and create): `POST
   persistPatient` with `{ is_new, patient_core }`; an empty answer is saved
   (event banner), an answer with `userMessage`/`detailedMessage` is a
-  rejection (dialog, no log); a failed request is a failure on the way (rule
-  4 of the core scope; until `TASK-110` only a dialog). Afterwards the
+  rejection (dialog, no log); a failed request goes to
+  `useReportRequestError` (rule 4 of the core scope). Afterwards the
   patient and lists reload and the address follows a changed PIZ. A new
   patient gets its `id` (UUID v4) in the browser when the form opens.
 - Unsaved changes: `useCoreDataEditing()` reports with
