@@ -2,20 +2,20 @@
 
 ## State
 
-- Goal/Status: Klärung abgeschlossen (2026-11-06)
-- Next step: Implementierungsplan vorlegen (2026-11-06)
+- Goal/Status: Umsetzung fertig im Worktree-Branch, Lint, Typecheck und alle Tests grün; wartet auf Bestätigung (2026-11-06)
+- Next step: Ergebnis prüfen und zusammenführen; Verhalten in der App ansehen (2026-11-06)
 - Open:
   - keine (2026-11-06)
 - Decided:
   - Die Komponente zeigt keine Fehlertexte, Fehler meldet der Core (2026-11-06)
-  - Lade-Fehler: Banner (Ereignis, error) mit Log; nichts zusätzlich bei unreachable und unauthorized; Meldung des Backends ohne Log (2026-11-06)
-  - Lade-Fehler meldet die Seite über ein erweitertes `useReportRequestError` (Anzeige wählbar, Standard Modal) (2026-11-06)
-  - Komponente: nur Laden und Platzhalter mit „Erneut versuchen“; Hinweise bleiben Seiteninhalt (2026-11-06)
-  - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
-  - Doku für Wiederverwendung: Schnittstellen-Doku, Katalog, Verantwortungstabelle, Required on use (2026-11-06)
-- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/errors/requestErrors.ts; docs/development/architecture/core.md (Regeln 1, 2, 4, 5); docs/development/architecture/shared.md
+  - Lade-Fehler: Banner (Ereignis, error, 6 s) mit Log über `useReportRequestError` mit `display: "banner"`; nichts bei unreachable und unauthorized; Meldung des Backends ohne Log (2026-11-06)
+  - `LoadingState` in `src/shared`: `loading` und `failed`; Hinweise bleiben Seiteninhalt (2026-11-06)
+  - Texte: Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
+  - Seitenspezifische Ladetexte bleiben als `text`-Prop, nur Fehlertexte wurden zu Banner-Texten (2026-11-06)
+  - 5xx und keine Antwort (`unreachable`) zeigen bewusst kein eigenes Banner (2026-11-06)
+- References: src/core/errors/requestErrors.ts; src/shared/loading/LoadingState.tsx; src/plugins/process-manager (ProcessView, pages); src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/plugins/example/pages/OverviewPage.tsx; docs/development/interfaces/shared/loading.md
 
-State confirmed after entry 2026-11-06 — Hinweise bleiben Seiteninhalt (ad16fb24e0c2)
+State confirmed after entry 2026-11-06 — Umsetzung (Session im Worktree) (5ddac7c6a82e)
 
 ## 2026-11-06 — Bestandsaufnahme
 
@@ -122,3 +122,33 @@ State confirmed after entry 2026-11-06 — Hinweise bleiben Seiteninhalt (ad16fb
 
 - B: Hinweise (kein Patient, Formular unbekannt, noch keine Prozesse, keine Vorlage gewählt) bleiben Inhalt der jeweiligen Seite. Die Komponente zeigt nur zwei Zustände: Laden (Spinner mit Text) und den Platzhalter mit „Erneut versuchen“ nach einem Lade-Fehler.
 - Titel, Ziel und Abschlusskriterien werden darauf angepasst (Ladeanzeige und Platzhalter, Erweiterung von `useReportRequestError`, Doku).
+
+## 2026-11-06 — Plan freigegeben
+
+### Discussed
+
+- Der Owner hat den Implementierungsplan mit sieben Abschnitten freigegeben: §1 `useReportRequestError` mit `display: "banner"`, §2 Namespace `shared` und `LoadingState`, §3 process-manager, §4 process-builder, §5 patient, §6 example, §7 Gesamtprüfung. Freigegeben sind auch die Regeländerungen: Core-Regel 4.3 mit der Tabellenzeile „Failures on the way“, in `shared.md` die neue Verantwortungszeile, Regel 1.5 (Namespace `shared`) und „Required on use“ für `LoadingState` und `CircularProgress`.
+- Festgelegt im Plan: Banner als Ereignis `error`, schließt sich nach 6 s. Die Seite meldet den Fehler per `useEffect` dort, wo der Platzhalter steht, nicht im Lade-Hook. `useNodeForm`, `useProcessSelection` und `CurrentPatient` geben bei einem Request-Fehler das Fehlerobjekt und `retry` mit. „Mehrere Patienten mit dieser PIZ“ behält seinen Text.
+- Umsetzung auf Wunsch des Owners in einer neuen Session mit Sonnet.
+
+### Decided
+
+- Plan freigegeben; Umsetzung in einer eigenen Session (Sonnet).
+
+## 2026-11-06 — Umsetzung (Session im Worktree)
+
+### Discussed
+
+- §1 Core: display banner in createRequestErrorReporter (zusätzlich banners und logger), Tests, Doku errors.md, Core-Regel 4.3 und Zeile Failures on the way
+- §2 Shared: LoadingState, Namespace shared (initI18n meldet ihn an), Tests, Doku loading.md, Katalog, Index, shared.md (Zeile, Regel 1.5, Required on use)
+- §3 process-manager: ProcessView, ProcessesPage, ProcessOverviewPage; useNodeForm und useProcessSelection geben error mit; page.retry entfernt
+- §4 process-builder EditorPage; notice.retry entfernt
+- §5 patient: CurrentPatient bekommt error und retry beim Request-Fehler (bei mehreren Patienten weder noch); RequirePatient mit LoadingState, neue Test-ID requirePatientRetry
+- §6 example: Backend-Version mit LoadingState und Banner; Text backendVersion.loading entfällt (Standardtext von shared)
+- §7 Techdocs architecture.md und interfaces.md angepasst
+
+### Decided
+
+- Abweichung: spezifische Ladetexte der Seiten (z. B. page.loading) bleiben als text-Prop; nur Fehlertexte wurden zu Banner-Texten
+- Abweichung: das Banner bei Status 5xx und ohne Antwort entfällt bewusst (kind unreachable: nichts, die Verbindungsüberwachung warnt); Tests für das Banner nutzen daher 404
+- CurrentPatient: status error mit optionalen Feldern error und retry statt zweier Zustände
