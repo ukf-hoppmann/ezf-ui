@@ -31,7 +31,6 @@
 	"notice": {
 		"loading": "Vorlage wird geladen …",
 		"error": "Die Vorlage konnte nicht geladen werden.",
-		"retry": "Erneut versuchen",
 		"unknownTemplate": "Diese Vorlage gibt es nicht."
 	},
 	"save": {

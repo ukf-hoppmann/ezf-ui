@@ -63,6 +63,17 @@ describe("the editor of the process builder: opening", () => {
 		await waitFor(() => expect(name().value).toBe("Studie"));
 	});
 
+	it("reports a failed load as a banner with the editor's text and shows only the retry button", async () => {
+		const show = vi.spyOn(banners, "show");
+		await startEditor(`${editor}?template=t1`, { "/getProcessById": () => new Response(null, { status: 404 }) });
+
+		const placeholder = await screen.findByTestId(processBuilderTestIds.notice("error"));
+
+		expect(placeholder.textContent).toBe("Erneut versuchen");
+		await waitFor(() => expect(show).toHaveBeenCalledWith({ severity: "error", message: "Die Vorlage konnte nicht geladen werden.", autoHideMs: 6000 }));
+		expect(show).toHaveBeenCalledTimes(1);
+	});
+
 	it("tells that a template does not exist", async () => {
 		await startEditor(`${editor}?template=nope`);
 

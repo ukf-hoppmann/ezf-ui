@@ -1,8 +1,9 @@
-import { Alert, Box, Button, CircularProgress, Stack, Typography } from "@mui/material";
+import { Alert, Box } from "@mui/material";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import { modals, useNavigateUnguarded, useUnsavedChanges } from "../../../core";
+import { modals, useNavigateUnguarded, useReportRequestError, useUnsavedChanges } from "../../../core";
+import { LoadingState } from "../../../shared";
 import { useGetTemplateQuery } from "../api";
 import { BuilderDnd } from "../dnd/BuilderDnd";
 import { EditorColumns } from "../EditorColumns";
@@ -105,6 +106,12 @@ function LoadedSession({ id, ...props }: SessionProps & { id: string }) {
 	const { t } = useTranslation("process-builder");
 	const query = useGetTemplateQuery(id, { refetchOnMountOrArgChange: true });
 	const loaded = query.currentData;
+	const reportRequestError = useReportRequestError();
+	const loadError = query.isError ? query.error : undefined;
+	const errorText = t("notice.error");
+	useEffect(() => {
+		if (loadError) void reportRequestError(loadError, { display: "banner", action: "load-template", message: "loading the template failed", userMessage: errorText });
+	}, [loadError, reportRequestError, errorText]);
 
 	if (loaded) {
 		return (
@@ -117,18 +124,14 @@ function LoadedSession({ id, ...props }: SessionProps & { id: string }) {
 	let notice: ReactNode;
 	if (query.isError) {
 		notice = (
-			<Notice kind="error">
-				<Alert
-					severity="error"
-					action={
-						<Button color="inherit" size="small" onClick={() => void query.refetch()} data-testid={processBuilderTestIds.retryButton}>
-							{t("notice.retry")}
-						</Button>
-					}
-				>
-					{t("notice.error")}
-				</Alert>
-			</Notice>
+			<Box sx={{ py: 2 }}>
+				<LoadingState
+					state="failed"
+					onRetry={() => void query.refetch()}
+					testId={processBuilderTestIds.notice("error")}
+					retryTestId={processBuilderTestIds.retryButton}
+				/>
+			</Box>
 		);
 	} else if (loaded === null) {
 		notice = (
@@ -138,12 +141,9 @@ function LoadedSession({ id, ...props }: SessionProps & { id: string }) {
 		);
 	} else {
 		notice = (
-			<Notice kind="loading">
-				<Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-					<CircularProgress size={20} />
-					<Typography>{t("notice.loading")}</Typography>
-				</Stack>
-			</Notice>
+			<Box sx={{ py: 2 }}>
+				<LoadingState state="loading" text={t("notice.loading")} testId={processBuilderTestIds.notice("loading")} />
+			</Box>
 		);
 	}
 	return (

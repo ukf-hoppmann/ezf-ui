@@ -57,6 +57,11 @@ and the form-engine rules of the
   no log; failed request → `useReportRequestError` (an error answer with a
   message is shown like a rejection, `unauthorized` gets nothing, everything
   else is logged and shown). Changes stay in all failure cases.
+- Opening: `LoadingState` ([loading](../../shared/loading.md)) while the
+  template loads, and after a failed load only its retry button; the failure
+  is reported as a banner with the text `notice.error`
+  (`useReportRequestError`, `display: "banner"`, rule 4.3 of the core scope).
+  "Template unknown" stays a hint.
 - Unsaved changes: `useUnsavedChanges(dirty, { scope: "query" })`; only "Neu"
   on an already new template asks itself (`modals.confirm`).
 - Preview: `PreviewPanel` shows the selected form with `FormView` of

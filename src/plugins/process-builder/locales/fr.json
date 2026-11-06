@@ -31,7 +31,6 @@
 	"notice": {
 		"loading": "Chargement du modèle …",
 		"error": "Le modèle n'a pas pu être chargé.",
-		"retry": "Réessayer",
 		"unknownTemplate": "Ce modèle n'existe pas."
 	},
 	"save": {

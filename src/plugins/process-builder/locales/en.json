@@ -31,7 +31,6 @@
 	"notice": {
 		"loading": "Loading template …",
 		"error": "The template could not be loaded.",
-		"retry": "Try again",
 		"unknownTemplate": "This template does not exist."
 	},
 	"save": {
