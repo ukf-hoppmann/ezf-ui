@@ -30,7 +30,8 @@ Everything from `src/core` (`index.ts`).
   | no `kind`, `data.userMessage` a non-empty string | `modals.alert` (`severity: "error"`, `title: rejectedTitle`, the backend's message, `detailedMessage` as detail row "Details"); no log entry |
   | anything else (`unreachable`, error answer without message, no JSON, a thrown `Error`) | `reportError({ ...input, error })` |
 
-  `input` is a `ReportErrorInput` plus `rejectedTitle?: Text`. A 2xx answer
+  `input` is a `ReportErrorInput` plus `rejectedTitle?: Text` and
+  `display?: "modal" | "banner"` (default `"modal"`, the table above). A 2xx answer
   that rejects is no error; the owner's API types it and the caller shows it
   as in A. There is no variant outside React yet.
 
@@ -47,6 +48,34 @@ try {
   });
 }
 ```
+
+With `display: "banner"` (rule 4.3 of the core scope) the failure of loading
+data that a page shows in place becomes a banner (`severity: "error"`,
+`autoHideMs: 6000`) instead of a dialog; the promise resolves at once:
+
+| Caught `error` | What happens with `display: "banner"` |
+|---|---|
+| `kind: "unauthorized"` | nothing |
+| `kind: "unreachable"` | nothing; the connection monitor shows its own banner |
+| no `kind`, `data.userMessage` a non-empty string | banner with the backend's message; no log entry |
+| anything else (error answer without message, no JSON, a thrown `Error`) | one log entry `error` (`element`, `action`, `message`, `data`, `error`, origin of the logger) and a banner with `input.userMessage`; no dialog |
+
+```ts
+const reportRequestError = useReportRequestError();
+useEffect(() => {
+  if (error) {
+    void reportRequestError(error, {
+      display: "banner",
+      action: "load-templates",
+      message: "loading templates failed",
+      userMessage: t("page.loadError"),
+    });
+  }
+}, [error, reportRequestError]);
+```
+
+The page shows `LoadingState` with a retry meanwhile
+([loading](../shared/loading.md)), not its own error text.
 
 ```ts
 await reportError({

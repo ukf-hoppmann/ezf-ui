@@ -16,7 +16,7 @@ their own.
 | Dialogs | core (`modals`) | `modals.alert`, `modals.confirm`, `useModals` (rule 1); a dialog with own content through `modals.confirmWithBody`; if that does not fit, `modals` is extended (rule 2.1) | own MUI `Dialog`, `window.alert`/`confirm` | [modals](../interfaces/core/modals.md) |
 | Banners | core (`banners`) | `banners.show`, `useBanners` (rules 1–3) | own `Snackbar` or banner area | [banners](../interfaces/core/banners.md) |
 | Errors the backend reports (answer with a user message) | core (display, `useReportRequestError`) | show the backend's message as a dialog, no log entry (rule 4); for an error answer `useReportRequestError` does it | log them again | [errors](../interfaces/core/errors.md) |
-| Failures on the way (no answer, 401/407, 5xx, other unusable answers) and frontend errors | core (`reportError`, `useReportRequestError`) | `useReportRequestError` in the `catch` of a request; `useReportError` / `errors.forOrigin` for other errors; nothing extra for `unauthorized` (rule 4) | only `modals.alert` in a `catch`, own log calls for the same error, own checks of `kind` or `userMessage` on a request error | [errors](../interfaces/core/errors.md) |
+| Failures on the way (no answer, 401/407, 5xx, other unusable answers) and frontend errors | core (`reportError`, `useReportRequestError`) | `useReportRequestError` in the `catch` of a request; `useReportError` / `errors.forOrigin` for other errors; nothing extra for `unauthorized` (rule 4) | only `modals.alert` in a `catch`, own log calls for the same error, own checks of `kind` or `userMessage` on a request error, own error texts in the page for a failed load | [errors](../interfaces/core/errors.md) |
 | Unhandled and render errors | core (global handlers, `ErrorBoundary`) | let them through; `PageHost` puts every page in its own boundary | own global listeners, boundaries that log or show dialogs | [errors](../interfaces/core/errors.md) |
 | Logging | core (`logging`) | `useLogger` with the owner's id as origin | `console.*`, own sinks | [logging](../interfaces/core/logging.md) |
 | Unsaved changes | core (`unsavedChanges`, `UnsavedChangesGuard`) | `useUnsavedChanges(isDirty, …)`, `useNavigateUnguarded` for an intended own navigation | `beforeunload`, `useBlocker`, own discard questions on leaving a view | [unsaved-changes](../interfaces/core/unsaved-changes.md) |
@@ -74,6 +74,7 @@ Not checked mechanically.
    answers) and errors in the frontend are handled by the UI and reported
    through `reportError` (one log entry and one dialog). `unauthorized` gets
    no extra message; the login page takes over.
+3. A failure while loading data that a page shows in place is reported through `useReportRequestError` with `display: "banner"`: a banner instead of a dialog, because nothing is lost (rule 1.1); `unreachable` gets nothing extra. The page shows the placeholder of `LoadingState` with a retry, not its own error text.
 
 ### 5. Connection and login
 

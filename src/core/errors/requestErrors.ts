@@ -1,22 +1,50 @@
 import { backendMessageOf } from "../api/backendMessage";
+import type { Banners } from "../banners/types";
+import type { Logger } from "../logging/types";
 import type { Modals } from "../modals/types";
 import type { ReportError, ReportRequestError } from "./types";
 
 interface RequestErrorDependencies {
 	reportError: ReportError;
 	modals: Pick<Modals, "alert">;
+	banners: Pick<Banners, "show">;
+	/** Logger of the origin; used for the log entry of a banner. */
+	logger: Pick<Logger, "error">;
+}
+
+/** How long the banner of a failed load stays. */
+const bannerAutoHideMs = 6000;
+
+function kindOf(error: unknown): unknown {
+	return typeof error === "object" && error !== null && "kind" in error ? error.kind : undefined;
 }
 
 /**
  * Handles the error of a failed request as rule 4 of the core scope says:
  * `unauthorized` gets nothing extra (the login page takes over); an error
  * answer with a message of the backend is only shown, because the backend
- * logged it; everything else is reported through `reportError`.
+ * logged it; everything else is reported through `reportError`. With
+ * `display: "banner"` (rule 4.3) the same cases end in a banner instead of a
+ * dialog, and `unreachable` gets nothing either (the connection monitor shows
+ * its own banner).
  */
-export function createRequestErrorReporter({ reportError, modals }: RequestErrorDependencies): ReportRequestError {
-	return (error, { rejectedTitle, ...input }) => {
-		if (typeof error === "object" && error !== null && "kind" in error && error.kind === "unauthorized") return Promise.resolve();
+export function createRequestErrorReporter({ reportError, modals, banners, logger }: RequestErrorDependencies): ReportRequestError {
+	return (error, { rejectedTitle, display = "modal", ...input }) => {
+		const kind = kindOf(error);
+		if (kind === "unauthorized") return Promise.resolve();
 		const backend = backendMessageOf(error);
+		if (display === "banner") {
+			if (kind === "unreachable") return Promise.resolve();
+			if (backend) {
+				banners.show({ severity: "error", message: backend.message, autoHideMs: bannerAutoHideMs });
+			} else {
+				const { userMessage, message, element, action, data } = input;
+				const key = typeof userMessage === "string" ? userMessage : userMessage.key;
+				logger.error({ element, action, data, userMessage: key, message: message ?? key, error });
+				banners.show({ severity: "error", message: userMessage, autoHideMs: bannerAutoHideMs });
+			}
+			return Promise.resolve();
+		}
 		if (backend) {
 			return modals.alert({
 				severity: "error",
