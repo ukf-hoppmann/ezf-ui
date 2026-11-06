@@ -2,19 +2,20 @@
 
 ## State
 
-- Goal/Status: Klärung neu geöffnet: Fehler sollen zentral im Core laufen, die Komponente zeigt evtl. nur noch Laden (2026-11-06)
-- Next step: Owner entscheidet, ob und wie Lade-Fehler an den Core gehen (2026-11-06)
+- Goal/Status: Klärung läuft nach neuer Bewertung; Lade-Fehler als Banner über den Core entschieden (2026-11-06)
+- Next step: Owner entscheidet, ob der Core-Hook für Lade-Fehler in TASK-111 kommt (2026-11-06)
 - Open:
-  - Lade-Fehler an den Core: Banner oder Modal? (2026-11-06)
-  - Fläche nach einem Lade-Fehler: Platzhalter mit „Erneut versuchen“? (2026-11-06)
+  - Core-Hook für Lade-Fehler: in TASK-111 oder eigene Task? (2026-11-06)
   - Hinweise noch in der Komponente? (2026-11-06)
-  - Neue Bewertung von Thema 1, 2 und 5 (2026-11-06)
+  - Neue Bewertung von Thema 4 (Core-Anzeigen) (2026-11-06)
 - Decided:
+  - Lade-Fehler: Banner (Ereignis, error) mit Log über den Core; nichts zusätzlich bei unreachable und unauthorized; Meldung des Backends ohne Log (2026-11-06)
+  - Fläche nach einem Lade-Fehler: nur Platzhalter mit „Erneut versuchen“, kein eigener Fehlertext (2026-11-06)
   - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
   - Doku für Wiederverwendung: Schnittstellen-Doku, Katalog, Verantwortungstabelle, Required on use (2026-11-06)
-- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; docs/development/architecture/core.md (Regeln 1, 4, 5); docs/development/architecture/shared.md
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/errors/requestErrors.ts; docs/development/architecture/core.md (Regeln 1, 4, 5); docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Neuer Blick: Fehler zentral im Core (a949d74d6383)
+State confirmed after entry 2026-11-06 — Lade-Fehler: Banner oder Modal (19a681e631c0)
 
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
@@ -125,4 +126,24 @@ State confirmed after entry 2026-11-06 — Neuer Blick: Fehler zentral im Core (
 
 - Gehen Lade-Fehler künftig an den Core? Wenn ja: als Banner (Ereignis, mit Log) oder als Modal?
 - Was zeigt die Fläche nach einem Lade-Fehler: nur einen Platzhalter mit „Erneut versuchen“?
+- Gehören Hinweise (kein Patient, Formular unbekannt) noch in die Komponente?
+
+## 2026-11-06 — Lade-Fehler: Banner oder Modal
+
+### Discussed
+
+- Offen vom 2026-11-06 (Lade-Fehler an den Core: Banner oder Modal?) beantwortet.
+- Option A, Banner mit Log: rotes Banner als Ereignis, das sich selbst schließt; in der Fläche „Erneut versuchen“. Passt zu Core-Regel 1.1, weil nichts verloren geht und die leere Fläche nicht zu übersehen ist. Die Fehler-ID steht nur im Log.
+- Option B, Modal mit Log: Dialog zum Wegklicken mit Fehler-ID. Passt nur bedingt zu Core-Regel 1.1, weil der Nutzer nichts verlieren kann.
+- In beiden Fällen gleich: `unreachable` bekommt nichts zusätzlich (dafür gibt es das Banner der Verbindungsüberwachung), `unauthorized` nichts (Login-Seite), eine Meldung des Backends wird gezeigt und nicht geloggt.
+- Empfehlung: A.
+
+### Decided
+
+- A: Lade-Fehler gehen an den Core und erscheinen als Banner (Ereignis, Schweregrad error, schließt sich selbst) mit Log-Eintrag. `unreachable` und `unauthorized` bekommen nichts zusätzlich; eine Meldung des Backends erscheint im Banner ohne Log. Die Fläche der Seite zeigt nur einen Platzhalter mit „Erneut versuchen“ und keinen eigenen Fehlertext.
+- Damit überholt: Thema 2 (Fehler als `Alert` in der Seite) und der Fehlerteil von Thema 1. Die Komponente zeigt keine Fehlertexte mehr.
+
+### Open
+
+- Kommt der Core-Hook für Lade-Fehler in TASK-111 oder in eine eigene Task?
 - Gehören Hinweise (kein Patient, Formular unbekannt) noch in die Komponente?
