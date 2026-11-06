@@ -175,11 +175,11 @@
 
   | Art | Beispiele | Weg |
   |---|---|---|
-  | A. Fachliche Fehler vom Backend | Speichern fehlgeschlagen, PIZ schon vorhanden, Validierung | `modals.alert` mit der Meldung des Backends als `message` und seinem `detailedMessage` als Detail-Zeile; kein Log-Eintrag, das Backend loggt selbst |
-  | B. Fehler in der Kommunikation mit dem Backend | nicht erreichbar, 404, Timeout, 500 ohne verwertbare Antwort | `reportError` |
+  | A. Fachliche Fehler vom Backend (Antwort mit `userMessage`, auch mit Fehlerstatus wie 400 oder 403) | Speichern abgelehnt, PIZ schon vorhanden, Validierung, keine Berechtigung | `modals.alert` mit der Meldung des Backends als `message` und seinem `detailedMessage` als Detail-Zeile; kein Log-Eintrag, das Backend loggt selbst |
+  | B. Fehler in der Kommunikation mit dem Backend | nicht erreichbar, 404, Timeout, 500, Fehlerantwort ohne Meldung | `reportError`; bei `unauthorized` (401/407) nichts zusätzlich, die Login-Seite übernimmt |
   | C. Fehler im Frontend | Config ungültig, Plugin lädt nicht, Absturz einer Seite | `reportError` |
 
-  Welche Antwort des Backends zu A und welche zu B wird, entscheidet die API-Schicht zentral (`STORY-005`).
+  Für den `catch` einer Anfrage entscheidet `useReportRequestError()` zwischen A und B selbst: Es bekommt den gefangenen Fehler und dieselben Angaben wie `reportError`, dazu optional `rejectedTitle` als Titel für den Dialog von A. Alle Speicher-Hooks der Plugins nutzen es. Details: [errors (Entwicklungsdoku)](../development/interfaces/core/errors.md).
 - Aufruf: alles aus `src/core` (`index.ts`). `errors.forOrigin(origin)` liefert die Funktion `reportError` mit fester Herkunft (`core` oder Plugin-ID in kebab-case, sonst Fehler; dieselbe Herkunft liefert dieselbe Funktion). In Komponenten liefert `useReportError()` die Funktion für die Herkunft der nächsten `LoggerOriginProvider`, sonst für `core`. `createErrors({ logging, modals })` verbindet eigene Instanzen (für Tests).
 
   ```ts
