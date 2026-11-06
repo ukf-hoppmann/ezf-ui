@@ -1,0 +1,7 @@
+{
+  "api": {
+    "url": "https://backend.et.localhost",
+    "connection": { "logoutAfterSeconds": 300 }
+  },
+  "logging": { "outputs": { "console": { "level": "debug" } } }
+}
