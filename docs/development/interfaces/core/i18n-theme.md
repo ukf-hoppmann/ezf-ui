@@ -11,6 +11,8 @@ Texts in the user's language and one MUI theme for all owners. Owner:
   are mounted in the namespace `<id>` and used with `useTranslation("<id>")`.
   Texts for `modals`, `banners`, and `reportError` are a `Text`
   (`{ key: "<id>:…" }` or a finished string), translated when shown.
+- Texts of `src/shared` live in the namespace `shared`; `initI18n` registers
+  them, shared components use `useTranslation("shared")`.
 - Colours, spacing, and typography come from the MUI theme (`theme.palette`,
   `sx` values like `"primary.main"`, `"action.hover"`); no fixed values.
 

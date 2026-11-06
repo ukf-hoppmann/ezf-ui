@@ -22,6 +22,7 @@ and its scopes. -->
 | [shared.md](interfaces/shared.md) | Catalog of `src/shared` |
 | [shared/table.md](interfaces/shared/table.md) | Table with paging, sorting, filters, adapter |
 | [shared/tree.md](interfaces/shared/tree.md) | Common look of trees |
+| [shared/loading.md](interfaces/shared/loading.md) | `LoadingState`: loading and retry placeholder of a page area |
 | [plugins/patient.md](interfaces/plugins/patient.md) | Catalog of the plugin `patient` |
 | [plugins/patient/current-patient.md](interfaces/plugins/patient/current-patient.md) | Current patient, actions, `RequirePatient`, `PatientField` |
 | [plugins/patient/pages.md](interfaces/plugins/patient/pages.md) | Entry "Patienten" in the overview of `core`: patient table, master data, creation |

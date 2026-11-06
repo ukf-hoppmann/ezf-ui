@@ -11,6 +11,7 @@ UI must know what already exists here. Applies in addition to
 |---|---|---|---|---|
 | Tables with paging, sorting, and filters | shared (`DataTable`, `Table`, `createStandardAdapter`) | `DataTable` with a load function; an own `adapter` for another backend format | use ag-grid directly | [table](../interfaces/shared/table.md) |
 | Look of trees | shared (`treeStyle`, `TreeRow`, `TreeRowText`) | build trees with `@mui/x-tree-view` and this look | own tree styles or row layouts | [tree look](../interfaces/shared/tree.md) |
+| Loading state of a page area | shared (`LoadingState`) | `LoadingState` while loading and after a failed load | own spinners with text, own retry boxes | [loading](../interfaces/shared/loading.md) |
 
 ## Rules
 
@@ -28,6 +29,7 @@ UI must know what already exists here. Applies in addition to
    page (rule 7.2).
 4. A third-party UI library wrapped here (ag-grid) is used only through the
    wrapper.
+5. Texts of `shared` live in the namespace `shared` (`src/shared/locales`); `core` registers it at start.
 
 ## Required on use
 
@@ -35,3 +37,4 @@ UI must know what already exists here. Applies in addition to
 |---|---|
 | `DataTable`, `Table`, `createStandardAdapter`, `AgGridReact` | `docs/development/interfaces/shared/table.md` |
 | `treeStyle`, `TreeRow`, `TreeRowText`, `SimpleTreeView` | `docs/development/interfaces/shared/tree.md` |
+| `LoadingState`, `CircularProgress` | `docs/development/interfaces/shared/loading.md` |
