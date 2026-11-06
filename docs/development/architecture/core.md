@@ -74,7 +74,11 @@ Not checked mechanically.
    answers) and errors in the frontend are handled by the UI and reported
    through `reportError` (one log entry and one dialog). `unauthorized` gets
    no extra message; the login page takes over.
-3. A failure while loading data that a page shows in place is reported through `useReportRequestError` with `display: "banner"`: a banner instead of a dialog, because nothing is lost (rule 1.1); `unreachable` gets nothing extra. The page shows the placeholder of `LoadingState` with a retry, not its own error text.
+3. A failure while loading data that a page shows in place is reported
+   through `useReportRequestError` with `display: "banner"`: a banner instead
+   of a dialog, because nothing is lost (rule 1.1); `unreachable` gets nothing
+   extra. The page shows the placeholder of `LoadingState` with a retry, not
+   its own error text.
 
 ### 5. Connection and login
 

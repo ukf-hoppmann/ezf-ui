@@ -37,4 +37,4 @@ UI must know what already exists here. Applies in addition to
 |---|---|
 | `DataTable`, `Table`, `createStandardAdapter`, `AgGridReact` | `docs/development/interfaces/shared/table.md` |
 | `treeStyle`, `TreeRow`, `TreeRowText`, `SimpleTreeView` | `docs/development/interfaces/shared/tree.md` |
-| `LoadingState`, `CircularProgress` | `docs/development/interfaces/shared/loading.md` |
+| `LoadingState`, `CircularProgress`, `isError` | `docs/development/interfaces/shared/loading.md` |
