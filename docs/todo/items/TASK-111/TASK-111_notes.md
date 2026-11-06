@@ -2,21 +2,20 @@
 
 ## State
 
-- Goal/Status: in Klärung; Fehler laufen über den Core, die Komponente zeigt Laden und den Platzhalter nach einem Lade-Fehler (2026-11-06)
-- Next step: Owner klärt, wie die Seite einen Lade-Fehler an den Core meldet (2026-11-06)
+- Goal/Status: Klärung abgeschlossen (2026-11-06)
+- Next step: Implementierungsplan vorlegen (2026-11-06)
 - Open:
-  - Lade-Fehler an den Core über `useReportRequestError` mit Banner statt Modal? (2026-11-06)
-  - Hinweise (kein Patient, Formular unbekannt) in der Komponente? (2026-11-06)
-  - Titel, Ziel und Abschlusskriterien anpassen (2026-11-06)
+  - keine (2026-11-06)
 - Decided:
   - Die Komponente zeigt keine Fehlertexte, Fehler meldet der Core (2026-11-06)
   - Lade-Fehler: Banner (Ereignis, error) mit Log; nichts zusätzlich bei unreachable und unauthorized; Meldung des Backends ohne Log (2026-11-06)
-  - Fläche nach einem Lade-Fehler: nur Platzhalter mit „Erneut versuchen“ (2026-11-06)
+  - Lade-Fehler meldet die Seite über ein erweitertes `useReportRequestError` (Anzeige wählbar, Standard Modal) (2026-11-06)
+  - Komponente: nur Laden und Platzhalter mit „Erneut versuchen“; Hinweise bleiben Seiteninhalt (2026-11-06)
   - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
   - Doku für Wiederverwendung: Schnittstellen-Doku, Katalog, Verantwortungstabelle, Required on use (2026-11-06)
-- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/errors/requestErrors.ts; docs/development/architecture/core.md (Regeln 1, 4, 5); docs/development/architecture/shared.md
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/errors/requestErrors.ts; docs/development/architecture/core.md (Regeln 1, 2, 4, 5); docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Bereinigung der Notizen (51d724a58682)
+State confirmed after entry 2026-11-06 — Hinweise bleiben Seiteninhalt (ad16fb24e0c2)
 
 ## 2026-11-06 — Bestandsaufnahme
 
@@ -94,3 +93,32 @@ State confirmed after entry 2026-11-06 — Bereinigung der Notizen (51d724a58682
 - Wie meldet die Seite einen Lade-Fehler an den Core: über das bestehende `useReportRequestError` mit Banner statt Modal?
 - Gehören Hinweise (kein Patient, Formular unbekannt) in die Komponente?
 - Titel, Ziel und Abschlusskriterien anpassen
+
+## 2026-11-06 — Lade-Fehler über useReportRequestError
+
+### Discussed
+
+- Offen vom 2026-11-06 (Wie meldet die Seite einen Lade-Fehler an den Core?) beantwortet.
+- Es braucht keinen neuen Hook. `useReportRequestError` (TASK-110) entscheidet schon, was mit dem Fehler eines Requests passiert; heute zeigt es immer ein Modal, weil es für das Speichern gebaut wurde. Für Lade-Fehler weicht es nur in zwei Punkten ab: Banner statt Modal und nichts bei `unreachable`, weil die Verbindungsüberwachung dafür schon ihr Banner zeigt. Nach Core-Regel 2.1 wird der bestehende Dienst erweitert.
+
+### Decided
+
+- `useReportRequestError` wird erweitert: Der Aufrufer wählt die Anzeige (z. B. `display: "banner"`; Standard bleibt das Modal). Mit Banner: Banner als Ereignis (error) mit Log; nichts bei `unauthorized` und `unreachable`; eine Meldung des Backends erscheint im Banner ohne Log. Die Seite ruft es auf, sobald ihr Laden fehlschlägt. Name und Form der Angabe kommen mit dem Plan.
+
+### Open
+
+- Gehören Hinweise (kein Patient, Formular unbekannt) in die Komponente?
+
+## 2026-11-06 — Hinweise bleiben Seiteninhalt
+
+### Discussed
+
+- Offen vom 2026-11-06 (Gehören Hinweise in die Komponente?) beantwortet.
+- Option A, Hinweis als dritter Zustand: einheitlicher Look, die eigenen Notice-Boxen fallen ganz weg. Nachteil: Die Komponente wird zum Sammelbecken für Inhalte, die mit Laden nichts zu tun haben.
+- Option B, Hinweise bleiben Seiteninhalt: Die Komponente bleibt klein und deckt genau ab, was fehlt. Die Hinweise sind sehr verschieden (mit Titel, mit Liste daneben, mit Suchhinweis). Nachteil: etwas gleichartiger Code bleibt in den Plugins.
+- Empfehlung: B.
+
+### Decided
+
+- B: Hinweise (kein Patient, Formular unbekannt, noch keine Prozesse, keine Vorlage gewählt) bleiben Inhalt der jeweiligen Seite. Die Komponente zeigt nur zwei Zustände: Laden (Spinner mit Text) und den Platzhalter mit „Erneut versuchen“ nach einem Lade-Fehler.
+- Titel, Ziel und Abschlusskriterien werden darauf angepasst (Ladeanzeige und Platzhalter, Erweiterung von `useReportRequestError`, Doku).
