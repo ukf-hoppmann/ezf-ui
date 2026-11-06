@@ -432,18 +432,29 @@ describe("copying an entry", () => {
 
 describe("the tree panel", () => {
 	afterEach(cleanup);
-	const panelWidth = () => getComputedStyle(screen.getByTestId(ids.processListPanel).parentElement!).width;
+	const panel = () => getComputedStyle(screen.getByTestId(ids.processListPanel).parentElement!);
 
-	it("changes its width with the bar between the tree and the form, within its limits", async () => {
+	it("sizes itself to its content, never narrower than 240 pixels and never wider than half of the page", async () => {
 		await renderProcess({ entries: [older] });
-		expect(panelWidth()).toBe("320px");
+
+		expect(panel().width).toBe("max-content");
+		expect(panel().minWidth).toBe("240px");
+		expect(panel().maxWidth).toBe("50%");
+	});
+
+	it("takes the width of the bar between the tree and the form, within the least width, and sizes itself again after a double click", async () => {
+		await renderProcess({ entries: [older] });
 		const handle = screen.getByTestId(ids.treeResizeHandle);
 
 		fireEvent.keyDown(handle, { key: "ArrowRight" });
-		await waitFor(() => expect(panelWidth()).toBe("336px"));
+		await waitFor(() => expect(panel().width).toMatch(/^\d+px$/));
 		for (let step = 0; step < 40; step++) fireEvent.keyDown(handle, { key: "ArrowLeft" });
+		await waitFor(() => expect(panel().width).toBe("240px"));
+		expect(panel().maxWidth).toBe("50%");
 
-		await waitFor(() => expect(panelWidth()).toBe("240px"));
+		fireEvent.doubleClick(handle);
+
+		await waitFor(() => expect(panel().width).toBe("max-content"));
 	});
 
 	it("has no labels and no bar of actions above the cards, only the card for a new process and the sort button; the bar of actions stands in the head of the form", async () => {

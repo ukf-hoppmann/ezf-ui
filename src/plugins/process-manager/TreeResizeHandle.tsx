@@ -4,11 +4,16 @@ import { useTranslation } from "react-i18next";
 import { processManagerTestIds } from "./testIds";
 
 export interface TreeResizeHandleProps {
-	/** The width of the tree in pixels. */
-	width: number;
+	/** The fixed width the user gave the tree in pixels; undefined while the tree sizes itself to its content. */
+	width: number | undefined;
 	minWidth: number;
-	maxWidth: number;
+	/** What the tree measures right now, read when the user starts to change it. */
+	getWidth(): number;
+	/** The most the tree may be, read when it is used: it depends on the page. */
+	getMaxWidth(): number;
 	onChange(width: number): void;
+	/** The tree sizes itself to its content again. */
+	onReset(): void;
 }
 
 /** How far an arrow key moves the bar. */
@@ -16,15 +21,17 @@ const keyStep = 16;
 
 /**
  * The bar between the tree and the form: dragging it with the pointer, or
- * pressing the arrow keys while it has the focus, changes the width of the tree.
+ * pressing the arrow keys while it has the focus, gives the tree a fixed width,
+ * starting from the width it has; a double click lets it size itself again.
  */
-export function TreeResizeHandle({ width, minWidth, maxWidth, onChange }: TreeResizeHandleProps) {
+export function TreeResizeHandle({ width, minWidth, getWidth, getMaxWidth, onChange, onReset }: TreeResizeHandleProps) {
 	const { t } = useTranslation("process-manager");
 	const drag = useRef<{ startX: number; startWidth: number }>(undefined);
-	const clamp = (value: number) => Math.min(maxWidth, Math.max(minWidth, Math.round(value)));
+	const clamp = (value: number) => Math.max(minWidth, Math.min(getMaxWidth(), Math.round(value)));
+	const current = () => width ?? getWidth();
 
 	const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-		drag.current = { startX: event.clientX, startWidth: width };
+		drag.current = { startX: event.clientX, startWidth: current() };
 		event.currentTarget.setPointerCapture?.(event.pointerId);
 	};
 	const onPointerMove = (event: PointerEvent<HTMLElement>) => {
@@ -36,7 +43,7 @@ export function TreeResizeHandle({ width, minWidth, maxWidth, onChange }: TreeRe
 	const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 		if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
 		event.preventDefault();
-		onChange(clamp(width + (event.key === "ArrowRight" ? keyStep : -keyStep)));
+		onChange(clamp(current() + (event.key === "ArrowRight" ? keyStep : -keyStep)));
 	};
 
 	return (
@@ -46,7 +53,6 @@ export function TreeResizeHandle({ width, minWidth, maxWidth, onChange }: TreeRe
 			aria-label={t("tree.resize")}
 			aria-valuenow={width}
 			aria-valuemin={minWidth}
-			aria-valuemax={maxWidth}
 			tabIndex={0}
 			data-testid={processManagerTestIds.treeResizeHandle}
 			onPointerDown={onPointerDown}
@@ -54,6 +60,7 @@ export function TreeResizeHandle({ width, minWidth, maxWidth, onChange }: TreeRe
 			onPointerUp={onPointerEnd}
 			onPointerCancel={onPointerEnd}
 			onKeyDown={onKeyDown}
+			onDoubleClick={onReset}
 			sx={{
 				flexShrink: 0,
 				alignSelf: "stretch",

@@ -1,5 +1,5 @@
 import { Box, Button, CircularProgress, Paper, Typography } from "@mui/material";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useGetProcessTreeQuery } from "./api";
 import type { TreeRef } from "./buildProcessTree";
@@ -53,10 +53,9 @@ function Failed({ notice, text, retry, testId }: { notice: ProcessesNotice; text
  * tree goes there. `treeRef` names the tree: the saved process, or for a new
  * one its template.
  */
-/** The width the tree starts with, and the least and most the user can drag it to. */
-const startTreeWidth = 320;
+/** The tree sizes itself to its content, at least this wide in pixels and at most half of the page; the bar lets the user fix its width within the same limits. */
 const minTreeWidth = 240;
-const maxTreeWidth = 720;
+const maxTreeShare = 0.5;
 
 export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const { t } = useTranslation("process-manager");
@@ -66,7 +65,9 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const [attachTree, treeMaxHeight] = useViewportMaxHeight();
 	const [attachForm, formMaxHeight] = useViewportMaxHeight();
 	const [unsaved, setUnsaved] = useState(false);
-	const [treeWidth, setTreeWidth] = useState(startTreeWidth);
+	const [treeWidth, setTreeWidth] = useState<number | undefined>(undefined);
+	const container = useRef<HTMLDivElement>(null);
+	const treeBox = useRef<HTMLDivElement>(null);
 
 	// The tree of the process with the entries the user started and has not saved yet.
 	const entries = useProvisionalEntries(tree.isError ? undefined : tree.currentData);
@@ -77,8 +78,8 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const copy = (key: string) => void copyEntry(key);
 
 	const content = (
-		<Box sx={{ display: "flex", alignItems: "flex-start" }}>
-			<Box sx={{ width: treeWidth, flexShrink: 0, maxWidth: "70%" }}>
+		<Box ref={container} sx={{ display: "flex", alignItems: "flex-start" }}>
+			<Box ref={treeBox} sx={{ width: treeWidth ?? "max-content", minWidth: minTreeWidth, maxWidth: `${maxTreeShare * 100}%`, flexShrink: 0 }}>
 				<Paper ref={attachTree} data-testid={processManagerTestIds.processListPanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
 					<ProcessCardList
 						tree={data}
@@ -88,7 +89,14 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 					/>
 				</Paper>
 			</Box>
-			<TreeResizeHandle width={treeWidth} minWidth={minTreeWidth} maxWidth={maxTreeWidth} onChange={setTreeWidth} />
+			<TreeResizeHandle
+				width={treeWidth}
+				minWidth={minTreeWidth}
+				getWidth={() => treeBox.current?.getBoundingClientRect().width ?? minTreeWidth}
+				getMaxWidth={() => (container.current?.clientWidth ?? 0) * maxTreeShare}
+				onChange={setTreeWidth}
+				onReset={() => setTreeWidth(undefined)}
+			/>
 			<Paper ref={attachForm} data-testid={processManagerTestIds.formPanel} elevation={2} style={{ maxHeight: formMaxHeight }} sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflowY: "auto", p: 2 }}>
 				{tree.isError ? (
 					<Failed notice="treeError" text={t("page.treeError")} retry={() => void tree.refetch()} testId={processManagerTestIds.retryTreeButton} />
