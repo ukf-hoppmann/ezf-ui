@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: Behandlung entschieden, Implementierungsplan vorgelegt; wartet auf Freigabe (2026-11-06)
-- Next step: Plan freigeben lassen, dann Umsetzung im Worktree (2026-11-06)
+- Goal/Status: Umgesetzt und getestet, Abschlusskriterien 1–4 erfüllt; wartet auf Bestätigung (2026-11-06)
+- Next step: Owner bestätigt; optional Prüfung in der App gegen ein echtes Backend (2026-11-06)
 - Open:
+  - Prüfung in der App gegen ein echtes Backend steht aus (2026-11-06)
   - Ist 401 immer „nicht angemeldet“? Für die Umsetzung ohne Folgen (2026-11-06)
   - Lade-Fehler ohne Log außerhalb der Task (2026-11-06)
 - Decided:
@@ -15,9 +16,9 @@
   - Hilfe `useReportRequestError(error, input)` mit `rejectedTitle`; Meldung erkennt die interne `backendMessageOf` (2026-11-06)
   - 5xx mit Meldung bleibt Fehler unterwegs (2026-11-06)
   - Keine Variante außerhalb von React, bis ein Nutzer kommt (2026-11-06)
-- References: docs/development/architecture/core.md (Regel 4), docs/development/interfaces/core/errors.md, connection.md; src/core/backend/classifyFailure.ts; usePatientSave, useFormSave, useCopyEntry, useTemplateSave
+- References: src/core/errors/useReportRequestError.ts, requestErrors.ts, src/core/api/backendMessage.ts; docs/development/interfaces/core/errors.md; docs/development/architecture/core.md; usePatientSave, useFormSave, useCopyEntry, useTemplateSave
 
-State confirmed after entry 2026-11-06 — Name und Form der Core-Hilfe (a50b676a9901)
+State confirmed after entry 2026-11-06 — Umsetzung (dbc01163eba1)
 
 ## 2026-11-06 — Abgleich Architektur und Ist-Stand
 
@@ -97,3 +98,18 @@ State confirmed after entry 2026-11-06 — Name und Form der Core-Hilfe (a50b676
 - Öffentliche Hilfe: `useReportRequestError(): ReportRequestError` mit `(error: unknown, input: ReportRequestErrorInput) => Promise<void>`. `ReportRequestErrorInput` erweitert `ReportErrorInput` um `rejectedTitle?: Text`.
 - Verhalten: Bei `unauthorized` passiert nichts. Fehler ohne `kind` mit `userMessage` zeigen einen Dialog mit der Meldung, ohne Log. Alles andere geht an `reportError`. 5xx mit Meldung bleibt ein Fehler unterwegs (Regel 4.2).
 - Keine Variante außerhalb von React, bis es einen Nutzer dafür gibt.
+
+## 2026-11-06 — Umsetzung
+
+### Discussed
+
+- Der Owner hat den Plan freigegeben: §1 Core-Hilfe, §2 useTemplateSave, §3 useFormSave und useCopyEntry, §4 usePatientSave, §5 Gesamtprüfung. Umgesetzt im Worktree `worktree-TASK-110`.
+- §1: `useReportRequestError` (`src/core/errors/useReportRequestError.ts`), Logik in `requestErrors.ts`, Erkennung der Meldung in `src/core/api/backendMessage.ts`, Text `requestErrors.details` (de/en/fr). Doku angepasst: `errors.md`, `connection.md`, Katalog `interfaces/core.md`, Index `interfaces.md`, Verantwortungstabelle und „Required on use“ in `architecture/core.md`.
+- §2–§4: Die vier Hooks rufen im `catch` die Hilfe auf. Bei `usePatientSave` wird `NotSavedError` weiter durchgereicht. Bei `useCopyEntry` gilt „Backend liefert kein Formular“ als unbrauchbare Antwort und wird geloggt. Die Plugin-Doku (`editor.md`, `process-manager/pages.md`, `patient/pages.md`) ist nachgezogen.
+- Tests: neu sind `backendMessage.test.ts`, `requestErrors.test.ts`, `useCopyEntry.test.tsx` und `usePatientSave.test.tsx`. Erweitert wurden `useFormSave.test.tsx` und `processBuilderEditor.test.tsx`, jeweils mit Ablehnung, 403 mit Meldung, 401, 500 und 400 ohne Body. Abweichung vom Plan: Für useTemplateSave wurde der bestehende Integrationstest erweitert statt einer neuen Unit-Testdatei. Zwei bestehende Patienten-Tests erwarten den Text jetzt als Meldung statt als Titel.
+- Gesamtprüfung: Lint und Typecheck sind sauber. Mit `--maxWorkers=2` laufen alle Tests grün (2011 Unit, 506 Integration). Im normalen `npm test` fielen je Lauf zwischen 1 und 41 Integrationstests aus, jedes Mal andere und auch nicht berührte, alle wegen Zeitüberschreitung. Der Rechner hatte Load 26 (lokaler llama-server, VM). Einzeln laufen die Dateien grün.
+- Nicht geprüft: Verhalten in der laufenden App gegen ein echtes Backend (403 mit Meldung, Verbindungsverlust, Abmelden).
+
+### Open
+
+- Prüfung in der App gegen ein echtes Backend steht aus
