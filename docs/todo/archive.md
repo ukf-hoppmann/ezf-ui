@@ -3162,3 +3162,43 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Abmeldung (401/407 oder lokale Abmeldung nach Verbindungsverlust) dürfen
     nicht gespeicherte Eingaben verloren gehen. Ein Schutz davor ist nicht
     gewünscht.
+
+- `TASK-110` **Fehlgeschlagene Anfragen einheitlich behandeln und loggen**
+  - Uid: 841cab4c-56d4-425f-b778-cb4dbadc6200.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-05.
+  - Area: Core.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Was das Backend als fachlichen Fehler meldet (Antwort mit
+    `userMessage`/`detailedMessage`), zeigt die UI nur an, ohne Log; das
+    Backend hat selbst geloggt. Fehler, die unterwegs entstehen (keine
+    Antwort, 401/407, 5xx, 404, unbrauchbare Antwort), behandelt die UI und
+    loggt sie, wenn möglich. Der Core bietet dafür eine Hilfe, die nach
+    `kind` unterscheidet (`unauthorized`: nichts zusätzlich, die Login-Seite
+    übernimmt; sonst `reportError` mit Log-Eintrag und Fehler-ID, Dialog
+    weil Eingaben nicht gespeichert sind). `process-builder`
+    (`useTemplateSave`) macht es schon so; `patient` und `process-manager`
+    zeigen im `catch` heute nur `modals.alert` ohne Log.
+  - Completion criteria: 1. Der Core bietet eine öffentliche Hilfe für
+    fehlgeschlagene Anfragen (Name und Form im Plan), die `unauthorized`
+    ohne zusätzliche Meldung durchlässt und alles andere über `reportError`
+    meldet.
+    2. `usePatientSave`, `useFormSave`, `useCopyEntry` und
+    `useTemplateSave` nutzen sie; fachliche Ablehnungen des Backends bleiben
+    Dialoge ohne Log.
+    3. Tests für Ablehnung, `unauthorized`, `unreachable` und sonstige
+    Fehler.
+    4. Die Regel steht in der Architektur (Core-Dienste) mit Verweis auf
+    die Schnittstellen-Doku; `interfaces` (reportError) beschreibt die
+    Hilfe.
+  - Summary: Fehler beim Speichern sollen überall gleich behandelt werden:
+    Fehler vom Backend nur anzeigen, technische Fehler unterwegs zusätzlich
+    loggen, damit der Support sie findet.
+  - Resolution: Vom Owner am 2026-11-06 bestätigt. Fehlgeschlagene Anfragen
+    laufen über die neue Core-Hilfe useReportRequestError, die alle vier
+    Speicher-Hooks nutzen (Merge 78823e7a). Die Prüfung in der App gegen ein
+    echtes Backend ist nicht erfolgt.
