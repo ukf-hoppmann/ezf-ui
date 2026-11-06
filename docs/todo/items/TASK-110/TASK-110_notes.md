@@ -3,17 +3,17 @@
 ## State
 
 - Goal/Status: Abgleich erledigt: Regel steht schon in der Architektur; es fehlen Core-Hilfe, Umstellung der vier Hooks, Tests und die Doku der Hilfe (2026-11-06)
-- Next step: Klären, ob 400/402/403 eine `userMessage` tragen und was 401 bedeutet; danach Implementierungsplan (2026-11-06)
+- Next step: Owner entscheidet zwischen A und B zur Behandlung von 4xx; danach Implementierungsplan (2026-11-06)
 - Open:
+  - 4xx: A (immer loggen, Meldung anzeigen, Regel 4.1 anpassen) oder B (Regel unverändert)? Empfehlung A (2026-11-06)
   - Name und Form der Core-Hilfe (2026-11-06)
-  - Tragen 400/402/403 eine `userMessage`/`detailedMessage`? (2026-11-06)
-  - Ist 401 immer „nicht angemeldet“? (2026-11-06)
+  - Tragen 400/402/403 eine `userMessage`, und ist 401 immer „nicht angemeldet“? Owner weiß es noch nicht (2026-11-06)
   - Lade-Fehler ohne Log außerhalb der Task (2026-11-06)
 - Decided:
   - Noch nichts entschieden (2026-11-06)
 - References: docs/development/architecture/core.md (Regel 4), docs/development/interfaces/core/errors.md, connection.md; src/core/backend/classifyFailure.ts; usePatientSave, useFormSave, useCopyEntry, useTemplateSave
 
-State confirmed after entry 2026-11-06 — Fehlerstatus des Backends (400–403) (3c0c8a808ce7)
+State confirmed after entry 2026-11-06 — Vorschlag Owner: 4xx loggen, Meldung anzeigen (92956197a97d)
 
 ## 2026-11-06 — Abgleich Architektur und Ist-Stand
 
@@ -48,3 +48,16 @@ State confirmed after entry 2026-11-06 — Fehlerstatus des Backends (400–403)
 
 - Tragen die Antworten mit 400/402/403 einen Body mit `userMessage`/`detailedMessage`, wie die 2xx-Ablehnungen?
 - Bedeutet 401 immer „nicht angemeldet“, oder kommt 401 auch als fachlicher Fehler mit `userMessage`? (Heute führt jede 401 zum Abmelden.)
+
+## 2026-11-06 — Vorschlag Owner: 4xx loggen, Meldung anzeigen
+
+### Discussed
+
+- Offen vom 2026-11-06 (Tragen 400/402/403 eine `userMessage`? Ist 401 immer „nicht angemeldet“?) bleibt offen. Der Owner weiß es im Moment nicht.
+- Vorschlag des Owners: Antworten mit 400, 402 und 403 werden geloggt. Gibt es eine Meldung des Backends, wird sie angezeigt.
+- Konflikt mit Regel 4.1 im Core-Scope (`docs/development/architecture/core.md`): Antworten mit `userMessage` werden nur angezeigt und nicht geloggt, weil das Backend sie schon geloggt hat.
+- Optionen: A) Die Regel wird enger gefasst. Nur Ablehnungen mit 2xx bleiben ohne Log, jeder 4xx-Status läuft über `reportError`, und eine vorhandene `userMessage` ersetzt im Dialog den allgemeinen Text. Vorteil: Nichts geht verloren, solange unklar ist, ob das Backend loggt. Nachteil: Wenn das Backend loggt, gibt es den Eintrag doppelt. B) Die Regel bleibt, wie sie ist: 4xx mit `userMessage` wird nur angezeigt, 4xx ohne Meldung läuft über `reportError`. Vorteil: keine Regeländerung. Nachteil: Loggt das Backend 4xx nicht, findet der Support nichts. Empfehlung: A, solange die Frage nicht beim Backend-Team geklärt ist. 401 bleibt `unauthorized`, ohne zusätzliche Meldung.
+
+### Open
+
+- Entscheidung zwischen A (Regel 4.1 auf 2xx-Ablehnungen begrenzen, 4xx immer loggen) und B (Regel unverändert)
