@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { banners, modals, useAppDispatch, useReportError, type BannerHandle } from "../../core";
+import { banners, modals, useAppDispatch, useReportRequestError, type BannerHandle } from "../../core";
 import { invalidateTemplateList } from "../process-manager";
 import { usePersistTemplateMutation } from "./api";
 import { templateToRequest } from "./model/wire";
@@ -17,7 +17,7 @@ export type TemplateSaveOutcome = "saved" | "invalid" | "failed";
  * Saves the draft (spec STORY-017, section 6.1). A draft with problems is not
  * sent: the problems are shown (`showProblems`) and the user gets a short
  * warning. A backend that does not accept the template shows a dialog; a failed
- * request is reported through the core (logged and shown). Success shows a short
+ * request goes to the core (`useReportRequestError`). Success shows a short
  * note, takes the draft as saved, and makes the process manager load its list of
  * templates anew. Never rejects.
  */
@@ -27,7 +27,7 @@ export function useTemplateSave(): { save(): Promise<TemplateSaveOutcome>; savin
 	const { template, validate, showProblems, markSaved } = useTemplateDraft();
 	const [persist, { isLoading }] = usePersistTemplateMutation();
 	const dispatch = useAppDispatch();
-	const reportError = useReportError();
+	const reportRequestError = useReportRequestError();
 	const invalidBanner = useRef<BannerHandle | undefined>(undefined);
 
 	const save = useCallback(async (): Promise<TemplateSaveOutcome> => {
@@ -53,10 +53,10 @@ export function useTemplateSave(): { save(): Promise<TemplateSaveOutcome>; savin
 			banners.show({ severity: "success", message: t("save.saved"), autoHideMs: bannerMs });
 			return "saved";
 		} catch (error) {
-			void reportError({ action: "save-template", message: "saving the template failed", error, userMessage: t("save.failed") });
+			void reportRequestError(error, { action: "save-template", message: "saving the template failed", userMessage: t("save.failed"), rejectedTitle: t("save.rejected") });
 			return "failed";
 		}
-	}, [validate, showProblems, markSaved, persist, template, nameSeparator, dispatch, reportError, t]);
+	}, [validate, showProblems, markSaved, persist, template, nameSeparator, dispatch, reportRequestError, t]);
 
 	return { save, saving: isLoading };
 }
