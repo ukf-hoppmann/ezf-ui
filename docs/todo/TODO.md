@@ -381,12 +381,17 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     versuchen“ und Hinweise; eigene Texte in de, en, fr; Farben aus dem
     Theme.
     2. `patient`, `process-manager`, `process-builder` und `example` nutzen
-    sie statt eigener Lösungen.
-    3. Tests der Komponente; bestehende Tests der Plugins grün.
+    sie statt eigener Lösungen, ebenso im Core `NavigationNotice` und der
+    Fallback von `ErrorBoundary`.
+    3. Tests der Komponente; bestehende Tests der Plugins und des Core grün.
     4. Die Architektur legt fest, dass Lade-, Fehler- und Hinweiszustände
     einer Seite diese Komponente nutzen (dritte Form neben Dialog und
-    Banner); die Komponente ist im Katalog der geteilten Bausteine
-    beschrieben.
+    Banner).
+    5. Die development docs beschreiben die Nutzung: Schnittstellen-Doku
+    unter `docs/development/interfaces/shared/`, Zeile im Katalog der
+    geteilten Bausteine, Zeile in der Verantwortungstabelle von
+    `architecture/shared.md` und ein Eintrag in „Required on use“, damit
+    neuer Code auf die Komponente verwiesen wird.
   - Summary: Eine gemeinsame Anzeige für „wird geladen“, „konnte nicht
     geladen werden“ und Hinweise wie „nichts gefunden“, damit alle Seiten
     gleich aussehen und nichts doppelt gebaut wird.

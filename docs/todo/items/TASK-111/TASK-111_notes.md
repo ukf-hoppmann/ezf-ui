@@ -2,18 +2,21 @@
 
 ## State
 
-- Goal/Status: Klärung läuft; Themen 1 bis 4 entschieden (2026-11-06)
-- Next step: Owner entscheidet Thema 5 (Loggen von Lade-Fehlern) (2026-11-06)
+- Goal/Status: Klärung abgeschlossen bis auf die Freigabe der Log-Task (2026-11-06)
+- Next step: Owner gibt die neue Task zum Loggen frei; danach Implementierungsplan für TASK-111 (2026-11-06)
 - Open:
-  - Thema 5: Loggen von Lade-Fehlern (2026-11-06)
+  - Neue Task „Lade-Fehler loggen“ unter EPIC-001 anlegen? (2026-11-06)
 - Decided:
   - Umfang: Laden, Fehler mit optionalem Retry und Hinweise; Ziel und Kriterien angepasst (2026-11-06)
   - Aussehen: Fehler und Hinweise als `Alert` (error/info nach Art, nicht wählbar), Laden als Spinner mit Text (2026-11-06)
   - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
   - Core: NavigationNotice und ErrorBoundary-Fallback nutzen die Komponente, LoadingIndicator bleibt; Knopf frei beschriftbar (2026-11-06)
-- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/i18n/initI18n.ts; docs/development/architecture/shared.md
+  - Loggen nicht in TASK-111; im Core, unabhängig von der Anzeige, eigene Task (2026-11-06)
+  - Doku für Wiederverwendung: Schnittstellen-Doku, Katalog, Verantwortungstabelle, Required on use (2026-11-06)
+  - Keine Doppelung: Anzeigen in der Seite sind bisher nirgends geregelt (2026-11-06)
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/i18n/initI18n.ts; docs/development/architecture/core.md (Regeln 1, 4); docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Thema 4: Core-Anzeigen (764bc71174c8)
+State confirmed after entry 2026-11-06 — Thema 5: Loggen; Doku für die Wiederverwendung; Doppelung? (32d4909b3453)
 
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
@@ -92,3 +95,21 @@ State confirmed after entry 2026-11-06 — Thema 4: Core-Anzeigen (764bc71174c8)
 
 - B: `NavigationNotice` und der Fallback von `ErrorBoundary` nutzen die Komponente; `LoadingIndicator` bleibt, wie er ist. Grund: Fehler und Hinweise kommen überall aus einem Baustein, das kurze Nachladen einer Seite ist ein anderer Fall.
 - Folge: Die Komponente bekommt statt nur „Erneut versuchen“ einen allgemeinen Knopf mit eigener Beschriftung (für „Zur Startseite“ und „Neu laden“); „Erneut versuchen“ bleibt der Standardtext. Abschlusskriterium 2 wird um die beiden Core-Anzeigen ergänzt.
+
+## 2026-11-06 — Thema 5: Loggen; Doku für die Wiederverwendung; Doppelung?
+
+### Discussed
+
+- Thema 5, Sicht des Owners: Das Loggen ist unabhängig von der Anzeige. Die Komponente bzw. der Hook, der den Fehler hat, loggt und zeigt den Fehler an. TASK-111 regelt nur die Darstellung.
+- Ist das Loggen im Core schon geregelt? Zum Teil. `useLogger` gibt es, und Regel 4.2 im Core-Scope schickt Fehler unterwegs an `reportError` (Log und Dialog). Für einen Lade-Fehler, der in der Seite angezeigt wird, will man aber keinen Dialog, denn es geht nichts verloren (Core-Regel 1.1). Für „loggen ohne Dialog, Anzeige in der Seite“ gibt es keine Regel und keine Hilfe; deshalb loggt heute keine Seite ihre Lade-Fehler.
+- Doppeln wir die Fehleranzeige? Nein. Geregelt sind nur Dialoge und Banner (Core-Regel 1, `errors.md` Arten A/B/C). Für Anzeigen innerhalb einer Seite gibt es keine Regel und keinen öffentlichen Baustein: `NavigationNotice` und der Fallback von `ErrorBoundary` sind intern im Core, `ErrorBoundary` selbst ist nur für abgestürzte Bereiche. Deshalb hat jedes Plugin eigene Boxen gebaut. Die Task schließt diese Lücke; die zwei Core-Anzeigen werden Nutzer der Komponente (Thema 4). `RequirePatient` bleibt der Baustein für „kein Patient“-Hinweise (plugins.md), nutzt die Komponente aber innen.
+- Wunsch des Owners: Am Ende muss in den development docs beschrieben sein, wie die Komponente benutzt wird, damit sie künftig wiederverwendet statt neu gebaut wird.
+
+### Decided
+
+- Thema 5: Das Loggen gehört nicht in TASK-111. Es wird im Core geregelt, unabhängig von der Anzeige: Wer den Fehler hat, loggt ihn. Was fehlt, ist eine Regel und ggf. eine Hilfe für „Lade-Fehler loggen ohne Dialog“. Dafür wird eine eigene Task vorgeschlagen (Anlage nach Freigabe).
+- Doku: Zur Task gehören eine Schnittstellen-Doku `docs/development/interfaces/shared/<Komponente>.md`, eine Zeile im Katalog `interfaces/shared.md`, eine Zeile in der Verantwortungstabelle von `architecture/shared.md` und ein Eintrag in „Required on use“ (z. B. für `Alert` und `CircularProgress`), damit der Hook vor neuem Code auf die Komponente verweist.
+
+### Open
+
+- Freigabe der neuen Task zum Loggen von Lade-Fehlern (Titel, Parent EPIC-001)
