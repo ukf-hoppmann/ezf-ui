@@ -2,15 +2,21 @@
 
 ## State
 
-- Goal/Status: in Klärung (2026-11-06)
-- Next step: offene Punkte klären (2026-11-06)
+- Goal/Status: in Klärung; Fehler laufen über den Core, die Komponente zeigt Laden und den Platzhalter nach einem Lade-Fehler (2026-11-06)
+- Next step: Owner klärt, wie die Seite einen Lade-Fehler an den Core meldet (2026-11-06)
 - Open:
-  - offene Punkte siehe Log (2026-11-06)
+  - Lade-Fehler an den Core über `useReportRequestError` mit Banner statt Modal? (2026-11-06)
+  - Hinweise (kein Patient, Formular unbekannt) in der Komponente? (2026-11-06)
+  - Titel, Ziel und Abschlusskriterien anpassen (2026-11-06)
 - Decided:
-  - siehe Log (2026-11-06)
-- References: siehe Log
+  - Die Komponente zeigt keine Fehlertexte, Fehler meldet der Core (2026-11-06)
+  - Lade-Fehler: Banner (Ereignis, error) mit Log; nichts zusätzlich bei unreachable und unauthorized; Meldung des Backends ohne Log (2026-11-06)
+  - Fläche nach einem Lade-Fehler: nur Platzhalter mit „Erneut versuchen“ (2026-11-06)
+  - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
+  - Doku für Wiederverwendung: Schnittstellen-Doku, Katalog, Verantwortungstabelle, Required on use (2026-11-06)
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/errors/requestErrors.ts; docs/development/architecture/core.md (Regeln 1, 4, 5); docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Lade-Fehler: Banner oder Modal (19a681e631c0)
+State confirmed after entry 2026-11-06 — Bereinigung der Notizen (51d724a58682)
 
 ## 2026-11-06 — Bestandsaufnahme
 
