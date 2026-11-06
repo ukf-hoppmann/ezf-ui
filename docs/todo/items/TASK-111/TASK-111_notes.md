@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Klärung läuft; Thema 1 entschieden (2026-11-06)
-- Next step: Owner entscheidet Thema 2 (Aussehen) (2026-11-06)
+- Goal/Status: Klärung läuft; Themen 1 und 2 entschieden (2026-11-06)
+- Next step: Owner entscheidet Thema 3 (Texte der Shared-Schicht) (2026-11-06)
 - Open:
-  - Thema 2: Aussehen, `Alert` oder schlichter Text (2026-11-06)
   - Thema 3: eigene Texte der Shared-Schicht (2026-11-06)
   - Thema 4: Core-Anzeigen mit umstellen? (2026-11-06)
   - Thema 5: Loggen von Lade-Fehlern (2026-11-06)
 - Decided:
   - Umfang: Laden, Fehler mit optionalem Retry und Hinweise; Ziel und Kriterien angepasst (2026-11-06)
-- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/LoadingIndicator.tsx, NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; docs/development/architecture/shared.md
+  - Aussehen: Fehler und Hinweise als `Alert` (error/info nach Art, nicht wählbar), Laden als Spinner mit Text (2026-11-06)
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/LoadingIndicator.tsx, NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/i18n/initI18n.ts; docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Thema 1: Umfang (07701c22ca4a)
+State confirmed after entry 2026-11-06 — Thema 2: Aussehen (bfd928c49bc0)
 
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
@@ -49,3 +49,16 @@ State confirmed after entry 2026-11-06 — Thema 1: Umfang (07701c22ca4a)
 ### Decided
 
 - A: Die Komponente zeigt Laden, Fehler (mit optionalem „Erneut versuchen“) und Hinweise (Titel und/oder Text). Grund: Sonst bliebe für die Hinweise in jedem Plugin eine eigene Box. Ziel und Abschlusskriterien werden auf „Laden, Fehler und Hinweise“ angepasst (vom Owner freigegeben).
+
+## 2026-11-06 — Thema 2: Aussehen
+
+### Discussed
+
+- Frage: Wie sehen Fehler und Hinweise aus? Laden bleibt in jedem Fall Spinner mit Text. Mockup beider Varianten mit Texten aus der App gezeigt.
+- Option A, `Alert`: Fehler als roter Kasten mit Symbol, „Erneut versuchen“ im Kasten; Hinweis als blauer Kasten, optional mit Titel. Vorteil: Fehler und Hinweis auf einen Blick unterscheidbar, gleicher Look wie die Anzeigen des Core (NavigationNotice, Fallback von ErrorBoundary). Nachteil: auffälliger.
+- Option B, schlichter Text: Text mit umrandetem Knopf, Hinweis optional mit größerem Titel. Vorteil: ruhiger, weniger Platz. Nachteil: Fehler und Hinweis sehen fast gleich aus, weicht vom Core ab.
+- Empfehlung: A.
+
+### Decided
+
+- A: Fehler und Hinweise als `Alert`, Laden als Spinner mit Text. Die Farbe hängt an der Art (Fehler: error, Hinweis: info), nicht an der Wahl des Plugins. Farben kommen aus dem Theme. Folge: „Vorlage unbekannt“ im process-builder wird von warning zu info. Grund: ein einheitlicher Look in der ganzen App, gleich wie die Anzeigen des Core.
