@@ -1,20 +1,19 @@
-# TASK-111 — Wiederverwendbare Anzeige für Laden und Fehler einer Seite
+# TASK-111 — Wiederverwendbare Anzeige für Laden, Fehler und Hinweise einer Seite
 
 ## State
 
-- Goal/Status: Bestandsaufnahme erledigt; Klärung in fünf Themen begonnen (2026-11-06)
-- Next step: Owner entscheidet Thema 1 (Umfang) (2026-11-06)
+- Goal/Status: Klärung läuft; Thema 1 entschieden (2026-11-06)
+- Next step: Owner entscheidet Thema 2 (Aussehen) (2026-11-06)
 - Open:
-  - Thema 1: Umfang, nur Laden/Fehler oder auch Hinweise (2026-11-06)
   - Thema 2: Aussehen, `Alert` oder schlichter Text (2026-11-06)
   - Thema 3: eigene Texte der Shared-Schicht (2026-11-06)
   - Thema 4: Core-Anzeigen mit umstellen? (2026-11-06)
   - Thema 5: Loggen von Lade-Fehlern (2026-11-06)
 - Decided:
-  - Noch nichts entschieden (2026-11-06)
+  - Umfang: Laden, Fehler mit optionalem Retry und Hinweise; Ziel und Kriterien angepasst (2026-11-06)
 - References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/LoadingIndicator.tsx, NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Bestandsaufnahme und Themenplan (3cbb20152386)
+State confirmed after entry 2026-11-06 — Thema 1: Umfang (07701c22ca4a)
 
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
@@ -37,3 +36,16 @@ State confirmed after entry 2026-11-06 — Bestandsaufnahme und Themenplan (3cbb
 - Thema 3: Texte der Shared-Schicht
 - Thema 4: Core-Anzeigen mit umstellen?
 - Thema 5: Loggen von Lade-Fehlern (in dieser Task oder eigene Task)
+
+## 2026-11-06 — Thema 1: Umfang
+
+### Discussed
+
+- Frage: Deckt die Komponente nur Laden und Fehler ab, oder auch die Hinweise an derselben Stelle (leer, unbekannt, kein Patient gewählt)?
+- Option A, mit Hinweisen: Alle eigenen Notice-Boxen fallen weg, und es gibt einen Look für alle Zustände einer Fläche. Nachteil: etwas mehr Umfang als im ursprünglichen Ziel.
+- Option B, nur Laden und Fehler: genau der ursprüngliche Umfang. Nachteil: Die Notice-Boxen bleiben für die Hinweise in jedem Plugin stehen, die Doppelung ist also nur zum Teil beseitigt.
+- Empfehlung: A.
+
+### Decided
+
+- A: Die Komponente zeigt Laden, Fehler (mit optionalem „Erneut versuchen“) und Hinweise (Titel und/oder Text). Grund: Sonst bliebe für die Hinweise in jedem Plugin eine eigene Box. Ziel und Abschlusskriterien werden auf „Laden, Fehler und Hinweise“ angepasst (vom Owner freigegeben).

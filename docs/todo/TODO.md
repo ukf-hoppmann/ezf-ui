@@ -359,7 +359,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Completion criteria: 1. Ungültige Regex wird markiert und nicht
     gespeichert.
     2. Tests; Test-IDs nach Regel 7.
-- `TASK-111` **Wiederverwendbare Anzeige für Laden und Fehler einer Seite**
+- `TASK-111` **Wiederverwendbare Anzeige für Laden, Fehler und Hinweise einer Seite**
   - Uid: 4b5887ed-864f-4115-9ffc-84d5fc24a4fe.
   - Type: Task.
   - Parent: `EPIC-001`.
@@ -369,24 +369,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Lade- und Fehlerzustände innerhalb einer Seite (Spinner mit Text,
-    Fehlertext mit „Erneut versuchen“) baut heute jedes Plugin selbst
+  - Goal: Lade- und Fehlerzustände sowie Hinweise innerhalb einer Seite baut
+    heute jedes Plugin selbst: Spinner mit Text, Fehlertext mit „Erneut
+    versuchen“, Hinweise wie „leer“, „unbekannt“ oder „kein Patient gewählt“
     (`Notice`/`Failed` im ProcessManager, `RequirePatient`, eigene Texte in
     `example` und `process-builder`). Eine domänenfreie Komponente in
     `src/shared` übernimmt das; die Test-IDs übergibt der Besitzer
     (Architekturregel 7).
   - Completion criteria: 1. Eine Komponente in `src/shared` (öffentlich über
-    `src/shared/index.ts`) zeigt Laden und Fehler mit optionalem
-    „Erneut versuchen“; eigene Texte in de, en, fr; Farben aus dem Theme.
+    `src/shared/index.ts`) zeigt Laden, Fehler mit optionalem „Erneut
+    versuchen“ und Hinweise; eigene Texte in de, en, fr; Farben aus dem
+    Theme.
     2. `patient`, `process-manager`, `process-builder` und `example` nutzen
     sie statt eigener Lösungen.
     3. Tests der Komponente; bestehende Tests der Plugins grün.
-    4. Die Architektur legt fest, dass Lade- und Fehlerzustände einer Seite
-    diese Komponente nutzen (dritte Form neben Dialog und Banner); die
-    Komponente ist im Katalog der geteilten Bausteine beschrieben.
-  - Summary: Eine gemeinsame Anzeige für „wird geladen“ und „konnte nicht
-    geladen werden“, damit alle Seiten gleich aussehen und nichts doppelt
-    gebaut wird.
+    4. Die Architektur legt fest, dass Lade-, Fehler- und Hinweiszustände
+    einer Seite diese Komponente nutzen (dritte Form neben Dialog und
+    Banner); die Komponente ist im Katalog der geteilten Bausteine
+    beschrieben.
+  - Summary: Eine gemeinsame Anzeige für „wird geladen“, „konnte nicht
+    geladen werden“ und Hinweise wie „nichts gefunden“, damit alle Seiten
+    gleich aussehen und nichts doppelt gebaut wird.
 - `STORY-023` **Vorlage speichern: umgewandelte Formulare nicht doppelt halten**
   - Uid: 3d76b06d-b102-4849-876c-825675d116df.
   - Type: Story.
