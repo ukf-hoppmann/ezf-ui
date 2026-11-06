@@ -14,7 +14,6 @@
 		"countUp": "Hochzählen",
 		"backendVersion": {
 			"label": "Version des Backends",
-			"loading": "Wird geladen …",
 			"failed": "Die Version konnte nicht geladen werden."
 		}
 	},

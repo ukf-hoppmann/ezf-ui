@@ -1,11 +1,12 @@
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
 import {
 	AppRouter,
 	AuthProvider,
+	banners,
 	createAppRouter,
 	createAppStore,
 	initI18n,
@@ -74,10 +75,24 @@ describe("the example plugin with its own endpoint", () => {
 		["a backend that does not answer", new TypeError("Failed to fetch")],
 		["the status 500", new Response(null, { status: 500 })],
 		["the status 404", new Response(null, { status: 404 })],
-	])("shows a short text instead of the version after %s", async (_name, failure) => {
+	])("shows only a retry button instead of the version after %s", async (_name, failure) => {
 		await start(on, { "/version": failure });
 
-		await waitFor(() => expect(versionText()).toBe("The version could not be loaded."));
+		await waitFor(() => expect(versionText()).toBe("Try again"));
+	});
+
+	it("reports a failed request that is not a lost connection as a banner with the text of the page, and loads again on retry", async () => {
+		const show = vi.spyOn(banners, "show");
+		let fail = true;
+		await start(on, { "/version": () => (fail ? new Response(null, { status: 404 }) : new Response("1.2.3")) });
+		await waitFor(() => expect(versionText()).toBe("Try again"));
+
+		expect(show).toHaveBeenCalledWith({ severity: "error", message: "The version could not be loaded.", autoHideMs: 6000 });
+		fail = false;
+		fireEvent.click(screen.getByTestId(exampleTestIds.backendVersionRetry));
+
+		await waitFor(() => expect(versionText()).toBe("1.2.3"));
+		show.mockRestore();
 	});
 
 	it("shows the texts in the language of the interface", async () => {

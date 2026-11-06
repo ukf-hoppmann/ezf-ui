@@ -14,7 +14,6 @@
 		"countUp": "Count up",
 		"backendVersion": {
 			"label": "Backend version",
-			"loading": "Loading …",
 			"failed": "The version could not be loaded."
 		}
 	},

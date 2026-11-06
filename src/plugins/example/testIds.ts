@@ -3,4 +3,5 @@ export const exampleTestIds = {
 	counterValue: "example.counter-value",
 	counterButton: "example.counter-button",
 	backendVersion: "example.backend-version",
+	backendVersionRetry: "example.backend-version-retry",
 } as const;

@@ -14,7 +14,6 @@
 		"countUp": "Incrémenter",
 		"backendVersion": {
 			"label": "Version du backend",
-			"loading": "Chargement …",
 			"failed": "La version n'a pas pu être chargée."
 		}
 	},
