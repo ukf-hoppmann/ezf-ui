@@ -2,15 +2,15 @@
 
 ## State
 
-- Goal/Status: Befund aufgenommen, noch nicht geklärt.
-- Next step: Varianten mit dem Owner klären.
-- Open:
-  - Welche Variante: Hinweis, Eingaben erhalten, Anmeldung ohne Neuladen oder bewusst verwerfen (2026-11-05)
+- Goal/Status: Abgelehnt (Owner, 2026-11-06): Verlust ungespeicherter Eingaben nach Abmeldung ist akzeptiert.
+- Next step: Keiner.
+- Open: Nichts.
 - Decided:
   - Als eigene Aufgabe unter EPIC-001 aufnehmen (2026-11-05)
+  - Task ablehnen, ungespeicherte Eingaben dürfen nach der Abmeldung verloren gehen (2026-11-06)
 - References: `src/core/auth/AuthGuard.tsx`, `src/core/navigation/UnsavedChangesGuard.tsx`, `src/core/backend/createConnectionMonitor.ts`; TASK-054, TASK-074, TASK-039, TASK-040
 
-State confirmed after entry 2026-11-05 — Befund (7a4d8d882cb5)
+State confirmed after entry 2026-11-06 — Entscheidung: Task abgelehnt (119567dfcc4c)
 
 ## 2026-11-05 — Befund
 
@@ -42,3 +42,13 @@ State confirmed after entry 2026-11-05 — Befund (7a4d8d882cb5)
 ### Open
 
 - Welche Variante gewählt wird.
+
+## 2026-11-06 — Entscheidung: Task abgelehnt
+
+### Discussed
+
+- Ungespeicherte Eingaben bei Abmeldung (401/407, lokale Abmeldung nach logoutAfterSeconds).
+
+### Decided
+
+- Owner (2026-11-06): Nach der Abmeldung dürfen nicht gespeicherte Eingaben verloren gehen. Kein Schutz, keine Warnung, kein Erhalt über die Anmeldung hinweg nötig. Task wird abgelehnt.

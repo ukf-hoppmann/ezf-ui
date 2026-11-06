@@ -3124,3 +3124,41 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Resolution: Vom Owner bestätigt (2026-11-06): Der Baum passt seine
     Breite dem Inhalt an, mindestens 240 px, höchstens die Hälfte der Seite;
     Ziehgriff mit Doppelklick-Reset bleibt.
+
+- `TASK-109` **Ungespeicherte Eingaben bei Abmeldung während der Arbeit nicht still verlieren**
+  - Uid: 3e2ba1eb-b7a1-44a5-ace4-ee9815e50c6e.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Rejected.
+  - Created: 2026-11-05.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Endet die Anmeldung während der Arbeit (eine Anfrage bekommt 401
+    oder 407, oder die lokale Abmeldung nach `logoutAfterSeconds` beim
+    Verbindungsverlust), gehen ungespeicherte Eingaben heute ohne Rückfrage
+    und ohne Hinweis verloren: Der `AuthGuard` ersetzt den App-Rahmen samt
+    Seite durch die Login-Seite, die Anmeldung lädt die Seite neu. Der
+    Schutz vor Datenverlust (`useUnsavedChanges`) greift dabei nicht, weil
+    kein Wechsel der Adresse stattfindet. Ziel: Es ist geklärt und
+    umgesetzt, was in diesem Fall mit gemeldeten ungespeicherten Änderungen
+    geschieht (z. B. Nutzer wird gewarnt, Eingaben bleiben bis zur
+    erneuten Anmeldung erhalten oder werden bewusst verworfen).
+  - Completion criteria: 1. Die Varianten sind mit dem Owner geklärt und in
+    den Notizen festgehalten (u. a.: Hinweis vor dem Ersetzen, Eingaben
+    erhalten über die Anmeldung hinweg, Anmeldung in neuem Fenster ohne
+    Neuladen, bewusst verwerfen mit Hinweis).
+    2. Die gewählte Variante ist im Core umgesetzt; Plugins brauchen dafür
+    nichts außer ihrer bestehenden Meldung über `useUnsavedChanges`.
+    3. Tests für 401/407 mit und ohne gemeldete Änderungen und für die
+    lokale Abmeldung nach Verbindungsverlust.
+    4. `docs/techdocs/interfaces.md` (Abschnitte „Ungespeicherte
+    Änderungen“, „Anmeldung“, „Verbindungsverlust“) beschreibt das
+    Verhalten.
+  - Summary: Wenn man mitten im Bearbeiten abgemeldet wird, sind die
+    Eingaben heute ohne Warnung weg. Das soll geklärt und behoben werden.
+  - Resolution: Abgelehnt durch den Owner am 2026-11-06: Nach einer
+    Abmeldung (401/407 oder lokale Abmeldung nach Verbindungsverlust) dürfen
+    nicht gespeicherte Eingaben verloren gehen. Ein Schutz davor ist nicht
+    gewünscht.
