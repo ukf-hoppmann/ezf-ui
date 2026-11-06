@@ -2,21 +2,19 @@
 
 ## State
 
-- Goal/Status: Klärung abgeschlossen bis auf die Freigabe der Log-Task (2026-11-06)
-- Next step: Owner gibt die neue Task zum Loggen frei; danach Implementierungsplan für TASK-111 (2026-11-06)
+- Goal/Status: Klärung neu geöffnet: Fehler sollen zentral im Core laufen, die Komponente zeigt evtl. nur noch Laden (2026-11-06)
+- Next step: Owner entscheidet, ob und wie Lade-Fehler an den Core gehen (2026-11-06)
 - Open:
-  - Neue Task „Lade-Fehler loggen“ unter EPIC-001 anlegen? (2026-11-06)
+  - Lade-Fehler an den Core: Banner oder Modal? (2026-11-06)
+  - Fläche nach einem Lade-Fehler: Platzhalter mit „Erneut versuchen“? (2026-11-06)
+  - Hinweise noch in der Komponente? (2026-11-06)
+  - Neue Bewertung von Thema 1, 2 und 5 (2026-11-06)
 - Decided:
-  - Umfang: Laden, Fehler mit optionalem Retry und Hinweise; Ziel und Kriterien angepasst (2026-11-06)
-  - Aussehen: Fehler und Hinweise als `Alert` (error/info nach Art, nicht wählbar), Laden als Spinner mit Text (2026-11-06)
   - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
-  - Core: NavigationNotice und ErrorBoundary-Fallback nutzen die Komponente, LoadingIndicator bleibt; Knopf frei beschriftbar (2026-11-06)
-  - Loggen nicht in TASK-111; im Core, unabhängig von der Anzeige, eigene Task (2026-11-06)
   - Doku für Wiederverwendung: Schnittstellen-Doku, Katalog, Verantwortungstabelle, Required on use (2026-11-06)
-  - Keine Doppelung: Anzeigen in der Seite sind bisher nirgends geregelt (2026-11-06)
-- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/i18n/initI18n.ts; docs/development/architecture/core.md (Regeln 1, 4); docs/development/architecture/shared.md
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; docs/development/architecture/core.md (Regeln 1, 4, 5); docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Thema 5: Loggen; Doku für die Wiederverwendung; Doppelung? (32d4909b3453)
+State confirmed after entry 2026-11-06 — Neuer Blick: Fehler zentral im Core (a949d74d6383)
 
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
@@ -113,3 +111,18 @@ State confirmed after entry 2026-11-06 — Thema 5: Loggen; Doku für die Wieder
 ### Open
 
 - Freigabe der neuen Task zum Loggen von Lade-Fehlern (Titel, Parent EPIC-001)
+
+## 2026-11-06 — Neuer Blick: Fehler zentral im Core
+
+### Discussed
+
+- Einwand des Owners: Der Core behandelt Fehler zentral und stellt die Interaktion mit dem Nutzer bereit. Schwere Fälle, die nicht übersehen werden dürfen, sind Modals, reine Infos sind Banner. Das ist umgesetzt (`reportError`, `modals`, `banners`, Verbindungsüberwachung) und damit die Fehlerbehandlung. Was wirklich fehlt, ist die Ladeanzeige.
+- Abgleich mit dem Code: Für Speichern stimmt das seit TASK-110. Lade-Fehler laufen dagegen heute an diesem Weg vorbei. Die Plugins zeigen sie nur als eigenen Text in der Seite, ohne Log, ohne Modal oder Banner des Core; das widerspricht eigentlich Core-Regel 4.2. Die Anzeige von Lade-Fehlern in der Seite ist also keine Lücke im Core, sondern eine Umgehung durch die Plugins.
+- Folge für TASK-111: Lade-Fehler gehen künftig an den Core (wie beim Speichern); die Komponente zeigt keine eigenen Fehlertexte. In der Seite bleibt die Ladeanzeige und, nach einem Fehler, nur ein Platzhalter mit „Erneut versuchen“ (Core-Regel 5.1 erlaubt den Knopf). Hinweise wie „kein Patient gewählt“ sind keine Fehler, sondern Inhalt der Seite.
+- Damit werden die Entscheidungen zu Thema 1 (Fehler und Hinweise in der Komponente), Thema 2 (Fehler als Alert) und Thema 5 (eigene Log-Task) neu bewertet.
+
+### Open
+
+- Gehen Lade-Fehler künftig an den Core? Wenn ja: als Banner (Ereignis, mit Log) oder als Modal?
+- Was zeigt die Fläche nach einem Lade-Fehler: nur einen Platzhalter mit „Erneut versuchen“?
+- Gehören Hinweise (kein Patient, Formular unbekannt) noch in die Komponente?
