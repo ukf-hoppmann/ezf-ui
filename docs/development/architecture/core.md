@@ -15,8 +15,8 @@ their own.
 |---|---|---|---|---|
 | Dialogs | core (`modals`) | `modals.alert`, `modals.confirm`, `useModals` (rule 1); a dialog with own content through `modals.confirmWithBody`; if that does not fit, `modals` is extended (rule 2.1) | own MUI `Dialog`, `window.alert`/`confirm` | [modals](../interfaces/core/modals.md) |
 | Banners | core (`banners`) | `banners.show`, `useBanners` (rules 1–3) | own `Snackbar` or banner area | [banners](../interfaces/core/banners.md) |
-| Errors the backend reports (answer with a user message) | core (display) | show the backend's message as a dialog, no log entry (rule 4) | log them again | [errors](../interfaces/core/errors.md) |
-| Failures on the way (no answer, 401/407, 5xx, other unusable answers) and frontend errors | core (`reportError`) | `useReportError` / `errors.forOrigin`; nothing extra for `unauthorized` (rule 4) | only `modals.alert` in a `catch`, own log calls for the same error | [errors](../interfaces/core/errors.md) |
+| Errors the backend reports (answer with a user message) | core (display, `useReportRequestError`) | show the backend's message as a dialog, no log entry (rule 4); for an error answer `useReportRequestError` does it | log them again | [errors](../interfaces/core/errors.md) |
+| Failures on the way (no answer, 401/407, 5xx, other unusable answers) and frontend errors | core (`reportError`, `useReportRequestError`) | `useReportRequestError` in the `catch` of a request; `useReportError` / `errors.forOrigin` for other errors; nothing extra for `unauthorized` (rule 4) | only `modals.alert` in a `catch`, own log calls for the same error, own checks of `kind` or `userMessage` on a request error | [errors](../interfaces/core/errors.md) |
 | Unhandled and render errors | core (global handlers, `ErrorBoundary`) | let them through; `PageHost` puts every page in its own boundary | own global listeners, boundaries that log or show dialogs | [errors](../interfaces/core/errors.md) |
 | Logging | core (`logging`) | `useLogger` with the owner's id as origin | `console.*`, own sinks | [logging](../interfaces/core/logging.md) |
 | Unsaved changes | core (`unsavedChanges`, `UnsavedChangesGuard`) | `useUnsavedChanges(isDirty, …)`, `useNavigateUnguarded` for an intended own navigation | `beforeunload`, `useBlocker`, own discard questions on leaving a view | [unsaved-changes](../interfaces/core/unsaved-changes.md) |
@@ -93,7 +93,7 @@ Not checked mechanically.
 |---|---|
 | `modals.alert`, `modals.confirm`, `modals.confirmWithBody`, `useModals`, `Dialog`, `window.alert`, `window.confirm` | `docs/development/interfaces/core/modals.md` |
 | `banners.show`, `useBanners`, `Snackbar` | `docs/development/interfaces/core/banners.md` |
-| `reportError`, `useReportError`, `errors.forOrigin`, `ErrorBoundary` | `docs/development/interfaces/core/errors.md` |
+| `reportError`, `useReportError`, `useReportRequestError`, `errors.forOrigin`, `ErrorBoundary` | `docs/development/interfaces/core/errors.md` |
 | `useLogger`, `logging.forOrigin`, `console.log`, `console.warn`, `console.error`, `console.info`, `console.debug` | `docs/development/interfaces/core/logging.md` |
 | `useUnsavedChanges`, `useNavigateUnguarded`, `useBlocker`, `beforeunload` | `docs/development/interfaces/core/unsaved-changes.md` |
 | `viewPath`, `useViewLink`, `usePageHeader`, `useNavigate` | `docs/development/interfaces/core/navigation.md` |

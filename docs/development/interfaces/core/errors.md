@@ -13,13 +13,40 @@ Everything from `src/core` (`index.ts`).
 
 | Kind | Examples | Way |
 |---|---|---|
-| A. The backend reports an error (answer with a user message) | save rejected, PIZ exists, validation | `modals.alert` with the backend's message as `message` and its `detailedMessage` as a detail row; no log entry |
-| B. Failure on the way | no answer, 401/407, 404, timeout, 5xx, unusable answer | `reportError`; nothing extra for `kind: "unauthorized"` |
+| A. The backend reports an error (answer with a user message, 2xx or an error status such as 400, 403) | save rejected, PIZ exists, validation, no permission | `modals.alert` with the backend's message as `message` and its `detailedMessage` as a detail row; no log entry. In a `catch`: `useReportRequestError` |
+| B. Failure on the way | no answer, 401/407, 404, timeout, 5xx, unusable answer | in a `catch`: `useReportRequestError`; otherwise `reportError`; nothing extra for `kind: "unauthorized"` |
 | C. Error in the frontend | invalid config, plugin does not load, crash of a page | `reportError` |
 
 - In components: `useReportError()` returns `reportError` for the origin of
   the nearest `LoggerOriginProvider` (every plugin page has one), otherwise
   `core`. Outside React: `errors.forOrigin(origin)`.
+- For the caught error of a request: `useReportRequestError()` returns
+  `reportRequestError(error, input)` for the same origin. It decides between
+  A and B itself:
+
+  | Caught `error` | What happens |
+  |---|---|
+  | `kind: "unauthorized"` | nothing; resolves at once |
+  | no `kind`, `data.userMessage` a non-empty string | `modals.alert` (`severity: "error"`, `title: rejectedTitle`, the backend's message, `detailedMessage` as detail row "Details"); no log entry |
+  | anything else (`unreachable`, error answer without message, no JSON, a thrown `Error`) | `reportError({ ...input, error })` |
+
+  `input` is a `ReportErrorInput` plus `rejectedTitle?: Text`. A 2xx answer
+  that rejects is no error; the owner's API types it and the caller shows it
+  as in A. There is no variant outside React yet.
+
+```ts
+const reportRequestError = useReportRequestError();
+try {
+  await persist(form).unwrap();
+} catch (error) {
+  void reportRequestError(error, {
+    action: "save-form",
+    message: "saving the form failed",
+    userMessage: t("form.saveFailed"),
+    rejectedTitle: t("form.saveRejected"),
+  });
+}
+```
 
 ```ts
 await reportError({

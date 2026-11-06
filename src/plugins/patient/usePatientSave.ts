@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { banners, modals } from "../../core";
+import { banners, modals, useReportRequestError } from "../../core";
 import { persistCacheKey, usePersistPatientMutation } from "./api";
 import { applyFormValues, type PatientFormValues } from "./patientFormModel";
 import type { Patient } from "./types";
@@ -14,9 +14,10 @@ class NotSavedError extends Error {}
 export interface PatientSave {
 	/**
 	 * Saves `patient` with the typed values: as a new patient (`isNew`) or as the
-	 * changes of an existing one. If the request fails or the backend does not
-	 * accept the patient, the user gets a dialog and the promise rejects, so the
-	 * form keeps what was typed. The form values must be valid.
+	 * changes of an existing one. If the backend does not accept the patient,
+	 * the user gets a dialog; a failed request goes to the core
+	 * (`useReportRequestError`). In both cases the promise rejects, so the form
+	 * keeps what was typed. The form values must be valid.
 	 */
 	save(patient: Patient, values: PatientFormValues, isNew: boolean): Promise<void>;
 }
@@ -29,6 +30,7 @@ export interface PatientSave {
 export function usePatientSave(): PatientSave {
 	const { t } = useTranslation("patient");
 	const [persist] = usePersistPatientMutation({ fixedCacheKey: persistCacheKey });
+	const reportRequestError = useReportRequestError();
 
 	const save = useCallback(
 		async (patient: Patient, values: PatientFormValues, isNew: boolean) => {
@@ -46,11 +48,13 @@ export function usePatientSave(): PatientSave {
 				banners.show({ severity: "success", message: t("form.saved"), autoHideMs: savedBannerMs });
 			} catch (error) {
 				// A rejection was told to the user above; everything else is a failed request.
-				if (!(error instanceof NotSavedError)) void modals.alert({ severity: "error", title: t("coreData.saveFailed") });
+				if (!(error instanceof NotSavedError)) {
+					void reportRequestError(error, { action: "save-patient", message: "saving the patient failed", userMessage: t("coreData.saveFailed"), rejectedTitle: t("coreData.saveRejected") });
+				}
 				throw error;
 			}
 		},
-		[persist, t],
+		[persist, reportRequestError, t],
 	);
 
 	return { save };

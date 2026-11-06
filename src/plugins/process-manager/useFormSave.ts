@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { banners, modals, type BannerHandle } from "../../core";
+import { banners, modals, useReportRequestError, type BannerHandle } from "../../core";
 import { usePersistFormMutation } from "./api";
 import type { SaveRequestInput } from "./saveRequest";
 import { validateForm, type TakenValues } from "./validateForm";
@@ -15,8 +15,8 @@ export interface FormSave {
 	/**
 	 * Saves the form of a node: validates first (a wrong form is not sent; the
 	 * user gets the short warning), then sends it. A backend that does not
-	 * accept the form, or a failed request, show a dialog. Success shows the
-	 * short note. Never rejects.
+	 * accept the form shows a dialog; a failed request goes to the core
+	 * (`useReportRequestError`). Success shows the short note. Never rejects.
 	 */
 	save(input: SaveRequestInput, takenValues?: TakenValues): Promise<SaveOutcome>;
 }
@@ -25,6 +25,7 @@ export interface FormSave {
 export function useFormSave(): FormSave {
 	const { t } = useTranslation("process-manager");
 	const [persist] = usePersistFormMutation();
+	const reportRequestError = useReportRequestError();
 	const invalidBanner = useRef<BannerHandle | undefined>(undefined);
 
 	const save = useCallback(
@@ -47,12 +48,12 @@ export function useFormSave(): FormSave {
 				}
 				banners.show({ severity: "success", message: t("form.saved"), autoHideMs: bannerMs });
 				return "saved";
-			} catch {
-				void modals.alert({ severity: "error", title: t("form.saveFailed") });
+			} catch (error) {
+				void reportRequestError(error, { action: "save-form", message: "saving the form failed", userMessage: t("form.saveFailed"), rejectedTitle: t("form.saveRejected") });
 				return "failed";
 			}
 		},
-		[persist, t],
+		[persist, reportRequestError, t],
 	);
 
 	return { save };

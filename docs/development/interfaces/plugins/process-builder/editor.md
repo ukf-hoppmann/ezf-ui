@@ -54,8 +54,9 @@ and the form-engine rules of the
 - Saving (`useTemplateSave()`): `validate()` fails → nothing sent, problems
   marked, event banner; saved → event banner, `markSaved`,
   `invalidateTemplateList()`; rejected → dialog with the backend's message,
-  no log; failed request → `useReportError` (logged and shown). Changes stay
-  in all failure cases.
+  no log; failed request → `useReportRequestError` (an error answer with a
+  message is shown like a rejection, `unauthorized` gets nothing, everything
+  else is logged and shown). Changes stay in all failure cases.
 - Unsaved changes: `useUnsavedChanges(dirty, { scope: "query" })`; only "Neu"
   on an already new template asks itself (`modals.confirm`).
 - Preview: `PreviewPanel` shows the selected form with `FormView` of

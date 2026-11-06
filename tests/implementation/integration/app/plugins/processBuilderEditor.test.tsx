@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { banners, coreTestIds, unsavedChanges } from "../../../../../src/core";
+import { banners, coreTestIds, logging, MemorySink, modals, unsavedChanges } from "../../../../../src/core";
 import { processBuilderTestIds } from "../../../../../src/plugins/process-builder";
 import { editor, host, loadAnswers, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
 import { jsonAnswer } from "../../../../helpers/patientHost";
@@ -78,10 +78,15 @@ describe("the editor of the process builder: opening", () => {
 });
 
 describe("the editor of the process builder: saving", () => {
+	const sink = new MemorySink("processBuilderEditor-test");
+
 	beforeEach(() => {
 		resetHost();
+		logging.addSink(sink, { level: "debug" });
 	});
 	afterEach(() => {
+		logging.removeSink(sink.name);
+		sink.clear();
 		cleanup();
 		vi.restoreAllMocks();
 		expect(unsavedChanges.getSnapshot()).toEqual([]);
@@ -276,7 +281,47 @@ describe("the editor of the process builder: saving", () => {
 		expect(await dialogText()).toBe("Die Vorlage konnte nicht gespeichert werden.");
 		expect(show).not.toHaveBeenCalledWith(expect.objectContaining({ severity: "success" }));
 		expect(unsavedChanges.hasChanges()).toBe(true);
+		expect(sink.entries.filter((entry) => entry.level === "error")).toEqual([expect.objectContaining({ origin: "process-builder", action: "save-template" })]);
 		fireEvent.click(screen.getByTestId(coreTestIds.modalClose));
+	});
+
+	it("shows the message of an error answer of the backend in a dialog without a log entry", async () => {
+		host.saveAnswer = () => new Response(JSON.stringify({ userMessage: "Keine Berechtigung.", detailedMessage: "role missing" }), { status: 403, headers: { "Content-Type": "application/json" } });
+		await openT1();
+		type(processBuilderTestIds.nameField, "Neue Studie");
+
+		save();
+
+		expect(await dialogText()).toBe("Keine Berechtigung.");
+		expect(screen.getByTestId(coreTestIds.modalTitle).textContent).toBe("Die Vorlage wurde nicht gespeichert");
+		expect(sink.entries.filter((entry) => entry.level === "error")).toEqual([]);
+		expect(unsavedChanges.hasChanges()).toBe(true);
+		fireEvent.click(screen.getByTestId(coreTestIds.modalClose));
+	});
+
+	it("logs an error answer without a message and tells the user", async () => {
+		host.saveAnswer = () => new Response(null, { status: 400 });
+		await openT1();
+		type(processBuilderTestIds.nameField, "Neue Studie");
+
+		save();
+
+		expect(await dialogText()).toBe("Die Vorlage konnte nicht gespeichert werden.");
+		expect(sink.entries.filter((entry) => entry.level === "error")).toHaveLength(1);
+		fireEvent.click(screen.getByTestId(coreTestIds.modalClose));
+	});
+
+	it("shows no dialog and logs nothing when the user is no longer logged in", async () => {
+		host.saveAnswer = () => new Response(null, { status: 401 });
+		await openT1();
+		type(processBuilderTestIds.nameField, "Neue Studie");
+
+		save();
+
+		await waitFor(() => expect(host.saved).toHaveLength(1));
+		await act(async () => {});
+		expect(modals.getSnapshot()).toBeUndefined();
+		expect(sink.entries.filter((entry) => entry.level === "error")).toEqual([]);
 	});
 });
 

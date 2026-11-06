@@ -100,7 +100,7 @@ describe("NewPatientPanel", () => {
 		fillValid();
 		save();
 
-		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "The patient could not be saved" })));
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", message: "The patient could not be saved" })));
 		expect(input("last_name").value).toBe("Neu");
 		expect(onSaved).not.toHaveBeenCalled();
 	});

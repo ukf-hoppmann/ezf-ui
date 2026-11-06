@@ -69,6 +69,9 @@
 			"stack": "Stacktrace"
 		}
 	},
+	"requestErrors": {
+		"details": "Details"
+	},
 	"config": {
 		"invalid": "Die Anwendung ist falsch konfiguriert. Bitte wenden Sie sich an den Support."
 	},
