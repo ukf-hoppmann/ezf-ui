@@ -3,16 +3,17 @@
 ## State
 
 - Goal/Status: Abgleich erledigt: Regel steht schon in der Architektur; es fehlen Core-Hilfe, Umstellung der vier Hooks, Tests und die Doku der Hilfe (2026-11-06)
-- Next step: Implementierungsplan entwerfen und Name und Form der Hilfe festlegen (2026-11-06)
+- Next step: Klären, ob 400/402/403 eine `userMessage` tragen und was 401 bedeutet; danach Implementierungsplan (2026-11-06)
 - Open:
   - Name und Form der Core-Hilfe (2026-11-06)
-  - Fehlerstatus mit `userMessage` vom Backend möglich? (2026-11-06)
+  - Tragen 400/402/403 eine `userMessage`/`detailedMessage`? (2026-11-06)
+  - Ist 401 immer „nicht angemeldet“? (2026-11-06)
   - Lade-Fehler ohne Log außerhalb der Task (2026-11-06)
 - Decided:
   - Noch nichts entschieden (2026-11-06)
-- References: docs/development/architecture/core.md (Regel 4), docs/development/interfaces/core/errors.md, connection.md; usePatientSave, useFormSave, useCopyEntry, useTemplateSave
+- References: docs/development/architecture/core.md (Regel 4), docs/development/interfaces/core/errors.md, connection.md; src/core/backend/classifyFailure.ts; usePatientSave, useFormSave, useCopyEntry, useTemplateSave
 
-State confirmed after entry 2026-11-06 — Abgleich Architektur und Ist-Stand (bb9abdc3a2c8)
+State confirmed after entry 2026-11-06 — Fehlerstatus des Backends (400–403) (3c0c8a808ce7)
 
 ## 2026-11-06 — Abgleich Architektur und Ist-Stand
 
@@ -34,3 +35,16 @@ State confirmed after entry 2026-11-06 — Abgleich Architektur und Ist-Stand (b
 - Name und Form der Core-Hilfe (im Implementierungsplan)
 - Antwortet das Backend auch mit Fehlerstatus (z. B. 400) und `userMessage`? Falls ja, muss die Hilfe oder die API das als fachlichen Fehler erkennen.
 - Lade-Fehler außerhalb der Task: `useUniqueValues` und die Seiten mit `isError` (z. B. ProcessesPage, EditorPage) zeigen nur einen Hinweis ohne Log. Vermutlich in Ordnung, weil keine Eingaben verloren gehen. Von TASK-110 ist es nicht abgedeckt.
+
+## 2026-11-06 — Fehlerstatus des Backends (400–403)
+
+### Discussed
+
+- Offen vom 2026-11-06 (Fehlerstatus mit `userMessage`) teilweise beantwortet: Laut Owner antwortet das Backend auch mit 400, 401, 402 und 403.
+- Heutige Einordnung im Core (`failureKindOfStatus`): 401 ist `unauthorized`, also Abmelden und Login-Seite. 400, 402 und 403 bekommen kein `kind`, der Aufrufer behandelt sie. Nach der geplanten Umstellung würden sie über `reportError` geloggt. Wenn sie eine `userMessage` tragen, wären sie aber fachliche Fehler, die nur angezeigt werden dürfen (Regel 4.1).
+- `src_old` behandelt diese Statuscodes nicht gesondert: Nur 401/407 melden ab (`AuthorizationMiddleware`), sonst zeigt der Code `error.error` als Dialog.
+
+### Open
+
+- Tragen die Antworten mit 400/402/403 einen Body mit `userMessage`/`detailedMessage`, wie die 2xx-Ablehnungen?
+- Bedeutet 401 immer „nicht angemeldet“, oder kommt 401 auch als fachlicher Fehler mit `userMessage`? (Heute führt jede 401 zum Abmelden.)
