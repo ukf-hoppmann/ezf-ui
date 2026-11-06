@@ -3097,3 +3097,30 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Prozesse, Prozessübersicht und Builder) über TASK-119. Themen 3–6
     (weitere Ebenen, Einhängepunkte außerhalb der Navigation, Einstellungen
     pro Nutzer) nicht besprochen; bei Bedarf eigene Besprechung.
+
+- `TASK-083` **Detailansicht: Baum passt seine Breite dem Inhalt an, höchstens die Hälfte der Seite**
+  - Uid: 59e768ad-f3d6-4a67-b507-91d3cc66976d.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-03.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Baum in der Detailansicht wird automatisch so breit, dass
+    seine Einträge sichtbar sind, höchstens aber halb so breit wie die
+    Seite. Der Ziehgriff bleibt als manuelle Übersteuerung; ein Doppelklick
+    darauf stellt die Auto-Breite wieder her.
+  - Completion criteria: 1. Ohne Ziehen richtet sich die Baumbreite nach dem
+    Inhalt: mindestens 240 px, höchstens 50 % der Seite.
+    2. Ziehen am Griff setzt eine feste Breite (höchstens 50 %); Doppelklick
+    auf den Griff geht zurück zur Auto-Breite.
+    3. Ein Umschalter zwischen Baum und Formular ist nicht Teil dieser Task.
+    4. Tests decken kurze Namen, lange Namen (Begrenzung auf 50 %) und den
+    Griff ab.
+  - Summary: Der Baum wird automatisch so breit wie sein Inhalt, höchstens
+    halb so breit wie die Seite.
+  - Resolution: Vom Owner bestätigt (2026-11-06): Der Baum passt seine
+    Breite dem Inhalt an, mindestens 240 px, höchstens die Hälfte der Seite;
+    Ziehgriff mit Doppelklick-Reset bleibt.
