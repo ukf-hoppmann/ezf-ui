@@ -1,7 +1,9 @@
-import { Box, Button, CircularProgress, Paper, Typography } from "@mui/material";
+import { Box, Paper, Typography } from "@mui/material";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { usePageHeader } from "../../../core";
+import { usePageHeader, useReportRequestError } from "../../../core";
 import { PatientField, RequirePatient } from "../../patient";
+import { LoadingState } from "../../../shared";
 import { processName } from "../processLabel";
 import { ProcessCardList } from "../ProcessCardList";
 import { Notice, ProcessView } from "../ProcessView";
@@ -52,24 +54,18 @@ function ProcessListColumn() {
 function ProcessesContent() {
 	const { t } = useTranslation("process-manager");
 	const { selection, retry } = useProcessSelection();
+	const reportRequestError = useReportRequestError();
+	const loadError = selection.status === "error" ? selection.error : undefined;
+	const errorText = t("page.error");
+	useEffect(() => {
+		if (loadError) void reportRequestError(loadError, { display: "banner", action: "load-processes", message: "loading the processes failed", userMessage: errorText });
+	}, [loadError, reportRequestError, errorText]);
 
 	switch (selection.status) {
 		case "loading":
-			return (
-				<Notice notice="loading">
-					<CircularProgress size={20} aria-label={t("page.loading")} />
-					<Typography>{t("page.loading")}</Typography>
-				</Notice>
-			);
+			return <LoadingState state="loading" text={t("page.loading")} testId={processManagerTestIds.processesNotice("loading")} />;
 		case "error":
-			return (
-				<Notice notice="error">
-					<Typography>{t("page.error")}</Typography>
-					<Button variant="outlined" onClick={retry} data-testid={processManagerTestIds.retryButton}>
-						{t("page.retry")}
-					</Button>
-				</Notice>
-			);
+			return <LoadingState state="failed" onRetry={retry} testId={processManagerTestIds.processesNotice("error")} retryTestId={processManagerTestIds.retryButton} />;
 		case "empty":
 			return (
 				<Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>

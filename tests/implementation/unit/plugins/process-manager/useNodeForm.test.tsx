@@ -51,3 +51,17 @@ describe("useNodeForm with a seed", () => {
 		expect(requests).toHaveLength(0);
 	});
 });
+
+describe("useNodeForm after a failed load", () => {
+	afterEach(cleanup);
+	const node: FormNode = { form_id: "f-a", form_value_id: "v-1", label: "Aufnahme", active: true, subforms: [] };
+
+	it("gives the error of the request and a retry", async () => {
+		const { current } = await renderNodeForm(node, { "/getRecursiveFormById": () => new Response(null, { status: 404 }) });
+
+		await waitFor(() => expect(current().status).toBe("error"));
+
+		expect(current()).toMatchObject({ status: "error", error: { status: 404 } });
+		expect(typeof (current() as { retry: unknown }).retry).toBe("function");
+	});
+});

@@ -1,10 +1,11 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { Box, Button, CircularProgress, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 import { skipToken } from "@reduxjs/toolkit/query";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
-import { usePageHeader, useViewLink } from "../../../core";
+import { usePageHeader, useReportRequestError, useViewLink } from "../../../core";
+import { LoadingState } from "../../../shared";
 import { useGetTemplateFormsQuery, useGetTemplatesQuery } from "../api";
 import { linkWithTemplate } from "../overviewSelection";
 import { OverviewFormChips } from "../OverviewFormChips";
@@ -79,20 +80,22 @@ export default function ProcessOverviewPage() {
 		),
 	);
 
-	const failed = (notice: OverviewNotice, text: string, retry: () => void) => (
-		<Notice notice={notice}>
-			<Typography>{text}</Typography>
-			<Button variant="outlined" onClick={retry} data-testid={processManagerTestIds.overviewRetryButton}>
-				{t("page.retry")}
-			</Button>
-		</Notice>
+	const reportRequestError = useReportRequestError();
+	const templatesError = templateId !== undefined && templates.isError ? templates.error : undefined;
+	const formsError = templateId !== undefined && !templatesError && template && forms.isError ? forms.error : undefined;
+	const templatesErrorText = t("overview.templatesError");
+	const formsErrorText = t("overview.formsError");
+	useEffect(() => {
+		if (templatesError) void reportRequestError(templatesError, { display: "banner", action: "load-templates", message: "loading the templates failed", userMessage: templatesErrorText });
+	}, [templatesError, reportRequestError, templatesErrorText]);
+	useEffect(() => {
+		if (formsError) void reportRequestError(formsError, { display: "banner", action: "load-template-forms", message: "loading the forms of the template failed", userMessage: formsErrorText });
+	}, [formsError, reportRequestError, formsErrorText]);
+
+	const failed = (notice: OverviewNotice, retry: () => void) => (
+		<LoadingState state="failed" onRetry={retry} testId={processManagerTestIds.overviewNotice(notice)} retryTestId={processManagerTestIds.overviewRetryButton} />
 	);
-	const loading = (
-		<Notice notice="loading">
-			<CircularProgress size={20} aria-label={t("overview.loading")} />
-			<Typography>{t("overview.loading")}</Typography>
-		</Notice>
-	);
+	const loading = <LoadingState state="loading" text={t("overview.loading")} testId={processManagerTestIds.overviewNotice("loading")} />;
 
 	let content: ReactNode;
 	if (templateId === undefined) {
@@ -102,7 +105,7 @@ export default function ProcessOverviewPage() {
 			</Notice>
 		);
 	} else if (templates.isError) {
-		content = failed("templatesError", t("overview.templatesError"), () => void templates.refetch());
+		content = failed("templatesError", () => void templates.refetch());
 	} else if (!templates.currentData) {
 		content = loading;
 	} else if (!template) {
@@ -112,7 +115,7 @@ export default function ProcessOverviewPage() {
 			</Notice>
 		);
 	} else if (forms.isError) {
-		content = failed("formsError", t("overview.formsError"), () => void forms.refetch());
+		content = failed("formsError", () => void forms.refetch());
 	} else if (!forms.currentData) {
 		content = loading;
 	} else {

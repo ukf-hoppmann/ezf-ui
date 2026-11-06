@@ -77,7 +77,6 @@
 	"page": {
 		"loading": "Chargement des processus …",
 		"error": "Les processus n’ont pas pu être chargés",
-		"retry": "Réessayer",
 		"empty": "Pas encore de processus",
 		"emptyHint": "Créez-en un avec « Nouveau processus ».",
 		"unknownProcess": "Ce processus n’existe pas pour le patient",

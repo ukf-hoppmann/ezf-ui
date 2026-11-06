@@ -1,6 +1,8 @@
-import { Box, Button, CircularProgress, Paper, Typography } from "@mui/material";
-import { useRef, useState, type ReactNode } from "react";
+import { Box, Paper, Typography } from "@mui/material";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useReportRequestError } from "../../core";
+import { LoadingState } from "../../shared";
 import { useGetProcessTreeQuery } from "./api";
 import type { TreeRef } from "./buildProcessTree";
 import { resolveFormSelection } from "./formSelection";
@@ -26,25 +28,12 @@ export function Notice({ notice, children }: { notice: ProcessesNotice; children
 	);
 }
 
-function Loading({ notice, text }: { notice: ProcessesNotice; text: string }) {
-	return (
-		<Notice notice={notice}>
-			<CircularProgress size={20} aria-label={text} />
-			<Typography>{text}</Typography>
-		</Notice>
-	);
-}
-
-function Failed({ notice, text, retry, testId }: { notice: ProcessesNotice; text: string; retry(): void; testId: string }) {
-	const { t } = useTranslation("process-manager");
-	return (
-		<Notice notice={notice}>
-			<Typography>{text}</Typography>
-			<Button variant="outlined" onClick={retry} data-testid={testId}>
-				{t("page.retry")}
-			</Button>
-		</Notice>
-	);
+/** Reports the failed load of a part of the page as a banner, once per error. */
+function useReportLoadError(error: unknown, action: string, message: string, userMessage: string) {
+	const reportRequestError = useReportRequestError();
+	useEffect(() => {
+		if (error) void reportRequestError(error, { display: "banner", action, message, userMessage });
+	}, [error, reportRequestError, action, message, userMessage]);
 }
 
 /**
@@ -76,6 +65,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 	const chosen = data ? resolveFormSelection(data, formKey) : undefined;
 	const unsavedChosen = chosen?.status === "found" && (unsaved || chosen.node.provisional === true);
 	const copy = (key: string) => void copyEntry(key);
+	useReportLoadError(tree.isError ? tree.error : undefined, "load-process-tree", "loading the process tree failed", t("page.treeError"));
 
 	const content = (
 		<Box ref={container} sx={{ display: "flex", alignItems: "flex-start" }}>
@@ -99,9 +89,14 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 			/>
 			<Paper ref={attachForm} data-testid={processManagerTestIds.formPanel} elevation={2} style={{ maxHeight: formMaxHeight }} sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflowY: "auto", p: 2 }}>
 				{tree.isError ? (
-					<Failed notice="treeError" text={t("page.treeError")} retry={() => void tree.refetch()} testId={processManagerTestIds.retryTreeButton} />
+					<LoadingState
+						state="failed"
+						onRetry={() => void tree.refetch()}
+						testId={processManagerTestIds.processesNotice("treeError")}
+						retryTestId={processManagerTestIds.retryTreeButton}
+					/>
 				) : !data || !chosen ? (
-					<Loading notice="treeLoading" text={t("page.treeLoading")} />
+					<LoadingState state="loading" text={t("page.treeLoading")} testId={processManagerTestIds.processesNotice("treeLoading")} />
 				) : chosen.status === "found" ? (
 					<>
 						<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, flexShrink: 0, pb: 1 }}>
@@ -129,7 +124,10 @@ function NodeView({ tree, node, onDirtyChange }: { tree: ProcessTree; node: Form
 	// A copy of an entry starts with the values of the original instead of the template.
 	const seed = useEntryActions()?.seedOf(formNodeKey(node));
 	const state = useNodeForm(tree, node, seed);
-	if (state.status === "loading") return <Loading notice="formLoading" text={t("page.formLoading")} />;
-	if (state.status === "error") return <Failed notice="formError" text={t("page.formError")} retry={state.retry} testId={processManagerTestIds.retryFormButton} />;
+	useReportLoadError(state.status === "error" ? state.error : undefined, "load-node-form", "loading the form of the node failed", t("page.formError"));
+	if (state.status === "loading") return <LoadingState state="loading" text={t("page.formLoading")} testId={processManagerTestIds.processesNotice("formLoading")} />;
+	if (state.status === "error") {
+		return <LoadingState state="failed" onRetry={state.retry} testId={processManagerTestIds.processesNotice("formError")} retryTestId={processManagerTestIds.retryFormButton} />;
+	}
 	return <FormEditor tree={tree} node={node} initial={state.form} onDirtyChange={onDirtyChange} />;
 }

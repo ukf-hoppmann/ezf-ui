@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
-import { AppRouter, AuthProvider, createAppRouter, createAppStore, initI18n, PluginRegistryProvider, StoreProvider, type PluginSelection } from "../../../../../src/core";
+import { AppRouter, AuthProvider, banners, createAppRouter, createAppStore, initI18n, PluginRegistryProvider, StoreProvider, type PluginSelection } from "../../../../../src/core";
 import { patientTestIds, type Patient } from "../../../../../src/plugins/patient";
 import { processManagerTestIds, type Process } from "../../../../../src/plugins/process-manager";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
@@ -390,6 +390,17 @@ describe("the page Prozesse", () => {
 		act(() => screen.getByTestId(processManagerTestIds.retryTreeButton).click());
 
 		await waitFor(() => expect(node("f-a")).toBeTruthy());
+	});
+
+	it("reports a failed load of the tree as a banner with the page's own text, and shows only the retry button", async () => {
+		const show = vi.spyOn(banners, "show");
+		await startAt(annaPage, answers({ "/getProcessById": () => new Response(null, { status: 404 }) }));
+		const placeholder = await screen.findByTestId(processManagerTestIds.processesNotice("treeError"));
+
+		expect(placeholder.textContent).toBe("Erneut versuchen");
+		await waitFor(() => expect(show).toHaveBeenCalledWith({ severity: "error", message: "Der Prozess konnte nicht geladen werden", autoHideMs: 6000 }));
+		expect(show).toHaveBeenCalledTimes(1);
+		show.mockRestore();
 	});
 
 	it("shows an error when the form cannot be loaded, and loads it again on request", async () => {

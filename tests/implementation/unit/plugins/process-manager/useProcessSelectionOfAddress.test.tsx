@@ -181,7 +181,7 @@ describe("useProcessSelectionOfAddress", () => {
 			"/getPatientList": () => jsonAnswer([anna]),
 			"/getProcessListById": () => (fail ? new Response(null, { status: 500 }) : jsonAnswer([newest])),
 		});
-		await waitFor(() => expect(latest().selection).toEqual({ status: "error" }));
+		await waitFor(() => expect(latest().selection).toEqual({ status: "error", error: expect.objectContaining({ status: 500 }) }));
 
 		fail = false;
 		act(() => latest().retry());

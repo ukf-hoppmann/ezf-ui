@@ -42,6 +42,17 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   rejection (dialog, no log); a failed request goes to
   `useReportRequestError` (rule 4 of the core scope). Success: event banner,
   form, tree, and process list reload; the view stays at the node.
+- Loading and load failures: the pages and `ProcessView` show `LoadingState`
+  ([loading](../../shared/loading.md)) while the tree, the form of a node, the
+  process lists, or the templates load, and after a failure only its retry
+  button. A failed load is reported where the placeholder stands
+  (`useReportRequestError` with `display: "banner"`, rule 4.3 of the core
+  scope); the former error texts (`page.treeError`, `page.formError`,
+  `page.error`, `overview.templatesError`, `overview.formsError`) are the
+  banner texts. `useNodeForm` and `useProcessSelection` give `error` (the
+  error of the request, or an `Error` when the backend delivers no form) with
+  the state `error`. Hints (empty, unknown process, template, or form, no
+  forms, no template) stay page content.
 - Unsaved changes: `useUnsavedChanges(dirty, { scope: "query" })` in the
   editor; the tree shows a dot at the node.
 - Unique values: `useUniqueValues` loads the taken values of a field with

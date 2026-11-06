@@ -9,8 +9,8 @@ import { linkWithSelection, newProcessValue, readSelectionParameters, resolvePro
 import type { Process } from "./types";
 
 export interface ProcessSelectionState {
-	/** The chosen process; `error` when a list it needs could not be loaded. */
-	selection: ProcessSelection | { status: "error" };
+	/** The chosen process; `error` (with the error of the request) when a list it needs could not be loaded. */
+	selection: ProcessSelection | { status: "error"; error: unknown };
 	/** The processes of the current patient, the newest first; missing while they load or without a patient. */
 	processes: Process[] | undefined;
 	/**
@@ -79,7 +79,8 @@ export function useProcessSelectionOfAddress(): ProcessSelectionState {
 
 	const selection = useMemo((): ProcessSelectionState["selection"] => {
 		if (patientId === undefined) return { status: "loading" };
-		if ((wantsNew ? templates : processes).isError) return { status: "error" };
+		const failed = wantsNew ? templates : processes;
+		if (failed.isError) return { status: "error", error: failed.error };
 		return resolveProcessSelection(readSelectionParameters(searchParams), processes.currentData, templates.currentData);
 	}, [patientId, wantsNew, searchParams, processes, templates]);
 

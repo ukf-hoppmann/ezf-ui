@@ -77,7 +77,6 @@
 	"page": {
 		"loading": "Prozesse werden geladen …",
 		"error": "Prozesse konnten nicht geladen werden",
-		"retry": "Erneut versuchen",
 		"empty": "Noch keine Prozesse",
 		"emptyHint": "Legen Sie über „Neuer Prozess“ einen an.",
 		"unknownProcess": "Diesen Prozess gibt es beim Patienten nicht",

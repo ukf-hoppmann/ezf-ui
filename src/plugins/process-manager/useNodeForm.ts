@@ -6,7 +6,8 @@ import { nodeFormRequest } from "./nodeFormRequest";
 import type { FormNode, ProcessTree } from "./processTree";
 import type { Form } from "./types";
 
-export type NodeFormState = { status: "loading" } | { status: "error"; retry(): void } | { status: "ready"; form: Form };
+/** `error` of the state `error` is the error of the request, or an `Error` when the backend delivers no form. */
+export type NodeFormState = { status: "loading" } | { status: "error"; error: unknown; retry(): void } | { status: "ready"; form: Form };
 
 /**
  * The form of a node of the tree, loaded as `nodeFormRequest` says. A form
@@ -27,7 +28,7 @@ export function useNodeForm(tree: ProcessTree, node: FormNode, seed?: Form): Nod
 
 	return useMemo((): NodeFormState => {
 		if (seed) return { status: "ready", form: seed };
-		if (query.isError || data === null) return { status: "error", retry: () => void query.refetch() };
+		if (query.isError || data === null) return { status: "error", error: query.isError ? query.error : new Error("the backend delivered no form"), retry: () => void query.refetch() };
 		if (data === undefined) return { status: "loading" };
 		if (!fromTemplate) return { status: "ready", form: data };
 		// A provisional entry has the ids it keeps when saved; any other form from the template is not saved yet and gets its id from the backend.
