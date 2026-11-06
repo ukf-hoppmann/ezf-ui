@@ -2,21 +2,22 @@
 
 ## State
 
-- Goal/Status: Behandlung von Fehlerantworten entschieden; es fehlen Core-Hilfe, Umstellung der vier Hooks, Tests und die Doku der Hilfe (2026-11-06)
-- Next step: Implementierungsplan entwerfen, Name und Form der Hilfe festlegen (2026-11-06)
+- Goal/Status: Behandlung entschieden, Implementierungsplan vorgelegt; wartet auf Freigabe (2026-11-06)
+- Next step: Plan freigeben lassen, dann Umsetzung im Worktree (2026-11-06)
 - Open:
-  - Name und Form der Core-Hilfe (2026-11-06)
   - Ist 401 immer „nicht angemeldet“? Für die Umsetzung ohne Folgen (2026-11-06)
   - Lade-Fehler ohne Log außerhalb der Task (2026-11-06)
 - Decided:
   - Antwort mit `userMessage` (2xx oder 4xx): nur Dialog mit Meldung, kein Log; Annahme: Backend hat geloggt (2026-11-06)
   - Fehlerantwort ohne `userMessage`: `reportError` mit Log und Fehler-ID (2026-11-06)
   - 401/407 bleibt `unauthorized`, keine zusätzliche Meldung (2026-11-06)
-  - Die Core-Hilfe erkennt `userMessage` auch im Body von Fehlerantworten (2026-11-06)
   - Regel 4.1 im Core-Scope bleibt unverändert (2026-11-06)
+  - Hilfe `useReportRequestError(error, input)` mit `rejectedTitle`; Meldung erkennt die interne `backendMessageOf` (2026-11-06)
+  - 5xx mit Meldung bleibt Fehler unterwegs (2026-11-06)
+  - Keine Variante außerhalb von React, bis ein Nutzer kommt (2026-11-06)
 - References: docs/development/architecture/core.md (Regel 4), docs/development/interfaces/core/errors.md, connection.md; src/core/backend/classifyFailure.ts; usePatientSave, useFormSave, useCopyEntry, useTemplateSave
 
-State confirmed after entry 2026-11-06 — Entscheidung: 4xx mit Meldung nur anzeigen (7f24eaa96744)
+State confirmed after entry 2026-11-06 — Name und Form der Core-Hilfe (a50b676a9901)
 
 ## 2026-11-06 — Abgleich Architektur und Ist-Stand
 
@@ -82,3 +83,17 @@ State confirmed after entry 2026-11-06 — Entscheidung: 4xx mit Meldung nur anz
 ### Open
 
 - Ist 401 immer „nicht angemeldet“? Bleibt offen, ändert an der Umsetzung aber nichts.
+
+## 2026-11-06 — Name und Form der Core-Hilfe
+
+### Discussed
+
+- Offen vom 2026-11-06 (Name und Form der Core-Hilfe) mit dem Implementierungsplan beantwortet.
+- Erkennen der Meldung: Eine interne Funktion `backendMessageOf` in `src/core/api/` liest `userMessage`/`detailedMessage` aus dem Body einer Fehlerantwort ohne `kind`. Die Logik steckt in einer reinen Funktion `createRequestErrorReporter({ reportError, modals })` in `src/core/errors/requestErrors.ts`. Beide werden nicht exportiert.
+- Variante außerhalb von React (analog zu `errors.forOrigin`): Alle vier Nutzer sind Hooks, deshalb wird sie jetzt nicht gebraucht. Sie wäre billig, weil die Logik als reine Funktion vorliegt. Die erste Begründung „Migrationsregel 3.2“ war ungenau, denn die Regel betrifft Erweiterungsmechanismen. Der eigentliche Grund ist: nichts bauen, was niemand nutzt.
+
+### Decided
+
+- Öffentliche Hilfe: `useReportRequestError(): ReportRequestError` mit `(error: unknown, input: ReportRequestErrorInput) => Promise<void>`. `ReportRequestErrorInput` erweitert `ReportErrorInput` um `rejectedTitle?: Text`.
+- Verhalten: Bei `unauthorized` passiert nichts. Fehler ohne `kind` mit `userMessage` zeigen einen Dialog mit der Meldung, ohne Log. Alles andere geht an `reportError`. 5xx mit Meldung bleibt ein Fehler unterwegs (Regel 4.2).
+- Keine Variante außerhalb von React, bis es einen Nutzer dafür gibt.
