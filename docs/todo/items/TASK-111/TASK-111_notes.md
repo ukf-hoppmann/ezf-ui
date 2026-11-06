@@ -1,0 +1,23 @@
+# TASK-111 — Wiederverwendbare Anzeige für Laden und Fehler einer Seite
+
+## 2026-11-06 — Bestandsaufnahme und Themenplan
+
+### Discussed
+
+- Themenplan, ein Thema nach dem anderen: 1) Umfang: nur Laden und Fehler oder auch Hinweise wie „leer“ und „unbekannt“; 2) Aussehen: MUI-`Alert` oder schlichter Text; 3) eigene Texte der Shared-Schicht; 4) ob der Core seine eigenen Anzeigen mit umstellt; 5) Loggen von Lade-Fehlern; 6) Name und Props (im Implementierungsplan).
+- process-manager: Zwei eigene `Notice`-Boxen (`ProcessView.tsx`, `ProcessOverviewPage.tsx`) und eine dritte Variante in `ProcessesPage.tsx`. Laden ist ein Spinner mit Text, Fehler ein Text mit „Erneut versuchen“. Dazu kommen Hinweise: empty, unknownProcess, unknownTemplate, unknownForm, noForms, noTemplate. Alles schlichter Text in einer Box mit Test-ID.
+- patient: `RequirePatient` zeigt loading als Spinner mit Text, die übrigen Zustände (keiner gewählt, nicht gefunden, Fehler) mit Titel und optionalem Hinweis, schlichter Text, ohne „Erneut versuchen“.
+- process-builder: `EditorPage` zeigt Fehler als `Alert` mit Retry-Knopf, unknownTemplate als `Alert` „warning“ und Laden als Spinner mit Text.
+- example: Die Backend-Version zeigt beim Laden und bei einem Fehler nur einen Text in der Zeile. Das ist keine Fläche der Seite.
+- Nicht gemeint sind `TemplateMenu` (Hinweis als deaktivierter Menüeintrag) und die Suche in `PatientField`: Das sind Menüeinträge, keine Flächen einer Seite.
+- Core hat schon eigene, ähnliche Anzeigen: `LoadingIndicator` (Seite wird geladen), `NavigationNotice` (`Alert` „info“) und den Fallback von `ErrorBoundary` (`Alert` mit Retry). Damit gibt es heute zwei Looks: schlichter Text (process-manager, patient) und `Alert` (process-builder, core).
+- Shared-Schicht: Sie hat noch keine eigenen UI-Texte und keinen i18n-Namespace. `DataTable` nimmt nur die fertigen Texte von ag-grid. Regel 1.3 im Shared-Scope verlangt eigene Texte in de/en/fr, Farben aus dem Theme und Test-IDs vom Besitzer. Shared darf `core` nicht importieren (Regel 1.2), kann also weder loggen noch `reportError` nutzen.
+- Loggen: Kein Lade-Fehler wird heute geloggt (siehe TASK-110, offener Punkt). TASK-111 regelt laut Ziel nur die Anzeige.
+
+### Open
+
+- Thema 1: Umfang (nur Laden/Fehler oder auch Hinweise)
+- Thema 2: Aussehen
+- Thema 3: Texte der Shared-Schicht
+- Thema 4: Core-Anzeigen mit umstellen?
+- Thema 5: Loggen von Lade-Fehlern (in dieser Task oder eigene Task)
