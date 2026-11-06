@@ -1,5 +1,21 @@
 # TASK-111 — Wiederverwendbare Anzeige für Laden und Fehler einer Seite
 
+## State
+
+- Goal/Status: Bestandsaufnahme erledigt; Klärung in fünf Themen begonnen (2026-11-06)
+- Next step: Owner entscheidet Thema 1 (Umfang) (2026-11-06)
+- Open:
+  - Thema 1: Umfang, nur Laden/Fehler oder auch Hinweise (2026-11-06)
+  - Thema 2: Aussehen, `Alert` oder schlichter Text (2026-11-06)
+  - Thema 3: eigene Texte der Shared-Schicht (2026-11-06)
+  - Thema 4: Core-Anzeigen mit umstellen? (2026-11-06)
+  - Thema 5: Loggen von Lade-Fehlern (2026-11-06)
+- Decided:
+  - Noch nichts entschieden (2026-11-06)
+- References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/LoadingIndicator.tsx, NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; docs/development/architecture/shared.md
+
+State confirmed after entry 2026-11-06 — Bestandsaufnahme und Themenplan (3cbb20152386)
+
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
 ### Discussed
