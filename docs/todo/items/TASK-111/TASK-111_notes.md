@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: Klärung läuft; Themen 1 und 2 entschieden (2026-11-06)
-- Next step: Owner entscheidet Thema 3 (Texte der Shared-Schicht) (2026-11-06)
+- Goal/Status: Klärung läuft; Themen 1 bis 3 entschieden (2026-11-06)
+- Next step: Owner entscheidet Thema 4 (Core-Anzeigen mit umstellen?) (2026-11-06)
 - Open:
-  - Thema 3: eigene Texte der Shared-Schicht (2026-11-06)
   - Thema 4: Core-Anzeigen mit umstellen? (2026-11-06)
   - Thema 5: Loggen von Lade-Fehlern (2026-11-06)
 - Decided:
   - Umfang: Laden, Fehler mit optionalem Retry und Hinweise; Ziel und Kriterien angepasst (2026-11-06)
   - Aussehen: Fehler und Hinweise als `Alert` (error/info nach Art, nicht wählbar), Laden als Spinner mit Text (2026-11-06)
+  - Texte: Grundtexte im Namespace `shared`, vom Core angemeldet; jeder Text per Prop überschreibbar (2026-11-06)
 - References: src/plugins/process-manager/ProcessView.tsx, pages/ProcessesPage.tsx, pages/ProcessOverviewPage.tsx; src/plugins/patient/RequirePatient.tsx; src/plugins/process-builder/pages/EditorPage.tsx; src/core/navigation/LoadingIndicator.tsx, NavigationNotice.tsx; src/core/errors/ErrorBoundary.tsx; src/core/i18n/initI18n.ts; docs/development/architecture/shared.md
 
-State confirmed after entry 2026-11-06 — Thema 2: Aussehen (bfd928c49bc0)
+State confirmed after entry 2026-11-06 — Thema 3: Texte der Shared-Schicht (814405927d23)
 
 ## 2026-11-06 — Bestandsaufnahme und Themenplan
 
@@ -62,3 +62,18 @@ State confirmed after entry 2026-11-06 — Thema 2: Aussehen (bfd928c49bc0)
 ### Decided
 
 - A: Fehler und Hinweise als `Alert`, Laden als Spinner mit Text. Die Farbe hängt an der Art (Fehler: error, Hinweis: info), nicht an der Wahl des Plugins. Farben kommen aus dem Theme. Folge: „Vorlage unbekannt“ im process-builder wird von warning zu info. Grund: ein einheitlicher Look in der ganzen App, gleich wie die Anzeigen des Core.
+
+## 2026-11-06 — Thema 3: Texte der Shared-Schicht
+
+### Discussed
+
+- Frage: Woher kommen die Standardtexte der Komponente (z. B. „Wird geladen …“, „Konnte nicht geladen werden.“, „Erneut versuchen“)? Die Shared-Schicht hat bisher keinen eigenen Namespace.
+- Option A, Namespace `shared`: `src/shared/locales/{de,en,fr}.json`, der Core meldet sie beim Start an. Passt zu Core-Regel 6.1 und Shared-Regel 1.3 und ist für künftige Bausteine nutzbar. Kleine Änderung in `initI18n`.
+- Option B, Texte im Code (wie die ag-grid-Texte): verletzt Core-Regel 6.1.
+- Option C, keine eigenen Texte, alles vom Aufrufer: verletzt Shared-Regel 1.3 und Abschlusskriterium 1.
+- Empfehlung: A.
+
+### Decided
+
+- A mit Erweiterung des Owners: Die Grundtexte der Komponente liegen im Namespace `shared` (`src/shared/locales/{de,en,fr}.json`), den der Core beim Start anmeldet. Jeder Text lässt sich zusätzlich als Prop überschreiben, damit der Aufrufer eigene, nicht standardmäßige Texte mitgeben kann (z. B. „Der Prozessbaum konnte nicht geladen werden.“).
+- Folge: Die Shared-Architektur bekommt einen Satz zum Namespace `shared`; der Wortlaut kommt mit dem Plan. Die Plugin-Texte für „Erneut versuchen“ (`page.retry`, `notice.retry`) können entfallen.
