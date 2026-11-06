@@ -260,25 +260,29 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
 
-- `TASK-083` **Detailansicht: Fläche hälftig auf Baum und Formular aufteilen**
+- `TASK-083` **Detailansicht: Baum passt seine Breite dem Inhalt an, höchstens die Hälfte der Seite**
   - Uid: 59e768ad-f3d6-4a67-b507-91d3cc66976d.
   - Type: Task.
   - Parent: `EPIC-002`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-11-03.
   - Area: ProcessManager.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: In der Detailansicht teilen sich Baum und Formular die Fläche
-    hälftig (50/50). Zu prüfen ist, ob zusätzlich zwischen Baum und Formular
-    umgeschaltet werden kann.
-  - Completion criteria: 1. Baum und Formular nehmen je die Hälfte der
-    Fläche der Detailansicht ein.
-    2. Entscheidung zum Umschalter zwischen Baum und Formular ist getroffen
-    und umgesetzt oder verworfen.
-  - Summary: Die Detailansicht teilt die Fläche hälftig zwischen Baum und
-    Formular auf.
+  - Goal: Der Baum in der Detailansicht wird automatisch so breit, dass
+    seine Einträge sichtbar sind, höchstens aber halb so breit wie die
+    Seite. Der Ziehgriff bleibt als manuelle Übersteuerung; ein Doppelklick
+    darauf stellt die Auto-Breite wieder her.
+  - Completion criteria: 1. Ohne Ziehen richtet sich die Baumbreite nach dem
+    Inhalt: mindestens 240 px, höchstens 50 % der Seite.
+    2. Ziehen am Griff setzt eine feste Breite (höchstens 50 %); Doppelklick
+    auf den Griff geht zurück zur Auto-Breite.
+    3. Ein Umschalter zwischen Baum und Formular ist nicht Teil dieser Task.
+    4. Tests decken kurze Namen, lange Namen (Begrenzung auf 50 %) und den
+    Griff ab.
+  - Summary: Der Baum wird automatisch so breit wie sein Inhalt, höchstens
+    halb so breit wie die Seite.
 
 - `STORY-016` **Builder: Eingabemuster für Felder ohne sichtbare Regex**
   - Uid: 8710604d-2d62-4936-bb4a-335f9eb803af.
