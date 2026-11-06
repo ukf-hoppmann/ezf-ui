@@ -3202,3 +3202,49 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     laufen über die neue Core-Hilfe useReportRequestError, die alle vier
     Speicher-Hooks nutzen (Merge 78823e7a). Die Prüfung in der App gegen ein
     echtes Backend ist nicht erfolgt.
+
+- `TASK-111` **Wiederverwendbare Ladeanzeige einer Seite; Lade-Fehler über den Core**
+  - Uid: 4b5887ed-864f-4115-9ffc-84d5fc24a4fe.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-05.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Ladeanzeige innerhalb einer Seite (Spinner mit Text) baut
+    heute jedes Plugin selbst, und Lade-Fehler zeigen die Plugins nur als
+    eigenen Text in der Seite, ohne Log und am Core vorbei. Eine
+    domänenfreie Komponente in `src/shared` zeigt das Laden und nach einem
+    Lade-Fehler einen Platzhalter mit „Erneut versuchen“; den Fehler selbst
+    meldet der Core als Banner über `useReportRequestError`. Hinweise wie
+    „kein Patient gewählt“ bleiben Inhalt der Seite. Die Test-IDs übergibt
+    der Besitzer (Architekturregel 7).
+  - Completion criteria: 1. Eine Komponente in `src/shared` (öffentlich über
+    `src/shared/index.ts`) zeigt Laden (Spinner mit Text) und nach einem
+    Lade-Fehler einen Platzhalter mit „Erneut versuchen“; Grundtexte in de,
+    en, fr im Namespace `shared`, jeder Text per Prop überschreibbar; Farben
+    aus dem Theme.
+    2. `useReportRequestError` kann einen Fehler als Banner melden: Ereignis
+    mit Log; nichts bei `unauthorized` und `unreachable`; eine Meldung des
+    Backends im Banner ohne Log. Standard bleibt das Modal.
+    3. `patient`, `process-manager`, `process-builder` und `example` nutzen
+    die Komponente und melden Lade-Fehler über `useReportRequestError` statt
+    eigener Fehlertexte; Hinweise bleiben Seiteninhalt.
+    4. Tests der Komponente und der Banner-Meldung; bestehende Tests grün.
+    5. Architektur und development docs beschreiben die Nutzung: Lade-Fehler
+    als Banner (Core-Scope), Schnittstellen-Doku unter
+    `docs/development/interfaces/shared/`, Zeile im Katalog der geteilten
+    Bausteine, Zeile in der Verantwortungstabelle von
+    `architecture/shared.md`, Namespace `shared` und ein Eintrag in
+    „Required on use“.
+  - Summary: Eine gemeinsame Ladeanzeige für alle Seiten. Wenn das Laden
+    scheitert, meldet der Core den Fehler als Banner und loggt ihn, die
+    Seite zeigt nur „Erneut versuchen“.
+  - Resolution: Vom Owner am 2026-11-06 bestätigt. LoadingState in
+    src/shared mit Namespace shared; Lade-Fehler meldet
+    useReportRequestError mit display: banner; patient, process-manager,
+    process-builder und example umgestellt (Commits e67f9bc2 bis 1493ebee,
+    direkt auf modularRefactor). Die Prüfung in der laufenden App ist nicht
+    erfolgt.
