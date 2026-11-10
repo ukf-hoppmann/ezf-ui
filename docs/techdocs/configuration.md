@@ -139,7 +139,7 @@ Der Abschnitt ist optional, ebenso sein Feld; weitere Felder sind nicht erlaubt.
 
 | Einstellung | Typ | Standard | Pflicht | Wirkung |
 |---|---|---|---|---|
-| `banners` | Objekt | – | nein | Einstellungen für die Banner unter der App-Leiste (siehe `interfaces`, „Banner“). |
+| `banners` | Objekt | – | nein | Einstellungen für die Banner (unten mittig über der Seite) (siehe `interfaces`, „Banner“). |
 | `banners.maxVisible` | ganze Zahl ≥ 1 | 20 | nein | Wie viele Banner gleichzeitig sichtbar sind; weitere warten und rücken nach, wenn eines schließt. Bereits sichtbare Banner bleiben. |
 
 Beispiel:

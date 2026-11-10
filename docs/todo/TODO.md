@@ -434,3 +434,27 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     2. Tests und Techdocs angepasst
   - Summary: Sobald das Backend umgewandelte Formulare richtig speichert,
     wird das Umwandeln im Builder wieder eingeschaltet und geprüft.
+
+- `TASK-120` **Prozessbaum aus dem Endpunkt getTreeByProcessValueId laden**
+  - Uid: eaac3693-0469-4378-a926-77cd6c8d515d.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-10.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Baum eines gespeicherten Prozesses auf der Seite „Prozesse“
+    kommt aus einem Aufruf von getTreeByProcessValueId statt aus vielen
+    einzelnen Aufrufen. Das Baum-Modell folgt den Namen des Backends.
+  - Completion criteria: 1. Der Baum eines gespeicherten Prozesses wird mit
+    einem Aufruf von getTreeByProcessValueId geladen.
+    2. Das Baum-Modell nutzt die Namen des Backends (form_fields,
+    child_forms, field_label, form_label).
+    3. Einträge zeigen das form_label des Backends; die eigene Beschriftung
+    im Client entfällt.
+    4. Der Baum braucht weder created_at noch field_order noch process_id.
+    5. Tests und Schnittstellendoku sind angepasst.
+  - Summary: Der Baum eines Prozesses soll in einem Rutsch vom Backend
+    kommen statt Stück für Stück zusammengebaut zu werden.

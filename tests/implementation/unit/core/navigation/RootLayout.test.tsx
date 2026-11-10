@@ -28,7 +28,7 @@ describe("RootLayout", () => {
 		banners.clear();
 	});
 
-	it("shows the banners between the app bar and the main area", async () => {
+	it("shows the banners floating over the main area, after it in the document", async () => {
 		await renderLayout();
 
 		act(() => {
@@ -37,8 +37,8 @@ describe("RootLayout", () => {
 
 		const host = screen.getByTestId(coreTestIds.bannerHost);
 		expect(screen.getByTestId(coreTestIds.rootLayout).contains(host)).toBe(true);
-		expect(isBefore(screen.getByTestId(coreTestIds.appBar), host)).toBe(true);
-		expect(isBefore(host, screen.getByTestId(coreTestIds.main))).toBe(true);
+		expect(isBefore(screen.getByTestId(coreTestIds.main), host)).toBe(true);
+		expect(getComputedStyle(host).position).toBe("fixed");
 		expect(screen.getByTestId(coreTestIds.bannerMessage).textContent).toBe("Hinweis");
 	});
 

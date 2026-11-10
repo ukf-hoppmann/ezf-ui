@@ -21,7 +21,8 @@ const noEntries: readonly MenuEntry[] = [];
 /**
  * The layout of the whole application, the same in every state of the start: the app bar with the
  * logo (the button of the app menu), the tabs, and the switches for language and color scheme,
- * below it the banners (`BannerHost`, no room without a banner), and then the main area. It knows
+ * below it the main area; the banners (`BannerHost`) float over it at the bottom edge and take no
+ * room, so nothing moves when one comes or goes. It knows
  * neither a router nor the plugin registry nor the login, so it also works before the login and when
  * the start has stopped; what depends on them comes in as `tabs`, `menuEntries`, and `children`.
  */
@@ -38,10 +39,10 @@ export function RootLayout({ tabs, menuEntries = noEntries, children }: RootLayo
 					<AppBarControls />
 				</Toolbar>
 			</AppBar>
-			<BannerHost />
 			<Box component="main" aria-label={t("layout.main")} data-testid={coreTestIds.main} sx={{ flexGrow: 1, display: "flex", flexDirection: "column" }}>
 				{children}
 			</Box>
+			<BannerHost />
 		</Box>
 	);
 }

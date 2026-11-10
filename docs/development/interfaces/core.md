@@ -7,7 +7,7 @@ what others must not build themselves is decided in
 | Building block | Purpose | Use when | Details |
 |---|---|---|---|
 | `modals`, `useModals` | notices, confirmations, dialogs with own content in one queue | the user must act or could lose something | [modals](core/modals.md) |
-| `banners`, `useBanners` | non-blocking messages below the app bar | useful information that needs no action; rare states | [banners](core/banners.md) |
+| `banners`, `useBanners` | non-blocking messages floating at the bottom of the window | useful information that needs no action; rare states | [banners](core/banners.md) |
 | `reportError`, `useReportError`, `ErrorBoundary` | log and show an error in one call; fallback for crashed areas | failures on the way and frontend errors | [errors](core/errors.md) |
 | `useReportRequestError` | handle the caught error of a request: nothing for `unauthorized`, the backend's message without log, otherwise `reportError` | every `catch` around a request | [errors](core/errors.md) |
 | `useLogger`, `logging` | log entries with level and origin | anything worth logging that is not shown | [logging](core/logging.md) |

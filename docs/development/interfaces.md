@@ -8,7 +8,7 @@ and its scopes. -->
 |---|---|
 | [core.md](interfaces/core.md) | Catalog of `core` |
 | [core/modals.md](interfaces/core/modals.md) | Dialogs: notices, confirmations, dialogs with own content |
-| [core/banners.md](interfaces/core/banners.md) | Banners below the app bar |
+| [core/banners.md](interfaces/core/banners.md) | Banners floating at the bottom of the window |
 | [core/errors.md](interfaces/core/errors.md) | `reportError`, `useReportRequestError`, unhandled errors, `ErrorBoundary`, kinds of errors |
 | [core/logging.md](interfaces/core/logging.md) | Logger, sinks, backend log |
 | [core/unsaved-changes.md](interfaces/core/unsaved-changes.md) | Guard against leaving with unsaved input |

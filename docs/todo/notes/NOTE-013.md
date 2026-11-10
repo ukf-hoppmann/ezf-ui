@@ -3,10 +3,10 @@ Uid: 39da52e8-2595-4880-a70b-ae4f6d4bc505
 Summary: 2026-11-17 Sprint: zu klärende Punkte (2 Themen: Eingabemuster/Höchstdatum speichern, Formular ↔ Formular-Feld umwandeln) mit Kurzabschnitt je Punkt
 Status: waiting
 Topic: TOPIC-003
-Review: 2026-12-05T13:47:34.342888Z
+Review: 2026-12-10T11:07:04.351282Z
 Mode: any
 Created: 2026-11-05T10:32:29.654136Z
-Updated: 2026-11-05T13:47:34.349837Z
+Updated: 2026-11-10T11:07:04.351303Z
 Archived: false
 Deleted:
 Links:
@@ -36,6 +36,8 @@ Das Frontend kann beides (ProcessManager). Story `STORY-016` soll es im ProcessB
 Das Problem: Laut ERD gibt es in der Datenbank keine Spalte dafür, weder in `fields` noch in `form_fields`. Im Altcode wurden die Muster nur im Frontend gesetzt (Stammdaten-Formular). Aus dem Builder gesendete Muster würden also nicht gespeichert.
 
 Gleiches gilt für das **Höchstdatum** von Datumsfeldern (`restriction_dateField_min_date`), das der Builder seit `TASK-096` schon anbietet: Es hat laut ERD ebenfalls keinen Ort und geht beim Speichern verloren (vom Owner bestätigt, 2026-11-05). Der Builder schickt es als Attribut des Feldes im JSON von `persistProcessTemplate` mit; die Datenbank wurde nicht erweitert, die Tests prüfen nur den gesendeten Request gegen ein simuliertes Backend.
+
+Stand 2026-11-10: Auch der neue Endpunkt `getTreeByProcessId` (ganzes Template in einem Aufruf) liefert weder `field_regex_restriction`/`field_regex_validation` noch `restriction_dateField_min_date`; beides gibt es im Backend derzeit nicht (vom Owner bestätigt). Das Höchstdatum (Date restriction) bleibt damit offen wie oben beschrieben.
 
 Zu klären:
 - Wollen wir Eingabemuster in Vorlagen überhaupt? Wenn nein: `STORY-016` verwerfen.

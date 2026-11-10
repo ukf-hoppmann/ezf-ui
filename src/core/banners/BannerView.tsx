@@ -1,3 +1,4 @@
+import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import { Alert, AlertTitle, Box, Button, IconButton } from "@mui/material";
 import { useState } from "react";
@@ -13,7 +14,7 @@ interface BannerViewProps {
 	unhandled: UnhandledErrors;
 }
 
-/** One banner: a band with the severity color, optional title, the message, the buttons, and the X. */
+/** One banner: a filled box with the severity color, optional title, the message, the buttons, and the X. */
 export function BannerView({ banner: { request, handle }, unhandled }: BannerViewProps) {
 	const { t } = useTranslation("core");
 	const [busy, setBusy] = useState(false);
@@ -38,10 +39,12 @@ export function BannerView({ banner: { request, handle }, unhandled }: BannerVie
 
 	return (
 		<Alert
+			variant="filled"
 			severity={severity}
+			iconMapping={{ success: <CheckCircleOutlinedIcon fontSize="inherit" /> }}
 			data-testid={coreTestIds.banner}
 			data-severity={severity}
-			sx={{ borderRadius: 0 }}
+			sx={{ borderRadius: 2, boxShadow: 6, minWidth: 280, maxWidth: "min(560px, 100%)", alignItems: "center", fontWeight: 500 }}
 			action={
 				actions.length === 0 && !dismissible ? undefined : (
 					<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>

@@ -2,7 +2,8 @@
 
 ## Purpose
 
-Non-blocking messages directly below the app bar. The user can close them,
+Non-blocking messages that float over the page at the bottom edge of the
+window, centered, and push nothing aside. The user can close them,
 they can hide themselves, and code can change or close them. When to use one,
 how long it stays, and who closes it: rule 1 of the
 [core scope](../../architecture/core.md). Owner: `core`, `src/core/banners/`.
@@ -42,8 +43,9 @@ Texts are a `Text` as for [modals](modals.md).
 
 ## Behavior
 
-- Banners stack in arrival order, oldest on top, and push the content down.
-  At most `banners.maxVisible` (default 20) are visible; others wait. The
+- Banners are filled boxes with a shadow (the colour from the severity). They
+  stack one above the other in arrival order, oldest on top, over the page;
+  the content does not move when one comes or goes. At most `banners.maxVisible` (default 20) are visible; others wait. The
   timer starts when a banner becomes visible.
 - When the user is logged out during work, `startApp` calls `banners.clear()`
   at once; banners requested afterwards stay.

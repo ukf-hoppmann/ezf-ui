@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Grow } from "@mui/material";
 import { useSyncExternalStore } from "react";
 import type { UnhandledErrors } from "../errors/createUnhandledErrors";
 import { unhandledErrors } from "../errors/unhandledErrors";
@@ -15,17 +15,38 @@ interface BannerHostProps {
 }
 
 /**
- * Shows the banners one below the other, the oldest on top. It stands once in the `RootLayout`,
- * directly under the app bar, and takes no room while there is no banner.
+ * Shows the banners one above the other at the bottom edge of the window, centered, the oldest on
+ * top. They float over the page, so nothing moves when one comes or goes. It stands once in the
+ * `RootLayout` and takes no room while there is no banner.
  */
 export function BannerHost({ banners = defaultBanners, unhandled = unhandledErrors }: BannerHostProps) {
 	const shown = useSyncExternalStore(banners.subscribe, banners.getSnapshot);
 
 	if (shown.length === 0) return null;
 	return (
-		<Box data-testid={coreTestIds.bannerHost} sx={{ display: "flex", flexDirection: "column" }}>
+		<Box
+			data-testid={coreTestIds.bannerHost}
+			sx={{
+				position: "fixed",
+				bottom: 24,
+				left: "50%",
+				transform: "translateX(-50%)",
+				zIndex: (theme) => theme.zIndex.snackbar,
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				gap: 1,
+				maxWidth: "calc(100vw - 32px)",
+				// The row does not catch clicks next to the banners; the banners themselves do.
+				pointerEvents: "none",
+			}}
+		>
 			{shown.map((banner) => (
-				<BannerView key={banner.id} banner={banner} unhandled={unhandled} />
+				<Grow in appear key={banner.id}>
+					<Box sx={{ pointerEvents: "auto", maxWidth: "100%" }}>
+						<BannerView banner={banner} unhandled={unhandled} />
+					</Box>
+				</Grow>
 			))}
 		</Box>
 	);
