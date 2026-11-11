@@ -1,4 +1,5 @@
 import { Menu, MenuItem } from "@mui/material";
+import { skipToken } from "@reduxjs/toolkit/query";
 import { useTranslation } from "react-i18next";
 import { useGetTemplatesQuery } from "./api";
 import { processName } from "./processLabel";
@@ -17,11 +18,11 @@ export interface TemplateMenuProps {
  * The menu of the templates a new process can be made from, with a notice
  * while they load, when there are none, and when loading failed. It belongs to
  * no button: `TemplatePicker` opens it from its button, `NewProcessCard` from
- * its template.
+ * its template. The templates load when the menu opens, not before.
  */
 export function TemplateMenu({ anchor, onClose, onSelect }: TemplateMenuProps) {
 	const { t } = useTranslation("process-manager");
-	const { data: templates, isError } = useGetTemplatesQuery();
+	const { data: templates, isError } = useGetTemplatesQuery(anchor ? undefined : skipToken);
 	const notice = isError ? t("templatePicker.error") : !templates ? t("templatePicker.loading") : templates.length === 0 ? t("templatePicker.empty") : undefined;
 
 	return (
