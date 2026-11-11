@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugin Structure ezf-ui</title>
+<style>
+  :root { --bg:#ffffff; --ink:#1b2430; --muted:#5b6675; --box:#ffffff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#10151c; --ink:#e8edf3; --muted:#9aa6b5; --box:#10151c; } }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:16px; box-sizing:border-box; }
+  svg { width:100%; max-width:1600px; height:auto; }
+  text { fill:var(--ink); }
+  .h1 { font-size:34px; font-weight:700; }
+  .sub { font-size:17px; fill:var(--muted); }
+  .layer { font-size:15px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .t { font-size:19px; font-weight:600; }
+  .s { font-size:14.5px; fill:var(--muted); }
+  .tag { font-size:13px; font-weight:600; }
+  .mono { font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .core  { fill:#eaf6ee; stroke:#2e8b57; }
+  .plug  { fill:#fff4e5; stroke:#d98a1c; }
+  .shr   { fill:#f1ecfa; stroke:#7a56c7; }
+  .node  { fill:var(--box); stroke-width:2; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    .core{fill:#14291e} .plug{fill:#33260f} .shr{fill:#231b36}
+  } }
+  .box { stroke-width:2; }
+  .arrow { stroke:#d98a1c; stroke-width:3; fill:none; marker-end:url(#ah); }
+  .tree  { stroke:#b36f0f; stroke-width:2.5; fill:none; }
+  .flow  { stroke:#2f6fd0; stroke-width:2.5; fill:none; marker-end:url(#ahb); }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 880" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plugin structure of ezf-ui: shared building blocks, core with app shell, plugin tree">
+  <defs>
+    <marker id="ah"  viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d98a1c"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f6fd0"/></marker>
+  </defs>
+
+  <text x="40" y="52" class="h1">ezf-ui: a slim core plus switchable plugins</text>
+  <text x="40" y="82" class="sub">The configuration decides which plugins run. Code of inactive plugins is never loaded.</text>
+  <text x="1560" y="82" class="s" text-anchor="end">Arrow <tspan style="fill:#d98a1c;font-weight:700">→</tspan> = "needs" (requires)</text>
+
+  <!-- SHARED (left, aside) -->
+  <rect x="40" y="105" width="350" height="740" rx="14" class="shr box"/>
+  <text x="60" y="132" class="layer" style="fill:#7a56c7">Shared</text>
+  <text x="60" y="160" class="s">Domain-free building blocks.</text>
+  <text x="60" y="180" class="s">Used by plugins, know nothing</text>
+  <text x="60" y="200" class="s">about them or the core.</text>
+  <rect x="60" y="235" width="310" height="85" rx="10" class="node" style="stroke:#7a56c7"/>
+  <text x="76" y="268" class="t">Data table</text>
+  <text x="76" y="292" class="s">paged, sortable, filterable</text>
+  <rect x="60" y="340" width="310" height="85" rx="10" class="node" style="stroke:#7a56c7"/>
+  <text x="76" y="373" class="t">Tree look</text>
+  <text x="76" y="397" class="s">shared style for tree views</text>
+  <rect x="60" y="445" width="310" height="85" rx="10" class="node" style="stroke:#7a56c7"/>
+  <text x="76" y="478" class="t">Loading state</text>
+  <text x="76" y="502" class="s">spinner and "try again"</text>
+
+  <g transform="translate(380,0)">
+    <!-- CORE -->
+    <rect x="40" y="105" width="1140" height="290" rx="14" class="core box"/>
+    <text x="60" y="132" class="layer" style="fill:#2e8b57" display="none">Core</text>
+    <text x="1160" y="132" class="layer" style="fill:#2e8b57" text-anchor="end">Core</text>
+
+    <!-- app shell on top -->
+    <rect x="60" y="145" width="1105" height="44" rx="10" class="node" style="stroke:#2e8b57;stroke-dasharray:6 4"/>
+    <text x="78" y="173" class="t" style="font-size:17px">App shell <tspan class="s">· entry point: starts the core and loads the plugin catalog</tspan></text>
+
+    <rect x="60" y="205" width="320" height="170" rx="10" class="node" style="stroke:#2e8b57;stroke-width:3.5"/>
+    <text x="78" y="235" class="t">Plugin registry</text>
+    <text x="78" y="262" class="s">• validates manifest and definition</text>
+    <text x="78" y="284" class="s">• resolves "requires" in order</text>
+    <text x="78" y="306" class="s">• status: active, disabled,</text>
+    <text x="78" y="326" class="s">  failed, blocked</text>
+    <text x="78" y="348" class="s">• switches features on and off</text>
+
+    <rect x="400" y="205" width="245" height="80" rx="10" class="node" style="stroke:#2e8b57"/>
+    <text x="416" y="237" class="t">Navigation</text>
+    <text x="416" y="261" class="s">router, tabs, sidebar, URLs</text>
+    <rect x="660" y="205" width="245" height="80" rx="10" class="node" style="stroke:#2e8b57"/>
+    <text x="676" y="237" class="t">Store</text>
+    <text x="676" y="261" class="s">one compartment per plugin</text>
+    <rect x="920" y="205" width="245" height="80" rx="10" class="node" style="stroke:#2e8b57"/>
+    <text x="936" y="237" class="t">Authentication</text>
+    <text x="936" y="261" class="s">login, logout, session</text>
+
+    <rect x="400" y="295" width="245" height="80" rx="10" class="node" style="stroke:#2e8b57"/>
+    <text x="416" y="327" class="t">Dialogs &amp; banners</text>
+    <text x="416" y="351" class="s">callable from anywhere</text>
+    <rect x="660" y="295" width="245" height="80" rx="10" class="node" style="stroke:#2e8b57"/>
+    <text x="676" y="327" class="t">Logging &amp; errors</text>
+    <text x="676" y="351" class="s">one central path for all</text>
+    <rect x="920" y="295" width="245" height="80" rx="10" class="node" style="stroke:#2e8b57"/>
+    <text x="936" y="327" class="t">Theme</text>
+    <text x="936" y="351" class="s">light and dark, one palette</text>
+
+    <!-- PLUGINS -->
+    <rect x="40" y="415" width="1140" height="430" rx="14" class="plug box"/>
+    <text x="1160" y="442" class="layer" style="fill:#b36f0f" text-anchor="end">Plugins</text>
+
+    <!-- registration arrows: the two roots of the tree plug into the registry -->
+    <path d="M300 468 L300 378" class="flow"/>
+    <path d="M895 468 L895 405 L365 405 L365 378" class="flow"/>
+    <text x="315" y="442" class="tag" style="fill:#2f6fd0">register via <tspan class="mono">plugin.json</tspan></text>
+
+    <!-- root 1: patient -->
+    <rect x="195" y="470" width="250" height="90" rx="10" class="node" style="stroke:#d98a1c;stroke-width:3"/>
+    <text x="211" y="498" class="t mono">patient</text>
+    <text x="211" y="520" class="s">current patient, patient list</text>
+    <text x="211" y="548" class="tag mono" style="fill:#8a5a10">requires: –</text>
+
+    <rect x="60" y="600" width="250" height="90" rx="10" class="node" style="stroke:#d98a1c"/>
+    <text x="76" y="628" class="t mono">process-manager</text>
+    <text x="76" y="650" class="s">processes, form engine</text>
+    <text x="76" y="678" class="tag mono" style="fill:#8a5a10">requires: patient</text>
+
+    <rect x="330" y="600" width="250" height="90" rx="10" class="node" style="stroke:#d98a1c;stroke-dasharray:6 4"/>
+    <text x="346" y="628" class="t">Other plugins</text>
+    <text x="346" y="650" class="s">e.g. variant filter</text>
+    <text x="346" y="678" class="tag mono" style="fill:#8a5a10">requires: patient</text>
+
+    <rect x="60" y="730" width="250" height="90" rx="10" class="node" style="stroke:#d98a1c"/>
+    <text x="76" y="758" class="t mono">process-builder</text>
+    <text x="76" y="780" class="s">template editor</text>
+    <text x="76" y="808" class="tag mono" style="fill:#8a5a10">requires: process-manager</text>
+
+    <path d="M185 598 L185 580 L255 580 L255 562" class="arrow"/>
+    <path d="M455 598 L455 580 L385 580 L385 562" class="arrow"/>
+    <path d="M185 728 L185 692" class="arrow"/>
+
+    <!-- root 2: another data plugin -->
+    <rect x="770" y="470" width="250" height="90" rx="10" class="node" style="stroke:#d98a1c;stroke-width:3"/>
+    <text x="786" y="498" class="t">Another data plugin</text>
+    <text x="786" y="520" class="s">own data, own API</text>
+    <text x="786" y="548" class="tag mono" style="fill:#8a5a10">requires: –</text>
+
+    <rect x="640" y="600" width="240" height="90" rx="10" class="node" style="stroke:#d98a1c;stroke-dasharray:6 4"/>
+    <text x="656" y="628" class="t">Plugin X</text>
+    <text x="656" y="678" class="tag mono" style="fill:#8a5a10">requires: data plugin</text>
+    <rect x="910" y="600" width="240" height="90" rx="10" class="node" style="stroke:#d98a1c;stroke-dasharray:6 4"/>
+    <text x="926" y="628" class="t">Plugin Y</text>
+    <text x="926" y="678" class="tag mono" style="fill:#8a5a10">requires: data plugin</text>
+
+    <path d="M760 598 L760 580 L840 580 L840 562" class="arrow"/>
+    <path d="M1030 598 L1030 580 L950 580 L950 562" class="arrow"/>
+  </g>
+</svg>
+</body>
+</html>

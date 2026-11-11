@@ -458,3 +458,28 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     5. Tests und Schnittstellendoku sind angepasst.
   - Summary: Der Baum eines Prozesses soll in einem Rutsch vom Backend
     kommen statt Stück für Stück zusammengebaut zu werden.
+
+- `TASK-121` **Builder: Einstellung „Höchstdatum“ entfernen oder ins Backend verlagern**
+  - Uid: cc4be672-1fed-41a7-b78a-af88fc2a1ada.
+  - Type: Task.
+  - Parent: `EPIC-003`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-11.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Einstellung „Höchstdatum“ (MaxDateSetting) an Datumsfeldern im
+    Builder ist geklärt: Entweder wird sie aus dem Builder entfernt, oder
+    das Backend bietet sie als Option an und der Builder nutzt sie von dort.
+  - Completion criteria: 1. Entscheidung dokumentiert: entfernen oder Option
+    im Backend.
+    2. Bei „entfernen“: Einstellung, Texte und Testkennungen im Builder sind
+    weg; bereits gespeicherte Vorlagen mit Höchstdatum werden weiter
+    geladen, ohne Fehler.
+    3. Bei „Backend“: Anforderung ist als Spezifikation unter EPIC-005
+    erfasst; der Builder wird erst nach Lieferung durch das Backend-Team
+    umgestellt.
+  - Summary: Das Höchstdatum an Datumsfeldern soll nicht mehr im Builder
+    eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
+    aus dem Backend.
