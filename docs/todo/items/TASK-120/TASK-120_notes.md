@@ -2,20 +2,17 @@
 
 ## State
 
-- Goal/Status: 2026-11-10 Offen; für bestehende Prozesse vollständig geklärt, Spec aktuell.
-- Next step: 2026-11-10 Umsetzung planen, flache Struktur zuerst.
-- Open: 2026-11-10 keine
-- Decided: 2026-11-10 Umfang nur gespeicherte Prozesse; neue Prozesse und Builder bekommen einen eigenen Endpunkt.
-  2026-11-10 active kommt an Formularen, Feldern und Einträgen mit; Backend filtert vor, Client lässt active: false trotzdem weg.
-  2026-11-10 field_options kommen mit active; fehlende Option gilt wie active: false.
-  2026-11-10 Einträge zeigen form_label des Backends; entryLabel und Ersatz-Beschriftung entfallen.
-  2026-11-10 field_order im Baum nicht nötig, Reihenfolge aus dem Array.
-  2026-11-10 Reihenfolge der child_forms kommt aus dem Backend; created_at entfällt.
-  2026-11-10 Client übernimmt die Namen des Backends.
-  2026-11-10 process_id kommt später im Kopf der Antwort mit; daraus wird das leere Formular neuer Einträge geladen.
-- References: 2026-11-10 TASK-120_spec.md, TASK-066 (bisheriges Gerippe), src/plugins/process-manager/processTree.ts, buildProcessTree.ts, treeLabels.ts, nodeFormRequest.ts, provisionalEntries.ts, api.ts (formUrl)
+- Goal/Status: 2026-11-11 Umgesetzt, wartet auf Bestätigung: gespeicherte Prozesse (getTreeByProcessValueId), Vorlagen und neuer Prozess, Übersichtsspalten und Builder (getTreeByProcessId).
+- Next step: 2026-11-11 Owner prüft live gegen das Backend; danach Abschluss.
+- Open: 2026-11-11 Antwort von getTreeByProcessId bei unbekannter process_id (Builder nimmt null als unbekannt, HTTP-Fehler als Fehler); 4 Tests schlagen wegen der noch uncommitteten Änderung an TemplateMenu.tsx (Vorlagen laden erst beim Öffnen) fehl und brauchen eine Anpassung.
+- Decided: 2026-11-10 Umfang bisher: gespeicherte Prozesse (umgesetzt, pid als eigener Query-Parameter).
+  2026-11-11 TASK-120 erweitert (Owner); Variante A: je Plugin eigene Abfrage auf getTreeByProcessId, Builder mit includeInactives=true.
+  2026-11-11 getTemplateForms nutzt ebenfalls den Endpunkt; buildTemplateTree und buildProcessTree entfernt, TreeRef liegt in processTree.ts.
+  2026-11-11 Im Template-Gerüst entfallen die child_forms (keine Einträge in einer Vorlage); form_fields null zählt als keine Felder.
+  2026-11-11 Regex und Datumsgrenze nicht im Umfang (Backend kennt sie noch nicht).
+- References: 2026-11-11 TASK-120_spec.md, src/plugins/process-manager/templateTree.ts, api.ts, src/plugins/process-builder/api.ts, docs/techdocs/interfaces.md
 
-State confirmed after entry 2026-11-10 — active an Formularen und Optionen (f89905a5b94b)
+State confirmed after entry 2026-11-11 — Umsetzung der Vorlagen (3721ae1ca922)
 
 ## 2026-11-10 — Abgleich der Antwort von getTreeByProcessValueId mit dem Baum-Modell (ProcessTree)
 
@@ -108,3 +105,80 @@ State confirmed after entry 2026-11-10 — active an Formularen und Optionen (f8
 
 - Formulare, Felder und Einträge bekommen active mit. Das Backend filtert vor; der Client prüft trotzdem und lässt alles mit active: false weg (Absicherung).
 - field_options bekommen active mit. Eine Option, die nicht mitgeliefert wird, gilt wie active: false. Eine Option zählt nur, wenn sie vorhanden und active: true ist.
+
+## 2026-11-11 — Abgleich mit Beispielantwort, Parameter, Reihenfolge, Vorlagen
+
+### Discussed
+
+- Beispiel-JSON passt zur Spec; Abweichungen: Prozess hat selbst active, field_options.value hat nur active (kein inactive), Felder ohne child_forms/field_options, Einträge ohne form_fields.
+- Parameter laut Swagger: pid={processValueId}.
+- Reihenfolge: Backend-Reihenfolge, neue Einträge oben.
+- Vorlagen: eigener Endpunkt getTreeByProcessId, erst danach.
+
+### Decided
+
+- Parameter pid; Reihenfolge des Backends, neue Einträge oben; Vorlagen später mit getTreeByProcessId.
+
+### Open
+
+- Schnitt der Umsetzung (ein Rutsch oder zwei Teile).
+
+## 2026-11-11 — Umsetzung
+
+### Discussed
+
+- Schritt 1: Modell und Verbraucher auf Backend-Namen; Schritt 2: getTreeByProcessValueId, activeTree, treeLabels/entryLabel entfernt, Tests und Doku angepasst.
+
+### Decided
+
+- Vorlagen bleiben bei buildTemplateTree bis getTreeByProcessId.
+
+### Open
+
+- Parameterform gegen Backend prüfen.
+
+## 2026-11-11 — Erweiterung um Vorlagen (getTreeByProcessId)
+
+### Discussed
+
+- Zwei Beispiel-JSONs geprüft: passen für neuen Prozess und Builder; enum_options haben die Form von EnumOption; Regex-/Datumsfelder nicht enthalten.
+- Builder und neuer Prozess nutzen denselben Endpunkt, unterscheiden sich in includeInactives und Bedarf (volle Vorlage vs. Gerüst).
+
+### Decided
+
+- TASK-120 erweitern und wieder öffnen.
+- Der Endpunkt ersetzt den Zusammenbau für Vorlagen.
+
+### Open
+
+- Gemeinsame oder getrennte Abfrage für Builder und neuen Prozess.
+- getTemplateForms mit umstellen.
+
+## 2026-11-11 — Entscheidungen zu Vorlagen: Plugin-Grenze, Umfang
+
+### Discussed
+
+- Gemeinsame öffentliche Abfrage (B) gegen je eigene Abfrage je Plugin (A); A hält die Plugin-Grenze ein und ist einfacher.
+- Regex und Datumsgrenze: im Backend noch nicht vorhanden, die UI ist weiter.
+
+### Decided
+
+- Variante A: je Plugin eine eigene Abfrage auf getTreeByProcessId.
+- getTemplateForms mit umstellen.
+- Regex und Datumsgrenze nicht im Umfang.
+
+## 2026-11-11 — Umsetzung der Vorlagen
+
+### Discussed
+
+- Neuer Prozess, Übersichtsspalten und Builder laden mit je einem Aufruf von getTreeByProcessId; Tests, Doku angepasst.
+- 4 Tests (processBuilderEditor, processBuilderLayout, 2x processManagerProcesses) schlagen wegen der uncommitteten Änderung an TemplateMenu.tsx fehl, nicht wegen TASK-120; mit der HEAD-Fassung bestehen alle 75.
+
+### Decided
+
+- Status Awaiting confirmation.
+
+### Open
+
+- Antwort bei unbekannter process_id prüfen.
+- Tests zur TemplateMenu-Änderung anpassen.

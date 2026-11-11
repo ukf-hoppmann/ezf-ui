@@ -41,6 +41,33 @@ in einem Aufruf und ersetzt den Zusammenbau aus `getProcessById`,
   aus der Vorlage zu laden (`getFormById`, `template=true`, `pid`,
   `fid` = `child_form_id`). Der Client liest sie aus dem Kopf der Antwort.
 
+## Vorlagen: getTreeByProcessId (Erweiterung)
+
+Der Endpunkt liefert eine Vorlage in einem Aufruf (Query `pid`, optional
+`includeInactives`, Standard false, laut Swagger; `pid` als eigener
+Query-Parameter, nicht in `param`). Er ersetzt für Vorlagen den Zusammenbau
+aus `getProcessById` und `getFormById`.
+
+- Antwort: wie der Baum eines gespeicherten Prozesses, aber ohne
+  `process_value_id` und `form_value_id`; Hauptformulare mit **allen** Feldern
+  (`field_name`, `field_order`, `field_type`, `enum_options`, `field_options`);
+  `form_name` an jedem Formular; Unterformular-Felder tragen ihr Unterformular
+  genau einmal in `child_forms` (rekursiv), `form_fields` kann `null` sein.
+- Neuer Prozess: Der Baum braucht nur Hauptformulare und Unterformular-Felder.
+  Der Client behält nur Felder vom Typ `form` und lässt die `child_forms` im
+  Baum weg (in einer Vorlage gibt es keine Einträge; ohne `form_value_id`
+  wären sie keine gültigen Knoten). `form_fields: null` zählt wie keine Felder.
+  Das Formular eines Knotens kommt weiter aus `getFormById` (`template=true`).
+- Process Builder: derselbe Endpunkt mit `includeInactives=true`; der Builder
+  braucht die ganze Vorlage mit allen Feldern, seine Struktur (`Template`)
+  bleibt gleich.
+- Plugin-Grenze: Builder und Process Manager rufen den Endpunkt je mit ihrer
+  eigenen Abfrage und ihrem eigenen Cache auf; es gibt keine gemeinsame
+  öffentliche Abfrage.
+- Übersichtsspalten (`getTemplateForms`) nutzen ebenfalls diesen Endpunkt.
+- Datumsgrenze und Regex-Regeln gibt es im Backend noch nicht; der Client
+  (UI) ist weiter. Sie sind hier nicht zu prüfen und gehören nicht zum Umfang.
+
 ## Offen
 
 - keine
