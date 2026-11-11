@@ -3248,3 +3248,57 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     process-builder und example umgestellt (Commits e67f9bc2 bis 1493ebee,
     direkt auf modularRefactor). Die Prüfung in der laufenden App ist nicht
     erfolgt.
+
+- `TASK-120` **Prozessbaum aus dem Endpunkt getTreeByProcessValueId laden**
+  - Uid: eaac3693-0469-4378-a926-77cd6c8d515d.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-10.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Baum eines gespeicherten Prozesses auf der Seite „Prozesse“
+    kommt aus einem Aufruf von getTreeByProcessValueId statt aus vielen
+    einzelnen Aufrufen. Das Baum-Modell folgt den Namen des Backends. Auch
+    die Vorlagen (neuer Prozess) kommen aus einem Aufruf,
+    getTreeByProcessId, und ersetzen damit den Zusammenbau über viele
+    Aufrufe.
+  - Completion criteria: 1. Der Baum eines gespeicherten Prozesses wird mit
+    einem Aufruf von getTreeByProcessValueId geladen.
+    2. Das Baum-Modell nutzt die Namen des Backends (form_fields,
+    child_forms, field_label, form_label).
+    3. Einträge zeigen das form_label des Backends; die eigene Beschriftung
+    im Client entfällt.
+    4. Der Baum braucht weder created_at noch field_order noch process_id.
+    5. Tests und Schnittstellendoku sind angepasst.
+    6. Der Baum einer Vorlage (neuer Prozess) wird mit einem Aufruf von
+    getTreeByProcessId geladen; der Zusammenbau aus getProcessById und
+    getFormById entfällt dafür.
+    7. Ob und wie der Process Builder denselben Endpunkt nutzt, ist geklärt
+    und umgesetzt oder als eigene Aufgabe festgehalten.
+  - Summary: Der Baum eines Prozesses soll in einem Rutsch vom Backend
+    kommen statt Stück für Stück zusammengebaut zu werden.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-11-11.
+
+- `EPIC-002` **ProcessManager als Plugin**
+  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
+  - Type: Epic.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `EPIC-001`.
+  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
+    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
+    eigenen API-Endpunkten nach den Architekturregeln.
+  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
+    mit Speichern und Validierung sowie rekursive Unterformulare
+    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
+    die App bricht; es nutzt Core und andere Schichten nur über deren
+    öffentliche API.
+  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
+    Patienten-Plugin aufbaut.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-11-11: alle Kinder
+    abgeschlossen, Abschlusskriterien erfüllt.
