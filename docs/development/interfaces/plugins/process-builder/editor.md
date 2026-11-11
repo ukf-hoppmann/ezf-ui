@@ -34,7 +34,7 @@ and the form-engine rules of the
   (`templateFromBackend`, `templateToRequest`).
 - Own API `process-builder.api`: `getTemplate(processId)` (whole template,
   inactive elements included, one call of `getTreeByProcessId` with
-  `includeInactives=true`; `null` if unknown; reloaded on every open),
+  `includeInactives=true`; `null` if unknown: 404 `process_template_not_found`; reloaded on every open),
   `persistTemplate(request)` (`POST persistProcessTemplate`, result `saved` or
   `rejected`).
 - Selection of a field: `FieldSelectionProvider` / `useFieldSelection()`

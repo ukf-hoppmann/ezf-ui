@@ -1,4 +1,4 @@
-import { createPluginApi } from "../../core";
+import { createPluginApi, type ConnectionError } from "../../core";
 import type { Template } from "./model/types";
 import { templateFromBackend, type BackendForm, type BackendProcess, type TemplateRequest } from "./model/wire";
 
@@ -7,6 +7,9 @@ export type PersistTemplateResult = { status: "saved" } | { status: "rejected"; 
 
 /** The answer of `getTreeByProcessId`: of the process the builder keeps id and name, the forms carry all fields. */
 type TemplateAnswer = BackendProcess & { forms?: BackendForm[] };
+
+/** The backend answers an unknown template with 404 and the code `process_template_not_found`; any other failure is an error. */
+const isTemplateNotFound = (error: ConnectionError) => error.status === 404 && (error.data as { code?: string } | undefined)?.code === "process_template_not_found";
 
 /**
  * The plugin's own API with its own cache, key `process-builder.api`. For now
@@ -18,11 +21,15 @@ export const processBuilderApi = createPluginApi(
 		/**
 		 * The whole template with all its forms and fields, inactive ones included:
 		 * one call of `getTreeByProcessId`, the subform of a subform field inside its
-		 * `child_forms`. `null` if the backend knows no such template.
+		 * `child_forms`. `null` if the backend knows no such template (404 `process_template_not_found`).
 		 */
 		getTemplate: build.query<Template | null, string>({
-			query: (processId) => ({ url: `getTreeByProcessId?pid=${encodeURIComponent(processId)}&includeInactives=true` }),
-			transformResponse: (answer: TemplateAnswer | null) => (answer ? templateFromBackend(answer, answer.forms ?? []) : null),
+			queryFn: async (processId, _api, _extraOptions, baseQuery) => {
+				const result = await baseQuery({ url: `getTreeByProcessId?pid=${encodeURIComponent(processId)}&includeInactives=true` });
+				if (result.error) return isTemplateNotFound(result.error) ? { data: null } : { error: result.error };
+				const answer = result.data as TemplateAnswer | null;
+				return { data: answer ? templateFromBackend(answer, answer.forms ?? []) : null };
+			},
 			providesTags: (_result, _error, processId) => [{ type: "Template", id: processId }],
 		}),
 		/**

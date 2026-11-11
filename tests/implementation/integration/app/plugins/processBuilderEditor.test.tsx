@@ -65,7 +65,7 @@ describe("the editor of the process builder: opening", () => {
 
 	it("reports a failed load as a banner with the editor's text and shows only the retry button", async () => {
 		const show = vi.spyOn(banners, "show");
-		await startEditor(`${editor}?template=t1`, { "/getTreeByProcessId": () => new Response(null, { status: 404 }) });
+		await startEditor(`${editor}?template=t1`, { "/getTreeByProcessId": () => new Response(JSON.stringify({ status: 400, code: "invalid_process_id" }), { status: 400, headers: { "Content-Type": "application/json" } }) });
 
 		const placeholder = await screen.findByTestId(processBuilderTestIds.notice("error"));
 
@@ -74,7 +74,7 @@ describe("the editor of the process builder: opening", () => {
 		expect(show).toHaveBeenCalledTimes(1);
 	});
 
-	it("tells that a template does not exist", async () => {
+	it("tells that a template does not exist: the backend answers 404 process_template_not_found", async () => {
 		await startEditor(`${editor}?template=nope`);
 
 		expect(await screen.findByTestId(processBuilderTestIds.notice("unknownTemplate"))).toBeTruthy();

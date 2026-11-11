@@ -41,7 +41,14 @@ export const templateAnswer = (forms: unknown[] = [mainForm()]) => ({ process_id
 
 /** The backend knows the template `t1` "Studie" with the main form "Basis" (Alter, Medikation with a subform "Name"). */
 export const loadAnswers: Record<string, FakeAnswer> = {
-	"/getTreeByProcessId": (request) => jsonAnswer(new URL(request.url).searchParams.get("pid") === "t1" ? templateAnswer() : null),
+	"/getTreeByProcessId": (request) => {
+		const pid = new URL(request.url).searchParams.get("pid");
+		if (pid === "t1") return jsonAnswer(templateAnswer());
+		return new Response(JSON.stringify({ status: 404, code: "process_template_not_found", user_message: "The requested process template was not found", detailed_message: pid }), {
+			status: 404,
+			headers: { "Content-Type": "application/json" },
+		});
+	},
 	"/getProcessListById": () =>
 		jsonAnswer([
 			{ process_id: "t1", process_name: "Studie", current_step: 0, changed_at: "x", created_at: "x" },
