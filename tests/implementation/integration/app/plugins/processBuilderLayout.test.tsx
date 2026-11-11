@@ -26,6 +26,18 @@ describe("the three columns of the editor", () => {
 		expect(order).toEqual([0, 1, 2]);
 	});
 
+	it("keeps every paper and column at a usable lowest size, so that a small window scrolls instead of squeezing", async () => {
+		await openT1();
+
+		const minHeight = (id: string) => parseFloat(getComputedStyle(byId(id)).minHeight);
+		expect(minHeight(ids.structurePanel)).toBeGreaterThanOrEqual(200);
+		expect(minHeight(ids.propertiesPanel)).toBeGreaterThan(0);
+		expect(minHeight(ids.removedPanel)).toBeGreaterThan(0);
+		expect(getComputedStyle(byId(ids.columns)).gridTemplateColumns).toContain("minmax(320px, 1fr)");
+		expect(parseFloat(getComputedStyle(byId(ids.columns)).minWidth)).toBeGreaterThanOrEqual(800);
+		expect(getComputedStyle(byId(ids.editorPage)).overflowX).toBe("auto");
+	});
+
 	it("puts the tree left, the form with its fields in the middle, and the properties right, each in a paper of its own", async () => {
 		await openT1();
 

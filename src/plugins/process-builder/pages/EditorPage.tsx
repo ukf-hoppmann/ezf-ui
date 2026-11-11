@@ -27,8 +27,8 @@ function Notice({ kind, children }: { kind: EditorNotice; children: ReactNode })
 	);
 }
 
-/** The lowest height of the editor page; in a smaller window the page scrolls. */
-const minimumHeight = 520;
+/** The lowest height of the editor page: „Hinzufügen“ whole, the tree paper (`structureMinHeight`) and the foot fit in the left column; in a smaller window the page scrolls. */
+const minimumHeight = 780;
 
 /** The editor of the opened template. */
 function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew(): void; onOpen(templateId: string): void; onSaved(processId: string): void }) {
@@ -59,7 +59,7 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	};
 
 	return (
-		<Box ref={pageRef} data-testid={processBuilderTestIds.editorPage} sx={{ p: 2, height, boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
+		<Box ref={pageRef} data-testid={processBuilderTestIds.editorPage} sx={{ p: 2, height, boxSizing: "border-box", display: "flex", flexDirection: "column", overflowX: "auto" }}>
 			<BuilderDnd>
 				<FieldSelectionProvider>
 					<EditorColumns
