@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: 2026-11-11 Umgesetzt, wartet auf Bestätigung: gespeicherte Prozesse (getTreeByProcessValueId), Vorlagen und neuer Prozess, Übersichtsspalten und Builder (getTreeByProcessId).
+- Goal/Status: 2026-11-11 Umgesetzt, wartet auf Bestätigung: gespeicherte Prozesse, Vorlagen, neuer Prozess, Übersichtsspalten und Builder laden mit je einem Aufruf.
 - Next step: 2026-11-11 Owner prüft live gegen das Backend; danach Abschluss.
-- Open: 2026-11-11 Antwort von getTreeByProcessId bei unbekannter process_id (Builder nimmt null als unbekannt, HTTP-Fehler als Fehler); 4 Tests schlagen wegen der noch uncommitteten Änderung an TemplateMenu.tsx (Vorlagen laden erst beim Öffnen) fehl und brauchen eine Anpassung.
-- Decided: 2026-11-10 Umfang bisher: gespeicherte Prozesse (umgesetzt, pid als eigener Query-Parameter).
+- Open: 2026-11-11 4 Tests brauchen eine Anpassung an die TemplateMenu-Änderung (Vorlagen laden erst beim Öffnen).
+- Decided: 2026-11-10 Umfang bisher: gespeicherte Prozesse (pid als eigener Query-Parameter).
   2026-11-11 TASK-120 erweitert (Owner); Variante A: je Plugin eigene Abfrage auf getTreeByProcessId, Builder mit includeInactives=true.
-  2026-11-11 getTemplateForms nutzt ebenfalls den Endpunkt; buildTemplateTree und buildProcessTree entfernt, TreeRef liegt in processTree.ts.
-  2026-11-11 Im Template-Gerüst entfallen die child_forms (keine Einträge in einer Vorlage); form_fields null zählt als keine Felder.
+  2026-11-11 getTemplateForms nutzt ebenfalls den Endpunkt; Zusammenbau entfernt.
+  2026-11-11 Template-Gerüst ohne child_forms; form_fields null zählt als keine Felder.
+  2026-11-11 Unbekannte Vorlage: Backend antwortet 404 process_template_not_found (am Swagger geprüft); der Builder zeigt dann „Diese Vorlage gibt es nicht“. Ungültige ID: 400 invalid_process_id, Fehlermeldung mit Wiederholen.
   2026-11-11 Regex und Datumsgrenze nicht im Umfang (Backend kennt sie noch nicht).
-- References: 2026-11-11 TASK-120_spec.md, src/plugins/process-manager/templateTree.ts, api.ts, src/plugins/process-builder/api.ts, docs/techdocs/interfaces.md
+- References: 2026-11-11 TASK-120_spec.md, src/plugins/process-manager/templateTree.ts, api.ts, src/plugins/process-builder/api.ts
 
-State confirmed after entry 2026-11-11 — Umsetzung der Vorlagen (3721ae1ca922)
+State confirmed after entry 2026-11-11 — Unbekannte Vorlage im Builder (cf64adc95077)
 
 ## 2026-11-10 — Abgleich der Antwort von getTreeByProcessValueId mit dem Baum-Modell (ProcessTree)
 
@@ -182,3 +183,13 @@ State confirmed after entry 2026-11-11 — Umsetzung der Vorlagen (3721ae1ca922)
 
 - Antwort bei unbekannter process_id prüfen.
 - Tests zur TemplateMenu-Änderung anpassen.
+
+## 2026-11-11 — Unbekannte Vorlage im Builder
+
+### Discussed
+
+- Swagger: unbekannte UUID gibt 404 process_template_not_found, ungültige ID 400 invalid_process_id.
+
+### Decided
+
+- 404 mit Code process_template_not_found zeigt im Builder „Vorlage gibt es nicht“; andere Fehler bleiben Fehler.
