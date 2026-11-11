@@ -160,6 +160,7 @@ export function RemovedPanel() {
 		<EditorPanel
 			title={`${t("removed.title")} (${count})`}
 			testId={processBuilderTestIds.removedPanel}
+			minHeight={120}
 			accordion={{ expanded, onToggle: () => setExpanded((current) => !current), testId: processBuilderTestIds.removedToggle, label: t("removed.toggle") }}
 		>
 			{expanded &&

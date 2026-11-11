@@ -26,6 +26,7 @@ export function PropertiesPanel() {
 		<EditorPanel
 			title={t("panel.properties")}
 			testId={processBuilderTestIds.propertiesPanel}
+			minHeight={160}
 			accordion={{ expanded, onToggle: () => setExpanded((current) => !current), testId: processBuilderTestIds.propertiesToggle }}
 		>
 			{selectedId === undefined ? (

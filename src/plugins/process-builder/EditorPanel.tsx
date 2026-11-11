@@ -23,13 +23,31 @@ export interface PanelAccordion {
  * closes the paper (arrow, `aria-expanded`): closed, the paper is only as high
  * as its head and does not show its content; open, it shares the height of
  * the column equally with the other open papers (basis 0, so that the content
- * does not decide). A paper never holds another paper.
+ * does not decide). `minHeight` keeps a filling paper usable in a small window.
+ * A paper never holds another paper.
  */
-export function EditorPanel({ title, header, testId, grow = true, accordion, children }: { title?: string; header?: ReactNode; testId?: string; grow?: boolean; accordion?: PanelAccordion; children: ReactNode }) {
+export function EditorPanel({
+	title,
+	header,
+	testId,
+	grow = true,
+	minHeight = 0,
+	accordion,
+	children,
+}: {
+	title?: string;
+	header?: ReactNode;
+	testId?: string;
+	grow?: boolean;
+	/** The lowest height (px) of the paper while it fills the column; a smaller column scrolls the page instead of squeezing the paper. */
+	minHeight?: number;
+	accordion?: PanelAccordion;
+	children: ReactNode;
+}) {
 	const open = accordion?.expanded ?? true;
 	const fills = accordion ? accordion.expanded : grow;
 	return (
-		<Paper sx={{ p: 2, flexGrow: fills ? 1 : 0, flexShrink: fills ? 1 : 0, flexBasis: accordion && fills ? 0 : "auto", minHeight: 0, display: "flex", flexDirection: "column" }} data-testid={testId}>
+		<Paper sx={{ p: 2, flexGrow: fills ? 1 : 0, flexShrink: fills ? 1 : 0, flexBasis: accordion && fills ? 0 : "auto", minHeight: fills ? minHeight : 0, display: "flex", flexDirection: "column" }} data-testid={testId}>
 			{accordion && title ? (
 				<ButtonBase
 					onClick={accordion.onToggle}

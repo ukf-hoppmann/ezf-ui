@@ -4,6 +4,9 @@ import { EditorPanel } from "./EditorPanel";
 import { FormTree } from "./FormTree";
 import { processBuilderTestIds } from "./testIds";
 
+/** The lowest height (px) of the tree paper: a few rows of the tree stay usable, below that the page scrolls. */
+export const structureMinHeight = 200;
+
 /**
  * The paper in the middle of the left column, without a title: the card of the
  * template stays in place at its top (the head of the tree), and below it the
@@ -12,7 +15,7 @@ import { processBuilderTestIds } from "./testIds";
  */
 export function StructurePanel({ card }: { card: ReactNode }) {
 	return (
-		<EditorPanel testId={processBuilderTestIds.structurePanel} header={<Box sx={{ pb: 1 }}>{card}</Box>}>
+		<EditorPanel minHeight={structureMinHeight} testId={processBuilderTestIds.structurePanel} header={<Box sx={{ pb: 1 }}>{card}</Box>}>
 			<Box sx={{ ml: 1.5, pl: 0.5, borderLeft: 1, borderColor: "divider" }}>
 				<FormTree />
 			</Box>
