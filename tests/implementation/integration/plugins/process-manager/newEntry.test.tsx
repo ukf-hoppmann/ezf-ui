@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { banners, modals } from "../../../../../src/core";
 import { plugin, processManagerTestIds } from "../../../../../src/plugins/process-manager";
-import type { TreeRef } from "../../../../../src/plugins/process-manager/buildProcessTree";
+import type { TreeRef } from "../../../../../src/plugins/process-manager/processTree";
 import { ProcessView } from "../../../../../src/plugins/process-manager/ProcessView";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 import { ProcessSelectionProvider, useProcessSelectionOfAddress } from "../../../../../src/plugins/process-manager/useProcessSelection";
@@ -48,6 +48,39 @@ function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend
 	const requests: SavedRequest[] = [];
 	const param = (request: Request, name: string) => new URLSearchParams(new URL(request.url).searchParams.get("param") ?? "").get(name);
 	const stub = (entry: SavedEntry) => ({ form_id: "f-child", form_value_id: entry.form_value_id, parent_form_value_id: "v-f-a", created_at: entry.created_at, active: true });
+	const entryNode = (entry: SavedEntry) => ({
+		form_id: "f-child",
+		form_label: `Vorerkrankung : ${entry.created_at.slice(0, 16)}`,
+		form_value_id: entry.form_value_id,
+		parent_form_value_id: "v-f-a",
+		active: true,
+		form_fields: [
+			{
+				field_id: "deep",
+				field_label: "Befunde",
+				field_type: "form",
+				active: true,
+				child_form_id: "f-deep",
+				child_forms: [{ form_id: "f-deep", form_label: "Befund", form_value_id: "v-deep", parent_form_value_id: entry.form_value_id, active: true }],
+			},
+		],
+	});
+	const treeAnswer = () => ({
+		process_id: savedProcess.process_id,
+		process_value_id: savedProcess.process_value_id,
+		process_name: savedProcess.process_name,
+		current_step: 1,
+		forms: [
+			{
+				form_id: "f-a",
+				form_label: "Aufnahme",
+				form_position: 0,
+				active: true,
+				...(mainSaved ? { form_value_id: "v-f-a" } : {}),
+				form_fields: [{ field_id: "sub", field_label: "Vorerkrankungen", field_type: "form", active: true, child_form_id: "f-child", field_options: single ? [option("single_child_formvalue")] : [], child_forms: saved.map(entryNode) }],
+			},
+		],
+	});
 	const entryForm = (entry: SavedEntry | undefined) => ({
 		form_id: "f-child",
 		form_name: "f-child",
@@ -77,6 +110,7 @@ function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend
 	const answers = {
 		"/getPatientList": () => jsonAnswer([anna]),
 		"/getProcessListById": () => jsonAnswer([savedProcess]),
+		"/getTreeByProcessValueId": () => jsonAnswer(treeAnswer()),
 		"/getProcessById": () => jsonAnswer({ ...savedProcess, forms: [formHead(mainSaved ? { form_value_id: "v-f-a" } : {})] }),
 		"/getFormById": (request: Request) => {
 			if (param(request, "fid") === "f-child") return jsonAnswer(entryForm(undefined));

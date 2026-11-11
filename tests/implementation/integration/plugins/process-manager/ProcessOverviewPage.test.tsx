@@ -44,18 +44,18 @@ const rows = [
   { patient: berta, fieldsByForms: [{ fields: [{ field_id: "fld-note", field_value: "schlecht" }, { field_id: "fld-flag", field_value: false }] }] },
 ];
 
-const param = (request: Request, name: string) => new URLSearchParams(new URL(request.url).searchParams.get("param") ?? "").get(name);
+/** The answer of getTreeByProcessId: the template with its main forms and all their fields. */
+const templateAnswer = (processId: string, formIds = processId === "t-2" ? ["f-b"] : ["f-b", "f-a"]) => ({
+	...(processId === "t-2" ? template2 : template),
+	forms: formIds.map((id) => forms[id]),
+});
 const backend = (override: Record<string, FakeAnswer> = {}): Record<string, FakeAnswer> => ({
 	"/getProcessListById": () => jsonAnswer([template, template2]),
-	"/getProcessById": (request) =>
-		param(request, "pid") === "t-2"
-			? jsonAnswer({ ...template2, forms: [formHead("f-b", 0, "Verlauf")] })
-			: jsonAnswer({ ...template, forms: [formHead("f-b", 1, "Verlauf"), formHead("f-a", 0, "Aufnahme")] }),
+	"/getTreeByProcessId": (request) => jsonAnswer(templateAnswer(new URL(request.url).searchParams.get("pid")!)),
 	"/getPatientList": (request) => {
 		const exact = filterConditions(request).find((condition) => condition.expression.startsWith("equals+"));
 		return jsonAnswer(exact ? [anna, berta].filter((patient) => patient.primary_hospital_id === exact.expression.slice("equals+".length)) : [anna, berta]);
 	},
-	"/getFormById": (request) => jsonAnswer(forms[param(request, "fid")!]),
 	"/getViewByProcessId": () => jsonAnswer(rows),
 	"/getViewByProcessIdRowCount": () => jsonAnswer(rows.length),
 	...override,
@@ -161,7 +161,7 @@ describe("the page of the process overview", () => {
 
 	it("shows an error with a retry when the forms of the template cannot be loaded, and loads them again", async () => {
 		let fail = true;
-		await renderPage({ answers: { "/getProcessById": () => (fail ? new Response(null, { status: 500 }) : jsonAnswer({ ...template, forms: [formHead("f-a", 0, "Aufnahme")] })) } });
+		await renderPage({ answers: { "/getTreeByProcessId": () => (fail ? new Response(null, { status: 500 }) : jsonAnswer(templateAnswer("t-1", ["f-a"]))) } });
 		fireEvent.click(await screen.findByTestId(ids.overviewRetryButton));
 		expect(screen.queryByTestId(ids.overviewTable)).toBeNull();
 

@@ -34,7 +34,7 @@ export interface FieldOption {
 	option: FieldOptionType;
 	active: boolean;
 	/** Values of the option; for `child_formvalue_label` the field ids of the entry whose values form its label. */
-	value?: { active: string[]; inactive: string[] };
+	value?: { active: string[]; inactive?: string[] };
 }
 
 /** A choice of a field of type `enum`. */

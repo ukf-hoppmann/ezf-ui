@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { banners, modals } from "../../../../../src/core";
 import { plugin, processManagerTestIds } from "../../../../../src/plugins/process-manager";
-import type { TreeRef } from "../../../../../src/plugins/process-manager/buildProcessTree";
+import type { TreeRef } from "../../../../../src/plugins/process-manager/processTree";
 import { ProcessView } from "../../../../../src/plugins/process-manager/ProcessView";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 import { ProcessSelectionProvider, useProcessSelectionOfAddress } from "../../../../../src/plugins/process-manager/useProcessSelection";
@@ -52,6 +52,18 @@ function fakeProcessBackend() {
 	const answers = {
 		"/getPatientList": () => jsonAnswer([anna]),
 		"/getProcessListById": (request: Request) => jsonAnswer(param(request, "template") === "true" ? [template] : processes),
+		"/getTreeByProcessId": () => jsonAnswer({ ...template, forms: [formHead("f-a"), formHead("f-b")] }),
+		"/getTreeByProcessValueId": () =>
+			jsonAnswer({
+				process_id: savedProcess.process_id,
+				process_value_id: savedProcess.process_value_id,
+				process_name: savedProcess.process_name,
+				current_step: 1,
+				forms: [
+					{ form_id: "f-a", form_label: "Formular f-a", form_position: 0, active: true, form_value_id: "v-f-a" },
+					{ form_id: "f-b", form_label: "Formular f-b", form_position: 1, active: true, ...(values["f-b"] !== null ? { form_value_id: "v-f-b" } : {}) },
+				],
+			}),
 		"/getProcessById": (request: Request) => {
 			const isTemplate = param(request, "template") === "true";
 			return jsonAnswer({ ...(isTemplate ? template : savedProcess), forms: [formHead("f-a", isTemplate ? {} : { form_value_id: "v-f-a" }), formHead("f-b", !isTemplate && values["f-b"] !== null ? { form_value_id: "v-f-b" } : {})] });

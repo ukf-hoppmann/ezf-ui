@@ -11,7 +11,7 @@ import { jsonAnswer, renderWithPatient } from "../../../../helpers/patientHost";
 import { field, form, option } from "../../../../helpers/processManagerForms";
 
 const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
-const node: FormNode = { form_id: "f-1", form_value_id: "v-1", label: "F", active: true, subforms: [] };
+const node: FormNode = { form_id: "f-1", form_value_id: "v-1", form_label: "F", active: true };
 const input = (filled: ReturnType<typeof form>): SaveRequestInput => ({ tree, node, form: filled, patientId: "pat", processValueId: "p-1" });
 const valid = form(field("a", "str", { field_value: "x", field_options: [option("required_field")] }));
 const invalid = form(field("a", "str", { field_value: null, field_options: [option("required_field")] }));

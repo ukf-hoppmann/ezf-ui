@@ -58,7 +58,7 @@ export { FormView, type FormViewProps } from "./FormView";
 export { SubformOpenProvider, type SubformOpen } from "./subformOpen";
 export { useGetProcessTreeQuery } from "./api";
 export { invalidateTemplateList } from "./invalidateTemplateList";
-export type { TreeRef } from "./buildProcessTree";
+export type { TreeRef } from "./processTree";
 export { findFormNode, type FormNode, type ProcessTree, type SubformNode } from "./processTree";
 export { ProcessTreeView, type ProcessTreeViewProps } from "./ProcessTreeView";
 export { replaceFieldValue } from "./replaceFieldValue";

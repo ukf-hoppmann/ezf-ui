@@ -9,13 +9,13 @@ import { activePlugin } from "../../../../helpers/fakePlugins";
 import { jsonAnswer, renderWithPatient } from "../../../../helpers/patientHost";
 import { field, form } from "../../../../helpers/processManagerForms";
 
-const entry: FormNode = { form_id: "f-child", form_value_id: "v-e", parent_form_value_id: "v-1", label: "E", active: true, subforms: [] };
+const entry: FormNode = { form_id: "f-child", form_value_id: "v-e", parent_form_value_id: "v-1", form_label: "E", active: true };
 const tree: ProcessTree = {
 	process_id: "t-1",
 	process_value_id: "p-1",
 	process_name: null,
 	current_step: 1,
-	forms: [{ form_id: "f-1", form_value_id: "v-1", label: "F", active: true, subforms: [{ field_id: "s", label: "S", child_form_id: "f-child", options: [], entries: [entry] }] }],
+	forms: [{ form_id: "f-1", form_value_id: "v-1", form_label: "F", active: true, form_fields: [{ field_id: "s", field_label: "S", field_type: "form", active: true, child_form_id: "f-child", field_options: [], child_forms: [entry] }] }],
 };
 const entryPath = "/getRecursiveFormById";
 const errorAnswer = (status: number, body?: unknown) =>

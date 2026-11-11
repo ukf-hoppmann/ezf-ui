@@ -30,7 +30,7 @@ const followUp: Process = { process_id: "t-2", process_name: "Nachsorge", curren
 const processesOf: Record<string, Process[]> = { [anna.id]: [annaOlder, annaNewest], [bert.id]: [bertOnly] };
 const patients = [anna, bert];
 
-// The answer shapes of getProcessById, getFormById, and getRecursiveFormById are derived from src_old; the backend documents none.
+// The answer shapes of getProcessById, getFormById, and getRecursiveFormById are derived from src_old; the backend documents none. getTreeByProcessValueId follows the answer of the backend.
 const textField = (field_id: string, field_label: string, field_value: string | null, field_order = 1) => ({
 	field_id,
 	field_name: field_id,
@@ -56,12 +56,37 @@ function processAnswer(param: URLSearchParams) {
 	return { ...(isTemplate ? template : saved(pid, "")), forms: [formMeta("f-a", 0, "Aufnahme", isTemplate ? undefined : `v-${pid}`), formMeta("f-b", 1, "Verlauf")] };
 }
 const entryStub = { ...formMeta("f-child", 0, "Vorerkrankung", "e-1"), parent_form_value_id: "v-a-new", created_at: "2026-10-12 14:03:00" };
+/** The tree of a saved process as getTreeByProcessValueId answers it, in the names of the backend. */
+function treeAnswer(param: URLSearchParams) {
+	const pid = param.get("pid")!;
+	const entry = { form_id: "f-child", form_label: "Vorerkrankungen : 2026-10-12 14:03", form_value_id: "e-1", parent_form_value_id: "v-a-new", active: true };
+	const sub = { field_id: "sub", field_label: "Vorerkrankungen", field_type: "form", active: true, child_form_id: "f-child", child_forms: pid === "a-new" ? [entry] : [] };
+	return {
+		...saved(pid, ""),
+		forms: [
+			{ form_id: "f-a", form_label: "Aufnahme", form_position: 0, form_value_id: `v-${pid}`, active: true, form_fields: [sub] },
+			{ form_id: "f-b", form_label: "Verlauf", form_position: 1, active: true },
+		],
+	};
+}
+/** The tree of the template as getTreeByProcessId answers it: every form with all its fields. */
+function templateTreeAnswer() {
+	return {
+		...template,
+		forms: [
+			{ ...formMeta("f-a", 0, "Aufnahme"), form_fields: [textField("notiz", "Notiz", null), { ...textField("sub", "Vorerkrankungen", null, 2), field_type: "form", child_form_id: "f-child" }] },
+			{ ...formMeta("f-b", 1, "Verlauf"), form_fields: [textField("verlauf", "Verlauf", null)] },
+		],
+	};
+}
 function formAnswer(param: URLSearchParams) {
 	const [pid, fid, isTemplate] = [param.get("pid")!, param.get("fid")!, param.get("template") === "true"];
 	if (fid === "f-b") return { ...formMeta("f-b", 1, "Verlauf"), form_fields: [textField("verlauf", "Verlauf", null)] };
 	const subform = { ...textField("sub", "Vorerkrankungen", null, 2), field_type: "form", child_form_id: "f-child", child_forms: !isTemplate && pid === "a-new" ? [entryStub] : [] };
 	return { ...formMeta("f-a", 0, "Aufnahme", isTemplate ? undefined : `v-${pid}`), form_fields: [textField("notiz", "Notiz", isTemplate ? null : `Notiz ${pid}`), subform] };
 }
+/** getTreeByProcessValueId takes `pid` as a plain query parameter. */
+const queryOf = (request: Request) => new URL(request.url).searchParams;
 const paramOf = (request: Request) => new URLSearchParams(new URL(request.url).searchParams.get("param")!);
 
 function answers(overrides: Record<string, FakeAnswer> = {}): Record<string, FakeAnswer> {
@@ -76,6 +101,8 @@ function answers(overrides: Record<string, FakeAnswer> = {}): Record<string, Fak
 			if (param.get("template") === "true") return jsonAnswer([template]);
 			return jsonAnswer(processesOf[param.get("pid")!] ?? []);
 		},
+		"/getTreeByProcessValueId": (request) => jsonAnswer(treeAnswer(queryOf(request))),
+		"/getTreeByProcessId": () => jsonAnswer(templateTreeAnswer()),
 		"/getProcessById": (request) => jsonAnswer(processAnswer(paramOf(request))),
 		"/getFormById": (request) => jsonAnswer(formAnswer(paramOf(request))),
 		"/getRecursiveFormById": () => jsonAnswer([{ ...entryStub, form_fields: [textField("diagnose", "Diagnose", "Asthma")] }]),
@@ -383,7 +410,7 @@ describe("the page Prozesse", () => {
 
 	it("shows an error when the tree cannot be loaded, and loads it again on request", async () => {
 		let fail = true;
-		await startAt(annaPage, answers({ "/getProcessById": (request) => (fail ? new Response(null, { status: 500 }) : jsonAnswer(processAnswer(paramOf(request)))) }));
+		await startAt(annaPage, answers({ "/getTreeByProcessValueId": (request) => (fail ? new Response(null, { status: 500 }) : jsonAnswer(treeAnswer(queryOf(request)))) }));
 		await screen.findByTestId(processManagerTestIds.processesNotice("treeError"));
 
 		fail = false;
@@ -394,7 +421,7 @@ describe("the page Prozesse", () => {
 
 	it("reports a failed load of the tree as a banner with the page's own text, and shows only the retry button", async () => {
 		const show = vi.spyOn(banners, "show");
-		await startAt(annaPage, answers({ "/getProcessById": () => new Response(null, { status: 404 }) }));
+		await startAt(annaPage, answers({ "/getTreeByProcessValueId": () => new Response(null, { status: 404 }) }));
 		const placeholder = await screen.findByTestId(processManagerTestIds.processesNotice("treeError"));
 
 		expect(placeholder.textContent).toBe("Erneut versuchen");
@@ -404,13 +431,11 @@ describe("the page Prozesse", () => {
 	});
 
 	it("shows an error when the form cannot be loaded, and loads it again on request", async () => {
-		// The first request of „Aufnahme“ builds the tree, the second loads the form.
 		let failForm = true;
-		let loadsOfAufnahme = 0;
 		const formOrFailure = (request: Request) => {
 			const param = paramOf(request);
 			const isAufnahme = param.get("fid") === "f-a" && param.get("template") === "false";
-			if (isAufnahme && loadsOfAufnahme++ > 0 && failForm) return new Response(null, { status: 500 });
+			if (isAufnahme && failForm) return new Response(null, { status: 500 });
 			return jsonAnswer(formAnswer(param));
 		};
 		await startAt(annaPage, answers({ "/getFormById": formOrFailure }));

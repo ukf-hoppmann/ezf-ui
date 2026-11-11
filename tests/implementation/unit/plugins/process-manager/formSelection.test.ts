@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { resolveFormSelection } from "../../../../../src/plugins/process-manager/formSelection";
 import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
 
-const main = (form_id: string, form_position: number, extra: Partial<FormNode> = {}): FormNode => ({ form_id, form_position, label: form_id, active: true, subforms: [], ...extra });
-const entry: FormNode = { form_id: "f-child", form_value_id: "v-1", parent_form_value_id: "v-a", label: "Eintrag", active: true, subforms: [] };
-const first = main("f-a", 0, { form_value_id: "v-a", subforms: [{ field_id: "sub", label: "Sub", child_form_id: "f-child", options: [], entries: [entry] }] });
+const main = (form_id: string, form_position: number, extra: Partial<FormNode> = {}): FormNode => ({ form_id, form_position, form_label: form_id, active: true, ...extra });
+const entry: FormNode = { form_id: "f-child", form_value_id: "v-1", parent_form_value_id: "v-a", form_label: "Eintrag", active: true };
+const first = main("f-a", 0, { form_value_id: "v-a", form_fields: [{ field_id: "sub", field_label: "Sub", field_type: "form", active: true, child_form_id: "f-child", field_options: [], child_forms: [entry] }] });
 const second = main("f-b", 2);
 const tree = (current_step: number, forms: FormNode[] = [first, second]): ProcessTree => ({ process_id: "t-1", process_value_id: "p-1", process_name: null, current_step, forms });
 

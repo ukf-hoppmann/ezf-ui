@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nodeFormRequest } from "../../../../../src/plugins/process-manager/nodeFormRequest";
 import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
 
-const node = (extra: Partial<FormNode>): FormNode => ({ form_id: "f-1", label: "F", active: true, subforms: [], ...extra });
+const node = (extra: Partial<FormNode>): FormNode => ({ form_id: "f-1", form_label: "F", active: true, ...extra });
 const saved: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
 const fromTemplate: ProcessTree = { ...saved, process_value_id: undefined };
 

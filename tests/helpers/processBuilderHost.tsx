@@ -11,8 +11,6 @@ import { coreContributions } from "../../src/app/coreContributions";
 
 export const editor = "/process-manager/processes/process-builder/editor";
 
-const param = (request: Request) => new URL(request.url).searchParams.get("param") ?? "";
-
 const field = (id: string, label: string, order: number, extra: Record<string, unknown> = {}) => ({
 	field_id: id,
 	field_name: `Studie|$|Basis|$|${label}`,
@@ -25,23 +23,25 @@ const field = (id: string, label: string, order: number, extra: Record<string, u
 	...extra,
 });
 
+/** The form `c1`, the subform of the field `s`. */
+const subform = (fields: Record<string, unknown>[] = [field("m", "Name", 0)]) => ({ form_id: "c1", form_name: "k", form_label: "Medikation", form_position: 0, active: true, form_fields: fields });
+
+/** The main form `f1` "Basis" of the template `t1`; `fields` are its fields, `subformFields` those of the subform `c1`. */
+export const mainForm = (fields: Record<string, unknown>[] = [field("a", "Alter", 0, { field_type: "integer" }), field("s", "Medikation", 1, { field_type: "form", child_form_id: "c1" })], subformFields?: Record<string, unknown>[]) => ({
+	form_id: "f1",
+	form_name: "Studie|$|Basis",
+	form_label: "Basis",
+	form_position: 0,
+	active: null,
+	form_fields: fields.map((item) => (item.field_type === "form" ? { ...item, child_forms: [subform(subformFields)] } : item)),
+});
+
+/** The answer of `getTreeByProcessId` for the template `t1` "Studie" with the given main forms. */
+export const templateAnswer = (forms: unknown[] = [mainForm()]) => ({ process_id: "t1", process_name: "Studie", current_step: 1, forms });
+
 /** The backend knows the template `t1` "Studie" with the main form "Basis" (Alter, Medikation with a subform "Name"). */
 export const loadAnswers: Record<string, FakeAnswer> = {
-	"/getProcessById": (request) => jsonAnswer(param(request).includes("pid=t1") ? { process_id: "t1", process_name: "Studie", forms: [{ form_id: "f1" }] } : null),
-	"/getFormById": (request) => {
-		if (param(request).includes("fid=c1")) {
-			return jsonAnswer({ form_id: "c1", form_name: "k", form_label: "Medikation", form_position: 0, active: true, created_at: "x", form_fields: [field("m", "Name", 0)] });
-		}
-		return jsonAnswer({
-			form_id: "f1",
-			form_name: "Studie|$|Basis",
-			form_label: "Basis",
-			form_position: 0,
-			active: null,
-			created_at: "x",
-			form_fields: [field("a", "Alter", 0, { field_type: "integer" }), field("s", "Medikation", 1, { field_type: "form", child_form_id: "c1" })],
-		});
-	},
+	"/getTreeByProcessId": (request) => jsonAnswer(new URL(request.url).searchParams.get("pid") === "t1" ? templateAnswer() : null),
 	"/getProcessListById": () =>
 		jsonAnswer([
 			{ process_id: "t1", process_name: "Studie", current_step: 0, changed_at: "x", created_at: "x" },

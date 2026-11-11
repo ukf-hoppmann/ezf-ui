@@ -33,7 +33,8 @@ and the form-engine rules of the
   (`buildNames`), `validate.ts` (`validateTemplate`), `wire.ts`
   (`templateFromBackend`, `templateToRequest`).
 - Own API `process-builder.api`: `getTemplate(processId)` (whole template,
-  inactive elements included; `null` if unknown; reloaded on every open),
+  inactive elements included, one call of `getTreeByProcessId` with
+  `includeInactives=true`; `null` if unknown; reloaded on every open),
   `persistTemplate(request)` (`POST persistProcessTemplate`, result `saved` or
   `rejected`).
 - Selection of a field: `FieldSelectionProvider` / `useFieldSelection()`

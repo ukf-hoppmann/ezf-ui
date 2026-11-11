@@ -7,9 +7,9 @@ import { processManagerTestIds } from "../../../../../src/plugins/process-manage
 afterEach(cleanup);
 
 const ids = processManagerTestIds;
-const entry = (id: string): FormNode => ({ form_id: "f-child", form_value_id: id, parent_form_value_id: "v-main", label: id, active: true, subforms: [] });
-const field = (id: string, entries: FormNode[] = []): SubformNode => ({ field_id: id, label: `Feld ${id}`, child_form_id: "f-child", options: [], entries });
-const main = (subforms: SubformNode[]): FormNode => ({ form_id: "f-main", form_value_id: "v-main", label: "Aufnahme", active: true, subforms });
+const entry = (id: string): FormNode => ({ form_id: "f-child", form_value_id: id, parent_form_value_id: "v-main", form_label: id, active: true });
+const field = (id: string, entries: FormNode[] = []): SubformNode => ({ field_id: id, field_label: `Feld ${id}`, field_type: "form", active: true, child_form_id: "f-child", field_options: [], child_forms: entries });
+const main = (subforms: SubformNode[]): FormNode => ({ form_id: "f-main", form_value_id: "v-main", form_label: "Aufnahme", active: true, form_fields: subforms });
 const treeOf = (...forms: FormNode[]): ProcessTree => ({ process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms });
 
 function renderBar(node: FormNode, tree: ProcessTree = treeOf(node)) {

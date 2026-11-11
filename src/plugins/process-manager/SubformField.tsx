@@ -3,7 +3,7 @@ import { Box, Button, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useEntryActions, useFormNode } from "./entryActions";
 import type { FieldComponentProps } from "./fieldRegister";
-import { formNodeKey } from "./processTree";
+import { entriesOf, formNodeKey } from "./processTree";
 import { canAddEntry } from "./provisionalEntries";
 import { useSubformOpen } from "./subformOpen";
 import { processManagerTestIds } from "./testIds";
@@ -34,10 +34,10 @@ export function SubformField({ field }: FieldComponentProps) {
 			</Box>
 		);
 	}
-	const subform = node?.subforms.find((candidate) => candidate.field_id === field.field_id);
+	const subform = node?.form_fields?.find((candidate) => candidate.field_id === field.field_id);
 	if (!node || !actions || !subform) return null;
 
-	const count = subform.entries.filter((entry) => !entry.provisional).length;
+	const count = entriesOf(subform).filter((entry) => !entry.provisional).length;
 	const canAdd = canAddEntry(subform);
 	return (
 		<Box

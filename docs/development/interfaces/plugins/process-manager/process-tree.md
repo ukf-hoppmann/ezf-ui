@@ -13,16 +13,19 @@ Owner: `process-manager`. Rules: rule 2 of the
 From `src/plugins/process-manager` (`index.ts`).
 
 - `useGetProcessTreeQuery(ref)`, `ref: TreeRef = { template, pid }`:
-  `template: true` with the `process_id` of a template (forms without
-  `form_value_id`, subforms without entries; also a new process),
-  `template: false` with the `process_value_id` of a saved process.
-- `ProcessTree`: `process_id`, `process_value_id?`, `process_name`,
-  `current_step`, `forms` (active main forms by `form_position`).
+  `template: false` with the `process_value_id` of a saved process (one call
+  of `getTreeByProcessValueId`, inactive forms, fields, and entries left
+  out); `template: true` with the `process_id` of a template (forms without
+  `form_value_id`, subform fields without entries; also a new process).
+- Shape and names are those of the answer of `getTreeByProcessValueId`.
+  `ProcessTree`: `process_id`, `process_value_id?`, `process_name`,
+  `current_step`, `forms` (active main forms, in the order of the answer).
 - `FormNode`: `form_id`, `form_value_id?`, `parent_form_value_id?` (entries),
-  `form_position?` (main forms, from 0), `label`, `active`, `subforms`,
-  `provisional?` (an unsaved entry, only on the page).
-- `SubformNode`: `field_id`, `label`, `child_form_id`, `options`, `entries`
-  (newest first).
+  `form_position?` (main forms, from 0), `form_label`, `active`,
+  `form_fields?`, `provisional?` (an unsaved entry, only on the page).
+- `SubformNode`: `field_id`, `field_label`, `field_type`, `active`,
+  `child_form_id?`, `field_options?`, `child_forms?` (entries, in the order of
+  the answer). `entriesOf(subform)` gives `child_forms` or an empty list.
 - `findFormNode(tree, key)`: main form by `form_id` or entry by
   `form_value_id`.
 - `ProcessTreeView` props: `tree`, `selectedKey`, `unsavedKey?`,
@@ -32,15 +35,15 @@ From `src/plugins/process-manager` (`index.ts`).
 
 ## Behavior
 
-- Labels: main forms their `form_label` (else `form_name`); entries with the
-  option `child_formvalue_label` the values of the named fields joined by
-  " - " (choices as option text, booleans "Ja"/"Nein", `0` and `false` kept);
-  otherwise "<field label> : <created_at without seconds>".
-- Interim assembly (`buildProcessTree`): `getProcessById`, per main form
-  `getFormById`, per entry `getRecursiveFormById`, in parallel; one failure
-  makes the whole tree an error. A later backend endpoint replaces only the
-  inside of `getProcessTree`. Response shapes are derived from the old code
-  and not yet checked against the backend.
+- Labels: the backend delivers `form_label` finished; the tree shows it as it
+  is. A provisional entry shows its own text from the page, and stands above
+  the entries of its field.
+- Order: main forms and entries as the answer has them; nothing is sorted.
+- Templates: one call of `getTreeByProcessId?pid=`; `skeletonOfTemplate`
+  keeps the active main forms by position with their subform fields, without
+  `child_forms` (a template has no entries); `form_fields: null` counts as
+  none. `templateFormsOf` gives the same answer as main forms with all fields
+  for `getTemplateForms`.
 - Test ids: `processTree`, `treeNode(key)`, `treeSubform(parentKey, fieldId)`,
   `treeSubformCount(parentKey, fieldId)`, `treeIcon(itemId)`,
   `treeNameExpanded`, `treeUnsaved(key)`.

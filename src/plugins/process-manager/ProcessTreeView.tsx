@@ -6,7 +6,7 @@ import { TreeItem } from "@mui/x-tree-view/TreeItem";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { TreeRow, treeStyle } from "../../shared";
-import type { FormNode, ProcessTree } from "./processTree";
+import { entriesOf, type FormNode, type ProcessTree } from "./processTree";
 import { allItemIds, keyOf, subformItemId } from "./treeItems";
 import { processManagerTestIds } from "./testIds";
 
@@ -76,8 +76,8 @@ function RowLabel({
 function NodeItem({ node, main, unsavedKey }: { node: FormNode; main: boolean; unsavedKey: string | undefined }): ReactNode {
 	const key = keyOf(node, main);
 	return (
-		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.label} unsaved={key === unsavedKey} />} slotProps={rowProps(processManagerTestIds.treeNode(key))}>
-			{node.subforms.map((subform) => {
+		<TreeItem itemId={key} label={<RowLabel kind={main ? "form" : "entry"} itemId={key} text={node.form_label} unsaved={key === unsavedKey} />} slotProps={rowProps(processManagerTestIds.treeNode(key))}>
+			{(node.form_fields ?? []).map((subform) => {
 				const itemId = subformItemId(key, subform.field_id);
 				return (
 					<TreeItem
@@ -87,13 +87,13 @@ function NodeItem({ node, main, unsavedKey }: { node: FormNode; main: boolean; u
 							<RowLabel
 								kind="subform"
 								itemId={itemId}
-								text={subform.label}
-								count={{ value: subform.entries.filter((entry) => !entry.provisional).length, testId: processManagerTestIds.treeSubformCount(key, subform.field_id) }}
+								text={subform.field_label}
+								count={{ value: entriesOf(subform).filter((entry) => !entry.provisional).length, testId: processManagerTestIds.treeSubformCount(key, subform.field_id) }}
 							/>
 						}
 						slotProps={rowProps(processManagerTestIds.treeSubform(key, subform.field_id))}
 					>
-						{subform.entries.map((entry) => (
+						{entriesOf(subform).map((entry) => (
 							<NodeItem key={entry.form_value_id} node={entry} main={false} unsavedKey={unsavedKey} />
 						))}
 					</TreeItem>

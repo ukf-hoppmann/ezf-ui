@@ -4,9 +4,9 @@ import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plug
 import type { FieldOption } from "../../../../../src/plugins/process-manager/types";
 
 const single: FieldOption = { id: "o-1", option: "single_child_formvalue", active: true };
-const entry = (id: string, extra: Partial<FormNode> = {}): FormNode => ({ form_id: "f-child", form_value_id: id, parent_form_value_id: "v-main", label: id, active: true, subforms: [], ...extra });
-const field = (id: string, entries: FormNode[], options: FieldOption[] = []): SubformNode => ({ field_id: id, label: `Feld ${id}`, child_form_id: "f-child", options, entries });
-const main = (subforms: SubformNode[]): FormNode => ({ form_id: "f-main", form_value_id: "v-main", label: "Aufnahme", active: true, subforms });
+const entry = (id: string, extra: Partial<FormNode> = {}): FormNode => ({ form_id: "f-child", form_value_id: id, parent_form_value_id: "v-main", form_label: id, active: true, ...extra });
+const field = (id: string, entries: FormNode[], options: FieldOption[] = []): SubformNode => ({ field_id: id, field_label: `Feld ${id}`, field_type: "form", active: true, child_form_id: "f-child", field_options: options, child_forms: entries });
+const main = (subforms: SubformNode[]): FormNode => ({ form_id: "f-main", form_value_id: "v-main", form_label: "Aufnahme", active: true, form_fields: subforms });
 const treeOf = (...forms: FormNode[]): ProcessTree => ({ process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms });
 
 describe("nodeActions", () => {

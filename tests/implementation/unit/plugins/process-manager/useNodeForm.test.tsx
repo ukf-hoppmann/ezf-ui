@@ -23,7 +23,7 @@ async function renderNodeForm(node: FormNode, answers: Record<string, () => Resp
 
 describe("useNodeForm for a provisional entry", () => {
 	afterEach(cleanup);
-	const provisional: FormNode = { form_id: "f-child", form_value_id: "v-new", parent_form_value_id: "v-1", label: "Vorerkrankungen neu", active: true, subforms: [], provisional: true };
+	const provisional: FormNode = { form_id: "f-child", form_value_id: "v-new", parent_form_value_id: "v-1", form_label: "Vorerkrankungen neu", active: true, provisional: true };
 	const template = { ...form(field("flag", "bool", { field_options: [option("bool_preset_true")] })), form_id: "f-child" };
 
 	it("loads the template form of the field and gives it the ids of the entry, with the yes/no presets", async () => {
@@ -41,7 +41,7 @@ describe("useNodeForm for a provisional entry", () => {
 
 describe("useNodeForm with a seed", () => {
 	afterEach(cleanup);
-	const provisional: FormNode = { form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-1", label: "Vorerkrankungen neu", active: true, subforms: [], provisional: true };
+	const provisional: FormNode = { form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-1", form_label: "Vorerkrankungen neu", active: true, provisional: true };
 	const seed: Form = { ...form(field("desc", "str", { field_value: "Diabetes" })), form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-1" };
 
 	it("is ready with the seed at once and loads nothing", async () => {
@@ -54,7 +54,7 @@ describe("useNodeForm with a seed", () => {
 
 describe("useNodeForm after a failed load", () => {
 	afterEach(cleanup);
-	const node: FormNode = { form_id: "f-a", form_value_id: "v-1", label: "Aufnahme", active: true, subforms: [] };
+	const node: FormNode = { form_id: "f-a", form_value_id: "v-1", form_label: "Aufnahme", active: true };
 
 	it("gives the error of the request and a retry", async () => {
 		const { current } = await renderNodeForm(node, { "/getRecursiveFormById": () => new Response(null, { status: 404 }) });

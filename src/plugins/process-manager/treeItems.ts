@@ -1,4 +1,4 @@
-import type { FormNode, ProcessTree } from "./processTree";
+import { entriesOf, type FormNode, type ProcessTree } from "./processTree";
 
 /** The key of a node: what `form` in the address carries for it. */
 export const keyOf = (node: FormNode, main: boolean) => (main ? node.form_id : node.form_value_id!);
@@ -11,9 +11,9 @@ export function allItemIds(tree: ProcessTree): string[] {
 	const walk = (node: FormNode, main: boolean) => {
 		const key = keyOf(node, main);
 		ids.push(key);
-		for (const subform of node.subforms) {
+		for (const subform of node.form_fields ?? []) {
 			ids.push(subformItemId(key, subform.field_id));
-			subform.entries.forEach((entry) => walk(entry, false));
+			entriesOf(subform).forEach((entry) => walk(entry, false));
 		}
 	};
 	tree.forms.forEach((form) => walk(form, true));

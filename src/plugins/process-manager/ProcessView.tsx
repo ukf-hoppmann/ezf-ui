@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useReportRequestError } from "../../core";
 import { LoadingState } from "../../shared";
 import { useGetProcessTreeQuery } from "./api";
-import type { TreeRef } from "./buildProcessTree";
+import type { TreeRef } from "./processTree";
 import { resolveFormSelection } from "./formSelection";
 import { EntryActionsProvider, useEntryActions } from "./entryActions";
 import { EntryActionsBar } from "./EntryActionsBar";
@@ -101,7 +101,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 					<>
 						<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, flexShrink: 0, pb: 1 }}>
 							<Typography variant="subtitle1" noWrap data-testid={processManagerTestIds.formTitle} sx={{ fontWeight: 500 }}>
-								{chosen.node.label}
+								{chosen.node.form_label}
 							</Typography>
 							<EntryActionsBar tree={data} node={chosen.node} onCopy={copy} />
 						</Box>

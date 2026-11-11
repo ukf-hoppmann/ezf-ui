@@ -1,7 +1,7 @@
-import { createPluginApi, type ConnectionError } from "../../core";
-import { buildProcessTree, type ProcessWithForms, type TreeRef, type TreeRequests } from "./buildProcessTree";
+import { createPluginApi } from "../../core";
 import type { EntryRequest, FormRequest } from "./nodeFormRequest";
-import type { ProcessTree } from "./processTree";
+import { activeTree, type ProcessTree, type TreeRef } from "./processTree";
+import { skeletonOfTemplate, templateFormsOf, type TemplateTreeAnswer } from "./templateTree";
 import { sortNewestFirst } from "./processes";
 import { buildSaveRequest, type SaveRequestInput } from "./saveRequest";
 import type { OverviewRow } from "./overviewColumns";
@@ -20,6 +20,10 @@ type EntryArgs = Omit<EntryRequest, "kind">;
 
 /** `getFormById`: a main form with its fields. */
 const formUrl = ({ template, pid, formId }: FormArgs) => withParam("getFormById", `template=${template}&pid=${pid}&fid=${formId}&includeInactives=false`);
+/** `getTreeByProcessValueId`: the whole tree of a saved process in one call; unlike the other endpoints it takes `pid` as a plain query parameter, not in `param`. */
+const treeUrl = (processValueId: string) => `getTreeByProcessValueId?pid=${encodeURIComponent(processValueId)}`;
+/** `getTreeByProcessId`: a template with all its forms and fields in one call; takes `pid` as a plain query parameter too. */
+const templateTreeUrl = (processId: string) => `getTreeByProcessId?pid=${encodeURIComponent(processId)}`;
 /** `getRecursiveFormById`: an entry of a subform field with its fields, as a list. */
 const entryUrl = ({ pid, formId, parentFormValueId, formValueId }: EntryArgs) =>
 	withParam("getRecursiveFormById", `template=false&pid=${pid}&fid=${formId}&pfvid=${parentFormValueId}&cfvid=${formValueId}&includeInactives=false`);
@@ -34,13 +38,6 @@ export interface FieldExtensionArgs {
 /** `getFieldExtension`: the values already given to a unique field. */
 const fieldExtensionUrl = ({ fieldId, formId, formValueId }: FieldExtensionArgs) =>
 	withParam("getFieldExtension", `fieldId=${fieldId}&formId=${formId}&optionNames=unique_fieldvalue${formValueId === undefined ? "" : `&formValueId=${formValueId}`}`);
-
-/** A failed request inside the assembly of the tree; carries the error of the connection out of it. */
-class RequestFailed extends Error {
-	constructor(readonly error: ConnectionError) {
-		super("request of the process tree failed");
-	}
-}
 
 /**
  * The plugin's own API with its own cache, key `process-manager.api`. For now
@@ -61,28 +58,14 @@ export const processManagerApi = createPluginApi(
 			providesTags: [{ type: "TemplateList" }],
 		}),
 		/**
-		 * The skeleton of a template or a saved process. For now assembled from
-		 * `getProcessById`, `getFormById`, and `getRecursiveFormById`
-		 * (`buildProcessTree`); a later backend endpoint replaces only this inside.
+		 * The skeleton of a saved process (`getTreeByProcessValueId`) or of a
+		 * template, also for a new process (`getTreeByProcessId`): one call each.
 		 */
 		getProcessTree: build.query<ProcessTree, TreeRef>({
 			queryFn: async (ref, _api, _extraOptions, baseQuery) => {
-				async function get<Answer>(url: string): Promise<Answer> {
-					const result = await baseQuery({ url });
-					if (result.error) throw new RequestFailed(result.error);
-					return result.data as Answer;
-				}
-				const requests: TreeRequests = {
-					process: (template, pid) => get<ProcessWithForms>(withParam("getProcessById", `template=${template}&pid=${pid}&includeInactives=false`)),
-					form: (template, pid, formId) => get<Form>(formUrl({ template, pid, formId })),
-					entry: async (pid, formId, parentFormValueId, formValueId) => (await get<Form[]>(entryUrl({ pid, formId, parentFormValueId, formValueId })))[0],
-				};
-				try {
-					return { data: await buildProcessTree(ref, requests) };
-				} catch (failure) {
-					if (failure instanceof RequestFailed) return { error: failure.error };
-					throw failure;
-				}
+				const result = await baseQuery({ url: ref.template ? templateTreeUrl(ref.pid) : treeUrl(ref.pid) });
+				if (result.error) return { error: result.error };
+				return { data: ref.template ? skeletonOfTemplate(result.data as TemplateTreeAnswer) : activeTree(result.data as ProcessTree) };
 			},
 			providesTags: (_result, _error, ref) => [{ type: "ProcessTree", id: ref.pid }],
 		}),
@@ -111,15 +94,8 @@ export const processManagerApi = createPluginApi(
 		 * columns of the overview are built from. Subform entries are not loaded.
 		 */
 		getTemplateForms: build.query<Form[], string>({
-			queryFn: async (processId, _api, _extraOptions, baseQuery) => {
-				const process = await baseQuery({ url: withParam("getProcessById", `template=true&pid=${processId}&includeInactives=false`) });
-				if (process.error) return { error: process.error };
-				const mains = ((process.data as ProcessWithForms).forms ?? []).filter((form) => form.active !== false).sort((a, b) => a.form_position - b.form_position);
-				const loaded = await Promise.all(mains.map((meta) => baseQuery({ url: formUrl({ template: true, pid: processId, formId: meta.form_id }) })));
-				const failed = loaded.find((result) => result.error);
-				if (failed?.error) return { error: failed.error };
-				return { data: loaded.map((result, index) => ({ ...mains[index]!, ...(result.data as Form), form_id: mains[index]!.form_id, form_position: mains[index]!.form_position })) };
-			},
+			query: (processId) => ({ url: templateTreeUrl(processId) }),
+			transformResponse: (answer: TemplateTreeAnswer) => templateFormsOf(answer),
 		}),
 		/**
 		 * The values already given to a unique field, as one flat list. Nothing is

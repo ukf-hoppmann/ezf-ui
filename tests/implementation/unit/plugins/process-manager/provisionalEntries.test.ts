@@ -5,10 +5,10 @@ import type { FieldOption } from "../../../../../src/plugins/process-manager/typ
 import { field, form } from "../../../../helpers/processManagerForms";
 
 const single: FieldOption = { id: "o-1", option: "single_child_formvalue", active: true };
-const node = (form_id: string, extra: Partial<FormNode> = {}): FormNode => ({ form_id, label: form_id, active: true, subforms: [], ...extra });
-const subform = (entries: FormNode[] = [], options: FieldOption[] = []): SubformNode => ({ field_id: "fld-1", label: "Vorerkrankungen", child_form_id: "f-child", options, entries });
-const saved = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", label: "Vorerkrankungen : 2026-10-12 14:03" });
-const main = (sub: SubformNode = subform([saved])) => node("f-main", { form_value_id: "v-main", subforms: [sub] });
+const node = (form_id: string, extra: Partial<FormNode> = {}): FormNode => ({ form_id, form_label: form_id, active: true, ...extra });
+const subform = (entries: FormNode[] = [], options: FieldOption[] = []): SubformNode => ({ field_id: "fld-1", field_label: "Vorerkrankungen", field_type: "form", active: true, child_form_id: "f-child", field_options: options, child_forms: entries });
+const saved = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", form_label: "Vorerkrankungen : 2026-10-12 14:03" });
+const main = (sub: SubformNode = subform([saved])) => node("f-main", { form_value_id: "v-main", form_fields: [sub] });
 const treeOf = (...forms: FormNode[]): ProcessTree => ({ process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms });
 
 describe("canAddEntry", () => {
@@ -29,48 +29,48 @@ describe("canAddEntry", () => {
 describe("newProvisionalEntry", () => {
 	it("describes an entry of the template form below the saved parent, with the given id and label", () => {
 		const parent = main();
-		expect(newProvisionalEntry({ parent, subform: parent.subforms[0]!, formValueId: "v-new", label: "Vorerkrankungen neu" })).toEqual({
+		expect(newProvisionalEntry({ parent, subform: parent.form_fields![0]!, formValueId: "v-new", label: "Vorerkrankungen neu" })).toEqual({
 			parentKey: "f-main",
 			fieldId: "fld-1",
-			node: { form_id: "f-child", form_value_id: "v-new", parent_form_value_id: "v-main", label: "Vorerkrankungen neu", active: true, subforms: [], provisional: true },
+			node: { form_id: "f-child", form_value_id: "v-new", parent_form_value_id: "v-main", form_label: "Vorerkrankungen neu", active: true, provisional: true },
 		});
 	});
 
 	it("takes the key of an entry as the parent key when the parent is an entry itself", () => {
-		const parent = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", subforms: [subform()] });
-		expect(newProvisionalEntry({ parent, subform: parent.subforms[0]!, formValueId: "v-new", label: "x" }).parentKey).toBe("v-old");
+		const parent = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", form_fields: [subform()] });
+		expect(newProvisionalEntry({ parent, subform: parent.form_fields![0]!, formValueId: "v-new", label: "x" }).parentKey).toBe("v-old");
 	});
 });
 
 describe("withProvisionalEntries", () => {
-	const entry = (parent: FormNode, id = "v-new") => newProvisionalEntry({ parent, subform: parent.subforms[0]!, formValueId: id, label: "Vorerkrankungen neu" });
+	const entry = (parent: FormNode, id = "v-new") => newProvisionalEntry({ parent, subform: parent.form_fields![0]!, formValueId: id, label: "Vorerkrankungen neu" });
 
 	it("hangs the provisional entry on top of the entries of its field and leaves the given tree unchanged", () => {
 		const tree = treeOf(main());
 
 		const merged = withProvisionalEntries(tree, [entry(tree.forms[0]!)]);
 
-		expect(merged.forms[0]!.subforms[0]!.entries.map((e) => e.form_value_id)).toEqual(["v-new", "v-old"]);
-		expect(merged.forms[0]!.subforms[0]!.entries[0]!.provisional).toBe(true);
-		expect(tree.forms[0]!.subforms[0]!.entries).toHaveLength(1);
+		expect(merged.forms[0]!.form_fields![0]!.child_forms!.map((e) => e.form_value_id)).toEqual(["v-new", "v-old"]);
+		expect(merged.forms[0]!.form_fields![0]!.child_forms![0]!.provisional).toBe(true);
+		expect(tree.forms[0]!.form_fields![0]!.child_forms!).toHaveLength(1);
 	});
 
 	it("hangs an entry below an entry at any depth", () => {
-		const inner = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", subforms: [subform()] });
+		const inner = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", form_fields: [subform()] });
 		const tree = treeOf(main(subform([inner])));
 
 		const merged = withProvisionalEntries(tree, [entry(inner)]);
 
-		expect(merged.forms[0]!.subforms[0]!.entries[0]!.subforms[0]!.entries.map((e) => e.form_value_id)).toEqual(["v-new"]);
+		expect(merged.forms[0]!.form_fields![0]!.child_forms![0]!.form_fields![0]!.child_forms!.map((e) => e.form_value_id)).toEqual(["v-new"]);
 	});
 
 	it("does not hang an entry that the tree already has (it was saved and the tree reloaded)", () => {
-		const tree = treeOf(main(subform([node("f-child", { form_value_id: "v-new", parent_form_value_id: "v-main", label: "Vorerkrankungen : 2026-10-23 09:00" }), saved])));
+		const tree = treeOf(main(subform([node("f-child", { form_value_id: "v-new", parent_form_value_id: "v-main", form_label: "Vorerkrankungen : 2026-10-23 09:00" }), saved])));
 		const provisional = entry(main());
 
 		const merged = withProvisionalEntries(tree, [provisional]);
 
-		expect(merged.forms[0]!.subforms[0]!.entries.map((e) => e.label)).toEqual(["Vorerkrankungen : 2026-10-23 09:00", saved.label]);
+		expect(merged.forms[0]!.form_fields![0]!.child_forms!.map((e) => e.form_label)).toEqual(["Vorerkrankungen : 2026-10-23 09:00", saved.form_label]);
 	});
 
 	it("skips an entry whose parent or field is not in the tree", () => {
@@ -91,15 +91,15 @@ describe("droppedEntries", () => {
 	it("keeps entries that still wait to be saved", () => {
 		const tree = treeOf(main());
 		const parent = tree.forms[0]!;
-		const waiting = newProvisionalEntry({ parent, subform: parent.subforms[0]!, formValueId: "v-new", label: "x" });
+		const waiting = newProvisionalEntry({ parent, subform: parent.form_fields![0]!, formValueId: "v-new", label: "x" });
 
 		expect(droppedEntries(tree, [waiting])).toEqual([]);
 	});
 
 	it("names the entries the tree has by now, and those whose parent is gone", () => {
 		const parent = main();
-		const savedNow = newProvisionalEntry({ parent, subform: parent.subforms[0]!, formValueId: "v-old", label: "x" });
-		const orphan = { ...newProvisionalEntry({ parent, subform: parent.subforms[0]!, formValueId: "v-new", label: "x" }), parentKey: "f-gone" };
+		const savedNow = newProvisionalEntry({ parent, subform: parent.form_fields![0]!, formValueId: "v-old", label: "x" });
+		const orphan = { ...newProvisionalEntry({ parent, subform: parent.form_fields![0]!, formValueId: "v-new", label: "x" }), parentKey: "f-gone" };
 
 		expect(droppedEntries(treeOf(parent), [savedNow, orphan]).map((e) => e.node.form_value_id)).toEqual(["v-old", "v-new"]);
 	});
@@ -134,7 +134,7 @@ describe("copyOfEntryForm", () => {
 
 describe("findEntryOwner", () => {
 	const deep = node("f-deep", { form_value_id: "v-deep", parent_form_value_id: "v-old" });
-	const inner = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", subforms: [subform([deep])] });
+	const inner = node("f-child", { form_value_id: "v-old", parent_form_value_id: "v-main", form_fields: [subform([deep])] });
 	const tree = treeOf(main(subform([inner])));
 
 	it("finds the node and the subform field an entry belongs to, at any depth", () => {
@@ -153,9 +153,9 @@ describe("newProvisionalCopy", () => {
 		const parent = main();
 		const source = { ...form(field("desc", "str", { field_value: "Diabetes" })), form_id: "f-child", form_value_id: "v-old", parent_form_value_id: "v-main" };
 
-		const copy = newProvisionalCopy({ parent, subform: parent.subforms[0]!, source, formValueId: "v-copy", label: "Vorerkrankungen neu" });
+		const copy = newProvisionalCopy({ parent, subform: parent.form_fields![0]!, source, formValueId: "v-copy", label: "Vorerkrankungen neu" });
 
-		expect(copy.node).toMatchObject({ form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-main", label: "Vorerkrankungen neu", provisional: true });
+		expect(copy.node).toMatchObject({ form_id: "f-child", form_value_id: "v-copy", parent_form_value_id: "v-main", form_label: "Vorerkrankungen neu", provisional: true });
 		expect(copy.parentKey).toBe("f-main");
 		expect(copy.seed).toMatchObject({ form_value_id: "v-copy", parent_form_value_id: "v-main" });
 		expect(copy.seed!.form_fields![0]!.field_value).toBe("Diabetes");

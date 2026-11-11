@@ -1,4 +1,4 @@
-import { findFormNode, formNodeKey, type FormNode, type ProcessTree, type SubformNode } from "./processTree";
+import { entriesOf, findFormNode, formNodeKey, type FormNode, type ProcessTree, type SubformNode } from "./processTree";
 import type { Form } from "./types";
 
 /** An entry of a subform field that the user started and that is not saved yet. */
@@ -15,8 +15,8 @@ export interface ProvisionalEntry {
 
 /** Whether the field takes another entry: a field with the option `single_child_formvalue` takes at most one. */
 export function canAddEntry(subform: SubformNode): boolean {
-	const single = subform.options.some((option) => option.option === "single_child_formvalue" && option.active);
-	return !single || subform.entries.length === 0;
+	const single = (subform.field_options ?? []).some((option) => option.option === "single_child_formvalue" && option.active);
+	return !single || entriesOf(subform).length === 0;
 }
 
 export interface NewProvisionalEntryInput {
@@ -35,19 +35,21 @@ export function newProvisionalEntry({ parent, subform, formValueId, label }: New
 	return {
 		parentKey: formNodeKey(parent),
 		fieldId: subform.field_id,
-		node: { form_id: subform.child_form_id, form_value_id: formValueId, parent_form_value_id: parent.form_value_id, label, active: true, subforms: [], provisional: true },
+		node: { form_id: subform.child_form_id ?? "", form_value_id: formValueId, parent_form_value_id: parent.form_value_id, form_label: label, active: true, provisional: true },
 	};
 }
 
 function withEntries(node: FormNode, entries: readonly ProvisionalEntry[]): FormNode {
 	const key = formNodeKey(node);
-	const subforms = node.subforms.map((subform) => {
+	if (!node.form_fields) return node;
+	const form_fields = node.form_fields.map((subform) => {
+		const known = entriesOf(subform);
 		const added = entries
-			.filter((entry) => entry.parentKey === key && entry.fieldId === subform.field_id && !subform.entries.some((known) => known.form_value_id === entry.node.form_value_id))
+			.filter((entry) => entry.parentKey === key && entry.fieldId === subform.field_id && !known.some((child) => child.form_value_id === entry.node.form_value_id))
 			.map((entry) => entry.node);
-		return { ...subform, entries: [...added, ...subform.entries.map((child) => withEntries(child, entries))] };
+		return { ...subform, child_forms: [...added, ...known.map((child) => withEntries(child, entries))] };
 	});
-	return { ...node, subforms };
+	return { ...node, form_fields };
 }
 
 /**
@@ -76,9 +78,9 @@ export function copyOfEntryForm(form: Form, formValueId: string): Form {
 
 function ownerIn(nodes: readonly FormNode[], key: string): { parent: FormNode; subform: SubformNode } | undefined {
 	for (const parent of nodes) {
-		for (const subform of parent.subforms) {
-			if (subform.entries.some((entry) => entry.form_value_id === key)) return { parent, subform };
-			const deeper = ownerIn(subform.entries, key);
+		for (const subform of parent.form_fields ?? []) {
+			if (entriesOf(subform).some((entry) => entry.form_value_id === key)) return { parent, subform };
+			const deeper = ownerIn(entriesOf(subform), key);
 			if (deeper) return deeper;
 		}
 	}

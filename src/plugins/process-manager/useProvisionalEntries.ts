@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuid } from "uuid";
 import { modals } from "../../core";
-import { findFormNode, type ProcessTree } from "./processTree";
+import { entriesOf, findFormNode, type ProcessTree } from "./processTree";
 import { canAddEntry, droppedEntries, findEntryOwner, newProvisionalCopy, newProvisionalEntry, withProvisionalEntries, type ProvisionalEntry } from "./provisionalEntries";
 import type { Form } from "./types";
 import { useProcessSelection } from "./useProcessSelection";
@@ -53,18 +53,18 @@ export function useProvisionalEntries(tree: ProcessTree | undefined): Provisiona
 	const startEntry = useCallback(
 		(parentKey: string, fieldId: string) => {
 			const parent = merged && findFormNode(merged, parentKey);
-			const subform = parent?.subforms.find((candidate) => candidate.field_id === fieldId);
+			const subform = parent?.form_fields?.find((candidate) => candidate.field_id === fieldId);
 			if (!parent || !subform) return;
 			if (parent.form_value_id === undefined || parent.provisional) {
 				void modals.alert({ severity: "warning", title: t("subform.saveFirstTitle"), message: t("subform.saveFirstMessage") });
 				return;
 			}
 			if (!canAddEntry(subform)) {
-				const existing = subform.entries[0]?.form_value_id;
+				const existing = entriesOf(subform)[0]?.form_value_id;
 				if (existing) selectForm(existing);
 				return;
 			}
-			const entry = newProvisionalEntry({ parent, subform, formValueId: uuid(), label: t("subform.provisionalLabel", { field: subform.label }) });
+			const entry = newProvisionalEntry({ parent, subform, formValueId: uuid(), label: t("subform.provisionalLabel", { field: subform.field_label }) });
 			setEntries((current) => [...current, entry]);
 			selectForm(entry.node.form_value_id!);
 		},
@@ -75,7 +75,7 @@ export function useProvisionalEntries(tree: ProcessTree | undefined): Provisiona
 		(key: string, form: Form) => {
 			const owner = merged && findEntryOwner(merged, key);
 			if (!owner || owner.parent.provisional || !canAddEntry(owner.subform)) return;
-			const label = t("subform.provisionalLabel", { field: owner.subform.label });
+			const label = t("subform.provisionalLabel", { field: owner.subform.field_label });
 			const entry = newProvisionalCopy({ parent: owner.parent, subform: owner.subform, source: form, formValueId: uuid(), label });
 			setEntries((current) => [...current, entry]);
 			selectForm(entry.node.form_value_id!);

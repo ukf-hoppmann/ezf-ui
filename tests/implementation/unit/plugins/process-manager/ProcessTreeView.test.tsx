@@ -6,24 +6,24 @@ import { processManagerTestIds } from "../../../../../src/plugins/process-manage
 
 afterEach(cleanup);
 
-const deep: FormNode = { form_id: "f-deep", form_value_id: "v-deep", parent_form_value_id: "v-e", label: "Befund : 2026-10-13 09:00", active: true, subforms: [] };
+const deep: FormNode = { form_id: "f-deep", form_value_id: "v-deep", parent_form_value_id: "v-e", form_label: "Befund : 2026-10-13 09:00", active: true };
 const entry: FormNode = {
 	form_id: "f-child",
 	form_value_id: "v-e",
 	parent_form_value_id: "v-a",
-	label: "Asthma",
+	form_label: "Asthma",
 	active: true,
-	subforms: [{ field_id: "fld-deep", label: "Befunde", child_form_id: "f-child", options: [], entries: [deep] }],
+	form_fields: [{ field_id: "fld-deep", field_label: "Befunde", field_type: "form", active: true, child_form_id: "f-child", field_options: [], child_forms: [deep] }],
 };
 const first: FormNode = {
 	form_id: "f-a",
 	form_value_id: "v-a",
 	form_position: 0,
-	label: "Aufnahme",
+	form_label: "Aufnahme",
 	active: true,
-	subforms: [{ field_id: "fld-sub", label: "Vorerkrankungen", child_form_id: "f-child", options: [], entries: [entry] }],
+	form_fields: [{ field_id: "fld-sub", field_label: "Vorerkrankungen", field_type: "form", active: true, child_form_id: "f-child", field_options: [], child_forms: [entry] }],
 };
-const second: FormNode = { form_id: "f-b", form_position: 1, label: "Verlauf", active: true, subforms: [] };
+const second: FormNode = { form_id: "f-b", form_position: 1, form_label: "Verlauf", active: true };
 const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: "Prozess", current_step: 1, forms: [first, second] };
 
 const node = (key: string) => screen.getByTestId(processManagerTestIds.treeNode(key));

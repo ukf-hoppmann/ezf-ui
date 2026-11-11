@@ -6,7 +6,7 @@ import { processManagerTestIds } from "../../../../../src/plugins/process-manage
 import { restoreDndLayout, stubDndLayout } from "../../../../helpers/dndLayout";
 import { jsonAnswer } from "../../../../helpers/patientHost";
 import { dropFormBlockOnList } from "../../../../helpers/processBuilderBlocks";
-import { editor, host, nameInput, resetHost, startEditor } from "../../../../helpers/processBuilderHost";
+import { editor, host, mainForm, nameInput, resetHost, startEditor, templateAnswer } from "../../../../helpers/processBuilderHost";
 
 beforeEach(stubDndLayout);
 afterEach(restoreDndLayout);
@@ -21,31 +21,17 @@ const formField = (fieldId: string) => input(processManagerTestIds.formField(fie
 
 /** The form `f1` with the rules the preview must show: required, yes/no at a preset, a date with a latest day. */
 const rich = {
-	"/getFormById": (request: Request) =>
-		new URL(request.url).searchParams.get("param")?.includes("fid=c1")
-			? jsonAnswer({
-					form_id: "c1",
-					form_name: "k",
-					form_label: "Medikation",
-					form_position: 0,
-					active: true,
-					created_at: "x",
-					form_fields: [{ field_id: "m", field_name: "x", field_label: "Name", field_type: "str", field_order: 0, field_value: null, active: true }],
-				})
-			: jsonAnswer({
-			form_id: "f1",
-			form_name: "Studie|$|Basis",
-			form_label: "Basis",
-			form_position: 0,
-			active: null,
-			created_at: "x",
-			form_fields: [
-				{ field_id: "a", field_name: "x", field_label: "Alter", field_type: "integer", field_order: 0, field_value: null, active: true, field_regex_restriction: "^\\d+$", field_options: [{ id: "o1", option: "required_field", active: true }] },
-				{ field_id: "j", field_name: "x", field_label: "Raucher", field_type: "bool", field_order: 1, field_value: null, active: true, field_options: [{ id: "o2", option: "bool_preset_true", active: true }] },
-				{ field_id: "d", field_name: "x", field_label: "Datum", field_type: "date", field_order: 2, field_value: null, active: true, restriction_dateField_min_date: "today" },
-				{ field_id: "s", field_name: "x", field_label: "Medikation", field_type: "form", field_order: 3, field_value: null, active: true, child_form_id: "c1" },
-			],
-		}),
+	"/getTreeByProcessId": () =>
+		jsonAnswer(
+			templateAnswer([
+				mainForm([
+					{ field_id: "a", field_name: "x", field_label: "Alter", field_type: "integer", field_order: 0, field_value: null, active: true, field_regex_restriction: "^\\d+$", field_options: [{ id: "o1", option: "required_field", active: true }] },
+					{ field_id: "j", field_name: "x", field_label: "Raucher", field_type: "bool", field_order: 1, field_value: null, active: true, field_options: [{ id: "o2", option: "bool_preset_true", active: true }] },
+					{ field_id: "d", field_name: "x", field_label: "Datum", field_type: "date", field_order: 2, field_value: null, active: true, restriction_dateField_min_date: "today" },
+					{ field_id: "s", field_name: "x", field_label: "Medikation", field_type: "form", field_order: 3, field_value: null, active: true, child_form_id: "c1" },
+				]),
+			]),
+		),
 };
 
 async function open(path = t1, extra = {}) {
@@ -176,7 +162,7 @@ describe("the preview of the process builder", () => {
 	});
 
 	it("says so when the template has no form", async () => {
-		await open(t1, { "/getProcessById": () => jsonAnswer({ process_id: "t1", process_name: "Studie", forms: [] }) });
+		await open(t1, { "/getTreeByProcessId": () => jsonAnswer(templateAnswer([])) });
 
 		fireEvent.click(modeButton("preview"));
 

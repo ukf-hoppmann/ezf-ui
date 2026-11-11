@@ -47,15 +47,15 @@ describe("the editor of the process builder: opening", () => {
 
 		await waitFor(() => expect(name().value).toBe("Studie"));
 		expect(input(processBuilderTestIds.formLabelField).value).toBe("Basis");
-		const asked = host.backend.requests.map((request) => decodeURIComponent(request.url.split("param=")[1] ?? ""));
-		expect(asked).toContain("template=true&pid=t1&includeInactives=true");
-		expect(asked).toContain("template=true&pid=t1&fid=f1&includeInactives=true");
-		expect(asked).toContain("template=true&pid=t1&fid=c1&includeInactives=true");
+		const asked = host.backend.requests.filter((request) => new URL(request.url).pathname === "/getTreeByProcessId");
+		expect(asked).toHaveLength(1);
+		expect(new URL(asked[0]!.url).searchParams.get("pid")).toBe("t1");
+		expect(new URL(asked[0]!.url).searchParams.get("includeInactives")).toBe("true");
 	});
 
 	it("shows a notice while loading, and a notice with a retry when the backend fails", async () => {
 		let fail = true;
-		await startEditor(`${editor}?template=t1`, { "/getProcessById": (request) => (fail ? new Response(null, { status: 500 }) : (loadAnswers["/getProcessById"] as (r: Request) => Response)(request)) });
+		await startEditor(`${editor}?template=t1`, { "/getTreeByProcessId": (request) => (fail ? new Response(null, { status: 500 }) : (loadAnswers["/getTreeByProcessId"] as (r: Request) => Response)(request)) });
 
 		expect(await screen.findByTestId(processBuilderTestIds.notice("error"))).toBeTruthy();
 		fail = false;
@@ -65,7 +65,7 @@ describe("the editor of the process builder: opening", () => {
 
 	it("reports a failed load as a banner with the editor's text and shows only the retry button", async () => {
 		const show = vi.spyOn(banners, "show");
-		await startEditor(`${editor}?template=t1`, { "/getProcessById": () => new Response(null, { status: 404 }) });
+		await startEditor(`${editor}?template=t1`, { "/getTreeByProcessId": () => new Response(null, { status: 404 }) });
 
 		const placeholder = await screen.findByTestId(processBuilderTestIds.notice("error"));
 

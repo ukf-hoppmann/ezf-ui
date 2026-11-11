@@ -16,13 +16,13 @@ const savedProcess: Process = { process_id: "t-1", process_name: "Aufnahme", pro
 const answers = { "/getPatientList": () => jsonAnswer([anna]), "/getProcessListById": () => jsonAnswer([savedProcess]) };
 
 const single: FieldOption = { id: "o-1", option: "single_child_formvalue", active: true };
-const entry = (id: string): FormNode => ({ form_id: "f-child", form_value_id: id, parent_form_value_id: "v-main", label: `Vorerkrankungen : ${id}`, active: true, subforms: [] });
+const entry = (id: string): FormNode => ({ form_id: "f-child", form_value_id: id, parent_form_value_id: "v-main", form_label: `Vorerkrankungen : ${id}`, active: true });
 const mainNode = (extra: Partial<FormNode> = {}, options: FieldOption[] = [], entries: FormNode[] = [entry("v-old")]): FormNode => ({
 	form_id: "f-main",
 	form_value_id: "v-main",
-	label: "Aufnahme",
+	form_label: "Aufnahme",
 	active: true,
-	subforms: [{ field_id: "fld-1", label: "Vorerkrankungen", child_form_id: "f-child", options, entries }],
+	form_fields: [{ field_id: "fld-1", field_label: "Vorerkrankungen", field_type: "form", active: true, child_form_id: "f-child", field_options: options, child_forms: entries }],
 	...extra,
 });
 const treeOf = (main: FormNode): ProcessTree => ({ process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [main] });
@@ -55,7 +55,7 @@ async function renderEntries(initial: ProcessTree | undefined, location = `${wit
 	};
 }
 const where = () => screen.getByTestId(locationTestId).textContent;
-const entryIds = (entries: ProvisionalEntries) => entries.tree!.forms[0]!.subforms[0]!.entries.map((e) => e.form_value_id);
+const entryIds = (entries: ProvisionalEntries) => entries.tree!.forms[0]!.form_fields![0]!.child_forms!.map((e) => e.form_value_id);
 
 describe("useProvisionalEntries", () => {
 	const alert = vi.spyOn(modals, "alert");
@@ -74,8 +74,8 @@ describe("useProvisionalEntries", () => {
 		act(() => latest().startEntry("f-main", "fld-1"));
 
 		await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
-		const [fresh] = latest().tree!.forms[0]!.subforms[0]!.entries;
-		expect(fresh).toMatchObject({ form_id: "f-child", parent_form_value_id: "v-main", provisional: true, label: "Vorerkrankungen new" });
+		const [fresh] = latest().tree!.forms[0]!.form_fields![0]!.child_forms!;
+		expect(fresh).toMatchObject({ form_id: "f-child", parent_form_value_id: "v-main", provisional: true, form_label: "Vorerkrankungen new" });
 		expect(fresh!.form_value_id).toMatch(/^[0-9a-f-]{36}$/);
 		expect(where()).toBe(`${withPatient}&form=${fresh!.form_value_id}`);
 		expect(router!.state.historyAction).toBe("PUSH");
@@ -144,8 +144,8 @@ describe("useProvisionalEntries", () => {
 			act(() => latest().copyEntry("v-old", original));
 
 			await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
-			const [copy] = latest().tree!.forms[0]!.subforms[0]!.entries;
-			expect(copy).toMatchObject({ form_id: "f-child", parent_form_value_id: "v-main", provisional: true, label: "Vorerkrankungen new" });
+			const [copy] = latest().tree!.forms[0]!.form_fields![0]!.child_forms!;
+			expect(copy).toMatchObject({ form_id: "f-child", parent_form_value_id: "v-main", provisional: true, form_label: "Vorerkrankungen new" });
 			expect(copy!.form_value_id).not.toBe("v-old");
 			expect(where()).toBe(`${withPatient}&form=${copy!.form_value_id}`);
 			expect(latest().seedOf(copy!.form_value_id!)).toMatchObject({ form_value_id: copy!.form_value_id, parent_form_value_id: "v-main" });
@@ -201,8 +201,8 @@ describe("useProvisionalEntries", () => {
 		await waitFor(() => expect(entryIds(latest())).toHaveLength(2));
 		const key = entryIds(latest())[0]!;
 
-		reload(treeOf(mainNode({}, [], [{ ...entry(key), label: "Vorerkrankungen : 2026-10-23 09:00" }, entry("v-old")])));
+		reload(treeOf(mainNode({}, [], [{ ...entry(key), form_label: "Vorerkrankungen : 2026-10-23 09:00" }, entry("v-old")])));
 
-		await waitFor(() => expect(latest().tree!.forms[0]!.subforms[0]!.entries.map((e) => e.label)).toEqual(["Vorerkrankungen : 2026-10-23 09:00", "Vorerkrankungen : v-old"]));
+		await waitFor(() => expect(latest().tree!.forms[0]!.form_fields![0]!.child_forms!.map((e) => e.form_label)).toEqual(["Vorerkrankungen : 2026-10-23 09:00", "Vorerkrankungen : v-old"]));
 	});
 });
