@@ -2,13 +2,13 @@
 
 ## State
 
-- Goal/Status: Offen, Spec geschrieben; noch nicht umgesetzt.
-- Next step: Plan zur Umsetzung vorlegen (Funktion normalizeUuids, Einhängen in createConnection, Tests).
-- Open: Backend akzeptiert kleine UUIDs beim Senden? Architekturregel zustimmen lassen. Objektschlüssel mit UUIDs prüfen.
-- Decided: UUIDs klein beim Einlesen, zentral im Core, Erkennung am UUID-Muster (2026-11-12).
-- References: TASK-120, src/core/api/createConnection.ts, src/plugins/process-manager/SubformField.tsx
+- Goal/Status: Umgesetzt und gemergt, Awaiting confirmation; Prüfung im Browser steht aus.
+- Next step: Owner prüft im Browser (Prozess Organoids) und bestätigt; roter Builder-Hover-Test klären.
+- Open: Backend akzeptiert kleine UUIDs beim Senden? Objektschlüssel mit UUIDs. Ursache des roten Hover-Tests.
+- Decided: UUIDs klein beim Einlesen, zentral im Core, Erkennung am UUID-Muster (2026-11-12). Merge trotz einem vorher roten Test (2026-11-12).
+- References: TASK-120, 0aded717, 90d70c27, src/core/api/normalizeUuids.ts, docs/development/architecture/core.md
 
-State confirmed after entry 2026-11-12 — Ursache und Lösungsweg: Groß-/Kleinschreibung der UUIDs (2100784cc3f4)
+State confirmed after entry 2026-11-12 — Umsetzung und Merge (cde45bda7701)
 
 ## 2026-11-12 — Ursache und Lösungsweg: Groß-/Kleinschreibung der UUIDs
 
@@ -29,3 +29,22 @@ State confirmed after entry 2026-11-12 — Ursache und Lösungsweg: Groß-/Klein
 - Akzeptiert das Backend kleingeschriebene UUIDs in gesendeten Anfragen? Mit dem Backend-Team klären; langfristig einheitliche Schreibweise im Backend (EPIC-005).
 - Architekturregel für das zentrale Einlesen: braucht die Zustimmung des Owners.
 - Objektschlüssel, die UUIDs sind (z. B. unique_field_values): mitnormalisieren? Erst am echten Antwortbeispiel prüfen.
+
+## 2026-11-12 — Umsetzung und Merge
+
+### Discussed
+
+- Umgesetzt und nach devAns gemergt (90d70c27): normalizeUuids im Core, in createConnection eingehängt, Architekturregel core.md 7, Doku, UI-Test mit Baum groß / Formular klein (schlägt ohne Fix fehl).
+- Vier seit 0aded717 rote Tests (Vorlagenmenü lädt erst beim Öffnen) angepasst. Ein Test bleibt rot: Builder, Öffnen-Hover-Text (processBuilderLayout). Er war auch ohne diese Änderung rot; der Merge erfolgte auf Anweisung des Owners trotzdem. Ursache vermutlich: nach dem Öffnen des Menüs, das jetzt erst lädt, erscheint der Tooltip wieder; nicht geklärt.
+- Der Test zur Vorlagenliste nach dem Speichern (processBuilderEditor) bleibt auch ohne die Auffrischung grün, prüft sie also nur schwach.
+
+### Decided
+
+- Merge trotz einem vorher roten Test (Owner).
+
+### Open
+
+- Im Browser mit echtem Backend prüfen (Organoids: Aliquots, Another Form).
+- Akzeptiert das Backend kleine UUIDs beim Senden?
+- Objektschlüssel mit UUIDs prüfen.
+- Ursache des roten Hover-Tests klären.
