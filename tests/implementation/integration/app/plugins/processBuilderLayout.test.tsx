@@ -194,9 +194,10 @@ describe("the three columns of the editor", () => {
 		// A click without a press of the pointer: Enter or Space on the focused button.
 		fireEvent.click(open);
 
-		await screen.findByText("Zweite");
+		// The list loads when it opens; the pointer that is over it now is over the list, not over the button below the backdrop.
+		const entry = await screen.findByText("Zweite");
 		await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
-		fireEvent.mouseOver(open);
+		fireEvent.mouseOver(entry);
 		await new Promise((resolve) => setTimeout(resolve, 1200));
 		expect(screen.queryByRole("tooltip")).toBeNull();
 	});
