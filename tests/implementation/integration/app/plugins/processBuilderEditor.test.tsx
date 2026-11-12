@@ -121,11 +121,17 @@ describe("the editor of the process builder: saving", () => {
 
 	it("loads the list of templates of the process manager anew after a save", async () => {
 		await openT1();
+		// The list of templates loads when its menu opens and is kept for a while; a save must not leave the old list behind.
+		fireEvent.click(byId(processBuilderTestIds.openButton));
+		await waitFor(() => expect(listRequests()).toBeGreaterThan(0));
 		const before = listRequests();
-		expect(before).toBeGreaterThan(0);
+		fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
 
 		type(processBuilderTestIds.nameField, "Neue Studie");
 		save();
+		await waitFor(() => expect(host.backend.requests.some((request) => new URL(request.url).pathname === "/persistProcessTemplate")).toBe(true));
+		await waitFor(() => expect(byId(processBuilderTestIds.openButton)).toBeTruthy());
+		fireEvent.click(byId(processBuilderTestIds.openButton));
 
 		await waitFor(() => expect(listRequests()).toBeGreaterThan(before));
 	});
