@@ -1,5 +1,6 @@
 import { fetchBaseQuery, type FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { failureKindOfStatus, type BackendFailureKind } from "../backend/classifyFailure";
+import { normalizeUuids } from "./normalizeUuids";
 import type { Connection, CreateConnectionOptions } from "./types";
 
 /**
@@ -31,7 +32,8 @@ export function createConnection({ url, onFailure, fetch }: CreateConnectionOpti
 	return {
 		async baseQuery(args, api, extraOptions) {
 			const result = await request(args, api, extraOptions);
-			if (!result.error) return result;
+			// The backend spells one UUID differently from one endpoint to the next; ids of different answers must compare equal.
+			if (!result.error) return { ...result, data: normalizeUuids(result.data) };
 			// A request that was cancelled on purpose is no failure of the backend.
 			if (api.signal.aborted) return result;
 			const kind = failureKind(result.error);
