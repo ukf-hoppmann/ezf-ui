@@ -269,7 +269,8 @@ describe("the page Prozesse", () => {
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 
 		act(() => screen.getByTestId(processManagerTestIds.newProcessTemplate).click());
-		act(() => screen.getByTestId(processManagerTestIds.templatePickerOption("t-2")).click());
+		const option = await screen.findByTestId(processManagerTestIds.templatePickerOption("t-2"));
+		act(() => option.click());
 
 		await waitFor(() => expect(screen.getByTestId(processManagerTestIds.newProcessTemplate).textContent).toContain("Nachsorge"));
 		expect(address()).toBe(annaPage);
@@ -286,7 +287,8 @@ describe("the page Prozesse", () => {
 		expect((screen.getByTestId(processManagerTestIds.newProcessAdd) as HTMLButtonElement).disabled).toBe(true);
 
 		act(() => screen.getByTestId(processManagerTestIds.newProcessTemplate).click());
-		act(() => screen.getByTestId(processManagerTestIds.templatePickerOption("t-1")).click());
+		const option = await screen.findByTestId(processManagerTestIds.templatePickerOption("t-1"));
+		act(() => option.click());
 
 		await waitFor(() => expect((screen.getByTestId(processManagerTestIds.newProcessAdd) as HTMLButtonElement).disabled).toBe(false));
 	});
