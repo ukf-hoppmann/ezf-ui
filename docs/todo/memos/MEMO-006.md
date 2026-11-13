@@ -1,13 +1,13 @@
 # MEMO-006
 Uid: c34a1cc8-1708-4b2e-a81a-c54ce855edab
 Summary: Beim ersten gemeinsamen Daten-Plugin klären: wie fein es Hooks, Mutationen und das Ungültigmachen seines Caches freigibt
-Status: waiting
+Status: done
 Topic: TOPIC-001
-Review: 2026-11-13T09:35:10.665456Z
+Review: 2026-12-13T10:10:37.134403Z
 Mode: any
 Created: 2026-10-14T09:35:10.668676Z
-Updated: 2026-10-14T09:35:10.668676Z
-Archived: false
+Updated: 2026-11-13T10:10:41.334247Z
+Archived: true
 Deleted:
 
 Aus der Spec-Prüfung von TASK-038 (2026-10-14).
