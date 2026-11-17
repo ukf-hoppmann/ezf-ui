@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyBoolPresets } from "../../../../../src/plugins/process-manager/applyBoolPresets";
+import { applyBoolPresets } from "../../../../../src/plugins/process-manager/form/applyBoolPresets";
 import type { Form } from "../../../../../src/plugins/process-manager/types";
 import { field, form, option } from "../../../../helpers/processManagerForms";
 

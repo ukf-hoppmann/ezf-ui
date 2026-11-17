@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { nodeActions } from "../../../../../src/plugins/process-manager/nodeActions";
-import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/processTree";
+import { nodeActions } from "../../../../../src/plugins/process-manager/entries/nodeActions";
+import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/tree/processTree";
 import type { FieldOption } from "../../../../../src/plugins/process-manager/types";
 
 const single: FieldOption = { id: "o-1", option: "single_child_formvalue", active: true };

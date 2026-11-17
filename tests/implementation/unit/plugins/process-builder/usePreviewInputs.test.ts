@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { previewForm } from "../../../../../src/plugins/process-builder/model/previewForm";
-import { usePreviewInputs } from "../../../../../src/plugins/process-builder/usePreviewInputs";
+import { usePreviewInputs } from "../../../../../src/plugins/process-builder/preview/usePreviewInputs";
 import { field, form } from "./model/fixture";
 
 const a = form("A", "A", 0, [field("a1", "a1", 0)]);

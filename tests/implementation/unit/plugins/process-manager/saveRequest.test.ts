@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
-import { buildSaveRequest, isFormDirty } from "../../../../../src/plugins/process-manager/saveRequest";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/tree/processTree";
+import { buildSaveRequest, isFormDirty } from "../../../../../src/plugins/process-manager/form/saveRequest";
 import { field, form } from "../../../../helpers/processManagerForms";
 
 const node = (extra: Partial<FormNode>): FormNode => ({ form_id: "f-1", form_label: "F", active: true, ...extra });

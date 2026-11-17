@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AppState } from "../../../../../src/core";
-import { processManagerReducer, selectProcessSort, setProcessSort } from "../../../../../src/plugins/process-manager/processSort";
+import { processManagerReducer, selectProcessSort, setProcessSort } from "../../../../../src/plugins/process-manager/tree/processSort";
 
 const stateOf = (compartment: ReturnType<typeof processManagerReducer>) => ({ "process-manager": compartment }) as unknown as AppState;
 

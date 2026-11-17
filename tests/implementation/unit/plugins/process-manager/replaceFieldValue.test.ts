@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { replaceFieldValue } from "../../../../../src/plugins/process-manager/replaceFieldValue";
+import { replaceFieldValue } from "../../../../../src/plugins/process-manager/form/replaceFieldValue";
 import type { Form } from "../../../../../src/plugins/process-manager/types";
 import { field, form } from "../../../../helpers/processManagerForms";
 

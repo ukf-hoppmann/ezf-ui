@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { describe, expect, it, vi } from "vitest";
 import { processManagerApi } from "../../../../../src/plugins/process-manager/api";
-import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/tree/processTree";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 import { fakeBackendUrl, fakeConnection, type FakeAnswer } from "../../../../helpers/fakeBackend";
 import { koordinationTemplate, organoidsTemplate } from "../../../../helpers/templateTreeAnswers";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { overviewColumns, type OverviewRow } from "../../../../../src/plugins/process-manager/overviewColumns";
+import { overviewColumns, type OverviewRow } from "../../../../../src/plugins/process-manager/overview/overviewColumns";
 import type { EnumOption, FieldType, Form, FormField } from "../../../../../src/plugins/process-manager/types";
 import { field, form } from "../../../../helpers/processManagerForms";
 

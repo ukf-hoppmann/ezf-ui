@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flattenValues, takenValuesOf } from "../../../../../src/plugins/process-manager/uniqueValues";
+import { flattenValues, takenValuesOf } from "../../../../../src/plugins/process-manager/form/uniqueValues";
 import { field } from "../../../../helpers/processManagerForms";
 
 describe("flattenValues", () => {

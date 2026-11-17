@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/processTree";
-import { canAddEntry, copyOfEntryForm, droppedEntries, findEntryOwner, newProvisionalCopy, newProvisionalEntry, withProvisionalEntries } from "../../../../../src/plugins/process-manager/provisionalEntries";
+import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/tree/processTree";
+import { canAddEntry, copyOfEntryForm, droppedEntries, findEntryOwner, newProvisionalCopy, newProvisionalEntry, withProvisionalEntries } from "../../../../../src/plugins/process-manager/form/provisionalEntries";
 import type { FieldOption } from "../../../../../src/plugins/process-manager/types";
 import { field, form } from "../../../../helpers/processManagerForms";
 

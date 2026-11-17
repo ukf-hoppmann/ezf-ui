@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrangeProcesses, formatProcessDate, sortNewestFirst } from "../../../../../src/plugins/process-manager/processes";
+import { arrangeProcesses, formatProcessDate, sortNewestFirst } from "../../../../../src/plugins/process-manager/tree/processes";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 
 const process = (id: string, created_at: string): Process => ({

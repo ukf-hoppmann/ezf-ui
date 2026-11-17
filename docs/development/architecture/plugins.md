@@ -101,6 +101,17 @@ parameter is not checked mechanically.
    that depend on it. Dependent plugins react to changes of the owner (e.g.
    a change of patient) themselves.
 
+### 5. Folder layout
+
+1. A plugin's root holds only `index.ts`, `plugin.json`, `api.ts`, `types.ts`,
+   `testIds.ts`, and the folders `locales` and `pages`. Everything else lives
+   in a subfolder named after the feature or concern it belongs to (for
+   example `tree`, `form`, `fields`, `overview`). Subfolders MAY import each
+   other within the plugin; the public API stays the root `index.ts`
+   (`../architecture.md` rule 2).
+
+Not checked mechanically.
+
 ## Required on use
 
 | Uses | Read |

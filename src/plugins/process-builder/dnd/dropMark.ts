@@ -1,6 +1,6 @@
 import { useDndContext } from "@dnd-kit/core";
 import { createContext, useContext } from "react";
-import { useTemplateDraft } from "../useTemplateDraft";
+import { useTemplateDraft } from "../templates/useTemplateDraft";
 import { canDrop, isDragData, type DragData } from "./dragData";
 
 /** The form of the tree that was the target of the last drop; it is shown for a moment (set by `BuilderDnd`). */

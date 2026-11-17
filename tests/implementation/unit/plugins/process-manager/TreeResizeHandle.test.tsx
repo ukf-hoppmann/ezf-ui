@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
-import { TreeResizeHandle } from "../../../../../src/plugins/process-manager/TreeResizeHandle";
+import { TreeResizeHandle } from "../../../../../src/plugins/process-manager/tree/TreeResizeHandle";
 
 afterEach(cleanup);
 

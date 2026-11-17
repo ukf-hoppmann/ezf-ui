@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linkWithSelection, readSelectionParameters, resolveProcessSelection } from "../../../../../src/plugins/process-manager/processSelection";
+import { linkWithSelection, readSelectionParameters, resolveProcessSelection } from "../../../../../src/plugins/process-manager/tree/processSelection";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 
 const saved = (id: string, created_at: string): Process => ({

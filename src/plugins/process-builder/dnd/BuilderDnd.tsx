@@ -27,7 +27,7 @@ import { useTranslation } from "react-i18next";
 import { findField, findForm } from "../model/query";
 import type { Template } from "../model/types";
 import { processBuilderTestIds } from "../testIds";
-import { useTemplateDraft } from "../useTemplateDraft";
+import { useTemplateDraft } from "../templates/useTemplateDraft";
 import { applyDrop } from "./applyDrop";
 import { DropEventsContext, type DropListener } from "./dropEvents";
 import { DropFlashContext, dropFlashMs } from "./dropMark";

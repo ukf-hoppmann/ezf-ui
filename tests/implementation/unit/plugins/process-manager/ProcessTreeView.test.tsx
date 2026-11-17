@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
-import { ProcessTreeView } from "../../../../../src/plugins/process-manager/ProcessTreeView";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/tree/processTree";
+import { ProcessTreeView } from "../../../../../src/plugins/process-manager/tree/ProcessTreeView";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
 
 afterEach(cleanup);

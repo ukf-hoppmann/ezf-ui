@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { useViewportMaxHeight } from "../../../../../src/plugins/process-manager/useViewportMaxHeight";
+import { useViewportMaxHeight } from "../../../../../src/plugins/process-manager/tree/useViewportMaxHeight";
 
 /** A box whose top edge in the document is `top`; the hook gives it the height down to the bottom of the window. */
 function Box({ gap }: { gap?: number }) {

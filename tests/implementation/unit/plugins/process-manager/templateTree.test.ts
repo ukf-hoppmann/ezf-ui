@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { skeletonOfTemplate, templateFormsOf, type TemplateTreeAnswer } from "../../../../../src/plugins/process-manager/templateTree";
+import { skeletonOfTemplate, templateFormsOf, type TemplateTreeAnswer } from "../../../../../src/plugins/process-manager/tree/templateTree";
 import { koordinationTemplate, organoidsTemplate } from "../../../../helpers/templateTreeAnswers";
 
 describe("skeletonOfTemplate", () => {

@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import { PluginRegistryProvider } from "../../../../../src/core";
 import { PluginIdProvider } from "../../../../../src/core/plugins/PluginIdProvider";
 import { DropEventsContext, type DropListener } from "../../../../../src/plugins/process-builder/dnd/dropEvents";
-import { TemplateDraftProvider } from "../../../../../src/plugins/process-builder/TemplateDraftProvider";
-import { FieldSelectionProvider } from "../../../../../src/plugins/process-builder/FieldSelectionProvider";
-import { useFieldSelection } from "../../../../../src/plugins/process-builder/useFieldSelection";
-import { useTemplateDraft } from "../../../../../src/plugins/process-builder/useTemplateDraft";
+import { TemplateDraftProvider } from "../../../../../src/plugins/process-builder/templates/TemplateDraftProvider";
+import { FieldSelectionProvider } from "../../../../../src/plugins/process-builder/selection/FieldSelectionProvider";
+import { useFieldSelection } from "../../../../../src/plugins/process-builder/selection/useFieldSelection";
+import { useTemplateDraft } from "../../../../../src/plugins/process-builder/templates/useTemplateDraft";
 import { activePlugin, fakeRegistry } from "../../../../helpers/fakePlugins";
 import { sample } from "./model/fixture";
 

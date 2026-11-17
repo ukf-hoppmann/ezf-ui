@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeTree, entriesOf, findFormNode, type FormNode, type ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
+import { activeTree, entriesOf, findFormNode, type FormNode, type ProcessTree } from "../../../../../src/plugins/process-manager/tree/processTree";
 
 const node = (form_id: string, extra: Partial<FormNode> = {}): FormNode => ({ form_id, form_label: form_id, active: true, ...extra });
 

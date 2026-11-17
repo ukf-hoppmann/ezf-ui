@@ -4,11 +4,11 @@ import { useTranslation } from "react-i18next";
 import { usePageHeader, useReportRequestError } from "../../../core";
 import { PatientField, RequirePatient } from "../../patient";
 import { LoadingState } from "../../../shared";
-import { processName } from "../processLabel";
-import { ProcessCardList } from "../ProcessCardList";
-import { Notice, ProcessView } from "../ProcessView";
+import { processName } from "../tree/processLabel";
+import { ProcessCardList } from "../templates/ProcessCardList";
+import { Notice, ProcessView } from "../tree/ProcessView";
 import { processManagerTestIds } from "../testIds";
-import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress } from "../useProcessSelection";
+import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress } from "../tree/useProcessSelection";
 
 /**
  * The page of the entry `processes`: in the header, on the right, the patient
