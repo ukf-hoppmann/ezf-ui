@@ -440,3 +440,42 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Das Höchstdatum an Datumsfeldern soll nicht mehr im Builder
     eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
     aus dem Backend.
+
+- `TASK-123` **Geteilte Tabelle: Endpunkt für Doppelklick-Callbacks**
+  - Uid: 0e3283c6-5362-4d57-b895-f1871bcd2fe7.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-17.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die geteilte Tabelle in `src/shared` bietet einen Endpunkt, über
+    den Nutzer Callbacks eintragen können, die bei einem Doppelklick auf
+    eine Zeile ausgeführt werden. Die Prozessübersicht (ProcessManager)
+    trägt darüber ein, dass ein Doppelklick den Prozess im ProcessManager
+    öffnet (ersetzt das bisherige Verhalten der Anwendung).
+  - Completion criteria: 1. Die geteilte Tabelle erlaubt,
+    Doppelklick-Callbacks einzutragen.
+    2. Ein Doppelklick auf eine Zeile ruft die eingetragenen Callbacks mit
+    der Zeile auf.
+    3. Die Anwendung nutzt den Endpunkt, sodass ein Doppelklick den
+    ProcessManager öffnet.
+    4. Tests decken Eintragen und Auslösen ab.
+
+- `TASK-124` **ProcessManager: View-Höhe auf 100vh setzen**
+  - Uid: 2094edef-8895-40b8-b84f-963a64e0dd89.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-17.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Ansicht (View) im ProcessManager nutzt die volle
+    Bildschirmhöhe (100vh).
+  - Completion criteria: 1. Die Views des ProcessManagers haben die Höhe
+    100vh.
+    2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.

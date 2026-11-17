@@ -8,4 +8,10 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 export default defineConfig({
 	root,
 	plugins: [react()],
+	// Plugins are loaded dynamically at runtime, so the dependency scanner
+	// cannot find their imports from index.html. Scan them up front to avoid
+	// re-optimization (and stale chunk hashes) when a plugin is first opened.
+	optimizeDeps: {
+		entries: ["index.html", "src/**/*.{ts,tsx}"],
+	},
 });
