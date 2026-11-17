@@ -2,7 +2,7 @@ import { Box, Paper, Typography } from "@mui/material";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useReportRequestError } from "../../../core";
-import { LoadingState } from "../../../shared";
+import { LoadingState, useViewportMaxHeight } from "../../../shared";
 import { useGetProcessTreeQuery } from "../api";
 import type { TreeRef } from "./processTree";
 import { resolveFormSelection } from "../form/formSelection";
@@ -17,7 +17,6 @@ import { processManagerTestIds, type ProcessesNotice } from "../testIds";
 import { useNodeForm } from "../form/useNodeForm";
 import { useProvisionalEntries } from "../form/useProvisionalEntries";
 import { useProcessSelection } from "./useProcessSelection";
-import { useViewportMaxHeight } from "./useViewportMaxHeight";
 
 /** A notice of the page in place of the tree or the form. */
 export function Notice({ notice, children }: { notice: ProcessesNotice; children: ReactNode }) {
