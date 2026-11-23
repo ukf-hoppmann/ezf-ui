@@ -6,9 +6,9 @@ Topic: TOPIC-003
 Review: 2026-11-21T14:00:58.630283Z
 Mode: any
 Created: 2026-10-15T06:21:42.68936Z
-Updated: 2026-10-22T14:00:58.632279Z
+Updated: 2026-11-23T12:37:40.553911Z
 Archived: false
-Deleted:
+Deleted: 2026-11-23T12:37:40.553911Z
 
 # Sprint: zu klärende Punkte (Stand 2026-10-22)
 

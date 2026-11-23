@@ -1,12 +1,12 @@
 # MEMO-013
 Uid: 39da52e8-2595-4880-a70b-ae4f6d4bc505
-Summary: 2026-11-17 Sprint: zu klärende Punkte (2 Themen: Eingabemuster/Höchstdatum speichern, Formular ↔ Formular-Feld umwandeln) mit Kurzabschnitt je Punkt
+Summary: 2026-11-17 Sprint: zu klärende Punkte (4 Themen: Eingabemuster/Höchstdatum speichern, Formular ↔ Formular-Feld umwandeln, Patientendaten in Zugriffslogs, Log-Endpunkt) mit Kurzabschnitt je Punkt
 Status: waiting
 Topic: TOPIC-003
-Review: 2026-12-10T11:07:04.351282Z
+Review: 2026-12-23T12:37:40.40557Z
 Mode: any
 Created: 2026-11-05T10:32:29.654136Z
-Updated: 2026-11-10T11:07:04.351303Z
+Updated: 2026-11-23T12:37:40.408995Z
 Archived: false
 Deleted:
 Links:
@@ -21,6 +21,8 @@ Links:
 |---|---|---|---|
 | 1 | Eingabemuster (Regex) und Höchstdatum speichern (STORY-016, TASK-096) | Team | Das Backend hat keinen Speicherort für Muster und Höchstdatum eines Feldes; ohne ihn gehen die Einstellungen aus dem Builder beim Speichern verloren |
 | 2 | Formular ↔ Formular-Feld umwandeln (TASK-117, STORY-020) | Team | Wird ein gespeichertes Hauptformular zum Unterformular, bleibt es im Backend zusätzlich Hauptformular; der Builder zeigt dasselbe Formular dann doppelt und stürzt ab. Umwandeln ist im Builder deshalb abgeschaltet |
+| 3 | Patientendaten in Zugriffslogs (MEMO-002) | Team | Dürfen PIZ und Namen in Server-Logs stehen? |
+| 4 | Log-Endpunkt (STORY-009) | Team | Das neue Log-Format im Backend einplanen |
 
 ## Punkte im Detail
 
@@ -64,3 +66,22 @@ Zu klären:
 - Beide Richtungen (Haupt → Unterformular-Feld und zurück) und der Weg über „Entfernt“ müssen gleich behandelt werden.
 - Was mit bereits angelegten Patientenprozessen passiert, deren Formular umgewandelt wird.
 - Bis zur Antwort bleibt Umwandeln abgeschaltet; nach der Antwort: Schalter einschalten (falls A oder C) und Test mit echtem Backend.
+
+### 3. Patientendaten in Zugriffslogs (MEMO-002)
+
+Pfad und Query einer Anfrage stehen standardmäßig im nginx-Zugriffslog. Das betrifft `?piz=` beim Laden der Seite und die Patientensuche im Backend, bei der der Filter als Base64 (keine Verschlüsselung) in der URL eines GET steht. Das Fragment (`#`) wird nie an den Server geschickt.
+Zu klären:
+- Dürfen Patientendaten (PIZ, Namen) in Zugriffslogs stehen?
+- Wenn nein, Möglichkeiten: eigenes nginx-Log-Format mit `$uri` statt `$request` (zentral, ohne Code-Änderung), Backend-Suche per POST mit Filter im Inhalt, prüfen ob Backend (Application-Server) und Keycloak URLs loggen.
+
+### 4. Log-Endpunkt (STORY-009)
+
+Das neue Frontend schreibt ausführlichere Log-Einträge (Sitzungs-ID, Fehler-ID u. a.), damit der Support einen Fehler im Backend-Log samt Vorgeschichte findet. Die Spec liegt in STORY-009 und muss im Sprint eingeplant werden.
+Zu klären:
+- Einplanen und wer es umsetzt.
+- Anfragen bis mindestens 1 MB annehmen, unbekannte Zusatzfelder mitspeichern.
+- Sitzungs-ID, Fehler-ID, Level, Herkunft, Zeit und Nutzer als durchsuchbare Felder.
+- Ob das Backend übergangsweise beide Formate annimmt (entscheidet das Team).
+- Das Feld `data` kann Patientendaten enthalten (intern so entschieden), verknüpft mit Punkt 3.
+
+Stand 2026-11-23: Das Frontend schreibt die neuen Log-Einträge bereits; `STORY-009` (Backend) ist noch offen.

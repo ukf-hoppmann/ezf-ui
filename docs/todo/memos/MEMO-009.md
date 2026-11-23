@@ -6,9 +6,9 @@ Topic:
 Review: 2026-11-18T08:58:47.032948Z
 Mode: any
 Created: 2026-10-19T08:58:47.049477Z
-Updated: 2026-10-19T08:58:47.049477Z
+Updated: 2026-11-18T13:39:56.213826Z
 Archived: false
-Deleted:
+Deleted: 2026-11-18T13:39:56.213826Z
 
 Anlass: TASK-020 baut das Avatar-Menü nur mit Core-Einträgen; der Plugin-Slot wurde nach Migrationsregel 3.2 verschoben (erst mit dem ersten echten Verbraucher).
 

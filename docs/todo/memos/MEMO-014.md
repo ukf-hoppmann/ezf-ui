@@ -6,9 +6,9 @@ Topic: TOPIC-002
 Review: 2026-12-11T07:59:14.033311Z
 Mode: any
 Created: 2026-11-11T07:28:00.246832Z
-Updated: 2026-11-11T07:59:14.03333Z
+Updated: 2026-11-23T12:37:31.520277Z
 Archived: false
-Deleted:
+Deleted: 2026-11-23T12:37:31.520277Z
 
 Besprochen am 2026-11-11 (Datei: 20261016_groupmeeting_softwareentwicklung_with_ai_Anselm_Hoppmann_v3.pptx; das Original bleibt unverändert, Änderungen immer als neue Datei):
 
