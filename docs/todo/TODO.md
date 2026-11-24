@@ -487,15 +487,17 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Status: In progress.
   - Area: VariantFilter.
   - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Das Plugin `variant-filter` ist in der UI erreichbar (Hauptroute
-    „Genetics“ mit dem Sidebar-Eintrag „Filter“), spricht die Endpunkte des
+  - Dependencies: `NEW-molecular-data`.
+  - Goal: Das Plugin `variant-filter` ist in der UI erreichbar (Sidebar-Eintrag
+    „Filter“ in der Hauptroute „Genetics“ des Plugins `molecular-data`),
+    spricht die Endpunkte des
     Backend-Plugins `VariantFilter` (`/loadSnvData`, `/filterSnvData`,
     `/getSnvTable`) über eine eigene API an und bietet eine Filteransicht, in
     der man Daten lädt, Filter einstellt und das Ergebnis als Tabelle sieht.
     Die Visualisierung der genetischen Daten ist nicht Teil dieser Story.
-  - Completion criteria: 1. Hauptroute „Genetics“ und Sidebar-Eintrag
-    „Filter“ sind per URL erreichbar; das Plugin ist an- und abschaltbar.
+  - Completion criteria: 1. Der Sidebar-Eintrag „Filter“ in der Hauptroute
+    „Genetics“ des Plugins `molecular-data` ist per URL erreichbar; das
+    Plugin ist an- und abschaltbar.
     2. Die Backend-Pfade der drei Endpunkte sind geplant und in der
     Architektur (`plugins/variant-filter`) festgehalten.
     3. Die Filteransicht lädt SNV-Daten, sendet `FilterSettings` und zeigt
@@ -507,3 +509,31 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Erster Schritt des Variantenfilters: Wo er in der App
     erscheint, wie er mit dem Backend spricht und wie die Filterseite
     aufgebaut ist. Wird Schritt für Schritt geplant.
+
+- `NEW-molecular-data` **Plugin `molecular-data`: Bereich für molekulare Daten**
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Area: VariantFilter.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein eigenes Plugin `molecular-data` ist die Wurzel für alle Plugins,
+    die mit molekularen (zunächst genetischen) Daten arbeiten. Es besitzt die
+    Hauptroute „Genetics“ mit Kopfbereich und Sidebar und deren Slot, in den
+    andere Plugins (zuerst `variant-filter`) ihre Einträge hängen.
+    Gemeinsamer State und gemeinsame Endpunkte dieser Plugins gehören hierher,
+    sobald ein zweiter Nutzer sie braucht.
+  - Completion criteria: 1. Die Hauptroute „Genetics“ erscheint, wenn
+    `molecular-data` aktiv ist, mit Kopfbereich und Sidebar; Texte in de, en,
+    fr.
+    2. Ohne Sidebar-Einträge zeigt sie den Hinweis für eine leere Sidebar.
+    3. Ein anderes Plugin, das `molecular-data` voraussetzt, kann einen
+    Eintrag in den Slot hängen; er ist per URL erreichbar.
+    4. Die App läuft mit abgeschaltetem `molecular-data`; abhängige Plugins
+    sind dann inaktiv.
+    5. Ein Architektur-Scope `plugins/molecular-data` hält fest, was das
+    Plugin besitzt und anbietet; die Verantwortlichkeiten in `plugins.md`
+    sind ergänzt.
+  - Summary: Eigener Bereich „Genetics“ in der App, in den der Variantenfilter
+    und später weitere Plugins für molekulare Daten kommen.

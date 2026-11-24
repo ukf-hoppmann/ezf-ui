@@ -3,10 +3,8 @@
 ## State
 
 - Goal/Status: Planung begonnen; Plugin-Gerüst `src/plugins/variant-filter/` und Architektur-Entwurf `plugins/variant-filter` liegen vor (2026-11-24)
-- Next step: Tab-Name von `molecular-data` festlegen, dann Thema 2 (Backend-Pfade) (2026-11-24)
+- Next step: Erst `NEW-molecular-data` klären, dann Thema 2 (Backend-Pfade) (2026-11-24)
 - Open:
-  - Name und Beschriftung des Tabs von `molecular-data` (2026-11-24)
-  - Ob `molecular-data` ein eigenes Backlog-Item bekommt; Ziel und Kriterium 1 der Story nennen noch „Genetics“ (2026-11-24)
   - Thema 2: Backend-Pfade der Endpunkte planen und in die Architektur schreiben; Basispfad des Backends unbekannt (2026-11-24)
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
@@ -22,10 +20,11 @@
   - Reihenfolge der Planung: Einhängen, Backend-Pfade, Filteransicht, Aufbau der Pages (2026-11-24)
   - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
   - Tab mit Standardlayout: Kopfbereich und Sidebar (2026-11-24)
-  - Eigenes Plugin `molecular-data` besitzt Hauptroute und Slot; `variant-filter` hängt „Filter“ dort ein (2026-11-24)
-- References: Architektur `docs/development/architecture/plugins/variant-filter.md`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+  - Eigenes Plugin `molecular-data` besitzt Hauptroute „Genetics“ und Slot; `variant-filter` hängt „Filter“ dort ein (2026-11-24)
+  - `molecular-data` ist eine eigene Story (`NEW-molecular-data`), von der diese abhängt (2026-11-24)
+- References: Story `NEW-molecular-data`; Architektur `docs/development/architecture/plugins/variant-filter.md`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-24 — Thema 1: Entscheidung Daten-Plugin (70adc3762500)
+State confirmed after entry 2026-11-24 — Thema 1: Hauptroute und eigene Story (4d34a25bc38d)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -129,3 +128,24 @@ State confirmed after entry 2026-11-24 — Thema 1: Entscheidung Daten-Plugin (7
 - Name des Tabs (Teil von URL und Slot) und seine Beschriftung.
 - Ob `molecular-data` ein eigenes Backlog-Item bekommt oder Teil dieser Story ist.
 - Anpassung von Ziel und Abschlusskriterium 1 der Story (nennen noch „Genetics“).
+
+## 2026-11-24 — Thema 1: Hauptroute und eigene Story
+
+### Discussed
+
+- „Tab“ meinte die Hauptroute. Sie darf vorerst „Genetics“ heißen.
+- `molecular-data` ist mehr als eine Task und wird eine eigene Story, die
+  zuerst angegangen wird.
+
+### Decided
+
+- Open from 2026-11-24 (Tab-Name) resolved: Beschriftung „Genetics“; die
+  weitere Klärung läuft in `NEW-molecular-data`.
+- Open from 2026-11-24 (eigenes Item) resolved: eigene Story
+  `NEW-molecular-data`; diese Story hängt von ihr ab.
+- Open from 2026-11-24 (Ziel und Kriterium 1) resolved: angepasst auf den
+  Sidebar-Eintrag „Filter“ in der Hauptroute „Genetics“ von `molecular-data`.
+
+### Open
+
+- Themen 2 bis 4, nachdem `NEW-molecular-data` geklärt ist.
