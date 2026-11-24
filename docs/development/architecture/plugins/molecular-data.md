@@ -46,8 +46,28 @@ generation, annotation names) is planned as its public API (STORY-026).
 1. Data of the backend contains personal data of patients (name, date of
    birth). It is shown only where the view needs it and is never logged.
 
+### 4. Where state lives
+
+1. Domain state (what the data means) lives in the backend session cache;
+   the UI reads it from there and keeps no copy that survives a reload. All
+   tabs and windows of a session therefore show the same state. View state
+   lives in the URL or is not kept.
+2. When the app starts and when a tab comes back to the foreground, the UI
+   asks the backend for the current state.
+3. No state of this plugin is kept in browser storage (`sessionStorage`,
+   `localStorage`, IndexedDB).
+4. A new kind of state is added to this table before it is implemented:
+
+| State | Kind | Lives in |
+|---|---|---|
+| Loaded patients, generation of the loaded data | domain | backend |
+| Roles (index, father, mother) and filter settings | domain | backend, as part of the last applied `FilterSettings` |
+| Active page | view | URL (path) |
+| Sorting and filter of the result table | view | URL or not kept |
+| Patients chosen but not loaded yet (chips) | view | not kept |
+
 ## Open
 
 - Technical name of the main route and the slot.
-- What `patient` must offer for the selection of patients.
-- What survives a reload of the page (URL, backend endpoint).
+- The backend endpoint for the current state (STORY-027) does not exist yet;
+  the UI is built against a mock until then.

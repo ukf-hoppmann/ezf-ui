@@ -3,10 +3,9 @@
 ## State
 
 - Goal/Status: Planung läuft; Umfang geklärt: Hauptroute „Genetics“, Patientenauswahl aus `patient`, Laden ohne Rollen, Anzeige von Status und Warnungen (2026-11-24)
-- Next step: Ablage des Zustands über Tabs und Neuladen hinweg entscheiden (2026-11-24)
+- Next step: Freigabe des Architektur-Scopes; technischer Name von Route und Slot; dann Spec schreiben (2026-11-24)
 - Open:
-  - Ablage des Zustands (Auswahl, Rollen, Filter, Tabellenansicht), sodass er ein Neuladen überlebt und alle Tabs denselben Stand zeigen (2026-11-24)
-  - Liste der Zustände, die ein Neuladen überleben müssen, im Architektur-Scope (2026-11-24)
+  - Anzeige, wenn ein anderer Tab andere Patienten geladen hat oder der Cache abgelaufen ist (2026-11-24)
   - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, Slot `molecular-data.genetics`) (2026-11-24)
   - Beschriftung in de und fr (Vorschlag „Genetik“, „Génétique“) (2026-11-24)
   - Ob das Laden später eine eigene Sidebar-Seite wird (2026-11-24)
@@ -24,13 +23,14 @@
   - Endpunkte relativ zu `api.url`: `loadSnvData`, `filterSnvData`, `getSnvTable` (2026-11-24)
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen; vorläufig, später rückstandslos entfernen (2026-11-24)
   - Patientenauswahl per Suchen und Hinzufügen (Suchbaustein aus `patient`), Auswahl als Chips; üblich 1–3, selten mehr als 6 Patienten (2026-11-24)
-  - Alle Tabs zeigen denselben Stand; sessionStorage allein scheidet aus (2026-11-24)
+  - Alle Tabs zeigen denselben Stand: fachlicher Zustand im Backend, kein Browser-Speicher, Abfrage beim Start und beim Zurückkehren in den Tab (2026-11-24)
+  - Tabelle der Zustände als Regel 4 im Architektur-Scope `plugins/molecular-data` (2026-11-24)
   - Backend-Lücken (geladener Stand, Varianten vorhanden, Daten ohne Filter) sammelt `STORY-027` (2026-11-24)
   - Gerüst und Architektur auf `molecular-data` umstellen; Endpunkte in die Interface-Doku, Architektur nur Zuständigkeit (2026-11-24)
   - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
 - References: `STORY-025`, `STORY-027`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
-State confirmed after entry 2026-11-24 — Warnung als Banner, Auswahl per Suche, Zustand über Tabs hinweg (4d77f37d8152)
+State confirmed after entry 2026-11-24 — Ablage des Zustands: Backend ist die Wahrheit (5565299f8023)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -311,3 +311,43 @@ State confirmed after entry 2026-11-24 — Warnung als Banner, Auswahl per Suche
   (Alternativen zum sessionStorage).
 - Liste der Zustände, die ein Neuladen überleben müssen, für den
   Architektur-Scope.
+
+## 2026-11-24 — Ablage des Zustands: Backend ist die Wahrheit
+
+### Discussed
+
+- Alternativen zum sessionStorage: A localStorage mit Abgleich zwischen
+  Tabs (alle Tabs sofort gleich; Patienten-IDs bleiben im Browser, zweiter
+  Speicher neben dem Backend, kann auseinanderlaufen); B Backend ist die
+  Wahrheit für den fachlichen Zustand (geladene Patienten, Generation,
+  zuletzt angewendete `FilterSettings`), die UI fragt beim Start und beim
+  Zurückkehren in den Tab nach (RTK Query `refetchOnFocus`, bei uns noch
+  nicht eingeschaltet); C BroadcastChannel (nur live, hilft nicht beim
+  Neuladen; höchstens Ergänzung zu B).
+- Unterscheidung: fachlicher Zustand (was die Daten bedeuten) gegen
+  Ansichtszustand (Sortierung, aktive Seite). Unterschiedliche Sortierung in
+  zwei Fenstern verwirrt nicht.
+- Die Sorge, das Backend merke sich UI-Zustand, entfällt: Es hält nur die
+  eigene fachliche Anfrage, deren Ergebnis es ohnehin cached.
+- Der Owner will die Tabelle der Zustände direkt in der Architektur, damit
+  ersichtlich ist, wie programmiert wird.
+
+### Decided
+
+- Variante B: Fachlich relevante Elemente werden im Backend gecached; die UI
+  hält keine Kopie im Browser-Speicher. Ansichtszustand in der URL oder gar
+  nicht.
+- Tabelle der Zustände steht als Regel 4 im Architektur-Scope
+  `plugins/molecular-data` (Entwurf); ein neuer Zustand wird dort
+  eingetragen, bevor er umgesetzt wird.
+- Backend-Punkt 1 in `STORY-027` wird erweitert: aktueller Stand mit
+  geladenen Patienten, Generation und zuletzt angewendeten `FilterSettings`.
+  Die UI baut bis dahin gegen ein Mockup.
+
+### Open
+
+- Open from 2026-11-24 (Ablage des Zustands) resolved: Variante B.
+- Open from 2026-11-24 (Liste der Zustände) resolved: Architektur-Scope,
+  Regel 4.
+- Was die UI zeigt, wenn ein anderer Tab andere Patienten geladen hat oder
+  der Cache abgelaufen ist.
