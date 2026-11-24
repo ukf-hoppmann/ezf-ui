@@ -10,7 +10,6 @@
   - Eigene Seite der Hauptroute oder nur Sidebar-Einträge; wo die Patientenauswahl liegt (2026-11-24)
   - Woher die Liste möglicher Patienten kommt (Endpunkt) (2026-11-24)
   - Basispfad der Endpunkte von `VariantFilter` im Backend (2026-11-24)
-  - Was außer dem geladenen SNV-Stand später bereitgestellt wird (2026-11-24)
 - Decided:
   - Eigenes Plugin `molecular-data`, Name allgemeiner als nur genetische Daten (2026-11-24)
   - Aufbau wie `process-manager`: großes Plugin, Features als Sidebar-Seiten, Erweiterungs-Plugins hängen sich ein (2026-11-24)
@@ -18,10 +17,11 @@
   - Der Filter ist das Feature `filter` (`STORY-025`) (2026-11-24)
   - Gerüst `src/plugins/variant-filter/` und Entwurf `plugins/variant-filter` werden durch `molecular-data` ersetzt (2026-11-24)
   - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
-  - Zielbild: Daten-Plugin, das die genetischen Daten für weitere Plugins bereitstellt (2026-11-24)
+  - Kein reines Daten-Plugin nach dem Vorbild `patient`; dieses Zielbild ist verworfen (2026-11-24)
+  - Zwei Stories: erst Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
 - References: Notizen `STORY-025`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
-State confirmed after entry 2026-11-24 — Aufbau wie `process-manager`, Stories umgeschnitten (bc3bbdf2e1d7)
+State confirmed after entry 2026-11-24 — Korrektur: kein reines Daten-Plugin nach dem Vorbild `patient` (135191345351)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -115,3 +115,26 @@ State confirmed after entry 2026-11-24 — Aufbau wie `process-manager`, Stories
   Patientenauswahl liegt (eigene Seite, Kopfbereich oder Teil jeder Seite).
 - Woher die Liste möglicher Patienten kommt (Endpunkt).
 - Basispfad der Endpunkte von `VariantFilter` im Backend.
+
+## 2026-11-24 — Korrektur: kein reines Daten-Plugin nach dem Vorbild `patient`
+
+### Discussed
+
+- Der Eintrag „Zielbild und Themenplan“ (andere Session) beschreibt ein
+  reines Daten-Plugin ähnlich `patient`, das nur Daten für andere Plugins
+  bereitstellt. Beim Umschnitt wurde es fälschlich als vereinbar mit dem
+  Aufbau wie `process-manager` übernommen.
+- Der Owner stellt klar: Dieses Zielbild ist verworfen. `molecular-data` ist
+  ein Plugin mit eigenen Seiten nach dem Vorbild `process-manager`, kein
+  reines Daten-Plugin.
+
+### Decided
+
+- Das Zielbild „reines Daten-Plugin ähnlich `patient`“ ist verworfen; Grund:
+  Entscheidung für den Aufbau wie `process-manager` (eigene Hauptroute,
+  eigene Seiten als Features, Erweiterungs-Plugins hängen sich ein).
+- Die öffentliche API (geladener Stand) bleibt Teil der Story, so wie
+  `process-manager` Engine und Prozessbaum anbietet; sie ist Zusatz, nicht
+  der Zweck des Plugins.
+- Zuschnitt: zwei Stories. Diese Story: Plugin-Rahmen, Patientenauswahl,
+  Datenmodell des Ladens und Laden. `STORY-025`: das Filtern.
