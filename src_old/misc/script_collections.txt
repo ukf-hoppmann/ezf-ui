@@ -1,9 +1,0 @@
-
-Run Mocha test with grep filter and generate mochawesome report in a single command:
-clear && npx mocha src/Tests/Selenium/OverviewTests.ts --grep "filter"  --reporter mochawesome --reporter-options reportDir=mochawesome-report,reportFilename=index,quiet=true
-
-
-clear && docker start -a ezf-dev-dbinit-1 && npx mocha src/Tests/Selenium/OverviewTests.ts \
-    --reporter mochawesome \
-    --reporter-options reportDir=mochawesome-report,reportFilename=index,quiet=true \
-    --grep "filter"
