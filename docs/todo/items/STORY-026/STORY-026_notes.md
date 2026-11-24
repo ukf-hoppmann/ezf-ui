@@ -3,12 +3,17 @@
 ## State
 
 - Goal/Status: Planung läuft; Aufbau wie `process-manager`: Hauptroute „Genetics“, Patientenauswahl und Laden als Fundament, Features als Sidebar-Seiten (2026-11-24)
-- Next step: Technischer Name von Hauptroute und Slot, Beschriftungen, Ort der Patientenauswahl (2026-11-24)
+- Next step: Offene Punkte zum Umfang klären (Neuladen, Rollen, Patientenliste), dann Name, Beschriftung und Ort der Auswahl (2026-11-24)
 - Open:
   - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, Slot `molecular-data.genetics`) (2026-11-24)
   - Beschriftung in de und fr (Vorschlag „Genetik“, „Génétique“) (2026-11-24)
   - Eigene Seite der Hauptroute oder nur Sidebar-Einträge; wo die Patientenauswahl liegt (2026-11-24)
-  - Woher die Liste möglicher Patienten kommt (Endpunkt) (2026-11-24)
+  - Woher die Liste möglicher Patienten kommt und wer darin steht (nur mit Analyse?) (2026-11-24)
+  - Verhalten nach Neuladen der Seite: Auswahl in der URL, neu laden lassen oder Backend-Endpunkt „was ist geladen“ (2026-11-24)
+  - Wann die Rollen Index, Vater, Mutter festgelegt werden: bei der Auswahl oder im Filter (2026-11-24)
+  - Ladezustand bei langer Ladezeit; Verlassen oder erneutes Laden währenddessen (2026-11-24)
+  - Anzeige der Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` (2026-11-24)
+  - Ersetzen von Gerüst und Entwurf `variant-filter`; Eintrag in `public/plugins.json` und `navigation` (2026-11-24)
   - Basispfad der Endpunkte von `VariantFilter` im Backend (2026-11-24)
 - Decided:
   - Eigenes Plugin `molecular-data`, Name allgemeiner als nur genetische Daten (2026-11-24)
@@ -21,7 +26,7 @@
   - Zwei Stories: erst Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
 - References: Notizen `STORY-025`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
-State confirmed after entry 2026-11-24 — Korrektur: kein reines Daten-Plugin nach dem Vorbild `patient` (135191345351)
+State confirmed after entry 2026-11-24 — Umfang: Routen, Daten, Laden (5f709671fafc)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -138,3 +143,31 @@ State confirmed after entry 2026-11-24 — Korrektur: kein reines Daten-Plugin n
   der Zweck des Plugins.
 - Zuschnitt: zwei Stories. Diese Story: Plugin-Rahmen, Patientenauswahl,
   Datenmodell des Ladens und Laden. `STORY-025`: das Filtern.
+
+## 2026-11-24 — Umfang: Routen, Daten, Laden
+
+### Discussed
+
+- Ziel laut Owner: Routen setzen, Daten integrieren, Laden ermöglichen.
+  Frage: Fehlt ein wichtiger Punkt?
+- Ergänzt wurden:
+  1. Neuladen der Seite: Das Backend hat keinen Endpunkt „was ist geladen“;
+     nach einem Reload ist der Store leer, der Session-Cache aber vielleicht
+     noch voll. Optionen: Auswahl in der URL und automatisch neu laden;
+     nach Reload neu laden lassen; Backend-Endpunkt (EPIC-005).
+  2. Rollen Index, Vater, Mutter: `/loadSnvData` kennt nur Patienten, der
+     Filter braucht die Rollen. Festlegung bei der Auswahl oder im Filter?
+  3. Quelle und Inhalt der Liste möglicher Patienten (nur mit Analyse?).
+  4. „Daten integrieren“: `/loadSnvData` liefert nur Metadaten (Status,
+     Patienten mit Analyse, Anzahl, Annotationsnamen, Warnungen), keine
+     Varianten; das Datenmodell dieser Story ist der geladene Stand.
+  5. Basispfad der Endpunkte von `VariantFilter`.
+  6. Lange Ladezeit ohne Timeout: Ladezustand, Verlassen oder erneutes Laden
+     währenddessen.
+  7. Anzeige der Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`.
+  8. Gerüst und Architektur-Entwurf `variant-filter` ersetzen, Eintrag in
+     `public/plugins.json` und `navigation`.
+
+### Open
+
+- Die Punkte 1 bis 8.
