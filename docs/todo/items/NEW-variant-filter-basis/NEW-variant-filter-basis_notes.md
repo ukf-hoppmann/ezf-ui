@@ -3,13 +3,13 @@
 ## State
 
 - Goal/Status: Planung begonnen; Plugin-Gerüst `src/plugins/variant-filter/` und Architektur-Entwurf `plugins/variant-filter` liegen vor (2026-11-24)
-- Next step: Thema 1 klären: Einhängen als Hauptroute „Genetics“ mit Sidebar-Eintrag „Filter“ (2026-11-24)
+- Next step: Entscheidung zu Thema 1: Daten-Plugin (Option B) oder Route im Core, und der Name (2026-11-24)
 - Open:
-  - Thema 1: Einhängen (Route „Genetics“, Sidebar „Filter“), Namen von Route und Slot (2026-11-24)
+  - Thema 1: eigenes Daten-Plugin mit Tab (Option B, empfohlen) oder Route im Core; Name von Plugin und Tab (2026-11-24)
   - Thema 2: Backend-Pfade der Endpunkte planen und in die Architektur schreiben; Basispfad des Backends unbekannt (2026-11-24)
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
-  - Ob das Plugin `patient` voraussetzt und wie Vater und Mutter gewählt werden (2026-11-24)
+  - Wie die Liste möglicher Patienten aussieht und wie Index und Eltern daraus gewählt werden (2026-11-24)
   - Wo die Filtereinstellungen liegen (Store, URL oder beides) (2026-11-24)
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
   - Ob CNV- und gnomAD-Schalter anfangs ausgeblendet oder gesperrt sind (Backend antwortet mit 400) (2026-11-24)
@@ -19,9 +19,11 @@
   - Plugin-ID und Ordner `variant-filter` (kebab-case, Regel 1.3 von `plugins.md`) (2026-11-24)
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
   - Reihenfolge der Planung: Einhängen, Backend-Pfade, Filteransicht, Aufbau der Pages (2026-11-24)
+  - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
+  - Tab mit Standardlayout: Kopfbereich und Sidebar (2026-11-24)
 - References: Architektur `docs/development/architecture/plugins/variant-filter.md`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-24 — Themenplan und Ausgangslage (cb72d725eb70)
+State confirmed after entry 2026-11-24 — Thema 1: Wo einhängen (b2a97c3c8fa8)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -65,3 +67,40 @@ State confirmed after entry 2026-11-24 — Themenplan und Ausgangslage (cb72d725
 - Umgang mit CNV- und gnomAD-Schaltern.
 - UTF-8 im Base64-Filter.
 - Freigabe des Architektur-Entwurfs.
+
+## 2026-11-24 — Thema 1: Wo einhängen
+
+### Discussed
+
+- Wem gehört der Tab für genetische Daten? Der Core trägt bisher nur
+  „Übersicht“ bei (`src/app/coreContributions.ts`, Slot `core.overview`);
+  „Prozesse“ gehört `process-manager`. Der Owner sieht neben Übersicht und
+  Prozessen einen Bereich (Lab/Data/Genetics), in den mehrere Plugins für
+  genetische Daten kommen.
+- Option A: `variant-filter` besitzt den Tab. Nachteil: schaltet man den
+  Filter ab, verschwindet der ganze Bereich; andere genetische Plugins
+  müssten den Filter voraussetzen.
+- Option „Route im Core“: technisch eine Zeile in `coreContributions.ts`;
+  widerspricht aber `core.md` 2.2 (kein Fachwissen im Core), solange der Tab
+  fachlich heißt; mit neutralem Namen zeigt er ohne genetische Plugins nur
+  einen Leerhinweis.
+- Option B: eigenes Daten-Plugin (z. B. `genetics`) besitzt Tab und Slot;
+  `variant-filter` und spätere Plugins setzen es voraus. Passt zu Regel 5.3
+  (gemeinsamer State und Endpunkte über ein gemeinsames Plugin); anfangs nur
+  der Tab, es wächst erst mit einem zweiten Nutzer (Migration 3.2).
+- Empfehlung: Option B.
+- Bezug zum aktuellen Patienten: Der Bereich hängt nicht direkt am aktuellen
+  Patienten (`piz`). Man bekommt eine Liste möglicher Patienten und wählt
+  daraus die zu ladenden aus; Details später.
+- Layout: Standardlayout mit Kopfbereich und Sidebar.
+
+### Decided
+
+- Kein `requires: ["patient"]` wegen des Index; die zu ladenden Patienten
+  werden aus einer Liste gewählt (Details später).
+- Tab mit `layout: { header: true, sidebar: true }`.
+
+### Open
+
+- Option B (Daten-Plugin) oder Route im Core; Name von Plugin und Tab
+  (Lab, Data, Genetics …).
