@@ -2,29 +2,25 @@
 
 ## State
 
-- Goal/Status: Planung begonnen; Plugin-Gerüst `src/plugins/variant-filter/` und Architektur-Entwurf `plugins/variant-filter` liegen vor (2026-11-24)
-- Next step: Erst `STORY-026` klären, dann Thema 2 (Backend-Pfade) (2026-11-24)
+- Goal/Status: Umgeschnitten: Feature `filter` von `molecular-data`; wartet auf `STORY-026` (2026-11-24)
+- Next step: Nach `STORY-026`: Thema 3 Filteransicht, Thema 4 Aufbau der Pages (2026-11-24)
 - Open:
-  - Thema 2: Backend-Pfade der Endpunkte planen und in die Architektur schreiben; Basispfad des Backends unbekannt (2026-11-24)
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
-  - Wie die Liste möglicher Patienten aussieht und wie Index und Eltern daraus gewählt werden (2026-11-24)
+  - Wie Index und Eltern aus den geladenen Patienten gewählt werden (2026-11-24)
   - Wo die Filtereinstellungen liegen (Store, URL oder beides) (2026-11-24)
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
   - Ob CNV- und gnomAD-Schalter anfangs ausgeblendet oder gesperrt sind (Backend antwortet mit 400) (2026-11-24)
   - Ob der UTF-8-Base64-Filter der geteilten Tabelle im Backend richtig ankommt (2026-11-24)
-  - Freigabe des Architektur-Entwurfs `plugins/variant-filter` (2026-11-24)
 - Decided:
-  - Plugin-ID und Ordner `variant-filter` (kebab-case, Regel 1.3 von `plugins.md`) (2026-11-24)
+  - Feature `filter` des Plugins `molecular-data`, Sidebar-Eintrag „Filter“ in „Genetics“ (2026-11-24)
+  - Patientenauswahl, Laden, Backend-Pfade und Architektur-Scope gehören zu `STORY-026` (2026-11-24)
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
-  - Reihenfolge der Planung: Einhängen, Backend-Pfade, Filteransicht, Aufbau der Pages (2026-11-24)
   - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
-  - Tab mit Standardlayout: Kopfbereich und Sidebar (2026-11-24)
-  - Eigenes Plugin `molecular-data` besitzt Hauptroute „Genetics“ und Slot; `variant-filter` hängt „Filter“ dort ein (2026-11-24)
-  - `molecular-data` ist eine eigene Story (`STORY-026`), von der diese abhängt (2026-11-24)
-- References: Story `STORY-026`; Architektur `docs/development/architecture/plugins/variant-filter.md`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+  - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
+- References: Story `STORY-026`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-24 — Thema 1: Hauptroute und eigene Story (4d34a25bc38d)
+State confirmed after entry 2026-11-24 — Umschnitt: Filter wird Feature von `molecular-data` (8b6b27c2ad63)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -149,3 +145,25 @@ State confirmed after entry 2026-11-24 — Thema 1: Hauptroute und eigene Story 
 ### Open
 
 - Themen 2 bis 4, nachdem `STORY-026` geklärt ist.
+
+## 2026-11-24 — Umschnitt: Filter wird Feature von `molecular-data`
+
+### Discussed
+
+- Aufbau wie `process-manager`; Begründung und Varianten in den Notizen von
+  `STORY-026` (Eintrag 2026-11-24 „Aufbau wie `process-manager`, Stories
+  umgeschnitten“).
+
+### Decided
+
+- Diese Story ist das Feature `filter` von `molecular-data`: Sidebar-Eintrag
+  „Filter“, `FilterSettings` an `/filterSnvData`, Ergebnis als Tabelle über
+  `/getSnvTable`. Ziel und Kriterien sind angepasst.
+- Patientenauswahl, Laden (`/loadSnvData`), Backend-Pfade und
+  Architektur-Scope gehören zu `STORY-026`.
+- Die Entscheidung für den Ordner `variant-filter` ist überholt; das Gerüst
+  und der Architektur-Entwurf `plugins/variant-filter` entfallen.
+
+### Open
+
+- Thema 3 (Filteransicht) und Thema 4 (Aufbau der Pages), nach `STORY-026`.

@@ -2,21 +2,26 @@
 
 ## State
 
-- Goal/Status: Planung läuft; Zielbild: Daten-Plugin ähnlich `patient`, das genetische Daten für weitere Plugins bereitstellt (2026-11-24)
-- Next step: Thema 1: technischer Name von Hauptroute und Slot entscheiden (2026-11-24)
+- Goal/Status: Planung läuft; Aufbau wie `process-manager`: Hauptroute „Genetics“, Patientenauswahl und Laden als Fundament, Features als Sidebar-Seiten (2026-11-24)
+- Next step: Technischer Name von Hauptroute und Slot, Beschriftungen, Ort der Patientenauswahl (2026-11-24)
 - Open:
-  - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, URL `/molecular-data/genetics/…`, Slot `molecular-data.genetics`) (2026-11-24)
+  - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, Slot `molecular-data.genetics`) (2026-11-24)
   - Beschriftung in de und fr (Vorschlag „Genetik“, „Génétique“) (2026-11-24)
-  - Ob die Hauptroute anfangs eine eigene Seite hat oder nur Sidebar-Einträge anderer Plugins (2026-11-24)
-  - Welche genetischen Daten `molecular-data` bereitstellt und ab wann (2026-11-24)
+  - Eigene Seite der Hauptroute oder nur Sidebar-Einträge; wo die Patientenauswahl liegt (2026-11-24)
+  - Woher die Liste möglicher Patienten kommt (Endpunkt) (2026-11-24)
+  - Basispfad der Endpunkte von `VariantFilter` im Backend (2026-11-24)
+  - Was außer dem geladenen SNV-Stand später bereitgestellt wird (2026-11-24)
 - Decided:
-  - Eigenes Plugin `molecular-data` statt Route im Core oder im `variant-filter` (2026-11-24)
-  - Name `molecular-data`, weil allgemeiner als nur genetische Daten (2026-11-24)
+  - Eigenes Plugin `molecular-data`, Name allgemeiner als nur genetische Daten (2026-11-24)
+  - Aufbau wie `process-manager`: großes Plugin, Features als Sidebar-Seiten, Erweiterungs-Plugins hängen sich ein (2026-11-24)
+  - Diese Story: Route „Genetics“ mit Slot, Patientenauswahl, Laden über `/loadSnvData`, geladener Stand in der öffentlichen API, Backend-Pfade, Architektur-Scope (2026-11-24)
+  - Der Filter ist das Feature `filter` (`STORY-025`) (2026-11-24)
+  - Gerüst `src/plugins/variant-filter/` und Entwurf `plugins/variant-filter` werden durch `molecular-data` ersetzt (2026-11-24)
   - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
-  - Eigene Story, vor dem Filter umzusetzen (2026-11-24)
-- References: Notizen `STORY-025` (Thema 1); Architektur `plugins.md`, Regel 5.3; Migration 3.2
+  - Zielbild: Daten-Plugin, das die genetischen Daten für weitere Plugins bereitstellt (2026-11-24)
+- References: Notizen `STORY-025`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
-State confirmed after entry 2026-11-24 — Zielbild und Themenplan (cc134f308dd4)
+State confirmed after entry 2026-11-24 — Aufbau wie `process-manager`, Stories umgeschnitten (bc3bbdf2e1d7)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -62,3 +67,51 @@ State confirmed after entry 2026-11-24 — Zielbild und Themenplan (cc134f308dd4
 ### Open
 
 - Welche genetischen Daten `molecular-data` bereitstellt und ab wann.
+
+## 2026-11-24 — Aufbau wie `process-manager`, Stories umgeschnitten
+
+### Discussed
+
+- Frage des Owners: Wie ist es bei „Prozesse“? Dort gibt es kein
+  Daten-Plugin: `process-manager` ist ein großes Plugin, besitzt Hauptroute
+  und Slot `process-manager.processes`, seine Seiten sind Sidebar-Einträge
+  mit Features (`processes`, `process-overview`), und es bietet Engine und
+  Prozessbaum als öffentliche API; `process-builder` setzt es voraus und
+  hängt „Editor“ ein.
+- Übertragen: Das gemeinsame Fundament ist die Patientenauswahl und das
+  Laden in den Session-Cache (`/loadSnvData`); Filter und spätere
+  Visualisierung brauchen es.
+- Variante 1 (wie Prozesse): `molecular-data` ist das große Plugin mit
+  Route, Slot, Patientenauswahl und Laden; der Filter ist ein Feature;
+  Visualisierung später als Feature oder Erweiterungs-Plugin. Vorteile: ein
+  Plugin weniger, kein leeres Gerüst, bekanntes Muster. Folge: UI-Plugin und
+  Backend-Plugin `VariantFilter` heißen verschieden; der Ordner
+  `src/plugins/variant-filter/` entfällt.
+- Variante 2 (bisheriger Plan): `molecular-data` nur Route und Slot,
+  `variant-filter` eigenes Plugin; Laden und Auswahl müssten später nach
+  `molecular-data` umziehen. Nur sinnvoll, wenn der Filter getrennt
+  ausgeliefert oder gepflegt werden soll.
+- Empfehlung: Variante 1. Sie passt auch zum Zielbild vom 2026-11-24
+  (Daten-Plugin, das die genetischen Daten für weitere Plugins bereitstellt).
+
+### Decided
+
+- Variante 1: `molecular-data` ist aufgebaut wie `process-manager`.
+- Diese Story umfasst Plugin, Hauptroute „Genetics“ mit Slot,
+  Patientenauswahl, Laden über `/loadSnvData`, den geladenen Stand in der
+  öffentlichen API, die Backend-Pfade und den Architektur-Scope
+  `plugins/molecular-data`; Ziel und Kriterien sind angepasst.
+- `STORY-025` wird das Feature `filter` von `molecular-data`.
+- Open from 2026-11-24 (welche Daten ab wann) resolved: zuerst der geladene
+  SNV-Stand aus `/loadSnvData`.
+- Das Gerüst `src/plugins/variant-filter/` und der Architektur-Entwurf
+  `plugins/variant-filter` werden durch `molecular-data` ersetzt.
+
+### Open
+
+- Technischer Name von Hauptroute und Slot (Vorschlag `genetics`).
+- Beschriftung in de und fr.
+- Eigene Seite der Hauptroute oder nur Sidebar-Einträge; wo die
+  Patientenauswahl liegt (eigene Seite, Kopfbereich oder Teil jeder Seite).
+- Woher die Liste möglicher Patienten kommt (Endpunkt).
+- Basispfad der Endpunkte von `VariantFilter` im Backend.

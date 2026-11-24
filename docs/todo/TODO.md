@@ -480,7 +480,7 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     100vh.
     2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.
 
-- `STORY-025` **VariantFilter: Einhängen, Backend-Anbindung und Filteransicht**
+- `STORY-025` **molecular-data: Feature „Filter“ für SNV-Daten**
   - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.
   - Type: Story.
   - Parent: `EPIC-004`.
@@ -490,29 +490,25 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: VariantFilter.
   - Priority: Normal.
   - Dependencies: `STORY-026`.
-  - Goal: Das Plugin `variant-filter` ist in der UI erreichbar (Sidebar-Eintrag
-    „Filter“ in der Hauptroute „Genetics“ des Plugins `molecular-data`),
-    spricht die Endpunkte des
-    Backend-Plugins `VariantFilter` (`/loadSnvData`, `/filterSnvData`,
-    `/getSnvTable`) über eine eigene API an und bietet eine Filteransicht, in
-    der man Daten lädt, Filter einstellt und das Ergebnis als Tabelle sieht.
-    Die Visualisierung der genetischen Daten ist nicht Teil dieser Story.
-  - Completion criteria: 1. Der Sidebar-Eintrag „Filter“ in der Hauptroute
-    „Genetics“ des Plugins `molecular-data` ist per URL erreichbar; das
-    Plugin ist an- und abschaltbar.
-    2. Die Backend-Pfade der drei Endpunkte sind geplant und in der
-    Architektur (`plugins/variant-filter`) festgehalten.
-    3. Die Filteransicht lädt SNV-Daten, sendet `FilterSettings` und zeigt
-    das gefilterte Ergebnis seitenweise in einer Tabelle.
-    4. Der Aufbau der Pages (welche Page was zeigt) ist in der Spec
+  - Goal: Das Plugin `molecular-data` hat das Feature `filter`: einen
+    Sidebar-Eintrag „Filter“ in der Hauptroute „Genetics“, auf dem man für
+    die geladenen Daten Filter einstellt (`FilterSettings` an
+    `/filterSnvData` des Backend-Plugins `VariantFilter`) und das gefilterte
+    Ergebnis seitenweise als Tabelle sieht (`/getSnvTable`). Die
+    Visualisierung der genetischen Daten ist nicht Teil dieser Story.
+  - Completion criteria: 1. Der Sidebar-Eintrag „Filter“ ist per URL
+    erreichbar und mit dem Feature `filter` an- und abschaltbar.
+    2. Die Filteransicht sendet `FilterSettings` für die geladenen Daten und
+    zeigt das gefilterte Ergebnis seitenweise in einer Tabelle.
+    3. Der Aufbau der Pages (welche Page was zeigt) ist in der Spec
     festgelegt und umgesetzt.
-    5. Tests decken API-Anbindung, Ablauf laden → filtern → Tabelle und die
-    Fehlerzustände des Backends ab.
-  - Summary: Erster Schritt des Variantenfilters: Wo er in der App
-    erscheint, wie er mit dem Backend spricht und wie die Filterseite
-    aufgebaut ist. Wird Schritt für Schritt geplant.
+    4. Tests decken die API-Anbindung, den Ablauf filtern → Tabelle und die
+    Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`,
+    `filtered_result_not_found`).
+  - Summary: Der Variantenfilter als Seite im Bereich „Genetics“: Filter
+    einstellen und das Ergebnis als Tabelle sehen.
 
-- `STORY-026` **Plugin `molecular-data`: Bereich für molekulare Daten**
+- `STORY-026` **Plugin `molecular-data`: Bereich „Genetics“, Patientenauswahl und Laden**
   - Uid: 20be8eac-3dd0-47b3-a6a7-f16b4fb774a2.
   - Type: Story.
   - Parent: `EPIC-004`.
@@ -522,22 +518,32 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Area: VariantFilter.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Ein eigenes Plugin `molecular-data` ist die Wurzel für alle Plugins,
-    die mit molekularen (zunächst genetischen) Daten arbeiten. Es besitzt die
-    Hauptroute „Genetics“ mit Kopfbereich und Sidebar und deren Slot, in den
-    andere Plugins (zuerst `variant-filter`) ihre Einträge hängen.
-    Gemeinsamer State und gemeinsame Endpunkte dieser Plugins gehören hierher,
-    sobald ein zweiter Nutzer sie braucht.
+  - Goal: Ein Plugin `molecular-data` für molekulare (zunächst genetische)
+    Daten, aufgebaut wie `process-manager`: Es besitzt die Hauptroute
+    „Genetics“ mit Kopfbereich und Sidebar und deren Slot; seine eigenen
+    Seiten sind Sidebar-Einträge, jeweils als Feature abschaltbar;
+    Erweiterungs-Plugins, die es voraussetzen, hängen weitere Einträge ein.
+    Als Fundament für alle Teile wählt man die zu ladenden Patienten aus einer
+    Liste und lädt ihre SNV-Daten über `/loadSnvData` des Backend-Plugins
+    `VariantFilter` in den Session-Cache. Den geladenen Stand stellt das
+    Plugin seinen Features und abhängigen Plugins über seine öffentliche API
+    bereit.
   - Completion criteria: 1. Die Hauptroute „Genetics“ erscheint, wenn
     `molecular-data` aktiv ist, mit Kopfbereich und Sidebar; Texte in de, en,
     fr.
-    2. Ohne Sidebar-Einträge zeigt sie den Hinweis für eine leere Sidebar.
-    3. Ein anderes Plugin, das `molecular-data` voraussetzt, kann einen
+    2. Man wählt Patienten aus einer Liste und lädt ihre Daten; Status,
+    Warnungen (`code`) und Fehler des Backends werden angezeigt.
+    3. Der geladene Stand (Patienten, Generation, Annotationsnamen) ist über
+    die öffentliche API des Plugins verfügbar.
+    4. Die Backend-Pfade der Endpunkte von `VariantFilter` sind geplant und
+    im Architektur-Scope `plugins/molecular-data` festgehalten; der Scope
+    hält auch fest, was das Plugin besitzt und anbietet, und die
+    Verantwortlichkeiten in `plugins.md` sind ergänzt.
+    5. Ein Erweiterungs-Plugin, das `molecular-data` voraussetzt, kann einen
     Eintrag in den Slot hängen; er ist per URL erreichbar.
-    4. Die App läuft mit abgeschaltetem `molecular-data`; abhängige Plugins
+    6. Die App läuft mit abgeschaltetem `molecular-data`; abhängige Plugins
     sind dann inaktiv.
-    5. Ein Architektur-Scope `plugins/molecular-data` hält fest, was das
-    Plugin besitzt und anbietet; die Verantwortlichkeiten in `plugins.md`
-    sind ergänzt.
-  - Summary: Eigener Bereich „Genetics“ in der App, in den der Variantenfilter
-    und später weitere Plugins für molekulare Daten kommen.
+    7. Tests decken Laden, Fehlerzustände und das Abschalten ab.
+  - Summary: Eigener Bereich „Genetics“ in der App: Patienten auswählen und
+    ihre genetischen Daten laden. Der Variantenfilter und später weitere
+    Teile bauen darauf auf.
