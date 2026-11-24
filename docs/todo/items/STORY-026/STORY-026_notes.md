@@ -3,21 +3,24 @@
 ## State
 
 - Goal/Status: Planung läuft; Umfang geklärt: Hauptroute „Genetics“, Patientenauswahl aus `patient`, Laden ohne Rollen, Anzeige von Status und Warnungen (2026-11-24)
-- Next step: Punkte 1 bis 3 genauer: Neuladen der Seite, Auswahl aus der Patientenliste, was `patient` dafür anbieten muss (2026-11-24)
+- Next step: Rettung des UI-Zustands über ein Neuladen klären; Mehrfachauswahl in `patient` klären (2026-11-24)
 - Open:
-  - Verhalten nach Neuladen der Seite; Mockup oder Backend zuerst (`NEW-backend-molecular-data`) (2026-11-24)
-  - Wie die Patientenauswahl aussieht und was `patient` dafür anbieten muss (2026-11-24)
+  - Wie die UI ihren Zustand (Auswahl, Rollen, Filter, Tabellenansicht) über ein Neuladen rettet, ohne dass das Backend UI-Zustand hält (2026-11-24)
+  - Was `patient` für die Mehrfachauswahl anbieten muss (Export allein reicht nicht) (2026-11-24)
   - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, Slot `molecular-data.genetics`) (2026-11-24)
   - Beschriftung in de und fr (Vorschlag „Genetik“, „Génétique“) (2026-11-24)
-  - Eigene Seite der Hauptroute oder nur Sidebar-Einträge; wo die Patientenauswahl liegt (2026-11-24)
+  - Ob das Laden später eine eigene Sidebar-Seite wird (2026-11-24)
   - Ladezustand bei langer Ladezeit; Verlassen oder erneutes Laden währenddessen (2026-11-24)
-  - Wie die Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` angezeigt wird (2026-11-24)
+  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: Kopfbereich oder Banner (2026-11-24)
 - Decided:
   - Eigenes Plugin `molecular-data`, Name allgemeiner als nur genetische Daten (2026-11-24)
   - Aufbau wie `process-manager`: großes Plugin, Features als Sidebar-Seiten, Erweiterungs-Plugins hängen sich ein (2026-11-24)
   - Kein reines Daten-Plugin nach dem Vorbild `patient`; dieses Zielbild ist verworfen (2026-11-24)
   - Zwei Stories: erst Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
   - Beliebig viele Patienten laden, ohne Rollen; die Rollen setzt der Filter (2026-11-24)
+  - Neuladen: keine Auswahl in der URL, die neu laden auslöst; Grundrichtung Backend liefert den geladenen Stand, merkt sich aber keinen UI-Zustand (2026-11-24)
+  - `molecular-data` setzt `patient` voraus (2026-11-24)
+  - Start mit dem Laden als Teil der Filterseite; Bausteine lose gekoppelt und umhängbar (2026-11-24)
   - Patientenliste aus dem Plugin `patient`; vorerst ungeprüft laden (2026-11-24)
   - Endpunkte relativ zu `api.url`: `loadSnvData`, `filterSnvData`, `getSnvTable` (2026-11-24)
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` wird sichtbar angezeigt (2026-11-24)
@@ -26,7 +29,7 @@
   - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
 - References: `STORY-025`, `NEW-backend-molecular-data`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
-State confirmed after entry 2026-11-24 — Antworten zum Umfang (eb6ae6a5a448)
+State confirmed after entry 2026-11-24 — Neuladen, Patientenauswahl, Warnung (5ccae29bb1c3)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -227,3 +230,44 @@ State confirmed after entry 2026-11-24 — Antworten zum Umfang (eb6ae6a5a448)
 - Punkt 2 und 3 genauer: wie die Auswahl aussieht, was `patient` dafür
   anbieten muss.
 - Wie die Warnung angezeigt wird (Banner als Zustand oder in der Seite).
+
+## 2026-11-24 — Neuladen, Patientenauswahl, Warnung
+
+### Discussed
+
+- Neuladen, Variante a (Auswahl in der URL): Der Owner versteht richtig,
+  dass dann nach jedem Neuladen neu geladen würde; das ist nicht gewollt.
+- Variante b (Backend liefert den geladenen Stand) passt grundsätzlich,
+  aber: Wenn nur das Backend sich die Daten merkt, die UI nach dem Neuladen
+  den Filter zurücksetzt und das Backend gefilterte Daten liefert, laufen
+  die Zustände auseinander. Das Backend soll sich nicht den Zustand der UI
+  merken müssen. Frage: Lässt sich das in der UI lösen, wie machen es
+  andere? Weitere Zustände, die ein Neuladen überleben müssen, sind noch
+  nicht vollständig bekannt.
+- Patientenauswahl: `molecular-data` setzt `patient` voraus. Ob das Laden
+  ein eigener Sidebar-Eintrag wird, ist offen; begonnen wird mit dem Laden
+  als Teil der Filterseite. Alles soll lose aufgebaut sein, damit Komponenten
+  sich ohne Aufwand umhängen lassen. Frage: Reicht für die Auswahltabelle
+  der Export über `index.ts`? Geprüft: nein. `PatientTable` kennt nur
+  Einzelauswahl, gibt beim Klick die PIZ zurück (geladen wird mit der UUID)
+  und setzt ohne `onSelect` den aktuellen Patienten; die geteilte Tabelle
+  kennt nur `singleRow`.
+- Warnung: Kopfbereich oder Banner. Banner-Regel `core.md` 1.2/1.3: ein
+  bleibender Zustands-Banner ist äußerst selten (Ebene Verbindungsverlust),
+  ein Ereignis-Banner schließt sich selbst.
+
+### Decided
+
+- Keine Auswahl in der URL, die beim Neuladen ein neues Laden auslöst.
+- Grundrichtung b; das Backend merkt sich keinen UI-Zustand. Wie die UI
+  ihren Zustand über das Neuladen rettet, ist zu klären.
+- `molecular-data` setzt `patient` voraus (`requires`).
+- Start: Laden als Teil der Filterseite; Bausteine lose gekoppelt, damit sie
+  später auf eigene Seiten wandern können.
+
+### Open
+
+- Wie die UI ihren Zustand (Auswahl, Rollen, Filter, Tabellenansicht) über
+  ein Neuladen rettet, und welche Zustände das sind.
+- Was `patient` für die Auswahl anbieten muss.
+- Kopfbereich oder Banner für die Warnung.
