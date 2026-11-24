@@ -3,15 +3,14 @@
 ## State
 
 - Goal/Status: Planung läuft; Umfang geklärt: Hauptroute „Genetics“, Patientenauswahl aus `patient`, Laden ohne Rollen, Anzeige von Status und Warnungen (2026-11-24)
-- Next step: Rettung des UI-Zustands über ein Neuladen klären; Mehrfachauswahl in `patient` klären (2026-11-24)
+- Next step: Ablage des Zustands über Tabs und Neuladen hinweg entscheiden (2026-11-24)
 - Open:
-  - Wie die UI ihren Zustand (Auswahl, Rollen, Filter, Tabellenansicht) über ein Neuladen rettet, ohne dass das Backend UI-Zustand hält (2026-11-24)
-  - Was `patient` für die Mehrfachauswahl anbieten muss (Export allein reicht nicht) (2026-11-24)
+  - Ablage des Zustands (Auswahl, Rollen, Filter, Tabellenansicht), sodass er ein Neuladen überlebt und alle Tabs denselben Stand zeigen (2026-11-24)
+  - Liste der Zustände, die ein Neuladen überleben müssen, im Architektur-Scope (2026-11-24)
   - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, Slot `molecular-data.genetics`) (2026-11-24)
   - Beschriftung in de und fr (Vorschlag „Genetik“, „Génétique“) (2026-11-24)
   - Ob das Laden später eine eigene Sidebar-Seite wird (2026-11-24)
   - Ladezustand bei langer Ladezeit; Verlassen oder erneutes Laden währenddessen (2026-11-24)
-  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: Kopfbereich oder Banner (2026-11-24)
 - Decided:
   - Eigenes Plugin `molecular-data`, Name allgemeiner als nur genetische Daten (2026-11-24)
   - Aufbau wie `process-manager`: großes Plugin, Features als Sidebar-Seiten, Erweiterungs-Plugins hängen sich ein (2026-11-24)
@@ -23,13 +22,15 @@
   - Start mit dem Laden als Teil der Filterseite; Bausteine lose gekoppelt und umhängbar (2026-11-24)
   - Patientenliste aus dem Plugin `patient`; vorerst ungeprüft laden (2026-11-24)
   - Endpunkte relativ zu `api.url`: `loadSnvData`, `filterSnvData`, `getSnvTable` (2026-11-24)
-  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` wird sichtbar angezeigt (2026-11-24)
+  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen; vorläufig, später rückstandslos entfernen (2026-11-24)
+  - Patientenauswahl per Suchen und Hinzufügen (Suchbaustein aus `patient`), Auswahl als Chips; üblich 1–3, selten mehr als 6 Patienten (2026-11-24)
+  - Alle Tabs zeigen denselben Stand; sessionStorage allein scheidet aus (2026-11-24)
   - Backend-Lücken (geladener Stand, Varianten vorhanden, Daten ohne Filter) sammelt `NEW-backend-molecular-data` (2026-11-24)
   - Gerüst und Architektur auf `molecular-data` umstellen; Endpunkte in die Interface-Doku, Architektur nur Zuständigkeit (2026-11-24)
   - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
 - References: `STORY-025`, `NEW-backend-molecular-data`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
-State confirmed after entry 2026-11-24 — Neuladen, Patientenauswahl, Warnung (5ccae29bb1c3)
+State confirmed after entry 2026-11-24 — Warnung als Banner, Auswahl per Suche, Zustand über Tabs hinweg (4d77f37d8152)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -271,3 +272,42 @@ State confirmed after entry 2026-11-24 — Neuladen, Patientenauswahl, Warnung (
   ein Neuladen rettet, und welche Zustände das sind.
 - Was `patient` für die Auswahl anbieten muss.
 - Kopfbereich oder Banner für die Warnung.
+
+## 2026-11-24 — Warnung als Banner, Auswahl per Suche, Zustand über Tabs hinweg
+
+### Discussed
+
+- Banner: Vorgeschlagen war zuerst der Kopfbereich, weil Regel `core.md`
+  1.3 zu eng gelesen wurde (jedes nicht selbst schließende Banner als
+  seltener Zustands-Banner). Die Banner-Schnittstelle kennt aber Banner bis
+  zum Schließen (`dismissible: true`, ohne `autoHideMs`). Der Owner stuft den
+  Hinweis „Implementierung noch nicht fertig“ als ähnlich gravierend wie
+  einen Verbindungsverlust ein.
+- sessionStorage (pro Browser-Tab, überlebt Neuladen, nicht geteilt) wurde
+  erklärt. Der Owner will nicht, dass zwei Fenster sich unterscheiden (eines
+  gefiltert, eines nicht); das verwirrt. Abmelden muss alle Tabs betreffen;
+  das geschieht über die Prüfung des Logins und die Weiterleitung ohnehin.
+- Patientenauswahl: üblich sind 1–3 Patienten, manchmal 4, selten mehr,
+  mehr als 6 fast nie. Varianten: a Suchen und Hinzufügen, b schlanke
+  Tabelle, c Liste einfügen, d Familie vorschlagen.
+
+### Decided
+
+- Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: nach dem Laden ein Banner,
+  das bleibt, bis der Nutzer es schließt. Kein Hinweis im Kopfbereich. Die
+  Anzeige ist vorläufig und wird mit der Analyseauswahl im Backend
+  (Backend-TASK-007) rückstandslos entfernt.
+- Patientenauswahl Variante a: Suchen und Hinzufügen mit einer Abwandlung
+  des Suchfelds aus dem Kopfbereich; Auswahl als Chips mit X. Der Suchteil
+  wird in `patient` als eigener Baustein ausgelagert, den das Feld im
+  Kopfbereich ebenfalls nutzt.
+- Anforderung: Der Zustand (geladene Patienten, Filter) darf sich zwischen
+  Tabs und Fenstern nicht unterscheiden. sessionStorage allein scheidet
+  damit aus.
+
+### Open
+
+- Ablage des Zustands so, dass alle Tabs denselben Stand zeigen
+  (Alternativen zum sessionStorage).
+- Liste der Zustände, die ein Neuladen überleben müssen, für den
+  Architektur-Scope.
