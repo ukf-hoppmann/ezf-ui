@@ -3,9 +3,10 @@
 ## State
 
 - Goal/Status: Planung begonnen; Plugin-Gerüst `src/plugins/variant-filter/` und Architektur-Entwurf `plugins/variant-filter` liegen vor (2026-11-24)
-- Next step: Entscheidung zu Thema 1: Daten-Plugin (Option B) oder Route im Core, und der Name (2026-11-24)
+- Next step: Tab-Name von `molecular-data` festlegen, dann Thema 2 (Backend-Pfade) (2026-11-24)
 - Open:
-  - Thema 1: eigenes Daten-Plugin mit Tab (Option B, empfohlen) oder Route im Core; Name von Plugin und Tab (2026-11-24)
+  - Name und Beschriftung des Tabs von `molecular-data` (2026-11-24)
+  - Ob `molecular-data` ein eigenes Backlog-Item bekommt; Ziel und Kriterium 1 der Story nennen noch „Genetics“ (2026-11-24)
   - Thema 2: Backend-Pfade der Endpunkte planen und in die Architektur schreiben; Basispfad des Backends unbekannt (2026-11-24)
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
@@ -21,9 +22,10 @@
   - Reihenfolge der Planung: Einhängen, Backend-Pfade, Filteransicht, Aufbau der Pages (2026-11-24)
   - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
   - Tab mit Standardlayout: Kopfbereich und Sidebar (2026-11-24)
+  - Eigenes Plugin `molecular-data` besitzt Hauptroute und Slot; `variant-filter` hängt „Filter“ dort ein (2026-11-24)
 - References: Architektur `docs/development/architecture/plugins/variant-filter.md`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-24 — Thema 1: Wo einhängen (b2a97c3c8fa8)
+State confirmed after entry 2026-11-24 — Thema 1: Entscheidung Daten-Plugin (70adc3762500)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -104,3 +106,26 @@ State confirmed after entry 2026-11-24 — Thema 1: Wo einhängen (b2a97c3c8fa8)
 
 - Option B (Daten-Plugin) oder Route im Core; Name von Plugin und Tab
   (Lab, Data, Genetics …).
+
+## 2026-11-24 — Thema 1: Entscheidung Daten-Plugin
+
+### Discussed
+
+- Open from 2026-11-24 (Option B oder Route im Core; Name) resolved: Option B.
+- Name: vorgeschlagen waren `genetics`, `lab`, `genetic-data`. Der Owner
+  wählt `molecular-data`, weil es allgemeiner ist als nur genetische Daten.
+
+### Decided
+
+- Eigenes Plugin `molecular-data` besitzt die Hauptroute (Tab mit Kopfbereich
+  und Sidebar) und deren Slot; `variant-filter` setzt es voraus und hängt den
+  Sidebar-Eintrag „Filter“ dort ein. Weitere Plugins für molekulare Daten
+  hängen sich ebenso ein. Anfangs hat `molecular-data` keinen eigenen Inhalt;
+  gemeinsamer State und Endpunkte kommen erst mit einem zweiten Nutzer dazu
+  (Regel 5.3, Migration 3.2).
+
+### Open
+
+- Name des Tabs (Teil von URL und Slot) und seine Beschriftung.
+- Ob `molecular-data` ein eigenes Backlog-Item bekommt oder Teil dieser Story ist.
+- Anpassung von Ziel und Abschlusskriterium 1 der Story (nennen noch „Genetics“).
