@@ -1,4 +1,4 @@
-# STORY-025 — VariantFilter: Einhängen, Backend-Anbindung und Filteransicht
+# STORY-025 — molecular-data: Feature „Filter“ für SNV-Daten
 
 ## State
 
@@ -18,7 +18,7 @@
   - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
   - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
   - Index, Vater und Mutter werden in der Filtermaske aus den geladenen Patienten gesetzt (2026-11-24)
-- References: Story `STORY-026`, `NEW-backend-molecular-data`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+- References: Story `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
 State confirmed after entry 2026-11-24 — Rollen werden im Filter gesetzt (f9ea92947c46)
 
@@ -176,7 +176,7 @@ State confirmed after entry 2026-11-24 — Rollen werden im Filter gesetzt (f9ea
   Vater und Mutter ist, legt man erst in der Filtermaske fest, aus den
   geladenen Patienten.
 - Daten ohne Filter oder für alle Patienten gibt das Backend bisher nicht
-  her; Punkt in `NEW-backend-molecular-data`.
+  her; Punkt in `STORY-027`.
 
 ### Decided
 

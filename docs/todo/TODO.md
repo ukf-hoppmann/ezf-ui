@@ -548,11 +548,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     ihre genetischen Daten laden. Der Variantenfilter und später weitere
     Teile bauen darauf auf.
 
-- `NEW-backend-molecular-data` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
+- `STORY-027` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
+  - Uid: e1c3645e-8e74-4730-b6e8-b5bbaf2f6e13.
   - Type: Story.
   - Parent: `EPIC-005`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-11-24.
   - Area: Backend.
   - Priority: Normal.
   - Dependencies: None.

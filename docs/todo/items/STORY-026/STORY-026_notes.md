@@ -1,4 +1,4 @@
-# STORY-026 — Plugin `molecular-data`: Bereich für molekulare Daten
+# STORY-026 — Plugin `molecular-data`: Bereich „Genetics“, Patientenauswahl und Laden
 
 ## State
 
@@ -25,10 +25,10 @@
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen; vorläufig, später rückstandslos entfernen (2026-11-24)
   - Patientenauswahl per Suchen und Hinzufügen (Suchbaustein aus `patient`), Auswahl als Chips; üblich 1–3, selten mehr als 6 Patienten (2026-11-24)
   - Alle Tabs zeigen denselben Stand; sessionStorage allein scheidet aus (2026-11-24)
-  - Backend-Lücken (geladener Stand, Varianten vorhanden, Daten ohne Filter) sammelt `NEW-backend-molecular-data` (2026-11-24)
+  - Backend-Lücken (geladener Stand, Varianten vorhanden, Daten ohne Filter) sammelt `STORY-027` (2026-11-24)
   - Gerüst und Architektur auf `molecular-data` umstellen; Endpunkte in die Interface-Doku, Architektur nur Zuständigkeit (2026-11-24)
   - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
-- References: `STORY-025`, `NEW-backend-molecular-data`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
+- References: `STORY-025`, `STORY-027`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
 State confirmed after entry 2026-11-24 — Warnung als Banner, Auswahl per Suche, Zustand über Tabs hinweg (4d77f37d8152)
 
@@ -212,7 +212,7 @@ State confirmed after entry 2026-11-24 — Warnung als Banner, Auswahl per Suche
 
 ### Decided
 
-- Backend-Lücken sammelt `NEW-backend-molecular-data` (unter `EPIC-005`).
+- Backend-Lücken sammelt `STORY-027` (unter `EPIC-005`).
 - Diese Story lädt beliebig viele Patienten ohne Rollen; die Rollen setzt der
   Filter (`STORY-025`).
 - Patientenliste aus dem Plugin `patient`; Laden vorerst ungeprüft.
