@@ -479,3 +479,31 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Completion criteria: 1. Die Views des ProcessManagers haben die Höhe
     100vh.
     2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.
+
+- `NEW-variant-filter-basis` **VariantFilter: Einhängen, Backend-Anbindung und Filteransicht**
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Area: VariantFilter.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `variant-filter` ist in der UI erreichbar (Hauptroute
+    „Genetics“ mit dem Sidebar-Eintrag „Filter“), spricht die Endpunkte des
+    Backend-Plugins `VariantFilter` (`/loadSnvData`, `/filterSnvData`,
+    `/getSnvTable`) über eine eigene API an und bietet eine Filteransicht, in
+    der man Daten lädt, Filter einstellt und das Ergebnis als Tabelle sieht.
+    Die Visualisierung der genetischen Daten ist nicht Teil dieser Story.
+  - Completion criteria: 1. Hauptroute „Genetics“ und Sidebar-Eintrag
+    „Filter“ sind per URL erreichbar; das Plugin ist an- und abschaltbar.
+    2. Die Backend-Pfade der drei Endpunkte sind geplant und in der
+    Architektur (`plugins/variant-filter`) festgehalten.
+    3. Die Filteransicht lädt SNV-Daten, sendet `FilterSettings` und zeigt
+    das gefilterte Ergebnis seitenweise in einer Tabelle.
+    4. Der Aufbau der Pages (welche Page was zeigt) ist in der Spec
+    festgelegt und umgesetzt.
+    5. Tests decken API-Anbindung, Ablauf laden → filtern → Tabelle und die
+    Fehlerzustände des Backends ab.
+  - Summary: Erster Schritt des Variantenfilters: Wo er in der App
+    erscheint, wie er mit dem Backend spricht und wie die Filterseite
+    aufgebaut ist. Wird Schritt für Schritt geplant.
