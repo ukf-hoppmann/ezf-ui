@@ -7,7 +7,6 @@
 - Open:
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
-  - Wie Index und Eltern aus den geladenen Patienten gewählt werden (2026-11-24)
   - Wo die Filtereinstellungen liegen (Store, URL oder beides) (2026-11-24)
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
   - Ob CNV- und gnomAD-Schalter anfangs ausgeblendet oder gesperrt sind (Backend antwortet mit 400) (2026-11-24)
@@ -18,9 +17,10 @@
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
   - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
   - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
-- References: Story `STORY-026`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+  - Index, Vater und Mutter werden in der Filtermaske aus den geladenen Patienten gesetzt (2026-11-24)
+- References: Story `STORY-026`, `NEW-backend-molecular-data`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-24 — Umschnitt: Filter wird Feature von `molecular-data` (8b6b27c2ad63)
+State confirmed after entry 2026-11-24 — Rollen werden im Filter gesetzt (f9ea92947c46)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -167,3 +167,18 @@ State confirmed after entry 2026-11-24 — Umschnitt: Filter wird Feature von `m
 ### Open
 
 - Thema 3 (Filteransicht) und Thema 4 (Aufbau der Pages), nach `STORY-026`.
+
+## 2026-11-24 — Rollen werden im Filter gesetzt
+
+### Discussed
+
+- In `STORY-026` lädt man beliebig viele Patienten ohne Rollen. Wer Index,
+  Vater und Mutter ist, legt man erst in der Filtermaske fest, aus den
+  geladenen Patienten.
+- Daten ohne Filter oder für alle Patienten gibt das Backend bisher nicht
+  her; Punkt in `NEW-backend-molecular-data`.
+
+### Decided
+
+- Open from 2026-11-24 (Wahl von Index und Eltern) resolved: in der
+  Filtermaske aus den geladenen Patienten.

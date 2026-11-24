@@ -547,3 +547,28 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Eigener Bereich „Genetics“ in der App: Patienten auswählen und
     ihre genetischen Daten laden. Der Variantenfilter und später weitere
     Teile bauen darauf auf.
+
+- `NEW-backend-molecular-data` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Änderungen am Backend-Plugin `VariantFilter`
+    (Repository `EZF-VariantFilter`), die das UI-Plugin `molecular-data`
+    braucht. Je Punkt wird entschieden, ob die UI zuerst mit Mockups arbeitet
+    und das Backend danach nachzieht oder ob das Backend zuerst gebaut wird.
+    Gesammelte Punkte: Abfrage des geladenen Stands einer Session (für das
+    Neuladen der Seite); Prüfung, für welche Patienten Variantendaten
+    vorliegen (für die Patientenliste); Zugriff auf die geladenen Daten ohne
+    Filter und für alle geladenen Patienten.
+  - Completion criteria: 1. Jeder gesammelte Punkt hat eine Spec, die im
+    Sprint eingeplant werden kann.
+    2. Für jeden Punkt ist festgehalten, ob die UI zuerst mit Mockups oder
+    nach dem Backend gebaut wird.
+    3. Die Punkte sind im Backend umgesetzt oder bewusst verworfen, und die
+    UI ist gegen das geänderte Backend geprüft.
+  - Summary: Liste der Änderungen, die das Backend für den Bereich
+    „Genetics“ noch braucht, damit sie nicht verloren gehen.

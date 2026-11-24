@@ -2,31 +2,31 @@
 
 ## State
 
-- Goal/Status: Planung läuft; Aufbau wie `process-manager`: Hauptroute „Genetics“, Patientenauswahl und Laden als Fundament, Features als Sidebar-Seiten (2026-11-24)
-- Next step: Offene Punkte zum Umfang klären (Neuladen, Rollen, Patientenliste), dann Name, Beschriftung und Ort der Auswahl (2026-11-24)
+- Goal/Status: Planung läuft; Umfang geklärt: Hauptroute „Genetics“, Patientenauswahl aus `patient`, Laden ohne Rollen, Anzeige von Status und Warnungen (2026-11-24)
+- Next step: Punkte 1 bis 3 genauer: Neuladen der Seite, Auswahl aus der Patientenliste, was `patient` dafür anbieten muss (2026-11-24)
 - Open:
+  - Verhalten nach Neuladen der Seite; Mockup oder Backend zuerst (`NEW-backend-molecular-data`) (2026-11-24)
+  - Wie die Patientenauswahl aussieht und was `patient` dafür anbieten muss (2026-11-24)
   - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, Slot `molecular-data.genetics`) (2026-11-24)
   - Beschriftung in de und fr (Vorschlag „Genetik“, „Génétique“) (2026-11-24)
   - Eigene Seite der Hauptroute oder nur Sidebar-Einträge; wo die Patientenauswahl liegt (2026-11-24)
-  - Woher die Liste möglicher Patienten kommt und wer darin steht (nur mit Analyse?) (2026-11-24)
-  - Verhalten nach Neuladen der Seite: Auswahl in der URL, neu laden lassen oder Backend-Endpunkt „was ist geladen“ (2026-11-24)
-  - Wann die Rollen Index, Vater, Mutter festgelegt werden: bei der Auswahl oder im Filter (2026-11-24)
   - Ladezustand bei langer Ladezeit; Verlassen oder erneutes Laden währenddessen (2026-11-24)
-  - Anzeige der Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` (2026-11-24)
-  - Ersetzen von Gerüst und Entwurf `variant-filter`; Eintrag in `public/plugins.json` und `navigation` (2026-11-24)
-  - Basispfad der Endpunkte von `VariantFilter` im Backend (2026-11-24)
+  - Wie die Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` angezeigt wird (2026-11-24)
 - Decided:
   - Eigenes Plugin `molecular-data`, Name allgemeiner als nur genetische Daten (2026-11-24)
   - Aufbau wie `process-manager`: großes Plugin, Features als Sidebar-Seiten, Erweiterungs-Plugins hängen sich ein (2026-11-24)
-  - Diese Story: Route „Genetics“ mit Slot, Patientenauswahl, Laden über `/loadSnvData`, geladener Stand in der öffentlichen API, Backend-Pfade, Architektur-Scope (2026-11-24)
-  - Der Filter ist das Feature `filter` (`STORY-025`) (2026-11-24)
-  - Gerüst `src/plugins/variant-filter/` und Entwurf `plugins/variant-filter` werden durch `molecular-data` ersetzt (2026-11-24)
-  - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
   - Kein reines Daten-Plugin nach dem Vorbild `patient`; dieses Zielbild ist verworfen (2026-11-24)
   - Zwei Stories: erst Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
-- References: Notizen `STORY-025`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
+  - Beliebig viele Patienten laden, ohne Rollen; die Rollen setzt der Filter (2026-11-24)
+  - Patientenliste aus dem Plugin `patient`; vorerst ungeprüft laden (2026-11-24)
+  - Endpunkte relativ zu `api.url`: `loadSnvData`, `filterSnvData`, `getSnvTable` (2026-11-24)
+  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` wird sichtbar angezeigt (2026-11-24)
+  - Backend-Lücken (geladener Stand, Varianten vorhanden, Daten ohne Filter) sammelt `NEW-backend-molecular-data` (2026-11-24)
+  - Gerüst und Architektur auf `molecular-data` umstellen; Endpunkte in die Interface-Doku, Architektur nur Zuständigkeit (2026-11-24)
+  - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
+- References: `STORY-025`, `NEW-backend-molecular-data`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
 
-State confirmed after entry 2026-11-24 — Umfang: Routen, Daten, Laden (5f709671fafc)
+State confirmed after entry 2026-11-24 — Antworten zum Umfang (eb6ae6a5a448)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -171,3 +171,59 @@ State confirmed after entry 2026-11-24 — Umfang: Routen, Daten, Laden (5f70967
 ### Open
 
 - Die Punkte 1 bis 8.
+
+## 2026-11-24 — Antworten zum Umfang
+
+### Discussed
+
+- 1 Neuladen: soll direkt mitbedacht und eventuell mit geplant und umgesetzt
+  werden. Für Backend-Lücken gibt es eine eigene Sammel-Story; je Punkt wird
+  entschieden, ob die UI mit Mockups vorangeht oder das Backend zuerst.
+- 2 Rollen: Man lädt beliebig viele Patienten aus der Patientenliste; wer
+  Index, Vater, Mutter ist, wird erst in der Filtermaske festgelegt
+  (`STORY-025`). Diese Story lädt nur.
+- 3 Patientenliste: Die möglichen Patienten sind die des Plugins `patient`.
+  Ob Varianten vorliegen, ist nicht prüfbar; bis das Backend es kann, wird
+  ungeprüft geladen. Fehlt einem Patienten die Analyse, bricht das Backend
+  den ganzen Ladevorgang ab (`not_loaded`). `patient` bietet bisher nur den
+  aktuellen Patienten an; eine Liste zur Auswahl müsste es zusätzlich
+  anbieten (Regel 12.2: beim Owner erweitern).
+- 4 Daten in die UI: Frage des Owners, ob das über den Filter ohne Filter
+  oder über die Tabelle geht. Geprüft im Backend-Code: nein; der
+  Vererbungsfilter ist immer aktiv, nur Index-Varianten, `/getSnvTable`
+  braucht einen gelaufenen Filter. Punkt für die Backend-Story.
+- 5 Basispfad: Swagger zeigt die Gruppe „Variant filtering“ (VariantFilter
+  0.12.0) mit `/filterSnvData`, `/getSnvTable`, `/loadSnvData`. Wie bei den
+  anderen Plugins (`getPatientList`, `persistProcessTemplate`) liegen die
+  Pfade direkt unter `api.url`; die API von `molecular-data` nutzt
+  `loadSnvData` usw. relativ dazu.
+- 6 Lange Ladezeit: kommt auf die Agenda.
+- 7 Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: wird angezeigt, damit die
+  vorläufige Analyseauswahl nicht untergeht.
+- 8 Umbenennen: Der Name `molecular-data` steht fest; Gerüst und
+  Architektur werden umgestellt. Endpunkte und deren Formate gehören nicht
+  in die Architektur (sie sagt nur, wem was gehört), sondern in die
+  Interface-Doku `docs/development/interfaces/plugins/molecular-data.md`
+  (für die KI) und `docs/techdocs/interfaces.md` (für Menschen).
+
+### Decided
+
+- Backend-Lücken sammelt `NEW-backend-molecular-data` (unter `EPIC-005`).
+- Diese Story lädt beliebig viele Patienten ohne Rollen; die Rollen setzt der
+  Filter (`STORY-025`).
+- Patientenliste aus dem Plugin `patient`; Laden vorerst ungeprüft.
+- Daten ohne Filter sind ein Backend-Punkt, nicht Teil dieser Story.
+- Endpunkte relativ zu `api.url`: `loadSnvData`, `filterSnvData`,
+  `getSnvTable`.
+- Lange Ladezeit wird in dieser Story behandelt.
+- Die Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` wird sichtbar angezeigt.
+- Gerüst und Architektur-Entwurf werden auf `molecular-data` umgestellt;
+  Endpunkte kommen in die Interface-Doku, die Architektur hält nur die
+  Zuständigkeit fest.
+
+### Open
+
+- Punkt 1 (Neuladen) genauer: Vorgehen und ob Mockup oder Backend zuerst.
+- Punkt 2 und 3 genauer: wie die Auswahl aussieht, was `patient` dafür
+  anbieten muss.
+- Wie die Warnung angezeigt wird (Banner als Zustand oder in der Seite).

@@ -128,7 +128,7 @@ part, `**` spans any number of parts. Example row:
 | plugins/patient | `src/plugins/patient/**` | `docs/development/interfaces/plugins/patient.md` | Current patient |
 | plugins/process-manager | `src/plugins/process-manager/**`, `src/plugins/process-builder/**` | `docs/development/interfaces/plugins/process-manager.md` | Form engine and process tree, also for the builder |
 | plugins/process-builder | `src/plugins/process-builder/**` | `docs/development/interfaces/plugins/process-builder.md` | Draft, saving, and dragging in the template editor |
-| plugins/variant-filter | `src/plugins/variant-filter/**` |  | Loading, filtering, and showing SNV data of the backend plugin `VariantFilter` |
+| plugins/molecular-data | `src/plugins/molecular-data/**` |  | Area "Genetics": selecting and loading patients' data, filtering and showing it through the backend plugin `VariantFilter` |
 | migration | `src/**`, `src_old/**`, `tests/**`, `configs/**`, `package.json` |  | Temporary rules for the rebuild into core and plugins |
 
 ## Required on use
