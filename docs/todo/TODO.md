@@ -480,14 +480,16 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     100vh.
     2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.
 
-- `NEW-variant-filter-basis` **VariantFilter: Einhängen, Backend-Anbindung und Filteransicht**
+- `STORY-025` **VariantFilter: Einhängen, Backend-Anbindung und Filteransicht**
+  - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.
   - Type: Story.
   - Parent: `EPIC-004`.
   - Required for parent: Yes.
   - Status: In progress.
+  - Created: 2026-11-24.
   - Area: VariantFilter.
   - Priority: Normal.
-  - Dependencies: `NEW-molecular-data`.
+  - Dependencies: `STORY-026`.
   - Goal: Das Plugin `variant-filter` ist in der UI erreichbar (Sidebar-Eintrag
     „Filter“ in der Hauptroute „Genetics“ des Plugins `molecular-data`),
     spricht die Endpunkte des
@@ -510,11 +512,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     erscheint, wie er mit dem Backend spricht und wie die Filterseite
     aufgebaut ist. Wird Schritt für Schritt geplant.
 
-- `NEW-molecular-data` **Plugin `molecular-data`: Bereich für molekulare Daten**
+- `STORY-026` **Plugin `molecular-data`: Bereich für molekulare Daten**
+  - Uid: 20be8eac-3dd0-47b3-a6a7-f16b4fb774a2.
   - Type: Story.
   - Parent: `EPIC-004`.
   - Required for parent: Yes.
   - Status: In progress.
+  - Created: 2026-11-24.
   - Area: VariantFilter.
   - Priority: Normal.
   - Dependencies: None.

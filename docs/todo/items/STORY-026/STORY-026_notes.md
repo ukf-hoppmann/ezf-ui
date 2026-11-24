@@ -1,4 +1,4 @@
-# NEW-molecular-data — Plugin `molecular-data`: Bereich für molekulare Daten
+# STORY-026 — Plugin `molecular-data`: Bereich für molekulare Daten
 
 ## State
 
@@ -13,7 +13,7 @@
   - Name `molecular-data`, weil allgemeiner als nur genetische Daten (2026-11-24)
   - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
   - Eigene Story, vor dem Filter umzusetzen (2026-11-24)
-- References: Notizen `NEW-variant-filter-basis` (Thema 1); Architektur `plugins.md`, Regel 5.3; Migration 3.2
+- References: Notizen `STORY-025` (Thema 1); Architektur `plugins.md`, Regel 5.3; Migration 3.2
 
 State confirmed after entry 2026-11-24 — Anlage der Story (db8cfe34aca5)
 
@@ -21,7 +21,7 @@ State confirmed after entry 2026-11-24 — Anlage der Story (db8cfe34aca5)
 
 ### Discussed
 
-- Herkunft: Thema 1 von `NEW-variant-filter-basis` (wo der Filter
+- Herkunft: Thema 1 von `STORY-025` (wo der Filter
   eingehängt wird). Neben „Übersicht“ (Core) und „Prozesse“
   (`process-manager`) kommt ein Bereich, in den mehrere Plugins für
   molekulare Daten kommen. Die Begründung für ein eigenes Plugin statt einer
@@ -32,7 +32,7 @@ State confirmed after entry 2026-11-24 — Anlage der Story (db8cfe34aca5)
 
 ### Decided
 
-- Eigene Story `molecular-data` unter `EPIC-004`; `NEW-variant-filter-basis`
+- Eigene Story `molecular-data` unter `EPIC-004`; `STORY-025`
   hängt von ihr ab.
 - Beschriftung der Hauptroute vorerst „Genetics“.
 

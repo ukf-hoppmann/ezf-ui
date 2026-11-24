@@ -1,9 +1,9 @@
-# NEW-variant-filter-basis — VariantFilter: Einhängen, Backend-Anbindung und Filteransicht
+# STORY-025 — VariantFilter: Einhängen, Backend-Anbindung und Filteransicht
 
 ## State
 
 - Goal/Status: Planung begonnen; Plugin-Gerüst `src/plugins/variant-filter/` und Architektur-Entwurf `plugins/variant-filter` liegen vor (2026-11-24)
-- Next step: Erst `NEW-molecular-data` klären, dann Thema 2 (Backend-Pfade) (2026-11-24)
+- Next step: Erst `STORY-026` klären, dann Thema 2 (Backend-Pfade) (2026-11-24)
 - Open:
   - Thema 2: Backend-Pfade der Endpunkte planen und in die Architektur schreiben; Basispfad des Backends unbekannt (2026-11-24)
   - Thema 3: Filteransicht bauen (2026-11-24)
@@ -21,8 +21,8 @@
   - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
   - Tab mit Standardlayout: Kopfbereich und Sidebar (2026-11-24)
   - Eigenes Plugin `molecular-data` besitzt Hauptroute „Genetics“ und Slot; `variant-filter` hängt „Filter“ dort ein (2026-11-24)
-  - `molecular-data` ist eine eigene Story (`NEW-molecular-data`), von der diese abhängt (2026-11-24)
-- References: Story `NEW-molecular-data`; Architektur `docs/development/architecture/plugins/variant-filter.md`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+  - `molecular-data` ist eine eigene Story (`STORY-026`), von der diese abhängt (2026-11-24)
+- References: Story `STORY-026`; Architektur `docs/development/architecture/plugins/variant-filter.md`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
 State confirmed after entry 2026-11-24 — Thema 1: Hauptroute und eigene Story (4d34a25bc38d)
 
@@ -140,12 +140,12 @@ State confirmed after entry 2026-11-24 — Thema 1: Hauptroute und eigene Story 
 ### Decided
 
 - Open from 2026-11-24 (Tab-Name) resolved: Beschriftung „Genetics“; die
-  weitere Klärung läuft in `NEW-molecular-data`.
+  weitere Klärung läuft in `STORY-026`.
 - Open from 2026-11-24 (eigenes Item) resolved: eigene Story
-  `NEW-molecular-data`; diese Story hängt von ihr ab.
+  `STORY-026`; diese Story hängt von ihr ab.
 - Open from 2026-11-24 (Ziel und Kriterium 1) resolved: angepasst auf den
   Sidebar-Eintrag „Filter“ in der Hauptroute „Genetics“ von `molecular-data`.
 
 ### Open
 
-- Themen 2 bis 4, nachdem `NEW-molecular-data` geklärt ist.
+- Themen 2 bis 4, nachdem `STORY-026` geklärt ist.
