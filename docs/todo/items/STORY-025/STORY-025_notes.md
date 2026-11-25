@@ -7,7 +7,6 @@
 - Open:
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
-  - Wo die Filtereinstellungen liegen (Store, URL oder beides) (2026-11-24)
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
   - Ob CNV- und gnomAD-Schalter anfangs ausgeblendet oder gesperrt sind (Backend antwortet mit 400) (2026-11-24)
   - Ob der UTF-8-Base64-Filter der geteilten Tabelle im Backend richtig ankommt (2026-11-24)
@@ -18,9 +17,10 @@
   - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
   - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
   - Index, Vater und Mutter werden in der Filtermaske aus den geladenen Patienten gesetzt (2026-11-24)
+  - Filtereinstellungen und Rollen liegen im Backend (zuletzt angewendete `FilterSettings`); Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
 - References: Story `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-24 — Rollen werden im Filter gesetzt (f9ea92947c46)
+State confirmed after entry 2026-11-25 — Ablage der Filtereinstellungen aus STORY-026 übernommen (828aafe1406b)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -182,3 +182,18 @@ State confirmed after entry 2026-11-24 — Rollen werden im Filter gesetzt (f9ea
 
 - Open from 2026-11-24 (Wahl von Index und Eltern) resolved: in der
   Filtermaske aus den geladenen Patienten.
+
+## 2026-11-25 — Ablage der Filtereinstellungen aus STORY-026 übernommen
+
+### Discussed
+
+- In `STORY-026` (2026-11-24) entschieden: Fachlicher Zustand liegt im
+  Backend; dazu gehören die Rollen und die zuletzt angewendeten
+  `FilterSettings` (Architektur-Scope `plugins/molecular-data`, Regel 4).
+
+### Decided
+
+- Open from 2026-11-24 (wo die Filtereinstellungen liegen) resolved: im
+  Backend als zuletzt angewendete `FilterSettings`, abgefragt über den
+  Endpunkt „aktueller Stand“ (`STORY-027`, Punkt 1); kein Browser-Speicher.
+  Sortierung und Filter der Ergebnistabelle: URL oder nicht gespeichert.
