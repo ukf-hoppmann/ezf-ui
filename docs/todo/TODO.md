@@ -562,8 +562,10 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     (Repository `EZF-VariantFilter`), die das UI-Plugin `molecular-data`
     braucht. Je Punkt wird entschieden, ob die UI zuerst mit Mockups arbeitet
     und das Backend danach nachzieht oder ob das Backend zuerst gebaut wird.
-    Gesammelte Punkte: Abfrage des geladenen Stands einer Session (für das
-    Neuladen der Seite); Prüfung, für welche Patienten Variantendaten
+    Gesammelte Punkte: Abfrage des aktuellen Stands einer Session mit den
+    geladenen Daten und den zuletzt angewendeten Filtereinstellungen, die
+    sich das Backend dafür je Session merkt (für das Neuladen der Seite und
+    gleiche Anzeige in allen Tabs); Prüfung, für welche Patienten Variantendaten
     vorliegen (für die Patientenliste); Zugriff auf die geladenen Daten ohne
     Filter und für alle geladenen Patienten.
   - Completion criteria: 1. Jeder gesammelte Punkt hat eine Spec, die im

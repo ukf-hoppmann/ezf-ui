@@ -2,18 +2,21 @@
 
 ## State
 
-- Goal/Status: Drei Punkte gesammelt; Punkt 1 (aktueller Stand) festgelegt, UI baut zuerst gegen ein Mockup (2026-11-24)
-- Next step: Punkte 1 bis 3 mit `STORY-026` genauer klären und je Punkt eine Spec schreiben (2026-11-24)
+- Goal/Status: Spec mit vier Blöcken geschrieben; dient als Auftrag für Sessions im Backend-Repository (2026-11-25)
+- Next step: Block 1 (aktueller Stand) im Backend umsetzen; UI baut bis dahin gegen ein Mockup (2026-11-25)
 - Open:
-  - Punkt 2: Prüfung, für welche Patienten Variantendaten (Analyse) vorliegen (2026-11-24)
-  - Punkt 3: Daten ohne Filter und für alle geladenen Patienten abrufen (2026-11-24)
-  - Für Punkt 2 und 3: Mockup in der UI zuerst oder Backend zuerst (2026-11-24)
+  - Teilweises Laden (Patienten ohne Analyse überspringen): aufnehmen oder nicht (2026-11-25)
+  - Reihenfolge für Block 3 (Daten ohne Filter, alle Patienten) (2026-11-25)
 - Decided:
-  - Punkt 1: Endpunkt „aktueller Stand“ mit geladenen Patienten, Generation, Annotationsnamen und zuletzt angewendeten `FilterSettings`; UI zuerst mit Mockup (2026-11-24)
   - Eigene Story unter `EPIC-005` als Sammelstelle für Backend-Änderungen zu `molecular-data` (2026-11-24)
-- References: `STORY-026`, `STORY-025`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`)
+  - Block 1: Endpunkt „aktueller Stand“ mit geladenen Daten und zuletzt angewendeten `FilterSettings`; UI zuerst mit Mockup (2026-11-24)
+  - Block 2: Prüfung auf Variantendaten; bis dahin lädt die UI ungeprüft (2026-11-25)
+  - Block 3: Daten ohne Filter und für alle Patienten; Lösung legt das Backend fest (2026-11-25)
+  - Block 4: Prüfpunkt UTF-8-Base64 der Tabellenabfrage (2026-11-25)
+  - Nach neuem Laden ist der gemerkte Filter leer; fehlgeschlagener Filterlauf ändert ihn nicht (2026-11-25)
+- References: Spec `STORY-027_spec.md`; `STORY-026`, `STORY-025`; Backend-Repo `EZF-VariantFilter`
 
-State confirmed after entry 2026-11-24 — Punkt 1 erweitert: Backend ist die Wahrheit (c5299b5fca2e)
+State confirmed after entry 2026-11-25 — Ziel ergänzt, Spec als Auftrag für Backend-Sessions (ae91075adbde)
 
 ## 2026-11-24 — Anlage und erste Punkte
 
@@ -64,3 +67,30 @@ State confirmed after entry 2026-11-24 — Punkt 1 erweitert: Backend ist die Wa
   die zuletzt angewendeten `FilterSettings` je Session.
 - Reihenfolge für Punkt 1: Die UI baut zuerst gegen ein Mockup, das Backend
   zieht nach.
+
+## 2026-11-25 — Ziel ergänzt, Spec als Auftrag für Backend-Sessions
+
+### Discussed
+
+- Der Owner will die Backend-Änderungen als Grundlage für eigene Sessions im
+  Backend: je Thema, was die UI macht, was im Backend fehlt, welche
+  Endpunkte die UI sich wünscht.
+- Ergänzt wurden ein Prüfpunkt (UTF-8-Base64 der Tabellenabfrage, aus
+  `STORY-025`) und der Vorschlag „teilweises Laden“ (Patienten ohne Analyse
+  überspringen), über den noch nicht entschieden ist.
+
+### Decided
+
+- Ziel ergänzt: Das Backend merkt sich je Session die zuletzt angewendeten
+  Filtereinstellungen für den Endpunkt „aktueller Stand“.
+- Spec `STORY-027_spec.md` mit Blöcken 1 bis 4: aktueller Stand
+  (`getSnvState`), Prüfung auf Variantendaten (`checkSnvAvailability`),
+  Daten ohne Filter und für alle Patienten, Prüfpunkt Umlaute. Namen der
+  Endpunkte sind Vorschläge.
+- Nach einem neuen Laden ist der gemerkte Filter leer; ein fehlgeschlagener
+  Filterlauf ändert ihn nicht.
+
+### Open
+
+- Teilweises Laden: aufnehmen oder nicht.
+- Reihenfolge (Mockup oder Backend zuerst) für Block 3.
