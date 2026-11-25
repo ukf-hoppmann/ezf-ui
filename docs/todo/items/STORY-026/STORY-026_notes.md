@@ -2,35 +2,26 @@
 
 ## State
 
-- Goal/Status: Planung läuft; Umfang geklärt: Hauptroute „Genetics“, Patientenauswahl aus `patient`, Laden ohne Rollen, Anzeige von Status und Warnungen (2026-11-24)
-- Next step: Freigabe des Architektur-Scopes; technischer Name von Route und Slot; dann Spec schreiben (2026-11-24)
+- Goal/Status: Geplant, Spec geschrieben; Architektur-Scope freigegeben (2026-11-25)
+- Next step: Spec prüfen lassen, dann Umsetzung planen (Zerlegung in Tasks) (2026-11-25)
 - Open:
-  - Anzeige, wenn ein anderer Tab andere Patienten geladen hat oder der Cache abgelaufen ist (2026-11-24)
-  - Technischer Name der Hauptroute und des Slots (Vorschlag `genetics`, Slot `molecular-data.genetics`) (2026-11-24)
-  - Beschriftung in de und fr (Vorschlag „Genetik“, „Génétique“) (2026-11-24)
-  - Ob das Laden später eine eigene Sidebar-Seite wird (2026-11-24)
-  - Ladezustand bei langer Ladezeit; Verlassen oder erneutes Laden währenddessen (2026-11-24)
+  - Endpunkt „aktueller Stand“ im Backend (`STORY-027`); bis dahin Mock (2026-11-24)
 - Decided:
-  - Eigenes Plugin `molecular-data`, Name allgemeiner als nur genetische Daten (2026-11-24)
-  - Aufbau wie `process-manager`: großes Plugin, Features als Sidebar-Seiten, Erweiterungs-Plugins hängen sich ein (2026-11-24)
-  - Kein reines Daten-Plugin nach dem Vorbild `patient`; dieses Zielbild ist verworfen (2026-11-24)
-  - Zwei Stories: erst Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
-  - Beliebig viele Patienten laden, ohne Rollen; die Rollen setzt der Filter (2026-11-24)
-  - Neuladen: keine Auswahl in der URL, die neu laden auslöst; Grundrichtung Backend liefert den geladenen Stand, merkt sich aber keinen UI-Zustand (2026-11-24)
-  - `molecular-data` setzt `patient` voraus (2026-11-24)
-  - Start mit dem Laden als Teil der Filterseite; Bausteine lose gekoppelt und umhängbar (2026-11-24)
-  - Patientenliste aus dem Plugin `patient`; vorerst ungeprüft laden (2026-11-24)
+  - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; kein reines Daten-Plugin nach dem Vorbild `patient` (2026-11-24)
+  - Zwei Stories: Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
+  - Hauptroute `genetics` („Genetics“), Slot `molecular-data.genetics`, Standardlayout mit Kopfbereich und Sidebar (2026-11-25)
+  - `molecular-data` setzt `patient` voraus; Laden startet als Teil der Filterseite, Bausteine lose gekoppelt (2026-11-24)
+  - Beliebig viele Patienten ohne Rollen laden; die Rollen setzt der Filter (2026-11-24)
+  - Patientenauswahl per Suchen und Hinzufügen (Baustein `PatientSearch` aus `patient`), Chips; üblich 1–3 Patienten (2026-11-24)
+  - Vorerst ungeprüft laden; Prüfung auf Varianten und Daten ohne Filter in `STORY-027` (2026-11-24)
   - Endpunkte relativ zu `api.url`: `loadSnvData`, `filterSnvData`, `getSnvTable` (2026-11-24)
-  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen; vorläufig, später rückstandslos entfernen (2026-11-24)
-  - Patientenauswahl per Suchen und Hinzufügen (Suchbaustein aus `patient`), Auswahl als Chips; üblich 1–3, selten mehr als 6 Patienten (2026-11-24)
-  - Alle Tabs zeigen denselben Stand: fachlicher Zustand im Backend, kein Browser-Speicher, Abfrage beim Start und beim Zurückkehren in den Tab (2026-11-24)
-  - Tabelle der Zustände als Regel 4 im Architektur-Scope `plugins/molecular-data` (2026-11-24)
-  - Backend-Lücken (geladener Stand, Varianten vorhanden, Daten ohne Filter) sammelt `STORY-027` (2026-11-24)
-  - Gerüst und Architektur auf `molecular-data` umstellen; Endpunkte in die Interface-Doku, Architektur nur Zuständigkeit (2026-11-24)
-  - Beschriftung der Hauptroute vorerst „Genetics“, Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
-- References: `STORY-025`, `STORY-027`; `src/plugins/process-manager/index.ts` als Vorbild; Architektur `plugins.md`
+  - Fachlicher Zustand im Backend, kein Browser-Speicher, Abfrage beim Start und bei Fokus; Tabelle der Zustände im Architektur-Scope (2026-11-24)
+  - Geänderter Stand: übernehmen, Ereignis-Banner; leerer Cache: „nichts geladen“ (2026-11-25)
+  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen, vorläufig (2026-11-24)
+  - Architektur-Scope `plugins/molecular-data` freigegeben (2026-11-25)
+- References: Spec `STORY-026_spec.md`; `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
 
-State confirmed after entry 2026-11-24 — Ablage des Zustands: Backend ist die Wahrheit (5565299f8023)
+State confirmed after entry 2026-11-25 — Restpunkte entschieden, Spec (974f87af60e3)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -351,3 +342,22 @@ State confirmed after entry 2026-11-24 — Ablage des Zustands: Backend ist die 
   Regel 4.
 - Was die UI zeigt, wenn ein anderer Tab andere Patienten geladen hat oder
   der Cache abgelaufen ist.
+
+## 2026-11-25 — Restpunkte entschieden, Spec
+
+### Discussed
+
+- Stand passt nicht mehr (anderer Tab hat andere Patienten geladen, Cache
+  abgelaufen): Vorschlag, den Stand des Backends zu übernehmen, mit kurzem
+  Ereignis-Banner; bei leerem Cache „nichts geladen“.
+- Technischer Name von Route und Slot.
+- Freigabe des Architektur-Scopes.
+
+### Decided
+
+- Open from 2026-11-24 (Anzeige bei geändertem Stand) resolved: Stand des
+  Backends übernehmen, Ereignis-Banner „Die geladenen Daten wurden
+  geändert“; leerer Cache zeigt „nichts geladen“.
+- Hauptroute `genetics`, Slot `molecular-data.genetics`.
+- Architektur-Scope `plugins/molecular-data` freigegeben (2026-11-25).
+- Spec `STORY-026_spec.md` geschrieben.

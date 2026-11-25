@@ -1,0 +1,191 @@
+# STORY-026 — Spec: Plugin `molecular-data`, Bereich „Genetics“, Patientenauswahl und Laden
+
+Grundlage: Notizen dieser Story (Einträge vom 2026-11-24) und der
+Architektur-Scope `docs/development/architecture/plugins/molecular-data.md`
+(freigegeben 2026-11-25). Backend: Plugin `VariantFilter` 0.12.0, Repository
+`EZF-VariantFilter` (`docs/techdocs/interfaces.md`,
+`docs/development/interfaces/snv-load.md`). Vorbild für den Aufbau:
+`src/plugins/process-manager/index.ts`.
+
+## Ziel
+
+Das Plugin `molecular-data` bildet den Bereich „Genetics“ für molekulare
+(zunächst genetische) Daten. Man sucht Patienten, stellt eine Auswahl
+zusammen und lädt ihre SNV-Daten in den Cache der Backend-Session. Den
+geladenen Stand zeigt die UI, wie das Backend ihn meldet, in allen Tabs gleich.
+Die Filtermaske selbst ist `STORY-025`; diese Story liefert den Rahmen und das
+Laden.
+
+## Nicht Teil dieser Story
+
+- Filtereinstellungen, Rollen (Index, Vater, Mutter) und Ergebnistabelle
+  (`STORY-025`).
+- Visualisierung der genetischen Daten.
+- Prüfung, ob zu einem Patienten Varianten vorliegen, und Daten ohne Filter
+  (`STORY-027`, Punkte 2 und 3).
+- Eigene Sidebar-Seite für das Laden (später möglich, siehe „Bausteine“).
+- Selenium-Abläufe (`STORY-012`).
+
+## Plugin und Navigation
+
+- Ordner `src/plugins/molecular-data/` (Gerüst liegt vor). `plugin.json`:
+  `requires: ["patient"]`, `features: ["filter"]`.
+- Definition wie `process-manager`: Texte de, en, fr (Namensraum
+  `molecular-data`), eigene API (`molecular-data.api`), keine
+  Kontext-Parameter.
+- Beiträge:
+  - `core.main`, Name `genetics`, Titel „Genetics“ in allen drei Sprachen,
+    `layout: { header: true, sidebar: true }`, keine eigene Seite. Der Slot der
+    Sidebar ist `molecular-data.genetics`.
+  - `molecular-data.genetics`, Name `filter`, Titel „Filter“ (de, en, fr
+    „Filter“/„Filter“/„Filtre“), `feature: "filter"`, Seite per Lazy-Import
+    `pages/FilterPage`. In dieser Story enthält die Seite nur den Ladebereich;
+    `STORY-025` ergänzt die Filtermaske darunter.
+- Pfad der Seite: `viewPath("molecular-data", "filter", { ownerId: "molecular-data", name: "genetics" })`,
+  also `/molecular-data/genetics/molecular-data/filter`. Pfade werden nie von
+  Hand gebaut.
+- Kopfbereich: Die Seite füllt ihn über `usePageHeader` mit dem Titel der
+  Seite. Weitere Inhalte im Kopfbereich sind nicht Teil dieser Story.
+- `public/plugins.json`: `"molecular-data": { "enabled": true, "features": { "filter": true } }`;
+  Reihenfolge in `navigation["core.main"]` nach „Prozesse“, sofern die Datei
+  eine Reihenfolge führt. `configs/plugins.example.json` entsprechend.
+- Die App läuft mit abgeschaltetem `molecular-data` (Regel 1.4 von
+  `plugins.md`); ohne `patient` ist `molecular-data` `blocked`.
+
+## Was `patient` dafür anbieten muss
+
+- Neuer Baustein `PatientSearch` in `patient`, öffentlich über `index.ts`:
+  das Suchfeld (Autocomplete mit Verzögerung, Treffer, Hinweise „sucht“,
+  „fehlgeschlagen“, „keine Treffer“) als eigene Komponente mit
+  `onPick(patient: Patient)` und optional `label`, `disabled`, `testId`.
+  Sie setzt keinen aktuellen Patienten.
+- `PatientField` (Kopfzeile) nutzt danach `PatientSearch` und behält sein
+  Verhalten (zeigt den aktuellen Patienten, Auswahl setzt ihn). Kein Kopieren
+  der Suche (Regel 12.2).
+- Der Typ `Patient` ist bereits öffentlich; `id` (UUID) ist der Schlüssel für
+  das Laden.
+- Die Verantwortlichkeiten in `docs/development/architecture/plugins.md` und
+  der Katalog `docs/development/interfaces/plugins/patient.md` bekommen
+  `PatientSearch` (Regel 12.4).
+
+## Bausteine in `molecular-data`
+
+Lose gekoppelt, damit sie später auf eine eigene Seite oder in eine andere
+Anordnung wandern können. Jeder Baustein holt sich, was er braucht, selbst aus
+der API des Plugins; keiner bekommt Daten eines anderen Bausteins per Props
+durchgereicht.
+
+| Baustein | Aufgabe |
+|---|---|
+| `PatientSelection` | `PatientSearch` plus die gewählten Patienten als Chips mit X; doppelt gewählte werden nicht zweimal aufgenommen; Button „Laden“ (aus bei leerer Auswahl oder während eines Ladevorgangs). Die Auswahl ist Ansichtszustand und wird nicht gespeichert (Regel 4). |
+| `LoadedState` | Zeigt den geladenen Stand aus dem Backend: Status, Patienten (Name, PIZ, Analyse), Anzahl der Varianten, Zeitpunkt; „Nichts geladen“, wenn der Cache leer ist. |
+| `LoadOutcome` | Zeigt das Ergebnis des letzten Ladens aus diesem Tab, wenn es nicht geladen hat (`not_loaded`): die Patienten ohne Analyse (`NO_ANALYSIS_FOUND`). |
+
+## API
+
+Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
+`createPluginApi("molecular-data", …)`:
+
+| Zweck | Endpunkt | Anfrage | Antwort |
+|---|---|---|---|
+| Laden | `POST loadSnvData` | `{ "patient_ids": [<uuid>, …] }`, nicht leer, ohne Doppelte | `SnvLoadResponse`: `status` (`loaded`/`not_loaded`), `load_id`, `generation`, `patients` (`{patient_id, analysis_id}`), `variant_count`, `annotation_names`, `duration_ms`, `warnings` (`{code, patient_id, analysis_id, message}`) |
+| Aktueller Stand | `GET` (Name legt `STORY-027` fest), vorerst Mock | — | geladene Patienten mit Analyse, `generation`, `variant_count`, `annotation_names`, zuletzt angewendete `FilterSettings` oder keine; leerer Stand, wenn nichts geladen ist |
+
+- Typen der Antworten in `types.ts`; die Feldnamen folgen dem Backend.
+- **Mock des aktuellen Stands:** eine Query `getCurrentState` mit `queryFn`,
+  die bis zum Backend-Endpunkt den Stand aus der letzten erfolgreichen
+  Ladeantwort dieses Tabs liefert (nur im Speicher; nach dem Neuladen der
+  Seite „nichts geladen“). Der Mock steckt an genau einer Stelle in `api.ts`
+  und wird mit `STORY-027` durch den echten Endpunkt ersetzt, ohne dass sich
+  die Bausteine ändern.
+- Nach einem erfolgreichen `loadSnvData` wird `getCurrentState` neu geholt
+  (Tag-Invalidierung).
+- Öffentliche API für Features und abhängige Plugins: `useLoadedState()`
+  (geladene Patienten, Generation, Annotationsnamen, `variant_count`,
+  Ladezustand). Wie `process-manager` seine Bausteine anbietet; Zusatz, nicht
+  Zweck des Plugins.
+
+## Zustand und Tabs (Regel 4 des Scopes)
+
+- Fachlicher Zustand kommt nur aus dem Backend; keine Kopie im Store, die
+  ein Neuladen überlebt, kein Browser-Speicher.
+- Die UI holt den aktuellen Stand beim Start und wenn der Tab wieder in den
+  Vordergrund kommt (`refetchOnFocus` von RTK Query). Dafür braucht der Core
+  `setupListeners` für den Store; das ist eine Erweiterung von `core`
+  (`createAppStore`, Interface-Doku `store.md`), keine eigene Lösung im Plugin
+  (Regel 2.1 von `core.md`).
+- Hat sich der Stand geändert, während der Tab ihn zeigte (andere
+  Generation oder andere Patienten, z. B. aus einem anderen Tab), übernimmt
+  die UI den neuen Stand und zeigt ein Ereignis-Banner (`info`,
+  `autoHideMs: 4000`) „Die geladenen Daten wurden geändert“. Ist der Cache
+  leer, zeigt `LoadedState` „Nichts geladen“, ohne Banner beim ersten Abruf.
+
+## Laden
+
+- Der Button „Laden“ schickt die UUIDs der Chips an `loadSnvData`. Während
+  der Anfrage: Button aus, Fortschrittsanzeige im Ladebereich. Die Anfrage
+  hat kein Timeout; verlässt man die Seite, läuft sie im Backend weiter, und
+  der Stand wird beim nächsten Abruf übernommen. Kein Schutz vor dem
+  Verlassen (`useUnsavedChanges`), weil nichts verloren geht.
+- `status: loaded`: Chips leeren, Stand neu holen. Warnung
+  `TEMPORARY_ANALYSIS_AUTO_SELECTION` (eine je Patient): ein Banner
+  (`warning`, `dismissible: true`, ohne `autoHideMs`), das bleibt, bis der
+  Nutzer es schließt; ein Banner je Ladevorgang, nicht je Patient. Der Text
+  kommt aus den eigenen Texten nach `code`, die Meldung des Backends wird nur
+  gezeigt, nie ausgewertet (Regel 2.4). Diese Anzeige ist vorläufig und wird
+  mit der Analyseauswahl im Backend (Backend-TASK-007) rückstandslos
+  entfernt; sie steht deshalb an einer einzigen Stelle.
+- `status: not_loaded`: Chips bleiben, `LoadOutcome` nennt die Patienten ohne
+  Analyse; der bisher geladene Stand bleibt (das Backend ersetzt ihn nicht).
+- Fehler (`400`, `403 variant_filter_owner_mismatch`,
+  `503 variant_filter_cache_capacity`, `500`): über
+  `useReportRequestError` im `catch` (Regel 4 von `core.md`); keine eigenen
+  Fehlertexte, kein eigenes Logging. `snv_cache_not_found` kommt beim Laden
+  nicht vor.
+- Personendaten werden nie geloggt (Regel 3 des Scopes).
+
+## Test-IDs
+
+In `testIds.ts`, Form `molecular-data.<element>`: Suchfeld, Chip je Patient
+(Funktion mit Patienten-Id), Entfernen eines Chips, Button „Laden“,
+Fortschritt, geladener Stand, Eintrag je geladenem Patienten, „nichts
+geladen“, Ergebnis `not_loaded`.
+
+## Doku
+
+- Interface-Doku `docs/development/interfaces/plugins/molecular-data.md`
+  (Katalog) mit Endpunkten und Bausteinen; Scope-Zeile bekommt sie als
+  Pflichtlektüre, sobald sie existiert.
+- Verantwortlichkeiten in `plugins.md`: Zeile für `molecular-data`
+  (geladener Stand, `useLoadedState`) und für `PatientSearch` bei `patient`.
+- Technische Doku (`docs/techdocs/`) nach den Regeln von `techdocs`.
+
+## Tests
+
+- Unit: Abbildung der Antworten, Auswahl (keine Doppelten, Entfernen),
+  Auswertung der Warnungen (ein Banner je Ladevorgang), Erkennen eines
+  geänderten Stands.
+- Integration: Hauptroute und Eintrag erscheinen und sind per URL
+  erreichbar; Laden mit gemocktem Backend für `loaded`, `not_loaded` und
+  Fehler; Banner bei der Warnung; Stand nach erneutem Abruf (Fokus);
+  abgeschaltetes Plugin; `patient` aus → `molecular-data` `blocked`.
+- `PatientSearch` und das unveränderte Verhalten von `PatientField`.
+
+## Abnahme
+
+1. „Genetics“ erscheint mit Kopfbereich und Sidebar, der Eintrag „Filter“
+   ist per URL erreichbar; Texte de, en, fr.
+2. Patienten werden gesucht, als Chips gewählt und geladen; Status,
+   Warnung (Banner bis zum Schließen) und `not_loaded` werden angezeigt;
+   Fehler laufen über den Core.
+3. Der geladene Stand kommt aus dem (gemockten) Endpunkt, ist über
+   `useLoadedState` verfügbar und wird beim Zurückkehren in den Tab neu
+   geholt; eine Änderung zeigt das Ereignis-Banner.
+4. Die App läuft mit abgeschaltetem `molecular-data`.
+5. Architektur, Verantwortlichkeiten und Interface-Doku sind aktuell; Tests
+   grün.
+
+## Offen
+
+- Endpunkt „aktueller Stand“ im Backend (`STORY-027`, Punkt 1); bis dahin
+  Mock.

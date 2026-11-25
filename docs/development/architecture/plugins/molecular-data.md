@@ -4,8 +4,8 @@
 first genetic) data. It talks to the backend plugin `VariantFilter`
 (repository `EZF-VariantFilter`). Applies in addition to
 ../../architecture.md and ../plugins.md. What it offers others is listed in
-the responsibilities of ../plugins.md. Draft: the rules below become binding
-once the project owner approves them; open points are listed at the end. -->
+the responsibilities of ../plugins.md. Approved by the project owner on
+2026-11-25. -->
 
 ## Responsibilities
 
@@ -20,7 +20,8 @@ generation, annotation names) is planned as its public API (STORY-026).
 ### 1. Structure
 
 1. `molecular-data` is built like `process-manager`: it owns the main route
-   "Genetics" with header and sidebar and its slot; its own pages are
+   `genetics` ("Genetics") with header and sidebar and its slot
+   `molecular-data.genetics`; its own pages are
    sidebar entries, each one a feature. Extension plugins that require it
    hang further entries into the slot.
 2. Selecting patients and loading their data is the base of all pages and
@@ -68,6 +69,5 @@ generation, annotation names) is planned as its public API (STORY-026).
 
 ## Open
 
-- Technical name of the main route and the slot.
 - The backend endpoint for the current state (STORY-027) does not exist yet;
   the UI is built against a mock until then.
