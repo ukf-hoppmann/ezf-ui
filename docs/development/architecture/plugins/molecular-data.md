@@ -5,15 +5,19 @@ first genetic) data. It talks to the backend plugin `VariantFilter`
 (repository `EZF-VariantFilter`). Applies in addition to
 ../../architecture.md and ../plugins.md. What it offers others is listed in
 the responsibilities of ../plugins.md. Approved by the project owner on
-2026-11-25. -->
+2026-11-25; revised for backend 0.13.1 and approved on 2026-11-30. -->
 
 ## Responsibilities
 
-The plugin offers nothing to other plugins yet. The loaded state (patients,
-generation, annotation names) is planned as its public API (STORY-026).
+What the plugin owns and offers. Others use it only with `molecular-data` in
+`requires` (rule 5.3 of `../../architecture.md`). Defined with STORY-026; the
+code follows it.
 
 | Concern | Owner | Others do | Others don't | Details |
 |---|---|---|---|---|
+| Loaded state of the session (patients with analysis, generation, annotation names, number of variants, load running, applied filter) | molecular-data | `useLoadedState`; react to its changes themselves | call `getSnvState` or `loadSnvData` themselves, keep a copy of the state | [catalog molecular-data](../../interfaces/plugins/molecular-data.md) |
+| Endpoints of the backend plugin `VariantFilter` | molecular-data (`molecular-data.api`) | use them only through the public API of the plugin | own calls to these endpoints | [catalog molecular-data](../../interfaces/plugins/molecular-data.md) |
+| Area "Genetics" (main route `genetics`, slot `molecular-data.genetics`) | molecular-data | hang views into the slot | own main route for molecular data | [catalog molecular-data](../../interfaces/plugins/molecular-data.md) |
 
 ## Rules
 
@@ -36,9 +40,13 @@ generation, annotation names) is planned as its public API (STORY-026).
 2. Filtering, sorting, and paging of variants happen in the backend. The UI
    sends the settings and shows the answer; it does not evaluate filters,
    inheritance modes, or table filters itself.
-3. The order of the calls is load, then filter, then table pages. The answers
-   `snv_cache_not_found` and `filtered_result_not_found` are handled as states
-   of this order (load again, filter again), not as failures.
+3. The order of the calls is load, then table pages; a filter run is optional
+   and sits between them. Without an applied filter the table shows all
+   loaded variants (source `loaded`); `POST /filterSnvData` with the body
+   `null` drops the filter and returns to that source. The source follows the
+   session state of the backend; the UI does not choose it. The answer
+   `snv_cache_not_found` is a state of this order (load again), not a
+   failure.
 4. Warnings and errors of the backend are told apart by their `code`; their
    text is only shown, never interpreted.
 
@@ -63,11 +71,15 @@ generation, annotation names) is planned as its public API (STORY-026).
 |---|---|---|
 | Loaded patients, generation of the loaded data | domain | backend |
 | Roles (index, father, mother) and filter settings | domain | backend, as part of the last applied `FilterSettings` |
+| Applied filter and with it the source of the table (`loaded` or `filtered`) | domain | backend (`getSnvState`, `filter`) |
+| Load in progress | domain | backend (`getSnvState`, `loading`) |
 | Active page | view | URL (path) |
 | Sorting and filter of the result table | view | URL or not kept |
 | Patients chosen but not loaded yet (chips) | view | not kept |
 
 ## Open
 
-- The backend endpoint for the current state (STORY-027) does not exist yet;
-  the UI is built against a mock until then.
+- Backend, not built yet: check whether patients have variant data
+  (backend STORY-008, so loading is unchecked), no inheritance mode (`NONE`,
+  backend STORY-010), the explicit analysis selection (backend TASK-007; the
+  warning `TEMPORARY_ANALYSIS_AUTO_SELECTION` stays until then).

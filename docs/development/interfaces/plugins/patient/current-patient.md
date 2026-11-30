@@ -45,6 +45,11 @@ selectPatient("05687261");                           // current view with ?piz=0
 - `PatientField` (prop `disabled`): shows "First Last (PIZ)" or the state;
   typing searches partial matches in PIZ, first and last name (max 100,
   after 300 ms rest); a choice calls `selectPatient`.
+- `PatientSearch` (planned with STORY-026; `PatientField` is built on it):
+  the search of `PatientField` as its own component. Props `onPick(patient:
+  Patient)`, optional `label`, `disabled`, `testId`. Same search as above
+  (partial matches, max 100, 300 ms rest); notices for searching, failed, no
+  hits. It sets no `piz`.
 - `Patient` (backend names): `id` (UUID), `first_name`, `last_name`,
   `date_of_birth`, `sex` (`m`, `f`, `u`), `primary_hospital_id` (PIZ),
   `identifiers`.

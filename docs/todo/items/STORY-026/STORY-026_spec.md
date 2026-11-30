@@ -165,11 +165,13 @@ geladen“, Ergebnis `not_loaded`.
 
 ## Doku
 
-- Interface-Doku `docs/development/interfaces/plugins/molecular-data.md`
-  (Katalog) mit Endpunkten und Bausteinen; Scope-Zeile bekommt sie als
-  Pflichtlektüre, sobald sie existiert.
-- Verantwortlichkeiten in `plugins.md`: Zeile für `molecular-data`
-  (geladener Stand, `useLoadedState`) und für `PatientSearch` bei `patient`.
+- Interface-Doku: der Katalog `docs/development/interfaces/plugins/molecular-data.md`
+  und die Scope-Zeile (Pflichtlektüre) sind am 2026-11-30 mit den Zeilen
+  „planned“ angelegt; die Umsetzung macht sie zu Stand und ergänzt die
+  Interface-Dokus der Bausteine. Gleiches gilt für `PatientSearch`
+  (`interfaces/plugins/patient*`) und `setupListeners` (`interfaces/core/store.md`).
+- Verantwortlichkeiten in `plugins.md` (Zeilen `molecular-data` und
+  `PatientSearch`) und im Scope `molecular-data` sind am 2026-11-30 angelegt.
 - Technische Doku (`docs/techdocs/`) nach den Regeln von `techdocs`.
 
 ## Tests

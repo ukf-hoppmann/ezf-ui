@@ -26,7 +26,7 @@ their own.
 | Connection loss | core (`createConnectionMonitor`) | nothing; a "retry" button on the page is allowed (rule 5) | retry requests on their own, own notices about the connection | [connection](../interfaces/core/connection.md) |
 | Login and logout | core (`Auth`, `AuthGuard`) | `useAuth` to read the state | own login checks or guards, clearing caches on login or logout (rule 5) | [auth](../interfaces/core/auth.md) |
 | Configuration and plugin settings | core | `usePluginSettings` for `plugins.<id>.settings` | read `config.json` or `plugins.json` themselves | [config](../interfaces/core/config.md) |
-| Store | core (`createAppStore`) | own slice and API in the plugin definition; `useAppSelector`, `useAppDispatch` | own stores, global state outside the store | [store](../interfaces/core/store.md) |
+| Store | core (`createAppStore`) | own slice and API in the plugin definition; `useAppSelector`, `useAppDispatch`; reload on return of a tab through RTK Query `refetchOnFocus` | own stores, global state outside the store, own focus listeners for reloading | [store](../interfaces/core/store.md) |
 | Features of a plugin | core (`useFeature`) | ask for a feature of the own plugin | evaluate `plugins.<id>.features` themselves | [plugins](../interfaces/core/plugins.md) |
 | i18n | core (i18next instance) | own namespace = owner id, texts in de, en, fr (rule 6) | own i18n instances, fixed UI texts in code | [i18n and theme](../interfaces/core/i18n-theme.md) |
 | Theme and colours | core (`theme`) | colours, spacing, and typography from the MUI theme | fixed colour values | [i18n and theme](../interfaces/core/i18n-theme.md) |

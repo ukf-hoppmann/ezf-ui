@@ -10,4 +10,5 @@ nothing). Others use it only with `patient` in `requires`. Rules:
 | `usePatientActions` | select or clear the patient, build links with `piz` | changing or linking the current patient | [current patient](patient/current-patient.md) |
 | `RequirePatient` | renders children only with a loaded patient, uniform notices otherwise | a page that needs a patient | [current patient](patient/current-patient.md) |
 | `PatientField` | shows the current patient and searches another, for a page header | the page header of a patient view | [current patient](patient/current-patient.md) |
+| `PatientSearch` | search field with hits, reports the picked patient (`onPick`), sets no current patient | picking patients for something else than the current patient (planned, STORY-026) | [current patient](patient/current-patient.md) |
 | types `Patient`, `CurrentPatient`; `patientTestIds` | backend field names; test ids | typing, tests | [current patient](patient/current-patient.md) |
