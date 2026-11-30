@@ -2,21 +2,21 @@
 
 ## State
 
-- Goal/Status: Spec mit vier Blöcken geschrieben; dient als Auftrag für Sessions im Backend-Repository (2026-11-25)
-- Next step: Block 1 (aktueller Stand) im Backend umsetzen; UI baut bis dahin gegen ein Mockup (2026-11-25)
+- Goal/Status: Backend 0.13.1 (Branch `Development`) hat Block 1 und die Tabelle aus Block 3 umgesetzt; Block 2, `NONE` aus Block 3 und Block 4 sind dort offen; Spec an den Stand angepasst (2026-11-30)
+- Next step: Backend-Einträge `STORY-008`, `STORY-010`, `TASK-043` verfolgen; UI baut `STORY-026` gegen den echten `getSnvState` (2026-11-30)
 - Open:
-  - Teilweises Laden (Patienten ohne Analyse überspringen): aufnehmen oder nicht (2026-11-25)
-  - Reihenfolge für Block 3 (Daten ohne Filter, alle Patienten) (2026-11-25)
+  - Teilweises Laden: im Backend nicht aufgenommen; bei uns weiter offen, mit Block 2 weniger dringend (2026-11-30)
+  - Block 3: `NONE` (Filtern ohne Vererbungsmodus) offen im Backend (`STORY-010`); was bei `NONE` plus Elternteil gilt, ist dort zu entscheiden (2026-11-30)
 - Decided:
   - Eigene Story unter `EPIC-005` als Sammelstelle für Backend-Änderungen zu `molecular-data` (2026-11-24)
   - Block 1: Endpunkt „aktueller Stand“ mit geladenen Daten und zuletzt angewendeten `FilterSettings`; UI zuerst mit Mockup (2026-11-24)
   - Block 2: Prüfung auf Variantendaten; bis dahin lädt die UI ungeprüft (2026-11-25)
-  - Block 3: Daten ohne Filter und für alle Patienten; Lösung legt das Backend fest (2026-11-25)
+  - Block 3: Das Backend hat die Quelle aus dem Sitzungsstand gelöst (kein Parameter `source`, Reset mit `null`, Spaltenschlüssel mit Gruppe) (2026-11-30)
   - Block 4: Prüfpunkt UTF-8-Base64 der Tabellenabfrage (2026-11-25)
   - Nach neuem Laden ist der gemerkte Filter leer; fehlgeschlagener Filterlauf ändert ihn nicht (2026-11-25)
-- References: Spec `STORY-027_spec.md`; `STORY-026`, `STORY-025`; Backend-Repo `EZF-VariantFilter`
+- References: Spec `STORY-027_spec.md`; `STORY-026`, `STORY-025`; Backend-Repo `EZF-VariantFilter` (Branch `Development`, `STORY-008`, `STORY-010`, `TASK-043`, `TASK-044`, `TASK-047`)
 
-State confirmed after entry 2026-11-25 — Ziel ergänzt, Spec als Auftrag für Backend-Sessions (ae91075adbde)
+State confirmed after entry 2026-11-30 — Abgleich mit dem Backend 0.13.1 (93adc9dba3e1)
 
 ## 2026-11-24 — Anlage und erste Punkte
 
@@ -94,3 +94,30 @@ State confirmed after entry 2026-11-25 — Ziel ergänzt, Spec als Auftrag für 
 
 - Teilweises Laden: aufnehmen oder nicht.
 - Reihenfolge (Mockup oder Backend zuerst) für Block 3.
+
+## 2026-11-30 — Abgleich mit dem Backend 0.13.1
+
+### Discussed
+
+- Die Docs des Backends (Branch `Development`, Version 0.13.1; `main` ist
+  älter) wurden gegen die Spec geprüft.
+- Block 1 ist wie beauftragt umgesetzt (`GET /getSnvState`, `loading` immer
+  vorhanden). Block 3 (Tabelle ohne Filter, alle Patienten) ist umgesetzt, aber
+  mit anderer Lösung als vorgeschlagen: Quelle aus dem Sitzungsstand statt
+  Parameter `source`; Reset über `POST /filterSnvData` mit `null`; eine Zeile
+  je Variante; Spaltenschlüssel mit Gruppe (`variant:`, `general:`,
+  `specific:<uuid>:`); `filtered_result_not_found` entfällt.
+- Offen im Backend: Block 2 (`STORY-008`), `NONE` für den Vererbungsmodus
+  (`STORY-010`), Umlaute (`TASK-043`, `TASK-044`). Neu und ohne UI-Block:
+  Einstellung `annotations.patient_specific` (sonst `500
+  variant_filter_configuration_invalid`), Warnungen ohne Patient, neue
+  Warnungscodes, `TASK-047` (neueste Analyse).
+
+### Decided
+
+- Spec `STORY-027_spec.md` hat einen Abschnitt „Stand der Umsetzung“ und die
+  Blöcke tragen ihren Stand.
+
+### Open
+
+- Wie die UI mit dem noch fehlenden `NONE` umgeht (siehe `STORY-025`).

@@ -2,9 +2,11 @@
 
 Grundlage: Notizen dieser Story (Einträge vom 2026-11-24) und der
 Architektur-Scope `docs/development/architecture/plugins/molecular-data.md`
-(freigegeben 2026-11-25). Backend: Plugin `VariantFilter` 0.12.0, Repository
-`EZF-VariantFilter` (`docs/techdocs/interfaces.md`,
-`docs/development/interfaces/snv-load.md`). Vorbild für den Aufbau:
+(freigegeben 2026-11-25). Backend: Plugin `VariantFilter` 0.13.1 (Branch
+`Development` des Repositorys `EZF-VariantFilter`; `docs/techdocs/interfaces.md`,
+`docs/development/interfaces/snv-load.md`). Stand der Spec: 2026-11-30, an das
+Backend 0.13.1 angepasst (aktueller Stand und Tabelle ohne Filter sind dort
+umgesetzt). Vorbild für den Aufbau:
 `src/plugins/process-manager/index.ts`.
 
 ## Ziel
@@ -21,8 +23,10 @@ Laden.
 - Filtereinstellungen, Rollen (Index, Vater, Mutter) und Ergebnistabelle
   (`STORY-025`).
 - Visualisierung der genetischen Daten.
-- Prüfung, ob zu einem Patienten Varianten vorliegen, und Daten ohne Filter
-  (`STORY-027`, Punkte 2 und 3).
+- Prüfung, ob zu einem Patienten Varianten vorliegen (Backend `STORY-008`,
+  bei uns `STORY-027` Block 2; noch offen, die UI lädt ungeprüft). Die
+  Tabelle ohne Filter (Backend `STORY-009`/`TASK-042`) ist im Backend fertig
+  und gehört zu `STORY-025`.
 - Eigene Sidebar-Seite für das Laden (später möglich, siehe „Bausteine“).
 - Selenium-Abläufe (`STORY-012`).
 
@@ -89,20 +93,24 @@ Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
 | Zweck | Endpunkt | Anfrage | Antwort |
 |---|---|---|---|
 | Laden | `POST loadSnvData` | `{ "patient_ids": [<uuid>, …] }`, nicht leer, ohne Doppelte | `SnvLoadResponse`: `status` (`loaded`/`not_loaded`), `load_id`, `generation`, `patients` (`{patient_id, analysis_id}`), `variant_count`, `annotation_names`, `duration_ms`, `warnings` (`{code, patient_id, analysis_id, message}`) |
-| Aktueller Stand | `GET` (Name legt `STORY-027` fest), vorerst Mock | — | geladene Patienten mit Analyse, `generation`, `variant_count`, `annotation_names`, zuletzt angewendete `FilterSettings` oder keine; leerer Stand, wenn nichts geladen ist |
+| Aktueller Stand | `GET getSnvState` | — | immer `200` (außer `403`): `status` (`none`/`loaded`), `loading` (immer vorhanden); bei `loaded` zusätzlich `load_id`, `generation`, `patients` (`{patient_id, analysis_id}`), `variant_count`, `annotation_names`, `loaded_at`, `warnings` (wie beim Laden), `filter` (`null` oder `{settings, kept_variant_count, applied_at}`) |
 
 - Typen der Antworten in `types.ts`; die Feldnamen folgen dem Backend.
-- **Mock des aktuellen Stands:** eine Query `getCurrentState` mit `queryFn`,
-  die bis zum Backend-Endpunkt den Stand aus der letzten erfolgreichen
-  Ladeantwort dieses Tabs liefert (nur im Speicher; nach dem Neuladen der
-  Seite „nichts geladen“). Der Mock steckt an genau einer Stelle in `api.ts`
-  und wird mit `STORY-027` durch den echten Endpunkt ersetzt, ohne dass sich
-  die Bausteine ändern.
+  `patient_id` und `analysis_id` einer Warnung sind optional (`null`), wenn
+  die Warnung zum ganzen Ladevorgang gehört.
+- **Aktueller Stand:** Query `getSnvState` auf den echten Endpunkt, ohne
+  Mock. `status: none` heißt „nichts geladen“ oder abgelaufen; ein erstes
+  Laden, das noch läuft, ist `none` mit `loading: true`. Bei einem Nachladen
+  bleibt der alte Stand `loaded` mit `loading: true`. Das Lesen erneuert die
+  Zeitgeber des Backends (Sitzung, `raw`, `state`); die UI fragt deshalb nur,
+  solange der Daten-Tab aktiv ist.
+- `filter` im Stand gehört `STORY-025` (die Filtermaske füllt sich daraus);
+  `STORY-026` reicht es nur über die API durch.
 - Nach einem erfolgreichen `loadSnvData` wird `getCurrentState` neu geholt
   (Tag-Invalidierung).
 - Öffentliche API für Features und abhängige Plugins: `useLoadedState()`
   (geladene Patienten, Generation, Annotationsnamen, `variant_count`,
-  Ladezustand). Wie `process-manager` seine Bausteine anbietet; Zusatz, nicht
+  `loading`, angewendeter Filter). Wie `process-manager` seine Bausteine anbietet; Zusatz, nicht
   Zweck des Plugins.
 
 ## Zustand und Tabs (Regel 4 des Scopes)
@@ -138,7 +146,11 @@ Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
 - `status: not_loaded`: Chips bleiben, `LoadOutcome` nennt die Patienten ohne
   Analyse; der bisher geladene Stand bleibt (das Backend ersetzt ihn nicht).
 - Fehler (`400`, `403 variant_filter_owner_mismatch`,
-  `503 variant_filter_cache_capacity`, `500`): über
+  `503 variant_filter_cache_capacity`, `500 variant_filter_load_failed` (auch
+  bei einer Analyse, die mehreren Patienten gehört, oder doppelten Werten
+  einer patientenspezifischen Annotation), `500
+  variant_filter_configuration_invalid` (Einstellungsdatei des Backends
+  unvollständig; dann antwortet jeder Endpunkt so)): über
   `useReportRequestError` im `catch` (Regel 4 von `core.md`); keine eigenen
   Fehlertexte, kein eigenes Logging. `snv_cache_not_found` kommt beim Laden
   nicht vor.
@@ -162,7 +174,8 @@ geladen“, Ergebnis `not_loaded`.
 
 ## Tests
 
-- Unit: Abbildung der Antworten, Auswahl (keine Doppelten, Entfernen),
+- Unit: Abbildung der Antworten (auch `status: none`, `loading`, Warnungen
+  ohne Patient), Auswahl (keine Doppelten, Entfernen),
   Auswertung der Warnungen (ein Banner je Ladevorgang), Erkennen eines
   geänderten Stands.
 - Integration: Hauptroute und Eintrag erscheinen und sind per URL
@@ -178,7 +191,7 @@ geladen“, Ergebnis `not_loaded`.
 2. Patienten werden gesucht, als Chips gewählt und geladen; Status,
    Warnung (Banner bis zum Schließen) und `not_loaded` werden angezeigt;
    Fehler laufen über den Core.
-3. Der geladene Stand kommt aus dem (gemockten) Endpunkt, ist über
+3. Der geladene Stand kommt aus `getSnvState`, ist über
    `useLoadedState` verfügbar und wird beim Zurückkehren in den Tab neu
    geholt; eine Änderung zeigt das Ereignis-Banner.
 4. Die App läuft mit abgeschaltetem `molecular-data`.
@@ -187,5 +200,14 @@ geladen“, Ergebnis `not_loaded`.
 
 ## Offen
 
-- Endpunkt „aktueller Stand“ im Backend (`STORY-027`, Punkt 1); bis dahin
-  Mock.
+- Vorgeschlagen, nicht entschieden: Fortschritt in anderen Tabs, wenn
+  `loading: true` gemeldet wird (Abfrage in Abständen, bis es endet).
+- Vorgeschlagen, nicht entschieden: Warnungen des Stands nach dem Neuladen
+  der Seite erneut zeigen (das Backend liefert sie in `getSnvState`).
+- Vorgeschlagen, nicht entschieden: auch `GENERAL_ANNOTATION_MISMATCH` und
+  `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY` als Banner zeigen (Text nach `code`).
+- Die Prüfung auf Variantendaten (Backend `STORY-008`) fehlt; bis dahin lädt
+  die UI ungeprüft.
+- Backend `TASK-047` (neueste Analyse nach `created_at`) ändert die
+  automatische Analyseauswahl; die Warnung
+  `TEMPORARY_ANALYSIS_AUTO_SELECTION` bleibt bis Backend-`TASK-007`.

@@ -6,6 +6,23 @@ Grundlage: Notizen von `STORY-026`, `STORY-025` und dieser Story; Spec
 geschrieben, dass er als Auftrag für eine Session im Repository
 `EZF-VariantFilter` dienen kann.
 
+## Stand der Umsetzung (2026-11-30, Backend 0.13.1, Branch `Development`)
+
+| Block | Stand im Backend | Backend-Eintrag |
+|---|---|---|
+| 1 Aktueller Stand | umgesetzt als `GET /getSnvState`, dokumentiert in `docs/techdocs/interfaces.md` | `TASK-040`, `TASK-038`, `TASK-039` |
+| 2 Prüfung auf Variantendaten | offen | `STORY-008` |
+| 3 Daten ohne Filter, alle Patienten | umgesetzt, aber anders als vorgeschlagen (siehe unten); „ohne Vererbungsmodus“ offen | `TASK-042`, `STORY-009` (fertig); `STORY-010` (offen) |
+| 4 Umlaute | Decoder liest UTF-8 und Latin-1, nur Latin-1 ist getestet; Test offen | `TASK-043`; dazu `TASK-044` (Groß-/Kleinschreibung bei Umlauten) |
+| Teilweises Laden | nicht aufgenommen | — |
+
+Folgen für die UI: Die UI-Specs von `STORY-026` und `STORY-025` bauen auf dem
+echten Endpunkt (kein Mockup mehr). Neu im Backend, ohne UI-Block: Die
+Einstellungsdatei braucht `annotations.patient_specific`, sonst antwortet jeder
+Endpunkt mit `500 variant_filter_configuration_invalid`; Warnungen können ohne
+Patient kommen; neue Warnungen `GENERAL_ANNOTATION_MISMATCH` und
+`PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`; `TASK-047` wählt die neueste Analyse.
+
 ## Rahmen für alle Blöcke
 
 - Repository `ukf-hoppmann/EZF-VariantFilter`, Rust-Domain-Plugin
@@ -28,7 +45,9 @@ geschrieben, dass er als Auftrag für eine Session im Repository
   Interface-Doku (`docs/development/interfaces/`, `docs/techdocs/interfaces.md`)
   und Tests im selben Schritt.
 
-## Block 1 — Aktueller Stand der Session (dringend, für `STORY-026`)
+## Block 1 — Aktueller Stand der Session (dringend, für `STORY-026`) — umgesetzt
+
+Umgesetzt wie unten beschrieben als `GET /getSnvState`; der Text bleibt als Auftrag erhalten. Abweichungen: `loading` wird immer geschickt (nicht nur bei laufendem Laden); ein erstes Laden, das noch läuft, ist `status: "none"` mit `loading: true`; ein Nachladen meldet den alten Stand weiter als `loaded` mit `loading: true`; Warnungen des ganzen Ladevorgangs haben `patient_id` und `analysis_id` mit `null`; das Lesen erneuert die Zeitgeber der Session.
 
 **Was die UI macht:** Nach dem Neuladen der Seite und jedes Mal, wenn ein Tab
 wieder in den Vordergrund kommt, fragt sie das Backend: Was ist in meiner
@@ -87,7 +106,7 @@ Antwort `200` immer, auch wenn nichts geladen ist:
 **Reihenfolge:** Die UI baut zuerst gegen ein Mockup dieser Antwort; das
 Backend zieht nach.
 
-## Block 2 — Prüfen, ob für Patienten Variantendaten vorliegen
+## Block 2 — Prüfen, ob für Patienten Variantendaten vorliegen — offen (Backend `STORY-008`)
 
 **Was die UI macht:** Man sucht Patienten über die Patientensuche (Patienten
 aus der Stammdatenverwaltung) und fügt sie der Auswahl hinzu. Die UI soll bei
@@ -122,7 +141,29 @@ Antwort `200`:
 **Reihenfolge:** Bis das Backend liefert, lädt die UI ungeprüft; kein Mockup
 nötig.
 
-## Block 3 — Geladene Daten ohne Filter und für alle Patienten
+## Block 3 — Geladene Daten ohne Filter und für alle Patienten — Tabelle umgesetzt, „ohne Vererbungsmodus“ offen
+
+**Umgesetzt (Backend `TASK-042`), anders als vorgeschlagen:**
+- Kein Parameter `source`. Die Quelle folgt der Session: ohne angewendeten
+  Filter zeigt `GET /getSnvTable` alle geladenen Varianten (`source: "loaded"`),
+  danach die gefilterten (`filtered`). Die Antwort meldet `source`.
+- Zurücksetzen: `POST /filterSnvData` mit dem Body `null` löscht den
+  angewendeten Filter; die Antwort hat `source: "loaded"`.
+- Eine Zeile je Variante. Spaltenschlüssel mit Gruppe: `variant:<name>`,
+  `general:<annotation>`, `specific:<patient-uuid>:<annotation>` (statt
+  einer Spalte `patient_id`); Schlüssel ohne Gruppe sind `400`. Die Seite hat
+  `variant_ids` statt `occurrence_ids`; `raw_data` hat das erste Vorkommen
+  je Patient. `404 filtered_result_not_found` gibt es nicht mehr.
+- Das ist ein inkompatibler Formatwechsel der Tabellenabfrage (ohne
+  Versionssprung); die geteilte Tabelle in `src/shared` muss die Schlüssel
+  bilden können (`STORY-025`).
+
+**Offen (Backend `STORY-010`):** `mode_of_inheritance` bleibt Pflicht
+(`DOM | REC | COMP_HET`), ein Wert `NONE` gibt es nicht. Vorschlag des
+Backends: `NONE`, Standard bleibt `DOM`; was bei `NONE` plus Elternteil
+passiert, ist dort noch zu entscheiden.
+
+Ursprünglicher Auftrag:
 
 **Was die UI macht:** Nach dem Laden soll man die geladenen Varianten sehen
 können, bevor ein Filter läuft, und zwar von allen geladenen Patienten (mit
@@ -151,7 +192,7 @@ möglich sein, ohne Vererbungsmodus.
 **Reihenfolge:** offen; betrifft `STORY-025` und die spätere Visualisierung,
 nicht `STORY-026`.
 
-## Block 4 — Prüfpunkt Tabellenabfrage mit Umlauten
+## Block 4 — Prüfpunkt Tabellenabfrage mit Umlauten — offen (Backend `TASK-043`)
 
 **Was die UI macht:** Die geteilte Tabelle der UI kodiert die Tabellenabfrage
 für `/getSnvTable` als Base64 von UTF-8 (nicht `btoa` von Latin-1).
@@ -160,7 +201,7 @@ für `/getSnvTable` als Base64 von UTF-8 (nicht `btoa` von Latin-1).
 Latin-1-Text aus `btoa`. Ob UTF-8-Base64 mit Umlauten in Filterwerten richtig
 ankommt, bitte mit einem Test belegen und sonst unterstützen.
 
-## Zur Entscheidung, noch nicht beauftragt
+## Zur Entscheidung, noch nicht beauftragt (Stand 2026-11-30: im Backend nicht aufgenommen)
 
 - **Teilweises Laden:** Patienten ohne Analyse überspringen statt den ganzen
   Ladevorgang abzubrechen (`status: loaded` mit Warnung

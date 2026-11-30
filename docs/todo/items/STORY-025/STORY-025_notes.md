@@ -3,13 +3,15 @@
 ## State
 
 - Goal/Status: Umgeschnitten: Feature `filter` von `molecular-data`; wartet auf `STORY-026` (2026-11-24)
-- Next step: Nach `STORY-026`: Thema 3 Filteransicht, Thema 4 Aufbau der Pages (2026-11-24)
+- Next step: Nach `STORY-026`: Thema 3 Filteransicht, Thema 4 Aufbau der Pages; dabei Spaltenschlüssel und `NONE` klären (2026-11-30)
 - Open:
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
   - Ob CNV- und gnomAD-Schalter anfangs ausgeblendet oder gesperrt sind (Backend antwortet mit 400) (2026-11-24)
-  - Ob der UTF-8-Base64-Filter der geteilten Tabelle im Backend richtig ankommt (2026-11-24)
+  - Ob der UTF-8-Base64-Filter der geteilten Tabelle im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
+  - Wie die Filtermaske ohne `NONE` im Backend (`STORY-010`, offen) arbeitet: warten oder vorerst einen Modus setzen (2026-11-30)
+  - Die geteilte Tabelle muss die Spaltenschlüssel `variant:`, `general:`, `specific:<uuid>:` des Backends bilden können (2026-11-30)
 - Decided:
   - Feature `filter` des Plugins `molecular-data`, Sidebar-Eintrag „Filter“ in „Genetics“ (2026-11-24)
   - Patientenauswahl, Laden, Backend-Pfade und Architektur-Scope gehören zu `STORY-026` (2026-11-24)
@@ -20,7 +22,7 @@
   - Filtereinstellungen und Rollen liegen im Backend (zuletzt angewendete `FilterSettings`); Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
 - References: Story `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-25 — Ablage der Filtereinstellungen aus STORY-026 übernommen (828aafe1406b)
+State confirmed after entry 2026-11-30 — Folgen des Backends 0.13.1 (f589ebf4a87e)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -197,3 +199,20 @@ State confirmed after entry 2026-11-25 — Ablage der Filtereinstellungen aus ST
   Backend als zuletzt angewendete `FilterSettings`, abgefragt über den
   Endpunkt „aktueller Stand“ (`STORY-027`, Punkt 1); kein Browser-Speicher.
   Sortierung und Filter der Ergebnistabelle: URL oder nicht gespeichert.
+
+## 2026-11-30 — Folgen des Backends 0.13.1
+
+### Discussed
+
+- Die Tabelle ohne Filter und für alle Patienten ist im Backend umgesetzt: Die
+  Quelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`); Reset mit
+  `POST /filterSnvData` und Body `null`; kein Parameter `source`.
+- Spaltenschlüssel haben eine Gruppe (`variant:<name>`, `general:<annotation>`,
+  `specific:<patient-uuid>:<annotation>`); Schlüssel ohne Gruppe sind `400`.
+  Die Seite hat `variant_ids`; `raw_data` hat das erste Vorkommen je Patient.
+- `mode_of_inheritance` bleibt Pflicht, `NONE` fehlt (Backend `STORY-010`).
+
+### Open
+
+- Umgang mit dem fehlenden `NONE` und die Spaltenschlüssel der geteilten
+  Tabelle; zu klären, wenn `STORY-025` geplant wird.

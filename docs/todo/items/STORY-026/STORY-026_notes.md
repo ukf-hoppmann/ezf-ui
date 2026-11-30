@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Geplant, Spec geschrieben; Architektur-Scope freigegeben (2026-11-25)
-- Next step: Spec prüfen lassen, dann Umsetzung planen (Zerlegung in Tasks) (2026-11-25)
+- Goal/Status: Geplant, Spec geschrieben und an das Backend 0.13.1 angepasst; Architektur-Scope freigegeben (2026-11-25)
+- Next step: Umsetzung mit dem Owner besprechen, dann Zerlegung in Tasks (2026-11-30)
 - Open:
-  - Endpunkt „aktueller Stand“ im Backend (`STORY-027`); bis dahin Mock (2026-11-24)
+  - Fortschritt in anderen Tabs bei `loading: true`; Warnungen nach dem Neuladen erneut zeigen; weitere Warnungscodes als Banner (siehe Spec, Abschnitt Offen) (2026-11-30)
 - Decided:
   - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; kein reines Daten-Plugin nach dem Vorbild `patient` (2026-11-24)
   - Zwei Stories: Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
@@ -19,9 +19,10 @@
   - Geänderter Stand: übernehmen, Ereignis-Banner; leerer Cache: „nichts geladen“ (2026-11-25)
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen, vorläufig (2026-11-24)
   - Architektur-Scope `plugins/molecular-data` freigegeben (2026-11-25)
+  - Endpunkt `getSnvState` des Backends 0.13.1 ersetzt den Mock; die Spec baut gegen den echten Endpunkt (2026-11-30)
 - References: Spec `STORY-026_spec.md`; `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
 
-State confirmed after entry 2026-11-25 — Restpunkte entschieden, Spec (974f87af60e3)
+State confirmed after entry 2026-11-30 — Spec an das Backend 0.13.1 angepasst (35ed73c167e3)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -361,3 +362,25 @@ State confirmed after entry 2026-11-25 — Restpunkte entschieden, Spec (974f87a
 - Hauptroute `genetics`, Slot `molecular-data.genetics`.
 - Architektur-Scope `plugins/molecular-data` freigegeben (2026-11-25).
 - Spec `STORY-026_spec.md` geschrieben.
+
+## 2026-11-30 — Spec an das Backend 0.13.1 angepasst
+
+### Discussed
+
+- `getSnvState` ist im Backend umgesetzt (`loading` immer vorhanden, Warnungen
+  des Stands, `filter` oder `null`). Der Mock aus der Spec entfällt.
+- Neu für das Laden: Warnungen ohne Patient (`patient_id` `null`), neue Codes
+  `GENERAL_ANNOTATION_MISMATCH` und `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`, Fehler
+  `500 variant_filter_configuration_invalid`, Ladefehler bei einer Analyse mit
+  mehreren Patienten. Das Lesen des Stands erneuert die Zeitgeber des Backends.
+- Die Prüfung auf Variantendaten (Backend `STORY-008`) fehlt weiter.
+
+### Decided
+
+- Die Spec baut gegen `GET getSnvState`; `useLoadedState` liefert auch
+  `loading` und den angewendeten Filter.
+
+### Open
+
+- Fortschritt in anderen Tabs, Warnungen nach dem Neuladen, weitere
+  Warnungscodes als Banner: Vorschläge stehen in der Spec (Abschnitt Offen).
