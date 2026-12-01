@@ -576,3 +576,144 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     UI ist gegen das geänderte Backend geprüft.
   - Summary: Liste der Änderungen, die das Backend für den Bereich
     „Genetics“ noch braucht, damit sie nicht verloren gehen.
+
+- `NEW-store-fokus` **Core: Store holt Daten beim Zurückkehren in den Tab neu**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Store des Core erneuert abgefragte Daten, wenn der Browser-Tab
+    wieder in den Vordergrund kommt (`setupListeners` für RTK Query). Das ist
+    eine Erweiterung von `core`, keine Lösung im Plugin.
+  - Completion criteria: 1. `createAppStore` richtet die Listener ein; Abfragen,
+    die es wollen, laden bei Fokus neu.
+    2. Bestehende Abfragen verhalten sich unverändert, solange sie das nicht
+    einschalten.
+    3. Interface-Doku `store.md` und Techdocs sind angepasst.
+    4. Tests decken das Neuladen bei Fokus und das unveränderte Verhalten ab.
+  - Summary: Der Core sorgt dafür, dass Daten beim Zurückkehren in den
+    Browser-Tab auf den neuesten Stand gebracht werden können.
+
+- `NEW-patient-search` **Patient: Suchfeld als eigenen Baustein `PatientSearch` herauslösen**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Suchfeld samt Trefferliste und Hinweisen wird aus `PatientField`
+    herausgelöst und über `index.ts` öffentlich angeboten. Was bei einer Auswahl
+    passiert, bestimmt der Aufrufer (`onPick`). `PatientField` nutzt den
+    Baustein und verhält sich wie bisher.
+  - Completion criteria: 1. `PatientSearch` mit `onPick(patient)` und optional
+    `label`, `disabled`, `testId` ist öffentlich; er setzt keinen aktuellen
+    Patienten.
+    2. `PatientField` nutzt ihn; sein Verhalten ist unverändert, die Suche ist
+    nicht kopiert.
+    3. Verantwortlichkeiten in `plugins.md` und der Katalog von `patient` sind
+    aktuell.
+    4. Tests decken `PatientSearch` und das unveränderte Verhalten von
+    `PatientField` ab.
+  - Summary: Die Patientensuche der Kopfzeile wird ein wiederverwendbarer
+    Baustein, den „Genetics“ für die Auswahl nutzt.
+
+- `NEW-md-rahmen` **molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `molecular-data` ist in der App eingetragen: Definition mit
+    Texten (de, en, fr), Hauptroute „Genetics“ mit Kopfbereich und Sidebar,
+    Sidebar-Eintrag „Filter“ als abschaltbares Feature mit einer ersten Seite,
+    Konfiguration in `public/plugins.json` und `configs/plugins.example.json`.
+  - Completion criteria: 1. Die Hauptroute „Genetics“ und der Eintrag „Filter“
+    erscheinen bei aktivem Plugin; die Seite ist per URL erreichbar.
+    2. Texte liegen in de, en, fr vor.
+    3. Die App läuft mit abgeschaltetem Plugin und abgeschaltetem Feature;
+    ohne `patient` ist `molecular-data` `blocked`.
+    4. Ein Erweiterungs-Plugin, das `molecular-data` voraussetzt, kann einen
+    Eintrag in den Slot hängen.
+    5. Tests decken Route, Eintrag, Abschalten und `blocked` ab.
+  - Summary: Der neue Bereich „Genetics“ ist in der App sichtbar, noch ohne
+    Funktion.
+
+- `NEW-md-api` **molecular-data: API zum Laden und für den geladenen Stand**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-md-rahmen`, `NEW-store-fokus`.
+  - Goal: Die eigene API des Plugins (`molecular-data.api`) mit den Endpunkten
+    `loadSnvData` und `getSnvState`, den Typen der Antworten und der
+    öffentlichen Schnittstelle `useLoadedState()`, über die Features und
+    abhängige Plugins den geladenen Stand lesen. Der Stand kommt nur aus dem
+    Backend.
+  - Completion criteria: 1. `loadSnvData` und `getSnvState` sind angebunden, die
+    Typen folgen den Feldnamen des Backends.
+    2. Der Stand wird nach dem Laden und bei Fokus neu geholt; `none`,
+    `loading` und Warnungen ohne Patient werden richtig abgebildet.
+    3. `useLoadedState()` liefert Patienten, Generation, Annotationsnamen,
+    Variantenzahl, `loading` und den angewendeten Filter.
+    4. Es gibt keine Kopie des Stands im Store, die ein Neuladen überlebt.
+    5. Tests decken die Abbildung der Antworten und die Fälle `none` und
+    `loading` ab.
+  - Summary: Das Plugin kann Daten laden und kennt den geladenen Stand aus dem
+    Backend; andere Plugins können ihn lesen.
+
+- `NEW-md-laden-seite` **molecular-data: Patientenauswahl, Laden und Anzeige des Stands**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-md-api`, `NEW-patient-search`.
+  - Goal: Die Seite „Filter“ enthält den Ladebereich: Patienten suchen und
+    auswählen (Darstellung zunächst als Chips, leicht austauschbar), laden,
+    den geladenen Stand und das Ergebnis `not_loaded` anzeigen. Banner für die
+    Warnung zur Analyseauswahl (bei jedem Neuladen und Tab-Wechsel, bis das
+    Backend die Analyse wählt) und für einen geänderten Stand; Fehler laufen
+    über den Core.
+  - Completion criteria: 1. Auswahl (keine Doppelten, Entfernen) und der
+    Button „Laden“ funktionieren; die Auswahllogik liegt in einem Hook, die
+    Darstellung in einer Komponente, sodass die Form ohne Änderung an Laden
+    und Stand getauscht werden kann.
+    2. `LoadedState` zeigt den Stand aus dem Backend oder „Nichts geladen“;
+    `LoadOutcome` nennt bei `not_loaded` die Patienten ohne Analyse.
+    3. Die Warnung zur automatischen Analyseauswahl erscheint als ein Banner
+    zum Schließen bei jedem Neuladen und Tab-Wechsel und steht an einer
+    einzigen Stelle im Code.
+    4. Ändert sich der Stand während der Tab ihn zeigt, übernimmt die UI ihn
+    und zeigt das Ereignis-Banner.
+    5. Fehler des Backends werden über `useReportRequestError` angezeigt, ohne
+    eigene Fehlertexte.
+    6. Test-IDs liegen in `testIds.ts`.
+    7. Tests decken Laden (`loaded`, `not_loaded`, Fehler), Warnung, geänderten
+    Stand und die Auswahl ab.
+  - Summary: Man wählt Patienten aus, lädt ihre Daten und sieht, was geladen
+    ist, samt Warnungen und Fehlern.
+
+- `NEW-md-doku` **molecular-data: Dokumentation und Gesamtprüfung**
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-md-laden-seite`.
+  - Goal: Architektur, Verantwortlichkeiten, Interface-Dokus und Techdocs
+    entsprechen dem umgesetzten Stand, und das Plugin ist als Ganzes gegen die
+    Abnahme der Story geprüft.
+  - Completion criteria: 1. Der Architektur-Scope `plugins/molecular-data`, die
+    Verantwortlichkeiten in `plugins.md` und der Katalog sind aktuell; die
+    Zeilen „planned“ sind zu Stand geworden.
+    2. Die Interface-Dokus der Bausteine und der öffentlichen API sind
+    ergänzt.
+    3. Die Techdocs sind nach den Regeln von `techdocs` nachgezogen.
+    4. Integrationstests decken Hauptroute, Eintrag per URL, Laden gegen ein
+    gemocktes Backend und das Abschalten von `molecular-data` und `patient`
+    ab; alle Tests sind grün.
+  - Summary: Dokumentation und Gesamtprüfung der Story.

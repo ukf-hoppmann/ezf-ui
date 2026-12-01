@@ -3,9 +3,11 @@
 ## State
 
 - Goal/Status: Geplant, Spec geschrieben und an das Backend 0.13.1 angepasst; Architektur-Scope freigegeben (2026-11-25)
-- Next step: Umsetzung mit dem Owner besprechen, dann Zerlegung in Tasks (2026-11-30)
+- Next step: Owner entscheidet über die vorgeschlagenen Stories für Push und Anzeigeart; Umsetzung mit den Tasks `NEW-store-fokus` und `NEW-patient-search` beginnen (2026-12-01)
 - Open:
-  - Fortschritt in anderen Tabs bei `loading: true`; Warnungen nach dem Neuladen erneut zeigen; weitere Warnungscodes als Banner (siehe Spec, Abschnitt Offen) (2026-11-30)
+  - Fortschritt in anderen Tabs bei `loading: true`: Push vom Backend (SSE/WebSocket, eigene Story) oder Abfrage in Abständen oder zunächst nichts (2026-12-01)
+  - Anzeige von Backend-Meldungen mit vom Backend gelieferter Anzeigeart: Teil dieser Story oder eigene Story (2026-12-01)
+  - Weitere Warnungscodes als Banner (2026-11-30)
 - Decided:
   - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; kein reines Daten-Plugin nach dem Vorbild `patient` (2026-11-24)
   - Zwei Stories: Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
@@ -20,9 +22,12 @@
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen, vorläufig (2026-11-24)
   - Architektur-Scope `plugins/molecular-data` freigegeben (2026-11-25)
   - Endpunkt `getSnvState` des Backends 0.13.1 ersetzt den Mock; die Spec baut gegen den echten Endpunkt (2026-11-30)
-- References: Spec `STORY-026_spec.md`; `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
+  - Zerlegung in sechs Tasks: Store-Fokus, `PatientSearch`, Plugin-Rahmen, API, Auswahl/Laden/Anzeige, Doku und Gesamtprüfung (2026-12-01)
+  - Chips sind der Startpunkt der Auswahl; die Form muss leicht austauschbar sein (Logik in einem Hook, Darstellung in einer Komponente) (2026-12-01)
+  - Die Warnung zur automatischen Analyseauswahl erscheint bei jedem Neuladen und jedem Wechsel in den Tab, bis das Backend die Analyse wählt (Backend-TASK-007) (2026-12-01)
+- References: Spec `STORY-026_spec.md`; Tasks `NEW-store-fokus`, `NEW-patient-search`, `NEW-md-rahmen`, `NEW-md-api`, `NEW-md-laden-seite`, `NEW-md-doku`; `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
 
-State confirmed after entry 2026-11-30 — Spec an das Backend 0.13.1 angepasst (35ed73c167e3)
+State confirmed after entry 2026-12-01 — Zerlegung in Tasks (c72e39ab8486)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -384,3 +389,73 @@ State confirmed after entry 2026-11-30 — Spec an das Backend 0.13.1 angepasst 
 
 - Fortschritt in anderen Tabs, Warnungen nach dem Neuladen, weitere
   Warnungscodes als Banner: Vorschläge stehen in der Spec (Abschnitt Offen).
+
+## 2026-12-01 — Besprechung vor der Zerlegung
+
+### Discussed
+
+- Sechs Arbeitspakete (Core-Store, `PatientSearch`, Plugin eintragen, API,
+  Bausteine für Auswahl und Laden, Doku und Tests) mit dem Owner abgeglichen.
+  Klarstellungen: `PatientSearch` ist das herausgelöste Suchfeld, ohne
+  „aktuellen Patienten setzen“; die Bausteine sind nicht der Variantenfilter
+  (`STORY-025`).
+- Auswahl: Chips zunächst; die Form ist noch unsicher und muss austauschbar
+  sein.
+- Fortschritt in anderen Tabs: Geplant ist bisher ein blockierendes
+  `loadSnvData` und Abfrage von `getSnvState` nur bei Start und Fokus. Der
+  Owner möchte stattdessen, dass das Backend asynchron lädt und der UI
+  Bescheid gibt (Push). Das bräuchte im Backend ein asynchrones Laden mit
+  gemerktem Ergebnis je Session und einen Ereigniskanal (SSE oder
+  WebSocket), im Frontend einen Kanal im Core, der bei einem Ereignis den
+  Stand neu holt. Das ist mehr als diese Story.
+- Warnung nach dem Neuladen: Der Owner will sie bei jedem Neuladen und
+  Tab-Wechsel sehen, als Erinnerung bis zur Analyseauswahl im Backend.
+- Anzeige von Backend-Fehlern und -Warnungen: Der Owner möchte, dass das
+  Backend Fehlercode, Text und Anzeigeart (kurz, dauerhaft schließbar,
+  dauerhaft fest) liefert und die UI nur anzeigt, ohne eigene Texte.
+  Bisher: Der Core zeigt Backend-Fehler mit `userMessage` als Dialog
+  (`display` wählt der Aufrufer); die Warnungstexte kommen nach `code` aus
+  den eigenen Texten (Regel 2.4 des Scopes).
+
+### Decided
+
+- Chips als Start, austauschbar gebaut.
+- Warnung zur Analyseauswahl bei jedem Neuladen und Tab-Wechsel; sie
+  entfällt mit Backend-TASK-007.
+
+### Open
+
+- Push statt Warten: Umfang, Ort (eigene Story im Core und in `STORY-027`)
+  und ob `STORY-026` zunächst mit blockierendem Laden gebaut wird.
+- Anzeigeart aus dem Backend: eigene Story; `STORY-026` nutzt bis dahin die
+  vorhandene Anzeige des Core. Offen auch: Sprache der Backend-Texte (die UI
+  ist de, en, fr).
+
+## 2026-12-01 — Zerlegung in Tasks
+
+### Discussed
+
+- Der Owner bestätigt die sechs Arbeitspakete mit den Korrekturen (Suchfeld
+  ohne „aktuellen Patienten setzen“, Bausteine sind nicht der Filter) und die
+  Lesart „bei jedem Neuladen und Tab-Wechsel“ für die Warnung zur
+  Analyseauswahl.
+- Umbau auf Push: Das blockierende Laden und der Push sind kein Entweder-oder.
+  Die UI liest den Stand immer aus `getSnvState`; beim Umbau ändert sich nur
+  der Auslöser des Neuholens, das Backend muss das Laden asynchron machen und
+  einen Ereigniskanal anbieten.
+- Fehleranzeige: Im Rest der App zeigt die UI den Text des Backends
+  (`userMessage`, `detailedMessage`) als Dialog; eigene Texte nur für Fehler
+  des Frontends. Der Owner klärt noch, ob das Backend auch die Anzeigeart
+  liefern soll.
+
+### Decided
+
+- Sechs Tasks unter dieser Story angelegt (siehe References).
+- Zwei weitere Stories werden dem Owner vorgeschlagen (Push, Anzeigeart); bis
+  zu seiner Entscheidung baut diese Story ohne sie.
+- Spec angepasst: Auswahl austauschbar, Warnung aus dem Stand bei jedem
+  Neuladen und Tab-Wechsel, Offen-Abschnitt neu gefasst.
+
+### Open
+
+- Push und Anzeigeart aus dem Backend: Stories und Eltern noch festzulegen.

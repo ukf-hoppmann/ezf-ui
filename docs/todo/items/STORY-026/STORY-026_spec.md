@@ -85,6 +85,12 @@ durchgereicht.
 | `LoadedState` | Zeigt den geladenen Stand aus dem Backend: Status, Patienten (Name, PIZ, Analyse), Anzahl der Varianten, Zeitpunkt; „Nichts geladen“, wenn der Cache leer ist. |
 | `LoadOutcome` | Zeigt das Ergebnis des letzten Ladens aus diesem Tab, wenn es nicht geladen hat (`not_loaded`): die Patienten ohne Analyse (`NO_ANALYSIS_FOUND`). |
 
+Die Form der Auswahl (zunächst Chips) ist nicht endgültig und muss leicht
+austauschbar sein: Die Logik (hinzufügen, entfernen, keine Doppelten, die
+UUIDs fürs Laden) liegt in einem Hook, die Darstellung in einer einzigen
+Komponente. Ein Wechsel der Form ändert weder das Laden noch die Anzeige des
+Stands.
+
 ## API
 
 Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
@@ -135,14 +141,23 @@ Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
   hat kein Timeout; verlässt man die Seite, läuft sie im Backend weiter, und
   der Stand wird beim nächsten Abruf übernommen. Kein Schutz vor dem
   Verlassen (`useUnsavedChanges`), weil nichts verloren geht.
-- `status: loaded`: Chips leeren, Stand neu holen. Warnung
-  `TEMPORARY_ANALYSIS_AUTO_SELECTION` (eine je Patient): ein Banner
-  (`warning`, `dismissible: true`, ohne `autoHideMs`), das bleibt, bis der
-  Nutzer es schließt; ein Banner je Ladevorgang, nicht je Patient. Der Text
+- `status: loaded`: Chips leeren, Stand neu holen.
+- Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` (eine je Patient): Sie kommt aus
+  `warnings` des Stands (`getSnvState`), nicht aus der Antwort des Ladens. Sie
+  erscheint bei jedem Neuladen der Seite und bei jedem Wechsel in den Tab,
+  solange der geladene Stand sie enthält, als ein Banner (`warning`,
+  `dismissible: true`, ohne `autoHideMs`), das bleibt, bis der Nutzer es
+  schließt; ein Banner je Abruf, nicht je Patient, und kein zweites, solange
+  eines offen ist. Enthält der Stand sie nicht mehr (neu geladen oder
+  geleert), schließt das Plugin das Banner selbst (Regel 1.3 von `core.md`:
+  der Eigentümer schließt ein Zustands-Banner, sobald der Zustand endet). Es
+  ist eine Erinnerung, bis das Backend die Analyse selbst wählt. Der Text
   kommt aus den eigenen Texten nach `code`, die Meldung des Backends wird nur
   gezeigt, nie ausgewertet (Regel 2.4). Diese Anzeige ist vorläufig und wird
   mit der Analyseauswahl im Backend (Backend-TASK-007) rückstandslos
-  entfernt; sie steht deshalb an einer einzigen Stelle.
+  entfernt; sie steht deshalb an einer einzigen Stelle. Ob Backend-Meldungen
+  künftig mit Text und Anzeigeart aus dem Backend kommen, ist offen (eigene
+  Story, siehe Offen).
 - `status: not_loaded`: Chips bleiben, `LoadOutcome` nennt die Patienten ohne
   Analyse; der bisher geladene Stand bleibt (das Backend ersetzt ihn nicht).
 - Fehler (`400`, `403 variant_filter_owner_mismatch`,
@@ -178,7 +193,7 @@ geladen“, Ergebnis `not_loaded`.
 
 - Unit: Abbildung der Antworten (auch `status: none`, `loading`, Warnungen
   ohne Patient), Auswahl (keine Doppelten, Entfernen),
-  Auswertung der Warnungen (ein Banner je Ladevorgang), Erkennen eines
+  Auswertung der Warnungen (ein Banner je Abruf), Erkennen eines
   geänderten Stands.
 - Integration: Hauptroute und Eintrag erscheinen und sind per URL
   erreichbar; Laden mit gemocktem Backend für `loaded`, `not_loaded` und
@@ -202,10 +217,17 @@ geladen“, Ergebnis `not_loaded`.
 
 ## Offen
 
-- Vorgeschlagen, nicht entschieden: Fortschritt in anderen Tabs, wenn
-  `loading: true` gemeldet wird (Abfrage in Abständen, bis es endet).
-- Vorgeschlagen, nicht entschieden: Warnungen des Stands nach dem Neuladen
-  der Seite erneut zeigen (das Backend liefert sie in `getSnvState`).
+- Fortschritt in anderen Tabs und nach dem Neuladen der Seite: Das Laden
+  blockiert die Anfrage; ein Tab, der mitten im Laden neu lädt oder neu
+  öffnet, sieht `loading: true` und erfährt das Ende erst beim nächsten Abruf
+  (Start oder Fokus). Der Owner möchte, dass das Backend asynchron lädt und
+  der UI Bescheid gibt (Push, SSE oder WebSocket); das ist eine eigene Story
+  (Core-Kanal und Backend, `STORY-027`). `STORY-026` baut zunächst mit dem
+  blockierenden Laden; der Umbau ändert nur den Auslöser des Neuholens.
+- Anzeigeart von Backend-Meldungen: Der Owner möchte, dass das Backend Code,
+  Text und Anzeigeart (kurz, dauerhaft schließbar, dauerhaft fest) liefert und
+  die UI nur anzeigt; offen ist die Sprache der Texte. Eigene Story;
+  `STORY-026` nutzt bis dahin die vorhandene Anzeige des Core.
 - Vorgeschlagen, nicht entschieden: auch `GENERAL_ANNOTATION_MISMATCH` und
   `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY` als Banner zeigen (Text nach `code`).
 - Die Prüfung auf Variantendaten (Backend `STORY-008`) fehlt; bis dahin lädt
