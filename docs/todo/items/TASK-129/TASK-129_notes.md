@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Geplant, Spec übernommen aus `STORY-026`; die Vorgänger `TASK-126` und `TASK-128` sind abgeschlossen (2026-12-03)
-- Next step: Plan liegt zur Freigabe vor; offen vorab: Namen der geladenen Patienten (Nachschlagen nach ID im Plugin `patient`, Filter nach ID im Backend prüfen) (2026-12-03)
+- Next step: Plan liegt zur Freigabe vor; offen vorab: Namen der geladenen Patienten in `LoadedState` (kein Nachschlagen nach ID im Backend möglich) (2026-12-03)
 - Open:
   - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core; die Ideen „Anzeigeart am Code“ (Feld `display` oder `CODE|option`) sind vorerst verworfen (2026-12-03)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
@@ -17,12 +17,12 @@
   - Beide Warnungscodes gelten für den ganzen Ladevorgang (`patient_id` und `analysis_id` sind `null`), stehen in `warnings` des Stands und erscheinen nach dem Neuladen wieder; die Texte nach `code` kommen aus der UI, die Backend-Meldung (deutsch) wird nicht ausgewertet (2026-12-03)
   - `GENERAL_ANNOTATION_MISMATCH`: schließbares Banner (`warning`, ohne `autoHideMs`), Text ist die Meldung des Backends unverändert (mit Variantenanzahl; Sprache egal, Owner 2026-12-03), ein Banner je Abruf, schließt das Plugin selbst, wenn der Stand die Warnung nicht mehr enthält; dauerhaft, keine vorläufige Anzeige (2026-12-03)
   - `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`: kein Banner für den Nutzer; nur Logeintrag ohne Personendaten, weil nur ein Administrator es beheben kann (2026-12-03)
-  - Der Stand nennt nur Patienten-IDs; die Namen für `LoadedState` sollen wie bei `PatientSearch` über denselben Aufruf der Patientenliste kommen, ergänzt beim Besitzer `patient` (Regel 12.2); Machbarkeit (Filter nach ID) ist zu prüfen (2026-12-03)
+  - Der Stand nennt nur Patienten-IDs, das Backend kann Patienten nicht nach ID nachschlagen (Owner, 2026-12-03); Auswahl und Chips nutzen die vollen Patienten aus `PatientSearch` (`onPick`); wie `LoadedState` an Namen kommt, ist offen (2026-12-03)
   - Fehler des Backends über `useReportRequestError`, keine eigenen Fehlertexte, kein Schutz vor dem Verlassen der Seite (2026-11-24)
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Plan: Namen und Mismatch-Text (c3ba219b6bfd)
+State confirmed after entry 2026-12-03 — Namen: Auswahl ja, Anzeige des Stands offen (7e016622f8b2)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -117,4 +117,21 @@ State confirmed after entry 2026-12-03 — Plan: Namen und Mismatch-Text (c3ba21
 
 ### Open
 
-- Namen der geladenen Patienten: Filter nach ID im Backend prüfen, dann Baustein in `patient` (Option A) oder Anzeige ohne Namen (Option B).
+- Namen der geladenen Patienten: (a) die gewählten Patienten im Speicher des Tabs behalten, nach Neuladen oder in anderen Tabs nur Analyse und gekürzte ID; (b) Backend liefert PIZ oder Namen im Stand oder bekommt ein Nachschlagen nach ID; (c) die Liste im UI abgleichen. Empfehlung: (a) als Start, (b) als Wunsch ans Backend (2026-12-03).
+
+## 2026-12-03 — Namen: Auswahl ja, Anzeige des Stands offen
+
+### Discussed
+
+- Owner: Das Backend kann nicht nach ID nachschlagen; warum nicht das nutzen, was das Suchfeld nutzt, nur dass der Treffer als Chip erscheint?
+- Das gilt für die Auswahl und ist so geplant: `PatientSearch` liefert mit `onPick` den vollen Patienten, die Chips tragen Name und PIZ.
+- Grenze: Nach dem Laden werden die Chips geleert, und der Stand des Backends nennt nur IDs. Nach einem Neuladen oder in einem anderen Tab sind die Namen nicht mehr vorhanden, ohne dass wir sie in Browser-Speicher legen (Regel 4.3).
+- Optionen: (a) gewählte Patienten im Speicher des Tabs behalten; (b) Backend liefert PIZ oder Namen im Stand; (c) die Liste im UI abgleichen (schwer, begrenzt).
+
+### Decided
+
+- Nichts zur Anzeige entschieden; Auswahl mit vollen Patienten aus `PatientSearch` steht.
+
+### Open
+
+- Wie `LoadedState` an Namen kommt (a, b oder c).
