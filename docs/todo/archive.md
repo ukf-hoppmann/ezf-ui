@@ -3389,3 +3389,25 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Die Patientensuche der Kopfzeile wird ein wiederverwendbarer
     Baustein, den „Genetics“ für die Auswahl nutzt.
   - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-03).
+
+- `TASK-125` **Core: Store holt Daten beim Zurückkehren in den Tab neu**
+  - Uid: 58b78cb0-8442-49b7-8a7f-709d37543b2e.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Store des Core erneuert abgefragte Daten, wenn der Browser-Tab
+    wieder in den Vordergrund kommt (`setupListeners` für RTK Query). Das ist
+    eine Erweiterung von `core`, keine Lösung im Plugin.
+  - Completion criteria: 1. `createAppStore` richtet die Listener ein; Abfragen,
+    die es wollen, laden bei Fokus neu.
+    2. Bestehende Abfragen verhalten sich unverändert, solange sie das nicht
+    einschalten.
+    3. Interface-Doku `store.md` und Techdocs sind angepasst.
+    4. Tests decken das Neuladen bei Fokus und das unveränderte Verhalten ab.
+  - Summary: Der Core sorgt dafür, dass Daten beim Zurückkehren in den
+    Browser-Tab auf den neuesten Stand gebracht werden können.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-03).
