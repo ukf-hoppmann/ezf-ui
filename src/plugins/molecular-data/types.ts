@@ -3,10 +3,18 @@
  * the backend (like `Patient` in the plugin `patient`).
  */
 
-/** A patient of the loaded data and the analysis that was loaded for them. */
+/**
+ * A patient of the loaded data and the analysis that was loaded for them. The
+ * backend adds name and PIZ (backend change for `TASK-129`); a backend without
+ * them leaves the three fields out, so a view works with and without them.
+ */
 export interface SnvPatientRef {
 	patient_id: string;
 	analysis_id: string;
+	first_name?: string;
+	last_name?: string;
+	/** The PIZ. */
+	primary_hospital_id?: string;
 }
 
 /** A warning of a load. `patient_id` and `analysis_id` are `null` when it belongs to the whole load. */

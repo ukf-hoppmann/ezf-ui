@@ -19,6 +19,8 @@ export type LoadedState =
 			patients: SnvPatientRef[];
 			variant_count: number;
 			annotation_names: string[];
+			/** When the data was loaded (UTC, ISO 8601). */
+			loaded_at: string;
 			warnings: SnvWarning[];
 			filter: SnvFilterState | null;
 	  };
@@ -43,6 +45,7 @@ export function toLoadedState({ data, isError, error, refetch }: SnvStateQuery):
 		patients: data.patients,
 		variant_count: data.variant_count,
 		annotation_names: data.annotation_names,
+		loaded_at: data.loaded_at,
 		warnings: data.warnings,
 		filter: data.filter,
 	};

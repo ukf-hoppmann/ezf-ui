@@ -8,5 +8,38 @@
 	},
 	"filter": {
 		"placeholder": "The filter form is coming."
-	}
+	},
+	"select": {
+		"title": "Load patients",
+		"empty": "No patients chosen yet",
+		"count_one": "{{count}} chosen",
+		"count_other": "{{count}} chosen",
+		"remove": "Remove {{name}}"
+	},
+	"load": {
+		"button": "Load",
+		"progress": "Loading data …",
+		"failed": "Loading the data failed."
+	},
+	"outcome": {
+		"title": "Not loaded.",
+		"text": "No analysis was found for these patients:"
+	},
+	"state": {
+		"title": "Loaded state",
+		"none": "Nothing loaded",
+		"status": "Status",
+		"statusLoaded": "loaded",
+		"reloading": "reloading",
+		"variants": "Variants",
+		"loadedAt": "Loaded",
+		"name": "Name",
+		"piz": "PIZ",
+		"analysis": "Analysis",
+		"failed": "The loaded state could not be fetched."
+	},
+	"warning": {
+		"analysis": "The analysis was chosen automatically for at least one patient. Please check that it is the right one."
+	},
+	"changed": "The loaded data has changed"
 }

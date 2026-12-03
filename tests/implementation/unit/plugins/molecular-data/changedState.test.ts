@@ -43,7 +43,7 @@ describe("changedElsewhere", () => {
 describe("stateKey", () => {
 	it("is null while nothing is loaded and sorts the patient ids", () => {
 		expect(stateKey({ status: "none", loading: false })).toBeNull();
-		expect(stateKey({ status: "loaded", loading: false, generation: 4, patients: [{ patient_id: "b", analysis_id: "x" }, { patient_id: "a", analysis_id: "y" }], variant_count: 1, annotation_names: [], warnings: [], filter: null })).toEqual({
+		expect(stateKey({ status: "loaded", loading: false, generation: 4, patients: [{ patient_id: "b", analysis_id: "x" }, { patient_id: "a", analysis_id: "y" }], variant_count: 1, annotation_names: [], loaded_at: "2026-12-03T10:00:00Z", warnings: [], filter: null })).toEqual({
 			generation: 4,
 			patientIds: ["a", "b"],
 		});

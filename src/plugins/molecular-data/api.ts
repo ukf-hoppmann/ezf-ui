@@ -29,4 +29,10 @@ export const molecularDataApi = createPluginApi(
 	{ tagTypes: ["SnvState"] },
 );
 
+/**
+ * The key under which every user of `loadSnvData` shares the state of the last
+ * load, so the loading area and the banners of this tab see the same answer.
+ */
+export const loadCacheKey = "molecular-data.load";
+
 export const { useGetSnvStateQuery, useLoadSnvDataMutation } = molecularDataApi;

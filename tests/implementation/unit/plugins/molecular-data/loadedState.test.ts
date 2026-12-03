@@ -36,6 +36,7 @@ describe("toLoadedState", () => {
 			patients: [{ patient_id: "p1", analysis_id: "a1" }],
 			variant_count: 120,
 			annotation_names: ["gnomad", "clinvar"],
+			loaded_at: "2026-12-03T10:00:00Z",
 			warnings: [],
 			filter: null,
 		});
