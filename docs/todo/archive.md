@@ -3411,3 +3411,31 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Core sorgt dafür, dass Daten beim Zurückkehren in den
     Browser-Tab auf den neuesten Stand gebracht werden können.
   - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-03).
+
+- `TASK-128` **molecular-data: API zum Laden und für den geladenen Stand**
+  - Uid: bb51e29a-7183-48da-a30f-e7c9ff3ef761.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: `TASK-125`, `TASK-127`.
+  - Goal: Die eigene API des Plugins (`molecular-data.api`) mit den Endpunkten
+    `loadSnvData` und `getSnvState`, den Typen der Antworten und der
+    öffentlichen Schnittstelle `useLoadedState()`, über die Features und
+    abhängige Plugins den geladenen Stand lesen. Der Stand kommt nur aus dem
+    Backend.
+  - Completion criteria: 1. `loadSnvData` und `getSnvState` sind angebunden, die
+    Typen folgen den Feldnamen des Backends.
+    2. Der Stand wird nach dem Laden und bei Fokus neu geholt; `none`,
+    `loading` und Warnungen ohne Patient werden richtig abgebildet.
+    3. `useLoadedState()` liefert Patienten, Generation, Annotationsnamen,
+    Variantenzahl, `loading` und den angewendeten Filter.
+    4. Es gibt keine Kopie des Stands im Store, die ein Neuladen überlebt.
+    5. Tests decken die Abbildung der Antworten und die Fälle `none` und
+    `loading` ab.
+  - Summary: Das Plugin kann Daten laden und kennt den geladenen Stand aus dem
+    Backend; andere Plugins können ihn lesen.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-03: Abschlusskriterien
+    erfüllt.

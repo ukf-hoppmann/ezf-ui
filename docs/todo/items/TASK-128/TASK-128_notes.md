@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung des Owners (2026-12-03)
-- Next step: Owner bestätigt; `TASK-129` baut darauf die Auswahl und das Laden (2026-12-03)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt (2026-12-03)
+- Next step: Keiner; `TASK-129` baut darauf die Auswahl und das Laden (2026-12-03)
 - Open:
   - Nichts (2026-12-03)
   - Das blockierende Laden wird durch eine geplante Story „Laden asynchron mit Meldung an die UI“ eventuell ersetzt (2026-12-03)
@@ -20,7 +20,7 @@
   - Fokus-Neuholen: `TASK-125` ist fertig und schaltet es je Abfrage ein (Hook-Option `refetchOnFocus: true`); `useLoadedState()` schaltet es für `getSnvState` ein (2026-12-03)
 - References: `TASK-125` (erledigt), `TASK-127` (erledigt); Spec `TASK-128_spec.md`; Story `STORY-026`; `STORY-027`; Backend-Interface `snv-load.md`
 
-State confirmed after entry 2026-12-03 — Umsetzung (83508e68e8d9)
+State confirmed after entry 2026-12-03 — Bestätigung (3d39906e8591)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -103,3 +103,9 @@ State confirmed after entry 2026-12-03 — Umsetzung (83508e68e8d9)
 ### Open
 
 - Nichts.
+
+## 2026-12-03 — Bestätigung
+
+### Decided
+
+- Der Owner hat den Task als `Completed` bestätigt.
