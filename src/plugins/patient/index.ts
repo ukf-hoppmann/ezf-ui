@@ -31,6 +31,7 @@ export const plugin = definePlugin({
 });
 
 export { PatientField, type PatientFieldProps } from "./PatientField";
+export { PatientSearch, type PatientSearchProps } from "./PatientSearch";
 export { RequirePatient } from "./RequirePatient";
 export { useCurrentPatient } from "./useCurrentPatient";
 export { usePatientActions, type PatientActions } from "./usePatientActions";

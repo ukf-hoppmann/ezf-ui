@@ -15,7 +15,8 @@ Patientenauswahl.
 - Neuer Baustein `PatientSearch` in `patient`, öffentlich über `index.ts`:
   das Suchfeld (Autocomplete mit Verzögerung, Treffer, Hinweise „sucht“,
   „fehlgeschlagen“, „keine Treffer“) als eigene Komponente mit
-  `onPick(patient: Patient)` und optional `label`, `disabled`, `testId`.
+  `onPick(patient: Patient)` und optional `label`, `disabled`, `testId`,
+  `idleText` (Text ohne Eingabe; `PatientField` übergibt den aktuellen Patienten).
   Sie setzt keinen aktuellen Patienten.
 - `PatientField` (Kopfzeile) nutzt danach `PatientSearch` und behält sein
   Verhalten (zeigt den aktuellen Patienten, Auswahl setzt ihn). Kein Kopieren

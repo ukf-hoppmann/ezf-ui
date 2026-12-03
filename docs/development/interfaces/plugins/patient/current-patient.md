@@ -17,6 +17,7 @@ selectPatient("05687261");                           // current view with ?piz=0
 <Link to={linkToPatient({ ownerId: "visit", name: "list" }, piz)} />
 <RequirePatient>{/* only with a loaded patient */}</RequirePatient>
 <PatientField />                                     // in usePageHeader(...)
+<PatientSearch onPick={(patient) => addToList(patient.id)} />
 ```
 
 | `status` | Meaning |
@@ -45,11 +46,12 @@ selectPatient("05687261");                           // current view with ?piz=0
 - `PatientField` (prop `disabled`): shows "First Last (PIZ)" or the state;
   typing searches partial matches in PIZ, first and last name (max 100,
   after 300 ms rest); a choice calls `selectPatient`.
-- `PatientSearch` (planned with STORY-026; `PatientField` is built on it):
-  the search of `PatientField` as its own component. Props `onPick(patient:
-  Patient)`, optional `label`, `disabled`, `testId`. Same search as above
-  (partial matches, max 100, 300 ms rest); notices for searching, failed, no
-  hits. It sets no `piz`.
+- `PatientSearch`: the search of `PatientField` as its own component
+  (`PatientField` is built on it). Props `onPick(patient: Patient)`, optional
+  `label` (default "Patient search"), `disabled`, `testId`, `idleText` (text
+  shown while nothing is typed, default empty; `PatientField` passes the
+  current patient). Same search as above (partial matches, max 100, 300 ms
+  rest); notices for searching, failed, no hits. It sets no `piz`.
 - `Patient` (backend names): `id` (UUID), `first_name`, `last_name`,
   `date_of_birth`, `sex` (`m`, `f`, `u`), `primary_hospital_id` (PIZ),
   `identifiers`.
@@ -62,7 +64,7 @@ selectPatient("05687261");                           // current view with ?piz=0
   plugins; there is no action to open the creation of a patient from other
   plugins.
 - Test ids: `patientTestIds.requirePatientMessage(status)`, `patientField`,
-  `patientFieldOption(piz)`, `requirePatientRetry`.
+  `patientFieldOption(piz)`, `patientSearch`, `patientSearchOption(piz)` (with an own `testId`: the input has it, the hit `<testId>-option.<piz>`), `requirePatientRetry`.
 
 ## Related
 

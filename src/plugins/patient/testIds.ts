@@ -20,6 +20,10 @@ export const patientTestIds = {
 	patientField: "patient.patient-field",
 	/** The entry of the hit list of `PatientField` for the patient with this PIZ. */
 	patientFieldOption: (piz: string) => `patient.patient-field-option.${piz}`,
+	/** The input of `PatientSearch` when no `testId` is given; its value is the text shown. */
+	patientSearch: "patient.patient-search",
+	/** The entry of the hit list of `PatientSearch` (default test id) for the patient with this PIZ. */
+	patientSearchOption: (piz: string) => `patient.patient-search-option.${piz}`,
 	/** The panel next to the table with the master data form. */
 	coreDataPanel: "patient.core-data-panel",
 	/** The button in the header of the page that opens the form for a new patient. */
