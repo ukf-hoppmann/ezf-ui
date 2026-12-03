@@ -20,11 +20,12 @@ Erweiterung von `core`, keine Lösung im Plugin. Gebraucht wird es zuerst von
   (`createAppStore`, Interface-Doku `store.md`), keine eigene Lösung im Plugin
   (Regel 2.1 von `core.md`).
 
-## Offen für den Entwurf
+## Entscheidung
 
-- Ob jede Abfrage bei Fokus neu lädt oder nur die, die es einschalten
-  (`refetchOnFocus` je Endpunkt oder Abfrage); Vorgabe der Story: bestehende
-  Abfragen verhalten sich unverändert, solange sie es nicht einschalten.
+- Fokus-Neuladen wird je Abfrage eingeschaltet (`refetchOnFocus` je Endpunkt
+  oder Abfrage), nicht global. Der Core ruft `setupListeners` für den Store
+  auf, setzt aber kein globales `refetchOnFocus`. Bestehende Abfragen
+  verhalten sich unverändert, solange sie es nicht einschalten.
 
 ## Doku
 
