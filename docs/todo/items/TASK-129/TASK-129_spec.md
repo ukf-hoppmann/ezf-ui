@@ -58,11 +58,11 @@ Stands.
   Story, siehe Offen).
 - Warnung `GENERAL_ANNOTATION_MISMATCH` (ohne Patient, höchstens eine je
   Stand): schließbares Banner (`warning`, `dismissible: true`, ohne
-  `autoHideMs`) mit der Anzahl der Varianten, ein Banner je Abruf, kein
+  `autoHideMs`), Text ist die Meldung des Backends unverändert (sie nennt
+  die Anzahl der Varianten; die Sprache ist egal), ein Banner je Abruf, kein
   zweites, solange eines offen ist; das Plugin schließt es selbst, wenn der
   Stand die Warnung nicht mehr enthält. Dauerhafte Anzeige, nicht
-  vorläufig. Text aus den eigenen Texten nach `code`; die Anzahl wird nur
-  gezeigt, die Meldung des Backends nie ausgewertet (Regel 2.4).
+  vorläufig. Die Meldung wird nur gezeigt, nie ausgewertet (Regel 2.4).
 - Warnung `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY` (ohne Patient): kein Banner,
   weil nur ein Administrator die Konfiguration beheben kann; ein Logeintrag
   ohne Personendaten.
