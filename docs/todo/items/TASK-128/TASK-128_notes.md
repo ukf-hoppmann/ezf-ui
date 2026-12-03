@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; baut gegen den echten Endpunkt `getSnvState` des Backends 0.13.1 (2026-12-03)
-- Next step: Plan liegt vor, wartet auf Freigabe des Owners (2026-12-03)
+- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung des Owners (2026-12-03)
+- Next step: Owner bestätigt; `TASK-129` baut darauf die Auswahl und das Laden (2026-12-03)
 - Open:
   - Nichts (2026-12-03)
   - Das blockierende Laden wird durch eine geplante Story „Laden asynchron mit Meldung an die UI“ eventuell ersetzt (2026-12-03)
@@ -20,7 +20,7 @@
   - Fokus-Neuholen: `TASK-125` ist fertig und schaltet es je Abfrage ein (Hook-Option `refetchOnFocus: true`); `useLoadedState()` schaltet es für `getSnvState` ein (2026-12-03)
 - References: `TASK-125` (erledigt), `TASK-127` (erledigt); Spec `TASK-128_spec.md`; Story `STORY-026`; `STORY-027`; Backend-Interface `snv-load.md`
 
-State confirmed after entry 2026-12-03 — Zusätze beim Planen (8486746a10f3)
+State confirmed after entry 2026-12-03 — Umsetzung (83508e68e8d9)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -86,3 +86,20 @@ State confirmed after entry 2026-12-03 — Zusätze beim Planen (8486746a10f3)
 ### Decided
 
 - Beim Planen als Zusatz zur Entscheidung des Owners (vier Zustände) festgelegt und in die Spec übernommen: `error` trägt den Fehler und `retry` (die Seite meldet ihn nach Regel 4.3 von `core.md`); ein fehlgeschlagenes Neuholen ergibt `error`, auch bei bekanntem Stand, weil ein veralteter Stand sonst in die Irre führt; Feldnamen wie im Backend; Neuholen nach jeder erfolgreichen Antwort von `loadSnvData`. Der Owner kann das ändern.
+
+## 2026-12-03 — Umsetzung
+
+### Discussed
+
+- Plan in fünf Abschnitten (Typen und Abbildung, API, Hook, Doku, Integration), Tests zuerst. Der Owner hat den Plan freigegeben.
+
+### Decided
+
+- Umgesetzt: `types.ts`, `state/loadedState.ts` (`toLoadedState`, Typ `LoadedState`), `api.ts` (`molecular-data.api` mit `getSnvState` und `loadSnvData`, Tag `SnvState`), `state/useLoadedState.ts` (mit `refetchOnFocus`), Export und `api` in `index.ts`, Katalog `interfaces/plugins/molecular-data.md`.
+- `settings` im Filter-Stand ist vorläufig `Record<string, unknown>`; `STORY-025` konkretisiert es.
+- Geprüft: neue Tests (Unit `loadedState`, Integration `api` und `useLoadedState`), `tsc -b`, `eslint`, gesamte Suite grün (214 Dateien, 2588 Tests bestanden, 16 übersprungen). Nicht geprüft: gegen ein echtes Backend (die Tests laufen gegen `fakeConnection`).
+- Techdocs bleiben bei `TASK-130`.
+
+### Open
+
+- Nichts.

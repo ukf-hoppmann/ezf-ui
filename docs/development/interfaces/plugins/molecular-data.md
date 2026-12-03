@@ -9,7 +9,7 @@ repository `EZF-VariantFilter`, its `docs/techdocs/interfaces.md`. -->
 
 | Building block | Purpose | Use when | Details |
 |---|---|---|---|
-| `useLoadedState` (planned) | the loaded state of the session as the backend reports it: patients with analysis, generation, annotation names, number of variants, `loading`, applied filter; `none` when nothing is loaded | a view needs to know what is loaded | spec STORY-026 |
+| `useLoadedState`, type `LoadedState`, types `SnvPatientRef`, `SnvWarning`, `SnvFilterState` | the loaded state of the session as the backend reports it, in four `status` values: `pending` (first request runs), `error` (with `error` and `retry`; never shown as "nothing loaded"), `none` (with `loading`) and `loaded` (patients with analysis, `generation`, `annotation_names`, `variant_count`, `loading`, `warnings`, `filter`; field names as in the backend). The known state stays while it is fetched again. The state is asked for only while a component uses the hook, and again when the browser tab returns; nothing is polled | a view needs to know what is loaded | spec TASK-128 |
 | main route `genetics`, slot `molecular-data.genetics` | area "Genetics" with header and sidebar; the plugin's own entries are the features (first `filter`) | adding a view that works with the loaded data | spec TASK-127 |
 | `molecularDataTestIds` | test ids (so far `filterPage`) | tests | spec TASK-127 |
 
