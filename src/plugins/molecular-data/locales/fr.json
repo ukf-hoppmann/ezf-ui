@@ -1,3 +1,12 @@
 {
-	"title": "Données moléculaires"
+	"title": "Données moléculaires",
+	"tab": {
+		"genetics": "Genetics"
+	},
+	"entry": {
+		"filter": "Filtre"
+	},
+	"filter": {
+		"placeholder": "Le formulaire de filtre arrive."
+	}
 }
