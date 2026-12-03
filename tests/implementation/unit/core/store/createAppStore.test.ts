@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createPluginApi } from "../../../../../src/core/api/createPluginApi";
 import type { PluginSelection } from "../../../../../src/core/config/types";
 import { initI18n } from "../../../../../src/core/i18n/initI18n";
@@ -210,5 +210,37 @@ describe("createAppStore: the APIs of the core", () => {
 		expect(() =>
 			createAppStore({ registry, connection, coreSlices: { "core.api": counter().reducer }, coreApis: [createPluginApi("core", () => ({}))] }),
 		).toThrow("'core.api'");
+	});
+});
+
+describe("createAppStore: reload on return to the tab", () => {
+	/** A store with the API `a` on a fake backend, and the query `getVersion` started with the given subscription options. */
+	async function startedQuery(subscriptionOptions?: { refetchOnFocus: boolean }) {
+		const api = versionApi("a");
+		const backend = fakeConnection({ "/a/version": new Response("A") });
+		const registry = await registryOf(enabled("a"), { a: entry({ api }) });
+		const store = createAppStore({ registry, connection: backend.connection });
+		const subscription = store.dispatch(api.endpoints.getVersion.initiate(undefined, { subscriptionOptions }));
+		await subscription;
+		return { backend, subscription };
+	}
+
+	it("loads a query that switches it on again when the tab comes back", async () => {
+		const { backend, subscription } = await startedQuery({ refetchOnFocus: true });
+
+		window.dispatchEvent(new Event("focus"));
+
+		await vi.waitFor(() => expect(backend.requests).toHaveLength(2));
+		subscription.unsubscribe();
+	});
+
+	it("leaves a query that does not switch it on alone", async () => {
+		const { backend, subscription } = await startedQuery();
+
+		window.dispatchEvent(new Event("focus"));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+
+		expect(backend.requests).toHaveLength(1);
+		subscription.unsubscribe();
 	});
 });

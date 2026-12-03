@@ -28,9 +28,12 @@ Example: `selectExampleCount` and `exampleCountUp` in
 - A `reducer` that is not a function makes the plugin `failed`; a reducer
   that throws for the initial state stops the start.
 - `createAppStore` calls RTK Query `setupListeners`, so queries with
-  `refetchOnFocus` reload when the tab comes back to the foreground (planned
-  with STORY-026; the plugin sets the option per query, nothing else listens
-  for focus).
+  `refetchOnFocus` reload when the tab comes back to the foreground. The
+  plugin switches it on per query (hook option `useXQuery(arg, {
+  refetchOnFocus: true })`, or `subscriptionOptions` of `initiate`); nothing
+  is switched on globally, so queries without the option behave as before.
+  Nothing else listens for focus. Only the newest store listens (one store is
+  built per start).
 - The store does not survive a reload; nothing is kept in the browser. `core`
   has no slice of its own today; auth state is outside the store.
 - Other plugins read or change a slice only through the owner's public API
