@@ -27,7 +27,10 @@ Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
   Laden, das noch läuft, ist `none` mit `loading: true`. Bei einem Nachladen
   bleibt der alte Stand `loaded` mit `loading: true`. Das Lesen erneuert die
   Zeitgeber des Backends (Sitzung, `raw`, `state`); die UI fragt deshalb nur,
-  solange der Daten-Tab aktiv ist.
+  solange eine Seite des Bereichs „Genetics“ den Stand anzeigt (eine
+  Komponente `useLoadedState()` eingebunden hat). Es gibt kein eigenes
+  Polling. Verlässt man den Bereich, endet die Abfrage, und der Speicher des
+  Backends kann ablaufen; beim Zurückkehren wird frisch gefragt.
 - `filter` im Stand gehört `STORY-025` (die Filtermaske füllt sich daraus);
   `STORY-026` reicht es nur über die API durch.
 - Nach einem erfolgreichen `loadSnvData` wird `getSnvState` neu geholt
