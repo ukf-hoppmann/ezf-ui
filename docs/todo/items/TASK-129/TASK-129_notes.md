@@ -3,9 +3,8 @@
 ## State
 
 - Goal/Status: Geplant, Spec übernommen aus `STORY-026`; die Vorgänger `TASK-126` und `TASK-128` sind abgeschlossen (2026-12-03)
-- Next step: Vorgänger `TASK-126` und `TASK-128` stehen; Anzeige der beiden Warnungscodes entscheiden, Form der Auswahl besprechen, dann die Umsetzung planen (2026-12-03)
+- Next step: Form der Auswahl kurz besprechen, dann die Umsetzung planen und zur Freigabe vorlegen (2026-12-03)
 - Open:
-  - Anzeige der Warnungscodes `GENERAL_ANNOTATION_MISMATCH` und `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`: Bedeutung geklärt; Vorschlag: erste als schließbares Banner mit Variantenanzahl, zweite nur ins Log oder als Hinweis für Administratoren; Entscheidung des Owners steht aus (2026-12-03)
   - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core (2026-12-01)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
   - Prüfung auf Variantendaten fehlt im Backend (Backend `STORY-008`); die UI lädt ungeprüft (2026-11-24)
@@ -16,11 +15,13 @@
   - Geänderter Stand: übernehmen, Ereignis-Banner „Die geladenen Daten wurden geändert“; leerer Cache: „Nichts geladen“ (2026-11-25)
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: ein Banner zum Schließen aus dem Stand bei jedem Neuladen und jedem Wechsel in den Tab, bis das Backend die Analyse wählt (Backend-TASK-007); an einer einzigen Stelle im Code (2026-12-01)
   - Beide Warnungscodes gelten für den ganzen Ladevorgang (`patient_id` und `analysis_id` sind `null`), stehen in `warnings` des Stands und erscheinen nach dem Neuladen wieder; die Texte nach `code` kommen aus der UI, die Backend-Meldung (deutsch) wird nicht ausgewertet (2026-12-03)
+  - `GENERAL_ANNOTATION_MISMATCH`: schließbares Banner (`warning`, ohne `autoHideMs`) mit der Variantenanzahl, ein Banner je Abruf, schließt das Plugin selbst, wenn der Stand die Warnung nicht mehr enthält; dauerhaft, keine vorläufige Anzeige (2026-12-03)
+  - `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`: kein Banner für den Nutzer; nur Logeintrag ohne Personendaten, weil nur ein Administrator es beheben kann (2026-12-03)
   - Fehler des Backends über `useReportRequestError`, keine eigenen Fehlertexte, kein Schutz vor dem Verlassen der Seite (2026-11-24)
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Warnungscodes im Backend nachgeschlagen (9837a24336bd)
+State confirmed after entry 2026-12-03 — Anzeige der Warnungscodes entschieden (305e22bf0f0b)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -56,3 +57,17 @@ State confirmed after entry 2026-12-03 — Warnungscodes im Backend nachgeschlag
 ### Open
 
 - Open from 2026-11-30 (Weitere Warnungscodes als Banner) teilweise geklärt: Bedeutung bekannt. Offen bleibt, ob und wie die UI beide Codes anzeigt (Vorschlag oben).
+
+## 2026-12-03 — Anzeige der Warnungscodes entschieden
+
+### Discussed
+
+- Vorschlag aus dem Eintrag davor: erster Code als schließbares Banner mit Variantenanzahl, zweiter nur ins Log.
+
+### Decided
+
+- Der Vorschlag gilt (Owner, 2026-12-03). `GENERAL_ANNOTATION_MISMATCH`: schließbares Banner mit Variantenanzahl, ein Banner je Abruf. `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`: nur Log, kein Banner. Spec ist nachgeführt.
+
+### Open
+
+- Open from 2026-12-03 (Anzeige der beiden Warnungscodes) resolved: siehe Decided.

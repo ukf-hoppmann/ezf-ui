@@ -56,6 +56,16 @@ Stands.
   entfernt; sie steht deshalb an einer einzigen Stelle. Ob Backend-Meldungen
   künftig mit Text und Anzeigeart aus dem Backend kommen, ist offen (eigene
   Story, siehe Offen).
+- Warnung `GENERAL_ANNOTATION_MISMATCH` (ohne Patient, höchstens eine je
+  Stand): schließbares Banner (`warning`, `dismissible: true`, ohne
+  `autoHideMs`) mit der Anzahl der Varianten, ein Banner je Abruf, kein
+  zweites, solange eines offen ist; das Plugin schließt es selbst, wenn der
+  Stand die Warnung nicht mehr enthält. Dauerhafte Anzeige, nicht
+  vorläufig. Text aus den eigenen Texten nach `code`; die Anzahl wird nur
+  gezeigt, die Meldung des Backends nie ausgewertet (Regel 2.4).
+- Warnung `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY` (ohne Patient): kein Banner,
+  weil nur ein Administrator die Konfiguration beheben kann; ein Logeintrag
+  ohne Personendaten.
 - `status: not_loaded`: Chips bleiben, `LoadOutcome` nennt die Patienten ohne
   Analyse; der bisher geladene Stand bleibt (das Backend ersetzt ihn nicht).
 - Fehler (`400`, `403 variant_filter_owner_mismatch`,
