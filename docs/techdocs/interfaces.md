@@ -544,6 +544,13 @@
 - Annahme: Die Formen der Antworten und des Körpers sind aus dem Altcode abgeleitet; ein Abgleich mit dem echten Backend steht aus. Insbesondere sendet der Builder `child_form_id` nur dort, wo er sie geladen hat; ein neues Subformular-Feld trägt sie nicht (im Altcode ebenso).
 - Entscheidungen und Gründe: Spec und Notizen von `STORY-017`, `TASK-093` und `TASK-094`.
 
+## Molekulare Daten (Plugin-API von `molecular-data`)
+
+- Zweck: Das Plugin `molecular-data` (`src/plugins/molecular-data`, `requires: ["patient"]`, Feature `filter`) bildet den Bereich „Genetics“ und spricht mit dem Backend-Plugin `VariantFilter`. Es besitzt dessen Endpunkte (`molecular-data.api`: `loadSnvData`, `getSnvState`); andere Plugins nutzen sie nur über seine öffentliche API. Der geladene Stand liegt im Backend, die UI hält keine Kopie, der Hook `useLoadedState()` liefert ihn in den Zuständen `pending`, `error` (mit `retry`), `none` und `loaded`.
+- Seite „Filter“ (Tab „Genetics“): Im Ladebereich suchen Nutzer Patienten (`PatientSearch` aus `patient`), sammeln sie als Chips und laden sie mit „Laden“; die Wahl wird nicht gespeichert. Nach einem erfolgreichen Laden leeren sich die Chips; lädt das Backend nichts, weil Patienten keine Analyse haben, bleiben sie, und die Seite nennt diese Patienten. Darunter steht der geladene Stand (Status, Patienten mit Analyse, Variantenanzahl, Zeitpunkt, sonst „Nichts geladen“). Name und PIZ der Patienten zeigt die Seite, sobald das Backend sie im Stand mitliefert; sonst steht eine gekürzte ID da.
+- Banner: Die Warnung zur automatischen Analysewahl (vorläufig, bis das Backend die Analyse wählt) und die Warnung zu abweichenden Annotationen erscheinen bei jedem Abruf des Stands als schließbares Banner und verschwinden, wenn der Stand sie nicht mehr enthält. Ändert ein anderer Tab den Stand, erscheint kurz „Die geladenen Daten wurden geändert“. Backend-Meldungen werden nur angezeigt, nie ausgewertet; Fehler des Backends laufen über den Core.
+- Details und Bausteine: [Katalog molecular-data (Entwicklungsdoku)](../development/interfaces/plugins/molecular-data.md); Regeln: [Scope molecular-data](../development/architecture/plugins/molecular-data.md).
+
 ## Plugins
 
 ### Aufbau eines Plugins
