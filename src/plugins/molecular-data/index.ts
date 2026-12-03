@@ -1,6 +1,7 @@
 import ScienceIcon from "@mui/icons-material/Science";
 import TuneIcon from "@mui/icons-material/Tune";
 import { definePlugin } from "../../core";
+import { molecularDataApi } from "./api";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
@@ -16,6 +17,7 @@ import fr from "./locales/fr.json";
  */
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
+	api: molecularDataApi,
 	contributions: [
 		{
 			slot: "core.main",

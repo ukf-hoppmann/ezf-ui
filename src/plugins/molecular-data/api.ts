@@ -1,0 +1,32 @@
+import { createPluginApi } from "../../core";
+import type { SnvLoadResponse, SnvState } from "./types";
+
+/**
+ * The plugin's own API with its own cache, key `molecular-data.api`: the
+ * endpoints of the backend plugin `VariantFilter` (rule 2.1 of the scope).
+ * The state is never copied anywhere else (rule 4.1 of the scope); the tag
+ * `SnvState` lets a load fetch it anew. Used only inside the plugin.
+ */
+export const molecularDataApi = createPluginApi(
+	"molecular-data",
+	(build) => ({
+		/** What the backend has loaded for this session. Reading it renews the timers of the backend. */
+		getSnvState: build.query<SnvState, void>({
+			query: () => ({ url: "getSnvState" }),
+			providesTags: ["SnvState"],
+		}),
+		/**
+		 * Loads the data of the patients (their ids: not empty, without duplicates;
+		 * the caller makes sure of it) into the cache of the session. The call
+		 * returns when the backend is done. After any successful answer, also
+		 * `not_loaded`, the state is fetched anew.
+		 */
+		loadSnvData: build.mutation<SnvLoadResponse, string[]>({
+			query: (patientIds) => ({ url: "loadSnvData", method: "POST", body: { patient_ids: patientIds } }),
+			invalidatesTags: (_result, error) => (error ? [] : ["SnvState"]),
+		}),
+	}),
+	{ tagTypes: ["SnvState"] },
+);
+
+export const { useGetSnvStateQuery, useLoadSnvDataMutation } = molecularDataApi;
