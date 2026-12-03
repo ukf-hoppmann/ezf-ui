@@ -11,8 +11,9 @@ import fr from "./locales/fr.json";
  * `process-manager`: it contributes the tab `genetics` with header and
  * sidebar (slot `molecular-data.genetics`) and hangs into it the entry
  * `filter` (feature `filter`). Plugins that require `molecular-data` hang
- * further entries into this sidebar. The selection and loading of patients'
- * data and the endpoints of the backend plugin `VariantFilter` follow. Texts
+ * further entries into this sidebar. Its own API (`molecular-data.api`) talks to
+ * the backend plugin `VariantFilter`; `useLoadedState` offers the loaded state.
+ * The selection and loading of patients' data follow. Texts
  * are used with `useTranslation("molecular-data")`.
  */
 export const plugin = definePlugin({
@@ -37,4 +38,7 @@ export const plugin = definePlugin({
 	],
 });
 
+export { useLoadedState } from "./state/useLoadedState";
+export type { LoadedState } from "./state/loadedState";
+export type { SnvFilterState, SnvPatientRef, SnvWarning } from "./types";
 export { molecularDataTestIds } from "./testIds";
