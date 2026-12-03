@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Geplant, Spec übernommen aus `STORY-026`; die Vorgänger `TASK-126` und `TASK-128` sind abgeschlossen (2026-12-03)
-- Next step: Plan liegt zur Freigabe vor; offen vorab: Namen der geladenen Patienten in `LoadedState` (kein Nachschlagen nach ID im Backend möglich) (2026-12-03)
+- Next step: Plan zur Freigabe, ohne Tab-Speicher und ohne Baustein in `patient`; Start mit Abschnitt 1 (2026-12-03)
 - Open:
   - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core; die Ideen „Anzeigeart am Code“ (Feld `display` oder `CODE|option`) sind vorerst verworfen (2026-12-03)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
@@ -17,12 +17,12 @@
   - Beide Warnungscodes gelten für den ganzen Ladevorgang (`patient_id` und `analysis_id` sind `null`), stehen in `warnings` des Stands und erscheinen nach dem Neuladen wieder; die Texte nach `code` kommen aus der UI, die Backend-Meldung (deutsch) wird nicht ausgewertet (2026-12-03)
   - `GENERAL_ANNOTATION_MISMATCH`: schließbares Banner (`warning`, ohne `autoHideMs`), Text ist die Meldung des Backends unverändert (mit Variantenanzahl; Sprache egal, Owner 2026-12-03), ein Banner je Abruf, schließt das Plugin selbst, wenn der Stand die Warnung nicht mehr enthält; dauerhaft, keine vorläufige Anzeige (2026-12-03)
   - `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`: kein Banner für den Nutzer; nur Logeintrag ohne Personendaten, weil nur ein Administrator es beheben kann (2026-12-03)
-  - Der Stand nennt nur Patienten-IDs, das Backend kann Patienten nicht nach ID nachschlagen (Owner, 2026-12-03); Auswahl und Chips nutzen die vollen Patienten aus `PatientSearch` (`onPick`); wie `LoadedState` an Namen kommt, ist offen (2026-12-03)
+  - Namen im Stand: das Backend (`EZF-VariantFilter`) ergänzt je Patient `primary_hospital_id`, `first_name`, `last_name` in `getSnvState` und `loadSnvData` (eigener Typ, beim Laden in den `state`-Fakten gesetzt); die UI zeigt sie in `LoadedState`, kein Tab-Speicher, kein Nachschlagen im Plugin `patient`; bis dahin Rückfall auf Analyse und gekürzte ID (Owner, 2026-12-03)
   - Fehler des Backends über `useReportRequestError`, keine eigenen Fehlertexte, kein Schutz vor dem Verlassen der Seite (2026-11-24)
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Namen: Auswahl ja, Anzeige des Stands offen (7e016622f8b2)
+State confirmed after entry 2026-12-03 — Namen kommen vom Backend (2d995df3b1b1)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -117,7 +117,6 @@ State confirmed after entry 2026-12-03 — Namen: Auswahl ja, Anzeige des Stands
 
 ### Open
 
-- Namen der geladenen Patienten: (a) die gewählten Patienten im Speicher des Tabs behalten, nach Neuladen oder in anderen Tabs nur Analyse und gekürzte ID; (b) Backend liefert PIZ oder Namen im Stand oder bekommt ein Nachschlagen nach ID; (c) die Liste im UI abgleichen. Empfehlung: (a) als Start, (b) als Wunsch ans Backend (2026-12-03).
 
 ## 2026-12-03 — Namen: Auswahl ja, Anzeige des Stands offen
 
@@ -135,3 +134,18 @@ State confirmed after entry 2026-12-03 — Namen: Auswahl ja, Anzeige des Stands
 ### Open
 
 - Wie `LoadedState` an Namen kommt (a, b oder c).
+
+## 2026-12-03 — Namen kommen vom Backend
+
+### Discussed
+
+- Das Backend liest beim Laden schon Vorname, Nachname und PIZ (`sql/snv_loaded.sql`, `PatientRecord`), gibt im Stand aber nur IDs zurück. Option (b) aus dem Eintrag davor: das Backend ergänzt die Felder.
+- Hinweis an das Backend: eigener Typ statt `AnalysisSelection` (Eingabe des Ladens), Felder beim Laden in die `state`-Fakten (eigene Timer gegenüber `raw`), beide Antworten, keine Namen in Logs und Fehlerdetails, nur Felder ergänzen.
+
+### Decided
+
+- Das Backend setzt es um (Owner, 2026-12-03). Die UI braucht dann weder Tab-Speicher noch einen Baustein in `patient`; der Plan entfällt an dieser Stelle. Bis zur Umsetzung zeigt `LoadedState` Analyse und gekürzte ID, wenn die Felder fehlen.
+
+### Open
+
+- Open from 2026-12-03 (Namen der geladenen Patienten) resolved: siehe Decided. Offen: Zeitpunkt der Backend-Änderung; ob die Abschnitte 4 und 7 darauf warten.
