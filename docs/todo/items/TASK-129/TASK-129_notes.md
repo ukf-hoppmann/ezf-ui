@@ -2,13 +2,15 @@
 
 ## State
 
-- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; die Vorgänger `TASK-126` und `TASK-128` sind abgeschlossen (2026-12-03)
-- Next step: Plan zur Freigabe, ohne Tab-Speicher und ohne Baustein in `patient`; Start mit Abschnitt 1 (2026-12-03)
+- Goal/Status: Umgesetzt (Abschnitte 1 bis 7 des Plans), Tests, Typprüfung und ESLint grün; wartet auf die Bestätigung des Owners (2026-12-03)
+- Next step: Owner prüft die Seite im Browser und bestätigt; Backend ergänzt Name und PIZ im Stand; Techdocs in `TASK-130` (2026-12-03)
 - Open:
   - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core; die Ideen „Anzeigeart am Code“ (Feld `display` oder `CODE|option`) sind vorerst verworfen (2026-12-03)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
   - Prüfung auf Variantendaten fehlt im Backend (Backend `STORY-008`); die UI lädt ungeprüft (2026-11-24)
 - Decided:
+  - Umsetzung: `LoadedState` heißt im Code `LoadedStatePanel` (der Typ `LoadedState` besteht schon); `LoadOutcome` liest die Antwort des Ladens selbst (Schlüssel `molecular-data.load`) und bekommt nur die Patienten der Auswahl mit Namen, weil die Chips nach `not_loaded` bleiben (2026-12-03)
+  - Die Anzeige läuft mit und ohne Name und PIZ im Stand; ohne sie zeigt die Zeile eine gekürzte ID (2026-12-03)
   - Die Auswahl der Patienten ist leicht austauschbar gebaut: Logik in einem Hook, Darstellung in einer Komponente; Chips sind der Start, die endgültige Form wird bei der UI besprochen (2026-12-01)
   - Beliebig viele Patienten ohne Rollen laden; die Rollen setzt der Filter; üblich sind 1 bis 3 Patienten (2026-11-24)
   - Die Bausteine `PatientSelection`, `LoadedState` und `LoadOutcome` sind lose gekoppelt und holen sich ihre Daten selbst aus der API des Plugins (2026-11-24)
@@ -22,7 +24,7 @@
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Namen kommen vom Backend (2d995df3b1b1)
+State confirmed after entry 2026-12-03 — Umsetzung (2763bf1e47b7)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -149,3 +151,20 @@ State confirmed after entry 2026-12-03 — Namen kommen vom Backend (2d995df3b1b
 ### Open
 
 - Open from 2026-12-03 (Namen der geladenen Patienten) resolved: siehe Decided. Offen: Zeitpunkt der Backend-Änderung; ob die Abschnitte 4 und 7 darauf warten.
+
+## 2026-12-03 — Umsetzung
+
+### Discussed
+
+- Umgesetzt nach dem freigegebenen Plan: Regeln für Banner und geänderten Stand (rein, mit Tests), Auswahl (Logik in `usePatientSelection`, Darstellung in `PatientChips`), Laden (`useLoadPatients`, `LoadOutcome`), `LoadedStatePanel`, `useStateBanners`, Seite `FilterPage`, Texte in de, en und fr, Test-IDs, Katalog und Zustandstabelle.
+- Die Analysewarnung ist in `temporaryAnalysisWarning.ts` gekapselt; zum Entfernen gehören diese Datei, der Aufruf in `warningBanners.ts`, die Texte `warning.analysis` und ihre Testfälle.
+- Der Stand der letzten Antwort des Ladens liegt im API-Cache unter dem geteilten Schlüssel, damit Ausgabe, Banner und die Unterscheidung „eigenes Laden oder anderer Tab“ ohne Props auskommen.
+- Nicht im Browser gesehen; geprüft mit Unit- und Integrationstests (alle 2631 grün), `tsc -b` und ESLint ohne Befund.
+
+### Decided
+
+- Siehe Kopf.
+
+### Open
+
+- Techdocs zu „Genetics“ stehen noch aus (`TASK-130`). Name und PIZ im Stand kommen mit der Backend-Änderung; bis dahin zeigt die Anzeige die gekürzte ID.
