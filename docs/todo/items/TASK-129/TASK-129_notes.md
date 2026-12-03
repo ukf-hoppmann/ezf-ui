@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; abhängig von `TASK-128` und `TASK-126` (2026-12-03)
-- Next step: Umsetzung planen, wenn die Vorgänger stehen; Form der Auswahl im Detail besprechen (2026-12-03)
+- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; die Vorgänger `TASK-126` und `TASK-128` sind abgeschlossen (2026-12-03)
+- Next step: Vorgänger `TASK-126` und `TASK-128` stehen; Anzeige der beiden Warnungscodes entscheiden, Form der Auswahl besprechen, dann die Umsetzung planen (2026-12-03)
 - Open:
-  - Weitere Warnungscodes (`GENERAL_ANNOTATION_MISMATCH`, `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`) als Banner: bisher nicht, Bedeutung im Backend klären (2026-11-30)
+  - Anzeige der Warnungscodes `GENERAL_ANNOTATION_MISMATCH` und `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`: Bedeutung geklärt; Vorschlag: erste als schließbares Banner mit Variantenanzahl, zweite nur ins Log oder als Hinweis für Administratoren; Entscheidung des Owners steht aus (2026-12-03)
   - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core (2026-12-01)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
   - Prüfung auf Variantendaten fehlt im Backend (Backend `STORY-008`); die UI lädt ungeprüft (2026-11-24)
@@ -15,11 +15,12 @@
   - Die Bausteine `PatientSelection`, `LoadedState` und `LoadOutcome` sind lose gekoppelt und holen sich ihre Daten selbst aus der API des Plugins (2026-11-24)
   - Geänderter Stand: übernehmen, Ereignis-Banner „Die geladenen Daten wurden geändert“; leerer Cache: „Nichts geladen“ (2026-11-25)
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: ein Banner zum Schließen aus dem Stand bei jedem Neuladen und jedem Wechsel in den Tab, bis das Backend die Analyse wählt (Backend-TASK-007); an einer einzigen Stelle im Code (2026-12-01)
+  - Beide Warnungscodes gelten für den ganzen Ladevorgang (`patient_id` und `analysis_id` sind `null`), stehen in `warnings` des Stands und erscheinen nach dem Neuladen wieder; die Texte nach `code` kommen aus der UI, die Backend-Meldung (deutsch) wird nicht ausgewertet (2026-12-03)
   - Fehler des Backends über `useReportRequestError`, keine eigenen Fehlertexte, kein Schutz vor dem Verlassen der Seite (2026-11-24)
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (95bbae8b4504)
+State confirmed after entry 2026-12-03 — Warnungscodes im Backend nachgeschlagen (9837a24336bd)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -37,3 +38,21 @@ State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (95bbae8b450
 ### Open
 
 - Siehe Kopf.
+
+## 2026-12-03 — Warnungscodes im Backend nachgeschlagen
+
+### Discussed
+
+- Quelle: Backend-Repo `EZF-VariantFilter`, Branch `Development` (Schnittstellendoku `snv-load.md`, Konfiguration, `Application/load.rs`; umgesetzt in Backend-`TASK-045`, 2026-11-27).
+- `GENERAL_ANNOTATION_MISMATCH`: Patienten haben für dieselbe allgemeine Annotation einer Variante verschiedene Werte. Der Ladevorgang gelingt, die Zeile zeigt alle Werte. Höchstens eine Warnung je Ladevorgang; die Meldung nennt die Anzahl der Varianten und bis zu drei Varianten-IDs, nie einen Wert. Datenhinweis ohne Handlungszwang.
+- `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`: Die Liste `annotations.patient_specific` der Backend-Konfiguration ist leer; alle Annotationen gelten als allgemein, patientenspezifische Werte wie die Zygosität werden nicht je Patient getrennt. Bei jedem Ladevorgang, solange die Liste leer ist. Konfigurationsproblem, nur ein Administrator kann es beheben. Fehlt der Eintrag oder ist er ungültig, antwortet jeder Endpunkt mit `500 variant_filter_configuration_invalid` (in der Spec schon abgedeckt).
+- Beide Warnungen gehören zum ganzen Ladevorgang, nicht zu einem Patienten, und sind Teil der Fakten des Stands (`warnings`).
+- Vorschlag zur Anzeige: `GENERAL_ANNOTATION_MISMATCH` als schließbares Banner mit Variantenanzahl, einmal je Abruf, ohne die Entfernung der vorläufigen Analysewarnung; `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY` nur ins Log oder als Hinweis für Administratoren statt an den Nutzer.
+
+### Decided
+
+- Die Bedeutung der Codes ist geklärt; der Punkt „Bedeutung im Backend klären“ entfällt.
+
+### Open
+
+- Open from 2026-11-30 (Weitere Warnungscodes als Banner) teilweise geklärt: Bedeutung bekannt. Offen bleibt, ob und wie die UI beide Codes anzeigt (Vorschlag oben).
