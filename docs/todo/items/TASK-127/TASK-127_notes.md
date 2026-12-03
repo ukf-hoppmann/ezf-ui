@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und geprüft, wartet auf Bestätigung des Owners (2026-12-03)
-- Next step: Owner bestätigt; Techdocs zu „Genetics“ folgen in `TASK-130` (2026-12-03)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt (2026-12-03)
+- Next step: Keiner; `api` kommt mit `TASK-128`, Techdocs mit `TASK-130` (2026-12-03)
 - Open:
-  - `api: molecularDataApi` ist noch nicht in der Definition eingetragen (Abweichung von der Spec, siehe Eintrag vom 2026-12-03); Owner bestätigt oder verlangt den leeren Eintrag (2026-12-03)
+  - Nichts; der `api`-Eintrag entsteht mit `TASK-128` (2026-12-03)
 - Decided:
   - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; setzt `patient` voraus (2026-11-24)
   - Hauptroute `genetics` („Genetics“), Slot `molecular-data.genetics`, Standardlayout mit Kopfbereich und Sidebar; erster Eintrag „Filter“ als Feature `filter` (2026-11-25)
@@ -14,7 +14,7 @@
   - Tests zuerst: `molecularDataPlugin.test.tsx` mit Fixture-Erweiterungs-Plugin `molecular-addon` (2026-12-03)
 - References: Spec `TASK-127_spec.md`; Story `STORY-026`; `STORY-025` (Filtermaske); Scope `plugins/molecular-data.md`; Test `tests/implementation/integration/app/plugins/molecularDataPlugin.test.tsx`
 
-State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (576297bd5996)
+State confirmed after entry 2026-12-03 — Bestätigung (8b9b9a669274)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -48,3 +48,9 @@ State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (576297bd599
 ### Open
 
 - `api`-Eintrag (siehe oben).
+
+## 2026-12-03 — Bestätigung
+
+### Decided
+
+- Der Owner hat den Task als `Completed` bestätigt. Der `api`-Eintrag (Option B) wird mit `TASK-128` angelegt.

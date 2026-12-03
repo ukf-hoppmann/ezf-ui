@@ -3337,3 +3337,29 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Core macht sie beim Einlesen einheitlich klein, damit die
     Unterformularfelder im Formular wieder gefunden werden.
   - Resolution: Confirmed by the project owner on 2026-11-13.
+
+- `TASK-127` **molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“**
+  - Uid: f71f1190-4393-46bb-8f38-9b4d1933abb1.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `molecular-data` ist in der App eingetragen: Definition mit
+    Texten (de, en, fr), Hauptroute „Genetics“ mit Kopfbereich und Sidebar,
+    Sidebar-Eintrag „Filter“ als abschaltbares Feature mit einer ersten Seite,
+    Konfiguration in `public/plugins.json` und `configs/plugins.example.json`.
+  - Completion criteria: 1. Die Hauptroute „Genetics“ und der Eintrag „Filter“
+    erscheinen bei aktivem Plugin; die Seite ist per URL erreichbar.
+    2. Texte liegen in de, en, fr vor.
+    3. Die App läuft mit abgeschaltetem Plugin und abgeschaltetem Feature;
+    ohne `patient` ist `molecular-data` `blocked`.
+    4. Ein Erweiterungs-Plugin, das `molecular-data` voraussetzt, kann einen
+    Eintrag in den Slot hängen.
+    5. Tests decken Route, Eintrag, Abschalten und `blocked` ab.
+  - Summary: Der neue Bereich „Genetics“ ist in der App sichtbar, noch ohne
+    Funktion.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-03: Abschlusskriterien
+    erfüllt.
