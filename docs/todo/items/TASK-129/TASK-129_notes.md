@@ -5,7 +5,7 @@
 - Goal/Status: Geplant, Spec übernommen aus `STORY-026`; die Vorgänger `TASK-126` und `TASK-128` sind abgeschlossen (2026-12-03)
 - Next step: Form der Auswahl kurz besprechen, dann die Umsetzung planen und zur Freigabe vorlegen (2026-12-03)
 - Open:
-  - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core (2026-12-01)
+  - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core; Idee des Owners: Anzeigeart am Code (`dismissible`, `transient`); Vorschlag: eigenes Feld `display` (`transient`, `dismissible`, `sticky`) statt `CODE|art`, Standard bei fehlendem Feld; bis dahin eine Tabelle `code → Anzeigeart` an einer Stelle in der UI (2026-12-03)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
   - Prüfung auf Variantendaten fehlt im Backend (Backend `STORY-008`); die UI lädt ungeprüft (2026-11-24)
 - Decided:
@@ -21,7 +21,7 @@
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Anzeige der Warnungscodes entschieden (305e22bf0f0b)
+State confirmed after entry 2026-12-03 — Anzeigeart am Warnungscode (ca251d44e77f)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -71,3 +71,20 @@ State confirmed after entry 2026-12-03 — Anzeige der Warnungscodes entschieden
 ### Open
 
 - Open from 2026-12-03 (Anzeige der beiden Warnungscodes) resolved: siehe Decided.
+
+## 2026-12-03 — Anzeigeart am Warnungscode
+
+### Discussed
+
+- Frage des Owners: Kann das Backend am Code mitliefern, ob die UI die Meldung schließt (`GENERAL_ANNOTATION_MISMATCH|dismissable` oder `|transient`)?
+- Option A, Zusatz im Code-String: parsen nötig, bricht den Vergleich mit dem reinen Code und Tabellen nach `code` (Regel 2.4).
+- Option B, eigenes Feld `display` an der Warnung (`transient` kurz, `dismissible` bis zum Schließen, `sticky` fest, solange der Zustand gilt): Code bleibt ein stabiler Schlüssel; bei fehlendem oder unbekanntem Wert ein Standard. Nachteil: das Backend kennt Darstellungsbegriffe; die Sprache der Texte bleibt offen. Das Schließen bei Ende des Zustands bleibt beim Plugin (Regel 1.3 von `core.md`).
+- Empfehlung: B, aber in der eigenen Story zu den Backend-Meldungen. In diesem Task steht die Anzeigeart nach `code` in einer Tabelle an einer Stelle, damit der Umbau klein bleibt.
+
+### Decided
+
+- Nichts entschieden; ob die Idee in diesem Task bleibt oder in die eigene Story wandert, wartet auf den Owner.
+
+### Open
+
+- Feld `display` statt `CODE|art`, Zeitpunkt und Ort der Umsetzung (2026-12-03).
