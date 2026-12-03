@@ -30,7 +30,7 @@ Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
   solange der Daten-Tab aktiv ist.
 - `filter` im Stand gehört `STORY-025` (die Filtermaske füllt sich daraus);
   `STORY-026` reicht es nur über die API durch.
-- Nach einem erfolgreichen `loadSnvData` wird `getCurrentState` neu geholt
+- Nach einem erfolgreichen `loadSnvData` wird `getSnvState` neu geholt
   (Tag-Invalidierung).
 - Öffentliche API für Features und abhängige Plugins: `useLoadedState()`
   (geladene Patienten, Generation, Annotationsnamen, `variant_count`,
