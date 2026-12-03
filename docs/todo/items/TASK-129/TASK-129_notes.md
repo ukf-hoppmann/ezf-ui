@@ -5,7 +5,7 @@
 - Goal/Status: Geplant, Spec übernommen aus `STORY-026`; die Vorgänger `TASK-126` und `TASK-128` sind abgeschlossen (2026-12-03)
 - Next step: Form der Auswahl kurz besprechen, dann die Umsetzung planen und zur Freigabe vorlegen (2026-12-03)
 - Open:
-  - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core; Idee des Owners: Anzeigeart am Code (`dismissible`, `transient`); Vorschlag: eigenes Feld `display` (`transient`, `dismissible`, `sticky`) statt `CODE|art`, Standard bei fehlendem Feld; bis dahin eine Tabelle `code → Anzeigeart` an einer Stelle in der UI (2026-12-03)
+  - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core; die Ideen „Anzeigeart am Code“ (Feld `display` oder `CODE|option`) sind vorerst verworfen (2026-12-03)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
   - Prüfung auf Variantendaten fehlt im Backend (Backend `STORY-008`); die UI lädt ungeprüft (2026-11-24)
 - Decided:
@@ -21,7 +21,7 @@
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Anzeigeart am Warnungscode (ca251d44e77f)
+State confirmed after entry 2026-12-03 — Anzeigeart am Code verworfen (10c27da761d8)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -88,3 +88,17 @@ State confirmed after entry 2026-12-03 — Anzeigeart am Warnungscode (ca251d44e
 ### Open
 
 - Feld `display` statt `CODE|art`, Zeitpunkt und Ort der Umsetzung (2026-12-03).
+
+## 2026-12-03 — Anzeigeart am Code verworfen
+
+### Discussed
+
+- Der Owner erwog, die Anzeigeart in den Code zu packen (`CODE|option`), weil eine Änderung im SDK nicht trivial ist; Vorschlag war eine einzige Zerlegestelle `parseWarningCode` mit Rückfall auf eine Tabelle.
+
+### Decided
+
+- Erst mal verworfen (Owner, 2026-12-03): weder `CODE|option` noch ein Feld `display`. Die Anzeigeart ergibt sich in diesem Task aus den entschiedenen Bannern; das Thema bleibt bei der eigenen Story zu Backend-Meldungen.
+
+### Open
+
+- Open from 2026-12-03 (Feld `display` statt `CODE|art`) closed: verworfen, siehe Decided.
