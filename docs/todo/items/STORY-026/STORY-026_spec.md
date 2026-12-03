@@ -15,12 +15,12 @@ Die Story ist in sechs Tasks zerlegt; ihre Specs enthalten die Einzelheiten.
 
 | Task | Inhalt | Abhängig von |
 |---|---|---|
-| `NEW-store-fokus` | Core: Store holt Daten bei Fokus neu | – |
-| `NEW-patient-search` | `PatientSearch` aus `PatientField` herauslösen | – |
-| `NEW-md-rahmen` | Plugin eintragen, Route „Genetics“, Eintrag „Filter“ | – |
-| `NEW-md-api` | Endpunkte, Typen, `useLoadedState` | `NEW-md-rahmen`, `NEW-store-fokus` |
-| `NEW-md-laden-seite` | Auswahl, Laden, Anzeige, Banner, Fehler | `NEW-md-api`, `NEW-patient-search` |
-| `NEW-md-doku` | Doku und Gesamtprüfung | `NEW-md-laden-seite` |
+| `TASK-125` | Core: Store holt Daten bei Fokus neu | – |
+| `TASK-126` | `PatientSearch` aus `PatientField` herauslösen | – |
+| `TASK-127` | Plugin eintragen, Route „Genetics“, Eintrag „Filter“ | – |
+| `TASK-128` | Endpunkte, Typen, `useLoadedState` | `TASK-127`, `TASK-125` |
+| `TASK-129` | Auswahl, Laden, Anzeige, Banner, Fehler | `TASK-128`, `TASK-126` |
+| `TASK-130` | Doku und Gesamtprüfung | `TASK-129` |
 
 ## Ziel
 
@@ -45,42 +45,42 @@ Laden.
 
 ## Plugin und Navigation
 
-Verschoben nach `NEW-md-rahmen` (Spec dort).
+Verschoben nach `TASK-127` (Spec dort).
 
 ## Was `patient` dafür anbieten muss
 
-Verschoben nach `NEW-patient-search` (Spec dort).
+Verschoben nach `TASK-126` (Spec dort).
 
 ## Bausteine in `molecular-data`
 
-Verschoben nach `NEW-md-laden-seite` (Spec dort), einschließlich der austauschbaren Form der Auswahl.
+Verschoben nach `TASK-129` (Spec dort), einschließlich der austauschbaren Form der Auswahl.
 
 ## API
 
-Verschoben nach `NEW-md-api` (Spec dort): Endpunkte, Typen, `getSnvState`, `useLoadedState`.
+Verschoben nach `TASK-128` (Spec dort): Endpunkte, Typen, `getSnvState`, `useLoadedState`.
 
 ## Zustand und Tabs (Regel 4 des Scopes)
 
 - Fachlicher Zustand kommt nur aus dem Backend; keine Kopie im Store, die
   ein Neuladen überlebt, kein Browser-Speicher.
-- Die UI holt den Stand beim Start und beim Zurückkehren in den Tab: Erweiterung des Core in `NEW-store-fokus` (Spec dort).
-- Wechselt der angezeigte Stand (andere Generation oder Patienten), übernimmt die UI ihn und zeigt ein Ereignis-Banner; leerer Cache: „Nichts geladen“: `NEW-md-laden-seite` (Spec dort).
+- Die UI holt den Stand beim Start und beim Zurückkehren in den Tab: Erweiterung des Core in `TASK-125` (Spec dort).
+- Wechselt der angezeigte Stand (andere Generation oder Patienten), übernimmt die UI ihn und zeigt ein Ereignis-Banner; leerer Cache: „Nichts geladen“: `TASK-129` (Spec dort).
 
 ## Laden
 
-Verschoben nach `NEW-md-laden-seite` (Spec dort): Laden, Warnung zur Analyseauswahl, `not_loaded`, Fehler.
+Verschoben nach `TASK-129` (Spec dort): Laden, Warnung zur Analyseauswahl, `not_loaded`, Fehler.
 
 ## Test-IDs
 
-Verschoben nach `NEW-md-laden-seite` (Spec dort).
+Verschoben nach `TASK-129` (Spec dort).
 
 ## Doku
 
-Verschoben nach `NEW-md-doku` (Spec dort).
+Verschoben nach `TASK-130` (Spec dort).
 
 ## Tests
 
-Die Tests stehen bei den Tasks (`NEW-store-fokus`, `NEW-patient-search`, `NEW-md-rahmen`, `NEW-md-api`, `NEW-md-laden-seite`); die Gesamtprüfung macht `NEW-md-doku`.
+Die Tests stehen bei den Tasks (`TASK-125`, `TASK-126`, `TASK-127`, `TASK-128`, `TASK-129`); die Gesamtprüfung macht `TASK-130`.
 
 ## Abnahme
 

@@ -1,4 +1,4 @@
-# NEW-store-fokus — Core: Store holt Daten beim Zurückkehren in den Tab neu
+# TASK-125 — Core: Store holt Daten beim Zurückkehren in den Tab neu
 
 ## State
 
@@ -10,7 +10,7 @@
   - Der Core braucht `setupListeners` für den Store; das ist eine Erweiterung von `core` (`createAppStore`, Interface-Doku `store.md`), keine Lösung im Plugin (Regel 2.1 von `core.md`) (2026-11-30)
   - Bestehende Abfragen verhalten sich unverändert, solange sie das nicht einschalten (2026-12-03)
   - Der fachliche Zustand von `molecular-data` kommt nur aus dem Backend; die UI holt ihn beim Start und beim Zurückkehren in den Tab (2026-11-24)
-- References: Spec `NEW-store-fokus_spec.md`; Story `STORY-026`; Scope `core.md` (Zeile „Store“)
+- References: Spec `TASK-125_spec.md`; Story `STORY-026`; Scope `core.md` (Zeile „Store“)
 
 State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (db1945a4b3bf)
 

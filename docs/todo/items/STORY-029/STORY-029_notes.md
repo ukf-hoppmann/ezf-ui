@@ -1,4 +1,4 @@
-# NEW-meldungen-backend — Backend-Meldungen mit Anzeigeart einheitlich anzeigen
+# STORY-029 — Backend-Meldungen mit Anzeigeart einheitlich anzeigen
 
 ## State
 
@@ -10,7 +10,7 @@
   - Verhältnis zu Regel 1 und 4 von `core.md`: Dort wählt der Aufrufer Dialog oder Banner (2026-12-03)
 - Decided:
   - Bis zur Entscheidung zeigt `STORY-026` Fehler mit der vorhandenen Anzeige des Core (2026-12-03)
-- References: `STORY-026` (Task `NEW-md-laden-seite`), `STORY-027`; Scope `core.md`; `docs/development/interfaces/core/errors.md`
+- References: `STORY-026` (Task `TASK-129`), `STORY-027`; Scope `core.md`; `docs/development/interfaces/core/errors.md`
 
 State confirmed after entry 2026-12-03 — Anlage der Story (8aa567d60da5)
 

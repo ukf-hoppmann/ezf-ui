@@ -1,9 +1,9 @@
-# NEW-md-api — molecular-data: API zum Laden und für den geladenen Stand
+# TASK-128 — molecular-data: API zum Laden und für den geladenen Stand
 
 ## State
 
 - Goal/Status: Geplant, Spec übernommen aus `STORY-026`; baut gegen den echten Endpunkt `getSnvState` des Backends 0.13.1 (2026-12-03)
-- Next step: Umsetzung planen; abhängig von `NEW-md-rahmen` und `NEW-store-fokus` (2026-12-03)
+- Next step: Umsetzung planen; abhängig von `TASK-127` und `TASK-125` (2026-12-03)
 - Open:
   - Das blockierende Laden wird durch eine geplante Story „Laden asynchron mit Meldung an die UI“ eventuell ersetzt (2026-12-03)
 - Decided:
@@ -12,7 +12,7 @@
   - `getSnvState` ersetzt den früheren Mock; `useLoadedState` liefert auch `loading` und den angewendeten Filter (2026-11-30)
   - Nach einem erfolgreichen `loadSnvData` wird der Stand neu geholt (Tag-Invalidierung) (2026-11-30)
   - Das Lesen des Stands erneuert die Zeitgeber des Backends; die UI fragt deshalb nur, solange der Daten-Tab aktiv ist (2026-11-30)
-- References: Spec `NEW-md-api_spec.md`; Story `STORY-026`; `STORY-027`; Backend-Interface `snv-load.md`
+- References: Spec `TASK-128_spec.md`; Story `STORY-026`; `STORY-027`; Backend-Interface `snv-load.md`
 
 State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (d5c1a4a51bde)
 

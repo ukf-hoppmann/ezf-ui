@@ -1,4 +1,4 @@
-# NEW-patient-search — Patient: Suchfeld als Baustein `PatientSearch` herauslösen
+# TASK-126 — Patient: Suchfeld als eigenen Baustein `PatientSearch` herauslösen
 
 ## State
 
@@ -11,7 +11,7 @@
   - `PatientField` nutzt `PatientSearch` und behält sein Verhalten; die Suche wird nicht kopiert (Regel 12.2) (2026-11-24)
   - Das Suchfeld ist das herausgelöste Feld samt Trefferliste und Hinweisen („sucht“, „fehlgeschlagen“, „keine Treffer“), nicht eine reine Suchfunktion (2026-12-03)
   - `PatientSearch` und die Verantwortlichkeiten in `plugins.md` und im Katalog von `patient` werden mit ergänzt (Regel 12.4) (2026-11-30)
-- References: Spec `NEW-patient-search_spec.md`; Story `STORY-026`; Scope `plugins/patient.md`
+- References: Spec `TASK-126_spec.md`; Story `STORY-026`; Scope `plugins/patient.md`
 
 State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (f4eb65aa0550)
 

@@ -1,4 +1,4 @@
-# NEW-push-laden — Laden asynchron mit Meldung an die UI (Push)
+# STORY-028 — Laden asynchron mit Meldung an die UI (Push)
 
 ## State
 
@@ -11,7 +11,7 @@
   - Ein Übergang, in dem die UI beide Antworten von `loadSnvData` versteht, hält den Umbau klein (2026-12-03)
 - Decided:
   - Das Laden ist asynchron, ein Ereignis sagt nur „Stand geändert“, die UI holt `getSnvState` neu; das Backend bleibt die einzige Quelle (2026-12-03)
-- References: `STORY-026` (blockierendes Laden, Task `NEW-md-api`), `STORY-027` (Backend-Änderungen)
+- References: `STORY-026` (blockierendes Laden, Task `TASK-128`), `STORY-027` (Backend-Änderungen)
 
 State confirmed after entry 2026-12-03 — Anlage der Story (68460d903650)
 

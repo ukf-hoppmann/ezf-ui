@@ -1,8 +1,8 @@
-# NEW-md-laden-seite — molecular-data: Patientenauswahl, Laden und Anzeige des Stands
+# TASK-129 — molecular-data: Patientenauswahl, Laden und Anzeige des Stands
 
 ## State
 
-- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; abhängig von `NEW-md-api` und `NEW-patient-search` (2026-12-03)
+- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; abhängig von `TASK-128` und `TASK-126` (2026-12-03)
 - Next step: Umsetzung planen, wenn die Vorgänger stehen; Form der Auswahl im Detail besprechen (2026-12-03)
 - Open:
   - Weitere Warnungscodes (`GENERAL_ANNOTATION_MISMATCH`, `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`) als Banner: bisher nicht, Bedeutung im Backend klären (2026-11-30)
@@ -17,7 +17,7 @@
   - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: ein Banner zum Schließen aus dem Stand bei jedem Neuladen und jedem Wechsel in den Tab, bis das Backend die Analyse wählt (Backend-TASK-007); an einer einzigen Stelle im Code (2026-12-01)
   - Fehler des Backends über `useReportRequestError`, keine eigenen Fehlertexte, kein Schutz vor dem Verlassen der Seite (2026-11-24)
   - Personendaten werden nie geloggt (2026-11-24)
-- References: Spec `NEW-md-laden-seite_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
+- References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
 State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (95bbae8b4504)
 

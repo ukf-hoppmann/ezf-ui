@@ -1,4 +1,4 @@
-# NEW-md-rahmen — Spec: molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“
+# TASK-127 — Spec: molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“
 
 Übernommen aus der Spec von `STORY-026` (Stand 2026-12-03); dort stehen Ziel,
 Abgrenzung, die gemeinsamen Regeln und die Abnahme der Story. Ab jetzt wird
@@ -9,7 +9,7 @@ hier weiterbesprochen. Architektur-Scope:
 
 Das Plugin ist in der App eingetragen und per URL erreichbar, noch ohne
 Ladefunktion. Die Seite „Filter“ enthält zunächst nur einen Platzhalter, der
-Ladebereich folgt in `NEW-md-laden-seite`, die Filtermaske in `STORY-025`.
+Ladebereich folgt in `TASK-129`, die Filtermaske in `STORY-025`.
 
 - Ordner `src/plugins/molecular-data/` (Gerüst liegt vor). `plugin.json`:
   `requires: ["patient"]`, `features: ["filter"]`.

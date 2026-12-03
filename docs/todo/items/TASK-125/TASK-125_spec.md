@@ -1,4 +1,4 @@
-# NEW-store-fokus — Spec: Core: Store holt Daten beim Zurückkehren in den Tab neu
+# TASK-125 — Spec: Core: Store holt Daten beim Zurückkehren in den Tab neu
 
 Übernommen aus der Spec von `STORY-026` (Stand 2026-12-03); dort stehen Ziel,
 Abgrenzung, die gemeinsamen Regeln und die Abnahme der Story. Ab jetzt wird

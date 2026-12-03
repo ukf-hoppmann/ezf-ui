@@ -1,4 +1,4 @@
-# NEW-md-doku — Spec: molecular-data: Dokumentation und Gesamtprüfung
+# TASK-130 — Spec: molecular-data: Dokumentation und Gesamtprüfung
 
 Übernommen aus der Spec von `STORY-026` (Stand 2026-12-03); dort stehen Ziel,
 Abgrenzung, die gemeinsamen Regeln und die Abnahme der Story. Ab jetzt wird

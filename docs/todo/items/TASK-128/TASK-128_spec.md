@@ -1,4 +1,4 @@
-# NEW-md-api — Spec: molecular-data: API zum Laden und für den geladenen Stand
+# TASK-128 — Spec: molecular-data: API zum Laden und für den geladenen Stand
 
 Übernommen aus der Spec von `STORY-026` (Stand 2026-12-03); dort stehen Ziel,
 Abgrenzung, die gemeinsamen Regeln und die Abnahme der Story. Ab jetzt wird

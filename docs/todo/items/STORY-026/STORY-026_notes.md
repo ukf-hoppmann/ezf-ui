@@ -3,11 +3,11 @@
 ## State
 
 - Goal/Status: Zerlegt in sechs Tasks, deren Specs und Notizen die Einzelheiten enthalten; Spec der Story hält Ziel, Abgrenzung, gemeinsame Regeln und Abnahme (2026-12-03)
-- Next step: Umsetzung mit `NEW-store-fokus` und `NEW-patient-search` beginnen; Besprechung läuft in den Tasks weiter (2026-12-03)
+- Next step: Umsetzung mit `TASK-125` und `TASK-126` beginnen; Besprechung läuft in den Tasks weiter (2026-12-03)
 - Open:
-  - Fortschritt in anderen Tabs bei `loading: true`: eigene Story `NEW-push-laden` (Push vom Backend); bis dahin blockierendes Laden (2026-12-03)
-  - Anzeige von Backend-Meldungen mit Text und Anzeigeart aus dem Backend: eigene Story `NEW-meldungen-backend` (2026-12-03)
-  - Weitere Warnungscodes als Banner, siehe `NEW-md-laden-seite` (2026-11-30)
+  - Fortschritt in anderen Tabs bei `loading: true`: eigene Story `STORY-028` (Push vom Backend); bis dahin blockierendes Laden (2026-12-03)
+  - Anzeige von Backend-Meldungen mit Text und Anzeigeart aus dem Backend: eigene Story `STORY-029` (2026-12-03)
+  - Weitere Warnungscodes als Banner, siehe `TASK-129` (2026-11-30)
 - Decided:
   - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; kein reines Daten-Plugin nach dem Vorbild `patient` (2026-11-24)
   - Zwei Stories: Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
@@ -26,7 +26,7 @@
   - Endpunkt `getSnvState` des Backends 0.13.1 ersetzt den Mock; die Spec baut gegen den echten Endpunkt (2026-11-30)
   - Zerlegung in sechs Tasks: Store-Fokus, `PatientSearch`, Plugin-Rahmen, API, Auswahl/Laden/Anzeige, Doku und Gesamtprüfung (2026-12-01)
   - Specs und Notizen der Einzelheiten liegen bei den Tasks; hier nur, was mehrere Tasks oder das Ziel der Story betrifft (2026-12-03)
-- References: Spec `STORY-026_spec.md`; Tasks `NEW-store-fokus`, `NEW-patient-search`, `NEW-md-rahmen`, `NEW-md-api`, `NEW-md-laden-seite`, `NEW-md-doku`; Stories `NEW-push-laden`, `NEW-meldungen-backend`, `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
+- References: Spec `STORY-026_spec.md`; Tasks `TASK-125`, `TASK-126`, `TASK-127`, `TASK-128`, `TASK-129`, `TASK-130`; Stories `STORY-028`, `STORY-029`, `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
 
 State confirmed after entry 2026-12-03 — Übertrag auf die Tasks, zwei neue Stories (4f6ae36435ef)
 
@@ -481,10 +481,10 @@ State confirmed after entry 2026-12-03 — Übertrag auf die Tasks, zwei neue St
   Tests liegen verbatim in den Specs der Tasks (Zeile für Zeile geprüft, nichts
   gestrichen).
 - Jede Task hat Notizen mit den für sie geltenden Entscheidungen.
-- Zwei Stories angelegt: `NEW-push-laden` (unter `EPIC-005`) und
-  `NEW-meldungen-backend` (unter `EPIC-001`), beide nicht erforderlich für das
+- Zwei Stories angelegt: `STORY-028` (unter `EPIC-005`) und
+  `STORY-029` (unter `EPIC-001`), beide nicht erforderlich für das
   Elternteil.
 
 ### Open
 
-- Weitere Warnungscodes als Banner: bei `NEW-md-laden-seite`.
+- Weitere Warnungscodes als Banner: bei `TASK-129`.

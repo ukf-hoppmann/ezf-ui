@@ -4,7 +4,7 @@ Active project work: open, in progress, or awaiting a project-owner decision.
 Completed and rejected items are moved to `archive.md`; per-item notes and
 specs live in `items/<ID>/`.
 
-Format: Claude_Harness backlog format version 2. The rules are defined in
+Format: Claude_Harness backlog format version 3. The rules are defined in
 `docs/techdocs/interfaces.md` of the ToDo Viewer.
 
 ## Work items
@@ -577,11 +577,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Liste der Änderungen, die das Backend für den Bereich
     „Genetics“ noch braucht, damit sie nicht verloren gehen.
 
-- `NEW-store-fokus` **Core: Store holt Daten beim Zurückkehren in den Tab neu**
+- `TASK-125` **Core: Store holt Daten beim Zurückkehren in den Tab neu**
+  - Uid: 58b78cb0-8442-49b7-8a7f-709d37543b2e.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Der Store des Core erneuert abgefragte Daten, wenn der Browser-Tab
@@ -596,11 +598,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der Core sorgt dafür, dass Daten beim Zurückkehren in den
     Browser-Tab auf den neuesten Stand gebracht werden können.
 
-- `NEW-patient-search` **Patient: Suchfeld als eigenen Baustein `PatientSearch` herauslösen**
+- `TASK-126` **Patient: Suchfeld als eigenen Baustein `PatientSearch` herauslösen**
+  - Uid: 58590dd8-f1ac-4f96-aca8-ca647fb9b408.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Das Suchfeld samt Trefferliste und Hinweisen wird aus `PatientField`
@@ -619,11 +623,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Die Patientensuche der Kopfzeile wird ein wiederverwendbarer
     Baustein, den „Genetics“ für die Auswahl nutzt.
 
-- `NEW-md-rahmen` **molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“**
+- `TASK-127` **molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“**
+  - Uid: f71f1190-4393-46bb-8f38-9b4d1933abb1.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Das Plugin `molecular-data` ist in der App eingetragen: Definition mit
@@ -641,13 +647,15 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Der neue Bereich „Genetics“ ist in der App sichtbar, noch ohne
     Funktion.
 
-- `NEW-md-api` **molecular-data: API zum Laden und für den geladenen Stand**
+- `TASK-128` **molecular-data: API zum Laden und für den geladenen Stand**
+  - Uid: bb51e29a-7183-48da-a30f-e7c9ff3ef761.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
-  - Dependencies: `NEW-md-rahmen`, `NEW-store-fokus`.
+  - Dependencies: `TASK-125`, `TASK-127`.
   - Goal: Die eigene API des Plugins (`molecular-data.api`) mit den Endpunkten
     `loadSnvData` und `getSnvState`, den Typen der Antworten und der
     öffentlichen Schnittstelle `useLoadedState()`, über die Features und
@@ -665,13 +673,15 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Das Plugin kann Daten laden und kennt den geladenen Stand aus dem
     Backend; andere Plugins können ihn lesen.
 
-- `NEW-md-laden-seite` **molecular-data: Patientenauswahl, Laden und Anzeige des Stands**
+- `TASK-129` **molecular-data: Patientenauswahl, Laden und Anzeige des Stands**
+  - Uid: 9b067c89-654e-4e74-a4b4-e2a0c6bd23cd.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
-  - Dependencies: `NEW-md-api`, `NEW-patient-search`.
+  - Dependencies: `TASK-126`, `TASK-128`.
   - Goal: Die Seite „Filter“ enthält den Ladebereich: Patienten suchen und
     auswählen (Darstellung zunächst als Chips, leicht austauschbar), laden,
     den geladenen Stand und das Ergebnis `not_loaded` anzeigen. Banner für die
@@ -697,13 +707,15 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Man wählt Patienten aus, lädt ihre Daten und sieht, was geladen
     ist, samt Warnungen und Fehlern.
 
-- `NEW-md-doku` **molecular-data: Dokumentation und Gesamtprüfung**
+- `TASK-130` **molecular-data: Dokumentation und Gesamtprüfung**
+  - Uid: 308ad4a9-9580-4075-baba-8dd1a1d9645c.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
-  - Dependencies: `NEW-md-laden-seite`.
+  - Dependencies: `TASK-129`.
   - Goal: Architektur, Verantwortlichkeiten, Interface-Dokus und Techdocs
     entsprechen dem umgesetzten Stand, und das Plugin ist als Ganzes gegen die
     Abnahme der Story geprüft.
@@ -718,11 +730,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     ab; alle Tests sind grün.
   - Summary: Dokumentation und Gesamtprüfung der Story.
 
-- `NEW-push-laden` **Laden asynchron mit Meldung an die UI (Push)**
+- `STORY-028` **Laden asynchron mit Meldung an die UI (Push)**
+  - Uid: 331eebdb-f409-4963-b94a-137768c05978.
   - Type: Story.
   - Parent: `EPIC-005`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
   - Dependencies: `STORY-026`.
   - Goal: Das Laden der SNV-Daten blockiert die Anfrage nicht mehr. Das
@@ -746,11 +760,13 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Das Laden dauert im Hintergrund, und alle offenen Tabs erfahren
     vom Backend, wenn es fertig ist, statt erst beim nächsten Neuladen.
 
-- `NEW-meldungen-backend` **Backend-Meldungen mit Anzeigeart einheitlich anzeigen**
+- `STORY-029` **Backend-Meldungen mit Anzeigeart einheitlich anzeigen**
+  - Uid: 9ec1e04e-5d9d-49f7-bf01-29ae8192bbc7.
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-03.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Das Backend liefert bei Fehlern und Warnungen Code, Text und

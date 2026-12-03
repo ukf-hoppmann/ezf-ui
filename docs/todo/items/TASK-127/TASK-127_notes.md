@@ -1,4 +1,4 @@
-# NEW-md-rahmen — molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“
+# TASK-127 — molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“
 
 ## State
 
@@ -11,7 +11,7 @@
   - Hauptroute `genetics` („Genetics“), Slot `molecular-data.genetics`, Standardlayout mit Kopfbereich und Sidebar; erster Eintrag „Filter“ als Feature `filter` (2026-11-25)
   - Die App läuft mit abgeschaltetem Plugin; ohne `patient` ist `molecular-data` `blocked` (Regel 1.4 von `plugins.md`) (2026-11-25)
   - Kein eigener Inhalt der Hauptroute; die Seite „Filter“ enthält zunächst nur einen Platzhalter (2026-12-03)
-- References: Spec `NEW-md-rahmen_spec.md`; Story `STORY-026`; `STORY-025` (Filtermaske); Scope `plugins/molecular-data.md`
+- References: Spec `TASK-127_spec.md`; Story `STORY-026`; `STORY-025` (Filtermaske); Scope `plugins/molecular-data.md`
 
 State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (576297bd5996)
 
