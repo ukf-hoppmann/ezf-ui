@@ -25,6 +25,9 @@ export const { useGetVersionQuery } = exampleApi;
   `<ownerId>.api`; `endpoints` is the RTK Query builder function, names are
   free; `options.tagTypes`. No side effects. The plugin names it in `api` of
   its definition.
+- A query for data the backend owns, which users may show in several tabs,
+  MAY reload when the tab comes back (`refetchOnFocus`, per query, see
+  [store](store.md)); the plan names it and proposes it to the owner.
 - Endpoints belong to the owner that needs them; equal names in different
   plugins do not clash. Endpoints shared by plugins that do not depend on
   each other live in a shared plugin both require.

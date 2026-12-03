@@ -3,9 +3,9 @@
 ## State
 
 - Goal/Status: Abgeschlossen; vom Besitzer bestätigt (2026-12-03)
-- Next step: Keiner; offen ist nur, ob die Regel in den Entwicklungs-Docs verankert wird (2026-12-03)
+- Next step: Keiner; die Verankerung in den Docs läuft in `NEW-refetch-docs` (2026-12-03)
 - Open:
-  - Soll die Regel „Fokus-Neuladen je Abfrage einschalten“ in `core.md` (Required on use für `refetchOnFocus`) und `connection.md` verankert werden (2026-12-03)
+  - Keine offenen Fragen (2026-12-03)
 - Decided:
   - Der Core braucht `setupListeners` für den Store; das ist eine Erweiterung von `core` (`createAppStore`, Interface-Doku `store.md`), keine Lösung im Plugin (Regel 2.1 von `core.md`) (2026-11-30)
   - Fokus-Neuladen wird je Abfrage eingeschaltet (`refetchOnFocus` je Endpunkt oder Abfrage), nicht global (2026-12-03)
@@ -14,7 +14,7 @@
   - Der fachliche Zustand von `molecular-data` kommt nur aus dem Backend; die UI holt ihn beim Start und beim Zurückkehren in den Tab (2026-11-24)
 - References: Spec `TASK-125_spec.md`; Story `STORY-026`; Scope `core.md` (Zeile „Store“)
 
-State confirmed after entry 2026-12-03 — Bestätigung und Verankerung in den Entwicklungs-Docs (a39052c43faa)
+State confirmed after entry 2026-12-03 — Bestätigung und Verankerung in den Entwicklungs-Docs (3eb6681fc4f4)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -79,3 +79,5 @@ State confirmed after entry 2026-12-03 — Bestätigung und Verankerung in den E
 ### Open
 
 - Verankerung in `core.md` (Architekturregel, braucht die Zustimmung des Besitzers) und `connection.md`; Vorschlag steht in der Antwort an den Besitzer.
+
+Open from 2026-12-03 (Verankerung in den Entwicklungs-Docs) resolved: Der Besitzer hat vier Änderungen freigegeben; sie laufen als eigener Task `NEW-refetch-docs` unter `STORY-026`.

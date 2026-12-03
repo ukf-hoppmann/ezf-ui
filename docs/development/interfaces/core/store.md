@@ -32,7 +32,9 @@ Example: `selectExampleCount` and `exampleCountUp` in
   plugin switches it on per query (hook option `useXQuery(arg, {
   refetchOnFocus: true })`, or `subscriptionOptions` of `initiate`); nothing
   is switched on globally, so queries without the option behave as before.
-  Nothing else listens for focus. Only the newest store listens (one store is
+  Planning a query for data the backend owns, which users may show in
+  several tabs, includes the question whether it should reload on return; the
+  plan proposes it to the owner. Nothing else listens for focus. Only the newest store listens (one store is
   built per start).
 - The store does not survive a reload; nothing is kept in the browser. `core`
   has no slice of its own today; auth state is outside the store.
