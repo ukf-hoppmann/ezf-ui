@@ -39,6 +39,25 @@ Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
   (geladene Patienten, Generation, Annotationsnamen, `variant_count`,
   `loading`, angewendeter Filter). Wie `process-manager` seine Bausteine anbietet; Zusatz, nicht
   Zweck des Plugins.
+- **Rückgabe von `useLoadedState()`:** vier Zustände über `status`:
+  `pending` (die Abfrage läuft zum ersten Mal), `error` (die Abfrage ist
+  fehlgeschlagen, z. B. `403` oder kein Netz; mit dem abgefangenen Fehler
+  `error` und einer Funktion `retry`, damit die Seite ihn nach Regel 4.3 von
+  `core.md` melden und neu laden lassen kann; der Text des Backends wird nicht
+  gedeutet, Regel 2.4 des Scopes), `none` (nichts geladen oder abgelaufen,
+  mit `loading`) und `loaded` (mit `patients`, `generation`,
+  `annotation_names`, `variant_count`, `loading`, `warnings` und `filter`; die
+  Feldnamen folgen dem Backend wie bei `Patient`). Ein Fehler wird nie als
+  „nichts geladen“ gezeigt, auch nicht, wenn schon ein Stand bekannt war: ein
+  fehlgeschlagenes Neuholen ergibt `error`. Solange ein Neuholen nur läuft
+  (Nachladen, Fokus), bleibt der letzte Stand sichtbar, es geht nicht zurück
+  auf `pending`. Der Hook schaltet `refetchOnFocus` für `getSnvState` ein
+  (`TASK-125`).
+- Nach einer beliebigen erfolgreichen Antwort von `loadSnvData` (auch
+  `not_loaded`) wird `getSnvState` neu geholt, weil auch dann `loading` und
+  Warnungen anders sein können. Die Liste der Patienten (nicht leer, ohne
+  Doppelte) stellt der Aufrufer sicher (`TASK-129`); die API reicht sie
+  unverändert weiter.
 
 ## Spätere Änderung
 
