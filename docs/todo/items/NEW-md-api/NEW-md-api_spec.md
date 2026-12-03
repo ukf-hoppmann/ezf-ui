@@ -1,0 +1,51 @@
+# NEW-md-api — Spec: molecular-data: API zum Laden und für den geladenen Stand
+
+Übernommen aus der Spec von `STORY-026` (Stand 2026-12-03); dort stehen Ziel,
+Abgrenzung, die gemeinsamen Regeln und die Abnahme der Story. Ab jetzt wird
+hier weiterbesprochen. Architektur-Scope:
+`docs/development/architecture/plugins/molecular-data.md`.
+
+## Ziel
+
+Die eigene API des Plugins und die öffentliche Schnittstelle `useLoadedState()`.
+Der Stand kommt nur aus dem Backend (Regel 4 des Scopes; gemeinsame Regeln in
+der Story-Spec, Abschnitt „Zustand und Tabs“).
+
+Endpunkte relativ zu `api.url` (wie `getPatientList`), auf
+`createPluginApi("molecular-data", …)`:
+
+| Zweck | Endpunkt | Anfrage | Antwort |
+|---|---|---|---|
+| Laden | `POST loadSnvData` | `{ "patient_ids": [<uuid>, …] }`, nicht leer, ohne Doppelte | `SnvLoadResponse`: `status` (`loaded`/`not_loaded`), `load_id`, `generation`, `patients` (`{patient_id, analysis_id}`), `variant_count`, `annotation_names`, `duration_ms`, `warnings` (`{code, patient_id, analysis_id, message}`) |
+| Aktueller Stand | `GET getSnvState` | — | immer `200` (außer `403`): `status` (`none`/`loaded`), `loading` (immer vorhanden); bei `loaded` zusätzlich `load_id`, `generation`, `patients` (`{patient_id, analysis_id}`), `variant_count`, `annotation_names`, `loaded_at`, `warnings` (wie beim Laden), `filter` (`null` oder `{settings, kept_variant_count, applied_at}`) |
+
+- Typen der Antworten in `types.ts`; die Feldnamen folgen dem Backend.
+  `patient_id` und `analysis_id` einer Warnung sind optional (`null`), wenn
+  die Warnung zum ganzen Ladevorgang gehört.
+- **Aktueller Stand:** Query `getSnvState` auf den echten Endpunkt, ohne
+  Mock. `status: none` heißt „nichts geladen“ oder abgelaufen; ein erstes
+  Laden, das noch läuft, ist `none` mit `loading: true`. Bei einem Nachladen
+  bleibt der alte Stand `loaded` mit `loading: true`. Das Lesen erneuert die
+  Zeitgeber des Backends (Sitzung, `raw`, `state`); die UI fragt deshalb nur,
+  solange der Daten-Tab aktiv ist.
+- `filter` im Stand gehört `STORY-025` (die Filtermaske füllt sich daraus);
+  `STORY-026` reicht es nur über die API durch.
+- Nach einem erfolgreichen `loadSnvData` wird `getCurrentState` neu geholt
+  (Tag-Invalidierung).
+- Öffentliche API für Features und abhängige Plugins: `useLoadedState()`
+  (geladene Patienten, Generation, Annotationsnamen, `variant_count`,
+  `loading`, angewendeter Filter). Wie `process-manager` seine Bausteine anbietet; Zusatz, nicht
+  Zweck des Plugins.
+
+## Spätere Änderung
+
+- Heute blockiert `loadSnvData`, bis das Backend fertig ist. Die geplante
+  Story „Laden asynchron mit Meldung an die UI“ ändert Antwort und Auslöser
+  des Neuholens; die Abfrage `getSnvState` und `useLoadedState` bleiben, die
+  Typen werden dann angepasst.
+
+## Tests
+
+- Unit: Abbildung der Antworten (auch `status: none`, `loading`, Warnungen
+  ohne Patient).
+

@@ -717,3 +717,56 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     gemocktes Backend und das Abschalten von `molecular-data` und `patient`
     ab; alle Tests sind grün.
   - Summary: Dokumentation und Gesamtprüfung der Story.
+
+- `NEW-push-laden` **Laden asynchron mit Meldung an die UI (Push)**
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `STORY-026`.
+  - Goal: Das Laden der SNV-Daten blockiert die Anfrage nicht mehr. Das
+    Backend nimmt die Anfrage sofort an, lädt im Hintergrund, merkt sich das
+    Ergebnis (auch Warnungen und Fehler) je Session und meldet allen offenen
+    Tabs der Session über einen Ereigniskanal (SSE oder WebSocket), dass sich
+    der Stand geändert hat. Die UI holt daraufhin den Stand neu. So sieht auch
+    ein Tab, der mitten im Laden neu lädt oder neu geöffnet wird, das Ende des
+    Ladens ohne weiteres Zutun.
+  - Completion criteria: 1. Das Backend nimmt `loadSnvData` sofort an, lädt
+    asynchron und hält das Ergebnis des letzten Ladens je Session abrufbar.
+    2. Das Backend bietet einen Ereigniskanal je Session; offen ist, ob er im
+    Backend-Core oder im Backend-Plugin `VariantFilter` liegt.
+    3. Der Core der UI hält die Verbindung (mit Neuverbindung bei Abbruch) und
+    holt bei einem Ereignis den Stand neu; die Meldung trägt keine Daten.
+    4. `molecular-data` zeigt den Fortschritt und das Ergebnis in allen Tabs
+    der Session; Ergebnis, Warnungen und Fehler erreichen auch einen Tab, der
+    das Laden nicht gestartet hat.
+    5. Anmeldung (Cookie oder Header) und Proxys sind für den Kanal geklärt.
+    6. Tests decken Annehmen, Ereignis, Neuverbindung und Fehler des Ladens ab.
+  - Summary: Das Laden dauert im Hintergrund, und alle offenen Tabs erfahren
+    vom Backend, wenn es fertig ist, statt erst beim nächsten Neuladen.
+
+- `NEW-meldungen-backend` **Backend-Meldungen mit Anzeigeart einheitlich anzeigen**
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend liefert bei Fehlern und Warnungen Code, Text und
+    Anzeigeart (kurz, dauerhaft schließbar, dauerhaft fest), und die UI zeigt
+    sie einheitlich an, ohne eigene Texte je Code. Zu klären ist, in welcher
+    Sprache das Backend die Texte liefert (die UI spricht de, en, fr) und ob
+    das Format für alle Plugins gilt.
+  - Completion criteria: 1. Das Format der Meldungen (Code, Text, Anzeigeart,
+    Sprache) ist mit dem Backend festgelegt und dokumentiert.
+    2. Der Core der UI zeigt Meldungen nach diesem Format an; die
+    Architekturregeln zu Dialog und Banner (Regeln 1 und 4 von `core.md`) sind
+    abgestimmt.
+    3. `molecular-data` nutzt es für Warnungen und Fehler des Ladens;
+    vorläufige Texte nach Code entfallen.
+    4. Die übrigen Plugins sind bewusst umgestellt oder bleiben beim
+    bisherigen Weg.
+    5. Tests und Doku sind aktuell.
+  - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
+    Warnungen überall gleich erscheinen.

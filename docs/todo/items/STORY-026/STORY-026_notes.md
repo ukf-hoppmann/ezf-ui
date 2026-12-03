@@ -2,26 +2,33 @@
 
 ## State
 
-- Goal/Status: Geplant, Spec geschrieben und an das Backend 0.13.1 angepasst; Architektur-Scope freigegeben (2026-11-25)
-- Next step: Owner entscheidet über die vorgeschlagenen Stories für Push und Anzeigeart; Umsetzung mit den Tasks `NEW-store-fokus` und `NEW-patient-search` beginnen (2026-12-01)
+- Goal/Status: Zerlegt in sechs Tasks, deren Specs und Notizen die Einzelheiten enthalten; Spec der Story hält Ziel, Abgrenzung, gemeinsame Regeln und Abnahme (2026-12-03)
+- Next step: Umsetzung mit `NEW-store-fokus` und `NEW-patient-search` beginnen; Besprechung läuft in den Tasks weiter (2026-12-03)
 - Open:
-  - Fortschritt in anderen Tabs bei `loading: true`: Push vom Backend (SSE/WebSocket, eigene Story) oder Abfrage in Abständen oder zunächst nichts (2026-12-01)
-  - Anzeige von Backend-Meldungen mit vom Backend gelieferter Anzeigeart: Teil dieser Story oder eigene Story (2026-12-01)
-  - Weitere Warnungscodes als Banner (2026-11-30)
+  - Fortschritt in anderen Tabs bei `loading: true`: eigene Story `NEW-push-laden` (Push vom Backend); bis dahin blockierendes Laden (2026-12-03)
+  - Anzeige von Backend-Meldungen mit Text und Anzeigeart aus dem Backend: eigene Story `NEW-meldungen-backend` (2026-12-03)
+  - Weitere Warnungscodes als Banner, siehe `NEW-md-laden-seite` (2026-11-30)
 - Decided:
-  - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; setzt `patient` voraus; Hauptroute `genetics` („Genetics“), Slot `molecular-data.genetics`, Standardlayout mit Kopfbereich und Sidebar (2026-11-25)
-  - Zwei Stories: Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`); Laden startet als Teil der Filterseite, Bausteine lose gekoppelt (2026-11-24)
-  - Beliebig viele Patienten ohne Rollen laden, Auswahl per `PatientSearch` aus `patient`; Chips als Start, Form leicht austauschbar (Hook für die Logik, eine Komponente für die Darstellung) (2026-12-01)
+  - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; kein reines Daten-Plugin nach dem Vorbild `patient` (2026-11-24)
+  - Zwei Stories: Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
+  - Hauptroute `genetics` („Genetics“), Slot `molecular-data.genetics`, Standardlayout mit Kopfbereich und Sidebar (2026-11-25)
+  - `molecular-data` setzt `patient` voraus; Laden startet als Teil der Filterseite, Bausteine lose gekoppelt (2026-11-24)
+  - Beliebig viele Patienten ohne Rollen laden; die Rollen setzt der Filter (2026-11-24)
+  - Patientenauswahl per Suchen und Hinzufügen (Baustein `PatientSearch` aus `patient`), Chips; üblich 1–3 Patienten (2026-11-24)
+  - Chips sind der Startpunkt der Auswahl; die Form muss leicht austauschbar sein (Logik in einem Hook, Darstellung in einer Komponente) (2026-12-01)
   - Vorerst ungeprüft laden; Prüfung auf Varianten und Daten ohne Filter in `STORY-027` (2026-11-24)
-  - Endpunkte relativ zu `api.url`; die Spec baut gegen den echten `getSnvState` des Backends 0.13.1, `useLoadedState` liefert auch `loading` und den Filter (2026-11-30)
+  - Endpunkte relativ zu `api.url`: `loadSnvData`, `filterSnvData`, `getSnvTable` (2026-11-24)
   - Fachlicher Zustand im Backend, kein Browser-Speicher, Abfrage beim Start und bei Fokus; Tabelle der Zustände im Architektur-Scope (2026-11-24)
   - Geänderter Stand: übernehmen, Ereignis-Banner; leerer Cache: „nichts geladen“ (2026-11-25)
-  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: Banner aus dem Stand bei jedem Neuladen und Tab-Wechsel, bis das Backend die Analyse wählt (Backend-TASK-007) (2026-12-01)
+  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` als Banner bis zum Schließen, vorläufig (2026-11-24)
+  - Die Warnung erscheint bei jedem Neuladen und jedem Wechsel in den Tab, bis das Backend die Analyse wählt (Backend-TASK-007) (2026-12-01)
   - Architektur-Scope `plugins/molecular-data` freigegeben (2026-11-25)
+  - Endpunkt `getSnvState` des Backends 0.13.1 ersetzt den Mock; die Spec baut gegen den echten Endpunkt (2026-11-30)
   - Zerlegung in sechs Tasks: Store-Fokus, `PatientSearch`, Plugin-Rahmen, API, Auswahl/Laden/Anzeige, Doku und Gesamtprüfung (2026-12-01)
-- References: Spec `STORY-026_spec.md`; Tasks `NEW-store-fokus`, `NEW-patient-search`, `NEW-md-rahmen`, `NEW-md-api`, `NEW-md-laden-seite`, `NEW-md-doku`; `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
+  - Specs und Notizen der Einzelheiten liegen bei den Tasks; hier nur, was mehrere Tasks oder das Ziel der Story betrifft (2026-12-03)
+- References: Spec `STORY-026_spec.md`; Tasks `NEW-store-fokus`, `NEW-patient-search`, `NEW-md-rahmen`, `NEW-md-api`, `NEW-md-laden-seite`, `NEW-md-doku`; Stories `NEW-push-laden`, `NEW-meldungen-backend`, `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-01 — Zerlegung in Tasks (c72e39ab8486)
+State confirmed after entry 2026-12-03 — Übertrag auf die Tasks, zwei neue Stories (4f6ae36435ef)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -453,3 +460,31 @@ State confirmed after entry 2026-12-01 — Zerlegung in Tasks (c72e39ab8486)
 ### Open
 
 - Push und Anzeigeart aus dem Backend: Stories und Eltern noch festzulegen.
+
+## 2026-12-03 — Übertrag auf die Tasks, zwei neue Stories
+
+### Discussed
+
+- Der Owner will nicht, dass beim Kürzen des Kopfes Informationen verloren gehen,
+  und es dürfen mehr als 15 Punkte sein, wenn sie sinnvoll sind. Der Kopf ist
+  deshalb wieder vollständig; die Kürzung vom 2026-12-01 war zu stark (sie hatte
+  etwa die Endpunktnamen und den Grundsatz „kein reines Daten-Plugin“
+  zusammengelegt).
+- Wichtiger ist, Notizen und Specs auf die Tasks zu übertragen, damit dort
+  weiterbesprochen wird.
+
+### Decided
+
+- Die Spec dieser Story ist auf Ziel, Abgrenzung, Zerlegung, gemeinsame Regeln
+  („Zustand und Tabs“), Abnahme und Offen verkürzt; die Abschnitte zu
+  Plugin und Navigation, `patient`, Bausteinen, API, Laden, Test-IDs, Doku und
+  Tests liegen verbatim in den Specs der Tasks (Zeile für Zeile geprüft, nichts
+  gestrichen).
+- Jede Task hat Notizen mit den für sie geltenden Entscheidungen.
+- Zwei Stories angelegt: `NEW-push-laden` (unter `EPIC-005`) und
+  `NEW-meldungen-backend` (unter `EPIC-001`), beide nicht erforderlich für das
+  Elternteil.
+
+### Open
+
+- Weitere Warnungscodes als Banner: bei `NEW-md-laden-seite`.

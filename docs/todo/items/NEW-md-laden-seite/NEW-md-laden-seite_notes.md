@@ -1,0 +1,39 @@
+# NEW-md-laden-seite — molecular-data: Patientenauswahl, Laden und Anzeige des Stands
+
+## State
+
+- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; abhängig von `NEW-md-api` und `NEW-patient-search` (2026-12-03)
+- Next step: Umsetzung planen, wenn die Vorgänger stehen; Form der Auswahl im Detail besprechen (2026-12-03)
+- Open:
+  - Weitere Warnungscodes (`GENERAL_ANNOTATION_MISMATCH`, `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`) als Banner: bisher nicht, Bedeutung im Backend klären (2026-11-30)
+  - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core (2026-12-01)
+  - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
+  - Prüfung auf Variantendaten fehlt im Backend (Backend `STORY-008`); die UI lädt ungeprüft (2026-11-24)
+- Decided:
+  - Die Auswahl der Patienten ist leicht austauschbar gebaut: Logik in einem Hook, Darstellung in einer Komponente; Chips sind der Start, die endgültige Form wird bei der UI besprochen (2026-12-01)
+  - Beliebig viele Patienten ohne Rollen laden; die Rollen setzt der Filter; üblich sind 1 bis 3 Patienten (2026-11-24)
+  - Die Bausteine `PatientSelection`, `LoadedState` und `LoadOutcome` sind lose gekoppelt und holen sich ihre Daten selbst aus der API des Plugins (2026-11-24)
+  - Geänderter Stand: übernehmen, Ereignis-Banner „Die geladenen Daten wurden geändert“; leerer Cache: „Nichts geladen“ (2026-11-25)
+  - Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`: ein Banner zum Schließen aus dem Stand bei jedem Neuladen und jedem Wechsel in den Tab, bis das Backend die Analyse wählt (Backend-TASK-007); an einer einzigen Stelle im Code (2026-12-01)
+  - Fehler des Backends über `useReportRequestError`, keine eigenen Fehlertexte, kein Schutz vor dem Verlassen der Seite (2026-11-24)
+  - Personendaten werden nie geloggt (2026-11-24)
+- References: Spec `NEW-md-laden-seite_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
+
+State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (95bbae8b4504)
+
+## 2026-12-03 — Übernahme aus STORY-026
+
+### Discussed
+
+- Die Besprechung dieses Teils lief bisher in den Notizen von `STORY-026` (Einträge 2026-11-24 bis 2026-12-01). Dieser Eintrag übernimmt, was hier gilt; die Spec dieses Tasks enthält den Stand.
+- Auswahl: Chips sind erst mal gut; der Owner ist noch nicht sicher, welche Form gut ist, deshalb muss sie ohne viel Codeänderung austauschbar sein.
+- Warnung: Der Owner möchte sie als Erinnerung bei jedem Neuladen und Tab-Wechsel, auch regelmäßig; sie fliegt raus, sobald das Backend die Analyse wählt.
+- Fehleranzeige: Im Rest der App zeigt die UI den Text des Backends (`userMessage`, `detailedMessage`) als Dialog. Ob das Backend künftig auch Text und Anzeigeart (kurz, dauerhaft schließbar, dauerhaft fest) liefern soll, klärt der Owner in einer eigenen Story; offen ist die Sprache der Texte.
+
+### Decided
+
+- Siehe Kopf (Entscheidungen aus der Besprechung am 2026-12-01).
+
+### Open
+
+- Siehe Kopf.
