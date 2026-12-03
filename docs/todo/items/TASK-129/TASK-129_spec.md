@@ -23,8 +23,8 @@ durchgereicht.
 | Baustein | Aufgabe |
 |---|---|
 | `PatientSelection` | `PatientSearch` plus die gewählten Patienten als Chips mit X; doppelt gewählte werden nicht zweimal aufgenommen; Button „Laden“ (aus bei leerer Auswahl oder während eines Ladevorgangs). Die Auswahl ist Ansichtszustand und wird nicht gespeichert (Regel 4). |
-| `LoadedState` | Zeigt den geladenen Stand aus dem Backend: Status, Patienten (Name, PIZ, Analyse), Anzahl der Varianten, Zeitpunkt; „Nichts geladen“, wenn der Cache leer ist. Name und PIZ liefert das Backend je Patient im Stand (`first_name`, `last_name`, `primary_hospital_id`); die UI schlägt nichts nach und merkt sich nichts. Fehlen die Felder (älteres Backend), zeigt die Zeile die Analyse und eine gekürzte ID. |
-| `LoadOutcome` | Zeigt das Ergebnis des letzten Ladens aus diesem Tab, wenn es nicht geladen hat (`not_loaded`): die Patienten ohne Analyse (`NO_ANALYSIS_FOUND`). |
+| `LoadedState` (im Code `LoadedStatePanel`, weil `LoadedState` schon der Typ von `useLoadedState` ist) | Zeigt den geladenen Stand aus dem Backend: Status, Patienten (Name, PIZ, Analyse), Anzahl der Varianten, Zeitpunkt; „Nichts geladen“, wenn der Cache leer ist. Name und PIZ liefert das Backend je Patient im Stand (`first_name`, `last_name`, `primary_hospital_id`); die UI schlägt nichts nach und merkt sich nichts. Fehlen die Felder (älteres Backend), zeigt die Zeile die Analyse und eine gekürzte ID. |
+| `LoadOutcome` | Zeigt das Ergebnis des letzten Ladens aus diesem Tab, wenn es nicht geladen hat (`not_loaded`): die Patienten ohne Analyse (`NO_ANALYSIS_FOUND`). Die Antwort liest er selbst (geteilter Schlüssel `molecular-data.load`); nur die Patienten der Auswahl mit ihren Namen bekommt er von `PatientSelection`, weil die Chips nach `not_loaded` bleiben. |
 
 Die Form der Auswahl (zunächst Chips) ist nicht endgültig und muss leicht
 austauschbar sein: Die Logik (hinzufügen, entfernen, keine Doppelten, die

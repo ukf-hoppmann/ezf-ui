@@ -13,8 +13,9 @@ import fr from "./locales/fr.json";
  * `filter` (feature `filter`). Plugins that require `molecular-data` hang
  * further entries into this sidebar. Its own API (`molecular-data.api`) talks to
  * the backend plugin `VariantFilter`; `useLoadedState` offers the loaded state.
- * The selection and loading of patients' data follow. Texts
- * are used with `useTranslation("molecular-data")`.
+ * The page `filter` holds the loading area (choose and load patients, the
+ * loaded state, the banners of the state). Texts are used with
+ * `useTranslation("molecular-data")`.
  */
 export const plugin = definePlugin({
 	i18n: { de, en, fr },

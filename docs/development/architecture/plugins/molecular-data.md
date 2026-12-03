@@ -76,6 +76,7 @@ code follows it.
 | Active page | view | URL (path) |
 | Sorting and filter of the result table | view | URL or not kept |
 | Patients chosen but not loaded yet (chips) | view | not kept |
+| Answer of the last load of this tab (for the result `not_loaded` and for telling the own load from a change by another tab) | view | memory of the API cache (`molecular-data.load`), gone after a reload |
 
 ## Open
 
