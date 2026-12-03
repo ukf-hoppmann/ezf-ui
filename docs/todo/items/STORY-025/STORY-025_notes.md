@@ -5,6 +5,7 @@
 - Goal/Status: Umgeschnitten: Feature `filter` von `molecular-data`; wartet auf `STORY-026` (2026-11-24)
 - Next step: Nach `STORY-026`: Thema 3 Filteransicht, Thema 4 Aufbau der Pages; dabei Spaltenschlüssel und `NONE` klären (2026-11-30)
 - Open:
+  - Typ `FilterSettings` festlegen: `SnvFilterState.settings` in `molecular-data/types.ts` ist seit `TASK-128` nur `Record<string, unknown>`; die Story muss ihn ersetzen und sollte dafür eine Aufgabe in einem Task haben (die Anbindung von `filterSnvData` und `getSnvTable`) (2026-12-03)
   - Thema 3: Filteransicht bauen (2026-11-24)
   - Thema 4: Aufbau der Pages (2026-11-24)
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
@@ -20,9 +21,10 @@
   - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
   - Index, Vater und Mutter werden in der Filtermaske aus den geladenen Patienten gesetzt (2026-11-24)
   - Filtereinstellungen und Rollen liegen im Backend (zuletzt angewendete `FilterSettings`); Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
+  - Der Typ `FilterSettings` wird in dieser Story festgelegt, im Task, der `filterSnvData` anbindet (2026-12-03)
 - References: Story `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-11-30 — Folgen des Backends 0.13.1 (f589ebf4a87e)
+State confirmed after entry 2026-12-03 — Typ `FilterSettings` ist hier festzulegen (d634cf76ed14)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -216,3 +218,18 @@ State confirmed after entry 2026-11-30 — Folgen des Backends 0.13.1 (f589ebf4a
 
 - Umgang mit dem fehlenden `NONE` und die Spaltenschlüssel der geteilten
   Tabelle; zu klären, wenn `STORY-025` geplant wird.
+
+## 2026-12-03 — Typ `FilterSettings` ist hier festzulegen
+
+### Discussed
+
+- `TASK-128` (`STORY-026`) hat den Typ `SnvFilterState` mit `settings: Record<string, unknown>` angelegt, weil `getSnvState` die zuletzt angewendeten Einstellungen durchreicht. Der Inhalt von `FilterSettings` gehört zu `filterSnvData` und damit zu dieser Story.
+- Bisher steht in keinem Item von `STORY-025`, wer den Typ festlegt: Die Story hat noch keine Tasks und keine Spec.
+
+### Decided
+
+- Der Typ `FilterSettings` wird in dieser Story festgelegt, und zwar in dem Task, der `filterSnvData` anbindet (Typen der Anfrage). Er ersetzt dann `Record<string, unknown>` in `SnvFilterState.settings`. Wenn die Story in Tasks geschnitten wird, steht das in der Spec dieses Tasks und in dessen Abschlusskriterien.
+
+### Open
+
+- Zuschnitt der Tasks und die Spec dieser Story (Thema 3 und 4); der Owner entscheidet, wann.
