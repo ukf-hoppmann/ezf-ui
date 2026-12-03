@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und getestet; wartet auf Bestätigung durch den Owner (2026-12-03)
-- Next step: Owner bestätigt `Completed` (2026-12-03)
+- Goal/Status: Abgeschlossen: vom Owner als `Completed` bestätigt (2026-12-03)
+- Next step: Keiner; `PatientSearch` ist für `TASK-128` und die Patientenauswahl in „Genetics“ nutzbar (2026-12-03)
 - Open:
   - Nichts
 - Decided:

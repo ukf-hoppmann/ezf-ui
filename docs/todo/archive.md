@@ -3363,3 +3363,29 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Funktion.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-03: Abschlusskriterien
     erfüllt.
+
+- `TASK-126` **Patient: Suchfeld als eigenen Baustein `PatientSearch` herauslösen**
+  - Uid: 58590dd8-f1ac-4f96-aca8-ca647fb9b408.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Suchfeld samt Trefferliste und Hinweisen wird aus `PatientField`
+    herausgelöst und über `index.ts` öffentlich angeboten. Was bei einer Auswahl
+    passiert, bestimmt der Aufrufer (`onPick`). `PatientField` nutzt den
+    Baustein und verhält sich wie bisher.
+  - Completion criteria: 1. `PatientSearch` mit `onPick(patient)` und optional
+    `label`, `disabled`, `testId` ist öffentlich; er setzt keinen aktuellen
+    Patienten.
+    2. `PatientField` nutzt ihn; sein Verhalten ist unverändert, die Suche ist
+    nicht kopiert.
+    3. Verantwortlichkeiten in `plugins.md` und der Katalog von `patient` sind
+    aktuell.
+    4. Tests decken `PatientSearch` und das unveränderte Verhalten von
+    `PatientField` ab.
+  - Summary: Die Patientensuche der Kopfzeile wird ein wiederverwendbarer
+    Baustein, den „Genetics“ für die Auswahl nutzt.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-03).
