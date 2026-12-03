@@ -691,11 +691,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
-- `NEW-refetch-docs` **Docs: Neuladen beim Zurückkehren in den Tab bei der Planung bedenken**
+- `TASK-131` **Docs: Neuladen beim Zurückkehren in den Tab bei der Planung bedenken**
+  - Uid: 957a66d7-865b-4660-916a-91fc4b41d855.
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: No.
   - Status: Awaiting confirmation.
+  - Created: 2026-12-03.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die Entwicklungs-Docs machen `refetchOnFocus` (Neuladen beim

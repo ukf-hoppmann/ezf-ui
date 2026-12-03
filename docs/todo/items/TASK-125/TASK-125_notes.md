@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Abgeschlossen; vom Besitzer bestätigt (2026-12-03)
-- Next step: Keiner; die Verankerung in den Docs läuft in `NEW-refetch-docs` (2026-12-03)
+- Next step: Keiner; die Verankerung in den Docs läuft in `TASK-131` (2026-12-03)
 - Open:
   - Keine offenen Fragen (2026-12-03)
 - Decided:
@@ -80,4 +80,4 @@ State confirmed after entry 2026-12-03 — Bestätigung und Verankerung in den E
 
 - Verankerung in `core.md` (Architekturregel, braucht die Zustimmung des Besitzers) und `connection.md`; Vorschlag steht in der Antwort an den Besitzer.
 
-Open from 2026-12-03 (Verankerung in den Entwicklungs-Docs) resolved: Der Besitzer hat vier Änderungen freigegeben; sie laufen als eigener Task `NEW-refetch-docs` unter `STORY-026`.
+Open from 2026-12-03 (Verankerung in den Entwicklungs-Docs) resolved: Der Besitzer hat vier Änderungen freigegeben; sie laufen als eigener Task `TASK-131` unter `STORY-026`.
