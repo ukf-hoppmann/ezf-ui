@@ -9,6 +9,25 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 
 ## Work items
 
+- `EPIC-002` **ProcessManager als Plugin**
+  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-09-28.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `EPIC-001`.
+  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
+    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
+    eigenen API-Endpunkten nach den Architekturregeln.
+  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
+    mit Speichern und Validierung sowie rekursive Unterformulare
+    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
+    die App bricht; es nutzt Core und andere Schichten nur über deren
+    öffentliche API.
+  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
+    Patienten-Plugin aufbaut.
+
 - `STORY-012` **Selenium für Systemtests einrichten**
   - Uid: 20724f17-8120-490c-b4b5-40ba70ccb552.
   - Type: Story.

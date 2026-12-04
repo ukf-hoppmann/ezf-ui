@@ -2,16 +2,20 @@
 
 ## State
 
-- Aufgeteilt in STORY-013 „Prozesse erfassen“ (TASK-063 bis TASK-069), STORY-014 „Unterformulare: Einträge anlegen und kopieren“ (TASK-070, TASK-071, nach STORY-013) und STORY-015 „Prozessübersicht“ (TASK-072, TASK-073, frei einschiebbar nach TASK-063 und TASK-064). Alle drei Stories haben eine Spec.
-- Ein Plugin `process-manager` (requires `patient`) mit den Features `processes` und `process-overview`, gebunden in TASK-063 und TASK-072; Engine und Vorlagenauswahl ohne Feature.
-- Formular-Engine: `FormView` mit Feldtyp-Register; Daten und `setForm` kommen per Props, Standard-Umrechnung `replaceFieldValue`, eigene Umrechnung optional; kennt weder Store noch Backend.
-- Viewer navigiert über das Gerippe des Prozesses als Baum mit fertigen Anzeige-Labels, kein Stepper. Das Gerippe liefert vorerst eine Funktion aus den bestehenden Endpunkten; der echte Endpunkt klärt der Owner mit dem Backend-Team (Sprint-Liste, Punkt 9).
-- IDs neuer Knoten: Prozess und Unterformular vergibt das Frontend; ein neues Hauptformular wird ohne ID gespeichert und über `form_id` wiedergefunden.
-- Datenverlust-Schutz mit `scope: "query"` und `useNavigateUnguarded()` (TASK-074, fertig).
-- Einzelheiten: Notizen von STORY-013, STORY-014, STORY-015.
-- Offen, im jeweiligen Task: `src/shared` (TASK-065), Anordnung (TASK-067), Unterformular-Feld (TASK-070), Altlasten; Dialog-Demo entfernen.
+- Goal/Status: 2026-12-04 Wieder geöffnet für die Story NEW-process-deactivate (Prozesse inaktivieren und wiederherstellen); alle früheren Kinder sind abgeschlossen. Aufbau: STORY-013 (Prozesse erfassen), STORY-014 (Unterformulare), STORY-015 (Prozessübersicht), dazu TASK-084, TASK-120.
+- Next step: 2026-12-04 Offene Fragen der Story NEW-process-deactivate klären, dann Umsetzungsplan vorlegen; danach Epic erneut prüfen und zur Bestätigung vorlegen.
+- Open:
+  - Einzelheiten zu NEW-process-deactivate stehen in deren Notizen (2026-12-04)
+- Decided:
+  - Ein Plugin `process-manager` (requires `patient`) mit den Features `processes` und `process-overview`; Engine und Vorlagenauswahl ohne Feature (2026-10-22)
+  - Formular-Engine: `FormView` mit Feldtyp-Register, Daten und `setForm` per Props, kennt weder Store noch Backend (2026-10-22)
+  - Viewer navigiert über das Gerippe des Prozesses als Baum, kein Stepper (2026-10-22)
+  - Datenverlust-Schutz mit `scope: "query"` und `useNavigateUnguarded()` (2026-10-22)
+  - Epic wieder geöffnet, weil Prozesse inaktivieren neue Arbeit im ProcessManager ist (2026-12-04)
+- References: Notizen von STORY-013, STORY-014, STORY-015, NEW-process-deactivate
 
-State confirmed after entry 2026-10-22 — Abgleich mit umgesetzten Features und Query-Schutz (e085cddb1597)
+State confirmed after entry 2026-12-04 — Epic wieder geöffnet für „Prozesse inaktivieren“ (ef3ecfd92f4a)
+
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -163,3 +167,15 @@ State confirmed after entry 2026-10-22 — Abgleich mit umgesetzten Features und
 
 - 2026-10-22: TASK-062 wird aufgeteilt: TASK-063 deklariert die Features und bindet „Prozesse“, TASK-072 bindet „Prozessübersicht“, TASK-073 prüft beim Doppelklick `useFeature("processes")`. TASK-062 liegt im Papierkorb.
 - 2026-10-22: Das Gerippe trägt je Knoten ein fertiges Anzeige-Label; die Zwischenlösung (TASK-066) bildet es nach der Regel des künftigen Backends (Label : Datum oder gewählte Feldwerte). STORY-014 heißt jetzt „Unterformulare: Einträge anlegen und kopieren“, TASK-071 „Unterformular-Einträge kopieren“ (Notizen von STORY-014).
+
+## 2026-12-04 — Epic wieder geöffnet für „Prozesse inaktivieren“
+
+### Discussed
+
+- Der Owner will im ProcessManager Prozesse inaktivieren und wiederherstellen; das Backend bietet dafür seit kurzem `setProcessValueActiveState`. Die neue Story NEW-process-deactivate gehört fachlich zum ProcessManager.
+- `EPIC-002` war seit 2026-11-11 bestätigt abgeschlossen (alle Kinder abgeschlossen, Abschlusskriterien erfüllt). Unter einem abgeschlossenen Epic darf keine aktive Story stehen. Alternative war eine eigenständige Story ohne Parent; sie wäre vom Prozessmanager-Bereich getrennt.
+
+### Decided
+
+- 2026-12-04: Das Epic wird wieder geöffnet (Status Open, Resolution entfällt), die Story bleibt darunter (Owner, auf Vorschlag). Grund: neue Arbeit im ProcessManager. Der frühere Abschlussvermerk lautete: „Vom Projektinhaber bestätigt am 2026-11-11: alle Kinder abgeschlossen, Abschlusskriterien erfüllt.“
+- Der Kopf dieser Notizen ist auf die Marker des Formats umgestellt; Inhalt unverändert.

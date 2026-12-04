@@ -3447,27 +3447,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     kommen statt Stück für Stück zusammengebaut zu werden.
   - Resolution: Vom Projektinhaber bestätigt am 2026-11-11.
 
-- `EPIC-002` **ProcessManager als Plugin**
-  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
-  - Type: Epic.
-  - Status: Completed.
-  - Created: 2026-09-28.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: `EPIC-001`.
-  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
-    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
-    eigenen API-Endpunkten nach den Architekturregeln.
-  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
-    mit Speichern und Validierung sowie rekursive Unterformulare
-    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
-    die App bricht; es nutzt Core und andere Schichten nur über deren
-    öffentliche API.
-  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
-    Patienten-Plugin aufbaut.
-  - Resolution: Vom Projektinhaber bestätigt am 2026-11-11: alle Kinder
-    abgeschlossen, Abschlusskriterien erfüllt.
-
 - `TASK-122` **Core: UUIDs in Backend-Antworten beim Einlesen klein schreiben**
   - Uid: efd28903-b88e-48e2-b81b-1fb54c920c26.
   - Type: Task.
