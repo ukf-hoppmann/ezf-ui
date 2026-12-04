@@ -8,6 +8,59 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
 
 ## Work items
 
+- `STORY-009` **Log-Einträge an den bestehenden Log-Endpunkt anpassen**
+  - Uid: e3cf779b-b7f5-4c61-aafc-e65603337bb6.
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Priority: Urgent.
+  - Dependencies: None.
+  - Goal: Das Frontend schickt seine Log-Einträge im bestehenden Format
+    `LogFromUx` an den unveränderten Endpunkt `persistLogFromUi`; neue
+    Angaben (Fehler-ID, Fehler, optional `data`) stehen in `logObject`, nur
+    was zur Fehlersuche nötig ist. Format und optionaler Wunsch ans
+    Backend-Team in der Spec dieser Story.
+  - Completion criteria: 1. Das Frontend sendet Einträge im Format der Spec an
+    `persistLogFromUi`; das Backend bleibt unverändert. 2. Ein Eintrag steht
+    in `userinterface.log` und ist über seine Fehler-ID auffindbar
+    (Funktionstest gegen das echte Backend). 3. Der optionale Wunsch ans
+    Backend-Team (Klarname, Farbcodes, Aufbewahrung) ist in der Spec
+    beschrieben.
+  - Summary: Statt das Backend zu ändern, schickt die Oberfläche ihre
+    Log-Meldungen im bisherigen Format, schlank und mit Fehler-ID.
+  - Resolution: Vom Projektinhaber am 2026-12-04 abgeschlossen, ohne dass die
+    Kriterien 2 und 3 einzeln geprüft wurden: TASK-132 (Frontend sendet im
+    Format `LogFromUx`) ist bestätigt; die Umsetzung des Rests läuft anders.
+
+- `TASK-132` **Log-Ausgabe auf das Format `LogFromUx` umstellen**
+  - Uid: 76324e85-ba69-4aec-bdf6-b68d0d89238f.
+  - Type: Task.
+  - Parent: `STORY-009`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-04.
+  - Priority: Urgent.
+  - Dependencies: None.
+  - Goal: Die Ausgabe `backend` sendet Einträge im Format der Spec von
+    STORY-009 (`logLevel`, `element`, `action`, `message`, `logObject` mit
+    `id`, `error`, `data`) an das echte Backend; die Sitzungs-ID entfällt im
+    Frontend ganz; der Mock entfällt.
+  - Completion criteria: 1. Der Inhalt jeder Anfrage entspricht dem Format der
+    Spec; leere Felder fehlen; ohne Element steht die Herkunft in `element`;
+    geprüft mit Unit-Tests gegen das Schema. 2. `sessionId` ist aus
+    `LogEntry`, Fehlerdialog, Plugin-Ausfallmeldung, Notfallanzeige und den
+    Texten (de, en, fr) entfernt; Tests angepasst. 3. `mockLogBackend` ist
+    entfernt; die Ausgabe sendet mit dem globalen `fetch` an
+    `<api.url>/persistLogFromUi`. 4. Doku
+    (`docs/development/interfaces/core/logging.md`,
+    `docs/techdocs/interfaces.md`, `docs/techdocs/architecture.md`) ist
+    aktuell; `tsc`, ESLint, Build und alle Tests laufen fehlerfrei.
+  - Summary: Die Oberfläche schickt Log-Meldungen im Format, das das Backend
+    schon versteht, und ohne unnötige Angaben.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-04.
+
 - `STORY-010` **Endpunkt zur Prüfung der Verbindung**
   - Uid: cae16df6-416d-4c67-b911-916102ac4017.
   - Type: Story.
