@@ -3,8 +3,8 @@
 <!-- Public API of `molecular-data` (`src/plugins/molecular-data`, requires
 `patient`, feature `filter`). Others use it only with `molecular-data` in
 `requires`. Rules: ../../architecture/plugins/molecular-data.md. Defined with
-STORY-026 (spec `docs/todo/items/STORY-026/STORY-026_spec.md`); rows marked
-"planned" are not built yet. Backend: plugin `VariantFilter` 0.13.1,
+STORY-026 (spec `docs/todo/items/STORY-026/STORY-026_spec.md`); all rows
+describe the built state (checked with TASK-130). Backend: plugin `VariantFilter` 0.13.1,
 repository `EZF-VariantFilter`, its `docs/techdocs/interfaces.md`. -->
 
 | Building block | Purpose | Use when | Details |

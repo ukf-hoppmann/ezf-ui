@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Geplant, Spec übernommen aus `STORY-026`; kommt zuletzt (2026-12-03)
-- Next step: Wartet auf `TASK-129` (2026-12-03)
+- Goal/Status: Doku abgeglichen und ergänzt, Gesamtprüfung grün (Tests, Typprüfung, Lint); wartet auf Bestätigung des Besitzers (2026-12-04)
+- Next step: Bestätigung durch den Besitzer; danach `STORY-026` gegen ihre Abnahme prüfen und zur Bestätigung vorlegen (2026-12-04)
 - Open:
   - Nichts
 - Decided:
   - Die Tests der einzelnen Teile liegen bei deren Tasks; hier läuft die Gesamtprüfung (2026-12-03)
-  - Interface-Doku, Verantwortlichkeiten und Scope sind am 2026-11-30 mit Zeilen „planned“ angelegt; die Umsetzung macht sie zu Stand (2026-11-30)
+  - Interface-Doku, Verantwortlichkeiten und Scope waren durch `TASK-127` bis `TASK-129` schon auf Stand; hier fehlten nur der Kopfkommentar des Katalogs („planned“) und die Zeile für `molecular-data` in `techdocs/architecture.md` (2026-12-04)
+  - Keine neuen Integrationstests nötig: `molecularDataPlugin.test.tsx` und `molecularDataFilterPage.test.tsx` decken Hauptroute, Eintrag per URL, Laden gegen gemocktes Backend, Fehlerzustände und das Abschalten von `molecular-data` und `patient` ab (2026-12-04)
   - Techdocs nach den Regeln von `techdocs` (2026-11-30)
 - References: Spec `TASK-130_spec.md`; Story `STORY-026`; `docs/development/interfaces/plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (496d48f1f74d)
+State confirmed after entry 2026-12-04 — Abgleich der Doku und Gesamtprüfung (60385a6142ef)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -23,6 +24,21 @@ State confirmed after entry 2026-12-03 — Übernahme aus STORY-026 (496d48f1f74
 ### Decided
 
 - Aus `STORY-026` übernommen.
+
+### Open
+
+- Nichts.
+
+## 2026-12-04 — Abgleich der Doku und Gesamtprüfung
+
+### Discussed
+
+- Abgleich von Scope, `plugins.md`, Katalog, Interface-Dokus (`PatientSearch`, `setupListeners`) und Techdocs mit dem Code von `src/plugins/molecular-data`.
+- Gesamtprüfung: `npm test` (220 Dateien, 2631 Tests bestanden, 16 übersprungen), `tsc -b` und `eslint .` ohne Meldung.
+
+### Decided
+
+- Nachgezogen: Kopfkommentar des Katalogs, Zeile „Plugin `molecular-data`“ in `docs/techdocs/architecture.md`. Der Rest war schon aktuell.
 
 ### Open
 

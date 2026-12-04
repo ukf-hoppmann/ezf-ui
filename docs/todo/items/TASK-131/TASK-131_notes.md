@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt in den Docs; wartet auf Bestätigung des Besitzers (2026-12-03)
-- Next step: Bestätigung durch den Besitzer (2026-12-03)
+- Goal/Status: Umgesetzt in den Docs; vom Besitzer bestätigt, abgeschlossen (2026-12-04)
+- Next step: Keiner (2026-12-04)
 - Open:
   - Keine offenen Fragen (2026-12-03)
 - Decided:
@@ -12,7 +12,7 @@
   - „Required on use“ nennt `refetchOnFocus` und `visibilitychange`, nicht `addEventListener`, weil das fast jeden Listener träfe (2026-12-03)
 - References: Task `TASK-125`; Story `STORY-026`; `core.md`, `connection.md`, `store.md`
 
-State confirmed after entry 2026-12-03 — Verankerung in den Entwicklungs-Docs (9e1d826cb373)
+State confirmed after entry 2026-12-04 — Bestätigung (116f0112e942)
 
 ## 2026-12-03 — Verankerung in den Entwicklungs-Docs
 
@@ -24,6 +24,16 @@ State confirmed after entry 2026-12-03 — Verankerung in den Entwicklungs-Docs 
 ### Decided
 
 - Vier Änderungen: Zeile „Store“ in `core.md` (Plan nennt `refetchOnFocus` und schlägt es vor), Eintrag in „Required on use“, je ein Satz in `connection.md` und `store.md`.
+
+### Open
+
+- Keine.
+
+## 2026-12-04 — Bestätigung
+
+### Decided
+
+- Der Besitzer hat `TASK-131` als abgeschlossen bestätigt.
 
 ### Open
 

@@ -582,7 +582,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-026`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-03.
   - Priority: Normal.
   - Dependencies: `TASK-129`.
@@ -656,25 +656,3 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests und Doku sind aktuell.
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
-
-- `TASK-131` **Docs: Neuladen beim Zurückkehren in den Tab bei der Planung bedenken**
-  - Uid: 957a66d7-865b-4660-916a-91fc4b41d855.
-  - Type: Task.
-  - Parent: `STORY-026`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-03.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Entwicklungs-Docs machen `refetchOnFocus` (Neuladen beim
-    Zurückkehren in den Tab, je Abfrage) beim Planen und Schreiben von
-    Abfragen bewusst, sodass es bei Daten, die das Backend besitzt, vorgeschlagen
-    und mitgeplant wird.
-  - Completion criteria: 1. Die Zeile „Store“ in `core.md` verlangt, dass der Plan
-    bei einer neuen Abfrage nennt, ob `refetchOnFocus` sinnvoll ist, und es dem
-    Besitzer vorschlägt.
-    2. „Required on use“ in `core.md` verweist bei `refetchOnFocus` und
-    `visibilitychange` auf `store.md`.
-    3. `connection.md` und `store.md` enthalten denselben Hinweis.
-  - Summary: Wer eine Abfrage plant, wird daran erinnert, das Neuladen beim
-    Zurückkehren in den Tab zu bedenken.
