@@ -111,7 +111,7 @@ Returns `Promise<void>`, fulfilled when the user closes the notice.
 
 - Each `reportError` call makes exactly one log entry (`error` or `warn`) and
   one notice. Details in the notice (collapsed): time (`YYYY-MM-DD HH:mm:ss`,
-  local), error id, session id, error, and stack (stack only when the
+  local), error id, error, and stack (stack only when the
   console's level for the origin is `debug`). Time and ids equal those of the
   log entry, so support finds it in the backend log.
 - Unhandled paths, all through the same reporting place (notice "Ein
@@ -128,7 +128,7 @@ Returns `Promise<void>`, fulfilled when the user closes the notice.
 - Every error object is reported once. While an "unexpected error" notice is
   open or queued, further unhandled errors are only logged.
 - `render-uncaught` opens no dialog (React removed the UI); `core` writes a
-  static message with error id and session id into the root element.
+  static message with the error id into the root element.
 - Test ids: `coreTestIds.errorFallback`, `errorFallbackRetry`,
   `errorFallbackReload`, `crashMessage`.
 

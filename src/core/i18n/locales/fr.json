@@ -64,7 +64,6 @@
 		"details": {
 			"time": "Heure",
 			"errorId": "ID de l'erreur",
-			"sessionId": "ID de session",
 			"error": "Erreur",
 			"stack": "Trace d'appels"
 		}

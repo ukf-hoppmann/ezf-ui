@@ -48,7 +48,7 @@ describe("createLogging: entries", () => {
 		expect(sink.entries[0]).toMatchObject({ level: "info", message: "Plugins geladen" });
 	});
 
-	it("adds id, time, session id and route automatically", () => {
+	it("adds id, time and route automatically", () => {
 		const { logging, sink } = setup();
 		window.history.pushState({}, "", "/some/route");
 
@@ -56,12 +56,12 @@ describe("createLogging: entries", () => {
 
 		const [entry] = sink.entries;
 		expect(entry.id).toMatch(/^[0-9a-f]{8}$/);
-		expect(entry.sessionId).toMatch(/^[0-9a-f]{32}$/);
+		expect(entry).not.toHaveProperty("sessionId");
 		expect(new Date(entry.time).toISOString()).toBe(entry.time);
 		expect(entry.route).toBe("/some/route");
 	});
 
-	it("uses the same session id and different entry ids for all entries", () => {
+	it("uses different entry ids for all entries", () => {
 		const { logging, sink } = setup();
 		const log = logging.forOrigin("core");
 
@@ -69,18 +69,7 @@ describe("createLogging: entries", () => {
 		log.info("b");
 		logging.forOrigin("variant-filter").info("c");
 
-		expect(new Set(sink.entries.map((entry) => entry.sessionId)).size).toBe(1);
 		expect(new Set(sink.entries.map((entry) => entry.id)).size).toBe(3);
-	});
-
-	it("uses a different session id per logging object", () => {
-		const first = setup();
-		const second = setup();
-
-		first.logging.forOrigin("core").info("a");
-		second.logging.forOrigin("core").info("a");
-
-		expect(first.sink.entries[0].sessionId).not.toBe(second.sink.entries[0].sessionId);
 	});
 
 	it("returns the entry from every log method, even when no sink receives it", () => {

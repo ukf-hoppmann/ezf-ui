@@ -50,7 +50,7 @@ describe("start with the file config.json", () => {
 		expect(details).toContain("config-invalid");
 		expect(details).toContain("/api: must have required property 'url'");
 		expect(details).toContain(sink.entries[0]?.id);
-		expect(details).toContain(sink.entries[0]?.sessionId);
+		expect(details).not.toContain("Sitzungs-ID");
 	});
 
 	it("shows the dialog for a file that is missing", async () => {

@@ -49,7 +49,6 @@ export function createLogging(): Logging {
 	const remembered = new Map<string, SinkLevels>();
 	const reportedFailures = new Set<string>();
 	const loggers = new Map<string, Logger>();
-	const sessionId = randomHex(32);
 	let limits: LoggableLimits = { ...defaultLoggableLimits };
 	let configured = false;
 	let buffer: BufferedEntry[] = [];
@@ -80,7 +79,6 @@ export function createLogging(): Logging {
 			time: new Date().toISOString(),
 			level,
 			origin,
-			sessionId,
 			route: typeof window === "undefined" ? "" : window.location.pathname,
 		};
 

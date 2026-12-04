@@ -23,7 +23,7 @@
   | `data` | beliebiger Wert |
   | `error` | Fehlerobjekt oder beliebiger geworfener Wert |
 
-- Ausgabe (`LogEntry`): die Felder aus `LogInput` unverändert, dazu `id` (8 Hex-Zeichen, je Eintrag), `time` (ISO), `level`, `origin`, `sessionId` (32 Hex-Zeichen, je Seitenaufruf gleich) und `route` (`window.location.pathname`).
+- Ausgabe (`LogEntry`): die Felder aus `LogInput` unverändert, dazu `id` (8 Hex-Zeichen, je Eintrag), `time` (ISO), `level`, `origin` und `route` (`window.location.pathname`). Eine Sitzungs-ID gibt es nicht.
 - Level: `debug`, `info`, `warn`, `error`. Jede Ausgabe hat ein Mindest-Level, das sich je Herkunft überschreiben lässt (in beide Richtungen). Die Ausgabe erhält einen Eintrag, wenn sein Level das wirksame Level für seine Herkunft erreicht.
 - Konsolen-Ausgabe: erste Zeile `HH:MM:SS.mmm LEVEL origin | element | action | message` (leere Teile entfallen), danach `id=<Eintrags-ID>`, `error` immer, `data` nur als umgewandelte Kopie und nur, wenn das wirksame Level der Konsole für die Herkunft `debug` ist.
 - Standard und Puffer: Bis zum ersten `configure` zeigt die Konsole ab `debug` (Entwicklungsmodus), sonst ab `warn`. Einträge, die eine Ausgabe dabei wegen ihres Levels nicht erhalten hat, werden gemerkt (höchstens 500, die ältesten fallen heraus) und beim ersten `configure` den Ausgaben zugestellt, deren neues Level sie erreichen. Danach wird nichts mehr gemerkt.
@@ -32,8 +32,8 @@
 
 ## Log-Ausgabe ans Backend
 
-- Zweck: Log-Einträge erreichen das Backend-Log, damit der Support über Fehler-ID und Sitzungs-ID aus einem Fehlerdialog den Eintrag und die Sitzung davor findet.
-- Endpunkt: `POST persistLogFromUi`, ein Eintrag je Anfrage, angemeldet über das Cookie (`credentials: "include"`). Format: Spec von `STORY-009` (`docs/todo/items/STORY-009/STORY-009_spec.md`). Übernommen werden `id`, `time`, `level`, `origin`, `sessionId`, `route`, `element`, `action`, `message`, `userMessage`; `error` und `data` werden mit den Grenzen aus `logging.limits` umgewandelt; leere Felder entfallen. `error` geht als `{ name, message, stack?, cause? }`, `cause` gleich aufgebaut; ein Wert, der kein Fehlerobjekt ist, als `{ "name": "NonError", "message": "<Wert als Text>" }`.
+- Zweck: Log-Einträge erreichen das Backend-Log, damit der Support über die Fehler-ID aus einem Fehlerdialog den Eintrag findet (`grep -B3 <id> userinterface.log`; die Einträge desselben Nutzers davor zeigen die Vorgeschichte).
+- Endpunkt: `POST persistLogFromUi`, ein Eintrag je Anfrage, angemeldet über das Cookie (`credentials: "include"`). Das Backend bleibt unverändert; das Format ist das bestehende `LogFromUx` (Details und Grund: [logging (Entwicklungsdoku)](../development/interfaces/core/logging.md), Spec `STORY-009`): `{ logLevel, element, action?, message?, logObject: { id, error?, data? } }`. Ohne `element` steht die Herkunft (`core` oder Plugin-ID) in `element`. `error` und `data` werden mit den Grenzen aus `logging.limits` umgewandelt; leere Felder entfallen. `error` geht als `{ name, message, stack?, cause? }`, `cause` gleich aufgebaut; ein Wert, der kein Fehlerobjekt ist, als `{ "name": "NonError", "message": "<Wert als Text>" }`. `time`, `origin`, `route` und `userMessage` bleiben im `LogEntry` für die Konsole und gehen nicht ans Backend. Das Backend setzt Zeitstempel und Nutzer in jede Logzeile selbst.
 - Aufruf (Core-API, `src/core/index.ts`):
 
   ```ts
@@ -48,7 +48,7 @@
   | `url` | Adresse des Endpunkts |
   | `canSend` | `false` vor dem Login: Einträge werden fürs Backend verworfen (in der Konsole stehen sie weiter) |
   | `onFailure` | wird mit `"unauthorized"` (401, 407) oder `"unreachable"` (nach allen Versuchen) aufgerufen |
-  | `fetch` | Ersatz für das globale `fetch`, z. B. der Mock oder in Tests ein Fake |
+  | `fetch` | Ersatz für das globale `fetch`, in Tests ein Fake |
 
 - Verhalten: `write` gibt sofort zurück und wirft nie; gesendet wird im Hintergrund. `keepalive` gilt bis 60 000 Byte Inhalt (Browser lehnen es über 64 kB ab), größere Einträge gehen ohne. Antworten:
 
@@ -61,7 +61,7 @@
 
   Jeder endgültige Fehlschlag geht per `console.warn` hinaus (`Log entry <id> not sent to the backend (…)`, bei 400 mit dem Antworttext), nie über den Logger. Außer den laufenden Versuchen hält die Ausgabe nichts.
 - Einbindung (`src/app/logging/`): `installBackendLogging()` registriert die Ausgabe als Erstes in `main.tsx` mit Mindest-Level `warn` (überschreibbar über `logging.outputs.backend`); sie wird nie ausgehängt. Gesendet wird erst, wenn `startApp` nach dem Laden der App-Config `connect({ url, canSend, onFailure })` aufgerufen hat: Die Adresse ist `<api.url>/persistLogFromUi`, `canSend` ist wahr nur bei angemeldetem Nutzer, und `onFailure(kind)` bekommt jeden endgültigen Fehlschlag (`unauthorized` oder `unreachable`); `startApp` verdrahtet es mit `ConnectionMonitor.report` (siehe „Verbindungsverlust“).
-- Mock: Bis das Backend das Format annimmt (`STORY-009`), geht jede Anfrage an `mockLogBackend` statt ans Netz. Er prüft den Inhalt gegen `src/app/logging/backendLogEntry.schema.json` (das Format aus `STORY-009`, Zusatzfelder erlaubt) und antwortet 204 oder 400 mit den Abweichungen; eine Abweichung erscheint so als Warnung in der Konsole. Für die echte Anbindung entfällt der Mock.
+- Das Schema `src/app/logging/backendLogEntry.schema.json` beschreibt das Format der Anfragen und dient den Tests, die den Inhalt einer Anfrage prüfen. Zur Laufzeit wird nicht gegen das Schema geprüft.
 
 ## Dialoge (Core-API)
 
@@ -85,7 +85,7 @@
   | `severity` | Hinweis | `error`, `warning`, `info`, `success`; Standard `info` |
   | `title` | alle | Ohne Angabe: Standardtitel des Schweregrads, bei Bestätigungen „Bestätigung erforderlich“ |
   | `message` | alle | Nutzermeldung, Zeilenumbrüche bleiben erhalten; ohne Angabe entfällt die Zeile |
-  | `details` | Hinweis | Liste `{ label, value }` für Technisches (z. B. Zeitpunkt, Sitzungs-ID, Fehlermeldung), zugeklappt; „Kopieren“ erscheint nur, wenn `navigator.clipboard` verfügbar ist (HTTPS oder localhost) |
+  | `details` | Hinweis | Liste `{ label, value }` für Technisches (z. B. Zeitpunkt, Fehler-ID, Fehlermeldung), zugeklappt; „Kopieren“ erscheint nur, wenn `navigator.clipboard` verfügbar ist (HTTPS oder localhost) |
   | `confirmText`, `cancelText` | Bestätigungen | Button-Texte; Standard „Bestätigen“ / „Abbrechen“ |
   | `maxWidth` | alle | `xs` bis `xl`, Standard `sm` |
   | `initialData`, `body` | mit Inhalt | Anfangsdaten und Inhalt; `body` bekommt `data`, `setData` (ersetzt) und `updateData` (führt ein Teilobjekt zusammen) |
@@ -203,13 +203,13 @@
   | `element`, `action`, `message`, `error`, `data` | nein | wie in `LogInput` (siehe Logging) |
 
 - Ablauf: Jeder Aufruf erzeugt genau einen Log-Eintrag (Level `error` bzw. `warn`; `userMessage` enthält den i18n-Schlüssel, bei fertigem Text den Text; `message` ist ohne Angabe der Schlüssel bzw. Text der Nutzermeldung) und genau einen Hinweis-Dialog mit `userMessage` als Meldung. Gleiche Fehler werden nicht zusammengefasst.
-- Details im Dialog (zugeklappt, Zeilen ohne Wert entfallen): Zeitpunkt (lokale Zeit, fest im Format `YYYY-MM-DD HH:mm:ss`, unabhängig von der Sprache), Fehler-ID, Sitzungs-ID, Fehler (`name: message` bei einem `Error`, sonst der Wert als Text) und Stacktrace. Zeitpunkt, Fehler-ID und Sitzungs-ID sind genau die des Log-Eintrags, sodass der Support über die kopierten Details den Eintrag im Backend-Log findet. Der Stacktrace erscheint nur, wenn das wirksame Level der Konsolen-Ausgabe für die Herkunft `debug` ist; im Log steht er immer.
+- Details im Dialog (zugeklappt, Zeilen ohne Wert entfallen): Zeitpunkt (lokale Zeit, fest im Format `YYYY-MM-DD HH:mm:ss`, unabhängig von der Sprache), Fehler-ID, Fehler (`name: message` bei einem `Error`, sonst der Wert als Text) und Stacktrace. Zeitpunkt und Fehler-ID sind genau die des Log-Eintrags, sodass der Support über die kopierten Details den Eintrag im Backend-Log findet. Der Stacktrace erscheint nur, wenn das wirksame Level der Konsolen-Ausgabe für die Herkunft `debug` ist; im Log steht er immer.
 - Ausgabe: `Promise<void>`, erfüllt, wenn der Nutzer den Hinweis schließt.
 
 ## Unbehandelte Fehler (Core-API)
 
 - Zweck: Fehler, die niemand abfängt, werden trotzdem geloggt und dem Nutzer gemeldet, und ein abstürzender Bereich reißt nicht die ganze Oberfläche mit. Das ist Art C von `reportError` für Fälle, in denen kein Aufrufer `reportError` selbst aufruft.
-- Wege: Alle Wege melden über dieselbe Stelle, die wie `reportError` einen Log-Eintrag und einen Hinweis („Ein unerwarteter Fehler ist aufgetreten.“, mit Fehler-ID und Sitzungs-ID in den Details) erzeugt:
+- Wege: Alle Wege melden über dieselbe Stelle, die wie `reportError` einen Log-Eintrag und einen Hinweis („Ein unerwarteter Fehler ist aufgetreten.“, mit der Fehler-ID in den Details) erzeugt:
 
   | Weg | Wann | Herkunft | `action` |
   |---|---|---|---|
@@ -224,7 +224,7 @@
   - Jeder Fehler wird genau einmal gemeldet: Fehlerobjekte, die schon gemeldet wurden, überspringen die anderen Wege (Texte als abgelehnter Wert lassen sich nicht wiedererkennen und werden jedes Mal gemeldet).
   - Solange ein Hinweis „Unerwarteter Fehler“ aus diesen Wegen offen oder eingereiht ist, werden weitere unbehandelte Fehler nur geloggt; nach dem Schließen erscheint wieder ein Hinweis. Wer `reportError` selbst aufruft, ist davon nicht betroffen.
   - `render-recovered` loggt nur auf `warn`, ohne Hinweis.
-  - `render-uncaught` loggt auf `error` und öffnet keinen Dialog, weil React die Oberfläche samt `ModalHost` entfernt hat. Stattdessen schreibt der Core eine statische Meldung ohne React in das Element, in das React rendert: „Die Anwendung ist abgestürzt. Bitte laden Sie die Seite neu.“ mit Fehler-ID und Sitzungs-ID (Texte aus `core`, Rückfall Deutsch).
+  - `render-uncaught` loggt auf `error` und öffnet keinen Dialog, weil React die Oberfläche samt `ModalHost` entfernt hat. Stattdessen schreibt der Core eine statische Meldung ohne React in das Element, in das React rendert: „Die Anwendung ist abgestürzt. Bitte laden Sie die Seite neu.“ mit der Fehler-ID (Texte aus `core`, Rückfall Deutsch).
   - Die Standardausgabe des Browsers in der Konsole wird nicht unterdrückt.
 - Einbindung (nur `src/app`): `installGlobalErrorHandlers()` vor dem ersten Rendern (gibt eine Funktion zum Entfernen der Listener zurück) und `createRoot(container, createRootErrorHandlers({ i18n, container }))`. Eigene Instanzen für Tests: `createUnhandledErrors({ errors, logging })`, übergeben als `unhandled`.
 - `ErrorBoundary` (für `src/app` und Plugin-Seiten):
@@ -793,7 +793,7 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | `message` | englischer Text für Log und Diagnose |
   | `cause` | bei `blocked`: Kette der benötigten Plugins bis zur Ursache, z. B. `["b", "c"]` |
   | `error` | bei `import-failed`: der Originalfehler |
-  | `logEntry` | bei `failed` und `requires-failed`: der Log-Eintrag der Meldung (Fehler-ID, Sitzungs-ID) |
+  | `logEntry` | bei `failed` und `requires-failed`: der Log-Eintrag der Meldung (Fehler-ID) |
 
 - Codes, in der Reihenfolge der Prüfung:
 
@@ -813,4 +813,4 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | `requires-disabled` | `blocked` | ein benötigtes Plugin ist abgeschaltet | `debug` | nein |
 
   Die Prüfungen bis `requires-cycle` gelten auch für abgeschaltete Plugins. `active` und `disabled` werden auf `debug` geloggt. Alle Einträge haben die Herkunft `core`, `action: "activate-plugin"` und `data: { plugin, status, code, cause }`; ans Backend gehen sie über die Logging-Ausgaben.
-- Nutzerhinweis (`PluginErrorNotice`): ein Hinweis-Dialog für alle `failed`-Plugins, einmal nach dem Start: „Einige Funktionen sind nicht verfügbar …“ mit je einer Zeile `<id> (betroffen: <ids>)`; in den Details je Plugin Code und Grund sowie die Fehler-ID, dazu einmal die Sitzungs-ID (Texte `core:plugins.*`, de, en, fr). Keine eigene Test-ID; Tests nutzen die Test-IDs des Dialogs.
+- Nutzerhinweis (`PluginErrorNotice`): ein Hinweis-Dialog für alle `failed`-Plugins, einmal nach dem Start: „Einige Funktionen sind nicht verfügbar …“ mit je einer Zeile `<id> (betroffen: <ids>)`; in den Details je Plugin Code und Grund sowie die Fehler-ID (Texte `core:plugins.*`, de, en, fr). Keine eigene Test-ID; Tests nutzen die Test-IDs des Dialogs.
