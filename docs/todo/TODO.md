@@ -480,33 +480,59 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     100vh.
     2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.
 
-- `STORY-025` **molecular-data: Feature „Filter“ für SNV-Daten**
+- `STORY-025` **molecular-data: Ergebnistabelle für SNV-Daten**
   - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.
   - Type: Story.
   - Parent: `EPIC-004`.
   - Required for parent: Yes.
   - Status: In progress.
   - Created: 2026-11-24.
-  - Area: VariantFilter.
   - Priority: Normal.
-  - Dependencies: `STORY-026`.
-  - Goal: Das Plugin `molecular-data` hat das Feature `filter`: einen
-    Sidebar-Eintrag „Filter“ in der Hauptroute „Genetics“, auf dem man für
-    die geladenen Daten Filter einstellt (`FilterSettings` an
-    `/filterSnvData` des Backend-Plugins `VariantFilter`) und das gefilterte
-    Ergebnis seitenweise als Tabelle sieht (`/getSnvTable`). Die
-    Visualisierung der genetischen Daten ist nicht Teil dieser Story.
-  - Completion criteria: 1. Der Sidebar-Eintrag „Filter“ ist per URL
-    erreichbar und mit dem Feature `filter` an- und abschaltbar.
-    2. Die Filteransicht sendet `FilterSettings` für die geladenen Daten und
-    zeigt das gefilterte Ergebnis seitenweise in einer Tabelle.
-    3. Der Aufbau der Pages (welche Page was zeigt) ist in der Spec
-    festgelegt und umgesetzt.
-    4. Tests decken die API-Anbindung, den Ablauf filtern → Tabelle und die
+  - Dependencies: `STORY-026`, `NEW-filter-maske`.
+  - Goal: Das Feature `filter` des Plugins `molecular-data` zeigt die SNV-Daten
+    der Sitzung seitenweise als Tabelle (`/getSnvTable` des Backend-Plugins
+    `VariantFilter`, mit der geteilten Tabelle `DataTable`). Die Quelle folgt
+    der Sitzung: geladene Daten, nach dem Filtern das gefilterte Ergebnis. Das
+    Einstellen der Filter ist nicht Teil dieser Story (`NEW-filter-maske`), die
+    Visualisierung der genetischen Daten ebenfalls nicht.
+  - Completion criteria: 1. Die Ergebnistabelle zeigt die Daten der Sitzung
+    seitenweise über `/getSnvTable`; Sortierung und Tabellenfilter der
+    geteilten Tabelle kommen im Format an, das das Backend erwartet.
+    2. Die Spalten der Tabelle und ihre Schlüssel (`variant:`, `general:`,
+    `specific:<uuid>:`) sind in der Spec festgelegt und umgesetzt.
+    3. Tests decken die API-Anbindung, den seitenweisen Abruf und die
     Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`,
     `filtered_result_not_found`).
-  - Summary: Der Variantenfilter als Seite im Bereich „Genetics“: Filter
-    einstellen und das Ergebnis als Tabelle sehen.
+  - Summary: Die Tabelle im Bereich „Genetics“: Varianten der geladenen oder
+    gefilterten Daten seitenweise ansehen.
+
+- `NEW-filter-maske` **molecular-data: Filtermaske für SNV-Daten**
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `STORY-026`.
+  - Goal: Auf der Seite „Filter“ des Plugins `molecular-data` stellt man für die
+    geladenen Patienten Filter ein und wendet sie an: `FilterSettings` an
+    `/filterSnvData` des Backend-Plugins `VariantFilter`, auch das
+    Zurücksetzen (Body `null`). Index, Vater und Mutter werden in der Maske
+    aus den geladenen Patienten gesetzt. Der Aufbau der Pages (welche Page was
+    zeigt, auch für die Ergebnistabelle aus `STORY-025`) ist festgelegt. Das
+    Anzeigen der Ergebnisse als Tabelle ist nicht Teil dieser Story.
+  - Completion criteria: 1. Der Typ `FilterSettings` ist festgelegt und ersetzt
+    `Record<string, unknown>` in `SnvFilterState.settings`.
+    2. Die Filtermaske sendet `FilterSettings` für die geladenen Patienten an
+    `/filterSnvData` und kann den Filter zurücksetzen; die zuletzt angewendeten
+    Einstellungen kommen aus dem Backend.
+    3. Index, Vater und Mutter werden aus den geladenen Patienten gesetzt.
+    4. Der Umgang mit `mode_of_inheritance` ohne `NONE` und mit den
+    CNV- und gnomAD-Schaltern ist in der Spec festgelegt und umgesetzt.
+    5. Der Aufbau der Pages ist in der Spec festgelegt und umgesetzt.
+    6. Tests decken die API-Anbindung, den Ablauf Einstellungen → anwenden
+    und die Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`).
+  - Summary: Die Filtermaske im Bereich „Genetics“: Filter einstellen,
+    anwenden und zurücksetzen.
 
 - `STORY-027` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
   - Uid: e1c3645e-8e74-4730-b6e8-b5bbaf2f6e13.

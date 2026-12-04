@@ -2,29 +2,23 @@
 
 ## State
 
-- Goal/Status: Umgeschnitten: Feature `filter` von `molecular-data`; wartet auf `STORY-026` (2026-11-24)
-- Next step: Nach `STORY-026`: Thema 3 Filteransicht, Thema 4 Aufbau der Pages; dabei Spaltenschlüssel und `NONE` klären (2026-11-30)
+- Goal/Status: Nur noch die Ergebnistabelle (`/getSnvTable`); die Filtermaske ist in `NEW-filter-maske` abgespalten; wartet auf diese Story (2026-12-04)
+- Next step: Nach `NEW-filter-maske` (Aufbau der Pages): Spalten, Spaltenschlüssel und UTF-8-Filter der geteilten Tabelle klären (2026-12-04)
 - Open:
-  - Typ `FilterSettings` festlegen: `SnvFilterState.settings` in `molecular-data/types.ts` ist seit `TASK-128` nur `Record<string, unknown>`; die Story muss ihn ersetzen und sollte dafür eine Aufgabe in einem Task haben (die Anbindung von `filterSnvData` und `getSnvTable`) (2026-12-03)
-  - Thema 3: Filteransicht bauen (2026-11-24)
-  - Thema 4: Aufbau der Pages (2026-11-24)
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
-  - Ob CNV- und gnomAD-Schalter anfangs ausgeblendet oder gesperrt sind (Backend antwortet mit 400) (2026-11-24)
   - Ob der UTF-8-Base64-Filter der geteilten Tabelle im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
-  - Wie die Filtermaske ohne `NONE` im Backend (`STORY-010`, offen) arbeitet: warten oder vorerst einen Modus setzen (2026-11-30)
   - Die geteilte Tabelle muss die Spaltenschlüssel `variant:`, `general:`, `specific:<uuid>:` des Backends bilden können (2026-11-30)
+  - Zuschnitt der Tasks und Spec (2026-12-04)
 - Decided:
-  - Feature `filter` des Plugins `molecular-data`, Sidebar-Eintrag „Filter“ in „Genetics“ (2026-11-24)
-  - Patientenauswahl, Laden, Backend-Pfade und Architektur-Scope gehören zu `STORY-026` (2026-11-24)
+  - Feature `filter` und Sidebar-Eintrag „Filter“ bestehen seit `TASK-127` (2026-12-04)
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
-  - Kein Bezug zum aktuellen Patienten (`piz`); zu ladende Patienten kommen aus einer Auswahlliste (2026-11-24)
   - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
-  - Index, Vater und Mutter werden in der Filtermaske aus den geladenen Patienten gesetzt (2026-11-24)
-  - Filtereinstellungen und Rollen liegen im Backend (zuletzt angewendete `FilterSettings`); Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
-  - Der Typ `FilterSettings` wird in dieser Story festgelegt, im Task, der `filterSnvData` anbindet (2026-12-03)
-- References: Story `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+  - Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
+  - Die Quelle der Tabelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
+  - Diese Story bleibt für die Tabelle; Filtermaske, `FilterSettings`, Rollen und Aufbau der Pages liegen in `NEW-filter-maske` (2026-12-04)
+- References: Story `NEW-filter-maske`, `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
-State confirmed after entry 2026-12-03 — Typ `FilterSettings` ist hier festzulegen (d634cf76ed14)
+State confirmed after entry 2026-12-04 — Teilung: Filtermaske in eigene Story (6110c007c6ca)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -233,3 +227,21 @@ State confirmed after entry 2026-12-03 — Typ `FilterSettings` ist hier festzul
 ### Open
 
 - Zuschnitt der Tasks und die Spec dieser Story (Thema 3 und 4); der Owner entscheidet, wann.
+
+## 2026-12-04 — Teilung: Filtermaske in eigene Story
+
+### Discussed
+
+- Die Story umfasste Filtermaske und Ergebnistabelle. Der Owner teilt sie.
+- Der Sidebar-Eintrag „Filter“ und das Feature `filter` bestehen schon (`TASK-127`, `STORY-026`).
+
+### Decided
+
+- Diese Story bleibt für die Tabelle; Titel, Ziel und Abschlusskriterien sind darauf zugeschnitten.
+- Die neue Story `NEW-filter-maske` übernimmt: Filtermaske, `FilterSettings` (Typ, `filterSnvData`, Reset), Rollen aus den geladenen Patienten, `NONE`, CNV- und gnomAD-Schalter, Aufbau der Pages. Die Notizen dazu sind dort übertragen.
+- Diese Story hängt von `NEW-filter-maske` ab, weil die Tabelle auf der Seite der Maske sitzt.
+
+### Open
+
+- Open from 2026-11-24 (Thema 3 Filteransicht, Thema 4 Aufbau der Pages), 2026-11-30 (`NONE`), 2026-11-24 (CNV- und gnomAD-Schalter), 2026-12-03 (Typ `FilterSettings`) moved to `NEW-filter-maske`.
+- Spalten, Spaltenschlüssel und UTF-8-Filter der Tabelle bleiben hier offen.
