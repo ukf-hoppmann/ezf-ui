@@ -485,6 +485,41 @@ describe("the page Prozesse", () => {
 		await waitFor(() => expect(chosen()).toBe("new"));
 	});
 
+	describe("an inactive process", () => {
+		const inactiveNewest = (request: Request) => {
+			const param = paramOf(request);
+			return jsonAnswer(param.get("template") === "true" ? [template] : [{ ...annaNewest, active: false }, annaOlder]);
+		};
+
+		it("opens as usual but only to be read: disabled fields, no save button, a note that it is inactive", async () => {
+			await startAt(annaPage, answers({ "/getProcessListById": inactiveNewest }));
+
+			await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
+			expect(field("notiz")?.disabled).toBe(true);
+			expect(screen.queryByTestId(processManagerTestIds.formSaveButton)).toBeNull();
+			expect(screen.getByTestId(processManagerTestIds.formState).getAttribute("data-state")).toBe("readonly");
+			// The tree stays usable: the other form and the entry can be opened.
+			expect(node("f-b")).toBeTruthy();
+			expect(node("e-1")).toBeTruthy();
+		});
+
+		it("does not offer a new entry in the form, while the number of entries is still shown", async () => {
+			await startAt(annaPage, answers({ "/getProcessListById": inactiveNewest }));
+
+			await waitFor(() => expect(field("notiz")).toBeTruthy());
+			expect(screen.getByTestId(processManagerTestIds.subformCount("sub")).textContent).toContain("1");
+			expect(screen.queryByTestId(processManagerTestIds.subformAddButton("sub"))).toBeNull();
+		});
+
+		it("leaves an active process editable", async () => {
+			await startAt(annaPage);
+
+			await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-new"));
+			expect(field("notiz")?.disabled).toBe(false);
+			expect(screen.getByTestId(processManagerTestIds.formSaveButton)).toBeTruthy();
+		});
+	});
+
 	it("shows „Noch keine Prozesse“ for a patient without processes, and the template can be chosen", async () => {
 		await startAt(annaPage, answers({ "/getProcessListById": (request) => jsonAnswer(new URL(request.url).searchParams.get("param") === "template=true" ? [template] : []) }));
 

@@ -9,6 +9,7 @@ import { ProcessCardList } from "../templates/ProcessCardList";
 import { Notice, ProcessView } from "../tree/ProcessView";
 import { processManagerTestIds } from "../testIds";
 import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress } from "../tree/useProcessSelection";
+import type { Process } from "../types";
 
 /**
  * The page of the entry `processes`: in the header, on the right, the patient
@@ -48,6 +49,16 @@ function ProcessListColumn() {
 			</Paper>
 		</Box>
 	);
+}
+
+/**
+ * A saved process. An inactive one is shown read only. The view starts anew when
+ * that changes, so nothing the user typed or started (unsaved input, entries not
+ * saved yet) stays in a process that can no longer be changed.
+ */
+function ExistingProcess({ process, processValueId }: { process: Process; processValueId: string }) {
+	const readOnly = process.active === false;
+	return <ProcessView key={readOnly ? "read-only" : "editable"} treeRef={{ template: false, pid: processValueId }} readOnly={readOnly} />;
 }
 
 /** The content below the header for the current patient: the chosen process, a new process, or a notice. */
@@ -100,6 +111,6 @@ function ProcessesContent() {
 				</>
 			);
 		case "existing":
-			return selection.process.process_value_id ? <ProcessView treeRef={{ template: false, pid: selection.process.process_value_id }} /> : null;
+			return selection.process.process_value_id ? <ExistingProcess process={selection.process} processValueId={selection.process.process_value_id} /> : null;
 	}
 }

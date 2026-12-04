@@ -5,6 +5,16 @@ export function sortNewestFirst<Entry extends Pick<Process, "created_at">>(proce
 	return [...processes].sort((a, b) => (a.created_at > b.created_at ? -1 : a.created_at < b.created_at ? 1 : 0));
 }
 
+/**
+ * The processes to show: all of them, or without the inactive ones. A process
+ * without the flag counts as active. The chosen process stays even if it is
+ * inactive, so the card of the open process does not vanish under the user. The
+ * order and the list it got stay as they are.
+ */
+export function visibleProcesses<Entry extends Pick<Process, "active" | "process_value_id">>(processes: readonly Entry[], showInactive: boolean, chosenId: string | undefined): Entry[] {
+	return showInactive ? [...processes] : processes.filter((process) => process.active !== false || process.process_value_id === chosenId);
+}
+
 /** How the list of the processes is ordered: by time alone, or in a group per template. */
 export type ProcessOrder = "time" | "template";
 /** Whether the newest or the oldest process comes first. */

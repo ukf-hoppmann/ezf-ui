@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrangeProcesses, formatProcessDate, sortNewestFirst } from "../../../../../src/plugins/process-manager/tree/processes";
+import { arrangeProcesses, formatProcessDate, sortNewestFirst, visibleProcesses } from "../../../../../src/plugins/process-manager/tree/processes";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
 
 const process = (id: string, created_at: string): Process => ({
@@ -9,6 +9,32 @@ const process = (id: string, created_at: string): Process => ({
 	current_step: 1,
 	changed_at: created_at,
 	created_at,
+});
+
+describe("visibleProcesses", () => {
+	const inactive = (id: string): Process => ({ ...process(id, "2026-10-01 08:00:00"), active: false });
+	const list = [process("a", "2026-10-12 14:03:00"), inactive("b"), { ...process("c", "2026-10-05 09:30:00"), active: true }, inactive("d")];
+	const ids = (processes: Process[]) => processes.map((entry) => entry.process_value_id);
+
+	it("shows all processes while the inactive ones are shown", () => {
+		expect(ids(visibleProcesses(list, true, undefined))).toEqual(["a", "b", "c", "d"]);
+	});
+
+	it("leaves out the inactive ones otherwise, in the same order; a process without the flag counts as active", () => {
+		expect(ids(visibleProcesses(list, false, undefined))).toEqual(["a", "c"]);
+	});
+
+	it("keeps the chosen process even if it is inactive, so the card of the open process does not vanish", () => {
+		expect(ids(visibleProcesses(list, false, "d"))).toEqual(["a", "c", "d"]);
+	});
+
+	it("leaves the list it got unchanged", () => {
+		const before = [...list];
+
+		visibleProcesses(list, false, "b");
+
+		expect(list).toEqual(before);
+	});
 });
 
 describe("sortNewestFirst", () => {
