@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle Tasks abgeschlossen; Story gegen Abnahme und Completion criteria geprüft, wartet auf Bestätigung des Besitzers (2026-12-04)
-- Next step: Bestätigung durch den Besitzer (2026-12-04)
+- Goal/Status: Alle Tasks abgeschlossen; Story gegen Abnahme und Completion criteria geprüft, vom Besitzer bestätigt, abgeschlossen (2026-12-04)
+- Next step: Keiner (2026-12-04)
 - Open:
   - Fortschritt in anderen Tabs bei `loading: true`: eigene Story `STORY-028` (Push vom Backend); bis dahin blockierendes Laden (2026-12-03)
   - Anzeige von Backend-Meldungen mit Text und Anzeigeart aus dem Backend: eigene Story `STORY-029` (2026-12-03)
@@ -29,7 +29,7 @@
   - Specs und Notizen der Einzelheiten liegen bei den Tasks; hier nur, was mehrere Tasks oder das Ziel der Story betrifft (2026-12-03)
 - References: Spec `STORY-026_spec.md`; Tasks `TASK-125`, `TASK-126`, `TASK-127`, `TASK-128`, `TASK-129`, `TASK-130`; Stories `STORY-028`, `STORY-029`, `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-04 — Prüfung der Story gegen Abnahme und Completion criteria (d097854bd69c)
+State confirmed after entry 2026-12-04 — Bestätigung (adf100674469)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -500,6 +500,16 @@ State confirmed after entry 2026-12-04 — Prüfung der Story gegen Abnahme und 
 ### Decided
 
 - Story zur Bestätigung vorgelegt.
+
+### Open
+
+- Nichts.
+
+## 2026-12-04 — Bestätigung
+
+### Decided
+
+- Der Besitzer hat `STORY-026` als abgeschlossen bestätigt.
 
 ### Open
 

@@ -8,6 +8,47 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
 
 ## Work items
 
+- `STORY-026` **Plugin `molecular-data`: Bereich „Genetics“, Patientenauswahl und Laden**
+  - Uid: 20be8eac-3dd0-47b3-a6a7-f16b4fb774a2.
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-24.
+  - Area: VariantFilter.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein Plugin `molecular-data` für molekulare (zunächst genetische)
+    Daten, aufgebaut wie `process-manager`: Es besitzt die Hauptroute
+    „Genetics“ mit Kopfbereich und Sidebar und deren Slot; seine eigenen
+    Seiten sind Sidebar-Einträge, jeweils als Feature abschaltbar;
+    Erweiterungs-Plugins, die es voraussetzen, hängen weitere Einträge ein.
+    Als Fundament für alle Teile wählt man die zu ladenden Patienten aus einer
+    Liste und lädt ihre SNV-Daten über `/loadSnvData` des Backend-Plugins
+    `VariantFilter` in den Session-Cache. Den geladenen Stand stellt das
+    Plugin seinen Features und abhängigen Plugins über seine öffentliche API
+    bereit.
+  - Completion criteria: 1. Die Hauptroute „Genetics“ erscheint, wenn
+    `molecular-data` aktiv ist, mit Kopfbereich und Sidebar; Texte in de, en,
+    fr.
+    2. Man wählt Patienten aus einer Liste und lädt ihre Daten; Status,
+    Warnungen (`code`) und Fehler des Backends werden angezeigt.
+    3. Der geladene Stand (Patienten, Generation, Annotationsnamen) ist über
+    die öffentliche API des Plugins verfügbar.
+    4. Die Backend-Pfade der Endpunkte von `VariantFilter` sind geplant und
+    im Architektur-Scope `plugins/molecular-data` festgehalten; der Scope
+    hält auch fest, was das Plugin besitzt und anbietet, und die
+    Verantwortlichkeiten in `plugins.md` sind ergänzt.
+    5. Ein Erweiterungs-Plugin, das `molecular-data` voraussetzt, kann einen
+    Eintrag in den Slot hängen; er ist per URL erreichbar.
+    6. Die App läuft mit abgeschaltetem `molecular-data`; abhängige Plugins
+    sind dann inaktiv.
+    7. Tests decken Laden, Fehlerzustände und das Abschalten ab.
+  - Summary: Eigener Bereich „Genetics“ in der App: Patienten auswählen und
+    ihre genetischen Daten laden. Der Variantenfilter und später weitere
+    Teile bauen darauf auf.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-04).
+
 - `TASK-130` **molecular-data: Dokumentation und Gesamtprüfung**
   - Uid: 308ad4a9-9580-4075-baba-8dd1a1d9645c.
   - Type: Task.
