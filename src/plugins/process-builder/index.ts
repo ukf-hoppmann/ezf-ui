@@ -4,7 +4,7 @@ import { processBuilderApi } from "./api";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
-import { processBuilderSettingsSchema } from "./settings";
+import { processBuilderSettingsSchema } from "./properties/settings";
 
 /**
  * The process builder plugin: creates, opens, edits, and saves process
@@ -32,4 +32,4 @@ export const plugin = definePlugin({
 });
 
 export { processBuilderTestIds } from "./testIds";
-export { useProcessBuilderSettings, type ProcessBuilderSettings } from "./settings";
+export { useProcessBuilderSettings, type ProcessBuilderSettings } from "./properties/settings";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateForm } from "../../../../../src/plugins/process-manager/validateForm";
+import { validateForm } from "../../../../../src/plugins/process-manager/form/validateForm";
 import { field, form, option } from "../../../../helpers/processManagerForms";
 
 describe("validateForm", () => {

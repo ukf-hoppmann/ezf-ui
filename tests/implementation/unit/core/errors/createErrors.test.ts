@@ -142,7 +142,7 @@ describe("reportError: alert", () => {
 		const time = new Date(entry.time);
 		const pad = (value: number) => String(value).padStart(2, "0");
 		expect(detail(rows, "errorId")).toBe(entry.id);
-		expect(detail(rows, "sessionId")).toBe(entry.sessionId);
+		expect(detail(rows, "sessionId")).toBeUndefined();
 		expect(detail(rows, "time")).toBe(
 			`${time.getFullYear()}-${pad(time.getMonth() + 1)}-${pad(time.getDate())} ${pad(time.getHours())}:${pad(time.getMinutes())}:${pad(time.getSeconds())}`,
 		);

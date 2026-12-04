@@ -1,7 +1,7 @@
 import { act, cleanup, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { plugin } from "../../../../../src/plugins/process-manager";
-import { useUniqueValues, type UniqueValues } from "../../../../../src/plugins/process-manager/useUniqueValues";
+import { useUniqueValues, type UniqueValues } from "../../../../../src/plugins/process-manager/form/useUniqueValues";
 import type { FakeAnswer } from "../../../../helpers/fakeBackend";
 import { activePlugin } from "../../../../helpers/fakePlugins";
 import { jsonAnswer, renderWithPatient } from "../../../../helpers/patientHost";

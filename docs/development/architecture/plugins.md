@@ -13,7 +13,8 @@ What plugins offer each other. A plugin uses it only if it lists the owner in
 
 | Concern | Owner | Others do | Others don't | Details |
 |---|---|---|---|---|
-| Current patient (`piz`) | patient | `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField` | read or set `piz` themselves, own patient search or "no patient" notices | [catalog patient](../interfaces/plugins/patient.md) |
+| Current patient (`piz`) | patient | `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField`; `PatientSearch` to pick a patient without making it current | read or set `piz` themselves, own patient search or "no patient" notices | [catalog patient](../interfaces/plugins/patient.md) |
+| Loaded molecular data of the session | molecular-data | `useLoadedState`; hang views into `molecular-data.genetics` | call the endpoints of `VariantFilter` themselves, keep a copy of the loaded state | [catalog molecular-data](../interfaces/plugins/molecular-data.md) |
 | Form engine and process tree | process-manager | `FormView`, `fieldRegister`, `validateForm`, `ProcessTreeView`, `useGetProcessTreeQuery`, `TemplatePicker`; hang views into `process-manager.processes` | own form rendering, validation, or tree of a process | [catalog process-manager](../interfaces/plugins/process-manager.md) |
 
 ## Rules
@@ -101,11 +102,23 @@ parameter is not checked mechanically.
    that depend on it. Dependent plugins react to changes of the owner (e.g.
    a change of patient) themselves.
 
+### 5. Folder layout
+
+1. A plugin's root holds only `index.ts`, `plugin.json`, `api.ts`, `types.ts`,
+   `testIds.ts`, and the folders `locales` and `pages`. Everything else lives
+   in a subfolder named after the feature or concern it belongs to (for
+   example `tree`, `form`, `fields`, `overview`). Subfolders MAY import each
+   other within the plugin; the public API stays the root `index.ts`
+   (`../architecture.md` rule 2).
+
+Not checked mechanically.
+
 ## Required on use
 
 | Uses | Read |
 |---|---|
-| `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField` | `docs/development/interfaces/plugins/patient/current-patient.md` |
+| `useCurrentPatient`, `usePatientActions`, `RequirePatient`, `PatientField`, `PatientSearch` | `docs/development/interfaces/plugins/patient/current-patient.md` |
+| `useLoadedState` | `docs/development/interfaces/plugins/molecular-data.md` |
 | `FormView`, `fieldRegister`, `validateForm`, `replaceFieldValue`, `applyBoolPresets`, `SubformOpenProvider` | `docs/development/interfaces/plugins/process-manager/form-engine.md` |
 | `useGetProcessTreeQuery`, `findFormNode`, `ProcessTreeView` | `docs/development/interfaces/plugins/process-manager/process-tree.md` |
 | `TemplatePicker`, `invalidateTemplateList` | `docs/development/interfaces/plugins/process-manager/pages.md` |

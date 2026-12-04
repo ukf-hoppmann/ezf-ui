@@ -23,6 +23,7 @@
 		"error": "The patient could not be loaded"
 	},
 	"search": {
+		"label": "Patient search",
 		"noOptions": "No patient found",
 		"searching": "Searching …",
 		"failed": "The search failed"

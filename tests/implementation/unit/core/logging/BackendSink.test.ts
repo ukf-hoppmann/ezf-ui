@@ -12,7 +12,6 @@ const entry: LogEntry = {
 	time: "2026-09-30T14:32:05.123Z",
 	level: "error",
 	origin: "core",
-	sessionId: "5c1e0b7f9a2d4e6b8c0a1f3e5d7b9c2a",
 	route: "/",
 	message: "boom",
 };
@@ -69,7 +68,12 @@ describe("BackendSink: request", () => {
 			keepalive: true,
 			headers: { "Content-Type": "application/json" },
 		});
-		expect(JSON.parse(init.body as string)).toEqual({ ...entry, data: { a: 1 } });
+		expect(JSON.parse(init.body as string)).toEqual({
+			logLevel: "error",
+			element: "core",
+			message: "boom",
+			logObject: { id: "a3f9c2d1", data: { a: 1 } },
+		});
 	});
 
 	it("uses the limits of the logging for data", async () => {
@@ -78,7 +82,7 @@ describe("BackendSink: request", () => {
 		sink.write({ ...entry, data: "abcdef" }, { level: "warn", toLoggable: (value) => toLoggable(value, { stringLength: 2 }) });
 		await vi.runAllTimersAsync();
 
-		expect(JSON.parse(fetch.mock.calls[0]![1].body as string).data).toBe("ab[truncated]");
+		expect(JSON.parse(fetch.mock.calls[0]![1].body as string).logObject.data).toBe("ab[truncated]");
 	});
 
 	it("sends large entries without keepalive, which browsers refuse above 64 kB", async () => {
@@ -111,7 +115,7 @@ describe("BackendSink: before the login", () => {
 		await vi.runAllTimersAsync();
 
 		expect(fetch).toHaveBeenCalledTimes(1);
-		expect(JSON.parse(fetch.mock.calls[0]![1].body as string).id).toBe("bbbbbbbb");
+		expect(JSON.parse(fetch.mock.calls[0]![1].body as string).logObject.id).toBe("bbbbbbbb");
 	});
 });
 
@@ -236,7 +240,7 @@ describe("BackendSink with the logging", () => {
 		logger.error("for the backend too");
 		await vi.runAllTimersAsync();
 
-		expect(fetch.mock.calls.map(([, init]) => JSON.parse(init.body as string).level)).toEqual(["warn", "error"]);
+		expect(fetch.mock.calls.map(([, init]) => JSON.parse(init.body as string).logLevel)).toEqual(["warn", "error"]);
 		expect(memory.entries).toHaveLength(3);
 	});
 });

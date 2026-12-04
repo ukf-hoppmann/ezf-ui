@@ -5,6 +5,7 @@
 export { DataTable, type DataTableProps } from "./table/DataTable";
 export { Table, type TableProps } from "./table/Table";
 export { LoadingState, type LoadingStateProps } from "./loading/LoadingState";
+export { useViewportMaxHeight } from "./layout/useViewportMaxHeight";
 export { default as sharedDe } from "./locales/de.json";
 export { default as sharedEn } from "./locales/en.json";
 export { default as sharedFr } from "./locales/fr.json";

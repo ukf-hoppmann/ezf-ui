@@ -1,0 +1,42 @@
+{
+	"title": "Molekulare Daten",
+	"tab": {
+		"genetics": "Genetics"
+	},
+	"entry": {
+		"filter": "Filter"
+	},
+	"select": {
+		"title": "Patienten laden",
+		"empty": "Noch keine Patienten ausgewählt",
+		"count_one": "{{count}} ausgewählt",
+		"count_other": "{{count}} ausgewählt",
+		"remove": "{{name}} entfernen"
+	},
+	"load": {
+		"button": "Laden",
+		"progress": "Daten werden geladen …",
+		"failed": "Das Laden der Daten ist fehlgeschlagen."
+	},
+	"outcome": {
+		"title": "Nicht geladen.",
+		"text": "Für diese Patienten wurde keine Analyse gefunden:"
+	},
+	"state": {
+		"title": "Geladener Stand",
+		"none": "Nichts geladen",
+		"status": "Status",
+		"statusLoaded": "geladen",
+		"reloading": "wird neu geladen",
+		"variants": "Varianten",
+		"loadedAt": "Geladen",
+		"name": "Name",
+		"piz": "PIZ",
+		"analysis": "Analyse",
+		"failed": "Der geladene Stand konnte nicht abgerufen werden."
+	},
+	"warning": {
+		"analysis": "Für mindestens einen Patienten wurde die Analyse automatisch gewählt. Bitte prüfen, ob es die richtige ist."
+	},
+	"changed": "Die geladenen Daten wurden geändert"
+}

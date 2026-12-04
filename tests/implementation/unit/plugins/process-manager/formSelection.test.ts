@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { resolveFormSelection } from "../../../../../src/plugins/process-manager/formSelection";
-import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
+import { resolveFormSelection } from "../../../../../src/plugins/process-manager/form/formSelection";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/tree/processTree";
 
 const main = (form_id: string, form_position: number, extra: Partial<FormNode> = {}): FormNode => ({ form_id, form_position, form_label: form_id, active: true, ...extra });
 const entry: FormNode = { form_id: "f-child", form_value_id: "v-1", parent_form_value_id: "v-a", form_label: "Eintrag", active: true };

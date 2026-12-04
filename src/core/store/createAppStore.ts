@@ -8,8 +8,12 @@ import {
 	type Tuple,
 	type UnknownAction,
 } from "@reduxjs/toolkit";
+import { setupListeners } from "@reduxjs/toolkit/query";
 import type { Connection, PluginApi, StoreExtra } from "../api/types";
 import type { PluginRegistry } from "../plugins/types";
+
+/** RTK Query allows one listening store at a time; the listeners of the previous store are released before a new one registers its own. */
+let stopListening: (() => void) | undefined;
 
 /** The whole state: the core does not know the plugins, so their compartments are unknown to it. */
 export type AppState = Record<string, unknown>;
@@ -38,7 +42,11 @@ interface CreateAppStoreOptions {
  * and every active plugin with an `api` gets the cache and the middleware of
  * that API under `<id>.api`; switched-off, blocked, and failed plugins have
  * none. The connection travels as the extra argument of the thunk middleware.
- * The form of the store does not change afterwards.
+ * The form of the store does not change afterwards. The store also listens
+ * for the tab coming back to the foreground, so a query that switches
+ * `refetchOnFocus` on (per query, never globally) loads again then. The
+ * listeners live as long as the page; only the newest store listens (one store
+ * is built per start).
  */
 export function createAppStore({ registry, connection, coreSlices = {}, coreApis = [] }: CreateAppStoreOptions): AppStore {
 	const reducers: Record<string, Reducer> = {};
@@ -60,10 +68,13 @@ export function createAppStore({ registry, connection, coreSlices = {}, coreApis
 	// Redux refuses a combination without any reducer.
 	const reducer: Reducer<AppState> = Object.keys(reducers).length > 0 ? combineReducers(reducers) : (state = {}) => state;
 	const extra: StoreExtra = { connection };
-	return configureStore({
+	const store = configureStore({
 		reducer,
 		middleware: (getDefaultMiddleware) =>
 			getDefaultMiddleware({ thunk: { extraArgument: extra } }).concat(apis.map(({ middleware }) => middleware)),
 		devTools: import.meta.env.DEV,
 	});
+	stopListening?.();
+	stopListening = setupListeners(store.dispatch);
+	return store;
 }

@@ -27,6 +27,15 @@ Example: `selectExampleCount` and `exampleCountUp` in
   of the store does not change after the start.
 - A `reducer` that is not a function makes the plugin `failed`; a reducer
   that throws for the initial state stops the start.
+- `createAppStore` calls RTK Query `setupListeners`, so queries with
+  `refetchOnFocus` reload when the tab comes back to the foreground. The
+  plugin switches it on per query (hook option `useXQuery(arg, {
+  refetchOnFocus: true })`, or `subscriptionOptions` of `initiate`); nothing
+  is switched on globally, so queries without the option behave as before.
+  Planning a query for data the backend owns, which users may show in
+  several tabs, includes the question whether it should reload on return; the
+  plan proposes it to the owner. Nothing else listens for focus. Only the newest store listens (one store is
+  built per start).
 - The store does not survive a reload; nothing is kept in the browser. `core`
   has no slice of its own today; auth state is outside the store.
 - Other plugins read or change a slice only through the owner's public API

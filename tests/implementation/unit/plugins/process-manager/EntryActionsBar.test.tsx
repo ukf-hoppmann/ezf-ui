@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EntryActionsBar } from "../../../../../src/plugins/process-manager/EntryActionsBar";
-import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/processTree";
+import { EntryActionsBar } from "../../../../../src/plugins/process-manager/entries/EntryActionsBar";
+import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/tree/processTree";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
 
 afterEach(cleanup);

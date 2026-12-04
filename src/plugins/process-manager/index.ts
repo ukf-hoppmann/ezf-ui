@@ -5,7 +5,7 @@ import { processManagerApi } from "./api";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
-import { processManagerReducer } from "./processSort";
+import { processManagerReducer } from "./tree/processSort";
 
 /**
  * The process manager plugin: the processes of the current patient (from the
@@ -50,19 +50,19 @@ export const plugin = definePlugin({
 	],
 });
 
-export { TemplatePicker, type TemplatePickerProps } from "./TemplatePicker";
+export { TemplatePicker, type TemplatePickerProps } from "./templates/TemplatePicker";
 export { processManagerTestIds, type ProcessesNotice } from "./testIds";
-export { applyBoolPresets } from "./applyBoolPresets";
-export { fieldRegister, type FieldComponent, type FieldComponentProps } from "./fieldRegister";
-export { FormView, type FormViewProps } from "./FormView";
-export { SubformOpenProvider, type SubformOpen } from "./subformOpen";
+export { applyBoolPresets } from "./form/applyBoolPresets";
+export { fieldRegister, type FieldComponent, type FieldComponentProps } from "./fields/fieldRegister";
+export { FormView, type FormViewProps } from "./form/FormView";
+export { SubformOpenProvider, type SubformOpen } from "./fields/subformOpen";
 export { useGetProcessTreeQuery } from "./api";
-export { invalidateTemplateList } from "./invalidateTemplateList";
-export type { TreeRef } from "./processTree";
-export { findFormNode, type FormNode, type ProcessTree, type SubformNode } from "./processTree";
-export { ProcessTreeView, type ProcessTreeViewProps } from "./ProcessTreeView";
-export { replaceFieldValue } from "./replaceFieldValue";
-export { validateForm, type TakenValues } from "./validateForm";
+export { invalidateTemplateList } from "./templates/invalidateTemplateList";
+export type { TreeRef } from "./tree/processTree";
+export { findFormNode, type FormNode, type ProcessTree, type SubformNode } from "./tree/processTree";
+export { ProcessTreeView, type ProcessTreeViewProps } from "./tree/ProcessTreeView";
+export { replaceFieldValue } from "./form/replaceFieldValue";
+export { validateForm, type TakenValues } from "./form/validateForm";
 export type {
 	EnumOption,
 	FieldError,

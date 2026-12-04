@@ -29,9 +29,8 @@ Everything from `src/core` (`index.ts`).
 | `data` | any value |
 | `error` | error object or any thrown value |
 
-`LogEntry` adds `id` (8 hex chars), `time` (ISO), `level`, `origin`,
-`sessionId` (32 hex chars, one per page load), and `route`
-(`location.pathname`).
+`LogEntry` adds `id` (8 hex chars), `time` (ISO), `level`, `origin`, and
+`route` (`location.pathname`). There is no session id.
 
 Sinks and setup (only `src/app` and tests):
 
@@ -57,14 +56,28 @@ Sinks and setup (only `src/app` and tests):
 - Console line: `HH:MM:SS.mmm LEVEL origin | element | action | message`, then
   `id=…`; `error` always, `data` only when the console's effective level for
   the origin is `debug`.
-- Backend sink: `POST <api.url>/persistLogFromUi`, one entry per request, with
-  cookies, only while the user is logged in (entries from before the login
-  never reach the backend). Network errors and 5xx: two more tries after 1 s
-  and 3 s, then the connection-loss handling gets `unreachable`; 401/407 go
-  there as `unauthorized`; other 4xx drop the entry. Final failures go out as
-  `console.warn`, never through the logger. Until the backend accepts the
-  format (`STORY-009`), a mock checks every entry against
-  `src/app/logging/backendLogEntry.schema.json`.
+- Backend sink: `POST <api.url>/persistLogFromUi` with the global `fetch`
+  (option `fetch` for tests), one entry per request, with cookies, only while
+  the user is logged in (entries from before the login never reach the
+  backend). Network errors and 5xx: two more tries after 1 s and 3 s, then the
+  connection-loss handling gets `unreachable`; 401/407 go there as
+  `unauthorized`; other 4xx drop the entry. Final failures go out as
+  `console.warn`, never through the logger.
+- Backend format (`toBackendPayload`), the existing `LogFromUx` of the
+  backend; the schema is `src/app/logging/backendLogEntry.schema.json`, used by
+  tests:
+
+  | Field | Content |
+  |---|---|
+  | `logLevel` | `level` of the entry |
+  | `element` | `element`; without it the `origin` (`core` or plugin id) |
+  | `action`, `message` | as in the entry; left out if empty |
+  | `logObject.id` | error id of the entry |
+  | `logObject.error` | `{ name, message, stack?, cause? }`; a value that is no error becomes `{ name: "NonError", message }` |
+  | `logObject.data` | `data`, limited by `logging.limits`; left out if empty |
+
+  `time`, `origin`, `route`, and `userMessage` stay local and are not sent.
+  Support finds an entry by its error id: `grep -B3 <id> userinterface.log`.
 - Secrets (tokens, passwords, cookies, authorization headers) MUST NOT be
   logged; the logger redacts nothing. Patient data is allowed in `data`
   (internal backend); the console never shows `data` in normal operation.

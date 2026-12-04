@@ -26,6 +26,7 @@ and its scopes. -->
 | [plugins/patient.md](interfaces/plugins/patient.md) | Catalog of the plugin `patient` |
 | [plugins/patient/current-patient.md](interfaces/plugins/patient/current-patient.md) | Current patient, actions, `RequirePatient`, `PatientField` |
 | [plugins/patient/pages.md](interfaces/plugins/patient/pages.md) | Entry "Patienten" in the overview of `core`: patient table, master data, creation |
+| [plugins/molecular-data.md](interfaces/plugins/molecular-data.md) | Catalog of the plugin `molecular-data` |
 | [plugins/process-manager.md](interfaces/plugins/process-manager.md) | Catalog of the plugin `process-manager` |
 | [plugins/process-manager/form-engine.md](interfaces/plugins/process-manager/form-engine.md) | Form engine: `FormView`, field register, validation |
 | [plugins/process-manager/process-tree.md](interfaces/plugins/process-manager/process-tree.md) | Skeleton of a process, `ProcessTreeView` |

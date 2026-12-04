@@ -269,7 +269,8 @@ describe("the page Prozesse", () => {
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 
 		act(() => screen.getByTestId(processManagerTestIds.newProcessTemplate).click());
-		act(() => screen.getByTestId(processManagerTestIds.templatePickerOption("t-2")).click());
+		const option = await screen.findByTestId(processManagerTestIds.templatePickerOption("t-2"));
+		act(() => option.click());
 
 		await waitFor(() => expect(screen.getByTestId(processManagerTestIds.newProcessTemplate).textContent).toContain("Nachsorge"));
 		expect(address()).toBe(annaPage);
@@ -286,7 +287,8 @@ describe("the page Prozesse", () => {
 		expect((screen.getByTestId(processManagerTestIds.newProcessAdd) as HTMLButtonElement).disabled).toBe(true);
 
 		act(() => screen.getByTestId(processManagerTestIds.newProcessTemplate).click());
-		act(() => screen.getByTestId(processManagerTestIds.templatePickerOption("t-1")).click());
+		const option = await screen.findByTestId(processManagerTestIds.templatePickerOption("t-1"));
+		act(() => option.click());
 
 		await waitFor(() => expect((screen.getByTestId(processManagerTestIds.newProcessAdd) as HTMLButtonElement).disabled).toBe(false));
 	});
@@ -372,6 +374,26 @@ describe("the page Prozesse", () => {
 
 		await waitFor(() => expect(field("verlauf")).toBeTruthy());
 		expect(node("f-b")?.hasAttribute("data-selected")).toBe(true);
+	});
+
+	it("shows the subform fields although the tree writes their ids in capitals and the form in lower case", async () => {
+		const fieldId = "ee3b8185-c50d-4f2b-aeca-f04f0fb14941";
+		const upperTree = (request: Request) => {
+			const answer = treeAnswer(queryOf(request));
+			const [main] = answer.forms;
+			const [sub] = main!.form_fields!;
+			return { ...answer, forms: [{ ...main!, form_fields: [{ ...sub!, field_id: fieldId.toUpperCase() }] }, ...answer.forms.slice(1)] };
+		};
+		const lowerForm = (request: Request) => {
+			const answer = formAnswer(paramOf(request));
+			return { ...answer, form_fields: answer.form_fields?.map((formField) => (formField.field_type === "form" ? { ...formField, field_id: fieldId } : formField)) };
+		};
+		await startAt(annaPage, answers({ "/getTreeByProcessValueId": (request) => jsonAnswer(upperTree(request)), "/getFormById": (request) => jsonAnswer(lowerForm(request)) }));
+
+		const row = await screen.findByTestId(processManagerTestIds.subformRow(fieldId));
+		expect(row.textContent).toContain("Vorerkrankungen");
+		expect(screen.getByTestId(processManagerTestIds.subformCount(fieldId)).textContent).toContain("1");
+		expect(screen.getByTestId(processManagerTestIds.subformAddButton(fieldId))).toBeTruthy();
 	});
 
 	it("loads a subform entry when it is clicked", async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enumChoices, maxDate, parseInput } from "../../../../../src/plugins/process-manager/fieldInput";
+import { enumChoices, maxDate, parseInput } from "../../../../../src/plugins/process-manager/fields/fieldInput";
 import type { EnumOption } from "../../../../../src/plugins/process-manager/types";
 import { field } from "../../../../helpers/processManagerForms";
 

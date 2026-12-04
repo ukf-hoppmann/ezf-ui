@@ -3,10 +3,10 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { modals, unsavedChanges } from "../../../../../src/core";
 import { plugin } from "../../../../../src/plugins/process-manager";
-import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/processTree";
+import type { FormNode, ProcessTree } from "../../../../../src/plugins/process-manager/tree/processTree";
 import type { Process, FieldOption, Form } from "../../../../../src/plugins/process-manager/types";
-import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/useProcessSelection";
-import { useProvisionalEntries, type ProvisionalEntries } from "../../../../../src/plugins/process-manager/useProvisionalEntries";
+import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/tree/useProcessSelection";
+import { useProvisionalEntries, type ProvisionalEntries } from "../../../../../src/plugins/process-manager/form/useProvisionalEntries";
 import { activePlugin } from "../../../../helpers/fakePlugins";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 

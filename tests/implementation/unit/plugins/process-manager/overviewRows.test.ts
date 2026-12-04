@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Patient } from "../../../../../src/plugins/patient";
-import { overviewRowOf } from "../../../../../src/plugins/process-manager/overviewRows";
+import { overviewRowOf } from "../../../../../src/plugins/process-manager/overview/overviewRows";
 
 const patient: Patient = { id: "id-1", first_name: "Anna", last_name: "Muster", date_of_birth: "1980-01-02", sex: "f", primary_hospital_id: "05687261", identifiers: [] };
 

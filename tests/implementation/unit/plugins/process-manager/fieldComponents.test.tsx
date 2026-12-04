@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { maxDate } from "../../../../../src/plugins/process-manager/fieldInput";
-import { fieldRegister, type FieldComponentProps } from "../../../../../src/plugins/process-manager/fieldRegister";
+import { maxDate } from "../../../../../src/plugins/process-manager/fields/fieldInput";
+import { fieldRegister, type FieldComponentProps } from "../../../../../src/plugins/process-manager/fields/fieldRegister";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
 import type { FormField } from "../../../../../src/plugins/process-manager/types";
 import { field, option } from "../../../../helpers/processManagerForms";

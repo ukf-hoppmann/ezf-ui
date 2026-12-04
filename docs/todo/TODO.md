@@ -4,29 +4,10 @@ Active project work: open, in progress, or awaiting a project-owner decision.
 Completed and rejected items are moved to `archive.md`; per-item notes and
 specs live in `items/<ID>/`.
 
-Format: Claude_Harness backlog format version 2. The rules are defined in
+Format: Claude_Harness backlog format version 3. The rules are defined in
 `docs/techdocs/interfaces.md` of the ToDo Viewer.
 
 ## Work items
-
-- `EPIC-002` **ProcessManager als Plugin**
-  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
-  - Type: Epic.
-  - Status: Open.
-  - Created: 2026-09-28.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: `EPIC-001`.
-  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
-    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
-    eigenen API-Endpunkten nach den Architekturregeln.
-  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
-    mit Speichern und Validierung sowie rekursive Unterformulare
-    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
-    die App bricht; es nutzt Core und andere Schichten nur über deren
-    öffentliche API.
-  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
-    Patienten-Plugin aufbaut.
 
 - `STORY-012` **Selenium für Systemtests einrichten**
   - Uid: 20724f17-8120-490c-b4b5-40ba70ccb552.
@@ -144,47 +125,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     speichert nie selbst etwas.
   - Summary: Andere Tools sollen unsere App per Link öffnen und dabei z. B.
     ein Formular für einen neuen Patienten vorausfüllen können.
-
-- `STORY-010` **Endpunkt zur Prüfung der Verbindung**
-  - Uid: cae16df6-416d-4c67-b911-916102ac4017.
-  - Type: Story.
-  - Parent: `EPIC-005`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-09-30.
-  - Area: Backend.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Das Backend bietet einen leichten Endpunkt, mit dem das Frontend
-    prüft, ob Backend erreichbar und Anmeldung gültig ist. Genutzt vom
-    Verhalten bei Verbindungsverlust (STORY-005). Beschreibung der Änderung
-    folgt mit der Planung von STORY-005.
-  - Completion criteria: Der Endpunkt unterscheidet in seiner Antwort
-    erreichbar und angemeldet, erreichbar und nicht angemeldet; die
-    Beschreibung liegt als Spec vor; das Frontend nutzt ihn (STORY-005).
-  - Summary: Ein einfacher Endpunkt, über den die Oberfläche prüfen kann, ob
-    die Verbindung zum Server und die Anmeldung noch funktionieren.
-
-- `STORY-009` **Log-Endpunkt für das neue Log-Format erweitern**
-  - Uid: e3cf779b-b7f5-4c61-aafc-e65603337bb6.
-  - Type: Story.
-  - Parent: `EPIC-005`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-09-30.
-  - Area: Backend.
-  - Priority: Urgent.
-  - Dependencies: None.
-  - Goal: Der Endpunkt `persistLogFromUi` nimmt Log-Einträge im neuen Format
-    des Frontends an (u. a. Fehler-ID, Zeit, Sitzungs-ID, Route, Herkunft,
-    Nutzermeldung, Fehler, data) und speichert sie durchsuchbar, vor allem
-    nach Sitzungs-ID und Fehler-ID. Beschreibung der Änderung in der Spec
-    dieser Story; Frontend-Seite: TASK-010.
-  - Completion criteria: Das Backend speichert Einträge im neuen Format;
-    Suche nach Sitzungs-ID und Fehler-ID ist möglich; die Ausgabe ans
-    Backend (TASK-010) ist im Funktionstest gegen das echte Backend geprüft.
-  - Summary: Das Backend soll die neuen, ausführlicheren Log-Meldungen der
-    Oberfläche annehmen und durchsuchbar speichern.
 
 - `TASK-051` **Selenium-Ablauf für die Kopfzeilenfelder nachziehen (Suche und aktueller Patient)**
   - Uid: 727e23f5-356f-4b5f-8f62-d9bb743d4317.
@@ -435,38 +375,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Sobald das Backend umgewandelte Formulare richtig speichert,
     wird das Umwandeln im Builder wieder eingeschaltet und geprüft.
 
-- `TASK-120` **Prozessbaum aus dem Endpunkt getTreeByProcessValueId laden**
-  - Uid: eaac3693-0469-4378-a926-77cd6c8d515d.
-  - Type: Task.
-  - Parent: `EPIC-002`.
-  - Required for parent: No.
-  - Status: Awaiting confirmation.
-  - Created: 2026-11-10.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Der Baum eines gespeicherten Prozesses auf der Seite „Prozesse“
-    kommt aus einem Aufruf von getTreeByProcessValueId statt aus vielen
-    einzelnen Aufrufen. Das Baum-Modell folgt den Namen des Backends. Auch
-    die Vorlagen (neuer Prozess) kommen aus einem Aufruf,
-    getTreeByProcessId, und ersetzen damit den Zusammenbau über viele
-    Aufrufe.
-  - Completion criteria: 1. Der Baum eines gespeicherten Prozesses wird mit
-    einem Aufruf von getTreeByProcessValueId geladen.
-    2. Das Baum-Modell nutzt die Namen des Backends (form_fields,
-    child_forms, field_label, form_label).
-    3. Einträge zeigen das form_label des Backends; die eigene Beschriftung
-    im Client entfällt.
-    4. Der Baum braucht weder created_at noch field_order noch process_id.
-    5. Tests und Schnittstellendoku sind angepasst.
-    6. Der Baum einer Vorlage (neuer Prozess) wird mit einem Aufruf von
-    getTreeByProcessId geladen; der Zusammenbau aus getProcessById und
-    getFormById entfällt dafür.
-    7. Ob und wie der Process Builder denselben Endpunkt nutzt, ist geklärt
-    und umgesetzt oder als eigene Aufgabe festgehalten.
-  - Summary: Der Baum eines Prozesses soll in einem Rutsch vom Backend
-    kommen statt Stück für Stück zusammengebaut zu werden.
-
 - `TASK-121` **Builder: Einstellung „Höchstdatum“ entfernen oder ins Backend verlagern**
   - Uid: cc4be672-1fed-41a7-b78a-af88fc2a1ada.
   - Type: Task.
@@ -524,3 +432,192 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Prozesse lassen sich inaktivieren und wiederherstellen.
     Inaktive Prozesse bleiben sichtbar (ausgegraut, ausblendbar) und sind nur
     lesbar.
+
+- `TASK-123` **Geteilte Tabelle: Endpunkt für Doppelklick-Callbacks**
+  - Uid: 0e3283c6-5362-4d57-b895-f1871bcd2fe7.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-17.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die geteilte Tabelle in `src/shared` bietet einen Endpunkt, über
+    den Nutzer Callbacks eintragen können, die bei einem Doppelklick auf
+    eine Zeile ausgeführt werden. Die Prozessübersicht (ProcessManager)
+    trägt darüber ein, dass ein Doppelklick den Prozess im ProcessManager
+    öffnet (ersetzt das bisherige Verhalten der Anwendung).
+  - Completion criteria: 1. Die geteilte Tabelle erlaubt,
+    Doppelklick-Callbacks einzutragen.
+    2. Ein Doppelklick auf eine Zeile ruft die eingetragenen Callbacks mit
+    der Zeile auf.
+    3. Die Anwendung nutzt den Endpunkt, sodass ein Doppelklick den
+    ProcessManager öffnet.
+    4. Tests decken Eintragen und Auslösen ab.
+
+- `TASK-124` **ProcessManager: View-Höhe auf 100vh setzen**
+  - Uid: 2094edef-8895-40b8-b84f-963a64e0dd89.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-11-17.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Ansicht (View) im ProcessManager nutzt die volle
+    Bildschirmhöhe (100vh).
+  - Completion criteria: 1. Die Views des ProcessManagers haben die Höhe
+    100vh.
+    2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.
+
+- `STORY-025` **molecular-data: Ergebnistabelle für SNV-Daten**
+  - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: In progress.
+  - Created: 2026-11-24.
+  - Priority: Normal.
+  - Dependencies: `STORY-026`, `STORY-030`.
+  - Goal: Das Feature `filter` des Plugins `molecular-data` zeigt die
+    SNV-Daten der Sitzung seitenweise als Tabelle (`/getSnvTable` des
+    Backend-Plugins `VariantFilter`, mit der geteilten Tabelle `DataTable`).
+    Die Quelle folgt der Sitzung: geladene Daten, nach dem Filtern das
+    gefilterte Ergebnis. Das Einstellen der Filter ist nicht Teil dieser
+    Story (`STORY-030`), die Visualisierung der genetischen Daten ebenfalls
+    nicht.
+  - Completion criteria: 1. Die Ergebnistabelle zeigt die Daten der Sitzung
+    seitenweise über `/getSnvTable`; Sortierung und Tabellenfilter der
+    geteilten Tabelle kommen im Format an, das das Backend erwartet.
+    2. Die Spalten der Tabelle und ihre Schlüssel (`variant:`, `general:`,
+    `specific:<uuid>:`) sind in der Spec festgelegt und umgesetzt.
+    3. Tests decken die API-Anbindung, den seitenweisen Abruf und die
+    Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`,
+    `filtered_result_not_found`).
+  - Summary: Die Tabelle im Bereich „Genetics“: Varianten der geladenen oder
+    gefilterten Daten seitenweise ansehen.
+
+- `STORY-030` **molecular-data: Filtermaske für SNV-Daten**
+  - Uid: b4784cb5-db44-48d9-9eb4-e54b6fc137f6.
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-04.
+  - Priority: Normal.
+  - Dependencies: `STORY-026`.
+  - Goal: Auf der Seite „Filter“ des Plugins `molecular-data` stellt man für die
+    geladenen Patienten Filter ein und wendet sie an: `FilterSettings` an
+    `/filterSnvData` des Backend-Plugins `VariantFilter`, auch das
+    Zurücksetzen (Body `null`). Index, Vater und Mutter werden in der Maske
+    aus den geladenen Patienten gesetzt. Der Aufbau der Pages (welche Page was
+    zeigt, auch für die Ergebnistabelle aus `STORY-025`) ist festgelegt. Das
+    Anzeigen der Ergebnisse als Tabelle ist nicht Teil dieser Story.
+  - Completion criteria: 1. Der Typ `FilterSettings` ist festgelegt und ersetzt
+    `Record<string, unknown>` in `SnvFilterState.settings`.
+    2. Die Filtermaske sendet `FilterSettings` für die geladenen Patienten an
+    `/filterSnvData` und kann den Filter zurücksetzen; die zuletzt angewendeten
+    Einstellungen kommen aus dem Backend.
+    3. Index, Vater und Mutter werden aus den geladenen Patienten gesetzt.
+    4. Der Umgang mit `mode_of_inheritance` ohne `NONE` und mit den
+    CNV- und gnomAD-Schaltern ist in der Spec festgelegt und umgesetzt.
+    5. Der Aufbau der Pages ist in der Spec festgelegt und umgesetzt.
+    6. Tests decken die API-Anbindung, den Ablauf Einstellungen → anwenden
+    und die Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`).
+  - Summary: Die Filtermaske im Bereich „Genetics“: Filter einstellen,
+    anwenden und zurücksetzen.
+
+- `STORY-027` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
+  - Uid: e1c3645e-8e74-4730-b6e8-b5bbaf2f6e13.
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-11-24.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Sammelstelle für Änderungen am Backend-Plugin `VariantFilter`
+    (Repository `EZF-VariantFilter`, Branch `Development`), die das UI-Plugin
+    `molecular-data` braucht. Je Punkt wird entschieden, ob die UI zuerst mit
+    Mockups arbeitet und das Backend danach nachzieht oder ob das Backend
+    zuerst gebaut wird. Umgesetzt (Stand 0.13.4, 2026-12-04): Abfrage des
+    aktuellen Stands einer Session (`GET /getSnvState`) und Zugriff auf die
+    geladenen Daten ohne Filter und für alle geladenen Patienten
+    (`GET /getSnvTable`, Zurücksetzen mit `POST /filterSnvData` und Body
+    `null`). Noch offen im Backend: Prüfung, für welche Patienten
+    Variantendaten vorliegen (für die Patientenliste), Filtern ohne
+    Vererbungsmodus (`NONE`) und der Nachweis, dass Umlaute in der
+    Tabellenabfrage (UTF-8-Base64) richtig ankommen.
+  - Completion criteria: 1. Jeder gesammelte Punkt hat eine Spec, die im
+    Sprint eingeplant werden kann (erfüllt: `STORY-027_spec.md`).
+    2. Für jeden Punkt ist festgehalten, ob die UI zuerst mit Mockups oder
+    nach dem Backend gebaut wird (erfüllt).
+    3. Die offenen Punkte sind im Backend umgesetzt oder bewusst verworfen:
+    Prüfung auf Variantendaten (Backend `STORY-008`), Filtern ohne
+    Vererbungsmodus (Backend `STORY-010`), Umlaute in der Tabellenabfrage
+    (Backend `TASK-043`, `TASK-044`).
+    4. Die UI ist gegen das geänderte Backend geprüft.
+  - Summary: Liste der Änderungen, die das Backend für den Bereich
+    „Genetics“ braucht. Stand und Zugriff auf die Daten sind fertig; offen
+    sind die Prüfung auf Variantendaten, Filtern ohne Vererbungsmodus und
+    der Umlaut-Test.
+
+- `STORY-028` **Laden asynchron mit Meldung an die UI (Push)**
+  - Uid: 331eebdb-f409-4963-b94a-137768c05978.
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: `STORY-026`.
+  - Goal: Das Laden der SNV-Daten blockiert die Anfrage nicht mehr. Das
+    Backend nimmt die Anfrage sofort an, lädt im Hintergrund, merkt sich das
+    Ergebnis (auch Warnungen und Fehler) je Session und meldet allen offenen
+    Tabs der Session über einen Ereigniskanal (SSE oder WebSocket), dass sich
+    der Stand geändert hat. Die UI holt daraufhin den Stand neu. So sieht auch
+    ein Tab, der mitten im Laden neu lädt oder neu geöffnet wird, das Ende des
+    Ladens ohne weiteres Zutun.
+  - Completion criteria: 1. Das Backend nimmt `loadSnvData` sofort an, lädt
+    asynchron und hält das Ergebnis des letzten Ladens je Session abrufbar.
+    2. Das Backend bietet einen Ereigniskanal je Session; offen ist, ob er im
+    Backend-Core oder im Backend-Plugin `VariantFilter` liegt.
+    3. Der Core der UI hält die Verbindung (mit Neuverbindung bei Abbruch) und
+    holt bei einem Ereignis den Stand neu; die Meldung trägt keine Daten.
+    4. `molecular-data` zeigt den Fortschritt und das Ergebnis in allen Tabs
+    der Session; Ergebnis, Warnungen und Fehler erreichen auch einen Tab, der
+    das Laden nicht gestartet hat.
+    5. Anmeldung (Cookie oder Header) und Proxys sind für den Kanal geklärt.
+    6. Tests decken Annehmen, Ereignis, Neuverbindung und Fehler des Ladens ab.
+  - Summary: Das Laden dauert im Hintergrund, und alle offenen Tabs erfahren
+    vom Backend, wenn es fertig ist, statt erst beim nächsten Neuladen.
+
+- `STORY-029` **Backend-Meldungen mit Anzeigeart einheitlich anzeigen**
+  - Uid: 9ec1e04e-5d9d-49f7-bf01-29ae8192bbc7.
+  - Type: Story.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend liefert bei Fehlern und Warnungen Code, Text und
+    Anzeigeart (kurz, dauerhaft schließbar, dauerhaft fest), und die UI zeigt
+    sie einheitlich an, ohne eigene Texte je Code. Zu klären ist, in welcher
+    Sprache das Backend die Texte liefert (die UI spricht de, en, fr) und ob
+    das Format für alle Plugins gilt.
+  - Completion criteria: 1. Das Format der Meldungen (Code, Text, Anzeigeart,
+    Sprache) ist mit dem Backend festgelegt und dokumentiert.
+    2. Der Core der UI zeigt Meldungen nach diesem Format an; die
+    Architekturregeln zu Dialog und Banner (Regeln 1 und 4 von `core.md`) sind
+    abgestimmt.
+    3. `molecular-data` nutzt es für Warnungen und Fehler des Ladens;
+    vorläufige Texte nach Code entfallen.
+    4. Die übrigen Plugins sind bewusst umgestellt oder bleiben beim
+    bisherigen Weg.
+    5. Tests und Doku sind aktuell.
+  - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
+    Warnungen überall gleich erscheinen.

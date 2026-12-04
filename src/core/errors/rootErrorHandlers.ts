@@ -33,10 +33,8 @@ function showCrashMessage({ i18n, container }: RootErrorHandlersOptions, entry: 
 	message.textContent = t("errors.crash", "Die Anwendung ist abgestürzt. Bitte laden Sie die Seite neu.");
 	const errorId = document.createElement("p");
 	errorId.textContent = `${t("reportError.details.errorId", "Fehler-ID")}: ${entry.id}`;
-	const sessionId = document.createElement("p");
-	sessionId.textContent = `${t("reportError.details.sessionId", "Sitzungs-ID")}: ${entry.sessionId}`;
 
-	box.append(message, errorId, sessionId);
+	box.append(message, errorId);
 	container.replaceChildren(box);
 }
 

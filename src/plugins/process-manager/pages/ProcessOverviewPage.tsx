@@ -7,13 +7,13 @@ import { useNavigate, useSearchParams } from "react-router";
 import { usePageHeader, useReportRequestError, useViewLink } from "../../../core";
 import { LoadingState } from "../../../shared";
 import { useGetTemplateFormsQuery, useGetTemplatesQuery } from "../api";
-import { linkWithTemplate } from "../overviewSelection";
-import { OverviewFormChips } from "../OverviewFormChips";
-import { OverviewTable } from "../OverviewTable";
-import type { FormVisibilityProps } from "../overviewForms";
-import { processName } from "../processLabel";
-import { templateParameter } from "../processSelection";
-import { TemplatePicker } from "../TemplatePicker";
+import { linkWithTemplate } from "../overview/overviewSelection";
+import { OverviewFormChips } from "../overview/OverviewFormChips";
+import { OverviewTable } from "../overview/OverviewTable";
+import type { FormVisibilityProps } from "../overview/overviewForms";
+import { processName } from "../tree/processLabel";
+import { templateParameter } from "../tree/processSelection";
+import { TemplatePicker } from "../templates/TemplatePicker";
 import { processManagerTestIds, type OverviewNotice } from "../testIds";
 
 /** The forms nobody hid: the starting point for every template. */

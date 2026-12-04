@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installBackendLogging } from "../../../../../src/app/logging/installBackendLogging";
-import { mockLogBackend } from "../../../../../src/app/logging/mockLogBackend";
 import { createLogging } from "../../../../../src/core/logging/createLogging";
+import { backendLogProblems, bodyOf } from "../../../../helpers/backendLogRequest";
 
 const apiUrl = "https://backend.et.localhost";
 
-function setup(fetchImplementation: typeof mockLogBackend = mockLogBackend) {
+type Fetch = (url: string, init: RequestInit) => Promise<Response>;
+const accept: Fetch = async () => new Response(null, { status: 204 });
+
+function setup(fetchImplementation: Fetch = accept) {
 	const logging = createLogging();
 	const fetch = vi.fn(fetchImplementation);
 	const backend = installBackendLogging({ logging, fetch });
@@ -58,7 +61,7 @@ describe("installBackendLogging", () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
-	it("sends to <api.url>/persistLogFromUi once the user is logged in, and the mock accepts the entry", async () => {
+	it("sends to <api.url>/persistLogFromUi once the user is logged in, in the format of the backend", async () => {
 		const { logger, fetch, connect, connection } = setup();
 		connect();
 		connection.loggedIn = true;
@@ -68,7 +71,24 @@ describe("installBackendLogging", () => {
 
 		expect(fetch).toHaveBeenCalledOnce();
 		expect(fetch.mock.calls[0]![0]).toBe(`${apiUrl}/persistLogFromUi`);
-		expect((await fetch.mock.results[0]!.value).status).toBe(204);
+		const body = bodyOf(fetch.mock.calls[0]![1]);
+		expect(backendLogProblems(body)).toEqual([]);
+		expect(body).toMatchObject({ logLevel: "error", element: "core", message: "after the login", logObject: { error: { message: "boom" }, data: { a: 1 } } });
+	});
+
+	it("uses the global fetch when none is given", async () => {
+		const globalFetch = vi.fn(accept);
+		vi.stubGlobal("fetch", globalFetch);
+		const logging = createLogging();
+		const backend = installBackendLogging({ logging });
+		backend.connect({ url: apiUrl, canSend: () => true, onFailure: vi.fn() });
+
+		logging.forOrigin("core").error("global");
+		await vi.runAllTimersAsync();
+
+		expect(globalFetch).toHaveBeenCalledOnce();
+		expect(globalFetch.mock.calls[0]![0]).toBe(`${apiUrl}/persistLogFromUi`);
+		vi.unstubAllGlobals();
 	});
 
 	it("stops sending when the user is logged out again", async () => {

@@ -1,0 +1,42 @@
+{
+	"title": "Données moléculaires",
+	"tab": {
+		"genetics": "Genetics"
+	},
+	"entry": {
+		"filter": "Filtre"
+	},
+	"select": {
+		"title": "Charger des patients",
+		"empty": "Aucun patient choisi",
+		"count_one": "{{count}} choisi",
+		"count_other": "{{count}} choisis",
+		"remove": "Retirer {{name}}"
+	},
+	"load": {
+		"button": "Charger",
+		"progress": "Chargement des données …",
+		"failed": "Le chargement des données a échoué."
+	},
+	"outcome": {
+		"title": "Non chargé.",
+		"text": "Aucune analyse n'a été trouvée pour ces patients :"
+	},
+	"state": {
+		"title": "État chargé",
+		"none": "Rien de chargé",
+		"status": "Statut",
+		"statusLoaded": "chargé",
+		"reloading": "rechargement",
+		"variants": "Variantes",
+		"loadedAt": "Chargé",
+		"name": "Nom",
+		"piz": "PIZ",
+		"analysis": "Analyse",
+		"failed": "L'état chargé n'a pas pu être récupéré."
+	},
+	"warning": {
+		"analysis": "L'analyse a été choisie automatiquement pour au moins un patient. Veuillez vérifier qu'elle est correcte."
+	},
+	"changed": "Les données chargées ont changé"
+}

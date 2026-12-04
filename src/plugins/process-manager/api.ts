@@ -1,12 +1,12 @@
 import { createPluginApi } from "../../core";
-import type { EntryRequest, FormRequest } from "./nodeFormRequest";
-import { activeTree, type ProcessTree, type TreeRef } from "./processTree";
-import { skeletonOfTemplate, templateFormsOf, type TemplateTreeAnswer } from "./templateTree";
-import { sortNewestFirst } from "./processes";
-import { buildSaveRequest, type SaveRequestInput } from "./saveRequest";
-import type { OverviewRow } from "./overviewColumns";
-import { overviewRowOf, type BackendOverviewRow } from "./overviewRows";
-import { flattenValues } from "./uniqueValues";
+import type { EntryRequest, FormRequest } from "./form/nodeFormRequest";
+import { activeTree, type ProcessTree, type TreeRef } from "./tree/processTree";
+import { skeletonOfTemplate, templateFormsOf, type TemplateTreeAnswer } from "./tree/templateTree";
+import { sortNewestFirst } from "./tree/processes";
+import { buildSaveRequest, type SaveRequestInput } from "./form/saveRequest";
+import type { OverviewRow } from "./overview/overviewColumns";
+import { overviewRowOf, type BackendOverviewRow } from "./overview/overviewRows";
+import { flattenValues } from "./form/uniqueValues";
 import type { Form, Process } from "./types";
 
 /** What the backend answered to saving a form: nothing (saved), or a message why it did not accept the form. */

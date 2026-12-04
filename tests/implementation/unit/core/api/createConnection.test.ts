@@ -41,6 +41,36 @@ describe("createConnection: the request", () => {
 	});
 });
 
+describe("createConnection: UUIDs in the answer", () => {
+	const json = (body: unknown) => () => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+
+	it("hands out every UUID of a successful answer in lower case", async () => {
+		const answer = { form_id: "51A8D23F-DD77-4FC7-BB6C-63C4CD612EBA", form_fields: [{ field_id: "EE3B8185-C50D-4F2B-AECA-F04F0FB14941", label: "Aliquots" }] };
+		const { connection } = fakeConnection({ "/tree": json(answer) });
+
+		const result = await connection.baseQuery("tree", baseQueryApi(), {});
+
+		expect(result.data).toEqual({ form_id: "51a8d23f-dd77-4fc7-bb6c-63c4cd612eba", form_fields: [{ field_id: "ee3b8185-c50d-4f2b-aeca-f04f0fb14941", label: "Aliquots" }] });
+	});
+
+	it("gives the same id of two endpoints the same spelling", async () => {
+		const { connection } = fakeConnection({ "/tree": json({ id: "EE3B8185-C50D-4F2B-AECA-F04F0FB14941" }), "/form": json({ id: "ee3b8185-c50d-4f2b-aeca-f04f0fb14941" }) });
+
+		const fromTree = await connection.baseQuery("tree", baseQueryApi(), {});
+		const fromForm = await connection.baseQuery("form", baseQueryApi(), {});
+
+		expect(fromTree.data).toEqual(fromForm.data);
+	});
+
+	it("leaves the data of an answer that is no JSON as it is", async () => {
+		const { connection } = fakeConnection({ "/version": new Response("1.2.3") });
+
+		const result = await connection.baseQuery(text, baseQueryApi(), {});
+
+		expect(result.data).toBe("1.2.3");
+	});
+});
+
 describe("createConnection: not logged in", () => {
 	it.each([401, 407])("ends the request with kind 'unauthorized' and reports it once for the status %i", async (status) => {
 		const { connection, onFailure } = fakeConnection({ "/version": new Response(null, { status }) });

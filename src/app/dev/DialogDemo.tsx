@@ -59,7 +59,6 @@ export function DialogDemo() {
 			details: [
 				{ label: "Zeitpunkt", value: "2026-09-30 15:26:36" },
 				{ label: "Fehler-ID", value: "76f9cb12" },
-				{ label: "Sitzungs-ID", value: "724a6562cad57a4f7f9ae00484c9ce2e" },
 				{ label: "Backend", value: "Process name must be unique within the system" },
 			],
 		});

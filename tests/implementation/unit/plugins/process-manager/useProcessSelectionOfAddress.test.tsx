@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { unsavedChanges } from "../../../../../src/core";
 import { plugin } from "../../../../../src/plugins/process-manager";
 import type { Process } from "../../../../../src/plugins/process-manager/types";
-import { useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/useProcessSelection";
+import { useProcessSelectionOfAddress, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/tree/useProcessSelection";
 import type { FakeAnswer } from "../../../../helpers/fakeBackend";
 import { activePlugin } from "../../../../helpers/fakePlugins";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FormView, type FormViewProps } from "../../../../../src/plugins/process-manager/FormView";
+import { FormView, type FormViewProps } from "../../../../../src/plugins/process-manager/form/FormView";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
 import type { Form } from "../../../../../src/plugins/process-manager/types";
 import { field, form, option } from "../../../../helpers/processManagerForms";

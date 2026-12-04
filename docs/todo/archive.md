@@ -8,6 +8,171 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
 
 ## Work items
 
+- `STORY-009` **Log-Einträge an den bestehenden Log-Endpunkt anpassen**
+  - Uid: e3cf779b-b7f5-4c61-aafc-e65603337bb6.
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Priority: Urgent.
+  - Dependencies: None.
+  - Goal: Das Frontend schickt seine Log-Einträge im bestehenden Format
+    `LogFromUx` an den unveränderten Endpunkt `persistLogFromUi`; neue
+    Angaben (Fehler-ID, Fehler, optional `data`) stehen in `logObject`, nur
+    was zur Fehlersuche nötig ist. Format und optionaler Wunsch ans
+    Backend-Team in der Spec dieser Story.
+  - Completion criteria: 1. Das Frontend sendet Einträge im Format der Spec an
+    `persistLogFromUi`; das Backend bleibt unverändert. 2. Ein Eintrag steht
+    in `userinterface.log` und ist über seine Fehler-ID auffindbar
+    (Funktionstest gegen das echte Backend). 3. Der optionale Wunsch ans
+    Backend-Team (Klarname, Farbcodes, Aufbewahrung) ist in der Spec
+    beschrieben.
+  - Summary: Statt das Backend zu ändern, schickt die Oberfläche ihre
+    Log-Meldungen im bisherigen Format, schlank und mit Fehler-ID.
+  - Resolution: Vom Projektinhaber am 2026-12-04 abgeschlossen, ohne dass die
+    Kriterien 2 und 3 einzeln geprüft wurden: TASK-132 (Frontend sendet im
+    Format `LogFromUx`) ist bestätigt; die Umsetzung des Rests läuft anders.
+
+- `TASK-132` **Log-Ausgabe auf das Format `LogFromUx` umstellen**
+  - Uid: 76324e85-ba69-4aec-bdf6-b68d0d89238f.
+  - Type: Task.
+  - Parent: `STORY-009`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-04.
+  - Priority: Urgent.
+  - Dependencies: None.
+  - Goal: Die Ausgabe `backend` sendet Einträge im Format der Spec von
+    STORY-009 (`logLevel`, `element`, `action`, `message`, `logObject` mit
+    `id`, `error`, `data`) an das echte Backend; die Sitzungs-ID entfällt im
+    Frontend ganz; der Mock entfällt.
+  - Completion criteria: 1. Der Inhalt jeder Anfrage entspricht dem Format der
+    Spec; leere Felder fehlen; ohne Element steht die Herkunft in `element`;
+    geprüft mit Unit-Tests gegen das Schema. 2. `sessionId` ist aus
+    `LogEntry`, Fehlerdialog, Plugin-Ausfallmeldung, Notfallanzeige und den
+    Texten (de, en, fr) entfernt; Tests angepasst. 3. `mockLogBackend` ist
+    entfernt; die Ausgabe sendet mit dem globalen `fetch` an
+    `<api.url>/persistLogFromUi`. 4. Doku
+    (`docs/development/interfaces/core/logging.md`,
+    `docs/techdocs/interfaces.md`, `docs/techdocs/architecture.md`) ist
+    aktuell; `tsc`, ESLint, Build und alle Tests laufen fehlerfrei.
+  - Summary: Die Oberfläche schickt Log-Meldungen im Format, das das Backend
+    schon versteht, und ohne unnötige Angaben.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-04.
+
+- `STORY-010` **Endpunkt zur Prüfung der Verbindung**
+  - Uid: cae16df6-416d-4c67-b911-916102ac4017.
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend bietet einen leichten Endpunkt, mit dem das Frontend
+    prüft, ob Backend erreichbar und Anmeldung gültig ist. Genutzt vom
+    Verhalten bei Verbindungsverlust (STORY-005). Entschieden: Dafür dient der
+    bestehende Endpunkt `/isAuthenticated`; eine Änderung am Backend ist
+    nicht nötig.
+  - Completion criteria: Der Endpunkt unterscheidet in seiner Antwort
+    erreichbar und angemeldet, erreichbar und nicht angemeldet; die
+    Beschreibung liegt als Spec vor; das Frontend nutzt ihn (STORY-005).
+  - Summary: Die Oberfläche prüft Verbindung und Anmeldung über den
+    bestehenden Endpunkt `/isAuthenticated`; im Backend ist nichts zu ändern.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-04: Der bestehende
+    Endpunkt `/isAuthenticated` reicht (200 angemeldet, 401 nicht angemeldet,
+    keine Antwort = Verbindung weg); das Frontend nutzt ihn seit TASK-040.
+
+- `STORY-026` **Plugin `molecular-data`: Bereich „Genetics“, Patientenauswahl und Laden**
+  - Uid: 20be8eac-3dd0-47b3-a6a7-f16b4fb774a2.
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-11-24.
+  - Area: VariantFilter.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein Plugin `molecular-data` für molekulare (zunächst genetische)
+    Daten, aufgebaut wie `process-manager`: Es besitzt die Hauptroute
+    „Genetics“ mit Kopfbereich und Sidebar und deren Slot; seine eigenen
+    Seiten sind Sidebar-Einträge, jeweils als Feature abschaltbar;
+    Erweiterungs-Plugins, die es voraussetzen, hängen weitere Einträge ein.
+    Als Fundament für alle Teile wählt man die zu ladenden Patienten aus einer
+    Liste und lädt ihre SNV-Daten über `/loadSnvData` des Backend-Plugins
+    `VariantFilter` in den Session-Cache. Den geladenen Stand stellt das
+    Plugin seinen Features und abhängigen Plugins über seine öffentliche API
+    bereit.
+  - Completion criteria: 1. Die Hauptroute „Genetics“ erscheint, wenn
+    `molecular-data` aktiv ist, mit Kopfbereich und Sidebar; Texte in de, en,
+    fr.
+    2. Man wählt Patienten aus einer Liste und lädt ihre Daten; Status,
+    Warnungen (`code`) und Fehler des Backends werden angezeigt.
+    3. Der geladene Stand (Patienten, Generation, Annotationsnamen) ist über
+    die öffentliche API des Plugins verfügbar.
+    4. Die Backend-Pfade der Endpunkte von `VariantFilter` sind geplant und
+    im Architektur-Scope `plugins/molecular-data` festgehalten; der Scope
+    hält auch fest, was das Plugin besitzt und anbietet, und die
+    Verantwortlichkeiten in `plugins.md` sind ergänzt.
+    5. Ein Erweiterungs-Plugin, das `molecular-data` voraussetzt, kann einen
+    Eintrag in den Slot hängen; er ist per URL erreichbar.
+    6. Die App läuft mit abgeschaltetem `molecular-data`; abhängige Plugins
+    sind dann inaktiv.
+    7. Tests decken Laden, Fehlerzustände und das Abschalten ab.
+  - Summary: Eigener Bereich „Genetics“ in der App: Patienten auswählen und
+    ihre genetischen Daten laden. Der Variantenfilter und später weitere
+    Teile bauen darauf auf.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-04).
+
+- `TASK-130` **molecular-data: Dokumentation und Gesamtprüfung**
+  - Uid: 308ad4a9-9580-4075-baba-8dd1a1d9645c.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: `TASK-129`.
+  - Goal: Architektur, Verantwortlichkeiten, Interface-Dokus und Techdocs
+    entsprechen dem umgesetzten Stand, und das Plugin ist als Ganzes gegen die
+    Abnahme der Story geprüft.
+  - Completion criteria: 1. Der Architektur-Scope `plugins/molecular-data`, die
+    Verantwortlichkeiten in `plugins.md` und der Katalog sind aktuell; die
+    Zeilen „planned“ sind zu Stand geworden.
+    2. Die Interface-Dokus der Bausteine und der öffentlichen API sind
+    ergänzt.
+    3. Die Techdocs sind nach den Regeln von `techdocs` nachgezogen.
+    4. Integrationstests decken Hauptroute, Eintrag per URL, Laden gegen ein
+    gemocktes Backend und das Abschalten von `molecular-data` und `patient`
+    ab; alle Tests sind grün.
+  - Summary: Dokumentation und Gesamtprüfung der Story.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-04).
+
+- `TASK-131` **Docs: Neuladen beim Zurückkehren in den Tab bei der Planung bedenken**
+  - Uid: 957a66d7-865b-4660-916a-91fc4b41d855.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Entwicklungs-Docs machen `refetchOnFocus` (Neuladen beim
+    Zurückkehren in den Tab, je Abfrage) beim Planen und Schreiben von
+    Abfragen bewusst, sodass es bei Daten, die das Backend besitzt, vorgeschlagen
+    und mitgeplant wird.
+  - Completion criteria: 1. Die Zeile „Store“ in `core.md` verlangt, dass der Plan
+    bei einer neuen Abfrage nennt, ob `refetchOnFocus` sinnvoll ist, und es dem
+    Besitzer vorschlägt.
+    2. „Required on use“ in `core.md` verweist bei `refetchOnFocus` und
+    `visibilitychange` auf `store.md`.
+    3. `connection.md` und `store.md` enthalten denselben Hinweis.
+  - Summary: Wer eine Abfrage plant, wird daran erinnert, das Neuladen beim
+    Zurückkehren in den Tab zu bedenken.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-04).
+
 - `TASK-040` **Zentrale Behandlung von Verbindungsverlust**
   - Uid: 00b3c5e6-1e06-4409-b8cf-9bd1c49f91c7.
   - Type: Task.
@@ -3248,3 +3413,230 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     process-builder und example umgestellt (Commits e67f9bc2 bis 1493ebee,
     direkt auf modularRefactor). Die Prüfung in der laufenden App ist nicht
     erfolgt.
+
+- `TASK-120` **Prozessbaum aus dem Endpunkt getTreeByProcessValueId laden**
+  - Uid: eaac3693-0469-4378-a926-77cd6c8d515d.
+  - Type: Task.
+  - Parent: `EPIC-002`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-10.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Baum eines gespeicherten Prozesses auf der Seite „Prozesse“
+    kommt aus einem Aufruf von getTreeByProcessValueId statt aus vielen
+    einzelnen Aufrufen. Das Baum-Modell folgt den Namen des Backends. Auch
+    die Vorlagen (neuer Prozess) kommen aus einem Aufruf,
+    getTreeByProcessId, und ersetzen damit den Zusammenbau über viele
+    Aufrufe.
+  - Completion criteria: 1. Der Baum eines gespeicherten Prozesses wird mit
+    einem Aufruf von getTreeByProcessValueId geladen.
+    2. Das Baum-Modell nutzt die Namen des Backends (form_fields,
+    child_forms, field_label, form_label).
+    3. Einträge zeigen das form_label des Backends; die eigene Beschriftung
+    im Client entfällt.
+    4. Der Baum braucht weder created_at noch field_order noch process_id.
+    5. Tests und Schnittstellendoku sind angepasst.
+    6. Der Baum einer Vorlage (neuer Prozess) wird mit einem Aufruf von
+    getTreeByProcessId geladen; der Zusammenbau aus getProcessById und
+    getFormById entfällt dafür.
+    7. Ob und wie der Process Builder denselben Endpunkt nutzt, ist geklärt
+    und umgesetzt oder als eigene Aufgabe festgehalten.
+  - Summary: Der Baum eines Prozesses soll in einem Rutsch vom Backend
+    kommen statt Stück für Stück zusammengebaut zu werden.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-11-11.
+
+- `EPIC-002` **ProcessManager als Plugin**
+  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
+  - Type: Epic.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `EPIC-001`.
+  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
+    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
+    eigenen API-Endpunkten nach den Architekturregeln.
+  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
+    mit Speichern und Validierung sowie rekursive Unterformulare
+    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
+    die App bricht; es nutzt Core und andere Schichten nur über deren
+    öffentliche API.
+  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
+    Patienten-Plugin aufbaut.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-11-11: alle Kinder
+    abgeschlossen, Abschlusskriterien erfüllt.
+
+- `TASK-122` **Core: UUIDs in Backend-Antworten beim Einlesen klein schreiben**
+  - Uid: efd28903-b88e-48e2-b81b-1fb54c920c26.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-12.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend liefert dieselbe UUID je nach Endpunkt groß oder klein
+    geschrieben (z. B. getTreeByProcessValueId groß, getFormById klein). Der
+    Core vereinheitlicht jede UUID in jeder Antwort beim Einlesen auf
+    Kleinschreibung, damit Vergleiche, Mengen, Objektschlüssel und
+    Cache-Tags überall übereinstimmen. Auslöser: Unterformularfelder
+    erscheinen nicht mehr im Formular, weil SubformField das Feld im Baum
+    nicht findet.
+  - Completion criteria: 1. Jede Antwort, die durch die Verbindung des Core
+    läuft, hat alle Werte, die eine UUID sind, in Kleinschreibung, auf jeder
+    Tiefe, auch in Listen (z. B. field_options[].value.active) und in
+    Objektschlüsseln.
+    2. Andere Werte (Labels, Feldwerte, Nicht-UUID-IDs wie
+    primary_hospital_id) bleiben unverändert.
+    3. Die Antworten aus dem Fehlerfall von Prozess „Organoids“
+    (getTreeByProcessValueId und getFormById) ergeben danach gleiche IDs;
+    die Unterformularfelder „Aliquots“ und „Another Form“ erscheinen wieder
+    im Formular.
+    4. Tests decken Funktion und Einhängung in createConnection ab; eine
+    Architekturregel hält fest, dass das Einlesen zentral im Core geschieht
+    (mit Zustimmung des Owners).
+  - Summary: Das Backend schreibt dieselbe UUID mal groß, mal klein. Der
+    Core macht sie beim Einlesen einheitlich klein, damit die
+    Unterformularfelder im Formular wieder gefunden werden.
+  - Resolution: Confirmed by the project owner on 2026-11-13.
+
+- `TASK-127` **molecular-data: Plugin eintragen, Route „Genetics“ und Eintrag „Filter“**
+  - Uid: f71f1190-4393-46bb-8f38-9b4d1933abb1.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Plugin `molecular-data` ist in der App eingetragen: Definition mit
+    Texten (de, en, fr), Hauptroute „Genetics“ mit Kopfbereich und Sidebar,
+    Sidebar-Eintrag „Filter“ als abschaltbares Feature mit einer ersten Seite,
+    Konfiguration in `public/plugins.json` und `configs/plugins.example.json`.
+  - Completion criteria: 1. Die Hauptroute „Genetics“ und der Eintrag „Filter“
+    erscheinen bei aktivem Plugin; die Seite ist per URL erreichbar.
+    2. Texte liegen in de, en, fr vor.
+    3. Die App läuft mit abgeschaltetem Plugin und abgeschaltetem Feature;
+    ohne `patient` ist `molecular-data` `blocked`.
+    4. Ein Erweiterungs-Plugin, das `molecular-data` voraussetzt, kann einen
+    Eintrag in den Slot hängen.
+    5. Tests decken Route, Eintrag, Abschalten und `blocked` ab.
+  - Summary: Der neue Bereich „Genetics“ ist in der App sichtbar, noch ohne
+    Funktion.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-03: Abschlusskriterien
+    erfüllt.
+
+- `TASK-126` **Patient: Suchfeld als eigenen Baustein `PatientSearch` herauslösen**
+  - Uid: 58590dd8-f1ac-4f96-aca8-ca647fb9b408.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Suchfeld samt Trefferliste und Hinweisen wird aus `PatientField`
+    herausgelöst und über `index.ts` öffentlich angeboten. Was bei einer Auswahl
+    passiert, bestimmt der Aufrufer (`onPick`). `PatientField` nutzt den
+    Baustein und verhält sich wie bisher.
+  - Completion criteria: 1. `PatientSearch` mit `onPick(patient)` und optional
+    `label`, `disabled`, `testId` ist öffentlich; er setzt keinen aktuellen
+    Patienten.
+    2. `PatientField` nutzt ihn; sein Verhalten ist unverändert, die Suche ist
+    nicht kopiert.
+    3. Verantwortlichkeiten in `plugins.md` und der Katalog von `patient` sind
+    aktuell.
+    4. Tests decken `PatientSearch` und das unveränderte Verhalten von
+    `PatientField` ab.
+  - Summary: Die Patientensuche der Kopfzeile wird ein wiederverwendbarer
+    Baustein, den „Genetics“ für die Auswahl nutzt.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-03).
+
+- `TASK-125` **Core: Store holt Daten beim Zurückkehren in den Tab neu**
+  - Uid: 58b78cb0-8442-49b7-8a7f-709d37543b2e.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Der Store des Core erneuert abgefragte Daten, wenn der Browser-Tab
+    wieder in den Vordergrund kommt (`setupListeners` für RTK Query). Das ist
+    eine Erweiterung von `core`, keine Lösung im Plugin.
+  - Completion criteria: 1. `createAppStore` richtet die Listener ein; Abfragen,
+    die es wollen, laden bei Fokus neu.
+    2. Bestehende Abfragen verhalten sich unverändert, solange sie das nicht
+    einschalten.
+    3. Interface-Doku `store.md` und Techdocs sind angepasst.
+    4. Tests decken das Neuladen bei Fokus und das unveränderte Verhalten ab.
+  - Summary: Der Core sorgt dafür, dass Daten beim Zurückkehren in den
+    Browser-Tab auf den neuesten Stand gebracht werden können.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-03).
+
+- `TASK-128` **molecular-data: API zum Laden und für den geladenen Stand**
+  - Uid: bb51e29a-7183-48da-a30f-e7c9ff3ef761.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: `TASK-125`, `TASK-127`.
+  - Goal: Die eigene API des Plugins (`molecular-data.api`) mit den Endpunkten
+    `loadSnvData` und `getSnvState`, den Typen der Antworten und der
+    öffentlichen Schnittstelle `useLoadedState()`, über die Features und
+    abhängige Plugins den geladenen Stand lesen. Der Stand kommt nur aus dem
+    Backend.
+  - Completion criteria: 1. `loadSnvData` und `getSnvState` sind angebunden, die
+    Typen folgen den Feldnamen des Backends.
+    2. Der Stand wird nach dem Laden und bei Fokus neu geholt; `none`,
+    `loading` und Warnungen ohne Patient werden richtig abgebildet.
+    3. `useLoadedState()` liefert Patienten, Generation, Annotationsnamen,
+    Variantenzahl, `loading` und den angewendeten Filter.
+    4. Es gibt keine Kopie des Stands im Store, die ein Neuladen überlebt.
+    5. Tests decken die Abbildung der Antworten und die Fälle `none` und
+    `loading` ab.
+  - Summary: Das Plugin kann Daten laden und kennt den geladenen Stand aus dem
+    Backend; andere Plugins können ihn lesen.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-03: Abschlusskriterien
+    erfüllt.
+
+- `TASK-129` **molecular-data: Patientenauswahl, Laden und Anzeige des Stands**
+  - Uid: 9b067c89-654e-4e74-a4b4-e2a0c6bd23cd.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: `TASK-126`, `TASK-128`.
+  - Goal: Die Seite „Filter“ enthält den Ladebereich: Patienten suchen und
+    auswählen (Darstellung zunächst als Chips, leicht austauschbar), laden,
+    den geladenen Stand und das Ergebnis `not_loaded` anzeigen. Banner für die
+    Warnung zur Analyseauswahl (bei jedem Neuladen und Tab-Wechsel, bis das
+    Backend die Analyse wählt) und für einen geänderten Stand; Fehler laufen
+    über den Core.
+  - Completion criteria: 1. Auswahl (keine Doppelten, Entfernen) und der
+    Button „Laden“ funktionieren; die Auswahllogik liegt in einem Hook, die
+    Darstellung in einer Komponente, sodass die Form ohne Änderung an Laden
+    und Stand getauscht werden kann.
+    2. `LoadedState` zeigt den Stand aus dem Backend oder „Nichts geladen“;
+    `LoadOutcome` nennt bei `not_loaded` die Patienten ohne Analyse.
+    3. Die Warnung zur automatischen Analyseauswahl erscheint als ein Banner
+    zum Schließen bei jedem Neuladen und Tab-Wechsel und steht an einer
+    einzigen Stelle im Code.
+    4. Ändert sich der Stand während der Tab ihn zeigt, übernimmt die UI ihn
+    und zeigt das Ereignis-Banner.
+    5. Fehler des Backends werden über `useReportRequestError` angezeigt, ohne
+    eigene Fehlertexte.
+    6. Test-IDs liegen in `testIds.ts`.
+    7. Tests decken Laden (`loaded`, `not_loaded`, Fehler), Warnung, geänderten
+    Stand und die Auswahl ab.
+  - Summary: Man wählt Patienten aus, lädt ihre Daten und sieht, was geladen
+    ist, samt Warnungen und Fehlern.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-04: Abschlusskriterien
+    erfüllt.

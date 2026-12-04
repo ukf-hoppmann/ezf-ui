@@ -23,6 +23,7 @@
 		"error": "Le patient n'a pas pu être chargé"
 	},
 	"search": {
+		"label": "Recherche de patient",
 		"noOptions": "Aucun patient trouvé",
 		"searching": "Recherche en cours …",
 		"failed": "La recherche a échoué"

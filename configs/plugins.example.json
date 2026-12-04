@@ -1,6 +1,7 @@
 {
   "plugins": {
     "example": { "enabled": false },
+    "molecular-data": { "enabled": false, "features": { "filter": true } },
     "process-builder": { "enabled": false, "settings": { "nameSeparator": "|$|" } }
   },
   "navigation": {

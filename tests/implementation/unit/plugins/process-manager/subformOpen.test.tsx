@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fieldRegister } from "../../../../../src/plugins/process-manager/fieldRegister";
-import { SubformOpenProvider } from "../../../../../src/plugins/process-manager/subformOpen";
+import { fieldRegister } from "../../../../../src/plugins/process-manager/fields/fieldRegister";
+import { SubformOpenProvider } from "../../../../../src/plugins/process-manager/fields/subformOpen";
 import { processManagerTestIds } from "../../../../../src/plugins/process-manager/testIds";
 import { field } from "../../../../helpers/processManagerForms";
 import { renderWithFormTexts } from "../../../../helpers/renderWithFormTexts";

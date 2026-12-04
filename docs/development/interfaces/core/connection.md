@@ -25,6 +25,9 @@ export const { useGetVersionQuery } = exampleApi;
   `<ownerId>.api`; `endpoints` is the RTK Query builder function, names are
   free; `options.tagTypes`. No side effects. The plugin names it in `api` of
   its definition.
+- A query for data the backend owns, which users may show in several tabs,
+  MAY reload when the tab comes back (`refetchOnFocus`, per query, see
+  [store](store.md)); the plan names it and proposes it to the owner.
 - Endpoints belong to the owner that needs them; equal names in different
   plugins do not clash. Endpoints shared by plugins that do not depend on
   each other live in a shared plugin both require.
@@ -43,6 +46,12 @@ export const { useGetVersionQuery } = exampleApi;
 | other status (400, 404 …), unreadable 2xx | none | no, the caller handles it |
 | aborted by the caller | none | no |
 
+- Every UUID in a successful answer arrives in lower case, at any depth, in
+  objects and lists (`normalizeUuids`, applied by `createConnection`). The
+  backend spells one UUID differently from one endpoint to the next; so ids of
+  different answers compare equal with `===`, and as keys and cache tags.
+  Values count as UUIDs by their shape, not by the name of their key. Callers
+  do not normalize ids themselves.
 - Requests are never repeated automatically (a repeated POST could create
   entries twice). On `unreachable` the handling tests the connection with
   `Auth.check` every `api.connection.retryIntervalSeconds`, never twice at a

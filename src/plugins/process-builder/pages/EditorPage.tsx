@@ -6,18 +6,18 @@ import { modals, useNavigateUnguarded, useReportRequestError, useUnsavedChanges 
 import { LoadingState } from "../../../shared";
 import { useGetTemplateQuery } from "../api";
 import { BuilderDnd } from "../dnd/BuilderDnd";
-import { EditorColumns } from "../EditorColumns";
-import { EditorFooter } from "../EditorFooter";
-import { FieldSelectionProvider } from "../FieldSelectionProvider";
+import { EditorColumns } from "../editor/EditorColumns";
+import { EditorFooter } from "../editor/EditorFooter";
+import { FieldSelectionProvider } from "../selection/FieldSelectionProvider";
 import { newTemplate } from "../model/createTemplate";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
-import { TemplateCard } from "../TemplateCard";
-import { TemplateDraftProvider } from "../TemplateDraftProvider";
-import { useFillViewportHeight } from "../useFillViewportHeight";
-import { usePreviewInputs } from "../usePreviewInputs";
-import { usePreviewMode } from "../usePreviewMode";
-import { useTemplateDraft } from "../useTemplateDraft";
-import { useTemplateSave } from "../useTemplateSave";
+import { TemplateCard } from "../templates/TemplateCard";
+import { TemplateDraftProvider } from "../templates/TemplateDraftProvider";
+import { useFillViewportHeight } from "../editor/useFillViewportHeight";
+import { usePreviewInputs } from "../preview/usePreviewInputs";
+import { usePreviewMode } from "../preview/usePreviewMode";
+import { useTemplateDraft } from "../templates/useTemplateDraft";
+import { useTemplateSave } from "../templates/useTemplateSave";
 
 function Notice({ kind, children }: { kind: EditorNotice; children: ReactNode }) {
 	return (

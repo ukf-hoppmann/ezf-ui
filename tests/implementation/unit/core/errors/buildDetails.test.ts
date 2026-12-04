@@ -15,7 +15,6 @@ function entry(overrides: Partial<LogEntry> = {}): LogEntry {
 		time: localTime.toISOString(),
 		level: "error",
 		origin: "core",
-		sessionId: "0123456789abcdef0123456789abcdef",
 		route: "/",
 		...overrides,
 	};
@@ -28,13 +27,12 @@ function byKey(rows: ReturnType<typeof buildDetails>) {
 }
 
 describe("buildDetails", () => {
-	it("lists time, error id and session id of the entry", () => {
+	it("lists time and error id of the entry, no session id", () => {
 		const rows = buildDetails(entry(), { showStack: false });
 
 		expect(rows).toEqual([
 			{ label: { key: "reportError.details.time" }, value: "2026-09-30 15:01:23" },
 			{ label: { key: "reportError.details.errorId" }, value: "a1b2c3d4" },
-			{ label: { key: "reportError.details.sessionId" }, value: "0123456789abcdef0123456789abcdef" },
 		]);
 	});
 
@@ -99,21 +97,20 @@ describe("buildDetails", () => {
 		expect(rows.map((row) => (row.label as { key: string }).key)).toEqual([
 			"reportError.details.time",
 			"reportError.details.errorId",
-			"reportError.details.sessionId",
 			"reportError.details.error",
 			"reportError.details.stack",
 		]);
 	});
 
 	it("leaves out a line with an empty value", () => {
-		const rows = byKey(buildDetails(entry({ sessionId: "" }), { showStack: false }));
+		const rows = byKey(buildDetails(entry({ id: "" }), { showStack: false }));
 
-		expect(rows).not.toHaveProperty("reportError.details.sessionId");
+		expect(rows).not.toHaveProperty("reportError.details.errorId");
 	});
 });
 
 describe("texts of reportError", () => {
-	it.each(["time", "errorId", "sessionId", "error", "stack"])("has a translation of %s in all languages", async (name) => {
+	it.each(["time", "errorId", "error", "stack"])("has a translation of %s in all languages", async (name) => {
 		const key = `reportError.details.${name}`;
 		for (const lng of ["de", "en", "fr"]) {
 			const i18n = await initI18n({ lng });

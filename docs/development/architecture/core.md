@@ -22,11 +22,11 @@ their own.
 | Unsaved changes | core (`unsavedChanges`, `UnsavedChangesGuard`) | `useUnsavedChanges(isDirty, …)`, `useNavigateUnguarded` for an intended own navigation | `beforeunload`, `useBlocker`, own discard questions on leaving a view | [unsaved-changes](../interfaces/core/unsaved-changes.md) |
 | Paths and links between views | core | `viewPath`, `useViewLink` (context parameters carried over) | paths built by hand (`'/' + …`) | [navigation](../interfaces/core/navigation.md) |
 | Page header and sidebar layout | core (`SubLayout`, `usePageHeader`) | fill the header through `usePageHeader` | own header bars or sidebars around a page | [navigation](../interfaces/core/navigation.md) |
-| Backend connection | core (`createConnection`) | own API through `createPluginApi`, registered under `<id>.api` | `fetch`, own base queries, own handling of 401/407 | [connection](../interfaces/core/connection.md) |
+| Backend connection | core (`createConnection`) | own API through `createPluginApi`, registered under `<id>.api`; compare ids with `===` (rule 7) | `fetch`, own base queries, own handling of 401/407, own lower-casing of ids | [connection](../interfaces/core/connection.md) |
 | Connection loss | core (`createConnectionMonitor`) | nothing; a "retry" button on the page is allowed (rule 5) | retry requests on their own, own notices about the connection | [connection](../interfaces/core/connection.md) |
 | Login and logout | core (`Auth`, `AuthGuard`) | `useAuth` to read the state | own login checks or guards, clearing caches on login or logout (rule 5) | [auth](../interfaces/core/auth.md) |
 | Configuration and plugin settings | core | `usePluginSettings` for `plugins.<id>.settings` | read `config.json` or `plugins.json` themselves | [config](../interfaces/core/config.md) |
-| Store | core (`createAppStore`) | own slice and API in the plugin definition; `useAppSelector`, `useAppDispatch` | own stores, global state outside the store | [store](../interfaces/core/store.md) |
+| Store | core (`createAppStore`) | own slice and API in the plugin definition; `useAppSelector`, `useAppDispatch`; reload on return of a tab through RTK Query `refetchOnFocus`, switched on per query; the plan of a new query for data the backend owns and users may show in several tabs says whether `refetchOnFocus` fits and proposes it to the owner | own stores, global state outside the store, own focus listeners for reloading | [store](../interfaces/core/store.md) |
 | Features of a plugin | core (`useFeature`) | ask for a feature of the own plugin | evaluate `plugins.<id>.features` themselves | [plugins](../interfaces/core/plugins.md) |
 | i18n | core (i18next instance) | own namespace = owner id, texts in de, en, fr (rule 6) | own i18n instances, fixed UI texts in code | [i18n and theme](../interfaces/core/i18n-theme.md) |
 | Theme and colours | core (`theme`) | colours, spacing, and typography from the MUI theme | fixed colour values | [i18n and theme](../interfaces/core/i18n-theme.md) |
@@ -92,6 +92,15 @@ Not checked mechanically.
 1. Every owner has its own namespace named after its id and brings texts in
    de, en, and fr. Texts shown to the user are never written into code.
 
+### 7. Ids of the backend
+
+1. The backend spells the same UUID in capitals in one endpoint and in lower
+   case in another. `core` writes every UUID of a successful answer in lower
+   case when it reads the answer (`createConnection`); plugins compare ids
+   from different answers with `===` and MUST NOT normalize ids themselves.
+
+Enforced by: `tests/implementation/unit/core/api/createConnection.test.ts`.
+
 ## Required on use
 
 | Uses | Read |
@@ -104,5 +113,5 @@ Not checked mechanically.
 | `viewPath`, `useViewLink`, `usePageHeader`, `useNavigate` | `docs/development/interfaces/core/navigation.md` |
 | `createPluginApi`, `fetch` | `docs/development/interfaces/core/connection.md` |
 | `useAuth`, `AuthGuard` | `docs/development/interfaces/core/auth.md` |
-| `useAppSelector`, `useAppDispatch`, `createSlice` | `docs/development/interfaces/core/store.md` |
+| `useAppSelector`, `useAppDispatch`, `createSlice`, `refetchOnFocus`, `visibilitychange` | `docs/development/interfaces/core/store.md` |
 | `definePlugin`, `useFeature`, `usePluginSettings` | `docs/development/interfaces/core/plugins.md` |

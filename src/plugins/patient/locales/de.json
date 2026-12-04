@@ -23,6 +23,7 @@
 		"error": "Patient konnte nicht geladen werden"
 	},
 	"search": {
+		"label": "Patientensuche",
 		"noOptions": "Kein Patient gefunden",
 		"searching": "Suche läuft …",
 		"failed": "Die Suche ist fehlgeschlagen"

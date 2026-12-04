@@ -30,8 +30,6 @@ export interface LogEntry extends LogInput {
 	level: LogLevel;
 	/** `core` or a plugin id. */
 	origin: string;
-	/** Random id per page load, equal for all entries. */
-	sessionId: string;
 	/** `window.location.pathname` at the time of the call. */
 	route: string;
 }
