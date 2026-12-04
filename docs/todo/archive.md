@@ -8,6 +8,30 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
 
 ## Work items
 
+- `STORY-010` **Endpunkt zur Prüfung der Verbindung**
+  - Uid: cae16df6-416d-4c67-b911-916102ac4017.
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-09-30.
+  - Area: Backend.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Das Backend bietet einen leichten Endpunkt, mit dem das Frontend
+    prüft, ob Backend erreichbar und Anmeldung gültig ist. Genutzt vom
+    Verhalten bei Verbindungsverlust (STORY-005). Entschieden: Dafür dient der
+    bestehende Endpunkt `/isAuthenticated`; eine Änderung am Backend ist
+    nicht nötig.
+  - Completion criteria: Der Endpunkt unterscheidet in seiner Antwort
+    erreichbar und angemeldet, erreichbar und nicht angemeldet; die
+    Beschreibung liegt als Spec vor; das Frontend nutzt ihn (STORY-005).
+  - Summary: Die Oberfläche prüft Verbindung und Anmeldung über den
+    bestehenden Endpunkt `/isAuthenticated`; im Backend ist nichts zu ändern.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-04: Der bestehende
+    Endpunkt `/isAuthenticated` reicht (200 angemeldet, 401 nicht angemeldet,
+    keine Antwort = Verbindung weg); das Frontend nutzt ihn seit TASK-040.
+
 - `STORY-026` **Plugin `molecular-data`: Bereich „Genetics“, Patientenauswahl und Laden**
   - Uid: 20be8eac-3dd0-47b3-a6a7-f16b4fb774a2.
   - Type: Story.

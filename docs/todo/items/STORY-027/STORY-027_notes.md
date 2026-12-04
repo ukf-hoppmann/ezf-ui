@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Backend 0.13.1 (Branch `Development`) hat Block 1 und die Tabelle aus Block 3 umgesetzt; Block 2, `NONE` aus Block 3 und Block 4 sind dort offen; Spec an den Stand angepasst (2026-11-30)
-- Next step: Backend-Einträge `STORY-008`, `STORY-010`, `TASK-043` verfolgen; UI baut `STORY-026` gegen den echten `getSnvState` (2026-11-30)
+- Goal/Status: Stand und Tabelle ohne Filter sind im Backend fertig (VariantFilter 0.13.4, `Development`); Prüfung auf Variantendaten, `NONE` und Umlaut-Test sind dort offen; Beschreibung und Spec angepasst (2026-12-04)
+- Next step: Backend-Einträge `STORY-008`, `STORY-010`, `TASK-043`, `TASK-044` verfolgen; UI baut `STORY-026` gegen den echten `getSnvState` (2026-12-04)
 - Open:
   - Teilweises Laden: im Backend nicht aufgenommen; bei uns weiter offen, mit Block 2 weniger dringend (2026-11-30)
   - Block 3: `NONE` (Filtern ohne Vererbungsmodus) offen im Backend (`STORY-010`); was bei `NONE` plus Elternteil gilt, ist dort zu entscheiden (2026-11-30)
@@ -14,9 +14,10 @@
   - Block 3: Das Backend hat die Quelle aus dem Sitzungsstand gelöst (kein Parameter `source`, Reset mit `null`, Spaltenschlüssel mit Gruppe) (2026-11-30)
   - Block 4: Prüfpunkt UTF-8-Base64 der Tabellenabfrage (2026-11-25)
   - Nach neuem Laden ist der gemerkte Filter leer; fehlgeschlagener Filterlauf ändert ihn nicht (2026-11-25)
+  - Ziel und Abschlusskriterien nennen jetzt Erledigtes und Offenes getrennt (2026-12-04)
 - References: Spec `STORY-027_spec.md`; `STORY-026`, `STORY-025`; Backend-Repo `EZF-VariantFilter` (Branch `Development`, `STORY-008`, `STORY-010`, `TASK-043`, `TASK-044`, `TASK-047`)
 
-State confirmed after entry 2026-11-30 — Abgleich mit dem Backend 0.13.1 (93adc9dba3e1)
+State confirmed after entry 2026-12-04 — Abgleich mit VariantFilter 0.13.4 und Beschreibung angepasst (ad1b5ebb0d78)
 
 ## 2026-11-24 — Anlage und erste Punkte
 
@@ -121,3 +122,22 @@ State confirmed after entry 2026-11-30 — Abgleich mit dem Backend 0.13.1 (93ad
 ### Open
 
 - Wie die UI mit dem noch fehlenden `NONE` umgeht (siehe `STORY-025`).
+
+## 2026-12-04 — Abgleich mit VariantFilter 0.13.4 und Beschreibung angepasst
+
+### Discussed
+
+- Neuester Branch ist `Development` (0.13.4); `main` ist älter. Gegenüber
+  0.13.1 sind die offenen Punkte unverändert: Es gibt keinen
+  `checkSnvAvailability`, kein `NONE` und keinen Umlaut-Test; die Backend-Einträge
+  `STORY-008`, `STORY-010`, `TASK-043`, `TASK-044` stehen dort auf „Open“.
+  0.13.4 ergänzt nur kompatible Felder (Anzeigefelder des Patienten).
+- Block 4 erklärt: Die UI schickt den Tabellenfilter als Base64 von UTF-8; das
+  Backend dokumentiert Latin-1 (`btoa`). Ob Umlaute (z. B. „Müller“) richtig
+  ankommen, ist nicht belegt.
+
+### Decided
+
+- Ziel, Abschlusskriterien und Summary der Story nennen Erledigtes (Stand,
+  Tabelle ohne Filter) und Offenes (Block 2, `NONE`, Block 4) getrennt.
+- Spec: Stand 2026-12-04 und ein Beispiel zu Block 4 ergänzt.

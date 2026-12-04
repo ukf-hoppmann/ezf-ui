@@ -6,7 +6,7 @@ Grundlage: Notizen von `STORY-026`, `STORY-025` und dieser Story; Spec
 geschrieben, dass er als Auftrag für eine Session im Repository
 `EZF-VariantFilter` dienen kann.
 
-## Stand der Umsetzung (2026-11-30, Backend 0.13.1, Branch `Development`)
+## Stand der Umsetzung (2026-12-04, VariantFilter 0.13.4, Branch `Development`)
 
 | Block | Stand im Backend | Backend-Eintrag |
 |---|---|---|
@@ -15,6 +15,8 @@ geschrieben, dass er als Auftrag für eine Session im Repository
 | 3 Daten ohne Filter, alle Patienten | umgesetzt, aber anders als vorgeschlagen (siehe unten); „ohne Vererbungsmodus“ offen | `TASK-042`, `STORY-009` (fertig); `STORY-010` (offen) |
 | 4 Umlaute | Decoder liest UTF-8 und Latin-1, nur Latin-1 ist getestet; Test offen | `TASK-043`; dazu `TASK-044` (Groß-/Kleinschreibung bei Umlauten) |
 | Teilweises Laden | nicht aufgenommen | — |
+
+Gegenüber dem Stand vom 2026-11-30 (0.13.1) hat sich an den offenen Blöcken nichts geändert; 0.13.4 ergänzt nur kompatible Felder (Anzeigefelder des Patienten).
 
 Folgen für die UI: Die UI-Specs von `STORY-026` und `STORY-025` bauen auf dem
 echten Endpunkt (kein Mockup mehr). Neu im Backend, ohne UI-Block: Die
@@ -200,6 +202,13 @@ für `/getSnvTable` als Base64 von UTF-8 (nicht `btoa` von Latin-1).
 **Was zu prüfen ist:** Laut Doku akzeptiert der Decoder (`decode_table_query`)
 Latin-1-Text aus `btoa`. Ob UTF-8-Base64 mit Umlauten in Filterwerten richtig
 ankommt, bitte mit einem Test belegen und sonst unterstützen.
+
+**Beispiel:** Gibt man im Tabellenfilter „Müller“ ein, kodiert die UI den
+Filter als Base64 von UTF-8 (das „ü“ sind zwei Bytes). Liest das Backend die
+Bytes als Latin-1, steht dort „MÃ¼ller“ und der Filter findet nichts. Gewünscht
+ist ein Test mit Umlauten (UTF-8 und Latin-1), der die richtige Auswertung
+belegt. Verwandt: `TASK-044` (Groß-/Kleinschreibung bei Umlauten, z. B.
+„ä“ gegen „Ä“).
 
 ## Zur Entscheidung, noch nicht beauftragt (Stand 2026-11-30: im Backend nicht aufgenommen)
 

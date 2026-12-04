@@ -126,26 +126,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Andere Tools sollen unsere App per Link öffnen und dabei z. B.
     ein Formular für einen neuen Patienten vorausfüllen können.
 
-- `STORY-010` **Endpunkt zur Prüfung der Verbindung**
-  - Uid: cae16df6-416d-4c67-b911-916102ac4017.
-  - Type: Story.
-  - Parent: `EPIC-005`.
-  - Required for parent: Yes.
-  - Status: Open.
-  - Created: 2026-09-30.
-  - Area: Backend.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Das Backend bietet einen leichten Endpunkt, mit dem das Frontend
-    prüft, ob Backend erreichbar und Anmeldung gültig ist. Genutzt vom
-    Verhalten bei Verbindungsverlust (STORY-005). Beschreibung der Änderung
-    folgt mit der Planung von STORY-005.
-  - Completion criteria: Der Endpunkt unterscheidet in seiner Antwort
-    erreichbar und angemeldet, erreichbar und nicht angemeldet; die
-    Beschreibung liegt als Spec vor; das Frontend nutzt ihn (STORY-005).
-  - Summary: Ein einfacher Endpunkt, über den die Oberfläche prüfen kann, ob
-    die Verbindung zum Server und die Anmeldung noch funktionieren.
-
 - `STORY-009` **Log-Einträge an den bestehenden Log-Endpunkt anpassen**
   - Uid: e3cf779b-b7f5-4c61-aafc-e65603337bb6.
   - Type: Story.
@@ -576,23 +556,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Sammelstelle für Änderungen am Backend-Plugin `VariantFilter`
-    (Repository `EZF-VariantFilter`), die das UI-Plugin `molecular-data`
-    braucht. Je Punkt wird entschieden, ob die UI zuerst mit Mockups arbeitet
-    und das Backend danach nachzieht oder ob das Backend zuerst gebaut wird.
-    Gesammelte Punkte: Abfrage des aktuellen Stands einer Session mit den
-    geladenen Daten und den zuletzt angewendeten Filtereinstellungen, die
-    sich das Backend dafür je Session merkt (für das Neuladen der Seite und
-    gleiche Anzeige in allen Tabs); Prüfung, für welche Patienten Variantendaten
-    vorliegen (für die Patientenliste); Zugriff auf die geladenen Daten ohne
-    Filter und für alle geladenen Patienten.
+    (Repository `EZF-VariantFilter`, Branch `Development`), die das UI-Plugin
+    `molecular-data` braucht. Je Punkt wird entschieden, ob die UI zuerst mit
+    Mockups arbeitet und das Backend danach nachzieht oder ob das Backend
+    zuerst gebaut wird. Umgesetzt (Stand 0.13.4, 2026-12-04): Abfrage des
+    aktuellen Stands einer Session (`GET /getSnvState`) und Zugriff auf die
+    geladenen Daten ohne Filter und für alle geladenen Patienten
+    (`GET /getSnvTable`, Zurücksetzen mit `POST /filterSnvData` und Body
+    `null`). Noch offen im Backend: Prüfung, für welche Patienten
+    Variantendaten vorliegen (für die Patientenliste), Filtern ohne
+    Vererbungsmodus (`NONE`) und der Nachweis, dass Umlaute in der
+    Tabellenabfrage (UTF-8-Base64) richtig ankommen.
   - Completion criteria: 1. Jeder gesammelte Punkt hat eine Spec, die im
-    Sprint eingeplant werden kann.
+    Sprint eingeplant werden kann (erfüllt: `STORY-027_spec.md`).
     2. Für jeden Punkt ist festgehalten, ob die UI zuerst mit Mockups oder
-    nach dem Backend gebaut wird.
-    3. Die Punkte sind im Backend umgesetzt oder bewusst verworfen, und die
-    UI ist gegen das geänderte Backend geprüft.
+    nach dem Backend gebaut wird (erfüllt).
+    3. Die offenen Punkte sind im Backend umgesetzt oder bewusst verworfen:
+    Prüfung auf Variantendaten (Backend `STORY-008`), Filtern ohne
+    Vererbungsmodus (Backend `STORY-010`), Umlaute in der Tabellenabfrage
+    (Backend `TASK-043`, `TASK-044`).
+    4. Die UI ist gegen das geänderte Backend geprüft.
   - Summary: Liste der Änderungen, die das Backend für den Bereich
-    „Genetics“ noch braucht, damit sie nicht verloren gehen.
+    „Genetics“ braucht. Stand und Zugriff auf die Daten sind fertig; offen
+    sind die Prüfung auf Variantendaten, Filtern ohne Vererbungsmodus und
+    der Umlaut-Test.
 
 - `STORY-028` **Laden asynchron mit Meldung an die UI (Push)**
   - Uid: 331eebdb-f409-4963-b94a-137768c05978.
