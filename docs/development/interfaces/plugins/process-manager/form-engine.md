@@ -21,8 +21,9 @@ From `src/plugins/process-manager` (`index.ts`).
   `EnumOption`.
 - `FormView` props: `form`, `setForm(form)` (gets the new form after every
   input), optional `applyChange(form, field, value)` (default
-  `replaceFieldValue`), `takenValues`, `onFieldFocus(field)`, `showAllErrors`.
-  It holds no form data and does not save.
+  `replaceFieldValue`), `takenValues`, `onFieldFocus(field)`, `showAllErrors`,
+  `readOnly` (default `false`: every field is disabled and offers nothing that
+  changes data). It holds no form data and does not save.
 - `replaceFieldValue(form, field, value)`: new form; empty input → `null`; an
   input that breaks the field's regex restriction returns the same form.
 - `applyBoolPresets(form)`: sets empty yes/no fields to their preset when
@@ -33,7 +34,9 @@ From `src/plugins/process-manager` (`index.ts`).
   nothing), `unique` (value in `takenValues(field)`). Inactive fields and
   `form` fields are not checked.
 - `fieldRegister`: field type → component (`FieldComponentProps`: `field`,
-  `error`, `onChange`, `onFocus`, `onBlur`). A new field type needs one entry.
+  `error`, `onChange`, `onFocus`, `onBlur`, optional `readOnly`). A new field
+  type needs one entry and takes `readOnly` into account (`useFieldFrame`
+  disables a `TextField` with it).
 - `SubformOpenProvider` (`{ label, open(field) }`): makes `SubformField` show
   only its label and a button that calls `open`, without entries or page
   actions (used by the builder's preview).
@@ -47,7 +50,10 @@ From `src/plugins/process-manager` (`index.ts`).
   decides whether they stay native). Date fields with
   `restriction_dateField_min_date` have a maximum date (`today` = local day).
 - `SubformField` without `SubformOpenProvider` needs `FormNodeProvider` and
-  `EntryActionsProvider` of the page; otherwise it shows nothing.
+  `EntryActionsProvider` of the page; otherwise it shows nothing. With
+  `readOnly` it shows label and number of entries, but no "Neuer Eintrag";
+  the button "Eintrag öffnen" of a field that takes only one entry and has it
+  stays, as it only navigates.
 - Texts `process-manager:form.*`. Test ids: `formView`, `formField(fieldId)`,
   `formFieldError(fieldId)`, `subformOpenButton(fieldId)`.
 

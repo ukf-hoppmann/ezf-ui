@@ -102,6 +102,7 @@
 		"details": "Details",
 		"stateSaved": "Saved",
 		"stateUnsaved": "Not saved",
+		"stateReadOnly": "Inactive – read only",
 		"unsavedMessage": "The form has unsaved changes. If you go on, they are lost.",
 		"errors": {
 			"required": "This field is required.",

@@ -13,11 +13,11 @@ export interface NodeActions {
 	copy: "none" | "ready" | "unsaved";
 }
 
-/** The actions for the form of `node`, a node of `tree` (with its provisional entries). */
-export function nodeActions(tree: ProcessTree, node: FormNode): NodeActions {
+/** The actions for the form of `node`, a node of `tree` (with its provisional entries). In a read-only process nothing that changes data is offered: no copy. */
+export function nodeActions(tree: ProcessTree, node: FormNode, readOnly = false): NodeActions {
 	const key = formNodeKey(node);
 	const saved = node.form_value_id !== undefined && !node.provisional;
 	const owner = node.parent_form_value_id !== undefined ? findEntryOwner(tree, key) : undefined;
-	const copy = owner && canAddEntry(owner.subform) ? (saved ? "ready" : "unsaved") : "none";
+	const copy = !readOnly && owner && canAddEntry(owner.subform) ? (saved ? "ready" : "unsaved") : "none";
 	return { key, copy };
 }

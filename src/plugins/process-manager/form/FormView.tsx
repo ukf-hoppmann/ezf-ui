@@ -18,6 +18,8 @@ export interface FormViewProps {
 	onFieldFocus?(field: FormField): void;
 	/** Show the errors of all fields, also of untouched ones (after a failed save). */
 	showAllErrors?: boolean;
+	/** Show the values only: every field is disabled and offers nothing that changes data. */
+	readOnly?: boolean;
 }
 
 /** The form a set of touched fields belongs to: a different form starts with none touched. */
@@ -30,7 +32,7 @@ const identityOf = (form: Form) => `${form.form_id}/${form.form_value_id ?? ""}`
  * to `setForm`. It knows neither store nor backend. A field shows its error
  * once the user changed or left it, or all of them with `showAllErrors`.
  */
-export function FormView({ form, setForm, applyChange = replaceFieldValue, takenValues, onFieldFocus, showAllErrors = false }: FormViewProps) {
+export function FormView({ form, setForm, applyChange = replaceFieldValue, takenValues, onFieldFocus, showAllErrors = false, readOnly = false }: FormViewProps) {
 	const identity = identityOf(form);
 	const [touchedState, setTouchedState] = useState<{ identity: string; ids: ReadonlySet<string> }>({ identity, ids: new Set() });
 	const touched = touchedState.identity === identity ? touchedState.ids : new Set<string>();
@@ -51,6 +53,7 @@ export function FormView({ form, setForm, applyChange = replaceFieldValue, taken
 						key={field.field_id}
 						field={field}
 						error={showAllErrors || touched.has(field.field_id) ? errors[field.field_id] : undefined}
+						readOnly={readOnly}
 						onChange={(value) => {
 							touch(field.field_id);
 							setForm(applyChange(form, field, value));

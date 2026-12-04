@@ -17,8 +17,8 @@ const inputTypes: Partial<Record<FieldType, string>> = {
  * a text input that differs only in its HTML type and in what it takes over
  * (`parseInput`). An input that is no value of the type changes nothing.
  */
-export function InputField({ field, error, onChange, onFocus, onBlur }: FieldComponentProps) {
-	const frame = useFieldFrame(field, error);
+export function InputField({ field, error, onChange, onFocus, onBlur, readOnly }: FieldComponentProps) {
+	const frame = useFieldFrame(field, error, readOnly);
 	const max = field.field_type === "date" ? maxDate(field) : undefined;
 	return (
 		<TextField

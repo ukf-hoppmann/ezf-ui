@@ -37,6 +37,14 @@ describe("nodeActions", () => {
 		expect(nodeActions(treeOf(node), fresh).copy).toBe("unsaved");
 	});
 
+	it("offers no copy at all while the process is read only, also not for a saved entry", () => {
+		const child = entry("v-1");
+		const node = main([field("a", [child])]);
+
+		expect(nodeActions(treeOf(node), child, true)).toEqual({ key: "v-1", copy: "none" });
+		expect(nodeActions(treeOf(node), child, false).copy).toBe("ready");
+	});
+
 	it("shows nothing about copying for the only, not yet saved entry of a field with only one entry", () => {
 		const fresh = entry("v-new", { provisional: true });
 		const node = main([field("a", [fresh], [single])]);

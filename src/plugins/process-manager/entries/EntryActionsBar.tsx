@@ -11,6 +11,8 @@ export interface EntryActionsBarProps {
 	node: FormNode;
 	/** Called with the key of the saved entry to copy. */
 	onCopy(key: string): void;
+	/** The process is only shown: what changes data (copying) is left out; the bar keeps its height. */
+	readOnly?: boolean;
 }
 
 /**
@@ -21,9 +23,9 @@ export interface EntryActionsBarProps {
  * greyed out with the reason in its tooltip; what can never be done (copying a
  * main form, or in a field with only one entry) is left out.
  */
-export function EntryActionsBar({ tree, node, onCopy }: EntryActionsBarProps) {
+export function EntryActionsBar({ tree, node, onCopy, readOnly = false }: EntryActionsBarProps) {
 	const { t } = useTranslation("process-manager");
-	const actions = nodeActions(tree, node);
+	const actions = nodeActions(tree, node, readOnly);
 	const ids = processManagerTestIds;
 
 	return (

@@ -11,9 +11,9 @@ import { useFieldFrame } from "./useFieldFrame";
  * form. This is the only place that decides how a choice looks, so another
  * kind of select (e.g. the MUI menu) changes only this file.
  */
-export function ChoiceField({ field, error, onChange, onFocus, onBlur }: FieldComponentProps) {
+export function ChoiceField({ field, error, onChange, onFocus, onBlur, readOnly }: FieldComponentProps) {
 	const { t } = useTranslation("process-manager");
-	const frame = useFieldFrame(field, error);
+	const frame = useFieldFrame(field, error, readOnly);
 	const choices =
 		field.field_type === "bool"
 			? [

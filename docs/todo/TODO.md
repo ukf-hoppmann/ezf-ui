@@ -423,7 +423,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Area: ProcessManager.
   - Priority: Normal.
   - Dependencies: None.

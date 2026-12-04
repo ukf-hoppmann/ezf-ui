@@ -28,6 +28,14 @@ describe("EntryActionsBar", () => {
 		expect(onCopy).toHaveBeenCalledWith("v-1");
 	});
 
+	it("leaves the copy symbol out of a read-only process but keeps the bar and its height", () => {
+		const child = entry("v-1");
+		render(<EntryActionsBar tree={treeOf(main([field("a", [child])]))} node={child} readOnly onCopy={vi.fn()} />);
+
+		expect(screen.getByTestId(ids.entryActions)).toBeTruthy();
+		expect(screen.queryByTestId(ids.entryActionCopy)).toBeNull();
+	});
+
 	it("shows an empty bar of the same height for a main form, which cannot be copied", () => {
 		renderBar(main([field("a")]));
 

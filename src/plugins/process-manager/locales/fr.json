@@ -102,6 +102,7 @@
 		"details": "Détails",
 		"stateSaved": "Enregistré",
 		"stateUnsaved": "Non enregistré",
+		"stateReadOnly": "Inactif – lecture seule",
 		"unsavedMessage": "Le formulaire contient des modifications non enregistrées. Si vous continuez, elles seront perdues.",
 		"errors": {
 			"required": "Ce champ est obligatoire.",

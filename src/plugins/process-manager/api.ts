@@ -12,6 +12,15 @@ import type { Form, Process } from "./types";
 /** What the backend answered to saving a form: nothing (saved), or a message why it did not accept the form. */
 export type PersistResult = { status: "saved" } | { status: "rejected"; message?: string; details?: string };
 
+/** What `setProcessValueActiveState` is asked: the process and the state it should get. */
+export interface ActiveStateArgs {
+	process_value_id: string;
+	active: boolean;
+}
+
+/** What it answers: the process that was actually changed and its state. */
+export type ActiveStateResult = ActiveStateArgs;
+
 /** The URL of an endpoint of the backend's ProcessTracker: its parameters go URL-encoded into `?param=`. */
 const withParam = (endpoint: string, param: string) => `${endpoint}?param=${encodeURIComponent(param)}`;
 
@@ -126,8 +135,20 @@ export const processManagerApi = createPluginApi(
 				return [{ type: "ProcessList" }, { type: "ProcessTree", id: processValueId }, ...(formTag ? [{ type: "Form" as const, id: formTag }] : [])];
 			},
 		}),
+		/**
+		 * Makes a saved process inactive or active again (`setProcessValueActiveState`).
+		 * Inactivating changes exactly the asked process. Activating takes the newest
+		 * inactive process of the same patient and template, which need not be the
+		 * asked one: the answer names the one that was activated. After it the
+		 * processes of the patient and the trees (and forms) of both ids load anew.
+		 */
+		setProcessValueActiveState: build.mutation<ActiveStateResult, ActiveStateArgs>({
+			query: (body) => ({ url: "setProcessValueActiveState", method: "POST", body }),
+			invalidatesTags: (result, _error, { process_value_id }) =>
+				result ? [{ type: "ProcessList" }, { type: "ProcessTree", id: process_value_id }, { type: "ProcessTree", id: result.process_value_id }, { type: "Form" }] : [],
+		}),
 	}),
 	{ tagTypes: ["ProcessList", "TemplateList", "ProcessTree", "Form"] },
 );
 
-export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery, useLazyGetFieldExtensionQuery, usePersistFormMutation, useGetTemplateFormsQuery, useLazyGetOverviewRowsQuery, useLazyGetOverviewCountQuery } = processManagerApi;
+export const { useGetProcessesQuery, useGetTemplatesQuery, useGetProcessTreeQuery, useGetFormQuery, useGetEntryQuery, useLazyGetFieldExtensionQuery, usePersistFormMutation, useGetTemplateFormsQuery, useSetProcessValueActiveStateMutation, useLazyGetOverviewRowsQuery, useLazyGetOverviewCountQuery } = processManagerApi;

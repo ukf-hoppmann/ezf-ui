@@ -45,7 +45,7 @@ function useReportLoadError(error: unknown, action: string, message: string, use
 const minTreeWidth = 240;
 const maxTreeShare = 0.5;
 
-export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
+export function ProcessView({ treeRef, readOnly = false }: { treeRef: TreeRef; readOnly?: boolean }) {
 	const { t } = useTranslation("process-manager");
 	const { formKey, selectForm } = useProcessSelection();
 	const tree = useGetProcessTreeQuery(treeRef);
@@ -102,9 +102,9 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 							<Typography variant="subtitle1" noWrap data-testid={processManagerTestIds.formTitle} sx={{ fontWeight: 500 }}>
 								{chosen.node.form_label}
 							</Typography>
-							<EntryActionsBar tree={data} node={chosen.node} onCopy={copy} />
+							<EntryActionsBar tree={data} node={chosen.node} onCopy={copy} readOnly={readOnly} />
 						</Box>
-						<NodeView key={formNodeKey(chosen.node)} tree={data} node={chosen.node} onDirtyChange={setUnsaved} />
+						<NodeView key={formNodeKey(chosen.node)} tree={data} node={chosen.node} onDirtyChange={setUnsaved} readOnly={readOnly} />
 					</>
 				) : (
 					<Notice notice={chosen.status === "unknown" ? "unknownForm" : "noForms"}>
@@ -118,7 +118,7 @@ export function ProcessView({ treeRef }: { treeRef: TreeRef }) {
 }
 
 /** The form of one node: loaded, then edited and saved in the `FormEditor`. */
-function NodeView({ tree, node, onDirtyChange }: { tree: ProcessTree; node: FormNode; onDirtyChange(dirty: boolean): void }) {
+function NodeView({ tree, node, onDirtyChange, readOnly }: { tree: ProcessTree; node: FormNode; onDirtyChange(dirty: boolean): void; readOnly: boolean }) {
 	const { t } = useTranslation("process-manager");
 	// A copy of an entry starts with the values of the original instead of the template.
 	const seed = useEntryActions()?.seedOf(formNodeKey(node));
@@ -128,5 +128,5 @@ function NodeView({ tree, node, onDirtyChange }: { tree: ProcessTree; node: Form
 	if (state.status === "error") {
 		return <LoadingState state="failed" onRetry={state.retry} testId={processManagerTestIds.processesNotice("formError")} retryTestId={processManagerTestIds.retryFormButton} />;
 	}
-	return <FormEditor tree={tree} node={node} initial={state.form} onDirtyChange={onDirtyChange} />;
+	return <FormEditor tree={tree} node={node} initial={state.form} onDirtyChange={onDirtyChange} readOnly={readOnly} />;
 }

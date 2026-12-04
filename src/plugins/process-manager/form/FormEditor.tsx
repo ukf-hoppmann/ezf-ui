@@ -20,6 +20,8 @@ export interface FormEditorProps {
 	initial: Form;
 	/** Told whenever the form gains or loses unsaved changes, and `false` when the editor goes away. */
 	onDirtyChange(dirty: boolean): void;
+	/** The process is only shown: disabled fields, no buttons, no unsaved changes, nothing loaded for unique values. */
+	readOnly?: boolean;
 }
 
 /** What the editor holds: the form it last got (`source`), the state it counts as saved (`baseline`), and what the user typed (`draft`). */
@@ -36,7 +38,7 @@ interface EditorState {
  * the address names the node, and a new process is named by its id as soon as
  * the process list has it.
  */
-export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorProps) {
+export function FormEditor({ tree, node, initial, onDirtyChange, readOnly = false }: FormEditorProps) {
 	const { t } = useTranslation("process-manager");
 	const { processValueId, isNew, processes, replaceWithSaved, pinForm } = useProcessSelection();
 	const { save } = useFormSave();
@@ -55,7 +57,7 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 		state = { source: initial, baseline: initial, draft: isFormDirty(stored.baseline, stored.draft) ? stored.draft : initial };
 		setStored(state);
 	}
-	const dirty = isFormDirty(state.baseline, state.draft);
+	const dirty = !readOnly && isFormDirty(state.baseline, state.draft);
 
 	const [showAllErrors, setShowAllErrors] = useState(isCopy);
 	const [saving, setSaving] = useState(false);
@@ -99,7 +101,14 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 		<Box sx={{ display: "flex", flexDirection: "column", flex: "1 1 auto", minHeight: 0, gap: 1.5 }}>
 			<Box sx={{ flex: "1 1 auto", minHeight: 0, overflowY: "auto", pt: 1.25 }}>
 				<FormNodeProvider value={node}>
-					<FormView form={state.draft} setForm={(draft) => setStored((latest) => ({ ...latest, draft }))} takenValues={unique.takenValues} onFieldFocus={unique.onFieldFocus} showAllErrors={showAllErrors} />
+					<FormView
+						form={state.draft}
+						setForm={(draft) => setStored((latest) => ({ ...latest, draft }))}
+						takenValues={unique.takenValues}
+						onFieldFocus={readOnly ? undefined : unique.onFieldFocus}
+						showAllErrors={showAllErrors}
+						readOnly={readOnly}
+					/>
 				</FormNodeProvider>
 			</Box>
 			<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, flexShrink: 0, pt: 1.5, borderTop: 1, borderColor: "divider" }}>
@@ -107,20 +116,23 @@ export function FormEditor({ tree, node, initial, onDirtyChange }: FormEditorPro
 					variant="body2"
 					color="text.secondary"
 					data-testid={processManagerTestIds.formState}
-					data-state={persisted && !dirty ? "saved" : "unsaved"}
+					data-state={readOnly ? "readonly" : persisted && !dirty ? "saved" : "unsaved"}
 				>
-					{persisted && !dirty ? t("form.stateSaved") : t("form.stateUnsaved")}
+					{readOnly ? t("form.stateReadOnly") : persisted && !dirty ? t("form.stateSaved") : t("form.stateUnsaved")}
 				</Typography>
-				<Box sx={{ display: "flex", gap: 1 }}>
-					{node.provisional && entryActions && (
-						<Button variant="text" onClick={() => entryActions.discard(key)} disabled={saving} data-testid={processManagerTestIds.formDiscardButton}>
-							{t("subform.discard")}
+				{/* Read only: nothing here changes data, so there is no button at all. */}
+				{!readOnly && (
+					<Box sx={{ display: "flex", gap: 1 }}>
+						{node.provisional && entryActions && (
+							<Button variant="text" onClick={() => entryActions.discard(key)} disabled={saving} data-testid={processManagerTestIds.formDiscardButton}>
+								{t("subform.discard")}
+							</Button>
+						)}
+						<Button variant="contained" onClick={() => void onSave()} disabled={saving || (persisted && !dirty)} data-testid={processManagerTestIds.formSaveButton}>
+							{saving ? t("form.saving") : t("form.save")}
 						</Button>
-					)}
-					<Button variant="contained" onClick={() => void onSave()} disabled={saving || (persisted && !dirty)} data-testid={processManagerTestIds.formSaveButton}>
-						{saving ? t("form.saving") : t("form.save")}
-					</Button>
-				</Box>
+					</Box>
+				)}
 			</Box>
 		</Box>
 	);

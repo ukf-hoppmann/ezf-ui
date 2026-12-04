@@ -16,7 +16,7 @@ import { processManagerTestIds } from "../testIds";
  * outside of the page) it shows nothing. With `SubformOpenProvider` it needs
  * neither: it shows its label and one button of the provider (no entries).
  */
-export function SubformField({ field }: FieldComponentProps) {
+export function SubformField({ field, readOnly }: FieldComponentProps) {
 	const { t } = useTranslation("process-manager");
 	const node = useFormNode();
 	const actions = useEntryActions();
@@ -51,15 +51,18 @@ export function SubformField({ field }: FieldComponentProps) {
 				{" · "}
 				<span data-testid={processManagerTestIds.subformCount(field.field_id)}>{t("subform.entryCount", { count })}</span>
 			</Typography>
-			<Button
-				size="small"
-				variant="outlined"
-				startIcon={canAdd ? <AddIcon /> : undefined}
-				onClick={() => actions.startEntry(formNodeKey(node), field.field_id)}
-				data-testid={processManagerTestIds.subformAddButton(field.field_id)}
-			>
-				{canAdd ? t("subform.newEntry") : t("subform.openEntry")}
-			</Button>
+			{/* Read only: a new entry would change data and is left out; opening the one entry of a single-entry field only navigates. */}
+			{!(readOnly && canAdd) && (
+				<Button
+					size="small"
+					variant="outlined"
+					startIcon={canAdd ? <AddIcon /> : undefined}
+					onClick={() => actions.startEntry(formNodeKey(node), field.field_id)}
+					data-testid={processManagerTestIds.subformAddButton(field.field_id)}
+				>
+					{canAdd ? t("subform.newEntry") : t("subform.openEntry")}
+				</Button>
+			)}
 		</Box>
 	);
 }

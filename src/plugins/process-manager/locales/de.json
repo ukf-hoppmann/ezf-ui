@@ -102,6 +102,7 @@
 		"details": "Details",
 		"stateSaved": "Gespeichert",
 		"stateUnsaved": "Nicht gespeichert",
+		"stateReadOnly": "Inaktiv – nur lesbar",
 		"unsavedMessage": "Das Formular hat ungespeicherte Änderungen. Wenn Sie weitergehen, gehen sie verloren.",
 		"errors": {
 			"required": "Dieses Feld ist ein Pflichtfeld.",

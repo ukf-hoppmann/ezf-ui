@@ -103,7 +103,7 @@ export const processManagerTestIds = {
 	treeUnsaved: (key: string) => `process-manager.tree-unsaved.${key}`,
 	/** The button that saves the form of the chosen node. */
 	formSaveButton: "process-manager.form-save-button",
-	/** The note at the form whether it is saved; `data-state` is `saved` or `unsaved`. */
+	/** The note at the form whether it is saved; `data-state` is `saved`, `unsaved`, or `readonly` (an inactive process that is only shown). */
 	formState: "process-manager.form-state",
 	/** The container of a `FormView`. */
 	formView: "process-manager.form-view",

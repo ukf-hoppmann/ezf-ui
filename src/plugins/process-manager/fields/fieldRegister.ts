@@ -12,6 +12,8 @@ export interface FieldComponentProps {
 	onChange(value: FieldValue): void;
 	onFocus(): void;
 	onBlur(): void;
+	/** The field only shows its value: it is disabled and offers nothing that changes data. */
+	readOnly?: boolean;
 }
 
 export type FieldComponent = ComponentType<FieldComponentProps>;

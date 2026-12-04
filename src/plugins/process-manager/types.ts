@@ -9,6 +9,8 @@ export interface Process {
 	process_name: string | null;
 	/** The id of the saved process; missing for a template. */
 	process_value_id?: string;
+	/** Whether the process is active; `false` for an inactive one. Missing where the backend does not say (templates) counts as active. */
+	active?: boolean;
 	/** The position of the current main form, counted from 1. */
 	current_step: number;
 	changed_at: string;

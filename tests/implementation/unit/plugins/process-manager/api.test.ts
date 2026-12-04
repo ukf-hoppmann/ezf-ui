@@ -240,6 +240,40 @@ describe("persistForm", () => {
 	});
 });
 
+describe("setProcessValueActiveState", () => {
+	it("posts the process_value_id and the wanted state as JSON and returns the answer of the backend", async () => {
+		const { store, requests } = storeOn({ "/setProcessValueActiveState": json({ process_value_id: "p-1", active: false }) });
+
+		const { data } = await store.dispatch(processManagerApi.endpoints.setProcessValueActiveState.initiate({ process_value_id: "p-1", active: false }));
+
+		expect(data).toEqual({ process_value_id: "p-1", active: false });
+		expect(requests[0]!.method).toBe("POST");
+		expect(await requests[0]!.json()).toEqual({ process_value_id: "p-1", active: false });
+	});
+
+	it("loads the processes of the patient and the trees of the asked and of the answered process anew", async () => {
+		// Restoring may activate another process than the one asked (the newest inactive of the same process).
+		const { store, requests } = storeOn({
+			"/getProcessListById": () => json([]),
+			"/getTreeByProcessValueId": () => json({ process_id: "t-1", process_value_id: "x", process_name: null, current_step: 1, forms: [] }),
+			"/setProcessValueActiveState": () => json({ process_value_id: "p-2", active: true }),
+		});
+		const countOf = (path: string) => requests.filter((request) => new URL(request.url).pathname === path).length;
+		await Promise.all([
+			store.dispatch(processManagerApi.endpoints.getProcesses.initiate("pat")),
+			store.dispatch(processManagerApi.endpoints.getProcessTree.initiate({ template: false, pid: "p-1" })),
+			store.dispatch(processManagerApi.endpoints.getProcessTree.initiate({ template: false, pid: "p-2" })),
+			store.dispatch(processManagerApi.endpoints.getProcessTree.initiate({ template: false, pid: "p-3" })),
+		]);
+		expect([countOf("/getProcessListById"), countOf("/getTreeByProcessValueId")]).toEqual([1, 3]);
+
+		await store.dispatch(processManagerApi.endpoints.setProcessValueActiveState.initiate({ process_value_id: "p-1", active: true }));
+
+		// The list and the trees of p-1 and p-2 load again; the tree of p-3 stays.
+		await vi.waitFor(() => expect([countOf("/getProcessListById"), countOf("/getTreeByProcessValueId")]).toEqual([2, 5]));
+	});
+});
+
 // The answer shapes are derived from src_old; the OpenAPI description of the backend documents none.
 describe("getProcessTree", () => {
 	it("loads the tree of a template (a new process) with one call of getTreeByProcessId: main forms and subform fields, no entries", async () => {
