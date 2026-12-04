@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Frontend sendet im bestehenden Format `LogFromUx`, Backend bleibt unverändert; Spec aktuell. (2026-12-04)
-- Next step: Task NEW-log-format-logfromux umsetzen (eigene Sitzung). (2026-12-04)
+- Next step: Task TASK-132 umsetzen (eigene Sitzung). (2026-12-04)
 - Open:
   - Ob das Backend-Team den optionalen Wunsch (Klarname, Farbcodes, Aufbewahrung) umsetzt. (2026-12-04)
 - Decided:
@@ -12,7 +12,7 @@
   - Nicht gesendet: Zeit, Herkunft, Route, Nutzermeldung, App-Version; Sitzungs-ID entfällt im Frontend ganz. (2026-12-04)
   - Ohne Element steht die Herkunft in `element`. (2026-12-04)
   - Mock entfällt, die Ausgabe sendet ans echte Backend. (2026-12-04)
-- References: Spec STORY-009_spec.md; NEW-log-format-logfromux; EZF-Backend `UserApi/src/RestApi/handlers.rs`
+- References: Spec STORY-009_spec.md; TASK-132; EZF-Backend `UserApi/src/RestApi/handlers.rs`
 
 State confirmed after entry 2026-12-04 — Schlankes Log-Format über das bestehende `LogFromUx` (e5d891f61177)
 
@@ -68,7 +68,7 @@ State confirmed after entry 2026-12-04 — Schlankes Log-Format über das besteh
   Aufbewahrungsfrist.
 - Abgelehnt: Option A (zu großer Umbau für den Nutzen), Option B (Backend-Arbeit
   ohne zwingenden Grund).
-- Die Umsetzung im Frontend läuft als Task NEW-log-format-logfromux in einer
+- Die Umsetzung im Frontend läuft als Task TASK-132 in einer
   eigenen Sitzung.
 
 ### Open

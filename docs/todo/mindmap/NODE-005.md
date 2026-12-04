@@ -8,4 +8,4 @@ Items:
 - ezf-ui:STORY-009
 - ezf-ui:STORY-010
 - ezf-ui:STORY-029
-- ezf-ui:NEW-log-format-logfromux
+- ezf-ui:TASK-132

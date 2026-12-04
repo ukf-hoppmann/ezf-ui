@@ -169,11 +169,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Statt das Backend zu ändern, schickt die Oberfläche ihre
     Log-Meldungen im bisherigen Format, schlank und mit Fehler-ID.
 
-- `NEW-log-format-logfromux` **Log-Ausgabe auf das Format `LogFromUx` umstellen**
+- `TASK-132` **Log-Ausgabe auf das Format `LogFromUx` umstellen**
+  - Uid: 76324e85-ba69-4aec-bdf6-b68d0d89238f.
   - Type: Task.
   - Parent: `STORY-009`.
   - Required for parent: Yes.
   - Status: In progress.
+  - Created: 2026-12-04.
   - Priority: Urgent.
   - Dependencies: None.
   - Goal: Die Ausgabe `backend` sendet Einträge im Format der Spec von
