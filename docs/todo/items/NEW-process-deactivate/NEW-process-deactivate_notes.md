@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-04 Alles geklärt, Spec ist aktuell; Umsetzung noch nicht begonnen.
-- Next step: 2026-12-04 Umsetzungsplan vorlegen und vom Owner freigeben lassen.
+- Goal/Status: 2026-12-04 Umsetzung §1–§8 fertig und getestet (Suite grün, tsc, eslint); offen ist nur die Prüfung gegen das echte Backend.
+- Next step: 2026-12-04 Owner prüft die Funktion gegen das echte Backend (Kriterium 6); danach Status „Awaiting confirmation“.
 - Open: keine
 - Decided:
   - Aktive Prozesse wie bisher, inaktive ausgegraut; Symbol je Karte zum Inaktivieren/Wiederherstellen; Schalter zum Ein-/Ausblenden neben dem Sortieren, standardmäßig an (2026-12-04)
@@ -17,7 +17,7 @@
   - Keine eigene Rechteprüfung (2026-12-04)
 - References: Spec NEW-process-deactivate_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/list_patient_processes.sql, sql/persist_process_form.sql, sql/set_process_value_active_state.sql); EPIC-002
 
-State confirmed after entry 2026-12-04 — Annahme zur Prozessliste (c604e815935a)
+State confirmed after entry 2026-12-04 — Umsetzung abgeschlossen (952316ea0c76)
 
 
 
@@ -101,3 +101,11 @@ Open from 2026-12-04 (Antworten auf die sechs offenen Fragen) resolved: Name der
 - Die UI geht davon aus, dass jede `process_value_id` genau einmal in der Liste steht. Kein Backlog-Eintrag für die Backend-Änderung (Owner).
 
 Open from 2026-12-04 (Korrektur zur Prozessliste) resolved: Die Frage nach der Zeilenzahl von `getProcessListById` entfällt; es gilt die Annahme oben.
+
+
+## 2026-12-04 — Umsetzung abgeschlossen
+
+### Discussed
+
+- Plan §1–§8 umgesetzt, Commits auf `development` (zuletzt Prozessliste mit Knopf, Schalter, Ausgrauen). Tests: 223 Dateien, 2682 grün; `tsc -b` und `eslint` ohne Meldung. Techdocs und `pages.md`/`form-engine.md` aktualisiert.
+- Kriterium 6 (gegen das echte Backend geprüft) ist aus der Cloud-Sitzung nicht möglich; deshalb bleibt der Status „In progress“. Bekannt: Die Liste im Backend liefert noch nicht je `process_value_id` einen Eintrag (wird außerhalb behoben).
