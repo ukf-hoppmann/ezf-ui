@@ -173,7 +173,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-009`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Priority: Urgent.
   - Dependencies: None.
   - Goal: Die Ausgabe `backend` sendet Einträge im Format der Spec von
