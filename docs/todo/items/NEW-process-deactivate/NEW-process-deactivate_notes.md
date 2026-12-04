@@ -2,13 +2,13 @@
 
 ## State
 
-- Goal/Status: 2026-12-04 Anforderung, Backend-Endpunkt und fast alle Fragen geklärt; eine Frage zur Prozessliste des Backends ist noch offen.
-- Next step: 2026-12-04 Owner prüft am Swagger, wie viele Zeilen `getProcessListById` für einen Patienten mit zwei Prozessen derselben Vorlage liefert; danach Umsetzungsplan vorlegen.
-- Open:
-  - Liefert `getProcessListById` mehrere Prozesse derselben Vorlage (je eine Zeile je `process_value_id`) oder nur einen je Vorlage? Der Backend-Code auf `Development` sagt eine Zeile je Patient und Vorlage (2026-12-04)
+- Goal/Status: 2026-12-04 Alles geklärt, Spec ist aktuell; Umsetzung noch nicht begonnen.
+- Next step: 2026-12-04 Umsetzungsplan vorlegen und vom Owner freigeben lassen.
+- Open: keine
 - Decided:
   - Aktive Prozesse wie bisher, inaktive ausgegraut; Symbol je Karte zum Inaktivieren/Wiederherstellen; Schalter zum Ein-/Ausblenden neben dem Sortieren, standardmäßig an (2026-12-04)
-  - Jeder Prozess ist durch seine `process_value_id` einzeln; die UI gibt sie dem Backend mit und bekommt sie von dort (Owner) (2026-12-04)
+  - Jeder Prozess ist durch seine `process_value_id` einzeln; die UI gibt sie dem Backend mit und bekommt sie von dort (2026-12-04)
+  - Annahme: Das Backend liefert je `process_value_id` genau einen Eintrag, den aktiven oder den letzten inaktiven; der heutige Stand von `getProcessListById` weicht davon ab und wird außerhalb dieses Backlogs behoben, dafür gibt es hier keinen Eintrag (2026-12-04)
   - Inaktive Prozesse sind abrufbar, aber nur lesbar: Felder deaktiviert über die neue Eigenschaft `readOnly` der Feldkomponenten, Formular ohne Speichern-Knopf (2026-12-04)
   - Im Nur-Lesen-Zustand sind Knöpfe, die Daten ändern oder speichern, ganz weg (Speichern, Verwerfen, neuer Eintrag, Kopieren); Felder bleiben sichtbar und deaktiviert (2026-12-04)
   - Der geöffnete Prozess bleibt beim Inaktivieren offen und wird nur lesbar (2026-12-04)
@@ -17,7 +17,8 @@
   - Keine eigene Rechteprüfung (2026-12-04)
 - References: Spec NEW-process-deactivate_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/list_patient_processes.sql, sql/persist_process_form.sql, sql/set_process_value_active_state.sql); EPIC-002
 
-State confirmed after entry 2026-12-04 — Korrektur zur Prozessliste, Name der Eigenschaft, Knöpfe (f3e2524ba98a)
+State confirmed after entry 2026-12-04 — Annahme zur Prozessliste (c604e815935a)
+
 
 
 
@@ -88,3 +89,15 @@ Open from 2026-12-04 (Anforderung und Backend-Endpunkt) resolved: Mehrere Prozes
 - Wie viele Zeilen liefert `getProcessListById` (template=false) für einen Patienten mit zwei Prozessen derselben Vorlage?
 
 Open from 2026-12-04 (Antworten auf die sechs offenen Fragen) resolved: Name der Eigenschaft und „weg statt inaktiv“. Die Aussage „Jeder Prozess steht genau einmal in der Liste, kein Backend-Umbau nötig“ aus diesem Eintrag ist zurückgenommen und wieder offen (siehe oben).
+
+## 2026-12-04 — Annahme zur Prozessliste
+
+### Discussed
+
+- Der Backend-Stand (`list_patient_processes.sql`) liefert je Patient und Vorlage eine Zeile; der Owner erwartet je `process_value_id` genau einen Eintrag (den aktiven, sonst den letzten inaktiven). Das Backend wird außerhalb dieses Backlogs angepasst; die UI baut auf die erwartete Antwort.
+
+### Decided
+
+- Die UI geht davon aus, dass jede `process_value_id` genau einmal in der Liste steht. Kein Backlog-Eintrag für die Backend-Änderung (Owner).
+
+Open from 2026-12-04 (Korrektur zur Prozessliste) resolved: Die Frage nach der Zeilenzahl von `getProcessListById` entfällt; es gilt die Annahme oben.

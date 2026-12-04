@@ -31,8 +31,8 @@ Rechteprüfung (es gibt nur die allgemeine Anmeldung).
 
 - Liste: aktive Karten wie bisher, inaktive ausgegraut. Jeder Prozess ist
   durch seine `process_value_id` einzeln; die UI gibt sie dem Backend mit und
-  bekommt sie von dort. Jeder Prozess steht genau einmal in der Liste (nach
-  Angabe des Owners; der Backend-Stand widerspricht, siehe Offene Punkte). Ein Knopf neben dem Sortieren blendet die inaktiven ein oder
+  bekommt sie von dort. Jeder Prozess steht genau einmal in der Liste (siehe
+  Annahme zum Backend). Ein Knopf neben dem Sortieren blendet die inaktiven ein oder
   aus; vorgegeben ist „an“.
 - Aktion je Karte: Symbol „Inaktivieren“ (aktiv) oder „Wiederherstellen“
   (inaktiv). Die Karte ist heute ein `<button>`; ein Knopf darin ist ungültig,
@@ -51,13 +51,15 @@ Rechteprüfung (es gibt nur die allgemeine Anmeldung).
   speichern könnten (neuer Eintrag, Kopieren), sind im Nur-Lesen-Zustand
   ganz weg; Felder bleiben sichtbar und deaktiviert.
 
+## Annahme zum Backend
+
+Die UI geht davon aus, dass `getProcessListById` (template=false) je
+`process_value_id` genau einen Eintrag liefert: den aktiven oder den letzten
+inaktiven, mit `active`. Der Backend-Stand (`list_patient_processes.sql`
+rangiert je Patient und Vorlage) weicht davon ab; das behebt das Backend-Team
+außerhalb dieses Backlogs. Bis dahin können Prozesse derselben Vorlage in der
+Liste fehlen.
+
 ## Offene Punkte
 
-- `getProcessListById` (template=false): Der Backend-Code auf `Development`
-  (`list_patient_processes.sql`) liefert je Patient und Vorlage eine Zeile
-  (die aktive, sonst die neueste inaktive), obwohl `persist_process_form.sql`
-  mehrere Prozesse derselben Vorlage je Patient zulässt, jeden mit eigener
-  `process_value_id`. Am Swagger mit einem Patienten mit zwei Prozessen
-  derselben Vorlage prüfen. Liefert die Liste nur eine Zeile je Vorlage,
-  braucht es eine Backend-Änderung (Rangfolge je `process_value_id`) unter
-  `EPIC-005`, sonst fehlen weitere Prozesse derselben Vorlage in der Liste.
+Keine.
