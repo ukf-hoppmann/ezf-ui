@@ -48,7 +48,12 @@
 		"byTime": "Par date",
 		"byTemplate": "Par modèle",
 		"newest": "Plus récents d’abord",
-		"oldest": "Plus anciens d’abord"
+		"oldest": "Plus anciens d’abord",
+		"inactivateUnsavedTitle": "Modifications non enregistrées",
+		"inactivateUnsavedMessage": "Le processus ouvert a des modifications non enregistrées. Elles seront perdues lors de l'inactivation.",
+		"inactivateUnsavedConfirm": "Inactiver",
+		"setActiveFailedTitle": "Impossible de modifier le processus",
+		"setActiveFailedMessage": "L'état du processus n'a pas pu être modifié."
 	},
 	"newProcess": {
 		"caption": "Nouveau processus",

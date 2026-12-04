@@ -48,7 +48,12 @@
 		"byTime": "By time",
 		"byTemplate": "By template",
 		"newest": "Newest first",
-		"oldest": "Oldest first"
+		"oldest": "Oldest first",
+		"inactivateUnsavedTitle": "Unsaved changes",
+		"inactivateUnsavedMessage": "The open process has unsaved changes. They are lost when it is inactivated.",
+		"inactivateUnsavedConfirm": "Inactivate",
+		"setActiveFailedTitle": "Cannot change the process",
+		"setActiveFailedMessage": "The state of the process could not be changed."
 	},
 	"newProcess": {
 		"caption": "New process",

@@ -48,7 +48,12 @@
 		"byTime": "Nach Zeit",
 		"byTemplate": "Nach Vorlage",
 		"newest": "Neueste oben",
-		"oldest": "Älteste oben"
+		"oldest": "Älteste oben",
+		"inactivateUnsavedTitle": "Ungespeicherte Änderungen",
+		"inactivateUnsavedMessage": "Der geöffnete Prozess hat ungespeicherte Änderungen. Beim Inaktivieren gehen sie verloren.",
+		"inactivateUnsavedConfirm": "Inaktivieren",
+		"setActiveFailedTitle": "Prozess kann nicht geändert werden",
+		"setActiveFailedMessage": "Der Zustand des Prozesses konnte nicht geändert werden."
 	},
 	"newProcess": {
 		"caption": "Neuer Prozess",
