@@ -5,3 +5,5 @@ Mark:
 Deleted:
 Items:
 - ezf-ui:EPIC-002
+- ezf-ui:TASK-123
+- ezf-ui:TASK-124
