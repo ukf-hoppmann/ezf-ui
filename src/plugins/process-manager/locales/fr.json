@@ -53,7 +53,11 @@
 		"inactivateUnsavedMessage": "Le processus ouvert a des modifications non enregistrées. Elles seront perdues lors de l'inactivation.",
 		"inactivateUnsavedConfirm": "Inactiver",
 		"setActiveFailedTitle": "Impossible de modifier le processus",
-		"setActiveFailedMessage": "L'état du processus n'a pas pu être modifié."
+		"setActiveFailedMessage": "L'état du processus n'a pas pu être modifié.",
+		"inactivate": "Inactiver le processus",
+		"restore": "Restaurer le processus",
+		"showInactive": "Afficher les processus inactifs",
+		"hideInactive": "Masquer les processus inactifs"
 	},
 	"newProcess": {
 		"caption": "Nouveau processus",

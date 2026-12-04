@@ -53,7 +53,11 @@
 		"inactivateUnsavedMessage": "The open process has unsaved changes. They are lost when it is inactivated.",
 		"inactivateUnsavedConfirm": "Inactivate",
 		"setActiveFailedTitle": "Cannot change the process",
-		"setActiveFailedMessage": "The state of the process could not be changed."
+		"setActiveFailedMessage": "The state of the process could not be changed.",
+		"inactivate": "Inactivate process",
+		"restore": "Restore process",
+		"showInactive": "Show inactive processes",
+		"hideInactive": "Hide inactive processes"
 	},
 	"newProcess": {
 		"caption": "New process",

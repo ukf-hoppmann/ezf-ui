@@ -55,6 +55,21 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   forms, no template) stay page content.
 - Unsaved changes: `useUnsavedChanges(dirty, { scope: "query" })` in the
   editor; the tree shows a dot at the node.
+- Inactive processes: the list of the patient holds active and inactive
+  processes (`Process.active`; a missing flag counts as active), one entry per
+  `process_value_id`. An inactive card is greyed out (`data-active="false"`).
+  Each card has a button next to it (`processActiveButton(id)`, `data-action`
+  `inactivate` or `restore`) that calls `useSetProcessActive()`
+  (`setProcessValueActiveState`); the toggle next to the sort button
+  (`showInactiveToggle`, `aria-pressed`, on by default, state in the slice
+  next to the sort) hides the inactive cards, except the open one. An inactive
+  process opens but is read only (`readOnly` of `ProcessView`: disabled
+  fields, no save, discard, new entry, or copy). Inactivating the open process
+  keeps it open and read only; with unsaved changes `useSetProcessActive` asks
+  first (`modals.confirm`), otherwise there is no question and no check of
+  rights. Restoring may activate another process of the same patient and
+  template than the asked one; the selection follows when the asked one was
+  open.
 - Unique values: `useUniqueValues` loads the taken values of a field with
   `unique_fieldvalue` when it is first entered (`getFieldExtension`) and drops
   them after saving.

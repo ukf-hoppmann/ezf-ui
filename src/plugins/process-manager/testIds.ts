@@ -61,6 +61,10 @@ export const processManagerTestIds = {
 	newProcessAdd: "process-manager.new-process-add",
 	/** The card of a process; `id` is its `process_value_id`, or `new`. `aria-current` marks the chosen one, `aria-expanded` whether its forms are shown below it. */
 	processCard: (id: string) => `process-manager.process-card.${id}`,
+	/** The button on a card that inactivates the process or restores it (`data-action` is `inactivate` or `restore`); `id` is the `process_value_id`. */
+	processActiveButton: (id: string) => `process-manager.process-active-button.${id}`,
+	/** The button next to the sort button that shows or hides the inactive processes; `aria-pressed` is true while they are shown. */
+	showInactiveToggle: "process-manager.show-inactive-toggle",
 	/** The name of the template above its group of cards, when they are ordered by template. */
 	processGroup: (templateId: string) => `process-manager.process-group.${templateId}`,
 	/** The button that opens the menu of the order of the cards. */

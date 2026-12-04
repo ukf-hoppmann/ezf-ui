@@ -1,70 +1,114 @@
 import AccountTreeOutlinedIcon from "@mui/icons-material/AccountTreeOutlined";
 import CheckIcon from "@mui/icons-material/Check";
+import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import RestoreFromTrashIcon from "@mui/icons-material/RestoreFromTrash";
 import SwapVertIcon from "@mui/icons-material/SwapVert";
+import VisibilityIcon from "@mui/icons-material/Visibility";
+import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import { Box, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { Fragment, useMemo, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { NewProcessCard } from "./NewProcessCard";
 import { processName } from "../tree/processLabel";
-import { arrangeProcesses, formatProcessDate, type ProcessSort } from "../tree/processes";
+import { arrangeProcesses, formatProcessDate, visibleProcesses, type ProcessSort } from "../tree/processes";
 import { newProcessValue } from "../tree/processSelection";
-import { useProcessSort } from "../tree/processSort";
+import { useProcessSort, useShowInactive } from "../tree/processSort";
 import { ProcessTreeView } from "../tree/ProcessTreeView";
 import { processManagerTestIds, type ProcessSortOption } from "../testIds";
 import { useProcessSelection } from "../tree/useProcessSelection";
+import { useSetProcessActive } from "../tree/useSetProcessActive";
 
 /** The skeleton and the chosen node as for `ProcessTreeView`; all of it is missing where no process is open (no process yet, an unknown one). */
 type TreeProps = Partial<Pick<ComponentProps<typeof ProcessTreeView>, "tree" | "selectedKey" | "unsavedKey" | "onSelect">>;
 
-/** The card of one process: icon, name, and date. The chosen one is set apart by a darker grey and a frame, open or closed. */
-function ProcessCard({ id, name, date, chosen, open, onClick }: { id: string; name: string; date?: string; chosen: boolean; open: boolean; onClick(): void }) {
+/**
+ * The card of one process: icon, name, and date. The chosen one is set apart by a
+ * darker grey and a frame, open or closed. An inactive one is greyed out. Next
+ * to the card button (not inside it, a button in a button is not allowed) stands
+ * the button that inactivates the process, or restores it when it is inactive;
+ * it takes no part in choosing the card.
+ */
+function ProcessCard({ id, name, date, chosen, open, active, onClick, onToggleActive }: { id: string; name: string; date?: string; chosen: boolean; open: boolean; active: boolean; onClick(): void; onToggleActive?(): void }) {
+	const { t } = useTranslation("process-manager");
 	const Chevron = open ? ExpandLessIcon : ExpandMoreIcon;
+	const label = t(active ? "processList.inactivate" : "processList.restore");
 	return (
 		<Box
-			component="button"
-			type="button"
-			aria-current={chosen ? "true" : undefined}
-			aria-expanded={open}
-			data-testid={processManagerTestIds.processCard(id)}
-			onClick={onClick}
 			sx={(theme) => {
 				const grey = (opacity: number) => alpha(theme.palette.text.primary, opacity);
 				return {
 					display: "flex",
 					alignItems: "center",
-					gap: 1,
-					width: "100%",
 					flexShrink: 0,
-					px: 1,
-					py: 0.75,
 					borderRadius: 1,
 					border: 1,
 					borderColor: chosen ? grey(0.3) : "transparent",
 					bgcolor: chosen ? grey(0.14) : "action.hover",
-					color: "text.primary",
-					font: "inherit",
-					textAlign: "left",
-					cursor: "pointer",
 					"&:hover": { bgcolor: chosen ? grey(0.18) : grey(0.08) },
 				};
 			}}
 		>
-			<AccountTreeOutlinedIcon sx={{ fontSize: 18, flexShrink: 0, color: chosen ? "text.primary" : "text.secondary" }} />
-			<Box sx={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
-				<Typography variant="body2" noWrap sx={{ fontWeight: 700 }}>
-					{name}
-				</Typography>
-				{date && (
-					<Typography variant="caption" color="text.secondary">
-						{date}
+			<Box
+				component="button"
+				type="button"
+				aria-current={chosen ? "true" : undefined}
+				aria-expanded={open}
+				data-active={active}
+				data-testid={processManagerTestIds.processCard(id)}
+				onClick={onClick}
+				sx={{
+					display: "flex",
+					alignItems: "center",
+					gap: 1,
+					flex: 1,
+					minWidth: 0,
+					px: 1,
+					py: 0.75,
+					border: 0,
+					bgcolor: "transparent",
+					color: active ? "text.primary" : "text.disabled",
+					font: "inherit",
+					textAlign: "left",
+					cursor: "pointer",
+				}}
+			>
+				<AccountTreeOutlinedIcon sx={{ fontSize: 18, flexShrink: 0, color: active && chosen ? "text.primary" : active ? "text.secondary" : "text.disabled" }} />
+				<Box sx={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+					<Typography variant="body2" noWrap sx={{ fontWeight: 700, color: "inherit" }}>
+						{name}
 					</Typography>
-				)}
+					{date && (
+						<Typography variant="caption" color={active ? "text.secondary" : "text.disabled"}>
+							{date}
+						</Typography>
+					)}
+				</Box>
+				<Chevron sx={{ fontSize: 20, flexShrink: 0, color: active && chosen ? "text.primary" : active ? "text.secondary" : "text.disabled" }} />
 			</Box>
-			<Chevron sx={{ fontSize: 20, flexShrink: 0, color: chosen ? "text.primary" : "text.secondary" }} />
+			{onToggleActive && (
+				<Tooltip title={label}>
+					<IconButton size="small" aria-label={label} data-action={active ? "inactivate" : "restore"} data-testid={processManagerTestIds.processActiveButton(id)} onClick={onToggleActive} sx={{ mr: 0.5 }}>
+						{active ? <DeleteOutlinedIcon fontSize="small" /> : <RestoreFromTrashIcon fontSize="small" />}
+					</IconButton>
+				</Tooltip>
+			)}
 		</Box>
+	);
+}
+
+/** The button next to the sort button that shows or hides the inactive processes. */
+function ShowInactiveToggle({ show, onChange }: { show: boolean; onChange(show: boolean): void }) {
+	const { t } = useTranslation("process-manager");
+	const label = t(show ? "processList.hideInactive" : "processList.showInactive");
+	return (
+		<Tooltip title={label}>
+			<IconButton size="small" aria-label={label} aria-pressed={show} data-testid={processManagerTestIds.showInactiveToggle} onClick={() => onChange(!show)}>
+				{show ? <VisibilityIcon fontSize="small" /> : <VisibilityOffIcon fontSize="small" />}
+			</IconButton>
+		</Tooltip>
 	);
 }
 
@@ -126,14 +170,18 @@ function CardList({ tree, selectedKey, unsavedKey, onSelect, chosenId }: TreePro
 	const { t } = useTranslation("process-manager");
 	const { selection, processes, select } = useProcessSelection();
 	const [sort, setSort] = useProcessSort();
+	const [showInactive, setShowInactive] = useShowInactive();
+	const setActive = useSetProcessActive();
 	const [open, setOpen] = useState(true);
-	const groups = useMemo(() => arrangeProcesses(processes ?? [], sort), [processes, sort]);
+	const groups = useMemo(() => arrangeProcesses(visibleProcesses(processes ?? [], showInactive, chosenId), sort), [processes, showInactive, chosenId, sort]);
 
-	const card = (id: string, name: string, date?: string) => {
+	const card = (id: string, name: string, date?: string, active?: boolean) => {
 		const chosen = id === chosenId;
+		// A new process that is not saved yet (no flag) cannot be inactivated.
+		const toggle = active === undefined ? undefined : () => void setActive(id, !active);
 		return (
 			<Fragment key={id}>
-				<ProcessCard id={id} name={name} date={date} chosen={chosen} open={chosen && open} onClick={() => (chosen ? setOpen((current) => !current) : select(id))} />
+				<ProcessCard id={id} name={name} date={date} chosen={chosen} open={chosen && open} active={active !== false} onClick={() => (chosen ? setOpen((current) => !current) : select(id))} onToggleActive={toggle} />
 				{chosen && open && tree && onSelect && (
 					<Box sx={{ pl: 1 }}>
 						<ProcessTreeView tree={tree} selectedKey={selectedKey} unsavedKey={unsavedKey} onSelect={onSelect} />
@@ -148,6 +196,7 @@ function CardList({ tree, selectedKey, unsavedKey, onSelect, chosenId }: TreePro
 			<Box sx={{ flexShrink: 0, display: "flex", flexDirection: "column", pb: 0.5 }}>
 				<NewProcessCard />
 				<Box sx={{ display: "flex", justifyContent: "flex-end", pt: 0.5 }}>
+					<ShowInactiveToggle show={showInactive} onChange={setShowInactive} />
 					<ProcessSortMenu sort={sort} onChange={setSort} />
 				</Box>
 			</Box>
@@ -160,7 +209,7 @@ function CardList({ tree, selectedKey, unsavedKey, onSelect, chosenId }: TreePro
 								{processName(group.processes[0], t)}
 							</Typography>
 						)}
-						{group.processes.map((process) => card(process.process_value_id!, processName(process, t), formatProcessDate(process.created_at)))}
+						{group.processes.map((process) => card(process.process_value_id!, processName(process, t), formatProcessDate(process.created_at), process.active !== false))}
 					</Fragment>
 				))}
 			</Box>

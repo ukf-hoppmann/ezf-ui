@@ -520,6 +520,97 @@ describe("the page Prozesse", () => {
 		});
 	});
 
+	describe("the list with inactive processes", () => {
+		/** A backend that remembers which processes are inactive; the request to change it is recorded. */
+		function withInactive(inactive: string[]) {
+			const states = new Set(inactive);
+			const changes: unknown[] = [];
+			const list = (request: Request) => {
+				const param = paramOf(request);
+				if (param.get("template") === "true") return jsonAnswer([template]);
+				return jsonAnswer((processesOf[param.get("pid")!] ?? []).map((process) => ({ ...process, active: !states.has(process.process_value_id!) })));
+			};
+			const set = async (request: Request) => {
+				const body = (await request.json()) as { process_value_id: string; active: boolean };
+				changes.push(body);
+				if (body.active) states.delete(body.process_value_id);
+				else states.add(body.process_value_id);
+				return jsonAnswer(body);
+			};
+			return { changes, backend: answers({ "/getProcessListById": list, "/setProcessValueActiveState": set }) };
+		}
+		const card = (id: string) => screen.getByTestId(processManagerTestIds.processCard(id));
+		const button = (id: string) => screen.getByTestId(processManagerTestIds.processActiveButton(id));
+		const toggle = () => screen.getByTestId(processManagerTestIds.showInactiveToggle);
+
+		it("greys out an inactive card and offers „wiederherstellen“ there, „inaktivieren“ on an active one", async () => {
+			const { backend } = withInactive(["a-old"]);
+			await startAt(annaPage, backend);
+
+			await waitFor(() => expect(card("a-old")).toBeTruthy());
+
+			expect(card("a-old").getAttribute("data-active")).toBe("false");
+			expect(card("a-new").getAttribute("data-active")).toBe("true");
+			expect(button("a-old").getAttribute("aria-label")).toBe("Prozess wiederherstellen");
+			expect(button("a-new").getAttribute("aria-label")).toBe("Prozess inaktivieren");
+		});
+
+		it("shows the inactive processes by default and hides them with the toggle, except the open one", async () => {
+			const { backend } = withInactive(["a-old", "a-new"]);
+			await startAt(annaPage, backend);
+			await waitFor(() => expect(card("a-old")).toBeTruthy());
+			expect(toggle().getAttribute("aria-pressed")).toBe("true");
+
+			act(() => toggle().click());
+
+			expect(toggle().getAttribute("aria-pressed")).toBe("false");
+			expect(screen.queryByTestId(processManagerTestIds.processCard("a-old"))).toBeNull();
+			// a-new is open (the newest), so it stays although it is inactive.
+			expect(card("a-new")).toBeTruthy();
+
+			act(() => toggle().click());
+
+			expect(card("a-old")).toBeTruthy();
+		});
+
+		it("inactivates a process with its button: one request, the card turns grey, and the choice does not change", async () => {
+			const { backend, changes } = withInactive([]);
+			await startAt(annaPage, backend);
+			await waitFor(() => expect(chosen()).toBe("a-new"));
+
+			act(() => button("a-old").click());
+
+			await waitFor(() => expect(card("a-old").getAttribute("data-active")).toBe("false"));
+			expect(changes).toEqual([{ process_value_id: "a-old", active: false }]);
+			expect(chosen()).toBe("a-new");
+		});
+
+		it("keeps the open process open when it is inactivated, and it turns read only", async () => {
+			const { backend, changes } = withInactive([]);
+			await startAt(annaPage, backend);
+			await waitFor(() => expect(field("notiz")?.disabled).toBe(false));
+
+			act(() => button("a-new").click());
+
+			await waitFor(() => expect(field("notiz")?.disabled).toBe(true));
+			expect(changes).toEqual([{ process_value_id: "a-new", active: false }]);
+			expect(chosen()).toBe("a-new");
+			expect(screen.queryByTestId(processManagerTestIds.formSaveButton)).toBeNull();
+		});
+
+		it("restores an inactive process: the card turns normal and, when open, the form editable", async () => {
+			const { backend, changes } = withInactive(["a-new"]);
+			await startAt(annaPage, backend);
+			await waitFor(() => expect(field("notiz")?.disabled).toBe(true));
+
+			act(() => button("a-new").click());
+
+			await waitFor(() => expect(field("notiz")?.disabled).toBe(false));
+			expect(changes).toEqual([{ process_value_id: "a-new", active: true }]);
+			expect(card("a-new").getAttribute("data-active")).toBe("true");
+		});
+	});
+
 	it("shows „Noch keine Prozesse“ for a patient without processes, and the template can be chosen", async () => {
 		await startAt(annaPage, answers({ "/getProcessListById": (request) => jsonAnswer(new URL(request.url).searchParams.get("param") === "template=true" ? [template] : []) }));
 
