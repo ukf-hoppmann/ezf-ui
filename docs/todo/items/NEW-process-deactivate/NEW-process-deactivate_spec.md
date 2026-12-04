@@ -29,9 +29,10 @@ Rechteprüfung (es gibt nur die allgemeine Anmeldung).
 
 ## Verhalten in der UI
 
-- Liste: aktive Karten wie bisher, inaktive ausgegraut. Jeder Prozess steht
-  genau einmal darin (der aktive, sonst der neueste inaktive; das liefert das
-  Backend so). Ein Knopf neben dem Sortieren blendet die inaktiven ein oder
+- Liste: aktive Karten wie bisher, inaktive ausgegraut. Jeder Prozess ist
+  durch seine `process_value_id` einzeln; die UI gibt sie dem Backend mit und
+  bekommt sie von dort. Jeder Prozess steht genau einmal in der Liste (nach
+  Angabe des Owners; der Backend-Stand widerspricht, siehe Offene Punkte). Ein Knopf neben dem Sortieren blendet die inaktiven ein oder
   aus; vorgegeben ist „an“.
 - Aktion je Karte: Symbol „Inaktivieren“ (aktiv) oder „Wiederherstellen“
   (inaktiv). Die Karte ist heute ein `<button>`; ein Knopf darin ist ungültig,
@@ -42,15 +43,21 @@ Rechteprüfung (es gibt nur die allgemeine Anmeldung).
   bearbeitbar; die UI übernimmt die ID aus der Antwort des Backends.
 - Nur-Lesen: ein inaktiver Prozess lässt sich öffnen. Alle Feldkomponenten
   (`FieldComponentProps` in `fieldRegister.ts`) bekommen eine Eigenschaft
-  (Vorschlag `readOnly`; true setzt das Feld auf deaktiviert), durchgereicht
+  (`readOnly`; true setzt das Feld auf deaktiviert), durchgereicht
   von `FormView`; auch Unterformular-Felder und ihre Einträge. `FormEditor`
   zeigt dann keine Speichern- und Verwerfen-Knöpfe, meldet keine
   ungespeicherten Änderungen, und statt „Gespeichert“ steht ein Hinweis, dass
   der Prozess inaktiv und nur lesbar ist. Aktionen, die Daten ändern oder
   speichern könnten (neuer Eintrag, Kopieren), sind im Nur-Lesen-Zustand
-  weg (Vorschlag; Alternative: deaktiviert). Felder bleiben sichtbar.
+  ganz weg; Felder bleiben sichtbar und deaktiviert.
 
 ## Offene Punkte
 
-- Name der Eigenschaft (`readOnly` oder `isActive`).
-- Aktionen im Nur-Lesen-Zustand weg oder deaktiviert.
+- `getProcessListById` (template=false): Der Backend-Code auf `Development`
+  (`list_patient_processes.sql`) liefert je Patient und Vorlage eine Zeile
+  (die aktive, sonst die neueste inaktive), obwohl `persist_process_form.sql`
+  mehrere Prozesse derselben Vorlage je Patient zulässt, jeden mit eigener
+  `process_value_id`. Am Swagger mit einem Patienten mit zwei Prozessen
+  derselben Vorlage prüfen. Liefert die Liste nur eine Zeile je Vorlage,
+  braucht es eine Backend-Änderung (Rangfolge je `process_value_id`) unter
+  `EPIC-005`, sonst fehlen weitere Prozesse derselben Vorlage in der Liste.

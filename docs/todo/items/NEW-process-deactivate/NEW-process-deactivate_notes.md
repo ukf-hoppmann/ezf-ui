@@ -2,23 +2,23 @@
 
 ## State
 
-- Goal/Status: 2026-12-04 Anforderung, Backend-Verhalten und fast alle Fragen geklärt; Spec ist aktuell.
-- Next step: 2026-12-04 Owner bestätigt Namen der Eigenschaft und „Aktionen weg statt inaktiv“, danach Umsetzungsplan vorlegen.
+- Goal/Status: 2026-12-04 Anforderung, Backend-Endpunkt und fast alle Fragen geklärt; eine Frage zur Prozessliste des Backends ist noch offen.
+- Next step: 2026-12-04 Owner prüft am Swagger, wie viele Zeilen `getProcessListById` für einen Patienten mit zwei Prozessen derselben Vorlage liefert; danach Umsetzungsplan vorlegen.
 - Open:
-  - Name der neuen Eigenschaft: Vorschlag `readOnly` statt `isActive` (2026-12-04)
-  - Bei inaktiven Prozessen Aktionen weg statt inaktiv: Vorschlag weg (2026-12-04)
+  - Liefert `getProcessListById` mehrere Prozesse derselben Vorlage (je eine Zeile je `process_value_id`) oder nur einen je Vorlage? Der Backend-Code auf `Development` sagt eine Zeile je Patient und Vorlage (2026-12-04)
 - Decided:
   - Aktive Prozesse wie bisher, inaktive ausgegraut; Symbol je Karte zum Inaktivieren/Wiederherstellen; Schalter zum Ein-/Ausblenden neben dem Sortieren, standardmäßig an (2026-12-04)
-  - Jeder Prozess steht genau einmal in der Liste: der aktive, sonst der neueste inaktive; kein Backend-Umbau nötig (2026-12-04)
-  - Inaktive Prozesse sind abrufbar, aber nur lesbar: Felder deaktiviert über eine neue Eigenschaft der Feldkomponenten, Formular ohne Speichern-Knopf (2026-12-04)
+  - Jeder Prozess ist durch seine `process_value_id` einzeln; die UI gibt sie dem Backend mit und bekommt sie von dort (Owner) (2026-12-04)
+  - Inaktive Prozesse sind abrufbar, aber nur lesbar: Felder deaktiviert über die neue Eigenschaft `readOnly` der Feldkomponenten, Formular ohne Speichern-Knopf (2026-12-04)
+  - Im Nur-Lesen-Zustand sind Knöpfe, die Daten ändern oder speichern, ganz weg (Speichern, Verwerfen, neuer Eintrag, Kopieren); Felder bleiben sichtbar und deaktiviert (2026-12-04)
   - Der geöffnete Prozess bleibt beim Inaktivieren offen und wird nur lesbar (2026-12-04)
   - Ungespeicherte Eingaben: vor dem Inaktivieren nachfragen (2026-12-04)
   - Keine Sicherheitsabfrage vor dem Inaktivieren (2026-12-04)
-  - Alles, was Daten ändern oder speichern könnte, ist im Nur-Lesen-Zustand weg oder inaktiv (2026-12-04)
   - Keine eigene Rechteprüfung (2026-12-04)
-- References: Spec NEW-process-deactivate_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/set_process_value_active_state.sql, sql/list_patient_processes.sql); EPIC-002
+- References: Spec NEW-process-deactivate_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/list_patient_processes.sql, sql/persist_process_form.sql, sql/set_process_value_active_state.sql); EPIC-002
 
-State confirmed after entry 2026-12-04 — Antworten auf die sechs offenen Fragen (dd4225f49a2a)
+State confirmed after entry 2026-12-04 — Korrektur zur Prozessliste, Name der Eigenschaft, Knöpfe (f3e2524ba98a)
+
 
 
 ## 2026-12-04 — Anforderung und Backend-Endpunkt
@@ -67,3 +67,24 @@ State confirmed after entry 2026-12-04 — Antworten auf die sechs offenen Frage
 - Für Knöpfe: „weg“ (Vorschlag) oder „inaktiv“; Felder bleiben in jedem Fall sichtbar und deaktiviert.
 
 Open from 2026-12-04 (Anforderung und Backend-Endpunkt) resolved: Mehrere Prozesse je Vorlage (kein Backend-Umbau nötig), geöffneter Prozess, ungespeicherte Eingaben, Sicherheitsabfrage, Voreinstellung des Schalters; „Nur-Lesen: welche Aktionen entfallen“ ist beantwortet, offen ist nur noch weg oder inaktiv.
+
+## 2026-12-04 — Korrektur zur Prozessliste, Name der Eigenschaft, Knöpfe
+
+### Discussed
+
+- Der Owner widerspricht der Folgerung aus dem vorigen Eintrag („zu einer Vorlage steht nur der neue Prozess in der Liste“): Die `process_value_id` ist je Prozess einzeln, die `process_id` (Vorlage) ist bei mehreren Prozessen gleich. Die UI gibt die `process_value_id` mit und bekommt sie vom Backend.
+- Nachgeprüft im Backend (`Development`): `persist_process_form.sql` legt für einen neuen Prozess eine neue Zeile in `process_values` mit der vom Client gelieferten ID an, ohne zu prüfen, ob es zur Vorlage schon eine aktive gibt. Mehrere Prozesse derselben Vorlage je Patient sind also möglich, jeder mit eigener `process_value_id`. Das stützt die Sicht des Owners.
+- Dagegen steht `list_patient_processes.sql` (und ein Test im Backend, der es festschreibt): `PARTITION BY pv.patient_id, pv.process_id` mit `selection_rank = 1`. Das liefert je Patient und Vorlage **eine** Zeile, nicht je `process_value_id`. Bei zwei aktiven Prozessen derselben Vorlage käme nur der neueste. Entweder liefert das laufende Backend etwas anderes als dieser Stand, oder die Liste zeigt heute schon nicht alle Prozesse. Ohne Zugriff auf das laufende Backend nicht entscheidbar; ein Aufruf am Swagger klärt es.
+- Falls die Liste je Vorlage nur eine Zeile liefert, ist für den Wunsch („jeder Prozess steht in der Liste, aktiv oder inaktiv“) eine Backend-Änderung nötig: die Rangfolge müsste je `process_value_id` statt je Vorlage gelten.
+
+### Decided
+
+- Name der Eigenschaft: `readOnly` (Owner).
+- Knöpfe, die Daten ändern oder speichern, sind im Nur-Lesen-Zustand ganz weg, Felder bleiben deaktiviert sichtbar (Owner).
+- Jeder Prozess ist durch seine `process_value_id` einzeln (Owner).
+
+### Open
+
+- Wie viele Zeilen liefert `getProcessListById` (template=false) für einen Patienten mit zwei Prozessen derselben Vorlage?
+
+Open from 2026-12-04 (Antworten auf die sechs offenen Fragen) resolved: Name der Eigenschaft und „weg statt inaktiv“. Die Aussage „Jeder Prozess steht genau einmal in der Liste, kein Backend-Umbau nötig“ aus diesem Eintrag ist zurückgenommen und wieder offen (siehe oben).
