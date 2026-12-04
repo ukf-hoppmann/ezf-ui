@@ -29,17 +29,28 @@ Rechteprüfung (es gibt nur die allgemeine Anmeldung).
 
 ## Verhalten in der UI
 
-- Liste: aktive Karten wie bisher, inaktive ausgegraut. Ein Knopf neben dem
-  Sortieren blendet die inaktiven ein oder aus.
+- Liste: aktive Karten wie bisher, inaktive ausgegraut. Jeder Prozess steht
+  genau einmal darin (der aktive, sonst der neueste inaktive; das liefert das
+  Backend so). Ein Knopf neben dem Sortieren blendet die inaktiven ein oder
+  aus; vorgegeben ist „an“.
 - Aktion je Karte: Symbol „Inaktivieren“ (aktiv) oder „Wiederherstellen“
   (inaktiv). Die Karte ist heute ein `<button>`; ein Knopf darin ist ungültig,
   die Karte wird dafür umgebaut (Klickfläche und Symbol nebeneinander).
+- Inaktivieren: ohne Sicherheitsabfrage. Hat der geöffnete Prozess
+  ungespeicherte Eingaben, wird vorher nachgefragt. Der geöffnete Prozess
+  bleibt offen und wird nur lesbar. Wiederherstellen macht ihn wieder
+  bearbeitbar; die UI übernimmt die ID aus der Antwort des Backends.
 - Nur-Lesen: ein inaktiver Prozess lässt sich öffnen. Alle Feldkomponenten
-  (`FieldComponentProps` in `fieldRegister.ts`) bekommen eine Eigenschaft für
-  deaktiviert/nur lesen, durchgereicht von `FormView`. `FormEditor` zeigt
-  dann keinen Speichern-Knopf und meldet keine ungespeicherten Änderungen.
-  Aktionen, die Daten ändern (neuer Eintrag, Kopieren), entfallen.
+  (`FieldComponentProps` in `fieldRegister.ts`) bekommen eine Eigenschaft
+  (Vorschlag `readOnly`; true setzt das Feld auf deaktiviert), durchgereicht
+  von `FormView`; auch Unterformular-Felder und ihre Einträge. `FormEditor`
+  zeigt dann keine Speichern- und Verwerfen-Knöpfe, meldet keine
+  ungespeicherten Änderungen, und statt „Gespeichert“ steht ein Hinweis, dass
+  der Prozess inaktiv und nur lesbar ist. Aktionen, die Daten ändern oder
+  speichern könnten (neuer Eintrag, Kopieren), sind im Nur-Lesen-Zustand
+  weg (Vorschlag; Alternative: deaktiviert). Felder bleiben sichtbar.
 
 ## Offene Punkte
 
-Siehe Notizen, Abschnitt „Open“.
+- Name der Eigenschaft (`readOnly` oder `isActive`).
+- Aktionen im Nur-Lesen-Zustand weg oder deaktiviert.

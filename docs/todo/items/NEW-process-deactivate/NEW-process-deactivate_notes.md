@@ -2,24 +2,24 @@
 
 ## State
 
-- Goal/Status: 2026-12-04 Anforderung vom Owner erfasst, Backend-Endpunkt gelesen, Spec angelegt; noch offene Fragen.
-- Next step: 2026-12-04 Offene Fragen klären, dann Umsetzungsplan vorlegen.
+- Goal/Status: 2026-12-04 Anforderung, Backend-Verhalten und fast alle Fragen geklärt; Spec ist aktuell.
+- Next step: 2026-12-04 Owner bestätigt Namen der Eigenschaft und „Aktionen weg statt inaktiv“, danach Umsetzungsplan vorlegen.
 - Open:
-  - Liefert die Prozessliste mehrere Prozesse je Vorlage und Patient? Laut SQL nur eine Zeile (2026-12-04)
-  - Verhalten, wenn der geöffnete Prozess inaktiviert wird (2026-12-04)
-  - Ungespeicherte Eingaben beim Inaktivieren (2026-12-04)
-  - Sicherheitsabfrage vor dem Inaktivieren (2026-12-04)
-  - Voreinstellung des Ein-/Ausblende-Schalters (2026-12-04)
-  - Welche Aktionen im Nur-Lesen-Prozess entfallen (neuer Eintrag, Kopieren) (2026-12-04)
+  - Name der neuen Eigenschaft: Vorschlag `readOnly` statt `isActive` (2026-12-04)
+  - Bei inaktiven Prozessen Aktionen weg statt inaktiv: Vorschlag weg (2026-12-04)
 - Decided:
-  - Aktive Prozesse wie bisher, inaktive ausgegraut (2026-12-04)
-  - Symbol je Karte zum Inaktivieren/Wiederherstellen (2026-12-04)
-  - Schalter zum Ein-/Ausblenden der Inaktiven neben dem Sortieren (2026-12-04)
-  - Inaktive Prozesse sind abrufbar, aber nur lesbar: Felder deaktiviert über eine neue Eigenschaft der Feldkomponenten, kein Speichern-Knopf (2026-12-04)
-  - Keine eigene Rechteprüfung; Inaktivieren genügt (2026-12-04)
-- References: Spec NEW-process-deactivate_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/set_process_value_active_state.sql, sql/list_patient_processes.sql); EPIC-002, EPIC-005
+  - Aktive Prozesse wie bisher, inaktive ausgegraut; Symbol je Karte zum Inaktivieren/Wiederherstellen; Schalter zum Ein-/Ausblenden neben dem Sortieren, standardmäßig an (2026-12-04)
+  - Jeder Prozess steht genau einmal in der Liste: der aktive, sonst der neueste inaktive; kein Backend-Umbau nötig (2026-12-04)
+  - Inaktive Prozesse sind abrufbar, aber nur lesbar: Felder deaktiviert über eine neue Eigenschaft der Feldkomponenten, Formular ohne Speichern-Knopf (2026-12-04)
+  - Der geöffnete Prozess bleibt beim Inaktivieren offen und wird nur lesbar (2026-12-04)
+  - Ungespeicherte Eingaben: vor dem Inaktivieren nachfragen (2026-12-04)
+  - Keine Sicherheitsabfrage vor dem Inaktivieren (2026-12-04)
+  - Alles, was Daten ändern oder speichern könnte, ist im Nur-Lesen-Zustand weg oder inaktiv (2026-12-04)
+  - Keine eigene Rechteprüfung (2026-12-04)
+- References: Spec NEW-process-deactivate_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/set_process_value_active_state.sql, sql/list_patient_processes.sql); EPIC-002
 
-State confirmed after entry 2026-12-04 — Anforderung und Backend-Endpunkt (60a716d765d4)
+State confirmed after entry 2026-12-04 — Antworten auf die sechs offenen Fragen (dd4225f49a2a)
+
 
 ## 2026-12-04 — Anforderung und Backend-Endpunkt
 
@@ -44,3 +44,26 @@ State confirmed after entry 2026-12-04 — Anforderung und Backend-Endpunkt (60a
 - Sicherheitsabfrage vor dem Inaktivieren: ja oder nein? (Wiederherstellen ist jederzeit möglich.)
 - Voreinstellung des Schalters: inaktive anzeigen oder ausblenden? Vorschlag: anzeigen.
 - Nur-Lesen: Entfallen „neuer Eintrag“ und „Kopieren“? Vorschlag: ja.
+
+## 2026-12-04 — Antworten auf die sechs offenen Fragen
+
+### Discussed
+
+- Mehrere Prozesse je Vorlage: Laut Owner liefert das Backend jeden Prozess genau einmal (den aktiven, sonst den neuesten inaktiven). Das deckt sich mit `list_patient_processes.sql` (eine Zeile je Patient und Vorlage). Folge: Wird zu einer Vorlage ein neuer Prozess angelegt, während der alte inaktiv ist, steht in der Liste nur der neue; der inaktive erscheint wieder, wenn der neue inaktiviert wird.
+- Nur-Lesen-Technik (Vorstellung des Owners): Beim Rendern der Formulare (früher flexibleFieldTypes) gibt es einen Zusatzparameter; ist er gesetzt, sind die Felder deaktiviert, und das Formular zeigt keine Speichern-Knöpfe mehr. Zum Namen: `isActive` mit „true = deaktiviert“ wäre verwirrend, der Zustand „Prozess aktiv“ und „Felder aktiv“ sind zwei Dinge. Vorschlag `readOnly` (true = nur lesen), abgeleitet aus `active === false` des Prozesses.
+- Weg oder inaktiv: Felder bleiben sichtbar und deaktiviert, damit man die Werte lesen kann. Knöpfe, die nichts mehr bewirken können (Speichern, Verwerfen, neuer Eintrag, Kopieren), sind besser ganz weg: ein deaktivierter Knopf lädt zur Frage „warum geht das nicht?“ ein und braucht einen Erklärtext an jeder Stelle. Statt „Gespeichert“ steht ein Hinweis, dass der Prozess inaktiv und nur lesbar ist.
+
+### Decided
+
+- Offene Prozess-Seite bleibt beim Inaktivieren offen und wird nur lesbar (Owner).
+- Ungespeicherte Eingaben: vor dem Inaktivieren nachfragen (Owner).
+- Keine Sicherheitsabfrage vor dem Inaktivieren (Owner).
+- Schalter für Inaktive: standardmäßig an (Owner).
+- Im Nur-Lesen-Zustand ist alles weg oder inaktiv, was Daten ändern oder speichern könnte (Owner).
+
+### Open
+
+- Name der Eigenschaft: `readOnly` (Vorschlag) oder `isActive`.
+- Für Knöpfe: „weg“ (Vorschlag) oder „inaktiv“; Felder bleiben in jedem Fall sichtbar und deaktiviert.
+
+Open from 2026-12-04 (Anforderung und Backend-Endpunkt) resolved: Mehrere Prozesse je Vorlage (kein Backend-Umbau nötig), geöffneter Prozess, ungespeicherte Eingaben, Sicherheitsabfrage, Voreinstellung des Schalters; „Nur-Lesen: welche Aktionen entfallen“ ist beantwortet, offen ist nur noch weg oder inaktiv.
