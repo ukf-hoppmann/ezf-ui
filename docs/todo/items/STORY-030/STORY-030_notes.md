@@ -1,4 +1,4 @@
-# NEW-filter-maske — molecular-data: Filtermaske für SNV-Daten
+# STORY-030 — molecular-data: Filtermaske für SNV-Daten
 
 ## State
 

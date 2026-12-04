@@ -488,13 +488,14 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: In progress.
   - Created: 2026-11-24.
   - Priority: Normal.
-  - Dependencies: `STORY-026`, `NEW-filter-maske`.
-  - Goal: Das Feature `filter` des Plugins `molecular-data` zeigt die SNV-Daten
-    der Sitzung seitenweise als Tabelle (`/getSnvTable` des Backend-Plugins
-    `VariantFilter`, mit der geteilten Tabelle `DataTable`). Die Quelle folgt
-    der Sitzung: geladene Daten, nach dem Filtern das gefilterte Ergebnis. Das
-    Einstellen der Filter ist nicht Teil dieser Story (`NEW-filter-maske`), die
-    Visualisierung der genetischen Daten ebenfalls nicht.
+  - Dependencies: `STORY-026`, `STORY-030`.
+  - Goal: Das Feature `filter` des Plugins `molecular-data` zeigt die
+    SNV-Daten der Sitzung seitenweise als Tabelle (`/getSnvTable` des
+    Backend-Plugins `VariantFilter`, mit der geteilten Tabelle `DataTable`).
+    Die Quelle folgt der Sitzung: geladene Daten, nach dem Filtern das
+    gefilterte Ergebnis. Das Einstellen der Filter ist nicht Teil dieser
+    Story (`STORY-030`), die Visualisierung der genetischen Daten ebenfalls
+    nicht.
   - Completion criteria: 1. Die Ergebnistabelle zeigt die Daten der Sitzung
     seitenweise über `/getSnvTable`; Sortierung und Tabellenfilter der
     geteilten Tabelle kommen im Format an, das das Backend erwartet.
@@ -506,11 +507,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Tabelle im Bereich „Genetics“: Varianten der geladenen oder
     gefilterten Daten seitenweise ansehen.
 
-- `NEW-filter-maske` **molecular-data: Filtermaske für SNV-Daten**
+- `STORY-030` **molecular-data: Filtermaske für SNV-Daten**
+  - Uid: b4784cb5-db44-48d9-9eb4-e54b6fc137f6.
   - Type: Story.
   - Parent: `EPIC-004`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-04.
   - Priority: Normal.
   - Dependencies: `STORY-026`.
   - Goal: Auf der Seite „Filter“ des Plugins `molecular-data` stellt man für die

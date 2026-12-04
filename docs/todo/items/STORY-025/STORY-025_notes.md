@@ -1,9 +1,9 @@
-# STORY-025 — molecular-data: Feature „Filter“ für SNV-Daten
+# STORY-025 — molecular-data: Ergebnistabelle für SNV-Daten
 
 ## State
 
-- Goal/Status: Nur noch die Ergebnistabelle (`/getSnvTable`); die Filtermaske ist in `NEW-filter-maske` abgespalten; wartet auf diese Story (2026-12-04)
-- Next step: Nach `NEW-filter-maske` (Aufbau der Pages): Spalten, Spaltenschlüssel und UTF-8-Filter der geteilten Tabelle klären (2026-12-04)
+- Goal/Status: Nur noch die Ergebnistabelle (`/getSnvTable`); die Filtermaske ist in `STORY-030` abgespalten; wartet auf diese Story (2026-12-04)
+- Next step: Nach `STORY-030` (Aufbau der Pages): Spalten, Spaltenschlüssel und UTF-8-Filter der geteilten Tabelle klären (2026-12-04)
 - Open:
   - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
   - Ob der UTF-8-Base64-Filter der geteilten Tabelle im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
@@ -15,8 +15,8 @@
   - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
   - Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
   - Die Quelle der Tabelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
-  - Diese Story bleibt für die Tabelle; Filtermaske, `FilterSettings`, Rollen und Aufbau der Pages liegen in `NEW-filter-maske` (2026-12-04)
-- References: Story `NEW-filter-maske`, `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+  - Diese Story bleibt für die Tabelle; Filtermaske, `FilterSettings`, Rollen und Aufbau der Pages liegen in `STORY-030` (2026-12-04)
+- References: Story `STORY-030`, `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
 
 State confirmed after entry 2026-12-04 — Teilung: Filtermaske in eigene Story (6110c007c6ca)
 
@@ -238,10 +238,10 @@ State confirmed after entry 2026-12-04 — Teilung: Filtermaske in eigene Story 
 ### Decided
 
 - Diese Story bleibt für die Tabelle; Titel, Ziel und Abschlusskriterien sind darauf zugeschnitten.
-- Die neue Story `NEW-filter-maske` übernimmt: Filtermaske, `FilterSettings` (Typ, `filterSnvData`, Reset), Rollen aus den geladenen Patienten, `NONE`, CNV- und gnomAD-Schalter, Aufbau der Pages. Die Notizen dazu sind dort übertragen.
-- Diese Story hängt von `NEW-filter-maske` ab, weil die Tabelle auf der Seite der Maske sitzt.
+- Die neue Story `STORY-030` übernimmt: Filtermaske, `FilterSettings` (Typ, `filterSnvData`, Reset), Rollen aus den geladenen Patienten, `NONE`, CNV- und gnomAD-Schalter, Aufbau der Pages. Die Notizen dazu sind dort übertragen.
+- Diese Story hängt von `STORY-030` ab, weil die Tabelle auf der Seite der Maske sitzt.
 
 ### Open
 
-- Open from 2026-11-24 (Thema 3 Filteransicht, Thema 4 Aufbau der Pages), 2026-11-30 (`NONE`), 2026-11-24 (CNV- und gnomAD-Schalter), 2026-12-03 (Typ `FilterSettings`) moved to `NEW-filter-maske`.
+- Open from 2026-11-24 (Thema 3 Filteransicht, Thema 4 Aufbau der Pages), 2026-11-30 (`NONE`), 2026-11-24 (CNV- und gnomAD-Schalter), 2026-12-03 (Typ `FilterSettings`) moved to `STORY-030`.
 - Spalten, Spaltenschlüssel und UTF-8-Filter der Tabelle bleiben hier offen.
