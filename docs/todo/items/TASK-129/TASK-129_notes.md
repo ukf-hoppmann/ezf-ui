@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt (Abschnitte 1 bis 7 des Plans), Tests, Typprüfung und ESLint grün; wartet auf die Bestätigung des Owners (2026-12-03)
-- Next step: Owner prüft die Seite im Browser und bestätigt; Backend ergänzt Name und PIZ im Stand; Techdocs in `TASK-130` (2026-12-03)
+- Goal/Status: Abgeschlossen, vom Owner bestätigt (2026-12-04)
+- Next step: Keiner; Backend ergänzt Name und PIZ im Stand, gemeinsame Prüfung und Doku in `TASK-130` (2026-12-04)
 - Open:
   - Anzeigeart von Backend-Meldungen (Text und Art aus dem Backend): eigene Story, bis dahin die vorhandene Anzeige des Core; die Ideen „Anzeigeart am Code“ (Feld `display` oder `CODE|option`) sind vorerst verworfen (2026-12-03)
   - Fortschritt in anderen Tabs und nach dem Neuladen: eigene Story (Push) (2026-12-01)
@@ -24,7 +24,7 @@
   - Personendaten werden nie geloggt (2026-11-24)
 - References: Spec `TASK-129_spec.md`; Story `STORY-026`; `STORY-025`, `STORY-027`; Scope `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Umsetzung (2763bf1e47b7)
+State confirmed after entry 2026-12-04 — Bestätigung (4d0008da480d)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -168,3 +168,9 @@ State confirmed after entry 2026-12-03 — Umsetzung (2763bf1e47b7)
 ### Open
 
 - Techdocs zu „Genetics“ stehen noch aus (`TASK-130`). Name und PIZ im Stand kommen mit der Backend-Änderung; bis dahin zeigt die Anzeige die gekürzte ID.
+
+## 2026-12-04 — Bestätigung
+
+### Decided
+
+- Der Owner hat den Task als `Completed` bestätigt.

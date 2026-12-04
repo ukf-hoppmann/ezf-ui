@@ -3439,3 +3439,39 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     Backend; andere Plugins können ihn lesen.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-03: Abschlusskriterien
     erfüllt.
+
+- `TASK-129` **molecular-data: Patientenauswahl, Laden und Anzeige des Stands**
+  - Uid: 9b067c89-654e-4e74-a4b4-e2a0c6bd23cd.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: `TASK-126`, `TASK-128`.
+  - Goal: Die Seite „Filter“ enthält den Ladebereich: Patienten suchen und
+    auswählen (Darstellung zunächst als Chips, leicht austauschbar), laden,
+    den geladenen Stand und das Ergebnis `not_loaded` anzeigen. Banner für die
+    Warnung zur Analyseauswahl (bei jedem Neuladen und Tab-Wechsel, bis das
+    Backend die Analyse wählt) und für einen geänderten Stand; Fehler laufen
+    über den Core.
+  - Completion criteria: 1. Auswahl (keine Doppelten, Entfernen) und der
+    Button „Laden“ funktionieren; die Auswahllogik liegt in einem Hook, die
+    Darstellung in einer Komponente, sodass die Form ohne Änderung an Laden
+    und Stand getauscht werden kann.
+    2. `LoadedState` zeigt den Stand aus dem Backend oder „Nichts geladen“;
+    `LoadOutcome` nennt bei `not_loaded` die Patienten ohne Analyse.
+    3. Die Warnung zur automatischen Analyseauswahl erscheint als ein Banner
+    zum Schließen bei jedem Neuladen und Tab-Wechsel und steht an einer
+    einzigen Stelle im Code.
+    4. Ändert sich der Stand während der Tab ihn zeigt, übernimmt die UI ihn
+    und zeigt das Ereignis-Banner.
+    5. Fehler des Backends werden über `useReportRequestError` angezeigt, ohne
+    eigene Fehlertexte.
+    6. Test-IDs liegen in `testIds.ts`.
+    7. Tests decken Laden (`loaded`, `not_loaded`, Fehler), Warnung, geänderten
+    Stand und die Auswahl ab.
+  - Summary: Man wählt Patienten aus, lädt ihre Daten und sieht, was geladen
+    ist, samt Warnungen und Fehlern.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-04: Abschlusskriterien
+    erfüllt.
