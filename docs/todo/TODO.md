@@ -146,26 +146,54 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Ein einfacher Endpunkt, über den die Oberfläche prüfen kann, ob
     die Verbindung zum Server und die Anmeldung noch funktionieren.
 
-- `STORY-009` **Log-Endpunkt für das neue Log-Format erweitern**
+- `STORY-009` **Log-Einträge an den bestehenden Log-Endpunkt anpassen**
   - Uid: e3cf779b-b7f5-4c61-aafc-e65603337bb6.
   - Type: Story.
   - Parent: `EPIC-005`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: In progress.
   - Created: 2026-09-30.
-  - Area: Backend.
   - Priority: Urgent.
   - Dependencies: None.
-  - Goal: Der Endpunkt `persistLogFromUi` nimmt Log-Einträge im neuen Format
-    des Frontends an (u. a. Fehler-ID, Zeit, Sitzungs-ID, Route, Herkunft,
-    Nutzermeldung, Fehler, data) und speichert sie durchsuchbar, vor allem
-    nach Sitzungs-ID und Fehler-ID. Beschreibung der Änderung in der Spec
-    dieser Story; Frontend-Seite: TASK-010.
-  - Completion criteria: Das Backend speichert Einträge im neuen Format;
-    Suche nach Sitzungs-ID und Fehler-ID ist möglich; die Ausgabe ans
-    Backend (TASK-010) ist im Funktionstest gegen das echte Backend geprüft.
-  - Summary: Das Backend soll die neuen, ausführlicheren Log-Meldungen der
-    Oberfläche annehmen und durchsuchbar speichern.
+  - Goal: Das Frontend schickt seine Log-Einträge im bestehenden Format
+    `LogFromUx` an den unveränderten Endpunkt `persistLogFromUi`; neue
+    Angaben (Fehler-ID, Fehler, optional `data`) stehen in `logObject`, nur
+    was zur Fehlersuche nötig ist. Format und optionaler Wunsch ans
+    Backend-Team in der Spec dieser Story.
+  - Completion criteria:
+    1. Das Frontend sendet Einträge im Format der Spec an `persistLogFromUi`;
+       das Backend bleibt unverändert.
+    2. Ein Eintrag steht in `userinterface.log` und ist über seine Fehler-ID
+       auffindbar (Funktionstest gegen das echte Backend).
+    3. Der optionale Wunsch ans Backend-Team (Klarname, Farbcodes,
+       Aufbewahrung) ist in der Spec beschrieben.
+  - Summary: Statt das Backend zu ändern, schickt die Oberfläche ihre
+    Log-Meldungen im bisherigen Format, schlank und mit Fehler-ID.
+
+- `NEW-log-format-logfromux` **Log-Ausgabe auf das Format `LogFromUx` umstellen**
+  - Type: Task.
+  - Parent: `STORY-009`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Urgent.
+  - Dependencies: None.
+  - Goal: Die Ausgabe `backend` sendet Einträge im Format der Spec von
+    STORY-009 (`logLevel`, `element`, `action`, `message`, `logObject` mit
+    `id`, `error`, `data`) an das echte Backend; die Sitzungs-ID entfällt im
+    Frontend ganz; der Mock entfällt.
+  - Completion criteria:
+    1. Der Inhalt jeder Anfrage entspricht dem Format der Spec; leere Felder
+       fehlen; ohne Element steht die Herkunft in `element`; geprüft mit
+       Unit-Tests gegen das Schema.
+    2. `sessionId` ist aus `LogEntry`, Fehlerdialog, Plugin-Ausfallmeldung,
+       Notfallanzeige und den Texten (de, en, fr) entfernt; Tests angepasst.
+    3. `mockLogBackend` ist entfernt; die Ausgabe sendet mit dem globalen
+       `fetch` an `<api.url>/persistLogFromUi`.
+    4. Doku (`docs/development/interfaces/core/logging.md`,
+       `docs/techdocs/interfaces.md`, `docs/techdocs/architecture.md`) ist
+       aktuell; `tsc`, ESLint, Build und alle Tests laufen fehlerfrei.
+  - Summary: Die Oberfläche schickt Log-Meldungen im Format, das das Backend
+    schon versteht, und ohne unnötige Angaben.
 
 - `TASK-051` **Selenium-Ablauf für die Kopfzeilenfelder nachziehen (Suche und aktueller Patient)**
   - Uid: 727e23f5-356f-4b5f-8f62-d9bb743d4317.

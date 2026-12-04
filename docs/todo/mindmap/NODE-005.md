@@ -5,3 +5,4 @@ Mark:
 Deleted:
 Items:
 - ezf-ui:EPIC-005
+- ezf-ui:NEW-log-format-logfromux

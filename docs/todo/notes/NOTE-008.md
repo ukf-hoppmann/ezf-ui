@@ -18,7 +18,7 @@ Deleted:
 |---|---|---|---|
 | 1 | Plugin-Auswahl vom Backend (NOTE-004) | Team | Das Backend soll nach dem Login sagen, welche Programmteile ein Nutzer sieht – in der heutigen Form von `plugins.json` |
 | 2 | Patientendaten in Zugriffslogs (NOTE-002) | Team | Dürfen PIZ und Namen in Server-Logs stehen? |
-| 3 | Log-Endpunkt (STORY-009) | Team | Das neue Log-Format im Backend einplanen |
+| 3 | Log-Endpunkt (STORY-009) | Team | Nur noch optional: Klarnamen aus dem UI-Log entfernen |
 | 4 | Umlaute und Sonderzeichen im Tabellenfilter (TASK-044) | Team | Dekodiert das Backend den Base64-Filter als UTF-8? |
 | 5 | Gerippe eines Prozesses (EPIC-002) | Team | Ein Endpunkt, der den ganzen Formularbaum eines Prozesses nur mit Labels und IDs liefert |
 | 6 | Repos aufteilen: Haupt-Repo mit Modul-Repos | Team | Backend und ezf-ui je als Haupt-Repo, jedes Plugin als eigenes Repo darin |
@@ -67,12 +67,11 @@ Zu klären:
 
 ### 3. Log-Endpunkt (STORY-009)
 
-Das neue Frontend schreibt ausführlichere Log-Einträge (Sitzungs-ID, Fehler-ID u. a.), damit der Support einen Fehler im Backend-Log samt Vorgeschichte findet. Die Spec liegt in STORY-009 und muss im Sprint eingeplant werden.
-Zu klären:
-- Einplanen und wer es umsetzt.
-- Anfragen bis mindestens 1 MB annehmen, unbekannte Zusatzfelder mitspeichern.
-- Sitzungs-ID, Fehler-ID, Level, Herkunft, Zeit und Nutzer als durchsuchbare Felder.
-- Ob das Backend übergangsweise beide Formate annimmt (entscheidet das Team).
+Geändert am 2026-12-04: Das Frontend sendet im bestehenden Format `LogFromUx` (neue Angaben wie die Fehler-ID in `logObject`); das Backend muss nichts ändern. Details in der Spec von STORY-009.
+Zu klären (optional, Datensparsamkeit):
+- Vor- und Nachname aus den Zeilen von `userinterface.log` entfernen (Benutzername reicht).
+- Keine ANSI-Farbcodes in die Datei schreiben.
+- Ob eine zeitliche Aufbewahrungsfrist gewünscht ist (heute nur Rotation nach Größe).
 - Das Feld `data` kann Patientendaten enthalten (intern so entschieden), verknüpft mit Punkt 2.
 
 ### 4. Umlaute und Sonderzeichen im Tabellenfilter (TASK-044)
