@@ -491,3 +491,36 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
   - Summary: Das Höchstdatum an Datumsfeldern soll nicht mehr im Builder
     eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
     aus dem Backend.
+
+- `NEW-process-deactivate` **Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen**
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Prozessliste im ProcessManager zeigt aktive und inaktive
+    Prozesse. Inaktive sind ausgegraut. Jede Karte hat ein Symbol zum
+    Inaktivieren (aktiver Prozess) oder Wiederherstellen (inaktiver
+    Prozess); die Aktion nutzt den Backend-Endpunkt `setProcessValueActiveState`.
+    Neben dem Sortieren steht ein Schalter, der die inaktiven Prozesse ein-
+    und ausblendet. Ein inaktiver Prozess lässt sich öffnen und ansehen, ist
+    aber schreibgeschützt: alle Felder sind deaktiviert und es gibt keinen
+    Speichern-Knopf.
+  - Completion criteria: 1. Die Liste zeigt aktive Prozesse wie bisher und inaktive ausgegraut.
+    2. Eine aktive Karte hat ein Symbol „Inaktivieren“, eine inaktive eins
+    „Wiederherstellen“; nach der Aktion zeigt die Liste den neuen Zustand
+    (bei Wiederherstellen mit der ID, die das Backend zurückgibt).
+    3. Neben dem Sortieren schaltet ein Knopf die inaktiven Prozesse ein
+    und aus.
+    4. Ein inaktiver Prozess lässt sich öffnen; seine Felder (auch in
+    Unterformularen) sind deaktiviert, es gibt kein Speichern und keine
+    Aktionen, die Daten ändern (neuer Eintrag, Kopieren).
+    5. Die Feldkomponenten bekommen dafür eine neue Eigenschaft für den
+    Nur-Lesen-Zustand; sie ist in den Schnittstellen-Docs beschrieben.
+    6. Tests für Liste, Aktion, Schalter und Nur-Lesen-Ansicht; die
+    Funktion ist gegen das echte Backend geprüft.
+  - Summary: Prozesse lassen sich inaktivieren und wiederherstellen.
+    Inaktive Prozesse bleiben sichtbar (ausgegraut, ausblendbar) und sind nur
+    lesbar.
