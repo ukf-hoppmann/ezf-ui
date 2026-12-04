@@ -1,7 +1,7 @@
 /**
  * Prüft, was der Nutzer sieht und was ins Log geht, wenn ein Fehler mit
  * `reportError` gemeldet wird: Titel, Meldung, technische Details im Dialog
- * und derselbe Eintrag im Log (Fehler-ID, Sitzungs-ID). Der Stacktrace
+ * und derselbe Eintrag im Log (Fehler-ID). Der Stacktrace
  * erscheint im Dialog nur, wenn die Konsole auf `debug` steht.
  *
  * Parameter (Umgebungsvariablen, alle optional):
@@ -88,7 +88,7 @@ describe("Fehler wird dem Nutzer gezeigt und geloggt", () => {
 		expect(title).toBe(severity === "warning" ? "Warnung" : "Fehler");
 		expect(shownMessage).toBe(message);
 
-		// Details: Zeitpunkt, Fehler-ID, Sitzungs-ID und Fehler stehen im Dialog.
+		// Details: Zeitpunkt, Fehler-ID und Fehler stehen im Dialog.
 		const detail = (label: string) => rows.find((row) => row.label === label)?.value;
 		expect(detail("Zeitpunkt")).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
 		expect(detail("Fehler")).toBe("TypeError: Failed to fetch");
@@ -103,7 +103,7 @@ describe("Fehler wird dem Nutzer gezeigt und geloggt", () => {
 		expect(log.entries).toHaveLength(reached ? 1 : 0);
 		if (entry) {
 			expect(entry.id).toBe(detail("Fehler-ID"));
-			expect(entry.sessionId).toBe(detail("Sitzungs-ID"));
+			expect(detail("Sitzungs-ID")).toBeUndefined();
 			expect(entry.level).toBe(logLevel);
 		}
 	});

@@ -44,13 +44,11 @@ export function PluginErrorNotice({ modals = defaultModals }: PluginErrorNoticeP
 			.map((line) => `• ${line}`)
 			.join("\n");
 
-		// Per plugin its reason and the id of its log entry; the session id is the same for all.
+		// Per plugin its reason and the id of its log entry.
 		const details: DetailRow[] = failed.flatMap(({ id, code, message, logEntry }) => [
 			{ label: { key: "plugins.detailsPlugin", params: { plugin: id } }, value: `${code}: ${message}` },
 			...(logEntry ? [{ label: { key: "reportError.details.errorId" }, value: logEntry.id }] : []),
 		]);
-		const sessionId = failed.find((status) => status.logEntry)?.logEntry?.sessionId;
-		if (sessionId) details.push({ label: { key: "reportError.details.sessionId" }, value: sessionId });
 
 		void modals.alert({ severity: "error", message: t("plugins.failed", { list }), details });
 	}, [registry, modals, t]);

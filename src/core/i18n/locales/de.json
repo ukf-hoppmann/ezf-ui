@@ -64,7 +64,6 @@
 		"details": {
 			"time": "Zeitpunkt",
 			"errorId": "Fehler-ID",
-			"sessionId": "Sitzungs-ID",
 			"error": "Fehler",
 			"stack": "Stacktrace"
 		}

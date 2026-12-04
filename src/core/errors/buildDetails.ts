@@ -24,15 +24,14 @@ function describeError(error: unknown): string {
 }
 
 /**
- * Detail lines of the alert for a reported error. They show exactly the time,
- * error id and session id of the log entry, so that support can find it.
+ * Detail lines of the alert for a reported error. They show exactly the time and
+ * error id of the log entry, so that support can find it.
  * Lines without a value are left out.
  */
 export function buildDetails(entry: LogEntry, { showStack }: BuildDetailsOptions): DetailRow[] {
 	const rows: DetailRow[] = [
 		{ label: { key: "reportError.details.time" }, value: formatTime(entry.time) },
 		{ label: { key: "reportError.details.errorId" }, value: entry.id },
-		{ label: { key: "reportError.details.sessionId" }, value: entry.sessionId },
 	];
 	if (entry.error !== undefined && entry.error !== null) {
 		rows.push({ label: { key: "reportError.details.error" }, value: describeError(entry.error) });

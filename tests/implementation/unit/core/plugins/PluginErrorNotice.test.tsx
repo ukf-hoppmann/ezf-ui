@@ -38,7 +38,6 @@ const logEntry: LogEntry = {
 	time: "2026-10-01T08:00:00.000Z",
 	level: "error",
 	origin: "core",
-	sessionId: "f".repeat(32),
 	route: "/",
 };
 
@@ -100,7 +99,7 @@ describe("PluginErrorNotice", () => {
 		expect(screen.getByTestId(coreTestIds.modalDetails).textContent).toContain("import-failed: importing index.ts failed");
 	});
 
-	it("shows error id and session id of the log entries in the details", async () => {
+	it("shows the error ids of the log entries, no session id in the details", async () => {
 		await renderNotice([failed, { ...failed, id: "second", logEntry: { ...logEntry, id: "ef56ab78" } }]);
 
 		fireEvent.click(screen.getByTestId(coreTestIds.modalDetailsToggle));
@@ -108,7 +107,7 @@ describe("PluginErrorNotice", () => {
 		expect(details).toContain("Fehler-ID");
 		expect(details).toContain("ab12cd34");
 		expect(details).toContain("ef56ab78");
-		expect(details.split(logEntry.sessionId)).toHaveLength(2);
+		expect(details).not.toContain("Sitzungs-ID");
 	});
 
 	it("shows one dialog only, also under StrictMode", async () => {

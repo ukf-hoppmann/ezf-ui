@@ -1,8 +1,5 @@
 import type { LogEntry } from "./types";
 
-/** Fields taken over unchanged; the format is the one of STORY-009. */
-const plainFields = ["id", "time", "level", "origin", "sessionId", "route", "element", "action", "message", "userMessage"] as const;
-
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -23,20 +20,27 @@ function toBackendError(converted: unknown): Record<string, unknown> {
 }
 
 /**
- * The body of one request to `persistLogFromUi`. `error` and `data` are
- * converted with `toLoggable` of the logging, so that its limits apply.
- * Empty fields are left out.
+ * The body of one request to `persistLogFromUi`, in the existing format
+ * `LogFromUx` of the backend: `{ logLevel, element, action?, message?,
+ * logObject: { id, error?, data? } }`. Without an element the origin takes its
+ * place. `time`, `origin`, `route` and `userMessage` stay local. `error` and
+ * `data` are converted with `toLoggable` of the logging, so that its limits
+ * apply. Empty fields are left out.
  */
 export function toBackendPayload(entry: LogEntry, toLoggable: (value: unknown) => unknown): Record<string, unknown> {
-	const payload: Record<string, unknown> = {};
-	for (const field of plainFields) {
-		const value = entry[field];
-		if (value !== undefined && value !== "") payload[field] = value;
-	}
-	if (entry.error !== undefined) payload.error = toBackendError(toLoggable(entry.error));
+	const logObject: Record<string, unknown> = { id: entry.id };
+	if (entry.error !== undefined) logObject.error = toBackendError(toLoggable(entry.error));
 	if (entry.data !== undefined) {
 		const data = toLoggable(entry.data);
-		if (data !== undefined) payload.data = data;
+		if (data !== undefined) logObject.data = data;
 	}
+
+	const payload: Record<string, unknown> = {
+		logLevel: entry.level,
+		element: entry.element ? entry.element : entry.origin,
+	};
+	if (entry.action) payload.action = entry.action;
+	if (entry.message) payload.message = entry.message;
+	payload.logObject = logObject;
 	return payload;
 }

@@ -111,7 +111,7 @@ describe("createRootErrorHandlers", () => {
 			expect(container.textContent).not.toContain("alte Oberfläche");
 			expect(message?.textContent).toContain("Die Anwendung ist abgestürzt. Bitte laden Sie die Seite neu.");
 			expect(message?.textContent).toContain(`Fehler-ID: ${sink.entries[0]?.id}`);
-			expect(message?.textContent).toContain(`Sitzungs-ID: ${sink.entries[0]?.sessionId}`);
+			expect(message?.textContent).not.toContain("Sitzungs-ID");
 		});
 
 		it("writes the crash message in the language of the interface", async () => {

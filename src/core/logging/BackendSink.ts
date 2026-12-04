@@ -24,7 +24,7 @@ type Outcome = { done: true } | { done: false; retry: boolean; kind?: BackendFai
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Sends each entry on its own to the backend (format of STORY-009). `write`
+ * Sends each entry on its own to the backend (existing format `LogFromUx`, STORY-009). `write`
  * returns at once and never throws; sending runs in the background. Nothing
  * is kept besides the running attempts. Failures go to `console.warn`, never
  * through the logging, so that failed sending creates no new entries.

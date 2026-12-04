@@ -1,9 +1,8 @@
 import { BackendSink, logging as defaultLogging, type BackendFailureKind, type BackendSinkOptions, type Logging } from "../../core";
-import { mockLogBackend } from "./mockLogBackend";
 
 interface InstallBackendLoggingOptions {
 	logging?: Logging;
-	/** Until the backend takes the new format (STORY-009): the mock that checks it. */
+	/** The global `fetch` by default; tests pass a fake. */
 	fetch?: BackendSinkOptions["fetch"];
 }
 
@@ -31,7 +30,7 @@ export interface BackendLogging {
  */
 export function installBackendLogging({
 	logging = defaultLogging,
-	fetch = mockLogBackend,
+	fetch,
 }: InstallBackendLoggingOptions = {}): BackendLogging {
 	let connection: BackendConnection | undefined;
 	const sink = new BackendSink({
@@ -41,7 +40,7 @@ export function installBackendLogging({
 		},
 		canSend: () => connection?.canSend() ?? false,
 		onFailure: (kind) => connection?.onFailure(kind),
-		fetch,
+		...(fetch ? { fetch } : {}),
 	});
 	logging.addSink(sink, { level: "warn" });
 
