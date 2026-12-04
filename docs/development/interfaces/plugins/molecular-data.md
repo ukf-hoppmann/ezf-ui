@@ -15,6 +15,7 @@ repository `EZF-VariantFilter`, its `docs/techdocs/interfaces.md`. -->
 
 The page `filter` holds the loading area (`PatientSelection`: search with `PatientSearch`, chips, button "Laden", `LoadOutcome`), the loaded state (`LoadedStatePanel`), and the banners of the state (`useStateBanners`). They are used only inside the plugin; spec TASK-129.
 
-Endpoints (relative to `api.url`, registered under `molecular-data.api`, used
-only inside the plugin): `POST loadSnvData`, `GET getSnvState`,
-`POST filterSnvData`, `GET getSnvTable`.
+Endpoints of the backend plugin `VariantFilter` (relative to `api.url`).
+Built and registered under `molecular-data.api`, used only inside the plugin:
+`POST loadSnvData`, `GET getSnvState`. Planned, built with STORY-025 and not
+yet in the API: `POST filterSnvData`, `GET getSnvTable`.

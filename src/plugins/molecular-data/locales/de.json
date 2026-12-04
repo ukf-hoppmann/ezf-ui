@@ -6,9 +6,6 @@
 	"entry": {
 		"filter": "Filter"
 	},
-	"filter": {
-		"placeholder": "Die Filtermaske folgt."
-	},
 	"select": {
 		"title": "Patienten laden",
 		"empty": "Noch keine Patienten ausgewählt",

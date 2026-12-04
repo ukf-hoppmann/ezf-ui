@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Doku abgeglichen und ergänzt, Gesamtprüfung grün (Tests, Typprüfung, Lint); wartet auf Bestätigung des Besitzers (2026-12-04)
-- Next step: Bestätigung durch den Besitzer; danach `STORY-026` gegen ihre Abnahme prüfen und zur Bestätigung vorlegen (2026-12-04)
+- Goal/Status: Doku abgeglichen und ergänzt, Gesamtprüfung grün (Tests, Typprüfung, Lint); vom Besitzer bestätigt, abgeschlossen (2026-12-04)
+- Next step: Keiner (2026-12-04)
 - Open:
   - Nichts
 - Decided:
@@ -13,7 +13,7 @@
   - Techdocs nach den Regeln von `techdocs` (2026-11-30)
 - References: Spec `TASK-130_spec.md`; Story `STORY-026`; `docs/development/interfaces/plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-04 — Abgleich der Doku und Gesamtprüfung (60385a6142ef)
+State confirmed after entry 2026-12-04 — Bestätigung (9b6f0ada1507)
 
 ## 2026-12-03 — Übernahme aus STORY-026
 
@@ -43,3 +43,13 @@ State confirmed after entry 2026-12-04 — Abgleich der Doku und Gesamtprüfung 
 ### Open
 
 - Nichts.
+
+## 2026-12-04 — Bestätigung
+
+### Decided
+
+- Der Besitzer hat `TASK-130` als abgeschlossen bestätigt.
+
+### Open
+
+- Keine.

@@ -6,9 +6,6 @@
 	"entry": {
 		"filter": "Filtre"
 	},
-	"filter": {
-		"placeholder": "Le formulaire de filtre arrive."
-	},
 	"select": {
 		"title": "Charger des patients",
 		"empty": "Aucun patient choisi",

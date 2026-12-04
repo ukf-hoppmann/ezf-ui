@@ -8,6 +8,30 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
 
 ## Work items
 
+- `TASK-130` **molecular-data: Dokumentation und Gesamtprüfung**
+  - Uid: 308ad4a9-9580-4075-baba-8dd1a1d9645c.
+  - Type: Task.
+  - Parent: `STORY-026`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-03.
+  - Priority: Normal.
+  - Dependencies: `TASK-129`.
+  - Goal: Architektur, Verantwortlichkeiten, Interface-Dokus und Techdocs
+    entsprechen dem umgesetzten Stand, und das Plugin ist als Ganzes gegen die
+    Abnahme der Story geprüft.
+  - Completion criteria: 1. Der Architektur-Scope `plugins/molecular-data`, die
+    Verantwortlichkeiten in `plugins.md` und der Katalog sind aktuell; die
+    Zeilen „planned“ sind zu Stand geworden.
+    2. Die Interface-Dokus der Bausteine und der öffentlichen API sind
+    ergänzt.
+    3. Die Techdocs sind nach den Regeln von `techdocs` nachgezogen.
+    4. Integrationstests decken Hauptroute, Eintrag per URL, Laden gegen ein
+    gemocktes Backend und das Abschalten von `molecular-data` und `patient`
+    ab; alle Tests sind grün.
+  - Summary: Dokumentation und Gesamtprüfung der Story.
+  - Resolution: Vom Projektverantwortlichen bestätigt (2026-12-04).
+
 - `TASK-131` **Docs: Neuladen beim Zurückkehren in den Tab bei der Planung bedenken**
   - Uid: 957a66d7-865b-4660-916a-91fc4b41d855.
   - Type: Task.

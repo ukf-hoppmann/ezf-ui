@@ -2,12 +2,13 @@
 
 ## State
 
-- Goal/Status: Zerlegt in sechs Tasks, deren Specs und Notizen die Einzelheiten enthalten; Spec der Story hält Ziel, Abgrenzung, gemeinsame Regeln und Abnahme (2026-12-03)
-- Next step: Umsetzung mit `TASK-125` und `TASK-126` beginnen; Besprechung läuft in den Tasks weiter (2026-12-03)
+- Goal/Status: Alle Tasks abgeschlossen; Story gegen Abnahme und Completion criteria geprüft, wartet auf Bestätigung des Besitzers (2026-12-04)
+- Next step: Bestätigung durch den Besitzer (2026-12-04)
 - Open:
   - Fortschritt in anderen Tabs bei `loading: true`: eigene Story `STORY-028` (Push vom Backend); bis dahin blockierendes Laden (2026-12-03)
   - Anzeige von Backend-Meldungen mit Text und Anzeigeart aus dem Backend: eigene Story `STORY-029` (2026-12-03)
-  - Weitere Warnungscodes als Banner, siehe `TASK-129` (2026-11-30)
+  - Weitere Warnungscodes als Banner: nur `TEMPORARY_ANALYSIS_AUTO_SELECTION` und `GENERAL_ANNOTATION_MISMATCH` zeigen ein Banner, `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY` nur das Log; weitere erst mit `STORY-029` (2026-12-04)
+  - Name und PIZ der Patienten im Stand kommen vom Backend (Backend-Änderung für `TASK-129`); gegen ein echtes Backend wurde hier nicht geprüft, nur gegen Mocks (2026-12-04)
 - Decided:
   - Eigenes Plugin `molecular-data`, Aufbau wie `process-manager`; kein reines Daten-Plugin nach dem Vorbild `patient` (2026-11-24)
   - Zwei Stories: Rahmen, Patientenauswahl und Laden (diese), dann das Filtern (`STORY-025`) (2026-11-24)
@@ -28,7 +29,7 @@
   - Specs und Notizen der Einzelheiten liegen bei den Tasks; hier nur, was mehrere Tasks oder das Ziel der Story betrifft (2026-12-03)
 - References: Spec `STORY-026_spec.md`; Tasks `TASK-125`, `TASK-126`, `TASK-127`, `TASK-128`, `TASK-129`, `TASK-130`; Stories `STORY-028`, `STORY-029`, `STORY-025`, `STORY-027`; Architektur `plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-03 — Übertrag auf die Tasks, zwei neue Stories (4f6ae36435ef)
+State confirmed after entry 2026-12-04 — Prüfung der Story gegen Abnahme und Completion criteria (d097854bd69c)
 
 ## 2026-11-24 — Anlage der Story
 
@@ -488,3 +489,18 @@ State confirmed after entry 2026-12-03 — Übertrag auf die Tasks, zwei neue St
 ### Open
 
 - Weitere Warnungscodes als Banner: bei `TASK-129`.
+
+## 2026-12-04 — Prüfung der Story gegen Abnahme und Completion criteria
+
+### Discussed
+
+- Der Code von `src/plugins/molecular-data` wurde gegen die Specs der Story und der Tasks gelesen, nicht nur der Status der Kinder geprüft. Alle 7 Completion criteria und die 5 Punkte der Abnahme sind erfüllt (Tests: 2631 grün, `tsc -b`, `eslint .`).
+- Gefunden und behoben: toter Text `filter.placeholder` („Die Filtermaske folgt.“) in de/en/fr, ein Rest aus `TASK-127`, den keine Seite mehr nutzt; der Katalog nannte `filterSnvData` und `getSnvTable` als registriert, obwohl nur `loadSnvData` und `getSnvState` gebaut sind (die beiden anderen kommen mit `STORY-025`).
+
+### Decided
+
+- Story zur Bestätigung vorgelegt.
+
+### Open
+
+- Nichts.

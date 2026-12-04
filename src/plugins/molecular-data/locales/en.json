@@ -6,9 +6,6 @@
 	"entry": {
 		"filter": "Filter"
 	},
-	"filter": {
-		"placeholder": "The filter form is coming."
-	},
 	"select": {
 		"title": "Load patients",
 		"empty": "No patients chosen yet",
