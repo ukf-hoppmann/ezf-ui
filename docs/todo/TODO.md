@@ -419,12 +419,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
     aus dem Backend.
 
-- `NEW-process-deactivate` **Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen**
+- `STORY-032` **Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen**
+  - Uid: 3bf9e00b-9775-4017-86f3-39fceff2c129.
   - Type: Story.
   - Parent: `EPIC-002`.
   - Required for parent: Yes.
   - Status: In progress.
-  - Area: ProcessManager.
+  - Created: 2026-12-04.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die Prozessliste im ProcessManager zeigt aktive und inaktive

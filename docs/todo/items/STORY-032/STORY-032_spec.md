@@ -1,4 +1,4 @@
-# NEW-process-deactivate — Spec: Prozesse inaktivieren und wiederherstellen
+# STORY-032 — Spec: Prozesse inaktivieren und wiederherstellen
 
 ## Umfang
 

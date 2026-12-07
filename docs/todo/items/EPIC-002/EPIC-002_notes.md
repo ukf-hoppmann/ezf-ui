@@ -2,20 +2,19 @@
 
 ## State
 
-- Goal/Status: 2026-12-04 Wieder geöffnet für die Story NEW-process-deactivate (Prozesse inaktivieren und wiederherstellen); alle früheren Kinder sind abgeschlossen. Aufbau: STORY-013 (Prozesse erfassen), STORY-014 (Unterformulare), STORY-015 (Prozessübersicht), dazu TASK-084, TASK-120.
-- Next step: 2026-12-04 Offene Fragen der Story NEW-process-deactivate klären, dann Umsetzungsplan vorlegen; danach Epic erneut prüfen und zur Bestätigung vorlegen.
+- Goal/Status: 2026-12-04 Wieder geöffnet für die Story STORY-032 (Prozesse inaktivieren und wiederherstellen); alle früheren Kinder sind abgeschlossen. Aufbau: STORY-013 (Prozesse erfassen), STORY-014 (Unterformulare), STORY-015 (Prozessübersicht), dazu TASK-084, TASK-120.
+- Next step: 2026-12-04 Offene Fragen der Story STORY-032 klären, dann Umsetzungsplan vorlegen; danach Epic erneut prüfen und zur Bestätigung vorlegen.
 - Open:
-  - Einzelheiten zu NEW-process-deactivate stehen in deren Notizen (2026-12-04)
+  - Einzelheiten zu STORY-032 stehen in deren Notizen (2026-12-04)
 - Decided:
   - Ein Plugin `process-manager` (requires `patient`) mit den Features `processes` und `process-overview`; Engine und Vorlagenauswahl ohne Feature (2026-10-22)
   - Formular-Engine: `FormView` mit Feldtyp-Register, Daten und `setForm` per Props, kennt weder Store noch Backend (2026-10-22)
   - Viewer navigiert über das Gerippe des Prozesses als Baum, kein Stepper (2026-10-22)
   - Datenverlust-Schutz mit `scope: "query"` und `useNavigateUnguarded()` (2026-10-22)
   - Epic wieder geöffnet, weil Prozesse inaktivieren neue Arbeit im ProcessManager ist (2026-12-04)
-- References: Notizen von STORY-013, STORY-014, STORY-015, NEW-process-deactivate
+- References: Notizen von STORY-013, STORY-014, STORY-015, STORY-032
 
 State confirmed after entry 2026-12-04 — Epic wieder geöffnet für „Prozesse inaktivieren“ (ef3ecfd92f4a)
-
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -172,7 +171,7 @@ State confirmed after entry 2026-12-04 — Epic wieder geöffnet für „Prozess
 
 ### Discussed
 
-- Der Owner will im ProcessManager Prozesse inaktivieren und wiederherstellen; das Backend bietet dafür seit kurzem `setProcessValueActiveState`. Die neue Story NEW-process-deactivate gehört fachlich zum ProcessManager.
+- Der Owner will im ProcessManager Prozesse inaktivieren und wiederherstellen; das Backend bietet dafür seit kurzem `setProcessValueActiveState`. Die neue Story STORY-032 gehört fachlich zum ProcessManager.
 - `EPIC-002` war seit 2026-11-11 bestätigt abgeschlossen (alle Kinder abgeschlossen, Abschlusskriterien erfüllt). Unter einem abgeschlossenen Epic darf keine aktive Story stehen. Alternative war eine eigenständige Story ohne Parent; sie wäre vom Prozessmanager-Bereich getrennt.
 
 ### Decided

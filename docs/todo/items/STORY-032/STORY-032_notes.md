@@ -1,4 +1,4 @@
-# NEW-process-deactivate — Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen
+# STORY-032 — Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen
 
 ## State
 
@@ -15,12 +15,9 @@
   - Ungespeicherte Eingaben: vor dem Inaktivieren nachfragen (2026-12-04)
   - Keine Sicherheitsabfrage vor dem Inaktivieren (2026-12-04)
   - Keine eigene Rechteprüfung (2026-12-04)
-- References: Spec NEW-process-deactivate_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/list_patient_processes.sql, sql/persist_process_form.sql, sql/set_process_value_active_state.sql); EPIC-002
+- References: Spec STORY-032_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/list_patient_processes.sql, sql/persist_process_form.sql, sql/set_process_value_active_state.sql); EPIC-002
 
 State confirmed after entry 2026-12-04 — Umsetzung abgeschlossen (952316ea0c76)
-
-
-
 
 ## 2026-12-04 — Anforderung und Backend-Endpunkt
 
