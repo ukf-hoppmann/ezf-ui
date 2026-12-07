@@ -18,7 +18,7 @@ Eckpunkte für das Gespräch:
 
 1. **Filter im Backend:** Die Patiententabelle mit festem Parameter `pid` (Vorlage) soll einen Parameter bekommen, der inaktive Prozesse ein- oder ausschließt (etwa wie `includeInactives` bei den Formular-Endpunkten). Vorgabe der UI: ohne den Parameter bleiben inaktive Prozesse draußen. Das gilt für die Zeilen und für die Gesamtzahl.
 2. **Kennzeichen je Zeile:** Wenn inaktive Prozesse dabei sind, muss jede Zeile sagen, ob ihr Prozess aktiv ist (Flag `active`), damit die UI sie ausgrauen kann.
-3. **Mehrere Prozesse je Patient:** Ein Patient kann mehrere Prozesse derselben Vorlage haben, jeweils mit eigener `process_value_id`. Heute geht die Übersicht von einer Zeile je Patient aus (Zeilen-ID ist die PIZ; bei der Auswahl gilt der neueste Prozess). Zu klären: Liefert das Backend eine Zeile je Patient oder je Prozess? Wenn je Prozess, muss die Zeile die `process_value_id` mitliefern. Wenn je Patient, welcher Prozess gilt, wenn der neueste inaktiv ist und ein älterer aktiv?
+3. **Eine Zeile je Prozess:** Ein Patient kann mehrere Prozesse haben, auch mehrere derselben Vorlage, jeweils mit eigener `process_value_id`. Entscheidung der UI: Die Übersicht hat eine Zeile je Prozess, und jede Zeile liefert die `process_value_id` mit. Sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (die PIZ ist nur je Patient einmalig). Das Backend muss das bestätigen und so liefern.
 4. **Zeitplan:** Die UI-Umsetzung wartet auf die Antwort; die Aufgabe im Backlog hängt an diesem Gespräch.
 
 Danach: Ergebnis in die Notes der Aufgabe zur Übersichts-Filterung eintragen, dann das Memo auf `done` setzen.

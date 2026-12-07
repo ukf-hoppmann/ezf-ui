@@ -6,17 +6,19 @@
 - Next step: 2026-12-08 Mit dem Backend-Team Filter und Kennzeichen je Zeile klären (MEMO-015); Ergebnis hier eintragen, dann Spec und Plan.
 - Open:
   - Backend: Parameter zum Ein- und Ausschließen inaktiver Prozesse für die Patiententabelle mit `pid`, Kennzeichen `active` je Zeile (2026-12-07)
-  - Backend: eine Zeile je Patient oder je Prozess; bei je Prozess muss die Zeile die `process_value_id` liefern, und die Zeilen-ID (heute die PIZ) muss eindeutig werden (2026-12-07)
-  - Backend: welcher Prozess gilt je Patient, wenn der neueste inaktiv und ein älterer aktiv ist (2026-12-07)
+  - Backend: bestätigen, dass die Übersicht je Prozess eine Zeile liefert und `process_value_id` in jeder Zeile steht (2026-12-07)
+  - Frontend: Zeilen-ID von der PIZ auf `process_value_id` umstellen; Auswahl des Patienten und Doppelklick (öffnet genau diesen Prozess) neu denken (2026-12-07)
 - Decided:
   - Inaktive Prozesse kommen in der Übersicht vor; vorgegeben ausgeblendet, über einen Schalter einblendbar (2026-12-07)
   - Eingeblendete inaktive Zeilen sind ausgegraut, mehr nicht (kein Symbol, keine Statusspalte) (2026-12-07)
   - Der Zustand des Schalters ist lokaler State der Ansicht (`useState` in der Seite), nicht im Store und nicht in der URL (2026-12-07)
   - Klick auf eine inaktive Zeile wählt den Patienten, Doppelklick öffnet „Prozesse“ wie bei aktiven (2026-12-07)
+  - Die Übersicht hat eine Zeile je Prozess, nicht je Patient: Ein Patient kann mehrere Zeilen haben, auch mehrere Prozesse derselben Vorlage. Das Backend liefert die `process_value_id` immer mit; sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (2026-12-07)
   - Gefiltert wird im Backend, nicht in der UI, weil Blättern und Gesamtzahl dort laufen (2026-12-07)
 - References: MEMO-015; STORY-032; STORY-015 (Prozessübersicht); TASK-077 (Notizen zu mehreren Prozessen je Patient)
 
-State confirmed after entry 2026-12-07 — Anforderung und offene Fragen ans Backend (a3472fde2dc2)
+State confirmed after entry 2026-12-07 — Eine Zeile je Prozess, `process_value_id` als Zeilen-ID (045243ad5921)
+
 
 ## 2026-12-07 — Anforderung und offene Fragen ans Backend
 
@@ -35,3 +37,19 @@ State confirmed after entry 2026-12-07 — Anforderung und offene Fragen ans Bac
 ### Open
 
 - Die drei Fragen ans Backend (siehe Kopf).
+
+## 2026-12-07 — Eine Zeile je Prozess, `process_value_id` als Zeilen-ID
+
+### Discussed
+
+- Antwort des Owners auf die Frage nach mehreren Prozessen: Die `process_value_id` soll in der Übersicht immer mitgeliefert werden und ist eindeutig. Sie soll statt der PIZ die Zeilen-ID sein, weil die PIZ nur je Patient einmalig ist, die Übersicht aber mehrere Zeilen je Patient bekommen kann. Ein Patient kann auch mehrere gleiche Prozesse (derselben Vorlage) haben; Beispiel der Prozessliste: zwei aktive Prozesse „Modellvorhaben“ mit gleicher `process_id` und verschiedener `process_value_id` (04.12. und 07.12.).
+- Folgen für die UI: `rowId` und der Typ `OverviewRow` ändern sich (`process_value_id`, `active`). Die Auswahl des aktuellen Patienten (Markierung der Zeile) vergleicht bisher über die PIZ; mit mehreren Zeilen je Patient wären sonst mehrere Zeilen markiert. Der Doppelklick kann den Prozess dieser Zeile öffnen statt den neuesten des Patienten (Verbesserung zu TASK-077/TASK-073).
+
+### Decided
+
+- 2026-12-07: Eine Zeile je Prozess; `process_value_id` ist die Zeilen-ID und kommt vom Backend in jeder Zeile (Owner).
+
+### Open
+
+- Backend bestätigt das (Gespräch am 2026-12-08).
+- Wie die Zeile des aktuellen Patienten markiert wird, wenn er mehrere Zeilen hat (alle, oder nur die des zuletzt gewählten Prozesses).
