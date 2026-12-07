@@ -5,8 +5,8 @@ Mark:
 Deleted:
 Items:
 - ezf-ui:EPIC-002
-- ezf-ui:TASK-123
-- ezf-ui:NEW-core-action-slots
-- ezf-ui:NEW-patient-row-actions
-- ezf-ui:NEW-pm-open-processes-action
+- ezf-ui:STORY-033
 - ezf-ui:TASK-124
+- ezf-ui:TASK-133
+- ezf-ui:TASK-134
+- ezf-ui:TASK-135

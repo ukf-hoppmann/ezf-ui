@@ -1,9 +1,9 @@
-# TASK-123 — Patientenübersicht: Zeilenaktionen über Slot (Doppelklick öffnet Prozesse)
+# STORY-033 — Patientenübersicht: Zeilenaktionen über Slot (Doppelklick öffnet Prozesse)
 
 ## State
 
 - Goal/Status: Entwurf abgestimmt, Spec aktuell; als Story mit drei Teilaufgaben angelegt.
-- Next step: NEW-core-action-slots planen und umsetzen.
+- Next step: TASK-133 planen und umsetzen.
 - Open:
   - Keine.
 - Decided:
@@ -13,7 +13,7 @@
   - Jede Aktion als Icon; die erste mit `primary` auch per Doppelklick; erste gewinnt (2026-12-07)
   - Bearbeiten-Stift wird ebenfalls eine Aktion im Slot (2026-12-07)
   - Aus der Aufgabe wird eine Story mit drei Teilaufgaben (core, patient, process-manager) (2026-12-07)
-- References: Spec TASK-123_spec.md; NEW-core-action-slots, NEW-patient-row-actions, NEW-pm-open-processes-action
+- References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
 State confirmed after entry 2026-12-07 — Zuschnitt und Mechanismus (db40f58fee13)
 
@@ -53,7 +53,7 @@ State confirmed after entry 2026-12-07 — Zuschnitt und Mechanismus (db40f58fee
   als Icon).
 - Mehrere `primary`-Aktionen: die erste gewinnt.
 - Bearbeiten-Stift wird ebenfalls angepasst und läuft über den Slot.
-- TASK-123 wird zur Story mit Teilaufgaben für core, patient und
+- TASK-123 (jetzt STORY-033) wird zur Story mit Teilaufgaben für core, patient und
   process-manager umgeschrieben.
 
 ### Open

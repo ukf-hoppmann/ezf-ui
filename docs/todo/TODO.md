@@ -400,7 +400,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
     aus dem Backend.
 
-- `TASK-123` **Patientenübersicht: Zeilenaktionen über Slot (Doppelklick öffnet Prozesse)**
+- `STORY-033` **Patientenübersicht: Zeilenaktionen über Slot (Doppelklick öffnet Prozesse)**
   - Uid: 0e3283c6-5362-4d57-b895-f1871bcd2fe7.
   - Type: Story.
   - Parent: `EPIC-001`.
@@ -434,18 +434,20 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     kennen muss, tragen andere Module ihre Aktionen dort ein; sie erscheinen
     als Icons, eine davon auch als Doppelklick.
 
-- `NEW-core-action-slots` **Core: Slots für Aktionen**
+- `TASK-133` **Core: Slots für Aktionen**
+  - Uid: b798b1ee-634d-4f1e-8592-c0c948d792a1.
   - Type: Task.
-  - Parent: `TASK-123`.
+  - Parent: `STORY-033`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-07.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Ein Plugin kann in seiner Definition Slots für Aktionen
     anbieten; Plugins, die es in `requires` haben, tragen darin Aktionen
     bei. `core` prüft die Beiträge, filtert nach aktiven Plugins und
     Features und stellt sie über einen Hook bereit (Details: Spec
-    `TASK-123`).
+    `STORY-033`).
   - Completion criteria: 1. Typen für angebotene Aktions-Slots und
     Aktionsbeiträge in `PluginDefinition`.
     2. Ein Beitrag in einen unbekannten Slot oder von einem Plugin ohne den
@@ -455,13 +457,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Unit-Tests für Prüfung, Filter und Hook; `core.md` und
     Schnittstellendoku nachgezogen.
 
-- `NEW-patient-row-actions` **Patient: Slot `patient.row-actions` und Aktionsspalte**
+- `TASK-134` **Patient: Slot `patient.row-actions` und Aktionsspalte**
+  - Uid: bb0d8ec1-6b26-4ac5-aef4-916f63a29de1.
   - Type: Task.
-  - Parent: `TASK-123`.
+  - Parent: `STORY-033`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-07.
   - Priority: Normal.
-  - Dependencies: `NEW-core-action-slots`.
+  - Dependencies: `TASK-133`.
   - Goal: `patient` bietet den Slot `patient.row-actions` an. Die
     Patiententabelle zeigt alle Aktionen als Icons in einer Aktionsspalte
     und führt bei Doppelklick die erste `primary`-Aktion aus. Der
@@ -473,13 +477,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     4. Bearbeiten-Stift läuft über den Slot und verhält sich wie bisher.
     5. Tests; Doku von `patient` und Responsibilities-Tabelle nachgezogen.
 
-- `NEW-pm-open-processes-action` **ProcessManager: Aktion „In Prozessen öffnen“**
+- `TASK-135` **ProcessManager: Aktion „In Prozessen öffnen“**
+  - Uid: f7e76125-1371-4514-8194-957c5d6fabc2.
   - Type: Task.
-  - Parent: `TASK-123`.
+  - Parent: `STORY-033`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-07.
   - Priority: Normal.
-  - Dependencies: `NEW-patient-row-actions`.
+  - Dependencies: `TASK-134`.
   - Goal: `process-manager` trägt in `patient.row-actions` die Aktion „In
     Prozessen öffnen“ bei (Feature `processes`, `primary`). Ein Doppelklick
     in der Patientenübersicht öffnet die Prozesse des Patienten.

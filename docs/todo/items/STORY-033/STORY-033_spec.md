@@ -1,4 +1,4 @@
-# TASK-123 — Spezifikation: Zeilenaktionen über Slot
+# STORY-033 — Spezifikation: Zeilenaktionen über Slot
 
 ## Was und warum
 
@@ -18,7 +18,7 @@ austauschbar, ohne `patient` zu ändern.
   Navigation (Unterschied zu `core.main` und den Seitenleisten).
 - **Zeilenaktion:** ein Beitrag in `patient.row-actions`.
 
-## Teil 1: `core` (NEW-core-action-slots)
+## Teil 1: `core` (TASK-133)
 
 - `PluginDefinition` bekommt:
   - eine Liste der angebotenen Aktions-Slots (Name ohne Präfix; der volle
@@ -45,7 +45,7 @@ austauschbar, ohne `patient` zu ändern.
 - Doku: `docs/development/architecture/core.md` bzw. `plugins.md`
   (Responsibilities), Schnittstellendoku von `core`.
 
-## Teil 2: `patient` (NEW-patient-row-actions)
+## Teil 2: `patient` (TASK-134)
 
 - `patient` bietet `patient.row-actions` an. Typ eines Beitrags (exportiert
   aus `src/plugins/patient/index.ts`), zusätzlich zu den allgemeinen Feldern:
@@ -81,7 +81,7 @@ austauschbar, ohne `patient` zu ändern.
 - Doku: `docs/development/interfaces/plugins/patient*.md`, Zeile in der
   Responsibilities-Tabelle von `plugins.md`.
 
-## Teil 3: `process-manager` (NEW-pm-open-processes-action)
+## Teil 3: `process-manager` (TASK-135)
 
 - Beitrag in der Definition:
   `{ slot: "patient.row-actions", name: "open-processes", title: "action.openProcesses", icon: AccountTreeIcon, feature: "processes", target: <Seite processes>, primary: true }`.
