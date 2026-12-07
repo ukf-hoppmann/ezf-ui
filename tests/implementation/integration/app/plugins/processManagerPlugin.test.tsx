@@ -69,6 +69,19 @@ describe("the process manager plugin: catalogue and configuration", () => {
 	});
 });
 
+describe("the process manager plugin: row action in the patient table", () => {
+	it("contributes the action open-processes to patient.row-actions with the feature processes, as primary action", async () => {
+		const i18n = await initI18n({ lng: "en" });
+		const registry = await startPlugins({ config: allOn, catalogue, i18n, coreContributions });
+
+		const entry = registry!.actions("patient.row-actions").find(({ ownerId, action }) => ownerId === "process-manager" && action.name === "open-processes");
+		expect(entry?.action).toMatchObject({ slot: "patient.row-actions", title: "action.openProcesses", feature: "processes", primary: true, target: { ownerId: "process-manager", name: "processes" } });
+		for (const [lng, text] of [["de", "In Prozessen öffnen"], ["en", "Open in processes"], ["fr", "Ouvrir dans les processus"]]) {
+			expect(i18n.getFixedT(lng, "process-manager")("action.openProcesses")).toBe(text);
+		}
+	});
+});
+
 describe("the process manager plugin: the tab Prozesse", () => {
 	afterEach(cleanup);
 

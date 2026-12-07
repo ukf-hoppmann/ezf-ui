@@ -1,20 +1,18 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { useFeature, type ViewTarget } from "../../../core";
+import { useFeature } from "../../../core";
 import { createStandardAdapter, DataTable } from "../../../shared";
 import { useCurrentPatient, usePatientActions } from "../../patient";
 import { overviewColumns, type OverviewRow, type Translate } from "./overviewColumns";
 import { linkWithTemplate } from "./overviewSelection";
+import { processesPage } from "../targets/processesPage";
 import { processManagerTestIds } from "../testIds";
 import type { Form } from "../types";
 import { useOverviewLoader } from "./useOverviewLoader";
 
 /** The PIZ is the id of a row, as in the patient table. */
 const rowId = (row: OverviewRow) => row.patient.primary_hospital_id;
-
-/** The page „Prozesse“ in the own tab „Prozesse“: where a double click on a row leads. */
-const processesPage: ViewTarget = { ownerId: "process-manager", name: "processes", host: { ownerId: "process-manager", name: "processes" } };
 
 export interface OverviewTableProps {
 	templateId: string;

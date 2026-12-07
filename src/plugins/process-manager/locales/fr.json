@@ -2,6 +2,9 @@
 	"tab": {
 		"processes": "Processus"
 	},
+	"action": {
+		"openProcesses": "Ouvrir dans les processus"
+	},
 	"entry": {
 		"processes": "Processus",
 		"processOverview": "Aperçu des processus"

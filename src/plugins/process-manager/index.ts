@@ -2,6 +2,7 @@ import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import { definePlugin } from "../../core";
 import { processManagerApi } from "./api";
+import { openProcessesAction } from "./entries/openProcessesAction";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
@@ -15,6 +16,8 @@ import { processManagerReducer } from "./tree/processSort";
  * (feature `processes`) and the entry `process-overview` (feature
  * `process-overview`), a table of all patients with a process. Plugins that
  * require `process-manager` hang further entries into this sidebar. The
+ * row action `open-processes` (slot `patient.row-actions`, feature
+ * `processes`) opens the processes of a patient from the patient table. The
  * template picker is part of the public API without a feature, so that other
  * parts and plugins can use it. Texts are used with
  * `useTranslation("process-manager")`.
@@ -23,6 +26,7 @@ export const plugin = definePlugin({
 	i18n: { de, en, fr },
 	api: processManagerApi,
 	reducer: processManagerReducer,
+	actions: [openProcessesAction],
 	contributions: [
 		{
 			slot: "core.main",
