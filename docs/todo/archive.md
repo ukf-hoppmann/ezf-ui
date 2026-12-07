@@ -3702,6 +3702,8 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Doppelklick: erste `primary`-Aktion; ohne sie nur Auswahl.
     4. Bearbeiten-Stift läuft über den Slot und verhält sich wie bisher.
     5. Tests; Doku von `patient` und Responsibilities-Tabelle nachgezogen.
+  - Summary: Die Patiententabelle zeigt Aktionen als Icons in einer
+    Aktionsspalte; Doppelklick führt die erste Hauptaktion aus.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-07 (inklusive Korrektur der
     Breite der Icon-Spalte, Release 2.0.3).
 
@@ -3724,4 +3726,6 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     3. Test mit Vitest im Zusammenspiel von `patient` und `process-manager`:
     Doppelklick in der Patientenübersicht öffnet die Prozesse; Klick aufs
     Icon ebenso. Der Selenium-Ablauf folgt in `TASK-136` unter `STORY-012`.
+  - Summary: `process-manager` bietet „In Prozessen öffnen“ als Aktion an;
+    Doppelklick in der Patientenübersicht öffnet die Prozesse.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-07.

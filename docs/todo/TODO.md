@@ -643,11 +643,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
     Patienten-Plugin aufbaut.
 
-- `NEW-overview-inactive-filter` **Prozessübersicht: inaktive Prozesse mit Filter ein- und ausblenden**
+- `TASK-137` **Prozessübersicht: inaktive Prozesse mit Filter ein- und ausblenden**
+  - Uid: 36605e26-5164-4fbc-ac87-e81bec5539d9.
   - Type: Task.
   - Parent: `STORY-032`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-07.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die Prozessübersicht (Tabelle aller Patienten zu einer Vorlage)
