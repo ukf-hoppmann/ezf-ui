@@ -194,7 +194,7 @@ State confirmed after entry 2026-12-07 — Selenium, Texte und Umsetzung (7f85a0
 
 - Open vom 2026-12-07 (Selenium) entschieden: TASK-135 prüft mit Vitest im
   Zusammenspiel der Plugins; der Selenium-Ablauf wird als Folgeaufgabe
-  `NEW-selenium-row-actions` unter STORY-012 angelegt (Muster wie TASK-051
+  `TASK-136` unter STORY-012 angelegt (Muster wie TASK-051
   bis TASK-053). Abschlusskriterium 3 von TASK-135 angepasst.
 - Tooltip-Texte: „In Prozessen öffnen“, „Open in processes“, „Ouvrir dans
   les processus“.

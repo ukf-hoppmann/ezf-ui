@@ -200,11 +200,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
 
-- `NEW-selenium-row-actions` **Selenium-Ablauf für Zeilenaktionen der Patientenübersicht nachziehen**
+- `TASK-136` **Selenium-Ablauf für Zeilenaktionen der Patientenübersicht nachziehen**
+  - Uid: 859f4a85-fd53-4141-afdb-9115ba3e5b3e.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-07.
   - Priority: Normal.
   - Dependencies: `TASK-135`.
   - Goal: Der Ablauf aus TASK-135 läuft zusätzlich als Selenium-Systemtest:
@@ -511,14 +513,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Goal: `process-manager` trägt in `patient.row-actions` die Aktion „In
     Prozessen öffnen“ bei (Feature `processes`, `primary`). Ein Doppelklick
     in der Patientenübersicht öffnet die Prozesse des Patienten.
-  - Completion criteria: 1. Beitrag in der Definition von
-    `process-manager`, Texte in de/en/fr.
+  - Completion criteria: 1. Beitrag in der Definition von `process-manager`,
+    Texte in de/en/fr.
     2. Ist das Feature `processes` aus, fehlt die Aktion, und ein
     Doppelklick wählt nur aus.
-    3. Test mit Vitest im Zusammenspiel von `patient` und
-    `process-manager`: Doppelklick in der Patientenübersicht öffnet die
-    Prozesse; Klick aufs Icon ebenso. Der Selenium-Ablauf folgt in
-    `NEW-selenium-row-actions` unter `STORY-012`.
+    3. Test mit Vitest im Zusammenspiel von `patient` und `process-manager`:
+    Doppelklick in der Patientenübersicht öffnet die Prozesse; Klick aufs
+    Icon ebenso. Der Selenium-Ablauf folgt in `TASK-136` unter `STORY-012`.
 
 - `TASK-124` **ProcessManager: View-Höhe auf 100vh setzen**
   - Uid: 2094edef-8895-40b8-b84f-963a64e0dd89.
