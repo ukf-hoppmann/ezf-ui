@@ -5,7 +5,7 @@
 - Goal/Status: Alle Punkte geklärt, Spec aktuell; bereit zur Planung von TASK-133.
 - Next step: TASK-133 planen und den Plan dem Owner vorlegen.
 - Open:
-  - Keine.
+  - Selenium ist noch nicht eingerichtet (STORY-012): Systemtest von TASK-135 als Folgeaufgabe unter STORY-012? (2026-12-07)
 - Decided:
   - Ziel ist die Patientenübersicht (Plugin `patient`); die Prozessübersicht hat den Doppelklick schon (2026-12-07)
   - Slot `patient.row-actions` statt eines Setters für Callbacks in `index.ts` (2026-12-07)
@@ -22,7 +22,7 @@
   - Parameter der Ansicht im Link baut `core` (`useViewLink` erweitert), in TASK-133 (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Parameter der Ansicht im Link (6d406884e2a9)
+State confirmed after entry 2026-12-07 — Prüfung auf Umsetzbarkeit (90eaeb76da49)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -159,3 +159,28 @@ State confirmed after entry 2026-12-07 — Parameter der Ansicht im Link (6d4068
 ### Open
 
 - Keine.
+
+## 2026-12-07 — Prüfung auf Umsetzbarkeit
+
+### Discussed
+
+- Owner fragte, ob für TASK-133 bis TASK-135 alles geklärt ist.
+- Geprüft und unkritisch: Reihenfolge der Aktionen ist fest (erst die des
+  Besitzers, dann andere Plugins nach Id, wie bei Seitenleisten);
+  `PatientTable` wird nur auf der Patientenseite verwendet, Aktionen tauchen
+  also nirgends sonst auf; Bearbeiten-Stift als Link verhält sich bei
+  ungespeicherten Änderungen wie heute.
+- Offen: Selenium ist noch nicht eingerichtet (STORY-012 offen). TASK-135
+  verlangt einen Selenium-Test. Bisheriges Muster (TASK-051 bis TASK-053):
+  jetzt mit Vitest im Zusammenspiel der Plugins testen, den Selenium-Ablauf
+  als eigene Aufgabe unter STORY-012 nachziehen. Alternative: TASK-135 von
+  STORY-012 abhängig machen (blockiert die Lieferung). Empfehlung: Muster
+  beibehalten.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Umgang mit dem Selenium-Test von TASK-135.
