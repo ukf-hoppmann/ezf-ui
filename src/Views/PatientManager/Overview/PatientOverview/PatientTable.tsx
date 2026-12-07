@@ -94,8 +94,9 @@ const getColDefs = ({setRightSideView, setNextPatient}: GetColDefsProps) => {
       colId: "",
 			cellRenderer: (row: any) => <EditButton setRightSideView={setRightSideView} row={row} setNextPatient={setNextPatient} />,
 			resizable: false,
-			minWidth: 90,
-			maxWidth: 90,
+			minWidth: 48,
+			maxWidth: 48,
+			cellStyle: { paddingInline: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' },
 			cellDataType: 'text',
       context: {
         backendFieldType: FieldTypes.String
@@ -183,8 +184,9 @@ const EditButton = (props: IEditButtonProps) => {
   return (
     <IconButton
       aria-label='edit button'
+      size='small'
       onClick={editButtonAction}
-      children={<Edit />}
+      children={<Edit fontSize='small' />}
     />
   )
 
