@@ -3,9 +3,15 @@
 ## State
 
 - Goal/Status: Entwurf abgestimmt, Spec aktuell; als Story mit drei Teilaufgaben angelegt.
-- Next step: TASK-133 planen und umsetzen.
+- Next step: Offene Punkte der Teilaufgaben mit dem Owner klären, dann TASK-133 planen.
 - Open:
-  - Keine.
+  - TASK-133: Aktionsbeiträge in eigenem Feld statt in `contributions` (2026-12-07)
+  - TASK-133: Fehlerhafter Aktionsbeitrag macht das Plugin `failed` oder fällt nur weg (2026-12-07)
+  - TASK-133: Parameter der Ansicht in `useViewLink` gehören zu TASK-133 (2026-12-07)
+  - TASK-133: Typ der Zusatzfelder legt der Slot-Besitzer fest und prüft sie selbst (2026-12-07)
+  - TASK-134: Testkennung `editButton` wird durch eine allgemeine Kennung je Aktion ersetzt (2026-12-07)
+  - TASK-134: Aktionen gelten für jede Zeile, keine Bedingung je Zeile (2026-12-07)
+  - TASK-134: Doppelklick auf anderen Patienten bei ungespeicherten Stammdaten (2026-12-07)
 - Decided:
   - Ziel ist die Patientenübersicht (Plugin `patient`); die Prozessübersicht hat den Doppelklick schon (2026-12-07)
   - Slot `patient.row-actions` statt eines Setters für Callbacks in `index.ts` (2026-12-07)
@@ -15,7 +21,7 @@
   - Aus der Aufgabe wird eine Story mit drei Teilaufgaben (core, patient, process-manager) (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Zuschnitt und Mechanismus (db40f58fee13)
+State confirmed after entry 2026-12-07 — Offene Punkte der Teilaufgaben (bf396058c34e)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -59,3 +65,50 @@ State confirmed after entry 2026-12-07 — Zuschnitt und Mechanismus (db40f58fee
 ### Open
 
 - Keine.
+
+## 2026-12-07 — Offene Punkte der Teilaufgaben
+
+### Discussed
+
+- Themenplan: Punkte, die vor der Planung von TASK-133 bis TASK-135 zu
+  klären sind. Entscheidungen werden in der jeweiligen Teilaufgabe
+  festgehalten, hier nur verwiesen.
+- TASK-133, Ort der Beiträge: als neue Variante in `contributions` oder in
+  einem eigenen Feld (z. B. `actionSlots` und `actions`).
+  `contributions` ist heute Navigation (Name ist Teil der URL, Seite,
+  Layout); eine Mischung erschwert Prüfung und Typen. Empfehlung: eigenes
+  Feld.
+- TASK-133, Fehlerfall: Ein Beitrag in einen unbekannten Slot oder ohne den
+  Besitzer in `requires` macht das Plugin `failed` (wie bei Seitenleisten,
+  einheitlich, fällt sofort auf) oder nur der Beitrag fällt weg (Rest des
+  Plugins läuft, Meldung als Banner). Empfehlung: `failed`, einheitlich mit
+  Seitenleisten.
+- TASK-133, Zusatzfelder: `core` prüft nur die allgemeinen Felder; den Typ
+  der übrigen Felder (`target`, `viewParams`, `primary`) exportiert der
+  Besitzer des Slots, und er prüft sie bei der Verwendung (ungültige
+  Beiträge ignorieren und protokollieren). Empfehlung: so.
+- TASK-133, Parameter der Ansicht: `useViewLink`/`ViewTarget` können sie
+  nicht setzen; der Bearbeiten-Stift braucht `edit=1`. Empfehlung: in
+  TASK-133, weil es `core` ist.
+- TASK-134, Testkennung: `patientTestIds.editButton` wird durch eine
+  Kennung je Aktion ersetzt, z. B. `patient.row-action.<owner>.<name>.<piz>`;
+  bestehende Tests werden angepasst. Empfehlung: ersetzen.
+- TASK-134, Bedingung je Zeile: Aktionen gelten für jede Zeile; eine
+  Bedingung (z. B. nur Patienten mit Prozessen) braucht Daten des
+  Beitragenden. Empfehlung: jetzt nicht.
+- TASK-134, Doppelklick bei ungespeicherten Stammdaten: Ein Doppelklick
+  besteht aus zwei Klicks; der erste wählt einen anderen Patienten und
+  `core` fragt wegen ungespeicherter Änderungen. Danach folgt die
+  Navigation des Doppelklicks. Empfehlung: hinnehmen und im Test prüfen,
+  dass es bei einer Rückfrage bleibt.
+- Geprüft, kein offener Punkt: Navigation über Links wird vom
+  Schutz für ungespeicherte Änderungen erfasst (`UnsavedChangesGuard` nutzt
+  `useBlocker`), der Bearbeiten-Stift als Link verliert ihn also nicht.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Die sieben Punkte oben (Kopf, `Open`).
