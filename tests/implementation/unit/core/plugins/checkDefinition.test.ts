@@ -239,3 +239,38 @@ describe("checkDefinition: settingsSchema", () => {
 		if (!result.ok) expect(result.message).toContain(expected);
 	});
 });
+
+describe("checkDefinition: actions", () => {
+	const action = (extra: Record<string, unknown> = {}) => ({ slot: "patient.row-actions", name: "open", title: "action.open", icon, ...extra });
+
+	it("accepts action slots and actions", () => {
+		const plugin = { i18n, actionSlots: ["row-actions"], actions: [action({ feature: "processes" })] };
+
+		expect(checkDefinition({ plugin }, "example", ["processes"]).ok).toBe(true);
+	});
+
+	it("rejects a faulty action slot list and a faulty action", () => {
+		const slots = checkDefinition({ plugin: { i18n, actionSlots: ["Bad"] } }, "example");
+		const actions = checkDefinition({ plugin: { i18n, actions: [action({ title: "" })] } }, "example");
+
+		expect(slots.ok).toBe(false);
+		if (!slots.ok) expect(slots.message).toContain("action slot 'Bad' is not kebab-case");
+		expect(actions.ok).toBe(false);
+		if (!actions.ok) expect(actions.message).toContain("action 'open': `title` is missing");
+	});
+
+	it("rejects an action whose feature the manifest does not declare", () => {
+		const result = checkDefinition({ plugin: { i18n, actions: [action({ feature: "processes" })] } }, "example", []);
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toContain("the feature 'processes' is not declared in plugin.json");
+	});
+
+	it("rejects an action slot that is also a main route with a sidebar of the plugin", () => {
+		const hub = { slot: "core.main", name: "hub", title: "t", icon, layout: { sidebar: true } };
+		const result = checkDefinition({ plugin: { i18n, actionSlots: ["hub"], contributions: [hub] } }, "example");
+
+		expect(result.ok).toBe(false);
+		if (!result.ok) expect(result.message).toContain("also the name of a main route with a sidebar");
+	});
+});

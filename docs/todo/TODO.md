@@ -461,10 +461,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-033`.
   - Required for parent: Yes.
-  - Status: In progress.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-07.
   - Priority: Normal.
   - Dependencies: None.
+  - Summary: Umgesetzt: Plugins bieten Aktions-Slots an und tragen Aktionen
+    bei; `core` prüft, filtert nach Feature und liefert sie über
+    `useSlotActions`. `useViewLink` nimmt Parameter der Ansicht an.
   - Goal: Ein Plugin kann in seiner Definition Slots für Aktionen
     anbieten; Plugins, die es in `requires` haben, tragen darin Aktionen
     bei. `core` prüft die Beiträge, filtert nach aktiven Plugins und

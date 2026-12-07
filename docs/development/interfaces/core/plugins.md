@@ -26,6 +26,8 @@ src/plugins/<id>/
 |---|---|---|
 | `i18n` | yes | texts in `de`, `en`, `fr`; namespace `<id>`, used with `useTranslation("<id>")` |
 | `contributions` | no | tabs and sidebar entries ([navigation](navigation.md)) |
+| `actionSlots` | no | names (kebab-case, without prefix) of the action slots the plugin offers; full name `<id>.<name>` ([action slots](#action-slots)) |
+| `actions` | no | contributions to action slots of the plugin itself or of a plugin it requires ([action slots](#action-slots)) |
 | `contextParameters` | no | query parameters the plugin owns, e.g. `["piz"]` |
 | `reducer` | no | the plugin's slice ([store](store.md)) |
 | `api` | no | the plugin's API from `createPluginApi` ([connection](connection.md)) |
@@ -40,6 +42,43 @@ src/plugins/<id>/
 - Only `src/app`: `createPluginRegistry({ config, catalogue, i18n, logger })`,
   `PluginRegistryProvider`, `usePluginRegistry()`, `reportFeatureFindings`,
   `PluginErrorNotice`.
+
+## Action slots
+
+An action slot is a place in the UI of a plugin where other plugins add
+actions (icons, buttons). It creates no route and no navigation entry; the
+owner of the slot decides how the actions look and what extra fields they have.
+
+- Offer: `actionSlots: ["row-actions"]` in the definition of `patient` offers
+  `patient.row-actions`. A name must be kebab-case, unique, and not the name of
+  an own main route with a sidebar (that would be the same slot name).
+- Contribute: `actions: [{ slot: "patient.row-actions", name, title, icon,
+  feature?, …extra }]`. `name` is kebab-case and unique per contributor and
+  slot; `title` is a translation key in the namespace of the contributor;
+  `feature` is a feature of the contributor (as for navigation
+  contributions). The slot owner must be the plugin itself or in its
+  `requires`, and must offer the slot. `core` checks and passes on only
+  `ActionContribution`; the owner types the extra fields (`Extra`), checks them
+  on use, and ignores invalid ones with a log entry.
+- Check: a wrong form gives `definition-invalid`; an owner that is not
+  required or a slot the owner does not offer gives `failed` with
+  `contribution-invalid`. An action of an inactive feature is left out, the
+  plugin stays active. Without the owner the contributor is blocked anyway.
+- Read: `useSlotActions<Extra>(slot)` (or `registry.actions(slot)`) returns
+  `SlotAction<Extra>[]` (`{ ownerId, action }`, `ownerId` = contributor, for
+  the namespace of `title` and test ids). Order: actions of the slot owner
+  first, then the other plugins by id, each in definition order. The list is
+  frozen and has a stable identity per registry and slot; unknown slot: empty.
+
+```ts
+// patient/index.ts
+export interface RowAction extends ActionContribution { primary?: boolean }
+plugin = definePlugin({ i18n, actionSlots: ["row-actions"] });
+// process-manager/index.ts (requires patient)
+plugin = definePlugin({ i18n, actions: [{ slot: "patient.row-actions", name: "open-processes",
+  title: "action.openProcesses", icon: AccountTreeIcon, feature: "processes", primary: true }] });
+// in patient: const actions = useSlotActions<{ primary?: boolean }>("patient.row-actions");
+```
 
 ## Behavior
 

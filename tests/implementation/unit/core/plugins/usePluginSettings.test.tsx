@@ -18,6 +18,7 @@ function registryOf(plugins: Record<string, Record<string, unknown>>): PluginReg
 		features: () => none,
 		declaredFeatures: () => none,
 		featureFindings: () => ({ unknown: [], notEntered: [] }),
+		actions: () => [],
 	};
 }
 

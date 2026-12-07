@@ -13,6 +13,7 @@ const registry: PluginRegistry = {
 	features: () => new Set(["table"]),
 	declaredFeatures: () => new Set(["table"]),
 	featureFindings: () => ({ unknown: [], notEntered: [] }),
+	actions: () => [],
 };
 
 function HeaderButton() {

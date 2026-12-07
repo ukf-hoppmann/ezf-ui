@@ -1,17 +1,7 @@
 import { mainSlot, parseSlot } from "./contributions";
-
-const kebabCase = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+import { isComponent, isObject, kebabCase } from "./formChecks";
 
 const layoutSwitches = ["header", "sidebar"];
-
-function isObject(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-/** A component is a function or an object such as `memo(...)` or `forwardRef(...)` (MUI icons). */
-function isComponent(value: unknown): boolean {
-	return typeof value === "function" || isObject(value);
-}
 
 /** A slot is `core.main` or `<host id>.<host name>`, both parts kebab-case. */
 function isSlot(value: unknown): value is string {

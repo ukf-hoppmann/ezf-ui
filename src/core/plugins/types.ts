@@ -73,6 +73,28 @@ export interface SidebarContribution extends ContributionBase {
 export type Contribution = MainContribution | SidebarContribution;
 
 /**
+ * What a plugin adds to an action slot `<owner id>.<name>` (of itself or of a
+ * plugin it requires). The owner of the slot defines further fields.
+ */
+export interface ActionContribution {
+	/** `<owner id>.<slot name>`, e.g. `patient.row-actions`. */
+	slot: string;
+	/** Kebab-case; unique per contributor and slot. */
+	name: string;
+	/** Translation key in the namespace of the contributor. */
+	title: string;
+	icon: ComponentType;
+	/** A feature of the contributor, as for navigation contributions; the action is registered only while it is active. */
+	feature?: string;
+}
+
+/** One registered action; `ownerId` is the plugin that contributed it. */
+export interface SlotAction<Extra extends object = Record<string, unknown>> {
+	ownerId: string;
+	action: ActionContribution & Extra;
+}
+
+/**
  * What a plugin contributes, exported as `plugin` from its `index.ts`.
  */
 export interface PluginDefinition {
@@ -80,6 +102,10 @@ export interface PluginDefinition {
 	i18n: Record<SupportedLanguage, Record<string, unknown>>;
 	/** Contributions to slots, e.g. tabs; any number. */
 	contributions?: readonly Contribution[];
+	/** Names (kebab-case, without prefix) of the action slots this plugin offers; the full name is `<plugin id>.<name>`. */
+	actionSlots?: readonly string[];
+	/** Contributions to action slots; fields beyond `ActionContribution` are passed through unchecked. */
+	actions?: readonly (ActionContribution & Record<string, unknown>)[];
 	/**
 	 * Names of the query parameters this plugin owns as context parameters
 	 * (architecture rule plugins 2.3). The core carries them over when the view changes
@@ -137,7 +163,7 @@ export type PluginStatusCode =
 	| "import-failed"
 	/** The export `plugin` is missing or invalid (including a bad `reducer`, `api`, or contribution). */
 	| "definition-invalid"
-	/** An entry hangs into a sidebar that does not exist, or whose host the plugin does not require. */
+	/** An entry hangs into a sidebar, or an action into an action slot, that does not exist or whose owner the plugin does not require. */
 	| "contribution-invalid"
 	/** Another enabled plugin declares the same context parameter; every plugin concerned fails. */
 	| "context-parameter-invalid"
@@ -197,4 +223,10 @@ export interface PluginRegistry {
 	featureFindings(): FeatureFindings;
 	/** The features the manifest of an active plugin declares, on or off; empty for a plugin that is not active or does not exist. */
 	declaredFeatures(pluginId: string): ReadonlySet<string>;
+	/**
+	 * The actions of the active contributors in this slot: first those of the
+	 * slot owner, then the others by plugin id, each in definition order; empty
+	 * for an unknown slot.
+	 */
+	actions(slot: string): readonly SlotAction[];
 }

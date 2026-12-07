@@ -2,6 +2,7 @@ import type { i18n as I18n } from "i18next";
 import type { PluginSelection } from "../config/types";
 import type { Logger } from "../logging/types";
 import { findContextParameterConflicts } from "./checkContextParameters";
+import { checkActionSlots } from "./checkActionSlots";
 import { checkDefinition } from "./checkDefinition";
 import { checkSlots } from "./checkSlots";
 import { resolveFeatures } from "./resolveFeatures";
@@ -14,6 +15,7 @@ import type {
 	PluginCatalogue,
 	PluginRegistry,
 	PluginStatus,
+	SlotAction,
 } from "./types";
 
 interface PluginRegistryOptions {
@@ -46,6 +48,9 @@ export async function createPluginRegistry({
 	const resolved = resolveFeatures(config.plugins, declaredFeatures);
 	// The contributions of the registered plugins before filtering, so that the slots of a sidebar of an inactive feature are still known.
 	const allContributions = new Map<string, readonly Contribution[]>();
+	// The action slots each registered plugin offers, and the registered actions (of active features) by slot.
+	const offeredSlots = new Map<string, readonly string[]>();
+	const actionsBySlot = new Map<string, SlotAction[]>();
 	const isActive = (pluginId: string, feature: string) => resolved.active.get(pluginId)?.has(feature) ?? false;
 
 	// Context parameters are owned by exactly one plugin. Every enabled plugin with a valid definition
@@ -106,6 +111,14 @@ export async function createPluginRegistry({
 			return;
 		}
 
+		const actionSlots = checked.definition.actionSlots ?? [];
+		const actions = checked.definition.actions ?? [];
+		const actionProblems = checkActionSlots({ id, requires, actionSlots, actions, registered: offeredSlots });
+		if (actionProblems.length > 0) {
+			statuses.set(id, { id, status: "failed", code: "contribution-invalid", message: `the actions are invalid: ${actionProblems.join("; ")}` });
+			return;
+		}
+
 		// Only contributions of active features are registered; an entry for a sidebar of an inactive feature is left out, the plugin stays active (rule plugins 1.4).
 		const droppedEntries = new Set<Contribution>(dropped.map((entry) => entry.contribution));
 		const kept = contributions.filter(
@@ -119,6 +132,11 @@ export async function createPluginRegistry({
 			});
 		}
 		allContributions.set(id, contributions);
+		offeredSlots.set(id, actionSlots);
+		for (const action of actions) {
+			if (action.feature && !isActive(id, action.feature)) continue;
+			actionsBySlot.set(action.slot, [...(actionsBySlot.get(action.slot) ?? []), { ownerId: id, action }]);
+		}
 
 		for (const [language, texts] of Object.entries(checked.definition.i18n)) {
 			i18n.addResourceBundle(language, id, texts);
@@ -147,12 +165,23 @@ export async function createPluginRegistry({
 	});
 	const none: ReadonlySet<string> = new Set();
 
+	// The owner of a slot first, then the others by plugin id, each in definition order (as the entries of a sidebar).
+	const slotActions = new Map<string, readonly SlotAction[]>();
+	for (const [slot, list] of actionsBySlot) {
+		const ownerId = slot.split(".")[0];
+		const byId = [...list].sort((left, right) => (left.ownerId === right.ownerId ? 0 : left.ownerId.localeCompare(right.ownerId)));
+		const ordered = [...byId.filter((entry) => entry.ownerId === ownerId), ...byId.filter((entry) => entry.ownerId !== ownerId)];
+		slotActions.set(slot, Object.freeze(ordered.map((entry) => Object.freeze(entry))));
+	}
+	const noActions: readonly SlotAction[] = Object.freeze([]);
+
 	return {
 		active: () => frozenActive,
 		statuses: () => all,
 		features: (pluginId) => frozenActive.find((plugin) => plugin.id === pluginId)?.features ?? none,
 		declaredFeatures: (pluginId) => (activeIds.has(pluginId) ? new Set(declaredFeatures.get(pluginId)) : none),
 		featureFindings: () => findings,
+		actions: (slot) => slotActions.get(slot) ?? noActions,
 	};
 }
 

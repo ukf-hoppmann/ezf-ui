@@ -25,8 +25,8 @@ What plugins offer each other. A plugin uses it only if it lists the owner in
    `requires`. It holds data only and is validated against a JSON schema of
    `core`. Each plugin exports exactly one plugin definition from its
    `index.ts`: store slices, its own API (endpoints and cache, built on the
-   connection `core` provides), route and slot contributions, slots it
-   provides, context parameters it owns, i18n resources, optional settings
+   connection `core` provides), route and slot contributions, action contributions (`actions`), slots it
+   provides (`actionSlots`), context parameters it owns, i18n resources, optional settings
    schema.
 2. Importing a plugin has no side effects. Registration happens only through
    the definition.

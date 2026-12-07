@@ -15,6 +15,7 @@ function registryOf(plugins: Record<string, { declared: string[]; active: string
 		features: (id) => new Set(plugins[id]?.active ?? []),
 		declaredFeatures: (id) => (plugins[id] ? new Set(plugins[id].declared) : none),
 		featureFindings: () => ({ unknown: [], notEntered: [] }),
+		actions: () => [],
 	};
 }
 

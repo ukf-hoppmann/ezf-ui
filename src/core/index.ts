@@ -99,6 +99,7 @@ export { definePlugin } from "./plugins/definePlugin";
 export { PluginErrorNotice } from "./plugins/PluginErrorNotice";
 export { PluginRegistryProvider } from "./plugins/PluginRegistryProvider";
 export type {
+	ActionContribution,
 	ActivePlugin,
 	Contribution,
 	FeatureFinding,
@@ -111,9 +112,11 @@ export type {
 	PluginStatus,
 	PluginStatusCode,
 	SettingsSchema,
+	SlotAction,
 } from "./plugins/types";
 export { reportFeatureFindings } from "./plugins/reportFeatureFindings";
 export { useFeature } from "./plugins/useFeature";
+export { useSlotActions } from "./plugins/useSlotActions";
 export { usePluginSettings } from "./plugins/usePluginSettings";
 export { usePluginRegistry } from "./plugins/usePluginRegistry";
 export { createAppStore, type AppState, type AppStore } from "./store/createAppStore";

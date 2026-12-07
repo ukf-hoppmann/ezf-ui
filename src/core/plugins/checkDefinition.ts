@@ -1,4 +1,5 @@
 import { supportedLanguages } from "../i18n/initI18n";
+import { checkActions } from "./checkActions";
 import { checkContextParameters } from "./checkContextParameters";
 import { checkContributions } from "./checkContributions";
 import { checkSettingsSchema } from "./resolveSettings";
@@ -57,6 +58,7 @@ export function checkDefinition(module: unknown, pluginId: string, features: rea
 	if (plugin.api !== undefined) problems.push(...checkApi(plugin.api, pluginId));
 	problems.push(...checkContributions(plugin.contributions));
 	problems.push(...checkContributionFeatures(plugin.contributions, features));
+	problems.push(...checkActions(plugin, features));
 	problems.push(...checkContextParameters(plugin.contextParameters));
 	if (plugin.settingsSchema !== undefined) {
 		const problem = checkSettingsSchema(plugin.settingsSchema);
