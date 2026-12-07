@@ -53,6 +53,19 @@ describe("usePatientActions", () => {
 		expect(where()).toBe("/core/overview?ward=2");
 	});
 
+	it("appends view parameters to the link and keeps the context", async () => {
+		const { latest } = await renderActions("/core/overview?ward=2&edit=1");
+
+		expect(latest().linkToPatient(undefined, "2", { edit: "1" })).toBe("/core/overview?ward=2&piz=2&edit=1");
+		expect(latest().linkToPatient({ ownerId: "visit", name: "list" }, "2", { tab: "x" })).toBe("/visit/list?ward=2&piz=2&tab=x");
+	});
+
+	it("drops the view parameters of the address when no view parameters are given", async () => {
+		const { latest } = await renderActions("/core/overview?ward=2&edit=1");
+
+		expect(latest().linkToPatient(undefined, "2")).toBe("/core/overview?ward=2&piz=2");
+	});
+
 	it("builds the link to the current view when no view is given", async () => {
 		const { latest } = await renderActions("/core/overview?piz=1");
 

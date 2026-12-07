@@ -1,14 +1,14 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
-import { useViewLink, type ViewTarget } from "../../core";
+import { useViewLink, type ViewParameters, type ViewTarget } from "../../core";
 import { pizParameter } from "./currentPatient";
 
 /** What other plugins can do with the current patient. */
 export interface PatientActions {
 	/** Selects the patient with this PIZ: stays in the current view, keeps the other context. */
 	selectPatient(piz: string): void;
-	/** The link to a view (the current one if missing) with the patient with this PIZ; navigates nowhere. */
-	linkToPatient(target: ViewTarget | undefined, piz: string): string;
+	/** The link to a view (the current one if missing) with the patient with this PIZ and the view parameters `view` of that page; navigates nowhere. */
+	linkToPatient(target: ViewTarget | undefined, piz: string, view?: ViewParameters): string;
 	/** Deselects the patient: stays in the current view, keeps the other context. */
 	clearPatient(): void;
 }
@@ -34,7 +34,7 @@ export function usePatientActions(): PatientActions {
 				const { link, navigate } = latest.current;
 				void navigate(link(undefined, { [pizParameter]: piz }));
 			},
-			linkToPatient: (target, piz) => latest.current.link(target, { [pizParameter]: piz }),
+			linkToPatient: (target, piz, view) => latest.current.link(target, { [pizParameter]: piz }, view),
 			clearPatient: () => {
 				const { link, navigate } = latest.current;
 				void navigate(link(undefined, { [pizParameter]: undefined }));

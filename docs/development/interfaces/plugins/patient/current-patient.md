@@ -30,8 +30,9 @@ selectPatient("05687261");                           // current view with ?piz=0
 
 - `usePatientActions()`: `selectPatient(piz)` and `clearPatient()` navigate to
   the current view and set or remove `piz` (other context parameters stay,
-  view parameters drop); `linkToPatient(target?, piz)` only builds the
-  address. All through `useViewLink`; `?piz=` is never built by hand. The
+  view parameters drop); `linkToPatient(target?, piz, view?)` only builds the
+  address; `view` (`ViewParameters`) sets view parameters of the target page,
+  without it they drop. All through `useViewLink`; `?piz=` is never built by hand. The
   object is stable across renders.
 - `RequirePatient`: children only for `found`; otherwise `LoadingState`
   ([loading](../../shared/loading.md)) while loading, or the notices "Kein
