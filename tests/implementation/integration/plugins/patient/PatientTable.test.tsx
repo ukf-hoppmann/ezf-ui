@@ -106,6 +106,16 @@ describe("PatientTable: row actions", () => {
 		expect(headers[0]).toBe("actions");
 	});
 
+	it("makes the column of the icons as wide as its icons plus the cell padding, and lets the user resize it", async () => {
+		await renderTable({ otherPlugins: [ward({ name: "open", target: { ownerId: "ward", name: "beds" } })] });
+		await waitFor(() => expect(cell("05687261", "last_name")).not.toBeNull());
+
+		const header = table().querySelector<HTMLElement>('.ag-header-cell[col-id="actions"]')!;
+		// Two icon buttons of 34 px each, 24 px padding on each side.
+		expect(header.style.width).toBe("116px");
+		expect(header.querySelector(".ag-header-cell-resize")).not.toBeNull();
+	});
+
 	it("opens the target with the PIZ and the view parameters of the action when the icon is clicked", async () => {
 		await renderTable({ location: "/core/overview/patient/patients?x=1", otherPlugins: [ward({ name: "open", target: { ownerId: "ward", name: "beds" }, view: { tab: "a" } })] });
 		await waitFor(() => expect(cell("00000002", "last_name")).not.toBeNull());

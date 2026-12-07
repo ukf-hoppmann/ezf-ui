@@ -1,6 +1,7 @@
 import { useTheme, type Theme } from "@mui/material/styles";
 import { themeMaterial } from "ag-grid-community";
 import { useMemo } from "react";
+import { cellHorizontalPadding } from "./columns";
 
 /** The parameters of the grid theme, taken from the MUI theme. */
 export function agGridThemeParams(theme: Theme) {
@@ -14,6 +15,8 @@ export function agGridThemeParams(theme: Theme) {
 		buttonTextColor: palette.primary.contrastText,
 		inputFocusBorder: { color: palette.primary.main },
 		browserColorScheme: palette.mode,
+		// Set explicitly (the default of the Material theme) so that `cellWidthFor` knows it.
+		cellHorizontalPadding,
 	};
 }
 

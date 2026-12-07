@@ -9,7 +9,7 @@ UI must know what already exists here. Applies in addition to
 
 | Concern | Owner | Others do | Others don't | Details |
 |---|---|---|---|---|
-| Tables with paging, sorting, and filters | shared (`DataTable`, `Table`, `createStandardAdapter`) | `DataTable` with a load function; an own `adapter` for another backend format | use ag-grid directly | [table](../interfaces/shared/table.md) |
+| Tables with paging, sorting, and filters | shared (`DataTable`, `Table`, `createStandardAdapter`, `cellWidthFor`) | `DataTable` with a load function; an own `adapter` for another backend format | use ag-grid directly | [table](../interfaces/shared/table.md) |
 | Look of trees | shared (`treeStyle`, `TreeRow`, `TreeRowText`) | build trees with `@mui/x-tree-view` and this look | own tree styles or row layouts | [tree look](../interfaces/shared/tree.md) |
 | Loading state of a page area | shared (`LoadingState`) | `LoadingState` while loading and after a failed load | own spinners with text, own retry boxes | [loading](../interfaces/shared/loading.md) |
 | Height of a panel down to the window edge | shared (`useViewportMaxHeight`) | `useViewportMaxHeight` for `maxHeight` of the panel | own `window.innerHeight` measuring, fixed `100vh` below a header | [layout](../interfaces/shared/layout.md) |
@@ -36,7 +36,7 @@ UI must know what already exists here. Applies in addition to
 
 | Uses | Read |
 |---|---|
-| `DataTable`, `Table`, `createStandardAdapter`, `AgGridReact` | `docs/development/interfaces/shared/table.md` |
+| `DataTable`, `Table`, `createStandardAdapter`, `cellWidthFor`, `AgGridReact` | `docs/development/interfaces/shared/table.md` |
 | `treeStyle`, `TreeRow`, `TreeRowText`, `SimpleTreeView` | `docs/development/interfaces/shared/tree.md` |
 | `LoadingState`, `CircularProgress`, `isError` | `docs/development/interfaces/shared/loading.md` |
 | `useViewportMaxHeight` | `docs/development/interfaces/shared/layout.md` |

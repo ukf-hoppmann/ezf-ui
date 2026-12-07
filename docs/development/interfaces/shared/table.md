@@ -24,7 +24,7 @@ const columns: TableColumn<Patient>[] = [
 
 | Prop | Meaning |
 |---|---|
-| `columns` | required, stable between renders (constant or `useMemo`); `id`, `header`, `type` (`text`, `number`, `date`, `choice`), optional `field`, `valueFormatter`, `filterable`, `sortable`, `minWidth`, `width`, `renderCell(row)` |
+| `columns` | required, stable between renders (constant or `useMemo`); `id`, `header`, `type` (`text`, `number`, `date`, `choice`), optional `field`, `valueFormatter`, `filterable`, `sortable`, `minWidth`, `width` (fixed, not resizable), `initialWidth` (start width, resizable, not stretched when the table fills its width), `renderCell(row)` |
 | `load` | required; loads one block and returns `{ rows, total }`; may change on every render |
 | `table` or `adapter` | backend table name for the standard adapter, or an own `TableAdapter<Q>` (`load` then gets `Q`) |
 | `onRowClick`, `onRowDoubleClick`, `onLoadError` | a click on a button or link inside a cell never counts as a row click |
@@ -44,6 +44,11 @@ const columns: TableColumn<Patient>[] = [
 ## Behavior
 
 - Fills the width when columns are narrower, scrolls sideways when wider.
+  Columns with `width` or `initialWidth` are not stretched.
+- `cellWidthFor(contentWidth)` gives the width a column needs for cell
+  content of a known width (content plus the cell padding of 24 px on each
+  side, which the grid theme sets); use it for `width` or `initialWidth` of
+  columns with own content such as buttons.
   Colours from the MUI theme, light and dark.
 - A language change rebuilds the grid (filter and sort start again), because
   ag-grid reads its texts only on creation.

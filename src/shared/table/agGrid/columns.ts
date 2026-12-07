@@ -16,10 +16,18 @@ const cellDataTypeByType: Record<ColumnType, string> = {
 	choice: "text",
 };
 
+/** Padding of a cell on each side in pixels; the grid theme uses the same value (`useAgGridTheme`). */
+export const cellHorizontalPadding = 24;
+
+/** The width a column needs for cell content of `contentWidth` pixels: the content plus the padding on both sides. */
+export function cellWidthFor(contentWidth: number): number {
+	return contentWidth + 2 * cellHorizontalPadding;
+}
+
 /** Turns the columns of the table into the column definitions of the grid. */
 export function columnDefsFrom<T>(columns: readonly TableColumn<T>[]): ColDef<T>[] {
 	return columns.map((column) => {
-		const { valueFormatter, renderCell, width } = column;
+		const { valueFormatter, renderCell, width, initialWidth } = column;
 		const filterable = column.filterable !== false;
 		return {
 			colId: column.id,
@@ -28,7 +36,11 @@ export function columnDefsFrom<T>(columns: readonly TableColumn<T>[]): ColDef<T>
 			cellDataType: cellDataTypeByType[column.type],
 			sortable: column.sortable !== false,
 			minWidth: width ?? column.minWidth,
-			...(width === undefined ? {} : { width, maxWidth: width, resizable: false }),
+			...(width !== undefined
+				? { width, maxWidth: width, resizable: false }
+				: initialWidth !== undefined
+					? { width: initialWidth, resizable: true, suppressSizeToFit: true }
+					: {}),
 			cellRenderer: renderCell ? (params: ICellRendererParams<T>) => (params.data ? renderCell(params.data) : null) : undefined,
 			filter: filterable ? filterByType[column.type] : false,
 			// Applying by button: the server is asked once per filter, not per keystroke.

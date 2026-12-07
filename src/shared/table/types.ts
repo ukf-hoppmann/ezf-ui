@@ -80,6 +80,8 @@ export type TableColumn<T = unknown> = {
 	minWidth?: number;
 	/** A fixed width in pixels; the column cannot be resized then. */
 	width?: number;
+	/** The width in pixels the column starts with; the user can resize it (not below `minWidth`), and it is not stretched when the table fills its width. Ignored with `width`. See `cellWidthFor` for content of a known width. */
+	initialWidth?: number;
 	/** Own content of the cell (e.g. a button) instead of the value. A click on a button or link inside it is no click on the row. */
 	renderCell?: (row: T) => ReactNode;
 };

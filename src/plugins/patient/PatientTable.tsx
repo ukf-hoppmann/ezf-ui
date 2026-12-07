@@ -1,8 +1,8 @@
-import { IconButton } from "@mui/material";
+import { Box, IconButton } from "@mui/material";
 import { useEffect, useMemo, useRef, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import { DataTable, type TableColumn } from "../../shared";
+import { cellWidthFor, DataTable, type TableColumn } from "../../shared";
 import { persistCacheKey, usePersistPatientMutation } from "./api";
 import { patientTestIds } from "./testIds";
 import type { Patient } from "./types";
@@ -10,6 +10,9 @@ import { useCurrentPatient } from "./useCurrentPatient";
 import { usePatientActions } from "./usePatientActions";
 import { usePatientPageLoader } from "./usePatientPageLoader";
 import { usePatientRowActions } from "./rowActions/usePatientRowActions";
+
+/** Width of one small icon button with an icon of the default size: 24 px icon plus 5 px padding on each side. */
+const actionButtonWidth = 34;
 
 /** The PIZ is the id of a row: it is what the address carries and what the actions select. */
 const rowId = (patient: Patient) => patient.primary_hospital_id;
@@ -63,9 +66,10 @@ export function PatientTable({ onSelect }: PatientTableProps = {}) {
 							type: "text",
 							filterable: false,
 							sortable: false,
-							width: 8 + 40 * actions.length,
+							initialWidth: cellWidthFor(actionButtonWidth * actions.length),
+							minWidth: cellWidthFor(actionButtonWidth),
 							renderCell: (patient: Patient) => (
-								<>
+								<Box sx={{ display: "flex", flexWrap: "nowrap", alignItems: "center", height: "100%" }}>
 									{actions.map(({ ownerId, action }) => {
 										const label = t(action.title, { ns: ownerId });
 										const Icon = action.icon;
@@ -90,7 +94,7 @@ export function PatientTable({ onSelect }: PatientTableProps = {}) {
 											</IconButton>
 										);
 									})}
-								</>
+								</Box>
 							),
 						} satisfies TableColumn<Patient>,
 					]

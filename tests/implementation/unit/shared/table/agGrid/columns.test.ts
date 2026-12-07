@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columnDefsFrom } from "../../../../../../src/shared/table/agGrid/columns";
+import { cellWidthFor, columnDefsFrom } from "../../../../../../src/shared/table/agGrid/columns";
 import type { TableColumn } from "../../../../../../src/shared/table/types";
 
 type Row = { first_name: string; birth_date: string };
@@ -56,6 +56,17 @@ describe("columnDefsFrom", () => {
 		expect(plain.width).toBeUndefined();
 		expect(own.cellRenderer).toBeTypeOf("function");
 		expect([own.width, own.resizable]).toEqual([60, false]);
+	});
+
+	it("starts a column at its initial width, lets the user resize it, and keeps it out of filling the table", () => {
+		const [own] = columnDefsFrom<Row>([{ id: "action", header: "", type: "text", initialWidth: 120, minWidth: 50 }]);
+
+		expect([own.width, own.minWidth, own.maxWidth, own.resizable, own.suppressSizeToFit]).toEqual([120, 50, undefined, true, true]);
+	});
+
+	it("adds the padding of a cell on both sides to the width of its content", () => {
+		expect(cellWidthFor(0)).toBe(48);
+		expect(cellWidthFor(68)).toBe(116);
 	});
 
 	it("passes the value and the row to a value formatter", () => {

@@ -8,7 +8,10 @@
 Plugins that list `patient` in `requires` contribute actions in their
 definition (field `actions`, not `contributions`). The patient table shows
 each action as an icon link in a first column (no header, not sortable or
-filterable; the column is missing without actions). A double click on a row
+filterable; the column is missing without actions). The column starts as wide
+as its icons need (one small icon button, 34 px, per action, plus the cell
+padding) and the user can resize it, down to the width of one icon; icons
+never wrap. A double click on a row
 runs the first action with `primary: true`; without such an action it only
 selects (the click already did).
 
