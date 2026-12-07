@@ -1,0 +1,107 @@
+# TASK-123 — Spezifikation: Zeilenaktionen über Slot
+
+## Was und warum
+
+In der Patientenübersicht (Plugin `patient`, Seite `PatientsPage`) soll ein
+Doppelklick auf eine Zeile den Patienten unter „Prozesse“ öffnen, wie in der
+alten Anwendung. `patient` hat keine Abhängigkeiten und darf
+`process-manager` nicht kennen (Architektur plugins 4.1). Deshalb bietet
+`patient` einen Slot an, in den andere Plugins Aktionen für eine Zeile
+eintragen (Architektur plugins 2.1). So ist das Ziel des Doppelklicks später
+austauschbar, ohne `patient` zu ändern.
+
+## Begriffe
+
+- **Aktions-Slot:** ein Slot `<owner-id>.<name>`, den ein Plugin in seiner
+  Definition anbietet und in den Plugins, die den Besitzer in `requires`
+  haben, Aktionen beitragen. Er erzeugt keine Route und keinen Eintrag in der
+  Navigation (Unterschied zu `core.main` und den Seitenleisten).
+- **Zeilenaktion:** ein Beitrag in `patient.row-actions`.
+
+## Teil 1: `core` (NEW-core-action-slots)
+
+- `PluginDefinition` bekommt:
+  - eine Liste der angebotenen Aktions-Slots (Name ohne Präfix; der volle
+    Name ist `<plugin-id>.<name>`),
+  - Aktionsbeiträge. Ob sie in `contributions` (neue Variante der Union)
+    oder in einem eigenen Feld stehen, entscheidet die Planung; sie dürfen
+    die bestehende Navigation nicht berühren.
+- Ein Aktionsbeitrag hat mindestens: `slot`, `name` (kebab-case, eindeutig je
+  Besitzer und Slot), `title` (Schlüssel im Namensraum des Beitragenden),
+  `icon`, optional `feature`. Weitere Felder gibt der Besitzer des Slots vor;
+  `core` prüft nur die allgemeinen Felder und reicht den Rest durch. Wie der
+  Besitzer den Typ seiner Beiträge festlegt (generischer Typ, exportiert aus
+  dessen `index.ts`), entscheidet die Planung.
+- Prüfung: Beitrag in einen Slot, den niemand anbietet, oder von einem
+  Plugin, das den Besitzer nicht in `requires` hat → Plugin `failed`
+  (Statuscode wie bei Seitenleisten oder neuer Code).
+- Filter: Beiträge inaktiver Plugins und inaktiver Features fehlen (wie bei
+  Navigationsbeiträgen, Regel plugins 1.6).
+- Hook, z. B. `useSlotContributions(slot)`: liefert die Beiträge in fester
+  Reihenfolge — erst die des Besitzers, dann die anderen in der Reihenfolge
+  der Registrierung (wie `order.ts` für Seitenleisten). Jeder Beitrag trägt
+  die Id des Beitragenden, damit der Besitzer `title` im richtigen
+  Namensraum übersetzt und Testkennungen bauen kann.
+- Doku: `docs/development/architecture/core.md` bzw. `plugins.md`
+  (Responsibilities), Schnittstellendoku von `core`.
+
+## Teil 2: `patient` (NEW-patient-row-actions)
+
+- `patient` bietet `patient.row-actions` an. Typ eines Beitrags (exportiert
+  aus `src/plugins/patient/index.ts`), zusätzlich zu den allgemeinen Feldern:
+  - `target`: Seite, auf die navigiert wird (`ViewTarget` von `core`); fehlt
+    es, bleibt die aktuelle Seite.
+  - `viewParams` (optional): Parameter der Ansicht, die gesetzt werden
+    (für den Bearbeiten-Stift `edit=1`).
+  - `primary` (optional, `true`): Aktion des Doppelklicks.
+- Link: `patient` baut ihn aus Ziel, Parametern der Ansicht und PIZ der Zeile
+  (`linkToPatient`). `useViewLink`/`ViewTarget` können heute keine
+  Parameter der Ansicht setzen; das wird in `core` ergänzt (Teil 1 oder als
+  Teil dieser Aufgabe, je nach Planung).
+- Aktionsspalte in `PatientTable`: ein Icon je Aktion, als Link
+  (Klick navigiert, mittlere Maustaste öffnet neuen Tab), mit `title` als
+  Tooltip/`aria-label`. Die Spalte fehlt, wenn es keine Aktion gibt. Klicks
+  auf Links zählen in der geteilten Tabelle nicht als Klick auf die Zeile
+  (besteht schon).
+- Testkennung je Icon: Funktion in `patientTestIds`, z. B.
+  `patient.row-action.<owner-id>.<name>.<piz>` (Architektur 7.2).
+- Doppelklick: erste Aktion mit `primary` in der Reihenfolge des Hooks; gibt
+  es mehrere, gewinnt die erste (keine Warnung nötig). Ohne `primary`-Aktion
+  wählt der Doppelklick nur aus (Verhalten wie heute: ein Doppelklick enthält
+  zwei Klicks).
+- Bearbeiten-Stift: `patient` trägt ihn selbst in seinen Slot ein
+  (`name: "edit"`, ohne `target`, `viewParams: { edit: "1" }`, nicht
+  `primary`). Die Prop `onEdit` von `PatientTable` und die eigene Spalte
+  entfallen; `useCoreDataEditing` muss mit dem über die URL gesetzten
+  `edit=1` weiter funktionieren (Auswahl des Patienten, Rückfrage bei
+  ungespeicherten Änderungen — prüfen). Die bestehende Testkennung
+  `patientTestIds.editButton` wird ersetzt oder auf die neue abgebildet;
+  Tests werden angepasst.
+- Die Prop `onSelect` von `PatientTable` bleibt.
+- Doku: `docs/development/interfaces/plugins/patient*.md`, Zeile in der
+  Responsibilities-Tabelle von `plugins.md`.
+
+## Teil 3: `process-manager` (NEW-pm-open-processes-action)
+
+- Beitrag in der Definition:
+  `{ slot: "patient.row-actions", name: "open-processes", title: "action.openProcesses", icon: AccountTreeIcon, feature: "processes", target: <Seite processes>, primary: true }`.
+  Das Ziel ist dasselbe wie `processesPage` in `OverviewTable`.
+- Texte in `locales/{de,en,fr}.json`.
+- Ist `process-manager` oder das Feature `processes` aus, fehlt die Aktion;
+  der Doppelklick wählt dann nur aus.
+
+## Tests
+
+- Unit (Vitest): Prüfung der Aktions-Slots (unbekannter Slot, fehlendes
+  `requires`), Filter nach Plugin/Feature, Reihenfolge des Hooks;
+  Linkbau mit Parametern der Ansicht; `PatientTable`: Icons je Aktion,
+  Doppelklick führt erste `primary`-Aktion aus, ohne `primary` nur Auswahl.
+- System (Selenium): Doppelklick in der Patientenübersicht öffnet die
+  Prozesse des Patienten; Klick aufs Icon ebenso; Bearbeiten-Stift öffnet
+  weiter die Stammdaten.
+
+## Nicht Teil davon
+
+- Freie Callbacks als Aktion (später als weitere Variante möglich).
+- Aktionen in anderen Tabellen (z. B. Prozessübersicht); der Mechanismus
+  in `core` ist aber allgemein.

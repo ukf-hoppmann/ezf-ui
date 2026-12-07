@@ -400,28 +400,95 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
     aus dem Backend.
 
-- `TASK-123` **Geteilte Tabelle: Endpunkt für Doppelklick-Callbacks**
+- `TASK-123` **Patientenübersicht: Zeilenaktionen über Slot (Doppelklick öffnet Prozesse)**
   - Uid: 0e3283c6-5362-4d57-b895-f1871bcd2fe7.
-  - Type: Task.
+  - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: No.
   - Status: Open.
   - Created: 2026-11-17.
-  - Area: Core.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: Die geteilte Tabelle in `src/shared` bietet einen Endpunkt, über
-    den Nutzer Callbacks eintragen können, die bei einem Doppelklick auf
-    eine Zeile ausgeführt werden. Die Prozessübersicht (ProcessManager)
-    trägt darüber ein, dass ein Doppelklick den Prozess im ProcessManager
-    öffnet (ersetzt das bisherige Verhalten der Anwendung).
-  - Completion criteria: 1. Die geteilte Tabelle erlaubt,
-    Doppelklick-Callbacks einzutragen.
-    2. Ein Doppelklick auf eine Zeile ruft die eingetragenen Callbacks mit
-    der Zeile auf.
-    3. Die Anwendung nutzt den Endpunkt, sodass ein Doppelklick den
-    ProcessManager öffnet.
-    4. Tests decken Eintragen und Auslösen ab.
+  - Goal: In der Patientenübersicht (Plugin `patient`) öffnet ein
+    Doppelklick auf eine Zeile den Patienten unter „Prozesse“, wie in der
+    alten Anwendung. `patient` kennt dabei `process-manager` nicht: Es bietet
+    den Slot `patient.row-actions` an, in den andere Plugins Zeilenaktionen
+    (Ziel einer Navigation, kein Callback) eintragen. Jede Aktion erscheint
+    als Icon in der Zeile; die erste Aktion mit `primary` löst zusätzlich der
+    Doppelklick aus. Auch der Bearbeiten-Stift läuft über diesen Slot.
+  - Completion criteria: 1. `core` kennt Slots für Aktionen, die ein Plugin
+    anbietet und in die Plugins beitragen, die es in `requires` haben;
+    Beiträge inaktiver Plugins und Features fehlen.
+    2. `patient` bietet `patient.row-actions` an und zeigt die Aktionen als
+    Icons in einer Aktionsspalte; der Bearbeiten-Stift ist eine solche
+    Aktion.
+    3. Ein Doppelklick führt die erste `primary`-Aktion aus; ohne eine solche
+    wählt er nur den Patienten aus.
+    4. `process-manager` trägt „In Prozessen öffnen“ (Feature `processes`,
+    `primary`) bei; ein Doppelklick in der Patientenübersicht öffnet die
+    Prozesse des Patienten.
+    5. Tests decken Eintragen, Filtern und Auslösen ab; Schnittstellendoku
+    und Responsibilities-Tabellen sind nachgezogen.
+  - Summary: Doppelklick in der Patientenübersicht öffnet wieder die
+    Prozesse des Patienten. Damit das Patienten-Modul die Prozesse nicht
+    kennen muss, tragen andere Module ihre Aktionen dort ein; sie erscheinen
+    als Icons, eine davon auch als Doppelklick.
+
+- `NEW-core-action-slots` **Core: Slots für Aktionen**
+  - Type: Task.
+  - Parent: `TASK-123`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein Plugin kann in seiner Definition Slots für Aktionen
+    anbieten; Plugins, die es in `requires` haben, tragen darin Aktionen
+    bei. `core` prüft die Beiträge, filtert nach aktiven Plugins und
+    Features und stellt sie über einen Hook bereit (Details: Spec
+    `TASK-123`).
+  - Completion criteria: 1. Typen für angebotene Aktions-Slots und
+    Aktionsbeiträge in `PluginDefinition`.
+    2. Ein Beitrag in einen unbekannten Slot oder von einem Plugin ohne den
+    Besitzer in `requires` macht das Plugin `failed`.
+    3. Ein Hook liefert die Beiträge eines Slots in fester Reihenfolge, ohne
+    die inaktiver Plugins und Features.
+    4. Unit-Tests für Prüfung, Filter und Hook; `core.md` und
+    Schnittstellendoku nachgezogen.
+
+- `NEW-patient-row-actions` **Patient: Slot `patient.row-actions` und Aktionsspalte**
+  - Type: Task.
+  - Parent: `TASK-123`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-core-action-slots`.
+  - Goal: `patient` bietet den Slot `patient.row-actions` an. Die
+    Patiententabelle zeigt alle Aktionen als Icons in einer Aktionsspalte
+    und führt bei Doppelklick die erste `primary`-Aktion aus. Der
+    Bearbeiten-Stift wird eine eigene Aktion von `patient`.
+  - Completion criteria: 1. Slot mit typisiertem Beitrag (Ziel als Seite
+    plus Parameter der Ansicht) im öffentlichen API von `patient`.
+    2. Icons als Links mit Testkennung je Aktion und Zeile.
+    3. Doppelklick: erste `primary`-Aktion; ohne sie nur Auswahl.
+    4. Bearbeiten-Stift läuft über den Slot und verhält sich wie bisher.
+    5. Tests; Doku von `patient` und Responsibilities-Tabelle nachgezogen.
+
+- `NEW-pm-open-processes-action` **ProcessManager: Aktion „In Prozessen öffnen“**
+  - Type: Task.
+  - Parent: `TASK-123`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-patient-row-actions`.
+  - Goal: `process-manager` trägt in `patient.row-actions` die Aktion „In
+    Prozessen öffnen“ bei (Feature `processes`, `primary`). Ein Doppelklick
+    in der Patientenübersicht öffnet die Prozesse des Patienten.
+  - Completion criteria: 1. Beitrag in der Definition von
+    `process-manager`, Texte in de/en/fr.
+    2. Ist das Feature `processes` aus, fehlt die Aktion, und ein
+    Doppelklick wählt nur aus.
+    3. Selenium-Test: Doppelklick in der Patientenübersicht öffnet die
+    Prozesse; Klick aufs Icon ebenso.
 
 - `TASK-124` **ProcessManager: View-Höhe auf 100vh setzen**
   - Uid: 2094edef-8895-40b8-b84f-963a64e0dd89.
