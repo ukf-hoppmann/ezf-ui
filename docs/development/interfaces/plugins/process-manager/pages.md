@@ -27,6 +27,12 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   reads the address once per page; components get it through
   `useProcessSelection()` (`ProcessSelectionProvider`) and keep no own
   selection.
+- Row action "In Prozessen öffnen": `open-processes` in
+  `patient.row-actions` (action field `actions`, feature `processes`,
+  `primary: true`, target = the page "Prozesse", `processesPage` in
+  `targets/processesPage.ts`). It shows an icon in the patient table and is
+  the double click there; without the feature the action is missing and the
+  double click only selects. See [patient row actions](../patient/row-actions.md).
 - Page "Prozessübersicht": entry `process-overview` in
   `process-manager.processes`, after "Prozesse",
   feature `process-overview`, view parameter `template`; `DataTable` with the

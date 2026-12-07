@@ -392,6 +392,7 @@
 - Anzeige: Die erste Spalte der Tabelle zeigt je Aktion ein Icon als Link (Hover-Text und `aria-label` aus `title` im Namensraum des Beitragenden); ohne Aktion fehlt die Spalte. Ein Klick navigiert über den Router (der Core fragt bei ungespeicherten Änderungen), mittlere Maustaste öffnet einen neuen Tab. Der Link trägt die PIZ der Zeile und die Kontext-Parameter (`linkToPatient(target, piz, view)`).
 - Doppelklick: Die erste Aktion mit `primary: true` (Reihenfolge: erst die von `patient`, dann die anderen nach Plugin-Id) wird ausgeführt; ohne sie wählt der Doppelklick nur aus. Bei ungespeicherten Stammdaten eines anderen Patienten kommt genau eine Rückfrage.
 - Der Stift ist die Aktion `edit` von `patient` (`view: { edit: "1" }`, nicht `primary`).
+- Bedienung: `process-manager` trägt die Aktion „In Prozessen öffnen“ (`open-processes`, Feature `processes`, `primary`) bei. Ein Doppelklick auf eine Zeile der Patientenübersicht (oder ein Klick auf das Icon) öffnet die Prozesse des Patienten; ohne das Feature oder das Plugin fehlt Icon und Doppelklick wählt nur aus.
 - Entscheidungen und Gründe: `STORY-033`, `TASK-134`; Schnittstelle: `docs/development/interfaces/plugins/patient/row-actions.md`.
 
 ### Stammdaten bearbeiten
