@@ -2,9 +2,10 @@
 
 ## State
 
-- Goal/Status: 2026-12-04 Umsetzung §1–§8 fertig und getestet (Suite grün, tsc, eslint); offen ist nur die Prüfung gegen das echte Backend.
-- Next step: 2026-12-04 Owner prüft die Funktion gegen das echte Backend (Kriterium 6); danach Status „Awaiting confirmation“.
-- Open: keine
+- Goal/Status: 2026-12-07 Wieder geöffnet für den Task „Prozessübersicht: inaktive Prozesse filtern“; die Prozessliste selbst ist umgesetzt und vom Owner bestätigt.
+- Next step: 2026-12-07 Backend-Team klärt den Filter (MEMO-015); danach den Task umsetzen und die Story erneut zur Bestätigung vorlegen.
+- Open:
+  - Ob die Kriterien dieser Story um die Prozessübersicht ergänzt werden sollen (2026-12-07)
 - Decided:
   - Aktive Prozesse wie bisher, inaktive ausgegraut; Symbol je Karte zum Inaktivieren/Wiederherstellen; Schalter zum Ein-/Ausblenden neben dem Sortieren, standardmäßig an (2026-12-04)
   - Jeder Prozess ist durch seine `process_value_id` einzeln; die UI gibt sie dem Backend mit und bekommt sie von dort (2026-12-04)
@@ -15,9 +16,10 @@
   - Ungespeicherte Eingaben: vor dem Inaktivieren nachfragen (2026-12-04)
   - Keine Sicherheitsabfrage vor dem Inaktivieren (2026-12-04)
   - Keine eigene Rechteprüfung (2026-12-04)
+  - Story wieder geöffnet für den Task zur Prozessübersicht (2026-12-07)
 - References: Spec STORY-032_spec.md; Backend ukf-hoppmann/EZF-Backend, Branch Development, Plugins/ProcessTracker (sql/list_patient_processes.sql, sql/persist_process_form.sql, sql/set_process_value_active_state.sql); EPIC-002
 
-State confirmed after entry 2026-12-04 — Umsetzung abgeschlossen (952316ea0c76)
+State confirmed after entry 2026-12-07 — Story wieder geöffnet für die Prozessübersicht (973f1929b557)
 
 ## 2026-12-04 — Anforderung und Backend-Endpunkt
 
@@ -106,3 +108,18 @@ Open from 2026-12-04 (Korrektur zur Prozessliste) resolved: Die Frage nach der Z
 
 - Plan §1–§8 umgesetzt, Commits auf `development` (zuletzt Prozessliste mit Knopf, Schalter, Ausgrauen). Tests: 223 Dateien, 2682 grün; `tsc -b` und `eslint` ohne Meldung. Techdocs und `pages.md`/`form-engine.md` aktualisiert.
 - Kriterium 6 (gegen das echte Backend geprüft) ist aus der Cloud-Sitzung nicht möglich; deshalb bleibt der Status „In progress“. Bekannt: Die Liste im Backend liefert noch nicht je `process_value_id` einen Eintrag (wird außerhalb behoben).
+
+## 2026-12-07 — Story wieder geöffnet für die Prozessübersicht
+
+### Discussed
+
+- Die Prozessübersicht (STORY-015) zeigt bisher keine Behandlung inaktiver Prozesse, obwohl sie in der UI ankommen. Gewünscht: Filter, vorgegeben ausgeblendet; eingeblendet erscheinen sie ausgegraut. Der Zustand des Schalters ist lokaler State der Ansicht (anders als in der Prozessliste, dort liegt `showInactive` im Slice des Plugins, vorgegeben „an“).
+- Passende Eltern waren alle abgeschlossen: STORY-032 (Umgang mit inaktiven Prozessen), STORY-015 (Prozessübersicht), oder eine neue Story unter EPIC-002.
+
+### Decided
+
+- 2026-12-07: STORY-032 wird wieder geöffnet, der neue Task liegt darunter (Owner). Ziel und Abschlusskriterien dieser Story bleiben vorerst unverändert.
+
+### Open
+
+- Soll der Story-Text (Ziel, Kriterien) um die Prozessübersicht ergänzt werden? Das ändert den Sinn von Ziel und Kriterien und braucht die Freigabe des Owners.

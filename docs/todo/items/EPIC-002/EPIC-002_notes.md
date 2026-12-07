@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-04 Wieder geöffnet für die Story STORY-032 (Prozesse inaktivieren und wiederherstellen); alle früheren Kinder sind abgeschlossen. Aufbau: STORY-013 (Prozesse erfassen), STORY-014 (Unterformulare), STORY-015 (Prozessübersicht), dazu TASK-084, TASK-120.
-- Next step: 2026-12-04 Offene Fragen der Story STORY-032 klären, dann Umsetzungsplan vorlegen; danach Epic erneut prüfen und zur Bestätigung vorlegen.
+- Goal/Status: 2026-12-07 Wieder geöffnet (zum zweiten Mal) für den neuen Task unter STORY-032: inaktive Prozesse in der Prozessübersicht filtern. Alle früheren Kinder sind abgeschlossen.
+- Next step: 2026-12-07 Mit dem Backend-Team den Filter klären (MEMO-015), dann den Task umsetzen; danach Epic erneut prüfen und zur Bestätigung vorlegen.
 - Open:
   - Einzelheiten zu STORY-032 stehen in deren Notizen (2026-12-04)
 - Decided:
@@ -12,9 +12,10 @@
   - Viewer navigiert über das Gerippe des Prozesses als Baum, kein Stepper (2026-10-22)
   - Datenverlust-Schutz mit `scope: "query"` und `useNavigateUnguarded()` (2026-10-22)
   - Epic wieder geöffnet, weil Prozesse inaktivieren neue Arbeit im ProcessManager ist (2026-12-04)
+  - Epic am 2026-12-07 wieder geöffnet, weil die Prozessübersicht inaktive Prozesse behandeln soll (2026-12-07)
 - References: Notizen von STORY-013, STORY-014, STORY-015, STORY-032
 
-State confirmed after entry 2026-12-04 — Epic wieder geöffnet für „Prozesse inaktivieren“ (ef3ecfd92f4a)
+State confirmed after entry 2026-12-07 — Epic wieder geöffnet für die Prozessübersicht (ad715c73f2c4)
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -178,3 +179,13 @@ State confirmed after entry 2026-12-04 — Epic wieder geöffnet für „Prozess
 
 - 2026-12-04: Das Epic wird wieder geöffnet (Status Open, Resolution entfällt), die Story bleibt darunter (Owner, auf Vorschlag). Grund: neue Arbeit im ProcessManager. Der frühere Abschlussvermerk lautete: „Vom Projektinhaber bestätigt am 2026-11-11: alle Kinder abgeschlossen, Abschlusskriterien erfüllt.“
 - Der Kopf dieser Notizen ist auf die Marker des Formats umgestellt; Inhalt unverändert.
+
+## 2026-12-07 — Epic wieder geöffnet für die Prozessübersicht
+
+### Discussed
+
+- Beim Besprechen der Prozessübersicht fiel auf, dass inaktive Prozesse dort ankommen, aber nicht behandelt werden. Der neue Task (Filter, vorgegeben ausgeblendet, sonst ausgegraut) gehört zu STORY-032.
+
+### Decided
+
+- 2026-12-07: STORY-032 und dieses Epic werden wieder geöffnet (Owner). Grund: neue Arbeit im ProcessManager. Der letzte Abschlussvermerk lautete: „Vom Projektinhaber bestätigt am 2026-12-07; alle Kinder sind abgeschlossen.“

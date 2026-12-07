@@ -5,6 +5,7 @@ Mark:
 Deleted:
 Items:
 - ezf-ui:EPIC-002
+- ezf-ui:NEW-overview-inactive-filter
 - ezf-ui:STORY-033
 - ezf-ui:TASK-124
 - ezf-ui:TASK-133

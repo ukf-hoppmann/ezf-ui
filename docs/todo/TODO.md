@@ -589,3 +589,85 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests und Doku sind aktuell.
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
+
+- `STORY-032` **Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen**
+  - Uid: 3bf9e00b-9775-4017-86f3-39fceff2c129.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-04.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Prozessliste im ProcessManager zeigt aktive und inaktive
+    Prozesse. Inaktive sind ausgegraut. Jede Karte hat ein Symbol zum
+    Inaktivieren (aktiver Prozess) oder Wiederherstellen (inaktiver
+    Prozess); die Aktion nutzt den Backend-Endpunkt `setProcessValueActiveState`.
+    Neben dem Sortieren steht ein Schalter, der die inaktiven Prozesse ein-
+    und ausblendet. Ein inaktiver Prozess lässt sich öffnen und ansehen, ist
+    aber schreibgeschützt: alle Felder sind deaktiviert und es gibt keinen
+    Speichern-Knopf.
+  - Completion criteria: 1. Die Liste zeigt aktive Prozesse wie bisher und inaktive ausgegraut.
+    2. Eine aktive Karte hat ein Symbol „Inaktivieren“, eine inaktive eins
+    „Wiederherstellen“; nach der Aktion zeigt die Liste den neuen Zustand
+    (bei Wiederherstellen mit der ID, die das Backend zurückgibt).
+    3. Neben dem Sortieren schaltet ein Knopf die inaktiven Prozesse ein
+    und aus.
+    4. Ein inaktiver Prozess lässt sich öffnen; seine Felder (auch in
+    Unterformularen) sind deaktiviert, es gibt kein Speichern und keine
+    Aktionen, die Daten ändern (neuer Eintrag, Kopieren).
+    5. Die Feldkomponenten bekommen dafür eine neue Eigenschaft für den
+    Nur-Lesen-Zustand; sie ist in den Schnittstellen-Docs beschrieben.
+    6. Tests für Liste, Aktion, Schalter und Nur-Lesen-Ansicht; die
+    Funktion ist gegen das echte Backend geprüft.
+  - Summary: Prozesse lassen sich inaktivieren und wiederherstellen.
+    Inaktive Prozesse bleiben sichtbar (ausgegraut, ausblendbar) und sind nur
+    lesbar.
+
+- `EPIC-002` **ProcessManager als Plugin**
+  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-09-28.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `EPIC-001`.
+  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
+    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
+    eigenen API-Endpunkten nach den Architekturregeln.
+  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
+    mit Speichern und Validierung sowie rekursive Unterformulare
+    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
+    die App bricht; es nutzt Core und andere Schichten nur über deren
+    öffentliche API.
+  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
+    Patienten-Plugin aufbaut.
+
+- `NEW-overview-inactive-filter` **Prozessübersicht: inaktive Prozesse mit Filter ein- und ausblenden**
+  - Type: Task.
+  - Parent: `STORY-032`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Prozessübersicht (Tabelle aller Patienten zu einer Vorlage)
+    bekommt einen Filter für inaktive Prozesse. Vorgegeben sind sie
+    ausgeblendet; ein Schalter in der Kopfzeile der Übersicht nimmt sie
+    hinein, dann stehen sie ausgegraut in der Tabelle. Der Zustand des
+    Schalters ist nur lokal in der Ansicht. Das Backend muss dafür angepasst
+    werden (Filter und Kennzeichen je Zeile); das wird mit dem Backend-Team
+    besprochen, siehe `MEMO-015`. Die Umsetzung in der UI wartet auf dessen
+    Antwort.
+  - Completion criteria: 1. In der Kopfzeile der Übersicht steht ein Schalter
+    für inaktive Prozesse, vorgegeben aus; sein Zustand ist lokaler State der
+    Ansicht (`useState`).
+    2. Bei „aus“ fragt die Übersicht das Backend ohne inaktive Prozesse,
+    bei „an“ mit; Zeilen, Gesamtzahl und Blättern stimmen in beiden Fällen,
+    und ein Wechsel lädt die Tabelle neu ab der ersten Seite.
+    3. Zeilen inaktiver Prozesse sind ausgegraut; ein Klick wählt den
+    Patienten, ein Doppelklick öffnet „Prozesse“ (der inaktive Prozess ist
+    dort nur lesbar).
+    4. Tests und Techdocs sind aktuell; die Funktion ist gegen das echte
+    Backend geprüft.
+  - Summary: Inaktive Prozesse erscheinen in der Prozessübersicht nur auf
+    Wunsch und dann ausgegraut; das Backend muss den Filter dafür liefern.
