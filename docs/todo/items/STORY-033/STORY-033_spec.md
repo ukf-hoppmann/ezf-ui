@@ -23,18 +23,18 @@ austauschbar, ohne `patient` zu ändern.
 - `PluginDefinition` bekommt:
   - eine Liste der angebotenen Aktions-Slots (Name ohne Präfix; der volle
     Name ist `<plugin-id>.<name>`),
-  - Aktionsbeiträge. Ob sie in `contributions` (neue Variante der Union)
-    oder in einem eigenen Feld stehen, entscheidet die Planung; sie dürfen
-    die bestehende Navigation nicht berühren.
+  - Aktionsbeiträge in einem eigenen Feld (nicht in `contributions`, das
+    der Navigation vorbehalten bleibt).
 - Ein Aktionsbeitrag hat mindestens: `slot`, `name` (kebab-case, eindeutig je
   Besitzer und Slot), `title` (Schlüssel im Namensraum des Beitragenden),
   `icon`, optional `feature`. Weitere Felder gibt der Besitzer des Slots vor;
-  `core` prüft nur die allgemeinen Felder und reicht den Rest durch. Wie der
-  Besitzer den Typ seiner Beiträge festlegt (generischer Typ, exportiert aus
-  dessen `index.ts`), entscheidet die Planung.
+  `core` prüft nur die allgemeinen Felder und reicht den Rest durch. Den Typ
+  der übrigen Felder exportiert der Besitzer aus seinem `index.ts`; er prüft
+  sie bei der Verwendung und ignoriert ungültige Beiträge mit einem
+  Log-Eintrag.
 - Prüfung: Beitrag in einen Slot, den niemand anbietet, oder von einem
-  Plugin, das den Besitzer nicht in `requires` hat → Plugin `failed`
-  (Statuscode wie bei Seitenleisten oder neuer Code).
+  Plugin, das den Besitzer nicht in `requires` hat → Plugin `failed`, wie
+  bei Seitenleisten.
 - Filter: Beiträge inaktiver Plugins und inaktiver Features fehlen (wie bei
   Navigationsbeiträgen, Regel plugins 1.6).
 - Hook, z. B. `useSlotContributions(slot)`: liefert die Beiträge in fester
@@ -56,8 +56,8 @@ austauschbar, ohne `patient` zu ändern.
   - `primary` (optional, `true`): Aktion des Doppelklicks.
 - Link: `patient` baut ihn aus Ziel, Parametern der Ansicht und PIZ der Zeile
   (`linkToPatient`). `useViewLink`/`ViewTarget` können heute keine
-  Parameter der Ansicht setzen; das wird in `core` ergänzt (Teil 1 oder als
-  Teil dieser Aufgabe, je nach Planung).
+  Parameter der Ansicht setzen. Wie sie in den Link kommen (in `core` oder
+  in `patient`), ist noch offen.
 - Aktionsspalte in `PatientTable`: ein Icon je Aktion, als Link
   (Klick navigiert, mittlere Maustaste öffnet neuen Tab), mit `title` als
   Tooltip/`aria-label`. Die Spalte fehlt, wenn es keine Aktion gibt. Klicks
@@ -74,9 +74,14 @@ austauschbar, ohne `patient` zu ändern.
   `primary`). Die Prop `onEdit` von `PatientTable` und die eigene Spalte
   entfallen; `useCoreDataEditing` muss mit dem über die URL gesetzten
   `edit=1` weiter funktionieren (Auswahl des Patienten, Rückfrage bei
-  ungespeicherten Änderungen — prüfen). Die bestehende Testkennung
-  `patientTestIds.editButton` wird ersetzt oder auf die neue abgebildet;
+  ungespeicherten Änderungen; der Schutz greift auch bei Links, da
+  `UnsavedChangesGuard` `useBlocker` nutzt). Die Testkennung
+  `patientTestIds.editButton` entfällt zugunsten der Kennung je Aktion;
   Tests werden angepasst.
+- Aktionen gelten für jede Zeile; eine Bedingung je Zeile gibt es nicht.
+- Doppelklick auf einen anderen Patienten bei ungespeicherten Stammdaten:
+  Der erste Klick löst die Rückfrage aus, danach folgt die Navigation des
+  Doppelklicks. Ein Test prüft, dass genau eine Rückfrage kommt.
 - Die Prop `onSelect` von `PatientTable` bleibt.
 - Doku: `docs/development/interfaces/plugins/patient*.md`, Zeile in der
   Responsibilities-Tabelle von `plugins.md`.

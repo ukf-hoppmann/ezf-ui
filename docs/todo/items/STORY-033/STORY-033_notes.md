@@ -3,15 +3,9 @@
 ## State
 
 - Goal/Status: Entwurf abgestimmt, Spec aktuell; als Story mit drei Teilaufgaben angelegt.
-- Next step: Offene Punkte der Teilaufgaben mit dem Owner klären, dann TASK-133 planen.
+- Next step: Zusatz für die Ansicht (Punkt 4) klären, dann TASK-133 planen.
 - Open:
-  - TASK-133: Aktionsbeiträge in eigenem Feld statt in `contributions` (2026-12-07)
-  - TASK-133: Fehlerhafter Aktionsbeitrag macht das Plugin `failed` oder fällt nur weg (2026-12-07)
-  - TASK-133: Parameter der Ansicht in `useViewLink` gehören zu TASK-133 (2026-12-07)
-  - TASK-133: Typ der Zusatzfelder legt der Slot-Besitzer fest und prüft sie selbst (2026-12-07)
-  - TASK-134: Testkennung `editButton` wird durch eine allgemeine Kennung je Aktion ersetzt (2026-12-07)
-  - TASK-134: Aktionen gelten für jede Zeile, keine Bedingung je Zeile (2026-12-07)
-  - TASK-134: Doppelklick auf anderen Patienten bei ungespeicherten Stammdaten (2026-12-07)
+  - TASK-133: Wie der Zusatz für die Ansicht (z. B. `edit=1`) in den Link kommt (2026-12-07)
 - Decided:
   - Ziel ist die Patientenübersicht (Plugin `patient`); die Prozessübersicht hat den Doppelklick schon (2026-12-07)
   - Slot `patient.row-actions` statt eines Setters für Callbacks in `index.ts` (2026-12-07)
@@ -19,9 +13,15 @@
   - Jede Aktion als Icon; die erste mit `primary` auch per Doppelklick; erste gewinnt (2026-12-07)
   - Bearbeiten-Stift wird ebenfalls eine Aktion im Slot (2026-12-07)
   - Aus der Aufgabe wird eine Story mit drei Teilaufgaben (core, patient, process-manager) (2026-12-07)
+  - Aktionsbeiträge in eigenem Feld, nicht in `contributions` (2026-12-07)
+  - Fehlerhafter Aktionsbeitrag macht das Plugin `failed`, wie bei Seitenleisten (2026-12-07)
+  - `core` prüft nur allgemeine Felder; Zusatzfelder typisiert und prüft der Slot-Besitzer (2026-12-07)
+  - Testkennung je Aktion ersetzt `editButton` (2026-12-07)
+  - Aktionen gelten für jede Zeile, keine Bedingung je Zeile (2026-12-07)
+  - Doppelklick bei ungespeicherten Stammdaten: hinnehmen, Test prüft eine einzige Rückfrage (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Offene Punkte der Teilaufgaben (bf396058c34e)
+State confirmed after entry 2026-12-07 — Entscheidungen zu den offenen Punkten (0552a26a43f6)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -112,3 +112,22 @@ State confirmed after entry 2026-12-07 — Offene Punkte der Teilaufgaben (bf396
 ### Open
 
 - Die sieben Punkte oben (Kopf, `Open`).
+
+## 2026-12-07 — Entscheidungen zu den offenen Punkten
+
+### Discussed
+
+- Owner bat um eine weniger technische Darstellung der sieben Punkte.
+
+### Decided
+
+- Open vom 2026-12-07 (Punkte 1–3, 5–7) entschieden wie empfohlen:
+  eigenes Feld für Aktionen; fehlerhafter Beitrag macht das Plugin
+  `failed`; `core` prüft nur allgemeine Felder, der Slot-Besitzer den Rest;
+  allgemeine Testkennung je Aktion ersetzt `editButton`; keine Bedingung je
+  Zeile; Doppelklick bei ungespeicherten Stammdaten hinnehmen, im Test genau
+  eine Rückfrage. Betrifft TASK-133 (1–3) und TASK-134 (5–7).
+
+### Open
+
+- Punkt 4 (Zusatz für die Ansicht im Link) will der Owner genauer klären.
