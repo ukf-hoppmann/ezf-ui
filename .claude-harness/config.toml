@@ -12,7 +12,7 @@ todo = true
 daily = true
 techdocs = true
 development = true
-semver = false
+semver = true
 
 # Backlog folder, relative to docs.root. backend: "api" = the AI works through
 # the ToDo-Viewer's HTTP API at api_url (the server checks format and rules);
@@ -67,7 +67,7 @@ public_api = ["src/core/index.ts", "src/shared/index.ts", "src/plugins/*/index.t
 # commit that changed the version file is the release (Release commit).
 [semver]
 file = "VERSION"
-sync = []
+sync = ["package.json"]
 paths = ["."]
 tags = true
 
