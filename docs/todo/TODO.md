@@ -429,7 +429,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-001`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-11-17.
   - Priority: Normal.
   - Dependencies: None.

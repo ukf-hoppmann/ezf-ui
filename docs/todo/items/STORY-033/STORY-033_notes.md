@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alles geklärt, Spec aktuell; Pläne erstellt, Umsetzung läuft in eigenen Sessions.
-- Next step: Umsetzung in neuen Sessions (Sonnet), nacheinander TASK-133, TASK-134, TASK-135.
+- Goal/Status: Umgesetzt; TASK-133 bis TASK-135 Awaiting confirmation; Story Awaiting confirmation.
+- Next step: Bestätigung durch den Owner; Selenium-Ablauf folgt unter STORY-012.
 - Open:
   - Keine.
 - Decided:
@@ -25,7 +25,7 @@
   - Umsetzung in neuen Sessions mit Sonnet, eine je Teilaufgabe, nacheinander (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Selenium, Texte und Umsetzung (7f85a08f1334)
+State confirmed after entry 2026-12-07 — Umsetzung abgeschlossen (e8914e108692)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -204,3 +204,30 @@ State confirmed after entry 2026-12-07 — Selenium, Texte und Umsetzung (7f85a0
 ### Open
 
 - Keine.
+
+## 2026-12-07 — Umsetzung abgeschlossen
+
+### Discussed
+
+- TASK-133 (ec9e92d, fec915d), TASK-134 (b2ab06c, 1b02270, ab68d89,
+  9628078) und TASK-135 (46511b6, 83524f7) in je einer Session umgesetzt
+  und auf `development` gepusht. Abweichungen stehen in den Notizen der
+  Teilaufgaben.
+- Nachprüfung auf 749d687: `tsc -b` und `eslint .` ohne Fehler,
+  `vitest run` 2763 Tests grün (16 übersprungen). `vite build` nur von der
+  Session gemeldet, hier nicht gelaufen. Kein Test im echten Browser
+  (Selenium folgt unter STORY-012).
+- Abschlusskriterien der Story: 1. Aktions-Slots in `core` (TASK-133);
+  2. Slot und Aktionsspalte, Stift als Aktion (TASK-134); 3. Doppelklick
+  auf erste `primary`-Aktion, sonst nur Auswahl (TASK-134); 4. „In
+  Prozessen öffnen“ mit Feature `processes` (TASK-135,
+  `patientRowActions.test.tsx`); 5. Tests und Doku je Teilaufgabe. Alle
+  erfüllt.
+
+### Decided
+
+- Story auf `Awaiting confirmation` gesetzt.
+
+### Open
+
+- Bestätigung durch den Owner.
