@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Alle Punkte geklärt, Spec aktuell; bereit zur Planung von TASK-133.
-- Next step: TASK-133 planen und den Plan dem Owner vorlegen.
+- Goal/Status: Alles geklärt, Spec aktuell; Pläne erstellt, Umsetzung läuft in eigenen Sessions.
+- Next step: Umsetzung in neuen Sessions (Sonnet), nacheinander TASK-133, TASK-134, TASK-135.
 - Open:
-  - Selenium ist noch nicht eingerichtet (STORY-012): Systemtest von TASK-135 als Folgeaufgabe unter STORY-012? (2026-12-07)
+  - Keine.
 - Decided:
   - Ziel ist die Patientenübersicht (Plugin `patient`); die Prozessübersicht hat den Doppelklick schon (2026-12-07)
   - Slot `patient.row-actions` statt eines Setters für Callbacks in `index.ts` (2026-12-07)
@@ -20,9 +20,12 @@
   - Aktionen gelten für jede Zeile, keine Bedingung je Zeile (2026-12-07)
   - Doppelklick bei ungespeicherten Stammdaten: hinnehmen, Test prüft eine einzige Rückfrage (2026-12-07)
   - Parameter der Ansicht im Link baut `core` (`useViewLink` erweitert), in TASK-133 (2026-12-07)
+  - TASK-135 testet mit Vitest; Selenium-Ablauf als Folgeaufgabe unter STORY-012 (2026-12-07)
+  - Tooltip „In Prozessen öffnen“ / „Open in processes“ / „Ouvrir dans les processus“ (2026-12-07)
+  - Umsetzung in neuen Sessions mit Sonnet, eine je Teilaufgabe, nacheinander (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Prüfung auf Umsetzbarkeit (90eaeb76da49)
+State confirmed after entry 2026-12-07 — Selenium, Texte und Umsetzung (7f85a08f1334)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -184,3 +187,20 @@ State confirmed after entry 2026-12-07 — Prüfung auf Umsetzbarkeit (90eaeb76d
 ### Open
 
 - Umgang mit dem Selenium-Test von TASK-135.
+
+## 2026-12-07 — Selenium, Texte und Umsetzung
+
+### Decided
+
+- Open vom 2026-12-07 (Selenium) entschieden: TASK-135 prüft mit Vitest im
+  Zusammenspiel der Plugins; der Selenium-Ablauf wird als Folgeaufgabe
+  `NEW-selenium-row-actions` unter STORY-012 angelegt (Muster wie TASK-051
+  bis TASK-053). Abschlusskriterium 3 von TASK-135 angepasst.
+- Tooltip-Texte: „In Prozessen öffnen“, „Open in processes“, „Ouvrir dans
+  les processus“.
+- Owner: Teilaufgaben planen und in neuen Sessions mit Sonnet umsetzen.
+  Wegen der Abhängigkeiten nacheinander, je eine Session.
+
+### Open
+
+- Keine.
