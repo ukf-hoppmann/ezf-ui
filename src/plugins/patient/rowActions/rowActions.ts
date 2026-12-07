@@ -14,10 +14,10 @@ export interface PatientRowAction {
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-const isName = (value: unknown): value is { ownerId: string; name: string } => isObject(value) && typeof value.ownerId === "string" && typeof value.name === "string";
+const isName = (value: unknown): value is Record<string, unknown> => isObject(value) && typeof value.ownerId === "string" && typeof value.name === "string";
 
 /** Whether the fields beyond `ActionContribution` of a contribution have the shape of `PatientRowAction`. */
-export function isPatientRowAction(action: object): action is PatientRowAction {
+export function isPatientRowAction(action: object): boolean {
 	const { target, view, primary } = action as Record<string, unknown>;
 	if (target !== undefined && !(isName(target) && (target.host === undefined || isName(target.host)))) return false;
 	if (view !== undefined && !(isObject(view) && Object.values(view).every((value) => typeof value === "string"))) return false;
