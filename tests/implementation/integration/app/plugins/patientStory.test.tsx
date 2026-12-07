@@ -115,7 +115,7 @@ describe("the patient story: the whole flow", () => {
 		const { router, requests } = await start(patientsEntry, backend);
 		await waitFor(() => expect(cell("00000002", "last_name")).toBe("Beispiel"));
 
-		fireEvent.click(await screen.findByTestId(patientTestIds.editButton("00000002")));
+		fireEvent.click(await screen.findByTestId(patientTestIds.rowAction("patient", "edit", "00000002")));
 		await waitFor(() => expect(field("last_name").value).toBe("Beispiel"));
 		expect(where(router)).toBe(`${patientsEntry}?piz=00000002&edit=1`);
 		fireEvent.change(field("last_name"), { target: { value: "Neuname" } });

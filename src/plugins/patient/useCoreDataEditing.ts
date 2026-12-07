@@ -2,15 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useNavigateUnguarded, useUnsavedChanges, useViewLink } from "../../core";
 import { useCurrentPatient } from "./useCurrentPatient";
+import { editParameter, editParameterValue as parameterValue } from "./rowActions/editParameter";
 import { usePatientActions } from "./usePatientActions";
-
-/** The view parameter next to the table: `edit=1` opens the master data form, `edit=new` the creation. It belongs to the page and is dropped when the view changes. */
-const editParameter = "edit";
 
 /** What is next to the table: nothing, the master data of the current patient, or the form for a new patient. */
 export type EditMode = "closed" | "edit" | "new";
-
-const parameterValue = { edit: "1", new: "new" } as const;
 
 function modeOf(value: string | null): EditMode {
 	if (value === parameterValue.edit) return "edit";
@@ -28,8 +24,6 @@ export interface CoreDataEditing {
 	mode: EditMode;
 	/** Selects the patient and keeps the mode. The core asks first if that would lose typed changes of an edited patient; typed entries of a new patient are kept. */
 	select(piz: string): void;
-	/** Opens the master data form for the patient (and selects them). The core asks first if that would lose typed entries. */
-	edit(piz: string): void;
 	/** Opens the form for a new patient and keeps the selected patient. The core asks first if that would lose typed changes; does nothing if it is open already. */
 	create(): void;
 	/** Closes the form. The core asks first if that would lose typed entries. */
@@ -90,13 +84,6 @@ export function useCoreDataEditing(): CoreDataEditing {
 				const { mode, currentPiz, linkToPatient } = latest.current;
 				// The new patient does not depend on the selected one: typed entries stay.
 				go(() => withMode(linkToPatient(undefined, piz), mode), mode === "edit" && piz !== currentPiz);
-			},
-			[go],
-		),
-		edit: useCallback(
-			(piz) => {
-				const { mode, currentPiz, linkToPatient } = latest.current;
-				go(() => withMode(linkToPatient(undefined, piz), "edit"), !(mode === "edit" && piz === currentPiz));
 			},
 			[go],
 		),

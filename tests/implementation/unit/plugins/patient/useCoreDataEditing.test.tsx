@@ -126,28 +126,6 @@ describe("useCoreDataEditing: leaving the creation", () => {
 		expect(confirm).not.toHaveBeenCalled();
 	});
 
-	it("asks before the edit button of a row drops entries, and says that it is about a new patient", async () => {
-		const { latest } = await renderEditing(`${page}?piz=05687261&edit=new`);
-		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(false);
-		act(() => latest().setChanged(true));
-
-		act(() => latest().edit("00000002"));
-
-		await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
-		expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("new patient") }));
-		expect(where()).toBe(`${page}?piz=05687261&edit=new`);
-	});
-
-	it("opens the master data of the row when the user agrees", async () => {
-		const { latest } = await renderEditing(`${page}?piz=05687261&edit=new`);
-		vi.spyOn(modals, "confirm").mockResolvedValue(true);
-		act(() => latest().setChanged(true));
-
-		act(() => latest().edit("00000002"));
-
-		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&edit=1`));
-	});
-
 	it("closes without a selected patient, and keeps the others out of the address", async () => {
 		const { latest } = await renderEditing(`${page}?edit=new`);
 
@@ -223,19 +201,6 @@ describe("useCoreDataEditing: the core asks for what the page does not do itself
 		act(() => actions().selectPatient("00000002"));
 
 		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002`));
-		expect(confirm).not.toHaveBeenCalled();
-	});
-
-	it("does not ask when the edit button of the patient being edited is pressed", async () => {
-		const { latest, patientLoaded } = await renderEditing(`${page}?piz=05687261&edit=1`);
-		await patientLoaded();
-		const confirm = vi.spyOn(modals, "confirm");
-		act(() => latest().setChanged(true));
-
-		act(() => latest().edit("05687261"));
-		await new Promise((resolve) => setTimeout(resolve, 20));
-
-		expect(where()).toBe(`${page}?piz=05687261&edit=1`);
 		expect(confirm).not.toHaveBeenCalled();
 	});
 

@@ -2,6 +2,7 @@ import PeopleIcon from "@mui/icons-material/People";
 import { definePlugin } from "../../core";
 import { patientApi } from "./api";
 import { pizParameter } from "./currentPatient";
+import { editAction } from "./rowActions/editAction";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
@@ -19,6 +20,7 @@ export const plugin = definePlugin({
 	i18n: { de, en, fr },
 	api: patientApi,
 	actionSlots: ["row-actions"],
+	actions: [editAction],
 	contextParameters: [pizParameter],
 	contributions: [
 		{

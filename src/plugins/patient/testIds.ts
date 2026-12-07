@@ -38,8 +38,8 @@ export const patientTestIds = {
 	formError: (field: PatientFormField) => `patient.form-error.${formFieldName[field]}`,
 	formSave: "patient.form-save",
 	formCancel: "patient.form-cancel",
-	/** The button in the row of the patient with this PIZ that opens the form. */
-	editButton: (piz: string) => `patient.edit-button.${piz}`,
+	/** The icon link of the action `name` of the plugin `ownerId` in the row of the patient with this PIZ. */
+	rowAction: (ownerId: string, name: string, piz: string) => `patient.row-action.${ownerId}.${name}.${piz}`,
 	/** The message of `RequirePatient` for a state without a patient. */
 	requirePatientMessage: (status: Exclude<CurrentPatientStatus, "found">) => `patient.require-patient.${status}`,
 	/** The retry button of `RequirePatient` after a failed request. */

@@ -4,9 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { coreTestIds, modals, unsavedChanges } from "../../../../../src/core";
 import { SubLayout } from "../../../../../src/core/navigation/SubLayout";
 import { theme } from "../../../../../src/core/theme/theme";
-import { patientTestIds, type Patient } from "../../../../../src/plugins/patient";
+import { patientRowActionsSlot, patientTestIds, type Patient } from "../../../../../src/plugins/patient";
 import PatientsPage from "../../../../../src/plugins/patient/pages/PatientsPage";
 import type { PatientFormField } from "../../../../../src/plugins/patient/patientFormModel";
+import type { ActivePlugin } from "../../../../../src/core/plugins/types";
+import { activePlugin } from "../../../../helpers/fakePlugins";
 import { filterConditions } from "../../../../helpers/fakeBackend";
 import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
 
@@ -14,8 +16,8 @@ const berta: Patient = { ...anna, id: "id-2", first_name: "Berta", last_name: "B
 const page = "/core/overview/patient/patients";
 
 /** The backend: the list holds what `patients` says; saving switches it to `afterSave`. */
-function renderPage(options: { location?: string; patients?: Patient[]; afterSave?: Patient[]; persistAnswer?: Response } = {}) {
-	const { location = page, patients = [anna, berta], afterSave, persistAnswer = new Response(null) } = options;
+function renderPage(options: { location?: string; patients?: Patient[]; afterSave?: Patient[]; persistAnswer?: Response; otherPlugins?: ActivePlugin[] } = {}) {
+	const { location = page, patients = [anna, berta], afterSave, persistAnswer = new Response(null), otherPlugins } = options;
 	let list = patients;
 	return renderWithPatient(
 		<ThemeProvider theme={theme}>
@@ -25,6 +27,7 @@ function renderPage(options: { location?: string; patients?: Patient[]; afterSav
 		</ThemeProvider>,
 		{
 			location,
+			otherPlugins,
 			// The core asks before an address change that loses entries, as in the app.
 			guard: true,
 			answers: {
@@ -50,7 +53,7 @@ const location = () => screen.getByTestId(locationTestId).textContent;
 const input = (name: PatientFormField) => screen.getByTestId(patientTestIds.formField(name)) as HTMLInputElement;
 const panel = () => screen.queryByTestId(patientTestIds.coreDataPanel);
 const waitForRows = () => waitFor(() => expect(cell("00000002", "last_name")).not.toBeNull());
-const edit = async (piz: string) => fireEvent.click(await screen.findByTestId(patientTestIds.editButton(piz)));
+const edit = async (piz: string) => fireEvent.click(await screen.findByTestId(patientTestIds.rowAction("patient", "edit", piz)));
 const type = (name: PatientFormField, value: string) => fireEvent.change(input(name), { target: { value } });
 const save = () => fireEvent.click(screen.getByTestId(patientTestIds.formSave));
 const currentPatientText = () => (header().getByTestId(patientTestIds.patientField) as HTMLInputElement).value;
@@ -102,8 +105,8 @@ describe("the page of the entry patients: opening the master data", () => {
 	it("has an edit button in each row", async () => {
 		await renderPage();
 
-		expect(await screen.findByTestId(patientTestIds.editButton("05687261"))).toBeTruthy();
-		expect(screen.getByTestId(patientTestIds.editButton("00000002"))).toBeTruthy();
+		expect(await screen.findByTestId(patientTestIds.rowAction("patient", "edit", "05687261"))).toBeTruthy();
+		expect(screen.getByTestId(patientTestIds.rowAction("patient", "edit", "00000002"))).toBeTruthy();
 	});
 
 	it("opens the form for the patient of the row when its edit button is clicked, and selects them", async () => {
@@ -478,5 +481,27 @@ describe("the page of the entry patients: creating a patient", () => {
 
 		type("first_name", "Clara");
 		expect(unsavedChanges.hasChanges()).toBe(true);
+	});
+});
+
+describe("the page of the entry patients: double click with unsaved master data", () => {
+	it("asks exactly once when a double click would leave another patient's unsaved master data", async () => {
+		const confirm = vi.spyOn(modals, "confirm").mockResolvedValue(true);
+		const ward = activePlugin("ward", {
+			i18n: { de: {}, en: { open: "Open" }, fr: {} },
+			actions: [{ slot: patientRowActionsSlot, name: "open", title: "open", icon: () => null, target: { ownerId: "ward", name: "beds" }, primary: true }] as never,
+		});
+		await renderPage({ location: `${page}?piz=05687261&edit=1`, otherPlugins: [ward] });
+		await waitFor(() => expect(input("first_name").value).toBe("Anna"));
+		type("first_name", "Changed");
+		await waitForRows();
+
+		const target = cell("00000002", "last_name")!;
+		fireEvent.click(target);
+		fireEvent.click(target);
+		fireEvent.doubleClick(target);
+
+		await waitFor(() => expect(location()).toBe("/ward/beds?piz=00000002"));
+		expect(confirm).toHaveBeenCalledTimes(1);
 	});
 });

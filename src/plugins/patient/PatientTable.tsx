@@ -1,7 +1,7 @@
-import EditIcon from "@mui/icons-material/Edit";
 import { IconButton } from "@mui/material";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router";
 import { DataTable, type TableColumn } from "../../shared";
 import { persistCacheKey, usePersistPatientMutation } from "./api";
 import { patientTestIds } from "./testIds";
@@ -9,6 +9,7 @@ import type { Patient } from "./types";
 import { useCurrentPatient } from "./useCurrentPatient";
 import { usePatientActions } from "./usePatientActions";
 import { usePatientPageLoader } from "./usePatientPageLoader";
+import { usePatientRowActions } from "./rowActions/usePatientRowActions";
 
 /** The PIZ is the id of a row: it is what the address carries and what the actions select. */
 const rowId = (patient: Patient) => patient.primary_hospital_id;
@@ -23,18 +24,17 @@ function formatDate(value: unknown, language: string): string {
 export interface PatientTableProps {
 	/** Called with the PIZ of a clicked row; without it the patient is selected. */
 	onSelect?(piz: string): void;
-	/** Adds a column with an edit button in each row, called with the PIZ of that row. */
-	onEdit?(piz: string): void;
 }
 
 /**
  * The table of all patients, loaded page by page from the server, with
  * sorting and column filters. A click on a row selects that patient (through
  * the actions, so the address carries the PIZ); the row of the current patient
- * is marked. The sex column is filtered by the value the backend stores
+ * is marked. The first column holds an icon link for each action of the slot
+ * `patient.row-actions`; a double click runs the first primary action. The sex column is filtered by the value the backend stores
  * (`m`, `f`, `u`) and shown as a word.
  */
-export function PatientTable({ onSelect, onEdit }: PatientTableProps = {}) {
+export function PatientTable({ onSelect }: PatientTableProps = {}) {
 	const { t, i18n } = useTranslation("patient");
 	const language = i18n.resolvedLanguage ?? i18n.language;
 	const load = usePatientPageLoader();
@@ -43,28 +43,54 @@ export function PatientTable({ onSelect, onEdit }: PatientTableProps = {}) {
 	// After a patient was saved (the form shares this key), the rows are loaded anew.
 	const [, saved] = usePersistPatientMutation({ fixedCacheKey: persistCacheKey });
 
+	const actions = usePatientRowActions();
+	const navigate = useNavigate();
+	const { linkToPatient } = usePatientActions();
+
 	// The columns must stay the same between renderings, so they ask for the latest functions when clicked.
-	const handlers = useRef({ onSelect, onEdit });
+	const handlers = useRef({ onSelect, navigate });
 	useEffect(() => {
-		handlers.current = { onSelect, onEdit };
+		handlers.current = { onSelect, navigate };
 	});
-	const withEdit = onEdit !== undefined;
 
 	const columns = useMemo<TableColumn<Patient>[]>(
 		() => [
-			...(withEdit
+			...(actions.length > 0
 				? [
 						{
-							id: "edit",
+							id: "actions",
 							header: "",
 							type: "text",
 							filterable: false,
 							sortable: false,
-							width: 70,
+							width: 8 + 40 * actions.length,
 							renderCell: (patient: Patient) => (
-								<IconButton size="small" aria-label={t("coreData.edit")} data-testid={patientTestIds.editButton(rowId(patient))} onClick={() => handlers.current.onEdit?.(rowId(patient))}>
-									<EditIcon fontSize="small" />
-								</IconButton>
+								<>
+									{actions.map(({ ownerId, action }) => {
+										const label = t(action.title, { ns: ownerId });
+										const Icon = action.icon;
+										const link = () => linkToPatient(action.target, rowId(patient), action.view);
+										return (
+											<IconButton
+												key={`${ownerId}.${action.name}`}
+												component={Link}
+												to={link()}
+												size="small"
+												title={label}
+												aria-label={label}
+												data-testid={patientTestIds.rowAction(ownerId, action.name, rowId(patient))}
+												onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+													// A plain click navigates through the router with the address of this moment; modified clicks keep the link's own meaning (new tab).
+													if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+													event.preventDefault();
+													void handlers.current.navigate(link());
+												}}
+											>
+												<Icon />
+											</IconButton>
+										);
+									})}
+								</>
 							),
 						} satisfies TableColumn<Patient>,
 					]
@@ -85,7 +111,7 @@ export function PatientTable({ onSelect, onEdit }: PatientTableProps = {}) {
 				valueFormatter: (value) => t(`patientTable.sex.${String(value)}`, { defaultValue: String(value ?? "") }),
 			},
 		],
-		[t, language, withEdit],
+		[t, language, actions, linkToPatient],
 	);
 
 	return (
@@ -97,6 +123,10 @@ export function PatientTable({ onSelect, onEdit }: PatientTableProps = {}) {
 			selectedRowId={current.status === "found" ? rowId(current.patient) : undefined}
 			reloadKey={saved.fulfilledTimeStamp}
 			onRowClick={(patient) => (onSelect ?? selectPatient)(rowId(patient))}
+			onRowDoubleClick={(patient) => {
+				const primary = actions.find(({ action }) => action.primary === true);
+				if (primary) void navigate(linkToPatient(primary.action.target, rowId(patient), primary.action.view));
+			}}
 			testId={patientTestIds.patientTable}
 		/>
 	);

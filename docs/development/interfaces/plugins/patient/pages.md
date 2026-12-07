@@ -13,7 +13,9 @@ Internal to `patient`. Owner: `patient`.
   (`/core/overview/patient/patients`), the start view of the app; header with "Neuer
   Patient" left and `PatientField` right; `DataTable` (standard adapter,
   table `patients`), row id = PIZ, the current patient's row selected; a
-  click selects, the pencil opens the form.
+  click selects, the pencil (row action `edit`, see
+  [row actions](row-actions.md)) opens the form; a double click runs the
+  first primary row action.
 - View parameter `edit`: `1` edits the current patient, `new` creates one;
   anything else is closed. The form stands next to the table.
 
@@ -38,7 +40,7 @@ Internal to `patient`. Owner: `patient`.
   `PatientList`.
 - Test ids: `patientTestIds.patientsPage`, `patientTable`, `coreDataPanel`,
   `form`, `formField(field)`, `formError(field)`, `formSave`, `formCancel`,
-  `editButton(piz)`, `newPatientButton`, `newPatientPanel`.
+  `rowAction(ownerId, name, piz)`, `newPatientButton`, `newPatientPanel`.
 
 ## Related
 

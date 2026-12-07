@@ -13,7 +13,7 @@ import { useCoreDataEditing } from "../useCoreDataEditing";
  * The page of the entry `patients`: in the header the button for a new patient
  * and the patient field (current patient and search), below the patient table
  * over the whole width. Next to the table opens, by the address, the master
- * data form (`?edit=1`; the edit button of a row sets it) or the form for a new
+ * data form (`?edit=1`; the row action `edit` sets it) or the form for a new
  * patient (`?edit=new`; the button in the header sets it), with the table and
  * the form side by side, one below the other on a narrow window. A click on a
  * row only selects the patient.
@@ -36,7 +36,7 @@ export default function PatientsPage() {
 	return (
 		<Box data-testid={patientTestIds.patientsPage} sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 2, p: 2 }}>
 			<Box sx={{ flex: open ? { md: "0 0 50%" } : 1, minWidth: 0 }}>
-				<PatientTable onSelect={editing.select} onEdit={editing.edit} />
+				<PatientTable onSelect={editing.select} />
 			</Box>
 			{open && (
 				<>
