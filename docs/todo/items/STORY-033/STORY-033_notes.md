@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Alle Punkte geklärt, Spec aktuell; bereit zur Planung von TASK-133.
-- Next step: TASK-133 planen und den Plan dem Owner vorlegen.
+- Goal/Status: Alles geklärt, Spec aktuell; Pläne erstellt, Umsetzung läuft in eigenen Sessions.
+- Next step: Umsetzung in neuen Sessions (Sonnet), nacheinander TASK-133, TASK-134, TASK-135.
 - Open:
   - Keine.
 - Decided:
@@ -20,9 +20,12 @@
   - Aktionen gelten für jede Zeile, keine Bedingung je Zeile (2026-12-07)
   - Doppelklick bei ungespeicherten Stammdaten: hinnehmen, Test prüft eine einzige Rückfrage (2026-12-07)
   - Parameter der Ansicht im Link baut `core` (`useViewLink` erweitert), in TASK-133 (2026-12-07)
+  - TASK-135 testet mit Vitest; Selenium-Ablauf als Folgeaufgabe unter STORY-012 (2026-12-07)
+  - Tooltip „In Prozessen öffnen“ / „Open in processes“ / „Ouvrir dans les processus“ (2026-12-07)
+  - Umsetzung in neuen Sessions mit Sonnet, eine je Teilaufgabe, nacheinander (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Parameter der Ansicht im Link (6d406884e2a9)
+State confirmed after entry 2026-12-07 — Selenium, Texte und Umsetzung (7f85a08f1334)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -155,6 +158,48 @@ State confirmed after entry 2026-12-07 — Parameter der Ansicht im Link (6d4068
   Seiten über die Adresse in einem Zustand zu öffnen ist ein allgemeines
   Bedürfnis; so baut nicht jedes Modul eine eigene Lösung.
 - Option B verworfen: wäre nur für die Patiententabelle nutzbar.
+
+### Open
+
+- Keine.
+
+## 2026-12-07 — Prüfung auf Umsetzbarkeit
+
+### Discussed
+
+- Owner fragte, ob für TASK-133 bis TASK-135 alles geklärt ist.
+- Geprüft und unkritisch: Reihenfolge der Aktionen ist fest (erst die des
+  Besitzers, dann andere Plugins nach Id, wie bei Seitenleisten);
+  `PatientTable` wird nur auf der Patientenseite verwendet, Aktionen tauchen
+  also nirgends sonst auf; Bearbeiten-Stift als Link verhält sich bei
+  ungespeicherten Änderungen wie heute.
+- Offen: Selenium ist noch nicht eingerichtet (STORY-012 offen). TASK-135
+  verlangt einen Selenium-Test. Bisheriges Muster (TASK-051 bis TASK-053):
+  jetzt mit Vitest im Zusammenspiel der Plugins testen, den Selenium-Ablauf
+  als eigene Aufgabe unter STORY-012 nachziehen. Alternative: TASK-135 von
+  STORY-012 abhängig machen (blockiert die Lieferung). Empfehlung: Muster
+  beibehalten.
+
+### Decided
+
+- Noch nichts.
+
+### Open
+
+- Umgang mit dem Selenium-Test von TASK-135.
+
+## 2026-12-07 — Selenium, Texte und Umsetzung
+
+### Decided
+
+- Open vom 2026-12-07 (Selenium) entschieden: TASK-135 prüft mit Vitest im
+  Zusammenspiel der Plugins; der Selenium-Ablauf wird als Folgeaufgabe
+  `NEW-selenium-row-actions` unter STORY-012 angelegt (Muster wie TASK-051
+  bis TASK-053). Abschlusskriterium 3 von TASK-135 angepasst.
+- Tooltip-Texte: „In Prozessen öffnen“, „Open in processes“, „Ouvrir dans
+  les processus“.
+- Owner: Teilaufgaben planen und in neuen Sessions mit Sonnet umsetzen.
+  Wegen der Abhängigkeiten nacheinander, je eine Session.
 
 ### Open
 

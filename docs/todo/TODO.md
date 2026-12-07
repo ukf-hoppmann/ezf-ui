@@ -200,6 +200,28 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
 
+- `NEW-selenium-row-actions` **Selenium-Ablauf für Zeilenaktionen der Patientenübersicht nachziehen**
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `TASK-135`.
+  - Goal: Der Ablauf aus TASK-135 läuft zusätzlich als Selenium-Systemtest:
+    in der Patientenübersicht eine Zeile doppelklicken, danach ist die Seite
+    „Prozesse“ des Patienten offen; ebenso über das Icon „In Prozessen
+    öffnen“; der Bearbeiten-Stift öffnet weiter die Stammdaten.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs
+    (Zeilenaktionen über die Kennung je Aktion von `patient`; Zellen
+    unterhalb von `patient.patient-table` über `row-id`/`col-id`, Regel 7.4).
+    2. Er prüft Doppelklick, Icon „In Prozessen öffnen“ und
+    Bearbeiten-Stift.
+    3. Er läuft nach der Anleitung in `tests/README.md` grün.
+  - Summary: Der Browser-Test für Doppelklick und Icons in der
+    Patientenübersicht wird nachgeholt, sobald Selenium eingerichtet ist;
+    bis dahin ist der Ablauf mit Vitest geprüft.
+
 - `STORY-016` **Builder: Eingabemuster für Felder ohne sichtbare Regex**
   - Uid: 8710604d-2d62-4936-bb4a-335f9eb803af.
   - Type: Story.
@@ -493,8 +515,10 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     `process-manager`, Texte in de/en/fr.
     2. Ist das Feature `processes` aus, fehlt die Aktion, und ein
     Doppelklick wählt nur aus.
-    3. Selenium-Test: Doppelklick in der Patientenübersicht öffnet die
-    Prozesse; Klick aufs Icon ebenso.
+    3. Test mit Vitest im Zusammenspiel von `patient` und
+    `process-manager`: Doppelklick in der Patientenübersicht öffnet die
+    Prozesse; Klick aufs Icon ebenso. Der Selenium-Ablauf folgt in
+    `NEW-selenium-row-actions` unter `STORY-012`.
 
 - `TASK-124` **ProcessManager: View-Höhe auf 100vh setzen**
   - Uid: 2094edef-8895-40b8-b84f-963a64e0dd89.

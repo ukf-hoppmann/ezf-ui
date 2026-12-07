@@ -8,5 +8,6 @@ Items:
 - ezf-ui:TASK-051
 - ezf-ui:TASK-052
 - ezf-ui:TASK-053
+- ezf-ui:NEW-selenium-row-actions
 
 Einrichtung von Selenium und die Systemtest-Abläufe für die bestehenden Funktionen.

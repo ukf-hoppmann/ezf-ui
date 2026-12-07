@@ -96,7 +96,8 @@ austauschbar, ohne `patient` zu ändern.
 - Beitrag in der Definition:
   `{ slot: "patient.row-actions", name: "open-processes", title: "action.openProcesses", icon: AccountTreeIcon, feature: "processes", target: <Seite processes>, primary: true }`.
   Das Ziel ist dasselbe wie `processesPage` in `OverviewTable`.
-- Texte in `locales/{de,en,fr}.json`.
+- Texte in `locales/{de,en,fr}.json`: „In Prozessen öffnen“, „Open in
+  processes“, „Ouvrir dans les processus“.
 - Ist `process-manager` oder das Feature `processes` aus, fehlt die Aktion;
   der Doppelklick wählt dann nur aus.
 
@@ -106,9 +107,12 @@ austauschbar, ohne `patient` zu ändern.
   `requires`), Filter nach Plugin/Feature, Reihenfolge des Hooks;
   Linkbau mit Parametern der Ansicht; `PatientTable`: Icons je Aktion,
   Doppelklick führt erste `primary`-Aktion aus, ohne `primary` nur Auswahl.
-- System (Selenium): Doppelklick in der Patientenübersicht öffnet die
-  Prozesse des Patienten; Klick aufs Icon ebenso; Bearbeiten-Stift öffnet
-  weiter die Stammdaten.
+- Zusammenspiel (Vitest, `patient` und `process-manager` gemeinsam):
+  Doppelklick in der Patientenübersicht öffnet die Prozesse des Patienten;
+  Klick aufs Icon ebenso; Bearbeiten-Stift öffnet weiter die Stammdaten;
+  ohne Feature `processes` fehlt die Aktion.
+- System (Selenium): folgt in einer eigenen Aufgabe unter STORY-012, sobald
+  Selenium eingerichtet ist.
 
 ## Nicht Teil davon
 
