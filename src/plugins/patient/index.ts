@@ -18,6 +18,7 @@ import fr from "./locales/fr.json";
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
 	api: patientApi,
+	actionSlots: ["row-actions"],
 	contextParameters: [pizParameter],
 	contributions: [
 		{
@@ -36,5 +37,6 @@ export { RequirePatient } from "./RequirePatient";
 export { useCurrentPatient } from "./useCurrentPatient";
 export { usePatientActions, type PatientActions } from "./usePatientActions";
 export type { CurrentPatient, CurrentPatientStatus } from "./currentPatient";
+export { patientRowActionsSlot, type PatientRowAction } from "./rowActions/rowActions";
 export { patientTestIds } from "./testIds";
 export type { Patient, PatientIdentifier } from "./types";
