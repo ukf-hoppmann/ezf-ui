@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt; TASK-133 bis TASK-135 Awaiting confirmation; Story Awaiting confirmation.
-- Next step: Bestätigung durch den Owner; Selenium-Ablauf folgt unter STORY-012.
+- Goal/Status: Abgeschlossen; Story und TASK-133 bis TASK-135 vom Owner bestätigt, released mit 2.0.2 und 2.0.3.
+- Next step: Keiner; Selenium-Ablauf folgt unter STORY-012, Menü „⋮“ für viele Aktionen ist offen (TASK-134).
 - Open:
   - Keine.
 - Decided:
@@ -25,7 +25,7 @@
   - Umsetzung in neuen Sessions mit Sonnet, eine je Teilaufgabe, nacheinander (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Umsetzung abgeschlossen (e8914e108692)
+State confirmed after entry 2026-12-07 — Bestätigung (0bb6b721052d)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -231,3 +231,15 @@ State confirmed after entry 2026-12-07 — Umsetzung abgeschlossen (e8914e108692
 ### Open
 
 - Bestätigung durch den Owner.
+
+## 2026-12-07 — Bestätigung
+
+### Decided
+
+- Owner hat STORY-033 und TASK-133 bis TASK-135 bestätigt; alle auf
+  `Completed` gesetzt und archiviert.
+- Open vom 2026-12-07 (Bestätigung) erledigt.
+
+### Open
+
+- Keine.
