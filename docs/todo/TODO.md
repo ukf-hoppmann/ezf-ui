@@ -9,25 +9,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 
 ## Work items
 
-- `EPIC-002` **ProcessManager als Plugin**
-  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
-  - Type: Epic.
-  - Status: Open.
-  - Created: 2026-09-28.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: `EPIC-001`.
-  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
-    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
-    eigenen API-Endpunkten nach den Architekturregeln.
-  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
-    mit Speichern und Validierung sowie rekursive Unterformulare
-    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
-    die App bricht; es nutzt Core und andere Schichten nur über deren
-    öffentliche API.
-  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
-    Patienten-Plugin aufbaut.
-
 - `STORY-012` **Selenium für Systemtests einrichten**
   - Uid: 20724f17-8120-490c-b4b5-40ba70ccb552.
   - Type: Story.
@@ -418,40 +399,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Höchstdatum an Datumsfeldern soll nicht mehr im Builder
     eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
     aus dem Backend.
-
-- `STORY-032` **Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen**
-  - Uid: 3bf9e00b-9775-4017-86f3-39fceff2c129.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: Yes.
-  - Status: In progress.
-  - Created: 2026-12-04.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Prozessliste im ProcessManager zeigt aktive und inaktive
-    Prozesse. Inaktive sind ausgegraut. Jede Karte hat ein Symbol zum
-    Inaktivieren (aktiver Prozess) oder Wiederherstellen (inaktiver
-    Prozess); die Aktion nutzt den Backend-Endpunkt `setProcessValueActiveState`.
-    Neben dem Sortieren steht ein Schalter, der die inaktiven Prozesse ein-
-    und ausblendet. Ein inaktiver Prozess lässt sich öffnen und ansehen, ist
-    aber schreibgeschützt: alle Felder sind deaktiviert und es gibt keinen
-    Speichern-Knopf.
-  - Completion criteria: 1. Die Liste zeigt aktive Prozesse wie bisher und inaktive ausgegraut.
-    2. Eine aktive Karte hat ein Symbol „Inaktivieren“, eine inaktive eins
-    „Wiederherstellen“; nach der Aktion zeigt die Liste den neuen Zustand
-    (bei Wiederherstellen mit der ID, die das Backend zurückgibt).
-    3. Neben dem Sortieren schaltet ein Knopf die inaktiven Prozesse ein
-    und aus.
-    4. Ein inaktiver Prozess lässt sich öffnen; seine Felder (auch in
-    Unterformularen) sind deaktiviert, es gibt kein Speichern und keine
-    Aktionen, die Daten ändern (neuer Eintrag, Kopieren).
-    5. Die Feldkomponenten bekommen dafür eine neue Eigenschaft für den
-    Nur-Lesen-Zustand; sie ist in den Schnittstellen-Docs beschrieben.
-    6. Tests für Liste, Aktion, Schalter und Nur-Lesen-Ansicht; die
-    Funktion ist gegen das echte Backend geprüft.
-  - Summary: Prozesse lassen sich inaktivieren und wiederherstellen.
-    Inaktive Prozesse bleiben sichtbar (ausgegraut, ausblendbar) und sind nur
-    lesbar.
 
 - `TASK-123` **Geteilte Tabelle: Endpunkt für Doppelklick-Callbacks**
   - Uid: 0e3283c6-5362-4d57-b895-f1871bcd2fe7.
