@@ -73,3 +73,23 @@ describe("withContext: changes", () => {
 		expect(() => withContext("/a/b", "", ["piz"], { lng: "de" })).toThrow("context parameter 'lng' is not declared by an active plugin");
 	});
 });
+
+describe("withContext: view parameters", () => {
+	it("appends them after the context parameters", () => {
+		expect(withContext("/a/b", "?piz=7&x=1", ["piz"], {}, { edit: "1" })).toBe("/a/b?piz=7&edit=1");
+		expect(withContext("/a/b", "", ["piz"], { piz: "9" }, { edit: "1", tab: "a b" })).toBe("/a/b?piz=9&edit=1&tab=a+b");
+	});
+
+	it("behaves as before without them, and with an empty list", () => {
+		expect(withContext("/a/b", "?piz=7&x=1", ["piz"])).toBe("/a/b?piz=7");
+		expect(withContext("/a/b", "?piz=7", ["piz"], {}, {})).toBe("/a/b?piz=7");
+	});
+
+	it("gives only the view parameters when there is no context", () => {
+		expect(withContext("/a/b", "", [], {}, { edit: "1" })).toBe("/a/b?edit=1");
+	});
+
+	it("throws for a name that is a context parameter of an active plugin", () => {
+		expect(() => withContext("/a/b", "", ["piz"], {}, { piz: "1" })).toThrow("view parameter 'piz' is a context parameter");
+	});
+});

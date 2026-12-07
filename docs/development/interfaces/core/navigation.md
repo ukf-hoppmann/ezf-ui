@@ -50,11 +50,15 @@ contributions: [
 
 - `viewPath(ownerId, name, host?)`: path to a view, `/<owner>/<name>` or
   `/<host-id>/<host-name>/<owner>/<name>`. Paths are never built by hand.
-- `useViewLink()` → `link(target?, context?)`: a link to `target`
+- `useViewLink()` → `link(target?, context?, view?)`: a link to `target`
   (`{ ownerId, name, host? }`, default: the current view) that carries the
-  context parameters of the current address and no view parameters.
+  context parameters of the current address. Without `view` it has no view
+  parameters (those of the current address are dropped).
   `context` sets (`{ piz: "7" }`) or removes (`{ piz: undefined }`) context
   parameters; only their owner does so. An undeclared name throws.
+  `view` (`ViewParameters`, `{ edit: "1" }`) sets view parameters of the
+  target page; they come after the context parameters. A name that is a
+  context parameter of an active plugin throws.
 - Navigate with `useNavigate` of `react-router` to a link from `useViewLink`;
   the unsaved-changes guard applies. For an intended navigation past it:
   `useNavigateUnguarded` ([unsaved changes](unsaved-changes.md)).

@@ -58,6 +58,25 @@ describe("useViewLink", () => {
 		expect(() => link({ ownerId: "patient", name: "overview" }, { ward: "1" })).toThrow("context parameter 'ward' is not declared by an active plugin");
 	});
 
+	it("appends view parameters after the context parameters", () => {
+		const link = renderLink("/patient/overview?piz=7&formId=3", patient);
+
+		expect(link({ ownerId: "visit", name: "list" }, undefined, { edit: "1" })).toBe("/visit/list?piz=7&edit=1");
+		expect(link({ ownerId: "visit", name: "list" }, { piz: "9" }, { edit: "1" })).toBe("/visit/list?piz=9&edit=1");
+	});
+
+	it("appends view parameters to the current page when no target is given, dropping the current ones", () => {
+		const link = renderLink("/patient/overview?piz=7&formId=3", patient);
+
+		expect(link(undefined, undefined, { edit: "1" })).toBe("/patient/overview?piz=7&edit=1");
+	});
+
+	it("throws for a view parameter named like a context parameter", () => {
+		const link = renderLink("/patient/overview?piz=7", patient);
+
+		expect(() => link(undefined, undefined, { piz: "1" })).toThrow("view parameter 'piz' is a context parameter");
+	});
+
 	it("needs a registry above it", () => {
 		const wrapper = ({ children }: { children: ReactNode }) => <MemoryRouter>{children}</MemoryRouter>;
 

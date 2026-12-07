@@ -33,7 +33,7 @@ export { RootLayout } from "./navigation/RootLayout";
 export { viewPath } from "./navigation/paths";
 export { usePageHeader } from "./navigation/usePageHeader";
 export { useNavigateUnguarded } from "./navigation/useNavigateUnguarded";
-export { useViewLink, type ContextChanges, type ViewTarget } from "./navigation/useViewLink";
+export { useViewLink, type ContextChanges, type ViewParameters, type ViewTarget } from "./navigation/useViewLink";
 export { createModals } from "./modals/createModals";
 export { ModalHost } from "./modals/ModalHost";
 export { modals } from "./modals/modals";
