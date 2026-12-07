@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Entwurf abgestimmt, Spec aktuell; als Story mit drei Teilaufgaben angelegt.
-- Next step: Zusatz für die Ansicht (Punkt 4) klären, dann TASK-133 planen.
+- Goal/Status: Alle Punkte geklärt, Spec aktuell; bereit zur Planung von TASK-133.
+- Next step: TASK-133 planen und den Plan dem Owner vorlegen.
 - Open:
-  - TASK-133: Wie der Zusatz für die Ansicht (z. B. `edit=1`) in den Link kommt (2026-12-07)
+  - Keine.
 - Decided:
   - Ziel ist die Patientenübersicht (Plugin `patient`); die Prozessübersicht hat den Doppelklick schon (2026-12-07)
   - Slot `patient.row-actions` statt eines Setters für Callbacks in `index.ts` (2026-12-07)
@@ -19,9 +19,10 @@
   - Testkennung je Aktion ersetzt `editButton` (2026-12-07)
   - Aktionen gelten für jede Zeile, keine Bedingung je Zeile (2026-12-07)
   - Doppelklick bei ungespeicherten Stammdaten: hinnehmen, Test prüft eine einzige Rückfrage (2026-12-07)
+  - Parameter der Ansicht im Link baut `core` (`useViewLink` erweitert), in TASK-133 (2026-12-07)
 - References: Spec STORY-033_spec.md; TASK-133, TASK-134, TASK-135
 
-State confirmed after entry 2026-12-07 — Entscheidungen zu den offenen Punkten (0552a26a43f6)
+State confirmed after entry 2026-12-07 — Parameter der Ansicht im Link (6d406884e2a9)
 
 ## 2026-12-07 — Zuschnitt und Mechanismus
 
@@ -131,3 +132,30 @@ State confirmed after entry 2026-12-07 — Entscheidungen zu den offenen Punkten
 ### Open
 
 - Punkt 4 (Zusatz für die Ansicht im Link) will der Owner genauer klären.
+
+## 2026-12-07 — Parameter der Ansicht im Link
+
+### Discussed
+
+- Problem: Der Linkbau von `core` (`useViewLink`) wechselt die Seite und
+  nimmt Kontextparameter (`piz`) mit, lässt aber Parameter der Ansicht
+  (z. B. `edit=1`) bewusst weg. Der Bearbeiten-Stift braucht „gleiche Seite
+  plus `edit=1`“.
+- Option A: `core` erweitert den Linkbau um Parameter der Ansicht.
+  Pro: allgemein, auch für spätere Aktionen wie „Prozesse öffnen und
+  Prozess X zeigen“. Contra: etwas mehr Umfang in `core`.
+- Option B: `patient` hängt den Zusatz selbst an. Pro: `core` bleibt
+  unverändert, TASK-133 kleiner. Contra: nur für die Patiententabelle; an
+  anderer Stelle würde es nachgebaut.
+- Empfehlung: A.
+
+### Decided
+
+- Open vom 2026-12-07 (Punkt 4) entschieden: Option A, in TASK-133. Grund:
+  Seiten über die Adresse in einem Zustand zu öffnen ist ein allgemeines
+  Bedürfnis; so baut nicht jedes Modul eine eigene Lösung.
+- Option B verworfen: wäre nur für die Patiententabelle nutzbar.
+
+### Open
+
+- Keine.

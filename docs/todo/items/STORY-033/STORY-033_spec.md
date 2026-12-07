@@ -42,6 +42,12 @@ austauschbar, ohne `patient` zu ändern.
   der Registrierung (wie `order.ts` für Seitenleisten). Jeder Beitrag trägt
   die Id des Beitragenden, damit der Besitzer `title` im richtigen
   Namensraum übersetzt und Testkennungen bauen kann.
+- Linkbau mit Parametern der Ansicht: `useViewLink` (bzw. der Link, den
+  `linkToPatient` darauf aufbaut) nimmt optional Parameter der Ansicht für
+  die Zielseite an und hängt sie an; Kontextparameter werden wie bisher
+  mitgenommen. Ohne Angabe bleibt das heutige Verhalten (Parameter der
+  Ansicht fallen weg). `usePatientActions().linkToPatient` wird
+  entsprechend erweitert oder in Teil 2 angepasst.
 - Doku: `docs/development/architecture/core.md` bzw. `plugins.md`
   (Responsibilities), Schnittstellendoku von `core`.
 
@@ -56,8 +62,7 @@ austauschbar, ohne `patient` zu ändern.
   - `primary` (optional, `true`): Aktion des Doppelklicks.
 - Link: `patient` baut ihn aus Ziel, Parametern der Ansicht und PIZ der Zeile
   (`linkToPatient`). `useViewLink`/`ViewTarget` können heute keine
-  Parameter der Ansicht setzen. Wie sie in den Link kommen (in `core` oder
-  in `patient`), ist noch offen.
+  Parameter der Ansicht setzen; `core` ergänzt das in Teil 1.
 - Aktionsspalte in `PatientTable`: ein Icon je Aktion, als Link
   (Klick navigiert, mittlere Maustaste öffnet neuen Tab), mit `title` als
   Tooltip/`aria-label`. Die Spalte fehlt, wenn es keine Aktion gibt. Klicks
