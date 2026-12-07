@@ -68,7 +68,7 @@ public_api = ["src/core/index.ts", "src/shared/index.ts", "src/plugins/*/index.t
 [semver]
 file = "VERSION"
 sync = ["package.json"]
-paths = ["."]
+paths = ["src", "public", "index.html", "configs", "Docker", "package.json", "package-lock.json", "start.sh", "00-run_docker.sh", "01-deploy.sh", "tsconfig*.json", "eslint.config.js"]
 tags = true
 
 # Cloud sessions (claude.ai/code) load the repository but not the plugin. With
