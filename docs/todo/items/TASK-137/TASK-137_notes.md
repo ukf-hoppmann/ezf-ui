@@ -6,18 +6,23 @@
 - Next step: 2026-12-08 Mit dem Backend-Team Filter und Kennzeichen je Zeile klären (MEMO-015); Ergebnis hier eintragen, dann Spec und Plan.
 - Open:
   - Backend: Parameter zum Ein- und Ausschließen inaktiver Prozesse für die Patiententabelle mit `pid`, Kennzeichen `active` je Zeile (2026-12-07)
-  - Backend: bestätigen, dass die Übersicht je Prozess eine Zeile liefert und `process_value_id` in jeder Zeile steht (2026-12-07)
-  - Frontend: Zeilen-ID von der PIZ auf `process_value_id` umstellen; Auswahl des Patienten und Doppelklick (öffnet genau diesen Prozess) neu denken (2026-12-07)
+  - Backend: Zeile der Übersicht um `process_value_id` und `active` erweitern (heute nicht vorhanden, siehe Eintrag 2026-12-08); bestätigen, dass je Prozess eine Zeile kommt (2026-12-08)
+  - Welche Zeile gilt als „ausgewählt“, wenn ein Patient mehrere Zeilen hat; was passiert, wenn der Patient von außen (Suchfeld) gewechselt wird (2026-12-08)
+  - Ob `fieldsByForms` je Formular schon `form_id`/`form_value_id` mitliefert (im Auszug des Owners nicht aufgeklappt) (2026-12-08)
+  - Frontend: Zeilen-ID von der PIZ auf `process_value_id` umstellen; Auswahl und Doppelklick (öffnet genau diesen Prozess) neu denken (2026-12-08)
 - Decided:
   - Inaktive Prozesse kommen in der Übersicht vor; vorgegeben ausgeblendet, über einen Schalter einblendbar (2026-12-07)
   - Eingeblendete inaktive Zeilen sind ausgegraut, mehr nicht (kein Symbol, keine Statusspalte) (2026-12-07)
   - Der Zustand des Schalters ist lokaler State der Ansicht (`useState` in der Seite), nicht im Store und nicht in der URL (2026-12-07)
+  - Der Doppelklick öffnet genau den Prozess der Zeile (Owner, 2026-12-08)
   - Klick auf eine inaktive Zeile wählt den Patienten, Doppelklick öffnet „Prozesse“ wie bei aktiven (2026-12-07)
   - Die Übersicht hat eine Zeile je Prozess, nicht je Patient: Ein Patient kann mehrere Zeilen haben, auch mehrere Prozesse derselben Vorlage. Das Backend liefert die `process_value_id` immer mit; sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (2026-12-07)
   - Gefiltert wird im Backend, nicht in der UI, weil Blättern und Gesamtzahl dort laufen (2026-12-07)
 - References: MEMO-015; STORY-032; STORY-015 (Prozessübersicht); TASK-077 (Notizen zu mehreren Prozessen je Patient)
 
-State confirmed after entry 2026-12-07 — Eine Zeile je Prozess, `process_value_id` als Zeilen-ID (045243ad5921)
+State confirmed after entry 2026-12-08 — Ort des Schalter-Zustands (nicht geklärt) (52ded2efb580)
+
+
 
 ## 2026-12-07 — Anforderung und offene Fragen ans Backend
 
@@ -52,3 +57,40 @@ State confirmed after entry 2026-12-07 — Eine Zeile je Prozess, `process_value
 
 - Backend bestätigt das (Gespräch am 2026-12-08).
 - Wie die Zeile des aktuellen Patienten markiert wird, wenn er mehrere Zeilen hat (alle, oder nur die des zuletzt gewählten Prozesses).
+
+## 2026-12-08 — Zeilen-ID und Markierung: Befund an echten Daten
+
+### Discussed
+
+- Befund (Datensatz des Owners aus `getViewByProcessId`): Eine Zeile ist `{ patient, fieldsByForms }`. `patient` hat `id` (UUID des Patienten), Name, PIZ und so weiter. Die zwei Zeilen von „Sham Phoo“ und die zwei von „Pippilotta …“ haben dieselbe `patient.id`. Eine `process_value_id` oder `active` steht auf Zeilenebene nicht; die Formulare in `fieldsByForms` waren im Auszug nicht aufgeklappt. Die UI liest daraus nur `field_id` und `field_value`.
+- Ursache der doppelten Markierung: `getRowId` liefert die PIZ, also haben zwei Zeilen dieselbe ID, und die Markierung läuft über diese ID (`selectedRowId` = PIZ des aktuellen Patienten). Doppelte Zeilen-IDs sind auch sonst ein Risiko in ag-grid (Zeilen werden verwechselt).
+- Zwei getrennte Fragen: (1) Eindeutigkeit der Zeile, (2) was „ausgewählt“ heißt. Ein Klick wählt den Patienten, aber die Markierung gehört zu einer Zeile, also einem Prozess.
+- Mögliche IDs: A) `process_value_id` je Zeile vom Backend: eindeutig und auch für den Doppelklick nötig, weil die Seite „Prozesse“ den Prozess über `process=<process_value_id>` wählt. B) `form_value_id` des ersten Hauptformulars, falls das Backend es in `fieldsByForms` schon mitliefert: je Prozess eindeutig, aber der Doppelklick kann den Prozess damit nicht öffnen. C) `patient.id` plus Zeilennummer der Seite: nicht stabil beim Sortieren, Filtern, Blättern. D) `patient.id` plus Hash der Feldwerte: zwei gleich gefüllte Prozesse kollidieren. Empfehlung: A.
+- Markierung: Vorschlag, dass nur die angeklickte Zeile markiert ist (lokaler State der Ansicht, `process_value_id` der Zeile). Wird der Patient von außen gewechselt (Suchfeld), gibt es keine angeklickte Zeile: keine Markierung, oder alle Zeilen des Patienten leicht markiert, oder nur wenn es genau eine ist.
+
+### Decided
+
+- 2026-12-08: Der Doppelklick soll genau den Prozess der Zeile öffnen, nicht nur den Patienten (Owner).
+- 2026-12-08: Die Kennzeichnung `active` je Zeile braucht das Backend ohnehin; zusätzliche Felder dürfen erbeten werden (Owner). Wunsch: `process_value_id` und `active` in jeder Zeile neben `patient`.
+
+### Open
+
+- Die Markierungsregel (siehe oben).
+- Ob die Formulare in `fieldsByForms` schon IDs tragen; der Owner schaut in den aufgeklappten Datensatz.
+
+Nur mitgeschrieben, nichts umgesetzt.
+
+## 2026-12-08 — Ort des Schalter-Zustands (nicht geklärt)
+
+### Discussed
+
+- Der Owner will noch überlegen, ob der Zustand „inaktive anzeigen“ global (Redux, wie heute in der Prozessliste) oder lokal in der Ansicht liegt, eventuell lokal mit Ablage in einem Sitzungsspeicher (Session-Cookie bzw. `sessionStorage`).
+- Redux: global, gilt über Seiten und Tabs der App hinweg, solange die App geladen ist; ein Neuladen der Seite setzt ihn zurück. Lokaler `useState`: gilt nur, solange die Ansicht eingehängt ist; beim Verlassen weg. Mit `sessionStorage` (kein Cookie, nichts geht ans Backend) bleibt er auch nach Neuladen im selben Tab erhalten.
+
+### Decided
+
+- Nichts. Die Entscheidung vom 2026-12-07 („lokaler `useState`“) gilt vorläufig weiter, wird aber nicht als geklärt geführt.
+
+### Open
+
+- Ort des Zustands für Prozessliste und Übersicht: Redux, lokaler State, lokaler State mit Sitzungsspeicher.

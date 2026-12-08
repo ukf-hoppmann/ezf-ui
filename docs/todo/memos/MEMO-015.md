@@ -17,8 +17,8 @@ Entschieden am 2026-12-07: Inaktive Prozesse sollen in der Prozessübersicht vor
 Eckpunkte für das Gespräch:
 
 1. **Filter im Backend:** Die Patiententabelle mit festem Parameter `pid` (Vorlage) soll einen Parameter bekommen, der inaktive Prozesse ein- oder ausschließt (etwa wie `includeInactives` bei den Formular-Endpunkten). Vorgabe der UI: ohne den Parameter bleiben inaktive Prozesse draußen. Das gilt für die Zeilen und für die Gesamtzahl.
-2. **Kennzeichen je Zeile:** Wenn inaktive Prozesse dabei sind, muss jede Zeile sagen, ob ihr Prozess aktiv ist (Flag `active`), damit die UI sie ausgrauen kann.
-3. **Eine Zeile je Prozess:** Ein Patient kann mehrere Prozesse haben, auch mehrere derselben Vorlage, jeweils mit eigener `process_value_id`. Entscheidung der UI: Die Übersicht hat eine Zeile je Prozess, und jede Zeile liefert die `process_value_id` mit. Sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (die PIZ ist nur je Patient einmalig). Das Backend muss das bestätigen und so liefern.
+2. **Zusätzliche Felder je Zeile:** Die Zeile der Übersicht (`getViewByProcessId`) hat heute nur `patient` und `fieldsByForms`. Gewünscht: `process_value_id` (eindeutig, je Prozess) und `active` direkt neben `patient`. Die UI braucht `active` zum Ausgrauen und `process_value_id` als Zeilen-ID.
+3. **Eine Zeile je Prozess:** Ein Patient kann mehrere Prozesse haben, auch mehrere derselben Vorlage. Die Übersicht liefert schon mehrere Zeilen je Patient (an echten Daten gesehen: zwei Zeilen mit gleicher `patient.id`). Mit der `process_value_id` als Zeilen-ID ersetzt sie die PIZ (die ist nur je Patient einmalig); damit kann der Doppelklick genau den Prozess öffnen. Backend: bestätigen, dass das gewollt und stabil ist.
 4. **Zeitplan:** Die UI-Umsetzung wartet auf die Antwort; die Aufgabe im Backlog hängt an diesem Gespräch.
 
-Danach: Ergebnis in die Notes der Aufgabe zur Übersichts-Filterung eintragen, dann das Memo auf `done` setzen.
+Danach: Ergebnis in die Notes von TASK-137 eintragen, dann das Memo auf `done` setzen.
