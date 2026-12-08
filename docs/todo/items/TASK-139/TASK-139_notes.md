@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und im Browser geprüft; wartet auf Bestätigung durch den Owner (2026-12-08)
-- Next step: Bestätigung durch den Owner (2026-12-08)
+- Goal/Status: Abgeschlossen: vom Owner bestätigt, Architekturregel 8 freigegeben, als Patch veröffentlicht (2026-12-08)
+- Next step: keiner (2026-12-08)
 - Open:
   - Gespeicherter Prozess in `ProcessView` und dunkles Farbschema nicht im echten Backend geprüft (2026-12-08)
 - Decided:
@@ -11,10 +11,11 @@
   - Umsetzung über Flex-Kette in `RootLayout` und `SubLayout`, nicht über Hooks in jedem Element (2026-12-08)
   - Ein Task unter `EPIC-001`, keine Story: ein Vertrag, eine Session (2026-12-08)
   - Bei kleinem Fenster scrollt der Inhaltsbereich; Tabelle hat 240 px, Builder-Editor 780 px Mindesthöhe (2026-12-08)
-  - Layout-Vertrag als Regel 8 im Scope `core` verankert; Zeile „Höhe eines Panels“ im Scope `shared` entfällt (2026-12-08)
+  - Layout-Vertrag als Regel 8 im Scope `core` verankert; Zeile „Höhe eines Panels“ im Scope `shared` entfällt; vom Owner freigegeben (2026-12-08)
+  - Task bestätigt, Veröffentlichung als Patch (2026-12-08)
 - References: Spec TASK-139_spec.md; TASK-016, TASK-017, TASK-044, TASK-048, TASK-099
 
-State confirmed after entry 2026-12-08 — Umsetzung und Prüfung (0e07adcc041f)
+State confirmed after entry 2026-12-08 — Bestätigung und Release (bf70d10dce55)
 
 ## 2026-12-08 — Anlass und Ansatz
 
@@ -51,3 +52,10 @@ State confirmed after entry 2026-12-08 — Umsetzung und Prüfung (0e07adcc041f)
 ### Open
 
 - Nicht im echten Backend geprüft: gespeicherter Prozess in `ProcessView` (nur neuer Prozess aus Vorlage mit Mock) und dunkles Farbschema.
+
+## 2026-12-08 — Bestätigung und Release
+
+### Decided
+
+- Der Owner hat die Architekturänderung (Regel 8 im Scope `core`, Wegfall der Zuständigkeit im Scope `shared`) freigegeben, den Task bestätigt und die Veröffentlichung als Patch gewählt.
+- Die Mindesthöhen (240 px Tabelle, 780 px Builder) wurden nicht gesondert beantwortet; mit der Bestätigung des Tasks gelten sie.
