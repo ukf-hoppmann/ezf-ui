@@ -2,19 +2,21 @@
 
 ## State
 
-- Goal/Status: In Arbeit; Aufbau entschieden, Spec der Story aktualisiert.
-- Next step: Umsetzung in einer neuen Sitzung mit Sonnet.
+- Goal/Status: In Arbeit; Gerüst, Bausteine, erste Tests und Doku umgesetzt (2026-12-08, Cloud-Sitzung); der Lauf gegen das echte System steht aus (Abschlusskriterium 5).
+- Next step: Projektverantwortlicher startet lokal `npm run test:system` und meldet das Ergebnis.
 - Open:
-  - keine
+  - Lokaler Lauf gegen et.localhost (Chrome, Firefox) steht aus
+  - Cloud: ChromeDriver im PATH (147) passt nicht zu Chrome (158); Browserstart dort ungeprüft
 - Decided:
   - Vorgabe der Basis-URL ist https://et.localhost (2026-12-08)
   - Erster Test: Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen, Ansicht unverändert (2026-12-08)
   - Tests modular: wiederverwendbare Bausteine (Login, Navigation, Patientensuche …), dünne Starterschicht mit kurzer Beschreibung je Test (2026-12-08)
   - Aufbau: settings.ts mit einer Funktion, Bausteine als Funktionen unter steps/, Szenarien unter scenarios/, Starter systemTests.test.ts; Details in der Spec (2026-12-08)
   - Umsetzung immer in neuen Sitzungen mit Sonnet (2026-12-08)
+  - Umgesetzt wie in der Spec; SYSTEM_TEST_* überschreiben einzelne Einstellungen; Läufer ohne React-Plugin, Umgebung node (2026-12-08)
 - References: Spec ../STORY-012/STORY-012_spec.md; alte Tests auf Branch modularRefactor unter src_old/Tests/Selenium
 
-State confirmed after entry 2026-12-08 — Aufbau bestätigt (cc0fecd125ce)
+State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung (4629e04be973)
 
 ## 2026-12-08 — Plan, Basis-URL, erster Ablauf, Aufbau
 
@@ -50,3 +52,20 @@ State confirmed after entry 2026-12-08 — Aufbau bestätigt (cc0fecd125ce)
 ### Open
 
 - keine
+
+## 2026-12-08 — Umsetzung in der Cloud-Sitzung
+
+### Discussed
+
+- Aufbau nach der Spec umgesetzt: `configs/vite/vitest.system.config.ts`, `npm run test:system`, `tests/implementation/system/` mit `settings.ts`, `steps/` (`browser`, `login`, `navigation`, `runSystemTests`), `scenarios/` (`login`, `navigationReload`) und Starter `systemTests.test.ts`; Doku in `tests/README.md`, `README.md`, `docs/techdocs/operations.md`.
+- Abweichungen und Feinheiten: Der lokale Zweig `development` war veraltet und wurde auf `origin/development` gesetzt. Die Vitest-Konfiguration erbt nicht von `vite.config` (kein React-Plugin nötig, Umgebung `node`). `acceptInsecureCerts` wird vor `forBrowser` gesetzt, weil `withCapabilities` die Fähigkeiten ersetzt. Der Sidebar-Slot im Szenario ist `process-manager.processes` (aus der Test-ID der Spec abgeleitet). Alle benötigten Test-IDs gab es schon; an `src/` wurde nichts geändert.
+- Geprüft in der Cloud: `npm test` (228 Dateien, 2768 Tests grün, 16 übersprungen), `npx tsc -b` und `npx eslint .` ohne Fehler. `npm run test:system` mit Dev-Server und `SYSTEM_TEST_HEADLESS=true`: Die Tests starten, scheitern aber vor dem Laden der App, weil der ChromeDriver im PATH (147) nicht zu Chrome (158) passt und Selenium Manager den passenden Treiber wegen des Proxys nicht laden kann. `SYSTEM_TEST_RUN=login` lässt `navigationReload` als übersprungen erscheinen; ein unbekannter Browser in `SYSTEM_TEST_BROWSERS` wird gemeldet.
+- Nicht geprüft: Browserstart, Laden der App, Anmeldung, die Szenarien selbst, Firefox.
+
+### Decided
+
+- TASK-141 bleibt `In progress`; Abschlusskriterium 5 (grüner Lauf lokal) ist offen.
+
+### Open
+
+- Lokaler Lauf beim Projektverantwortlichen; Fehler im Gerüst oder in den Selektoren zeigen sich erst dort.
