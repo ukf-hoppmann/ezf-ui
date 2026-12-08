@@ -1,0 +1,82 @@
+import { Browser, Builder, By, until, type WebDriver, type WebElement } from "selenium-webdriver";
+import * as chrome from "selenium-webdriver/chrome.js";
+import * as firefox from "selenium-webdriver/firefox.js";
+import type { BrowserName, SystemTestSettings } from "../settings";
+
+/** Der Browser und die Einstellungen; Bausteine bekommen immer `app`. */
+export interface App {
+	driver: WebDriver;
+	settings: SystemTestSettings;
+}
+
+/** Startet den Browser nach den Einstellungen; et.localhost hat ein selbstsigniertes Zertifikat. */
+export async function startBrowser(browser: BrowserName, settings: SystemTestSettings): Promise<App> {
+	// withCapabilities ersetzt die Fähigkeiten, deshalb vor forBrowser.
+	const builder = new Builder()
+		.withCapabilities({ acceptInsecureCerts: true })
+		.forBrowser(browser === "chrome" ? Browser.CHROME : Browser.FIREFOX);
+	if (browser === "chrome") {
+		const options = new chrome.Options();
+		options.addArguments("--window-size=1600,1000", "--ignore-certificate-errors");
+		if (settings.headless) options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
+		builder.setChromeOptions(options);
+	} else {
+		const options = new firefox.Options();
+		options.addArguments("--width=1600", "--height=1000");
+		if (settings.headless) options.addArguments("-headless");
+		builder.setFirefoxOptions(options);
+	}
+	return { driver: await builder.build(), settings };
+}
+
+/** Schließt den Browser. */
+export async function closeBrowser(app: App): Promise<void> {
+	await app.driver.quit();
+}
+
+/** Die Suche nach einem Element ausschließlich über `data-testid` (Regel 7). */
+export function byTestId(testId: string): By {
+	return By.css(`[data-testid="${testId.replace(/(["\\])/g, "\\$1")}"]`);
+}
+
+/** Wartet, bis das Element mit der Test-ID sichtbar ist (Wartezeit `waitSeconds`). */
+export async function waitForTestId(app: App, testId: string): Promise<WebElement> {
+	const timeout = app.settings.waitSeconds * 1000;
+	try {
+		const element = await app.driver.wait(until.elementLocated(byTestId(testId)), timeout);
+		await app.driver.wait(until.elementIsVisible(element), timeout);
+		return element;
+	} catch (error) {
+		throw new Error(`Element "${testId}" nicht sichtbar nach ${app.settings.waitSeconds} s: ${String(error)}`, {
+			cause: error,
+		});
+	}
+}
+
+/** Klickt das Element mit der Test-ID. */
+export async function click(app: App, testId: string): Promise<void> {
+	const element = await waitForTestId(app, testId);
+	await element.click();
+	await pause(app);
+}
+
+/** Gibt Text in das Element mit der Test-ID ein. */
+export async function type(app: App, testId: string, text: string): Promise<void> {
+	const element = await waitForTestId(app, testId);
+	await element.clear();
+	await element.sendKeys(text);
+	await pause(app);
+}
+
+/** Liest ein Attribut des Elements mit der Test-ID (nach dem Warten auf das Element). */
+export async function attribute(app: App, testId: string, name: string): Promise<string | null> {
+	const element = await waitForTestId(app, testId);
+	return element.getAttribute(name);
+}
+
+/** Pause nach einem Schritt (`slowDownMs`), damit man zuschauen kann. */
+export async function pause(app: App): Promise<void> {
+	if (app.settings.slowDownMs > 0) {
+		await new Promise((resolve) => setTimeout(resolve, app.settings.slowDownMs));
+	}
+}
