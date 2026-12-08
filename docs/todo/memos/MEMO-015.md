@@ -1,13 +1,13 @@
 # MEMO-015
 Uid: 480ff985-09ef-4818-9c12-9582b937eb73
 Summary: Backend-Team: Filter für inaktive Prozesse in der Prozessübersicht besprechen
-Status: waiting
+Status: done
 Topic: TOPIC-001
 Review: 2026-12-08T07:00:00Z
 Mode: any
 Created: 2026-12-04T12:04:25.771075Z
-Updated: 2026-12-04T12:04:25.771075Z
-Archived: false
+Updated: 2026-12-08T15:22:33.939533Z
+Archived: true
 Deleted:
 
 Entschieden am 2026-12-07: Inaktive Prozesse sollen in der Prozessübersicht vorkommen. Standardmäßig sind sie ausgeblendet; ein Schalter in der Kopfzeile der Übersicht nimmt sie hinein, dann erscheinen sie ausgegraut. Der Schalter ist nur lokaler Zustand der Ansicht (`useState`).
