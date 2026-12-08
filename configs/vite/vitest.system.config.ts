@@ -7,6 +7,8 @@ export default defineConfig({
 	test: {
 		include: ["tests/implementation/system/**/*.test.ts"],
 		environment: "node",
+		// Startet bei `replay: true` Replay-Server und App (siehe settings.ts).
+		globalSetup: ["tests/implementation/system/globalSetup.ts"],
 		fileParallelism: false,
 		testTimeout: 120_000,
 		hookTimeout: 120_000,
