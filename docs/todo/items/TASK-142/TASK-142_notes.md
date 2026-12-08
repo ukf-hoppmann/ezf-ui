@@ -5,9 +5,7 @@
 - Goal/Status: Replay-Server, Modus-Schalter `replay`, `globalSetup` mit Dev-Server und ChromeDriver-Variable umgesetzt; geprüft ohne Browser (2026-12-08, Cloud-Sitzung); der Lauf der Szenarien im Browser ist nicht geprüft.
 - Next step: Projektverantwortlicher führt `SYSTEM_TEST_CHROMEDRIVER=<Pfad> npm run test:system:replay` mit passendem Treiber aus und meldet das Ergebnis.
 - Open:
-  - Abschlusskriterium 1 sagt „ohne Angabe eines echten Systems startet der Testlauf Replay-Server und App selbst“; umgesetzt ist der ausdrückliche Schalter `replay` (Vorgabe `false`). Entscheidung des Projektverantwortlichen: Kriterium anpassen oder Vorgabe umstellen (2026-12-08)
   - Kriterium 3 (Szenarien grün in der Cloud) nicht nachgewiesen: Das Ausführen des geladenen ChromeDriver blockierte die Rechteprüfung der Sitzung (2026-12-08)
-  - Lokaler `development` hat 85 Commits, die nicht auf `origin/development` liegen (und es fehlen 60); die Arbeit liegt auf `origin/development` und wird von dort aus gepusht (2026-12-08)
 - Decided:
   - Replay-Server in `tests/helpers/systemBackend/replayServer.ts`, Node-`http`, keine neuen Pakete (2026-12-08)
   - Gleiche Anfrage mehrfach aufgezeichnet: die letzte gewinnt; `/isAuthenticated` liest 200- und 401-Antwort aus allen Einträgen, weil beide denselben Schlüssel haben (2026-12-08)
@@ -15,11 +13,10 @@
   - Adresse der App geht per `provide`/`inject` an die Tests, nicht per Umgebungsvariable (2026-12-08)
   - `/config.json` im Replay-Modus kommt aus `tests/fixtures/config/config.json` (Platzhalter `__REPLAY_URL__`); `public/config.json` bleibt unberührt (2026-12-08)
   - ChromeDriver über `SYSTEM_TEST_CHROMEDRIVER` (Einstellung `chromeDriver`), ohne Variable wie bisher (2026-12-08)
+  - Abschlusskriterium 1 umformuliert: Replay-Server und App starten mit dem Schalter `replay` bzw. `npm run test:system:replay`, ohne ihn startet nichts (2026-12-08)
 - References: Spec ../STORY-012/STORY-012_spec.md; TASK-141
 
-State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung
-
-State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung (3642e0f55b14)
+State confirmed after entry 2026-12-08 — Abschlusskriterium 1 angepasst (b22208055df0)
 
 ## 2026-12-08 — Umsetzung in der Cloud-Sitzung
 
@@ -40,3 +37,18 @@ State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung (3642e
 
 - Abweichung von Abschlusskriterium 1: ausdrücklicher Schalter statt „ohne Angabe eines echten Systems“. Das Kriterium bleibt unverändert; der Projektverantwortliche entscheidet.
 - Kriterium 3 ist noch nicht nachgewiesen (siehe Kopf).
+
+## 2026-12-08 — Abschlusskriterium 1 angepasst
+
+### Discussed
+
+- Abschlusskriterium 1 verlangte, dass ohne Angabe eines echten Systems Replay-Server und App starten; seit TASK-141 ist https://et.localhost die Vorgabe der Basis-URL, ohne Angabe läuft also immer der lokale Modus. Umgesetzt ist der ausdrückliche Schalter `replay`.
+
+### Decided
+
+- Offen vom 2026-12-08 (Kriterium 1) erledigt: Das Kriterium lautet jetzt „Mit `replay` (bzw. `npm run test:system:replay`) startet der Testlauf Replay-Server und App selbst; ohne den Schalter wird nichts gestartet.“ (Projektverantwortlicher).
+- Der Hinweis auf den veralteten lokalen Branch der Cloud-Sitzung entfällt; die Arbeit liegt vollständig auf `origin/development`.
+
+### Open
+
+- Kriterium 3 (Szenarien grün in der Cloud) weiter nicht nachgewiesen.
