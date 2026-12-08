@@ -323,13 +323,14 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: 1. Ungültige Regex wird markiert und nicht
     gespeichert.
     2. Tests; Test-IDs nach Regel 7.
-- `TASK-140` **Feld-Optionen mit Wert: zentraler Mechanismus, umgesetzt an den Datumsgrenzen**
-  - Uid: c43580ea-8036-4d5b-86ac-3fcd80b4e81f.
+- `TASK-121` **Feld-Optionen mit Wert: zentraler Mechanismus, umgesetzt an den Datumsgrenzen**
+  - Uid: cc4be672-1fed-41a7-b78a-af88fc2a1ada.
   - Type: Task.
   - Parent: `STORY-016`.
   - Required for parent: Yes.
   - Status: Open.
-  - Created: 2026-12-08.
+  - Created: 2026-11-11.
+  - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Einstellungen eines Felds mit Wert werden als Feld-Option mit
@@ -357,6 +358,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     freigegeben) und in der Schnittstellendoku.
     6. Tests (auch gegen eine Antwort des Backends mit Werten); Test-IDs nach
     Regel 7; Speichern gegen das echte Backend geprüft.
+  - Summary: Zusatzinfos eines Felds (zuerst Unter- und Obergrenze beim
+    Datum) werden als Feld-Option mit Wert gespeichert, über zentrale
+    Funktionen. Wartet auf das Backend.
 - `STORY-023` **Vorlage speichern: umgewandelte Formulare nicht doppelt halten**
   - Uid: 3d76b06d-b102-4849-876c-825675d116df.
   - Type: Story.
@@ -433,30 +437,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Sobald das Backend umgewandelte Formulare richtig speichert,
     wird das Umwandeln im Builder wieder eingeschaltet und geprüft.
 
-- `TASK-121` **Builder: Einstellung „Höchstdatum“ entfernen oder ins Backend verlagern**
-  - Uid: cc4be672-1fed-41a7-b78a-af88fc2a1ada.
-  - Type: Task.
-  - Parent: `EPIC-003`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-11-11.
-  - Area: ProcessBuilder.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Einstellung „Höchstdatum“ (MaxDateSetting) an Datumsfeldern im
-    Builder ist geklärt: Entweder wird sie aus dem Builder entfernt, oder
-    das Backend bietet sie als Option an und der Builder nutzt sie von dort.
-  - Completion criteria: 1. Entscheidung dokumentiert: entfernen oder Option
-    im Backend.
-    2. Bei „entfernen“: Einstellung, Texte und Testkennungen im Builder sind
-    weg; bereits gespeicherte Vorlagen mit Höchstdatum werden weiter
-    geladen, ohne Fehler.
-    3. Bei „Backend“: Anforderung ist als Spezifikation unter EPIC-005
-    erfasst; der Builder wird erst nach Lieferung durch das Backend-Team
-    umgestellt.
-  - Summary: Das Höchstdatum an Datumsfeldern soll nicht mehr im Builder
-    eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
-    aus dem Backend.
 
 - `STORY-025` **molecular-data: Ergebnistabelle für SNV-Daten**
   - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.
