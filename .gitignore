@@ -40,3 +40,6 @@ screenshots/
 
 # Worktrees der Claude-Sitzungen
 .claude/worktrees/
+
+# Browser-Mitschnitte für die Systemtests (nur die bereinigten Fixtures kommen ins Repo)
+*.har

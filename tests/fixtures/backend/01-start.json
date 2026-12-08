@@ -1,0 +1,328 @@
+{
+	"source": "01-start.har",
+	"entries": [
+		{
+			"method": "GET",
+			"path": "/isAuthenticated",
+			"query": "",
+			"status": 401,
+			"contentType": "application/json",
+			"body": {
+				"userMessage": "Authentication failed",
+				"detailedMessage": null
+			}
+		},
+		{
+			"method": "GET",
+			"path": "/getLoginUrl",
+			"query": "",
+			"status": 200,
+			"contentType": "application/json",
+			"body": "https://backend.et.localhost/login"
+		},
+		{
+			"method": "GET",
+			"path": "/login",
+			"query": "",
+			"status": 303,
+			"contentType": "x-unknown",
+			"location": "/",
+			"body": null
+		},
+		{
+			"method": "GET",
+			"path": "/isAuthenticated",
+			"query": "",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"authenticated": true,
+				"user": "component-test (Selenium Component Test)"
+			}
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOltdLCJjb2x1bW5zIjpbXX0sInN0YXJ0cm93Ijp7InR5cGUiOiJpbnRlZ2VyIiwiZGVzY3JpcHRpb24iOiIiLCJtaW5pbXVtIjowfSwiZW5kcm93Ijp7InR5cGUiOiJpbnRlZ2VyIiwiZGVzY3JpcHRpb24iOiIiLCJtYXhpbXVtIjoxMDB9fSwicmVxdWlyZWQiOltdfX0%3D",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [],
+							"columns": []
+						},
+						"startrow": {
+							"type": "integer",
+							"description": "",
+							"minimum": 0
+						},
+						"endrow": {
+							"type": "integer",
+							"description": "",
+							"maximum": 100
+						}
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "e1d5bceb-624d-4a2a-bb0c-010613b5e55f",
+					"first_name": "Sham",
+					"last_name": "Phoo",
+					"primary_hospital_id": "05687261",
+					"date_of_birth": "1964-09-10",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "4d7f897d-0f08-4928-997e-03a7497a0aec",
+					"first_name": "Andrea",
+					"last_name": "Mustermensch",
+					"primary_hospital_id": "15312505",
+					"date_of_birth": "1957-01-13",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "1172f63f-49ba-415a-b6f9-09f98cc00561",
+					"first_name": "Pippilotta Viktualia Rollgardina Pfefferminz Efraimstochter",
+					"last_name": "Langstrumpf",
+					"primary_hospital_id": "15282096",
+					"date_of_birth": "1945-11-26",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "c6864679-804e-4556-9148-19f3b77a2318",
+					"first_name": "Santa",
+					"last_name": "Claus",
+					"primary_hospital_id": "24122412",
+					"date_of_birth": "1910-12-24",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "22283cf2-244d-4988-9699-1a313f7f4b33",
+					"first_name": "Peter",
+					"last_name": "Parker",
+					"primary_hospital_id": "15653329",
+					"date_of_birth": "1111-11-11",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "ed0acd20-5ae7-48c8-a823-265f1c7cbd73",
+					"first_name": "Para",
+					"last_name": "Noid",
+					"primary_hospital_id": "30116626",
+					"date_of_birth": "1966-11-30",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "757034b9-004a-438a-94d2-3682d7d8effd",
+					"first_name": "Anna",
+					"last_name": "Bolika",
+					"primary_hospital_id": "10982251",
+					"date_of_birth": "1111-11-11",
+					"sex": "f",
+					"identifiers": null
+				},
+				{
+					"id": "99170dbb-d6d8-4203-bee9-4de574b09937",
+					"first_name": "Nutorious",
+					"last_name": "BIG",
+					"primary_hospital_id": "99999999",
+					"date_of_birth": "1990-02-07",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "a157d419-f661-4eff-b391-4fa0c906e515",
+					"first_name": "Bugs",
+					"last_name": "Bunny",
+					"primary_hospital_id": "11111111",
+					"date_of_birth": "1938-05-04",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "b3bdc9d1-1be6-429f-9e79-57688748f701",
+					"first_name": "Laura",
+					"last_name": "Loop",
+					"primary_hospital_id": "00110011",
+					"date_of_birth": "1111-11-11",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "c88509b9-c7cd-46b6-a795-5dd87adf5c5a",
+					"first_name": "Torben",
+					"last_name": "Trollbart",
+					"primary_hospital_id": "14141414",
+					"date_of_birth": "1111-11-11",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "3cdba3a3-4dc1-446d-a927-715335d8935c",
+					"first_name": "Latte",
+					"last_name": "Macchiato",
+					"primary_hospital_id": "15312504",
+					"date_of_birth": "1957-01-13",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "8ab9cbe3-ff4a-4f71-ade1-870574ebe1a9",
+					"first_name": "Null",
+					"last_name": "Pointer",
+					"primary_hospital_id": "12312345",
+					"date_of_birth": "1111-11-11",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "56e2154f-4657-402e-b2bc-8efb166282de",
+					"first_name": "Helga",
+					"last_name": "Hexenkessel",
+					"primary_hospital_id": "15173254",
+					"date_of_birth": "1111-11-11",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "945d5e83-68af-44fa-b16f-b4500bb39fdd",
+					"first_name": "James",
+					"last_name": "Bond",
+					"primary_hospital_id": "00700700",
+					"date_of_birth": "1962-09-02",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "d67fd9ff-0615-481f-9c17-b802cdd6233e",
+					"first_name": "Dr",
+					"last_name": "Sommer",
+					"primary_hospital_id": "15217685",
+					"date_of_birth": "1965-07-08",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "f753b20c-635b-4dc8-9565-c325349098e3",
+					"first_name": "Birgit",
+					"last_name": "Rothaus",
+					"primary_hospital_id": "11361250",
+					"date_of_birth": "1111-11-11",
+					"sex": "f",
+					"identifiers": null
+				},
+				{
+					"id": "1fca989f-8315-4f4c-80d5-c818974cfc5d",
+					"first_name": "Klara",
+					"last_name": "Fall",
+					"primary_hospital_id": "05687262",
+					"date_of_birth": "1964-09-10",
+					"sex": "f",
+					"identifiers": null
+				},
+				{
+					"id": "8992e465-71a4-4f24-abfe-d88dc52d8129",
+					"first_name": "Cori",
+					"last_name": "Ander",
+					"primary_hospital_id": "10010110",
+					"date_of_birth": "1999-08-15",
+					"sex": "f",
+					"identifiers": null
+				},
+				{
+					"id": "e794cbad-49a3-472b-95ef-d93ef7339dcf",
+					"first_name": "Paul",
+					"last_name": "Lahner",
+					"primary_hospital_id": "11661831",
+					"date_of_birth": "1955-03-19",
+					"sex": "f",
+					"identifiers": null
+				},
+				{
+					"id": "fa482b32-0247-4ae9-9cef-e66cbe515353",
+					"first_name": "Tim",
+					"last_name": "Buktu",
+					"primary_hospital_id": "32132111",
+					"date_of_birth": "1111-11-11",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "1f2ad72a-5c6e-4782-89ed-ef09334d878e",
+					"first_name": "Ann",
+					"last_name": "Geber",
+					"primary_hospital_id": "00000000",
+					"date_of_birth": "1930-12-24",
+					"sex": "f",
+					"identifiers": null
+				},
+				{
+					"id": "4a4e0135-de35-4b6e-ba5d-f0f0e20e97ba",
+					"first_name": "Mo",
+					"last_name": "Jito",
+					"primary_hospital_id": "11011022",
+					"date_of_birth": "1111-11-11",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "0219802b-99fa-471c-8d42-f8a70881d00f",
+					"first_name": "Frank",
+					"last_name": "Reich",
+					"primary_hospital_id": "11454038",
+					"date_of_birth": "1791-09-03",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "1ad9b8c6-8ece-4a85-a3a2-f92f21db8587",
+					"first_name": "Sam",
+					"last_name": "Sung",
+					"primary_hospital_id": "15325259",
+					"date_of_birth": "1111-11-11",
+					"sex": "u",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getTableRowCount",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOltdLCJjb2x1bW5zIjpbXX0sInN0YXJ0cm93IjpudWxsLCJlbmRyb3ciOm51bGx9LCJyZXF1aXJlZCI6W119fQ%3D%3D",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [],
+							"columns": []
+						},
+						"startrow": null,
+						"endrow": null
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": 25
+		}
+	]
+}

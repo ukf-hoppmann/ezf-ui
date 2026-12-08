@@ -1,0 +1,586 @@
+{
+	"source": "04-prozess.har",
+	"entries": [
+		{
+			"method": "GET",
+			"path": "/getProcessListById",
+			"query": "param=template%3Dfalse%26pid%3D945d5e83-68af-44fa-b16f-b4500bb39fdd",
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"process_id": "cb18ec4a-f364-4f79-9b78-256bd3d71d77",
+					"process_name": "Modellvorhaben",
+					"process_value_id": "62fa8a3e-49c9-4398-a13d-0eec74ad7c64",
+					"current_step": 1,
+					"active": true,
+					"created_at": "2026-12-04 12:29:19.246666666",
+					"forms": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getTreeByProcessValueId",
+			"query": "pid=62fa8a3e-49c9-4398-a13d-0eec74ad7c64",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"active": true,
+				"current_step": 1,
+				"forms": [
+					{
+						"active": true,
+						"form_id": "7259D931-75A2-4B87-BB72-E69F0EE8E79E",
+						"form_label": "Koordination",
+						"form_position": 0,
+						"form_value_id": "288EF026-1458-49B1-9A21-35A1B3997FE6"
+					},
+					{
+						"active": true,
+						"form_id": "E452FCB3-E421-4FAE-9C20-B42F4078EF45",
+						"form_label": "Pathologie",
+						"form_position": 1,
+						"form_value_id": "18A251AB-5F31-4C8E-A77B-932707EB883A"
+					},
+					{
+						"active": true,
+						"form_id": "1BDA84F8-1005-45B6-BEA9-0DF3C6B4BBDD",
+						"form_label": "DIZ",
+						"form_position": 2,
+						"form_value_id": "7FAF7629-AEE9-4673-8665-AFCD53D327D3"
+					},
+					{
+						"active": true,
+						"form_id": "B05D91E8-516B-4364-AB18-94D900B15600",
+						"form_label": "IBSM",
+						"form_position": 3,
+						"form_value_id": "7AAF15B9-4677-4C8E-990A-2E0BB727FF92"
+					},
+					{
+						"active": true,
+						"form_id": "1AD6AE0A-341B-466D-BB13-C9999DA84185",
+						"form_label": "G2",
+						"form_position": 4,
+						"form_value_id": "AAB09FFE-CDBA-46F8-9184-B57EFD2AD959"
+					}
+				],
+				"process_id": "CB18EC4A-F364-4F79-9B78-256BD3D71D77",
+				"process_name": "Modellvorhaben",
+				"process_value_id": "62FA8A3E-49C9-4398-A13D-0EEC74AD7C64"
+			}
+		},
+		{
+			"method": "GET",
+			"path": "/getFormById",
+			"query": "param=template%3Dfalse%26pid%3D62fa8a3e-49c9-4398-a13d-0eec74ad7c64%26fid%3D7259d931-75a2-4b87-bb72-e69f0ee8e79e%26includeInactives%3Dfalse",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"form_id": "7259d931-75a2-4b87-bb72-e69f0ee8e79e",
+				"form_name": "Modellvorhaben|$|Koordination",
+				"form_label": "Koordination",
+				"form_value_id": "288ef026-1458-49b1-9a21-35a1b3997fe6",
+				"form_position": 0,
+				"active": true,
+				"created_at": "2026-12-04 12:29:19.263333333",
+				"form_fields": [
+					{
+						"field_id": "f31dcdd4-f1e6-495d-b9d8-97e5911c6693",
+						"field_name": "Modellvorhaben|$|Koordination|$|Diagnose",
+						"field_label": "Diagnose",
+						"field_type": "str",
+						"field_value": "Lizenz zum Töten",
+						"field_order": 0,
+						"active": true,
+						"field_options": [
+							{
+								"id": "f2859e59-d2ea-4a75-a052-659ca0979546",
+								"option": "unique_fieldvalue",
+								"active": true
+							}
+						]
+					},
+					{
+						"field_id": "f552ccac-35f2-4424-8dc9-a4bed2cefeec",
+						"field_name": "Modellvorhaben|$|Koordination|$|Einbestellung & MTB Ambulanz",
+						"field_label": "Einbestellung & MTB Ambulanz",
+						"field_type": "str",
+						"field_value": "14.05.2025, 12:30 Uhr BE",
+						"field_order": 1,
+						"active": true
+					},
+					{
+						"field_id": "24177038-7c52-4b58-979b-cde3402e9812",
+						"field_name": "Modellvorhaben|$|Koordination|$|Teilnahmeerklärung MV§64e",
+						"field_label": "Teilnahmeerklärung MV§64e",
+						"field_type": "date",
+						"field_value": "2025-01-31",
+						"field_order": 2,
+						"active": true
+					},
+					{
+						"field_id": "2025433e-39df-4991-9212-22450dda2996",
+						"field_name": "Modellvorhaben|$|Koordination|$|Aufklärung MTB Registerstudie",
+						"field_label": "Aufklärung MTB Registerstudie",
+						"field_type": "date",
+						"field_value": "2025-01-31",
+						"field_order": 3,
+						"active": true
+					},
+					{
+						"field_id": "e1eb5850-f8d0-45fe-9a60-51f92e62af95",
+						"field_name": "Modellvorhaben|$|Koordination|$|MII Broad Consent",
+						"field_label": "MII Broad Consent",
+						"field_type": "date",
+						"field_value": "2025-01-31",
+						"field_order": 4,
+						"active": true
+					},
+					{
+						"field_id": "e5c9a5d9-260c-4988-b2dc-99273cca4b43",
+						"field_name": "Modellvorhaben|$|Koordination|$|Freeze-O",
+						"field_label": "Freeze-O",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 5,
+						"active": true
+					},
+					{
+						"field_id": "d453d74b-e03e-48c2-8609-b5ca0279db60",
+						"field_name": "Modellvorhaben|$|Koordination|$|Vorstellung MTB",
+						"field_label": "Vorstellung MTB",
+						"field_type": "date",
+						"field_value": "2025-02-12",
+						"field_order": 6,
+						"active": true
+					},
+					{
+						"field_id": "5a8cebcb-a5e1-4d7d-896a-b30d6a94356f",
+						"field_name": "Modellvorhaben|$|Koordination|$|Einschluss MV§64e im MTB",
+						"field_label": "Einschluss MV§64e im MTB",
+						"field_type": "date",
+						"field_value": "2025-02-12",
+						"field_order": 7,
+						"active": true
+					},
+					{
+						"field_id": "2af845b6-f376-40ac-bdf6-2ba6ecd862b5",
+						"field_name": "Modellvorhaben|$|Koordination|$|Begründung bei Nicht-Teilnahme",
+						"field_label": "Begründung bei Nicht-Teilnahme",
+						"field_type": "str",
+						"field_value": null,
+						"field_order": 8,
+						"active": true
+					},
+					{
+						"field_id": "186ca727-d2df-427f-8a20-94c288956b47",
+						"field_name": "Modellvorhaben|$|Koordination|$|Nicht-Teilnahme MV",
+						"field_label": "Nicht-Teilnahme MV",
+						"field_type": "enum",
+						"field_value": null,
+						"field_order": 9,
+						"active": true,
+						"enum_options": [
+							{
+								"id": "3c02510e-0a1e-4fc5-95cf-11814c202527",
+								"option": "Therapie nicht ausgeschöpft",
+								"position": 0,
+								"active": true
+							},
+							{
+								"id": "5afea789-efbb-4e2a-a12f-1996471670cb",
+								"option": "Dx in den letzten 2 Jahren",
+								"position": 1,
+								"active": true
+							},
+							{
+								"id": "8d1a0313-ffed-40b1-9337-b4f5f807c2ed",
+								"option": "Einwilligung verweigert",
+								"position": 2,
+								"active": true
+							},
+							{
+								"id": "4b458e16-3ba6-43b0-bbc7-576334f5c492",
+								"option": "Einwilligungsdokumente nicht zurückerhalten",
+								"position": 3,
+								"active": true
+							},
+							{
+								"id": "2fdda91a-b5c5-4d82-bddd-535f4165441b",
+								"option": "Andere patientenbezogene Gründe",
+								"position": 4,
+								"active": true
+							}
+						]
+					},
+					{
+						"field_id": "be7434c4-c534-4b46-b80d-0d47067c3d56",
+						"field_name": "Modellvorhaben|$|Koordination|$|Sequenzierungsempfehlung",
+						"field_label": "Sequenzierungsempfehlung",
+						"field_type": "enum",
+						"field_value": null,
+						"field_order": 10,
+						"active": true,
+						"enum_options": [
+							{
+								"id": "dab3afd8-87a4-4a1e-90ef-454493e27de0",
+								"option": "TSO500",
+								"position": 0,
+								"active": true
+							},
+							{
+								"id": "4b59b290-9fbe-4377-bcb4-4b642f650bf6",
+								"option": "WES",
+								"position": 1,
+								"active": true
+							},
+							{
+								"id": "2301ad7e-60c0-40e8-96dc-7f11279f6f9c",
+								"option": "WGS",
+								"position": 2,
+								"active": true
+							}
+						]
+					},
+					{
+						"field_id": "bc5d96ec-e3df-4252-a783-bb310d23855a",
+						"field_name": "Modellvorhaben|$|Koordination|$|Wieder-Vorstellung MTB",
+						"field_label": "Wieder-Vorstellung MTB",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 11,
+						"active": true
+					},
+					{
+						"field_id": "8fcc4ffb-9ec8-439d-a2d4-97aa78c1bcb4",
+						"field_name": "Modellvorhaben|$|Koordination|$|Kommentar Allgemein",
+						"field_label": "Kommentar Allgemein",
+						"field_type": "str",
+						"field_value": null,
+						"field_order": 12,
+						"active": true
+					},
+					{
+						"field_id": "97e2a185-e9d2-4eef-8271-a78f99af491c",
+						"field_name": "Modellvorhaben|$|Koordination|$|KDK dokumentiert",
+						"field_label": "KDK dokumentiert",
+						"field_type": "bool",
+						"field_value": null,
+						"field_order": 13,
+						"active": true
+					}
+				]
+			}
+		},
+		{
+			"method": "GET",
+			"path": "/getFormById",
+			"query": "param=template%3Dfalse%26pid%3D62fa8a3e-49c9-4398-a13d-0eec74ad7c64%26fid%3De452fcb3-e421-4fae-9c20-b42f4078ef45%26includeInactives%3Dfalse",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"form_id": "e452fcb3-e421-4fae-9c20-b42f4078ef45",
+				"form_name": "Modellvorhaben|$|Pathologie",
+				"form_label": "Pathologie",
+				"form_value_id": "18a251ab-5f31-4c8e-a77b-932707eb883a",
+				"form_position": 1,
+				"active": true,
+				"created_at": "2026-12-04 12:29:19.300000000",
+				"form_fields": [
+					{
+						"field_id": "3bee7db9-e542-43d5-be80-afbd552d66cd",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Probeneingang Tumor",
+						"field_label": "Probeneingang Tumor",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 0,
+						"active": true
+					},
+					{
+						"field_id": "29851c29-b388-4427-9ba1-8caa9e770613",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Typ Tumor-Probe",
+						"field_label": "Typ Tumor-Probe",
+						"field_type": "enum",
+						"field_value": null,
+						"field_order": 1,
+						"active": true,
+						"enum_options": [
+							{
+								"id": "bd188270-37b0-41ef-8f25-86beec46db9c",
+								"option": "Interne Biopsie",
+								"position": 0,
+								"active": true
+							},
+							{
+								"id": "97af2e97-9d79-488e-866f-0d6b1184d307",
+								"option": "Internes Resektat",
+								"position": 1,
+								"active": true
+							},
+							{
+								"id": "ac2a6221-9c48-452c-903b-d1bd46656b05",
+								"option": "Externe Biopsie",
+								"position": 2,
+								"active": true
+							},
+							{
+								"id": "54e0ff00-601f-439a-b3d3-e9c1ab9bc006",
+								"option": "Externes Resektat",
+								"position": 3,
+								"active": true
+							},
+							{
+								"id": "4cda7efd-6f15-4dd8-aa76-30b056c22168",
+								"option": "Sonstiges (Liquid biopsy, Zytologie)",
+								"position": 4,
+								"active": true
+							},
+							{
+								"id": "af3f35f1-0a29-4cf4-bdfc-493c98026afd",
+								"option": "Blut HemTumor",
+								"position": 5,
+								"active": true
+							}
+						]
+					},
+					{
+						"field_id": "1ac33f2f-072e-48d5-be10-83f789c4067a",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Probeneingang Keimbahn (falls WGS/WES)",
+						"field_label": "Probeneingang Keimbahn (falls WGS/WES)",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 2,
+						"active": true
+					},
+					{
+						"field_id": "553b63a8-effa-461d-bb6f-998759cbb418",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Typ Keimbahn-Probe",
+						"field_label": "Typ Keimbahn-Probe",
+						"field_type": "enum",
+						"field_value": null,
+						"field_order": 3,
+						"active": true,
+						"enum_options": [
+							{
+								"id": "ab577fb9-6dd2-4b00-b672-f9f2dd46de3a",
+								"option": "Blut",
+								"position": 0,
+								"active": true
+							},
+							{
+								"id": "aee7ad7d-4788-4556-b1fe-cf8d72045677",
+								"option": "Hautstanze",
+								"position": 1,
+								"active": true
+							},
+							{
+								"id": "f0884ccf-2f5b-466b-892f-4c8b0a248fd1",
+								"option": "Haare",
+								"position": 2,
+								"active": true
+							},
+							{
+								"id": "3ad8f713-e4c2-4cc2-a402-30108712d3f2",
+								"option": "Entfällt, da Panel",
+								"position": 3,
+								"active": true
+							}
+						]
+					},
+					{
+						"field_id": "0a78b25e-f87a-4d01-b355-d45133763f70",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Sequenzierung (WGS/WES/Panel, inkl. Prä-Analytik/Library)",
+						"field_label": "Sequenzierung (WGS/WES/Panel, inkl. Prä-Analytik/Library)",
+						"field_type": "enum",
+						"field_value": null,
+						"field_order": 4,
+						"active": true,
+						"enum_options": [
+							{
+								"id": "09b7d497-42dc-4f35-b9c2-373514c120a1",
+								"option": "TSO500",
+								"position": 0,
+								"active": true
+							},
+							{
+								"id": "64df7d4c-03ca-49a6-9bd3-7dde8f367715",
+								"option": "WES",
+								"position": 1,
+								"active": true
+							},
+							{
+								"id": "ecf7eff6-41ea-4c67-8038-e147889ca6e2",
+								"option": "WGS",
+								"position": 2,
+								"active": true
+							}
+						]
+					},
+					{
+						"field_id": "f4ddcc37-2a12-4a4b-a3cd-b83fbb782362",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Befund (inkl. Auswertung, Plausibilitätsprüfung)",
+						"field_label": "Befund (inkl. Auswertung, Plausibilitätsprüfung)",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 5,
+						"active": true
+					},
+					{
+						"field_id": "1129c5f5-266c-47bf-ad9e-927e968ce0f1",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Sequenzierungsdatenübergabe mit Metadaten",
+						"field_label": "Sequenzierungsdatenübergabe mit Metadaten",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 6,
+						"active": true
+					},
+					{
+						"field_id": "8ee528c8-2e2b-44b3-813d-307467a16d0b",
+						"field_name": "Modellvorhaben|$|Pathologie|$|Durchführung möglich?",
+						"field_label": "Durchführung möglich?",
+						"field_type": "bool",
+						"field_value": null,
+						"field_order": 7,
+						"active": true
+					},
+					{
+						"field_id": "da7692de-5196-4e05-9bad-b4f0e2465c78",
+						"field_name": "Modellvorhaben|$|Pathologie|$|MV Nummer",
+						"field_label": "MV Nummer",
+						"field_type": "str",
+						"field_value": null,
+						"field_order": 8,
+						"active": true
+					},
+					{
+						"field_id": "6637ca1e-24cb-4df8-8f98-f73a412b2ed3",
+						"field_name": "Modellvorhaben|$|Pathologie|$|QC erfolgreich?",
+						"field_label": "QC erfolgreich?",
+						"field_type": "bool",
+						"field_value": null,
+						"field_order": 9,
+						"active": true
+					}
+				]
+			}
+		},
+		{
+			"method": "GET",
+			"path": "/getFormById",
+			"query": "param=template%3Dfalse%26pid%3D62fa8a3e-49c9-4398-a13d-0eec74ad7c64%26fid%3D1bda84f8-1005-45b6-bea9-0df3c6b4bbdd%26includeInactives%3Dfalse",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"form_id": "1bda84f8-1005-45b6-bea9-0df3c6b4bbdd",
+				"form_name": "Modellvorhaben|$|DIZ",
+				"form_label": "DIZ",
+				"form_value_id": "7faf7629-aee9-4673-8665-afcd53d327d3",
+				"form_position": 2,
+				"active": true,
+				"created_at": "2026-12-04 12:29:19.310000000",
+				"form_fields": [
+					{
+						"field_id": "9b852c16-c6f9-4f6a-9e80-2329f5a5662d",
+						"field_name": "Modellvorhaben|$|DIZ|$|Vollständigkeit Klinischer Datensatz",
+						"field_label": "Vollständigkeit Klinischer Datensatz",
+						"field_type": "bool",
+						"field_value": null,
+						"field_order": 0,
+						"active": true
+					},
+					{
+						"field_id": "399fb9c9-2897-4799-8f55-55d103237cd3",
+						"field_name": "Modellvorhaben|$|DIZ|$|Daten an KDK",
+						"field_label": "Daten an KDK",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 1,
+						"active": true
+					}
+				]
+			}
+		},
+		{
+			"method": "GET",
+			"path": "/getFormById",
+			"query": "param=template%3Dfalse%26pid%3D62fa8a3e-49c9-4398-a13d-0eec74ad7c64%26fid%3Db05d91e8-516b-4364-ab18-94d900b15600%26includeInactives%3Dfalse",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"form_id": "b05d91e8-516b-4364-ab18-94d900b15600",
+				"form_name": "Modellvorhaben|$|IBSM",
+				"form_label": "IBSM",
+				"form_value_id": "7aaf15b9-4677-4c8e-990a-2e0bb727ff92",
+				"form_position": 3,
+				"active": true,
+				"created_at": "2026-12-04 12:29:19.313333333",
+				"form_fields": [
+					{
+						"field_id": "dea6fb7d-d1e0-4e03-9656-e6569a2456b1",
+						"field_name": "Modellvorhaben|$|IBSM|$|Vollständigkeit Genetischer Datensatz (fastq, vcf und Metadaten)",
+						"field_label": "Vollständigkeit Genetischer Datensatz (fastq, vcf und Metadaten)",
+						"field_type": "bool",
+						"field_value": null,
+						"field_order": 0,
+						"active": true
+					},
+					{
+						"field_id": "5d102ba3-18af-487f-a557-c6a3b7a6a7e5",
+						"field_name": "Modellvorhaben|$|IBSM|$|Daten an GRZ",
+						"field_label": "Daten an GRZ",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 1,
+						"active": true
+					},
+					{
+						"field_id": "fb81fcae-3c01-4941-a0f3-f7b89667d09a",
+						"field_name": "Modellvorhaben|$|IBSM|$|Submission ID - GRZ Tübingen",
+						"field_label": "Submission ID - GRZ Tübingen",
+						"field_type": "str",
+						"field_value": null,
+						"field_order": 2,
+						"active": true
+					}
+				]
+			}
+		},
+		{
+			"method": "GET",
+			"path": "/getFormById",
+			"query": "param=template%3Dfalse%26pid%3D62fa8a3e-49c9-4398-a13d-0eec74ad7c64%26fid%3D1ad6ae0a-341b-466d-bb13-c9999da84185%26includeInactives%3Dfalse",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"form_id": "1ad6ae0a-341b-466d-bb13-c9999da84185",
+				"form_name": "Modellvorhaben|$|G2",
+				"form_label": "G2",
+				"form_value_id": "aab09ffe-cdba-46f8-9184-b57efd2ad959",
+				"form_position": 4,
+				"active": true,
+				"created_at": "2026-12-04 12:29:19.313333333",
+				"form_fields": [
+					{
+						"field_id": "73acd9b3-88fb-4faa-962c-817e80afafea",
+						"field_name": "Modellvorhaben|$|G2|$|Abrechnungssignal",
+						"field_label": "Abrechnungssignal",
+						"field_type": "date",
+						"field_value": null,
+						"field_order": 0,
+						"active": true
+					},
+					{
+						"field_id": "fb4115d8-49db-4d86-af1d-3d933a730c41",
+						"field_name": "Modellvorhaben|$|G2|$|abgerechnet",
+						"field_label": "abgerechnet",
+						"field_type": "bool",
+						"field_value": null,
+						"field_order": 1,
+						"active": true
+					}
+				]
+			}
+		}
+	]
+}

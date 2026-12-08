@@ -1,0 +1,125 @@
+{
+	"source": "02-navigation.har",
+	"entries": [
+		{
+			"method": "GET",
+			"path": "/getProcessListById",
+			"query": "param=template%3Dtrue",
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"process_id": "cb18ec4a-f364-4f79-9b78-256bd3d71d77",
+					"process_name": "Modellvorhaben",
+					"process_value_id": null,
+					"current_step": 1,
+					"active": true,
+					"created_at": null,
+					"forms": null
+				},
+				{
+					"process_id": "7d920f0b-d95a-4ffc-bb22-de31fce0ad12",
+					"process_name": "Modellvorhaben HumGen",
+					"process_value_id": null,
+					"current_step": 1,
+					"active": true,
+					"created_at": null,
+					"forms": null
+				},
+				{
+					"process_id": "92817f75-5d2a-4664-8f66-ad150476e37b",
+					"process_name": "Organoids",
+					"process_value_id": null,
+					"current_step": 1,
+					"active": true,
+					"created_at": null,
+					"forms": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOltdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiZXF1YWxzKzI0MTIyNDEyIn1dfSwic3RhcnRyb3ciOm51bGwsImVuZHJvdyI6bnVsbH0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "equals+24122412"
+								}
+							]
+						},
+						"startrow": null,
+						"endrow": null
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "c6864679-804e-4556-9148-19f3b77a2318",
+					"first_name": "Santa",
+					"last_name": "Claus",
+					"primary_hospital_id": "24122412",
+					"date_of_birth": "1910-12-24",
+					"sex": "m",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOltdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiZXF1YWxzKzE1MzEyNTA1In1dfSwic3RhcnRyb3ciOm51bGwsImVuZHJvdyI6bnVsbH0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "equals+15312505"
+								}
+							]
+						},
+						"startrow": null,
+						"endrow": null
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "4d7f897d-0f08-4928-997e-03a7497a0aec",
+					"first_name": "Andrea",
+					"last_name": "Mustermensch",
+					"primary_hospital_id": "15312505",
+					"date_of_birth": "1957-01-13",
+					"sex": "u",
+					"identifiers": null
+				}
+			]
+		}
+	]
+}

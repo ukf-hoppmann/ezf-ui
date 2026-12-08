@@ -1,5 +1,24 @@
 # STORY-012 — Selenium für Systemtests einrichten
 
+## State
+
+- Goal/Status: Selenium-Systemtests mit Vitest als Läufer; Ablauf in zwei Modi (Cloud mit Replay-Backend, lokal gegen das echte System) entschieden; noch kein Task für die Einrichtung.
+- Next step: Projektverantwortlicher bestätigt die beiden neuen Tasks für die Einrichtung (Grundgerüst mit erstem Test, Replay-Backend).
+- Open:
+  - Zwei neue Tasks für die Einrichtung anlegen (Vorschlag im Eintrag) (2026-12-08)
+  - Empfehlung zur Auswahl der Testpatienten bestätigen (2026-12-08)
+- Decided:
+  - Läufer Vitest, selenium-webdriver mit Typen freigegeben, kein mocha, kein chromedriver-Paket (2026-10-20)
+  - Zwei-Ebenen-Starter (Tests plus start.ts mit Parametern) (2026-10-20)
+  - Systemtests laufen nicht in npm test, eigener Aufruf (2026-10-20)
+  - Zwei Modi: in der Cloud headless Chrome gegen Dev-Server und Replay-Backend aus Mitschnitten; lokal dieselben Tests gegen App, Backend und DB des Projektverantwortlichen (2026-12-08)
+  - Anmeldung: der Login-Button meldet ohne Zugangsdaten an; der Test klickt ihn (2026-12-08)
+  - Daten für das Replay-Backend kommen aus HAR-Mitschnitten des Projektverantwortlichen, umgewandelt mit tests/helpers/systemBackend/harToFixtures.ts nach tests/fixtures/backend/; HAR-Dateien kommen nicht ins Repo (2026-12-08)
+  - Testdaten sind die 25 Testpatienten aus EZF-Backend docs/TestCases; Systemtests lesen sie nur (2026-12-08)
+- References: Spec STORY-012_spec.md; TASK-051, TASK-052, TASK-053, TASK-136
+
+State confirmed after entry 2026-12-08 — Systemtests in der Cloud bauen, Testdaten, Mitschnitte (06f1d2ebdead)
+
 ## 2026-10-20 — Bedarf aus STORY-006 und offene Frage zu Testdaten
 
 ### Discussed
@@ -61,3 +80,28 @@
 ### Open
 
 - Die Einrichtung von Selenium selbst (Ziel und Kriterien der Story) hat noch keinen eigenen Task.
+
+## 2026-12-08 — Systemtests in der Cloud bauen, Testdaten, Mitschnitte
+
+### Discussed
+
+- Die Tests werden in einer Cloud-Sitzung gebaut; App, Backend und DB laufen nur lokal beim Projektverantwortlichen (Login ohne Zugangsdaten). Die Claude-Desktop-App (Remote Control) darf nicht installiert werden.
+- Optionen: (a) Tests nur lokal ausführen, in der Cloud blind schreiben – nie geprüft, Fehler erst beim Projektverantwortlichen. (b) Replay-Backend in der Cloud aus aufgezeichneten Antworten, dieselben Tests lokal gegen das echte System – Tests in der Cloud lauffähig, Mitschnitte müssen gepflegt werden. (c) Rechner des Projektverantwortlichen per Remote Control anbinden – nicht möglich (keine Desktop-App).
+- Datensammlung: Endpunkte durch einen lokalen Copilot-Agenten aufrufen lassen (begrenztes Token-Kontingent, die Patientensuche schickt einen base64-kodierten Filter) oder HAR-Mitschnitte aus den DevTools beim Durchklicken (keine Tokens, genau die Anfragen der App). Empfehlung: HAR.
+- Mitschnitte geliefert: 01-start, 02-navigation, 03-suche, 04-prozess, 05-builder; 25 Backend-Aufrufe, keine Cookies oder Tokens in den Antworten. Ablauf der Anmeldung: /isAuthenticated 401, /getLoginUrl, /login 303 nach /, /isAuthenticated 200.
+- Testpatienten (EZF-Backend docs/TestCases, 25 Stück: 14 Modellvorhaben, 10 Modellvorhaben HumGen, 1 Organoids). Empfehlung: James Bond 00700700 als Standardfall der Suche; Sham Phoo 05687261 und Klara Fall 05687262 für mehrdeutige Suche; Ann Geber 00000000 für führende Nullen; Pippilotta … Langstrumpf 15282096 für überlange Namen; Null Pointer 12312345 für das HumGen-Template; Para Noid 30116626 für inaktive Prozesse. Tests, die speichern, legen eigene Patienten mit PIZ 98xxxxxx an.
+- Vorschlag für die Einrichtung, die bisher keinen Task hat (siehe Eintrag 2026-10-20): Task A „Selenium-Grundgerüst und erster Systemtest“ (Vitest-Konfiguration, npm run test:system, Hilfsdatei, start.ts, Test Tab/Sidebar/Neuladen, README; lokal gegen das echte System); Task B „Replay-Backend für Systemtests in der Cloud“ (Konverter, Fixtures, Replay-Server im Test-Setup, App-Konfiguration auf den Replay-Server, unbekannte Anfrage gibt 404 mit Hinweis). TASK-051, TASK-052, TASK-053 und TASK-136 bauen auf A und B auf.
+- In der Cloud ist nur Chrome installiert; Firefox läuft nur lokal.
+
+### Decided
+
+- Option (b): zwei Modi mit denselben Tests (Projektverantwortlicher, 2026-12-08). Ergänzt die Festlegung vom 2026-10-20 (Lauf auf dem Mac), die für den lokalen Modus bleibt.
+- Datensammlung über HAR-Mitschnitte; Konverter tests/helpers/systemBackend/harToFixtures.ts, Fixtures in tests/fixtures/backend/ (Projektverantwortlicher, 2026-12-08).
+- Pakete selenium-webdriver und @types/selenium-webdriver erneut freigegeben (2026-12-08).
+- Offen vom 2026-10-20 (Anmeldung im Systemtest) erledigt: Der Login-Button meldet ohne Zugangsdaten an.
+- Testdaten sind die Testpatienten aus EZF-Backend docs/TestCases; Offen vom 2026-10-20 (welche Testpatienten) damit erledigt.
+
+### Open
+
+- Task A und Task B anlegen: wartet auf Zustimmung des Projektverantwortlichen.
+- Empfehlung zur Auswahl der Testpatienten bestätigen.

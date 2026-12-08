@@ -1,0 +1,450 @@
+{
+	"source": "03-suche.har",
+	"entries": [
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOlsiT1IiLCJPUiJdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiY29udGFpbnMrMDA3In0seyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6ImZpcnN0X25hbWUiLCJleHByZXNzaW9uIjoiY29udGFpbnMrMDA3In0seyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6Imxhc3RfbmFtZSIsImV4cHJlc3Npb24iOiJjb250YWlucyswMDcifV19LCJzdGFydHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWluaW11bSI6MH0sImVuZHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWF4aW11bSI6MTAwfX0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [
+								"OR",
+								"OR"
+							],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "contains+007"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "first_name",
+									"expression": "contains+007"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "last_name",
+									"expression": "contains+007"
+								}
+							]
+						},
+						"startrow": {
+							"type": "integer",
+							"description": "",
+							"minimum": 0
+						},
+						"endrow": {
+							"type": "integer",
+							"description": "",
+							"maximum": 100
+						}
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "945d5e83-68af-44fa-b16f-b4500bb39fdd",
+					"first_name": "James",
+					"last_name": "Bond",
+					"primary_hospital_id": "00700700",
+					"date_of_birth": "1962-09-02",
+					"sex": "m",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOlsiT1IiLCJPUiJdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiY29udGFpbnMrMDUifSx7InR5cGUiOiJuYW1lIiwidGFibGUiOiJwYXRpZW50cyIsInBpdm90IjoiZmlyc3RfbmFtZSIsImV4cHJlc3Npb24iOiJjb250YWlucyswNSJ9LHsidHlwZSI6Im5hbWUiLCJ0YWJsZSI6InBhdGllbnRzIiwicGl2b3QiOiJsYXN0X25hbWUiLCJleHByZXNzaW9uIjoiY29udGFpbnMrMDUifV19LCJzdGFydHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWluaW11bSI6MH0sImVuZHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWF4aW11bSI6MTAwfX0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [
+								"OR",
+								"OR"
+							],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "contains+05"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "first_name",
+									"expression": "contains+05"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "last_name",
+									"expression": "contains+05"
+								}
+							]
+						},
+						"startrow": {
+							"type": "integer",
+							"description": "",
+							"minimum": 0
+						},
+						"endrow": {
+							"type": "integer",
+							"description": "",
+							"maximum": 100
+						}
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "e1d5bceb-624d-4a2a-bb0c-010613b5e55f",
+					"first_name": "Sham",
+					"last_name": "Phoo",
+					"primary_hospital_id": "05687261",
+					"date_of_birth": "1964-09-10",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "4d7f897d-0f08-4928-997e-03a7497a0aec",
+					"first_name": "Andrea",
+					"last_name": "Mustermensch",
+					"primary_hospital_id": "15312505",
+					"date_of_birth": "1957-01-13",
+					"sex": "u",
+					"identifiers": null
+				},
+				{
+					"id": "1fca989f-8315-4f4c-80d5-c818974cfc5d",
+					"first_name": "Klara",
+					"last_name": "Fall",
+					"primary_hospital_id": "05687262",
+					"date_of_birth": "1964-09-10",
+					"sex": "f",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOlsiT1IiLCJPUiJdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiY29udGFpbnMrMDU2OCJ9LHsidHlwZSI6Im5hbWUiLCJ0YWJsZSI6InBhdGllbnRzIiwicGl2b3QiOiJmaXJzdF9uYW1lIiwiZXhwcmVzc2lvbiI6ImNvbnRhaW5zKzA1NjgifSx7InR5cGUiOiJuYW1lIiwidGFibGUiOiJwYXRpZW50cyIsInBpdm90IjoibGFzdF9uYW1lIiwiZXhwcmVzc2lvbiI6ImNvbnRhaW5zKzA1NjgifV19LCJzdGFydHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWluaW11bSI6MH0sImVuZHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWF4aW11bSI6MTAwfX0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [
+								"OR",
+								"OR"
+							],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "contains+0568"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "first_name",
+									"expression": "contains+0568"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "last_name",
+									"expression": "contains+0568"
+								}
+							]
+						},
+						"startrow": {
+							"type": "integer",
+							"description": "",
+							"minimum": 0
+						},
+						"endrow": {
+							"type": "integer",
+							"description": "",
+							"maximum": 100
+						}
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "e1d5bceb-624d-4a2a-bb0c-010613b5e55f",
+					"first_name": "Sham",
+					"last_name": "Phoo",
+					"primary_hospital_id": "05687261",
+					"date_of_birth": "1964-09-10",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "1fca989f-8315-4f4c-80d5-c818974cfc5d",
+					"first_name": "Klara",
+					"last_name": "Fall",
+					"primary_hospital_id": "05687262",
+					"date_of_birth": "1964-09-10",
+					"sex": "f",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOltdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiZXF1YWxzKzA1Njg3MjYxIn1dfSwic3RhcnRyb3ciOm51bGwsImVuZHJvdyI6bnVsbH0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "equals+05687261"
+								}
+							]
+						},
+						"startrow": null,
+						"endrow": null
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "e1d5bceb-624d-4a2a-bb0c-010613b5e55f",
+					"first_name": "Sham",
+					"last_name": "Phoo",
+					"primary_hospital_id": "05687261",
+					"date_of_birth": "1964-09-10",
+					"sex": "m",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOlsiT1IiLCJPUiJdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiY29udGFpbnMrMDU2In0seyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6ImZpcnN0X25hbWUiLCJleHByZXNzaW9uIjoiY29udGFpbnMrMDU2In0seyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6Imxhc3RfbmFtZSIsImV4cHJlc3Npb24iOiJjb250YWlucyswNTYifV19LCJzdGFydHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWluaW11bSI6MH0sImVuZHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWF4aW11bSI6MTAwfX0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [
+								"OR",
+								"OR"
+							],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "contains+056"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "first_name",
+									"expression": "contains+056"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "last_name",
+									"expression": "contains+056"
+								}
+							]
+						},
+						"startrow": {
+							"type": "integer",
+							"description": "",
+							"minimum": 0
+						},
+						"endrow": {
+							"type": "integer",
+							"description": "",
+							"maximum": 100
+						}
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "e1d5bceb-624d-4a2a-bb0c-010613b5e55f",
+					"first_name": "Sham",
+					"last_name": "Phoo",
+					"primary_hospital_id": "05687261",
+					"date_of_birth": "1964-09-10",
+					"sex": "m",
+					"identifiers": null
+				},
+				{
+					"id": "1fca989f-8315-4f4c-80d5-c818974cfc5d",
+					"first_name": "Klara",
+					"last_name": "Fall",
+					"primary_hospital_id": "05687262",
+					"date_of_birth": "1964-09-10",
+					"sex": "f",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOltdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiZXF1YWxzKzA1Njg3MjYyIn1dfSwic3RhcnRyb3ciOm51bGwsImVuZHJvdyI6bnVsbH0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "equals+05687262"
+								}
+							]
+						},
+						"startrow": null,
+						"endrow": null
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "1fca989f-8315-4f4c-80d5-c818974cfc5d",
+					"first_name": "Klara",
+					"last_name": "Fall",
+					"primary_hospital_id": "05687262",
+					"date_of_birth": "1964-09-10",
+					"sex": "f",
+					"identifiers": null
+				}
+			]
+		},
+		{
+			"method": "GET",
+			"path": "/getPatientList",
+			"query": "query=table%3Dpatients%26filter%3DeyJ0YWJsZWZpbHRlcnF1ZXJ5Ijp7InR5cGUiOiJvYmplY3QiLCJwcm9wZXJ0aWVzIjp7InNvcnRpbmciOm51bGwsImZpbHRlcmluZyI6eyJ0eXBlIjoib2JqZWN0IiwiZGVzY3JpcHRpb24iOiIiLCJjb25qdW5jdGlvbnMiOlsiT1IiLCJPUiJdLCJjb2x1bW5zIjpbeyJ0eXBlIjoibmFtZSIsInRhYmxlIjoicGF0aWVudHMiLCJwaXZvdCI6InByaW1hcnlfaG9zcGl0YWxfaWQiLCJleHByZXNzaW9uIjoiY29udGFpbnMrQm9uZCJ9LHsidHlwZSI6Im5hbWUiLCJ0YWJsZSI6InBhdGllbnRzIiwicGl2b3QiOiJmaXJzdF9uYW1lIiwiZXhwcmVzc2lvbiI6ImNvbnRhaW5zK0JvbmQifSx7InR5cGUiOiJuYW1lIiwidGFibGUiOiJwYXRpZW50cyIsInBpdm90IjoibGFzdF9uYW1lIiwiZXhwcmVzc2lvbiI6ImNvbnRhaW5zK0JvbmQifV19LCJzdGFydHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWluaW11bSI6MH0sImVuZHJvdyI6eyJ0eXBlIjoiaW50ZWdlciIsImRlc2NyaXB0aW9uIjoiIiwibWF4aW11bSI6MTAwfX0sInJlcXVpcmVkIjpbXX19",
+			"filter": {
+				"tablefilterquery": {
+					"type": "object",
+					"properties": {
+						"sorting": null,
+						"filtering": {
+							"type": "object",
+							"description": "",
+							"conjunctions": [
+								"OR",
+								"OR"
+							],
+							"columns": [
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "primary_hospital_id",
+									"expression": "contains+Bond"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "first_name",
+									"expression": "contains+Bond"
+								},
+								{
+									"type": "name",
+									"table": "patients",
+									"pivot": "last_name",
+									"expression": "contains+Bond"
+								}
+							]
+						},
+						"startrow": {
+							"type": "integer",
+							"description": "",
+							"minimum": 0
+						},
+						"endrow": {
+							"type": "integer",
+							"description": "",
+							"maximum": 100
+						}
+					},
+					"required": []
+				}
+			},
+			"status": 200,
+			"contentType": "application/json",
+			"body": [
+				{
+					"id": "945d5e83-68af-44fa-b16f-b4500bb39fdd",
+					"first_name": "James",
+					"last_name": "Bond",
+					"primary_hospital_id": "00700700",
+					"date_of_birth": "1962-09-02",
+					"sex": "m",
+					"identifiers": null
+				}
+			]
+		}
+	]
+}
