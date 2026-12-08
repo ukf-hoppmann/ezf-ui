@@ -699,7 +699,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-032`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-07.
   - Priority: Normal.
   - Dependencies: `TASK-138`.
@@ -709,18 +709,23 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     hinein, dann stehen sie ausgegraut in der Tabelle. Der Zustand des
     Schalters ist nur lokal in der Ansicht. Das Backend muss dafür angepasst
     werden (Filter und Kennzeichen je Zeile); das wird mit dem Backend-Team
-    besprochen, siehe `MEMO-015`. Die Umsetzung in der UI wartet auf dessen
-    Antwort.
+    besprochen, siehe `MEMO-015`; es liefert den Parameter `includeInactives`
+    sowie `active` und `process_value_id` je Zeile.
   - Completion criteria: 1. In der Kopfzeile der Übersicht steht ein Schalter
-    für inaktive Prozesse, vorgegeben aus; sein Zustand ist lokaler State der
-    Ansicht (`useState`).
-    2. Bei „aus“ fragt die Übersicht das Backend ohne inaktive Prozesse,
-    bei „an“ mit; Zeilen, Gesamtzahl und Blättern stimmen in beiden Fällen,
-    und ein Wechsel lädt die Tabelle neu ab der ersten Seite.
-    3. Zeilen inaktiver Prozesse sind ausgegraut; ein Klick wählt den
-    Patienten, ein Doppelklick öffnet „Prozesse“ (der inaktive Prozess ist
+    „Inaktive anzeigen“, vorgegeben aus; sein Zustand ist lokaler State der
+    Ansicht (`useState`), unabhängig vom Schalter der Prozessliste.
+    2. Bei „aus“ fragt die Übersicht das Backend mit `includeInactives=false`,
+    bei „an“ mit `true` (alle aktiven und der neueste inaktive Prozess je
+    Patient); Zeilen, Gesamtzahl und Blättern stimmen in beiden Fällen, und
+    ein Wechsel lädt die Tabelle neu (Filter und Sortierung bleiben).
+    3. Zeilen inaktiver Prozesse sind ausgegraut. Die Zeilen-ID ist die
+    `process_value_id`; ein Klick wählt den Patienten und markiert genau
+    diese Zeile (Ansichtsparameter `processValue`), ein Doppelklick öffnet
+    „Prozesse“ beim Patienten mit genau diesem Prozess (ein inaktiver ist
     dort nur lesbar).
-    4. Tests und Techdocs sind aktuell; die Funktion ist gegen das echte
+    4. Die Ansichtsparameter heißen `processTemplate` (Vorlage) und
+    `processValue` (`process_value_id`) in Übersicht, Prozessen und Builder.
+    5. Tests und Techdocs sind aktuell; die Funktion ist gegen das echte
     Backend geprüft.
   - Summary: Inaktive Prozesse erscheinen in der Prozessübersicht nur auf
     Wunsch und dann ausgegraut; das Backend muss den Filter dafür liefern.
@@ -730,7 +735,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Task.
   - Parent: `STORY-032`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-08.
   - Priority: Normal.
   - Dependencies: None.

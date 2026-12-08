@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: 2026-12-08 Frage aus TASK-137 ausgelagert; der Owner überlegt noch, Entscheidung steht aus.
-- Next step: 2026-12-08 Owner entscheidet (blockiert TASK-137) über den Ort des Zustands; danach Spec und Plan, falls etwas umzubauen ist.
+- Goal/Status: 2026-12-08 Umgesetzt (Status Awaiting confirmation): Schalter der Prozessliste ist lokaler `useState` der Seite „Prozesse“, per `ShowInactiveProvider` an die Liste gereicht (sonst ginge er beim Neuaufbau der Liste verloren); der Slice enthält nur noch die Sortierung.
+- Next step: 2026-12-08 Owner bestätigt.
 - Open:
-  - Ort des Zustands: Redux (global), lokaler `useState`, oder lokal mit `sessionStorage` (2026-12-08)
-  - Gilt eine Wahl für beide Ansichten gemeinsam, oder hat jede ihren eigenen Zustand mit eigener Vorgabe (2026-12-08)
+  - keine
 - Decided:
-  - TASK-137 (Übersicht) hängt von diesem Task ab und beginnt erst nach der Entscheidung (Owner, 2026-12-08)
-  - Vorläufig gedacht, ohne Entscheidung: lokaler `useState` in der Übersicht, vorgegeben „aus“; die Prozessliste bleibt im Slice, vorgegeben „an“ (2026-12-08)
+  - TASK-137 (Übersicht) beginnt erst nach dieser Entscheidung (Owner, 2026-12-08)
+  - Der Zustand liegt als lokaler `useState` in der jeweiligen Komponente, kein Redux, kein `sessionStorage` (Owner, 2026-12-08)
+  - Die beiden Schalter sind unabhängig voneinander; Vorgabe der Prozessliste „an“, der Übersicht „aus“ (Owner, 2026-12-08)
+  - Wer die Ansicht verlässt und wiederkommt, bekommt wieder die Vorgabe; das ist gewollt (2026-12-08)
 - References: TASK-137 (Übersicht, Ursprung der Frage, Eintrag 2026-12-08); STORY-032 (Prozessliste, Schalter umgesetzt); `src/plugins/process-manager/tree/processSort.ts` (`showInactive`, `useShowInactive`)
 
-State confirmed after entry 2026-12-08 — TASK-137 hängt von diesem Task ab (73bcd00b7571)
+State confirmed after entry 2026-12-08 — Entscheidung: lokaler State je Ansicht (8d89cc2838bc)
 
 ## 2026-12-08 — Ort des Zustands (aus TASK-137 übertragen)
 
@@ -41,3 +42,20 @@ State confirmed after entry 2026-12-08 — TASK-137 hängt von diesem Task ab (7
 ### Decided
 
 - 2026-12-08: `TASK-137` bekommt diesen Task als Abhängigkeit (Owner). Die Entscheidung über den Ort des Zustands kommt damit vor der Umsetzung des Schalters in der Übersicht.
+
+## 2026-12-08 — Entscheidung: lokaler State je Ansicht
+
+### Discussed
+
+- Der Owner entscheidet nach dem Vergleich der drei Möglichkeiten (Redux, lokaler `useState`, `sessionStorage`) für den lokalen `useState`, auch in der Prozessliste. Ob etwas angezeigt wird, ist Sache der Ansicht; ob ein Prozess aktiv ist, steht in den Daten.
+- Folge: `showInactive` fällt aus dem Slice `processSort` (`setShowInactive`, `selectShowInactive`, `useShowInactive`); `ProcessCardList` hält den Zustand selbst, vorgegeben „an“. Wer zwischen Ansichten wechselt, bekommt die Vorgabe zurück.
+
+### Decided
+
+- 2026-12-08: Lokaler `useState` je Ansicht, beide unabhängig; Vorgaben Prozessliste „an“, Übersicht „aus“ (Owner).
+
+### Open
+
+- keine
+
+Open from 2026-12-08 (Ort des Zustands, aus TASK-137 übertragen) resolved: Redux, lokaler State oder `sessionStorage`; gemeinsame oder getrennte Wahl.

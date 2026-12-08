@@ -2,26 +2,24 @@
 
 ## State
 
-- Goal/Status: 2026-12-07 Entscheidungen zur UI stehen, Umsetzung wartet auf das Gespräch mit dem Backend-Team.
-- Next step: 2026-12-08 Mit dem Backend-Team Filter und Kennzeichen je Zeile klären (MEMO-015); Ergebnis hier eintragen, dann Spec und Plan.
+- Goal/Status: 2026-12-08 Umgesetzt und getestet (Status Awaiting confirmation); Kriterium 5 (Prüfung gegen das echte Backend) liegt beim Owner.
+- Next step: 2026-12-08 Owner prüft gegen das echte Backend (`includeInactives`, Markierung, Doppelklick) und bestätigt.
 - Open:
-  - Ort des Schalter-Zustands: ausgelagert in den Task TASK-138, von dem dieser Task jetzt abhängt (2026-12-08); die Entscheidung steht aus, vorläufig gedacht ist ein lokaler `useState`, vorgegeben „aus“ (2026-12-08)
-  - Backend muss den Aktiv-Zustand des Prozesses je Zeile liefern (`active`), und der Filter muss im Backend laufen; ohne beides geht der Task nicht (2026-12-08)
-  - Backend: Parameter zum Ein- und Ausschließen inaktiver Prozesse für die Patiententabelle mit `pid`, Kennzeichen `active` je Zeile (2026-12-07)
-  - Backend: Zeile der Übersicht um `process_value_id` und `active` erweitern; heute beides nicht vorhanden (vollständiger Datensatz, Eintrag 2026-12-08); bestätigen, dass je Prozess eine Zeile kommt (2026-12-08)
-  - Welche Zeile gilt als „ausgewählt“, wenn ein Patient mehrere Zeilen hat; was passiert, wenn der Patient von außen (Suchfeld) gewechselt wird (2026-12-08)
-  - Frontend: Zeilen-ID von der PIZ auf `process_value_id` umstellen; Auswahl und Doppelklick (öffnet genau diesen Prozess) neu denken (2026-12-08)
+  - Kriterium 5: Prüfung gegen das echte Backend ist aus der Cloud-Sitzung nicht möglich (2026-12-08)
 - Decided:
-  - Inaktive Prozesse kommen in der Übersicht vor; vorgegeben ausgeblendet, über einen Schalter einblendbar (2026-12-07)
+  - Inaktive Prozesse kommen in der Übersicht vor; vorgegeben ausgeblendet, über einen Schalter „Inaktive anzeigen“ einblendbar (2026-12-07, Name 2026-12-08)
   - Eingeblendete inaktive Zeilen sind ausgegraut, mehr nicht (kein Symbol, keine Statusspalte) (2026-12-07)
-  - Der Doppelklick öffnet genau den Prozess der Zeile (Owner, 2026-12-08)
-  - Klick auf eine inaktive Zeile wählt den Patienten, Doppelklick öffnet „Prozesse“ wie bei aktiven (2026-12-07)
-  - Die Übersicht hat eine Zeile je Prozess, nicht je Patient: Ein Patient kann mehrere Zeilen haben, auch mehrere Prozesse derselben Vorlage. Das Backend liefert die `process_value_id` immer mit; sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (2026-12-07)
-  - Ohne Änderung im Backend gibt es keine Zeilen-ID und keinen Aktiv-Zustand: Die Zeile enthält nur `patient` und `fieldsByForms` (2026-12-08)
+  - Die Übersicht hat eine Zeile je Prozess; die `process_value_id` ist eindeutig, kommt vom Backend in jeder Zeile und ist die Zeilen-ID (2026-12-07)
   - Gefiltert wird im Backend, nicht in der UI, weil Blättern und Gesamtzahl dort laufen (2026-12-07)
+  - Backend liefert den Parameter `includeInactives` (Text `true`/`false`, vorgegeben `false`) sowie `active` und `process_value_id` je Zeile (2026-12-08)
+  - `includeInactives=true` liefert alle aktiven Prozesse und nur den neuesten inaktiven je Patient; ältere inaktive bleiben als Änderungshistorie zurück (Owner, 2026-12-08)
+  - Der Zustand des Schalters ist lokaler `useState` der Übersicht, vorgegeben aus, unabhängig vom Schalter der Prozessliste (TASK-138, 2026-12-08)
+  - Markiert wird genau eine Zeile (die `process_value_id`), gehalten im Ansichtsparameter `processValue` der Adresse; wechselt der Patient von außen, ist keine Zeile markiert (Owner, 2026-12-08)
+  - Der Doppelklick öffnet den Patienten und dort genau den Prozess der Zeile; `processes` und `process-overview` sind getrennte Features, ohne `processes` wirkt der Doppelklick wie ein Klick (2026-12-08)
+  - Ansichtsparameter werden umbenannt: `template` → `processTemplate` (Vorlage, `process_id`), `process` → `processValue` (`process_value_id`), in Prozessen, Übersicht und Builder; jetzt, weil vor der Veröffentlichung nichts gespeichert ist (Owner, 2026-12-08)
 - References: TASK-138 (Ort des Zustands); MEMO-015; STORY-032; STORY-015 (Prozessübersicht); TASK-077 (Notizen zu mehreren Prozessen je Patient)
 
-State confirmed after entry 2026-12-08 — Abhängigkeit von TASK-138 (a964158c695c)
+State confirmed after entry 2026-12-08 — Backend geliefert, Entscheidungen zu Filter, Markierung und Parametern (874dd5582052)
 
 ## 2026-12-07 — Anforderung und offene Fragen ans Backend
 
@@ -136,3 +134,24 @@ Open from 2026-12-08 (Zeilen-ID und Markierung) resolved: Ob die Formulare IDs t
 - 2026-12-08: Dieser Task hängt von TASK-138 ab (`Dependencies`, Owner). Die Umsetzung des Schalters beginnt erst, wenn der Ort des Zustands entschieden ist. Das ersetzt die Aussage vom selben Tag, dieser Task warte nicht auf die Entscheidung.
 
 Open from 2026-12-08 (Frage zum Ort des Zustands in einen eigenen Task ausgelagert) resolved: Die Abhängigkeit ist eingetragen.
+
+## 2026-12-08 — Backend geliefert, Entscheidungen zu Filter, Markierung und Parametern
+
+### Discussed
+
+- Das Backend hat den Parameter `includeInactives` für die Patiententabelle mit `pid` geliefert (Swagger: Text, Beispiel `false`) und liefert `process_value_id` und `active` je Zeile. Der vollständige Datensatz enthält nur aktive Zeilen, je Patient eine.
+- Laut Swagger gehören zu `true` alle aktiven Prozesse und der neueste inaktive je Patient. Der Owner: `active` dient auch als Änderungshistorie (die nicht mehr aktiven Elemente bleiben als Reihenfolge nachvollziehbar), deshalb wird nur der letzte inaktive mitgegeben. Der Schalter heißt daher „Inaktive anzeigen“.
+- Markierung: Mit der `process_value_id` als Zeilen-ID wird nur noch eine Zeile markiert, nicht mehr alle Zeilen eines Patienten. Der Doppelklick soll zusätzlich zum Patienten den gewählten Prozess öffnen.
+- Der Prozess der Zeile steht im Ansichtsparameter, nicht im State, weil er Neuladen und Links überleben soll (Regel 2.5 von `plugins.md`). `template` der Übersicht ist die Vorlage (`process_id`, der feste Parameter `pid`), `process` der Seite „Prozesse“ die Instanz (`process_value_id`). Damit `process` nicht je Ansicht etwas anderes heißt, werden beide eindeutig benannt: `processTemplate` und `processValue`.
+- Das Umbenennen jetzt statt später: Es gibt noch keine gespeicherten Adressen, die Veröffentlichung steht aus. Der Builder liest ebenfalls `template` (Vorlage) und wird mit umbenannt.
+- Features: `processes` (Seite „Prozesse“) und `process-overview` sind getrennt; `OverviewTable` prüft `useFeature("processes")` schon heute.
+
+### Decided
+
+- 2026-12-08: Entscheidungen wie im Kopf (Owner): Filter über `includeInactives`, Name „Inaktive anzeigen“, ein Schalter je Ansicht als lokaler `useState`, Markierung einer Zeile im Parameter `processValue`, Doppelklick öffnet den Prozess, Umbenennen der Parameter jetzt.
+
+### Open
+
+- Prüfung gegen das echte Backend (Kriterium 5) durch den Owner.
+
+Open from 2026-12-07 (Eine Zeile je Prozess, `process_value_id` als Zeilen-ID) resolved: Backend liefert die Zeilen-ID; die Markierung gilt für eine Zeile. Open from 2026-12-08 (Zeilen-ID und Markierung) resolved: `created_at` ist nicht nötig, die Zeilen unterscheidet die Markierung; Markierungsregel entschieden. Open from 2026-12-07 (Anforderung und offene Fragen ans Backend) resolved: Backend hat Filter und Kennzeichen geliefert.
