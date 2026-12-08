@@ -3,18 +3,19 @@
 ## State
 
 - Goal/Status: Offen, zurückgestellt: das Backend speichert keine Regex; Owner klärt im Team, ob die Story umgesetzt wird (2026-11-05)
-- Next step: Mechanismus Feld-Optionen mit Wert klären (Themen 6–9 im Eintrag 2026-12-08), dann Task für Datumsgrenzen anlegen; Regex danach (2026-12-08)
+- Next step: Owner entscheidet Namen (8) und Vorgehen im Backend (9); dann Task für Mechanismus und Datumsgrenzen anlegen, Architekturregel entwerfen (2026-12-08)
 - Open:
   - Ob die Story umgesetzt wird; Owner klärt im Team (2026-11-05)
   - 5 Speicherort der Regex: Feld-Optionen mit Wert, wie beim Höchstdatum (Owner-Richtung 2026-12-08), statt Spalten; Optionsnamen offen (2026-12-08)
-  - 6 Zentrale Funktionen: Lesen `optionValues` und öffentliches `hasOption` im ProcessManager, generisches Schreiben `setOptionValues` im Builder; `isOptionOn` des Builders entfällt (2026-12-08)
-  - 7 Datum: Unter- und Obergrenze statt nur Höchstdatum; gleiche Optionen später für `integer`/`float` (2026-12-08)
-  - 8 Namen: `min_fieldvalue`, `max_fieldvalue`; Regex `regex_restriction`, `regex_validation` (2026-12-08)
-  - 9 Ob das Backend neue Optionsnamen und beliebige Texte in `value.active` annimmt; Speichern nur gegen simuliertes Backend getestet (2026-12-08)
+  - 8 Namen der Datumsgrenzen: Vorschlag `min_fieldvalue`, `max_fieldvalue` (Grenze im Format des Feldwerts, später auch für Zahlen); Regex-Namen in `TASK-087` (2026-12-08)
+  - 9 Backend speichert keine Werte von Feld-Optionen (nur an/aus; `child_formvalue_label` ist Sonderfall über Verknüpfungen); Vorschlag: eine Spalte für den Wert als JSON in `field_field_options`, allgemein für alle Optionen außer `child_formvalue_label`; Umsetzung und Zuständigkeit offen (2026-12-08)
   - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); Ziel und Abschlusskriterien der Story („sperrt oder prüft“) wären dann anzupassen (2026-11-05)
   - 3 Musterliste in den Plugin-Einstellungen: `patterns` mit `{ id, label: { de, en, fr }, restriction?, validation? }`; ungültige Regex weglassen und loggen oder Plugin aus; Label übersetzt oder ein Text (2026-11-05)
   - 4 Abschnitt `PatternSetting`, eine Aktion `setFieldPattern` für alle Bausteine, Prüffunktion `meetsPattern` aus dem ProcessManager öffentlich (2026-11-05)
 - Decided:
+  - Zentrale Funktionen: `hasOption` (öffentlich) und `optionValues` im ProcessManager, `setOptionValues` im Builder-Modell; `isOptionOn` entfällt (2026-12-08)
+  - Datum bekommt Unter- und Obergrenze (2026-12-08)
+  - Hier nur der allgemeine Mechanismus, umgesetzt am Datumsfeld; Namen der Regex-Optionen separat (Vorschlag `TASK-087`) (2026-12-08)
   - Die UI liest Zusatzinfos direkt als Feld-Option mit Wert (wie `required_field`, `child_formvalue_label`); keine Umsetzung auf eigene Attribute beim Laden und Speichern; `restriction_dateField_min_date` und die Regex-Attribute entfallen (2026-12-08)
   - Zusatzinfos eines Felds (Höchstdatum, später Regex) werden über Feld-Optionen und deren Werte gespeichert; als allgemeiner Mechanismus in der Architektur zu beschreiben (2026-12-08)
   - Start mit dem Höchstdatum, weil die Umsetzung für alle gleich wird (2026-12-08)
@@ -22,7 +23,7 @@
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
 - References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:NOTE-013`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
 
-State confirmed after entry 2026-12-08 — Weg: UI an die Backend-Struktur anpassen (28fd2cb19eb5)
+State confirmed after entry 2026-12-08 — Backend geprüft: Feld-Optionen haben keinen Wert (b8c144638e44)
 
 ## 2026-12-08 — Speicherort über Feld-Optionen
 
@@ -57,4 +58,18 @@ State confirmed after entry 2026-12-08 — Weg: UI an die Backend-Struktur anpas
 ### Decided
 
 - Neuer Weg: UI an die Backend-Struktur anpassen (Owner). Verworfen: Umsetzung an der Grenze (zwei Darstellungen, weicht vom Bestehenden ab).
+
+## 2026-12-08 — Backend geprüft: Feld-Optionen haben keinen Wert
+
+### Discussed
+
+- Owner: 1 (zentrale Funktionen) ja; 2 Unter- und Obergrenze ja; Regex-Namen separat (passt `TASK-087`?); hier nur Mechanismus am Datumsfeld. Fragen: Wie werden die Daten gespeichert, sind es Zahlen, warum passt `min_fieldvalue` für Datum und Zahl? Backend selbst prüfen und Vorgehen vorschlagen.
+- Befund `ezf-backend` (`main` 3.0.18 und `Development` vom 2026-12-04, Plugin `ProcessTracker`, gleiche Logik): `FieldOption` hat `value: { active, inactive }` (`OptionValues`), aber die Datenbank hat keine Spalte für einen Wert. `field_options` hält nur den Namen (global, kleingeschrieben, beim Speichern automatisch angelegt), `field_field_options` und `form_field_options` nur `active`. Beim Speichern zählt für jede Option außer `child_formvalue_label` nur `active`; `value` wird verworfen, beim Lesen kommt keiner zurück.
+- `child_formvalue_label` ist ein fest eingebauter Sonderfall (`KindOfOptionType::CHILD_FORMVALUE_LABEL`): die Feld-Ids aus `value.active` werden als Verknüpfungen der Option mit den Feldern des Unterformulars in `form_field_options` gespeichert; beim Lesen setzt `STRING_AGG` daraus `value.active` wieder zusammen, `value.inactive` kommt nie zurück. Taugt nur für Feld-Ids, nicht für Werte wie `today` oder ein Datum.
+- Werte in `value.active` sind Texte (JSON-Strings), keine Zahlen. `min_fieldvalue`/`max_fieldvalue` passen für Datum und Zahl, wenn die Grenze im Format des Feldwerts steht (Datum `YYYY-MM-DD` oder `today`, Zahl als Text); die Engine vergleicht je Feldtyp.
+- Optionen Backend: a eine Spalte `option_value` (Text, JSON von `value`, nicht kleingeschrieben) in `field_field_options`, allgemein für alle Optionen außer `child_formvalue_label`; b Wert im Optionsnamen (`max_fieldvalue:today`) — füllt die globale Tabelle, Kleinschreibung zerstört Regex; c je Option ein eigener Sonderfall im Backend wie `child_formvalue_label` — widerspricht dem zentralen Mechanismus; d `field_option_attributes` — hängt an der Option, nicht am Feld. Empfehlung: a.
+
+### Decided
+
+- Siehe Kopf (zentrale Funktionen, Unter- und Obergrenze, Abgrenzung zu Regex-Namen).
 
