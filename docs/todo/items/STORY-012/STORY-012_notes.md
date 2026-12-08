@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Selenium-Systemtests mit Vitest als Läufer; Ablauf in zwei Modi (Cloud mit Replay-Backend, lokal gegen das echte System) entschieden; noch kein Task für die Einrichtung.
-- Next step: Projektverantwortlicher bestätigt die beiden neuen Tasks für die Einrichtung (Grundgerüst mit erstem Test, Replay-Backend).
+- Goal/Status: Selenium-Systemtests mit Vitest als Läufer; Ablauf in zwei Modi (Cloud mit Replay-Backend, lokal gegen das echte System) entschieden; Einrichtung in TASK-141 und TASK-142 angelegt.
+- Next step: TASK-141 umsetzen.
 - Open:
-  - Zwei neue Tasks für die Einrichtung anlegen (Vorschlag im Eintrag) (2026-12-08)
+  - Ob TASK-051, TASK-052, TASK-053 und TASK-136 TASK-141 und TASK-142 als Abhängigkeit bekommen (2026-12-08)
   - Empfehlung zur Auswahl der Testpatienten bestätigen (2026-12-08)
 - Decided:
   - Läufer Vitest, selenium-webdriver mit Typen freigegeben, kein mocha, kein chromedriver-Paket (2026-10-20)
@@ -15,9 +15,10 @@
   - Anmeldung: der Login-Button meldet ohne Zugangsdaten an; der Test klickt ihn (2026-12-08)
   - Daten für das Replay-Backend kommen aus HAR-Mitschnitten des Projektverantwortlichen, umgewandelt mit tests/helpers/systemBackend/harToFixtures.ts nach tests/fixtures/backend/; HAR-Dateien kommen nicht ins Repo (2026-12-08)
   - Testdaten sind die 25 Testpatienten aus EZF-Backend docs/TestCases; Systemtests lesen sie nur (2026-12-08)
-- References: Spec STORY-012_spec.md; TASK-051, TASK-052, TASK-053, TASK-136
+  - Einrichtung in zwei Tasks: TASK-141 Grundgerüst und erster Test, TASK-142 Replay-Backend (2026-12-08)
+- References: Spec STORY-012_spec.md; TASK-141, TASK-142, TASK-051, TASK-052, TASK-053, TASK-136
 
-State confirmed after entry 2026-12-08 — Systemtests in der Cloud bauen, Testdaten, Mitschnitte (06f1d2ebdead)
+State confirmed after entry 2026-12-08 — Tasks für die Einrichtung angelegt (434baf4cedf6)
 
 ## 2026-10-20 — Bedarf aus STORY-006 und offene Frage zu Testdaten
 
@@ -105,3 +106,18 @@ State confirmed after entry 2026-12-08 — Systemtests in der Cloud bauen, Testd
 
 - Task A und Task B anlegen: wartet auf Zustimmung des Projektverantwortlichen.
 - Empfehlung zur Auswahl der Testpatienten bestätigen.
+
+## 2026-12-08 — Tasks für die Einrichtung angelegt
+
+### Discussed
+
+- Der Projektverantwortliche fragte, wofür die HAR-Dateien dienen; erklärt im Gespräch: Sie sind nur die Rohquelle für die Fixtures des Replay-Backends und kommen nicht ins Repo.
+
+### Decided
+
+- Offen vom 2026-12-08 (Task A und Task B anlegen) erledigt: angelegt als TASK-141 „Selenium-Grundgerüst und erster Systemtest“ und TASK-142 „Replay-Backend für Systemtests in der Cloud“ (abhängig von TASK-141); beide im Mindmap-Knoten „Systemtests (Selenium)“.
+
+### Open
+
+- Ob TASK-051, TASK-052, TASK-053 und TASK-136 TASK-141 und TASK-142 als Abhängigkeit bekommen.
+- Empfehlung zur Auswahl der Testpatienten bestätigen (unverändert offen).

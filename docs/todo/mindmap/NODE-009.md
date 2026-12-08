@@ -9,5 +9,7 @@ Items:
 - ezf-ui:TASK-052
 - ezf-ui:TASK-053
 - ezf-ui:TASK-136
+- ezf-ui:TASK-141
+- ezf-ui:TASK-142
 
 Einrichtung von Selenium und die Systemtest-Abläufe für die bestehenden Funktionen.
