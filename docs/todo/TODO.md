@@ -323,13 +323,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: 1. Ungültige Regex wird markiert und nicht
     gespeichert.
     2. Tests; Test-IDs nach Regel 7.
-- `NEW-feldoption-werte` **Feld-Optionen mit Wert: zentraler Mechanismus, umgesetzt an den Datumsgrenzen**
+- `TASK-140` **Feld-Optionen mit Wert: zentraler Mechanismus, umgesetzt an den Datumsgrenzen**
+  - Uid: c43580ea-8036-4d5b-86ac-3fcd80b4e81f.
   - Type: Task.
   - Parent: `STORY-016`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-08.
-  - Area: ProcessBuilder.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Einstellungen eines Felds mit Wert werden als Feld-Option mit

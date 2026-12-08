@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Offen, wartet auf das Backend: Werte von Feld-Optionen werden erst mit `field_option_attributes` gespeichert; Höchstdatum bis dahin gesperrt (2026-12-08)
-- Next step: Auf das Backend warten (Owner klärt direkt); dann `NEW-feldoption-werte` umsetzen, danach Regex-Namen in `TASK-087` (2026-12-08)
+- Next step: Auf das Backend warten (Owner klärt direkt); dann `TASK-140` umsetzen, danach Regex-Namen in `TASK-087` (2026-12-08)
 - Open:
   - 5 Speicherort der Regex: Feld-Optionen mit Wert, wie beim Höchstdatum (Owner-Richtung 2026-12-08), statt Spalten; Optionsnamen offen (2026-12-08)
   - 9 Wertspeicher im Backend: `field_option_attributes` ist nicht integriert und hängt nur an der (global eindeutigen) Option; Vorschlag: Spalte `field_id` ergänzen, Zeilen = Werte (`active` 1/0 = `value.active`/`value.inactive`); Owner klärt mit dem Backend direkt (2026-12-08)
@@ -12,7 +12,7 @@
   - 4 Abschnitt `PatternSetting`, eine Aktion `setFieldPattern` für alle Bausteine, Prüffunktion `meetsPattern` aus dem ProcessManager öffentlich (2026-11-05)
 - Decided:
   - Höchstdatum im Builder gesperrt auf „Keines“ mit Hinweis, bis das Backend Werte speichert (2026-12-08)
-  - Eine Task `NEW-feldoption-werte` für Mechanismus und Datumsgrenzen (2026-12-08)
+  - Eine Task `TASK-140` für Mechanismus und Datumsgrenzen (2026-12-08)
   - Backend bekommt `field_option_attributes` (Owner); Optionen mit Wert ruhen bis dahin (2026-12-08)
   - Namen der Datumsgrenzen: `min_fieldvalue`, `max_fieldvalue`; Grenze im Format des Feldwerts (2026-12-08)
   - Keine Erinnerung für die Backend-Änderung; Owner klärt direkt (2026-12-08)
@@ -98,7 +98,7 @@ State confirmed after entry 2026-12-08 — Warten auf `field_option_attributes` 
 
 ### Decided
 
-- Höchstdatum gesperrt (`MaxDateSetting`, Schalter `available`), Hinweis „Noch nicht verfügbar“; Code und Modell bleiben bis `NEW-feldoption-werte`.
-- Task `NEW-feldoption-werte` angelegt (eine Task für Mechanismus und Datumsgrenzen, weil der Mechanismus ohne Anwender nicht prüfbar ist).
+- Höchstdatum gesperrt (`MaxDateSetting`, Schalter `available`), Hinweis „Noch nicht verfügbar“; Code und Modell bleiben bis `TASK-140`.
+- Task `TASK-140` angelegt (eine Task für Mechanismus und Datumsgrenzen, weil der Mechanismus ohne Anwender nicht prüfbar ist).
 - Open from 2026-11-05 (ob die Story umgesetzt wird) resolved: ja, sobald das Backend Werte speichert.
 
