@@ -1,4 +1,4 @@
-import { FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, TextField } from "@mui/material";
+import { FormControl, FormControlLabel, FormHelperText, FormLabel, Radio, RadioGroup, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { findField } from "../model/query";
 import { processBuilderTestIds } from "../testIds";
@@ -6,6 +6,13 @@ import { useTemplateDraft } from "../templates/useTemplateDraft";
 
 type Mode = "none" | "today" | "date";
 const modes: Mode[] = ["none", "today", "date"];
+
+/**
+ * Off until the backend stores values of field options (`STORY-016`): the
+ * setting is shown disabled on "none" with a hint, so nobody sets a date that
+ * is lost on saving.
+ */
+const available = false;
 
 const modeOf = (value: string | undefined): Mode => (value === undefined ? "none" : value === "today" ? "today" : "date");
 
@@ -16,7 +23,7 @@ export function MaxDateSetting({ fieldId }: { fieldId: string }) {
 	const field = findField(template, fieldId);
 	if (!field) return null;
 	const value = field.restriction_dateField_min_date;
-	const mode = modeOf(value);
+	const mode: Mode = available ? modeOf(value) : "none";
 
 	const choose = (next: Mode) => {
 		if (next === "none") actions.setMaxDate(fieldId, undefined);
@@ -25,13 +32,14 @@ export function MaxDateSetting({ fieldId }: { fieldId: string }) {
 	};
 	return (
 		<FormControl>
-			<FormLabel>{t("field.maxDate.label")}</FormLabel>
+			<FormLabel disabled={!available}>{t("field.maxDate.label")}</FormLabel>
 			<RadioGroup row value={mode} onChange={(event) => choose(event.target.value as Mode)}>
 				{modes.map((candidate) => (
 					<FormControlLabel
 						key={candidate}
 						value={candidate}
 						label={t(`field.maxDate.${candidate}`)}
+						disabled={!available}
 						control={<Radio slotProps={{ input: { "data-testid": processBuilderTestIds.maxDateMode(candidate) } as object }} />}
 					/>
 				))}
@@ -46,6 +54,7 @@ export function MaxDateSetting({ fieldId }: { fieldId: string }) {
 					sx={{ mt: 1, maxWidth: 220 }}
 				/>
 			)}
+			{!available && <FormHelperText data-testid={processBuilderTestIds.maxDateUnavailable}>{t("field.maxDate.unavailable")}</FormHelperText>}
 		</FormControl>
 	);
 }

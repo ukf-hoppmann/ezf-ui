@@ -121,7 +121,8 @@
 			"label": "Höchstdatum",
 			"none": "Keines",
 			"today": "Heute",
-			"date": "Datum"
+			"date": "Datum",
+			"unavailable": "Noch nicht verfügbar: Das Backend speichert diese Einstellung noch nicht."
 		},
 		"enum": {
 			"label": "Auswahlmöglichkeiten",

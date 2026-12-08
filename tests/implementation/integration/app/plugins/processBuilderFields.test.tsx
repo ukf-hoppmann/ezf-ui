@@ -265,21 +265,15 @@ describe("settings of the field types", () => {
 		expect(maybe(ids.boolPreset("yes"))).toBeNull();
 	});
 
-	it("saves the latest allowed date of a date field: a date, today, or none", async () => {
+	it("shows the latest allowed date disabled on none until the backend stores it", async () => {
 		await startNew();
 		const date = await addField("datetime", "Zeit");
+
+		for (const mode of ["none", "today", "date"]) expect(input(ids.maxDateMode(mode)).disabled).toBe(true);
 		expect(input(ids.maxDateMode("none")).checked).toBe(true);
+		expect(maybe(ids.maxDateInput)).toBeNull();
+		expect(maybe(ids.maxDateUnavailable)).not.toBeNull();
 
-		click(ids.maxDateMode("date"));
-		type(ids.maxDateInput, "2030-05-01");
-		await save();
-		expect(savedFields().find((f) => f.field_id === date)!.restriction_dateField_min_date).toBe("2030-05-01");
-
-		click(ids.maxDateMode("today"));
-		await save();
-		expect(savedFields().find((f) => f.field_id === date)!.restriction_dateField_min_date).toBe("today");
-
-		click(ids.maxDateMode("none"));
 		await save();
 		expect(savedFields().find((f) => f.field_id === date)!.restriction_dateField_min_date).toBeUndefined();
 	});

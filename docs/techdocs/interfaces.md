@@ -523,7 +523,7 @@
   | alle außer `form` | eindeutiger Wert (`unique_fieldvalue`) |
   | `bool` | Voreinstellung Keine, Ja oder Nein (`bool_preset_true`, `bool_preset_false`) |
   | `enum` | Möglichkeiten hinzufügen, umbenennen, deaktivieren, aktivieren; nie löschen, inaktive bleiben gedimmt in der Liste |
-  | `date`, `datetime` | Höchstdatum: Keines, Heute (`today`) oder ein Datum (`restriction_dateField_min_date`) |
+  | `date`, `datetime` | Höchstdatum: Keines, Heute (`today`) oder ein Datum (`restriction_dateField_min_date`); vorerst gesperrt auf „Keines“ mit Hinweis (Test-ID `maxDateUnavailable`), weil das Backend Werte von Feld-Optionen noch nicht speichert (`STORY-016`) |
   | `form` | „Nur ein Eintrag“ (`single_child_formvalue`); „Label des Eintrags“ (`child_formvalue_label`): Häkchen an den Feldern des Unterformulars mit Vorschau, Reihenfolge der Felder, verbunden mit ` - ` |
 
   Ein Subformular-Feld legt sein Unterformular sofort an; es erscheint im Baum. Entfernen deaktiviert das Feld (bei einem Subformular-Feld samt Unterformular). Regex-Sperre und -Prüfung gehören nicht dazu (`STORY-016`).

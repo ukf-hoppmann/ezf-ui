@@ -121,7 +121,8 @@
 			"label": "Date maximale",
 			"none": "Aucune",
 			"today": "Aujourd'hui",
-			"date": "Date"
+			"date": "Date",
+			"unavailable": "Pas encore disponible : le backend n'enregistre pas encore ce réglage."
 		},
 		"enum": {
 			"label": "Choix possibles",

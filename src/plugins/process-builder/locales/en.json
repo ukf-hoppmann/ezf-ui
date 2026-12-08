@@ -121,7 +121,8 @@
 			"label": "Latest date",
 			"none": "None",
 			"today": "Today",
-			"date": "Date"
+			"date": "Date",
+			"unavailable": "Not available yet: the backend does not store this setting yet."
 		},
 		"enum": {
 			"label": "Choices",

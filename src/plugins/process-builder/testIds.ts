@@ -108,6 +108,7 @@ export const processBuilderTestIds = {
 	/** A radio of the latest allowed date: `none`, `today`, or `date`. */
 	maxDateMode: (mode: string) => `process-builder.max-date-mode.${mode}`,
 	maxDateInput: "process-builder.max-date-input",
+	maxDateUnavailable: "process-builder.max-date-unavailable",
 	/** The checkbox of a field of the subform for the label of an entry, by `field_id`. */
 	childLabelField: (fieldId: string) => `process-builder.child-label-field.${fieldId}`,
 	/** The preview of the label of an entry. */
