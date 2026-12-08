@@ -22,7 +22,7 @@ export interface SystemTestSettings {
 export function systemTestSettings(): SystemTestSettings {
 	const settings: SystemTestSettings = {
 		// In welchen Browsern jeder Test läuft: "chrome", "firefox" oder beide.
-		browsers: ["chrome"],
+		browsers: ["chrome", "firefox"],
 		// true: Browser ohne sichtbares Fenster (z. B. in der Cloud).
 		headless: false,
 		// Adresse der laufenden App; der Test startet sie nicht selbst.
@@ -36,7 +36,7 @@ export function systemTestSettings(): SystemTestSettings {
 		// Wartezeit in Sekunden, bis ein Element erscheint.
 		waitSeconds: 10,
 		// Pause in Millisekunden nach jedem Schritt, damit man zuschauen kann.
-		slowDownMs: 0,
+		slowDownMs: 1000,
 	};
 	return applyEnvironment(settings, process.env);
 }
