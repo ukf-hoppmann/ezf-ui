@@ -26,7 +26,7 @@
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
 - References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:NOTE-013`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
 
-State confirmed after entry 2026-12-08 — Warten auf `field_option_attributes` (35db4b2992ba)
+State confirmed after entry 2026-12-08 — `TASK-121` übernimmt `TASK-140` (07326465c036)
 
 ## 2026-12-08 — Speicherort über Feld-Optionen
 
@@ -101,4 +101,10 @@ State confirmed after entry 2026-12-08 — Warten auf `field_option_attributes` 
 - Höchstdatum gesperrt (`MaxDateSetting`, Schalter `available`), Hinweis „Noch nicht verfügbar“; Code und Modell bleiben bis `TASK-140`.
 - Task `TASK-140` angelegt (eine Task für Mechanismus und Datumsgrenzen, weil der Mechanismus ohne Anwender nicht prüfbar ist).
 - Open from 2026-11-05 (ob die Story umgesetzt wird) resolved: ja, sobald das Backend Werte speichert.
+
+## 2026-12-08 — `TASK-121` übernimmt `TASK-140`
+
+### Decided
+
+- Die ältere Task `TASK-121` („Höchstdatum entfernen oder ins Backend verlagern“, `EPIC-003`) war dasselbe Thema. Sie ist jetzt die Umsetzungs-Task unter dieser Story; `TASK-140` liegt im Papierkorb. Verweise hier zeigen auf `TASK-121`. Begründung in den Notizen von `TASK-121`.
 

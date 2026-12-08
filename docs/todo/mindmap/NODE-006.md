@@ -9,6 +9,6 @@ Items:
 - ezf-ui:TASK-088
 - ezf-ui:TASK-089
 - ezf-ui:TASK-090
-- ezf-ui:TASK-140
+- ezf-ui:TASK-121
 
 Eingabemuster für Felder im Builder, ohne dass Nutzer Regex sehen oder schreiben müssen.
