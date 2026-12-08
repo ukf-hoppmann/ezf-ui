@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Offen, zurückgestellt: das Backend speichert keine Regex; Owner klärt im Team, ob die Story umgesetzt wird (2026-11-05)
-- Next step: Frontend-Task für Mechanismus und Datumsgrenzen mit Owner abstimmen und anlegen; Architekturregel entwerfen (2026-12-08)
+- Goal/Status: Offen, wartet auf das Backend: Werte von Feld-Optionen werden erst mit `field_option_attributes` gespeichert; Höchstdatum bis dahin gesperrt (2026-12-08)
+- Next step: Auf das Backend warten (Owner klärt direkt); dann `NEW-feldoption-werte` umsetzen, danach Regex-Namen in `TASK-087` (2026-12-08)
 - Open:
-  - Ob die Story umgesetzt wird; Owner klärt im Team (2026-11-05)
   - 5 Speicherort der Regex: Feld-Optionen mit Wert, wie beim Höchstdatum (Owner-Richtung 2026-12-08), statt Spalten; Optionsnamen offen (2026-12-08)
   - 9 Wertspeicher im Backend: `field_option_attributes` ist nicht integriert und hängt nur an der (global eindeutigen) Option; Vorschlag: Spalte `field_id` ergänzen, Zeilen = Werte (`active` 1/0 = `value.active`/`value.inactive`); Owner klärt mit dem Backend direkt (2026-12-08)
-  - Zuschnitt der Frontend-Task (Mechanismus + Datumsgrenzen) (2026-12-08)
   - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); Ziel und Abschlusskriterien der Story („sperrt oder prüft“) wären dann anzupassen (2026-11-05)
   - 3 Musterliste in den Plugin-Einstellungen: `patterns` mit `{ id, label: { de, en, fr }, restriction?, validation? }`; ungültige Regex weglassen und loggen oder Plugin aus; Label übersetzt oder ein Text (2026-11-05)
   - 4 Abschnitt `PatternSetting`, eine Aktion `setFieldPattern` für alle Bausteine, Prüffunktion `meetsPattern` aus dem ProcessManager öffentlich (2026-11-05)
 - Decided:
+  - Höchstdatum im Builder gesperrt auf „Keines“ mit Hinweis, bis das Backend Werte speichert (2026-12-08)
+  - Eine Task `NEW-feldoption-werte` für Mechanismus und Datumsgrenzen (2026-12-08)
+  - Backend bekommt `field_option_attributes` (Owner); Optionen mit Wert ruhen bis dahin (2026-12-08)
   - Namen der Datumsgrenzen: `min_fieldvalue`, `max_fieldvalue`; Grenze im Format des Feldwerts (2026-12-08)
   - Keine Erinnerung für die Backend-Änderung; Owner klärt direkt (2026-12-08)
   - Zentrale Funktionen: `hasOption` (öffentlich) und `optionValues` im ProcessManager, `setOptionValues` im Builder-Modell; `isOptionOn` entfällt (2026-12-08)
@@ -25,7 +26,7 @@
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
 - References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:NOTE-013`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
 
-State confirmed after entry 2026-12-08 — `field_option_attributes` (01ce3abe8ed0)
+State confirmed after entry 2026-12-08 — Warten auf `field_option_attributes` (35db4b2992ba)
 
 ## 2026-12-08 — Speicherort über Feld-Optionen
 
@@ -87,4 +88,17 @@ State confirmed after entry 2026-12-08 — `field_option_attributes` (01ce3abe8e
 ### Decided
 
 - Namen `min_fieldvalue`, `max_fieldvalue` (Owner). Backend klärt der Owner direkt, keine Erinnerung.
+
+## 2026-12-08 — Warten auf `field_option_attributes`
+
+### Discussed
+
+- Owner: `field_option_attributes` kommen noch, sind aber nicht vorhanden; bis dahin ruhen Optionen mit Wert. Das Höchstdatum soll gesperrt werden (Schalter inaktiv, auf „Keines“), damit sich niemand wundert; wieder aktivieren bei der Umsetzung.
+- Owner: Frontend-Task anlegen, keine Erinnerung fürs Backend.
+
+### Decided
+
+- Höchstdatum gesperrt (`MaxDateSetting`, Schalter `available`), Hinweis „Noch nicht verfügbar“; Code und Modell bleiben bis `NEW-feldoption-werte`.
+- Task `NEW-feldoption-werte` angelegt (eine Task für Mechanismus und Datumsgrenzen, weil der Mechanismus ohne Anwender nicht prüfbar ist).
+- Open from 2026-11-05 (ob die Story umgesetzt wird) resolved: ja, sobald das Backend Werte speichert.
 

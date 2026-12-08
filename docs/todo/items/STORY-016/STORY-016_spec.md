@@ -21,6 +21,16 @@ Wiederaufnahme, falls ja:
 3. Diese Spec und, bei Thema 1, Ziel und Abschlusskriterien der Story
    anpassen; dann `TASK-087` planen.
 
+## 0a. Stand 2026-12-08
+
+Zusatzinfos eines Felds (Datumsgrenzen, Regex) werden als Feld-Optionen mit
+Wert (`value: { active, inactive }`) gespeichert, nicht als eigene Attribute.
+Das Backend speichert solche Werte erst mit `field_option_attributes`
+(geplant). Bis dahin ist das Höchstdatum im Builder gesperrt. Erster Schritt
+danach: `NEW-feldoption-werte` (zentrale Funktionen, Datumsgrenzen
+`min_fieldvalue`/`max_fieldvalue`). Die Namen der Regex-Optionen werden in
+`TASK-087` geklärt; die Attribute `field_regex_*` entfallen dann.
+
 ## 1. Ziel
 
 Der Nutzer legt Eingabemuster fest, ohne eine Regex zu sehen oder zu
@@ -54,6 +64,7 @@ einzeln verwerfen kann.
 
 | Task | Inhalt |
 |---|---|
+| `NEW-feldoption-werte` | Zentraler Mechanismus für Feld-Optionen mit Wert, umgesetzt an Unter- und Obergrenze von Datumsfeldern |
 | `TASK-087` | Liste benannter Muster in den Einstellungen des Builders (vom Betreiber gepflegt, gegen das Schema geprüft); Auswahl je Feld per Name; vorhandene Muster werden erkannt, unbekannte gekennzeichnet |
 | `TASK-088` | Beispielwerte gegen das gewählte Muster prüfen, sofort „passt“ / „passt nicht“ |
 | `TASK-089` (optional) | erlaubte Zeichen, Länge von/bis, fester Anfang ergeben die Regex |

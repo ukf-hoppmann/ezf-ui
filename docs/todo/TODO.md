@@ -323,6 +323,40 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: 1. Ungültige Regex wird markiert und nicht
     gespeichert.
     2. Tests; Test-IDs nach Regel 7.
+- `NEW-feldoption-werte` **Feld-Optionen mit Wert: zentraler Mechanismus, umgesetzt an den Datumsgrenzen**
+  - Type: Task.
+  - Parent: `STORY-016`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-08.
+  - Area: ProcessBuilder.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Einstellungen eines Felds mit Wert werden als Feld-Option mit
+    `value: { active, inactive }` gelesen und geschrieben, über zentrale
+    Funktionen statt je Option nachgebaut: `hasOption` (öffentlich) und
+    `optionValues` im ProcessManager, `setOptionValues` im Builder-Modell
+    (`isOptionOn` entfällt). Erster Anwender sind die Datumsgrenzen
+    `min_fieldvalue` und `max_fieldvalue` (Wert im Format des Feldwerts:
+    `YYYY-MM-DD` oder `today`); sie ersetzen `restriction_dateField_min_date`
+    und das vorerst gesperrte Höchstdatum. Wartet auf das Backend: es
+    speichert Werte von Feld-Optionen erst mit `field_option_attributes`
+    (Notizen von `STORY-016`).
+  - Completion criteria: 1. Die zentralen Funktionen gibt es; Builder und
+    Engine lesen Optionen nur noch darüber; `setChildLabelFields` baut auf
+    `setOptionValues` auf.
+    2. Der Builder bietet für `date` und `datetime` Unter- und Obergrenze
+    (Keine, Heute, Datum) und meldet eine Untergrenze nach der Obergrenze;
+    gespeichert werden `min_fieldvalue` und `max_fieldvalue`.
+    3. Die Erfassung setzt `min` und `max` am Eingabefeld und prüft beide
+    Grenzen in `validateForm`, für `date` und `datetime`; die Vorschau
+    übernimmt die Grenzen.
+    4. `restriction_dateField_min_date` und die Sperre des Höchstdatums
+    sind entfernt.
+    5. Der Mechanismus steht als Regel in der Architektur (vom Owner
+    freigegeben) und in der Schnittstellendoku.
+    6. Tests (auch gegen eine Antwort des Backends mit Werten); Test-IDs nach
+    Regel 7; Speichern gegen das echte Backend geprüft.
 - `STORY-023` **Vorlage speichern: umgewandelte Formulare nicht doppelt halten**
   - Uid: 3d76b06d-b102-4849-876c-825675d116df.
   - Type: Story.
