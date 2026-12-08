@@ -2,17 +2,19 @@
 
 ## State
 
-- Goal/Status: Plan vorgestellt; Basis-URL und erster Ablauf entschieden; Aufbau der Tests (Einstellungen, Bausteine, Starter) vorgeschlagen.
-- Next step: Projektverantwortlicher bestätigt den Aufbau, dann Umsetzung.
+- Goal/Status: In Arbeit; Aufbau entschieden, Spec der Story aktualisiert.
+- Next step: Umsetzung in einer neuen Sitzung mit Sonnet.
 - Open:
-  - Aufbau: Einstellungen in einer Funktion, Bausteine als Funktionen statt Page-Object-Klassen, Starter als Liste der Szenarien (2026-12-08)
+  - keine
 - Decided:
   - Vorgabe der Basis-URL ist https://et.localhost (2026-12-08)
   - Erster Test: Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen, Ansicht unverändert (2026-12-08)
   - Tests modular: wiederverwendbare Bausteine (Login, Navigation, Patientensuche …), dünne Starterschicht mit kurzer Beschreibung je Test (2026-12-08)
+  - Aufbau: settings.ts mit einer Funktion, Bausteine als Funktionen unter steps/, Szenarien unter scenarios/, Starter systemTests.test.ts; Details in der Spec (2026-12-08)
+  - Umsetzung immer in neuen Sitzungen mit Sonnet (2026-12-08)
 - References: Spec ../STORY-012/STORY-012_spec.md; alte Tests auf Branch modularRefactor unter src_old/Tests/Selenium
 
-State confirmed after entry 2026-12-08 — Plan, Basis-URL, erster Ablauf, Aufbau (f1ba5c18105f)
+State confirmed after entry 2026-12-08 — Aufbau bestätigt (cc0fecd125ce)
 
 ## 2026-12-08 — Plan, Basis-URL, erster Ablauf, Aufbau
 
@@ -33,3 +35,18 @@ State confirmed after entry 2026-12-08 — Plan, Basis-URL, erster Ablauf, Aufba
 ### Open
 
 - Bestätigung der konkreten Form des Aufbaus.
+
+## 2026-12-08 — Aufbau bestätigt
+
+### Discussed
+
+- Vorschlag aus dem vorigen Eintrag mit Beispielen für settings.ts, Starter und Szenario.
+
+### Decided
+
+- Offen vom 2026-12-08 (Form des Aufbaus) erledigt: Aufbau wie vorgeschlagen; Bausteine als Funktionen, nicht als Page-Object-Klassen (Projektverantwortlicher). Die Spec der Story ersetzt den Starter start.ts durch settings.ts und systemTests.test.ts.
+- Die Umsetzung läuft in neuen Sitzungen mit dem Modell Sonnet (Projektverantwortlicher).
+
+### Open
+
+- keine
