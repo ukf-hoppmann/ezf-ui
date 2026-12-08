@@ -1,6 +1,6 @@
 import { act, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LoggerOriginProvider, logging, MemorySink, modals, unsavedChanges } from "../../../../../src/core";
+import { banners, LoggerOriginProvider, logging, MemorySink, modals, unsavedChanges } from "../../../../../src/core";
 import { plugin } from "../../../../../src/plugins/process-manager";
 import { ProcessSelectionProvider, type ProcessSelectionState } from "../../../../../src/plugins/process-manager/tree/useProcessSelection";
 import { useSetProcessActive } from "../../../../../src/plugins/process-manager/tree/useSetProcessActive";
@@ -40,12 +40,14 @@ async function renderHook(answer: FakeAnswer, chosen: string | undefined = "p-1"
 describe("useSetProcessActive", () => {
 	const confirm = vi.spyOn(modals, "confirm");
 	const alert = vi.spyOn(modals, "alert");
+	const show = vi.spyOn(banners, "show");
 	const sink = new MemorySink("useSetProcessActive-test");
 	const errorEntries = () => sink.entries.filter((logged) => logged.level === "error");
 
 	beforeEach(() => {
 		confirm.mockReset().mockResolvedValue(true);
 		alert.mockReset().mockResolvedValue(undefined);
+		show.mockClear();
 		logging.addSink(sink, { level: "debug" });
 	});
 	afterEach(() => {
@@ -143,5 +145,23 @@ describe("useSetProcessActive", () => {
 
 		expect(alert).toHaveBeenCalledWith(expect.objectContaining({ message: "Keine Berechtigung" }));
 		expect(errorEntries()).toHaveLength(0);
+	});
+
+	it("shows a short success note after inactivating and after restoring", async () => {
+		const inactivate = await renderHook(() => jsonAnswer({ process_value_id: "p-1", active: false }));
+		await inactivate.set("p-1", false);
+		expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "success", message: "Process inactivated", autoHideMs: 4000 }));
+		cleanup();
+		show.mockClear();
+
+		const restore = await renderHook(() => jsonAnswer({ process_value_id: "p-1", active: true }));
+		await restore.set("p-1", true);
+		expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "success", message: "Process activated" }));
+	});
+
+	it("shows no success note when the request fails", async () => {
+		const { set } = await renderHook(errorAnswer(500));
+		await set("p-1", false);
+		expect(show).not.toHaveBeenCalled();
 	});
 });

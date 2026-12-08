@@ -58,6 +58,8 @@
 		"setActiveFailedTitle": "Prozess kann nicht geändert werden",
 		"setActiveFailedMessage": "Der Zustand des Prozesses konnte nicht geändert werden.",
 		"inactivate": "Prozess inaktivieren",
+		"inactivated": "Prozess inaktiviert",
+		"activated": "Prozess aktiviert",
 		"restore": "Prozess wiederherstellen",
 		"showInactive": "Inaktive Prozesse anzeigen",
 		"hideInactive": "Inaktive Prozesse ausblenden"

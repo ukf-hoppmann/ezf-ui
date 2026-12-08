@@ -75,7 +75,8 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   first (`modals.confirm`), otherwise there is no question and no check of
   rights. Restoring may activate another process of the same patient and
   template than the asked one; the selection follows when the asked one was
-  open.
+  open. Success shows a short banner (`banners.show`, 4 s: "Process
+  inactivated" or "Process activated"), like saving a form.
 - Unique values: `useUniqueValues` loads the taken values of a field with
   `unique_fieldvalue` when it is first entered (`getFieldExtension`) and drops
   them after saving.

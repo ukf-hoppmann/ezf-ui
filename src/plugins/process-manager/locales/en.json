@@ -58,6 +58,8 @@
 		"setActiveFailedTitle": "Cannot change the process",
 		"setActiveFailedMessage": "The state of the process could not be changed.",
 		"inactivate": "Inactivate process",
+		"inactivated": "Process inactivated",
+		"activated": "Process activated",
 		"restore": "Restore process",
 		"showInactive": "Show inactive processes",
 		"hideInactive": "Hide inactive processes"
