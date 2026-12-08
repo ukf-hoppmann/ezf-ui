@@ -651,7 +651,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-12-07.
   - Priority: Normal.
-  - Dependencies: None.
+  - Dependencies: `NEW-inactive-toggle-state`.
   - Goal: Die Prozessübersicht (Tabelle aller Patienten zu einer Vorlage)
     bekommt einen Filter für inaktive Prozesse. Vorgegeben sind sie
     ausgeblendet; ein Schalter in der Kopfzeile der Übersicht nimmt sie

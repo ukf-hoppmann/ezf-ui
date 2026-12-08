@@ -3,15 +3,17 @@
 ## State
 
 - Goal/Status: 2026-12-08 Frage aus TASK-137 ausgelagert; der Owner überlegt noch, Entscheidung steht aus.
-- Next step: 2026-12-08 Owner entscheidet über den Ort des Zustands; danach Spec und Plan, falls etwas umzubauen ist.
+- Next step: 2026-12-08 Owner entscheidet (blockiert TASK-137) über den Ort des Zustands; danach Spec und Plan, falls etwas umzubauen ist.
 - Open:
   - Ort des Zustands: Redux (global), lokaler `useState`, oder lokal mit `sessionStorage` (2026-12-08)
   - Gilt eine Wahl für beide Ansichten gemeinsam, oder hat jede ihren eigenen Zustand mit eigener Vorgabe (2026-12-08)
 - Decided:
-  - Vorläufig, ohne Entscheidung: Die Übersicht (TASK-137) nutzt einen lokalen `useState`, vorgegeben „aus“; die Prozessliste bleibt im Slice, vorgegeben „an“ (2026-12-08)
+  - TASK-137 (Übersicht) hängt von diesem Task ab und beginnt erst nach der Entscheidung (Owner, 2026-12-08)
+  - Vorläufig gedacht, ohne Entscheidung: lokaler `useState` in der Übersicht, vorgegeben „aus“; die Prozessliste bleibt im Slice, vorgegeben „an“ (2026-12-08)
 - References: TASK-137 (Übersicht, Ursprung der Frage, Eintrag 2026-12-08); STORY-032 (Prozessliste, Schalter umgesetzt); `src/plugins/process-manager/tree/processSort.ts` (`showInactive`, `useShowInactive`)
 
-State confirmed after entry 2026-12-08 — Ort des Zustands (aus TASK-137 übertragen) (259395e35b47)
+State confirmed after entry 2026-12-08 — TASK-137 hängt von diesem Task ab (73bcd00b7571)
+
 
 ## 2026-12-08 — Ort des Zustands (aus TASK-137 übertragen)
 
@@ -34,3 +36,9 @@ State confirmed after entry 2026-12-08 — Ort des Zustands (aus TASK-137 übert
 ### Open
 
 - Ort des Zustands (siehe Kopf).
+
+## 2026-12-08 — TASK-137 hängt von diesem Task ab
+
+### Decided
+
+- 2026-12-08: `TASK-137` bekommt diesen Task als Abhängigkeit (Owner). Die Entscheidung über den Ort des Zustands kommt damit vor der Umsetzung des Schalters in der Übersicht.
