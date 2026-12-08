@@ -1,4 +1,4 @@
-# NEW-inactive-toggle-state — Schalter „Inaktive anzeigen“: Ort des Zustands für Prozessliste und Übersicht klären
+# TASK-138 — Schalter „Inaktive anzeigen“: Ort des Zustands für Prozessliste und Übersicht klären
 
 ## State
 
@@ -13,7 +13,6 @@
 - References: TASK-137 (Übersicht, Ursprung der Frage, Eintrag 2026-12-08); STORY-032 (Prozessliste, Schalter umgesetzt); `src/plugins/process-manager/tree/processSort.ts` (`showInactive`, `useShowInactive`)
 
 State confirmed after entry 2026-12-08 — TASK-137 hängt von diesem Task ab (73bcd00b7571)
-
 
 ## 2026-12-08 — Ort des Zustands (aus TASK-137 übertragen)
 

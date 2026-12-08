@@ -651,7 +651,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-12-07.
   - Priority: Normal.
-  - Dependencies: `NEW-inactive-toggle-state`.
+  - Dependencies: `TASK-138`.
   - Goal: Die Prozessübersicht (Tabelle aller Patienten zu einer Vorlage)
     bekommt einen Filter für inaktive Prozesse. Vorgegeben sind sie
     ausgeblendet; ein Schalter in der Kopfzeile der Übersicht nimmt sie
@@ -674,11 +674,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Inaktive Prozesse erscheinen in der Prozessübersicht nur auf
     Wunsch und dann ausgegraut; das Backend muss den Filter dafür liefern.
 
-- `NEW-inactive-toggle-state` **Schalter „Inaktive anzeigen“: Ort des Zustands für Prozessliste und Übersicht klären**
+- `TASK-138` **Schalter „Inaktive anzeigen“: Ort des Zustands für Prozessliste und Übersicht klären**
+  - Uid: 85491a8e-e8b1-4279-aa69-186f683f4119.
   - Type: Task.
   - Parent: `STORY-032`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-08.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Klären, wo der Zustand des Schalters „inaktive Prozesse anzeigen“
