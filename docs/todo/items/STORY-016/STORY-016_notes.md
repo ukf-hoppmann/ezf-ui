@@ -3,16 +3,18 @@
 ## State
 
 - Goal/Status: Offen, zurückgestellt: das Backend speichert keine Regex; Owner klärt im Team, ob die Story umgesetzt wird (2026-11-05)
-- Next step: Owner entscheidet Namen (8) und Vorgehen im Backend (9); dann Task für Mechanismus und Datumsgrenzen anlegen, Architekturregel entwerfen (2026-12-08)
+- Next step: Frontend-Task für Mechanismus und Datumsgrenzen mit Owner abstimmen und anlegen; Architekturregel entwerfen (2026-12-08)
 - Open:
   - Ob die Story umgesetzt wird; Owner klärt im Team (2026-11-05)
   - 5 Speicherort der Regex: Feld-Optionen mit Wert, wie beim Höchstdatum (Owner-Richtung 2026-12-08), statt Spalten; Optionsnamen offen (2026-12-08)
-  - 8 Namen der Datumsgrenzen: Vorschlag `min_fieldvalue`, `max_fieldvalue` (Grenze im Format des Feldwerts, später auch für Zahlen); Regex-Namen in `TASK-087` (2026-12-08)
-  - 9 Backend speichert keine Werte von Feld-Optionen (nur an/aus; `child_formvalue_label` ist Sonderfall über Verknüpfungen); Vorschlag: eine Spalte für den Wert als JSON in `field_field_options`, allgemein für alle Optionen außer `child_formvalue_label`; Umsetzung und Zuständigkeit offen (2026-12-08)
+  - 9 Wertspeicher im Backend: `field_option_attributes` ist nicht integriert und hängt nur an der (global eindeutigen) Option; Vorschlag: Spalte `field_id` ergänzen, Zeilen = Werte (`active` 1/0 = `value.active`/`value.inactive`); Owner klärt mit dem Backend direkt (2026-12-08)
+  - Zuschnitt der Frontend-Task (Mechanismus + Datumsgrenzen) (2026-12-08)
   - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); Ziel und Abschlusskriterien der Story („sperrt oder prüft“) wären dann anzupassen (2026-11-05)
   - 3 Musterliste in den Plugin-Einstellungen: `patterns` mit `{ id, label: { de, en, fr }, restriction?, validation? }`; ungültige Regex weglassen und loggen oder Plugin aus; Label übersetzt oder ein Text (2026-11-05)
   - 4 Abschnitt `PatternSetting`, eine Aktion `setFieldPattern` für alle Bausteine, Prüffunktion `meetsPattern` aus dem ProcessManager öffentlich (2026-11-05)
 - Decided:
+  - Namen der Datumsgrenzen: `min_fieldvalue`, `max_fieldvalue`; Grenze im Format des Feldwerts (2026-12-08)
+  - Keine Erinnerung für die Backend-Änderung; Owner klärt direkt (2026-12-08)
   - Zentrale Funktionen: `hasOption` (öffentlich) und `optionValues` im ProcessManager, `setOptionValues` im Builder-Modell; `isOptionOn` entfällt (2026-12-08)
   - Datum bekommt Unter- und Obergrenze (2026-12-08)
   - Hier nur der allgemeine Mechanismus, umgesetzt am Datumsfeld; Namen der Regex-Optionen separat (Vorschlag `TASK-087`) (2026-12-08)
@@ -23,7 +25,7 @@
   - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
 - References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:NOTE-013`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
 
-State confirmed after entry 2026-12-08 — Backend geprüft: Feld-Optionen haben keinen Wert (b8c144638e44)
+State confirmed after entry 2026-12-08 — `field_option_attributes` (01ce3abe8ed0)
 
 ## 2026-12-08 — Speicherort über Feld-Optionen
 
@@ -72,4 +74,17 @@ State confirmed after entry 2026-12-08 — Backend geprüft: Feld-Optionen haben
 ### Decided
 
 - Siehe Kopf (zentrale Funktionen, Unter- und Obergrenze, Abgrenzung zu Regex-Namen).
+
+## 2026-12-08 — `field_option_attributes`
+
+### Discussed
+
+- Owner: `min_fieldvalue`/`max_fieldvalue` passen. Laut ERD gibt es `field_option_attributes`, darüber sollten sich Werte speichern lassen; ist das im Backend integriert?
+- Befund ERD: `field_option_attributes` (`id`, `field_option_id`, `option_attribute VARCHAR(256)`, `active`, Audit-Spalten). Kein Bezug zu Feld oder Formularfeld; `option_name` ist global eindeutig. Ein Wert dort gälte für alle Felder mit dieser Option.
+- Befund Backend (`main`, `Development`): die Tabelle wird nur in `Queries/drop_ezf_relevant_tables.sql` geleert, sonst nirgends gelesen oder geschrieben. Ein mitgeschicktes `value` kommt nicht in der Datenbank an.
+- Vorschlag: `field_option_attributes` um `field_id` ergänzen; je Wert eine Zeile, `active` 1 = `value.active`, 0 = `value.inactive`; das bildet `OptionValues` 1:1 ab; Werte nicht kleinschreiben; 256 Zeichen je Wert. Alternative: Spalte `option_value` (JSON) in `field_field_options`.
+
+### Decided
+
+- Namen `min_fieldvalue`, `max_fieldvalue` (Owner). Backend klärt der Owner direkt, keine Erinnerung.
 
