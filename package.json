@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test": "vitest run --config configs/vite/vitest.config.ts",
     "test:functional": "vitest run --config configs/vite/vitest.functional.config.ts --reporter=verbose",
-    "test:system": "vitest run --config configs/vite/vitest.system.config.ts --reporter=verbose"
+    "test:system": "vitest run --config configs/vite/vitest.system.config.ts --reporter=verbose",
+    "test:system:replay": "SYSTEM_TEST_REPLAY=true SYSTEM_TEST_HEADLESS=true vitest run --config configs/vite/vitest.system.config.ts --reporter=verbose"
   },
   "dependencies": {
     "@ag-grid-community/locale": "^36.2.0",

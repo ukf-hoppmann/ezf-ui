@@ -20,6 +20,8 @@ export async function startBrowser(browser: BrowserName, settings: SystemTestSet
 		options.addArguments("--window-size=1600,1000", "--ignore-certificate-errors");
 		if (settings.headless) options.addArguments("--headless=new", "--no-sandbox", "--disable-dev-shm-usage");
 		builder.setChromeOptions(options);
+		// Ein ChromeDriver, der zur Browserversion passt (Cloud); sonst findet Selenium Manager einen.
+		if (settings.chromeDriver) builder.setChromeService(new chrome.ServiceBuilder(settings.chromeDriver));
 	} else {
 		const options = new firefox.Options();
 		options.addArguments("--width=1600", "--height=1000");
