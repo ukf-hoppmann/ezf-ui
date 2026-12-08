@@ -5,6 +5,7 @@
 - Goal/Status: 2026-12-07 Entscheidungen zur UI stehen, Umsetzung wartet auf das Gespräch mit dem Backend-Team.
 - Next step: 2026-12-08 Mit dem Backend-Team Filter und Kennzeichen je Zeile klären (MEMO-015); Ergebnis hier eintragen, dann Spec und Plan.
 - Open:
+  - Ort des Schalter-Zustands, gilt auch für die Prozessliste (STORY-032): Redux (global), lokaler `useState`, oder lokal mit `sessionStorage`; vorläufig gilt lokaler `useState` in der Seite, nicht geklärt, der Owner überlegt noch (2026-12-08)
   - Backend muss den Aktiv-Zustand des Prozesses je Zeile liefern (`active`), und der Filter muss im Backend laufen; ohne beides geht der Task nicht (2026-12-08)
   - Backend: Parameter zum Ein- und Ausschließen inaktiver Prozesse für die Patiententabelle mit `pid`, Kennzeichen `active` je Zeile (2026-12-07)
   - Backend: Zeile der Übersicht um `process_value_id` und `active` erweitern; heute beides nicht vorhanden (vollständiger Datensatz, Eintrag 2026-12-08); bestätigen, dass je Prozess eine Zeile kommt (2026-12-08)
@@ -13,7 +14,6 @@
 - Decided:
   - Inaktive Prozesse kommen in der Übersicht vor; vorgegeben ausgeblendet, über einen Schalter einblendbar (2026-12-07)
   - Eingeblendete inaktive Zeilen sind ausgegraut, mehr nicht (kein Symbol, keine Statusspalte) (2026-12-07)
-  - Der Zustand des Schalters ist lokaler State der Ansicht (`useState` in der Seite), nicht im Store und nicht in der URL (2026-12-07)
   - Der Doppelklick öffnet genau den Prozess der Zeile (Owner, 2026-12-08)
   - Klick auf eine inaktive Zeile wählt den Patienten, Doppelklick öffnet „Prozesse“ wie bei aktiven (2026-12-07)
   - Die Übersicht hat eine Zeile je Prozess, nicht je Patient: Ein Patient kann mehrere Zeilen haben, auch mehrere Prozesse derselben Vorlage. Das Backend liefert die `process_value_id` immer mit; sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (2026-12-07)
@@ -22,6 +22,7 @@
 - References: MEMO-015; STORY-032; STORY-015 (Prozessübersicht); TASK-077 (Notizen zu mehreren Prozessen je Patient)
 
 State confirmed after entry 2026-12-08 — Vollständiger Datensatz von `getViewByProcessId` (250d3ea1021c)
+
 
 ## 2026-12-07 — Anforderung und offene Fragen ans Backend
 
