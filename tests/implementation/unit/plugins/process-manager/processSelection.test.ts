@@ -22,23 +22,23 @@ const read = (query: string) => readSelectionParameters(new URLSearchParams(quer
 
 describe("readSelectionParameters", () => {
 	it("reads process and template", () => {
-		expect(read("piz=1&process=p-old")).toEqual({ process: "p-old" });
-		expect(read("process=new&template=t-1")).toEqual({ process: "new", template: "t-1" });
+		expect(read("piz=1&processValue=p-old")).toEqual({ process: "p-old" });
+		expect(read("processValue=new&processTemplate=t-1")).toEqual({ process: "new", template: "t-1" });
 	});
 
-	it("ignores template without process=new", () => {
-		expect(read("process=p-old&template=t-1")).toEqual({ process: "p-old" });
-		expect(read("template=t-1")).toEqual({});
+	it("ignores template without processValue=new", () => {
+		expect(read("processValue=p-old&processTemplate=t-1")).toEqual({ process: "p-old" });
+		expect(read("processTemplate=t-1")).toEqual({});
 	});
 
 	it("treats empty values as missing", () => {
-		expect(read("process=&template=")).toEqual({});
-		expect(read("process=p-old&form=")).toEqual({ process: "p-old" });
+		expect(read("processValue=&processTemplate=")).toEqual({});
+		expect(read("processValue=p-old&form=")).toEqual({ process: "p-old" });
 	});
 
 	it("reads the form, with a saved and with a new process", () => {
-		expect(read("process=p-old&form=f-1")).toEqual({ process: "p-old", form: "f-1" });
-		expect(read("process=new&template=t-1&form=f-1")).toEqual({ process: "new", template: "t-1", form: "f-1" });
+		expect(read("processValue=p-old&form=f-1")).toEqual({ process: "p-old", form: "f-1" });
+		expect(read("processValue=new&processTemplate=t-1&form=f-1")).toEqual({ process: "new", template: "t-1", form: "f-1" });
 	});
 
 	it("ignores a form without process", () => {
@@ -80,20 +80,20 @@ describe("resolveProcessSelection", () => {
 
 describe("linkWithSelection", () => {
 	it("appends the process to a link with or without query", () => {
-		expect(linkWithSelection("/process-manager/processes/process-manager/processes?piz=1", { process: "p-old" })).toBe("/process-manager/processes/process-manager/processes?piz=1&process=p-old");
-		expect(linkWithSelection("/a", { process: "p-old" })).toBe("/a?process=p-old");
+		expect(linkWithSelection("/process-manager/processes/process-manager/processes?piz=1", { process: "p-old" })).toBe("/process-manager/processes/process-manager/processes?piz=1&processValue=p-old");
+		expect(linkWithSelection("/a", { process: "p-old" })).toBe("/a?processValue=p-old");
 	});
 
-	it("appends a new process as process=new&template=<id>", () => {
-		expect(linkWithSelection("/a?piz=1", { template: "t-1" })).toBe("/a?piz=1&process=new&template=t-1");
+	it("appends a new process as processValue=new&processTemplate=<id>", () => {
+		expect(linkWithSelection("/a?piz=1", { template: "t-1" })).toBe("/a?piz=1&processValue=new&processTemplate=t-1");
 	});
 
 	it("encodes the values", () => {
-		expect(linkWithSelection("/a", { process: "a&b" })).toBe("/a?process=a%26b");
+		expect(linkWithSelection("/a", { process: "a&b" })).toBe("/a?processValue=a%26b");
 	});
 
 	it("appends the form after the process when one is given", () => {
-		expect(linkWithSelection("/a?piz=1", { process: "p-old" }, "f-1")).toBe("/a?piz=1&process=p-old&form=f-1");
-		expect(linkWithSelection("/a", { template: "t-1" }, "v-2")).toBe("/a?process=new&template=t-1&form=v-2");
+		expect(linkWithSelection("/a?piz=1", { process: "p-old" }, "f-1")).toBe("/a?piz=1&processValue=p-old&form=f-1");
+		expect(linkWithSelection("/a", { template: "t-1" }, "v-2")).toBe("/a?processValue=new&processTemplate=t-1&form=v-2");
 	});
 });

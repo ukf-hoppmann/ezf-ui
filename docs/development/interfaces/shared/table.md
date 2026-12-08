@@ -29,6 +29,7 @@ const columns: TableColumn<Patient>[] = [
 | `table` or `adapter` | backend table name for the standard adapter, or an own `TableAdapter<Q>` (`load` then gets `Q`) |
 | `onRowClick`, `onRowDoubleClick`, `onLoadError` | a click on a button or link inside a cell never counts as a row click |
 | `getRowId`, `selectedRowId` | marks the row with this id once loaded, also when the id changes from outside |
+| `rowMuted` | `(row) => boolean`; rows for which it is true are greyed out (disabled text colour of the theme) and stay clickable; asked when a row is drawn |
 | `reloadKey` | a changed value (`Object.is`) reloads the rows; filter and sort stay |
 | `localeText` | overrides grid texts; default by app language (de, en, fr) |
 | `testId`, `height` | test id from the owner of the page (rule 7.2); default: fills the height of its parent (`height: 100%`, `flex: 1 1 auto`, at least 240 px), so the parent must have a known height, e.g. a flex column with `flex: 1`; `height` is a fixed height instead |

@@ -1,5 +1,5 @@
 import { Box, Paper, Typography } from "@mui/material";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePageHeader, useReportRequestError } from "../../../core";
 import { PatientField, RequirePatient } from "../../patient";
@@ -9,6 +9,7 @@ import { ProcessCardList } from "../templates/ProcessCardList";
 import { Notice, ProcessView } from "../tree/ProcessView";
 import { processManagerTestIds } from "../testIds";
 import { ProcessSelectionProvider, useProcessSelection, useProcessSelectionOfAddress } from "../tree/useProcessSelection";
+import { ShowInactiveProvider } from "../tree/useShowInactive";
 import type { Process } from "../types";
 
 /**
@@ -21,6 +22,8 @@ import type { Process } from "../types";
  */
 export default function ProcessesPage() {
 	const selection = useProcessSelectionOfAddress();
+	// Whether the list shows the inactive processes: state of the page, on by default (the overview has its own).
+	const showInactive = useState(true);
 	usePageHeader(
 		<Box sx={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: 2, p: 2 }}>
 			<Box sx={{ width: 320, maxWidth: "100%" }}>
@@ -31,11 +34,13 @@ export default function ProcessesPage() {
 
 	return (
 		<ProcessSelectionProvider value={selection}>
-			<Box data-testid={processManagerTestIds.processesPage} sx={{ flex: 1, minHeight: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", p: 2 }}>
-				<RequirePatient>
-					<ProcessesContent />
-				</RequirePatient>
-			</Box>
+			<ShowInactiveProvider value={showInactive}>
+				<Box data-testid={processManagerTestIds.processesPage} sx={{ flex: 1, minHeight: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", p: 2 }}>
+					<RequirePatient>
+						<ProcessesContent />
+					</RequirePatient>
+				</Box>
+			</ShowInactiveProvider>
 		</ProcessSelectionProvider>
 	);
 }

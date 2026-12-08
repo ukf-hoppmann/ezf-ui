@@ -8,7 +8,7 @@ const maybe = (id: string) => screen.queryByTestId(id);
 const rowIds = () => [...byId(ids.fieldList).querySelectorAll("[data-testid^='process-builder.field-row.']")].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
 
 async function openT1() {
-	await startEditor(`${editor}?template=t1`);
+	await startEditor(`${editor}?processTemplate=t1`);
 	await screen.findByTestId(ids.fieldList);
 }
 
@@ -161,7 +161,7 @@ describe("the three columns of the editor", () => {
 	});
 
 	it("shows the name of an empty title as a placeholder, so that one sees where to type", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 
 		expect(byId(ids.nameButton).textContent).toBe("Name der Vorlage");
 		expect(nameInput().placeholder).toBe("Name der Vorlage");
@@ -218,7 +218,7 @@ describe("the three columns of the editor", () => {
 	});
 
 	it("explains „Prüfen“ of the preview with a hover text", async () => {
-		await startEditor(`${editor}?template=t1&mode=preview`);
+		await startEditor(`${editor}?processTemplate=t1&mode=preview`);
 		const check = await screen.findByTestId(ids.checkButton);
 		expect(check.getAttribute("aria-label")).toBe("Prüfen");
 

@@ -22,8 +22,8 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   empty sidebar.
 - Page "Prozesse": entry `processes` in `process-manager.processes`
   (`/process-manager/processes/process-manager/processes`), feature
-  `processes`. View parameters `process` (`process_value_id`, or `new`
-  together with `template`) and `form` (node key). `useProcessSelectionOfAddress()`
+  `processes`. View parameters `processValue` (`process_value_id`, or `new`
+  together with `processTemplate`) and `form` (node key). `useProcessSelectionOfAddress()`
   reads the address once per page; components get it through
   `useProcessSelection()` (`ProcessSelectionProvider`) and keep no own
   selection.
@@ -35,9 +35,18 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   double click only selects. See [patient row actions](../patient/row-actions.md).
 - Page "Prozessübersicht": entry `process-overview` in
   `process-manager.processes`, after "Prozesse",
-  feature `process-overview`, view parameter `template`; `DataTable` with the
-  standard adapter (table `patients`, `params: pid=<process_id>`), one column
-  per active field of the active main forms.
+  feature `process-overview`, view parameters `processTemplate`
+  (`process_id`) and `processValue` (`process_value_id` of the marked row);
+  `DataTable` with the standard adapter (table `patients`, `params:
+  pid=<process_id>, includeInactives=true|false`), one column per active field
+  of the active main forms, one row per process (`process_value_id` is the row
+  id; `OverviewRow` has `process_value_id` and `active`). The chip
+  `overviewInactiveToggle` in the header (local state, off by default,
+  independent of the list in "Prozesse") asks for `includeInactives=true`:
+  all active processes and the newest inactive one of each patient; inactive
+  rows are greyed out (`rowMuted`). A click marks only the clicked row
+  (`processValue`); the double click opens "Prozesse" of the patient with that
+  process (`processValue`), as a click without the feature `processes`.
 
 ## Behavior
 
@@ -67,8 +76,8 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
   Each card has a button next to it (`processActiveButton(id)`, `data-action`
   `inactivate` or `restore`) that calls `useSetProcessActive()`
   (`setProcessValueActiveState`); the toggle next to the sort button
-  (`showInactiveToggle`, `aria-pressed`, on by default, state in the slice
-  next to the sort) hides the inactive cards, except the open one. An inactive
+  (`showInactiveToggle`, `aria-pressed`, on by default, local state of
+  the page via `ShowInactiveProvider`/`useShowInactive()`, independent of the overview) hides the inactive cards, except the open one. An inactive
   process opens but is read only (`readOnly` of `ProcessView`: disabled
   fields, no save, discard, new entry, or copy). Inactivating the open process
   keeps it open and read only; with unsaved changes `useSetProcessActive` asks

@@ -143,7 +143,7 @@ function Harness({ treeRef }: { treeRef: TreeRef }) {
 async function renderProcess(backend: Backend = {}, form = "f-a") {
 	const fake = fakeBackend(backend);
 	const host = await renderWithPatient(<Harness treeRef={savedTreeRef} />, {
-		location: `${withPatient}&process=p-1&form=${form}`,
+		location: `${withPatient}&processValue=p-1&form=${form}`,
 		guard: true,
 		answers: fake.answers,
 		otherPlugins: [activePlugin("process-manager", plugin, ["processes"])],
@@ -318,7 +318,7 @@ describe("starting an entry of a subform field", () => {
 		fireEvent.click(addButton());
 
 		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning", title: "Save first" })));
-		expect(where()).toBe(`${withPatient}&process=p-1&form=f-a`);
+		expect(where()).toBe(`${withPatient}&processValue=p-1&form=f-a`);
 	});
 });
 

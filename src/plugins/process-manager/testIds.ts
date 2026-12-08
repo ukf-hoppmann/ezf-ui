@@ -25,6 +25,8 @@ export const processManagerTestIds = {
 	overviewPage: "process-manager.overview-page",
 	/** The chip in the header that shows or hides the columns of the form with this `form_id`; `aria-pressed` is true while they are shown. */
 	overviewFormChip: (formId: string) => `process-manager.overview-form-chip.${formId}`,
+	/** The chip in the header that shows or hides the inactive processes in the overview; `aria-pressed` is true while they are shown. */
+	overviewInactiveToggle: "process-manager.overview-inactive-toggle",
 	/** The table of the overview (around the grid). */
 	overviewTable: "process-manager.overview-table",
 	/** The notice of the overview in a state without a table to show. */

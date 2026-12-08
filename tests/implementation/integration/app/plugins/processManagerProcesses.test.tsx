@@ -226,7 +226,7 @@ describe("the page Prozesse", () => {
 
 		fireEvent.click(card("a-old"));
 
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-old`));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&processValue=a-old`));
 		await waitFor(() => expect(chosen()).toBe("a-old"));
 		expect(opened()).toBe("a-old");
 		await waitFor(() => expect(field("notiz")?.value).toBe("Notiz a-old"));
@@ -258,7 +258,7 @@ describe("the page Prozesse", () => {
 		expect(screen.getByTestId(processManagerTestIds.newProcessTemplate).textContent).toContain("Aufnahme");
 		act(() => screen.getByTestId(processManagerTestIds.newProcessAdd).click());
 
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-1`));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&processValue=new&processTemplate=t-1`));
 		await waitFor(() => expect(chosen()).toBe("new"));
 		expect(opened()).toBe("new");
 		expect(cardOrder()).toEqual(["new", "a-new", "a-old"]);
@@ -277,7 +277,7 @@ describe("the page Prozesse", () => {
 		await waitFor(() => expect(screen.getByTestId(processManagerTestIds.newProcessTemplate).textContent).toContain("Nachsorge"));
 		expect(address()).toBe(annaPage);
 		act(() => screen.getByTestId(processManagerTestIds.newProcessAdd).click());
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-2`));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&processValue=new&processTemplate=t-2`));
 	});
 
 	it("asks for a template while the patient has no processes, and „+“ is locked until one is chosen", async () => {
@@ -328,7 +328,7 @@ describe("the page Prozesse", () => {
 
 		fireEvent.click(card("a-new"));
 		fireEvent.click(card("a-old"));
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-old`));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&processValue=a-old`));
 		expect(cardOrder()).toEqual(["a-old", "a-new"]);
 
 		await reload(address());
@@ -337,7 +337,7 @@ describe("the page Prozesse", () => {
 	});
 
 	it("shows the processes of the new patient after a change of patient, starting at their newest", async () => {
-		const { address } = await startAt(`${annaPage}&process=a-old`);
+		const { address } = await startAt(`${annaPage}&processValue=a-old`);
 		await waitFor(() => expect(chosen()).toBe("a-old"));
 
 		fireEvent.focus(screen.getByTestId(patientTestIds.patientField));
@@ -353,7 +353,7 @@ describe("the page Prozesse", () => {
 		const { address } = await startAt(annaPage);
 		await waitFor(() => expect(chosen()).toBe("a-new"));
 		fireEvent.click(card("a-old"));
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-old`));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&processValue=a-old`));
 
 		await reload(address());
 
@@ -367,7 +367,7 @@ describe("the page Prozesse", () => {
 
 		fireEvent.click(node("f-b")!);
 
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=a-new&form=f-b`));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&processValue=a-new&form=f-b`));
 		expect(router.state.historyAction).toBe("PUSH");
 		await waitFor(() => expect(field("verlauf")?.value).toBe(""));
 		expect(node("f-b")?.hasAttribute("data-selected")).toBe(true);
@@ -405,7 +405,7 @@ describe("the page Prozesse", () => {
 		fireEvent.click(node("e-1")!);
 
 		await waitFor(() => expect(field("diagnose")?.value).toBe("Asthma"));
-		expect(address()).toBe(`${annaPage}&process=a-new&form=e-1`);
+		expect(address()).toBe(`${annaPage}&processValue=a-new&form=e-1`);
 	});
 
 	it("changes the form with what the user types", async () => {
@@ -418,7 +418,7 @@ describe("the page Prozesse", () => {
 	});
 
 	it("shows the tree and empty forms of a new process from the template", async () => {
-		await startAt(`${annaPage}&process=new&template=t-1`);
+		await startAt(`${annaPage}&processValue=new&processTemplate=t-1`);
 
 		await waitFor(() => expect(node("f-a")).toBeTruthy());
 		await waitFor(() => expect(field("notiz")?.value).toBe(""));
@@ -426,7 +426,7 @@ describe("the page Prozesse", () => {
 	});
 
 	it("shows a notice for a form the process does not have", async () => {
-		await startAt(`${annaPage}&process=a-new&form=f-gone`);
+		await startAt(`${annaPage}&processValue=a-new&form=f-gone`);
 
 		expect(await screen.findByTestId(processManagerTestIds.processesNotice("unknownForm"))).toBeTruthy();
 		expect(node("f-a")?.hasAttribute("data-selected")).toBe(false);
@@ -477,7 +477,7 @@ describe("the page Prozesse", () => {
 
 		act(() => screen.getByTestId(processManagerTestIds.newProcessAdd).click());
 
-		await waitFor(() => expect(address()).toBe(`${annaPage}&process=new&template=t-1`));
+		await waitFor(() => expect(address()).toBe(`${annaPage}&processValue=new&processTemplate=t-1`));
 		expect(screen.getByTestId(processManagerTestIds.newProcessNotice).textContent).toBe("Neuer Prozess aus der Vorlage „Aufnahme“, noch nicht gespeichert");
 		await waitFor(() => expect(chosen()).toBe("new"));
 
@@ -575,6 +575,22 @@ describe("the page Prozesse", () => {
 			expect(card("a-old")).toBeTruthy();
 		});
 
+		it("keeps the toggle off when another process is chosen: the state belongs to the list, not to the open process", async () => {
+			const { backend } = withInactive(["a-old"]);
+			await startAt(`${annaPage}&processValue=a-old`, backend);
+			await waitFor(() => expect(chosen()).toBe("a-old"));
+
+			act(() => toggle().click());
+			// a-old is open, so it stays although it is inactive.
+			expect(card("a-old")).toBeTruthy();
+
+			fireEvent.click(card("a-new"));
+
+			await waitFor(() => expect(chosen()).toBe("a-new"));
+			expect(toggle().getAttribute("aria-pressed")).toBe("false");
+			expect(screen.queryByTestId(processManagerTestIds.processCard("a-old"))).toBeNull();
+		});
+
 		it("inactivates a process with its button: one request, the card turns grey, and the choice does not change", async () => {
 			const { backend, changes } = withInactive([]);
 			await startAt(annaPage, backend);
@@ -621,9 +637,9 @@ describe("the page Prozesse", () => {
 	});
 
 	it.each([
-		["a process the patient does not have", "process=gone", "unknownProcess"],
-		["an unknown template", "process=new&template=t-9", "unknownTemplate"],
-		["a new process without a template", "process=new", "unknownTemplate"],
+		["a process the patient does not have", "processValue=gone", "unknownProcess"],
+		["an unknown template", "processValue=new&processTemplate=t-9", "unknownTemplate"],
+		["a new process without a template", "processValue=new", "unknownTemplate"],
 	] as const)("shows a notice for %s", async (_case, query, notice) => {
 		await startAt(`${annaPage}&${query}`);
 

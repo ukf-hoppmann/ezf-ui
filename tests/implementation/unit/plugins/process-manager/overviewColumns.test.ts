@@ -7,6 +7,8 @@ const t = (key: string) => `t:${key}`;
 const mainForm = (id: string, position: number, fields: FormField[], extra: Partial<Form> = {}): Form => ({ ...form(...fields), form_id: id, form_position: position, ...extra });
 const columnsOf = (forms: Form[], language = "de") => overviewColumns(forms, t, language);
 const row = (values: OverviewRow["values"] = {}, patient: Partial<OverviewRow["patient"]> = {}): OverviewRow => ({
+	process_value_id: "pv-1",
+	active: true,
 	patient: { id: "id-1", first_name: "Anna", last_name: "Muster", date_of_birth: "1980-01-02", sex: "f", primary_hospital_id: "05687261", identifiers: [], ...patient },
 	values,
 });

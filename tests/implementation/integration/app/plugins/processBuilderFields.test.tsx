@@ -15,7 +15,7 @@ const rows = () => [...(maybe(ids.fieldList)?.querySelectorAll("[data-testid^='p
 const labelOfRow = (fieldId: string) => byId(ids.fieldRow(fieldId)).textContent ?? "";
 const settingsFor = () => byId(ids.fieldSettings).getAttribute("data-field-id");
 const treeItems = () => [...byId(ids.tree).querySelectorAll("[data-testid^='process-builder.tree-item.']")].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
-const t1 = `${editor}?template=t1`;
+const t1 = `${editor}?processTemplate=t1`;
 
 type Option = { option: string; active: boolean; value?: { active: string[]; inactive: string[] } };
 type SavedField = {
@@ -40,7 +40,7 @@ async function openT1(path = t1) {
 
 /** A new template with a named first form, so that it can be saved. */
 async function startNew() {
-	await startEditor(`${editor}?template=new`);
+	await startEditor(`${editor}?processTemplate=new`);
 	type(ids.nameField, "Neu");
 	type(ids.formLabelField, "Basis");
 }

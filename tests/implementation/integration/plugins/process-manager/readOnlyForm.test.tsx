@@ -12,7 +12,7 @@ import { field, option } from "../../../../helpers/processManagerForms";
 afterEach(cleanup);
 
 const ids = processManagerTestIds;
-const location = `/process-manager/processes/process-manager/processes?piz=${anna.primary_hospital_id}&process=p-1`;
+const location = `/process-manager/processes/process-manager/processes?piz=${anna.primary_hospital_id}&processValue=p-1`;
 const treeRef: TreeRef = { template: false, pid: "p-1" };
 const process: Process = { process_id: "t-1", process_name: "Aufnahme", process_value_id: "p-1", active: false, current_step: 1, changed_at: "", created_at: "2026-10-12 14:03:00" };
 

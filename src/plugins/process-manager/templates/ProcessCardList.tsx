@@ -15,7 +15,8 @@ import { NewProcessCard } from "./NewProcessCard";
 import { processName } from "../tree/processLabel";
 import { arrangeProcesses, formatProcessDate, visibleProcesses, type ProcessSort } from "../tree/processes";
 import { newProcessValue } from "../tree/processSelection";
-import { useProcessSort, useShowInactive } from "../tree/processSort";
+import { useProcessSort } from "../tree/processSort";
+import { useShowInactive } from "../tree/useShowInactive";
 import { ProcessTreeView } from "../tree/ProcessTreeView";
 import { processManagerTestIds, type ProcessSortOption } from "../testIds";
 import { useProcessSelection } from "../tree/useProcessSelection";
@@ -158,6 +159,8 @@ function ProcessSortMenu({ sort, onChange }: { sort: ProcessSort; onChange(chang
  * closes it, the process stays chosen and its form stays. It starts open, and
  * starts so again when another process is chosen. The head (new process and
  * the sort button, without labels) stands still; the cards and the tree scroll.
+ * Whether the inactive processes are listed is local state of the page (on by
+ * default, `useShowInactive`), not shared with any other view.
  */
 export function ProcessCardList(props: TreeProps) {
 	const { selection, processValueId } = useProcessSelection();

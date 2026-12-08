@@ -14,7 +14,7 @@ const idsIn = (container: HTMLElement, prefix: string) => [...container.querySel
 const fieldRows = () => (maybe(ids.fieldList) ? idsIn(byId(ids.fieldList), "process-builder.field-row.") : []);
 const treeItems = () => idsIn(byId(ids.tree), "process-builder.tree-item.");
 const mark = (formId: string) => byId(ids.treeItem(formId)).getAttribute("data-drop-target");
-const t1 = `${editor}?template=t1`;
+const t1 = `${editor}?processTemplate=t1`;
 
 type SavedField = { field_id: string; field_order: number; active: boolean; child_forms?: SavedForm[] };
 type SavedForm = { form_id: string; form_position: number; form_fields: SavedField[] };

@@ -32,6 +32,11 @@
 			"m": "männlich",
 			"f": "weiblich",
 			"u": "unbekannt"
+		},
+		"inactive": {
+			"label": "Inaktive anzeigen",
+			"hide": "Inaktive Prozesse ausblenden",
+			"show": "Inaktive Prozesse einblenden"
 		}
 	},
 	"process": {

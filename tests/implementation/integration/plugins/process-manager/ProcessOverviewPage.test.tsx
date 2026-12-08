@@ -40,9 +40,12 @@ const forms: Record<string, unknown> = {
 	},
 };
 const rows = [
-  { patient: anna, fieldsByForms: [{ fields: [{ field_id: "fld-note", field_value: "gut" }, { field_id: "fld-flag", field_value: true }, { field_id: "fld-kind", field_value: "o-1" }] }, { fields: [{ field_id: "fld-count", field_value: 3 }, { field_id: "fld-day", field_value: "2026-10-12" }] }] },
-  { patient: berta, fieldsByForms: [{ fields: [{ field_id: "fld-note", field_value: "schlecht" }, { field_id: "fld-flag", field_value: false }] }] },
+  { process_value_id: "pv-anna", active: true, patient: anna, fieldsByForms: [{ fields: [{ field_id: "fld-note", field_value: "gut" }, { field_id: "fld-flag", field_value: true }, { field_id: "fld-kind", field_value: "o-1" }] }, { fields: [{ field_id: "fld-count", field_value: 3 }, { field_id: "fld-day", field_value: "2026-10-12" }] }] },
+  { process_value_id: "pv-berta", active: true, patient: berta, fieldsByForms: [{ fields: [{ field_id: "fld-note", field_value: "schlecht" }, { field_id: "fld-flag", field_value: false }] }] },
 ];
+/** A second, inactive process of Berta: the backend gives it only with `includeInactives=true`. */
+const inactiveRow = { process_value_id: "pv-berta-old", active: false, patient: berta, fieldsByForms: [{ fields: [{ field_id: "fld-note", field_value: "früher" }] }] };
+const withInactives = (request: Request) => new URL(request.url).searchParams.get("query")!.includes("includeInactives=true");
 
 /** The answer of getTreeByProcessId: the template with its main forms and all their fields. */
 const templateAnswer = (processId: string, formIds = processId === "t-2" ? ["f-b"] : ["f-b", "f-a"]) => ({
@@ -56,8 +59,8 @@ const backend = (override: Record<string, FakeAnswer> = {}): Record<string, Fake
 		const exact = filterConditions(request).find((condition) => condition.expression.startsWith("equals+"));
 		return jsonAnswer(exact ? [anna, berta].filter((patient) => patient.primary_hospital_id === exact.expression.slice("equals+".length)) : [anna, berta]);
 	},
-	"/getViewByProcessId": () => jsonAnswer(rows),
-	"/getViewByProcessIdRowCount": () => jsonAnswer(rows.length),
+	"/getViewByProcessId": (request) => jsonAnswer(withInactives(request) ? [...rows, inactiveRow] : rows),
+	"/getViewByProcessIdRowCount": (request) => jsonAnswer(withInactives(request) ? rows.length + 1 : rows.length),
 	...override,
 });
 
@@ -70,12 +73,13 @@ const renderPage = (options: { location?: string; lng?: string; answers?: Record
 				</SubLayout>
 			</PluginIdProvider>
 		</ThemeProvider>,
-		{ location: options.location ?? `${page}?template=t-1`, guard: true, answers: backend(options.answers), lng: options.lng, otherPlugins: [activePlugin("process-manager", plugin, options.features ?? ["process-overview", "processes"])] },
+		{ location: options.location ?? `${page}?processTemplate=t-1`, guard: true, answers: backend(options.answers), lng: options.lng, otherPlugins: [activePlugin("process-manager", plugin, options.features ?? ["process-overview", "processes"])] },
 	);
 const table = () => screen.findByTestId(ids.overviewTable);
 /** Cells of a row, found by the stable attributes of the grid below the test id of the table (rule 7.4). */
 const cell = async (rowId: string, colId: string) => (await table()).querySelector(`.ag-row[row-id="${rowId}"] [col-id="${colId}"]`) as HTMLElement | null;
 const where = () => screen.getByTestId(locationTestId).textContent;
+const toggleInactives = () => screen.findByTestId(ids.overviewInactiveToggle);
 
 afterEach(cleanup);
 
@@ -91,7 +95,7 @@ describe("the page of the process overview", () => {
 		await renderPage({ lng: "de" });
 
 		// The grid draws its cells after the rows arrive; under load that takes longer than the default second.
-		await waitFor(async () => expect((await cell("05687261", "last_name"))?.textContent).toBe("Muster"), { timeout: 5000 });
+		await waitFor(async () => expect((await cell("pv-anna", "last_name"))?.textContent).toBe("Muster"), { timeout: 5000 });
 		const headers = [...(await table()).querySelectorAll(".ag-header-cell-text")].map((header) => header.textContent);
 		expect(headers).toEqual(["PIZ", "Vorname", "Nachname", "Geburtsdatum", "Geschlecht", "Notiz", "Aufnahme erfolgt", "Art", "Pflicht", "Anzahl", "Tag"]);
 	});
@@ -99,30 +103,30 @@ describe("the page of the process overview", () => {
 	it("has no column for a subform field", async () => {
 		await renderPage();
 
-		await waitFor(async () => expect(await cell("05687261", "last_name")).not.toBeNull());
+		await waitFor(async () => expect(await cell("pv-anna", "last_name")).not.toBeNull());
 		expect((await table()).querySelector('[col-id="fld-sub"]')).toBeNull();
 	});
 
 	it("shows the values of the fields by type: text, yes/no, the text of a choice, a number, a date", async () => {
 		await renderPage({ lng: "de" });
 
-		await waitFor(async () => expect((await cell("05687261", "fld-note"))?.textContent).toBe("gut"));
-		expect((await cell("05687261", "fld-flag"))?.textContent).toBe("Ja");
-		expect((await cell("00000002", "fld-flag"))?.textContent).toBe("Nein");
-		expect((await cell("05687261", "fld-kind"))?.textContent).toBe("Typ 1");
-		expect((await cell("05687261", "fld-count"))?.textContent).toBe("3");
-		expect((await cell("05687261", "fld-day"))?.textContent).toBe("12.10.2026");
-		expect((await cell("05687261", "date_of_birth"))?.textContent).toBe("2.1.1980");
-		expect((await cell("00000002", "sex"))?.textContent).toBe("männlich");
+		await waitFor(async () => expect((await cell("pv-anna", "fld-note"))?.textContent).toBe("gut"));
+		expect((await cell("pv-anna", "fld-flag"))?.textContent).toBe("Ja");
+		expect((await cell("pv-berta", "fld-flag"))?.textContent).toBe("Nein");
+		expect((await cell("pv-anna", "fld-kind"))?.textContent).toBe("Typ 1");
+		expect((await cell("pv-anna", "fld-count"))?.textContent).toBe("3");
+		expect((await cell("pv-anna", "fld-day"))?.textContent).toBe("12.10.2026");
+		expect((await cell("pv-anna", "date_of_birth"))?.textContent).toBe("2.1.1980");
+		expect((await cell("pv-berta", "sex"))?.textContent).toBe("männlich");
 	});
 
-	it("asks the backend for the rows and the count of the table patients with the fixed parameter pid", async () => {
+	it("asks the backend for the rows and the count of the table patients with the fixed parameters pid and includeInactives (off at first)", async () => {
 		const { requests } = await renderPage();
 		await waitFor(() => expect(requests.filter((request) => new URL(request.url).pathname.startsWith("/getViewByProcessId")).length).toBeGreaterThanOrEqual(2));
 
 		const query = (path: string) => new URL(requests.find((request) => new URL(request.url).pathname === path)!.url).searchParams.get("query")!;
-		expect(query("/getViewByProcessId").startsWith("table=patients&pid=t-1&filter=")).toBe(true);
-		expect(query("/getViewByProcessIdRowCount").startsWith("table=patients&pid=t-1&filter=")).toBe(true);
+		expect(query("/getViewByProcessId").startsWith("table=patients&pid=t-1&includeInactives=false&filter=")).toBe(true);
+		expect(query("/getViewByProcessIdRowCount").startsWith("table=patients&pid=t-1&includeInactives=false&filter=")).toBe(true);
 	});
 
 	it("addresses a field column by the id of the field, with the type of the field as table, and a patient column by its name", async () => {
@@ -132,7 +136,7 @@ describe("the page of the process overview", () => {
 			const filter = new URL(request.url).searchParams.get("query")!.split("&filter=")[1]!;
 			return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(filter), (c) => c.charCodeAt(0)))).tablefilterquery.properties.sorting;
 		};
-		await waitFor(async () => expect(await cell("05687261", "fld-note")).not.toBeNull());
+		await waitFor(async () => expect(await cell("pv-anna", "fld-note")).not.toBeNull());
 
 		fireEvent.click((await table()).querySelector('.ag-header-cell[col-id="fld-note"] .ag-header-cell-label')!);
 		await waitFor(() => expect(sortingOf(rowRequests().at(-1)!)).toEqual({ type: "id", column: "fld-note", order: "asc" }));
@@ -148,12 +152,12 @@ describe("the page of the process overview", () => {
 		fireEvent.click(await screen.findByTestId(ids.templatePickerButton));
 		fireEvent.click(await screen.findByTestId(ids.templatePickerOption("t-1")));
 
-		await waitFor(() => expect(where()).toBe(`${page}?template=t-1`));
+		await waitFor(() => expect(where()).toBe(`${page}?processTemplate=t-1`));
 		expect(await table()).toBeTruthy();
 	});
 
 	it("tells the user when the template of the address does not exist", async () => {
-		await renderPage({ location: `${page}?template=t-gone` });
+		await renderPage({ location: `${page}?processTemplate=t-gone` });
 
 		expect(await screen.findByTestId(ids.overviewNotice("unknownTemplate"))).toBeTruthy();
 		expect(screen.queryByTestId(ids.overviewTable)).toBeNull();
@@ -217,7 +221,7 @@ describe("hiding the forms of the overview", () => {
 		fireEvent.click(screen.getByTestId(ids.templatePickerButton));
 		fireEvent.click(await screen.findByTestId(ids.templatePickerOption("t-2")));
 
-		await waitFor(() => expect(where()).toBe(`${page}?template=t-2`));
+		await waitFor(() => expect(where()).toBe(`${page}?processTemplate=t-2`));
 		await waitFor(async () => expect(await shown("f-b")).toBe(true));
 	});
 
@@ -237,42 +241,118 @@ describe("hiding the forms of the overview", () => {
 	});
 });
 
-describe("choosing a patient in the overview", () => {
+describe("the switch for the inactive processes", () => {
+	const toggle = toggleInactives;
+	const queries = (requests: Request[], path: string) => requests.filter((request) => new URL(request.url).pathname === path).map((request) => new URL(request.url).searchParams.get("query")!);
+
+	it("is off at first, and shows no inactive process", async () => {
+		await renderPage({ lng: "de" });
+
+		expect((await toggle()).getAttribute("aria-pressed")).toBe("false");
+		expect((await toggle()).textContent).toBe("Inaktive anzeigen");
+		await waitFor(async () => expect(await cell("pv-berta", "last_name")).not.toBeNull());
+		expect(await cell("pv-berta-old", "last_name")).toBeNull();
+	});
+
+	it("asks for the rows and the count with includeInactives=true when turned on, loads again from the first page, and greys out the inactive row", async () => {
+		const { requests } = await renderPage();
+		await waitFor(async () => expect(await cell("pv-berta", "last_name")).not.toBeNull());
+
+		fireEvent.click(await toggle());
+
+		await waitFor(async () => expect(await cell("pv-berta-old", "last_name")).not.toBeNull());
+		expect((await toggle()).getAttribute("aria-pressed")).toBe("true");
+		expect(queries(requests, "/getViewByProcessId").at(-1)).toContain("includeInactives=true");
+		expect(queries(requests, "/getViewByProcessIdRowCount").at(-1)).toContain("includeInactives=true");
+		const color = async (rowId: string) => getComputedStyle((await cell(rowId, "fld-note"))!).color;
+		expect(await color("pv-berta-old")).not.toBe(await color("pv-berta"));
+		expect(await color("pv-anna")).toBe(await color("pv-berta"));
+	});
+
+	it("asks again without the inactive processes when turned off", async () => {
+		const { requests } = await renderPage();
+		fireEvent.click(await toggle());
+		await waitFor(async () => expect(await cell("pv-berta-old", "last_name")).not.toBeNull());
+
+		fireEvent.click(await toggle());
+
+		await waitFor(async () => expect(await cell("pv-berta-old", "last_name")).toBeNull());
+		expect(queries(requests, "/getViewByProcessId").at(-1)).toContain("includeInactives=false");
+		expect(queries(requests, "/getViewByProcessIdRowCount").at(-1)).toContain("includeInactives=false");
+	});
+
+	it("has no switch while no template is chosen", async () => {
+		await renderPage({ location: page });
+		await screen.findByTestId(ids.overviewNotice("noTemplate"));
+
+		expect(screen.queryByTestId(ids.overviewInactiveToggle)).toBeNull();
+	});
+});
+
+describe("choosing a patient and a process in the overview", () => {
 	const rowCell = async (rowId: string) => (await cell(rowId, "last_name"))!;
 	const markedRows = async () => [...(await table()).querySelectorAll(".ag-row-selected")].map((row) => row.getAttribute("row-id"));
 
-	it("selects the patient of a clicked row: the address gets the PIZ and keeps the template, the row is marked", async () => {
+	it("selects the patient of a clicked row: the address gets the PIZ, keeps the template, and names the process of the row, which is the only row marked", async () => {
 		await renderPage();
-		await waitFor(async () => expect(await cell("00000002", "last_name")).not.toBeNull());
+		await waitFor(async () => expect(await cell("pv-berta", "last_name")).not.toBeNull());
 
-		fireEvent.click(await rowCell("00000002"));
+		fireEvent.click(await rowCell("pv-berta"));
 
-		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&template=t-1`));
-		await waitFor(async () => expect(await markedRows()).toEqual(["00000002"]));
+		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&processTemplate=t-1&processValue=pv-berta`));
+		await waitFor(async () => expect(await markedRows()).toEqual(["pv-berta"]));
 		expect(await table()).toBeTruthy();
 	});
 
-	it("marks the row of the patient who is already selected when the page opens", async () => {
-		await renderPage({ location: `${page}?piz=05687261&template=t-1` });
+	it("marks only the clicked row when the patient has several processes", async () => {
+		await renderPage();
+		fireEvent.click(await toggleInactives());
+		await waitFor(async () => expect(await cell("pv-berta-old", "last_name")).not.toBeNull());
 
-		await waitFor(async () => expect(await markedRows()).toEqual(["05687261"]));
+		fireEvent.click(await rowCell("pv-berta-old"));
+
+		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&processTemplate=t-1&processValue=pv-berta-old`));
+		await waitFor(async () => expect(await markedRows()).toEqual(["pv-berta-old"]));
 	});
 
-	it("opens the page Prozesse of the patient on a double click", async () => {
+	it("marks the row of the process in the address when the page opens", async () => {
+		await renderPage({ location: `${page}?piz=05687261&processTemplate=t-1&processValue=pv-anna` });
+
+		await waitFor(async () => expect(await markedRows()).toEqual(["pv-anna"]));
+	});
+
+	it("marks no row when the address names a patient but no process", async () => {
+		await renderPage({ location: `${page}?piz=05687261&processTemplate=t-1` });
+		await waitFor(async () => expect(await cell("pv-anna", "last_name")).not.toBeNull());
+
+		expect(await markedRows()).toEqual([]);
+	});
+
+	it("opens the page Prozesse of the patient with the process of the row on a double click", async () => {
 		await renderPage();
-		await waitFor(async () => expect(await cell("00000002", "last_name")).not.toBeNull());
+		await waitFor(async () => expect(await cell("pv-berta", "last_name")).not.toBeNull());
 
-		fireEvent.doubleClick(await rowCell("00000002"));
+		fireEvent.doubleClick(await rowCell("pv-berta"));
 
-		await waitFor(() => expect(where()).toBe("/process-manager/processes/process-manager/processes?piz=00000002"));
+		await waitFor(() => expect(where()).toBe("/process-manager/processes/process-manager/processes?piz=00000002&processValue=pv-berta"));
+	});
+
+	it("opens exactly the process of the double clicked row, also an inactive one", async () => {
+		await renderPage();
+		fireEvent.click(await toggleInactives());
+		await waitFor(async () => expect(await cell("pv-berta-old", "last_name")).not.toBeNull());
+
+		fireEvent.doubleClick(await rowCell("pv-berta-old"));
+
+		await waitFor(() => expect(where()).toBe("/process-manager/processes/process-manager/processes?piz=00000002&processValue=pv-berta-old"));
 	});
 
 	it("treats a double click like a click when the feature processes is switched off", async () => {
 		await renderPage({ features: ["process-overview"] });
-		await waitFor(async () => expect(await cell("00000002", "last_name")).not.toBeNull());
+		await waitFor(async () => expect(await cell("pv-berta", "last_name")).not.toBeNull());
 
-		fireEvent.doubleClick(await rowCell("00000002"));
+		fireEvent.doubleClick(await rowCell("pv-berta"));
 
-		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&template=t-1`));
+		await waitFor(() => expect(where()).toBe(`${page}?piz=00000002&processTemplate=t-1&processValue=pv-berta`));
 	});
 });

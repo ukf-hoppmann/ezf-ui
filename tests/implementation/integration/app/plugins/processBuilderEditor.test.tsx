@@ -18,7 +18,7 @@ const dialogText = async () => (await screen.findByTestId(coreTestIds.modalMessa
 const listRequests = () => host.backend.requests.filter((request) => new URL(request.url).pathname === "/getProcessListById").length;
 
 async function openT1() {
-	await startEditor(`${editor}?template=t1`);
+	await startEditor(`${editor}?processTemplate=t1`);
 	await waitFor(() => expect(byId(processBuilderTestIds.nameButton).textContent).toBe("Studie"));
 }
 
@@ -43,7 +43,7 @@ describe("the editor of the process builder: opening", () => {
 	});
 
 	it("loads the template with its inactive elements and shows its name and the label of its first form", async () => {
-		await startEditor(`${editor}?template=t1`);
+		await startEditor(`${editor}?processTemplate=t1`);
 
 		await waitFor(() => expect(name().value).toBe("Studie"));
 		expect(input(processBuilderTestIds.formLabelField).value).toBe("Basis");
@@ -55,7 +55,7 @@ describe("the editor of the process builder: opening", () => {
 
 	it("shows a notice while loading, and a notice with a retry when the backend fails", async () => {
 		let fail = true;
-		await startEditor(`${editor}?template=t1`, { "/getTreeByProcessId": (request) => (fail ? new Response(null, { status: 500 }) : (loadAnswers["/getTreeByProcessId"] as (r: Request) => Response)(request)) });
+		await startEditor(`${editor}?processTemplate=t1`, { "/getTreeByProcessId": (request) => (fail ? new Response(null, { status: 500 }) : (loadAnswers["/getTreeByProcessId"] as (r: Request) => Response)(request)) });
 
 		expect(await screen.findByTestId(processBuilderTestIds.notice("error"))).toBeTruthy();
 		fail = false;
@@ -65,7 +65,7 @@ describe("the editor of the process builder: opening", () => {
 
 	it("reports a failed load as a banner with the editor's text and shows only the retry button", async () => {
 		const show = vi.spyOn(banners, "show");
-		await startEditor(`${editor}?template=t1`, { "/getTreeByProcessId": () => new Response(JSON.stringify({ status: 400, code: "invalid_process_id" }), { status: 400, headers: { "Content-Type": "application/json" } }) });
+		await startEditor(`${editor}?processTemplate=t1`, { "/getTreeByProcessId": () => new Response(JSON.stringify({ status: 400, code: "invalid_process_id" }), { status: 400, headers: { "Content-Type": "application/json" } }) });
 
 		const placeholder = await screen.findByTestId(processBuilderTestIds.notice("error"));
 
@@ -75,13 +75,13 @@ describe("the editor of the process builder: opening", () => {
 	});
 
 	it("tells that a template does not exist: the backend answers 404 process_template_not_found", async () => {
-		await startEditor(`${editor}?template=nope`);
+		await startEditor(`${editor}?processTemplate=nope`);
 
 		expect(await screen.findByTestId(processBuilderTestIds.notice("unknownTemplate"))).toBeTruthy();
 	});
 
-	it("starts an empty template with template=new", async () => {
-		await startEditor(`${editor}?template=new`);
+	it("starts an empty template with processTemplate=new", async () => {
+		await startEditor(`${editor}?processTemplate=new`);
 
 		expect(name().value).toBe("");
 		expect(input(processBuilderTestIds.formLabelField).value).toBe("");
@@ -178,7 +178,7 @@ describe("the editor of the process builder: saving", () => {
 	});
 
 	it("keeps „Speichern“ active after a refused save", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 		const show = vi.spyOn(banners, "show");
 		type(processBuilderTestIds.nameField, "Name");
 		save();
@@ -188,7 +188,7 @@ describe("the editor of the process builder: saving", () => {
 	});
 
 	it("keeps „Neu“ and „Öffnen“ reachable while the template loads, fails, or is unknown", async () => {
-		await startEditor(`${editor}?template=nope`);
+		await startEditor(`${editor}?processTemplate=nope`);
 		await screen.findByTestId(processBuilderTestIds.notice("unknownTemplate"));
 
 		expect(byId(processBuilderTestIds.newButton)).toBeTruthy();
@@ -207,7 +207,7 @@ describe("the editor of the process builder: saving", () => {
 	});
 
 	it("saves a new template and puts its id in the address in place of `new`, with the same draft", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 		type(processBuilderTestIds.nameField, "Frisch");
 		type(processBuilderTestIds.formLabelField, "Erstes");
 
@@ -215,7 +215,7 @@ describe("the editor of the process builder: saving", () => {
 
 		await waitFor(() => expect(host.saved).toHaveLength(1));
 		const [process] = host.saved[0]!.body as { process_id: string }[];
-		await waitFor(() => expect(host.where()).toBe(`${editor}?template=${process!.process_id}`));
+		await waitFor(() => expect(host.where()).toBe(`${editor}?processTemplate=${process!.process_id}`));
 		expect(name().value).toBe("Frisch");
 		expect(unsavedChanges.hasChanges()).toBe(false);
 		// The session goes on: a second save sends the same template again, no new one.
@@ -226,7 +226,7 @@ describe("the editor of the process builder: saving", () => {
 	});
 
 	it("does not send a template with problems, marks them at the card, and warns", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 		const show = vi.spyOn(banners, "show");
 		// A new template is saved only after a change: the label of the form is filled, the name stays empty.
 		type(processBuilderTestIds.formLabelField, "Basis");
@@ -241,7 +241,7 @@ describe("the editor of the process builder: saving", () => {
 	});
 
 	it("shows the mark in the input of the name while it is edited and takes it away as soon as the problem is fixed", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 		type(processBuilderTestIds.formLabelField, "Basis");
 		save();
 		await waitFor(() => expect(byId(processBuilderTestIds.nameButton).getAttribute("data-problem")).toBe("true"));
@@ -255,7 +255,7 @@ describe("the editor of the process builder: saving", () => {
 	});
 
 	it("does not accept the separator in a name or label", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 
 		type(processBuilderTestIds.nameField, "A|$|B");
 		type(processBuilderTestIds.formLabelField, "|$|");
@@ -265,7 +265,7 @@ describe("the editor of the process builder: saving", () => {
 	});
 
 	it("uses the separator of the settings of the plugin", async () => {
-		await startEditor(`${editor}?template=new`, {}, "de", { nameSeparator: "##" });
+		await startEditor(`${editor}?processTemplate=new`, {}, "de", { nameSeparator: "##" });
 
 		type(processBuilderTestIds.nameField, "A|$|B");
 		type(processBuilderTestIds.nameField, "A##B");
@@ -359,7 +359,7 @@ describe("the editor of the process builder: unsaved changes", () => {
 		expect(await dialogText()).toContain("Ungespeicherte Änderungen an der Vorlage");
 		fireEvent.click(screen.getByTestId(coreTestIds.modalCancel));
 		await dialogGone();
-		expect(host.where()).toBe(`${editor}?template=t1`);
+		expect(host.where()).toBe(`${editor}?processTemplate=t1`);
 		expect(name().value).toBe("Geändert");
 	});
 
@@ -370,7 +370,7 @@ describe("the editor of the process builder: unsaved changes", () => {
 		fireEvent.click(byId(processBuilderTestIds.newButton));
 		fireEvent.click(await screen.findByTestId(coreTestIds.modalConfirm));
 
-		await waitFor(() => expect(host.where()).toBe(`${editor}?template=new`));
+		await waitFor(() => expect(host.where()).toBe(`${editor}?processTemplate=new`));
 		await waitFor(() => expect(name().value).toBe(""));
 	});
 
@@ -384,7 +384,7 @@ describe("the editor of the process builder: unsaved changes", () => {
 		expect(await dialogText()).toContain("Ungespeicherte Änderungen an der Vorlage");
 		fireEvent.click(screen.getByTestId(coreTestIds.modalCancel));
 		await dialogGone();
-		expect(host.where()).toBe(`${editor}?template=t1`);
+		expect(host.where()).toBe(`${editor}?processTemplate=t1`);
 	});
 
 	it("asks before the user leaves for another tab", async () => {
@@ -403,12 +403,12 @@ describe("the editor of the process builder: unsaved changes", () => {
 
 		fireEvent.click(byId(processBuilderTestIds.newButton));
 
-		await waitFor(() => expect(host.where()).toBe(`${editor}?template=new`));
+		await waitFor(() => expect(host.where()).toBe(`${editor}?processTemplate=new`));
 		expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
 	});
 
 	it("asks in the page itself before „Neu“ on a changed new template, which keeps the address", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 		type(processBuilderTestIds.nameField, "Halb fertig");
 
 		fireEvent.click(byId(processBuilderTestIds.newButton));
@@ -416,7 +416,7 @@ describe("the editor of the process builder: unsaved changes", () => {
 		fireEvent.click(screen.getByTestId(coreTestIds.modalConfirm));
 
 		await waitFor(() => expect(name().value).toBe(""));
-		expect(host.where()).toBe(`${editor}?template=new`);
+		expect(host.where()).toBe(`${editor}?processTemplate=new`);
 	});
 
 	it("opens another template from the list without a question when nothing changed", async () => {
@@ -425,7 +425,7 @@ describe("the editor of the process builder: unsaved changes", () => {
 		fireEvent.click(byId(processBuilderTestIds.openButton));
 		fireEvent.click(await screen.findByText("Zweite"));
 
-		await waitFor(() => expect(host.where()).toBe(`${editor}?template=t2`));
+		await waitFor(() => expect(host.where()).toBe(`${editor}?processTemplate=t2`));
 		expect(screen.queryByTestId(coreTestIds.modal)).toBeNull();
 	});
 });

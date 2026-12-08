@@ -29,6 +29,9 @@ function Notice({ kind, children }: { kind: EditorNotice; children: ReactNode })
 /** The lowest height of the editor page: „Hinzufügen“ whole, the tree paper (`structureMinHeight`) and the foot fit in the left column; in a smaller window the page scrolls. */
 const minimumHeight = 780;
 
+/** View parameter of the template the page opens: its `process_id`, or `new`. */
+const templateParameter = "processTemplate";
+
 /** The editor of the opened template. */
 function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew(): void; onOpen(templateId: string): void; onSaved(processId: string): void }) {
 	const { t } = useTranslation("process-builder");
@@ -155,14 +158,14 @@ function LoadedSession({ id, ...props }: SessionProps & { id: string }) {
 
 /**
  * The page of the entry `editor`: opens a template or starts a new one,
- * edits it, and saves it. The address names the template (`template=<id>` or
- * `template=new`); each template the page opens is a session of its own with
+ * edits it, and saves it. The address names the template (`processTemplate=<id>`
+ * or `processTemplate=new`); each template the page opens is a session of its own with
  * its own draft. Tree and fields follow in the next tasks of STORY-017.
  */
 export default function EditorPage() {
 	const [params, setParams] = useSearchParams();
 	const navigateUnguarded = useNavigateUnguarded();
-	const param = params.get("template") ?? undefined;
+	const param = params.get(templateParameter) ?? undefined;
 
 	// A session keeps its draft when its address changes from `new` to the saved id: the key stays the one of the new session.
 	const [newRuns, setNewRuns] = useState(0);
@@ -171,7 +174,7 @@ export default function EditorPage() {
 	const choose = (value: string) =>
 		setParams((previous) => {
 			const next = new URLSearchParams(previous);
-			next.set("template", value);
+			next.set(templateParameter, value);
 			next.delete("form");
 			next.delete("mode");
 			return next;
@@ -180,7 +183,7 @@ export default function EditorPage() {
 	const afterFirstSave = (processId: string) => {
 		setSaved((current) => ({ ...current, [processId]: `new#${newRuns}` }));
 		const next = new URLSearchParams(params);
-		next.set("template", processId);
+		next.set(templateParameter, processId);
 		navigateUnguarded({ search: `?${next.toString()}` }, { replace: true });
 	};
 	useEffect(() => {
@@ -188,7 +191,7 @@ export default function EditorPage() {
 		setParams(
 			(previous) => {
 				const next = new URLSearchParams(previous);
-				next.set("template", "new");
+				next.set(templateParameter, "new");
 				return next;
 			},
 			{ replace: true },

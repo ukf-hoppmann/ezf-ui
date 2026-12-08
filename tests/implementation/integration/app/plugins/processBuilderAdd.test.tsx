@@ -15,7 +15,7 @@ const fieldRows = () => (maybe(ids.fieldList) ? idsIn(byId(ids.fieldList), "proc
 const treeItems = () => idsIn(byId(ids.tree), "process-builder.tree-item.");
 const settingsFieldId = () => maybe(ids.fieldSettings)?.getAttribute("data-field-id");
 const typeOfChosen = () => byId(ids.fieldTypeInfo).textContent;
-const t1 = `${editor}?template=t1`;
+const t1 = `${editor}?processTemplate=t1`;
 
 async function open() {
 	await startEditor(t1);
@@ -128,7 +128,7 @@ describe("a click on a building block", () => {
 	});
 
 	it("disables the field types while no form exists", async () => {
-		await startEditor(`${editor}?template=new`);
+		await startEditor(`${editor}?processTemplate=new`);
 		click(ids.removeFormButton);
 		await waitFor(() => expect(maybe(ids.noFormNotice)).not.toBeNull());
 

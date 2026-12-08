@@ -32,6 +32,11 @@
 			"m": "masculin",
 			"f": "féminin",
 			"u": "inconnu"
+		},
+		"inactive": {
+			"label": "Afficher les inactifs",
+			"hide": "Masquer les processus inactifs",
+			"show": "Afficher les processus inactifs"
 		}
 	},
 	"process": {

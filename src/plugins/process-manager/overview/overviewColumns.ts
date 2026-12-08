@@ -2,8 +2,12 @@ import type { BackendColumn, ColumnType, TableColumn } from "../../../shared";
 import type { Patient } from "../../patient";
 import type { FieldType, FieldValue, Form, FormField } from "../types";
 
-/** One row of the overview: a patient and the values of the fields of the process, by `field_id`. */
+/** One row of the overview: a process of a patient and the values of its fields, by `field_id`. One patient can have several rows. */
 export interface OverviewRow {
+	/** The id of the process: unique per row, so it is the id of the row. */
+	process_value_id: string;
+	/** Whether the process is active (not its fields). */
+	active: boolean;
 	patient: Patient;
 	values: Record<string, FieldValue>;
 }

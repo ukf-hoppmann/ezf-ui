@@ -135,7 +135,7 @@ describe("the overview of a process", () => {
 		const { data } = await store.dispatch(processManagerApi.endpoints.getOverviewRows.initiate(query));
 
 		expect(new URL(requests[0]!.url).searchParams.get("query")).toBe(query);
-		expect(data).toEqual([{ patient: patientJson, values: { a: "x" } }]);
+		expect(data).toEqual([{ process_value_id: undefined, active: true, patient: patientJson, values: { a: "x" } }]);
 	});
 
 	it("asks getViewByProcessIdRowCount for the number of rows", async () => {

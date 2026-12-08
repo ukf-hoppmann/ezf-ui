@@ -16,7 +16,7 @@ const open = () => {
 };
 
 async function openT1() {
-	await startEditor(`${editor}?template=t1`);
+	await startEditor(`${editor}?processTemplate=t1`);
 	await screen.findByTestId(ids.fieldList);
 }
 

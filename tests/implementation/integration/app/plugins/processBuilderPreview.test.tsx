@@ -14,7 +14,7 @@ afterEach(restoreDndLayout);
 const byId = (id: string) => screen.getByTestId(id);
 const queryId = (id: string) => screen.queryByTestId(id);
 const input = (id: string) => (id === processBuilderTestIds.nameField ? nameInput() : (byId(id) as HTMLInputElement));
-const t1 = `${editor}?template=t1`;
+const t1 = `${editor}?processTemplate=t1`;
 const modeButton = (mode: string) => byId(processBuilderTestIds.modeButton(mode));
 const shown = (mode: string) => modeButton(mode).getAttribute("aria-pressed") === "true";
 const formField = (fieldId: string) => input(processManagerTestIds.formField(fieldId));
@@ -79,7 +79,7 @@ describe("the preview of the process builder", () => {
 
 		await screen.findByTestId(processBuilderTestIds.previewPanel);
 		expect(shown("preview")).toBe(true);
-		expect(host.where()).toContain("template=t1");
+		expect(host.where()).toContain("processTemplate=t1");
 		expect(formField("m")).toBeDefined();
 	});
 

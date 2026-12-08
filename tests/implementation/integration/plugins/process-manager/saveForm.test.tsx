@@ -116,7 +116,7 @@ describe("saving a form on the page", () => {
 	afterEach(cleanup);
 
 	it("shows a saved form as saved, with the save button off, until something is typed", async () => {
-		await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+		await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 
 		await waitFor(() => expect(state()).toBe("saved"));
 		expect(saveButton().disabled).toBe(true);
@@ -130,7 +130,7 @@ describe("saving a form on the page", () => {
 	});
 
 	it("does not save a form with a wrong field: all wrong fields are marked and the warning appears", async () => {
-		const { saved } = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+		const { saved } = await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 		await type("");
 
 		fireEvent.click(saveButton());
@@ -142,7 +142,7 @@ describe("saving a form on the page", () => {
 	});
 
 	it("saves the typed form, then shows it as saved and names the node in the address", async () => {
-		const { saved } = await renderProcess(`${withPatient}&process=p-1`, savedTreeRef);
+		const { saved } = await renderProcess(`${withPatient}&processValue=p-1`, savedTreeRef);
 		await type("neu");
 
 		fireEvent.click(saveButton());
@@ -153,12 +153,12 @@ describe("saving a form on the page", () => {
 		expect(saved[0]!.process_form.form_fields[0].field_value).toBe("neu");
 		expect(screen.queryByTestId(ids.treeUnsaved("f-a"))).toBeNull();
 		expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "success", message: "Saved" }));
-		await waitFor(() => expect(where()).toBe(`${withPatient}&process=p-1&form=f-a`));
+		await waitFor(() => expect(where()).toBe(`${withPatient}&processValue=p-1&form=f-a`));
 		expect((await input()).value).toBe("neu");
 	});
 
 	it("keeps what was typed when the backend does not accept the form", async () => {
-		const backend = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+		const backend = await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 		const alert = vi.spyOn(modals, "alert").mockResolvedValue(undefined);
 		backend.reject({ userMessage: "Nicht erlaubt" });
 		await type("neu");
@@ -172,30 +172,30 @@ describe("saving a form on the page", () => {
 	});
 
 	it("asks before another node is chosen while the form has unsaved changes, and stays when the user declines", async () => {
-		await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+		await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 		await type("neu");
 
 		fireEvent.click(screen.getByTestId(ids.treeNode("f-b")));
 
 		await waitFor(() => expect(confirm).toHaveBeenCalled());
-		expect(where()).toBe(`${withPatient}&process=p-1&form=f-a`);
+		expect(where()).toBe(`${withPatient}&processValue=p-1&form=f-a`);
 		expect((await input()).value).toBe("neu");
 	});
 
 	it("does not ask when the changes are saved", async () => {
-		await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+		await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 		await type("neu");
 		fireEvent.click(saveButton());
 		await waitFor(() => expect(state()).toBe("saved"));
 
 		fireEvent.click(screen.getByTestId(ids.treeNode("f-b")));
 
-		await waitFor(() => expect(where()).toBe(`${withPatient}&process=p-1&form=f-b`));
+		await waitFor(() => expect(where()).toBe(`${withPatient}&processValue=p-1&form=f-b`));
 		expect(confirm).not.toHaveBeenCalled();
 	});
 
 	it("saves a form that was still empty and then loads it as a saved one without losing the view", async () => {
-		const { saved } = await renderProcess(`${withPatient}&process=p-1&form=f-b`, savedTreeRef);
+		const { saved } = await renderProcess(`${withPatient}&processValue=p-1&form=f-b`, savedTreeRef);
 		await waitFor(() => expect(state()).toBe("unsaved"));
 		await type("zweites");
 
@@ -207,11 +207,11 @@ describe("saving a form on the page", () => {
 		await waitFor(() => expect(state()).toBe("saved"));
 		await waitFor(() => expect(saveButton().disabled).toBe(true));
 		expect((await input()).value).toBe("zweites");
-		expect(where()).toBe(`${withPatient}&process=p-1&form=f-b`);
+		expect(where()).toBe(`${withPatient}&processValue=p-1&form=f-b`);
 	});
 
 	it("names a new process by its id after the first save and stays at the form", async () => {
-		const { saved } = await renderProcess(`${withPatient}&process=new&template=t-1`, { template: true, pid: "t-1" });
+		const { saved } = await renderProcess(`${withPatient}&processValue=new&processTemplate=t-1`, { template: true, pid: "t-1" });
 		expect(await screen.findByTestId(ids.formState)).toBeTruthy();
 		expect(state()).toBe("unsaved");
 		await type("erster Eintrag");
@@ -222,7 +222,7 @@ describe("saving a form on the page", () => {
 		expect(saved[0]).toMatchObject({ is_new: true, process_id: "t-1" });
 		const processValueId = saved[0]!.process_value_id as string;
 		expect(processValueId).toMatch(/^[0-9a-f-]{36}$/);
-		await waitFor(() => expect(where()).toBe(`${withPatient}&process=${processValueId}&form=f-a`));
+		await waitFor(() => expect(where()).toBe(`${withPatient}&processValue=${processValueId}&form=f-a`));
 		expect(confirm).not.toHaveBeenCalled();
 	});
 
@@ -232,7 +232,7 @@ describe("saving a form on the page", () => {
 		const param = (request: Request) => new URL(request.url).searchParams.get("param");
 
 		it("loads the taken values when the unique field is entered, once, and marks a taken value", async () => {
-			const { requests } = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+			const { requests } = await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 			const input = await code();
 
 			fireEvent.focus(input);
@@ -246,7 +246,7 @@ describe("saving a form on the page", () => {
 		});
 
 		it("does not save a taken value: nothing is sent and the warning appears", async () => {
-			const { requests, saved } = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+			const { requests, saved } = await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 			const input = await code();
 			fireEvent.focus(input);
 			await waitFor(() => expect(extensionRequests(requests)).toHaveLength(1));
@@ -261,7 +261,7 @@ describe("saving a form on the page", () => {
 		});
 
 		it("saves a free value, then drops the loaded values so the next entry loads them anew", async () => {
-			const { requests, saved } = await renderProcess(`${withPatient}&process=p-1&form=f-a`, savedTreeRef);
+			const { requests, saved } = await renderProcess(`${withPatient}&processValue=p-1&form=f-a`, savedTreeRef);
 			const input = await code();
 			fireEvent.focus(input);
 			await waitFor(() => expect(extensionRequests(requests)).toHaveLength(1));
@@ -276,7 +276,7 @@ describe("saving a form on the page", () => {
 		});
 
 		it("loads the taken values of a form that is not saved yet, without formValueId", async () => {
-			const { requests } = await renderProcess(`${withPatient}&process=new&template=t-1`, { template: true, pid: "t-1" });
+			const { requests } = await renderProcess(`${withPatient}&processValue=new&processTemplate=t-1`, { template: true, pid: "t-1" });
 
 			fireEvent.focus(await code());
 

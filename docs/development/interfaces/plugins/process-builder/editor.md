@@ -15,7 +15,7 @@ and the form-engine rules of the
 
 - Public: `useProcessBuilderSettings()` (`nameSeparator`, schema in
   `settings.ts`), `processBuilderTestIds`.
-- View parameters: `template` (`<process_id>` or `new`; without it a new
+- View parameters: `processTemplate` (`<process_id>` or `new`; without it a new
   template starts, replacing the address), `form` (`<form_id>`, read and set
   by `useFormSelection()`, default the first main form), `mode=preview`
   (`usePreviewMode()`). Changes of `form` and `mode` go through

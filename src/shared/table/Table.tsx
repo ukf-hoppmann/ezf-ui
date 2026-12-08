@@ -12,6 +12,9 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 /** Rows per request. */
 const blockSize = 100;
 
+/** The class of a muted row (`rowMuted`); an implementation detail, tests look at the colour. */
+const mutedRowClass = "table-row-muted";
+
 /** The least height of a table that fills its parent, so that a small window does not squeeze it to nothing. */
 const minimumHeight = 240;
 
@@ -26,6 +29,8 @@ export type TableProps<T> = {
 	getRowId?: (row: T) => string;
 	/** The row to mark as selected, also after it is loaded later or the table is built anew; none if missing. */
 	selectedRowId?: string;
+	/** Rows for which this is true are greyed out (the disabled text colour of the theme); they stay clickable. Asked when a row is drawn. */
+	rowMuted?: (row: T) => boolean;
 	/** Whenever this value changes (compared with `Object.is`), the rows are loaded anew, e.g. after the data behind them changed. */
 	reloadKey?: unknown;
 	/** Called when `load` fails; the grid shows the block as failed. */
@@ -58,12 +63,18 @@ function markRow(api: GridApi, rowId: string | undefined) {
  * column filters. It knows neither a backend format nor the app: columns and
  * the loading function come from outside (see `DataTable` for the usual way).
  */
-export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId, selectedRowId, reloadKey, onLoadError, localeText, testId, height }: TableProps<T>) {
+export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId, selectedRowId, rowMuted, reloadKey, onLoadError, localeText, testId, height }: TableProps<T>) {
 	const theme = useAgGridTheme();
 	const columnDefs = useMemo(() => columnDefsFrom(columns), [columns]);
 	const container = useRef<HTMLDivElement>(null);
 	const gridApi = useRef<GridApi | null>(null);
 	const selectedId = useRef(selectedRowId);
+	// The grid reads its row rules once; the rule asks the current function.
+	const muted = useRef(rowMuted);
+	useEffect(() => {
+		muted.current = rowMuted;
+	});
+	const rowClassRules = useMemo(() => ({ [mutedRowClass]: (params: { data?: T }) => params.data !== undefined && muted.current?.(params.data) === true }), []);
 
 	// The grid is built once; it asks for the current functions when it needs them.
 	const [live] = useState(() => createLiveDatasource<T>(load, onLoadError));
@@ -83,7 +94,7 @@ export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId
 	}, [reloadKey]);
 
 	return (
-		<Box ref={container} data-testid={testId} sx={height === undefined ? { height: "100%", flex: "1 1 auto", minHeight: minimumHeight } : { height }}>
+		<Box ref={container} data-testid={testId} sx={{ ...(height === undefined ? { height: "100%", flex: "1 1 auto", minHeight: minimumHeight } : { height }), [`& .${mutedRowClass} .ag-cell`]: { color: "text.disabled" } }}>
 			<AgGridReact<T>
 				theme={theme}
 				columnDefs={columnDefs}
@@ -95,6 +106,7 @@ export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId
 				paginationPageSize={blockSize}
 				rowSelection={{ mode: "singleRow", enableClickSelection: true, checkboxes: false }}
 				enableCellTextSelection
+				rowClassRules={rowClassRules}
 				getRowId={getRowId ? (params) => getRowId(params.data) : undefined}
 				onModelUpdated={(event) => markRow(event.api, selectedId.current)}
 				localeText={localeText}

@@ -11,7 +11,7 @@ const item = (formId: string) => byId(processBuilderTestIds.treeItem(formId));
 const items = () => [...byId(processBuilderTestIds.tree).querySelectorAll("[data-testid^='process-builder.tree-item.']")].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
 const selected = () => byId(processBuilderTestIds.formEditor).getAttribute("data-form-id");
 const labelField = () => input(processBuilderTestIds.formLabelField);
-const t1 = `${editor}?template=t1`;
+const t1 = `${editor}?processTemplate=t1`;
 const removeSelectedForm = () => {
 	fireEvent.click(byId(processBuilderTestIds.removeFormButton));
 };

@@ -10,7 +10,7 @@ const maybe = (id: string) => screen.queryByTestId(id);
 const click = (id: string) => fireEvent.click(byId(id));
 const input = (id: string) => (id === ids.nameField ? nameInput() : (byId(id) as HTMLInputElement));
 const type = (id: string, value: string) => fireEvent.change(input(id), { target: { value } });
-const t1 = `${editor}?template=t1`;
+const t1 = `${editor}?processTemplate=t1`;
 const idsIn = (container: HTMLElement, prefix: string) => [...container.querySelectorAll(`[data-testid^='${prefix}']`)].map((node) => node.getAttribute("data-testid")!.split(".").at(-1)!);
 const fieldRows = () => (maybe(ids.fieldList) ? idsIn(byId(ids.fieldList), "process-builder.field-row.") : []);
 
@@ -30,7 +30,7 @@ async function save() {
 
 /** A new template with a named first form, so that it can be saved. */
 async function startNew() {
-	await startEditor(`${editor}?template=new`);
+	await startEditor(`${editor}?processTemplate=new`);
 	await screen.findByTestId(ids.nameButton);
 	type(ids.nameField, "Neu");
 	type(ids.formLabelField, "Basis");

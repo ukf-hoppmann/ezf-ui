@@ -9,10 +9,11 @@ import { LoadingState } from "../../../shared";
 import { useGetTemplateFormsQuery, useGetTemplatesQuery } from "../api";
 import { linkWithTemplate } from "../overview/overviewSelection";
 import { OverviewFormChips } from "../overview/OverviewFormChips";
+import { OverviewInactiveToggle } from "../overview/OverviewInactiveToggle";
 import { OverviewTable } from "../overview/OverviewTable";
 import type { FormVisibilityProps } from "../overview/overviewForms";
 import { processName } from "../tree/processLabel";
-import { templateParameter } from "../tree/processSelection";
+import { processTemplateParameter, processValueParameter } from "../tree/processSelection";
 import { TemplatePicker } from "../templates/TemplatePicker";
 import { processManagerTestIds, type OverviewNotice } from "../testIds";
 
@@ -39,7 +40,10 @@ export default function ProcessOverviewPage() {
 	const [searchParams] = useSearchParams();
 	const navigate = useNavigate();
 	const viewLink = useViewLink();
-	const templateId = searchParams.get(templateParameter) || undefined;
+	const templateId = searchParams.get(processTemplateParameter) || undefined;
+	const markedProcessValueId = searchParams.get(processValueParameter) || undefined;
+	// Whether the inactive processes are listed is local to this view; it starts off and does not depend on the list of the processes.
+	const [showInactive, setShowInactive] = useState(false);
 
 	const templates = useGetTemplatesQuery();
 	const template = templateId === undefined ? undefined : templates.currentData?.find((candidate) => candidate.process_id === templateId);
@@ -73,10 +77,11 @@ export default function ProcessOverviewPage() {
 						onSelect={(chosen) => void navigate(linkWithTemplate(viewLink(), chosen.process_id))}
 						sx={{ flexShrink: 0 }}
 					/>
+					{template && <OverviewInactiveToggle show={showInactive} onChange={setShowInactive} />}
 					{visibility && <OverviewFormChips {...visibility} />}
 				</Box>
 			),
-			[template, visibility, t, navigate, viewLink],
+			[template, visibility, showInactive, t, navigate, viewLink],
 		),
 	);
 
@@ -119,7 +124,7 @@ export default function ProcessOverviewPage() {
 	} else if (!forms.currentData) {
 		content = loading;
 	} else {
-		content = <OverviewTable key={template.process_id} templateId={template.process_id} forms={forms.currentData} hiddenFormIds={hiddenFormIds} />;
+		content = <OverviewTable key={template.process_id} templateId={template.process_id} forms={forms.currentData} hiddenFormIds={hiddenFormIds} showInactive={showInactive} markedProcessValueId={markedProcessValueId} />;
 	}
 
 	return (
