@@ -266,9 +266,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     `tests/helpers/systemBackend/harToFixtures.ts`), startet mit dem
     Testlauf und beantwortet die Anmeldung wie das echte Backend; die App
     zeigt im Testlauf auf ihn.
-  - Completion criteria: 1. Ohne Angabe eines echten Systems startet der
-    Testlauf Replay-Server und App selbst; mit Angabe der Adresse des echten
-    Systems wird nichts gestartet. 2. Eine Anfrage ohne Mitschnitt
+  - Completion criteria: 1. Mit `replay` (bzw. `npm run test:system:replay`)
+    startet der Testlauf Replay-Server und App selbst; ohne den Schalter wird
+    nichts gestartet. 2. Eine Anfrage ohne Mitschnitt
     beantwortet der Server mit 404 und meldet Methode, Pfad und Query im
     Testlauf. 3. Der erste Systemtest aus TASK-141 läuft in der
     Cloud-Sitzung gegen den Replay-Server grün. 4. `tests/README.md`
