@@ -1,7 +1,6 @@
-import { Box, IconButton } from "@mui/material";
-import { useEffect, useMemo, useRef, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import { cellWidthFor, DataTable, type TableColumn } from "../../shared";
 import { persistCacheKey, usePersistPatientMutation } from "./api";
 import { patientTestIds } from "./testIds";
@@ -9,10 +8,9 @@ import type { Patient } from "./types";
 import { useCurrentPatient } from "./useCurrentPatient";
 import { usePatientActions } from "./usePatientActions";
 import { usePatientPageLoader } from "./usePatientPageLoader";
+import { RowActionsCell } from "./rowActions/RowActionsCell";
+import { rowActionButtonWidth, rowButtonCount } from "./rowActions/rowActionsWidth";
 import { usePatientRowActions } from "./rowActions/usePatientRowActions";
-
-/** Width of one small icon button with an icon of the default size: 24 px icon plus 5 px padding on each side. */
-const actionButtonWidth = 34;
 
 /** The PIZ is the id of a row: it is what the address carries and what the actions select. */
 const rowId = (patient: Patient) => patient.primary_hospital_id;
@@ -66,35 +64,15 @@ export function PatientTable({ onSelect }: PatientTableProps = {}) {
 							type: "text",
 							filterable: false,
 							sortable: false,
-							initialWidth: cellWidthFor(actionButtonWidth * actions.length),
-							minWidth: cellWidthFor(actionButtonWidth),
+							// As wide as its buttons need and fixed: more actions go into the menu, so the column does not grow.
+							width: cellWidthFor(rowActionButtonWidth * rowButtonCount(actions)),
 							renderCell: (patient: Patient) => (
-								<Box sx={{ display: "flex", flexWrap: "nowrap", alignItems: "center", height: "100%" }}>
-									{actions.map(({ ownerId, action }) => {
-										const label = t(action.title, { ns: ownerId });
-										const Icon = action.icon;
-										const link = () => linkToPatient(action.target, rowId(patient), action.view);
-										return (
-											<IconButton
-												key={`${ownerId}.${action.name}`}
-												component={Link}
-												to={link()}
-												size="small"
-												title={label}
-												aria-label={label}
-												data-testid={patientTestIds.rowAction(ownerId, action.name, rowId(patient))}
-												onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-													// A plain click navigates through the router with the address of this moment; modified clicks keep the link's own meaning (new tab).
-													if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-													event.preventDefault();
-													void handlers.current.navigate(link());
-												}}
-											>
-												<Icon />
-											</IconButton>
-										);
-									})}
-								</Box>
+								<RowActionsCell
+									piz={rowId(patient)}
+									actions={actions}
+									linkTo={(action) => linkToPatient(action.target, rowId(patient), action.view)}
+									navigate={(to) => void handlers.current.navigate(to)}
+								/>
 							),
 						} satisfies TableColumn<Patient>,
 					]

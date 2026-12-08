@@ -7,7 +7,7 @@ describe("isPatientRowAction", () => {
 	});
 
 	it("accepts a full action", () => {
-		expect(isPatientRowAction({ target: { ownerId: "a", name: "b", host: { ownerId: "c", name: "d" } }, view: { edit: "1" }, primary: true })).toBe(true);
+		expect(isPatientRowAction({ target: { ownerId: "a", name: "b", host: { ownerId: "c", name: "d" } }, view: { edit: "1" }, primary: true, inline: true })).toBe(true);
 		expect(isPatientRowAction({ primary: false, view: {} })).toBe(true);
 	});
 
@@ -23,6 +23,7 @@ describe("isPatientRowAction", () => {
 		["view has a non-string value", { view: { edit: 1 } }],
 		["primary is a string", { primary: "true" }],
 		["primary is a number", { primary: 1 }],
+		["inline is a string", { inline: "true" }],
 	])("rejects an action where %s", (_, fields) => {
 		expect(isPatientRowAction(fields)).toBe(false);
 	});

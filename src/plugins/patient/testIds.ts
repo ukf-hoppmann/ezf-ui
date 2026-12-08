@@ -38,7 +38,9 @@ export const patientTestIds = {
 	formError: (field: PatientFormField) => `patient.form-error.${formFieldName[field]}`,
 	formSave: "patient.form-save",
 	formCancel: "patient.form-cancel",
-	/** The icon link of the action `name` of the plugin `ownerId` in the row of the patient with this PIZ. */
+	/** The three-dots button in the row of the patient with this PIZ; there only if an action is in the menu. */
+	rowActionsMenu: (piz: string) => `patient.row-actions-menu.${piz}`,
+	/** The icon link or menu item of the action `name` of the plugin `ownerId` for the patient with this PIZ; a menu item exists only while the menu is open. */
 	rowAction: (ownerId: string, name: string, piz: string) => `patient.row-action.${ownerId}.${name}.${piz}`,
 	/** The message of `RequirePatient` for a state without a patient. */
 	requirePatientMessage: (status: Exclude<CurrentPatientStatus, "found">) => `patient.require-patient.${status}`,

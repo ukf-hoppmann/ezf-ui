@@ -82,6 +82,8 @@ const ward = (...actions: Record<string, unknown>[]) =>
 		actions: actions.map((action) => ({ slot: patientRowActionsSlot, title: "open", icon, ...action })) as never,
 	});
 const rowAction = (owner: string, name: string, piz: string) => screen.getByTestId(patientTestIds.rowAction(owner, name, piz));
+/** Opens the menu behind the three dots of the row. */
+const openMenu = (piz: string) => fireEvent.click(screen.getByTestId(patientTestIds.rowActionsMenu(piz)));
 const where = () => screen.getByTestId(locationTestId).textContent;
 const sink = new MemorySink("patient-table-actions");
 
@@ -92,43 +94,71 @@ describe("PatientTable: row actions", () => {
 		sink.entries.length = 0;
 	});
 
-	it("has an icon link for each action in each row, in a first column without header, with title and aria-label from the contributor's texts", async () => {
+	it("has the pencil as an icon in each row and the other actions as items of a menu behind three dots, in a first column without header", async () => {
 		await renderTable({ otherPlugins: [ward({ name: "open", target: { ownerId: "ward", name: "beds" } })] });
 		await waitFor(() => expect(cell("05687261", "last_name")).not.toBeNull());
 
 		for (const piz of ["05687261", "00000002"]) {
 			expect(screen.getByTestId(patientTestIds.rowAction("patient", "edit", piz))).toBeTruthy();
-			expect(rowAction("ward", "open", piz).getAttribute("aria-label")).toBe("Open ward");
+			expect(screen.getByTestId(patientTestIds.rowActionsMenu(piz)).getAttribute("aria-label")).toBe("More actions");
+			expect(screen.queryByTestId(patientTestIds.rowAction("ward", "open", piz))).toBeNull();
 		}
+		expect(screen.getByTestId(patientTestIds.rowAction("patient", "edit", "05687261")).getAttribute("href")).toBe("/core/overview?piz=05687261&edit=1");
+		openMenu("05687261");
+		expect(rowAction("ward", "open", "05687261").textContent).toContain("Open ward");
 		expect(rowAction("ward", "open", "05687261").getAttribute("href")).toBe("/ward/beds?piz=05687261");
-		expect(rowAction("patient", "edit", "05687261").getAttribute("href")).toBe("/core/overview?piz=05687261&edit=1");
 		const headers = [...table().querySelectorAll(".ag-header-cell")].map((header) => header.getAttribute("col-id"));
 		expect(headers[0]).toBe("actions");
 	});
 
-	it("makes the column of the icons as wide as its icons plus the cell padding, and lets the user resize it", async () => {
-		await renderTable({ otherPlugins: [ward({ name: "open", target: { ownerId: "ward", name: "beds" } })] });
+	it("keeps the column as wide as the pencil and the three dots plus the cell padding, however many actions there are, and it cannot be resized", async () => {
+		await renderTable({ otherPlugins: [ward({ name: "open" }, { name: "second" }, { name: "third" })] });
 		await waitFor(() => expect(cell("05687261", "last_name")).not.toBeNull());
 
 		const header = table().querySelector<HTMLElement>('.ag-header-cell[col-id="actions"]')!;
-		// Two icon buttons of 34 px each, 24 px padding on each side.
-		expect(header.style.width).toBe("116px");
-		expect(header.querySelector(".ag-header-cell-resize")).not.toBeNull();
+		// Two small icon buttons of 28 px each, 24 px padding on each side.
+		expect(header.style.width).toBe("104px");
+		expect(header.querySelector(".ag-header-cell-resize")?.classList.contains("ag-hidden")).toBe(true);
 	});
 
-	it("opens the target with the PIZ and the view parameters of the action when the icon is clicked", async () => {
+	it("has no three dots when the pencil is the only action, and shows an action with `inline` as an icon of its own", async () => {
+		await renderTable({ otherPlugins: [] });
+		await waitFor(() => expect(cell("05687261", "last_name")).not.toBeNull());
+		expect(screen.queryByTestId(patientTestIds.rowActionsMenu("05687261"))).toBeNull();
+		cleanup();
+
+		await renderTable({ otherPlugins: [ward({ name: "open", inline: true })] });
+		await waitFor(() => expect(cell("05687261", "last_name")).not.toBeNull());
+		expect(rowAction("ward", "open", "05687261")).toBeTruthy();
+		expect(screen.queryByTestId(patientTestIds.rowActionsMenu("05687261"))).toBeNull();
+	});
+
+	it("marks the primary action in the menu with the hint to double click", async () => {
+		await renderTable({ otherPlugins: [ward({ name: "plain" }, { name: "main", primary: true })] });
+		await waitFor(() => expect(cell("05687261", "last_name")).not.toBeNull());
+
+		openMenu("05687261");
+
+		expect(rowAction("ward", "main", "05687261").textContent).toContain("Double click");
+		expect(rowAction("ward", "plain", "05687261").textContent).not.toContain("Double click");
+	});
+
+	it("opens the target with the PIZ and the view parameters of the action when its menu item is clicked and closes the menu", async () => {
 		await renderTable({ location: "/core/overview/patient/patients?x=1", otherPlugins: [ward({ name: "open", target: { ownerId: "ward", name: "beds" }, view: { tab: "a" } })] });
 		await waitFor(() => expect(cell("00000002", "last_name")).not.toBeNull());
 
+		openMenu("00000002");
 		fireEvent.click(rowAction("ward", "open", "00000002"));
 
 		await waitFor(() => expect(where()).toBe("/ward/beds?piz=00000002&tab=a"));
+		await waitFor(() => expect(screen.queryByTestId(patientTestIds.rowAction("ward", "open", "00000002"))).toBeNull());
 	});
 
-	it("does not select the row when an icon is clicked", async () => {
+	it("does not select the row when a menu item is clicked", async () => {
 		await renderTable({ otherPlugins: [ward({ name: "open" })] });
 		await waitFor(() => expect(cell("00000002", "last_name")).not.toBeNull());
 
+		openMenu("00000002");
 		fireEvent.click(rowAction("ward", "open", "00000002"));
 
 		await waitFor(() => expect(where()).toBe("/core/overview?piz=00000002"));
@@ -163,6 +193,7 @@ describe("PatientTable: row actions", () => {
 		await waitFor(() => expect(cell("05687261", "last_name")).not.toBeNull());
 
 		expect(screen.queryByTestId(patientTestIds.rowAction("ward", "bad", "05687261"))).toBeNull();
+		expect(screen.queryByTestId(patientTestIds.rowActionsMenu("05687261"))).toBeNull();
 		expect(sink.entries.filter((entry) => entry.level === "warn").length).toBeGreaterThan(0);
 	});
 });

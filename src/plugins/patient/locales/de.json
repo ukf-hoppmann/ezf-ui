@@ -59,6 +59,8 @@
 		}
 	},
 	"patientTable": {
+		"moreActions": "Weitere Aktionen",
+		"doubleClick": "Doppelklick",
 		"columns": {
 			"piz": "PIZ",
 			"firstName": "Vorname",

@@ -67,21 +67,22 @@ describe("row actions of the patient table with the process manager", () => {
 		expect(await screen.findByTestId(processManagerTestIds.processesPage)).toBeTruthy();
 	});
 
-	it("opens the processes of the patient on a click on the icon", async () => {
+	it("opens the processes of the patient on a click on its item in the menu", async () => {
 		const router = await start(selection(true));
 		await rowCell("00000002");
 
+		fireEvent.click(await screen.findByTestId(patientTestIds.rowActionsMenu("00000002")));
 		fireEvent.click(await screen.findByTestId(action("process-manager", "open-processes", "00000002")));
 
 		await waitFor(() => expect(where(router)).toBe(`${processesPath}?piz=00000002`));
 		expect(await screen.findByTestId(processManagerTestIds.processesPage)).toBeTruthy();
 	});
 
-	it("has no icon and only selects on a double click with the feature processes switched off", async () => {
+	it("has no three dots and only selects on a double click with the feature processes switched off", async () => {
 		const router = await start(selection(false));
 		await rowCell("00000002");
 
-		expect(screen.queryByTestId(action("process-manager", "open-processes", "00000002"))).toBeNull();
+		expect(screen.queryByTestId(patientTestIds.rowActionsMenu("00000002"))).toBeNull();
 		expect(screen.getByTestId(action("patient", "edit", "00000002"))).toBeTruthy();
 		// A real double click contains two clicks; the double click itself must add nothing.
 		const row = await rowCell("00000002");
@@ -102,11 +103,13 @@ describe("row actions of the patient table with the process manager", () => {
 		expect(await screen.findByTestId(patientTestIds.coreDataPanel)).toBeTruthy();
 	});
 
-	it("lists the pencil before the processes icon", async () => {
+	it("shows the pencil as an icon and the processes in the menu behind the three dots", async () => {
 		await start(selection(true));
 		await rowCell("00000002");
 
-		const icons = [...screen.getByTestId(patientTestIds.patientTable).querySelectorAll(`[data-testid^="patient.row-action."][data-testid$=".00000002"]`)].map((icon) => icon.getAttribute("data-testid"));
-		expect(icons).toEqual([action("patient", "edit", "00000002"), action("process-manager", "open-processes", "00000002")]);
+		expect(screen.getByTestId(action("patient", "edit", "00000002"))).toBeTruthy();
+		expect(screen.queryByTestId(action("process-manager", "open-processes", "00000002"))).toBeNull();
+		fireEvent.click(screen.getByTestId(patientTestIds.rowActionsMenu("00000002")));
+		expect((await screen.findByTestId(action("process-manager", "open-processes", "00000002"))).textContent).toContain("Doppelklick");
 	});
 });
