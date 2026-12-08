@@ -34,14 +34,18 @@ export default function PatientsPage() {
 
 	const open = editing.mode !== "closed";
 	return (
-		<Box data-testid={patientTestIds.patientsPage} sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 2, p: 2 }}>
-			<Box sx={{ flex: open ? { md: "0 0 50%" } : 1, minWidth: 0 }}>
+		// The page fills the content area; side by side the table and the form take its height (the form scrolls inside), one below the other the page scrolls.
+		<Box
+			data-testid={patientTestIds.patientsPage}
+			sx={{ flex: 1, minHeight: 0, boxSizing: "border-box", display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 2, p: 2, overflow: { xs: "auto", md: "hidden" } }}
+		>
+			<Box sx={{ flex: { xs: "1 0 320px", md: open ? "0 0 50%" : "1 1 0" }, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column" }}>
 				<PatientTable onSelect={editing.select} />
 			</Box>
 			{open && (
 				<>
 					<Divider orientation="vertical" flexItem sx={{ display: { xs: "none", md: "block" } }} />
-					<Box sx={{ flex: 1, minWidth: 0 }}>
+					<Box sx={{ flex: { xs: "0 0 auto", md: 1 }, minWidth: 0, minHeight: 0, overflowY: { md: "auto" } }}>
 						{editing.mode === "edit" ? (
 							<CoreDataPanel onSaved={editing.saved} onCancel={editing.close} onDirtyChange={editing.setChanged} />
 						) : (

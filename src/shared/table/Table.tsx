@@ -12,6 +12,9 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 /** Rows per request. */
 const blockSize = 100;
 
+/** The least height of a table that fills its parent, so that a small window does not squeeze it to nothing. */
+const minimumHeight = 240;
+
 export type TableProps<T> = {
 	columns: readonly TableColumn<T>[];
 	/** Loads one page for a request; the table never fetches data itself. */
@@ -31,6 +34,7 @@ export type TableProps<T> = {
 	localeText?: Record<string, string>;
 	/** Test id of the element around the table (rule 7: defined by the user of the table). */
 	testId?: string;
+	/** A fixed height; without it the table fills the height of its parent (a column with `flex: 1` or a box of known height). */
 	height?: string | number;
 };
 
@@ -54,7 +58,7 @@ function markRow(api: GridApi, rowId: string | undefined) {
  * column filters. It knows neither a backend format nor the app: columns and
  * the loading function come from outside (see `DataTable` for the usual way).
  */
-export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId, selectedRowId, reloadKey, onLoadError, localeText, testId, height = "80vh" }: TableProps<T>) {
+export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId, selectedRowId, reloadKey, onLoadError, localeText, testId, height }: TableProps<T>) {
 	const theme = useAgGridTheme();
 	const columnDefs = useMemo(() => columnDefsFrom(columns), [columns]);
 	const container = useRef<HTMLDivElement>(null);
@@ -79,7 +83,7 @@ export function Table<T>({ columns, load, onRowClick, onRowDoubleClick, getRowId
 	}, [reloadKey]);
 
 	return (
-		<Box ref={container} data-testid={testId} sx={{ height }}>
+		<Box ref={container} data-testid={testId} sx={height === undefined ? { height: "100%", flex: "1 1 auto", minHeight: minimumHeight } : { height }}>
 			<AgGridReact<T>
 				theme={theme}
 				columnDefs={columnDefs}

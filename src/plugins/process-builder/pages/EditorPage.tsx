@@ -1,5 +1,5 @@
 import { Alert, Box } from "@mui/material";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { modals, useNavigateUnguarded, useReportRequestError, useUnsavedChanges } from "../../../core";
@@ -13,7 +13,6 @@ import { newTemplate } from "../model/createTemplate";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
 import { TemplateCard } from "../templates/TemplateCard";
 import { TemplateDraftProvider } from "../templates/TemplateDraftProvider";
-import { useFillViewportHeight } from "../editor/useFillViewportHeight";
 import { usePreviewInputs } from "../preview/usePreviewInputs";
 import { usePreviewMode } from "../preview/usePreviewMode";
 import { useTemplateDraft } from "../templates/useTemplateDraft";
@@ -38,9 +37,6 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	const previewInputs = usePreviewInputs();
 	const { reset: resetPreviewInputs } = previewInputs;
 	const { save, saving } = useTemplateSave();
-	// The page is as high as the window leaves it; the columns scroll inside (a small window scrolls the page instead).
-	const pageRef = useRef<HTMLDivElement>(null);
-	const height = useFillViewportHeight(pageRef, minimumHeight);
 
 	// The test inputs of the preview end when the user goes back to editing.
 	useEffect(() => {
@@ -59,7 +55,8 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	};
 
 	return (
-		<Box ref={pageRef} data-testid={processBuilderTestIds.editorPage} sx={{ p: 2, height, boxSizing: "border-box", display: "flex", flexDirection: "column", overflowX: "auto" }}>
+		// The page is as high as the content area leaves it; the columns scroll inside (a small window scrolls the content area instead).
+		<Box data-testid={processBuilderTestIds.editorPage} sx={{ p: 2, flex: 1, minHeight: minimumHeight, boxSizing: "border-box", display: "flex", flexDirection: "column", overflowX: "auto" }}>
 			<BuilderDnd>
 				<FieldSelectionProvider>
 					<EditorColumns

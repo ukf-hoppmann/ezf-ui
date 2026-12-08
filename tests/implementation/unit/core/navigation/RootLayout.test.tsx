@@ -132,4 +132,15 @@ describe("RootLayout", () => {
 		expect(before).not.toBe("Main content");
 		expect(screen.getByTestId(coreTestIds.main).getAttribute("aria-label")).toBe("Main content");
 	});
+
+	it("is as high as the window, never scrolls itself, and gives the main area the rest", async () => {
+		await renderLayout();
+
+		const root = getComputedStyle(screen.getByTestId(coreTestIds.rootLayout));
+		const main = getComputedStyle(screen.getByTestId(coreTestIds.main));
+		expect(root.height).toBe("100dvh");
+		expect(root.display).toBe("flex");
+		expect(main.minHeight).toBe("0px");
+		expect(main.flexGrow).toBe("1");
+	});
 });

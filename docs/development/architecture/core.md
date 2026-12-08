@@ -21,7 +21,7 @@ their own.
 | Logging | core (`logging`) | `useLogger` with the owner's id as origin | `console.*`, own sinks | [logging](../interfaces/core/logging.md) |
 | Unsaved changes | core (`unsavedChanges`, `UnsavedChangesGuard`) | `useUnsavedChanges(isDirty, …)`, `useNavigateUnguarded` for an intended own navigation | `beforeunload`, `useBlocker`, own discard questions on leaving a view | [unsaved-changes](../interfaces/core/unsaved-changes.md) |
 | Paths and links between views | core | `viewPath`, `useViewLink` (context parameters carried over, view parameters of the target optional) | paths built by hand (`'/' + …`) | [navigation](../interfaces/core/navigation.md) |
-| Page header and sidebar layout | core (`SubLayout`, `usePageHeader`) | fill the header through `usePageHeader` | own header bars or sidebars around a page | [navigation](../interfaces/core/navigation.md) |
+| Page header, sidebar layout, and the room of a page | core (`RootLayout`, `SubLayout`, `usePageHeader`) | fill the header through `usePageHeader`; fill the content area with `flex: 1` or `height: 100%` and limit with `maxHeight: 100%` (rule 8) | own header bars or sidebars around a page, measuring the window (`window.innerHeight`, `100vh`, `ResizeObserver` on `body`) to size a table, panel, or page | [navigation](../interfaces/core/navigation.md) |
 | Backend connection | core (`createConnection`) | own API through `createPluginApi`, registered under `<id>.api`; compare ids with `===` (rule 7) | `fetch`, own base queries, own handling of 401/407, own lower-casing of ids | [connection](../interfaces/core/connection.md) |
 | Connection loss | core (`createConnectionMonitor`) | nothing; a "retry" button on the page is allowed (rule 5) | retry requests on their own, own notices about the connection | [connection](../interfaces/core/connection.md) |
 | Login and logout | core (`Auth`, `AuthGuard`) | `useAuth` to read the state | own login checks or guards, clearing caches on login or logout (rule 5) | [auth](../interfaces/core/auth.md) |
@@ -101,6 +101,22 @@ Not checked mechanically.
    from different answers with `===` and MUST NOT normalize ids themselves.
 
 Enforced by: `tests/implementation/unit/core/api/createConnection.test.ts`.
+
+### 8. Room of a page
+
+1. `RootLayout` is as high as the window and does not scroll; `SubLayout`
+   divides what the app bar leaves among header, sidebar, and content area.
+   The content area has a known width and height and scrolls inside when a
+   page is longer.
+2. A page, panel, or table takes its size from its parent: it fills the room
+   with `flex: 1` (in a flex parent) or `height: 100%`, and MAY limit itself
+   with `maxHeight: 100%` or ask for a least size with `minHeight`. It MUST
+   NOT measure the window or the position of its parent to compute a height.
+3. Every wrapper between the content area and the element that fills passes
+   the room on (`flex: 1` or `height: 100%`, and `minHeight: 0` where it
+   must shrink); a wrapper that breaks the chain makes the element collapse.
+
+Not checked mechanically.
 
 ## Required on use
 

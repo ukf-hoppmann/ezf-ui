@@ -2,17 +2,19 @@
 
 ## State
 
-- Goal/Status: Idee und Prüfung der Layouts abgeschlossen, Spec geschrieben; noch nicht umgesetzt (2026-12-08)
-- Next step: Plan vorlegen und vom Owner freigeben lassen (2026-12-08)
+- Goal/Status: Umgesetzt und im Browser geprüft; wartet auf Bestätigung durch den Owner (2026-12-08)
+- Next step: Bestätigung durch den Owner (2026-12-08)
 - Open:
-  - Verhalten bei sehr kleinem Fenster: Inhaltsbereich scrollt, Tabelle behält Mindesthöhe (Vorschlag, 2026-12-08)
+  - Gespeicherter Prozess in `ProcessView` und dunkles Farbschema nicht im echten Backend geprüft (2026-12-08)
 - Decided:
   - Größe wird von den Layouts vorgegeben, Inhalte folgen dem Elternbereich statt selbst zu messen (2026-12-08)
   - Umsetzung über Flex-Kette in `RootLayout` und `SubLayout`, nicht über Hooks in jedem Element (2026-12-08)
   - Ein Task unter `EPIC-001`, keine Story: ein Vertrag, eine Session (2026-12-08)
+  - Bei kleinem Fenster scrollt der Inhaltsbereich; Tabelle hat 240 px, Builder-Editor 780 px Mindesthöhe (2026-12-08)
+  - Layout-Vertrag als Regel 8 im Scope `core` verankert; Zeile „Höhe eines Panels“ im Scope `shared` entfällt (2026-12-08)
 - References: Spec NEW-layout-fuellt-fenster_spec.md; TASK-016, TASK-017, TASK-044, TASK-048, TASK-099
 
-State confirmed after entry 2026-12-08 — Anlass und Ansatz (0a3b4f1001e8)
+State confirmed after entry 2026-12-08 — Umsetzung und Prüfung (0e07adcc041f)
 
 ## 2026-12-08 — Anlass und Ansatz
 
@@ -32,3 +34,20 @@ State confirmed after entry 2026-12-08 — Anlass und Ansatz (0a3b4f1001e8)
 ### Open
 
 - Mindestgröße kleiner Fenster: Vorschlag, dass der Inhaltsbereich scrollt und die Tabelle eine Mindesthöhe von 240 px behält (heutiger Wert in `useViewportMaxHeight`).
+
+## 2026-12-08 — Umsetzung und Prüfung
+
+### Discussed
+
+- Plan mit sechs Abschnitten vom Owner freigegeben: Layout-Vertrag im Core, Tabelle füllt, Prozessansicht, Builder-Editor, Aufräumen und Doku, Integration.
+- Die Regel „Höhe eines Panels bis zum Fensterrand“ stand im Scope `shared` als Zuständigkeit von `useViewportMaxHeight`. Sie widersprach dem neuen Vertrag und wurde ersetzt (Regel 8 im Scope `core`, Zuständigkeit `RootLayout`/`SubLayout`); der Owner hatte die Doku-Änderungen im Plan freigegeben.
+- Browser-Prüfung mit einem Mock-Backend (Chromium, Fenster 1400×800, 1400×450, 700×800): Das Fenster scrollt nirgends. Patiententabelle und Prozessübersicht enden am unteren Rand des Inhaltsbereichs, die Seitenleiste der Tabelle steht unten. Neben dem Patientenformular teilen sich Tabelle und Formular die Höhe. In der Prozessansicht scrollt das Formular im Paper, der Fuß „Speichern“ bleibt stehen. Der Builder-Editor füllt den Bereich; unter 780 px scrollt der Inhaltsbereich.
+
+### Decided
+
+- `useViewportMaxHeight` und `useFillViewportHeight` samt Test entfernt; die Seiten messen nichts mehr.
+- Nicht geändert: `FilterPage`, Beispiel- und Layout-Plugins, Login (fließen im scrollenden Inhaltsbereich).
+
+### Open
+
+- Nicht im echten Backend geprüft: gespeicherter Prozess in `ProcessView` (nur neuer Prozess aus Vorlage mit Mock) und dunkles Farbschema.

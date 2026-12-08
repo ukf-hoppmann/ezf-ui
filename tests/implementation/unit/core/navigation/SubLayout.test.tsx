@@ -134,4 +134,21 @@ describe("SubLayout", () => {
 		expect(screen.getByText("Inhalt")).toBeTruthy();
 		expect(screen.queryByText("Kopfzeile")).toBeNull();
 	});
+
+	it("gives the content the room left by the header, as a column the page can fill that scrolls inside", async () => {
+		await renderLayout(
+			<SubLayout header sidebar={<nav>Seitenleiste</nav>}>
+				<p>Inhalt</p>
+			</SubLayout>,
+		);
+
+		const header = getComputedStyle(screen.getByTestId(coreTestIds.pageHeader));
+		const content = getComputedStyle(screen.getByTestId(coreTestIds.content));
+		expect(header.flexShrink).toBe("0");
+		expect(content.flexGrow).toBe("1");
+		expect(content.minHeight).toBe("0px");
+		expect(content.display).toBe("flex");
+		expect(content.flexDirection).toBe("column");
+		expect(content.overflow).toBe("auto");
+	});
 });

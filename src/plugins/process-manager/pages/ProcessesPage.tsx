@@ -31,7 +31,7 @@ export default function ProcessesPage() {
 
 	return (
 		<ProcessSelectionProvider value={selection}>
-			<Box data-testid={processManagerTestIds.processesPage} sx={{ p: 2 }}>
+			<Box data-testid={processManagerTestIds.processesPage} sx={{ flex: 1, minHeight: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", p: 2 }}>
 				<RequirePatient>
 					<ProcessesContent />
 				</RequirePatient>

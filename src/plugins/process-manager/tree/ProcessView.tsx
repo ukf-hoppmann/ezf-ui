@@ -2,7 +2,7 @@ import { Box, Paper, Typography } from "@mui/material";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useReportRequestError } from "../../../core";
-import { LoadingState, useViewportMaxHeight } from "../../../shared";
+import { LoadingState } from "../../../shared";
 import { useGetProcessTreeQuery } from "../api";
 import type { TreeRef } from "./processTree";
 import { resolveFormSelection } from "../form/formSelection";
@@ -49,9 +49,6 @@ export function ProcessView({ treeRef, readOnly = false }: { treeRef: TreeRef; r
 	const { t } = useTranslation("process-manager");
 	const { formKey, selectForm } = useProcessSelection();
 	const tree = useGetProcessTreeQuery(treeRef);
-	// Tree and form never grow past the window; a longer one scrolls in its paper, so the rest of the page stays where it is.
-	const [attachTree, treeMaxHeight] = useViewportMaxHeight();
-	const [attachForm, formMaxHeight] = useViewportMaxHeight();
 	const [unsaved, setUnsaved] = useState(false);
 	const [treeWidth, setTreeWidth] = useState<number | undefined>(undefined);
 	const container = useRef<HTMLDivElement>(null);
@@ -66,10 +63,11 @@ export function ProcessView({ treeRef, readOnly = false }: { treeRef: TreeRef; r
 	const copy = (key: string) => void copyEntry(key);
 	useReportLoadError(tree.isError ? tree.error : undefined, "load-process-tree", "loading the process tree failed", t("page.treeError"));
 
+	// Tree and form never grow past the room of the page; a longer one scrolls in its paper, so the rest of the page stays where it is.
 	const content = (
-		<Box ref={container} sx={{ display: "flex", alignItems: "flex-start" }}>
-			<Box ref={treeBox} sx={{ width: treeWidth ?? "max-content", minWidth: minTreeWidth, maxWidth: `${maxTreeShare * 100}%`, flexShrink: 0 }}>
-				<Paper ref={attachTree} data-testid={processManagerTestIds.processListPanel} elevation={2} style={{ maxHeight: treeMaxHeight }} sx={{ display: "flex", flexDirection: "column", overflow: "hidden", p: 1 }}>
+		<Box ref={container} sx={{ display: "flex", alignItems: "flex-start", flex: 1, minHeight: 0, maxHeight: "100%" }}>
+			<Box ref={treeBox} sx={{ width: treeWidth ?? "max-content", minWidth: minTreeWidth, maxWidth: `${maxTreeShare * 100}%`, flexShrink: 0, maxHeight: "100%", display: "flex", flexDirection: "column" }}>
+				<Paper data-testid={processManagerTestIds.processListPanel} elevation={2} sx={{ display: "flex", flexDirection: "column", overflow: "hidden", p: 1, minHeight: 0 }}>
 					<ProcessCardList
 						tree={data}
 						selectedKey={chosen?.status === "found" ? formNodeKey(chosen.node) : undefined}
@@ -86,7 +84,7 @@ export function ProcessView({ treeRef, readOnly = false }: { treeRef: TreeRef; r
 				onChange={setTreeWidth}
 				onReset={() => setTreeWidth(undefined)}
 			/>
-			<Paper ref={attachForm} data-testid={processManagerTestIds.formPanel} elevation={2} style={{ maxHeight: formMaxHeight }} sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", overflowY: "auto", p: 2 }}>
+			<Paper data-testid={processManagerTestIds.formPanel} elevation={2} sx={{ flex: 1, minWidth: 0, maxHeight: "100%", display: "flex", flexDirection: "column", overflowY: "auto", p: 2 }}>
 				{tree.isError ? (
 					<LoadingState
 						state="failed"

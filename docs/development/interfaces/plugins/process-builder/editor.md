@@ -69,8 +69,9 @@ and the form-engine rules of the
   `process-manager`, filled from the draft (`previewForm`); test inputs stay
   in page memory only; "Prüfen" uses `validateForm`. Subform fields use
   `SubformOpenProvider` to open the subform of the draft.
-- Layout: three columns of `EditorPanel`s with a fixed page height
-  (`useFillViewportHeight`); every paper scrolls inside.
+- Layout: three columns of `EditorPanel`s; the page fills the content area
+  (`flex: 1`, at least 780 px, a smaller window scrolls the content area);
+  every paper scrolls inside.
 - Response shapes are derived from the old code; not yet checked against the
   backend.
 
