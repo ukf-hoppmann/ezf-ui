@@ -135,7 +135,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-049`.
+  - Dependencies: `TASK-049`, `TASK-141`, `TASK-142`.
   - Goal: Der Ablauf aus TASK-049 läuft zusätzlich als Selenium-Systemtest:
     in der Kopfzeile der Patientenseite einen Teil von PIZ oder Namen
     eintippen, einen Treffer aus der Liste wählen; danach trägt die Adresse
@@ -158,7 +158,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-048`.
+  - Dependencies: `TASK-048`, `TASK-141`, `TASK-142`.
   - Goal: Der Ablauf aus TASK-048 läuft zusätzlich als Selenium-Systemtest:
     den Tab „Übersicht“ öffnen, eine Zeile der Patiententabelle anklicken,
     die Seite neu laden; danach trägt die Adresse weiter den `piz` der Zeile
@@ -185,7 +185,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
-  - Dependencies: `TASK-050`.
+  - Dependencies: `TASK-050`, `TASK-141`, `TASK-142`.
   - Goal: Der Gesamtablauf von STORY-006 und das Bearbeiten der Stammdaten
     laufen als Selenium-Systemtest: Patient per Link mit `piz` öffnen,
     Neuladen (Patient bleibt gewählt), Tab und Sidebar-Eintrag wechseln
@@ -208,7 +208,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: Open.
   - Created: 2026-12-07.
   - Priority: Normal.
-  - Dependencies: `TASK-135`.
+  - Dependencies: `TASK-135`, `TASK-141`, `TASK-142`.
   - Goal: Der Ablauf aus TASK-135 läuft zusätzlich als Selenium-Systemtest:
     in der Patientenübersicht eine Zeile doppelklicken, danach ist die Seite
     „Prozesse“ des Patienten offen; ebenso über das Icon „In Prozessen

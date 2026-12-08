@@ -3,10 +3,9 @@
 ## State
 
 - Goal/Status: Selenium-Systemtests mit Vitest als Läufer; Ablauf in zwei Modi (Cloud mit Replay-Backend, lokal gegen das echte System) entschieden; Einrichtung in TASK-141 und TASK-142 angelegt.
-- Next step: TASK-141 umsetzen.
+- Next step: TASK-141 planen und umsetzen.
 - Open:
-  - Ob TASK-051, TASK-052, TASK-053 und TASK-136 TASK-141 und TASK-142 als Abhängigkeit bekommen (2026-12-08)
-  - Empfehlung zur Auswahl der Testpatienten bestätigen (2026-12-08)
+  - keine
 - Decided:
   - Läufer Vitest, selenium-webdriver mit Typen freigegeben, kein mocha, kein chromedriver-Paket (2026-10-20)
   - Zwei-Ebenen-Starter (Tests plus start.ts mit Parametern) (2026-10-20)
@@ -16,9 +15,11 @@
   - Daten für das Replay-Backend kommen aus HAR-Mitschnitten des Projektverantwortlichen, umgewandelt mit tests/helpers/systemBackend/harToFixtures.ts nach tests/fixtures/backend/; HAR-Dateien kommen nicht ins Repo (2026-12-08)
   - Testdaten sind die 25 Testpatienten aus EZF-Backend docs/TestCases; Systemtests lesen sie nur (2026-12-08)
   - Einrichtung in zwei Tasks: TASK-141 Grundgerüst und erster Test, TASK-142 Replay-Backend (2026-12-08)
+  - TASK-051, TASK-052, TASK-053 und TASK-136 hängen von TASK-141 und TASK-142 ab (2026-12-08)
+  - Testpatienten wie empfohlen; Para Noid (30116626, Organoids) auch für Prozesse mit Unterformularen; Mitschnitt 06-prozess-rekursiv (2026-12-08)
 - References: Spec STORY-012_spec.md; TASK-141, TASK-142, TASK-051, TASK-052, TASK-053, TASK-136
 
-State confirmed after entry 2026-12-08 — Tasks für die Einrichtung angelegt (434baf4cedf6)
+State confirmed after entry 2026-12-08 — Abhängigkeiten und Testpatienten bestätigt (00433a354e1b)
 
 ## 2026-10-20 — Bedarf aus STORY-006 und offene Frage zu Testdaten
 
@@ -121,3 +122,18 @@ State confirmed after entry 2026-12-08 — Tasks für die Einrichtung angelegt (
 
 - Ob TASK-051, TASK-052, TASK-053 und TASK-136 TASK-141 und TASK-142 als Abhängigkeit bekommen.
 - Empfehlung zur Auswahl der Testpatienten bestätigen (unverändert offen).
+
+## 2026-12-08 — Abhängigkeiten und Testpatienten bestätigt
+
+### Discussed
+
+- Der Projektverantwortliche lieferte einen weiteren Mitschnitt: Para Noid öffnen, Prozess „Organoids“ mit Unterformularen (getRecursiveFormById); umgewandelt nach tests/fixtures/backend/06-prozess-rekursiv.json.
+
+### Decided
+
+- Offen vom 2026-12-08 (Abhängigkeiten) erledigt: TASK-051, TASK-052, TASK-053 und TASK-136 hängen von TASK-141 und TASK-142 ab (Projektverantwortlicher, 2026-12-08).
+- Offen vom 2026-12-08 (Testpatienten) erledigt: Auswahl wie empfohlen; Para Noid zusätzlich für Prozesse mit Unterformularen (Projektverantwortlicher, 2026-12-08).
+
+### Open
+
+- keine
