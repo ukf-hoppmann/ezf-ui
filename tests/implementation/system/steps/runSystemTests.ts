@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, it } from "vitest";
+import { afterEach, beforeEach, describe, inject, it } from "vitest";
 import { systemTestSettings } from "../settings";
 import { closeBrowser, startBrowser, type App } from "./browser";
 
@@ -18,7 +18,9 @@ const screenshotFolder = join(process.cwd(), "test-results", "system");
  * Browser, danach schließt er sich (außer bei `keepBrowserOpen`).
  */
 export function runSystemTests(tests: Record<string, SystemTest>): void {
+	// Im Replay-Modus startet globalSetup.ts die App und gibt ihre Adresse vor.
 	const settings = systemTestSettings();
+	settings.baseUrl = inject("systemTestBaseUrl") ?? settings.baseUrl;
 	for (const browser of settings.browsers) {
 		describe(browser, () => {
 			let app: App | undefined;

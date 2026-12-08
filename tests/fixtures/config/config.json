@@ -1,0 +1,7 @@
+{
+  "api": {
+    "url": "__REPLAY_URL__",
+    "connection": { "logoutAfterSeconds": 300 }
+  },
+  "logging": { "outputs": { "console": { "level": "debug" } } }
+}

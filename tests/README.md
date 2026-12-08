@@ -7,7 +7,7 @@ Regeln 7 und 8 in `docs/development/architecture.md`.
 |---|---|---|
 | `implementation/unit/` | Vitest | eine Einheit isoliert; spiegelt die Ordnerstruktur von `src/` |
 | `implementation/integration/` | Vitest | mehrere Teile zusammen |
-| `implementation/system/` | Vitest + Selenium | die ganze App im Browser; laufen nicht in `npm test`, eigener Aufruf `npm run test:system` |
+| `implementation/system/` | Vitest + Selenium | die ganze App im Browser; laufen nicht in `npm test`, eigener Aufruf `npm run test:system` (echtes System) oder `npm run test:system:replay` (Replay-Backend, Cloud) |
 | `functional/<funktion>/` | Vitest oder Selenium | fachliche Prüfungen des Projektverantwortlichen; laufen nicht in `npm test` |
 
 ## Befehle
@@ -36,7 +36,18 @@ npx vitest --config configs/vite/vitest.config.ts
 Sie steuern die laufende App im Browser und finden Elemente nur über
 `data-testid` (Regel 7). Sie laufen nicht in `npm test`.
 
-### Voraussetzungen
+### Zwei Modi
+
+| Modus | Aufruf | Backend | App |
+|---|---|---|---|
+| echtes System (Vorgabe, `replay: false`) | `npm run test:system` | das echte Backend mit Datenbank, lokal | läuft bereits unter `baseUrl` (Vorgabe `https://et.localhost`); der Test startet nichts |
+| Replay (`replay: true`) | `npm run test:system:replay` | Replay-Server, der die Mitschnitte aus `tests/fixtures/backend/` abspielt | Vite-Dev-Server, den der Testlauf selbst startet; `baseUrl` gilt nicht |
+
+`npm run test:system:replay` setzt `SYSTEM_TEST_REPLAY=true` und
+`SYSTEM_TEST_HEADLESS=true`; derselbe Modus lässt sich auch mit `replay: true`
+in `settings.ts` einschalten.
+
+### Voraussetzungen (echtes System)
 
 - Die App läuft unter der Basis-URL (Vorgabe `https://et.localhost`, lokal samt
   Backend und Datenbank). Der Test startet die App nicht selbst. Für den Dev-Server:
@@ -53,6 +64,7 @@ Sie steuern die laufende App im Browser und finden Elemente nur über
 
 ```bash
 npm run test:system
+npm run test:system:replay
 ```
 
 Einzelne Werte lassen sich ohne Änderung der Datei über Umgebungsvariablen setzen:
@@ -60,6 +72,53 @@ Einzelne Werte lassen sich ohne Änderung der Datei über Umgebungsvariablen set
 ```bash
 SYSTEM_TEST_BASE_URL=http://localhost:5173 SYSTEM_TEST_HEADLESS=true SYSTEM_TEST_RUN=login npm run test:system
 ```
+
+### Replay-Modus (Cloud)
+
+Beim Start des Testlaufs (Vitest-`globalSetup`,
+`tests/implementation/system/globalSetup.ts`) passiert bei `replay: true`:
+
+1. Der Replay-Server (`tests/helpers/systemBackend/replayServer.ts`, Node-`http`, freier Port auf `127.0.0.1`) lädt alle Dateien aus `tests/fixtures/backend/`.
+2. Ein Vite-Dev-Server mit `configs/vite/vite.config.ts` startet auf `127.0.0.1` an einem freien Port. Ein kleines Plugin liefert `/config.json` aus der Vorlage `tests/fixtures/config/config.json` mit `api.url` = Adresse des Replay-Servers; `public/config.json` bleibt unberührt. Beide Server laufen auf demselben Host, damit das Anmelde-Cookie (`SameSite=Lax`) gilt.
+3. Die Adresse der App geht per `provide`/`inject` an die Tests; sie ersetzt `baseUrl`.
+
+Bei `replay: false` startet der `globalSetup` nichts.
+
+So antwortet der Replay-Server:
+
+- Eine Anfrage wird über Methode + Pfad + Query exakt wie aufgezeichnet gefunden und mit Status und Body des Mitschnitts beantwortet. Gibt es dieselbe Anfrage mehrfach (auch in mehreren Dateien), gewinnt die letzte (Dateien alphabetisch).
+- CORS mit Credentials: `Origin` wird zurückgegeben, `Access-Control-Allow-Credentials: true`, `OPTIONS` wird beantwortet.
+- Die Anmeldung beantwortet der Server selbst und mit Zustand: `/getLoginUrl` liefert `<Replay-Server>/login`; `/login` setzt das Cookie `replay-login=1` und leitet mit 303 zur App um; `/isAuthenticated` antwortet mit dem aufgezeichneten 200-Body, wenn das Cookie da ist, sonst mit dem aufgezeichneten 401; `/getLogoutUrl` liefert die Adresse der App, `/getlogout` löscht das Cookie.
+- Jede Anfrage ohne Mitschnitt bekommt 404. Am Ende des Testlaufs steht die Liste dieser Anfragen (Methode, Pfad, Query, bei Tabellenabfragen der lesbare Filter) im Terminal. Ein Test, der an einer solchen Anfrage scheitert, braucht einen neuen Mitschnitt; Fachdaten werden nie erfunden.
+
+#### ChromeDriver in der Cloud
+
+Selenium Manager lädt den Treiber lokal selbst. In der Cloud kommt er nicht an
+`googlechromelabs.github.io` heran, und ein Treiber im `PATH` passt oft nicht zu
+Chrome. Dort den zur Chrome-Version (`google-chrome --version`) passenden Treiber
+laden (Server `storage.googleapis.com` ist erreichbar) und über
+`SYSTEM_TEST_CHROMEDRIVER` angeben:
+
+```bash
+VERSION=158.0.8127.88   # aus google-chrome --version
+curl -sSfO https://storage.googleapis.com/chrome-for-testing-public/$VERSION/linux64/chromedriver-linux64.zip
+unzip chromedriver-linux64.zip -d /pfad/ausserhalb/des/repos
+SYSTEM_TEST_CHROMEDRIVER=/pfad/ausserhalb/des/repos/chromedriver-linux64/chromedriver npm run test:system:replay
+```
+
+Ohne die Variable bleibt alles wie bisher; lokal wird sie nicht gebraucht.
+
+#### Neue Mitschnitte aufnehmen und umwandeln
+
+1. Im Browser des Projektverantwortlichen (Entwicklerwerkzeuge, Netzwerk) den Ablauf gegen das echte System ausführen und als HAR-Datei speichern (z. B. `07-neuer-ablauf.har`). Die Datei kommt nicht ins Repo (`*.har` ist ignoriert), sie enthält Header und Cookies.
+2. Umwandeln (Node 22.18 oder neuer):
+
+   ```bash
+   node tests/helpers/systemBackend/harToFixtures.ts <HAR-Datei oder Ordner> [--backend <host>] [--out <ordner>]
+   ```
+
+   Das Ergebnis liegt als `tests/fixtures/backend/<name>.json`; Header und Cookies sind entfernt, ein Hinweis erscheint, wenn Wörter wie `token` oder `session` vorkommen. Vor dem Einchecken die Datei ansehen.
+3. Der Replay-Server liest alle Dateien des Ordners; nichts weiter anmelden. Die Liste der Anfragen ohne Mitschnitt am Ende des Replay-Laufs zeigt, was noch fehlt.
 
 ### Einstellungen
 
@@ -70,7 +129,9 @@ Alle Einstellungen stehen in der Funktion `systemTestSettings()` in
 |---|---|---|---|
 | `browsers` | `["chrome"]` | `SYSTEM_TEST_BROWSERS` (kommagetrennt) | Browser, in denen jeder Test läuft: `chrome`, `firefox` oder beide |
 | `headless` | `false` | `SYSTEM_TEST_HEADLESS` (`true`/`false`) | Browser ohne sichtbares Fenster |
-| `baseUrl` | `https://et.localhost` | `SYSTEM_TEST_BASE_URL` | Adresse der laufenden App |
+| `baseUrl` | `https://et.localhost` | `SYSTEM_TEST_BASE_URL` | Adresse der laufenden App; im Replay-Modus ersetzt durch die Adresse des selbst gestarteten Dev-Servers |
+| `replay` | `false` | `SYSTEM_TEST_REPLAY` (`true`/`false`) | Replay-Server und App selbst starten statt gegen das echte System zu laufen |
+| `chromeDriver` | `""` (Selenium Manager) | `SYSTEM_TEST_CHROMEDRIVER` | Pfad zu einem ChromeDriver, der zur Chrome-Version passt (Cloud) |
 | `run` | `[]` (alle) | `SYSTEM_TEST_RUN` (kommagetrennt) | Namen der Tests, die laufen; die übrigen erscheinen als übersprungen |
 | `keepBrowserOpen` | `false` | – | Browser nach dem Test offen lassen |
 | `screenshotOnFailure` | `true` | – | bei einem Fehler Screenshot nach `test-results/system/` (von Git ignoriert) |
