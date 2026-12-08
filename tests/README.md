@@ -7,7 +7,7 @@ Regeln 7 und 8 in `docs/development/architecture.md`.
 |---|---|---|
 | `implementation/unit/` | Vitest | eine Einheit isoliert; spiegelt die Ordnerstruktur von `src/` |
 | `implementation/integration/` | Vitest | mehrere Teile zusammen |
-| `implementation/system/` | Selenium | die ganze App im Browser (noch keine Tests) |
+| `implementation/system/` | Vitest + Selenium | die ganze App im Browser; laufen nicht in `npm test`, eigener Aufruf `npm run test:system` |
 | `functional/<funktion>/` | Vitest oder Selenium | fachliche Prüfungen des Projektverantwortlichen; laufen nicht in `npm test` |
 
 ## Befehle
@@ -30,6 +30,82 @@ Im Watch-Modus während der Entwicklung:
 ```bash
 npx vitest --config configs/vite/vitest.config.ts
 ```
+
+## Systemtests (Selenium)
+
+Sie steuern die laufende App im Browser und finden Elemente nur über
+`data-testid` (Regel 7). Sie laufen nicht in `npm test`.
+
+### Voraussetzungen
+
+- Die App läuft unter der Basis-URL (Vorgabe `https://et.localhost`, lokal samt
+  Backend und Datenbank). Der Test startet die App nicht selbst. Für den Dev-Server:
+  `npm run dev`, Basis-URL `http://localhost:5173`.
+- Der Browser ist installiert (Chrome oder Firefox). Den Treiber holt Selenium
+  Manager selbst; ein Treiber im `PATH` wird genutzt und muss zur
+  Browserversion passen.
+- Die Anmeldung braucht keine Zugangsdaten: Erscheint die Anmeldeseite, klickt
+  der Test den Anmelde-Knopf, und das Backend meldet an.
+- Die Testpatienten kommen aus dem EZF-Backend (`docs/TestCases`); Systemtests lesen sie nur.
+  Tests, die speichern, legen eigene Patienten mit PIZ `98xxxxxx` an.
+
+### Aufruf
+
+```bash
+npm run test:system
+```
+
+Einzelne Werte lassen sich ohne Änderung der Datei über Umgebungsvariablen setzen:
+
+```bash
+SYSTEM_TEST_BASE_URL=http://localhost:5173 SYSTEM_TEST_HEADLESS=true SYSTEM_TEST_RUN=login npm run test:system
+```
+
+### Einstellungen
+
+Alle Einstellungen stehen in der Funktion `systemTestSettings()` in
+`tests/implementation/system/settings.ts`; dort passt der Projektverantwortliche an.
+
+| Einstellung | Vorgabe | Umgebungsvariable | Bedeutung |
+|---|---|---|---|
+| `browsers` | `["chrome"]` | `SYSTEM_TEST_BROWSERS` (kommagetrennt) | Browser, in denen jeder Test läuft: `chrome`, `firefox` oder beide |
+| `headless` | `false` | `SYSTEM_TEST_HEADLESS` (`true`/`false`) | Browser ohne sichtbares Fenster |
+| `baseUrl` | `https://et.localhost` | `SYSTEM_TEST_BASE_URL` | Adresse der laufenden App |
+| `run` | `[]` (alle) | `SYSTEM_TEST_RUN` (kommagetrennt) | Namen der Tests, die laufen; die übrigen erscheinen als übersprungen |
+| `keepBrowserOpen` | `false` | – | Browser nach dem Test offen lassen |
+| `screenshotOnFailure` | `true` | – | bei einem Fehler Screenshot nach `test-results/system/` (von Git ignoriert) |
+| `waitSeconds` | `10` | – | Wartezeit in Sekunden auf Elemente |
+| `slowDownMs` | `0` | – | Pause nach jedem Schritt in Millisekunden, zum Zuschauen |
+
+Ohne Umgebungsvariable gilt der Wert aus `systemTestSettings()`.
+
+### Aufbau
+
+Alles liegt in `tests/implementation/system/`:
+
+- `systemTests.test.ts`: der Starter, die einzige Testdatei; listet jeden Test als Name → Beschreibung und Szenario.
+- `scenarios/`: ein Testablauf pro Datei, eine Funktion `(app: App) => Promise<void>`, aus Bausteinen zusammengesetzt, ohne Einstellungen und Selenium-Details.
+- `steps/`: wiederverwendbare Bausteine (`browser.ts`, `login.ts`, `navigation.ts`, …) und `runSystemTests.ts`.
+
+Aktuelle Tests:
+
+| Name | Prüft |
+|---|---|
+| `login` | App öffnen, anmelden, Tab-Leiste `core.tab-bar` sichtbar |
+| `navigationReload` | Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen: gleiche Adresse, Tab `aria-selected="true"`, Eintrag `aria-current="page"`, Builder-Seite sichtbar |
+
+### Neuen Test hinzufügen
+
+1. Fehlende Bausteine als Funktion mit `app` in `steps/<thema>.ts` ergänzen; ein Baustein, den mehrere Szenarien brauchen, wird nicht kopiert.
+2. Das Szenario in `scenarios/<name>.ts` schreiben (`export async function nameScenario(app: App)`).
+3. In `systemTests.test.ts` einen Eintrag mit Name, Beschreibung und Szenario ergänzen (dort steht ein auskommentiertes Beispiel).
+
+### Test-IDs prüfen
+
+Bei jedem Systemtest wird zuerst geprüft, ob die benötigten Test-IDs mitgeplant
+sind. Die IDs werden direkt aus den `testIds.ts` der Besitzer importiert (nicht
+über `index.ts`, damit React nicht mitlädt). Fehlt eine ID, kommt sie in den Code
+des Besitzers (Regel 7.3); ein anderer Selektor ist nicht erlaubt.
 
 ## Funktionale Tests
 

@@ -24,6 +24,7 @@ verbindliche Regeln: [docs/development/architecture.md](docs/development/archite
 | `npm run preview` | Den Build lokal ausliefern |
 | `npm run lint` | ESLint über das Projekt (ohne `src_old`), einschließlich der Importgrenzen aus den Architekturregeln |
 | `npm test` | Implementierungstests mit Vitest; Details in [tests/README.md](tests/README.md) |
+| `npm run test:system` | Systemtests im Browser (Selenium) gegen die laufende App; Voraussetzungen und Einstellungen in [tests/README.md](tests/README.md#systemtests-selenium) |
 
 Die Sprache der Oberfläche wird aus dem Browser erkannt und lässt sich mit
 `?lng=de|en|fr` in der URL setzen.

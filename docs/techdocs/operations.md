@@ -49,3 +49,4 @@
 | Vitest meldet `--localstorage-file was provided without a valid path` | Hinweis von Node 25 beim Start der jsdom-Umgebung | harmlos, keine Aktion nötig |
 | `tsc`: `Cannot find type definition file for 'vite/client'` bzw. `'node'` | `node_modules` ist leer oder unvollständig | `npm ci` auf der aktuellen Plattform |
 | Vite oder Vitest: `Cannot find native binding` bzw. `Cannot find module '@rolldown/binding-…'` | `node_modules` wurde auf der anderen Plattform installiert (Container Linux, Mac darwin) | auf der aktuellen Plattform `npm ci` ausführen; ein einfaches `npm i` ergänzt die fehlende native Variante nicht |
+| `npm run test:system`: `session not created: This version of ChromeDriver only supports Chrome version …` | der Treiber im `PATH` passt nicht zur Browserversion | den Treiber aus dem `PATH` entfernen (Selenium Manager lädt dann den passenden) oder aktualisieren; Details in [tests/README.md](../../tests/README.md#systemtests-selenium) |
