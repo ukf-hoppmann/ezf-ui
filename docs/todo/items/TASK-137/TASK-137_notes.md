@@ -5,10 +5,10 @@
 - Goal/Status: 2026-12-07 Entscheidungen zur UI stehen, Umsetzung wartet auf das Gespräch mit dem Backend-Team.
 - Next step: 2026-12-08 Mit dem Backend-Team Filter und Kennzeichen je Zeile klären (MEMO-015); Ergebnis hier eintragen, dann Spec und Plan.
 - Open:
+  - Backend muss den Aktiv-Zustand des Prozesses je Zeile liefern (`active`), und der Filter muss im Backend laufen; ohne beides geht der Task nicht (2026-12-08)
   - Backend: Parameter zum Ein- und Ausschließen inaktiver Prozesse für die Patiententabelle mit `pid`, Kennzeichen `active` je Zeile (2026-12-07)
-  - Backend: Zeile der Übersicht um `process_value_id` und `active` erweitern (heute nicht vorhanden, siehe Eintrag 2026-12-08); bestätigen, dass je Prozess eine Zeile kommt (2026-12-08)
+  - Backend: Zeile der Übersicht um `process_value_id` und `active` erweitern; heute beides nicht vorhanden (vollständiger Datensatz, Eintrag 2026-12-08); bestätigen, dass je Prozess eine Zeile kommt (2026-12-08)
   - Welche Zeile gilt als „ausgewählt“, wenn ein Patient mehrere Zeilen hat; was passiert, wenn der Patient von außen (Suchfeld) gewechselt wird (2026-12-08)
-  - Ob `fieldsByForms` je Formular schon `form_id`/`form_value_id` mitliefert (im Auszug des Owners nicht aufgeklappt) (2026-12-08)
   - Frontend: Zeilen-ID von der PIZ auf `process_value_id` umstellen; Auswahl und Doppelklick (öffnet genau diesen Prozess) neu denken (2026-12-08)
 - Decided:
   - Inaktive Prozesse kommen in der Übersicht vor; vorgegeben ausgeblendet, über einen Schalter einblendbar (2026-12-07)
@@ -17,12 +17,11 @@
   - Der Doppelklick öffnet genau den Prozess der Zeile (Owner, 2026-12-08)
   - Klick auf eine inaktive Zeile wählt den Patienten, Doppelklick öffnet „Prozesse“ wie bei aktiven (2026-12-07)
   - Die Übersicht hat eine Zeile je Prozess, nicht je Patient: Ein Patient kann mehrere Zeilen haben, auch mehrere Prozesse derselben Vorlage. Das Backend liefert die `process_value_id` immer mit; sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (2026-12-07)
+  - Ohne Änderung im Backend gibt es keine Zeilen-ID und keinen Aktiv-Zustand: Die Zeile enthält nur `patient` und `fieldsByForms` (2026-12-08)
   - Gefiltert wird im Backend, nicht in der UI, weil Blättern und Gesamtzahl dort laufen (2026-12-07)
 - References: MEMO-015; STORY-032; STORY-015 (Prozessübersicht); TASK-077 (Notizen zu mehreren Prozessen je Patient)
 
-State confirmed after entry 2026-12-08 — Ort des Schalter-Zustands (nicht geklärt) (52ded2efb580)
-
-
+State confirmed after entry 2026-12-08 — Vollständiger Datensatz von `getViewByProcessId` (250d3ea1021c)
 
 ## 2026-12-07 — Anforderung und offene Fragen ans Backend
 
@@ -94,3 +93,24 @@ Nur mitgeschrieben, nichts umgesetzt.
 ### Open
 
 - Ort des Zustands für Prozessliste und Übersicht: Redux, lokaler State, lokaler State mit Sitzungsspeicher.
+
+## 2026-12-08 — Vollständiger Datensatz von `getViewByProcessId`
+
+### Discussed
+
+- Der Owner hat den vollständigen Datensatz einer Seite gezeigt (16 Zeilen, 14 Patienten). Aufbau einer Zeile: `patient` (`id`, `first_name`, `last_name`, `primary_hospital_id`, `date_of_birth`, `sex`, `identifiers`) und `fieldsByForms`, eine Liste mit je `form_id` und `fields`. Ein Feld hat `field_id`, `field_name`, `field_abbreviation`, `field_label`, `field_type`, `field_value`, `field_order`, `active`.
+- Befund: Nirgends steht eine Kennung des Prozesses. Keine `process_value_id`, keine `process_id`, kein Datum. Die `form_id` ist die ID des Formulars aus der Vorlage und in allen Zeilen gleich, also keine `form_value_id` und keine Zeilen-ID (Variante B aus dem Eintrag oben fällt weg). Das `active` an den Feldern gehört zum Feld der Vorlage, nicht zum Prozess; es darf nicht mit dem Aktiv-Zustand des Prozesses verwechselt werden.
+- Die zwei Zeilen von „Sham Phoo“ (PIZ 05687261) und die zwei von „Pippilotta …“ (PIZ 15282096) sind nur an den Feldwerten zu unterscheiden (z. B. Diagnose). Zwei gleich gefüllte Prozesse wären gar nicht zu unterscheiden.
+- Folge: Ohne Änderung im Backend lässt sich weder eine eindeutige Zeilen-ID bilden noch der Aktiv-Zustand des Prozesses anzeigen oder filtern.
+
+### Decided
+
+- 2026-12-08: Das Backend muss den Aktiv-Zustand des Prozesses je Zeile liefern (`active`); zusammen mit `process_value_id` je Zeile ist das die Mindestanforderung ans Backend (Owner).
+- 2026-12-08: Vorschlag, noch nicht entschieden: zusätzlich `created_at` je Zeile, damit sich mehrere Prozesse derselben Vorlage in der Tabelle unterscheiden lassen.
+
+### Open
+
+- `created_at` je Zeile gewünscht? Als Spalte oder nur als Sortierung?
+- Die Markierungsregel bleibt offen (siehe Eintrag oben).
+
+Open from 2026-12-08 (Zeilen-ID und Markierung) resolved: Ob die Formulare IDs tragen; sie tragen nur die `form_id` der Vorlage.
