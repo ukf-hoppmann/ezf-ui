@@ -5,7 +5,7 @@
 - Goal/Status: 2026-12-07 Entscheidungen zur UI stehen, Umsetzung wartet auf das Gespräch mit dem Backend-Team.
 - Next step: 2026-12-08 Mit dem Backend-Team Filter und Kennzeichen je Zeile klären (MEMO-015); Ergebnis hier eintragen, dann Spec und Plan.
 - Open:
-  - Ort des Schalter-Zustands, gilt auch für die Prozessliste (STORY-032): Redux (global), lokaler `useState`, oder lokal mit `sessionStorage`; vorläufig gilt lokaler `useState` in der Seite, nicht geklärt, der Owner überlegt noch (2026-12-08)
+  - Ort des Schalter-Zustands: ausgelagert in den Task NEW-inactive-toggle-state (2026-12-08); bis zur Entscheidung gilt vorläufig ein lokaler `useState`, vorgegeben „aus“ (2026-12-08)
   - Backend muss den Aktiv-Zustand des Prozesses je Zeile liefern (`active`), und der Filter muss im Backend laufen; ohne beides geht der Task nicht (2026-12-08)
   - Backend: Parameter zum Ein- und Ausschließen inaktiver Prozesse für die Patiententabelle mit `pid`, Kennzeichen `active` je Zeile (2026-12-07)
   - Backend: Zeile der Übersicht um `process_value_id` und `active` erweitern; heute beides nicht vorhanden (vollständiger Datensatz, Eintrag 2026-12-08); bestätigen, dass je Prozess eine Zeile kommt (2026-12-08)
@@ -19,9 +19,10 @@
   - Die Übersicht hat eine Zeile je Prozess, nicht je Patient: Ein Patient kann mehrere Zeilen haben, auch mehrere Prozesse derselben Vorlage. Das Backend liefert die `process_value_id` immer mit; sie ist eindeutig und ersetzt die PIZ als Zeilen-ID (2026-12-07)
   - Ohne Änderung im Backend gibt es keine Zeilen-ID und keinen Aktiv-Zustand: Die Zeile enthält nur `patient` und `fieldsByForms` (2026-12-08)
   - Gefiltert wird im Backend, nicht in der UI, weil Blättern und Gesamtzahl dort laufen (2026-12-07)
-- References: MEMO-015; STORY-032; STORY-015 (Prozessübersicht); TASK-077 (Notizen zu mehreren Prozessen je Patient)
+- References: NEW-inactive-toggle-state (Ort des Zustands); MEMO-015; STORY-032; STORY-015 (Prozessübersicht); TASK-077 (Notizen zu mehreren Prozessen je Patient)
 
-State confirmed after entry 2026-12-08 — Vollständiger Datensatz von `getViewByProcessId` (250d3ea1021c)
+State confirmed after entry 2026-12-08 — Frage zum Ort des Zustands in einen eigenen Task ausgelagert (52d457d58241)
+
 
 
 ## 2026-12-07 — Anforderung und offene Fragen ans Backend
@@ -115,3 +116,17 @@ Nur mitgeschrieben, nichts umgesetzt.
 - Die Markierungsregel bleibt offen (siehe Eintrag oben).
 
 Open from 2026-12-08 (Zeilen-ID und Markierung) resolved: Ob die Formulare IDs tragen; sie tragen nur die `form_id` der Vorlage.
+
+## 2026-12-08 — Frage zum Ort des Zustands in einen eigenen Task ausgelagert
+
+### Discussed
+
+- Die Frage, wo der Zustand des Schalters liegt (Redux, lokaler `useState`, lokal mit `sessionStorage`), betrifft auch die Prozessliste aus STORY-032. Der Owner wollte sie als eigenen Task.
+
+### Decided
+
+- 2026-12-08: Die Frage mit allem Besprochenen ist in den Task NEW-inactive-toggle-state übertragen (Owner). Dieser Task geht vorläufig von einem lokalen `useState` mit der Vorgabe „aus“ aus und wartet nicht auf die Entscheidung.
+
+### Open
+
+- Ob dieser Task von NEW-inactive-toggle-state abhängen soll; das ändert `Dependencies` und braucht die Freigabe des Owners.

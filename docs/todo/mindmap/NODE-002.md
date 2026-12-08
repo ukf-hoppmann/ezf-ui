@@ -11,3 +11,4 @@ Items:
 - ezf-ui:TASK-134
 - ezf-ui:TASK-135
 - ezf-ui:TASK-137
+- ezf-ui:NEW-inactive-toggle-state

@@ -673,3 +673,28 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Backend geprüft.
   - Summary: Inaktive Prozesse erscheinen in der Prozessübersicht nur auf
     Wunsch und dann ausgegraut; das Backend muss den Filter dafür liefern.
+
+- `NEW-inactive-toggle-state` **Schalter „Inaktive anzeigen“: Ort des Zustands für Prozessliste und Übersicht klären**
+  - Type: Task.
+  - Parent: `STORY-032`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Klären, wo der Zustand des Schalters „inaktive Prozesse anzeigen“
+    liegt, und die Prozessliste und die Prozessübersicht danach einheitlich
+    umstellen. Heute liegt er für die Prozessliste im Redux-Slice des Plugins
+    (global, vorgegeben „an“); für die Übersicht ist vorläufig ein lokaler
+    `useState` (vorgegeben „aus“) vorgesehen. Zur Wahl stehen Redux (global),
+    lokaler `useState` und lokaler State mit Ablage im `sessionStorage`. Der
+    Owner entscheidet; ob der Zustand danach geändert werden muss, hängt von
+    der Entscheidung ab.
+  - Completion criteria: 1. Die Entscheidung über den Ort des Zustands steht
+    mit Begründung in den Notes.
+    2. Prozessliste und Übersicht halten den Zustand nach dieser
+    Entscheidung; die Vorgaben („an“ in der Liste, „aus“ in der Übersicht)
+    sind festgelegt und gelten.
+    3. Bleibt es, wie es ist, ist nichts umzubauen; sonst sind Slice, Hook,
+    Tests und Doku angepasst.
+  - Summary: Wo der Schalter für inaktive Prozesse seinen Zustand behält,
+    wird einmal für Liste und Übersicht entschieden.
