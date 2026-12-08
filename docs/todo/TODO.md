@@ -701,11 +701,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Wo der Schalter für inaktive Prozesse seinen Zustand behält,
     wird einmal für Liste und Übersicht entschieden.
 
-- `NEW-layout-fuellt-fenster` **Layouts füllen das Fenster, Inhalte übernehmen die Größe des Elternbereichs**
+- `TASK-139` **Layouts füllen das Fenster, Inhalte übernehmen die Größe des Elternbereichs**
+  - Uid: 91abba8c-2336-4bfe-8ea5-6f7335383120.
   - Type: Task.
   - Parent: `EPIC-001`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
+  - Created: 2026-12-08.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: `RootLayout` und `SubLayout` (Header, Sidebar, Inhaltsbereich)

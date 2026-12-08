@@ -1,4 +1,4 @@
-# NEW-layout-fuellt-fenster — Spec
+# TASK-139 — Spec
 
 Stand: 2026-12-08. Entscheidungen: Notizen des Items.
 

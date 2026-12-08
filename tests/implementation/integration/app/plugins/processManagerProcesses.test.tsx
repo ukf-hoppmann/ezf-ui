@@ -212,10 +212,12 @@ describe("the page Prozesse", () => {
 		await startAt(annaPage);
 		await waitFor(() => expect(field("notiz")).toBeTruthy());
 
-		const formPanel = screen.getByTestId(processManagerTestIds.formPanel);
-		expect(formPanel.style.maxHeight).toMatch(/^\d+px$/);
-		expect(getComputedStyle(formPanel).overflowY).toBe("auto");
-		expect(screen.getByTestId(processManagerTestIds.processListPanel).style.maxHeight).toMatch(/^\d+px$/);
+		// The room comes from the layout, nothing is measured: the panels limit themselves to their parent.
+		const formPanel = getComputedStyle(screen.getByTestId(processManagerTestIds.formPanel));
+		expect(formPanel.maxHeight).toBe("100%");
+		expect(formPanel.overflowY).toBe("auto");
+		expect(getComputedStyle(screen.getByTestId(processManagerTestIds.processListPanel)).overflow).toBe("hidden");
+		expect(getComputedStyle(screen.getByTestId(processManagerTestIds.processListPanel).parentElement as HTMLElement).maxHeight).toBe("100%");
 	});
 
 	it("chooses another process by a click on its card: it opens and the chosen one closes", async () => {

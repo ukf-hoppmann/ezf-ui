@@ -88,7 +88,15 @@ name declared by two active plugins makes the plugins `failed`.
 - Unknown or unavailable views show "Diese Seite gibt es nicht." or "Diese
   Ansicht ist derzeit nicht verfügbar." with a button to the start page.
 - `RootLayout` (app bar with logo/app menu, tabs, language and colour scheme
-  switches, banners, content) is used in every start state. The app menu
+  switches, banners, content) is used in every start state. It is exactly as
+  high as the window (`100dvh`) and does not scroll.
+- Room of a page ([rule 8 of the core scope](../../architecture/core.md)):
+  `SubLayout` gives header and sidebar their own size and the content area
+  (`coreTestIds.content`) the rest; the sidebar is as high as its row and
+  scrolls inside. The content area is a flex column that scrolls inside
+  (`overflow: auto`). A page fills it with `sx={{ flex: 1, minHeight: 0 }}`
+  (and passes the room on to its children the same way) or simply flows;
+  a table needs nothing, it fills its parent. Nobody measures the window. The app menu
   (`AppMenu`) has only entries of `core` today; plugin entries come with the
   first plugin that needs one.
 - Test ids: `coreTestIds.navTab(ownerId, name)`,

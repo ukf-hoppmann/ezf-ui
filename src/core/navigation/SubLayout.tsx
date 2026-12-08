@@ -15,6 +15,11 @@ interface SubLayoutProps {
 /**
  * The layout below the tabs, the same for every main route: a header area if
  * the main route asks for one, a sidebar if it asks for one, and the content.
+ * Together they fill exactly the room the main area gives (the height of the
+ * window below the app bar): the header and the sidebar keep their own size,
+ * the content gets the rest and scrolls inside when its page is longer. The
+ * content is a column of known width and height, so a page can fill it with
+ * `flex: 1` (a table, a panel) or simply flow; it never measures the window.
  * The header area exists as soon as the layout does, so the content does not
  * jump while the page is still loading. The page fills the header through
  * `usePageHeader`.
@@ -25,25 +30,34 @@ export function SubLayout({ header, sidebar, children }: SubLayoutProps) {
 
 	return (
 		<PageHeaderContext value={context}>
-			{header && (
-				<Box
-					data-testid={coreTestIds.pageHeader}
-					sx={{ minHeight: 64, bgcolor: "action.hover", borderBottom: 1, borderColor: "divider" }}
-				>
-					{headerContent}
-				</Box>
-			)}
-			{sidebar ? (
-				<Box sx={{ display: "flex", gap: 1 }}>
-					{sidebar}
-					<Divider orientation="vertical" flexItem />
-					<Box data-testid={coreTestIds.content} sx={{ flexGrow: 1, minWidth: 0 }}>
-						{children}
+			<Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+				{header && (
+					<Box
+						data-testid={coreTestIds.pageHeader}
+						sx={{ flexShrink: 0, minHeight: 64, bgcolor: "action.hover", borderBottom: 1, borderColor: "divider" }}
+					>
+						{headerContent}
 					</Box>
-				</Box>
-			) : (
-				<Box data-testid={coreTestIds.content}>{children}</Box>
-			)}
+				)}
+				{sidebar ? (
+					<Box sx={{ flex: 1, minHeight: 0, display: "flex", gap: 1 }}>
+						{sidebar}
+						<Divider orientation="vertical" flexItem />
+						<Content>{children}</Content>
+					</Box>
+				) : (
+					<Content>{children}</Content>
+				)}
+			</Box>
 		</PageHeaderContext>
+	);
+}
+
+/** The area of the page: all the room that is left, a column the page can fill; a longer page scrolls here. */
+function Content({ children }: { children: ReactNode }) {
+	return (
+		<Box data-testid={coreTestIds.content} sx={{ flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", overflow: "auto" }}>
+			{children}
+		</Box>
 	);
 }

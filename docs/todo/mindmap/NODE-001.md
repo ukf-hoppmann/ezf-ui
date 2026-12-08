@@ -6,4 +6,4 @@ Deleted:
 Items:
 - ezf-ui:EPIC-001
 - ezf-ui:STORY-011
-- ezf-ui:NEW-layout-fuellt-fenster
+- ezf-ui:TASK-139

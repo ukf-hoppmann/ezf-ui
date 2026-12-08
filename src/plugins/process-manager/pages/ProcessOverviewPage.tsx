@@ -123,7 +123,7 @@ export default function ProcessOverviewPage() {
 	}
 
 	return (
-		<Box data-testid={processManagerTestIds.overviewPage} sx={{ p: 2 }}>
+		<Box data-testid={processManagerTestIds.overviewPage} sx={{ flex: 1, minHeight: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", p: 2 }}>
 			{content}
 		</Box>
 	);
