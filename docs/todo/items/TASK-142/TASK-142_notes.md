@@ -2,11 +2,10 @@
 
 ## State
 
-- Goal/Status: Replay-Server, Modus-Schalter `replay`, `globalSetup` mit Dev-Server und ChromeDriver-Variable umgesetzt; geprüft ohne Browser (2026-12-08, Cloud-Sitzung); der Lauf der Szenarien im Browser ist nicht geprüft.
-- Next step: Projektverantwortlicher führt `SYSTEM_TEST_CHROMEDRIVER=<Pfad> npm run test:system:replay` mit passendem Treiber aus und meldet das Ergebnis.
+- Goal/Status: Replay-Server, Modus-Schalter `replay`, `globalSetup` mit Dev-Server und ChromeDriver-Variable umgesetzt; `npm run test:system:replay` zeigt `login` und `navigationReload` grün in Chrome 158 headless (2026-12-08, Cloud-Sitzung); wartet auf Bestätigung.
+- Next step: Projektverantwortlicher bestätigt die Task und entscheidet über Kriterium 1 (Schalter statt Vorgabe).
 - Open:
   - Abschlusskriterium 1 sagt „ohne Angabe eines echten Systems startet der Testlauf Replay-Server und App selbst“; umgesetzt ist der ausdrückliche Schalter `replay` (Vorgabe `false`). Entscheidung des Projektverantwortlichen: Kriterium anpassen oder Vorgabe umstellen (2026-12-08)
-  - Kriterium 3 (Szenarien grün in der Cloud) nicht nachgewiesen: Das Ausführen des geladenen ChromeDriver blockierte die Rechteprüfung der Sitzung (2026-12-08)
   - Lokaler `development` hat 85 Commits, die nicht auf `origin/development` liegen (und es fehlen 60); die Arbeit liegt auf `origin/development` und wird von dort aus gepusht (2026-12-08)
 - Decided:
   - Replay-Server in `tests/helpers/systemBackend/replayServer.ts`, Node-`http`, keine neuen Pakete (2026-12-08)
@@ -19,7 +18,7 @@
 
 State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung
 
-State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung (3642e0f55b14)
+State confirmed after entry 2026-12-08 — Lauf im Browser (342ef0d3bdb8)
 
 ## 2026-12-08 — Umsetzung in der Cloud-Sitzung
 
@@ -40,3 +39,19 @@ State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung (3642e
 
 - Abweichung von Abschlusskriterium 1: ausdrücklicher Schalter statt „ohne Angabe eines echten Systems“. Das Kriterium bleibt unverändert; der Projektverantwortliche entscheidet.
 - Kriterium 3 ist noch nicht nachgewiesen (siehe Kopf).
+
+## 2026-12-08 — Lauf im Browser
+
+### Discussed
+
+- Auf Wunsch des Projektverantwortlichen den ChromeDriver 158.0.8127.88 (aus `storage.googleapis.com`, im Scratchpad außerhalb des Repos) ausgeführt und `SYSTEM_TEST_CHROMEDRIVER=<Pfad> npm run test:system:replay` gestartet.
+- Ergebnis: `login` (3,2 s) und `navigationReload` (3,8 s) grün, 2 von 2 Tests; der Bericht am Ende: „alle Anfragen hatten einen Mitschnitt“. Es fehlen also keine Mitschnitte für diese beiden Szenarien. Nichts unter `src/` und kein Szenario geändert.
+- Kriterium 3 damit nachgewiesen; die Task geht auf `Awaiting confirmation`, Kriterium 1 mit der vermerkten Abweichung.
+
+### Decided
+
+- Keine neuen Entscheidungen.
+
+### Open
+
+- Abweichung von Kriterium 1 (siehe Kopf).
