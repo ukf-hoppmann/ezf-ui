@@ -458,22 +458,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     eingestellt werden. Entweder fällt es ganz weg, oder es kommt als Option
     aus dem Backend.
 
-- `TASK-124` **ProcessManager: View-Höhe auf 100vh setzen**
-  - Uid: 2094edef-8895-40b8-b84f-963a64e0dd89.
-  - Type: Task.
-  - Parent: `EPIC-001`.
-  - Required for parent: No.
-  - Status: Open.
-  - Created: 2026-11-17.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Ansicht (View) im ProcessManager nutzt die volle
-    Bildschirmhöhe (100vh).
-  - Completion criteria: 1. Die Views des ProcessManagers haben die Höhe
-    100vh.
-    2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.
-
 - `STORY-025` **molecular-data: Ergebnistabelle für SNV-Daten**
   - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.
   - Type: Story.

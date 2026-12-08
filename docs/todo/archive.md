@@ -3,7 +3,7 @@
 Completed and rejected work items, moved unchanged from `TODO.md` after the
 project owner's decision.
 
-Format: Claude_Harness backlog format version 2. The rules are defined in
+Format: Claude_Harness backlog format version 3. The rules are defined in
 `docs/techdocs/interfaces.md` of the ToDo Viewer.
 
 ## Work items
@@ -3768,3 +3768,19 @@ Format: Claude_Harness backlog format version 2. The rules are defined in
     einfach die Größe ihres Bereichs, statt sie selbst zu berechnen.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-08; die Architekturregel 8
     (Scope `core`) ist freigegeben; Release als Patch.
+
+- `TASK-124` **ProcessManager: View-Höhe auf 100vh setzen**
+  - Uid: 2094edef-8895-40b8-b84f-963a64e0dd89.
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-11-17.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Ansicht (View) im ProcessManager nutzt die volle
+    Bildschirmhöhe (100vh).
+  - Completion criteria: 1. Die Views des ProcessManagers haben die Höhe
+    100vh.
+    2. Es entsteht kein zusätzlicher Seiten-Scrollbalken durch die Höhe.
+  - Resolution: Confirmed by the project owner on 2026-12-08.
