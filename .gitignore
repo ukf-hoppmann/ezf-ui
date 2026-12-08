@@ -43,3 +43,6 @@ screenshots/
 
 # Browser-Mitschnitte für die Systemtests (nur die bereinigten Fixtures kommen ins Repo)
 *.har
+
+# Screenshots der Systemtests bei Fehlern
+test-results/
