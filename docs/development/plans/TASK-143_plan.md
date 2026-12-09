@@ -69,12 +69,23 @@ export interface ConfirmWithBodyResult<T> {
     also derselbe Text wie heute `t("modals.cancel")`.)
 - `coreTestIds.modalAction(id)` → `` `core.modal-action.${id}` ``.
 
+- Ungültige Knopfliste (§2): `createModals` ruft `checkActions` vor dem
+  Einreihen. Wirft es, gibt `createModals` `Promise.reject(error)` an den
+  Aufrufer zurück **und** reicht denselben Fehler mit
+  `void Promise.reject(error)` an die globale Erfassung
+  (`installGlobalErrorHandlers` → `unhandledErrors.report`, Aktion
+  `unhandled-rejection`), die loggt und einen Hinweis zeigt. `report` merkt
+  sich Fehlerobjekte (`WeakSet`) und meldet jedes nur einmal, auch wenn der
+  Aufrufer die Ablehnung nicht abfängt. Kein Import von `errors` oder
+  `logging` in `src/core/modals/` (Dialoge wissen nichts vom Logging; sonst
+  entstünde ein Importzyklus `errors` → `modals`).
+
 ## Abschnitte (TF = Test zuerst)
 
 | § | Ziel | In einfachen Worten | Berührt | Test |
 |---|---|---|---|---|
 | 1 | Typen und die reinen Funktionen `checkActions`, `resolveActions`; Test-ID `modalAction`. | Die neuen Angaben beschreiben und Standardwerte/Prüfung an einer Stelle bündeln. | `modals/types.ts`, neu `modals/actions.ts`, `core/testIds.ts`, `core/index.ts` (Typ-Exporte) | TF, neu `actions.test.ts`: Standardwerte je Feld; ohne `actions` die zwei Standardknöpfe (Reihenfolge, Seiten, `confirmed`, Test-IDs, Texte aus `confirmText`/`cancelText`); Fehler bei leerer Liste, ohne schließenden Knopf, bei doppelter `id` |
-| 2 | `createModals` prüft `actions` beim Einreihen und reicht `action` ins Ergebnis von `confirmWithBody`. | Ungültige Knopflisten werden gar nicht erst angezeigt; der Aufrufer erfährt, welcher Knopf geschlossen hat. | `modals/createModals.ts`, `modals/types.ts` (`PendingModal`) | TF, `createModals.test.ts` erweitert: `confirm`/`confirmWithBody` mit ungültiger Liste → `Promise` abgelehnt, nichts in der Warteschlange; `answer(true, data, "x")` → `{ confirmed: true, data, action: "x" }`; bestehende Tests unverändert grün |
+| 2 | `createModals` prüft `actions` beim Einreihen (Fehler: ablehnen und loggen lassen) und reicht `action` ins Ergebnis von `confirmWithBody`. | Ungültige Knopflisten werden gar nicht erst angezeigt, aber geloggt; der Aufrufer erfährt, welcher Knopf geschlossen hat. | `modals/createModals.ts`, `modals/types.ts` (`PendingModal`) | TF, `createModals.test.ts` erweitert: `confirm`/`confirmWithBody` mit ungültiger Liste → `Promise` abgelehnt, nichts in der Warteschlange, derselbe Fehler zusätzlich als unbehandelte Ablehnung weitergegeben (im Test mit `unhandledrejection`-Listener prüfen); `answer(true, data, "x")` → `{ confirmed: true, data, action: "x" }`; bestehende Tests unverändert grün |
 | 3 | `ConfirmModal` baut die Knopfleiste aus `resolveActions`, führt `onClick` aus, kennt `height`; `ModalHost` reicht `action` weiter. | Der Dialog zeigt die konfigurierten Knöpfe und kann volle Höhe. | `modals/ConfirmModal.tsx`, `modals/ModalHost.tsx` | TF, `ConfirmModal.test.tsx` neuer Block `describe("actions")`; die bestehenden Tests bleiben unverändert und grün (Einzelheiten unten) |
 | 4 | Doku und Demo. | Schnittstellendoku nachziehen, Beispiel auf der Demoseite. | `docs/development/interfaces/core/modals.md`, `docs/techdocs/interfaces.md` („Dialoge (Core-API)“), `docs/development/interfaces/core.md` nur falls nötig, `src/app/dev/DialogDemo.tsx` | kein TF; Doklink-Prüfung des Harness ohne Meldung; ein bestehender Test der Demoseite (falls vorhanden) bleibt grün |
 | 5 | Integration. | Alles zusammen gegen die Abnahme der Spec prüfen. | – | `npm test`, `npm run lint`, `npm run build`; Abnahmepunkte 1–8 der Spec einzeln abhaken |

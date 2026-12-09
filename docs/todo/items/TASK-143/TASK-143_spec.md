@@ -41,7 +41,10 @@ Ein Knopf (`ModalAction`):
   wissen nichts vom Logging).
 - Mindestens ein Knopf muss schließen. Eine Liste ohne schließenden Knopf
   (auch eine leere) ist ein Programmierfehler: der Aufruf wird mit einem
-  Fehler abgelehnt, es erscheint kein Dialog.
+  Fehler abgelehnt, es erscheint kein Dialog, und der Fehler wird geloggt.
+  Geloggt wird über die zentrale Erfassung unbehandelter Fehler (derselbe
+  Fehler zusätzlich als unbehandelte Ablehnung); sie meldet ein Fehlerobjekt
+  nur einmal, auch wenn der Aufrufer die Ablehnung nicht abfängt.
 - Doppelte `id` in einer Liste: ebenfalls Programmierfehler, wie oben.
 - Escape und Klick neben den Dialog schließen Bestätigungen weiterhin nicht.
 - Wirft der Inhalt beim Rendern, bleibt es wie bisher bei
@@ -83,7 +86,8 @@ Ein Knopf (`ModalAction`):
 4. Ein Handler bekommt die aktuellen Daten des Inhalts; während eines
    asynchronen Handlers sind die Knöpfe deaktiviert; bei einem Fehler bleibt
    der Dialog offen.
-5. Eine Liste ohne schließenden Knopf oder mit doppelter `id` wird abgelehnt.
+5. Eine Liste ohne schließenden Knopf oder mit doppelter `id` wird abgelehnt
+   und genau einmal geloggt.
 6. `height: "full"` gibt dem Inhalt die volle Höhe, und der Inhalt kann
    innen scrollen.
 7. Unit-Tests decken 2–6 ab; Typprüfung und Lint sind grün.
