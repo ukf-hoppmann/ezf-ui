@@ -4165,3 +4165,29 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Patientenübersicht wird nachgeholt, sobald Selenium eingerichtet ist;
     bis dahin ist der Ablauf mit Vitest geprüft.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `patientRowActions` (`npm run test:system:replay`).
+
+- `TASK-053` **Selenium-Gesamtablauf der Stammdaten nachziehen (Patient öffnen, ändern, speichern)**
+  - Uid: bc9c50de-e6d3-4047-a6b7-5e8849e895a2.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-050`, `TASK-141`, `TASK-142`.
+  - Goal: Der Gesamtablauf von STORY-006 und das Bearbeiten der Stammdaten
+    laufen als Selenium-Systemtest: Patient per Link mit `piz` öffnen,
+    Neuladen (Patient bleibt gewählt), Tab und Sidebar-Eintrag wechseln
+    (`piz` bleibt, Ansichts-Parameter fallen weg), Stammdaten ändern und
+    speichern (Tabelle und Kopfzeile zeigen den neuen Stand). Das Abschalten
+    des Plugins `patient` gehört nicht zum Systemtest (Vitest prüft es).
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs. 2.
+    Er prüft die vier Schritte des Gesamtablaufs. 3. Er läuft nach der
+    Anleitung in `tests/README.md` grün, im Replay-Modus und lokal gegen das
+    echte System.
+  - Summary: Der Selenium-Test für das Bearbeiten der Stammdaten und den
+    Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
+    eingerichtet ist.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf der Systemtests `patientLink` und `patientMasterData` (`npm run test:system:replay`).

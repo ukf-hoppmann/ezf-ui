@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt, Awaiting confirmation: Szenarien `patientLink` und `patientMasterData` laufen im Replay grün (Chrome); Replay-Server mit Zustand und Rücksetzen.
-- Next step: Lauf gegen das echte System beim Projektverantwortlichen (vorher Datenbank zurücksetzen); Bestätigung.
+- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09): Szenarien `patientLink` und `patientMasterData` laufen im Replay grün (Chrome); Replay-Server mit Zustand und Rücksetzen.
+- Next step: keiner.
 - Open:
   - keine
 - Decided:
@@ -13,7 +13,7 @@
   - Der Test legt immer den Patienten `98765432` an; lokal setzt der Projektverantwortliche die Datenbank zurück (2026-12-09)
 - References: STORY-012, TASK-050 (Spec, Gesamtablauf), TASK-142 (Replay-Server), Mitschnitt `07-new_patient.har` (nicht im Repo)
 
-State confirmed after entry 2026-12-09 — Umsetzung (5f54b8a849dd)
+State confirmed after entry 2026-12-09 — Abschluss bestätigt (9cb63b1aae89)
 
 ## 2026-12-09 — Zuschnitt und Entscheidungen
 
@@ -44,6 +44,20 @@ State confirmed after entry 2026-12-09 — Umsetzung (5f54b8a849dd)
 - Aus `07-new_patient.har` kommt nur die Antwort auf `persistPatient` in `tests/fixtures/backend/07-new_patient.json`; die übrigen Aufrufe leitet der Replay-Server aus dem Zustand ab.
 - `/__replay/reset` setzt den Zustand zurück; `runSystemTests` ruft es vor jedem Test im Replay auf.
 - Lauf gegen das echte System steht aus (Datenbank vorher zurücksetzen); Firefox nicht ausgeführt.
+
+### Open
+
+- keine
+
+## 2026-12-09 — Abschluss bestätigt
+
+### Discussed
+
+- Der Projektverantwortliche bestätigt den Abschluss.
+
+### Decided
+
+- Status Completed, ins Archiv verschoben (Projektverantwortlicher, 2026-12-09).
 
 ### Open
 
