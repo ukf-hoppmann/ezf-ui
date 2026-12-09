@@ -392,7 +392,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: No.
-  - Status: Awaiting confirmation.
+  - Status: In progress.
   - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: None.
@@ -581,3 +581,26 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
+- `NEW-json-view-refinement` **Builder: JSON-Ansicht nachbessern (Reiter JSON, Einklappen, Suche)**
+  - Type: Task.
+  - Parent: `STORY-034`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die JSON-Ansicht im Builder wird nach dem Test des Owners
+    nachgebessert: ein dritter Reiter „JSON“ nur mit dem JSON; je Karte ein
+    „Im JSON zeigen“, das dort zur Stelle springt und sie hervorhebt;
+    Formulare einklappen; je ein Umschalter für alle Details und alle
+    Formulare; Felder unter ihrem Formular eingerückt und Hauptformulare
+    deutlicher abgesetzt; Suche, Kennzeichen „Pflicht“ und „eindeutig“ im
+    Kopf der Feldkarte, stehenbleibender Formularkopf und Kopieren im
+    Kartenkopf. Einzelheiten in der Spec dieses Tasks.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
+    erfüllt.
+    2. Texte in de, en und fr; Tests und Doku sind aktuell.
+    3. Mit 300 Feldern bleiben Öffnen, Einklappen, Suchen und Scrollen ohne
+    spürbare Wartezeit.
+  - Summary: Die JSON-Ansicht wird übersichtlicher und schneller bedienbar:
+    eigener Reiter für das reine JSON, Einklappen, Suche und Sprung von der
+    Karte ins JSON.

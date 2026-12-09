@@ -2,18 +2,18 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 TASK-143 und TASK-144 bestätigt, Story auf `Awaiting confirmation`; Owner wünscht Nachbesserungen der JSON-Ansicht (in Besprechung).
-- Next step: 2026-12-09 Nachbesserungen mit dem Owner klären, dann neuen Task unter der Story anlegen (nach Zustimmung) und Release 2.1.0 einplanen.
+- Goal/Status: 2026-12-09 TASK-143 und TASK-144 bestätigt; Nachbesserungen beschlossen und als Task `NEW-json-view-refinement` angelegt (Story wieder `In progress`).
+- Next step: 2026-12-09 Plan für NEW-json-view-refinement vorlegen, umsetzen, dann Release 2.1.0.
 - Open:
-  - Nachbesserungen der JSON-Ansicht: Details vollständig, Navigationsbaum und Einklappen, Umschalter, Reiter „JSON“, UX-Vorschläge – Rückfragen offen (2026-12-09)
-  - Release 2.1.0 (minor) – Zeitpunkt offen (2026-12-09)
+  - Keine (2026-12-09)
 - Decided:
   - Aufteilung: Core-Erweiterung des Dialogs (TASK-143) vor der Ansicht im Builder (TASK-144) (2026-12-09)
   - Entscheidungen zum Dialog stehen in TASK-143, zur Ansicht in TASK-144 (2026-12-09)
   - Leistung von „Baum + JSON“: Option 1 umgesetzt, Kopplung bleibt; „Springen statt paralleles Scrollen“ wird nicht umgesetzt (Owner) (2026-12-09)
-- References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143 und TASK-144; EPIC-003
+  - Nachbesserungen der JSON-Ansicht als eigener Task, Details bleiben, Vorschläge 1–4 hinein, Release 2.1.0 danach (Owner) (2026-12-09)
+- References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143, TASK-144 und NEW-json-view-refinement; EPIC-003
 
-State confirmed after entry 2026-12-09 — Nachbesserungen nach der Bestätigung (Besprechung) (e5817268e69a)
+State confirmed after entry 2026-12-09 — Nachbesserungen beschlossen, neuer Task (0a4c8e0c9275)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -123,3 +123,12 @@ State confirmed after entry 2026-12-09 — Nachbesserungen nach der Bestätigung
 ### Open
 
 - Antworten des Owners auf die Rückfragen und Vorschläge (siehe Antwort in der Sitzung): Details mit `form_fields`/`child_forms`?, Baum mit Feldern?, Einklappen unabhängig vom Baum?, Zählung des Umschalters bei gemischtem Zustand, welche UX-Vorschläge, neuer Task, Zeitpunkt des Releases 2.1.0.
+
+## 2026-12-09 — Nachbesserungen beschlossen, neuer Task
+
+### Decided
+
+- Der Owner beschloss die Nachbesserungen und legte fest: Details bleiben (leere Werte ausgelassen, Rohdaten zeigen alles); „Baum“ meint die Karten (Felder eingerückt, Hauptformulare abgesetzt); zwei Umschalter; Reiter „JSON“; „Im JSON zeigen“ neben „Rohdaten“; Vorschläge 1–4 (Suche, Kennzeichen, stehenbleibender Formularkopf, Kopieren im Kartenkopf) kommen hinein; Release 2.1.0 (minor) danach.
+- Neuer Pflicht-Task `NEW-json-view-refinement` unter dieser Story (Spec und Notizen dort). Die Story steht dafür wieder auf `In progress`.
+
+### Open from 2026-12-09 (Nachbesserungen, Rückfragen) resolved: siehe oben.
