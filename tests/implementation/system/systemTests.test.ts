@@ -1,6 +1,7 @@
 import { loginScenario } from "./scenarios/login";
 import { navigationReloadScenario } from "./scenarios/navigationReload";
 import { patientRowActionsScenario } from "./scenarios/patientRowActions";
+import { patientSearchScenario } from "./scenarios/patientSearch";
 import { patientTableScenario } from "./scenarios/patientTable";
 import { runSystemTests } from "./steps/runSystemTests";
 
@@ -22,6 +23,10 @@ runSystemTests({
 	patientRowActions: {
 		description: "Übersicht: Doppelklick und Menü-Aktion öffnen die Prozesse, der Stift die Stammdaten",
 		scenario: patientRowActionsScenario,
+	},
+	patientSearch: {
+		description: "Kopfzeile: Teil der PIZ eintippen, Treffer wählen: piz in der Adresse, Feld zeigt den Patienten",
+		scenario: patientSearchScenario,
 	},
 	// builder: {
 	// 	description: "Kurze Beschreibung des Tests",

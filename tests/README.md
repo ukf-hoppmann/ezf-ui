@@ -156,6 +156,7 @@ Aktuelle Tests:
 | `navigationReload` | Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen: gleiche Adresse, Tab `aria-selected="true"`, Eintrag `aria-current="page"`, Builder-Seite sichtbar |
 | `patientTable` | Tab „Übersicht“, erste Zeile der Patiententabelle anklicken: `?piz=` der Zeile in der Adresse und Zeile markiert (`ag-row-selected`); nach dem Neuladen derselbe `piz` und dieselbe Markierung |
 | `patientRowActions` | Para Noid (`30116626`) in der Übersicht: Doppelklick auf die Zeile und die Menü-Aktion „In Prozessen öffnen“ (Drei-Punkte-Menü) öffnen die Seite „Prozesse“ mit `piz` in der Adresse; der Stift öffnet die Stammdaten (`patient.core-data-panel`) |
+| `patientSearch` | Kopfzeile: „0568“ ins Patientenfeld tippen (findet Sham Phoo `05687261` und Klara Fall `05687262`), Treffer wählen: `piz` in der Adresse, Feld zeigt „Sham Phoo (05687261)“ |
 
 ### Neuen Test hinzufügen
 
