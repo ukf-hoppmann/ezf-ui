@@ -22,9 +22,10 @@
   Fehlerbilder).
 - Die App lädt beim Start `/config.json` (Quelle: `public/config.json`) und, wenn der
   Nutzer angemeldet ist, `/plugins.json` (Quelle: `public/plugins.json`); beide
-  stehen in der `.gitignore`. Jede Umgebung braucht zwei gültige Dateien: die
-  Vorlagen `configs/config.example.json` und `configs/plugins.example.json` nach
-  `public/` kopieren. Mindestens nötig sind `{ "api": { "url": "…" } }` und
+  liegen im Git (`config.json` darf nichts Geheimes enthalten). Jede Umgebung
+  braucht zwei gültige Dateien: im Deployment die Vorlagen
+  `configs/config.example.json` und `configs/plugins.example.json` nach
+  `public/` kopieren und anpassen; in der Entwicklung sind sie aus dem Repo da. Mindestens nötig sind `{ "api": { "url": "…" } }` und
   `{ "plugins": {} }`; Felder siehe `configuration.md`. Fehlt eine oder ist
   sie ungültig, startet die App nicht und zeigt einen Hinweis.
 - `api.url` ist die vollständige Adresse des Backends. Die Weiterleitung des
