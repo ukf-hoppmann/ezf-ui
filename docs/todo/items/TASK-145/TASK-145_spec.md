@@ -7,14 +7,14 @@ Erweiterung von `model/fieldInfo.ts`, siehe Kennzeichen). Grundlage ist die
 Spec von `TASK-144`; sie gilt weiter, soweit hier nichts anderes steht.
 Unverändert bleiben: das Speicherformat als Inhalt, „Nur Anzeige“, die Details
 (leere Werte – `null`, leere Listen – werden weiterhin ausgelassen; vollständig
-stehen sie in den Rohdaten), der Zähler, „Entfernte anzeigen“, die Ansicht
-„Baum + JSON“ mit gekoppeltem Scrollen.
+stehen sie in den Rohdaten), der Zähler und „Entfernte anzeigen“.
+Die Ansicht „Baum + JSON“ mit gekoppeltem Scrollen entfällt ganz (Entscheidung des Owners); `TASK-144` hatte sie noch.
 
 ## Ansichten
 
-- Der Umschalter hat drei Reiter: „Karten“ (Standard), „Baum + JSON“, „JSON“.
-  Der Reiter „JSON“ zeigt nur das gesamte JSON über die volle Breite, formatiert
-  und farbig wie rechts in „Baum + JSON“, markierbar. Die Ansicht gilt nur für
+- Der Umschalter hat zwei Reiter: „Karten“ (Standard) und „JSON“. Der Reiter
+  „JSON“ zeigt nur das gesamte JSON über die volle Breite, formatiert und farbig,
+  markierbar. Die Ansicht gilt nur für
   die Dauer des Dialogs.
 - „Im JSON zeigen“: je Formular und Feld ein weiterer Knopf im Kartenkopf (neben
   „Details“ und „Rohdaten“, mit Tooltip). Er wechselt in den Reiter „JSON“, scrollt
@@ -33,7 +33,12 @@ stehen sie in den Rohdaten), der Zähler, „Entfernte anzeigen“, die Ansicht
 - Einklappen: Jede Formularkarte lässt sich auf ihren Kopf einklappen
   (Pfeil vor dem Titel, `aria-expanded`); die Felder und damit auch alle
   Unterformulare verschwinden. „Details“ und „Rohdaten“ des Formulars selbst
-  bleiben davon getrennt. Standard: alles offen.
+  bleiben davon getrennt.
+- Rohdaten: zeigen nur das Element selbst; an der Stelle von `form_fields`
+  bzw. `child_forms` steht eine gedämpfte Zeile (`[ … 14 Felder ]`, `[ … 1
+  Unterformular ]`), nicht tiefer. „Kopieren“ (in den Rohdaten und im Kartenkopf)
+  kopiert das Element mit allem darunter; die Anzeige ist dann kein gültiges
+  JSON, das Kopierte schon. Standard: alles offen.
 - Zwei Umschalter oben (Symbol und Tooltip, Beschriftung zeigt die nächste
   Aktion), ersetzen „Alle Details auf“ und „Alle zu“:
   - Details: sind nicht alle Details offen, öffnet der Klick alle; sind alle
@@ -44,7 +49,7 @@ stehen sie in den Rohdaten), der Zähler, „Entfernte anzeigen“, die Ansicht
   Navigation); ein Klick auf ein Formular, das in einer eingeklappten Karte
   liegt, klappt die Karten darüber auf und scrollt dann hin. Der Baum führt beim
   Scrollen das oberste sichtbare Formular mit (Markierung), ohne die Karten neu zu
-  rendern (Messung einmal, Auswertung je Bild wie in `JsonSplitView`).
+  rendern (nur die Köpfe der Formulare werden gemessen, Auswertung je Bild).
 - Suche: ein Suchfeld über den Karten filtert nach Beschriftung, technischem
   Namen und ID (ohne Beachtung der Groß-/Kleinschreibung). Eine Karte bleibt
   sichtbar, wenn sie selbst oder ein Element darunter trifft oder wenn sie unter
@@ -76,7 +81,8 @@ stehen sie in den Rohdaten), der Zähler, „Entfernte anzeigen“, die Ansicht
 - Reiter und „Im JSON zeigen“: der gewählte Reiter und der zu zeigende Anker
   liegen in `TemplateJsonView`; `JsonCardsView` bekommt dafür einen Callback.
 - Leistung: 300 Felder (Richtwert); Einklappen und Suchen dürfen nicht
-  spürbar warten, eingeklappte Formulare rendern ihre Felder nicht.
+  spürbar warten, eingeklappte Formulare rendern ihre Felder nicht; eine Karte rendert nur neu,
+  wenn sich ihr eigener Zustand ändert (`CardsStore`).
 
 ## Doku
 
@@ -85,8 +91,8 @@ zu den Reitern, dem Einklappen und der Suche.
 
 ## Abnahme
 
-1. Der Umschalter hat „Karten“, „Baum + JSON“, „JSON“; „JSON“ zeigt nur das
-   gesamte JSON, markierbar.
+1. Der Umschalter hat „Karten“ und „JSON“; „JSON“ zeigt nur das gesamte JSON,
+   markierbar. „Baum + JSON“ gibt es nicht mehr.
 2. „Im JSON zeigen“ wechselt in den Reiter „JSON“, scrollt zum Element und hebt
    es hervor; auch für Elemente in eingeklappten Formularen.
 3. Felder stehen eingerückt unter ihrem Formular, Hauptformulare heben sich von

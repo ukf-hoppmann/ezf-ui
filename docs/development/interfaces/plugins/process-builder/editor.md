@@ -57,11 +57,11 @@ and the form-engine rules of the
   React: `buildJsonView(request)` (`text` = `JSON.stringify(request, null, 2)`,
   `lines` with tokens and anchors `form:<form_id>` / `field:<field_id>`, `counts`
   of all levels), `buildLines`, `elementJson`, `anchorOf`; `topAnchor`
-  (`scrollSync.ts`) picks the top element for the coupled scrolling;
+  (`scrollSync.ts`) picks the top element of a scrolling list (for the mark in the navigation);
   `createCopyFeedback` is the short note „kopiert“ of one dialog. Components:
   `TemplateJsonView` (counts, switch, note), `JsonCardsView` (cards with details
-  and raw data), `JsonNavigation` (navigation tree of the forms next to the cards, look of `shared` `treeStyle`, subforms nested, its own open/closed state, a click scrolls the cards to the form and opens the closed forms around it; its mark follows the list through the handle `select`), `JsonTextView` (the tab „JSON“: the whole JSON, `JsonTarget` marks and shows an element), `cardsState.ts` (pure: `searchCards`, `toggleAll`, `allOpen`, `formAnchors`, `elementAnchors`, `ancestorForms`), `JsonSplitView` (tree and JSON with coupled scrolling),
-  `JsonLines` (colored lines from theme colors, built as one HTML string; its handle `setActive(anchor)` marks lines without rendering). `JsonSplitView` measures the anchored elements once (and on resize), answers scroll events once per frame, and sets the mark directly on the elements (`data-active`), so nothing renders while scrolling. Test ids: `jsonButton`
+  and raw data), `JsonNavigation` (navigation tree of the forms next to the cards, look of `shared` `treeStyle`, subforms nested, its own open/closed state, a click scrolls the cards to the form and opens the closed forms around it; its mark follows the list through the handle `select`), `JsonTextView` (the tab „JSON“: the whole JSON, `JsonTarget` marks and shows an element), `cardsStore.ts` (`CardsStore`: the open/closed state of all cards in one place that tells each card only about its own change, so only changed cards render again; `CardBit`), `cardsState.ts` (pure: `searchCards`, `toggleAll`, `allOpen`, `formAnchors`, `elementAnchors`, `ancestorForms`), `JsonSplitView` (tree and JSON with coupled scrolling),
+  `JsonLines` (colored lines from theme colors, built as one HTML string; its handle `setActive(anchor)` marks lines without rendering). Test ids: `jsonButton`
   (`EditorFooter`, prop `onShowJson`), `jsonView`, `jsonViewMode(mode)`,
   `jsonCounts`, `jsonCopied`, `jsonCard(anchor)`, `jsonDetailsToggle`,
   `jsonDetails`, `jsonRawToggle`, `jsonRaw`, `jsonRawCopy`, `jsonNav`, `jsonNavItem(anchor)`, `jsonOnly`, `jsonJump(anchor)`, `jsonFormToggle(anchor)`, `jsonDetailsAll`, `jsonFormsAll`,
@@ -98,7 +98,10 @@ and the form-engine rules of the
   stack for nested forms; a search filters by label, name, and id and opens
   closed forms with a hit; two toggles open or close all details and all forms;
   „Im JSON zeigen“ jumps to the element in the tab „JSON“ and marks it),
-  „Baum + JSON“, and „JSON“ (only the JSON). A view is built when first chosen
+  and „JSON“ (only the JSON). The raw data of a card show only the element itself,
+  with a muted note in place of `form_fields` / `child_forms` (`buildLines` with
+  `summarize`); „Kopieren“ and the copy button in the card head copy the element
+  with everything below it. A view is built when first chosen
   and then kept hidden, so it is as it was left.
 - Layout: three columns of `EditorPanel`s; the page fills the content area
   (`flex: 1`, at least 780 px, a smaller window scrolls the content area);

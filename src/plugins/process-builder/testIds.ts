@@ -126,7 +126,7 @@ export const processBuilderTestIds = {
 	jsonButton: "process-builder.json-button",
 	/** The content of the JSON dialog (head and the chosen view). */
 	jsonView: "process-builder.json-view",
-	/** A button of the switch of the JSON dialog, by mode: `cards` or `split`; `aria-pressed` is true for the mode that is shown. */
+	/** A button of the switch of the JSON dialog, by mode: `cards` or `json`; `aria-pressed` is true for the mode that is shown. */
 	jsonViewMode: (mode: string) => `process-builder.json-view-mode.${mode}`,
 	/** The counts „n Formulare · n Felder · n entfernt“ in the head of the JSON dialog. */
 	jsonCounts: "process-builder.json-counts",
@@ -172,10 +172,6 @@ export const processBuilderTestIds = {
 	jsonBadge: (anchor: string, badge: string) => `process-builder.json-badge.${anchor}.${badge}`,
 	/** The button that copies the JSON of one element from the head of its card, by anchor. */
 	jsonCardCopy: (anchor: string) => `process-builder.json-card-copy.${anchor}`,
-	/** The left column of „Baum + JSON“ (the structure). */
-	jsonTree: "process-builder.json-tree",
-	/** The right column of „Baum + JSON“ (the whole JSON, selectable). */
-	jsonText: "process-builder.json-text",
 	/** The notice that replaces the editor: `loading`, `error`, `unknownTemplate`. */
 	notice: (kind: EditorNotice) => `process-builder.notice.${kind}`,
 	/** The button in the notice `error` that loads the template again. */

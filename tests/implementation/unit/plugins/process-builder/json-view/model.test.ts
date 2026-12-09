@@ -81,3 +81,23 @@ describe("elementJson and buildLines", () => {
 		expect(rebuilt(buildLines(element))).toBe(elementJson(element));
 	});
 });
+
+describe("buildLines with a note in place of a list", () => {
+	it("puts the note as one line with its own kind and leaves the rest as it is", () => {
+		const element = { a: 1, list: [1, 2, 3], b: "x" };
+		const lines = buildLines(element, (key, value) => (key === "list" && Array.isArray(value) ? `[ … ${value.length} ]` : undefined));
+
+		expect(rebuilt(lines)).toBe(['{', '  "a": 1,', '  "list": [ … 3 ],', '  "b": "x"', '}'].join("\n"));
+		expect(lines[2].tokens).toEqual([
+			{ kind: "key", text: '"list"' },
+			{ kind: "punct", text: ": " },
+			{ kind: "note", text: "[ … 3 ]" },
+			{ kind: "punct", text: "," },
+		]);
+	});
+
+	it("keeps the anchors of the lines", () => {
+		const lines = buildLines({ form_id: "F", form_fields: [] }, () => undefined);
+		expect(lines[0].anchor).toBe("form:F");
+	});
+});

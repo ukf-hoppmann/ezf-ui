@@ -2,20 +2,21 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 §1–§4 umgesetzt und gepusht; Stopp bei §5: Sammelaktionen (alle Formulare/Details auf, Suche leeren) brauchen bei 300 Feldern rund 1 s.
-- Next step: 2026-12-09 Antworten des Owners zu Rohdaten, Rücknahme von „Baum + JSON“, Beschriftung und Farbe abwarten, dann Plan anpassen.
+- Goal/Status: 2026-12-09 Alle Nachbesserungen umgesetzt (Rohdaten Variante C, „Baum + JSON“ zurückgebaut, nur geänderte Karten neu rendern); Messung im Produktionsbau: Sammelaktionen 0,4–0,6 s bei 300 Feldern.
+- Next step: 2026-12-09 Gesamtlauf prüfen, Status `Awaiting confirmation`, nach der Bestätigung Release 2.1.0.
 - Open:
-  - Wie die Sammelaktionen bei 300 Feldern beschleunigt werden (Vorschlag: Karten als memo mit stabilen Eigenschaften) (2026-12-09)
-  - Rohdaten je Karte nur mit den eigenen Attributen: Variante A/B/C, Kopieren im Kartenkopf (2026-12-09)
-  - „Baum + JSON“ ganz zurücknehmen (Owner will es, Umfang besprochen), Beschriftung „Alle Details zu“, Farbe von `true`/`null` im dunklen Theme (2026-12-09)
+  - Keine (2026-12-09)
 - Decided:
   - Details bleiben wie sie sind: leere Werte ausgelassen, vollständig stehen sie in den Rohdaten (Owner) (2026-12-09)
   - Umfang: Reiter „JSON“, „Im JSON zeigen“, Einklappen, zwei Umschalter, Einrückung der Felder und abgesetzte Hauptformulare, Suche, Kennzeichen, stehenbleibender Formularkopf, Kopieren im Kartenkopf (Owner) (2026-12-09)
   - Release 2.1.0 (minor) nach diesem Task (Owner) (2026-12-09)
   - Umsetzungsplan §1–§6 vom Owner freigegeben (2026-12-09)
+  - Rohdaten je Karte: Variante C (Platzhalterzeile), Kopieren liefert das Element mit allem darunter (Owner) (2026-12-09)
+  - „Baum + JSON“ ganz zurückgebaut (Owner) (2026-12-09)
+  - Karten rendern nur bei eigener Zustandsänderung neu; Farben bleiben (Owner) (2026-12-09)
 - References: Spec TASK-145_spec.md; Notizen von STORY-034 (Besprechung); Spec von TASK-144 (archiviert)
 
-State confirmed after entry 2026-12-09 — Rückmeldungen des Owners nach dem Test (Besprechung) (ca09b6a5928b)
+State confirmed after entry 2026-12-09 — Umsetzung der Entscheidungen, erneute Messung (8459165b4f4e)
 
 ## 2026-12-09 — Übernahme aus der Besprechung
 
@@ -80,3 +81,25 @@ State confirmed after entry 2026-12-09 — Rückmeldungen des Owners nach dem Te
 ### Open
 
 - Rohdaten-Variante (A/B/C), Verhalten des Kopieren-Symbols im Kartenkopf, Rücknahme von „Baum + JSON“ bestätigen, Farbe von `true`/`null`, die Leistungsfrage zu den Sammelaktionen (siehe voriger Eintrag).
+
+## 2026-12-09 — Entscheidungen des Owners und Umsetzung
+
+### Decided
+
+- Rohdaten je Karte: Variante C – nur die eigenen Attribute, an der Stelle von `form_fields`/`child_forms` eine gedämpfte Platzhalterzeile (z. B. `"form_fields": [ … 14 Felder ]`). „Kopieren“ (in den Rohdaten und im Kartenkopf) kopiert wie bisher das Element mit allem darunter (Owner). Die Anzeige ist dann kein gültiges JSON zum Kopieren, das Kopierte schon.
+- „Baum + JSON“ wird ganz zurückgebaut, ohne Reste (Owner): Reiter, `JsonSplitView` und Test, nicht mehr gebrauchte Test-IDs, Texte, Doku und Spec-Zeilen; `topAnchor` bleibt (Navigationsbaum).
+- Leistung: Karten rendern nur noch neu, wenn sich ihr eigener Zustand ändert (Owner: „ja nur geänderte neu rendern“).
+- Beschriftung „Alle Details zu“; Farben von `true`/`null` bleiben (Owner: „passt“).
+- Das Release 2.1.0 folgt nach dem Abschluss des Tasks.
+
+## 2026-12-09 — Umsetzung der Entscheidungen, erneute Messung
+
+### Discussed
+
+- Umgesetzt: Rohdaten Variante C (`buildLines` mit `summarize`, neuer Token-Art `note`, Platzhalterzeile je `form_fields`/`child_forms`; Kopieren unverändert vollständig); „Baum + JSON“ ganz entfernt (`JsonSplitView` samt Test, Reiter, Test-IDs `jsonTree`/`jsonText`, Text `mode.split`, Doku- und Spec-Zeilen; `scrollSync.ts` bleibt wegen des Navigationsbaums); Beschriftung „Alle Details zu“; Karten rendern nur noch bei eigener Zustandsänderung neu (`CardsStore` mit Maske je Karte, `memo` für `FormCard`/`FieldCard`, Einheitentest dazu).
+- Messkorrektur: Alle bisherigen Messwerte dieses Tasks und von TASK-144 (auch die 5 Bilder pro Sekunde bei „Baum + JSON“) stammen vom Vite-Entwicklungsserver, also mit den React-Entwicklungs-Werkzeugen, die deutlich langsamer sind. Ein Profil zeigte `jsxDEV`, `logComponentRender` und `addObjectDiffToProperties` als Spitzenreiter. Die Zahlen überschätzten die Wartezeit und sind nur mit diesem Vorbehalt zu lesen.
+- Messung mit dem Produktionsbau (Wegwerf-Seite, Chromium headless im Container ohne GPU, 342 Felder in 8 Formularen, drei Ebenen tief): Öffnen 0,48 s; alle Formulare zu 0,20 s, auf 0,43 s; alle Details auf 0,62 s, zu 0,53 s; Suche 0,10 s, Suche leeren 0,48 s; Scrollen der Karten mittlere Bilddauer 16,7 ms (95. Perzentil 18 ms); Umschalten auf den Reiter „JSON“ 0,07 s. Im Entwicklungsmodus lagen die Sammelaktionen mit dem Umbau bei 0,9 bis 1,3 s gegenüber 1,1 bis 1,6 s davor; der Gewinn durch `memo` ist klein, weil Sammelaktionen fast alle Karten tatsächlich ändern (bis zu 15000 DOM-Knoten bei „Alle Details auf“).
+
+### Decided
+
+- Die Sammelaktionen brauchen im Produktionsbau 0,4 bis 0,6 s bei 300 Feldern (Container, Software-Rendering); Scrollen, Suchen, einzelnes Auf- und Zuklappen sind flüssig. Das liegt an der Grenze zu „ohne spürbare Wartezeit“; es wird dem Owner so vorgelegt, ohne weiter umzubauen. Weitere Beschleunigung (nur sichtbare Karten rendern) würde das Markieren und die Suche im Text berühren und ist nicht beschlossen.

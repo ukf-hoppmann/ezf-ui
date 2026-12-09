@@ -5,12 +5,11 @@ import type { TemplateRequest } from "../model/wire";
 import { processBuilderTestIds as ids } from "../testIds";
 import type { CopyFeedback } from "./copyFeedback";
 import { JsonCardsView } from "./JsonCardsView";
-import { JsonSplitView } from "./JsonSplitView";
 import { JsonTextView, type JsonTarget } from "./JsonTextView";
 import type { JsonView } from "./model";
 
-type Mode = "cards" | "split" | "json";
-const modes: readonly Mode[] = ["cards", "split", "json"];
+type Mode = "cards" | "json";
+const modes: readonly Mode[] = ["cards", "json"];
 
 /** A view that stays where it was (scroll position, open cards) while another one is shown: hidden, not removed. */
 function Pane({ active, children }: { active: boolean; children: ReactNode }) {
@@ -19,13 +18,13 @@ function Pane({ active, children }: { active: boolean; children: ReactNode }) {
 
 /**
  * The content of the JSON dialog: the counts, the switch between „Karten“ and
- * „Baum + JSON“, the note that it only displays, and the chosen view. It fills
+ * „JSON“, the note that it only displays, and the chosen view. It fills
  * the height of the dialog. The chosen view is kept only while the dialog is open.
  */
 export function TemplateJsonView({ view, request, feedback }: { view: JsonView; request: TemplateRequest; feedback: CopyFeedback }): ReactNode {
 	const { t } = useTranslation("process-builder");
 	const [mode, setMode] = useState<Mode>("cards");
-	// A view is built when it is first chosen and then kept, so that it is as it was left; „Baum + JSON“ is the costly one and often never chosen.
+	// A view is built when it is first chosen and then kept, so that it is as it was left; the JSON view is often never chosen.
 	const [visited, setVisited] = useState<ReadonlySet<Mode>>(new Set(["cards"]));
 	const [target, setTarget] = useState<JsonTarget | undefined>();
 	const choose = (next: Mode) => {
@@ -60,11 +59,6 @@ export function TemplateJsonView({ view, request, feedback }: { view: JsonView; 
 				<Pane active={mode === "cards"}>
 					<JsonCardsView request={request} onShowInJson={showInJson} />
 				</Pane>
-				{visited.has("split") && (
-					<Pane active={mode === "split"}>
-						<JsonSplitView request={request} lines={view.lines} />
-					</Pane>
-				)}
 				{visited.has("json") && (
 					<Pane active={mode === "json"}>
 						<JsonTextView lines={view.lines} target={target} />

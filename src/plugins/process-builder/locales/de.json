@@ -180,7 +180,6 @@
 		"readOnly": "Nur Anzeige – zeigt den aktuellen Stand, auch ungespeicherte Änderungen.",
 		"mode": {
 			"cards": "Karten",
-			"split": "Baum + JSON",
 			"label": "Ansicht",
 			"json": "JSON"
 		},
@@ -188,7 +187,7 @@
 		"removed": "entfernt",
 		"showRemoved": "Entfernte anzeigen",
 		"expandAll": "Alle Details auf",
-		"collapseAll": "Alle zu",
+		"collapseAll": "Alle Details zu",
 		"details": "Details",
 		"raw": "Rohdaten",
 		"copyRaw": "Kopieren",
@@ -203,6 +202,10 @@
 		"searchPlaceholder": "Suchen (Beschriftung, Name, ID)",
 		"searchCount": "{{count}} Treffer",
 		"noHits": "Keine Treffer",
-		"clearSearch": "Suche leeren"
+		"clearSearch": "Suche leeren",
+		"rawFields_one": "[ … {{count}} Feld ]",
+		"rawFields_other": "[ … {{count}} Felder ]",
+		"rawSubforms_one": "[ … {{count}} Unterformular ]",
+		"rawSubforms_other": "[ … {{count}} Unterformulare ]"
 	}
 }

@@ -180,7 +180,6 @@
 		"readOnly": "Display only – shows the current state, unsaved changes included.",
 		"mode": {
 			"cards": "Cards",
-			"split": "Tree + JSON",
 			"label": "View",
 			"json": "JSON"
 		},
@@ -188,7 +187,7 @@
 		"removed": "removed",
 		"showRemoved": "Show removed",
 		"expandAll": "Open all details",
-		"collapseAll": "Close all",
+		"collapseAll": "Close all details",
 		"details": "Details",
 		"raw": "Raw data",
 		"copyRaw": "Copy",
@@ -203,6 +202,10 @@
 		"searchPlaceholder": "Search (label, name, ID)",
 		"searchCount": "{{count}} hits",
 		"noHits": "No hits",
-		"clearSearch": "Clear the search"
+		"clearSearch": "Clear the search",
+		"rawFields_one": "[ … {{count}} field ]",
+		"rawFields_other": "[ … {{count}} fields ]",
+		"rawSubforms_one": "[ … {{count}} subform ]",
+		"rawSubforms_other": "[ … {{count}} subforms ]"
 	}
 }

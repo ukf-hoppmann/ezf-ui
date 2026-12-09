@@ -75,19 +75,30 @@ describe("JsonCardsView", () => {
 		expect(screen.queryByTestId(ids.jsonDetails("field:a1"))).toBeNull();
 	});
 
-	it("shows the raw data of an element as its JSON and copies them", async () => {
+	it("shows in the raw data only the element itself, with a note in place of what is below, and copies the element with everything below", async () => {
 		const writeText = vi.fn().mockResolvedValue(undefined);
 		vi.stubGlobal("navigator", { clipboard: { writeText } });
 		const data = request();
 		await renderWithBuilderTexts(<JsonCardsView request={data} />);
-		const element = data[0].forms[0].form_fields[1]; // the subform field s1 (the active ones come first)
-		expect(element.field_id).toBe("s1");
+		const lines = (anchor: string) => [...screen.getByTestId(ids.jsonRaw(anchor)).querySelectorAll("[data-line]")].map((line) => line.textContent);
 
+		// a field with a subform
+		const subformField = data[0].forms[0].form_fields[1];
+		expect(subformField.field_id).toBe("s1");
 		fireEvent.click(screen.getByTestId(ids.jsonRawToggle(anchorOf.field("s1"))));
-		const raw = screen.getByTestId(ids.jsonRaw(anchorOf.field("s1")));
-		expect([...raw.querySelectorAll("[data-line]")].map((line) => line.textContent).join("\n")).toBe(elementJson(element));
+		expect(lines("field:s1").join("\n")).toContain('"field_id": "s1"');
+		expect(lines("field:s1").join("\n")).not.toContain("x1");
+		expect(lines("field:s1")).toContainEqual('  "child_forms": [ … 1 subform ]');
 		fireEvent.click(screen.getByTestId(ids.jsonRawCopy(anchorOf.field("s1"))));
-		expect(writeText).toHaveBeenCalledWith(elementJson(element));
+		expect(writeText).toHaveBeenLastCalledWith(elementJson(subformField)); // all of it
+
+		// a form with its fields
+		fireEvent.click(screen.getByTestId(ids.jsonRawToggle(anchorOf.form("A"))));
+		expect(lines("form:A").join("\n")).toContain('"form_id": "A"');
+		expect(lines("form:A")).toContainEqual('  "form_fields": [ … 3 fields ]');
+		expect(lines("form:A").join("\n")).not.toContain("a1");
+		fireEvent.click(screen.getByTestId(ids.jsonRawCopy(anchorOf.form("A"))));
+		expect(writeText).toHaveBeenLastCalledWith(elementJson(data[0].forms[0]));
 		vi.unstubAllGlobals();
 	});
 
@@ -156,7 +167,7 @@ describe("JsonCardsView", () => {
 
 		fireEvent.click(toggle());
 		for (const anchor of ["form:A", "field:a1", "field:s1", "form:S1", "field:x1", "form:B"]) expect(screen.getByTestId(ids.jsonDetails(anchor))).toBeTruthy();
-		expect(toggle().textContent).toBe("Close all");
+		expect(toggle().textContent).toBe("Close all details");
 
 		fireEvent.click(toggle());
 		expect(screen.queryByTestId(ids.jsonDetails("field:a1"))).toBeNull();

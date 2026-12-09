@@ -1,7 +1,7 @@
 import type { RequestField, RequestForm, TemplateRequest } from "../model/wire";
 
 /** The kinds of the pieces a JSON line is made of; the view colors them. */
-export type JsonTokenKind = "key" | "string" | "number" | "boolean" | "null" | "punct";
+export type JsonTokenKind = "key" | "string" | "number" | "boolean" | "null" | "punct" | "note";
 
 export interface JsonToken {
 	kind: JsonTokenKind;
@@ -60,9 +60,11 @@ const isOmitted = (value: unknown) => value === undefined || typeof value === "f
 /**
  * The lines of `JSON.stringify(value, null, 2)` as colored pieces. The
  * object of a form or field carries an anchor on its opening line and the
- * index of its closing line.
+ * index of its closing line. `summarize` may give a short text for the value of
+ * a key (for example how many fields a form has); the line then shows that text, as a
+ * `note`, in place of the value, and the lines are no longer valid JSON.
  */
-export function buildLines(value: unknown): JsonLine[] {
+export function buildLines(value: unknown, summarize?: (key: string, value: unknown) => string | undefined): JsonLine[] {
 	const lines: JsonLine[] = [];
 
 	/** Writes `value` with `lead` (the key and colon, or nothing) in front; `comma` says another item follows. */
@@ -82,7 +84,9 @@ export function buildLines(value: unknown): JsonLine[] {
 			lines.push({ indent, tokens: [...lead, punct(open)] });
 			entries.forEach(([name, item], index) => {
 				const more = index < entries.length - 1;
-				write(isArray && isOmitted(item) ? null : item, indent + 1, name === undefined ? [] : [key(name), punct(": ")], more);
+				const note = name === undefined ? undefined : summarize?.(name, item);
+				if (note !== undefined) lines.push({ indent: indent + 1, tokens: [key(name!), punct(": "), { kind: "note", text: note }, ...(more ? [punct(",")] : [])] });
+				else write(isArray && isOmitted(item) ? null : item, indent + 1, name === undefined ? [] : [key(name), punct(": ")], more);
 			});
 			lines.push({ indent, tokens: [punct(close), ...tail] });
 			const anchor = isArray ? undefined : anchorFor(value);

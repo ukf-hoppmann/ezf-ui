@@ -11,7 +11,7 @@ Core, nur zum Ansehen und Kopieren.
 | Task | Inhalt | Spec |
 |---|---|---|
 | TASK-143 | Core-Dialog: konfigurierbare Knöpfe und Höhe, Standard gleich heutigem Verhalten | Spec des Tasks |
-| TASK-144 | Knopf im Builder und Ansicht (Karten mit Details; Baum + JSON mit gekoppeltem Scrollen) | Spec des Tasks |
+| TASK-144 | Knopf im Builder und Ansicht (Karten mit Details, Einklappen und Suche; Reiter „JSON“) | Spec des Tasks |
 
 Reihenfolge: erst der Core-Task, dann die Ansicht.
 

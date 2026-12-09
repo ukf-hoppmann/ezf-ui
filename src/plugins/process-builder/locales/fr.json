@@ -180,7 +180,6 @@
 		"readOnly": "Affichage seul – montre l'état actuel, modifications non enregistrées comprises.",
 		"mode": {
 			"cards": "Cartes",
-			"split": "Arbre + JSON",
 			"label": "Affichage",
 			"json": "JSON"
 		},
@@ -188,7 +187,7 @@
 		"removed": "supprimé",
 		"showRemoved": "Afficher les supprimés",
 		"expandAll": "Ouvrir tous les détails",
-		"collapseAll": "Tout fermer",
+		"collapseAll": "Fermer tous les détails",
 		"details": "Détails",
 		"raw": "Données brutes",
 		"copyRaw": "Copier",
@@ -203,6 +202,10 @@
 		"searchPlaceholder": "Rechercher (libellé, nom, ID)",
 		"searchCount": "{{count}} résultats",
 		"noHits": "Aucun résultat",
-		"clearSearch": "Effacer la recherche"
+		"clearSearch": "Effacer la recherche",
+		"rawFields_one": "[ … {{count}} champ ]",
+		"rawFields_other": "[ … {{count}} champs ]",
+		"rawSubforms_one": "[ … {{count}} sous-formulaire ]",
+		"rawSubforms_other": "[ … {{count}} sous-formulaires ]"
 	}
 }

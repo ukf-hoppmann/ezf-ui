@@ -1,4 +1,4 @@
-/** Elements with an anchor and the distance of their upper edge from the top of the column content. */
+/** Elements with an anchor and the distance of their upper edge from the top of the scrolling content. */
 export interface AnchorPosition {
 	anchor: string;
 	top: number;
@@ -8,7 +8,7 @@ export interface AnchorPosition {
 const tolerance = 8;
 
 /**
- * The top element of a column: the innermost one (the last in document order)
+ * The top element of a scrolling list: the innermost one (the last in document order)
  * whose upper edge is at or above `scrollTop + 8`; nothing if none has got there yet.
  */
 export function topAnchor(anchors: readonly AnchorPosition[], scrollTop: number): string | undefined {

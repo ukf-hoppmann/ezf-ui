@@ -25,10 +25,11 @@ describe("TemplateJsonView: tabs", () => {
 	});
 	afterEach(cleanup);
 
-	it("has the tabs „Karten“, „Baum + JSON“ and „JSON“, with „Karten“ chosen", async () => {
+	it("has the tabs „Karten“ and „JSON“, with „Karten“ chosen, and no tab „Baum + JSON“", async () => {
 		await open();
 
-		for (const mode of ["cards", "split", "json"]) expect(screen.getByTestId(ids.jsonViewMode(mode))).toBeTruthy();
+		for (const mode of ["cards", "json"]) expect(screen.getByTestId(ids.jsonViewMode(mode))).toBeTruthy();
+		expect(screen.queryByTestId(ids.jsonViewMode("split"))).toBeNull();
 		expect(pressed("cards")).toBe("true");
 		expect(screen.queryByTestId(ids.jsonOnly)).toBeNull();
 	});

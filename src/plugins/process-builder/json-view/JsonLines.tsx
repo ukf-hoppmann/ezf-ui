@@ -9,7 +9,7 @@ export interface JsonLinesHandle {
 }
 
 /** The class of each kind of token; the colors come from the theme (see `colors`). */
-const tokenClass = { key: "k", string: "s", number: "n", boolean: "b", null: "z", punct: "p" } as const;
+const tokenClass = { key: "k", string: "s", number: "n", boolean: "b", null: "z", punct: "p", note: "m" } as const;
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -35,6 +35,7 @@ const colors = {
 	"& .n": { color: "warning.main" },
 	"& .b, & .z": { color: "secondary.main" },
 	"& .p": { color: "text.secondary" },
+	"& .m": { color: "text.disabled", fontStyle: "italic" },
 	"& [data-active='true']": { bgcolor: "action.selected" },
 } as const;
 

@@ -10,7 +10,7 @@ import UnfoldMoreIcon from "@mui/icons-material/UnfoldMore";
 import ClearIcon from "@mui/icons-material/Clear";
 import SearchIcon from "@mui/icons-material/Search";
 import { Box, Button, Chip, FormControlLabel, IconButton, InputAdornment, Paper, Switch, TextField, Typography } from "@mui/material";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { fieldBadges } from "../model/fieldInfo";
@@ -20,6 +20,7 @@ import { processBuilderTestIds as ids } from "../testIds";
 import { JsonLines } from "./JsonLines";
 import { JsonNavigation, type JsonNavigationHandle } from "./JsonNavigation";
 import { allOpen, ancestorForms, elementAnchors, formAnchors, searchCards, toggleAll } from "./cardsState";
+import { CardBit, CardsStore } from "./cardsStore";
 import { topAnchor } from "./scrollSync";
 import { anchorOf, buildLines, elementJson } from "./model";
 
@@ -30,41 +31,31 @@ function detailRows(element: RequestForm | RequestField): [string, string][] {
 		.map(([key, value]) => [key, typeof value === "string" ? value : JSON.stringify(value)]);
 }
 
-/** A set of anchors that is open, with its changes. */
-function useAnchorSet(initial: Iterable<string> = []) {
-	const [set, setSet] = useState<ReadonlySet<string>>(() => new Set(initial));
-	return {
-		set,
-		has: (anchor: string) => set.has(anchor),
-		add: (anchors: Iterable<string>) => setSet((current) => new Set([...current, ...anchors])),
-		toggle: (anchor: string) =>
-			setSet((current) => {
-				const next = new Set(current);
-				if (!next.delete(anchor)) next.add(anchor);
-				return next;
-			}),
-		replace: (anchors: Iterable<string>) => setSet(new Set(anchors)),
-	};
+/** What every card needs: the store of the states of all cards, and the way to show an element in the tab „JSON“. Stable, so that cards can skip rendering. */
+interface Cards {
+	store: CardsStore;
+	showInJson(anchor: string): void;
 }
 
-type Anchors = ReturnType<typeof useAnchorSet>;
-
-interface Controls {
-	details: Anchors;
-	raw: Anchors;
-	/** The forms that show their fields. */
-	openForms: Anchors;
-	showRemoved: boolean;
-	/** Whether a card stays while searching. */
-	visible(anchor: string): boolean;
-	/** Whether a form is opened by the search (it holds a hit). */
-	openedBySearch(anchor: string): boolean;
-	showInJson(anchor: string): void;
+/** The state of one card as bits of `CardBit`; the card renders again only when its own state changes. */
+function useCardMask(store: CardsStore, anchor: string): number {
+	const subscribe = useCallback((listener: () => void) => store.subscribe(anchor, listener), [store, anchor]);
+	return useSyncExternalStore(subscribe, () => store.getMask(anchor));
 }
 
 function RawData({ anchor, element }: { anchor: string; element: RequestForm | RequestField }) {
 	const { t } = useTranslation("process-builder");
-	const lines = useMemo(() => buildLines(element), [element]);
+	// Only the element itself: what is below it is told in a note and stays in the tab „JSON“; „Kopieren“ still copies all of it.
+	const lines = useMemo(
+		() =>
+			buildLines(element, (key, value) => {
+				if (!Array.isArray(value)) return undefined;
+				if (key === "form_fields") return t("jsonView.rawFields", { count: value.length });
+				if (key === "child_forms") return t("jsonView.rawSubforms", { count: value.length });
+				return undefined;
+			}),
+		[element, t],
+	);
 	return (
 		<Box sx={{ mt: 1, p: 1, bgcolor: "action.hover", borderRadius: 1 }}>
 			<Box sx={{ display: "flex", justifyContent: "flex-end" }}>
@@ -110,21 +101,21 @@ function CardCopy({ anchor, element }: { anchor: string; element: RequestForm | 
 }
 
 /** The buttons of a card head and what they open under it. */
-function CardExtras({ anchor, element, controls }: { anchor: string; element: RequestForm | RequestField; controls: Controls }) {
+function CardExtras({ anchor, element, cards, mask }: { anchor: string; element: RequestForm | RequestField; cards: Cards; mask: number }) {
 	const { t } = useTranslation("process-builder");
-	const detailsOpen = controls.details.has(anchor);
-	const rawOpen = controls.raw.has(anchor);
+	const detailsOpen = (mask & CardBit.details) !== 0;
+	const rawOpen = (mask & CardBit.raw) !== 0;
 	return {
 		buttons: (
 			<Box sx={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
 				<CardCopy anchor={anchor} element={element} />
-				<IconButton size="small" title={t("jsonView.details")} aria-label={t("jsonView.details")} aria-expanded={detailsOpen} onClick={() => controls.details.toggle(anchor)} data-testid={ids.jsonDetailsToggle(anchor)}>
+				<IconButton size="small" title={t("jsonView.details")} aria-label={t("jsonView.details")} aria-expanded={detailsOpen} onClick={() => cards.store.toggleDetails(anchor)} data-testid={ids.jsonDetailsToggle(anchor)}>
 					<ExpandMoreIcon fontSize="small" sx={{ transform: detailsOpen ? "rotate(180deg)" : undefined }} />
 				</IconButton>
-				<IconButton size="small" title={t("jsonView.showInJson")} aria-label={t("jsonView.showInJson")} onClick={() => controls.showInJson(anchor)} data-testid={ids.jsonJump(anchor)}>
+				<IconButton size="small" title={t("jsonView.showInJson")} aria-label={t("jsonView.showInJson")} onClick={() => cards.showInJson(anchor)} data-testid={ids.jsonJump(anchor)}>
 					<FindInPageOutlinedIcon fontSize="small" />
 				</IconButton>
-				<IconButton size="small" title={t("jsonView.raw")} aria-label={t("jsonView.raw")} aria-expanded={rawOpen} onClick={() => controls.raw.toggle(anchor)} data-testid={ids.jsonRawToggle(anchor)}>
+				<IconButton size="small" title={t("jsonView.raw")} aria-label={t("jsonView.raw")} aria-expanded={rawOpen} onClick={() => cards.store.toggleRaw(anchor)} data-testid={ids.jsonRawToggle(anchor)}>
 					<DataObjectIcon fontSize="small" color={rawOpen ? "primary" : "inherit"} />
 				</IconButton>
 			</Box>
@@ -159,13 +150,14 @@ function RemovedChip() {
 /** The height of a form head; fixed, so that stuck heads of nested forms stack by `depth`. */
 const headHeight = 44;
 
-function FieldCard({ field, controls, depth }: { field: RequestField; controls: Controls; depth: number }) {
+const FieldCard = memo(function FieldCard({ field, cards, depth }: { field: RequestField; cards: Cards; depth: number }) {
 	const { t } = useTranslation("process-builder");
 	const anchor = anchorOf.field(field.field_id);
-	const extras = CardExtras({ anchor, element: field, controls });
+	const mask = useCardMask(cards.store, anchor);
+	const extras = CardExtras({ anchor, element: field, cards, mask });
 	const Icon = fieldTypeIcons[field.field_type as keyof typeof fieldTypeIcons];
 	const removed = field.active === false;
-	if ((removed && !controls.showRemoved) || !controls.visible(anchor)) return null;
+	if ((removed && !(mask & CardBit.showRemoved)) || !(mask & CardBit.visible)) return null;
 	return (
 		<Box data-anchor={anchor} data-testid={ids.jsonCard(anchor)} data-removed={removed ? "true" : undefined} sx={{ border: 1, borderColor: "divider", borderStyle: removed ? "dashed" : "solid", borderRadius: 1, p: 1, opacity: removed ? 0.55 : 1 }}>
 			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -185,20 +177,21 @@ function FieldCard({ field, controls, depth }: { field: RequestField; controls: 
 			</Box>
 			{extras.body}
 			{(field.child_forms ?? []).map((child) => (
-				<FormCard key={child.form_id} form={child} controls={controls} depth={depth + 1} />
+				<FormCard key={child.form_id} form={child} cards={cards} depth={depth + 1} />
 			))}
 		</Box>
 	);
-}
+});
 
-function FormCard({ form, controls, depth }: { form: RequestForm; controls: Controls; depth: number }) {
+const FormCard = memo(function FormCard({ form, cards, depth }: { form: RequestForm; cards: Cards; depth: number }) {
 	const { t } = useTranslation("process-builder");
 	const anchor = anchorOf.form(form.form_id);
-	const extras = CardExtras({ anchor, element: form, controls });
+	const mask = useCardMask(cards.store, anchor);
+	const extras = CardExtras({ anchor, element: form, cards, mask });
 	const removed = form.active === false;
-	if ((removed && !controls.showRemoved) || !controls.visible(anchor)) return null;
+	if ((removed && !(mask & CardBit.showRemoved)) || !(mask & CardBit.visible)) return null;
 	const root = depth === 0;
-	const open = controls.openForms.has(anchor) || controls.openedBySearch(anchor);
+	const open = (mask & CardBit.open) !== 0;
 	const FormIcon = fieldTypeIcons.form;
 	const activeFields = form.form_fields.filter((field) => field.active !== false).length;
 	return (
@@ -228,7 +221,7 @@ function FormCard({ form, controls, depth }: { form: RequestForm; controls: Cont
 					borderRadius: 1,
 				}}
 			>
-				<IconButton size="small" title={t("jsonView.formToggle")} aria-label={t("jsonView.formToggle")} aria-expanded={open} onClick={() => controls.openForms.toggle(anchor)} data-testid={ids.jsonFormToggle(anchor)}>
+				<IconButton size="small" title={t("jsonView.formToggle")} aria-label={t("jsonView.formToggle")} aria-expanded={open} onClick={() => cards.store.toggleForm(anchor)} data-testid={ids.jsonFormToggle(anchor)}>
 					<ExpandMoreIcon fontSize="small" sx={{ transform: open ? undefined : "rotate(-90deg)" }} />
 				</IconButton>
 				<Box sx={{ display: "flex", color: root ? "primary.main" : "inherit" }}>
@@ -251,45 +244,43 @@ function FormCard({ form, controls, depth }: { form: RequestForm; controls: Cont
 				{open && (
 					<Box sx={{ display: "flex", flexDirection: "column", gap: 0.75, mt: 1, ml: 1, pl: 1.5, borderLeft: 1, borderColor: "divider" }}>
 						{form.form_fields.map((field) => (
-							<FieldCard key={field.field_id} field={field} controls={controls} depth={depth} />
+							<FieldCard key={field.field_id} field={field} cards={cards} depth={depth} />
 						))}
 					</Box>
 				)}
 			</Box>
 		</Paper>
 	);
-}
+});
 
 /** The view „Karten“: a card per form and field with details and raw data; open and closed are kept per card. */
 export function JsonCardsView({ request, onShowInJson }: { request: TemplateRequest; onShowInJson?: (anchor: string) => void }): ReactNode {
 	const { t } = useTranslation("process-builder");
 	const [showRemoved, setShowRemoved] = useState(true);
 	const [query, setQuery] = useState("");
-	const details = useAnchorSet();
-	const raw = useAnchorSet();
 	const forms = useMemo(() => request.flatMap((process) => process.forms), [request]);
 	const everyForm = useMemo(() => formAnchors(forms), [forms]);
 	const everyElement = useMemo(() => elementAnchors(forms), [forms]);
-	const openForms = useAnchorSet(everyForm);
+	const [store] = useState(() => new CardsStore(everyForm));
+	// The toolbar depends on the sets as a whole; the cards listen to their own anchor and do not render with it.
+	useSyncExternalStore(store.subscribeAll.bind(store), store.getVersion);
 	const search = useMemo(() => searchCards(forms, query, showRemoved), [forms, query, showRemoved]);
-	const controls: Controls = {
-		details,
-		raw,
-		openForms,
-		showRemoved,
-		visible: (anchor) => search === undefined || search.visible.has(anchor),
-		openedBySearch: (anchor) => search?.openForms.has(anchor) ?? false,
-		showInJson: (anchor) => onShowInJson?.(anchor),
-	};
+	useLayoutEffect(() => store.setSearch(search), [store, search]);
+	useLayoutEffect(() => store.setShowRemoved(showRemoved), [store, showRemoved]);
+	const showInJson = useRef(onShowInJson);
+	useLayoutEffect(() => {
+		showInJson.current = onShowInJson;
+	});
+	const cards = useMemo<Cards>(() => ({ store, showInJson: (anchor) => showInJson.current?.(anchor) }), [store]);
 	const list = useRef<HTMLDivElement>(null);
 	const nav = useRef<JsonNavigationHandle>(null);
 	const frame = useRef<number | undefined>(undefined);
 	useEffect(() => () => (frame.current === undefined ? undefined : cancelAnimationFrame(frame.current)), []);
-	const allDetails = allOpen(everyElement, details.set);
-	const allForms = allOpen(everyForm, openForms.set);
+	const allDetails = allOpen(everyElement, store.details);
+	const allForms = allOpen(everyForm, store.openForms);
 	/** Brings the card of a form to the top of the list, after opening the forms around it. */
 	const goTo = (anchor: string) => {
-		flushSync(() => openForms.add(ancestorForms(forms, anchor)));
+		flushSync(() => store.addOpenForms(ancestorForms(forms, anchor)));
 		const container = list.current;
 		const card = container?.querySelector<HTMLElement>(`[data-anchor="${anchor}"]`);
 		if (!container || !card) return;
@@ -343,10 +334,10 @@ export function JsonCardsView({ request, onShowInJson }: { request: TemplateRequ
 				)}
 				<FormControlLabel control={<Switch size="small" checked={showRemoved} onChange={(_, checked) => setShowRemoved(checked)} slotProps={{ input: { "data-testid": ids.jsonShowRemoved } as object }} />} label={t("jsonView.showRemoved")} />
 				<Box sx={{ flex: 1 }} />
-				<Button size="small" startIcon={allDetails ? <UnfoldLessIcon /> : <UnfoldMoreIcon />} onClick={() => details.replace(toggleAll(everyElement, details.set))} data-testid={ids.jsonDetailsAll}>
+				<Button size="small" startIcon={allDetails ? <UnfoldLessIcon /> : <UnfoldMoreIcon />} onClick={() => store.setDetails(toggleAll(everyElement, store.details))} data-testid={ids.jsonDetailsAll}>
 					{t(allDetails ? "jsonView.collapseAll" : "jsonView.expandAll")}
 				</Button>
-				<Button size="small" startIcon={allForms ? <FolderOpenOutlinedIcon /> : <FolderOutlinedIcon />} onClick={() => openForms.replace(toggleAll(everyForm, openForms.set))} data-testid={ids.jsonFormsAll}>
+				<Button size="small" startIcon={allForms ? <FolderOpenOutlinedIcon /> : <FolderOutlinedIcon />} onClick={() => store.setOpenForms(toggleAll(everyForm, store.openForms))} data-testid={ids.jsonFormsAll}>
 					{t(allForms ? "jsonView.formsCollapseAll" : "jsonView.formsExpandAll")}
 				</Button>
 			</Box>
@@ -359,7 +350,7 @@ export function JsonCardsView({ request, onShowInJson }: { request: TemplateRequ
 						</Typography>
 					)}
 					{forms.map((form) => (
-						<FormCard key={form.form_id} form={form} controls={controls} depth={0} />
+						<FormCard key={form.form_id} form={form} cards={cards} depth={0} />
 					))}
 				</Box>
 			</Box>

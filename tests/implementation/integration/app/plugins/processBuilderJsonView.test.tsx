@@ -22,8 +22,8 @@ function changeDraft() {
 	click(ids.removeFieldButton);
 }
 
-/** The text of the whole JSON in „Baum + JSON“, as shown. */
-const shownJson = () => [...byId(ids.jsonText).querySelectorAll("[data-line]")].map((line) => line.textContent).join("\n");
+/** The text of the whole JSON in the tab „JSON“, as shown. */
+const shownJson = () => [...byId(ids.jsonOnly).querySelectorAll("[data-line]")].map((line) => line.textContent).join("\n");
 
 const stubClipboard = (writeText: (text: string) => Promise<void>) => Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
 
@@ -59,7 +59,7 @@ describe("the JSON view of the template", () => {
 		expect(byId(ids.jsonViewMode("cards")).getAttribute("aria-pressed")).toBe("true");
 		expect(byId(ids.jsonCounts).textContent).toBe("2 Formulare · 3 Felder · 1 entfernt");
 
-		click(ids.jsonViewMode("split"));
+		click(ids.jsonViewMode("json"));
 		const text = shownJson();
 		expect(text).toContain('"field_label": "Jahre"');
 		expect(JSON.parse(text)[0].forms[0].form_fields.some((field: { field_id: string; active: boolean }) => field.field_id === "a" && field.active === false)).toBe(true);
