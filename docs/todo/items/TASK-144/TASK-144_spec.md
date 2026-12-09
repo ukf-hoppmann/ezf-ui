@@ -38,8 +38,8 @@ Selenium-Abläufe (dafür ist STORY-012 zuständig).
   gesamten Text in die Zwischenablage) und „Schließen“ (`contained`).
   Keine weiteren Knöpfe.
 - Nach dem Kopieren eine kurze, sichtbare Rückmeldung im Dialog („In die
-  Zwischenablage kopiert“); ohne `navigator.clipboard` ist „JSON kopieren“
-  deaktiviert (wie „Kopieren“ in den Details des Core-Hinweises).
+  Zwischenablage kopiert“); ohne `navigator.clipboard` fehlt „JSON kopieren“
+  (die Knöpfe des Core-Dialogs kennen kein „deaktiviert“).
 - Kopf des Inhalts: Zähler „n Formulare · n Felder · n entfernt“ (alle
   Ebenen, Unterformulare eingeschlossen) und der Umschalter der Ansicht.
 - Hinweis in der Fußzeile des Inhalts oder unter dem Kopf: „Nur Anzeige –

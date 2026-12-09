@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: 2026-12-09 Spezifiziert, nicht begonnen; wartet auf TASK-143.
-- Next step: 2026-12-09 Nach dem Core-Task Umsetzung nach Plan, der beim Start zur Freigabe vorgelegt wird.
+- Next step: 2026-12-09 Sobald TASK-143 fertig ist, Umsetzung in einer neuen Sitzung nach `docs/development/plans/TASK-144_plan.md`.
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -13,9 +13,9 @@
   - Der Dialog ist das Core-Modal mit eigenen Knöpfen und voller Höhe (TASK-143) (2026-12-09)
   - Darstellung: Kombination – Karten mit Details und Rohdaten je Bereich als Grundansicht, Umschalter auf Baum und gesamtes JSON nebeneinander mit gekoppeltem Scrollen (2026-12-09)
   - Nur UI im Plugin `process-builder`: eigene Komponente, Knopf in `EditorFooter`, Aufruf in der Bearbeitungsseite; die Speicherlogik wird nur gelesen (2026-12-09)
-- References: Spec TASK-144_spec.md; Notizen von STORY-034 (Mockup und Abwägungen); `src/plugins/process-builder/model/wire.ts`
+- References: Plan `docs/development/plans/TASK-144_plan.md`; Spec TASK-144_spec.md; Notizen von STORY-034 (Mockup und Abwägungen); `src/plugins/process-builder/model/wire.ts`
 
-State confirmed after entry 2026-12-09 — Übernahme aus STORY-034 (2d5741029343)
+State confirmed after entry 2026-12-09 — Umsetzungsplan (f74ed2d45772)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -28,3 +28,15 @@ State confirmed after entry 2026-12-09 — Übernahme aus STORY-034 (2d574102934
 ### Decided
 
 - Entscheidungen wie im Head (Owner).
+
+## 2026-12-09 — Umsetzungsplan
+
+### Discussed
+
+- Der Owner ließ den Plan schon schreiben, während TASK-143 noch lief; die Schnittstelle von TASK-143 (`actions`, `height`, `action` im Ergebnis) war zu dem Zeitpunkt gebaut und wurde im Plan zugrunde gelegt.
+- Parallel oder nacheinander: Die Abschnitte 1–4 brauchen TASK-143 nicht, erst das Öffnen des Dialogs (§5). Parallel auf demselben Branch drohen aber Konflikte in Backlog, Notizen und Tagesbericht; TASK-143 war fast fertig. Empfehlung: nach TASK-143 starten.
+- Im Plan festgelegt, wo die Spec Spielraum ließ: Zerlegung des JSON in Zeilen mit Ankern als reine Funktion; Rückmeldung „kopiert“ über einen kleinen Speicher je Dialog, weil der Knopf in der Knopfleiste den Inhalt nicht erreicht; ohne Zwischenablage fehlt „JSON kopieren“ (Spec angepasst, die Core-Knöpfe kennen kein „deaktiviert“); Symbol `DataObject`; Syntax-Farben aus dem Theme.
+
+### Decided
+
+- Plan geschrieben (Owner-Auftrag); Start nach TASK-143.
