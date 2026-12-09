@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 Alle Nachbesserungen umgesetzt (Rohdaten Variante C, „Baum + JSON“ zurückgebaut, nur geänderte Karten neu rendern); Messung im Produktionsbau: Sammelaktionen 0,4–0,6 s bei 300 Feldern.
-- Next step: 2026-12-09 Gesamtlauf prüfen, Status `Awaiting confirmation`, nach der Bestätigung Release 2.1.0.
+- Goal/Status: 2026-12-09 Umgesetzt und geprüft; wartet auf die Bestätigung des Owners (`Awaiting confirmation`); Release 2.1.0 gemacht.
+- Next step: 2026-12-09 Bestätigung des Owners (`Completed`).
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -16,7 +16,7 @@
   - Karten rendern nur bei eigener Zustandsänderung neu; Farben bleiben (Owner) (2026-12-09)
 - References: Spec TASK-145_spec.md; Notizen von STORY-034 (Besprechung); Spec von TASK-144 (archiviert)
 
-State confirmed after entry 2026-12-09 — Umsetzung der Entscheidungen, erneute Messung (8459165b4f4e)
+State confirmed after entry 2026-12-09 — Abschluss der Umsetzung (4cf036b9b370)
 
 ## 2026-12-09 — Übernahme aus der Besprechung
 
@@ -103,3 +103,15 @@ State confirmed after entry 2026-12-09 — Umsetzung der Entscheidungen, erneute
 ### Decided
 
 - Die Sammelaktionen brauchen im Produktionsbau 0,4 bis 0,6 s bei 300 Feldern (Container, Software-Rendering); Scrollen, Suchen, einzelnes Auf- und Zuklappen sind flüssig. Das liegt an der Grenze zu „ohne spürbare Wartezeit“; es wird dem Owner so vorgelegt, ohne weiter umzubauen. Weitere Beschleunigung (nur sichtbare Karten rendern) würde das Markieren und die Suche im Text berühren und ist nicht beschlossen.
+
+## 2026-12-09 — Abschluss der Umsetzung
+
+### Discussed
+
+- Abnahme der Spec geprüft: (1) Reiter „Karten“ und „JSON“, kein „Baum + JSON“ – Komponententest; (2) „Im JSON zeigen“ wechselt, scrollt, markiert – Komponententest (Scrollen im Browser an der Wegwerf-Seite gesehen); (3) Einrückung, abgesetzte Hauptformulare (`data-root`), Stapelung der Köpfe im Browser über drei Ebenen gesehen; (4) Einklappen einzeln und gesamt, zwei Umschalter – Komponententests; (5) Navigationsbaum unabhängig, öffnet geschlossene Karten, folgt dem Scrollen – Komponententests; (6) Suche mit Trefferzahl, öffnet Treffer – Komponententests; (7) Kennzeichen, Formularkopf, Kopieren im Kartenkopf – Komponententests; (8) Leistung: im Produktionsbau 0,4–0,6 s bei Sammelaktionen mit 342 Feldern, sonst flüssig (siehe voriger Eintrag); (9) Texte de/en/fr, `npm test` 2869 bestanden (16 übersprungen), `npm run lint` und `npm run build` grün.
+- Einschränkung: Die Browser-Messung und der Blick auf die Darstellung stammen von einer Wegwerf-Seite mit erzeugten Daten, nicht vom echten Builder.
+- Release 2.1.0 (minor) wie vom Owner verlangt nach der Umsetzung.
+
+### Decided
+
+- Status `Awaiting confirmation`.
