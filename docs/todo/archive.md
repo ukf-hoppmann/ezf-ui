@@ -4065,3 +4065,30 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die eigentliche Ansicht: Vorlage als Karten oder als Baum
     neben dem JSON, nur zum Ansehen und Kopieren.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; die Kopplung von „Baum + JSON“ bleibt.
+
+- `TASK-145` **Builder: JSON-Ansicht nachbessern (Reiter JSON, Einklappen, Suche)**
+  - Uid: 614d9c7e-5eac-4d7a-91cd-e69a125e0e97.
+  - Type: Task.
+  - Parent: `STORY-034`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-09.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die JSON-Ansicht im Builder wird nach dem Test des Owners
+    nachgebessert: ein dritter Reiter „JSON“ nur mit dem JSON; je Karte ein
+    „Im JSON zeigen“, das dort zur Stelle springt und sie hervorhebt;
+    Formulare einklappen; je ein Umschalter für alle Details und alle
+    Formulare; Felder unter ihrem Formular eingerückt und Hauptformulare
+    deutlicher abgesetzt; Suche, Kennzeichen „Pflicht“ und „eindeutig“ im
+    Kopf der Feldkarte, stehenbleibender Formularkopf und Kopieren im
+    Kartenkopf. Einzelheiten in der Spec dieses Tasks.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
+    erfüllt.
+    2. Texte in de, en und fr; Tests und Doku sind aktuell.
+    3. Mit 300 Feldern bleiben Öffnen, Einklappen, Suchen und Scrollen ohne
+    spürbare Wartezeit.
+  - Summary: Die JSON-Ansicht wird übersichtlicher und schneller bedienbar:
+    eigener Reiter für das reine JSON, Einklappen, Suche und Sprung von der
+    Karte ins JSON.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; enthalten in Release 2.1.0.

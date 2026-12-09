@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 TASK-143 und TASK-144 bestätigt; Nachbesserungen beschlossen und als Task `TASK-145` angelegt (Story wieder `In progress`).
-- Next step: 2026-12-09 Plan für TASK-145 vorlegen, umsetzen, dann Release 2.1.0.
+- Goal/Status: 2026-12-09 TASK-143, TASK-144 und TASK-145 bestätigt (Release 2.1.0); Story erfüllt, wartet auf die Bestätigung (`Awaiting confirmation`).
+- Next step: 2026-12-09 Bestätigung der Story durch den Owner (`Completed`).
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -13,7 +13,7 @@
   - Nachbesserungen der JSON-Ansicht als eigener Task, Details bleiben, Vorschläge 1–4 hinein, Release 2.1.0 danach (Owner) (2026-12-09)
 - References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143, TASK-144 und TASK-145; EPIC-003
 
-State confirmed after entry 2026-12-09 — Nachbesserungen beschlossen, neuer Task (0a4c8e0c9275)
+State confirmed after entry 2026-12-09 — Alle Tasks bestätigt (8a9e2f84ffab)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -132,3 +132,9 @@ State confirmed after entry 2026-12-09 — Nachbesserungen beschlossen, neuer Ta
 - Neuer Pflicht-Task `TASK-145` unter dieser Story (Spec und Notizen dort). Die Story steht dafür wieder auf `In progress`.
 
 ### Open from 2026-12-09 (Nachbesserungen, Rückfragen) resolved: siehe oben.
+
+## 2026-12-09 — Alle Tasks bestätigt
+
+### Decided
+
+- Der Owner hat auch TASK-145 bestätigt (`Completed`, archiviert, enthalten in Release 2.1.0). Alle Pflicht-Tasks der Story (TASK-143, TASK-144, TASK-145) sind abgeschlossen; die Abschlusskriterien der Story sind erfüllt (Knopf öffnet den Dialog mit der Vorlage als JSON, Schließen ändert nichts, Texte de/en/fr, Tests und Doku aktuell); die Story steht wieder auf `Awaiting confirmation`.
