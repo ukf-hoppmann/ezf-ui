@@ -82,3 +82,22 @@ export async function pause(app: App): Promise<void> {
 		await new Promise((resolve) => setTimeout(resolve, app.settings.slowDownMs));
 	}
 }
+
+/**
+ * Wartet auf ein Element unterhalb des Elements mit der Test-ID, gefunden über
+ * einen CSS-Selektor. Nur für Drittkomponenten, die keine Test-ID tragen können
+ * (z. B. Zellen von AG Grid über `row-id` und `col-id`, Regel 7.4).
+ */
+export async function waitForBelow(app: App, testId: string, css: string): Promise<WebElement> {
+	const root = await waitForTestId(app, testId);
+	const timeout = app.settings.waitSeconds * 1000;
+	try {
+		const element = await app.driver.wait(async () => (await root.findElements(By.css(css)))[0], timeout);
+		await app.driver.wait(until.elementIsVisible(element), timeout);
+		return element;
+	} catch (error) {
+		throw new Error(`"${css}" unterhalb von "${testId}" nicht sichtbar nach ${app.settings.waitSeconds} s: ${String(error)}`, {
+			cause: error,
+		});
+	}
+}

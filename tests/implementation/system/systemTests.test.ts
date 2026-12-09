@@ -1,5 +1,6 @@
 import { loginScenario } from "./scenarios/login";
 import { navigationReloadScenario } from "./scenarios/navigationReload";
+import { patientTableScenario } from "./scenarios/patientTable";
 import { runSystemTests } from "./steps/runSystemTests";
 
 // Der Starter: alle Systemtests mit kurzer Beschreibung. Welche laufen und in
@@ -12,6 +13,10 @@ runSystemTests({
 	navigationReload: {
 		description: "Tab Prozesse, Sidebar Builder, Neuladen: Ansicht unverändert",
 		scenario: navigationReloadScenario,
+	},
+	patientTable: {
+		description: "Übersicht, Zeile anklicken, Neuladen: gleicher piz, Zeile weiter markiert",
+		scenario: patientTableScenario,
 	},
 	// builder: {
 	// 	description: "Kurze Beschreibung des Tests",

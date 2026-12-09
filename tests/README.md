@@ -154,6 +154,7 @@ Aktuelle Tests:
 |---|---|
 | `login` | App öffnen, anmelden, Tab-Leiste `core.tab-bar` sichtbar |
 | `navigationReload` | Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen: gleiche Adresse, Tab `aria-selected="true"`, Eintrag `aria-current="page"`, Builder-Seite sichtbar |
+| `patientTable` | Tab „Übersicht“, erste Zeile der Patiententabelle anklicken: `?piz=` der Zeile in der Adresse und Zeile markiert (`ag-row-selected`); nach dem Neuladen derselbe `piz` und dieselbe Markierung |
 
 ### Neuen Test hinzufügen
 
