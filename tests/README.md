@@ -89,7 +89,8 @@ So antwortet der Replay-Server:
 - Eine Anfrage wird über Methode + Pfad + Query exakt wie aufgezeichnet gefunden und mit Status und Body des Mitschnitts beantwortet. Gibt es dieselbe Anfrage mehrfach (auch in mehreren Dateien), gewinnt die letzte (Dateien alphabetisch).
 - CORS mit Credentials: `Origin` wird zurückgegeben, `Access-Control-Allow-Credentials: true`, `OPTIONS` wird beantwortet.
 - Die Anmeldung beantwortet der Server selbst und mit Zustand: `/getLoginUrl` liefert `<Replay-Server>/login`; `/login` setzt das Cookie `replay-login=1` und leitet mit 303 zur App um; `/isAuthenticated` antwortet mit dem aufgezeichneten 200-Body, wenn das Cookie da ist, sonst mit dem aufgezeichneten 401; `/getLogoutUrl` liefert die Adresse der App, `/getlogout` löscht das Cookie.
-- Jede Anfrage ohne Mitschnitt bekommt 404. Am Ende des Testlaufs steht die Liste dieser Anfragen (Methode, Pfad, Query, bei Tabellenabfragen der lesbare Filter) im Terminal. Ein Test, der an einer solchen Anfrage scheitert, braucht einen neuen Mitschnitt; Fachdaten werden nie erfunden.
+- Abfragen der Patiententabelle (`getPatientList`, `getTableRowCount`, Tabelle `patients`) ohne Mitschnitt beantwortet der Server aus der aufgezeichneten Gesamtliste (`getPatientList` ohne Filter, `01-start`): Er sucht `contains+<Text>` (Teilzeichenkette, Groß- und Kleinschreibung egal) und `equals+<Text>` in PIZ, Vorname und Nachname, verknüpft mit `OR`/`AND`, und liefert alle Treffer in der Reihenfolge der Gesamtliste (`startrow`/`endrow` zählen nicht). Ein Mitschnitt gewinnt immer. Andere Spalten, Operatoren oder Tabellen bleiben unbeantwortet (404). Die Auswertung stimmt mit allen aufgezeichneten Suchabfragen überein (Test `patientFilter.test.ts`); für Suchtexte mit Umlauten oder Sonderzeichen ist sie eine Annahme über das echte Backend.
+- Jede andere Anfrage ohne Mitschnitt bekommt 404. Am Ende des Testlaufs steht die Liste dieser Anfragen (Methode, Pfad, Query, bei Tabellenabfragen der lesbare Filter) im Terminal. Ein Test, der an einer solchen Anfrage scheitert, braucht einen neuen Mitschnitt; Fachdaten werden nie erfunden.
 
 #### ChromeDriver in der Cloud
 
@@ -156,7 +157,7 @@ Aktuelle Tests:
 | `navigationReload` | Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen: gleiche Adresse, Tab `aria-selected="true"`, Eintrag `aria-current="page"`, Builder-Seite sichtbar |
 | `patientTable` | Tab „Übersicht“, erste Zeile der Patiententabelle anklicken: `?piz=` der Zeile in der Adresse und Zeile markiert (`ag-row-selected`); nach dem Neuladen derselbe `piz` und dieselbe Markierung |
 | `patientRowActions` | Para Noid (`30116626`) in der Übersicht: Doppelklick auf die Zeile und die Menü-Aktion „In Prozessen öffnen“ (Drei-Punkte-Menü) öffnen die Seite „Prozesse“ mit `piz` in der Adresse; der Stift öffnet die Stammdaten (`patient.core-data-panel`) |
-| `patientSearch` | Kopfzeile: „0568“ ins Patientenfeld tippen (findet Sham Phoo `05687261` und Klara Fall `05687262`), Treffer wählen: `piz` in der Adresse, Feld zeigt „Sham Phoo (05687261)“ |
+| `patientSearch` | Kopfzeile: „0568“ ins Patientenfeld tippen (findet Sham Phoo `05687261` und Klara Fall `05687262`), Treffer wählen: `piz` in der Adresse, Feld zeigt „Sham Phoo (05687261)“; danach „Fall“ (Teil des Nachnamens), Klara Fall wählen |
 
 ### Neuen Test hinzufügen
 

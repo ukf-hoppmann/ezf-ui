@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 TASK-143, TASK-144 und TASK-145 bestätigt (Release 2.1.0); Story erfüllt, wartet auf die Bestätigung (`Awaiting confirmation`).
-- Next step: 2026-12-09 Bestätigung der Story durch den Owner (`Completed`).
+- Goal/Status: 2026-12-09 Abgeschlossen: vom Owner bestätigt, archiviert.
+- Next step: 2026-12-09 Keiner; Selenium-Test der Ansicht läuft als Task unter STORY-012.
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -13,7 +13,7 @@
   - Nachbesserungen der JSON-Ansicht als eigener Task, Details bleiben, Vorschläge 1–4 hinein, Release 2.1.0 danach (Owner) (2026-12-09)
 - References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143, TASK-144 und TASK-145; EPIC-003
 
-State confirmed after entry 2026-12-09 — Kleine Änderung und Selenium-Eintrag (f060248f02ce)
+State confirmed after entry 2026-12-09 — Story bestätigt (cefb84d751ff)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -145,3 +145,9 @@ State confirmed after entry 2026-12-09 — Kleine Änderung und Selenium-Eintrag
 
 - Der Owner wünschte nach der Bestätigung noch, dass der Pfeil „Details“ im Kartenkopf das erste Symbol ist; umgesetzt (kleine Änderung ohne eigenen Task, Commit „Details-Pfeil als erstes Symbol“).
 - Der Owner wünschte einen Backlog-Eintrag für einen Selenium-Test der JSON-Ansicht: als Task unter `STORY-012` angelegt (Muster wie die anderen nachgezogenen Selenium-Abläufe, Knoten „Systemtests (Selenium)“), nicht unter dieser Story.
+
+## 2026-12-09 — Story bestätigt
+
+### Decided
+
+- Der Owner hat STORY-034 bestätigt (`Completed`, archiviert). Umgesetzt mit TASK-143, TASK-144 und TASK-145 in den Releases 2.1.0 und 2.1.1; der Selenium-Test der Ansicht ist als eigener Task unter STORY-012 angelegt.

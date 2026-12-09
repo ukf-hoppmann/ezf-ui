@@ -6,8 +6,10 @@ import { expectPatientFieldText, pickPatientHit, typeInPatientField, waitForPati
 /** Sham Phoo und Klara Fall teilen den Anfang der PIZ: „0568“ findet beide. */
 const piz = "05687261";
 const otherPiz = "05687262";
+/** Klara Fall, gefunden über einen Teil des Nachnamens. */
+const fallPiz = otherPiz;
 
-/** Kopfzeile: Teil der PIZ eintippen, Treffer wählen: `piz` in der Adresse, Feld zeigt den Patienten. */
+/** Kopfzeile: Teil der PIZ, dann Teil des Namens eintippen, Treffer wählen: `piz` in der Adresse, Feld zeigt den Patienten. */
 export async function patientSearchScenario(app: App): Promise<void> {
 	await login(app);
 	await openPatientOverview(app);
@@ -19,4 +21,11 @@ export async function patientSearchScenario(app: App): Promise<void> {
 
 	await expectAddressPiz(app, piz);
 	await expectPatientFieldText(app, `Sham Phoo (${piz})`);
+
+	await typeInPatientField(app, "Fall");
+	await waitForPatientHit(app, fallPiz);
+	await pickPatientHit(app, fallPiz);
+
+	await expectAddressPiz(app, fallPiz);
+	await expectPatientFieldText(app, `Klara Fall (${fallPiz})`);
 }
