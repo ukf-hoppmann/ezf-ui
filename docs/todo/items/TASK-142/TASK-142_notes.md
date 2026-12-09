@@ -5,8 +5,9 @@
 - Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09); danach um die abgeleitete Patientensuche erweitert (2026-12-09).
 - Next step: keiner.
 - Open:
-  - Abschlusskriterium 2 um die Ausnahme der Patientensuche ergänzen? (2026-12-09)
+  - keine
 - Decided:
+  - Abschlusskriterium 2 um die Ausnahme der Patientensuche ergänzt, auf Wunsch des Projektverantwortlichen (2026-12-09)
   - Nachtrag: Patientenabfragen ohne Mitschnitt werden aus der aufgezeichneten Gesamtliste abgeleitet (Teilzeichenkette in PIZ, Vorname, Nachname, alle Treffer); ein Mitschnitt gewinnt; alles andere bleibt 404 (2026-12-09)
   - Replay-Server in `tests/helpers/systemBackend/replayServer.ts`, Node-`http`, keine neuen Pakete (2026-12-08)
   - Gleiche Anfrage mehrfach aufgezeichnet: die letzte gewinnt; `/isAuthenticated` liest 200- und 401-Antwort aus allen Einträgen, weil beide denselben Schlüssel haben (2026-12-08)
@@ -102,3 +103,17 @@ State confirmed after entry 2026-12-09 — Abschluss bestätigt (d232a3e46a83)
 ### Open
 
 - Wortlaut von Abschlusskriterium 2 um die Ausnahme ergänzen? Entscheidung des Projektverantwortlichen.
+
+## 2026-12-09 — Kriterium 2 ergänzt
+
+### Discussed
+
+- Der Projektverantwortliche bittet, Abschlusskriterium 2 um die Ausnahme der abgeleiteten Patientensuche zu ergänzen.
+
+### Decided
+
+- Kriterium 2 lautet jetzt: Anfrage ohne Mitschnitt gibt 404 und wird gemeldet; Ausnahme sind Abfragen der Patiententabelle, die aus der aufgezeichneten Gesamtliste abgeleitet werden (Projektverantwortlicher, 2026-12-09).
+
+### Open
+
+- keine

@@ -3968,7 +3968,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     startet der Testlauf Replay-Server und App selbst; ohne den Schalter wird
     nichts gestartet. 2. Eine Anfrage ohne Mitschnitt
     beantwortet der Server mit 404 und meldet Methode, Pfad und Query im
-    Testlauf. 3. Der erste Systemtest aus TASK-141 läuft in der
+    Testlauf; Ausnahme: Abfragen der Patiententabelle (`getPatientList`,
+    `getTableRowCount`) ohne Mitschnitt werden aus der aufgezeichneten
+    Gesamtliste abgeleitet (Teilzeichenkette in PIZ, Vorname, Nachname). 3. Der erste Systemtest aus TASK-141 läuft in der
     Cloud-Sitzung gegen den Replay-Server grün. 4. `tests/README.md`
     beschreibt beide Modi und wie neue Mitschnitte aufgenommen und
     umgewandelt werden.
@@ -4114,3 +4116,52 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Vorlage lässt sich im Builder per Knopf als JSON ansehen,
     z. B. zur Fehlersuche.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; umgesetzt mit TASK-143, TASK-144 und TASK-145 (Release 2.1.0 und 2.1.1).
+
+- `TASK-051` **Selenium-Ablauf für die Kopfzeilenfelder nachziehen (Suche und aktueller Patient)**
+  - Uid: 727e23f5-356f-4b5f-8f62-d9bb743d4317.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-10-20.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-049`, `TASK-141`, `TASK-142`.
+  - Goal: Der Ablauf aus TASK-049 läuft zusätzlich als Selenium-Systemtest:
+    in der Kopfzeile der Patientenseite einen Teil von PIZ oder Namen
+    eintippen, einen Treffer aus der Liste wählen; danach trägt die Adresse
+    den `piz` und `CurrentPatientField` zeigt den gewählten Patienten.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über die Test-IDs
+    aus `patientTestIds`. 2. Er prüft: Suche mit Teiltreffer, Auswahl, `piz`
+    in der Adresse, Anzeige im aktuellen Patienten. 3. Er läuft nach der
+    Anleitung in `tests/README.md` grün.
+  - Summary: Der Selenium-Test für Suche und aktuellen Patienten wird
+    nachgeholt, sobald Selenium eingerichtet ist; bis dahin deckt ein
+    Vitest-Test den Ablauf ab.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `patientSearch` (PIZ- und Namenssuche, `npm run test:system:replay`).
+
+- `TASK-136` **Selenium-Ablauf für Zeilenaktionen der Patientenübersicht nachziehen**
+  - Uid: 859f4a85-fd53-4141-afdb-9115ba3e5b3e.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-07.
+  - Priority: Normal.
+  - Dependencies: `TASK-135`, `TASK-141`, `TASK-142`.
+  - Goal: Der Ablauf aus TASK-135 läuft zusätzlich als Selenium-Systemtest:
+    in der Patientenübersicht eine Zeile doppelklicken, danach ist die Seite
+    „Prozesse“ des Patienten offen; ebenso über das Icon „In Prozessen
+    öffnen“; der Bearbeiten-Stift öffnet weiter die Stammdaten.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs
+    (Zeilenaktionen über die Kennung je Aktion von `patient`; Zellen
+    unterhalb von `patient.patient-table` über `row-id`/`col-id`, Regel 7.4).
+    2. Er prüft Doppelklick, Icon „In Prozessen öffnen“ und
+    Bearbeiten-Stift.
+    3. Er läuft nach der Anleitung in `tests/README.md` grün.
+  - Summary: Der Browser-Test für Doppelklick und Icons in der
+    Patientenübersicht wird nachgeholt, sobald Selenium eingerichtet ist;
+    bis dahin ist der Ablauf mit Vitest geprüft.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `patientRowActions` (`npm run test:system:replay`).

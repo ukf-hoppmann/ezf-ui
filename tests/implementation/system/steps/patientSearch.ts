@@ -1,17 +1,10 @@
 import { expect } from "vitest";
 import { patientTestIds } from "../../../../src/plugins/patient/testIds";
-import { Key } from "selenium-webdriver";
-import { attribute, click, pause, waitForTestId, type App } from "./browser";
+import { attribute, click, replaceText, waitForTestId, type App } from "./browser";
 
-/**
- * Tippt Text in das Patientenfeld der Kopfzeile und ersetzt dabei den Inhalt
- * (z. B. den aktuellen Patienten); `clear()` greift bei dem React-Feld nicht.
- * Die Suche startet, sobald das Tippen ruht.
- */
+/** Tippt Text in das Patientenfeld der Kopfzeile und ersetzt dabei den Inhalt; die Suche startet, sobald das Tippen ruht. */
 export async function typeInPatientField(app: App, text: string): Promise<void> {
-	const field = await waitForTestId(app, patientTestIds.patientField);
-	await field.sendKeys(Key.END, Key.chord(Key.SHIFT, Key.HOME), text);
-	await pause(app);
+	await replaceText(app, patientTestIds.patientField, text);
 }
 
 /** Wartet auf den Treffer mit dieser PIZ in der Trefferliste des Patientenfelds. */

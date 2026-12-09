@@ -1,7 +1,8 @@
+import { expectAddressPiz } from "../steps/address";
 import type { App } from "../steps/browser";
 import { login } from "../steps/login";
 import { reload } from "../steps/navigation";
-import { clickRow, expectAddressPiz, expectOnlyRowSelected, firstRowId, openPatientOverview } from "../steps/patientTable";
+import { clickRow, expectOnlyRowSelected, firstRowId, openPatientOverview } from "../steps/patientTable";
 
 /** Tab „Übersicht“, erste Zeile anklicken, Neuladen: gleicher `piz`, Zeile weiter markiert. */
 export async function patientTableScenario(app: App): Promise<void> {

@@ -39,17 +39,6 @@ async function selectedRowIds(app: App): Promise<string[]> {
 	return Promise.all(rows.map(async (row) => (await row.getAttribute("row-id")) ?? ""));
 }
 
-/** Der Wert von `piz` in der Adresse der Seite, oder `null`. */
-export async function addressPiz(app: App): Promise<string | null> {
-	return new URL(await app.driver.getCurrentUrl()).searchParams.get("piz");
-}
-
-/** Prüft, dass die Adresse `piz` mit diesem Wert trägt. */
-export async function expectAddressPiz(app: App, piz: string): Promise<void> {
-	await app.driver.wait(async () => (await addressPiz(app)) === piz, app.settings.waitSeconds * 1000).catch(() => undefined);
-	expect(await addressPiz(app)).toBe(piz);
-}
-
 /** Doppelklickt die PIZ-Zelle der Zeile. */
 export async function doubleClickRow(app: App, rowId: string): Promise<void> {
 	const cell = await waitForBelow(app, patientTestIds.patientTable, `.ag-row[row-id="${rowId}"] [col-id="primary_hospital_id"]`);

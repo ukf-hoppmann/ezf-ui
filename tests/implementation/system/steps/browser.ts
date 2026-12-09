@@ -1,4 +1,4 @@
-import { Browser, Builder, By, until, type WebDriver, type WebElement } from "selenium-webdriver";
+import { Browser, Builder, By, Key, until, type WebDriver, type WebElement } from "selenium-webdriver";
 import * as chrome from "selenium-webdriver/chrome.js";
 import * as firefox from "selenium-webdriver/firefox.js";
 import type { BrowserName, SystemTestSettings } from "../settings";
@@ -73,6 +73,17 @@ export async function type(app: App, testId: string, text: string): Promise<void
 	const element = await waitForTestId(app, testId);
 	await element.clear();
 	await element.sendKeys(text);
+	await pause(app);
+}
+
+/**
+ * Ersetzt den Inhalt des Eingabefelds mit der Test-ID durch den Text (Ende,
+ * Umschalt+Pos1, tippen). `clear()` greift bei React-Feldern nicht und
+ * Strg+A ist auf dem Mac Cmd+A; deshalb diese Tastenfolge.
+ */
+export async function replaceText(app: App, testId: string, text: string): Promise<void> {
+	const element = await waitForTestId(app, testId);
+	await element.sendKeys(Key.END, Key.chord(Key.SHIFT, Key.HOME), text);
 	await pause(app);
 }
 

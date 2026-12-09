@@ -147,7 +147,11 @@ Alles liegt in `tests/implementation/system/`:
 
 - `systemTests.test.ts`: der Starter, die einzige Testdatei; listet jeden Test als Name → Beschreibung und Szenario.
 - `scenarios/`: ein Testablauf pro Datei, eine Funktion `(app: App) => Promise<void>`, aus Bausteinen zusammengesetzt, ohne Einstellungen und Selenium-Details.
-- `steps/`: wiederverwendbare Bausteine (`browser.ts`, `login.ts`, `navigation.ts`, …) und `runSystemTests.ts`.
+- `steps/`: wiederverwendbare Bausteine und `runSystemTests.ts`:
+  - `browser.ts`: Browser, Elemente per Test-ID, klicken, tippen, `replaceText` (Feldinhalt ersetzen), Zellen von Drittkomponenten unterhalb einer Test-ID (`waitForBelow`);
+  - `address.ts`: Parameter der Adresse lesen und prüfen (`expectAddressPiz`);
+  - `login.ts`, `navigation.ts` (Tab, Sidebar, Neuladen), `patientTable.ts`, `patientSearch.ts`.
+- `testData.ts`: die Testpatienten (PIZ, Name) und `patientLabel`; Szenarien nennen Patienten dort, nicht als eigene Zahlen.
 
 Aktuelle Tests:
 

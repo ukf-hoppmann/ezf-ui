@@ -1,12 +1,13 @@
 import { patientTestIds } from "../../../../src/plugins/patient/testIds";
 import { processManagerTestIds } from "../../../../src/plugins/process-manager/testIds";
+import { expectAddressPiz } from "../steps/address";
 import type { App } from "../steps/browser";
 import { waitForTestId } from "../steps/browser";
+import { testPatients } from "../testData";
 import { login } from "../steps/login";
-import { clickRowAction, clickRowMenuAction, doubleClickRow, expectAddressPiz, openPatientOverview } from "../steps/patientTable";
+import { clickRowAction, clickRowMenuAction, doubleClickRow, openPatientOverview } from "../steps/patientTable";
 
-/** Para Noid: Organoids, inaktive Prozesse, Unterformulare. */
-const piz = "30116626";
+const { piz } = testPatients.paraNoid;
 
 /** Übersicht: Doppelklick und Menü-Aktion „In Prozessen öffnen“ öffnen die Prozesse; der Stift öffnet die Stammdaten. */
 export async function patientRowActionsScenario(app: App): Promise<void> {
