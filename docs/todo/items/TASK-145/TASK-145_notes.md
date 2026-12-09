@@ -3,9 +3,11 @@
 ## State
 
 - Goal/Status: 2026-12-09 §1–§4 umgesetzt und gepusht; Stopp bei §5: Sammelaktionen (alle Formulare/Details auf, Suche leeren) brauchen bei 300 Feldern rund 1 s.
-- Next step: 2026-12-09 Entscheidung des Owners zur Leistung, dann Umsetzung, Gesamtlauf, Status, Release 2.1.0.
+- Next step: 2026-12-09 Antworten des Owners zu Rohdaten, Rücknahme von „Baum + JSON“, Beschriftung und Farbe abwarten, dann Plan anpassen.
 - Open:
   - Wie die Sammelaktionen bei 300 Feldern beschleunigt werden (Vorschlag: Karten als memo mit stabilen Eigenschaften) (2026-12-09)
+  - Rohdaten je Karte nur mit den eigenen Attributen: Variante A/B/C, Kopieren im Kartenkopf (2026-12-09)
+  - „Baum + JSON“ ganz zurücknehmen (Owner will es, Umfang besprochen), Beschriftung „Alle Details zu“, Farbe von `true`/`null` im dunklen Theme (2026-12-09)
 - Decided:
   - Details bleiben wie sie sind: leere Werte ausgelassen, vollständig stehen sie in den Rohdaten (Owner) (2026-12-09)
   - Umfang: Reiter „JSON“, „Im JSON zeigen“, Einklappen, zwei Umschalter, Einrückung der Felder und abgesetzte Hauptformulare, Suche, Kennzeichen, stehenbleibender Formularkopf, Kopieren im Kartenkopf (Owner) (2026-12-09)
@@ -13,7 +15,7 @@
   - Umsetzungsplan §1–§6 vom Owner freigegeben (2026-12-09)
 - References: Spec TASK-145_spec.md; Notizen von STORY-034 (Besprechung); Spec von TASK-144 (archiviert)
 
-State confirmed after entry 2026-12-09 — §1–§4 umgesetzt, Messung mit 300 Feldern (Stopp-Punkt §5) (afc7863a4e55)
+State confirmed after entry 2026-12-09 — Rückmeldungen des Owners nach dem Test (Besprechung) (ca09b6a5928b)
 
 ## 2026-12-09 — Übernahme aus der Besprechung
 
@@ -59,3 +61,22 @@ State confirmed after entry 2026-12-09 — §1–§4 umgesetzt, Messung mit 300 
 ### Open
 
 - Wie die Sammelaktionen beschleunigt werden: Vorschlag (Empfehlung): Karten als `memo`-Komponenten mit stabilen Eigenschaften je Karte (offen/geschlossen, Details auf/zu als einzelne Wahrheitswerte statt der ganzen Mengen), damit nur geänderte Karten neu rendern; keine Funktion entfällt. Alternative: nur die Fortschrittsanzeige/Verzögerung hinnehmen (rund 1 s bei 300 Feldern im Container, auf einem Desktop vermutlich kürzer).
+
+## 2026-12-09 — Rückmeldungen des Owners nach dem Test (Besprechung)
+
+### Discussed
+
+- Rohdaten einer Karte zeigen heute das JSON des ganzen Elements mit allen Unterelementen (ein Hauptformular mit 14 Feldern wird sehr lang). Gewünscht: nur die Daten des Elements selbst (z. B. `active`, `form_id`, `form_label`, `form_name`, `form_position`), ein Hinweis, dass es Felder gibt, aber nicht tiefer; das Ganze steht im Reiter „JSON“.
+- Optionen: (A) JSON nur der eigenen Attribute ohne `form_fields`/`child_forms`, darunter ein gedämpfter Hinweis „+ 14 Felder, vollständig im Reiter JSON“ mit Knopf „Im JSON zeigen“; Anzeige und „Kopieren“ bleiben gleich und gültiges JSON (Empfehlung). (B) Das ganze JSON, aber verschachtelte Listen eingeklappt und aufklappbar (Code-Faltung): flexibler, aber deutlich mehr Aufwand, und „Kopieren“ ist dann unklar. (C) Platzhalterzeile im JSON (`"form_fields": [ … 14 Einträge ]`): gut lesbar, aber kein gültiges JSON zum Kopieren.
+- Offen dabei: das Kopieren-Symbol im Kartenkopf kopiert bisher das ganze Element samt Unterelementen; es kann so bleiben (vollständig) oder ebenfalls nur die eigenen Attribute liefern.
+- „Baum + JSON“ soll ganz zurückgenommen werden. Dahinter steckt nur: der Reiter und sein Bereich in `TemplateJsonView`, `JsonSplitView.tsx` samt `JsonSplitView.test.tsx`, die Test-IDs `jsonTree`/`jsonText`/`jsonViewMode("split")` und der Text `mode.split`, Doku und Spec-Zeilen; `scrollSync.ts` (`topAnchor`) bleibt, weil der Navigationsbaum es nutzt; der Integrationstest liest das JSON dann im Reiter „JSON“ (`jsonOnly`). Kein Core- und kein Speicherlogik-Bezug. Abnahmepunkt 5 von TASK-144 (gekoppeltes Scrollen) entfällt damit bewusst.
+- Beschriftung: „Alle zu“ nennt die Details nicht; soll „Alle Details zu“ heißen (en „Close all details“).
+- Aufgefallen auf dem Screenshot: `true` und `null` erscheinen im dunklen Theme in einem dunklen Rot, schlecht lesbar (Farbe `secondary.main`); Vorschlag: im dunklen Theme eine hellere Variante nehmen.
+
+### Decided
+
+- Nichts umsetzen, bis besprochen (Owner).
+
+### Open
+
+- Rohdaten-Variante (A/B/C), Verhalten des Kopieren-Symbols im Kartenkopf, Rücknahme von „Baum + JSON“ bestätigen, Farbe von `true`/`null`, die Leistungsfrage zu den Sammelaktionen (siehe voriger Eintrag).
