@@ -4224,11 +4224,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     wird nachgeholt; bis dahin ist sie mit Vitest geprüft.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `builderJsonView` (`npm run test:system:replay`); der Lauf gegen das echte System steht aus.
 
-- `NEW-builder-remove-restore` **Selenium-Ablauf für Entfernen, Wiederherstellen und Feld-Einstellungen im Builder**
+- `TASK-147` **Selenium-Ablauf für Entfernen, Wiederherstellen und Feld-Einstellungen im Builder**
+  - Uid: 84f312f3-f55c-4677-aca8-104e5c81cc8d.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: Yes.
   - Status: Completed.
+  - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: `TASK-141`, `TASK-142`, `TASK-146`.
   - Goal: Der Papierkorb und die Einstellungen der Felder im Builder laufen
