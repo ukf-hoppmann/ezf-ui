@@ -581,3 +581,31 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
+- `NEW-selenium-json-view` **Selenium-Ablauf für die JSON-Ansicht der Vorlage im Builder**
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `TASK-141`, `TASK-142`, `TASK-145`.
+  - Goal: Die JSON-Ansicht der Vorlage im Builder (STORY-034) läuft als
+    Selenium-Systemtest: eine Vorlage im Builder öffnen, die ein Formular mit
+    Feldern und ein Unterformular enthält, über den Knopf „JSON“ den Dialog
+    öffnen; die Karten und der Navigationsbaum sind da, ein Formular lässt
+    sich ein- und ausklappen, die Suche filtert, „Im JSON zeigen“ wechselt in
+    den Reiter „JSON“ und markiert die Stelle; der Dialog lässt sich
+    schließen, ohne die Vorlage zu verändern („Speichern“ bleibt aus). Die
+    Vorlage muss im Mitschnitt des Replay-Modus (`TASK-142`) enthalten sein;
+    fehlt sie, ist der Mitschnitt zu ergänzen (mit dem Projektverantwortlichen
+    klären, falls dafür das echte System nötig ist).
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs
+    (`processBuilderTestIds`, Dialog über `coreTestIds`).
+    2. Er prüft das Öffnen über „JSON“, die Karten, das Einklappen eines
+    Formulars, die Suche, „Im JSON zeigen“ im Reiter „JSON“ und das
+    Schließen ohne Änderung.
+    3. Er läuft nach der Anleitung in `tests/README.md` grün (Replay-Lauf),
+    und die Testliste in `tests/README.md` und `README_DEV.md` ist
+    ergänzt.
+  - Summary: Der Browser-Test für die JSON-Ansicht der Vorlage im Builder
+    wird nachgeholt; bis dahin ist sie mit Vitest geprüft.
