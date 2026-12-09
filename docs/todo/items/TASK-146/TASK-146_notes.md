@@ -6,7 +6,7 @@
 - Next step: Bestätigung; Lauf gegen das echte System und Firefox stehen aus.
 - Open:
   - Lauf gegen das echte System (`npm run test:system`) und in Firefox nicht ausgeführt (2026-12-09)
-  - Papierkorb und weitere Feld-Optionen (Höchstdatum, Voreinstellung Bool, Eingabemuster) sind im Mitschnitt nicht enthalten; die zweite HAR-Datei war leer (2026-12-09)
+  - Papierkorb (Entfernen, Wiederherstellen) und Feld-Einstellungen (Höchstdatum, Voreinstellung Bool, Auswahlen) sind noch nicht im Systemtest; sie brauchen keinen neuen Mitschnitt, weil sie bis zum Speichern nur im Frontend liegen (2026-12-09)
 - Decided:
   - Mitschnitt `08-process-builder` enthält nur den Stand der Vorlage „Organoids“ vor dem Speichern und die Antwort auf `persistProcessTemplate` (204); der Stand nach dem Speichern wurde bewusst weggelassen, weil der Replay-Server bei gleicher Anfrage die letzte Antwort nimmt (Variante A, Projektverantwortlicher, 2026-12-09)
   - Tests laden nach dem Speichern nicht neu (2026-12-09)
