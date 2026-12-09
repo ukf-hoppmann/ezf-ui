@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Umgesetzt und im Replay (Chrome) grün; wartet auf die Bestätigung des Projektverantwortlichen (2026-12-09).
-- Next step: Bestätigung; Lauf gegen das echte System und Firefox stehen aus.
+- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09).
+- Next step: keiner.
 - Open:
   - Lauf gegen das echte System (`npm run test:system`) und in Firefox nicht ausgeführt (2026-12-09)
   - Papierkorb und Feld-Einstellungen sind ein eigener Task (`NEW-builder-remove-restore`, Projektverantwortlicher, 2026-12-09)
@@ -14,7 +14,7 @@
   - Ein Unterformular entsteht im Test durch Ziehen des Bausteins „Formular“ auf das Ende der Feldliste, ein Klick legt ein Hauptformular an (2026-12-09)
 - References: Spec STORY-012; Mitschnitt tests/fixtures/backend/08-process-builder.json; TASK-141, TASK-142, TASK-145
 
-State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (9c90821fa7d3)
+State confirmed after entry 2026-12-09 — Abschluss bestätigt (c09dc075a903)
 
 ## 2026-12-09 — Umsetzung und Mitschnitt
 
@@ -34,3 +34,17 @@ State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (9c90821fa7d
 
 - Lauf gegen das echte System und Firefox.
 - Papierkorb und Feld-Einstellungen: eigener Task `NEW-builder-remove-restore`.
+
+## 2026-12-09 — Abschluss bestätigt
+
+### Discussed
+
+- Der Projektverantwortliche bestätigt den Abschluss.
+
+### Decided
+
+- Status Completed, ins Archiv verschoben (Projektverantwortlicher, 2026-12-09).
+
+### Open
+
+- Lauf gegen das echte System und in Firefox (nicht Teil der Bestätigung).

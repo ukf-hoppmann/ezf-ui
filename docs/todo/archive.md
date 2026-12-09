@@ -4191,3 +4191,67 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf der Systemtests `patientLink` und `patientMasterData` (`npm run test:system:replay`).
+
+- `TASK-146` **Selenium-Ablauf für die JSON-Ansicht der Vorlage im Builder**
+  - Uid: 60e1062e-710c-4f95-a23a-791bdb4f54bd.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-09.
+  - Priority: Normal.
+  - Dependencies: `TASK-141`, `TASK-142`, `TASK-145`.
+  - Goal: Die JSON-Ansicht der Vorlage im Builder (STORY-034) läuft als
+    Selenium-Systemtest: eine Vorlage im Builder öffnen, die ein Formular mit
+    Feldern und ein Unterformular enthält, über den Knopf „JSON“ den Dialog
+    öffnen; die Karten und der Navigationsbaum sind da, ein Formular lässt
+    sich ein- und ausklappen, die Suche filtert, „Im JSON zeigen“ wechselt in
+    den Reiter „JSON“ und markiert die Stelle; der Dialog lässt sich
+    schließen, ohne die Vorlage zu verändern („Speichern“ bleibt aus). Die
+    Vorlage muss im Mitschnitt des Replay-Modus (`TASK-142`) enthalten sein;
+    fehlt sie, ist der Mitschnitt zu ergänzen (mit dem Projektverantwortlichen
+    klären, falls dafür das echte System nötig ist).
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs
+    (`processBuilderTestIds`, Dialog über `coreTestIds`).
+    2. Er prüft das Öffnen über „JSON“, die Karten, das Einklappen eines
+    Formulars, die Suche, „Im JSON zeigen“ im Reiter „JSON“ und das
+    Schließen ohne Änderung.
+    3. Er läuft nach der Anleitung in `tests/README.md` grün (Replay-Lauf),
+    und die Testliste in `tests/README.md` und `README_DEV.md` ist
+    ergänzt.
+  - Summary: Der Browser-Test für die JSON-Ansicht der Vorlage im Builder
+    wird nachgeholt; bis dahin ist sie mit Vitest geprüft.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `builderJsonView` (`npm run test:system:replay`); der Lauf gegen das echte System steht aus.
+
+- `NEW-builder-remove-restore` **Selenium-Ablauf für Entfernen, Wiederherstellen und Feld-Einstellungen im Builder**
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Priority: Normal.
+  - Dependencies: `TASK-141`, `TASK-142`, `TASK-146`.
+  - Goal: Der Papierkorb und die Einstellungen der Felder im Builder laufen
+    als Selenium-Systemtest: in der Vorlage „Organoids“ ein Feld und ein
+    Unterformular entfernen, sie im Bereich „Entfernt“ sehen und
+    wiederherstellen; an neuen Feldern Höchstdatum, Voreinstellung eines
+    Bool-Felds und die Auswahlen einer Aufzählung setzen; „Entfernte
+    anzeigen“ in der JSON-Ansicht zeigt die entfernten Elemente; am Ende
+    speichern („Speichern“ ist wieder aus). Es braucht keinen neuen
+    Mitschnitt: Entfernen, Wiederherstellen und Einstellungen liegen bis zum
+    Speichern im Frontend, die Antwort auf das Speichern kommt aus
+    `08-process-builder`.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs
+    (`processBuilderTestIds`, Dialog über `coreTestIds`).
+    2. Er prüft das Entfernen eines Felds und eines Unterformulars, ihre
+    Einträge in „Entfernt“ und das Wiederherstellen.
+    3. Er setzt Höchstdatum, Voreinstellung eines Bool-Felds und die
+    Auswahlen einer Aufzählung und prüft sie in den Eigenschaften und in der
+    JSON-Ansicht („Entfernte anzeigen“).
+    4. Er läuft nach der Anleitung in `tests/README.md` grün (Replay-Lauf),
+    und die Testliste in `tests/README.md` und `README_DEV.md` ist
+    ergänzt.
+  - Summary: Der Browser-Test für Papierkorb und Feld-Einstellungen im
+    Builder; ein neuer Mitschnitt ist nicht nötig.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `builderRemoveRestore` (`npm run test:system:replay`); der Lauf gegen das echte System steht aus, das Höchstdatum ist nur als gesperrt getestet.
