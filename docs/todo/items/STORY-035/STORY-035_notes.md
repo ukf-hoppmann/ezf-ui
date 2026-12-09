@@ -1,4 +1,4 @@
-# NEW-molecular-data-load-selection — molecular-data: Auswahl von Analyse und Probe vor dem Laden
+# STORY-035 — molecular-data: Auswahl von Analyse und Probe vor dem Laden
 
 ## State
 

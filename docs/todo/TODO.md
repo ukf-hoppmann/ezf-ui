@@ -399,11 +399,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Filtermaske im Bereich „Genetics“: Filter einstellen,
     anwenden und zurücksetzen.
 
-- `NEW-molecular-data-load-selection` **molecular-data: Auswahl von Analyse und Probe vor dem Laden**
+- `STORY-035` **molecular-data: Auswahl von Analyse und Probe vor dem Laden**
+  - Uid: 030d6fa6-fcbc-428f-9147-4a411dcfa815.
   - Type: Story.
   - Parent: `EPIC-004`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: `STORY-026`.
   - Goal: Vor dem Laden wählt man neben dem Patienten die Daten aus, die
