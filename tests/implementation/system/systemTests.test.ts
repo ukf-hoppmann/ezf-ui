@@ -25,7 +25,7 @@ runSystemTests({
 		scenario: patientRowActionsScenario,
 	},
 	patientSearch: {
-		description: "Kopfzeile: Teil der PIZ eintippen, Treffer wählen: piz in der Adresse, Feld zeigt den Patienten",
+		description: "Kopfzeile: Teil der PIZ, dann Teil des Namens eintippen, Treffer wählen: piz in der Adresse, Feld zeigt den Patienten",
 		scenario: patientSearchScenario,
 	},
 	// builder: {

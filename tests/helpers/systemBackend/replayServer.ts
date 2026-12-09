@@ -5,6 +5,9 @@
  *
  * - Eine Anfrage wird über Methode + Pfad + Query (exakt wie aufgezeichnet)
  *   gefunden und mit dem aufgezeichneten Status und Body beantwortet.
+ * - Abfragen der Patiententabelle (`getPatientList`, `getTableRowCount`) ohne
+ *   Mitschnitt beantwortet er, indem er die aufgezeichnete Gesamtliste nach
+ *   Teilzeichenketten in PIZ, Vorname und Nachname filtert (`patientFilter.ts`).
  * - Die Anmeldung beantwortet der Server selbst und mit Zustand (Cookie).
  * - Eine Anfrage ohne Mitschnitt bekommt 404 und wird gemerkt; `describeUnknownRequests`
  *   macht daraus einen lesbaren Bericht.
@@ -15,6 +18,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FixtureEntry, FixtureFile } from "./harToFixtures";
+import { answerPatientQuery, readableFilter } from "./patientFilter";
 
 /** Der Ordner mit den Mitschnitten. */
 const defaultFixtureFolder = fileURLToPath(new URL("../../fixtures/backend", import.meta.url));
@@ -64,18 +68,6 @@ export function loadEntries(folder: string): FixtureEntry[] {
 
 function requestKey(method: string, path: string, query: string): string {
 	return `${method.toUpperCase()} ${path}?${query}`;
-}
-
-/** Der lesbare Filter einer Tabellenabfrage (`query=table=…&filter=<base64 JSON>`). */
-function readableFilter(query: string): unknown {
-	const inner = new URLSearchParams(query).get("query");
-	const filter = inner === null ? null : new URLSearchParams(inner).get("filter");
-	if (!filter) return undefined;
-	try {
-		return JSON.parse(Buffer.from(filter, "base64").toString("utf8"));
-	} catch {
-		return undefined;
-	}
 }
 
 /** Startet den Replay-Server auf einem freien Port. */
@@ -168,7 +160,8 @@ export async function startReplayServer(options: ReplayServerOptions = {}): Prom
 			return;
 		}
 
-		const entry = fixtures.get(requestKey(method, path, query));
+		// Ein Mitschnitt gewinnt; Patientenabfragen ohne Mitschnitt werden aus der aufgezeichneten Gesamtliste abgeleitet.
+		const entry = fixtures.get(requestKey(method, path, query)) ?? answerPatientQuery(method, path, query, entries);
 		if (entry) {
 			sendEntry(res, entry, cors);
 			return;

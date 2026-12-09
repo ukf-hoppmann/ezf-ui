@@ -2,11 +2,12 @@
 
 ## State
 
-- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09).
+- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09); danach um die abgeleitete Patientensuche erweitert (2026-12-09).
 - Next step: keiner.
 - Open:
-  - keine
+  - Abschlusskriterium 2 um die Ausnahme der Patientensuche ergänzen? (2026-12-09)
 - Decided:
+  - Nachtrag: Patientenabfragen ohne Mitschnitt werden aus der aufgezeichneten Gesamtliste abgeleitet (Teilzeichenkette in PIZ, Vorname, Nachname, alle Treffer); ein Mitschnitt gewinnt; alles andere bleibt 404 (2026-12-09)
   - Replay-Server in `tests/helpers/systemBackend/replayServer.ts`, Node-`http`, keine neuen Pakete (2026-12-08)
   - Gleiche Anfrage mehrfach aufgezeichnet: die letzte gewinnt; `/isAuthenticated` liest 200- und 401-Antwort aus allen Einträgen, weil beide denselben Schlüssel haben (2026-12-08)
   - App und Replay-Server laufen beide auf `127.0.0.1`, damit das Anmelde-Cookie (`SameSite=Lax`) bei `fetch` mit `credentials: "include"` mitgeschickt wird (`localhost` und `127.0.0.1` sind verschiedene Sites) (2026-12-08)
@@ -84,3 +85,20 @@ State confirmed after entry 2026-12-09 — Abschluss bestätigt (d232a3e46a83)
 ### Open
 
 - keine
+
+## 2026-12-09 — Nachtrag: Patientensuche aus der Gesamtliste
+
+### Discussed
+
+- Beim Nachziehen von TASK-051 (Namenssuche) fehlten im Replay Mitschnitte für Suchtexte wie „Sham“ oder „Fall“. Der Server fand Anfragen nur über den exakten Schlüssel Methode + Pfad + Query; der Suchtext steckt im Base64-Filter. Die Daten reichen aber aus: `01-start` enthält alle 25 Patienten ohne Filter.
+- Der Projektverantwortliche wünscht: der Replay-Server durchsucht nur PIZ, Vorname und Nachname als Teilzeichenkette und zeigt alle Treffer; das darf ohne neue Task im Bestand nachgezogen werden.
+
+### Decided
+
+- Neues Modul `tests/helpers/systemBackend/patientFilter.ts`; der Replay-Server nutzt es nur, wenn es keinen exakten Mitschnitt gibt. Unterstützt: `contains+`/`equals+` auf `primary_hospital_id`, `first_name`, `last_name`, `OR`/`AND`, `getPatientList` und `getTableRowCount`; Groß- und Kleinschreibung egal (Annahme); Reihenfolge der Gesamtliste, `startrow`/`endrow` zählen nicht. Anderes bleibt 404 und erscheint in der Liste unbekannter Anfragen.
+- Die Auswertung ist gegen alle aufgezeichneten Abfragen mit Bedingung geprüft (gleiche Treffer, gleiche Reihenfolge, gleiche Zahl): Test `tests/implementation/integration/systemBackend/patientFilter.test.ts`.
+- Abschlusskriterium 2 („Anfrage ohne Mitschnitt: 404“) gilt für diese Patientenabfragen nicht mehr; der Wortlaut der Task ist unverändert (Änderung des Wortlauts braucht die Zustimmung des Projektverantwortlichen).
+
+### Open
+
+- Wortlaut von Abschlusskriterium 2 um die Ausnahme ergänzen? Entscheidung des Projektverantwortlichen.
