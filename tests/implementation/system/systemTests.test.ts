@@ -1,5 +1,6 @@
 import { loginScenario } from "./scenarios/login";
 import { navigationReloadScenario } from "./scenarios/navigationReload";
+import { patientRowActionsScenario } from "./scenarios/patientRowActions";
 import { patientTableScenario } from "./scenarios/patientTable";
 import { runSystemTests } from "./steps/runSystemTests";
 
@@ -17,6 +18,10 @@ runSystemTests({
 	patientTable: {
 		description: "Übersicht, Zeile anklicken, Neuladen: gleicher piz, Zeile weiter markiert",
 		scenario: patientTableScenario,
+	},
+	patientRowActions: {
+		description: "Übersicht: Doppelklick und Menü-Aktion öffnen die Prozesse, der Stift die Stammdaten",
+		scenario: patientRowActionsScenario,
 	},
 	// builder: {
 	// 	description: "Kurze Beschreibung des Tests",
