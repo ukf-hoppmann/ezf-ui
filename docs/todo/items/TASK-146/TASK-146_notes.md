@@ -14,13 +14,13 @@
   - Ein Unterformular entsteht im Test durch Ziehen des Bausteins „Formular“ auf das Ende der Feldliste, ein Klick legt ein Hauptformular an (2026-12-09)
 - References: Spec STORY-012; Mitschnitt tests/fixtures/backend/08-process-builder.json; TASK-141, TASK-142, TASK-145
 
-State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (3b97fb5a64aa)
+State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (1850bfab391f)
 
 ## 2026-12-09 — Umsetzung und Mitschnitt
 
 ### Discussed
 
-- HAR-Datei des Projektverantwortlichen mit der Vorlage „Organoids“ ausgewertet: alle Feldtypen, `required`/`unique`, Aufzählung mit zwei Auswahlen und ein neues Unterformular sind im Speichern-Body enthalten; Papierkorb und weitere Optionen fehlen. Die zweite HAR-Datei (Papierkorb) enthielt keine Einträge.
+- HAR-Datei des Projektverantwortlichen mit der Vorlage „Organoids“ ausgewertet: alle Feldtypen, `required`/`unique`, Aufzählung mit zwei Auswahlen und ein neues Unterformular sind im Speichern-Body enthalten; Die zweite HAR-Datei (Papierkorb) enthielt keine Einträge, weil das Entfernen und Wiederherstellen bis zum Speichern nur im Frontend geschieht (Projektverantwortlicher); ein Mitschnitt dafür ist nicht nötig.
 - `getTreeByProcessId` kommt zweimal mit unterschiedlicher Antwort vor (vor und nach dem Speichern); der Replay-Server nähme die letzte.
 - Zwei Möglichkeiten: nur den Stand vor dem Speichern übernehmen (A) oder den Replay-Server die Vorlage im Speicher halten lassen (B).
 
@@ -33,4 +33,4 @@ State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (3b97fb5a64a
 ### Open
 
 - Lauf gegen das echte System und Firefox.
-- Zweiter Mitschnitt mit Papierkorb und weiteren Optionen.
+- Weitere Szenarien für Papierkorb und Feld-Einstellungen (kein neuer Mitschnitt nötig).
