@@ -60,11 +60,11 @@ and the form-engine rules of the
   (`scrollSync.ts`) picks the top element for the coupled scrolling;
   `createCopyFeedback` is the short note „kopiert“ of one dialog. Components:
   `TemplateJsonView` (counts, switch, note), `JsonCardsView` (cards with details
-  and raw data), `JsonSplitView` (tree and JSON with coupled scrolling),
+  and raw data), `JsonNavigation` (navigation tree of the forms next to the cards, look of `shared` `treeStyle`, subforms nested, a click scrolls the cards to the form), `JsonSplitView` (tree and JSON with coupled scrolling),
   `JsonLines` (colored lines from theme colors, built as one HTML string; its handle `setActive(anchor)` marks lines without rendering). `JsonSplitView` measures the anchored elements once (and on resize), answers scroll events once per frame, and sets the mark directly on the elements (`data-active`), so nothing renders while scrolling. Test ids: `jsonButton`
   (`EditorFooter`, prop `onShowJson`), `jsonView`, `jsonViewMode(mode)`,
   `jsonCounts`, `jsonCopied`, `jsonCard(anchor)`, `jsonDetailsToggle`,
-  `jsonDetails`, `jsonRawToggle`, `jsonRaw`, `jsonRawCopy`, `jsonShowRemoved`,
+  `jsonDetails`, `jsonRawToggle`, `jsonRaw`, `jsonRawCopy`, `jsonNav`, `jsonNavItem(anchor)`, `jsonShowRemoved`,
   `jsonExpandAll`, `jsonCollapseAll`, `jsonTree`, `jsonText`; the buttons of the
   dialog are `core.modal-action.copy` and `core.modal-action.close`.
 

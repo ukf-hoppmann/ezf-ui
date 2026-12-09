@@ -144,6 +144,10 @@ export const processBuilderTestIds = {
 	jsonRaw: (anchor: string) => `process-builder.json-raw.${anchor}`,
 	/** The button „Kopieren“ of the raw data of one element, by anchor. */
 	jsonRawCopy: (anchor: string) => `process-builder.json-raw-copy.${anchor}`,
+	/** The navigation tree of the forms at the left of the cards (main forms with their subforms nested). */
+	jsonNav: "process-builder.json-nav",
+	/** A row of that tree, by anchor (`form:<id>`); a click scrolls the cards to the form. */
+	jsonNavItem: (anchor: string) => `process-builder.json-nav-item.${anchor}`,
 	/** The switch „Entfernte anzeigen“. */
 	jsonShowRemoved: "process-builder.json-show-removed",
 	jsonExpandAll: "process-builder.json-expand-all",

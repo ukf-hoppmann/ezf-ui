@@ -14,9 +14,10 @@
   - Darstellung: Kombination – Karten mit Details und Rohdaten je Bereich als Grundansicht, Umschalter auf Baum und gesamtes JSON nebeneinander mit gekoppeltem Scrollen (2026-12-09)
   - Nur UI im Plugin `process-builder`: eigene Komponente, Knopf in `EditorFooter`, Aufruf in der Bearbeitungsseite; die Speicherlogik wird nur gelesen (2026-12-09)
   - Leistung: Option 1 umgesetzt (Owner); `JsonLines` hat statt `activeAnchor` ein Handle `setActive` (2026-12-09)
+  - Navigationsbaum der Formulare links neben den Karten, nur in der Kartenansicht (Owner-Wunsch, Spec ergänzt) (2026-12-09)
 - References: Plan `docs/development/plans/TASK-144_plan.md`; Spec TASK-144_spec.md; Notizen von STORY-034 (Mockup und Abwägungen); `src/plugins/process-builder/model/wire.ts`
 
-State confirmed after entry 2026-12-09 — Option 1 umgesetzt, erneute Messung (32db23111e4c)
+State confirmed after entry 2026-12-09 — Navigationsbaum in der Kartenansicht (805b25b3ca10)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -95,3 +96,18 @@ State confirmed after entry 2026-12-09 — Option 1 umgesetzt, erneute Messung (
 
 - Test durch den Owner; danach entscheiden, ob es bei „Baum + JSON“ mit Kopplung bleibt.
 - Browser-Check mit Screenshot und Abnahme der Spec; Status noch `In progress`.
+
+## 2026-12-09 — Navigationsbaum in der Kartenansicht
+
+### Discussed
+
+- Der Owner wünscht den Baum aus der Navigation des Builders (Hauptformulare mit verschachtelten Unterformularen), um schneller zu den Formularen zu kommen. Das erweitert die Spec (dort nicht vorgesehen); der Owner ist der Auftraggeber, daher als Änderung der Spec übernommen.
+- Umsetzung: `JsonNavigation` links neben den Karten (nur Formulare, keine Felder; gleiche Optik über `treeStyle`/`TreeRow` aus `shared`); Klick (auch ein zweiter auf dieselbe Zeile) scrollt die Karten sanft zum Formular, die Zeile ist markiert; „Entfernte anzeigen“ blendet entfernte Formulare auch im Baum aus. In „Baum + JSON“ nicht eingebaut, weil die linke Spalte dort schon der Baum mit allen Feldern ist.
+
+### Decided
+
+- Navigationsbaum in der Kartenansicht (Owner-Wunsch); Test-IDs `jsonNav`, `jsonNavItem(anchor)`. Spec und Doku ergänzt.
+
+### Open
+
+- Ob der Baum auch in „Baum + JSON“ oder mit Feldern gewünscht ist (bisher nicht).

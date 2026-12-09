@@ -2,12 +2,13 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DataObjectIcon from "@mui/icons-material/DataObject";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { Box, Button, Chip, FormControlLabel, IconButton, Paper, Switch, Typography } from "@mui/material";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { fieldTypeIcons } from "../model/fieldTypes";
 import type { RequestField, RequestForm, TemplateRequest } from "../model/wire";
 import { processBuilderTestIds as ids } from "../testIds";
 import { JsonLines } from "./JsonLines";
+import { JsonNavigation } from "./JsonNavigation";
 import { anchorOf, buildLines, elementJson } from "./model";
 
 /** The attributes of an element without its children and without empty ones, as `[key, text]`. */
@@ -118,7 +119,7 @@ function FieldCard({ field, controls }: { field: RequestField; controls: Control
 	const removed = field.active === false;
 	if (removed && !controls.showRemoved) return null;
 	return (
-		<Box data-testid={ids.jsonCard(anchor)} data-removed={removed ? "true" : undefined} sx={{ border: 1, borderColor: "divider", borderStyle: removed ? "dashed" : "solid", borderRadius: 1, p: 1, opacity: removed ? 0.55 : 1 }}>
+		<Box data-anchor={anchor} data-testid={ids.jsonCard(anchor)} data-removed={removed ? "true" : undefined} sx={{ border: 1, borderColor: "divider", borderStyle: removed ? "dashed" : "solid", borderRadius: 1, p: 1, opacity: removed ? 0.55 : 1 }}>
 			<Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
 				{Icon && <Icon fontSize="small" />}
 				<Typography variant="body2" sx={{ fontWeight: 500 }}>
@@ -150,6 +151,7 @@ function FormCard({ form, controls, sub }: { form: RequestForm; controls: Contro
 	return (
 		<Paper
 			elevation={1}
+			data-anchor={anchor}
 			data-testid={ids.jsonCard(anchor)}
 			data-removed={removed ? "true" : undefined}
 			sx={{ p: 1.5, mt: sub ? 1 : 0, ml: sub ? 3 : 0, borderLeft: sub ? 4 : 0, borderColor: "warning.main", opacity: removed ? 0.55 : 1, border: removed ? "1px dashed" : undefined, ...(removed ? { borderColor: "divider" } : {}) }}
@@ -184,6 +186,17 @@ export function JsonCardsView({ request }: { request: TemplateRequest }): ReactN
 	const raw = useAnchorSet();
 	const forms = request.flatMap((process) => process.forms);
 	const controls: Controls = { details, raw, showRemoved };
+	const list = useRef<HTMLDivElement>(null);
+	const [selected, setSelected] = useState<string | undefined>();
+	/** Brings the card of a form to the top of the list. */
+	const goTo = (anchor: string) => {
+		setSelected(anchor);
+		const container = list.current;
+		const card = container?.querySelector<HTMLElement>(`[data-anchor="${anchor}"]`);
+		if (!container || !card) return;
+		const top = card.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+		container.scrollTo({ top, behavior: "smooth" });
+	};
 	return (
 		<Box sx={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0 }}>
 			<Box sx={{ display: "flex", alignItems: "center", gap: 1, pb: 1, flexShrink: 0 }}>
@@ -196,10 +209,13 @@ export function JsonCardsView({ request }: { request: TemplateRequest }): ReactN
 					{t("jsonView.collapseAll")}
 				</Button>
 			</Box>
-			<Box sx={{ flex: 1, minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: 1.5 }}>
-				{forms.map((form) => (
-					<FormCard key={form.form_id} form={form} controls={controls} />
-				))}
+			<Box sx={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "minmax(160px, 240px) 1fr", gap: 2 }}>
+				<JsonNavigation forms={forms} showRemoved={showRemoved} selected={selected} onSelect={goTo} />
+				<Box ref={list} sx={{ minHeight: 0, overflow: "auto", display: "flex", flexDirection: "column", gap: 1.5 }}>
+					{forms.map((form) => (
+						<FormCard key={form.form_id} form={form} controls={controls} />
+					))}
+				</Box>
 			</Box>
 		</Box>
 	);

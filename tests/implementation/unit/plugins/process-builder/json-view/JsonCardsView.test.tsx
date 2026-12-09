@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JsonCardsView } from "../../../../../../src/plugins/process-builder/json-view/JsonCardsView";
 import { anchorOf, elementJson } from "../../../../../../src/plugins/process-builder/json-view/model";
 import { processBuilderTestIds as ids } from "../../../../../../src/plugins/process-builder/testIds";
@@ -23,6 +23,11 @@ const card = (anchor: string) => screen.getByTestId(ids.jsonCard(anchor));
 const maybeCard = (anchor: string) => screen.queryByTestId(ids.jsonCard(anchor));
 
 describe("JsonCardsView", () => {
+	const scrollTo = vi.fn();
+	beforeEach(() => {
+		scrollTo.mockReset();
+		Element.prototype.scrollTo = scrollTo as never;
+	});
 	afterEach(() => {
 		cleanup();
 		vi.restoreAllMocks();
@@ -93,5 +98,28 @@ describe("JsonCardsView", () => {
 		for (const anchor of ["form:A", "field:a1", "field:s1", "form:S1", "field:x1"]) expect(screen.getByTestId(ids.jsonDetails(anchor))).toBeTruthy();
 		fireEvent.click(screen.getByTestId(ids.jsonCollapseAll));
 		expect(screen.queryByTestId(ids.jsonDetails("field:a1"))).toBeNull();
+	});
+
+	it("has a navigation tree of the forms, subforms nested, that scrolls the cards to a form", async () => {
+		await renderWithBuilderTexts(<JsonCardsView request={request()} />);
+		const nav = screen.getByTestId(ids.jsonNav);
+
+		for (const anchor of ["form:A", "form:S1", "form:B"]) expect(within(nav).getByTestId(ids.jsonNavItem(anchor))).toBeTruthy();
+		expect(within(nav).queryByTestId(ids.jsonNavItem("field:a1"))).toBeNull(); // forms only
+		expect(within(nav).getByText("Basis")).toBeTruthy();
+
+		fireEvent.click(screen.getByTestId(ids.jsonNavItem("form:S1")));
+		expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: "smooth" }));
+		fireEvent.click(screen.getByTestId(ids.jsonNavItem("form:S1")));
+		expect(scrollTo).toHaveBeenCalledTimes(2); // a second click jumps again
+	});
+
+	it("leaves removed forms out of the navigation when they are hidden", async () => {
+		await renderWithBuilderTexts(<JsonCardsView request={request()} />);
+		expect(screen.getByTestId(ids.jsonNavItem("form:B"))).toBeTruthy();
+
+		fireEvent.click(screen.getByTestId(ids.jsonShowRemoved));
+
+		expect(screen.queryByTestId(ids.jsonNavItem("form:B"))).toBeNull();
 	});
 });

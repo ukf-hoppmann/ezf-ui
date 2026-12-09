@@ -60,6 +60,7 @@ Selenium-Abläufe (dafür ist STORY-012 zuständig).
   zeigt das JSON genau dieses Elements (ein Feld mit seinem Unterformular,
   ein Formular mit seinen Feldern) mit eigenem „Kopieren“.
 - Oben „Alle Details auf“ / „Alle zu“.
+- Links neben den Karten ein Navigationsbaum der Formulare (Hauptformulare mit verschachtelten Unterformularen, Optik wie der Baum des Builders, ohne Felder); ein Klick scrollt die Karten zum Formular. „Entfernte anzeigen“ gilt auch für den Baum.
 
 ## Ansicht „Baum + JSON“
 
