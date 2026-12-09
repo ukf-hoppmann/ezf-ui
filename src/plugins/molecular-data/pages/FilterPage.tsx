@@ -2,6 +2,7 @@ import { Box, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { usePageHeader } from "../../../core";
 import { PatientSelection } from "../selection/PatientSelection";
+import { DebugLoadedDataBox } from "../state/DebugLoadedDataBox"; // TEST ONLY
 import { LoadedStatePanel } from "../state/LoadedStatePanel";
 import { useStateBanners } from "../state/useStateBanners";
 import { molecularDataTestIds } from "../testIds";
@@ -26,6 +27,7 @@ export default function FilterPage() {
 		<Box data-testid={molecularDataTestIds.filterPage} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
 			<PatientSelection />
 			<LoadedStatePanel />
+			<DebugLoadedDataBox /> {/* TEST ONLY */}
 		</Box>
 	);
 }
