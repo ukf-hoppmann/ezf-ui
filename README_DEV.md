@@ -156,6 +156,7 @@ Systemtests (Selenium), Starter `tests/implementation/system/systemTests.test.ts
 | `navigationReload` | Tab „Prozesse“, Eintrag „Builder“, Neuladen: gleiche Adresse, Tab und Eintrag aktiv, Seite sichtbar |
 | `patientTable` | Tab „Übersicht“, erste Zeile der Patiententabelle anklicken, Neuladen: `piz` in der Adresse und Zeile weiter markiert |
 | `patientRowActions` | Übersicht: Doppelklick und Menü-Aktion „In Prozessen öffnen“ öffnen die Prozesse, der Stift die Stammdaten |
+| `patientSearch` | Kopfzeile: Teil der PIZ eintippen, Treffer wählen: `piz` in der Adresse, Feld zeigt den Patienten |
 
 Funktionale Tests:
 
