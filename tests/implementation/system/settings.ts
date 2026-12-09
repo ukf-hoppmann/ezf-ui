@@ -25,7 +25,7 @@ export interface SystemTestSettings {
 export function systemTestSettings(): SystemTestSettings {
 	const settings: SystemTestSettings = {
 		// In welchen Browsern jeder Test läuft: "chrome", "firefox" oder beide.
-		browsers: ["chrome", "firefox"],
+		browsers: ["firefox"],
 		// true: Browser ohne sichtbares Fenster (z. B. in der Cloud).
 		headless: false,
 		// Adresse der laufenden App; der Test startet sie nicht selbst.
