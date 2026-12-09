@@ -90,6 +90,25 @@ export async function replaceText(app: App, testId: string, text: string): Promi
 	await pause(app);
 }
 
+/**
+ * Setzt den Wert eines Datumsfelds (`<input type="date">`) als ISO-Datum
+ * `YYYY-MM-DD`. Tippen hängt von Browser und Sprache ab (Reihenfolge der
+ * Abschnitte, Firefox springt anders als Chrome); der native Setter mit
+ * `input`-Ereignis wirkt in beiden und bei React-Feldern.
+ */
+export async function setDateValue(app: App, testId: string, isoDate: string): Promise<void> {
+	const element = await waitForTestId(app, testId);
+	await app.driver.executeScript(
+		`const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+		setter.call(arguments[0], arguments[1]);
+		arguments[0].dispatchEvent(new Event("input", { bubbles: true }));
+		arguments[0].dispatchEvent(new Event("change", { bubbles: true }));`,
+		element,
+		isoDate,
+	);
+	await pause(app);
+}
+
 /** Wählt im Auswahlfeld (`<select>`) mit der Test-ID den Eintrag mit diesem Wert. */
 export async function selectOption(app: App, testId: string, value: string): Promise<void> {
 	const element = await waitForTestId(app, testId);
