@@ -138,7 +138,8 @@ describe("RootLayout", () => {
 
 		const root = getComputedStyle(screen.getByTestId(coreTestIds.rootLayout));
 		const main = getComputedStyle(screen.getByTestId(coreTestIds.main));
-		expect(root.height).toBe("100dvh");
+		// jsdom resolves 100dvh to the height of its window.
+		expect(root.height).toBe(`${window.innerHeight}px`);
 		expect(root.display).toBe("flex");
 		expect(main.minHeight).toBe("0px");
 		expect(main.flexGrow).toBe("1");

@@ -50,7 +50,7 @@ export function OverviewTable({ templateId, forms, hiddenFormIds, showInactive, 
 	const processesActive = useFeature("processes");
 
 	// The columns and the adapter must stay the same between renderings.
-	const { columns, backendColumns } = useMemo(() => overviewColumns(forms, ((key, options) => t(key, options)) as Translate, language, hiddenFormIds), [forms, t, language, hiddenFormIds]);
+	const { columns, backendColumns } = useMemo(() => overviewColumns(forms, ((key, options) => t(key, options ?? {})) as Translate, language, hiddenFormIds), [forms, t, language, hiddenFormIds]);
 	const adapter = useMemo(() => createStandardAdapter({ table: "patients", params: { pid: templateId, includeInactives: String(showInactive) }, columns: backendColumns }), [templateId, showInactive, backendColumns]);
 
 	// The link to a patient drops the view parameters, so the template is put back: the table stays.
