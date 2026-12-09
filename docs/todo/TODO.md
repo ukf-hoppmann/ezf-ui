@@ -467,11 +467,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     ist vorübergehend aus und soll wieder angehen, sobald das Backend es
     kann.
 
-- `NEW-builder-json-popup` **Builder: Vorlage als JSON in einem Popup anzeigen**
+- `STORY-034` **Builder: Vorlage als JSON in einem Popup anzeigen**
+  - Uid: bc658a4e-44ab-4d4d-814f-df467dda7fe3.
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: No.
   - Status: Open.
+  - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Im Builder gibt es einen Knopf, der die aktuell bearbeitete
