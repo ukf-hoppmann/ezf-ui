@@ -181,7 +181,8 @@
 		"mode": {
 			"cards": "Karten",
 			"split": "Baum + JSON",
-			"label": "Ansicht"
+			"label": "Ansicht",
+			"json": "JSON"
 		},
 		"counts": "{{forms}} Formulare · {{fields}} Felder · {{removed}} entfernt",
 		"removed": "entfernt",
@@ -192,6 +193,16 @@
 		"raw": "Rohdaten",
 		"copyRaw": "Kopieren",
 		"fieldCount": "{{count}} Felder",
-		"position": "Pos. {{position}}"
+		"position": "Pos. {{position}}",
+		"showInJson": "Im JSON zeigen",
+		"formsExpandAll": "Alle Formulare auf",
+		"formsCollapseAll": "Alle Formulare zu",
+		"formToggle": "Formular auf- oder zuklappen",
+		"copyElement": "JSON dieses Elements kopieren",
+		"copiedShort": "Kopiert",
+		"searchPlaceholder": "Suchen (Beschriftung, Name, ID)",
+		"searchCount": "{{count}} Treffer",
+		"noHits": "Keine Treffer",
+		"clearSearch": "Suche leeren"
 	}
 }

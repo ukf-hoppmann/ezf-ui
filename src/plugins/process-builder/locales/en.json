@@ -181,7 +181,8 @@
 		"mode": {
 			"cards": "Cards",
 			"split": "Tree + JSON",
-			"label": "View"
+			"label": "View",
+			"json": "JSON"
 		},
 		"counts": "{{forms}} forms · {{fields}} fields · {{removed}} removed",
 		"removed": "removed",
@@ -192,6 +193,16 @@
 		"raw": "Raw data",
 		"copyRaw": "Copy",
 		"fieldCount": "{{count}} fields",
-		"position": "Pos. {{position}}"
+		"position": "Pos. {{position}}",
+		"showInJson": "Show in JSON",
+		"formsExpandAll": "Open all forms",
+		"formsCollapseAll": "Close all forms",
+		"formToggle": "Open or close the form",
+		"copyElement": "Copy the JSON of this element",
+		"copiedShort": "Copied",
+		"searchPlaceholder": "Search (label, name, ID)",
+		"searchCount": "{{count}} hits",
+		"noHits": "No hits",
+		"clearSearch": "Clear the search"
 	}
 }

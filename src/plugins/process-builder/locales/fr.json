@@ -181,7 +181,8 @@
 		"mode": {
 			"cards": "Cartes",
 			"split": "Arbre + JSON",
-			"label": "Affichage"
+			"label": "Affichage",
+			"json": "JSON"
 		},
 		"counts": "{{forms}} formulaires · {{fields}} champs · {{removed}} supprimés",
 		"removed": "supprimé",
@@ -192,6 +193,16 @@
 		"raw": "Données brutes",
 		"copyRaw": "Copier",
 		"fieldCount": "{{count}} champs",
-		"position": "Pos. {{position}}"
+		"position": "Pos. {{position}}",
+		"showInJson": "Voir dans le JSON",
+		"formsExpandAll": "Ouvrir tous les formulaires",
+		"formsCollapseAll": "Fermer tous les formulaires",
+		"formToggle": "Ouvrir ou fermer le formulaire",
+		"copyElement": "Copier le JSON de cet élément",
+		"copiedShort": "Copié",
+		"searchPlaceholder": "Rechercher (libellé, nom, ID)",
+		"searchCount": "{{count}} résultats",
+		"noHits": "Aucun résultat",
+		"clearSearch": "Effacer la recherche"
 	}
 }

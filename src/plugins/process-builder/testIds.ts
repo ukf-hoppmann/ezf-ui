@@ -148,10 +148,30 @@ export const processBuilderTestIds = {
 	jsonNav: "process-builder.json-nav",
 	/** A row of that tree, by anchor (`form:<id>`); a click scrolls the cards to the form. */
 	jsonNavItem: (anchor: string) => `process-builder.json-nav-item.${anchor}`,
+	/** The view „JSON“: only the whole JSON, full width (the tab `json`). */
+	jsonOnly: "process-builder.json-only",
+	/** The button „Im JSON zeigen“ of a card, by anchor: switches to the tab „JSON“ and shows the element there. */
+	jsonJump: (anchor: string) => `process-builder.json-jump.${anchor}`,
+	/** The search input above the cards. */
+	jsonSearch: "process-builder.json-search",
+	/** The number of hits next to the search input. */
+	jsonSearchCount: "process-builder.json-search-count",
+	/** The button that clears the search. */
+	jsonSearchClear: "process-builder.json-search-clear",
+	/** The hint in place of the cards when the search has no hit. */
+	jsonNoHits: "process-builder.json-no-hits",
 	/** The switch „Entfernte anzeigen“. */
 	jsonShowRemoved: "process-builder.json-show-removed",
-	jsonExpandAll: "process-builder.json-expand-all",
-	jsonCollapseAll: "process-builder.json-collapse-all",
+	/** The toggle for the details of all cards: opens all, or closes all when all are open. */
+	jsonDetailsAll: "process-builder.json-details-all",
+	/** The toggle for all forms: opens all, or closes all when all are open. */
+	jsonFormsAll: "process-builder.json-forms-all",
+	/** The arrow of a form card that closes or opens its fields, by anchor; `aria-expanded` tells whether they show. */
+	jsonFormToggle: (anchor: string) => `process-builder.json-form-toggle.${anchor}`,
+	/** A mark in the head of a field card (`required`, `unique`, `singleEntry`), by anchor. */
+	jsonBadge: (anchor: string, badge: string) => `process-builder.json-badge.${anchor}.${badge}`,
+	/** The button that copies the JSON of one element from the head of its card, by anchor. */
+	jsonCardCopy: (anchor: string) => `process-builder.json-card-copy.${anchor}`,
 	/** The left column of „Baum + JSON“ (the structure). */
 	jsonTree: "process-builder.json-tree",
 	/** The right column of „Baum + JSON“ (the whole JSON, selectable). */

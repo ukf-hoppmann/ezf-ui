@@ -2,7 +2,7 @@ import type { FieldOptionType } from "../../process-manager";
 import type { TemplateField } from "./types";
 
 /** Whether the option is on for the field: it exists and is active. */
-export const isOptionOn = (field: TemplateField, option: FieldOptionType): boolean =>
+export const isOptionOn = (field: Pick<TemplateField, "field_options">, option: FieldOptionType): boolean =>
 	field.field_options.some((candidate) => candidate.option === option && candidate.active);
 
 /** The preset of a bool field: yes, no, or none. */
@@ -31,7 +31,7 @@ export function childLabelPreview(field: TemplateField): string {
 export type FieldBadge = "required" | "unique" | "singleEntry";
 
 /** The short infos shown in the row of a field, in a fixed order. A subform field has no unique setting. */
-export function fieldBadges(field: TemplateField): FieldBadge[] {
+export function fieldBadges(field: Pick<TemplateField, "field_type" | "field_options">): FieldBadge[] {
 	const isSubform = field.field_type === "form";
 	return [
 		isOptionOn(field, "required_field") ? ("required" as const) : undefined,
