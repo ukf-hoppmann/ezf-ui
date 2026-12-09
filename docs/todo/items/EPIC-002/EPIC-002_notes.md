@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 Alle Kinder abgeschlossen (zuletzt STORY-032 mit der Prozessübersicht); Epic wartet auf Bestätigung durch den Owner.
-- Next step: 2026-12-09 Owner bestätigt den Abschluss (Completed) oder nennt, was fehlt.
+- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09).
+- Next step: keiner.
 - Open:
-  - Keine (2026-12-09)
+  - keine
 - Decided:
   - Ein Plugin `process-manager` (requires `patient`) mit den Features `processes` und `process-overview`; Engine und Vorlagenauswahl ohne Feature (2026-10-22)
   - Formular-Engine: `FormView` mit Feldtyp-Register, Daten und `setForm` per Props, kennt weder Store noch Backend (2026-10-22)
@@ -15,7 +15,7 @@
   - Epic am 2026-12-07 wieder geöffnet, weil die Prozessübersicht inaktive Prozesse behandeln soll (2026-12-07)
 - References: Notizen von STORY-013, STORY-014, STORY-015, STORY-032
 
-State confirmed after entry 2026-12-09 — Erneut zur Bestätigung (dac46fa75a22)
+State confirmed after entry 2026-12-09 — Abschluss bestätigt (18188c8e41f1)
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -200,3 +200,17 @@ State confirmed after entry 2026-12-09 — Erneut zur Bestätigung (dac46fa75a22
 ### Decided
 
 - Epic auf „Awaiting confirmation“ gesetzt; Bestätigung durch den Owner steht aus.
+
+## 2026-12-09 — Abschluss bestätigt
+
+### Discussed
+
+- Der Projektverantwortliche bestätigt den Abschluss.
+
+### Decided
+
+- Status Completed, ins Archiv verschoben (Projektverantwortlicher, 2026-12-09).
+
+### Open
+
+- keine

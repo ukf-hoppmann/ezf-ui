@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: Alle Abschlusskriterien erfüllt; lokaler Lauf gegen das echte System grün (2026-12-09); wartet auf Bestätigung.
-- Next step: Projektverantwortlicher bestätigt den Abschluss.
+- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09).
+- Next step: keiner.
 - Open:
-  - Ob der lokale Lauf auch mit Firefox gemacht wurde, ist nicht gemeldet (Vorgabe ist Chrome) (2026-12-09)
+  - keine
 - Decided:
   - Vorgabe der Basis-URL ist https://et.localhost (2026-12-08)
   - Erster Test: Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen, Ansicht unverändert (2026-12-08)
@@ -16,7 +16,7 @@
   - Lokaler Lauf `npm run test:system` gegen et.localhost grün (Projektverantwortlicher) (2026-12-09)
 - References: Spec ../STORY-012/STORY-012_spec.md; alte Tests auf Branch modularRefactor unter src_old/Tests/Selenium
 
-State confirmed after entry 2026-12-09 — Lokaler Lauf grün (04892ac41f85)
+State confirmed after entry 2026-12-09 — Abschluss bestätigt (5d4a5af773db)
 
 ## 2026-12-08 — Plan, Basis-URL, erster Ablauf, Aufbau
 
@@ -84,3 +84,17 @@ State confirmed after entry 2026-12-09 — Lokaler Lauf grün (04892ac41f85)
 ### Open
 
 - Ob auch Firefox lokal gelaufen ist, ist nicht gemeldet.
+
+## 2026-12-09 — Abschluss bestätigt
+
+### Discussed
+
+- Der Projektverantwortliche bestätigt den Abschluss.
+
+### Decided
+
+- Status Completed, ins Archiv verschoben (Projektverantwortlicher, 2026-12-09).
+
+### Open
+
+- keine

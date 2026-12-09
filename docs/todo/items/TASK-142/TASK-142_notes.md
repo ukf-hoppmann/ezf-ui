@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Replay-Server, Modus-Schalter `replay`, `globalSetup` mit Dev-Server und ChromeDriver-Variable umgesetzt; `npm run test:system:replay` zeigt `login` und `navigationReload` grün in Chrome 158 headless (2026-12-08, Cloud-Sitzung); wartet auf Bestätigung.
-- Next step: Projektverantwortlicher bestätigt die Task.
+- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09).
+- Next step: keiner.
 - Open:
   - keine
 - Decided:
@@ -18,7 +18,7 @@
 
 State confirmed after entry 2026-12-08 — Lauf im Browser
 
-State confirmed after entry 2026-12-08 — Lauf im Browser (a26f4160da05)
+State confirmed after entry 2026-12-09 — Abschluss bestätigt (d232a3e46a83)
 
 ## 2026-12-08 — Umsetzung in der Cloud-Sitzung
 
@@ -66,6 +66,20 @@ State confirmed after entry 2026-12-08 — Lauf im Browser (a26f4160da05)
 ### Decided
 
 - Keine neuen Entscheidungen.
+
+### Open
+
+- keine
+
+## 2026-12-09 — Abschluss bestätigt
+
+### Discussed
+
+- Der Projektverantwortliche bestätigt den Abschluss.
+
+### Decided
+
+- Status Completed, ins Archiv verschoben (Projektverantwortlicher, 2026-12-09).
 
 ### Open
 
