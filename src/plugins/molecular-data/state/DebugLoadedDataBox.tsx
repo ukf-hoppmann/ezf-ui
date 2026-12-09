@@ -31,15 +31,15 @@ export function DebugLoadedDataBox() {
 			: table.data === undefined
 				? "(no variants loaded)"
 				: JSON.stringify(table.data, null, 2);
-	const sx = { m: 0, p: 2, border: "1px dashed", borderColor: "divider", overflow: "auto", maxHeight: 400, fontSize: 12 };
+	const sx = { flex: 1, minWidth: 0, m: 0, p: 2, border: "1px dashed", borderColor: "divider", overflow: "auto", maxHeight: 400, fontSize: 12 };
 	return (
-		<>
+		<Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
 			<Box component="pre" data-testid="molecular-data.debug-loaded-data" sx={sx}>
 				{stateText}
 			</Box>
 			<Box component="pre" data-testid="molecular-data.debug-variants" sx={sx}>
 				{tableText}
 			</Box>
-		</>
+		</Box>
 	);
 }
