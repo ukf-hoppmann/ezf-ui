@@ -133,7 +133,7 @@ Neue Mitschnitte entstehen aus HAR-Dateien mit
 Die Auswahl läuft über `SYSTEM_TEST_RUN` (kommagetrennt). Die Namen sind die
 Schlüssel in `tests/implementation/system/systemTests.test.ts`: `login`,
 `navigationReload`, `patientTable`, `patientRowActions`, `patientSearch`,
-`patientLink`, `patientMasterData`.
+`patientLink`, `patientMasterData`, `builderCreateAll`, `builderJsonView`.
 
 ```bash
 SYSTEM_TEST_RUN=patientSearch npm run test:system
@@ -185,6 +185,8 @@ Systemtests (Selenium), Starter `tests/implementation/system/systemTests.test.ts
 | `patientSearch` | Kopfzeile: Teil der PIZ, dann Teil des Namens eintippen, Treffer wählen: `piz` in der Adresse, Feld zeigt den Patienten |
 | `patientLink` | Patient per Link öffnen, Neuladen, Tab und Sidebar wechseln: `piz` bleibt, `edit` fällt weg |
 | `patientMasterData` | Neuen Patienten anlegen, Stammdaten ändern, speichern: Kopfzeile und Tabelle zeigen den Stand; gegen das echte System vorher die Datenbank zurücksetzen |
+| `builderCreateAll` | Builder, Vorlage „Organoids“: jeden Feldtyp und ein Unterformular anlegen und beschriften, JSON-Ansicht des Entwurfs prüfen, speichern |
+| `builderJsonView` | Builder, Vorlage „Organoids“, „JSON“: Karten und Baum, Formular ein- und ausklappen, Suche, „Im JSON zeigen“, Schließen ohne Änderung |
 
 Funktionale Tests:
 

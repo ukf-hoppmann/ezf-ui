@@ -1,3 +1,5 @@
+import { builderCreateAllScenario } from "./scenarios/builderCreateAll";
+import { builderJsonViewScenario } from "./scenarios/builderJsonView";
 import { loginScenario } from "./scenarios/login";
 import { navigationReloadScenario } from "./scenarios/navigationReload";
 import { patientLinkScenario } from "./scenarios/patientLink";
@@ -38,8 +40,12 @@ runSystemTests({
 		description: "Neuen Patienten anlegen, Stammdaten ändern und speichern: Tabelle und Kopfzeile zeigen den neuen Stand",
 		scenario: patientMasterDataScenario,
 	},
-	// builder: {
-	// 	description: "Kurze Beschreibung des Tests",
-	// 	scenario: builderScenario, // aus ./scenarios/builder.ts
-	// },
+	builderCreateAll: {
+		description: "Builder, Vorlage Organoids: alle Feldtypen und ein Unterformular anlegen, JSON des Entwurfs prüfen, speichern",
+		scenario: builderCreateAllScenario,
+	},
+	builderJsonView: {
+		description: "Builder, Vorlage Organoids, JSON: Karten, Einklappen, Suche, Im JSON zeigen, Schließen ohne Änderung",
+		scenario: builderJsonViewScenario,
+	},
 });

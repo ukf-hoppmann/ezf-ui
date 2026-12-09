@@ -1,0 +1,496 @@
+{
+	"source": "08-process-builder.har",
+	"entries": [
+		{
+			"method": "GET",
+			"path": "/getTreeByProcessId",
+			"query": "pid=92817f75-5d2a-4664-8f66-ad150476e37b&includeInactives=true",
+			"status": 200,
+			"contentType": "application/json",
+			"body": {
+				"active": true,
+				"current_step": 1,
+				"forms": [
+					{
+						"active": true,
+						"form_fields": [
+							{
+								"active": true,
+								"field_id": "57D6B05F-EF13-4047-AB1B-0208A2D9334B",
+								"field_label": "Freeze-O Id",
+								"field_name": "Organoids|$|Freeze Organoids|$|Freeze-O Id",
+								"field_options": [
+									{
+										"active": true,
+										"id": "A5786BA8-21E3-45C3-A2B9-B18323854EB4",
+										"option": "required_field"
+									}
+								],
+								"field_order": 0,
+								"field_type": "str"
+							},
+							{
+								"active": true,
+								"field_id": "581D6CAB-8FBB-41AB-A657-C01560912377",
+								"field_label": "Freeze Date",
+								"field_name": "Organoids|$|Freeze Organoids|$|Freeze Date",
+								"field_order": 1,
+								"field_type": "date"
+							},
+							{
+								"active": true,
+								"child_form_id": "B188DB8B-E737-4DC7-B521-7C726DBC7CE1",
+								"child_forms": [
+									{
+										"active": true,
+										"form_fields": [
+											{
+												"active": true,
+												"field_id": "E5BC4790-1C7B-41A4-9777-D9CFC68B156E",
+												"field_label": "Aliquot Id",
+												"field_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|Aliquot Id",
+												"field_options": [
+													{
+														"active": true,
+														"id": "A5786BA8-21E3-45C3-A2B9-B18323854EB4",
+														"option": "required_field"
+													},
+													{
+														"active": true,
+														"id": "F2859E59-D2EA-4A75-A052-659CA0979546",
+														"option": "unique_fieldvalue"
+													}
+												],
+												"field_order": 0,
+												"field_type": "str"
+											},
+											{
+												"active": true,
+												"field_id": "8E1F6599-9C17-4DFB-97AE-AA25C5CD743A",
+												"field_label": "Number of Aliquots",
+												"field_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|Number of Aliquots",
+												"field_order": 1,
+												"field_type": "float"
+											},
+											{
+												"active": true,
+												"field_id": "19E805E0-9AC5-4266-8918-B1821DC65E6B",
+												"field_label": "To be used?",
+												"field_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|To be used?",
+												"field_order": 2,
+												"field_type": "bool"
+											},
+											{
+												"active": true,
+												"child_form_id": "AB18D805-0A0D-4A8D-BF59-1D9876EB7370",
+												"child_forms": [
+													{
+														"active": true,
+														"form_fields": [
+															{
+																"active": true,
+																"field_id": "C35FD0B6-F45A-49BD-8AAD-335FB72D302B",
+																"field_label": "Notes",
+																"field_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage Form|$|Passage Form_child_form|$|Notes",
+																"field_order": 0,
+																"field_type": "str"
+															},
+															{
+																"active": true,
+																"field_id": "5CA27AA5-C75B-4941-BF8F-318671CB1276",
+																"field_label": "Still true?",
+																"field_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage Form|$|Passage Form_child_form|$|Still true?",
+																"field_order": 1,
+																"field_type": "bool"
+															},
+															{
+																"active": true,
+																"field_id": "FEFADB5B-C9FB-438A-BCE5-41102DA8C946",
+																"field_label": "How often",
+																"field_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage Form|$|Passage Form_child_form|$|How often",
+																"field_order": 2,
+																"field_type": "float"
+															}
+														],
+														"form_id": "AB18D805-0A0D-4A8D-BF59-1D9876EB7370",
+														"form_label": "Passage Form_child_form",
+														"form_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage Form|$|Passage Form_child_form",
+														"form_position": 0
+													}
+												],
+												"field_id": "99F9B45D-204B-497B-975F-74A642F80CC6",
+												"field_label": "Passage Form",
+												"field_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form|$|Passage Form",
+												"field_options": [
+													{
+														"active": true,
+														"id": "5824F460-3925-494D-9916-D105D6C2E73F",
+														"option": "single_child_formvalue"
+													}
+												],
+												"field_order": 3,
+												"field_type": "form"
+											}
+										],
+										"form_id": "B188DB8B-E737-4DC7-B521-7C726DBC7CE1",
+										"form_label": "Aliquots_child_form",
+										"form_name": "Organoids|$|Freeze Organoids|$|Aliquots|$|Aliquots_child_form",
+										"form_position": 0
+									}
+								],
+								"field_id": "EE3B8185-C50D-4F2B-AECA-F04F0FB14941",
+								"field_label": "Aliquots",
+								"field_name": "Organoids|$|Freeze Organoids|$|Aliquots",
+								"field_options": [
+									{
+										"active": true,
+										"id": "4738C45F-BCFB-420F-A9F4-5529161E712A",
+										"option": "child_formvalue_label",
+										"value": {
+											"active": [
+												"e5bc4790-1c7b-41a4-9777-d9cfc68b156e",
+												"8e1f6599-9c17-4dfb-97ae-aa25c5cd743a"
+											]
+										}
+									}
+								],
+								"field_order": 2,
+								"field_type": "form"
+							}
+						],
+						"form_id": "51A8D23F-DD77-4FC7-BB6C-63C4CD612EBA",
+						"form_label": "Freeze Organoids",
+						"form_name": "Organoids|$|Freeze Organoids",
+						"form_position": 0
+					}
+				],
+				"process_id": "92817F75-5D2A-4664-8F66-AD150476E37B",
+				"process_name": "Organoids"
+			}
+		},
+		{
+			"method": "POST",
+			"path": "/persistProcessTemplate",
+			"query": "",
+			"requestBody": [
+				{
+					"process_id": "92817f75-5d2a-4664-8f66-ad150476e37b",
+					"process_name": "Organoids",
+					"forms": [
+						{
+							"active": true,
+							"form_fields": [
+								{
+									"active": true,
+									"field_id": "57d6b05f-ef13-4047-ab1b-0208a2d9334b",
+									"field_label": "Freeze-O Id",
+									"field_name": "Organoids|$|Freeze Organoids|$|Freeze-O Id",
+									"field_options": [
+										{
+											"active": true,
+											"id": "a5786ba8-21e3-45c3-a2b9-b18323854eb4",
+											"option": "required_field"
+										}
+									],
+									"field_order": 0,
+									"field_type": "str",
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"active": true,
+									"field_id": "581d6cab-8fbb-41ab-a657-c01560912377",
+									"field_label": "Freeze Date",
+									"field_name": "Organoids|$|Freeze Organoids|$|Freeze Date",
+									"field_order": 1,
+									"field_type": "date",
+									"field_options": [],
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"field_id": "aa9495ca-5e21-4d05-8217-61d25a778476",
+									"field_name": "Organoids|$|Freeze Organoids|$|asdf",
+									"field_label": "asdf",
+									"field_type": "form",
+									"field_order": 2,
+									"active": true,
+									"field_options": [],
+									"enum_options": [],
+									"field_value": null,
+									"child_forms": [
+										{
+											"form_id": "db81c11b-e204-483a-9f4b-13132dea05eb",
+											"form_name": "Organoids|$|Freeze Organoids|$|asdf_child_form",
+											"form_label": "asdf",
+											"form_position": 0,
+											"active": true,
+											"form_fields": []
+										}
+									]
+								},
+								{
+									"field_id": "5e303b6e-43bd-45bd-817e-4add2a44e441",
+									"field_name": "Organoids|$|Freeze Organoids|$|asggsd",
+									"field_label": "asggsd",
+									"field_type": "str",
+									"field_order": 3,
+									"active": true,
+									"field_options": [
+										{
+											"id": "0ed757bb-6903-4095-8691-d65e3d9f0136",
+											"option": "required_field",
+											"active": true
+										},
+										{
+											"id": "b91f15a3-4845-4ec8-a818-3d5e3a973008",
+											"option": "unique_fieldvalue",
+											"active": true
+										}
+									],
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"field_id": "6aeef097-9654-4a48-8e44-8368c43fdd16",
+									"field_name": "Organoids|$|Freeze Organoids|$|gg",
+									"field_label": "gg",
+									"field_type": "integer",
+									"field_order": 4,
+									"active": true,
+									"field_options": [],
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"field_id": "4008a3e4-06fb-4956-8251-ddbd08441fc2",
+									"field_name": "Organoids|$|Freeze Organoids|$|asdfasdfasdf",
+									"field_label": "asdfasdfasdf",
+									"field_type": "float",
+									"field_order": 5,
+									"active": true,
+									"field_options": [],
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"field_id": "8296145d-6862-418d-b381-970a5b2296c0",
+									"field_name": "Organoids|$|Freeze Organoids|$|asgasgagsgs",
+									"field_label": "asgasgagsgs",
+									"field_type": "date",
+									"field_order": 6,
+									"active": true,
+									"field_options": [],
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"field_id": "c62571a3-5f3f-4c97-a248-ed21d79a0b48",
+									"field_name": "Organoids|$|Freeze Organoids|$|A3adgf 34sdb4 $$§",
+									"field_label": "A3adgf 34sdb4 $$§",
+									"field_type": "datetime",
+									"field_order": 7,
+									"active": true,
+									"field_options": [],
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"field_id": "6d8ccbe5-50ff-4cc1-a6fe-c8327f57c697",
+									"field_name": "Organoids|$|Freeze Organoids|$|asetwet",
+									"field_label": "asetwet",
+									"field_type": "enum",
+									"field_order": 8,
+									"active": true,
+									"field_options": [],
+									"enum_options": [
+										{
+											"id": "0b3129da-6f64-4a3c-91ac-8f5081daabdc",
+											"option": "ffdd",
+											"position": 0,
+											"active": true
+										},
+										{
+											"id": "c3756923-f00c-499e-b145-110e921e7aae",
+											"option": "werr",
+											"position": 1,
+											"active": true
+										}
+									],
+									"field_value": null
+								},
+								{
+									"field_id": "994b4051-22af-429c-ab08-9b59db648f65",
+									"field_name": "Organoids|$|Freeze Organoids|$|as",
+									"field_label": "as",
+									"field_type": "bool",
+									"field_order": 9,
+									"active": true,
+									"field_options": [],
+									"enum_options": [],
+									"field_value": null
+								},
+								{
+									"active": true,
+									"child_form_id": "b188db8b-e737-4dc7-b521-7c726dbc7ce1",
+									"field_id": "ee3b8185-c50d-4f2b-aeca-f04f0fb14941",
+									"field_label": "Aliquots",
+									"field_name": "Organoids|$|Freeze Organoids|$|Aliquots",
+									"field_options": [
+										{
+											"active": true,
+											"id": "4738c45f-bcfb-420f-a9f4-5529161e712a",
+											"option": "child_formvalue_label",
+											"value": {
+												"active": [
+													"e5bc4790-1c7b-41a4-9777-d9cfc68b156e",
+													"8e1f6599-9c17-4dfb-97ae-aa25c5cd743a"
+												]
+											}
+										}
+									],
+									"field_order": 10,
+									"field_type": "form",
+									"enum_options": [],
+									"field_value": null,
+									"child_forms": [
+										{
+											"active": true,
+											"form_fields": [
+												{
+													"active": true,
+													"field_id": "e5bc4790-1c7b-41a4-9777-d9cfc68b156e",
+													"field_label": "Aliquot Id",
+													"field_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|Aliquot Id",
+													"field_options": [
+														{
+															"active": true,
+															"id": "a5786ba8-21e3-45c3-a2b9-b18323854eb4",
+															"option": "required_field"
+														},
+														{
+															"active": true,
+															"id": "f2859e59-d2ea-4a75-a052-659ca0979546",
+															"option": "unique_fieldvalue"
+														}
+													],
+													"field_order": 0,
+													"field_type": "str",
+													"enum_options": [],
+													"field_value": null
+												},
+												{
+													"active": true,
+													"field_id": "8e1f6599-9c17-4dfb-97ae-aa25c5cd743a",
+													"field_label": "Number of Aliquots",
+													"field_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|Number of Aliquots",
+													"field_order": 1,
+													"field_type": "float",
+													"field_options": [],
+													"enum_options": [],
+													"field_value": null
+												},
+												{
+													"active": true,
+													"field_id": "19e805e0-9ac5-4266-8918-b1821dc65e6b",
+													"field_label": "To be used?",
+													"field_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|To be used?",
+													"field_order": 2,
+													"field_type": "bool",
+													"field_options": [],
+													"enum_options": [],
+													"field_value": null
+												},
+												{
+													"active": true,
+													"child_form_id": "ab18d805-0a0d-4a8d-bf59-1d9876eb7370",
+													"field_id": "99f9b45d-204b-497b-975f-74a642f80cc6",
+													"field_label": "Passage Form",
+													"field_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|Passage Form",
+													"field_options": [
+														{
+															"active": true,
+															"id": "5824f460-3925-494d-9916-d105d6c2e73f",
+															"option": "single_child_formvalue"
+														}
+													],
+													"field_order": 3,
+													"field_type": "form",
+													"enum_options": [],
+													"field_value": null,
+													"child_forms": [
+														{
+															"active": true,
+															"form_fields": [
+																{
+																	"active": true,
+																	"field_id": "c35fd0b6-f45a-49bd-8aad-335fb72d302b",
+																	"field_label": "Notes",
+																	"field_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|Passage Form_child_form|$|Notes",
+																	"field_order": 0,
+																	"field_type": "str",
+																	"field_options": [],
+																	"enum_options": [],
+																	"field_value": null
+																},
+																{
+																	"active": true,
+																	"field_id": "5ca27aa5-c75b-4941-bf8f-318671cb1276",
+																	"field_label": "Still true?",
+																	"field_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|Passage Form_child_form|$|Still true?",
+																	"field_order": 1,
+																	"field_type": "bool",
+																	"field_options": [],
+																	"enum_options": [],
+																	"field_value": null
+																},
+																{
+																	"active": true,
+																	"field_id": "fefadb5b-c9fb-438a-bce5-41102da8c946",
+																	"field_label": "How often",
+																	"field_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|Passage Form_child_form|$|How often",
+																	"field_order": 2,
+																	"field_type": "float",
+																	"field_options": [],
+																	"enum_options": [],
+																	"field_value": null
+																}
+															],
+															"form_id": "ab18d805-0a0d-4a8d-bf59-1d9876eb7370",
+															"form_label": "Passage Form",
+															"form_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form|$|Passage Form_child_form",
+															"form_position": 0
+														}
+													]
+												}
+											],
+											"form_id": "b188db8b-e737-4dc7-b521-7c726dbc7ce1",
+											"form_label": "Aliquots",
+											"form_name": "Organoids|$|Freeze Organoids|$|Aliquots_child_form",
+											"form_position": 0
+										}
+									]
+								}
+							],
+							"form_id": "51a8d23f-dd77-4fc7-bb6c-63c4cd612eba",
+							"form_label": "Freeze Organoids",
+							"form_name": "Organoids|$|Freeze Organoids",
+							"form_position": 0
+						}
+					]
+				}
+			],
+			"status": 204,
+			"contentType": "x-unknown",
+			"body": null
+		},
+		{
+			"method": "OPTIONS",
+			"path": "/persistProcessTemplate",
+			"query": "",
+			"status": 200,
+			"contentType": "x-unknown",
+			"body": null
+		}
+	]
+}
