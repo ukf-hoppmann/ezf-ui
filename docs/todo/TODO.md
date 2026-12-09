@@ -479,14 +479,50 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Goal: Im Builder gibt es einen Knopf, der die aktuell bearbeitete
     Vorlage als JSON anzeigt, in einem Popup-Fenster (Dialog). Das JSON
     zeigt den aktuellen Bearbeitungsstand, auch ungespeicherte Änderungen,
-    nur lesend; Kopieren in die Zwischenablage ist wünschenswert. Einzelheiten
-    (Platz des Knopfes, Format, Kopierknopf) werden bei der Umsetzung geklärt.
+    nur lesend; das JSON lässt sich kopieren. Einzelheiten in der Spec
+    dieser Story und den Specs ihrer Tasks.
   - Completion criteria: 1. Ein Knopf im Builder öffnet ein Popup mit der
     aktuellen Vorlage als formatiertem JSON.
     2. Das Popup lässt sich schließen, ohne die Vorlage zu verändern.
     3. Texte sind übersetzt (de/en); Tests und Doku sind aktuell.
   - Summary: Die Vorlage lässt sich im Builder per Knopf als JSON ansehen,
     z. B. zur Fehlersuche.
+
+- `NEW-core-modal-actions` **Core-Dialog: konfigurierbare Knöpfe und Höhe**
+  - Type: Task.
+  - Parent: `STORY-034`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Bestätigungsdialoge des Core (`modals.confirm`,
+    `modals.confirmWithBody`) nehmen optional eine Liste eigener Knöpfe und
+    eine Höhe an. Ohne diese Angaben verhalten sie sich wie bisher.
+    Einzelheiten in der Spec dieses Tasks.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
+    erfüllt.
+    2. Bestehende Aufrufer und ihre Tests laufen unverändert.
+    3. `modals.md` und `interfaces.md` beschreiben die neuen Angaben.
+  - Summary: Dialoge können eigene Knöpfe (auch solche, die nicht
+    schließen) und volle Höhe bekommen; Grundlage für die JSON-Ansicht.
+
+- `NEW-builder-json-view` **Builder: Knopf und JSON-Ansicht der Vorlage**
+  - Type: Task.
+  - Parent: `STORY-034`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `NEW-core-modal-actions`.
+  - Goal: Ein Knopf im Fuß der linken Spalte des Builders öffnet einen
+    Dialog mit der aktuellen Vorlage im Speicherformat: Karten mit Details
+    und Rohdaten je Bereich als Grundansicht, umschaltbar auf Baum und
+    gesamtes JSON nebeneinander mit gekoppeltem Scrollen; das JSON lässt
+    sich kopieren. Einzelheiten in der Spec dieses Tasks.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
+    erfüllt.
+    2. Texte in de, en und fr; Tests und Doku sind aktuell.
+  - Summary: Die eigentliche Ansicht: Vorlage als Karten oder als Baum
+    neben dem JSON, nur zum Ansehen und Kopieren.
 
 - `TASK-118` **Builder: Umwandeln einschalten, wenn das Backend es kann**
   - Uid: 1f153361-79a2-452c-a890-c82e1aebe192.

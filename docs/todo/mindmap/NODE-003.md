@@ -5,4 +5,3 @@ Mark:
 Deleted:
 Items:
 - ezf-ui:EPIC-003
-- ezf-ui:STORY-034

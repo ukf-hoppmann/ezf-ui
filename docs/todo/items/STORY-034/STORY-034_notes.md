@@ -2,22 +2,16 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 In Klärung; Darstellung entschieden (Kombination aus A und B), offen ist nur noch der Dialog im Core.
-- Next step: 2026-12-09 Owner bestätigt den Entwurf der konfigurierbaren Knöpfe und Höhe im Core-Modal; danach Spec schreiben.
+- Goal/Status: 2026-12-09 Spezifiziert und in zwei Tasks geteilt; nicht begonnen.
+- Next step: 2026-12-09 NEW-core-modal-actions umsetzen, danach NEW-builder-json-view.
 - Open:
-  - Entwurf der Core-Erweiterung: Knöpfe als Liste (`actions`) mit Text, Aussehen, Seite, schließt ja/nein, Ergebnis, optionaler Handler; Höhe (`height`) zusätzlich zur Breite; ohne Angabe das heutige Verhalten (2026-12-09)
-  - Ob die Erweiterung als eigener Task (Core) vor der Ansicht kommt (2026-12-09)
+  - Keine (2026-12-09)
 - Decided:
-  - Angezeigt wird das Speicherformat, also genau das, was beim Speichern ans Backend und in die DB geht (`templateToRequest`), mit dem aktuellen, auch ungespeicherten Stand (2026-12-09)
-  - Der Knopf ist immer sichtbar; das Popup zeigt nur an, es bearbeitet und speichert nicht (2026-12-09)
-  - Der Rohtext (JSON) lässt sich kopieren (2026-12-09)
-  - Das Popup ist das Modal des Core (2026-12-09)
-  - Darstellung: Kombination – Karten mit Details und Rohdaten je Bereich (Variante B) als Grundansicht, dazu ein Umschalter auf Baum und gesamtes JSON nebeneinander mit gekoppeltem Scrollen (Variante A) (2026-12-09)
-  - Umfang: nur UI im Plugin `process-builder`; neue, eigene Komponente, die der Knopf über das Modal öffnet; bestehende Logik bleibt unverändert, `templateToRequest` wird nur gelesen (2026-12-09)
-  - Dialog über Weg 1: Erweiterung des Core-Modals statt Umbenennen der Knöpfe oder eigenem Dialog (2026-12-09)
-- References: `docs/development/architecture/core.md` (Dialoge, Regel 2.1); `docs/development/interfaces/core/modals.md`; `src/plugins/process-builder/model/wire.ts`; `src/core/modals/types.ts`; `src/core/modals/ConfirmModal.tsx`; EPIC-003
+  - Aufteilung: Core-Erweiterung des Dialogs (NEW-core-modal-actions) vor der Ansicht im Builder (NEW-builder-json-view) (2026-12-09)
+  - Entscheidungen zum Dialog stehen in NEW-core-modal-actions, zur Ansicht in NEW-builder-json-view (2026-12-09)
+- References: Spec STORY-034_spec.md; Notizen und Specs von NEW-core-modal-actions und NEW-builder-json-view; EPIC-003
 
-State confirmed after entry 2026-12-09 — Erweiterung des Core-Modals (16a1a3b542fe)
+State confirmed after entry 2026-12-09 — Aufteilung in Tasks (6cf454486acb)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -69,3 +63,13 @@ State confirmed after entry 2026-12-09 — Erweiterung des Core-Modals (16a1a3b5
 ### Open
 
 - Bestätigung des Entwurfs; Aufteilung in Task Core-Erweiterung und Task Ansicht.
+
+## 2026-12-09 — Aufteilung in Tasks
+
+### Discussed
+
+- Der Owner bestätigte den Entwurf der Core-Erweiterung und die Aufteilung in zwei Tasks.
+
+### Decided
+
+- Zwei Pflicht-Tasks angelegt: NEW-core-modal-actions (Core-Dialog) und NEW-builder-json-view (Ansicht, abhängig vom ersten). Die Entscheidungen der früheren Einträge sind in die Notizen der Tasks übertragen; die Specs stehen dort.
