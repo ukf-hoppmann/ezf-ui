@@ -78,12 +78,15 @@ export async function type(app: App, testId: string, text: string): Promise<void
 
 /**
  * Ersetzt den Inhalt des Eingabefelds mit der Test-ID durch den Text (Ende,
- * Umschalt+Pos1, tippen). `clear()` greift bei React-Feldern nicht und
- * Strg+A ist auf dem Mac Cmd+A; deshalb diese Tastenfolge.
+ * so oft Rückschritt wie Zeichen, tippen). `clear()` greift bei React-Feldern
+ * nicht und Strg+A ist auf dem Mac Cmd+A. Umschalt+Pos1 wäre möglich, aber
+ * Firefox lässt die Umschalttaste danach gedrückt (alles wird groß getippt,
+ * Ziffern werden zu Sonderzeichen); deshalb keine Modifikatortaste.
  */
 export async function replaceText(app: App, testId: string, text: string): Promise<void> {
 	const element = await waitForTestId(app, testId);
-	await element.sendKeys(Key.END, Key.chord(Key.SHIFT, Key.HOME), text);
+	const length = ((await element.getAttribute("value")) ?? "").length;
+	await element.sendKeys(Key.END, ...Array<string>(length).fill(Key.BACK_SPACE), text);
 	await pause(app);
 }
 
