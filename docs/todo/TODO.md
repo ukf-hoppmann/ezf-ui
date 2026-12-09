@@ -399,6 +399,32 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Filtermaske im Bereich „Genetics“: Filter einstellen,
     anwenden und zurücksetzen.
 
+- `NEW-molecular-data-load-selection` **molecular-data: Auswahl von Analyse und Probe vor dem Laden**
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: `STORY-026`.
+  - Goal: Vor dem Laden wählt man neben dem Patienten die Daten aus, die
+    geladen werden: ein Patient kann mehrere Analysen haben, und eine Analyse
+    gehört zu Sequenzen und damit zu Proben (z. B. Keimbahn und Tumor). Es
+    wird geklärt, welche Angaben die UI vor dem Laden braucht (Analyse,
+    Probe, evtl. Rolle), wie die Auswahl angeboten und wie sie an das Backend
+    übergeben wird. Heute lädt das Backend automatisch `analyses[0]`
+    (Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`).
+  - Completion criteria: 1. Festgelegt ist, was man vor dem Laden außer dem
+    Patienten auswählen muss und warum (in der Spec).
+    2. Festgelegt ist, welche Daten das Backend dafür liefert und wie die
+    Auswahl an `loadSnvData` übergeben wird; fehlt dem Backend etwas, steht
+    es in `STORY-027` (Backend `TASK-007`).
+    3. Die Auswahl ist in der Ladeansicht umgesetzt und im Test belegt, und die
+    Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` entfällt, sobald das Backend
+    die Auswahl nutzt.
+  - Summary: Wer Daten lädt, soll die richtige Kombination aus Patient,
+    Analyse und Probe wählen können, statt dass das Backend die erste
+    Analyse nimmt.
+
 - `STORY-027` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
   - Uid: e1c3645e-8e74-4730-b6e8-b5bbaf2f6e13.
   - Type: Story.
