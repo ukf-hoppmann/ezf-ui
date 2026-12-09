@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 §1–§5 umgesetzt und gepusht; Stopp bei §6: Leistung von „Baum + JSON“ mit 300 Feldern zu schwach (siehe Eintrag).
-- Next step: 2026-12-09 Entscheidung des Owners zur Leistung abwarten, dann umsetzen, Browser-Check, Abnahme der Spec prüfen, Status setzen.
+- Goal/Status: 2026-12-09 §1–§5 umgesetzt, Leistung nach Option 1 verbessert (Scrollen 60 Bilder/s bei 300 Feldern); wartet auf den Test des Owners.
+- Next step: 2026-12-09 Owner testet; danach Entscheidung (Kopplung oder Springen), Browser-Check mit Screenshot, Abnahme der Spec prüfen, Status setzen.
 - Open:
-  - Wie die Leistung von „Baum + JSON“ bei 300 Feldern verbessert wird (Vorschläge im Eintrag, Empfehlung 1) (2026-12-09)
+  - Ob „Baum + JSON“ nach Option 1 reicht oder auf „Springen statt paralleles Scrollen“ umgebaut wird – Test des Owners (2026-12-09)
 - Decided:
   - Angezeigt wird das Speicherformat (`templateToRequest`), also genau das, was ans Backend und in die DB geht, mit dem aktuellen, auch ungespeicherten Stand (2026-12-09)
   - Der Knopf ist immer sichtbar; die Ansicht zeigt nur an, sie bearbeitet und speichert nicht (2026-12-09)
@@ -13,9 +13,10 @@
   - Der Dialog ist das Core-Modal mit eigenen Knöpfen und voller Höhe (TASK-143) (2026-12-09)
   - Darstellung: Kombination – Karten mit Details und Rohdaten je Bereich als Grundansicht, Umschalter auf Baum und gesamtes JSON nebeneinander mit gekoppeltem Scrollen (2026-12-09)
   - Nur UI im Plugin `process-builder`: eigene Komponente, Knopf in `EditorFooter`, Aufruf in der Bearbeitungsseite; die Speicherlogik wird nur gelesen (2026-12-09)
+  - Leistung: Option 1 umgesetzt (Owner); `JsonLines` hat statt `activeAnchor` ein Handle `setActive` (2026-12-09)
 - References: Plan `docs/development/plans/TASK-144_plan.md`; Spec TASK-144_spec.md; Notizen von STORY-034 (Mockup und Abwägungen); `src/plugins/process-builder/model/wire.ts`
 
-State confirmed after entry 2026-12-09 — Stand §1–§5 und Leistungsmessung (Stopp-Punkt §6) (44084d81aea3)
+State confirmed after entry 2026-12-09 — Option 1 umgesetzt, erneute Messung (32db23111e4c)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -76,3 +77,21 @@ State confirmed after entry 2026-12-09 — Stand §1–§5 und Leistungsmessung 
   3. Nur beim Scrollen die Markierung nachführen, die Kopplung selbst nicht ändern (kleinster Eingriff, hilft vermutlich nicht genug).
   4. Für große Vorlagen (z. B. über 150 Felder) die Ansicht „Baum + JSON“ einschränken – streicht Funktion, nur auf ausdrücklichen Wunsch.
 - Der Browser-Check mit Screenshot für den Owner steht noch aus; sobald die Leistung geklärt ist.
+
+## 2026-12-09 — Option 1 umgesetzt, erneute Messung
+
+### Discussed
+
+- Der Owner wählte Option 1 und notierte als mögliche Alternative „zu der Stelle springen“ statt paralleles Scrollen (eingetragen in den Notizen von STORY-034); zuerst Option 1, dann testet der Owner.
+- Umgesetzt: `JsonLines` baut die Zeilen als einen HTML-String (eine Zuweisung statt eines React-Elements je Token) und markiert über `setActive(anchor)` am Handle direkt per `data-active`, ohne neu zu rendern; `JsonSplitView` misst die Oberkanten einmal (und bei `ResizeObserver`), beantwortet Scroll-Ereignisse einmal je Bild (`requestAnimationFrame`) und setzt die Markierung links und rechts direkt an den Elementen; der Baum ist `memo`. Ein Klick verwirft noch wartende Scroll-Antworten, damit sie den Sprung nicht überschreiben. Schnittstelle von `JsonLines` geändert gegenüber dem Plan: kein `activeAnchor`/`lineRef` mehr, dafür das Handle.
+- Erneute Messung im Chromium (wie zuvor, 300 Felder, Container): Scrollen mittlere Bilddauer 16,7 ms (vorher rund 200 ms), 95. Perzentil rund 17 ms, Höchstwert rund 20 ms – also 60 Bilder pro Sekunde, in beide Richtungen. Klick auf eine Karte endet mit dem angeklickten Element in beiden Spalten aktiv. Unverändert: Karten öffnen rund 0,7 s, Umschalten auf „Baum + JSON“ rund 0,6 s (19000 DOM-Knoten); das ist ein Einmalaufwand beim Öffnen, nicht beim Scrollen.
+- Ein Befund der Messung: Playwrights `click` scrollt die Karte zuerst in den Sichtbereich, und das noch nicht ausgelieferte Scroll-Ereignis überschrieb den Sprung; mit einem Klick ohne vorheriges Scrollen (wie beim Benutzer) tritt es nicht auf. Die Abwehr (Frames im Klick verwerfen) steht trotzdem drin.
+
+### Decided
+
+- Option 1 ist umgesetzt; ob das reicht, entscheidet der Owner nach seinem Test (Springen statt paralleles Scrollen bleibt als Alternative offen).
+
+### Open
+
+- Test durch den Owner; danach entscheiden, ob es bei „Baum + JSON“ mit Kopplung bleibt.
+- Browser-Check mit Screenshot und Abnahme der Spec; Status noch `In progress`.

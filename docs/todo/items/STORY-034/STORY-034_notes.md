@@ -2,16 +2,17 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 Spezifiziert und in zwei Tasks geteilt; nicht begonnen.
-- Next step: 2026-12-09 TASK-143 umsetzen, danach TASK-144.
+- Goal/Status: 2026-12-09 TASK-143 umgesetzt, TASK-144 in Arbeit; Leistung von „Baum + JSON“ wird nach Option 1 verbessert.
+- Next step: 2026-12-09 Owner testet die Ansicht aus TASK-144; danach entscheiden, ob Springen statt paralleles Scrollen kommt.
 - Open:
-  - Keine (2026-12-09)
+  - Ob „Baum + JSON“ nach Option 1 reicht oder auf „Springen statt paralleles Scrollen“ umgebaut wird (2026-12-09)
 - Decided:
   - Aufteilung: Core-Erweiterung des Dialogs (TASK-143) vor der Ansicht im Builder (TASK-144) (2026-12-09)
   - Entscheidungen zum Dialog stehen in TASK-143, zur Ansicht in TASK-144 (2026-12-09)
+  - Leistung von „Baum + JSON“: zuerst Option 1 (Owner); Alternative „Springen statt paralleles Scrollen“ ist notiert, nicht beschlossen (2026-12-09)
 - References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143 und TASK-144; EPIC-003
 
-State confirmed after entry 2026-12-09 — Aufteilung in Tasks (6cf454486acb)
+State confirmed after entry 2026-12-09 — Leistung von „Baum + JSON“: Umsetzung und Alternative (69f8220ddd93)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -73,3 +74,18 @@ State confirmed after entry 2026-12-09 — Aufteilung in Tasks (6cf454486acb)
 ### Decided
 
 - Zwei Pflicht-Tasks angelegt: TASK-143 (Core-Dialog) und TASK-144 (Ansicht, abhängig vom ersten). Die Entscheidungen der früheren Einträge sind in die Notizen der Tasks übertragen; die Specs stehen dort.
+
+## 2026-12-09 — Leistung von „Baum + JSON“: Umsetzung und Alternative
+
+### Discussed
+
+- Bei TASK-144 ruckelte das gekoppelte Scrollen mit 300 Feldern (rund 5 Bilder pro Sekunde, Messwerte in den Notizen von TASK-144). Vier Optionen standen zur Wahl; der Owner wählte Option 1 (Markierung und Oberkanten ohne React-State der Zeilen, Scroll-Ereignisse gebündelt, schlankere JSON-Zeilen).
+- Der Owner nannte eine mögliche Neuausrichtung der Ansicht: statt paralleles Scrollen zweier Spalten „zu der Stelle springen“. Es scrollt dann immer nur eine Ansicht (die Kartenansicht), und man springt von dort zur passenden Stelle im JSON (und zurück). Vorteil: keine Kopplung, keine Sperre gegen Hin-und-her, kein Messen bei jedem Scroll-Ereignis; Nachteil: das Mitlaufen beim Scrollen entfällt.
+
+### Decided
+
+- Zuerst Option 1 umsetzen (Owner); danach testet der Owner die Ansicht, und es wird gemeinsam entschieden, ob es dabei bleibt oder ob die Ansicht auf „Springen statt paralleles Scrollen“ umgebaut wird.
+
+### Open
+
+- Ob „Baum + JSON“ nach Option 1 ausreicht oder auf Springen umgebaut wird (Entscheidung nach dem Test des Owners).
