@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: 2026-12-09 Spezifiziert, nicht begonnen.
-- Next step: 2026-12-09 Umsetzung nach Plan, der beim Start zur Freigabe vorgelegt wird.
+- Next step: 2026-12-09 Umsetzung in einer neuen Sitzung nach `docs/development/plans/TASK-143_plan.md`.
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -12,9 +12,9 @@
   - Das Ergebnis von `confirmWithBody` nennt zusätzlich den Knopf, der geschlossen hat; `confirm` liefert weiter nur `boolean` (2026-12-09)
   - `alert` bleibt unverändert (2026-12-09)
   - Escape und Klick daneben schließen Bestätigungen weiterhin nicht (2026-12-09)
-- References: Spec TASK-143_spec.md; Notizen von STORY-034 (Eintrag „Erweiterung des Core-Modals“); `docs/development/architecture/core.md` (Dialoge); `docs/development/interfaces/core/modals.md`
+- References: Plan `docs/development/plans/TASK-143_plan.md`; Spec TASK-143_spec.md; Notizen von STORY-034 (Eintrag „Erweiterung des Core-Modals“); `docs/development/architecture/core.md` (Dialoge); `docs/development/interfaces/core/modals.md`
 
-State confirmed after entry 2026-12-09 — Übernahme aus STORY-034 (a82c96483e4c)
+State confirmed after entry 2026-12-09 — Umsetzungsplan (0b74737213b5)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -26,3 +26,14 @@ State confirmed after entry 2026-12-09 — Übernahme aus STORY-034 (a82c96483e4
 ### Decided
 
 - Entwurf wie im Head; vom Owner bestätigt, als eigener Task vor der Ansicht.
+
+## 2026-12-09 — Umsetzungsplan
+
+### Discussed
+
+- Der Owner ließ den Plan jetzt schreiben; die Umsetzung folgt in einer neuen Sitzung. Der Plan liegt wie die früheren unter `docs/development/plans/`.
+- Im Plan festgelegt, wo die Spec Spielraum ließ: reine Funktionen `checkActions`/`resolveActions` in `modals/actions.ts`; ungültige Knopflisten lehnen das `Promise` beim Einreihen ab; ein Fehler im Handler wird als unbehandelte Ablehnung an die globale Erfassung weitergegeben; Demo-Beispiel kommt dazu.
+
+### Decided
+
+- Plan geschrieben (Owner-Auftrag); Freigabe durch den Owner steht aus.
