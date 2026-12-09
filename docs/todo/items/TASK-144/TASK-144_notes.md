@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 §1–§5 umgesetzt, Leistung nach Option 1 verbessert (Scrollen 60 Bilder/s bei 300 Feldern); wartet auf den Test des Owners.
-- Next step: 2026-12-09 Owner testet; danach Entscheidung (Kopplung oder Springen), Browser-Check mit Screenshot, Abnahme der Spec prüfen, Status setzen.
+- Goal/Status: 2026-12-09 Umgesetzt und geprüft, Kopplung bleibt (Owner); wartet auf die Bestätigung des Owners (`Awaiting confirmation`).
+- Next step: 2026-12-09 Bestätigung des Owners (`Completed`).
 - Open:
-  - Ob „Baum + JSON“ nach Option 1 reicht oder auf „Springen statt paralleles Scrollen“ umgebaut wird – Test des Owners (2026-12-09)
+  - Keine (2026-12-09)
 - Decided:
   - Angezeigt wird das Speicherformat (`templateToRequest`), also genau das, was ans Backend und in die DB geht, mit dem aktuellen, auch ungespeicherten Stand (2026-12-09)
   - Der Knopf ist immer sichtbar; die Ansicht zeigt nur an, sie bearbeitet und speichert nicht (2026-12-09)
@@ -15,9 +15,10 @@
   - Nur UI im Plugin `process-builder`: eigene Komponente, Knopf in `EditorFooter`, Aufruf in der Bearbeitungsseite; die Speicherlogik wird nur gelesen (2026-12-09)
   - Leistung: Option 1 umgesetzt (Owner); `JsonLines` hat statt `activeAnchor` ein Handle `setActive` (2026-12-09)
   - Navigationsbaum der Formulare links neben den Karten, nur in der Kartenansicht (Owner-Wunsch, Spec ergänzt) (2026-12-09)
+  - Kopplung bleibt, kein Umbau auf „Springen“ (Owner) (2026-12-09)
 - References: Plan `docs/development/plans/TASK-144_plan.md`; Spec TASK-144_spec.md; Notizen von STORY-034 (Mockup und Abwägungen); `src/plugins/process-builder/model/wire.ts`
 
-State confirmed after entry 2026-12-09 — Navigationsbaum in der Kartenansicht (805b25b3ca10)
+State confirmed after entry 2026-12-09 — Entscheidung des Owners und Abschluss (05c1c6182af5)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -111,3 +112,16 @@ State confirmed after entry 2026-12-09 — Navigationsbaum in der Kartenansicht 
 ### Open
 
 - Ob der Baum auch in „Baum + JSON“ oder mit Feldern gewünscht ist (bisher nicht).
+
+## 2026-12-09 — Entscheidung des Owners und Abschluss
+
+### Discussed
+
+- Der Owner hat die Ansicht getestet und entschieden: die Kopplung bleibt, „Springen statt paralleles Scrollen“ wird nicht umgebaut.
+- Abnahme der Spec geprüft: (1) Knopf im Fuß, immer aktiv, öffnet den Dialog – Integrationstest, auch Vorschau-Modus und neue Vorlage; (2) Karten als Standard, Umschalter auf „Baum + JSON“ – Komponenten- und Integrationstest; (3) angezeigtes und kopiertes JSON gleich `JSON.stringify(templateToRequest(…), null, 2)`, auch ungespeichert und mit entfernten Elementen, und gleich dem gespeicherten Body – Integrationstest; (4) Details und Rohdaten je Element auf/zu, Rohdaten kopierbar – Komponententest; (5) gekoppeltes Scrollen in beide Richtungen und Sprung per Klick – im Komponententest nur das Markieren und der Aufruf von `scrollTo`, das echte Scrollverhalten im Chromium mit einer Wegwerf-Seite (300 Felder, nicht im echten Builder) gemessen: 60 Bilder/s, Klick endet am angeklickten Element; (6) Schließen ändert Entwurf und „ungespeichert“ nicht – Integrationstest; (7) Texte de/en/fr, Unit- und Komponententests, Typprüfung und Lint grün.
+- Letzter Lauf: `npm test` 2836 bestanden (16 übersprungen), `npm run lint` und `npm run build` grün.
+- Einschränkung: Das Scrollverhalten wurde nicht im Builder selbst mit echter Vorlage geprüft, sondern nur mit der Wegwerf-Seite und vom Owner getestet.
+
+### Decided
+
+- Kopplung bleibt (Owner). Task auf `Awaiting confirmation` gesetzt; die Notiz zur Alternative „Springen“ in STORY-034 bleibt als Hintergrund stehen, ist aber nicht umzusetzen.

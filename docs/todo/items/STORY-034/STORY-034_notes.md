@@ -2,17 +2,17 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 TASK-143 umgesetzt, TASK-144 in Arbeit; Leistung von „Baum + JSON“ wird nach Option 1 verbessert.
-- Next step: 2026-12-09 Owner testet die Ansicht aus TASK-144; danach entscheiden, ob Springen statt paralleles Scrollen kommt.
+- Goal/Status: 2026-12-09 TASK-143 und TASK-144 umgesetzt und auf `Awaiting confirmation`; Kopplung bleibt (Owner).
+- Next step: 2026-12-09 Bestätigung der Tasks durch den Owner, dann Prüfung der Story.
 - Open:
-  - Ob „Baum + JSON“ nach Option 1 reicht oder auf „Springen statt paralleles Scrollen“ umgebaut wird (2026-12-09)
+  - Keine (2026-12-09)
 - Decided:
   - Aufteilung: Core-Erweiterung des Dialogs (TASK-143) vor der Ansicht im Builder (TASK-144) (2026-12-09)
   - Entscheidungen zum Dialog stehen in TASK-143, zur Ansicht in TASK-144 (2026-12-09)
-  - Leistung von „Baum + JSON“: zuerst Option 1 (Owner); Alternative „Springen statt paralleles Scrollen“ ist notiert, nicht beschlossen (2026-12-09)
+  - Leistung von „Baum + JSON“: Option 1 umgesetzt, Kopplung bleibt; „Springen statt paralleles Scrollen“ wird nicht umgesetzt (Owner) (2026-12-09)
 - References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143 und TASK-144; EPIC-003
 
-State confirmed after entry 2026-12-09 — Leistung von „Baum + JSON“: Umsetzung und Alternative (69f8220ddd93)
+State confirmed after entry 2026-12-09 — Entscheidung zur Kopplung (a8712623abf0)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -89,3 +89,9 @@ State confirmed after entry 2026-12-09 — Leistung von „Baum + JSON“: Umset
 ### Open
 
 - Ob „Baum + JSON“ nach Option 1 ausreicht oder auf Springen umgebaut wird (Entscheidung nach dem Test des Owners).
+
+## 2026-12-09 — Entscheidung zur Kopplung
+
+### Decided
+
+- Der Owner behält die Kopplung von „Baum + JSON“; die Alternative „Springen statt paralleles Scrollen“ wird nicht umgesetzt. TASK-144 steht auf `Awaiting confirmation`.
