@@ -4,7 +4,7 @@
 
 ## Die zwei Config-Dateien
 
-Die Konfiguration liegt in zwei Dateien, beide in `public/`, nicht gebündelt, neben der Anwendung (`/config.json`, `/plugins.json`) und ohne Build änderbar; der Browser lädt sie ohne Zwischenspeicher, eine Änderung gilt nach dem nächsten Neuladen. Beide stehen in der `.gitignore`: Jede Umgebung (Entwicklung, Deployment) bringt ihre eigenen mit. Die Vorlagen sind `configs/config.example.json` und `configs/plugins.example.json`; sie werden nach `public/` kopiert und angepasst. Ein Test stellt sicher, dass beide Vorlagen zum Schema passen. Beide Dateien kommen durch die Schnittstelle `ConfigSource` in den Core; die Quelle ist austauschbar (später kann ein Endpunkt des Backends die Plugin-Auswahl liefern, NOTE-004).
+Die Konfiguration liegt in zwei Dateien, beide in `public/`, nicht gebündelt, neben der Anwendung (`/config.json`, `/plugins.json`) und ohne Build änderbar; der Browser lädt sie ohne Zwischenspeicher, eine Änderung gilt nach dem nächsten Neuladen. Beide liegen im Git, damit sie auf jedem Rechner sofort vorhanden sind; `config.json` darf deshalb nichts Geheimes enthalten. Jede Umgebung (Deployment) bringt bei Bedarf ihre eigenen mit. Die Vorlagen sind `configs/config.example.json` und `configs/plugins.example.json`; sie werden nach `public/` kopiert und angepasst. Ein Test stellt sicher, dass beide Vorlagen zum Schema passen. Beide Dateien kommen durch die Schnittstelle `ConfigSource` in den Core; die Quelle ist austauschbar (später kann ein Endpunkt des Backends die Plugin-Auswahl liefern, NOTE-004).
 
 | Datei | Geladen | Abschnitte | Schema |
 |---|---|---|---|
