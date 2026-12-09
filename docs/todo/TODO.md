@@ -519,3 +519,34 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     ergänzt.
   - Summary: Der Browser-Test für die JSON-Ansicht der Vorlage im Builder
     wird nachgeholt; bis dahin ist sie mit Vitest geprüft.
+
+- `NEW-builder-remove-restore` **Selenium-Ablauf für Entfernen, Wiederherstellen und Feld-Einstellungen im Builder**
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Awaiting confirmation.
+  - Priority: Normal.
+  - Dependencies: `TASK-141`, `TASK-142`, `TASK-146`.
+  - Goal: Der Papierkorb und die Einstellungen der Felder im Builder laufen
+    als Selenium-Systemtest: in der Vorlage „Organoids“ ein Feld und ein
+    Unterformular entfernen, sie im Bereich „Entfernt“ sehen und
+    wiederherstellen; an neuen Feldern Höchstdatum, Voreinstellung eines
+    Bool-Felds und die Auswahlen einer Aufzählung setzen; „Entfernte
+    anzeigen“ in der JSON-Ansicht zeigt die entfernten Elemente; am Ende
+    speichern („Speichern“ ist wieder aus). Es braucht keinen neuen
+    Mitschnitt: Entfernen, Wiederherstellen und Einstellungen liegen bis zum
+    Speichern im Frontend, die Antwort auf das Speichern kommt aus
+    `08-process-builder`.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs
+    (`processBuilderTestIds`, Dialog über `coreTestIds`).
+    2. Er prüft das Entfernen eines Felds und eines Unterformulars, ihre
+    Einträge in „Entfernt“ und das Wiederherstellen.
+    3. Er setzt Höchstdatum, Voreinstellung eines Bool-Felds und die
+    Auswahlen einer Aufzählung und prüft sie in den Eigenschaften und in der
+    JSON-Ansicht („Entfernte anzeigen“).
+    4. Er läuft nach der Anleitung in `tests/README.md` grün (Replay-Lauf),
+    und die Testliste in `tests/README.md` und `README_DEV.md` ist
+    ergänzt.
+  - Summary: Der Browser-Test für Papierkorb und Feld-Einstellungen im
+    Builder; ein neuer Mitschnitt ist nicht nötig.

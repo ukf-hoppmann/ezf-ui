@@ -136,3 +136,84 @@ export async function jsonSearchHits(app: App): Promise<number> {
 export async function waitForJsonMark(app: App, anchor: string): Promise<void> {
 	await waitForBelow(app, ids.jsonOnly, `[data-anchor="${anchor}"][data-active="true"]`);
 }
+
+/** Wählt das Feld in der Liste (die Eigenschaften zeigen es danach). */
+export async function selectField(app: App, fieldId: string): Promise<void> {
+	await click(app, ids.fieldRow(fieldId));
+	await waitUntilAttribute(app, ids.fieldSettings, "data-field-id", fieldId);
+}
+
+/** Entfernt das Feld mit dem Symbol am Ende seiner Zeile (sofort, ohne Rückfrage). */
+export async function removeField(app: App, fieldId: string): Promise<void> {
+	const row = await waitForTestId(app, ids.fieldRow(fieldId));
+	// Das Symbol erscheint erst, wenn der Zeiger auf der Zeile steht.
+	await app.driver.actions({ async: true }).move({ origin: row }).perform();
+	await click(app, ids.fieldRemoveButton(fieldId));
+	await expectGone(app, ids.fieldRow(fieldId));
+}
+
+/** Prüft, dass „Entfernt“ den Eintrag zeigt (`present`) oder nicht mehr. */
+export async function expectRemovedItem(app: App, id: string, present = true): Promise<void> {
+	if (present) await waitForTestId(app, ids.removedItem(id));
+	else await expectGone(app, ids.removedItem(id));
+}
+
+/** Stellt den Eintrag aus „Entfernt“ an seinem alten Platz wieder her. */
+export async function restoreRemoved(app: App, id: string): Promise<void> {
+	await click(app, ids.removedRestoreButton(id));
+	await expectGone(app, ids.removedItem(id));
+}
+
+/** Wartet, bis kein Element mit der Test-ID mehr im DOM steht. */
+export async function expectGone(app: App, testId: string): Promise<void> {
+	await app.driver.wait(
+		async () => (await app.driver.findElements(byTestId(testId))).length === 0,
+		app.settings.waitSeconds * 1000,
+		`${testId} steht noch da`,
+	);
+}
+
+/** Setzt die Voreinstellung des gewählten Bool-Felds (`yes`, `no` oder `none`). */
+export async function chooseBoolPreset(app: App, preset: string): Promise<void> {
+	await clickHiddenInput(app, ids.boolPreset(preset));
+}
+
+/** Fügt dem gewählten Aufzählungsfeld eine Auswahl hinzu. */
+export async function addEnumOption(app: App, optionText: string): Promise<void> {
+	await replaceText(app, ids.enumNewOption, optionText);
+	await click(app, ids.enumAddButton);
+}
+
+/** Klappt die Rohdaten der Karte auf und gibt ihren Text zurück. */
+export async function jsonRawText(app: App, anchor: string): Promise<string> {
+	if ((await app.driver.findElements(byTestId(ids.jsonRaw(anchor)))).length === 0) await click(app, ids.jsonRawToggle(anchor));
+	return text(app, ids.jsonRaw(anchor));
+}
+
+/** Klickt ein Eingabeelement, das die Oberfläche (Radio, Schalter) unsichtbar über dem Symbol hält. */
+async function clickHiddenInput(app: App, testId: string): Promise<void> {
+	await app.driver.wait(async () => (await app.driver.findElements(byTestId(testId))).length > 0, app.settings.waitSeconds * 1000, `${testId} fehlt`);
+	const input = (await app.driver.findElements(byTestId(testId)))[0];
+	await app.driver.executeScript("arguments[0].click()", input);
+}
+
+/** Setzt den Schalter (`<input type=checkbox>`) mit der Test-ID auf den Wert. */
+export async function setSwitch(app: App, testId: string, on: boolean): Promise<void> {
+	await app.driver.wait(async () => (await app.driver.findElements(byTestId(testId))).length > 0, app.settings.waitSeconds * 1000, `${testId} fehlt`);
+	const input = (await app.driver.findElements(byTestId(testId)))[0];
+	if ((await input.isSelected()) !== on) await app.driver.executeScript("arguments[0].click()", input);
+}
+
+/** Prüft den Zustand eines Radios oder Schalters mit der Test-ID. */
+export async function expectChecked(app: App, testId: string, checked: boolean): Promise<void> {
+	await app.driver.wait(async () => (await app.driver.findElements(byTestId(testId))).length > 0, app.settings.waitSeconds * 1000, `${testId} fehlt`);
+	const input = (await app.driver.findElements(byTestId(testId)))[0];
+	expect(await input.isSelected()).toBe(checked);
+}
+
+/** Prüft, dass das Eingabeelement mit der Test-ID gesperrt ist. */
+export async function expectDisabled(app: App, testId: string): Promise<void> {
+	await app.driver.wait(async () => (await app.driver.findElements(byTestId(testId))).length > 0, app.settings.waitSeconds * 1000, `${testId} fehlt`);
+	const input = (await app.driver.findElements(byTestId(testId)))[0];
+	expect(await input.isEnabled()).toBe(false);
+}

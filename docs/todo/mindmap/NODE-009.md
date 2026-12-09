@@ -12,5 +12,6 @@ Items:
 - ezf-ui:TASK-141
 - ezf-ui:TASK-142
 - ezf-ui:TASK-146
+- ezf-ui:NEW-builder-remove-restore
 
 Einrichtung von Selenium und die Systemtest-Abläufe für die bestehenden Funktionen.

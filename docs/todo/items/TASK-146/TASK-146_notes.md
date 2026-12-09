@@ -6,7 +6,7 @@
 - Next step: Bestätigung; Lauf gegen das echte System und Firefox stehen aus.
 - Open:
   - Lauf gegen das echte System (`npm run test:system`) und in Firefox nicht ausgeführt (2026-12-09)
-  - Papierkorb (Entfernen, Wiederherstellen) und Feld-Einstellungen (Höchstdatum, Voreinstellung Bool, Auswahlen) sind noch nicht im Systemtest; sie brauchen keinen neuen Mitschnitt, weil sie bis zum Speichern nur im Frontend liegen (2026-12-09)
+  - Papierkorb und Feld-Einstellungen sind ein eigener Task (`NEW-builder-remove-restore`, Projektverantwortlicher, 2026-12-09)
 - Decided:
   - Mitschnitt `08-process-builder` enthält nur den Stand der Vorlage „Organoids“ vor dem Speichern und die Antwort auf `persistProcessTemplate` (204); der Stand nach dem Speichern wurde bewusst weggelassen, weil der Replay-Server bei gleicher Anfrage die letzte Antwort nimmt (Variante A, Projektverantwortlicher, 2026-12-09)
   - Tests laden nach dem Speichern nicht neu (2026-12-09)
@@ -14,7 +14,7 @@
   - Ein Unterformular entsteht im Test durch Ziehen des Bausteins „Formular“ auf das Ende der Feldliste, ein Klick legt ein Hauptformular an (2026-12-09)
 - References: Spec STORY-012; Mitschnitt tests/fixtures/backend/08-process-builder.json; TASK-141, TASK-142, TASK-145
 
-State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (1850bfab391f)
+State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (9c90821fa7d3)
 
 ## 2026-12-09 — Umsetzung und Mitschnitt
 
@@ -33,4 +33,4 @@ State confirmed after entry 2026-12-09 — Umsetzung und Mitschnitt (1850bfab391
 ### Open
 
 - Lauf gegen das echte System und Firefox.
-- Weitere Szenarien für Papierkorb und Feld-Einstellungen (kein neuer Mitschnitt nötig).
+- Papierkorb und Feld-Einstellungen: eigener Task `NEW-builder-remove-restore`.

@@ -1,5 +1,6 @@
 import { builderCreateAllScenario } from "./scenarios/builderCreateAll";
 import { builderJsonViewScenario } from "./scenarios/builderJsonView";
+import { builderRemoveRestoreScenario } from "./scenarios/builderRemoveRestore";
 import { loginScenario } from "./scenarios/login";
 import { navigationReloadScenario } from "./scenarios/navigationReload";
 import { patientLinkScenario } from "./scenarios/patientLink";
@@ -43,6 +44,10 @@ runSystemTests({
 	builderCreateAll: {
 		description: "Builder, Vorlage Organoids: alle Feldtypen und ein Unterformular anlegen, JSON des Entwurfs prüfen, speichern",
 		scenario: builderCreateAllScenario,
+	},
+	builderRemoveRestore: {
+		description: "Builder, Vorlage Organoids: Feld und Unterformular entfernen, Feld wiederherstellen, Auswahlen und Voreinstellung setzen, JSON mit Entfernten, speichern",
+		scenario: builderRemoveRestoreScenario,
 	},
 	builderJsonView: {
 		description: "Builder, Vorlage Organoids, JSON: Karten, Einklappen, Suche, Im JSON zeigen, Schließen ohne Änderung",
