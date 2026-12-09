@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 TASK-143 und TASK-144 bestätigt; Story erfüllt, wartet auf die Bestätigung (`Awaiting confirmation`).
-- Next step: 2026-12-09 Bestätigung der Story durch den Owner (`Completed`).
+- Goal/Status: 2026-12-09 TASK-143 und TASK-144 bestätigt, Story auf `Awaiting confirmation`; Owner wünscht Nachbesserungen der JSON-Ansicht (in Besprechung).
+- Next step: 2026-12-09 Nachbesserungen mit dem Owner klären, dann neuen Task unter der Story anlegen (nach Zustimmung) und Release 2.1.0 einplanen.
 - Open:
-  - Keine (2026-12-09)
+  - Nachbesserungen der JSON-Ansicht: Details vollständig, Navigationsbaum und Einklappen, Umschalter, Reiter „JSON“, UX-Vorschläge – Rückfragen offen (2026-12-09)
+  - Release 2.1.0 (minor) – Zeitpunkt offen (2026-12-09)
 - Decided:
   - Aufteilung: Core-Erweiterung des Dialogs (TASK-143) vor der Ansicht im Builder (TASK-144) (2026-12-09)
   - Entscheidungen zum Dialog stehen in TASK-143, zur Ansicht in TASK-144 (2026-12-09)
   - Leistung von „Baum + JSON“: Option 1 umgesetzt, Kopplung bleibt; „Springen statt paralleles Scrollen“ wird nicht umgesetzt (Owner) (2026-12-09)
 - References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143 und TASK-144; EPIC-003
 
-State confirmed after entry 2026-12-09 — Tasks bestätigt, Story zur Bestätigung (bd76f2f830d8)
+State confirmed after entry 2026-12-09 — Nachbesserungen nach der Bestätigung (Besprechung) (e5817268e69a)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -101,3 +102,24 @@ State confirmed after entry 2026-12-09 — Tasks bestätigt, Story zur Bestätig
 ### Decided
 
 - Der Owner hat TASK-143 und TASK-144 bestätigt (`Completed`, archiviert). Die Abschlusskriterien der Story sind erfüllt (Knopf öffnet den Dialog mit der Vorlage als JSON, Schließen ändert nichts, Texte de/en/fr, Tests und Doku aktuell); die Story steht auf `Awaiting confirmation`.
+
+## 2026-12-09 — Nachbesserungen nach der Bestätigung (Besprechung)
+
+### Discussed
+
+- Der Owner möchte nach der Bestätigung von TASK-143 und TASK-144 noch Änderungen an der JSON-Ansicht:
+  1. Kartenmodus, Details: alle Attribute zeigen, auch `field_options: []`, `enum_options: []`, `field_value: null` (bisher werden laut Spec leere Werte ausgelassen; die Rohdaten zeigen sie schon).
+  2. Navigationsbaum besser darstellen; Formulare einklappen können (Karte eines Formulars auf den Kopf, Details und Formular getrennt einklappbar).
+  3. „Alle Details auf“ / „Alle zu“ werden ein Umschalter; ein zweiter Umschalter für alle Formulare auf/zu.
+  4. Neuer Reiter „JSON“ neben „Karten“ und „Baum + JSON“: nur das JSON.
+  5. Verbesserungsvorschläge zur Bedienung gewünscht; zuerst besprechen, nichts umsetzen.
+- Version: Es gab bisher kein Versionsupdate (docs/VERSION 2.0.7, seit dem letzten Release 10 Commits unter den Release-Pfaden). Nach den Regeln wird bei der Bestätigung einer Änderung durch den Owner ein Release fällig; der Owner sieht die JSON-Ansicht als `minor` (erlaubt: 2.1.0).
+- Umfang: TASK-143 und TASK-144 sind abgeschlossen und archiviert; die Nachbesserungen bräuchten einen neuen Task unter STORY-034 (Anlegen und Wiedereröffnen nur nach Zustimmung des Owners).
+
+### Decided
+
+- Nichts umsetzen, bis die Punkte besprochen sind (Owner).
+
+### Open
+
+- Antworten des Owners auf die Rückfragen und Vorschläge (siehe Antwort in der Sitzung): Details mit `form_fields`/`child_forms`?, Baum mit Feldern?, Einklappen unabhängig vom Baum?, Zählung des Umschalters bei gemischtem Zustand, welche UX-Vorschläge, neuer Task, Zeitpunkt des Releases 2.1.0.
