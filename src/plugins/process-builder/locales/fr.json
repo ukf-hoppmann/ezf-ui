@@ -10,7 +10,8 @@
 			"label": "Affichage",
 			"edit": "Modifier",
 			"preview": "Aperçu"
-		}
+		},
+		"json": "JSON"
 	},
 	"preview": {
 		"check": "Vérifier",
@@ -168,6 +169,29 @@
 		"open": "Ouvrir un autre modèle",
 		"save": "Enregistrer le modèle",
 		"edit": "Modifier les formulaires et les champs du modèle",
-		"preview": "Voir et essayer le modèle tel qu’il sera rempli plus tard"
+		"preview": "Voir et essayer le modèle tel qu’il sera rempli plus tard",
+		"json": "Voir le modèle tel qu'il est enregistré (affichage seul)"
+	},
+	"jsonView": {
+		"title": "Modèle en JSON – {{name}}",
+		"copy": "Copier le JSON",
+		"close": "Fermer",
+		"copied": "Copié dans le presse-papiers",
+		"readOnly": "Affichage seul – montre l'état actuel, modifications non enregistrées comprises.",
+		"mode": {
+			"cards": "Cartes",
+			"split": "Arbre + JSON",
+			"label": "Affichage"
+		},
+		"counts": "{{forms}} formulaires · {{fields}} champs · {{removed}} supprimés",
+		"removed": "supprimé",
+		"showRemoved": "Afficher les supprimés",
+		"expandAll": "Ouvrir tous les détails",
+		"collapseAll": "Tout fermer",
+		"details": "Détails",
+		"raw": "Données brutes",
+		"copyRaw": "Copier",
+		"fieldCount": "{{count}} champs",
+		"position": "Pos. {{position}}"
 	}
 }

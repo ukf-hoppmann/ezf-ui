@@ -122,6 +122,36 @@ export const processBuilderTestIds = {
 	noFormNotice: "process-builder.no-form-notice",
 	/** The hint in the editor of a subform that its label is the label of its field. */
 	subformHint: "process-builder.subform-hint",
+	/** The button „JSON“ in the foot of the left column: opens the template as JSON. */
+	jsonButton: "process-builder.json-button",
+	/** The content of the JSON dialog (head and the chosen view). */
+	jsonView: "process-builder.json-view",
+	/** A button of the switch of the JSON dialog, by mode: `cards` or `split`; `aria-pressed` is true for the mode that is shown. */
+	jsonViewMode: (mode: string) => `process-builder.json-view-mode.${mode}`,
+	/** The counts „n Formulare · n Felder · n entfernt“ in the head of the JSON dialog. */
+	jsonCounts: "process-builder.json-counts",
+	/** The short note „kopiert“ after „JSON kopieren“. */
+	jsonCopied: "process-builder.json-copied",
+	/** A card of a form or field in the JSON dialog, by anchor (`form:<id>` or `field:<id>`). */
+	jsonCard: (anchor: string) => `process-builder.json-card.${anchor}`,
+	/** The button „Details“ of a card, by anchor; `aria-expanded` tells whether the details are open. */
+	jsonDetailsToggle: (anchor: string) => `process-builder.json-details-toggle.${anchor}`,
+	/** The list of the details of a card, by anchor. */
+	jsonDetails: (anchor: string) => `process-builder.json-details.${anchor}`,
+	/** The button „Rohdaten“ of a card, by anchor; `aria-expanded` tells whether the raw data are open. */
+	jsonRawToggle: (anchor: string) => `process-builder.json-raw-toggle.${anchor}`,
+	/** The raw data (JSON) of one element, by anchor. */
+	jsonRaw: (anchor: string) => `process-builder.json-raw.${anchor}`,
+	/** The button „Kopieren“ of the raw data of one element, by anchor. */
+	jsonRawCopy: (anchor: string) => `process-builder.json-raw-copy.${anchor}`,
+	/** The switch „Entfernte anzeigen“. */
+	jsonShowRemoved: "process-builder.json-show-removed",
+	jsonExpandAll: "process-builder.json-expand-all",
+	jsonCollapseAll: "process-builder.json-collapse-all",
+	/** The left column of „Baum + JSON“ (the structure). */
+	jsonTree: "process-builder.json-tree",
+	/** The right column of „Baum + JSON“ (the whole JSON, selectable). */
+	jsonText: "process-builder.json-text",
 	/** The notice that replaces the editor: `loading`, `error`, `unknownTemplate`. */
 	notice: (kind: EditorNotice) => `process-builder.notice.${kind}`,
 	/** The button in the notice `error` that loads the template again. */

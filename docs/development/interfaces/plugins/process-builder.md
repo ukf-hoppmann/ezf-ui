@@ -11,4 +11,4 @@
 
 Inside the plugin, reuse before building: the template model (`model/`), the
 draft (`useTemplateDraft`), `EditorPanel`, `EditableTitle`, `HintTooltip`,
-and the drag and drop of `dnd/` ([editor](process-builder/editor.md)).
+the drag and drop of `dnd/`, and the JSON view of the template (`json-view/`, `useTemplateJsonDialog`) ([editor](process-builder/editor.md)).

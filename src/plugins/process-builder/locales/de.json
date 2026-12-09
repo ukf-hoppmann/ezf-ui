@@ -10,7 +10,8 @@
 			"label": "Ansicht",
 			"edit": "Bearbeiten",
 			"preview": "Vorschau"
-		}
+		},
+		"json": "JSON"
 	},
 	"preview": {
 		"check": "Prüfen",
@@ -168,6 +169,29 @@
 		"open": "Eine andere Vorlage öffnen",
 		"save": "Vorlage speichern",
 		"edit": "Formulare und Felder der Vorlage bearbeiten",
-		"preview": "Die Vorlage so ansehen und ausprobieren, wie sie später ausgefüllt wird"
+		"preview": "Die Vorlage so ansehen und ausprobieren, wie sie später ausgefüllt wird",
+		"json": "Die Vorlage so ansehen, wie sie gespeichert wird (nur Anzeige)"
+	},
+	"jsonView": {
+		"title": "Vorlage als JSON – {{name}}",
+		"copy": "JSON kopieren",
+		"close": "Schließen",
+		"copied": "In die Zwischenablage kopiert",
+		"readOnly": "Nur Anzeige – zeigt den aktuellen Stand, auch ungespeicherte Änderungen.",
+		"mode": {
+			"cards": "Karten",
+			"split": "Baum + JSON",
+			"label": "Ansicht"
+		},
+		"counts": "{{forms}} Formulare · {{fields}} Felder · {{removed}} entfernt",
+		"removed": "entfernt",
+		"showRemoved": "Entfernte anzeigen",
+		"expandAll": "Alle Details auf",
+		"collapseAll": "Alle zu",
+		"details": "Details",
+		"raw": "Rohdaten",
+		"copyRaw": "Kopieren",
+		"fieldCount": "{{count}} Felder",
+		"position": "Pos. {{position}}"
 	}
 }

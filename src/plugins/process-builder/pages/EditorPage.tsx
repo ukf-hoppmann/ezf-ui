@@ -9,6 +9,7 @@ import { BuilderDnd } from "../dnd/BuilderDnd";
 import { EditorColumns } from "../editor/EditorColumns";
 import { EditorFooter } from "../editor/EditorFooter";
 import { FieldSelectionProvider } from "../selection/FieldSelectionProvider";
+import { useTemplateJsonDialog } from "../json-view/useTemplateJsonDialog";
 import { newTemplate } from "../model/createTemplate";
 import { processBuilderTestIds, type EditorNotice } from "../testIds";
 import { TemplateCard } from "../templates/TemplateCard";
@@ -40,6 +41,7 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 	const previewInputs = usePreviewInputs();
 	const { reset: resetPreviewInputs } = previewInputs;
 	const { save, saving } = useTemplateSave();
+	const showJson = useTemplateJsonDialog(template);
 
 	// The test inputs of the preview end when the user goes back to editing.
 	useEffect(() => {
@@ -76,7 +78,7 @@ function EditorBody({ isNew, onNew, onOpen, onSaved }: { isNew: boolean; onNew()
 								onOpen={onOpen}
 							/>
 						}
-						footer={<EditorFooter mode={mode} onModeChange={setMode} dirty={dirty} saving={saving} onSave={handleSave} />}
+						footer={<EditorFooter mode={mode} onModeChange={setMode} dirty={dirty} saving={saving} onSave={handleSave} onShowJson={() => void showJson()} />}
 					/>
 				</FieldSelectionProvider>
 			</BuilderDnd>

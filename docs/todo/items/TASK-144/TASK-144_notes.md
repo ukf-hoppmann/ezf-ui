@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 Spezifiziert, nicht begonnen; wartet auf TASK-143.
-- Next step: 2026-12-09 Sobald TASK-143 fertig ist, Umsetzung in einer neuen Sitzung nach `docs/development/plans/TASK-144_plan.md`.
+- Goal/Status: 2026-12-09 In Umsetzung nach Plan (§1–§6); TASK-143 ist fertig.
+- Next step: 2026-12-09 §1 bis §6 des Plans abarbeiten (Test zuerst).
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -15,7 +15,7 @@
   - Nur UI im Plugin `process-builder`: eigene Komponente, Knopf in `EditorFooter`, Aufruf in der Bearbeitungsseite; die Speicherlogik wird nur gelesen (2026-12-09)
 - References: Plan `docs/development/plans/TASK-144_plan.md`; Spec TASK-144_spec.md; Notizen von STORY-034 (Mockup und Abwägungen); `src/plugins/process-builder/model/wire.ts`
 
-State confirmed after entry 2026-12-09 — Umsetzungsplan (f74ed2d45772)
+State confirmed after entry 2026-12-09 — Umsetzungsbeginn (e76485a500a1)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -40,3 +40,13 @@ State confirmed after entry 2026-12-09 — Umsetzungsplan (f74ed2d45772)
 ### Decided
 
 - Plan geschrieben (Owner-Auftrag); Start nach TASK-143.
+
+## 2026-12-09 — Umsetzungsbeginn
+
+### Discussed
+
+- TASK-143 steht auf `Awaiting confirmation` und ist auf `development`; `actions`, `height` und `action` im Ergebnis sind in `modals.md` beschrieben. Der Owner hat den Plan freigegeben; Umsetzung nach `TASK-144_plan.md`, Abschnitte 1–6.
+
+### Decided
+
+- Status `In progress`; Arbeit auf `development`, Cloud-Sitzung (Dateimodus).

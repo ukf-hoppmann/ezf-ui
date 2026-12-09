@@ -10,7 +10,8 @@
 			"label": "View",
 			"edit": "Edit",
 			"preview": "Preview"
-		}
+		},
+		"json": "JSON"
 	},
 	"preview": {
 		"check": "Check",
@@ -168,6 +169,29 @@
 		"open": "Open another template",
 		"save": "Save the template",
 		"edit": "Edit the forms and fields of the template",
-		"preview": "View and try the template the way it will be filled in later"
+		"preview": "View and try the template the way it will be filled in later",
+		"json": "View the template the way it is saved (display only)"
+	},
+	"jsonView": {
+		"title": "Template as JSON – {{name}}",
+		"copy": "Copy JSON",
+		"close": "Close",
+		"copied": "Copied to the clipboard",
+		"readOnly": "Display only – shows the current state, unsaved changes included.",
+		"mode": {
+			"cards": "Cards",
+			"split": "Tree + JSON",
+			"label": "View"
+		},
+		"counts": "{{forms}} forms · {{fields}} fields · {{removed}} removed",
+		"removed": "removed",
+		"showRemoved": "Show removed",
+		"expandAll": "Open all details",
+		"collapseAll": "Close all",
+		"details": "Details",
+		"raw": "Raw data",
+		"copyRaw": "Copy",
+		"fieldCount": "{{count}} fields",
+		"position": "Pos. {{position}}"
 	}
 }

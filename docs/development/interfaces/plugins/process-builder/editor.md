@@ -49,6 +49,24 @@ and the form-engine rules of the
   `accordion`), `EditableTitle`, `HintTooltip` (delayed hover text that stays
   away after a press), `TemplateCard`, `EditorFooter`, `FieldSettings`
   (needs only `fieldId`).
+- JSON view (`json-view/`): `useTemplateJsonDialog(template)` returns the
+  function that opens the dialog (`modals.confirmWithBody` with `height:
+  "full"`, `maxWidth: "xl"`, own buttons `copy` and `close`). It shows
+  `templateToRequest(template, nameSeparator)`, the body of
+  `persistProcessTemplate`, at the moment of the call. Pure model without
+  React: `buildJsonView(request)` (`text` = `JSON.stringify(request, null, 2)`,
+  `lines` with tokens and anchors `form:<form_id>` / `field:<field_id>`, `counts`
+  of all levels), `buildLines`, `elementJson`, `anchorOf`; `topAnchor`
+  (`scrollSync.ts`) picks the top element for the coupled scrolling;
+  `createCopyFeedback` is the short note „kopiert“ of one dialog. Components:
+  `TemplateJsonView` (counts, switch, note), `JsonCardsView` (cards with details
+  and raw data), `JsonSplitView` (tree and JSON with coupled scrolling),
+  `JsonLines` (colored lines from theme colors). Test ids: `jsonButton`
+  (`EditorFooter`, prop `onShowJson`), `jsonView`, `jsonViewMode(mode)`,
+  `jsonCounts`, `jsonCopied`, `jsonCard(anchor)`, `jsonDetailsToggle`,
+  `jsonDetails`, `jsonRawToggle`, `jsonRaw`, `jsonRawCopy`, `jsonShowRemoved`,
+  `jsonExpandAll`, `jsonCollapseAll`, `jsonTree`, `jsonText`; the buttons of the
+  dialog are `core.modal-action.copy` and `core.modal-action.close`.
 
 ## Behavior
 
@@ -69,6 +87,13 @@ and the form-engine rules of the
   `process-manager`, filled from the draft (`previewForm`); test inputs stay
   in page memory only; "Prüfen" uses `validateForm`. Subform fields use
   `SubformOpenProvider` to open the subform of the draft.
+- JSON view: the button „JSON“ under „Speichern“ is always active (also in the
+  preview and while saving). The dialog only displays; it does not touch the
+  draft, `dirty`, or the protection against unsaved changes. While it is open
+  the draft cannot change. „JSON kopieren“ (`closes: false`) copies the whole
+  text and shows „kopiert“ for 2 s; without `navigator.clipboard` the button is
+  missing. Views: „Karten“ (default; details and raw data per element, removed
+  ones faint and dashed, switch „Entfernte anzeigen“) and „Baum + JSON“.
 - Layout: three columns of `EditorPanel`s; the page fills the content area
   (`flex: 1`, at least 780 px, a smaller window scrolls the content area);
   every paper scrolls inside.
