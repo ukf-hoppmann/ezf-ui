@@ -60,12 +60,12 @@ and the form-engine rules of the
   (`scrollSync.ts`) picks the top element for the coupled scrolling;
   `createCopyFeedback` is the short note „kopiert“ of one dialog. Components:
   `TemplateJsonView` (counts, switch, note), `JsonCardsView` (cards with details
-  and raw data), `JsonNavigation` (navigation tree of the forms next to the cards, look of `shared` `treeStyle`, subforms nested, a click scrolls the cards to the form), `JsonSplitView` (tree and JSON with coupled scrolling),
+  and raw data), `JsonNavigation` (navigation tree of the forms next to the cards, look of `shared` `treeStyle`, subforms nested, its own open/closed state, a click scrolls the cards to the form and opens the closed forms around it; its mark follows the list through the handle `select`), `JsonTextView` (the tab „JSON“: the whole JSON, `JsonTarget` marks and shows an element), `cardsState.ts` (pure: `searchCards`, `toggleAll`, `allOpen`, `formAnchors`, `elementAnchors`, `ancestorForms`), `JsonSplitView` (tree and JSON with coupled scrolling),
   `JsonLines` (colored lines from theme colors, built as one HTML string; its handle `setActive(anchor)` marks lines without rendering). `JsonSplitView` measures the anchored elements once (and on resize), answers scroll events once per frame, and sets the mark directly on the elements (`data-active`), so nothing renders while scrolling. Test ids: `jsonButton`
   (`EditorFooter`, prop `onShowJson`), `jsonView`, `jsonViewMode(mode)`,
   `jsonCounts`, `jsonCopied`, `jsonCard(anchor)`, `jsonDetailsToggle`,
-  `jsonDetails`, `jsonRawToggle`, `jsonRaw`, `jsonRawCopy`, `jsonNav`, `jsonNavItem(anchor)`, `jsonShowRemoved`,
-  `jsonExpandAll`, `jsonCollapseAll`, `jsonTree`, `jsonText`; the buttons of the
+  `jsonDetails`, `jsonRawToggle`, `jsonRaw`, `jsonRawCopy`, `jsonNav`, `jsonNavItem(anchor)`, `jsonOnly`, `jsonJump(anchor)`, `jsonFormToggle(anchor)`, `jsonDetailsAll`, `jsonFormsAll`,
+  `jsonBadge(anchor, badge)`, `jsonCardCopy(anchor)`, `jsonSearch`, `jsonSearchCount`, `jsonSearchClear`, `jsonNoHits`, `jsonShowRemoved`, `jsonTree`, `jsonText`; the buttons of the
   dialog are `core.modal-action.copy` and `core.modal-action.close`.
 
 ## Behavior
@@ -93,7 +93,13 @@ and the form-engine rules of the
   the draft cannot change. „JSON kopieren“ (`closes: false`) copies the whole
   text and shows „kopiert“ for 2 s; without `navigator.clipboard` the button is
   missing. Views: „Karten“ (default; details and raw data per element, removed
-  ones faint and dashed, switch „Entfernte anzeigen“) and „Baum + JSON“.
+  ones faint and dashed, switch „Entfernte anzeigen“; forms close to their head,
+  fields are indented under their form, heads stay on top while scrolling and
+  stack for nested forms; a search filters by label, name, and id and opens
+  closed forms with a hit; two toggles open or close all details and all forms;
+  „Im JSON zeigen“ jumps to the element in the tab „JSON“ and marks it),
+  „Baum + JSON“, and „JSON“ (only the JSON). A view is built when first chosen
+  and then kept hidden, so it is as it was left.
 - Layout: three columns of `EditorPanel`s; the page fills the content area
   (`flex: 1`, at least 780 px, a smaller window scrolls the content area);
   every paper scrolls inside.

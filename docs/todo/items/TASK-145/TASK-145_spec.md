@@ -47,7 +47,9 @@ stehen sie in den Rohdaten), der Zähler, „Entfernte anzeigen“, die Ansicht
   rendern (Messung einmal, Auswertung je Bild wie in `JsonSplitView`).
 - Suche: ein Suchfeld über den Karten filtert nach Beschriftung, technischem
   Namen und ID (ohne Beachtung der Groß-/Kleinschreibung). Eine Karte bleibt
-  sichtbar, wenn sie selbst oder ein Element darunter trifft; eingeklappte
+  sichtbar, wenn sie selbst oder ein Element darunter trifft oder wenn sie unter
+  einer Karte liegt, die selbst trifft (ein getroffenes Formular zeigt also seine
+  Felder); eingeklappte
   Formulare mit Treffern öffnen sich für die Dauer der Suche. Trefferzahl
   anzeigen, Knopf zum Leeren, Hinweis ohne Treffer. Der Navigationsbaum zeigt
   nur noch Formulare, die sichtbar sind.
