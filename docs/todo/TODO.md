@@ -665,7 +665,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
 - `EPIC-002` **ProcessManager als Plugin**
   - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
   - Type: Epic.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-09-28.
   - Area: ProcessManager.
   - Priority: Normal.

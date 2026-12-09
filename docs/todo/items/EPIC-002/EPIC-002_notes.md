@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: 2026-12-07 Wieder geöffnet (zum zweiten Mal) für den neuen Task unter STORY-032: inaktive Prozesse in der Prozessübersicht filtern. Alle früheren Kinder sind abgeschlossen.
-- Next step: 2026-12-07 Mit dem Backend-Team den Filter klären (MEMO-015), dann den Task umsetzen; danach Epic erneut prüfen und zur Bestätigung vorlegen.
+- Goal/Status: 2026-12-09 Alle Kinder abgeschlossen (zuletzt STORY-032 mit der Prozessübersicht); Epic wartet auf Bestätigung durch den Owner.
+- Next step: 2026-12-09 Owner bestätigt den Abschluss (Completed) oder nennt, was fehlt.
 - Open:
-  - Einzelheiten zu STORY-032 stehen in deren Notizen (2026-12-04)
+  - Keine (2026-12-09)
 - Decided:
   - Ein Plugin `process-manager` (requires `patient`) mit den Features `processes` und `process-overview`; Engine und Vorlagenauswahl ohne Feature (2026-10-22)
   - Formular-Engine: `FormView` mit Feldtyp-Register, Daten und `setForm` per Props, kennt weder Store noch Backend (2026-10-22)
@@ -15,7 +15,7 @@
   - Epic am 2026-12-07 wieder geöffnet, weil die Prozessübersicht inaktive Prozesse behandeln soll (2026-12-07)
 - References: Notizen von STORY-013, STORY-014, STORY-015, STORY-032
 
-State confirmed after entry 2026-12-07 — Epic wieder geöffnet für die Prozessübersicht (ad715c73f2c4)
+State confirmed after entry 2026-12-09 — Erneut zur Bestätigung (dac46fa75a22)
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -189,3 +189,14 @@ State confirmed after entry 2026-12-07 — Epic wieder geöffnet für die Prozes
 ### Decided
 
 - 2026-12-07: STORY-032 und dieses Epic werden wieder geöffnet (Owner). Grund: neue Arbeit im ProcessManager. Der letzte Abschlussvermerk lautete: „Vom Projektinhaber bestätigt am 2026-12-07; alle Kinder sind abgeschlossen.“
+
+## 2026-12-09 — Erneut zur Bestätigung
+
+### Discussed
+
+- STORY-032 ist samt Task zur Prozessübersicht vom Owner bestätigt; damit sind alle Kinder des Epics abgeschlossen.
+- Die Abschlusskriterien des Epics waren bei der früheren Vorlage erfüllt (Baum statt Stepper laut Entscheidung vom 2026-10-22); die neue Arbeit erweitert nur Prozessliste und Prozessübersicht.
+
+### Decided
+
+- Epic auf „Awaiting confirmation“ gesetzt; Bestätigung durch den Owner steht aus.
