@@ -1,5 +1,5 @@
 import { patientTestIds } from "../../../../src/plugins/patient/testIds";
-import { click, replaceText, selectOption, waitForTestId, type App } from "./browser";
+import { click, replaceText, selectOption, type, waitForTestId, type App } from "./browser";
 import type { ownPatient } from "../testData";
 
 /** Was in das Stammdatenformular eingetragen wird. */
@@ -34,5 +34,6 @@ export async function saveForm(app: App): Promise<void> {
 async function fillDate(app: App, isoDate: string): Promise<void> {
 	const [year = "", month = "", day = ""] = isoDate.split("-");
 	if (month !== day) throw new Error(`Das Datum ${isoDate} hängt von der Sprache des Browsers ab; Tag und Monat müssen gleich sein.`);
-	await replaceText(app, patientTestIds.formField("date_of_birth"), `${month}${day}${year}`);
+	// Kein `replaceText`: Ende springt im Datumsfeld in den Jahresabschnitt, alle Ziffern landeten im Jahr.
+	await type(app, patientTestIds.formField("date_of_birth"), `${month}${day}${year}`);
 }
