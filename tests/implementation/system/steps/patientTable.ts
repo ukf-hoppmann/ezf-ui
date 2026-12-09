@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { patientTestIds } from "../../../../src/plugins/patient/testIds";
-import { pause, waitForBelow, waitForTestId, type App } from "./browser";
+import { click, doubleClickElement, pause, waitForBelow, waitForTestId, type App } from "./browser";
 import { openTab } from "./navigation";
 
 /** Öffnet den Tab „Übersicht“ und wartet auf die Patiententabelle. */
@@ -48,4 +48,21 @@ export async function addressPiz(app: App): Promise<string | null> {
 export async function expectAddressPiz(app: App, piz: string): Promise<void> {
 	await app.driver.wait(async () => (await addressPiz(app)) === piz, app.settings.waitSeconds * 1000).catch(() => undefined);
 	expect(await addressPiz(app)).toBe(piz);
+}
+
+/** Doppelklickt die PIZ-Zelle der Zeile. */
+export async function doubleClickRow(app: App, rowId: string): Promise<void> {
+	const cell = await waitForBelow(app, patientTestIds.patientTable, `.ag-row[row-id="${rowId}"] [col-id="primary_hospital_id"]`);
+	await doubleClickElement(app, cell);
+}
+
+/** Klickt das Icon der Zeilenaktion `name` des Plugins `ownerId` in der Zeile mit dieser PIZ. */
+export async function clickRowAction(app: App, ownerId: string, name: string, rowId: string): Promise<void> {
+	await click(app, patientTestIds.rowAction(ownerId, name, rowId));
+}
+
+/** Öffnet das Drei-Punkte-Menü der Zeile und wählt darin die Aktion `name` des Plugins `ownerId`. */
+export async function clickRowMenuAction(app: App, ownerId: string, name: string, rowId: string): Promise<void> {
+	await click(app, patientTestIds.rowActionsMenu(rowId));
+	await click(app, patientTestIds.rowAction(ownerId, name, rowId));
 }

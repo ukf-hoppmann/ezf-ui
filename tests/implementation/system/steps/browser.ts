@@ -62,6 +62,12 @@ export async function click(app: App, testId: string): Promise<void> {
 	await pause(app);
 }
 
+/** Doppelklickt das übergebene Element. */
+export async function doubleClickElement(app: App, element: WebElement): Promise<void> {
+	await app.driver.actions({ async: true }).doubleClick(element).perform();
+	await pause(app);
+}
+
 /** Gibt Text in das Element mit der Test-ID ein. */
 export async function type(app: App, testId: string, text: string): Promise<void> {
 	const element = await waitForTestId(app, testId);
