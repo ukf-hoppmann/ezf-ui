@@ -78,7 +78,7 @@ Ein Knopf (`ModalAction`):
 
 1. Ohne `actions` und `height` sehen und verhalten sich `confirm` und
    `confirmWithBody` wie bisher; die bestehenden Tests in
-   `tests/implementation/unit/core/modals/` laufen unverändert.
+   `tests/implementation/unit/core/modals/` laufen unverändert, bis auf drei Assertions in `ConfirmModal.test.tsx`, die `action` (`"confirm"`/`"cancel"`) ergänzen (Entscheidung des Owners).
 2. Mit `actions` zeigt der Dialog genau diese Knöpfe auf ihrer Seite und in
    ihrer Reihenfolge, im gewählten Aussehen.
 3. Ein Knopf mit `closes: false` führt seinen Handler aus und lässt den
