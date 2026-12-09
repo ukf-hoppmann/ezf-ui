@@ -149,33 +149,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     nachgeholt, sobald Selenium eingerichtet ist; bis dahin deckt ein
     Vitest-Test den Ablauf ab.
 
-- `TASK-052` **Selenium-Ablauf für die Patiententabelle nachziehen (Auswahl und Neuladen)**
-  - Uid: 802b1465-f9c3-4330-bda3-e72d3fac180c.
-  - Type: Task.
-  - Parent: `STORY-012`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-20.
-  - Area: Core.
-  - Priority: Normal.
-  - Dependencies: `TASK-048`, `TASK-141`, `TASK-142`.
-  - Goal: Der Ablauf aus TASK-048 läuft zusätzlich als Selenium-Systemtest:
-    den Tab „Übersicht“ öffnen, eine Zeile der Patiententabelle anklicken,
-    die Seite neu laden; danach trägt die Adresse weiter den `piz` der Zeile
-    und die Zeile ist weiter markiert.
-  - Completion criteria: 1. Der Systemtest liegt in
-    `tests/implementation/system/` und findet Elemente nur über Test-IDs
-    (`coreTestIds.navTab`, `patientTestIds.patientTable`); Zellen der
-    Tabelle werden unterhalb von `patient.patient-table` über `row-id` und
-    `col-id` gewählt (Regel 7.4). 2. Er prüft: Klick auf die erste Zeile,
-    `?piz=` mit der PIZ der Zeile in der Adresse, Zeile markiert
-    (`ag-row-selected`), nach dem Neuladen derselbe `piz` und dieselbe
-    Markierung. 3. Er läuft nach der Anleitung in `tests/README.md` grün.
-  - Summary: Der Selenium-Test für Klick, Neuladen und weiter gewählten
-    Patienten in der Patiententabelle wird nachgeholt, sobald Selenium
-    eingerichtet ist; bis dahin sind Tabelle und Auswahl mit Vitest und von
-    Hand geprüft.
-
 - `TASK-053` **Selenium-Gesamtablauf der Stammdaten nachziehen (Patient öffnen, ändern, speichern, Plugin abschalten)**
   - Uid: bc9c50de-e6d3-4047-a6b7-5e8849e895a2.
   - Type: Task.
