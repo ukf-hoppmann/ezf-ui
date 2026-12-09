@@ -5,3 +5,4 @@ Mark:
 Deleted:
 Items:
 - ezf-ui:EPIC-003
+- ezf-ui:NEW-builder-json-popup
