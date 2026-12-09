@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 TASK-143 und TASK-144 umgesetzt und auf `Awaiting confirmation`; Kopplung bleibt (Owner).
-- Next step: 2026-12-09 Bestätigung der Tasks durch den Owner, dann Prüfung der Story.
+- Goal/Status: 2026-12-09 TASK-143 und TASK-144 bestätigt; Story erfüllt, wartet auf die Bestätigung (`Awaiting confirmation`).
+- Next step: 2026-12-09 Bestätigung der Story durch den Owner (`Completed`).
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -12,7 +12,7 @@
   - Leistung von „Baum + JSON“: Option 1 umgesetzt, Kopplung bleibt; „Springen statt paralleles Scrollen“ wird nicht umgesetzt (Owner) (2026-12-09)
 - References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143 und TASK-144; EPIC-003
 
-State confirmed after entry 2026-12-09 — Entscheidung zur Kopplung (a8712623abf0)
+State confirmed after entry 2026-12-09 — Tasks bestätigt, Story zur Bestätigung (bd76f2f830d8)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -95,3 +95,9 @@ State confirmed after entry 2026-12-09 — Entscheidung zur Kopplung (a8712623ab
 ### Decided
 
 - Der Owner behält die Kopplung von „Baum + JSON“; die Alternative „Springen statt paralleles Scrollen“ wird nicht umgesetzt. TASK-144 steht auf `Awaiting confirmation`.
+
+## 2026-12-09 — Tasks bestätigt, Story zur Bestätigung
+
+### Decided
+
+- Der Owner hat TASK-143 und TASK-144 bestätigt (`Completed`, archiviert). Die Abschlusskriterien der Story sind erfüllt (Knopf öffnet den Dialog mit der Vorlage als JSON, Schließen ändert nichts, Texte de/en/fr, Tests und Doku aktuell); die Story steht auf `Awaiting confirmation`.

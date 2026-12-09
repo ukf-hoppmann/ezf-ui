@@ -392,7 +392,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Type: Story.
   - Parent: `EPIC-003`.
   - Required for parent: No.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: None.
@@ -407,46 +407,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     3. Texte sind übersetzt (de/en); Tests und Doku sind aktuell.
   - Summary: Die Vorlage lässt sich im Builder per Knopf als JSON ansehen,
     z. B. zur Fehlersuche.
-
-- `TASK-143` **Core-Dialog: konfigurierbare Knöpfe und Höhe**
-  - Uid: 6449deca-9f5e-463b-95f1-a59460e19719.
-  - Type: Task.
-  - Parent: `STORY-034`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-09.
-  - Priority: Normal.
-  - Dependencies: None.
-  - Goal: Die Bestätigungsdialoge des Core (`modals.confirm`,
-    `modals.confirmWithBody`) nehmen optional eine Liste eigener Knöpfe und
-    eine Höhe an. Ohne diese Angaben verhalten sie sich wie bisher.
-    Einzelheiten in der Spec dieses Tasks.
-  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
-    erfüllt.
-    2. Bestehende Aufrufer und ihre Tests laufen unverändert.
-    3. `modals.md` und `interfaces.md` beschreiben die neuen Angaben.
-  - Summary: Dialoge können eigene Knöpfe (auch solche, die nicht
-    schließen) und volle Höhe bekommen; Grundlage für die JSON-Ansicht.
-
-- `TASK-144` **Builder: Knopf und JSON-Ansicht der Vorlage**
-  - Uid: 49243624-5a03-4ca1-85d7-cd832af6fc0c.
-  - Type: Task.
-  - Parent: `STORY-034`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-09.
-  - Priority: Normal.
-  - Dependencies: `TASK-143`.
-  - Goal: Ein Knopf im Fuß der linken Spalte des Builders öffnet einen
-    Dialog mit der aktuellen Vorlage im Speicherformat: Karten mit Details
-    und Rohdaten je Bereich als Grundansicht, umschaltbar auf Baum und
-    gesamtes JSON nebeneinander mit gekoppeltem Scrollen; das JSON lässt
-    sich kopieren. Einzelheiten in der Spec dieses Tasks.
-  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
-    erfüllt.
-    2. Texte in de, en und fr; Tests und Doku sind aktuell.
-  - Summary: Die eigentliche Ansicht: Vorlage als Karten oder als Baum
-    neben dem JSON, nur zum Ansehen und Kopieren.
 
 - `TASK-118` **Builder: Umwandeln einschalten, wenn das Backend es kann**
   - Uid: 1f153361-79a2-452c-a890-c82e1aebe192.
@@ -470,7 +430,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Tests und Techdocs angepasst
   - Summary: Sobald das Backend umgewandelte Formulare richtig speichert,
     wird das Umwandeln im Builder wieder eingeschaltet und geprüft.
-
 
 - `STORY-025` **molecular-data: Ergebnistabelle für SNV-Daten**
   - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.

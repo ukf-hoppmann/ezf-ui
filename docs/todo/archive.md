@@ -4023,3 +4023,45 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     eingerichtet ist; bis dahin sind Tabelle und Auswahl mit Vitest und von
     Hand geprüft.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `patientTable` (`npm run test:system:replay`).
+
+- `TASK-143` **Core-Dialog: konfigurierbare Knöpfe und Höhe**
+  - Uid: 6449deca-9f5e-463b-95f1-a59460e19719.
+  - Type: Task.
+  - Parent: `STORY-034`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-09.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Bestätigungsdialoge des Core (`modals.confirm`,
+    `modals.confirmWithBody`) nehmen optional eine Liste eigener Knöpfe und
+    eine Höhe an. Ohne diese Angaben verhalten sie sich wie bisher.
+    Einzelheiten in der Spec dieses Tasks.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
+    erfüllt.
+    2. Bestehende Aufrufer und ihre Tests laufen unverändert.
+    3. `modals.md` und `interfaces.md` beschreiben die neuen Angaben.
+  - Summary: Dialoge können eigene Knöpfe (auch solche, die nicht
+    schließen) und volle Höhe bekommen; Grundlage für die JSON-Ansicht.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09.
+
+- `TASK-144` **Builder: Knopf und JSON-Ansicht der Vorlage**
+  - Uid: 49243624-5a03-4ca1-85d7-cd832af6fc0c.
+  - Type: Task.
+  - Parent: `STORY-034`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-09.
+  - Priority: Normal.
+  - Dependencies: `TASK-143`.
+  - Goal: Ein Knopf im Fuß der linken Spalte des Builders öffnet einen
+    Dialog mit der aktuellen Vorlage im Speicherformat: Karten mit Details
+    und Rohdaten je Bereich als Grundansicht, umschaltbar auf Baum und
+    gesamtes JSON nebeneinander mit gekoppeltem Scrollen; das JSON lässt
+    sich kopieren. Einzelheiten in der Spec dieses Tasks.
+  - Completion criteria: 1. Die Abnahme der Spec (Abschnitt „Abnahme“) ist
+    erfüllt.
+    2. Texte in de, en und fr; Tests und Doku sind aktuell.
+  - Summary: Die eigentliche Ansicht: Vorlage als Karten oder als Baum
+    neben dem JSON, nur zum Ansehen und Kopieren.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; die Kopplung von „Baum + JSON“ bleibt.
