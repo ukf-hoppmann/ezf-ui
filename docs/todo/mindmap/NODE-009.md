@@ -11,6 +11,6 @@ Items:
 - ezf-ui:TASK-136
 - ezf-ui:TASK-141
 - ezf-ui:TASK-142
-- ezf-ui:NEW-selenium-json-view
+- ezf-ui:TASK-146
 
 Einrichtung von Selenium und die Systemtest-Abläufe für die bestehenden Funktionen.

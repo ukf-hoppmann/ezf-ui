@@ -581,11 +581,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
-- `NEW-selenium-json-view` **Selenium-Ablauf für die JSON-Ansicht der Vorlage im Builder**
+- `TASK-146` **Selenium-Ablauf für die JSON-Ansicht der Vorlage im Builder**
+  - Uid: 60e1062e-710c-4f95-a23a-791bdb4f54bd.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: `TASK-141`, `TASK-142`, `TASK-145`.
   - Goal: Die JSON-Ansicht der Vorlage im Builder (STORY-034) läuft als
