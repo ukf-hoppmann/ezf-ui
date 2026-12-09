@@ -43,6 +43,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: Der fachliche Umfang ist in den Notizen oder einer
     Spec festgelegt und umgesetzt; das Plugin ist unabhängig vom
     ProcessManager an- und abschaltbar.
+  - Summary: Das Plugin für die Genetik-Daten; die Notizen halten die
+    Datenstruktur der Backend-Antwort `getSnvTable` fest, damit die Anzeige der
+    Varianten darauf aufbauen kann.
 
 - `EPIC-005` **Backend-Änderungen**
   - Uid: 864c055a-45c9-484b-aa57-66e660b7cea4.
