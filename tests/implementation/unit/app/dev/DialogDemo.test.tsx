@@ -101,6 +101,16 @@ describe("DialogDemo", () => {
 		expect(result()).toContain('"count":2');
 	});
 
+	it("shows the view with own buttons and reports which one closed it", async () => {
+		await renderDemo();
+		click(demoTestIds.confirmActions);
+
+		expect(screen.queryByTestId(coreTestIds.modalConfirm)).toBeNull();
+		click(coreTestIds.modalAction("close"));
+
+		await waitFor(() => expect(result()).toContain("close"));
+	});
+
 	it("queues several dialogs one after another", async () => {
 		await renderDemo();
 

@@ -76,6 +76,14 @@
     initialData: { selectedForm: "" },
     body: ({ data, setData, updateData }) => <FormSelect … />,
   });
+  // eigene Knöpfe und volle Höhe
+  const { action } = await modals.confirmWithBody({
+    title, height: "full", initialData: { text }, body: ({ data }) => <JsonView text={data.text} />,
+    actions: [
+      { id: "copy", label: "Kopieren", variant: "outlined", side: "start", closes: false, onClick: ({ text }) => navigator.clipboard.writeText(text) },
+      { id: "close", label: "Schließen", variant: "contained" },
+    ],
+  });
   ```
 
 - Eingabe:
@@ -87,14 +95,18 @@
   | `message` | alle | Nutzermeldung, Zeilenumbrüche bleiben erhalten; ohne Angabe entfällt die Zeile |
   | `details` | Hinweis | Liste `{ label, value }` für Technisches (z. B. Zeitpunkt, Fehler-ID, Fehlermeldung), zugeklappt; „Kopieren“ erscheint nur, wenn `navigator.clipboard` verfügbar ist (HTTPS oder localhost) |
   | `confirmText`, `cancelText` | Bestätigungen | Button-Texte; Standard „Bestätigen“ / „Abbrechen“ |
+  | `actions` | Bestätigungen | Liste von Knöpfen (`ModalAction`), ersetzt „Abbrechen“/„Bestätigen“ vollständig (`confirmText`/`cancelText` wirken dann nicht); mindestens ein Knopf muss schließen |
+  | `height` | Bestätigungen | `auto` (Standard) oder `full`: volle Fensterhöhe abzüglich des MUI-Rands; der Inhalt füllt den Platz zwischen Titel und Knöpfen und scrollt selbst |
   | `maxWidth` | alle | `xs` bis `xl`, Standard `sm` |
   | `initialData`, `body` | mit Inhalt | Anfangsdaten und Inhalt; `body` bekommt `data`, `setData` (ersetzt) und `updateData` (führt ein Teilobjekt zusammen) |
 
+  Ein Knopf (`ModalAction`): `id` (Pflicht, eindeutig; im Ergebnis und in der Test-ID), `label` (Pflicht), `variant` (`text`, `outlined`, `contained`; Standard `text`), `side` (`start` links oder `end` rechts, Standard `end`; innerhalb einer Seite in Listenreihenfolge), `closes` (Standard `true`), `confirmed` (Ergebnis beim Schließen, Standard `false`), `onClick` (optional, bekommt die aktuellen Daten des Inhalts, bei `confirm` `undefined`; darf ein `Promise` liefern).
+
   Texte (`title`, `message`, Button-Texte, `label`) sind ein `Text`: ein fertiger Text (z. B. vom Backend) oder `{ key, params? }` als i18n-Schlüssel, optional mit Namespace (`variant-filter:errors.x`), sonst gilt `core`. Übersetzt wird erst beim Anzeigen.
-- Ausgabe: `alert` liefert ein `Promise<void>`, das sich erfüllt, wenn der Nutzer den Hinweis schließt. `confirm` liefert `true` nur bei „Bestätigen“, sonst `false`. `confirmWithBody` liefert `{ confirmed, data }`; `data` ist der letzte Stand des Inhalts, auch bei Abbruch. Jede Anfrage beginnt mit ihren eigenen `initialData`.
-- Verhalten: Alle Anfragen kommen in eine gemeinsame Warteschlange und erscheinen einzeln in Eingangsreihenfolge, ohne Vorrang einer Art; gleiche Hinweise werden nicht zusammengefasst. Anfragen vor dem Einhängen von `ModalHost` warten und erscheinen danach. Hinweise schließen per „Schließen“, Escape und Klick daneben; Bestätigungen nur über ihre Buttons. Es gibt kein Schließen durch Code; Hinweise, die von selbst verschwinden oder per Code geschlossen werden, sind die Banner (siehe „Banner“).
-- Fehler: Wirft der Inhalt einer Bestätigung beim Rendern, wird die Anfrage mit `confirmed: false` und den letzten Daten beantwortet und die Warteschlange läuft weiter. Geloggt wird der Fehler nicht von den Dialogen, sondern zentral (`onCaughtError`, siehe „Unbehandelte Fehler“).
-- Test-IDs: `coreTestIds.modal*` (`core.modal`, `-title`, `-message`, `-body`, `-details-toggle`, `-details`, `-details-copy`, `-close`, `-confirm`, `-cancel`).
+- Ausgabe: `alert` liefert ein `Promise<void>`, das sich erfüllt, wenn der Nutzer den Hinweis schließt. `confirm` liefert `true` nur bei „Bestätigen“, sonst `false` (mit `actions`: `confirmed` des schließenden Knopfes). `confirmWithBody` liefert `{ confirmed, data, action? }`; `data` ist der letzte Stand des Inhalts, auch bei Abbruch; `action` ist die `id` des schließenden Knopfes, ohne `actions` `"confirm"` bzw. `"cancel"`, und fehlt, wenn der Inhalt beim Rendern geworfen hat. Jede Anfrage beginnt mit ihren eigenen `initialData`.
+- Verhalten: Alle Anfragen kommen in eine gemeinsame Warteschlange und erscheinen einzeln in Eingangsreihenfolge, ohne Vorrang einer Art; gleiche Hinweise werden nicht zusammengefasst. Anfragen vor dem Einhängen von `ModalHost` warten und erscheinen danach. Hinweise schließen per „Schließen“, Escape und Klick daneben; Bestätigungen nur über ihre Buttons. Ein Klick auf einen Knopf führt zuerst dessen `onClick` aus; bei einem offenen `Promise` sind alle Knöpfe deaktiviert, danach schließt der Dialog, wenn `closes` nicht `false` ist. Es gibt kein Schließen durch Code; Hinweise, die von selbst verschwinden oder per Code geschlossen werden, sind die Banner (siehe „Banner“).
+- Fehler: Wirft der Inhalt einer Bestätigung beim Rendern, wird die Anfrage mit `confirmed: false` und den letzten Daten beantwortet und die Warteschlange läuft weiter. Geloggt wird der Fehler nicht von den Dialogen, sondern zentral (`onCaughtError`, siehe „Unbehandelte Fehler“). Wirft ein `onClick` oder wird sein `Promise` abgelehnt, bleibt der Dialog offen, die Knöpfe sind wieder aktiv, und der Fehler geht als unbehandelte Ablehnung an die zentrale Erfassung. Eine ungültige `actions`-Liste (leer, ohne schließenden Knopf, doppelte `id`) lehnt den Aufruf mit einem `Error` ab; es erscheint kein Dialog, und derselbe Fehler wird zusätzlich als unbehandelte Ablehnung zentral einmal geloggt.
+- Test-IDs: `coreTestIds.modal*` (`core.modal`, `-title`, `-message`, `-body`, `-details-toggle`, `-details`, `-details-copy`, `-close`, `-confirm`, `-cancel`; eigene Knöpfe: `coreTestIds.modalAction(id)` → `core.modal-action.<id>`).
 
 ## Banner (Core-API)
 

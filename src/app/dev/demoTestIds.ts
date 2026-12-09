@@ -9,6 +9,7 @@ export const demoTestIds = {
 	alertDetails: "app.dialog-demo-alert-details",
 	confirm: "app.dialog-demo-confirm",
 	confirmBody: "app.dialog-demo-confirm-body",
+	confirmActions: "app.dialog-demo-confirm-actions",
 	bodyName: "app.dialog-demo-body-name",
 	bodyCounter: "app.dialog-demo-body-counter",
 	queue: "app.dialog-demo-queue",

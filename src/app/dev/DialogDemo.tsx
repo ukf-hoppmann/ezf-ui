@@ -105,6 +105,33 @@ export function DialogDemo() {
 		setResult(`Dialog mit Inhalt: ${confirmed ? "bestätigt" : "abgebrochen"}, Daten: ${JSON.stringify(data)}`);
 	};
 
+	const askWithActions = async () => {
+		const text = JSON.stringify({ name: "Beispiel", werte: [1, 2, 3] }, null, 2);
+		const { action } = await modals.confirmWithBody<{ text: string }>({
+			title: "Ansicht mit eigenen Knöpfen",
+			height: "full",
+			maxWidth: "md",
+			initialData: { text },
+			body: ({ data }) => (
+				<Box component="pre" sx={{ m: 0, flex: 1, minHeight: 0, overflow: "auto" }}>
+					{data.text}
+				</Box>
+			),
+			actions: [
+				{
+					id: "copy",
+					label: "Kopieren",
+					variant: "outlined",
+					side: "start",
+					closes: false,
+					onClick: ({ text: current }) => navigator.clipboard?.writeText(current),
+				},
+				{ id: "close", label: "Schließen", variant: "contained" },
+			],
+		});
+		setResult(`Ansicht geschlossen über: ${action}`);
+	};
+
 	const showQueue = async () => {
 		const first = modals.alert({ severity: "info", title: "Erster Hinweis", message: "Alle drei Dialoge wurden gleichzeitig angefordert." });
 		const second = modals.confirm({ title: "Rückfrage dazwischen", message: "Sie erscheint erst nach dem ersten Hinweis." });
@@ -164,6 +191,9 @@ export function DialogDemo() {
 				</Button>
 				<Button variant="outlined" onClick={() => void askWithBody()} data-testid={demoTestIds.confirmBody}>
 					Bestätigung mit Inhalt
+				</Button>
+				<Button variant="outlined" onClick={() => void askWithActions()} data-testid={demoTestIds.confirmActions}>
+					Ansicht mit eigenen Knöpfen
 				</Button>
 				<Button variant="outlined" onClick={() => void showQueue()} data-testid={demoTestIds.queue}>
 					Warteschlange (drei Dialoge)
