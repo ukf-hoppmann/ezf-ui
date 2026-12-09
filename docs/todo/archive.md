@@ -4092,3 +4092,25 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     eigener Reiter für das reine JSON, Einklappen, Suche und Sprung von der
     Karte ins JSON.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; enthalten in Release 2.1.0.
+
+- `STORY-034` **Builder: Vorlage als JSON in einem Popup anzeigen**
+  - Uid: bc658a4e-44ab-4d4d-814f-df467dda7fe3.
+  - Type: Story.
+  - Parent: `EPIC-003`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-09.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Im Builder gibt es einen Knopf, der die aktuell bearbeitete
+    Vorlage als JSON anzeigt, in einem Popup-Fenster (Dialog). Das JSON
+    zeigt den aktuellen Bearbeitungsstand, auch ungespeicherte Änderungen,
+    nur lesend; das JSON lässt sich kopieren. Einzelheiten in der Spec
+    dieser Story und den Specs ihrer Tasks.
+  - Completion criteria: 1. Ein Knopf im Builder öffnet ein Popup mit der
+    aktuellen Vorlage als formatiertem JSON.
+    2. Das Popup lässt sich schließen, ohne die Vorlage zu verändern.
+    3. Texte sind übersetzt (de/en); Tests und Doku sind aktuell.
+  - Summary: Die Vorlage lässt sich im Builder per Knopf als JSON ansehen,
+    z. B. zur Fehlersuche.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; umgesetzt mit TASK-143, TASK-144 und TASK-145 (Release 2.1.0 und 2.1.1).
