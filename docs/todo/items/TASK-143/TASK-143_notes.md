@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 Spezifiziert, nicht begonnen.
-- Next step: 2026-12-09 Umsetzung in einer neuen Sitzung (Sonnet) nach `docs/development/plans/TASK-143_plan.md`; Plan vom Owner freigegeben.
+- Goal/Status: 2026-12-09 Umgesetzt (§1–§5 des Plans), Abnahme geprüft; wartet auf Bestätigung des Owners.
+- Next step: 2026-12-09 Owner bestätigt den Task; danach `TASK-144` (Builder-Ansicht) auf dieser Grundlage.
 - Open:
   - Keine (2026-12-09)
 - Decided:
@@ -13,9 +13,10 @@
   - `alert` bleibt unverändert (2026-12-09)
   - Eine ungültige Knopfliste wird abgelehnt und geloggt, über die zentrale Erfassung unbehandelter Fehler (einmal je Fehlerobjekt); die Dialoge importieren kein Logging (2026-12-09)
   - Escape und Klick daneben schließen Bestätigungen weiterhin nicht (2026-12-09)
+  - `confirmWithBody` ohne `actions` liefert `action: "confirm"` bzw. `"cancel"`; drei bestehende Tests wurden dafür um `action` ergänzt (Owner, Option 1, 2026-12-09)
 - References: Plan `docs/development/plans/TASK-143_plan.md`; Spec TASK-143_spec.md; Notizen von STORY-034 (Eintrag „Erweiterung des Core-Modals“); `docs/development/architecture/core.md` (Dialoge); `docs/development/interfaces/core/modals.md`
 
-State confirmed after entry 2026-12-09 — Ungültige Knopfliste loggen (a647a7716bd0)
+State confirmed after entry 2026-12-09 — Umsetzung (348699871056)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -49,3 +50,17 @@ State confirmed after entry 2026-12-09 — Ungültige Knopfliste loggen (a647a77
 ### Decided
 
 - Ablehnen und über die zentrale Erfassung loggen (Owner verlangt Loggen; Weg 2 von Claude gewählt, entspricht dem Handler-Fall). Spec (Verhalten, Abnahme 5) und Plan (§2) angepasst; Plan vom Owner zur Umsetzung freigegeben.
+
+## 2026-12-09 — Umsetzung
+
+### Discussed
+
+- Beim Bauen von §3 schlugen drei bestehende Tests in `ConfirmModal.test.tsx` fehl: Sie erwarten bei `confirmWithBody` ohne `actions` genau `{ confirmed, data }`, die Spec verlangt aber `action: "confirm"` bzw. `"cancel"`. Das ist der Stopp-Punkt „bestehender Test müsste geändert werden“ aus §3 des Plans. Wege: (1) Spec behalten und in den drei Tests nur `action` ergänzen (Empfehlung; Ergebnis immer gleich gebaut); (2) Spec ändern, `action` ohne `actions` weglassen (bestehende Tests bleiben, Ergebnis je Aufruf anders gebaut).
+- Der Owner wählte Weg 1.
+- Prüfung des Standes: `npm test` (230 Dateien, 2808 Tests, 16 übersprungen), `npm run lint` und `npm run build` sind grün. Zwei Integrationstests (`processBuilderFields`, `processManagerProcesses`) schlugen in einem Lauf mit zwei gleichzeitigen Testläufen durch Zeitüberschreitung fehl und sind einzeln und im Einzellauf grün.
+
+### Decided
+
+- Weg 1: Spec-Verhalten bleibt, drei bestehende Assertions um `action` ergänzt (Owner). Abnahme 1 der Spec lautet dadurch „bestehende Tests laufen, bis auf diese Ergänzung, unverändert“.
+- Umsetzung nach Plan §1–§5; Doku (`interfaces/core/modals.md`, `techdocs/interfaces.md`) und Demo-Beispiel in `DialogDemo.tsx` nachgezogen. Der Katalog `core.md` zählt keine Felder auf und blieb unverändert.
+
