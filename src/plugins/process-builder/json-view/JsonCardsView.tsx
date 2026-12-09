@@ -108,10 +108,10 @@ function CardExtras({ anchor, element, cards, mask }: { anchor: string; element:
 	return {
 		buttons: (
 			<Box sx={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
-				<CardCopy anchor={anchor} element={element} />
 				<IconButton size="small" title={t("jsonView.details")} aria-label={t("jsonView.details")} aria-expanded={detailsOpen} onClick={() => cards.store.toggleDetails(anchor)} data-testid={ids.jsonDetailsToggle(anchor)}>
 					<ExpandMoreIcon fontSize="small" sx={{ transform: detailsOpen ? "rotate(180deg)" : undefined }} />
 				</IconButton>
+				<CardCopy anchor={anchor} element={element} />
 				<IconButton size="small" title={t("jsonView.showInJson")} aria-label={t("jsonView.showInJson")} onClick={() => cards.showInJson(anchor)} data-testid={ids.jsonJump(anchor)}>
 					<FindInPageOutlinedIcon fontSize="small" />
 				</IconButton>
