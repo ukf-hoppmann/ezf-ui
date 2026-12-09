@@ -193,7 +193,7 @@ describe("confirmWithBody", () => {
 
 		fireEvent.click(screen.getByTestId(coreTestIds.modalConfirm));
 
-		expect(await result).toEqual({ confirmed: true, data: { selected: "updated", count: 0 } });
+		expect(await result).toEqual({ confirmed: true, data: { selected: "updated", count: 0 }, action: "confirm" });
 	});
 
 	it("returns the last data when cancelled", async () => {
@@ -206,7 +206,7 @@ describe("confirmWithBody", () => {
 
 		fireEvent.click(screen.getByTestId(coreTestIds.modalCancel));
 
-		expect(await result).toEqual({ confirmed: false, data: { selected: "set", count: 10 } });
+		expect(await result).toEqual({ confirmed: false, data: { selected: "set", count: 10 }, action: "cancel" });
 	});
 
 	it("keeps several updates made in one event", async () => {
@@ -219,7 +219,7 @@ describe("confirmWithBody", () => {
 		fireEvent.click(screen.getByTestId("test.update-twice"));
 		fireEvent.click(screen.getByTestId(coreTestIds.modalConfirm));
 
-		expect(await result).toEqual({ confirmed: true, data: { selected: "twice", count: 7 } });
+		expect(await result).toEqual({ confirmed: true, data: { selected: "twice", count: 7 }, action: "confirm" });
 	});
 
 	it("starts every request with its own initial data", async () => {
