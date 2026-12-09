@@ -3,9 +3,10 @@
 ## State
 
 - Goal/Status: 2026-12-09 In Klärung; Darstellung entschieden (Kombination aus A und B), offen ist nur noch der Dialog im Core.
-- Next step: 2026-12-09 Owner entscheidet, wie der Dialog nur mit „Schließen“ entsteht (kleine Core-Erweiterung oder vorhandenes Modal); danach Spec schreiben.
+- Next step: 2026-12-09 Owner bestätigt den Entwurf der konfigurierbaren Knöpfe und Höhe im Core-Modal; danach Spec schreiben.
 - Open:
-  - Dialog nur zum Ansehen: `confirmWithBody` hat immer „Abbrechen“ und „Bestätigen“; Vorschlag: kleine Erweiterung im Core (2026-12-09)
+  - Entwurf der Core-Erweiterung: Knöpfe als Liste (`actions`) mit Text, Aussehen, Seite, schließt ja/nein, Ergebnis, optionaler Handler; Höhe (`height`) zusätzlich zur Breite; ohne Angabe das heutige Verhalten (2026-12-09)
+  - Ob die Erweiterung als eigener Task (Core) vor der Ansicht kommt (2026-12-09)
 - Decided:
   - Angezeigt wird das Speicherformat, also genau das, was beim Speichern ans Backend und in die DB geht (`templateToRequest`), mit dem aktuellen, auch ungespeicherten Stand (2026-12-09)
   - Der Knopf ist immer sichtbar; das Popup zeigt nur an, es bearbeitet und speichert nicht (2026-12-09)
@@ -13,9 +14,10 @@
   - Das Popup ist das Modal des Core (2026-12-09)
   - Darstellung: Kombination – Karten mit Details und Rohdaten je Bereich (Variante B) als Grundansicht, dazu ein Umschalter auf Baum und gesamtes JSON nebeneinander mit gekoppeltem Scrollen (Variante A) (2026-12-09)
   - Umfang: nur UI im Plugin `process-builder`; neue, eigene Komponente, die der Knopf über das Modal öffnet; bestehende Logik bleibt unverändert, `templateToRequest` wird nur gelesen (2026-12-09)
-- References: `src/plugins/process-builder/model/wire.ts`; `src/core/modals/types.ts`; `src/core/modals/ConfirmModal.tsx`; EPIC-003
+  - Dialog über Weg 1: Erweiterung des Core-Modals statt Umbenennen der Knöpfe oder eigenem Dialog (2026-12-09)
+- References: `docs/development/architecture/core.md` (Dialoge, Regel 2.1); `docs/development/interfaces/core/modals.md`; `src/plugins/process-builder/model/wire.ts`; `src/core/modals/types.ts`; `src/core/modals/ConfirmModal.tsx`; EPIC-003
 
-State confirmed after entry 2026-12-09 — Variante und Umfang (2cad8a5614d9)
+State confirmed after entry 2026-12-09 — Erweiterung des Core-Modals (16a1a3b542fe)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -54,3 +56,16 @@ State confirmed after entry 2026-12-09 — Variante und Umfang (2cad8a5614d9)
 ### Open
 
 - Wahl zwischen (1), (2) und (3) für den Dialog.
+
+## 2026-12-09 — Erweiterung des Core-Modals
+
+### Discussed
+
+- Owner wählt Weg 1 und schlägt vor: kein neuer Dialog, sondern konfigurierbare Knöpfe und Größe am bestehenden Dialog; ohne Konfiguration das heutige Verhalten; mehrere Knöpfe mit eigener Funktion möglich.
+- Prüfung: Die Architektur sieht das vor (`core.md`, Dialoge: „if that does not fit, `modals` is extended“). Betroffen sind nur `confirm` und `confirmWithBody` (`ConfirmModal`); `alert` bleibt.
+- Entwurf: `actions` als Liste; je Knopf Text, Aussehen (`text`/`outlined`/`contained`), Seite (links/rechts), ob er schließt, mit welchem Ergebnis (`confirmed`), und ein optionaler Handler, der die aktuellen Daten des Inhalts bekommt (z. B. Kopieren ohne Schließen). Das Ergebnis nennt zusätzlich, welcher Knopf geschlossen hat. `height` (`auto`/`full`) neben `maxWidth`. Escape und Klick daneben schließen weiter nicht.
+- Umfang geschätzt: Typen, `ConfirmModal`, `createModals` je wenige Zeilen; neue Unit-Tests; Schnittstellendoku `modals.md`, `interfaces.md`; Demo-Seite optional. Bestehende Aufrufer (5) bleiben unverändert.
+
+### Open
+
+- Bestätigung des Entwurfs; Aufteilung in Task Core-Erweiterung und Task Ansicht.
