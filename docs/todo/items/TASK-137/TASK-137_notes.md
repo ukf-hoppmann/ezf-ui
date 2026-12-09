@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-08 Umgesetzt und getestet (Status Awaiting confirmation); Kriterium 5 (Prüfung gegen das echte Backend) liegt beim Owner.
-- Next step: 2026-12-08 Owner prüft gegen das echte Backend (`includeInactives`, Markierung, Doppelklick) und bestätigt.
+- Goal/Status: 2026-12-09 Vom Owner geprüft und bestätigt (Completed).
+- Next step: 2026-12-09 Keiner; archiviert.
 - Open:
   - Kriterium 5: Prüfung gegen das echte Backend ist aus der Cloud-Sitzung nicht möglich (2026-12-08)
 - Decided:

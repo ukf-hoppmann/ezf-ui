@@ -3820,3 +3820,103 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     6. Tests (auch gegen eine Antwort des Backends mit Werten); Test-IDs nach
     Regel 7; Speichern gegen das echte Backend geprüft.
   - Deleted: 2026-12-08.
+
+- `TASK-137` **Prozessübersicht: inaktive Prozesse mit Filter ein- und ausblenden**
+  - Uid: 36605e26-5164-4fbc-ac87-e81bec5539d9.
+  - Type: Task.
+  - Parent: `STORY-032`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-07.
+  - Priority: Normal.
+  - Dependencies: `TASK-138`.
+  - Goal: Die Prozessübersicht (Tabelle aller Patienten zu einer Vorlage)
+    bekommt einen Filter für inaktive Prozesse. Vorgegeben sind sie
+    ausgeblendet; ein Schalter in der Kopfzeile der Übersicht nimmt sie
+    hinein, dann stehen sie ausgegraut in der Tabelle. Der Zustand des
+    Schalters ist nur lokal in der Ansicht. Das Backend muss dafür angepasst
+    werden (Filter und Kennzeichen je Zeile); das wird mit dem Backend-Team
+    besprochen, siehe `MEMO-015`; es liefert den Parameter `includeInactives`
+    sowie `active` und `process_value_id` je Zeile.
+  - Completion criteria: 1. In der Kopfzeile der Übersicht steht ein Schalter
+    „Inaktive anzeigen“, vorgegeben aus; sein Zustand ist lokaler State der
+    Ansicht (`useState`), unabhängig vom Schalter der Prozessliste.
+    2. Bei „aus“ fragt die Übersicht das Backend mit `includeInactives=false`,
+    bei „an“ mit `true` (alle aktiven und der neueste inaktive Prozess je
+    Patient); Zeilen, Gesamtzahl und Blättern stimmen in beiden Fällen, und
+    ein Wechsel lädt die Tabelle neu (Filter und Sortierung bleiben).
+    3. Zeilen inaktiver Prozesse sind ausgegraut. Die Zeilen-ID ist die
+    `process_value_id`; ein Klick wählt den Patienten und markiert genau
+    diese Zeile (Ansichtsparameter `processValue`), ein Doppelklick öffnet
+    „Prozesse“ beim Patienten mit genau diesem Prozess (ein inaktiver ist
+    dort nur lesbar).
+    4. Die Ansichtsparameter heißen `processTemplate` (Vorlage) und
+    `processValue` (`process_value_id`) in Übersicht, Prozessen und Builder.
+    5. Tests und Techdocs sind aktuell; die Funktion ist gegen das echte
+    Backend geprüft.
+  - Summary: Inaktive Prozesse erscheinen in der Prozessübersicht nur auf
+    Wunsch und dann ausgegraut; das Backend muss den Filter dafür liefern.
+  - Resolution: Vom Projektinhaber nach eigener Prüfung bestätigt am 2026-12-09.
+
+- `TASK-138` **Schalter „Inaktive anzeigen“: Ort des Zustands für Prozessliste und Übersicht klären**
+  - Uid: 85491a8e-e8b1-4279-aa69-186f683f4119.
+  - Type: Task.
+  - Parent: `STORY-032`.
+  - Required for parent: No.
+  - Status: Completed.
+  - Created: 2026-12-08.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Klären, wo der Zustand des Schalters „inaktive Prozesse anzeigen“
+    liegt, und die Prozessliste und die Prozessübersicht danach einheitlich
+    umstellen. Heute liegt er für die Prozessliste im Redux-Slice des Plugins
+    (global, vorgegeben „an“); für die Übersicht ist vorläufig ein lokaler
+    `useState` (vorgegeben „aus“) vorgesehen. Zur Wahl stehen Redux (global),
+    lokaler `useState` und lokaler State mit Ablage im `sessionStorage`. Der
+    Owner entscheidet; ob der Zustand danach geändert werden muss, hängt von
+    der Entscheidung ab.
+  - Completion criteria: 1. Die Entscheidung über den Ort des Zustands steht
+    mit Begründung in den Notes.
+    2. Prozessliste und Übersicht halten den Zustand nach dieser
+    Entscheidung; die Vorgaben („an“ in der Liste, „aus“ in der Übersicht)
+    sind festgelegt und gelten.
+    3. Bleibt es, wie es ist, ist nichts umzubauen; sonst sind Slice, Hook,
+    Tests und Doku angepasst.
+  - Summary: Wo der Schalter für inaktive Prozesse seinen Zustand behält,
+    wird einmal für Liste und Übersicht entschieden.
+  - Resolution: Vom Projektinhaber nach eigener Prüfung bestätigt am 2026-12-09.
+
+- `STORY-032` **Prozesse inaktivieren und wiederherstellen, inaktive Prozesse nur lesen**
+  - Uid: 3bf9e00b-9775-4017-86f3-39fceff2c129.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-04.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Prozessliste im ProcessManager zeigt aktive und inaktive
+    Prozesse. Inaktive sind ausgegraut. Jede Karte hat ein Symbol zum
+    Inaktivieren (aktiver Prozess) oder Wiederherstellen (inaktiver
+    Prozess); die Aktion nutzt den Backend-Endpunkt `setProcessValueActiveState`.
+    Neben dem Sortieren steht ein Schalter, der die inaktiven Prozesse ein-
+    und ausblendet. Ein inaktiver Prozess lässt sich öffnen und ansehen, ist
+    aber schreibgeschützt: alle Felder sind deaktiviert und es gibt keinen
+    Speichern-Knopf.
+  - Completion criteria: 1. Die Liste zeigt aktive Prozesse wie bisher und inaktive ausgegraut.
+    2. Eine aktive Karte hat ein Symbol „Inaktivieren“, eine inaktive eins
+    „Wiederherstellen“; nach der Aktion zeigt die Liste den neuen Zustand
+    (bei Wiederherstellen mit der ID, die das Backend zurückgibt).
+    3. Neben dem Sortieren schaltet ein Knopf die inaktiven Prozesse ein
+    und aus.
+    4. Ein inaktiver Prozess lässt sich öffnen; seine Felder (auch in
+    Unterformularen) sind deaktiviert, es gibt kein Speichern und keine
+    Aktionen, die Daten ändern (neuer Eintrag, Kopieren).
+    5. Die Feldkomponenten bekommen dafür eine neue Eigenschaft für den
+    Nur-Lesen-Zustand; sie ist in den Schnittstellen-Docs beschrieben.
+    6. Tests für Liste, Aktion, Schalter und Nur-Lesen-Ansicht; die
+    Funktion ist gegen das echte Backend geprüft.
+  - Summary: Prozesse lassen sich inaktivieren und wiederherstellen.
+    Inaktive Prozesse bleiben sichtbar (ausgegraut, ausblendbar) und sind nur
+    lesbar.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09, nachdem die Prozessübersicht (TASK-137, TASK-138) geprüft wurde.

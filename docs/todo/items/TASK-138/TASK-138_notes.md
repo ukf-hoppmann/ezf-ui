@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-08 Umgesetzt (Status Awaiting confirmation): Schalter der Prozessliste ist lokaler `useState` der Seite „Prozesse“, per `ShowInactiveProvider` an die Liste gereicht (sonst ginge er beim Neuaufbau der Liste verloren); der Slice enthält nur noch die Sortierung.
-- Next step: 2026-12-08 Owner bestätigt.
+- Goal/Status: 2026-12-09 Vom Owner bestätigt (Completed).
+- Next step: 2026-12-09 Keiner; archiviert.
 - Open:
   - keine
 - Decided:

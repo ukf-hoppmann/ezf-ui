@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: 2026-12-07 Wieder geöffnet für den Task „Prozessübersicht: inaktive Prozesse filtern“; die Prozessliste selbst ist umgesetzt und vom Owner bestätigt.
-- Next step: 2026-12-07 Backend-Team klärt den Filter (MEMO-015); danach den Task umsetzen und die Story erneut zur Bestätigung vorlegen.
+- Goal/Status: 2026-12-09 Vom Owner bestätigt (Completed), Prozessliste und Prozessübersicht sind umgesetzt.
+- Next step: 2026-12-09 Keiner; archiviert.
 - Open:
   - Ob die Kriterien dieser Story um die Prozessübersicht ergänzt werden sollen (2026-12-07)
 - Decided:
