@@ -9,6 +9,8 @@ declare module "vitest" {
 	export interface ProvidedContext {
 		/** Adresse der App im Replay-Modus; sonst nicht gesetzt (dann gilt `baseUrl` aus den Einstellungen). */
 		systemTestBaseUrl?: string;
+		/** Adresse des Replay-Servers im Replay-Modus; der Läufer setzt vor jedem Test seinen Zustand zurück. */
+		systemTestReplayUrl?: string;
 	}
 }
 
@@ -37,6 +39,7 @@ export default async function setup(project: TestProject): Promise<(() => Promis
 		if (!appUrl) throw new Error("Der Dev-Server meldet keine Adresse.");
 		replay.setAppUrl(appUrl);
 		project.provide("systemTestBaseUrl", appUrl);
+		project.provide("systemTestReplayUrl", replay.url);
 		console.log(`Replay-Modus: App ${appUrl}, Replay-Server ${replay.url}`);
 	} catch (error) {
 		await dev.close();

@@ -157,6 +157,8 @@ Systemtests (Selenium), Starter `tests/implementation/system/systemTests.test.ts
 | `patientTable` | Tab „Übersicht“, erste Zeile der Patiententabelle anklicken, Neuladen: `piz` in der Adresse und Zeile weiter markiert |
 | `patientRowActions` | Übersicht: Doppelklick und Menü-Aktion „In Prozessen öffnen“ öffnen die Prozesse, der Stift die Stammdaten |
 | `patientSearch` | Kopfzeile: Teil der PIZ, dann Teil des Namens eintippen, Treffer wählen: `piz` in der Adresse, Feld zeigt den Patienten |
+| `patientLink` | Patient per Link öffnen, Neuladen, Tab und Sidebar wechseln: `piz` bleibt, `edit` fällt weg |
+| `patientMasterData` | Neuen Patienten anlegen, Stammdaten ändern, speichern: Kopfzeile und Tabelle zeigen den Stand; gegen das echte System vorher die Datenbank zurücksetzen |
 
 Funktionale Tests:
 

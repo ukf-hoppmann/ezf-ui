@@ -58,7 +58,10 @@ in `settings.ts` einschalten.
 - Die Anmeldung braucht keine Zugangsdaten: Erscheint die Anmeldeseite, klickt
   der Test den Anmelde-Knopf, und das Backend meldet an.
 - Die Testpatienten kommen aus dem EZF-Backend (`docs/TestCases`); Systemtests lesen sie nur.
-  Tests, die speichern, legen eigene Patienten mit PIZ `98xxxxxx` an.
+  Tests, die speichern, legen eigene Patienten an: `patientMasterData` legt Hannelore LoreHan mit
+  PIZ `98765432` an (`ownPatient` in `testData.ts`). Diese PIZ gibt es in den Testdaten nicht und
+  der Test nimmt immer dieselbe: **vor jedem Lauf gegen das echte System die Datenbank auf die
+  Testdaten zurücksetzen**, sonst ist die PIZ schon vergeben.
 
 ### Aufruf
 
@@ -89,7 +92,9 @@ So antwortet der Replay-Server:
 - Eine Anfrage wird über Methode + Pfad + Query exakt wie aufgezeichnet gefunden und mit Status und Body des Mitschnitts beantwortet. Gibt es dieselbe Anfrage mehrfach (auch in mehreren Dateien), gewinnt die letzte (Dateien alphabetisch).
 - CORS mit Credentials: `Origin` wird zurückgegeben, `Access-Control-Allow-Credentials: true`, `OPTIONS` wird beantwortet.
 - Die Anmeldung beantwortet der Server selbst und mit Zustand: `/getLoginUrl` liefert `<Replay-Server>/login`; `/login` setzt das Cookie `replay-login=1` und leitet mit 303 zur App um; `/isAuthenticated` antwortet mit dem aufgezeichneten 200-Body, wenn das Cookie da ist, sonst mit dem aufgezeichneten 401; `/getLogoutUrl` liefert die Adresse der App, `/getlogout` löscht das Cookie.
-- Abfragen der Patiententabelle (`getPatientList`, `getTableRowCount`, Tabelle `patients`) ohne Mitschnitt beantwortet der Server aus der aufgezeichneten Gesamtliste (`getPatientList` ohne Filter, `01-start`): Er sucht `contains+<Text>` (Teilzeichenkette, Groß- und Kleinschreibung egal) und `equals+<Text>` in PIZ, Vorname und Nachname, verknüpft mit `OR`/`AND`, und liefert alle Treffer in der Reihenfolge der Gesamtliste (`startrow`/`endrow` zählen nicht). Ein Mitschnitt gewinnt immer. Andere Spalten, Operatoren oder Tabellen bleiben unbeantwortet (404). Die Auswertung stimmt mit allen aufgezeichneten Suchabfragen überein (Test `patientFilter.test.ts`); für Suchtexte mit Umlauten oder Sonderzeichen ist sie eine Annahme über das echte Backend.
+- Die Patienten hält der Server im Speicher; Anfang ist die aufgezeichnete Liste aller Patienten (`getPatientList` ohne Filter, `01-start`, 25 Patienten). Abfragen der Patiententabelle (`getPatientList`, `getTableRowCount`, Tabelle `patients`) beantwortet er daraus, nicht aus einem einzelnen Mitschnitt: Er sucht `contains+<Text>` (Teilzeichenkette, Groß- und Kleinschreibung egal; vom echten Backend bestätigt) und `equals+<Text>` in PIZ, Vorname und Nachname, verknüpft mit `OR`/`AND`, und liefert alle Treffer in der Reihenfolge der Liste (`startrow`/`endrow` zählen nicht). Andere Spalten, Operatoren oder Tabellen beantwortet weiter der Mitschnitt, sonst 404. Die Auswertung stimmt mit allen aufgezeichneten Suchabfragen überein (Test `patientFilter.test.ts`).
+- `POST /persistPatient` fügt den Patienten aus dem Body am Ende der Liste hinzu (`is_new`) oder ersetzt den mit gleicher `id`; die Antwort kommt aus dem Mitschnitt (`07-new_patient`, 204). Neue Patienten stehen im echten Backend nicht am Ende der Liste; Tests dürfen nicht von der Position abhängen.
+- `POST /__replay/reset` stellt die Liste wie beim Start wieder her. Der Läufer (`runSystemTests`) ruft es vor jedem Test im Replay-Modus auf, damit Tests voneinander unabhängig sind und nichts wächst. Der Zustand lebt nur im Speicher; die Mitschnitte bleiben unverändert.
 - Jede andere Anfrage ohne Mitschnitt bekommt 404. Am Ende des Testlaufs steht die Liste dieser Anfragen (Methode, Pfad, Query, bei Tabellenabfragen der lesbare Filter) im Terminal. Ein Test, der an einer solchen Anfrage scheitert, braucht einen neuen Mitschnitt; Fachdaten werden nie erfunden.
 
 #### ChromeDriver in der Cloud
@@ -150,8 +155,8 @@ Alles liegt in `tests/implementation/system/`:
 - `steps/`: wiederverwendbare Bausteine und `runSystemTests.ts`:
   - `browser.ts`: Browser, Elemente per Test-ID, klicken, tippen, `replaceText` (Feldinhalt ersetzen), Zellen von Drittkomponenten unterhalb einer Test-ID (`waitForBelow`);
   - `address.ts`: Parameter der Adresse lesen und prüfen (`expectAddressPiz`);
-  - `login.ts`, `navigation.ts` (Tab, Sidebar, Neuladen), `patientTable.ts`, `patientSearch.ts`.
-- `testData.ts`: die Testpatienten (PIZ, Name) und `patientLabel`; Szenarien nennen Patienten dort, nicht als eigene Zahlen.
+  - `login.ts`, `navigation.ts` (Tab, Sidebar, Neuladen), `patientTable.ts` (Zeilen, Zellen, `showRow`, Link mit `piz`), `patientSearch.ts`, `patientForm.ts` (Formular für Stammdaten).
+- `testData.ts`: die Testpatienten (PIZ, Name), `patientLabel` und `ownPatient`, den Patienten, den Tests anlegen; Szenarien nennen Patienten dort, nicht als eigene Zahlen.
 
 Aktuelle Tests:
 
@@ -162,6 +167,8 @@ Aktuelle Tests:
 | `patientTable` | Tab „Übersicht“, erste Zeile der Patiententabelle anklicken: `?piz=` der Zeile in der Adresse und Zeile markiert (`ag-row-selected`); nach dem Neuladen derselbe `piz` und dieselbe Markierung |
 | `patientRowActions` | Para Noid (`30116626`) in der Übersicht: Doppelklick auf die Zeile und die Menü-Aktion „In Prozessen öffnen“ (Drei-Punkte-Menü) öffnen die Seite „Prozesse“ mit `piz` in der Adresse; der Stift öffnet die Stammdaten (`patient.core-data-panel`) |
 | `patientSearch` | Kopfzeile: „0568“ ins Patientenfeld tippen (findet Sham Phoo `05687261` und Klara Fall `05687262`), Treffer wählen: `piz` in der Adresse, Feld zeigt „Sham Phoo (05687261)“; danach „Fall“ (Teil des Nachnamens), Klara Fall wählen |
+| `patientLink` | Bond (`00700700`) per Link `/core/overview?piz=…` öffnen: `piz` in der Adresse, Feld „James Bond (00700700)“, Zeile markiert; nach dem Neuladen unverändert; Stift setzt `edit=1`; Tab „Prozesse“: `piz` bleibt, `edit` fällt weg; Sidebar-Eintrag „Builder“: `piz` bleibt |
+| `patientMasterData` | „Neuer Patient“: Hannelore LoreHan (`98765432`) anlegen: `piz` in der Adresse, Kopfzeile und Tabellenzeile zeigen sie; Stift, Vorname auf „Lore“ ändern, speichern: Kopfzeile und Tabelle zeigen „Lore“. Läuft im echten System nur nach dem Zurücksetzen der Datenbank |
 
 ### Neuen Test hinzufügen
 

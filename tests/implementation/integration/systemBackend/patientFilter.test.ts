@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FixtureEntry } from "../../../helpers/systemBackend/harToFixtures";
-import { answerPatientQuery } from "../../../helpers/systemBackend/patientFilter";
+import { answerPatientQuery, initialPatients } from "../../../helpers/systemBackend/patientFilter";
 import { loadEntries, startReplayServer, type ReplayServer } from "../../../helpers/systemBackend/replayServer";
 import { fileURLToPath } from "node:url";
 
 const entries = loadEntries(fileURLToPath(new URL("../../../fixtures/backend", import.meta.url)));
+const patients = initialPatients(entries);
 
 /** Die Abfrage, wie die App sie sendet: `query=table=patients&filter=<base64 JSON>`. */
 function patientQuery(columns: { pivot: string; expression: string }[], conjunctions: string[] = []): string {
@@ -27,29 +28,29 @@ describe("Patientenabfragen aus der Gesamtliste", () => {
 	it("liefert für jede aufgezeichnete Abfrage mit Bedingung dieselbe Antwort wie der Mitschnitt", () => {
 		expect(recorded.length).toBeGreaterThanOrEqual(8);
 		for (const entry of recorded) {
-			const answer = answerPatientQuery(entry.method, entry.path, entry.query, entries);
+			const answer = answerPatientQuery(entry.method, entry.path, entry.query, patients);
 			expect(answer?.body, entry.query).toEqual(entry.body);
 		}
 	});
 
 	it("findet Teile von PIZ, Vorname und Nachname und liefert alle Treffer", () => {
-		expect(names(answerPatientQuery("GET", "/getPatientList", search("Sham"), entries))).toEqual(["Phoo"]);
-		expect(names(answerPatientQuery("GET", "/getPatientList", search("fall"), entries))).toContain("Fall");
-		expect(names(answerPatientQuery("GET", "/getPatientList", search("0568"), entries))).toEqual(expect.arrayContaining(["Phoo", "Fall"]));
-		expect(names(answerPatientQuery("GET", "/getPatientList", search("007"), entries))).toContain("Bond");
-		expect(answerPatientQuery("GET", "/getPatientList", search("gibtesnicht"), entries)?.body).toEqual([]);
+		expect(names(answerPatientQuery("GET", "/getPatientList", search("Sham"), patients))).toEqual(["Phoo"]);
+		expect(names(answerPatientQuery("GET", "/getPatientList", search("fall"), patients))).toContain("Fall");
+		expect(names(answerPatientQuery("GET", "/getPatientList", search("0568"), patients))).toEqual(expect.arrayContaining(["Phoo", "Fall"]));
+		expect(names(answerPatientQuery("GET", "/getPatientList", search("007"), patients))).toContain("Bond");
+		expect(answerPatientQuery("GET", "/getPatientList", search("gibtesnicht"), patients)?.body).toEqual([]);
 	});
 
 	it("zählt die Treffer für getTableRowCount", () => {
-		const hits = answerPatientQuery("GET", "/getPatientList", search("0568"), entries)?.body as unknown[];
-		expect(answerPatientQuery("GET", "/getTableRowCount", search("0568"), entries)?.body).toBe(hits.length);
+		const hits = answerPatientQuery("GET", "/getPatientList", search("0568"), patients)?.body as unknown[];
+		expect(answerPatientQuery("GET", "/getTableRowCount", search("0568"), patients)?.body).toBe(hits.length);
 	});
 
 	it("lässt unbekannte Formen unbeantwortet", () => {
-		expect(answerPatientQuery("GET", "/getPatientList", patientQuery([{ pivot: "sex", expression: "equals+m" }]), entries)).toBeUndefined();
-		expect(answerPatientQuery("GET", "/getPatientList", patientQuery([{ pivot: "last_name", expression: "startswith+B" }]), entries)).toBeUndefined();
-		expect(answerPatientQuery("GET", "/getPatientList", "query=table%3Dprocesses", entries)).toBeUndefined();
-		expect(answerPatientQuery("GET", "/getProcessListById", search("Sham"), entries)).toBeUndefined();
+		expect(answerPatientQuery("GET", "/getPatientList", patientQuery([{ pivot: "sex", expression: "equals+m" }]), patients)).toBeUndefined();
+		expect(answerPatientQuery("GET", "/getPatientList", patientQuery([{ pivot: "last_name", expression: "startswith+B" }]), patients)).toBeUndefined();
+		expect(answerPatientQuery("GET", "/getPatientList", "query=table%3Dprocesses", patients)).toBeUndefined();
+		expect(answerPatientQuery("GET", "/getProcessListById", search("Sham"), patients)).toBeUndefined();
 	});
 });
 

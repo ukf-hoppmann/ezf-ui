@@ -1,4 +1,4 @@
-import { Browser, Builder, By, Key, until, type WebDriver, type WebElement } from "selenium-webdriver";
+import { Browser, Builder, By, Key, Select, until, type WebDriver, type WebElement } from "selenium-webdriver";
 import * as chrome from "selenium-webdriver/chrome.js";
 import * as firefox from "selenium-webdriver/firefox.js";
 import type { BrowserName, SystemTestSettings } from "../settings";
@@ -85,6 +85,19 @@ export async function replaceText(app: App, testId: string, text: string): Promi
 	const element = await waitForTestId(app, testId);
 	await element.sendKeys(Key.END, Key.chord(Key.SHIFT, Key.HOME), text);
 	await pause(app);
+}
+
+/** Wählt im Auswahlfeld (`<select>`) mit der Test-ID den Eintrag mit diesem Wert. */
+export async function selectOption(app: App, testId: string, value: string): Promise<void> {
+	const element = await waitForTestId(app, testId);
+	await new Select(element).selectByValue(value);
+	await pause(app);
+}
+
+/** Liest den sichtbaren Text des Elements mit der Test-ID. */
+export async function text(app: App, testId: string): Promise<string> {
+	const element = await waitForTestId(app, testId);
+	return element.getText();
 }
 
 /** Liest ein Attribut des Elements mit der Test-ID (nach dem Warten auf das Element). */

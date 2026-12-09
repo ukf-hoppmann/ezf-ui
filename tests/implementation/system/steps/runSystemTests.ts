@@ -21,11 +21,14 @@ export function runSystemTests(tests: Record<string, SystemTest>): void {
 	// Im Replay-Modus startet globalSetup.ts die App und gibt ihre Adresse vor.
 	const settings = systemTestSettings();
 	settings.baseUrl = inject("systemTestBaseUrl") ?? settings.baseUrl;
+	// Nur im Replay-Modus: der Replay-Server vergisst, was ein Test gespeichert hat.
+	const replayUrl = inject("systemTestReplayUrl");
 	for (const browser of settings.browsers) {
 		describe(browser, () => {
 			let app: App | undefined;
 
 			beforeEach(async () => {
+				if (replayUrl) await fetch(`${replayUrl}/__replay/reset`, { method: "POST" });
 				app = await startBrowser(browser, settings);
 			});
 

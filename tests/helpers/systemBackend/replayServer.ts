@@ -5,9 +5,13 @@
  *
  * - Eine Anfrage wird über Methode + Pfad + Query (exakt wie aufgezeichnet)
  *   gefunden und mit dem aufgezeichneten Status und Body beantwortet.
- * - Abfragen der Patiententabelle (`getPatientList`, `getTableRowCount`) ohne
- *   Mitschnitt beantwortet er, indem er die aufgezeichnete Gesamtliste nach
- *   Teilzeichenketten in PIZ, Vorname und Nachname filtert (`patientFilter.ts`).
+ * - Die Patienten hält er im Speicher (Anfang: die aufgezeichnete Liste aller
+ *   Patienten). Abfragen der Patiententabelle (`getPatientList`,
+ *   `getTableRowCount`) beantwortet er daraus durch Filtern nach
+ *   Teilzeichenketten in PIZ, Vorname und Nachname (`patientFilter.ts`);
+ *   `POST /persistPatient` fügt den Patienten aus dem Body hinzu oder ersetzt
+ *   ihn (Antwort wie aufgezeichnet, sonst 204). `POST /__replay/reset` stellt
+ *   den Anfangszustand wieder her; der Zustand lebt nur im Speicher.
  * - Die Anmeldung beantwortet der Server selbst und mit Zustand (Cookie).
  * - Eine Anfrage ohne Mitschnitt bekommt 404 und wird gemerkt; `describeUnknownRequests`
  *   macht daraus einen lesbaren Bericht.
@@ -18,7 +22,7 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { FixtureEntry, FixtureFile } from "./harToFixtures";
-import { answerPatientQuery, readableFilter } from "./patientFilter";
+import { answerPatientQuery, initialPatients, readableFilter } from "./patientFilter";
 
 /** Der Ordner mit den Mitschnitten. */
 const defaultFixtureFolder = fileURLToPath(new URL("../../fixtures/backend", import.meta.url));
@@ -47,6 +51,8 @@ export interface UnknownRequest {
 export interface ReplayServer {
 	/** Adresse des Servers, z. B. `http://127.0.0.1:41234`. */
 	url: string;
+	/** Stellt die Patienten wie beim Start wieder her. */
+	reset(): void;
 	/** Setzt die Adresse der App (Ziel der Umleitung nach `/login`). */
 	setAppUrl(appUrl: string): void;
 	/** Anfragen ohne Mitschnitt, ohne Wiederholungen, in der Reihenfolge des ersten Auftretens. */
@@ -76,6 +82,22 @@ export async function startReplayServer(options: ReplayServerOptions = {}): Prom
 	// Bei gleicher Anfrage (Methode, Pfad, Query) gewinnt der letzte Eintrag; die Anmeldung wird gesondert beantwortet.
 	const fixtures = new Map(entries.map((entry) => [requestKey(entry.method, entry.path, entry.query), entry]));
 	const unknown = new Map<string, UnknownRequest>();
+	const startPatients = initialPatients(entries);
+	let patients = startPatients.map((patient) => ({ ...patient }));
+	const reset = () => {
+		patients = startPatients.map((patient) => ({ ...patient }));
+	};
+	/** Fügt den Patienten hinzu (neu) oder ersetzt den mit gleicher `id`. */
+	const persist = (body: unknown) => {
+		const { is_new: isNew, patient_core: patient } = (body ?? {}) as { is_new?: boolean; patient_core?: Record<string, unknown> };
+		if (!patient || typeof patient.id !== "string") return;
+		const index = patients.findIndex((existing) => existing.id === patient.id);
+		if (index === -1) {
+			if (isNew !== false) patients.push({ ...patient });
+		} else {
+			patients[index] = { ...patient };
+		}
+	};
 	let appUrl = options.appUrl;
 	let serverUrl = "";
 
@@ -99,7 +121,20 @@ export async function startReplayServer(options: ReplayServerOptions = {}): Prom
 		res.end(hasBody ? JSON.stringify(entry.body) : undefined);
 	};
 
-	const handle = (req: IncomingMessage, res: ServerResponse) => {
+	const readBody = (req: IncomingMessage) =>
+		new Promise<unknown>((resolve) => {
+			const chunks: Buffer[] = [];
+			req.on("data", (chunk: Buffer) => chunks.push(chunk));
+			req.on("end", () => {
+				try {
+					resolve(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+				} catch {
+					resolve(undefined);
+				}
+			});
+		});
+
+	const handle = async (req: IncomingMessage, res: ServerResponse) => {
 		const origin = req.headers.origin;
 		const cors: Record<string, string> = origin
 			? { "access-control-allow-origin": origin, "access-control-allow-credentials": "true", vary: "Origin" }
@@ -161,7 +196,25 @@ export async function startReplayServer(options: ReplayServerOptions = {}): Prom
 		}
 
 		// Ein Mitschnitt gewinnt; Patientenabfragen ohne Mitschnitt werden aus der aufgezeichneten Gesamtliste abgeleitet.
-		const entry = fixtures.get(requestKey(method, path, query)) ?? answerPatientQuery(method, path, query, entries);
+		if (method === "POST" && path === "/__replay/reset") {
+			reset();
+			res.writeHead(204, cors);
+			res.end();
+			return;
+		}
+		if (method === "POST" && path === "/persistPatient") {
+			persist(await readBody(req));
+			const recorded = entries.filter((e) => e.method === "POST" && e.path === "/persistPatient").pop();
+			if (recorded) sendEntry(res, recorded, cors);
+			else {
+				res.writeHead(204, cors);
+				res.end();
+			}
+			return;
+		}
+
+		// Patientenabfragen kommen aus dem Speicher; sonst gilt der Mitschnitt (exakt wie aufgezeichnet).
+		const entry = answerPatientQuery(method, path, query, patients) ?? fixtures.get(requestKey(method, path, query));
 		if (entry) {
 			sendEntry(res, entry, cors);
 			return;
@@ -171,7 +224,7 @@ export async function startReplayServer(options: ReplayServerOptions = {}): Prom
 		res.end(JSON.stringify({ userMessage: "Kein Mitschnitt für diese Anfrage", detailedMessage: `${method} ${rawUrl}` }));
 	};
 
-	const server = createServer(handle);
+	const server = createServer((req, res) => void handle(req, res));
 	await new Promise<void>((resolve, reject) => {
 		server.once("error", reject);
 		server.listen(options.port ?? 0, "127.0.0.1", resolve);
@@ -180,6 +233,7 @@ export async function startReplayServer(options: ReplayServerOptions = {}): Prom
 
 	return {
 		url: serverUrl,
+		reset,
 		setAppUrl(url) {
 			appUrl = url.replace(/\/+$/, "");
 		},

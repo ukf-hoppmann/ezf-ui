@@ -1,5 +1,7 @@
 import { loginScenario } from "./scenarios/login";
 import { navigationReloadScenario } from "./scenarios/navigationReload";
+import { patientLinkScenario } from "./scenarios/patientLink";
+import { patientMasterDataScenario } from "./scenarios/patientMasterData";
 import { patientRowActionsScenario } from "./scenarios/patientRowActions";
 import { patientSearchScenario } from "./scenarios/patientSearch";
 import { patientTableScenario } from "./scenarios/patientTable";
@@ -27,6 +29,14 @@ runSystemTests({
 	patientSearch: {
 		description: "Kopfzeile: Teil der PIZ, dann Teil des Namens eintippen, Treffer wählen: piz in der Adresse, Feld zeigt den Patienten",
 		scenario: patientSearchScenario,
+	},
+	patientLink: {
+		description: "Patient per Link öffnen, Neuladen, Tab und Sidebar wechseln: piz bleibt, Ansichts-Parameter fallen weg",
+		scenario: patientLinkScenario,
+	},
+	patientMasterData: {
+		description: "Neuen Patienten anlegen, Stammdaten ändern und speichern: Tabelle und Kopfzeile zeigen den neuen Stand",
+		scenario: patientMasterDataScenario,
 	},
 	// builder: {
 	// 	description: "Kurze Beschreibung des Tests",

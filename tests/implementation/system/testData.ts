@@ -24,3 +24,17 @@ export const testPatients = {
 export function patientLabel(patient: TestPatient): string {
 	return `${patient.firstName} ${patient.lastName} (${patient.piz})`;
 }
+
+/**
+ * Der Patient, den Tests anlegen und ändern: nicht in den Testdaten, immer
+ * dieselbe PIZ. Gegen das echte System setzt der Projektverantwortliche die
+ * Datenbank vor dem Lauf zurück; im Replay setzt der Läufer vor jedem Test zurück.
+ */
+export const ownPatient = {
+	piz: "98765432",
+	firstName: "Hannelore",
+	lastName: "LoreHan",
+	/** `YYYY-MM-DD`, wie das Feld und das Backend es haben. */
+	dateOfBirth: "1110-01-01",
+	sex: "f",
+} as const;

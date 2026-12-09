@@ -126,12 +126,12 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Andere Tools sollen unsere App per Link öffnen und dabei z. B.
     ein Formular für einen neuen Patienten vorausfüllen können.
 
-- `TASK-053` **Selenium-Gesamtablauf der Stammdaten nachziehen (Patient öffnen, ändern, speichern, Plugin abschalten)**
+- `TASK-053` **Selenium-Gesamtablauf der Stammdaten nachziehen (Patient öffnen, ändern, speichern)**
   - Uid: bc9c50de-e6d3-4047-a6b7-5e8849e895a2.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: Yes.
-  - Status: Open.
+  - Status: Awaiting confirmation.
   - Created: 2026-10-20.
   - Area: Core.
   - Priority: Normal.
@@ -140,12 +140,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     laufen als Selenium-Systemtest: Patient per Link mit `piz` öffnen,
     Neuladen (Patient bleibt gewählt), Tab und Sidebar-Eintrag wechseln
     (`piz` bleibt, Ansichts-Parameter fallen weg), Stammdaten ändern und
-    speichern (Tabelle und Kopfzeile zeigen den neuen Stand), `patient`
-    abschalten (App läuft, abhängige Plugins sind inaktiv).
+    speichern (Tabelle und Kopfzeile zeigen den neuen Stand). Das Abschalten
+    des Plugins `patient` gehört nicht zum Systemtest (Vitest prüft es).
   - Completion criteria: 1. Der Systemtest liegt in
     `tests/implementation/system/` und findet Elemente nur über Test-IDs. 2.
-    Er prüft die fünf Schritte des Gesamtablaufs. 3. Er läuft nach der
-    Anleitung in `tests/README.md` grün.
+    Er prüft die vier Schritte des Gesamtablaufs. 3. Er läuft nach der
+    Anleitung in `tests/README.md` grün, im Replay-Modus und lokal gegen das
+    echte System.
   - Summary: Der Selenium-Test für das Bearbeiten der Stammdaten und den
     Gesamtablauf der Patienten-Story wird nachgeholt, sobald Selenium
     eingerichtet ist.

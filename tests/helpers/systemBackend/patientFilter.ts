@@ -1,8 +1,9 @@
 /**
- * Beantwortet Patientenabfragen des Replay-Servers, für die es keinen
- * Mitschnitt gibt, aus dem aufgezeichneten Gesamtbestand: Der Mitschnitt
- * `getPatientList` ohne Filter liefert alle Patienten; die Abfrage wird auf
- * diese Liste angewendet. Es werden keine Daten erfunden, nur gefiltert.
+ * Beantwortet Patientenabfragen des Replay-Servers aus dem Bestand der
+ * Patienten: Anfangs liefert der Mitschnitt `getPatientList` ohne Filter alle
+ * Patienten (`initialPatients`); der Replay-Server hält diese Liste im Speicher
+ * und ändert sie nur durch `persistPatient`. Die Abfrage wird auf die Liste
+ * angewendet. Es werden keine Daten erfunden, nur gefiltert.
  *
  * Unterstützt (genau das, was die App sendet):
  * - `contains+<Text>`: der Text kommt in der Spalte vor (Teilzeichenkette, Groß- und Kleinschreibung egal);
@@ -58,29 +59,28 @@ function matches(row: Record<string, unknown>, condition: Condition): boolean | 
 	return undefined;
 }
 
-/** Die Gesamtliste: die aufgezeichnete `getPatientList` ohne Bedingungen mit den meisten Patienten. */
-function allPatients(entries: readonly FixtureEntry[]): Record<string, unknown>[] | undefined {
-	let best: Record<string, unknown>[] | undefined;
+/** Die Anfangsliste: die aufgezeichnete `getPatientList` ohne Bedingungen mit den meisten Patienten; leer, wenn es keine gibt. */
+export function initialPatients(entries: readonly FixtureEntry[]): Record<string, unknown>[] {
+	let best: Record<string, unknown>[] = [];
 	for (const entry of entries) {
 		if (entry.method !== "GET" || entry.path !== "/getPatientList" || !Array.isArray(entry.body)) continue;
 		if (readConditions(entry.filter)?.columns.length !== 0) continue;
-		if (!best || entry.body.length > best.length) best = entry.body as Record<string, unknown>[];
+		if (entry.body.length > best.length) best = entry.body as Record<string, unknown>[];
 	}
-	return best;
+	return best.map((patient) => ({ ...patient }));
 }
 
 /**
  * Antwort auf `getPatientList` oder `getTableRowCount` der Tabelle `patients`,
- * abgeleitet aus der Gesamtliste; `undefined`, wenn die Abfrage nicht
- * unterstützt wird oder keine Gesamtliste aufgezeichnet ist.
+ * abgeleitet aus der Patientenliste; `undefined`, wenn die Abfrage nicht
+ * unterstützt wird oder die Liste leer ist.
  */
-export function answerPatientQuery(method: string, path: string, query: string, entries: readonly FixtureEntry[]): FixtureEntry | undefined {
+export function answerPatientQuery(method: string, path: string, query: string, patients: readonly Record<string, unknown>[]): FixtureEntry | undefined {
 	if (method.toUpperCase() !== "GET" || (path !== "/getPatientList" && path !== "/getTableRowCount")) return undefined;
 	const inner = new URLSearchParams(query).get("query");
 	if (inner === null || new URLSearchParams(inner).get("table") !== "patients") return undefined;
 	const conditions = readConditions(readableFilter(query));
-	const patients = allPatients(entries);
-	if (!conditions || !patients) return undefined;
+	if (!conditions || patients.length === 0) return undefined;
 
 	const hits: Record<string, unknown>[] = [];
 	for (const row of patients) {
