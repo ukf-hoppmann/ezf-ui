@@ -128,6 +128,32 @@ Neue Mitschnitte entstehen aus HAR-Dateien mit
 `node tests/helpers/systemBackend/harToFixtures.ts <HAR> [--backend <host>]`
 (Details und ChromeDriver in der Cloud: [tests/README.md](tests/README.md#replay-modus-cloud)).
 
+### Einzelne Selenium-Tests ausführen
+
+Die Auswahl läuft über `SYSTEM_TEST_RUN` (kommagetrennt). Die Namen sind die
+Schlüssel in `tests/implementation/system/systemTests.test.ts`: `login`,
+`navigationReload`, `patientTable`, `patientRowActions`, `patientSearch`,
+`patientLink`, `patientMasterData`.
+
+```bash
+SYSTEM_TEST_RUN=patientSearch npm run test:system
+```
+
+```bash
+SYSTEM_TEST_RUN=patientSearch,patientMasterData npm run test:system
+```
+
+Mit anderem Browser:
+
+```bash
+SYSTEM_TEST_BROWSERS=chrome SYSTEM_TEST_RUN=patientMasterData npm run test:system
+```
+
+Dauerhaft: in `settings.ts` `run: ["patientSearch"]` setzen (leer = alle).
+Zum Debuggen `keepBrowserOpen: true` (Browser bleibt offen) und `slowDownMs`
+(Pause nach jedem Schritt); bei einem Fehler liegt ein Screenshot in
+`test-results/system/`.
+
 ### Einstellungen der Systemtests
 
 Zentral in `systemTestSettings()` in `tests/implementation/system/settings.ts`;
