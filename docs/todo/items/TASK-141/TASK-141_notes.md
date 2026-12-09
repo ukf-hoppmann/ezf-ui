@@ -2,11 +2,10 @@
 
 ## State
 
-- Goal/Status: In Arbeit; Gerüst, Bausteine, erste Tests und Doku umgesetzt (2026-12-08, Cloud-Sitzung); der Lauf gegen das echte System steht aus (Abschlusskriterium 5).
-- Next step: Projektverantwortlicher startet lokal `npm run test:system` und meldet das Ergebnis.
+- Goal/Status: Alle Abschlusskriterien erfüllt; lokaler Lauf gegen das echte System grün (2026-12-09); wartet auf Bestätigung.
+- Next step: Projektverantwortlicher bestätigt den Abschluss.
 - Open:
-  - Lokaler Lauf gegen et.localhost (Chrome, Firefox) steht aus
-  - Cloud: ChromeDriver im PATH (147) passt nicht zu Chrome (158); Browserstart dort ungeprüft
+  - Ob der lokale Lauf auch mit Firefox gemacht wurde, ist nicht gemeldet (Vorgabe ist Chrome) (2026-12-09)
 - Decided:
   - Vorgabe der Basis-URL ist https://et.localhost (2026-12-08)
   - Erster Test: Tab „Prozesse“, Sidebar-Eintrag „Builder“, Neuladen, Ansicht unverändert (2026-12-08)
@@ -14,9 +13,10 @@
   - Aufbau: settings.ts mit einer Funktion, Bausteine als Funktionen unter steps/, Szenarien unter scenarios/, Starter systemTests.test.ts; Details in der Spec (2026-12-08)
   - Umsetzung immer in neuen Sitzungen mit Sonnet (2026-12-08)
   - Umgesetzt wie in der Spec; SYSTEM_TEST_* überschreiben einzelne Einstellungen; Läufer ohne React-Plugin, Umgebung node (2026-12-08)
+  - Lokaler Lauf `npm run test:system` gegen et.localhost grün (Projektverantwortlicher) (2026-12-09)
 - References: Spec ../STORY-012/STORY-012_spec.md; alte Tests auf Branch modularRefactor unter src_old/Tests/Selenium
 
-State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung (4629e04be973)
+State confirmed after entry 2026-12-09 — Lokaler Lauf grün (04892ac41f85)
 
 ## 2026-12-08 — Plan, Basis-URL, erster Ablauf, Aufbau
 
@@ -69,3 +69,18 @@ State confirmed after entry 2026-12-08 — Umsetzung in der Cloud-Sitzung (4629e
 ### Open
 
 - Lokaler Lauf beim Projektverantwortlichen; Fehler im Gerüst oder in den Selektoren zeigen sich erst dort.
+
+## 2026-12-09 — Lokaler Lauf grün
+
+### Discussed
+
+- Der Projektverantwortliche meldet: `npm run test:system` (gegen https://et.localhost) und `npm run test:system:replay` (TASK-142) laufen lokal grün.
+
+### Decided
+
+- Offen vom 2026-12-08 (lokaler Lauf) erledigt: Abschlusskriterium 5 erfüllt; TASK-141 auf Awaiting confirmation.
+- Der Treiber-Hinweis für die Cloud gehört zu TASK-142 und ist dort weiter offen.
+
+### Open
+
+- Ob auch Firefox lokal gelaufen ist, ist nicht gemeldet.
