@@ -3920,3 +3920,78 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Inaktive Prozesse bleiben sichtbar (ausgegraut, ausblendbar) und sind nur
     lesbar.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09, nachdem die Prozessübersicht (TASK-137, TASK-138) geprüft wurde.
+
+- `TASK-141` **Selenium-Grundgerüst und erster Systemtest**
+  - Uid: e21244f6-1b20-4b0f-88eb-a80167b2790c.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-08.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Systemtests laufen mit Vitest und `selenium-webdriver` gegen die
+    laufende App: eigene Vitest-Konfiguration und `npm run test:system`,
+    eine Hilfsdatei für Browser (Chrome, Firefox) und Anmeldung über den
+    Login-Button, der Starter `start.ts` nach der Spec der Story und der
+    erste Test: Tab wählen, Sidebar-Eintrag wählen, Seite neu laden, Ansicht
+    unverändert.
+  - Completion criteria: 1. `selenium-webdriver` und
+    `@types/selenium-webdriver` sind als devDependencies installiert. 2. Der
+    erste Test liegt in `tests/implementation/system/` und findet Elemente
+    nur über Test-IDs. 3. Die Systemtests laufen nicht in `npm test`, sondern
+    mit `npm run test:system`. 4. `tests/README.md` beschreibt
+    Voraussetzungen, Aufruf und Starter. 5. Der Test läuft lokal beim
+    Projektverantwortlichen gegen App, Backend und DB grün.
+  - Summary: Das Gerüst für Browser-Tests und der erste Test (Tab und
+    Sidebar überstehen ein Neuladen) für den Lauf gegen das echte System.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem lokalem Lauf von `npm run test:system` gegen https://et.localhost.
+
+- `TASK-142` **Replay-Backend für Systemtests in der Cloud**
+  - Uid: 399c0e58-cc9d-4fbf-bedf-91a655d7ada4.
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-08.
+  - Area: Core.
+  - Priority: Normal.
+  - Dependencies: `TASK-141`.
+  - Goal: Dieselben Systemtests laufen ohne echtes Backend headless in
+    Chrome: Ein Replay-Server spielt die Antworten aus
+    `tests/fixtures/backend/` ab (gewonnen aus HAR-Mitschnitten mit
+    `tests/helpers/systemBackend/harToFixtures.ts`), startet mit dem
+    Testlauf und beantwortet die Anmeldung wie das echte Backend; die App
+    zeigt im Testlauf auf ihn.
+  - Completion criteria: 1. Mit `replay` (bzw. `npm run test:system:replay`)
+    startet der Testlauf Replay-Server und App selbst; ohne den Schalter wird
+    nichts gestartet. 2. Eine Anfrage ohne Mitschnitt
+    beantwortet der Server mit 404 und meldet Methode, Pfad und Query im
+    Testlauf. 3. Der erste Systemtest aus TASK-141 läuft in der
+    Cloud-Sitzung gegen den Replay-Server grün. 4. `tests/README.md`
+    beschreibt beide Modi und wie neue Mitschnitte aufgenommen und
+    umgewandelt werden.
+  - Summary: Ein nachgespieltes Backend aus Browser-Mitschnitten, damit die
+    Browser-Tests auch dort laufen, wo das echte Backend fehlt (Cloud).
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf in der Cloud und lokal (`npm run test:system:replay`).
+
+- `EPIC-002` **ProcessManager als Plugin**
+  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
+  - Type: Epic.
+  - Status: Completed.
+  - Created: 2026-09-28.
+  - Area: ProcessManager.
+  - Priority: Normal.
+  - Dependencies: `EPIC-001`.
+  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
+    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
+    eigenen API-Endpunkten nach den Architekturregeln.
+  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
+    mit Speichern und Validierung sowie rekursive Unterformulare
+    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
+    die App bricht; es nutzt Core und andere Schichten nur über deren
+    öffentliche API.
+  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
+    Patienten-Plugin aufbaut.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; alle Kinder abgeschlossen (TASK-062 liegt im Papierkorb).
