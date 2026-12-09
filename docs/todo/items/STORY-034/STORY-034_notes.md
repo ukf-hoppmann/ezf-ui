@@ -2,20 +2,20 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 In Klärung; Grundsätze entschieden, Darstellung im Popup wird per Mockup abgestimmt.
-- Next step: 2026-12-09 Owner wählt zwischen den Mockup-Varianten (A: Baum und Rohdaten nebeneinander mit gekoppeltem Scrollen; B: verschachtelte Karten mit aufklappbaren Details und Rohdaten je Bereich).
+- Goal/Status: 2026-12-09 In Klärung; Darstellung entschieden (Kombination aus A und B), offen ist nur noch der Dialog im Core.
+- Next step: 2026-12-09 Owner entscheidet, wie der Dialog nur mit „Schließen“ entsteht (kleine Core-Erweiterung oder vorhandenes Modal); danach Spec schreiben.
 - Open:
-  - Darstellung im Popup: Variante A oder B oder Mischung (2026-12-09)
-  - Ob das Core-Modal einen Dialog nur mit „Schließen“ ohne Erweiterung kann (2026-12-09)
+  - Dialog nur zum Ansehen: `confirmWithBody` hat immer „Abbrechen“ und „Bestätigen“; Vorschlag: kleine Erweiterung im Core (2026-12-09)
 - Decided:
   - Angezeigt wird das Speicherformat, also genau das, was beim Speichern ans Backend und in die DB geht (`templateToRequest`), mit dem aktuellen, auch ungespeicherten Stand (2026-12-09)
   - Der Knopf ist immer sichtbar; das Popup zeigt nur an, es bearbeitet und speichert nicht (2026-12-09)
   - Der Rohtext (JSON) lässt sich kopieren (2026-12-09)
   - Das Popup ist das Modal des Core (2026-12-09)
-  - Neben dem Rohtext gibt es eine grafische Baumansicht (Prozess → Formulare → Felder) (2026-12-09)
-- References: `src/plugins/process-builder/model/wire.ts`; `src/core/modals/types.ts`; EPIC-003
+  - Darstellung: Kombination – Karten mit Details und Rohdaten je Bereich (Variante B) als Grundansicht, dazu ein Umschalter auf Baum und gesamtes JSON nebeneinander mit gekoppeltem Scrollen (Variante A) (2026-12-09)
+  - Umfang: nur UI im Plugin `process-builder`; neue, eigene Komponente, die der Knopf über das Modal öffnet; bestehende Logik bleibt unverändert, `templateToRequest` wird nur gelesen (2026-12-09)
+- References: `src/plugins/process-builder/model/wire.ts`; `src/core/modals/types.ts`; `src/core/modals/ConfirmModal.tsx`; EPIC-003
 
-State confirmed after entry 2026-12-09 — Grundsätze und Darstellung (ad86227d0833)
+State confirmed after entry 2026-12-09 — Variante und Umfang (2cad8a5614d9)
 
 ## 2026-12-09 — Grundsätze und Darstellung
 
@@ -37,3 +37,20 @@ State confirmed after entry 2026-12-09 — Grundsätze und Darstellung (ad86227d
 ### Open
 
 - Wahl zwischen A und B nach dem Mockup.
+
+## 2026-12-09 — Variante und Umfang
+
+### Discussed
+
+- Mockup mit Variante A (Baum und Rohdaten nebeneinander, gekoppeltes Scrollen) und B (Karten mit aufklappbaren Details und Rohdaten je Bereich) gezeigt; Kombination als dritte Möglichkeit vorgeschlagen.
+- Der Owner fragte, ob nur UI betroffen ist und außer dem Knopf nichts in die bestehende Struktur eingreift. Antwort: Im Builder ja – neue Komponente, Knopf in `EditorFooter`, Aufruf in der Bearbeitungsseite, Texte und Test-IDs; die Speicherlogik wird nur gelesen.
+- Einschränkung: `confirmWithBody` zeigt immer „Abbrechen“ und „Bestätigen“ und gibt dem Inhalt keine feste Höhe. Möglichkeiten: (1) kleine Core-Erweiterung, ein Dialog mit Inhalt und nur „Schließen“ (sauber, berührt aber Core und dessen Schnittstellendoku); (2) `confirmWithBody` mit umbenannten Knöpfen weiterverwenden (kein Core-Eingriff, aber ein sinnloser zweiter Knopf); (3) eigener MUI-Dialog im Plugin (umgeht den Core-Mechanismus, widerspricht der Entscheidung „Core-Modal“). Empfehlung: (1).
+
+### Decided
+
+- Kombination aus A und B (Owner).
+- Nur UI, eigene Komponente, die der Knopf über das Modal öffnet (Annahme des Owners, durch Prüfung des Codes bestätigt; Ausnahme Dialog, siehe Open).
+
+### Open
+
+- Wahl zwischen (1), (2) und (3) für den Dialog.
