@@ -1,4 +1,5 @@
-import type { ConfirmWithBodyRequest, Modals, PendingModal } from "./types";
+import { checkActions } from "./actions";
+import type { ConfirmWithBodyRequest, ConfirmWithBodyResult, Modals, PendingModal } from "./types";
 
 /**
  * Creates an independent dialog queue. The core uses one instance (`modals`);
@@ -13,9 +14,7 @@ export function createModals(): Modals {
 	const notify = () => listeners.forEach((listener) => listener());
 
 	/** Adds a request; `settle` runs at most once, then the next one moves up. */
-	function enqueue<R>(
-		build: (settle: (result: R) => void, id: number) => PendingModal,
-	): Promise<R> {
+	function enqueue<R>(build: (settle: (result: R) => void, id: number) => PendingModal): Promise<R> {
 		return new Promise<R>((resolve) => {
 			let settled = false;
 			const settle = (result: R) => {
@@ -31,19 +30,47 @@ export function createModals(): Modals {
 		});
 	}
 
+	/**
+	 * Rejects an invalid button list: the caller gets the error, and the same
+	 * error goes on as an unhandled rejection, so that the central error
+	 * reporting logs it once (dialogs do not know the logging).
+	 */
+	function rejectInvalid<R>(actions: Parameters<typeof checkActions>[0]): Promise<R> | undefined {
+		try {
+			checkActions(actions);
+		} catch (error) {
+			void Promise.reject(error);
+			return Promise.reject(error);
+		}
+		return undefined;
+	}
+
 	return {
 		alert: (request) =>
-			enqueue<void>((settle, id) => ({ id, kind: "alert", request, close: () => settle() })),
+			enqueue<void>((settle, id) => ({
+				id,
+				kind: "alert",
+				request,
+				close: () => settle(),
+			})),
 
 		confirm: (request) =>
-			enqueue<boolean>((settle, id) => ({ id, kind: "confirm", request, answer: settle })),
+			rejectInvalid<boolean>(request.actions) ??
+			enqueue<boolean>((settle, id) => ({
+				id,
+				kind: "confirm",
+				request,
+				answer: settle,
+			})),
 
 		confirmWithBody: <T>(request: ConfirmWithBodyRequest<T>) =>
-			enqueue<{ confirmed: boolean; data: T }>((settle, id) => ({
+			rejectInvalid<ConfirmWithBodyResult<T>>(request.actions) ??
+			enqueue<ConfirmWithBodyResult<T>>((settle, id) => ({
 				id,
 				kind: "confirmWithBody",
 				request: request as ConfirmWithBodyRequest<unknown>,
-				answer: (confirmed, data) => settle({ confirmed, data: data as T }),
+				answer: (confirmed, data, action) =>
+					settle(action === undefined ? { confirmed, data: data as T } : { confirmed, data: data as T, action }),
 			})),
 
 		subscribe(listener) {

@@ -21,14 +21,18 @@ export function ModalHost({ modals = defaultModals }: ModalHostProps) {
 			return <AlertModal key={pending.id} request={pending.request} onClose={pending.close} />;
 		case "confirm":
 			return (
-				<ConfirmModal key={pending.id} request={pending.request} onAnswer={(confirmed) => pending.answer(confirmed)} />
+				<ConfirmModal
+					key={pending.id}
+					request={pending.request}
+					onAnswer={(confirmed) => pending.answer(confirmed)}
+				/>
 			);
 		case "confirmWithBody":
 			return (
 				<ConfirmModal
 					key={pending.id}
 					request={pending.request}
-					onAnswer={(confirmed, data) => pending.answer(confirmed, data)}
+					onAnswer={(confirmed, data, action) => pending.answer(confirmed, data, action)}
 				/>
 			);
 		default:

@@ -2,12 +2,13 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle } from "
 import { Component, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { coreTestIds } from "../testIds";
+import { resolveActions, type ResolvedAction } from "./actions";
 import { translateText } from "./text";
-import type { ConfirmBodyProps, ConfirmRequest, ConfirmWithBodyRequest } from "./types";
+import type { ConfirmBodyProps, ConfirmRequest, ConfirmWithBodyRequest, ModalAction } from "./types";
 
 interface ConfirmModalProps {
 	request: ConfirmRequest | ConfirmWithBodyRequest<unknown>;
-	onAnswer: (confirmed: boolean, data: unknown) => void;
+	onAnswer: (confirmed: boolean, data: unknown, action?: string) => void;
 }
 
 /**
@@ -18,10 +19,56 @@ interface ConfirmModalProps {
 export function ConfirmModal({ request, onAnswer }: ConfirmModalProps) {
 	const { t } = useTranslation("core");
 	const titleId = useId();
+	const full = request.height === "full";
 	const withBody = "body" in request;
 	const [data, setState] = useState<unknown>(withBody ? request.initialData : undefined);
 	// Latest data, also for several updates within one event and for the error case.
 	const latest = useRef(data);
+	const [busy, setBusy] = useState(false);
+	const actions = resolveActions<unknown>(request as { actions?: ModalAction<unknown>[] });
+
+	/** Runs the handler first; the dialog closes only after it, and stays open on an error. */
+	const click = (action: ResolvedAction<unknown>) => {
+		const finish = () => {
+			if (action.closes) onAnswer(action.confirmed, latest.current, action.id);
+		};
+		let pending: void | Promise<void>;
+		try {
+			pending = action.onClick?.(withBody ? latest.current : undefined);
+		} catch (error) {
+			void Promise.reject(error);
+			return;
+		}
+		if (!pending) return finish();
+		setBusy(true);
+		pending.then(
+			() => {
+				setBusy(false);
+				finish();
+			},
+			(error: unknown) => {
+				setBusy(false);
+				void Promise.reject(error);
+			},
+		);
+	};
+	const group = (side: "start" | "end") => (
+		<Box sx={{ display: "flex", gap: 1 }}>
+			{actions
+				.filter((action) => action.side === side)
+				.map((action) => (
+					<Button
+						key={action.id}
+						variant={action.variant}
+						disabled={busy}
+						onClick={() => click(action)}
+						data-testid={action.testId}
+					>
+						{translateText(t, action.label)}
+					</Button>
+				))}
+		</Box>
+	);
 
 	const setData = (next: unknown) => {
 		latest.current = next;
@@ -40,18 +87,30 @@ export function ConfirmModal({ request, onAnswer }: ConfirmModalProps) {
 			maxWidth={request.maxWidth ?? "sm"}
 			aria-labelledby={titleId}
 			data-testid={coreTestIds.modal}
+			slotProps={full ? { paper: { sx: { height: "calc(100% - 64px)" } } } : undefined}
 		>
 			<DialogTitle id={titleId} data-testid={coreTestIds.modalTitle}>
 				{request.title ? translateText(t, request.title) : t("modals.confirmationRequired")}
 			</DialogTitle>
-			<DialogContent>
+			<DialogContent sx={full ? { display: "flex", flexDirection: "column" } : undefined}>
 				{request.message !== undefined && (
 					<Box data-testid={coreTestIds.modalMessage} sx={{ whiteSpace: "pre-line" }}>
 						{translateText(t, request.message)}
 					</Box>
 				)}
 				{withBody && (
-					<Box data-testid={coreTestIds.modalBody} sx={{ mt: request.message !== undefined ? 2 : 0 }}>
+					<Box
+						data-testid={coreTestIds.modalBody}
+						sx={{
+							mt: request.message !== undefined ? 2 : 0,
+							...(full && {
+								flex: 1,
+								minHeight: 0,
+								display: "flex",
+								flexDirection: "column",
+							}),
+						}}
+					>
 						<BodyBoundary onError={() => onAnswer(false, latest.current)}>
 							<Body render={request.body} props={bodyProps} />
 						</BodyBoundary>
@@ -59,12 +118,8 @@ export function ConfirmModal({ request, onAnswer }: ConfirmModalProps) {
 				)}
 			</DialogContent>
 			<DialogActions sx={{ justifyContent: "space-between" }}>
-				<Button onClick={() => onAnswer(false, latest.current)} data-testid={coreTestIds.modalCancel}>
-					{request.cancelText ? translateText(t, request.cancelText) : t("modals.cancel")}
-				</Button>
-				<Button variant="contained" onClick={() => onAnswer(true, latest.current)} data-testid={coreTestIds.modalConfirm}>
-					{request.confirmText ? translateText(t, request.confirmText) : t("modals.confirm")}
-				</Button>
+				{group("start")}
+				{group("end")}
 			</DialogActions>
 		</Dialog>
 	);

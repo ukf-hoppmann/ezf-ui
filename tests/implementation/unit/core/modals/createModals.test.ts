@@ -34,7 +34,10 @@ describe("createModals: alert", () => {
 		const promise = modals.alert({ severity: "error", message: "x" }).then(done);
 		await Promise.resolve();
 
-		expect(asAlert(front(modals)).request).toMatchObject({ severity: "error", message: "x" });
+		expect(asAlert(front(modals)).request).toMatchObject({
+			severity: "error",
+			message: "x",
+		});
 		expect(done).not.toHaveBeenCalled();
 
 		asAlert(front(modals)).close();
@@ -242,5 +245,73 @@ describe("createModals: store", () => {
 		void first.alert({});
 
 		expect(second.getSnapshot()).toBeUndefined();
+	});
+});
+
+describe("createModals: actions", () => {
+	it.each([
+		["empty", []],
+		["without a closing button", [{ id: "a", label: "A", closes: false }]],
+		[
+			"with a duplicate id",
+			[
+				{ id: "a", label: "A" },
+				{ id: "a", label: "B" },
+			],
+		],
+	])("rejects confirm with an actions list that is %s, queues nothing", async (_name, actions) => {
+		const modals = createModals();
+		await expect(modals.confirm({ actions })).rejects.toThrow(Error);
+		expect(modals.getSnapshot()).toBeUndefined();
+	});
+
+	it("rejects confirmWithBody with an invalid list, queues nothing", async () => {
+		const modals = createModals();
+		await expect(
+			modals.confirmWithBody({
+				initialData: 1,
+				body: () => null,
+				actions: [],
+			}),
+		).rejects.toThrow(Error);
+		expect(modals.getSnapshot()).toBeUndefined();
+	});
+
+	it("passes the same error on as an unhandled rejection", async () => {
+		const reasons: unknown[] = [];
+		const listener = (reason: unknown) => reasons.push(reason);
+		process.on("unhandledRejection", listener);
+		try {
+			const modals = createModals();
+			const caught = await modals.confirm({ actions: [] }).catch((error: unknown) => error);
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(reasons.filter((reason) => reason === caught)).toHaveLength(1);
+		} finally {
+			process.off("unhandledRejection", listener);
+		}
+	});
+
+	it("hands the id of the closing button into the result", async () => {
+		const modals = createModals();
+		const result = modals.confirmWithBody({
+			initialData: { n: 1 },
+			body: () => null,
+		});
+		asBody(front(modals)).answer(true, { n: 2 }, "x");
+		await expect(result).resolves.toEqual({
+			confirmed: true,
+			data: { n: 2 },
+			action: "x",
+		});
+	});
+
+	it("leaves action out when none is given", async () => {
+		const modals = createModals();
+		const result = modals.confirmWithBody({
+			initialData: 1,
+			body: () => null,
+		});
+		asBody(front(modals)).answer(false, 1);
+		expect(await result).toEqual({ confirmed: false, data: 1 });
 	});
 });
