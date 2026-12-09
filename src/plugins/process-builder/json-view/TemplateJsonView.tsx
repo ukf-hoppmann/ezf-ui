@@ -23,7 +23,7 @@ export function TemplateJsonView({ view, request, feedback }: { view: JsonView; 
 		<Box data-testid={ids.jsonView} sx={{ height: "100%", minHeight: 0, display: "flex", flexDirection: "column", gap: 1 }}>
 			<Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap", flexShrink: 0 }}>
 				<Typography variant="body2" data-testid={ids.jsonCounts}>
-					{t("jsonView.counts", view.counts)}
+					{t("jsonView.counts", { forms: view.counts.forms, fields: view.counts.fields, removed: view.counts.removed })}
 				</Typography>
 				<ToggleButtonGroup exclusive size="small" value={mode} onChange={(_, next: Mode | null) => next && setMode(next)} aria-label={t("jsonView.mode.label")}>
 					{(["cards", "split"] as const).map((candidate) => (

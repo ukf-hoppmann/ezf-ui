@@ -2,10 +2,10 @@
 
 ## State
 
-- Goal/Status: 2026-12-09 In Umsetzung nach Plan (§1–§6); TASK-143 ist fertig.
-- Next step: 2026-12-09 §1 bis §6 des Plans abarbeiten (Test zuerst).
+- Goal/Status: 2026-12-09 §1–§5 umgesetzt und gepusht; Stopp bei §6: Leistung von „Baum + JSON“ mit 300 Feldern zu schwach (siehe Eintrag).
+- Next step: 2026-12-09 Entscheidung des Owners zur Leistung abwarten, dann umsetzen, Browser-Check, Abnahme der Spec prüfen, Status setzen.
 - Open:
-  - Keine (2026-12-09)
+  - Wie die Leistung von „Baum + JSON“ bei 300 Feldern verbessert wird (Vorschläge im Eintrag, Empfehlung 1) (2026-12-09)
 - Decided:
   - Angezeigt wird das Speicherformat (`templateToRequest`), also genau das, was ans Backend und in die DB geht, mit dem aktuellen, auch ungespeicherten Stand (2026-12-09)
   - Der Knopf ist immer sichtbar; die Ansicht zeigt nur an, sie bearbeitet und speichert nicht (2026-12-09)
@@ -15,7 +15,7 @@
   - Nur UI im Plugin `process-builder`: eigene Komponente, Knopf in `EditorFooter`, Aufruf in der Bearbeitungsseite; die Speicherlogik wird nur gelesen (2026-12-09)
 - References: Plan `docs/development/plans/TASK-144_plan.md`; Spec TASK-144_spec.md; Notizen von STORY-034 (Mockup und Abwägungen); `src/plugins/process-builder/model/wire.ts`
 
-State confirmed after entry 2026-12-09 — Umsetzungsbeginn (e76485a500a1)
+State confirmed after entry 2026-12-09 — Stand §1–§5 und Leistungsmessung (Stopp-Punkt §6) (44084d81aea3)
 
 ## 2026-12-09 — Übernahme aus STORY-034
 
@@ -50,3 +50,29 @@ State confirmed after entry 2026-12-09 — Umsetzungsbeginn (e76485a500a1)
 ### Decided
 
 - Status `In progress`; Arbeit auf `development`, Cloud-Sitzung (Dateimodus).
+
+## 2026-12-09 — Stand §1–§5 und Leistungsmessung (Stopp-Punkt §6)
+
+### Discussed
+
+- §1–§5 sind umgesetzt (`json-view/`, Knopf in `EditorFooter`, Aufruf in `EditorPage`, Texte de/en/fr, Test-IDs, Doku in `editor.md`, `process-builder.md` und Techdocs). `npm test` (2834 Tests) und `npm run lint` waren grün; beim Build fiel ein Typfehler auf (`t("jsonView.counts", counts)`), er ist behoben, Typprüfung, Lint und Build sind danach grün.
+- Leistung bei 300 Feldern, einmaliger Messlauf im Chromium (headless, Container ohne GPU; 6 Formulare mit je 50 Feldern, 3662 JSON-Zeilen, Wegwerf-Seite mit `TemplateJsonView`, nicht eingecheckt):
+  - Karten öffnen: rund 640 ms bis zum ersten Bild, 4760 DOM-Knoten.
+  - Umschalten auf „Baum + JSON“: rund 690 ms, 19350 DOM-Knoten (die JSON-Zeilen mit je einem `span` je Token).
+  - Gekoppeltes Scrollen (120 Schritte, je ein Bild): mittlere Bilddauer rund 200 ms, 95. Perzentil rund 500 ms, Höchstwert rund 640 ms – das sind etwa 5 Bilder pro Sekunde, also ruckelig.
+  - Folge: Die Sperre gegen das Hin-und-her (100 ms) läuft bei so langen Bildern ab; nach einem Klick auf eine Karte war die rechte Spalte danach nicht mehr am angeklickten Element (aktiv war ein anderes). Die Leistung gefährdet damit auch die Richtigkeit des gekoppelten Scrollens.
+- Vermutete Ursachen (nicht einzeln gemessen): Jeder Wechsel des aktiven Elements rendert alle rund 3660 JSON-Zeilen neu; je Scroll-Ereignis werden beide Spalten über `getBoundingClientRect` neu vermessen (erzwingt Layout bei rund 19000 Knoten); das JSON-Rendern mit einem `span` je Token ist teuer. Die im Plan genannte Ausweichlösung (Oberkanten einmal beim Mount und bei `ResizeObserver` messen) behebt nur den zweiten Punkt.
+- Die Messung im Container (Software-Rendering) ist langsamer als ein Desktop-Browser; Größenordnung und Tendenz sind aber eindeutig genug, um nicht zu raten.
+
+### Decided
+
+- Stopp laut Plan §6: Es werden keine Funktionen gestrichen und kein größerer Umbau ohne den Owner begonnen. Der Task bleibt `In progress`.
+
+### Open
+
+- Wie soll die Leistung von „Baum + JSON“ verbessert werden? Vorschläge (Empfehlung zuerst):
+  1. Aktiven Anker und Markierung nicht über React-State der Zeilen, sondern über eine Klasse am Element setzen (kein Neu-Rendern der Zeilen), Oberkanten einmal messen und bei `ResizeObserver` erneuern, Scroll-Ereignisse per `requestAnimationFrame` bündeln; JSON-Zeilen mit einem Textknoten je Zeile statt je Token, gefärbt per CSS-Klassen/`innerHTML` aus einem fertigen String. Umfang: `JsonLines`, `JsonSplitView`; keine Funktion entfällt.
+  2. Zeilen virtualisieren (nur die sichtbaren rendern). Wirkt am stärksten, braucht aber eine Zeilenhöhe fest oder eine Bibliothek (kein neues Paket erlaubt laut Plan) und erschwert das Markieren und Kopieren über den ganzen Text.
+  3. Nur beim Scrollen die Markierung nachführen, die Kopplung selbst nicht ändern (kleinster Eingriff, hilft vermutlich nicht genug).
+  4. Für große Vorlagen (z. B. über 150 Felder) die Ansicht „Baum + JSON“ einschränken – streicht Funktion, nur auf ausdrücklichen Wunsch.
+- Der Browser-Check mit Screenshot für den Owner steht noch aus; sobald die Leistung geklärt ist.
