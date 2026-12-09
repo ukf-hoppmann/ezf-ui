@@ -488,11 +488,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Vorlage lässt sich im Builder per Knopf als JSON ansehen,
     z. B. zur Fehlersuche.
 
-- `NEW-core-modal-actions` **Core-Dialog: konfigurierbare Knöpfe und Höhe**
+- `TASK-143` **Core-Dialog: konfigurierbare Knöpfe und Höhe**
+  - Uid: 6449deca-9f5e-463b-95f1-a59460e19719.
   - Type: Task.
   - Parent: `STORY-034`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die Bestätigungsdialoge des Core (`modals.confirm`,
@@ -506,13 +508,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Dialoge können eigene Knöpfe (auch solche, die nicht
     schließen) und volle Höhe bekommen; Grundlage für die JSON-Ansicht.
 
-- `NEW-builder-json-view` **Builder: Knopf und JSON-Ansicht der Vorlage**
+- `TASK-144` **Builder: Knopf und JSON-Ansicht der Vorlage**
+  - Uid: 49243624-5a03-4ca1-85d7-cd832af6fc0c.
   - Type: Task.
   - Parent: `STORY-034`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-09.
   - Priority: Normal.
-  - Dependencies: `NEW-core-modal-actions`.
+  - Dependencies: `TASK-143`.
   - Goal: Ein Knopf im Fuß der linken Spalte des Builders öffnet einen
     Dialog mit der aktuellen Vorlage im Speicherformat: Karten mit Details
     und Rohdaten je Bereich als Grundansicht, umschaltbar auf Baum und

@@ -3,13 +3,13 @@
 ## State
 
 - Goal/Status: 2026-12-09 Spezifiziert und in zwei Tasks geteilt; nicht begonnen.
-- Next step: 2026-12-09 NEW-core-modal-actions umsetzen, danach NEW-builder-json-view.
+- Next step: 2026-12-09 TASK-143 umsetzen, danach TASK-144.
 - Open:
   - Keine (2026-12-09)
 - Decided:
-  - Aufteilung: Core-Erweiterung des Dialogs (NEW-core-modal-actions) vor der Ansicht im Builder (NEW-builder-json-view) (2026-12-09)
-  - Entscheidungen zum Dialog stehen in NEW-core-modal-actions, zur Ansicht in NEW-builder-json-view (2026-12-09)
-- References: Spec STORY-034_spec.md; Notizen und Specs von NEW-core-modal-actions und NEW-builder-json-view; EPIC-003
+  - Aufteilung: Core-Erweiterung des Dialogs (TASK-143) vor der Ansicht im Builder (TASK-144) (2026-12-09)
+  - Entscheidungen zum Dialog stehen in TASK-143, zur Ansicht in TASK-144 (2026-12-09)
+- References: Spec STORY-034_spec.md; Notizen und Specs von TASK-143 und TASK-144; EPIC-003
 
 State confirmed after entry 2026-12-09 — Aufteilung in Tasks (6cf454486acb)
 
@@ -72,4 +72,4 @@ State confirmed after entry 2026-12-09 — Aufteilung in Tasks (6cf454486acb)
 
 ### Decided
 
-- Zwei Pflicht-Tasks angelegt: NEW-core-modal-actions (Core-Dialog) und NEW-builder-json-view (Ansicht, abhängig vom ersten). Die Entscheidungen der früheren Einträge sind in die Notizen der Tasks übertragen; die Specs stehen dort.
+- Zwei Pflicht-Tasks angelegt: TASK-143 (Core-Dialog) und TASK-144 (Ansicht, abhängig vom ersten). Die Entscheidungen der früheren Einträge sind in die Notizen der Tasks übertragen; die Specs stehen dort.

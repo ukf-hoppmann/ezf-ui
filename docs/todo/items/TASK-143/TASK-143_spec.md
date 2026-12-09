@@ -1,4 +1,4 @@
-# NEW-core-modal-actions — Spec: konfigurierbare Knöpfe und Höhe im Core-Dialog
+# TASK-143 — Spec: konfigurierbare Knöpfe und Höhe im Core-Dialog
 
 ## Umfang
 

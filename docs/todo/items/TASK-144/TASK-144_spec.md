@@ -1,8 +1,8 @@
-# NEW-builder-json-view — Spec: Knopf und JSON-Ansicht der Vorlage
+# TASK-144 — Spec: Knopf und JSON-Ansicht der Vorlage
 
 ## Umfang
 
-Nur das Plugin `process-builder`. Voraussetzung: NEW-core-modal-actions
+Nur das Plugin `process-builder`. Voraussetzung: TASK-143
 (eigene Knöpfe und volle Höhe im Core-Dialog). Die Speicherlogik
 (`templateToRequest`, `useTemplateSave`) wird nur gelesen, nicht geändert.
 Nicht im Umfang: Bearbeiten im Dialog, Speichern, Einfügen von JSON,

@@ -1,4 +1,4 @@
-# NEW-core-modal-actions — Core-Dialog: konfigurierbare Knöpfe und Höhe
+# TASK-143 — Core-Dialog: konfigurierbare Knöpfe und Höhe
 
 ## State
 
@@ -12,7 +12,7 @@
   - Das Ergebnis von `confirmWithBody` nennt zusätzlich den Knopf, der geschlossen hat; `confirm` liefert weiter nur `boolean` (2026-12-09)
   - `alert` bleibt unverändert (2026-12-09)
   - Escape und Klick daneben schließen Bestätigungen weiterhin nicht (2026-12-09)
-- References: Spec NEW-core-modal-actions_spec.md; Notizen von STORY-034 (Eintrag „Erweiterung des Core-Modals“); `docs/development/architecture/core.md` (Dialoge); `docs/development/interfaces/core/modals.md`
+- References: Spec TASK-143_spec.md; Notizen von STORY-034 (Eintrag „Erweiterung des Core-Modals“); `docs/development/architecture/core.md` (Dialoge); `docs/development/interfaces/core/modals.md`
 
 State confirmed after entry 2026-12-09 — Übernahme aus STORY-034 (a82c96483e4c)
 
