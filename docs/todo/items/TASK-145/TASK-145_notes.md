@@ -1,4 +1,4 @@
-# NEW-json-view-refinement — Builder: JSON-Ansicht nachbessern (Reiter JSON, Einklappen, Suche)
+# TASK-145 — Builder: JSON-Ansicht nachbessern (Reiter JSON, Einklappen, Suche)
 
 ## State
 
@@ -10,7 +10,7 @@
   - Details bleiben wie sie sind: leere Werte ausgelassen, vollständig stehen sie in den Rohdaten (Owner) (2026-12-09)
   - Umfang: Reiter „JSON“, „Im JSON zeigen“, Einklappen, zwei Umschalter, Einrückung der Felder und abgesetzte Hauptformulare, Suche, Kennzeichen, stehenbleibender Formularkopf, Kopieren im Kartenkopf (Owner) (2026-12-09)
   - Release 2.1.0 (minor) nach diesem Task (Owner) (2026-12-09)
-- References: Spec NEW-json-view-refinement_spec.md; Notizen von STORY-034 (Besprechung); Spec von TASK-144 (archiviert)
+- References: Spec TASK-145_spec.md; Notizen von STORY-034 (Besprechung); Spec von TASK-144 (archiviert)
 
 State confirmed after entry 2026-12-09 — Übernahme aus der Besprechung (ec1efdbd6e6d)
 

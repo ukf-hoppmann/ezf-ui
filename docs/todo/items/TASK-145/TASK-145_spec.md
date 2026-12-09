@@ -1,4 +1,4 @@
-# NEW-json-view-refinement — Spec: JSON-Ansicht nachbessern
+# TASK-145 — Spec: JSON-Ansicht nachbessern
 
 ## Umfang
 

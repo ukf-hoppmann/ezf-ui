@@ -581,11 +581,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
-- `NEW-json-view-refinement` **Builder: JSON-Ansicht nachbessern (Reiter JSON, Einklappen, Suche)**
+- `TASK-145` **Builder: JSON-Ansicht nachbessern (Reiter JSON, Einklappen, Suche)**
+  - Uid: 614d9c7e-5eac-4d7a-91cd-e69a125e0e97.
   - Type: Task.
   - Parent: `STORY-034`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-09.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die JSON-Ansicht im Builder wird nach dem Test des Owners

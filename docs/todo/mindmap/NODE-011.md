@@ -7,6 +7,6 @@ Items:
 - ezf-ui:STORY-034
 - ezf-ui:TASK-143
 - ezf-ui:TASK-144
-- ezf-ui:NEW-json-view-refinement
+- ezf-ui:TASK-145
 
 Anzeige der Vorlage im Speicherformat im Builder samt der dafür nötigen Erweiterung des Core-Dialogs.
