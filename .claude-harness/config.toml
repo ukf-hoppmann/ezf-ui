@@ -93,7 +93,7 @@ repo = ["~/Documents/GitHub/Claude_Harness"]
 # extra branch patterns it never proposes (main, master and HEAD are always
 # protected). Root project only.
 [branch_cleanup]
-remote = "ezf-ui"
-base = "devAns"       # branch a coding branch must be merged into
+remote = "origin"
+base = "development"       # branch a coding branch must be merged into
 coding_patterns = ["claude/*"]
 protected = ["develop", "release/*"]
