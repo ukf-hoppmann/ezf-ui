@@ -1,4 +1,5 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { coreContributions } from "../../../../../src/app/coreContributions";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
@@ -16,9 +17,12 @@ const analysesOf = (patient_id: string): PatientAnalyses => ({
 	analyses: [{ analysis_id: "an-" + patient_id, created_at: null, start_of_analysis: null, date_of_report: null, pipeline: null, reference_genome: null, samples: [], has_snv_data: true }],
 });
 
-let controls: ReturnType<typeof usePatientAnalyses>;
+const latest: { controls?: ReturnType<typeof usePatientAnalyses> } = {};
 function Probe({ ids }: { ids: string[] }) {
-	controls = usePatientAnalyses(ids);
+	const controls = usePatientAnalyses(ids);
+	useEffect(() => {
+		latest.controls = controls;
+	});
 	return (
 		<ul>
 			{Object.entries(controls.byPatient).map(([id, entry]) => (
@@ -75,7 +79,7 @@ describe("usePatientAnalyses", () => {
 		await waitFor(() => expect(entry("b")).toBe("failed"));
 		failing.clear();
 
-		await act(async () => controls.retry("b"));
+		await act(async () => latest.controls!.retry("b"));
 
 		await waitFor(() => expect(entry("b")).toBe("ready:an-b"));
 		expect(callsFor(backend.requests, "b")).toBe(2);
@@ -87,7 +91,7 @@ describe("usePatientAnalyses", () => {
 		await act(async () => void render(view(["a", "b"])));
 		await waitFor(() => expect(entry("b")).toBe("ready:an-b"));
 
-		await act(async () => controls.refetchAll());
+		await act(async () => latest.controls!.refetchAll());
 
 		await waitFor(() => expect(callsFor(backend.requests, "a")).toBe(2));
 		await waitFor(() => expect(callsFor(backend.requests, "b")).toBe(2));

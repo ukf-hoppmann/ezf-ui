@@ -17,5 +17,8 @@ The page `filter` holds the loading area (`PatientSelection`: search with `Patie
 
 Endpoints of the backend plugin `VariantFilter` (relative to `api.url`).
 Built and registered under `molecular-data.api`, used only inside the plugin:
-`POST loadSnvData`, `GET getSnvState`. Planned, built with STORY-025 and not
+`POST loadSnvData`, `GET getSnvState`, `GET getPatientAnalyses` (query
+`patient_id`; analyses of one patient, no `refetchOnFocus`; the building blocks
+for the analysis choice under `selection/` are plugin-internal, spec STORY-035,
+built with TASK-151, no view uses them yet). Planned, built with STORY-025 and not
 yet in the API: `POST filterSnvData`, `GET getSnvTable`.
