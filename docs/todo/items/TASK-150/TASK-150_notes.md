@@ -1,4 +1,4 @@
-# NEW-fehlervertrag-plugins — Plugins auf den neuen Fehlervertrag umstellen
+# TASK-150 — Plugins auf den neuen Fehlervertrag umstellen: Speichern ohne 200-Ablehnung, Warnungen mit Anzeigeart
 
 ## State
 
@@ -10,7 +10,7 @@
   - Ein Task für alle UI-Änderungen der Plugins (2026-12-10)
   - Keine Backend-Änderung: Warnungen mit `display_handling` werden danach angezeigt, ohne bleibt der Weg nach Code (2026-12-10)
   - `TEMPORARY_ANALYSIS_AUTO_SELECTION` bleibt wie es ist; fällt mit dem nächsten Umbau weg (2026-12-10)
-- References: Spec NEW-fehlervertrag-plugins_spec.md; `STORY-029`, `TASK-149`
+- References: Spec TASK-150_spec.md; `STORY-029`, `TASK-149`
 
 State confirmed after entry 2026-12-10 — Anlage (c440bbcbdeca)
 

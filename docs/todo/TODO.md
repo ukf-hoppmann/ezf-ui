@@ -520,11 +520,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
-- `NEW-fehlervertrag-plugins` **Plugins auf den neuen Fehlervertrag umstellen: Speichern ohne 200-Ablehnung, Warnungen mit Anzeigeart**
+- `TASK-150` **Plugins auf den neuen Fehlervertrag umstellen: Speichern ohne 200-Ablehnung, Warnungen mit Anzeigeart**
+  - Uid: a646e51f-1a85-4aa1-8af4-a9606bae211e.
   - Type: Task.
   - Parent: `STORY-029`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-10.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die übrigen Plugins folgen dem Fehlervertrag wie das Patient-Plugin

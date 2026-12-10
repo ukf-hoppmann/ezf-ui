@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Core zeigt Backend-Meldungen nach `display_handling` an (`TASK-149` abgeschlossen, v2.1.3); Plugins noch nicht umgestellt (2026-12-10)
-- Next step: `NEW-fehlervertrag-plugins` planen und umsetzen (2026-12-10)
+- Next step: `TASK-150` planen und umsetzen (2026-12-10)
 - Open:
   - Kriterium 3 („vorläufige Texte nach Code entfallen“) passt nicht mehr zur Entscheidung, den Weg nach Code ohne `display_handling` zu behalten; Neufassung beim Owner angefragt (2026-12-10)
 - Decided:
@@ -12,7 +12,7 @@
   - Sprache: Die UI übersetzt keine Backend-Texte und zeigt sie nur an; Lokalisierung ist Sache des Backends (2026-12-10)
   - Format gilt für alle Plugins: jeder dynamische Plugin-Endpunkt liefert Fehler als `PluginEndpointError`, auch VariantFilter (2026-12-10)
   - Regeln 1 und 4 von `core.md`: Mit `display_handling` entscheidet das Backend, ohne gilt die Wahl des Aufrufers wie bisher (2026-12-10)
-- References: `STORY-026` (Task `TASK-129`), `STORY-027`, `TASK-149`; Scope `core.md`; `docs/development/interfaces/core/errors.md`, `NEW-fehlervertrag-plugins`
+- References: `STORY-026` (Task `TASK-129`), `STORY-027`, `TASK-149`; Scope `core.md`; `docs/development/interfaces/core/errors.md`, `TASK-150`
 
 State confirmed after entry 2026-12-10 — Umstellung der Plugins als ein Task (e1defeb99a25)
 
@@ -76,7 +76,7 @@ State confirmed after entry 2026-12-10 — Umstellung der Plugins als ein Task (
 
 ### Decided
 
-- Alle UI-Änderungen in einem Task `NEW-fehlervertrag-plugins` (Owner, 2026-12-10).
+- Alle UI-Änderungen in einem Task `TASK-150` (Owner, 2026-12-10).
 - Kein Backend-Wunsch: Liefert das Backend `display_handling` an Warnungen, zeigt die UI danach an; sonst bleibt der Weg nach Code (Owner, 2026-12-10).
 - Die temporäre Warnung zur Analyseauswahl bleibt; sie fällt mit dem nächsten Umbau weg (Owner, 2026-12-10).
 
