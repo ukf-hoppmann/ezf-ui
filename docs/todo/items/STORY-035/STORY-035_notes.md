@@ -16,6 +16,7 @@
   - Einzelne Analysen geladener Patienten können geändert, Patienten hinzugefügt und entfernt werden; geladen wird immer der ganze Satz (2026-12-10)
   - Noch nicht geladene Änderungen liegen im Store-Slice von `molecular-data` (nur Speicher, nur Abweichungen); Regel 4.1 und Tabelle 4.4 des Scopes ergänzt (2026-12-10)
   - Kein `refetchOnFocus` für `getPatientAnalyses` (2026-12-10)
+  - `sample_type` und `tissue_type` werden unübersetzt angezeigt, wie das Backend sie liefert (2026-12-10)
   - Zwei Tasks: `TASK-151` (Bausteine), `TASK-152` (Ansicht und Umstellung des Ladens) (2026-12-10)
   - Vorauswahl: immer die neueste Analyse mit SNV-Daten (2026-12-10)
   - Analysen ohne SNV-Daten sichtbar, aber nicht wählbar; Patient ohne ladbare Analyse sperrt das Laden (2026-12-10)
@@ -26,7 +27,7 @@
   - Schmale Einhängepunkte: Modell `patientPapers` mit `toSelections`, Entwurf als reine Funktionen und Hook, Paper aus kleinen Teilen mit Spaltenliste, Formatierung in `analysisDisplay`, Slot erst bei Bedarf (2026-12-10)
 - References: Spec STORY-035_spec.md; `TASK-151`, `TASK-152`; `EPIC-004`, `STORY-026`, `STORY-027`, Backend `TASK-007`/`TASK-050`; Mockup https://claude.ai/artifact/9f1ruGvBQCK2wUAbebWMAv
 
-State confirmed after entry 2026-12-10 — Freigabe und Zerlegung (7b6575737d10)
+State confirmed after entry 2026-12-10 — Anzeige der Probenangaben (1b264b8bf51c)
 
 ## 2026-12-09 — Ausgangslage
 
@@ -408,3 +409,19 @@ Vorschlag von Claude für schmale Einhängepunkte (noch nicht entschieden):
 - Open from 2026-12-10 (Freigabe, `refetchOnFocus`) resolved: siehe
   Decided.
 - Überschneidung mit `TASK-150` (Warnungen des Ladens).
+
+## 2026-12-10 — Anzeige der Probenangaben
+
+### Discussed
+
+- Frage von Claude: `sample_type` und `tissue_type` übersetzen (dann werden
+  die möglichen Werte gebraucht) oder so zeigen, wie das Backend sie liefert?
+
+### Decided
+
+- Unübersetzt anzeigen (Besitzer).
+
+### Open
+
+- Keine neuen Punkte.
+
