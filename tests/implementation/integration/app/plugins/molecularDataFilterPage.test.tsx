@@ -18,7 +18,7 @@ import {
 } from "../../../../../src/core";
 import { molecularDataTestIds } from "../../../../../src/plugins/molecular-data";
 import { molecularDataApi } from "../../../../../src/plugins/molecular-data/api";
-import type { SnvLoadResponse, SnvState, SnvWarning } from "../../../../../src/plugins/molecular-data/types";
+import type { PatientAnalysis, SnvLoadResponse, SnvState, SnvWarning } from "../../../../../src/plugins/molecular-data/types";
 import { fakeAuth } from "../../../../helpers/fakeAuth";
 import { fakeConnection, type FakeAnswer } from "../../../../helpers/fakeBackend";
 import { jsonAnswer } from "../../../../helpers/patientHost";
@@ -35,7 +35,6 @@ const warning = (code: string, patientId: string | null = null, message = `messa
 const loadedState = (generation: number, patients: object[], warnings: SnvWarning[] = []): SnvState =>
 	({ status: "loaded", loading: false, load_id: `load-${generation}`, generation, patients, variant_count: 48213, annotation_names: [], loaded_at: "2026-12-03T14:07:00Z", warnings, filter: null }) as SnvState;
 const loadResponse = (overrides: Partial<SnvLoadResponse> = {}): SnvLoadResponse => ({
-	status: "loaded",
 	load_id: "load-1",
 	generation: 1,
 	patients: [],
@@ -45,30 +44,62 @@ const loadResponse = (overrides: Partial<SnvLoadResponse> = {}): SnvLoadResponse
 	warnings: [],
 	...overrides,
 });
+const analysis = (analysis_id: string, start_of_analysis: string | null, has_snv_data = true): PatientAnalysis => ({
+	analysis_id,
+	created_at: start_of_analysis,
+	start_of_analysis,
+	date_of_report: null,
+	pipeline: { name: "exome", version: "2.1" },
+	reference_genome: { name: "GRCh38" },
+	samples: [{ sample_id: "s1", sample_type: "germline", tissue_type: "blood", tumor_cell_content: null }],
+	has_snv_data,
+});
+const ref = (patient: typeof anna, analysis_id: string) => ({ patient_id: patient.id, analysis_id, first_name: patient.first_name, last_name: patient.last_name, primary_hospital_id: patient.primary_hospital_id });
+const errorAnswer = (status: number, code: string) =>
+	new Response(JSON.stringify({ code, user_message: `Message of ${code}`, display_handling: { severity: "warning", behavior: "dismissable" } }), { status, headers: { "Content-Type": "application/json" } });
 
-/** The app on the page `filter` with a backend whose state and answers the test controls. */
-async function open(initial: SnvState, answers: Record<string, FakeAnswer> = {}) {
+/** Analyses per patient; newest first like the backend lists them. */
+const defaultAnalyses = (): Record<string, PatientAnalysis[]> => ({
+	"p-anna": [analysis("a-3", "2026-11-03T08:00:00", false), analysis("a-2", "2026-11-02T08:00:00"), analysis("a-1", "2026-11-01T08:00:00")],
+	"p-bernd": [analysis("b-1", "2026-10-01T08:00:00")],
+});
+
+/** The app with a backend whose state and answers the test controls; `mount` shows the page on a store. */
+async function start(initial: SnvState, answers: Record<string, FakeAnswer> = {}, analyses = defaultAnalyses()) {
 	const backendState = { current: initial };
+	const analysesOf = { current: analyses };
 	const i18n = await initI18n({ lng: "en" });
 	const registry = await startPlugins({ config, catalogue, i18n, coreContributions });
 	if (!registry) throw new Error("the plugins did not start");
-	const backend = fakeConnection({ "/getSnvState": () => jsonAnswer(backendState.current), "/getPatientList": jsonAnswer([anna, bernd]), ...answers });
-	const store = createAppStore({ registry, connection: backend.connection });
-	await act(async () => {
-		render(
-			<I18nextProvider i18n={i18n}>
-				<AuthProvider auth={fakeAuth()}>
-					<PluginRegistryProvider registry={registry}>
-						<StoreProvider store={store}>
-							<AppRouter router={createAppRouter({ registry, coreContributions, initialEntries: [page] })} />
-						</StoreProvider>
-					</PluginRegistryProvider>
-				</AuthProvider>
-			</I18nextProvider>,
-		);
+	const backend = fakeConnection({
+		"/getSnvState": () => jsonAnswer(backendState.current),
+		"/getPatientList": jsonAnswer([anna, bernd]),
+		"/getPatientAnalyses": (request) => {
+			const patientId = new URL(request.url).searchParams.get("patient_id") ?? "";
+			return jsonAnswer({ patient_id: patientId, analyses: analysesOf.current[patientId] ?? [] });
+		},
+		...answers,
 	});
-	return { backend, store, backendState };
+	const store = createAppStore({ registry, connection: backend.connection });
+	const mount = async () => {
+		await act(async () => {
+			render(
+				<I18nextProvider i18n={i18n}>
+					<AuthProvider auth={fakeAuth()}>
+						<PluginRegistryProvider registry={registry}>
+							<StoreProvider store={store}>
+								<AppRouter router={createAppRouter({ registry, coreContributions, initialEntries: [page] })} />
+							</StoreProvider>
+						</PluginRegistryProvider>
+					</AuthProvider>
+				</I18nextProvider>,
+			);
+		});
+	};
+	await mount();
+	return { backend, store, backendState, analysesOf, mount };
 }
+const open = start;
 
 const pick = async (patient: { primary_hospital_id: string }) => {
 	const input = await screen.findByTestId(t.patientSearch);
@@ -76,118 +107,283 @@ const pick = async (patient: { primary_hospital_id: string }) => {
 	fireEvent.change(input, { target: { value: "x" } });
 	fireEvent.click(await screen.findByTestId(`${t.patientSearch}-option.${patient.primary_hospital_id}`));
 };
-const loadButton = () => screen.getByTestId(t.loadButton) as HTMLButtonElement;
+const loadChanges = () => screen.getByTestId(t.loadChanges) as HTMLButtonElement;
+const status = (id: string) => screen.getByTestId(t.paperStatus(id)).textContent;
+const waitStatus = (id: string, text: string) => waitFor(() => expect(status(id)).toBe(text));
+const choose = (id: string, optionName: RegExp) => {
+	fireEvent.mouseDown(within(screen.getByTestId(t.paperAnalysis(id))).getByRole("combobox"));
+	fireEvent.click(screen.getByRole("option", { name: optionName }));
+};
+const shownAnalysis = (id: string) => within(screen.getByTestId(t.paperAnalysis(id))).getByRole("combobox").textContent;
 const bannerTexts = () => screen.queryAllByTestId(coreTestIds.banner).map((banner) => within(banner).getByTestId(coreTestIds.bannerMessage).textContent);
 const loadCalls = (requests: Request[]) => requests.filter((request) => new URL(request.url).pathname === "/loadSnvData");
+const analysisCalls = (requests: Request[], patientId?: string) =>
+	requests.filter((request) => new URL(request.url).pathname === "/getPatientAnalyses" && (!patientId || new URL(request.url).searchParams.get("patient_id") === patientId));
+const bodyOf = async (request: Request) => JSON.parse(await request.clone().text());
 
 afterEach(() => {
 	cleanup();
 	banners.clear();
 });
 
-describe("the loading area of the page Filter", () => {
-	it("says nothing is loaded and keeps the button off while no patient is chosen", async () => {
+describe("the papers of the page Filter", () => {
+	it("says nothing is loaded and offers no load while there are no papers", async () => {
 		await open(none);
 
 		expect((await screen.findByTestId(t.nothingLoaded)).textContent).toBe("Nothing loaded");
-		expect(loadButton().disabled).toBe(true);
+		expect(screen.queryByTestId(t.loadChanges)).toBeNull();
 	});
 
-	it("shows a chosen patient as a chip, turns the button on, and does not take the same patient twice", async () => {
+	it("adds a patient as a new paper with the newest analysis that has SNV data, and does not take the patient twice", async () => {
 		await open(none);
 
 		await pick(anna);
 		await pick(anna);
 
-		expect(document.querySelectorAll(`[data-testid^="${t.chip("")}"]`)).toHaveLength(1);
-		expect(screen.getByTestId(t.chip("p-anna")).textContent).toContain("Anna Muster (05687261)");
-		expect(loadButton().disabled).toBe(false);
+		await waitStatus("p-anna", "New");
+		expect(document.querySelectorAll(`[data-testid^="${t.paper("")}"]:not([data-testid$=".loading"])`)).toHaveLength(1);
+		expect(shownAnalysis("p-anna")).toBe("Nov 2, 2026");
+		const paper = screen.getByTestId(t.paper("p-anna"));
+		expect(within(paper).getByText("Anna Muster")).toBeTruthy();
+		expect(within(paper).getByText("PIZ 05687261")).toBeTruthy();
+		expect(within(paper).getByText("germline (blood)")).toBeTruthy();
+		expect(loadChanges().disabled).toBe(false);
+		expect(screen.getByText("1 change not loaded")).toBeTruthy();
 	});
 
-	it("takes a patient out of the selection again with the X", async () => {
-		await open(none);
-		await pick(anna);
-
-		fireEvent.click(screen.getByTestId(t.chipRemove("p-anna")));
-
-		expect(screen.queryByTestId(t.chip("p-anna"))).toBeNull();
-		expect(loadButton().disabled).toBe(true);
-	});
-
-	it("sends the ids of the chips, empties the chips after a load, and shows the new state with name, PIZ, and analysis", async () => {
+	it("loads the selections of the papers, empties the draft, and shows the new state as loaded papers", async () => {
 		const { backend, backendState } = await open(none, { "/loadSnvData": () => jsonAnswer(loadResponse({ generation: 1 })) });
 		await pick(anna);
-		await pick(bernd);
-		backendState.current = loadedState(1, [
-			{ patient_id: "p-anna", analysis_id: "A-1", first_name: "Anna", last_name: "Muster", primary_hospital_id: "05687261" },
-			{ patient_id: "p-bernd", analysis_id: "A-2", first_name: "Bernd", last_name: "Beispiel", primary_hospital_id: "00000002" },
-		]);
+		await waitStatus("p-anna", "New");
+		backendState.current = loadedState(1, [ref(anna, "a-2")]);
 
-		await act(async () => loadButton().click());
+		await act(async () => loadChanges().click());
 
-		await waitFor(() => expect(screen.queryByTestId(t.chip("p-anna"))).toBeNull());
-		expect(JSON.parse(await loadCalls(backend.requests)[0].clone().text())).toEqual({ patient_ids: ["p-anna", "p-bernd"] });
-		const row = await screen.findByTestId(t.loadedPatient("p-anna"));
-		expect(row.textContent).toContain("Anna Muster");
-		expect(row.textContent).toContain("05687261");
-		expect(row.textContent).toContain("A-1");
-		expect(screen.getByTestId(t.loadedState).textContent).toContain("48,213");
+		await waitStatus("p-anna", "Loaded");
+		expect(await bodyOf(loadCalls(backend.requests)[0]!)).toEqual({ selections: [{ patient_id: "p-anna", analysis_id: "a-2" }] });
+		expect(screen.getByText(/Loaded: 1 patient ·/)).toBeTruthy();
+		expect(screen.queryByText(/not loaded/)).toBeNull();
+		expect(loadChanges().disabled).toBe(true);
 	});
 
-	it("shows the short id when the backend sent no name", async () => {
-		await open(loadedState(1, [{ patient_id: "0b9c1e52-1111-2222-3333-444444444444", analysis_id: "A-9" }]));
-
-		const row = await screen.findByTestId(t.loadedPatient("0b9c1e52-1111-2222-3333-444444444444"));
-
-		expect(row.textContent).toContain("0b9c1e52");
-	});
-
-	it("keeps the chips and names the patients without analysis when nothing was loaded, and keeps the old state", async () => {
-		await open(loadedState(1, [{ patient_id: "p-old", analysis_id: "A-0" }]), {
-			"/loadSnvData": () => jsonAnswer(loadResponse({ status: "not_loaded", generation: 0, warnings: [warning("NO_ANALYSIS_FOUND", "p-bernd")] })),
+	it("sends the selections in the order of the papers: loaded ones first, then the added ones, without those being removed", async () => {
+		const old = { ...anna, id: "p-old", first_name: "Olga", last_name: "Alt", primary_hospital_id: "00000009" };
+		const gone = { ...anna, id: "p-gone", first_name: "Gerd", last_name: "Weg", primary_hospital_id: "00000008" };
+		const { backend } = await open(loadedState(1, [ref(old, "o-1"), ref(gone, "g-1")]), { "/loadSnvData": () => jsonAnswer(loadResponse({ generation: 2 })) }, {
+			...defaultAnalyses(),
+			"p-old": [analysis("o-1", "2026-01-01T08:00:00")],
+			"p-gone": [analysis("g-1", "2026-01-01T08:00:00")],
 		});
-		await pick(anna);
+		await waitStatus("p-old", "Loaded");
 		await pick(bernd);
+		await pick(anna);
+		await waitStatus("p-anna", "New");
+		fireEvent.click(screen.getByTestId(t.paperRemove("p-gone")));
 
-		await act(async () => loadButton().click());
+		await act(async () => loadChanges().click());
 
-		const outcome = await screen.findByTestId(t.loadOutcome);
-		expect(within(outcome).getByTestId(t.outcomePatient("p-bernd")).textContent).toBe("Bernd Beispiel (00000002)");
-		expect(screen.getByTestId(t.chip("p-anna"))).toBeTruthy();
-		expect(screen.getByTestId(t.loadedPatient("p-old"))).toBeTruthy();
+		await waitFor(() => expect(loadCalls(backend.requests)).toHaveLength(1));
+		expect(await bodyOf(loadCalls(backend.requests)[0]!)).toEqual({
+			selections: [
+				{ patient_id: "p-old", analysis_id: "o-1" },
+				{ patient_id: "p-bernd", analysis_id: "b-1" },
+				{ patient_id: "p-anna", analysis_id: "a-2" },
+			],
+		});
 	});
 
-	it("shows the progress and keeps the button off while the backend works", async () => {
+	it("changes the analysis of a loaded patient and resets it", async () => {
+		await open(loadedState(1, [ref(anna, "a-1")]));
+		await screen.findByTestId(t.paperAnalysis("p-anna"));
+
+		choose("p-anna", /Nov 2, 2026/);
+
+		expect(status("p-anna")).toBe("Changed");
+		expect(shownAnalysis("p-anna")).toBe("Nov 2, 2026");
+		expect(screen.getByText(/The loaded analysis is from Nov 1, 2026/)).toBeTruthy();
+		expect(loadChanges().disabled).toBe(false);
+		fireEvent.click(screen.getByTestId(t.paperReset("p-anna")));
+		expect(status("p-anna")).toBe("Loaded");
+		expect(shownAnalysis("p-anna")).toBe("Nov 1, 2026");
+		expect(loadChanges().disabled).toBe(true);
+	});
+
+	it("does not offer an analysis without SNV data", async () => {
+		await open(loadedState(1, [ref(anna, "a-1")]));
+		await screen.findByTestId(t.paperAnalysis("p-anna"));
+
+		fireEvent.mouseDown(within(screen.getByTestId(t.paperAnalysis("p-anna"))).getByRole("combobox"));
+
+		const options = screen.getAllByRole("option");
+		expect(options).toHaveLength(3);
+		expect(options[0]!.textContent).toContain("Nov 3, 2026");
+		expect(options[0]!.textContent).toContain("no SNV data");
+		expect(options[0]!.getAttribute("aria-disabled")).toBe("true");
+		expect(options[2]!.textContent).toContain("(loaded)");
+	});
+
+	it("marks a loaded patient as being removed, takes it back, and drops it from the load", async () => {
+		const { backend } = await open(loadedState(1, [ref(anna, "a-1"), ref(bernd, "b-1")]), { "/loadSnvData": () => jsonAnswer(loadResponse({ generation: 2 })) });
+		await waitStatus("p-bernd", "Loaded");
+
+		fireEvent.click(screen.getByTestId(t.paperRemove("p-bernd")));
+		expect(status("p-bernd")).toBe("Being removed");
+		expect(screen.getByText(/Drops out with the next load/)).toBeTruthy();
+		fireEvent.click(screen.getByTestId(t.paperRestore("p-bernd")));
+		expect(status("p-bernd")).toBe("Loaded");
+		expect(loadChanges().disabled).toBe(true);
+
+		fireEvent.click(screen.getByTestId(t.paperRemove("p-bernd")));
+		await act(async () => loadChanges().click());
+
+		await waitFor(() => expect(loadCalls(backend.requests)).toHaveLength(1));
+		expect(await bodyOf(loadCalls(backend.requests)[0]!)).toEqual({ selections: [{ patient_id: "p-anna", analysis_id: "a-1" }] });
+	});
+
+	it("does not allow to load when no patient would remain", async () => {
+		await open(loadedState(1, [ref(anna, "a-1")]));
+		await waitStatus("p-anna", "Loaded");
+
+		fireEvent.click(screen.getByTestId(t.paperRemove("p-anna")));
+
+		expect(loadChanges().disabled).toBe(true);
+		expect(screen.getByTestId(t.loadBlockedReason).textContent).toBe("At least one patient must remain.");
+	});
+
+	it("blocks the load with the reason for a new patient without a loadable analysis", async () => {
+		await open(none, {}, { ...defaultAnalyses(), "p-bernd": [analysis("b-1", "2026-10-01T08:00:00", false)] });
+
+		await pick(bernd);
+
+		await waitStatus("p-bernd", "Not loadable");
+		expect(screen.getByText("No analysis with SNV data available. Please remove the patient to be able to load.")).toBeTruthy();
+		expect(loadChanges().disabled).toBe(true);
+		expect(screen.getByTestId(t.loadBlockedReason).textContent).toBe("No loadable analysis: Bernd Beispiel.");
+		fireEvent.click(screen.getByTestId(t.paperRemove("p-bernd")));
+		expect(screen.queryByTestId(t.paper("p-bernd"))).toBeNull();
+	});
+
+	it("reports a failed query of analyses once as a banner, shows only a retry, and asks again on retry", async () => {
+		let failing = true;
+		const { backend } = await open(none, {
+			"/getPatientAnalyses": () => (failing ? errorAnswer(500, "variant_filter_analysis_list_failed") : jsonAnswer({ patient_id: "p-anna", analyses: defaultAnalyses()["p-anna"] })),
+		});
+
+		await pick(anna);
+
+		const retry = await screen.findByTestId(t.paperRetry("p-anna"));
+		await waitFor(() => expect(bannerTexts()).toEqual(["Message of variant_filter_analysis_list_failed"]));
+		expect(screen.queryByTestId(t.paperAnalysis("p-anna"))).toBeNull();
+		expect(loadChanges().disabled).toBe(true);
+		failing = false;
+		fireEvent.click(retry);
+
+		await waitStatus("p-anna", "New");
+		expect(analysisCalls(backend.requests, "p-anna")).toHaveLength(2);
+		expect(bannerTexts()).toHaveLength(1);
+	});
+
+	it("shows the progress and locks the papers while the backend works", async () => {
 		let answer!: (response: Response) => void;
 		await open(none, { "/loadSnvData": () => new Promise<Response>((resolve) => (answer = resolve)) });
 		await pick(anna);
+		await waitStatus("p-anna", "New");
 
-		await act(async () => loadButton().click());
+		await act(async () => loadChanges().click());
 
 		expect(screen.getByTestId(t.loadProgress)).toBeTruthy();
-		expect(loadButton().disabled).toBe(true);
+		expect(status("p-anna")).toBe("Loading");
+		expect(loadChanges().disabled).toBe(true);
+		expect((screen.getByTestId(t.paperRemove("p-anna")) as HTMLButtonElement).disabled).toBe(true);
 		await act(async () => answer(jsonAnswer(loadResponse())));
 		await waitFor(() => expect(screen.queryByTestId(t.loadProgress)).toBeNull());
 	});
 
-	it("keeps the chips when the backend answers with an error", async () => {
-		await open(none, { "/loadSnvData": () => new Response(JSON.stringify({ userMessage: "No way", detailedMessage: "x" }), { status: 400, headers: { "Content-Type": "application/json" } }) });
+	it("keeps the draft and shows the message of the backend when the load fails", async () => {
+		const { backend } = await open(none, { "/loadSnvData": () => errorAnswer(400, "duplicate_patient_ids") });
 		await pick(anna);
+		await waitStatus("p-anna", "New");
+		const asked = analysisCalls(backend.requests).length;
 
-		await act(async () => loadButton().click());
+		await act(async () => loadChanges().click());
 
-		await waitFor(() => expect(loadButton().disabled).toBe(false));
-		expect(screen.getByTestId(t.chip("p-anna"))).toBeTruthy();
-		expect(screen.queryByTestId(t.loadOutcome)).toBeNull();
+		await waitFor(() => expect(bannerTexts()).toEqual(["Message of duplicate_patient_ids"]));
+		await waitStatus("p-anna", "New");
+		expect(loadChanges().disabled).toBe(false);
+		expect(analysisCalls(backend.requests)).toHaveLength(asked);
+	});
+
+	it.each(["analysis_not_of_patient", "analysis_without_snv_data"])("asks for the analyses of all papers again after the error %s", async (code) => {
+		const { backend, analysesOf } = await open(loadedState(1, [ref(bernd, "b-1")]), { "/loadSnvData": () => errorAnswer(400, code) });
+		await pick(anna);
+		await waitStatus("p-anna", "New");
+		const asked = analysisCalls(backend.requests).length;
+		analysesOf.current = { ...analysesOf.current, "p-anna": [analysis("a-9", "2026-11-09T08:00:00")] };
+
+		await act(async () => loadChanges().click());
+
+		await waitFor(() => expect(analysisCalls(backend.requests)).toHaveLength(asked + 2));
+		await waitFor(() => expect(bannerTexts()).toEqual([`Message of ${code}`]));
+		await waitStatus("p-anna", "New");
+	});
+
+	it("discards the draft and keeps the loaded state", async () => {
+		await open(loadedState(1, [ref(bernd, "b-1")]));
+		await waitStatus("p-bernd", "Loaded");
+		await pick(anna);
+		await waitStatus("p-anna", "New");
+		fireEvent.click(screen.getByTestId(t.paperRemove("p-bernd")));
+
+		fireEvent.click(screen.getByTestId(t.discardChanges));
+
+		expect(screen.queryByTestId(t.paper("p-anna"))).toBeNull();
+		expect(status("p-bernd")).toBe("Loaded");
+	});
+
+	it("keeps the draft when the page is left and opened again", async () => {
+		const { mount } = await open(none);
+		await pick(anna);
+		await waitStatus("p-anna", "New");
+
+		cleanup();
+		await mount();
+
+		await waitStatus("p-anna", "New");
+		await waitFor(() => expect(loadChanges().disabled).toBe(false));
+	});
+
+	it("reckons the draft against a state loaded by another tab", async () => {
+		const { store, backendState } = await open(loadedState(1, [ref(bernd, "b-1")]));
+		await waitStatus("p-bernd", "Loaded");
+		await pick(anna);
+		await waitStatus("p-anna", "New");
+		choose("p-anna", /Nov 1, 2026/);
+		fireEvent.click(screen.getByTestId(t.paperRemove("p-bernd")));
+		expect(status("p-bernd")).toBe("Being removed");
+
+		backendState.current = loadedState(2, [ref(anna, "a-2")]);
+		await act(async () => void store.dispatch(molecularDataApi.util.invalidateTags(["SnvState"])));
+
+		await waitStatus("p-anna", "Changed");
+		expect(screen.queryByTestId(t.paper("p-bernd"))).toBeNull();
+		await waitFor(() => expect(bannerTexts()).toContain("The loaded data has changed"));
+	});
+
+	it("shows a failed state request with a retry instead of nothing loaded", async () => {
+		await open(none, { "/getSnvState": () => new Response(null, { status: 500 }) });
+
+		expect(await screen.findByTestId(t.loadedStateRetry)).toBeTruthy();
+		expect(screen.queryByTestId(t.nothingLoaded)).toBeNull();
 	});
 });
 
 describe("the banners of the page Filter", () => {
-	it("shows one banner for the temporary analysis choice, however many patients have the warning", async () => {
-		await open(loadedState(1, [], [warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1"), warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p2")]));
+	it("shows no banner for the former temporary analysis warning", async () => {
+		await open(loadedState(1, [], [warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1")]));
 
-		await waitFor(() => expect(bannerTexts()).toHaveLength(1));
-		expect(bannerTexts()[0]).toContain("analysis was chosen automatically");
+		await screen.findByTestId(t.patientPapers);
+		await act(async () => undefined);
+		expect(bannerTexts()).toHaveLength(0);
 	});
 
 	it("shows the annotation mismatch with the message of the backend and logs the empty list without a banner", async () => {
@@ -197,7 +393,7 @@ describe("the banners of the page Filter", () => {
 	});
 
 	it("shows no second banner while one is open, and none when the state holds no warning", async () => {
-		const { store, backendState } = await open(loadedState(1, [], [warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1")]));
+		const { store, backendState } = await open(loadedState(1, [], [warning("GENERAL_ANNOTATION_MISMATCH", null, "12 variants differ")]));
 		await waitFor(() => expect(bannerTexts()).toHaveLength(1));
 
 		await act(async () => void store.dispatch(molecularDataApi.util.invalidateTags(["SnvState"])));
@@ -210,7 +406,7 @@ describe("the banners of the page Filter", () => {
 	});
 
 	it("shows the banner again after the user closed it, at the next request of the state", async () => {
-		const { store } = await open(loadedState(1, [], [warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1")]));
+		const { store } = await open(loadedState(1, [], [warning("GENERAL_ANNOTATION_MISMATCH", null, "12 variants differ")]));
 		await waitFor(() => expect(bannerTexts()).toHaveLength(1));
 		fireEvent.click(screen.getByTestId(coreTestIds.bannerClose));
 		await waitFor(() => expect(bannerTexts()).toHaveLength(0));
@@ -221,11 +417,11 @@ describe("the banners of the page Filter", () => {
 	});
 
 	it("shows a short notice when another tab loaded other data, but not for the first answer", async () => {
-		const { store, backendState } = await open(loadedState(1, [{ patient_id: "p1", analysis_id: "a" }]));
-		await screen.findByTestId(t.loadedPatient("p1"));
+		const { store, backendState } = await open(loadedState(1, [ref(anna, "a-1")]));
+		await screen.findByTestId(t.paper("p-anna"));
 		expect(bannerTexts()).not.toContain("The loaded data has changed");
 
-		backendState.current = loadedState(2, [{ patient_id: "p2", analysis_id: "a" }]);
+		backendState.current = loadedState(2, [ref(bernd, "b-1")]);
 		await act(async () => void store.dispatch(molecularDataApi.util.invalidateTags(["SnvState"])));
 
 		await waitFor(() => expect(bannerTexts()).toContain("The loaded data has changed"));
@@ -234,11 +430,12 @@ describe("the banners of the page Filter", () => {
 	it("shows no notice for the load this tab started itself", async () => {
 		const { backendState } = await open(none, { "/loadSnvData": () => jsonAnswer(loadResponse({ generation: 1 })) });
 		await pick(anna);
-		backendState.current = loadedState(1, [{ patient_id: "p-anna", analysis_id: "a" }]);
+		await waitStatus("p-anna", "New");
+		backendState.current = loadedState(1, [ref(anna, "a-2")]);
 
-		await act(async () => loadButton().click());
+		await act(async () => loadChanges().click());
 
-		await screen.findByTestId(t.loadedPatient("p-anna"));
+		await waitStatus("p-anna", "Loaded");
 		expect(bannerTexts()).not.toContain("The loaded data has changed");
 	});
 });

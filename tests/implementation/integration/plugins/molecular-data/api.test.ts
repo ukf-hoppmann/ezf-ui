@@ -24,8 +24,7 @@ const loadedState: SnvState = {
 	warnings: [],
 	filter: null,
 };
-const loadResponse = (status: SnvLoadResponse["status"]): SnvLoadResponse => ({
-	status,
+const loadResponse = (): SnvLoadResponse => ({
 	load_id: "load-1",
 	generation: 1,
 	patients: [{ patient_id: "a1b2", analysis_id: "c3d4" }],
@@ -63,24 +62,32 @@ describe("the API of molecular-data", () => {
 		expect(backend.requests[0]!.method).toBe("GET");
 	});
 
-	it("sends the patient ids to POST loadSnvData as they are and returns the answer", async () => {
-		const { store, backend } = await start({ "/loadSnvData": () => jsonAnswer(loadResponse("loaded")) });
+	it("sends the selections to POST loadSnvData as they are and returns the answer", async () => {
+		const { store, backend } = await start({ "/loadSnvData": () => jsonAnswer(loadResponse()) });
 
-		const result = await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate(["a1b2", "e5f6"]));
+		const result = await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate([
+			{ patient_id: "a1b2", analysis_id: "c3d4" },
+			{ patient_id: "e5f6", analysis_id: "g7h8" },
+		]));
 
-		expect(result).toEqual({ data: loadResponse("loaded") });
+		expect(result).toEqual({ data: loadResponse() });
 		const request = backend.requests[0]!;
 		expect(request.method).toBe("POST");
-		expect(await request.json()).toEqual({ patient_ids: ["a1b2", "e5f6"] });
+		expect(await request.json()).toEqual({
+			selections: [
+				{ patient_id: "a1b2", analysis_id: "c3d4" },
+				{ patient_id: "e5f6", analysis_id: "g7h8" },
+			],
+		});
 	});
 
-	it.each(["loaded", "not_loaded"] as const)("asks for the state again after a load that answered %s", async (status) => {
-		const { store, backend } = await start({ "/getSnvState": () => jsonAnswer(none), "/loadSnvData": () => jsonAnswer(loadResponse(status)) });
+	it("asks for the state again after a successful load", async () => {
+		const { store, backend } = await start({ "/getSnvState": () => jsonAnswer(none), "/loadSnvData": () => jsonAnswer(loadResponse()) });
 		const subscription = store.dispatch(molecularDataApi.endpoints.getSnvState.initiate());
 		await subscription;
 		expect(stateCalls(backend.requests)).toHaveLength(1);
 
-		await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate(["a1b2"]));
+		await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate([{ patient_id: "a1b2", analysis_id: "c3d4" }]));
 
 		await expect.poll(() => stateCalls(backend.requests).length).toBe(2);
 		subscription.unsubscribe();
@@ -91,7 +98,7 @@ describe("the API of molecular-data", () => {
 		const subscription = store.dispatch(molecularDataApi.endpoints.getSnvState.initiate());
 		await subscription;
 
-		const result = await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate(["a1b2"]));
+		const result = await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate([{ patient_id: "a1b2", analysis_id: "c3d4" }]));
 
 		expect(result.error).toBeDefined();
 		await new Promise((resolve) => setTimeout(resolve, 50));

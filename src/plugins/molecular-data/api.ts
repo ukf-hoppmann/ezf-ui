@@ -1,5 +1,5 @@
 import { createPluginApi } from "../../core";
-import type { PatientAnalyses, SnvLoadResponse, SnvState } from "./types";
+import type { PatientAnalyses, SnvLoadResponse, SnvSelection, SnvState } from "./types";
 
 /**
  * The plugin's own API with its own cache, key `molecular-data.api`: the
@@ -26,13 +26,14 @@ export const molecularDataApi = createPluginApi(
 			query: (patientId) => ({ url: "getPatientAnalyses", params: { patient_id: patientId } }),
 		}),
 		/**
-		 * Loads the data of the patients (their ids: not empty, without duplicates;
-		 * the caller makes sure of it) into the cache of the session. The call
-		 * returns when the backend is done. After any successful answer, also
-		 * `not_loaded`, the state is fetched anew.
+		 * Loads the data of the chosen analyses into the cache of the session:
+		 * one pair of patient and analysis per patient, in the order of the
+		 * patients, not empty, no patient twice (the caller makes sure of it).
+		 * The call returns when the backend is done. After any successful
+		 * answer the state is fetched anew.
 		 */
-		loadSnvData: build.mutation<SnvLoadResponse, string[]>({
-			query: (patientIds) => ({ url: "loadSnvData", method: "POST", body: { patient_ids: patientIds } }),
+		loadSnvData: build.mutation<SnvLoadResponse, SnvSelection[]>({
+			query: (selections) => ({ url: "loadSnvData", method: "POST", body: { selections } }),
 			invalidatesTags: (_result, error) => (error ? [] : ["SnvState"]),
 		}),
 	}),

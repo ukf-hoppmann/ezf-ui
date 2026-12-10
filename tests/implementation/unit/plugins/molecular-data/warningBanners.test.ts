@@ -14,14 +14,8 @@ describe("warningBanners", () => {
 		expect(warningBanners([])).toEqual({ banners: [], logOnly: [] });
 	});
 
-	it("gives one analysis banner per state, however many patients have the warning", () => {
-		const result = warningBanners([warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1"), warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p2")]);
-		expect(result.banners).toEqual([{ kind: "analysis" }]);
-	});
-
-	it("does not show the text of the backend for the analysis warning", () => {
-		const result = warningBanners([warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1", "text of the backend")]);
-		expect(JSON.stringify(result)).not.toContain("text of the backend");
+	it("ignores the former temporary analysis warning", () => {
+		expect(warningBanners([warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1")])).toEqual({ banners: [], logOnly: [] });
 	});
 
 	it("shows the annotation mismatch with the message of the backend, without a patient", () => {
@@ -41,10 +35,5 @@ describe("warningBanners", () => {
 
 	it("ignores codes it does not know", () => {
 		expect(warningBanners([warning("SOMETHING_NEW", "p1")])).toEqual({ banners: [], logOnly: [] });
-	});
-
-	it("keeps the order: analysis first, then mismatch", () => {
-		const result = warningBanners([warning("GENERAL_ANNOTATION_MISMATCH", null, "m"), warning("TEMPORARY_ANALYSIS_AUTO_SELECTION", "p1")]);
-		expect(result.banners.map((banner) => banner.kind)).toEqual(["analysis", "mismatch"]);
 	});
 });

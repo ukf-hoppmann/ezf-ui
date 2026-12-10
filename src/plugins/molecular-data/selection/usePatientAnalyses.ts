@@ -52,7 +52,7 @@ export function usePatientAnalyses(patientIds: string[]): PatientAnalysesControl
 
 	useEffect(() => {
 		const current = subscriptions.current;
-		for (const id of ids) if (!current.has(id)) current.set(id, dispatch(endpoint.initiate(id)));
+		for (const id of ids) if (!current.has(id)) current.set(id, dispatch(endpoint.initiate(id, { forceRefetch: true })));
 		for (const [id, subscription] of [...current]) {
 			if (ids.includes(id)) continue;
 			subscription.unsubscribe();

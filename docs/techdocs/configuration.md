@@ -61,7 +61,7 @@ Features der Plugins (nicht eingetragen heißt aus):
 |---|---|---|
 | `process-manager` | `processes` | Eintrag „Prozesse“ in der Sidebar der Übersicht mit seiner Seite |
 | `process-manager` | `process-overview` | Eintrag „Prozessübersicht“ in der Sidebar der Übersicht mit seiner Seite |
-| `molecular-data` | `filter` | Eintrag „Filter“ in der Sidebar des Tabs „Genetics“ mit seiner Seite (Ladebereich für Patientendaten und geladener Stand) |
+| `molecular-data` | `filter` | Eintrag „Filter“ in der Sidebar des Tabs „Genetics“ mit seiner Seite (Abschnitt „Patienten“: je Patient ein Paper mit Analyse-Auswahl, Ladestand und Geladenem; Laden der gewählten Analysen) |
 
 `public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein, das Plugin `process-builder` und das Feature `filter` von `molecular-data`. `molecular-data` braucht `patient`; ist es aus, ist auch der Tab „Genetics“ aus.
 

@@ -98,10 +98,10 @@ describe("useLoadedState", () => {
 	it("keeps the known state while a load makes it fetch again", async () => {
 		const second = later<Response>();
 		let calls = 0;
-		const { store } = await start({ "/getSnvState": () => (++calls === 1 ? jsonAnswer(loadedState) : second.promise), "/loadSnvData": () => jsonAnswer({ status: "loaded" }) });
+		const { store } = await start({ "/getSnvState": () => (++calls === 1 ? jsonAnswer(loadedState) : second.promise), "/loadSnvData": () => jsonAnswer({ generation: 2 }) });
 		await waitFor(() => expect(status()).toBe("loaded"));
 
-		await act(async () => void (await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate(["a1b2"]))));
+		await act(async () => void (await store.dispatch(molecularDataApi.endpoints.loadSnvData.initiate([{ patient_id: "a1b2", analysis_id: "c3d4" }]))));
 
 		await waitFor(() => expect(calls).toBe(2));
 		expect(status()).toBe("loaded");

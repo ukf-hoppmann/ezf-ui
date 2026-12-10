@@ -27,7 +27,7 @@ export function useStateBanners(): void {
 	const logger = useLogger();
 	const query = useGetSnvStateQuery(undefined, { refetchOnFocus: true });
 	const [, { data: loadAnswer }] = useLoadSnvDataMutation({ fixedCacheKey: loadCacheKey });
-	const ownGeneration = loadAnswer?.status === "loaded" ? loadAnswer.generation : undefined;
+	const ownGeneration = loadAnswer?.generation;
 
 	const open = useRef<Partial<Record<WarningBanner["kind"], Handle>>>({});
 	const previous = useRef<StateKey>(undefined);
@@ -40,9 +40,9 @@ export function useStateBanners(): void {
 		const request = (banner: WarningBanner): BannerRequest => ({
 			severity: "warning",
 			dismissible: true,
-			message: banner.kind === "analysis" ? t("warning.analysis") : banner.message,
+			message: banner.message,
 		});
-		for (const kind of ["analysis", "mismatch"] as const) {
+		for (const kind of ["mismatch"] as const) {
 			const banner = wanted.banners.find((candidate) => candidate.kind === kind);
 			const handle = open.current[kind];
 			const isOpen = handle !== undefined && banners.getSnapshot().some((visible) => visible.handle === handle);

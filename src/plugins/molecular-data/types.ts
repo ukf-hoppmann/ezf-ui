@@ -34,7 +34,6 @@ export interface SnvFilterState {
 
 /** The answer of `POST loadSnvData`. */
 export interface SnvLoadResponse {
-	status: "loaded" | "not_loaded";
 	load_id: string;
 	generation: number;
 	patients: SnvPatientRef[];
