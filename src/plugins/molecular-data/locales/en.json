@@ -16,7 +16,18 @@
 	"load": {
 		"button": "Load",
 		"progress": "Loading data …",
-		"failed": "Loading the data failed."
+		"failed": "Loading the data failed.",
+		"changes": "Load changes",
+		"discard": "Discard changes",
+		"reloadAll": "Loading reloads all patients.",
+		"blocked": {
+			"noChanges": "No changes to load.",
+			"loading": "A load is running.",
+			"nothingLeft": "At least one patient must remain.",
+			"pending": "The analyses are still being asked for: {{names}}.",
+			"failed": "The analyses could not be fetched: {{names}}.",
+			"notLoadable": "No loadable analysis: {{names}}."
+		}
 	},
 	"outcome": {
 		"title": "Not loaded.",
@@ -38,5 +49,42 @@
 	"warning": {
 		"analysis": "The analysis was chosen automatically for at least one patient. Please check that it is the right one."
 	},
-	"changed": "The loaded data has changed"
+	"changed": "The loaded data has changed",
+	"papers": {
+		"title": "Patients",
+		"summary_one": "Loaded: {{count}} patient · {{time}}",
+		"summary_other": "Loaded: {{count}} patients · {{time}}",
+		"changes_one": "{{count}} change not loaded",
+		"changes_other": "{{count}} changes not loaded",
+		"column": {
+			"patient": "Patient",
+			"status": "Status",
+			"date": "Analysis date",
+			"pipeline": "Pipeline",
+			"genome": "Reference genome",
+			"samples": "Samples",
+			"remove": "Remove"
+		},
+		"status": {
+			"loaded": "Loaded",
+			"changed": "Changed",
+			"new": "New",
+			"notLoadable": "Not loadable",
+			"removing": "Being removed",
+			"loading": "Loading"
+		},
+		"piz": "PIZ {{piz}}",
+		"noSnv": "no SNV data",
+		"loadedMark": "(loaded)",
+		"analysesLoading": "Asking for analyses …",
+		"hint": {
+			"changed": "The loaded analysis is from {{date}}",
+			"reset": "Reset",
+			"notLoadable": "No analysis with SNV data available. Please remove the patient to be able to load.",
+			"removing": "Drops out with the next load",
+			"restore": "Undo"
+		},
+		"remove": "Remove {{name}}",
+		"analysis": "Analysis of {{name}}"
+	}
 }

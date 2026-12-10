@@ -40,6 +40,12 @@ Everything from `src/core` (`index.ts`).
   that rejects is no error; the owner's API types it and the caller shows it
   as in A. There is no variant outside React yet.
 
+`requestErrorCode(error)` (from `src/core`) returns the `code` of a caught
+request error that carries the backend's message, else `undefined`. A plugin
+uses it only to tell cases apart (e.g. to ask again after
+`analysis_not_of_patient`), never to build texts; the display stays with
+`reportRequestError`.
+
 ```ts
 const reportRequestError = useReportRequestError();
 try {

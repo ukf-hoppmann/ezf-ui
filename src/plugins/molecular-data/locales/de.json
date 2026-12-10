@@ -16,7 +16,18 @@
 	"load": {
 		"button": "Laden",
 		"progress": "Daten werden geladen …",
-		"failed": "Das Laden der Daten ist fehlgeschlagen."
+		"failed": "Das Laden der Daten ist fehlgeschlagen.",
+		"changes": "Änderungen laden",
+		"discard": "Änderungen verwerfen",
+		"reloadAll": "Beim Laden werden alle Patienten neu geladen.",
+		"blocked": {
+			"noChanges": "Keine Änderungen zum Laden.",
+			"loading": "Es wird gerade geladen.",
+			"nothingLeft": "Es muss mindestens ein Patient bleiben.",
+			"pending": "Die Analysen werden noch abgefragt: {{names}}.",
+			"failed": "Die Analysen konnten nicht abgefragt werden: {{names}}.",
+			"notLoadable": "Keine ladbare Analyse: {{names}}."
+		}
 	},
 	"outcome": {
 		"title": "Nicht geladen.",
@@ -38,5 +49,42 @@
 	"warning": {
 		"analysis": "Für mindestens einen Patienten wurde die Analyse automatisch gewählt. Bitte prüfen, ob es die richtige ist."
 	},
-	"changed": "Die geladenen Daten wurden geändert"
+	"changed": "Die geladenen Daten wurden geändert",
+	"papers": {
+		"title": "Patienten",
+		"summary_one": "Geladen: {{count}} Patient · {{time}}",
+		"summary_other": "Geladen: {{count}} Patienten · {{time}}",
+		"changes_one": "{{count}} Änderung nicht geladen",
+		"changes_other": "{{count}} Änderungen nicht geladen",
+		"column": {
+			"patient": "Patient",
+			"status": "Status",
+			"date": "Analysedatum",
+			"pipeline": "Pipeline",
+			"genome": "Referenzgenom",
+			"samples": "Proben",
+			"remove": "Entfernen"
+		},
+		"status": {
+			"loaded": "Geladen",
+			"changed": "Geändert",
+			"new": "Neu",
+			"notLoadable": "Nicht ladbar",
+			"removing": "Wird entfernt",
+			"loading": "Wird geladen"
+		},
+		"piz": "PIZ {{piz}}",
+		"noSnv": "keine SNV-Daten",
+		"loadedMark": "(geladen)",
+		"analysesLoading": "Analysen werden abgefragt …",
+		"hint": {
+			"changed": "Geladen ist die Analyse vom {{date}}",
+			"reset": "Zurücksetzen",
+			"notLoadable": "Keine Analyse mit SNV-Daten vorhanden. Bitte entfernen, um laden zu können.",
+			"removing": "Fällt beim nächsten Laden weg",
+			"restore": "Rückgängig"
+		},
+		"remove": "{{name}} entfernen",
+		"analysis": "Analyse von {{name}}"
+	}
 }

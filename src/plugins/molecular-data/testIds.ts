@@ -24,4 +24,26 @@ export const molecularDataTestIds = {
 	loadedPatient: (patientId: string) => `molecular-data.loaded-patient.${patientId}`,
 	/** The entry of a patient without analysis in the result of the load. */
 	outcomePatient: (patientId: string) => `molecular-data.outcome-patient.${patientId}`,
+	/** The section "Patients" with the papers. */
+	patientPapers: "molecular-data.patient-papers",
+	/** The paper of a patient. */
+	paper: (patientId: string) => `molecular-data.paper.${patientId}`,
+	/** The status label of a paper. */
+	paperStatus: (patientId: string) => `molecular-data.paper-status.${patientId}`,
+	/** The selection of the analysis in a paper. */
+	paperAnalysis: (patientId: string) => `molecular-data.paper-analysis.${patientId}`,
+	/** The remove button of a paper. */
+	paperRemove: (patientId: string) => `molecular-data.paper-remove.${patientId}`,
+	/** The button "undo" of a paper that is being removed. */
+	paperRestore: (patientId: string) => `molecular-data.paper-restore.${patientId}`,
+	/** The button "reset" of a paper with a changed analysis. */
+	paperReset: (patientId: string) => `molecular-data.paper-reset.${patientId}`,
+	/** The retry button of a paper whose analyses could not be fetched. */
+	paperRetry: (patientId: string) => `molecular-data.paper-retry.${patientId}`,
+	/** The button "load changes". */
+	loadChanges: "molecular-data.load-changes",
+	/** The button "discard changes". */
+	discardChanges: "molecular-data.discard-changes",
+	/** The reason why loading is blocked. */
+	loadBlockedReason: "molecular-data.load-blocked-reason",
 } as const;

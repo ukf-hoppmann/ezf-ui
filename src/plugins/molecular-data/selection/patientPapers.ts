@@ -4,7 +4,7 @@ import { defaultAnalysis } from "./defaultAnalysis";
 import type { PatientDraft } from "./draft";
 
 /** What the analyses of a patient are right now. */
-export type AnalysesEntry = { status: "pending" } | { status: "failed" } | { status: "ready"; analyses: PatientAnalysis[] };
+export type AnalysesEntry = { status: "pending" } | { status: "failed"; error?: unknown } | { status: "ready"; analyses: PatientAnalysis[] };
 
 /** loaded: as loaded; changed: another analysis is chosen; new: not loaded yet; removing: falls away with the next load. */
 export type PaperState = "loaded" | "changed" | "new" | "removing";

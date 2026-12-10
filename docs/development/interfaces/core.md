@@ -10,6 +10,7 @@ what others must not build themselves is decided in
 | `banners`, `useBanners` | non-blocking messages floating at the bottom of the window | useful information that needs no action; rare states | [banners](core/banners.md) |
 | `reportError`, `useReportError`, `ErrorBoundary` | log and show an error in one call; fallback for crashed areas | failures on the way and frontend errors | [errors](core/errors.md) |
 | `useReportRequestError` | handle the caught error of a request: nothing for `unauthorized`, the backend's message without log, otherwise `reportError` | every `catch` around a request | [errors](core/errors.md) |
+| `requestErrorCode` | the `code` of a caught request error that carries the backend's message, else `undefined` | telling cases apart after a failed request (never for texts) | [errors](core/errors.md) |
 | `useLogger`, `logging` | log entries with level and origin | anything worth logging that is not shown | [logging](core/logging.md) |
 | `useUnsavedChanges`, `useNavigateUnguarded` | ask before leaving a view with unsaved input | a page holds unsaved input | [unsaved changes](core/unsaved-changes.md) |
 | `viewPath`, `useViewLink`, `usePageHeader`, contributions | paths, links with context, page header, tabs and sidebars | navigating between views, filling the header | [navigation](core/navigation.md) |

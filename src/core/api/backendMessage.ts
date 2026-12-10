@@ -60,3 +60,14 @@ export function backendMessageOf(error: unknown): BackendMessage | undefined {
 	if (!isRecord(error) || !("status" in error) || error.kind !== undefined) return undefined;
 	return readBackendMessage(error.data);
 }
+
+/**
+ * The `code` of a request error that carries the backend's message, e.g.
+ * `analysis_not_of_patient`; `undefined` for anything else (no `data`, no user
+ * message, no code, a thrown value). Plugins use it only to tell cases apart,
+ * never to build texts (rule 2.4 of `molecular-data`).
+ */
+export function requestErrorCode(error: unknown): string | undefined {
+	if (!isRecord(error)) return undefined;
+	return readBackendMessage(error.data)?.code;
+}

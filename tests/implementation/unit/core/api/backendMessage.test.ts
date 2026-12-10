@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backendMessageOf, readBackendMessage } from "../../../../../src/core/api/backendMessage";
+import { backendMessageOf, readBackendMessage, requestErrorCode } from "../../../../../src/core/api/backendMessage";
 
 describe("backendMessageOf", () => {
 	it("reads the user message and the detailed message of an error answer", () => {
@@ -87,5 +87,20 @@ describe("readBackendMessage", () => {
 		const error = { status: 500, data: { user_message: "Failed", display_handling: { severity: "error", behavior: "permanent" } } };
 
 		expect(backendMessageOf(error)).toEqual({ message: "Failed", display: { severity: "error", behavior: "permanent" } });
+	});
+});
+
+describe("requestErrorCode", () => {
+	it("reads the code of an error answer with a user message", () => {
+		expect(requestErrorCode({ status: 400, data: { user_message: "Falsch", code: "analysis_not_of_patient" } })).toBe("analysis_not_of_patient");
+	});
+
+	it("finds no code without code, without user message, without data or for other values", () => {
+		expect(requestErrorCode({ status: 400, data: { user_message: "Falsch" } })).toBeUndefined();
+		expect(requestErrorCode({ status: 400, data: { code: "x" } })).toBeUndefined();
+		expect(requestErrorCode({ status: 400 })).toBeUndefined();
+		expect(requestErrorCode(new Error("x"))).toBeUndefined();
+		expect(requestErrorCode(undefined)).toBeUndefined();
+		expect(requestErrorCode("text")).toBeUndefined();
 	});
 });

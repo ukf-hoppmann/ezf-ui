@@ -79,6 +79,7 @@ export { createRootErrorHandlers } from "./errors/rootErrorHandlers";
 export type { Errors, ReportError, ReportErrorInput, ReportRequestError, ReportRequestErrorInput } from "./errors/types";
 export { useReportError } from "./errors/useReportError";
 export { useReportRequestError } from "./errors/useReportRequestError";
+export { requestErrorCode } from "./api/backendMessage";
 export { BackendSink, type BackendSinkOptions } from "./logging/BackendSink";
 export { ConsoleSink } from "./logging/ConsoleSink";
 export { createLogging } from "./logging/createLogging";

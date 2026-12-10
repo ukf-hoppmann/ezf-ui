@@ -21,7 +21,7 @@ const pending: AnalysesEntry = { status: "pending" };
 
 function toEntry(state: QueryState): AnalysesEntry {
 	if (state.status === "fulfilled" && state.data) return { status: "ready", analyses: state.data.analyses };
-	if (state.status === "rejected") return { status: "failed" };
+	if (state.status === "rejected") return { status: "failed", error: state.error };
 	return pending;
 }
 
@@ -32,6 +32,7 @@ function sameEntries(a: Record<string, AnalysesEntry>, b: Record<string, Analyse
 		const left = a[key]!;
 		const right = b[key];
 		if (!right || left.status !== right.status) return false;
+		if (left.status === "failed") return right.status === "failed" && left.error === right.error;
 		return left.status !== "ready" || (right.status === "ready" && left.analyses === right.analyses);
 	});
 }

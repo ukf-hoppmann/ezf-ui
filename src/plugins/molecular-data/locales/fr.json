@@ -16,7 +16,18 @@
 	"load": {
 		"button": "Charger",
 		"progress": "Chargement des données …",
-		"failed": "Le chargement des données a échoué."
+		"failed": "Le chargement des données a échoué.",
+		"changes": "Charger les modifications",
+		"discard": "Annuler les modifications",
+		"reloadAll": "Le chargement recharge tous les patients.",
+		"blocked": {
+			"noChanges": "Aucune modification à charger.",
+			"loading": "Un chargement est en cours.",
+			"nothingLeft": "Au moins un patient doit rester.",
+			"pending": "Les analyses sont encore interrogées : {{names}}.",
+			"failed": "Les analyses n'ont pas pu être récupérées : {{names}}.",
+			"notLoadable": "Aucune analyse chargeable : {{names}}."
+		}
 	},
 	"outcome": {
 		"title": "Non chargé.",
@@ -38,5 +49,42 @@
 	"warning": {
 		"analysis": "L'analyse a été choisie automatiquement pour au moins un patient. Veuillez vérifier qu'elle est correcte."
 	},
-	"changed": "Les données chargées ont changé"
+	"changed": "Les données chargées ont changé",
+	"papers": {
+		"title": "Patients",
+		"summary_one": "Chargé : {{count}} patient · {{time}}",
+		"summary_other": "Chargé : {{count}} patients · {{time}}",
+		"changes_one": "{{count}} modification non chargée",
+		"changes_other": "{{count}} modifications non chargées",
+		"column": {
+			"patient": "Patient",
+			"status": "Statut",
+			"date": "Date d'analyse",
+			"pipeline": "Pipeline",
+			"genome": "Génome de référence",
+			"samples": "Échantillons",
+			"remove": "Retirer"
+		},
+		"status": {
+			"loaded": "Chargé",
+			"changed": "Modifié",
+			"new": "Nouveau",
+			"notLoadable": "Non chargeable",
+			"removing": "Sera retiré",
+			"loading": "Chargement"
+		},
+		"piz": "PIZ {{piz}}",
+		"noSnv": "pas de données SNV",
+		"loadedMark": "(chargée)",
+		"analysesLoading": "Interrogation des analyses …",
+		"hint": {
+			"changed": "L'analyse chargée date du {{date}}",
+			"reset": "Réinitialiser",
+			"notLoadable": "Aucune analyse avec données SNV disponible. Veuillez retirer le patient pour pouvoir charger.",
+			"removing": "Disparaît au prochain chargement",
+			"restore": "Annuler"
+		},
+		"remove": "Retirer {{name}}",
+		"analysis": "Analyse de {{name}}"
+	}
 }
