@@ -3,18 +3,18 @@
 ## State
 
 - Goal/Status: Core zeigt Backend-Meldungen nach `display_handling` an (`TASK-149` abgeschlossen, v2.1.3); Plugins noch nicht umgestellt (2026-12-10)
-- Next step: Tasks für die Umstellung von `molecular-data`, process-manager (`persistForm`) und process-builder (`persistTemplate`) anlegen; diese lesen Ablehnungen noch als 200 mit Body (2026-12-10)
+- Next step: `TASK-150` planen und umsetzen (2026-12-10)
 - Open:
-  - Keine offenen Fragen; Kriterien 3 und 4 (Umstellung `molecular-data` und übrige Plugins) sind Arbeit nach `TASK-149` (2026-12-10)
+  - Kriterium 3 („vorläufige Texte nach Code entfallen“) passt nicht mehr zur Entscheidung, den Weg nach Code ohne `display_handling` zu behalten; Neufassung beim Owner angefragt (2026-12-10)
 - Decided:
   - Bis zur Entscheidung zeigt `STORY-026` Fehler mit der vorhandenen Anzeige des Core (2026-12-03)
   - Das Backend liefert die Anzeigeart bereits (`display_handling` im Plugin-SDK, Contract v12); die Umstellung der UI ist als Task angelegt (2026-12-10)
   - Sprache: Die UI übersetzt keine Backend-Texte und zeigt sie nur an; Lokalisierung ist Sache des Backends (2026-12-10)
   - Format gilt für alle Plugins: jeder dynamische Plugin-Endpunkt liefert Fehler als `PluginEndpointError`, auch VariantFilter (2026-12-10)
   - Regeln 1 und 4 von `core.md`: Mit `display_handling` entscheidet das Backend, ohne gilt die Wahl des Aufrufers wie bisher (2026-12-10)
-- References: `STORY-026` (Task `TASK-129`), `STORY-027`, `TASK-149`; Scope `core.md`; `docs/development/interfaces/core/errors.md`
+- References: `STORY-026` (Task `TASK-129`), `STORY-027`, `TASK-149`; Scope `core.md`; `docs/development/interfaces/core/errors.md`, `TASK-150`
 
-State confirmed after entry 2026-12-10 — Offene Fragen der Story geklärt (298cf9a512fc)
+State confirmed after entry 2026-12-10 — Umstellung der Plugins als ein Task (e1defeb99a25)
 
 ## 2026-12-03 — Anlage der Story
 
@@ -67,3 +67,19 @@ State confirmed after entry 2026-12-10 — Offene Fragen der Story geklärt (298
 ### Decided
 
 - Keine neue Entscheidung; die Umstellung der Plugins folgt als eigene Tasks (2026-12-10).
+
+## 2026-12-10 — Umstellung der Plugins als ein Task
+
+### Discussed
+
+- Vorschlag: Task für Speichern in process-manager/process-builder, Backend-Wunsch „Warnungen mit Anzeigeart“, Task für `molecular-data` nach dem Backend-Wunsch.
+
+### Decided
+
+- Alle UI-Änderungen in einem Task `TASK-150` (Owner, 2026-12-10).
+- Kein Backend-Wunsch: Liefert das Backend `display_handling` an Warnungen, zeigt die UI danach an; sonst bleibt der Weg nach Code (Owner, 2026-12-10).
+- Die temporäre Warnung zur Analyseauswahl bleibt; sie fällt mit dem nächsten Umbau weg (Owner, 2026-12-10).
+
+### Open
+
+- Neufassung von Kriterium 3 (2026-12-10)

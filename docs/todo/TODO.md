@@ -520,6 +520,40 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
+- `TASK-150` **Plugins auf den neuen Fehlervertrag umstellen: Speichern ohne 200-Ablehnung, Warnungen mit Anzeigeart**
+  - Uid: a646e51f-1a85-4aa1-8af4-a9606bae211e.
+  - Type: Task.
+  - Parent: `STORY-029`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-10.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die übrigen Plugins folgen dem Fehlervertrag wie das Patient-Plugin
+    (`TASK-149`): process-manager (`persistForm`) und process-builder
+    (`persistProcessTemplate`) werten eine 2xx-Antwort als gespeichert und
+    zeigen Ablehnungen nur über `reportRequestError`; der tote Zweig
+    „Ablehnung als 200 mit Body“ entfällt. `molecular-data` zeigt eine
+    Warnung des Ladens nach ihrem `display_handling`, wenn das Backend es
+    mitschickt; ohne bleibt der heutige Weg nach Code. Das Backend wird
+    dafür nicht geändert.
+  - Completion criteria: 1. process-manager und process-builder: Tests
+    schicken eine Ablehnung als 4xx/5xx mit Fehlervertrag und erwarten den
+    Dialog mit der Meldung des Backends, kein Neuladen, Eingaben bleiben;
+    eine 2xx-Antwort gilt als gespeichert; `PersistResult` und
+    `PersistTemplateResult` mit `rejected` und die eigenen Dialoge sind
+    entfernt.
+    2. `molecular-data`: Eine Warnung mit gültigem `display_handling` wird
+    nach dessen Vorgabe angezeigt (wie die Fehleranzeige des Core); eine
+    Warnung ohne behält die heutige Behandlung nach Code; Tests decken beide
+    Fälle ab.
+    3. Die Anzeigeart wird über einen Baustein des Core gelesen und
+    abgebildet, nicht im Plugin nachgebaut.
+    4. Doku, Techdocs und Tests sind aktuell.
+  - Summary: Formular und Vorlage speichern wie beim Patienten; Warnungen beim
+    Laden der Variantendaten folgen der Anzeigeart des Backends, wenn es eine
+    mitschickt.
+
 - `TASK-148` **Selenium-Ablauf für die geteilte Tabelle: alle Spalten, Filtern und Sortieren im Browser**
   - Uid: f371888b-e1be-44e2-b5f0-a77b850e346f.
   - Type: Task.
