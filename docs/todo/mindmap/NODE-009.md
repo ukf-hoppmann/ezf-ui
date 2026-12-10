@@ -13,5 +13,6 @@ Items:
 - ezf-ui:TASK-142
 - ezf-ui:TASK-146
 - ezf-ui:TASK-147
+- ezf-ui:NEW-selenium-table-columns
 
 Einrichtung von Selenium und die Systemtest-Abläufe für die bestehenden Funktionen.

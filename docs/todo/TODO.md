@@ -488,3 +488,36 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     5. Tests und Doku sind aktuell.
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
+
+- `NEW-selenium-table-columns` **Selenium-Ablauf für die geteilte Tabelle: alle Spalten, Filtern und Sortieren im Browser**
+  - Type: Task.
+  - Parent: `STORY-012`.
+  - Required for parent: No.
+  - Status: Open.
+  - Created: 2026-12-10.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Ein Selenium-Systemtest prüft die geteilte Tabelle (ag-grid) im
+    echten Browser an der Prozessübersicht, der Tabelle mit den meisten
+    Spalten: Alle Spalten sind erreichbar, auch die erst nach seitlichem
+    Scrollen sichtbaren, und zeigen ihre Werte; ein Spaltenfilter und das
+    Sortieren fragen das Backend und ändern die Zeilen; ein Klick und ein
+    Doppelklick auf eine Zelle wirken wie auf die Zeile. Seit ag-grid 36.3
+    zeichnet die Tabelle nur die Spalten, die in die Breite passen; die
+    Vitest-Tests geben jsdom dafür eine feste Breite vor und können das
+    echte Verhalten nicht zeigen.
+  - Completion criteria: 1. Der Systemtest liegt in
+    `tests/implementation/system/` und findet Elemente nur über Test-IDs;
+    Zellen werden unterhalb der Test-ID der Tabelle über `row-id` und
+    `col-id` gewählt (Regel 7.4).
+    2. Er prüft in einem Fenster, das schmaler ist als alle Spalten: die
+    letzte Spalte wird nach seitlichem Scrollen gezeigt und hat ihren Wert.
+    3. Er prüft einen Spaltenfilter (Anwenden) und das Sortieren einer Spalte
+    an den angezeigten Zeilen.
+    4. Er prüft Klick und Doppelklick auf eine Zelle (Auswahl der Zeile,
+    Öffnen der Seite „Prozesse“).
+    5. Er läuft nach der Anleitung in `tests/README.md` grün, auch im
+    Replay-Modus.
+  - Summary: Ein Browser-Test stellt sicher, dass die Tabellen nach dem
+    ag-grid-Update alle Spalten zeigen und Filter, Sortierung und Klicks
+    funktionieren.

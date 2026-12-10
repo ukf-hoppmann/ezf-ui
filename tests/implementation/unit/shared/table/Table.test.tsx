@@ -73,12 +73,14 @@ describe("Table", () => {
 			renderWithAction({ onRowClick, onRowDoubleClick });
 			await screen.findByTestId("test.action.2");
 
-			await waitFor(() => {
-				const cell = screen.getByTestId("test.table").querySelector('.ag-row[row-id="2"] [col-id="name"]');
-				if (!cell) throw new Error("row not shown yet");
-				fireEvent.doubleClick(cell);
-				expect(onRowDoubleClick).toHaveBeenCalledWith(rows[1]);
+			// Double click once and wait for the report (see the click on another cell below).
+			const cell = await waitFor(() => {
+				const found = screen.getByTestId("test.table").querySelector('.ag-row[row-id="2"] [col-id="name"]');
+				if (!found) throw new Error("row not shown yet");
+				return found;
 			});
+			fireEvent.doubleClick(cell);
+			await waitFor(() => expect(onRowDoubleClick).toHaveBeenCalledWith(rows[1]));
 			expect(onRowClick).not.toHaveBeenCalled();
 		});
 
@@ -96,13 +98,15 @@ describe("Table", () => {
 			renderWithAction({ onRowClick });
 			await screen.findByTestId("test.action.2");
 
-			// The grid may build the cells in several steps; click again until a click reaches the row.
-			await waitFor(() => {
-				const cell = screen.getByTestId("test.table").querySelector('.ag-row[row-id="2"] [col-id="name"]');
-				if (!cell) throw new Error("row not shown yet");
-				fireEvent.click(cell);
-				expect(onRowClick).toHaveBeenCalledWith(rows[1]);
+			// The grid reports a click on a row a moment later, so click once and wait for the report:
+			// clicking inside the wait would change the page and start the next click before the report arrives.
+			const cell = await waitFor(() => {
+				const found = screen.getByTestId("test.table").querySelector('.ag-row[row-id="2"] [col-id="name"]');
+				if (!found) throw new Error("row not shown yet");
+				return found;
 			});
+			fireEvent.click(cell);
+			await waitFor(() => expect(onRowClick).toHaveBeenCalledWith(rows[1]));
 		});
 	});
 

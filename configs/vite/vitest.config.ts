@@ -9,6 +9,7 @@ export default mergeConfig(
 		test: {
 			include: ["tests/implementation/{unit,integration}/**/*.test.{ts,tsx}"],
 			environment: "jsdom",
+			setupFiles: ["tests/helpers/jsdomSetup.ts"],
 		},
 	}),
 );

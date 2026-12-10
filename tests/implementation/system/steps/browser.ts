@@ -1,6 +1,8 @@
-import { Browser, Builder, By, Key, Select, until, type WebDriver, type WebElement } from "selenium-webdriver";
+import { Browser, Builder, By, Key, until, type WebDriver, type WebElement } from "selenium-webdriver";
 import * as chrome from "selenium-webdriver/chrome.js";
 import * as firefox from "selenium-webdriver/firefox.js";
+// The types of selenium-webdriver do not export `Select` from the package itself.
+import { Select } from "selenium-webdriver/lib/select.js";
 import type { BrowserName, SystemTestSettings } from "../settings";
 
 /** Der Browser und die Einstellungen; Bausteine bekommen immer `app`. */

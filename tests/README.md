@@ -31,6 +31,23 @@ Im Watch-Modus während der Entwicklung:
 npx vitest --config configs/vite/vitest.config.ts
 ```
 
+### Gemeinsame Einrichtung (jsdom)
+
+Unit-, Integrations- und funktionale Tests laden vorab
+`tests/helpers/jsdomSetup.ts` (`setupFiles` in `configs/vite/vitest.config.ts`
+und `vitest.functional.config.ts`). Die Datei
+
+- lässt `waitFor` und `findBy…` bis zu 3 Sekunden warten statt 1, damit ein
+  voller Lauf mit vielen gleichzeitigen Testdateien nicht zufällig scheitert;
+- gibt dem Raster von ag-grid eine Breite von 5000 px. jsdom misst keine
+  Breite, und ag-grid zeichnet seit 36.3 nur die Spalten, die in die Breite
+  passen. Das echte Verhalten im Browser prüfen die Systemtests.
+
+Ein Test, der auf die Meldung eines Klicks oder Doppelklicks der Tabelle
+wartet, klickt einmal und wartet danach; er klickt nicht innerhalb von
+`waitFor`. ag-grid meldet Klicks verzögert, und jeder Klick in `waitFor`
+löst sofort den nächsten aus, sodass der Test hängt.
+
 ## Systemtests (Selenium)
 
 Sie steuern die laufende App im Browser und finden Elemente nur über
