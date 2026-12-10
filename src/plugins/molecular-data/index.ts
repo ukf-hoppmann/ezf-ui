@@ -5,12 +5,14 @@ import { molecularDataApi } from "./api";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
+import { draftReducer } from "./selection/draftSlice";
 
 /**
  * The area for molecular (at first genetic) data, built like
  * `process-manager`: it contributes the tab `genetics` with header and
  * sidebar (slot `molecular-data.genetics`) and hangs into it the entry
- * `filter` (feature `filter`). Plugins that require `molecular-data` hang
+ * `filter` (feature `filter`). Its store slice holds the draft of the next load
+ * (only differences from the loaded state; plugin-internal). Plugins that require `molecular-data` hang
  * further entries into this sidebar. Its own API (`molecular-data.api`) talks to
  * the backend plugin `VariantFilter`; `useLoadedState` offers the loaded state.
  * The page `filter` holds the loading area (choose and load patients, the
@@ -20,6 +22,7 @@ import fr from "./locales/fr.json";
 export const plugin = definePlugin({
 	i18n: { de, en, fr },
 	api: molecularDataApi,
+	reducer: draftReducer,
 	contributions: [
 		{
 			slot: "core.main",
