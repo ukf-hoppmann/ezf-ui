@@ -27,37 +27,22 @@ Patienten hinzufügen und entfernen; geladen wird immer der ganze Satz.
 - Asynchrones Laden mit Rückmeldung des Backends (eigene Story, siehe
   `STORY-026`).
 
-## Architektur: nötige Änderungen (Freigabe des Besitzers nötig)
+## Architektur
 
-Der Entwurf (noch nicht geladene Änderungen) soll beim Wechsel zwischen den
-Pages von „Genetics“ erhalten bleiben (entschieden 2026-12-10). Regel 4.1 des
-Scopes `plugins/molecular-data` erlaubt für Ansichtszustand nur „URL oder
-nicht behalten“. Die Hauptroute `genetics` hat keine eigene Page, in der ein
-Context liegen könnte (Sidebar-Route ohne `page`, Layout von `core`).
+Freigegeben vom Besitzer am 2026-12-10 und im Scope
+`plugins/molecular-data` eingetragen:
 
-Vorschlag:
-
-1. Der Entwurf liegt in einem Store-Slice von `molecular-data` (Schlüssel
-   `molecular-data`, Rule 5.1; Store von `core`). Er lebt im Speicher, geht beim
-   Neuladen verloren, wird nie in Browser-Speicher geschrieben (Regel 4.3).
-   Er bleibt damit auch beim Verlassen von „Genetics“ erhalten, bis zum
-   Neuladen; das ist mehr als „Ebene Genetics“ und braucht keine Änderung an
-   `core`.
+1. Der Entwurf (noch nicht geladene Änderungen) liegt im Store-Slice von
+   `molecular-data` (Schlüssel `molecular-data` im Store von `core`, Regel 5.1;
+   andere Plugins kommen nur über die öffentliche API heran, und die bietet
+   ihn nicht an). Er lebt nur im Speicher, geht beim Neuladen verloren und
+   bleibt beim Wechsel der Page, auch beim Verlassen von „Genetics“. Kein
+   Browser-Speicher (Regel 4.3).
 2. Der Slice hält nur Abweichungen vom geladenen Stand (neue Patienten,
    gewählte Analyse je Patient, zu entfernende Patienten), keine Kopie von
-   `getSnvState` (Verantwortlichkeit „keep a copy of the loaded state“).
-3. Regel 4.1 wird ergänzt: „View state lives in the URL, in the plugin's
-   store slice (memory only, gone after a reload), or is not kept.“
-4. Tabelle 4.4: Zeile „Patients chosen but not loaded yet (chips)“ wird
-   ersetzt durch „Draft of the next load (new patients, chosen analysis per
-   patient, patients to remove) | view | store slice of `molecular-data`,
-   gone after a reload“; neue Zeile „Analyses of a patient | domain (read
-   only) | backend (`getPatientAnalyses`), API cache per patient“. Die Zeile
-   zur Antwort des letzten Ladens verliert den Zweck `not_loaded`. Offener
-   Punkt Backend `TASK-007` wird gestrichen.
-
-Ohne Freigabe gilt die Alternative: Entwurf nicht behalten (Regel 4.1 wie
-heute), alles andere bleibt gleich.
+   `getSnvState`.
+3. Regel 4.1 erlaubt Ansichtszustand im Store-Slice des Plugins; Tabelle 4.4
+   hat die Zeilen „Analyses of a patient“ und „Draft of the next load“.
 
 ## Backend-Schnittstelle
 
@@ -96,10 +81,9 @@ Antwort 200:
 - Je Patient ein Aufruf; mehrere laufen parallel. Der Aufruf ändert nichts an
   der Sitzung.
 - Demo-Modus: je Patient genau eine Analyse mit `has_snv_data: true`.
-- `refetchOnFocus`: Vorschlag aus (Analysen ändern sich selten; neu
-  abgefragt wird beim Hinzufügen, mit „Erneut versuchen“ und nach den
-  Analysefehlern beim Laden). Entscheidung des Besitzers offen (Store-Scope
-  von `core`).
+- Kein `refetchOnFocus` (entschieden 2026-12-10): Analysen ändern sich
+  selten; neu abgefragt wird beim Hinzufügen, mit „Erneut versuchen“ und
+  nach den Analysefehlern beim Laden.
 
 Fehler (Anzeige über den Core nach `display_handling`):
 
@@ -317,21 +301,18 @@ SNV-Daten“, „(geladen)“, „Zurücksetzen“, „Rückgängig“, „Ände
 
 - Interface-Katalog `molecular-data`: neue Endpunkte und Typen, Paper statt
   Chips, Test-IDs, `LoadedStatePanel` entfällt.
-- Scope `plugins/molecular-data`: Änderungen aus „Architektur“ nach
-  Freigabe.
+- Scope `plugins/molecular-data`: schon angepasst (siehe „Architektur“).
 - Techdocs, soweit sie Laden und Auswahl beschreiben.
 
-## Zerlegung (Vorschlag)
+## Zerlegung
 
 | Task | Inhalt | Abhängig von |
 |---|---|---|
-| A | API und Typen: `getPatientAnalyses`, `loadSnvData` mit `selections`, `SnvLoadResponse` ohne `status` | – |
-| B | Entwurf (Funktionen, Slice, Hook), Modell, Vorauswahl, Anzeige als reine Funktionen mit Unit-Tests (Tests zuerst) | A (Typen) |
-| C | Ansicht: Paper, Spaltenliste, Laden mit `selections`; Entfernen von Chips, `LoadOutcome`, `LoadedStatePanel`, temporärer Warnung; Texte, Test-IDs, Integrationstests | A, B |
-| D | Doku (Katalog, Scope nach Freigabe, Techdocs) und Gesamtprüfung | C |
+| `NEW-md-analysis-draft` | Typen und Query `getPatientAnalyses`; Entwurf (reine Funktionen, Slice, Hook), Modell `patientPapers` mit `loadReadiness` und `toSelections`, `defaultAnalysis`, `analysisDisplay`; Unit- und API-Tests. Rein ergänzend, die heutige Ansicht bleibt unverändert | – |
+| `NEW-md-paper-view` | `loadSnvData` mit `selections`, Ansicht mit Papern und Spaltenliste, Entfernen von Chips, `LoadOutcome`, `LoadedStatePanel`, `loadResult` und temporärer Warnung; Texte, Test-IDs, Integrationstests, Katalog und Techdocs | `NEW-md-analysis-draft` |
 
-A und C gehen zusammen live: Das Backend nimmt den alten Body nicht mehr an,
-und die alte Ansicht kann ohne Analyse nicht laden.
+Der zweite Task stellt in einem Schritt um: Das Backend nimmt den alten Body
+nicht mehr an, und die alte Ansicht kann ohne Analyse nicht laden.
 
 ## Abnahme
 
@@ -346,12 +327,12 @@ und die alte Ansicht kann ohne Analyse nicht laden.
    zurücksetzen, sie lassen sich entfernen; der Entwurf bleibt beim Wechsel
    zwischen Pages von „Genetics“.
 4. Zustände und Fehler wie oben; Fehler laufen über den Core.
-5. Texte de, en, fr; Doku und Scope aktuell; Tests grün.
+5. Texte de, en, fr; Doku aktuell; Tests grün.
 
 ## Offen
 
-- Freigabe der Architekturänderung (Entwurf im Store-Slice, Regel 4.1 und
-  Tabelle 4.4).
-- `refetchOnFocus` für `getPatientAnalyses` (Vorschlag: aus).
 - Endgültige Namen von `analysis_not_of_patient` und
   `analysis_without_snv_data` (Backend `TASK-050`).
+- Überschneidung mit `TASK-150`: Er ändert ebenfalls die Anzeige der
+  Warnungen des Ladens (`warningBanners`); wer zuerst fertig ist, wird beim
+  anderen eingearbeitet.

@@ -427,6 +427,58 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Analyse und Probe wählen können, statt dass das Backend die erste
     Analyse nimmt.
 
+- `NEW-md-analysis-draft` **molecular-data: Analysen abfragen, Entwurf und Modell der Paper**
+  - Type: Task.
+  - Parent: `STORY-035`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-10.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Bausteine für die Analyse-Auswahl stehen, ohne die heutige
+    Ansicht zu ändern: Typen und Query `getPatientAnalyses` (ohne
+    `refetchOnFocus`), der Entwurf des nächsten Ladens als reine Funktionen,
+    Store-Slice und Hook, das Modell `patientPapers` mit `loadReadiness` und
+    `toSelections`, `defaultAnalysis` und `analysisDisplay` (Spec
+    `STORY-035`, Abschnitte „Bausteine“, „Zustände“, „Vorauswahl“, „Laden“).
+  - Completion criteria: 1. `getPatientAnalyses` ist in `molecular-data.api`
+    registriert; ein API-Test prüft Query-Parameter, Antwort und Fehler.
+    2. Unit-Tests decken Entwurfsfunktionen, Vorauswahl, alle Zustände von
+    `patientPapers` (auch nach Wechsel des geladenen Stands),
+    `loadReadiness`, `toSelections` und `analysisDisplay` mit `null`-Feldern
+    ab.
+    3. Der Slice ist im Plugin registriert und hält nur Abweichungen vom
+    geladenen Stand.
+    4. Build, Lint und alle Tests sind grün; die bestehende Ansicht
+    funktioniert unverändert.
+  - Summary: Die unsichtbaren Bausteine für die Analyse-Auswahl: Analysen
+    abfragen, Änderungen merken, Zustand je Patient berechnen.
+
+- `NEW-md-paper-view` **molecular-data: Paper je Patient und Laden mit gewählter Analyse**
+  - Type: Task.
+  - Parent: `STORY-035`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-10.
+  - Priority: Normal.
+  - Dependencies: `NEW-md-analysis-draft`.
+  - Goal: Auf der Page „Filter“ zeigt je Patient ein Paper Auswahl,
+    Ladestand und Geladenes; `loadSnvData` bekommt `selections`. Chips,
+    `LoadOutcome`, `LoadedStatePanel`, der Fall `not_loaded` und die Warnung
+    `TEMPORARY_ANALYSIS_AUTO_SELECTION` entfallen (Spec `STORY-035`).
+  - Completion criteria: 1. Paper mit Spalten, Zuständen und Vorauswahl wie
+    in der Spec; die Spalten kommen aus einer Spaltenliste.
+    2. Laden sendet `selections` in der Reihenfolge der Paper; Fehler laufen
+    über den Core, der Entwurf bleibt; bei den Analysefehlern werden die
+    Analysen neu abgefragt.
+    3. Der Entwurf bleibt beim Wechsel der Page; ein Stand aus einem anderen
+    Tab wird mit dem Entwurf verrechnet.
+    4. Texte de, en, fr; Test-IDs, Interface-Katalog und Techdocs aktuell;
+    Integrationstests für die Abläufe der Spec; Build, Lint und alle Tests
+    grün.
+  - Summary: Die neue Ansicht: ein Paper je Patient, Analyse wählen und
+    laden.
+
 - `STORY-027` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
   - Uid: e1c3645e-8e74-4730-b6e8-b5bbaf2f6e13.
   - Type: Story.

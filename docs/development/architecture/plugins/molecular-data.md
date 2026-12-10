@@ -5,7 +5,8 @@ first genetic) data. It talks to the backend plugin `VariantFilter`
 (repository `EZF-VariantFilter`). Applies in addition to
 ../../architecture.md and ../plugins.md. What it offers others is listed in
 the responsibilities of ../plugins.md. Approved by the project owner on
-2026-11-25; revised for backend 0.13.1 and approved on 2026-11-30. -->
+2026-11-25; revised for backend 0.13.1 and approved on 2026-11-30; rule 4.1
+and the state table extended for STORY-035, approved on 2026-12-10. -->
 
 ## Responsibilities
 
@@ -60,7 +61,9 @@ code follows it.
 1. Domain state (what the data means) lives in the backend session cache;
    the UI reads it from there and keeps no copy that survives a reload. All
    tabs and windows of a session therefore show the same state. View state
-   lives in the URL or is not kept.
+   lives in the URL, in the plugin's store slice (memory only, gone after a
+   reload), or is not kept. The slice holds no copy of domain state, only
+   what the view adds to it (e.g. differences from the loaded state).
 2. When the app starts and when a tab comes back to the foreground, the UI
    asks the backend for the current state.
 3. No state of this plugin is kept in browser storage (`sessionStorage`,
@@ -75,12 +78,12 @@ code follows it.
 | Load in progress | domain | backend (`getSnvState`, `loading`) |
 | Active page | view | URL (path) |
 | Sorting and filter of the result table | view | URL or not kept |
-| Patients chosen but not loaded yet (chips) | view | not kept |
-| Answer of the last load of this tab (for the result `not_loaded` and for telling the own load from a change by another tab) | view | memory of the API cache (`molecular-data.load`), gone after a reload |
+| Analyses of a patient (offered for the next load) | domain, read only | backend (`getPatientAnalyses`), API cache per patient, no `refetchOnFocus` |
+| Draft of the next load (new patients, chosen analysis per patient, patients to remove) | view | store slice of `molecular-data`, only differences from the loaded state, gone after a reload |
+| Answer of the last load of this tab (for telling the own load from a change by another tab) | view | memory of the API cache (`molecular-data.load`), gone after a reload |
 
 ## Open
 
 - Backend, not built yet: check whether patients have variant data
   (backend STORY-008, so loading is unchecked), no inheritance mode (`NONE`,
-  backend STORY-010), the explicit analysis selection (backend TASK-007; the
-  warning `TEMPORARY_ANALYSIS_AUTO_SELECTION` stays until then).
+  backend STORY-010).
