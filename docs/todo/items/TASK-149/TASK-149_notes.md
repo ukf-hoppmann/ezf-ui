@@ -2,11 +2,10 @@
 
 ## State
 
-- Goal/Status: Umgesetzt (§1–§5); wartet auf Bestätigung des Owners (2026-12-10)
-- Next step: Owner prüft Abnahme 5 (doppelte PIZ) gegen das echte Backend und bestätigt; danach Release (2026-12-10)
+- Goal/Status: Abgeschlossen; vom Owner bestätigt, Release v2.1.3 (2026-12-10)
+- Next step: Keiner; Umstellung der übrigen Plugins läuft unter `STORY-029` (2026-12-10)
 - Open:
-  - Abnahme 5 gegen das echte Backend prüft der Owner (2026-12-10)
-  - Release nach Bestätigung des Owners; Einordnung Patch oder Minor offen (2026-12-10)
+  - Keine (2026-12-10)
 - Decided:
   - Das Frontend richtet sich nach dem Backend und liest beide Formate: `PluginEndpointError` (snake_case) und das alte `ApiError` der API-Schicht (camelCase) (2026-12-10)
   - Mit `display_handling` entscheidet immer das Backend über die Anzeige; ohne gilt die heutige Anzeige (2026-12-10)
@@ -19,7 +18,7 @@
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
 - References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
-State confirmed after entry 2026-12-10 — §5 Integration (0cc1e778802c)
+State confirmed after entry 2026-12-10 — Bestätigung und Release (53e93e38a4b6)
 
 ## 2026-12-10 — Anlage und Befund im Backend
 
@@ -186,3 +185,15 @@ State confirmed after entry 2026-12-10 — §5 Integration (0cc1e778802c)
 
 - Abnahme 5 gegen das echte Backend (Owner).
 - Release und Stufe (Owner).
+
+## 2026-12-10 — Bestätigung und Release
+
+### Discussed
+
+- Der Owner hat Abnahme 5 gegen das echte Backend geprüft: Doppelte PIZ zeigt „Der Patient wurde nicht gespeichert“ mit der Meldung des Backends und den Details.
+- Release-Stufe: Plan sah Minor vor, der SemVer-Skill rät im Zweifel zu Patch.
+
+### Decided
+
+- TASK-149 bestätigt und abgeschlossen (Owner, 2026-12-10).
+- Release als Patch: v2.1.3 (Owner, 2026-12-10).

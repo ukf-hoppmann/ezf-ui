@@ -4257,3 +4257,32 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Der Browser-Test für Papierkorb und Feld-Einstellungen im
     Builder; ein neuer Mitschnitt ist nicht nötig.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf des Systemtests `builderRemoveRestore` (`npm run test:system:replay`); der Lauf gegen das echte System steht aus, das Höchstdatum ist nur als gesperrt getestet.
+
+- `TASK-149` **Fehleranzeige auf `display_handling` des Backends umstellen (planen und umsetzen)**
+  - Uid: 11264655-c830-4026-b1a7-019f7816cf5d.
+  - Type: Task.
+  - Parent: `STORY-029`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-10.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die UI zeigt Fehler des Backends nach dem neuen Fehlervertrag
+    `PluginEndpointError` (Plugin-SDK, Contract v12) an: Die Anzeigeart
+    (`display_handling.behavior`: `transient`, `dismissable`, `permanent`) und
+    die Schwere (`display_handling.severity`: `info`, `warning`, `error`)
+    bestimmen, wie die Meldung erscheint. Fehlt `display_handling`, gilt die
+    bisherige Standardanzeige des Core. Der Task wird zuerst mit dem Owner
+    geplant und erst danach umgesetzt.
+  - Completion criteria: 1. Die Planung mit dem Owner ist in Notizen und Spec
+    festgehalten (Abbildung von Schwere und Anzeigeart auf Dialog und Banner,
+    Feldnamen auf dem Draht, Umgang mit fehlendem `display_handling`).
+    2. Die Fehleranzeige des Core liest `display_handling` und zeigt die
+    Meldung entsprechend an; Fehler ohne das Feld verhalten sich wie bisher.
+    3. Die Architekturregeln und Schnittstellendoku zu Fehlern, Dialog und
+    Banner (`core.md`, `docs/development/interfaces/core/errors.md`) sind
+    abgestimmt.
+    4. Tests und Doku sind aktuell.
+  - Summary: Das Backend sagt der UI jetzt, wie ein Fehler angezeigt werden
+    soll; die UI soll das auswerten. Zuerst wird mit dem Owner geplant.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-10 nach Prüfung gegen das echte Backend: Doppelte PIZ beim Speichern zeigt die Meldung des Backends mit Details, ohne Verbindungstest. Release v2.1.3 (Patch).

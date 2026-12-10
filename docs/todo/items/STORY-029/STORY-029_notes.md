@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Format und Anzeige mit dem Owner geklärt; Umsetzung im Core über `TASK-149` geplant (2026-12-10)
-- Next step: `TASK-149` umsetzen; danach `molecular-data` und die übrigen Plugins umstellen (Kriterien 3 und 4) (2026-12-10)
+- Goal/Status: Core zeigt Backend-Meldungen nach `display_handling` an (`TASK-149` abgeschlossen, v2.1.3); Plugins noch nicht umgestellt (2026-12-10)
+- Next step: Tasks für die Umstellung von `molecular-data`, process-manager (`persistForm`) und process-builder (`persistTemplate`) anlegen; diese lesen Ablehnungen noch als 200 mit Body (2026-12-10)
 - Open:
   - Keine offenen Fragen; Kriterien 3 und 4 (Umstellung `molecular-data` und übrige Plugins) sind Arbeit nach `TASK-149` (2026-12-10)
 - Decided:
@@ -57,3 +57,13 @@ State confirmed after entry 2026-12-10 — Offene Fragen der Story geklärt (298
 - Sprache: keine Übersetzung in der UI; reine Anzeige der Backend-Texte (Owner, 2026-12-10).
 - Gilt für alle Plugins, da jeder dynamische Plugin-Endpunkt den Fehlervertrag `PluginEndpointError` nutzt; damit ist auch die Frage nach den VariantFilter-Fehlern beantwortet (2026-12-10).
 - Vorrang von `display_handling` vor der Wahl des Aufrufers; ohne das Feld gilt die heutige Regel (Owner, 2026-12-10).
+
+## 2026-12-10 — TASK-149 abgeschlossen
+
+### Discussed
+
+- `TASK-149` ist vom Owner bestätigt (Release v2.1.3). Bei der Integration fiel auf, dass process-manager (`persistForm`) und process-builder (`persistTemplate`) eine Ablehnung noch als 200 mit Body lesen; `molecular-data` ist noch nicht umgestellt (Kriterien 3 und 4).
+
+### Decided
+
+- Keine neue Entscheidung; die Umstellung der Plugins folgt als eigene Tasks (2026-12-10).
