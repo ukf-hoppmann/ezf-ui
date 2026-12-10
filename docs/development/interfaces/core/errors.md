@@ -27,7 +27,8 @@ Everything from `src/core` (`index.ts`).
   | Caught `error` | What happens |
   |---|---|
   | `kind: "unauthorized"` | nothing; resolves at once |
-  | no `kind`, `data` with a non-empty `user_message` or `userMessage` | `modals.alert` (`severity: "error"`, `title: rejectedTitle`, the backend's message, `detailed_message` or `detailedMessage` as detail row "Details"); no log entry |
+  | no `kind`, `data` with a non-empty `user_message` or `userMessage`, no `display_handling` | `modals.alert` (`severity: "error"`, `title: rejectedTitle`, the backend's message, `detailed_message` or `detailedMessage` as detail row "Details"); no log entry |
+  | no `kind`, with `display_handling` | as the next table says; no log entry |
   | anything else (`unreachable`, error answer without message, no JSON, a thrown `Error`) | `reportError({ ...input, error })` |
 
   `input` is a `ReportErrorInput` plus `rejectedTitle?: Text` and
@@ -52,6 +53,18 @@ try {
   });
 }
 ```
+
+With `display_handling` in the body (rule 4.1 of the core scope) the backend
+alone decides; `input.display` is ignored. `severity` is taken as sent
+(`info`, `warning`, `error`); banners show no details:
+
+| `behavior` | What is shown | Promise |
+|---|---|---|
+| `transient` | `banners.show({ severity, message, autoHideMs: 6000 })` (with X) | resolves at once |
+| `dismissable` | `banners.show({ severity, message })` (with X, no timeout) | resolves at once |
+| `permanent` | `modals.alert({ severity, title: rejectedTitle, message, details })`, `details` as in the first table | resolves when closed |
+
+Without `display_handling` the tables above and below apply unchanged.
 
 With `display: "banner"` (rule 4.3 of the core scope) the failure of loading
 data that a page shows in place becomes a banner (`severity: "error"`,

@@ -15,7 +15,7 @@ their own.
 |---|---|---|---|---|
 | Dialogs | core (`modals`) | `modals.alert`, `modals.confirm`, `useModals` (rule 1); a dialog with own content through `modals.confirmWithBody`; if that does not fit, `modals` is extended (rule 2.1) | own MUI `Dialog`, `window.alert`/`confirm` | [modals](../interfaces/core/modals.md) |
 | Banners | core (`banners`) | `banners.show`, `useBanners` (rules 1–3) | own `Snackbar` or banner area | [banners](../interfaces/core/banners.md) |
-| Errors the backend reports (answer with a user message) | core (display, `useReportRequestError`) | show the backend's message as a dialog, no log entry (rule 4); for an error answer `useReportRequestError` does it | log them again | [errors](../interfaces/core/errors.md) |
+| Errors the backend reports (answer with a user message) | core (display, `useReportRequestError`) | show the backend's message as the backend wants (`display_handling`), by default as a dialog, no log entry (rule 4.1); for an error answer `useReportRequestError` does it | log them again | [errors](../interfaces/core/errors.md) |
 | Failures on the way (no answer, 401/407, 5xx without a user message, other unusable answers) and frontend errors | core (`reportError`, `useReportRequestError`) | `useReportRequestError` in the `catch` of a request; `useReportError` / `errors.forOrigin` for other errors; nothing extra for `unauthorized` (rule 4) | only `modals.alert` in a `catch`, own log calls for the same error, own checks of `kind` or `userMessage` on a request error, own error texts in the page for a failed load | [errors](../interfaces/core/errors.md) |
 | Unhandled and render errors | core (global handlers, `ErrorBoundary`) | let them through; `PageHost` puts every page in its own boundary | own global listeners, boundaries that log or show dialogs | [errors](../interfaces/core/errors.md) |
 | Logging | core (`logging`) | `useLogger` with the owner's id as origin | `console.*`, own sinks | [logging](../interfaces/core/logging.md) |
@@ -50,6 +50,9 @@ their own.
    (a state) is extremely rare, on the level of a lost connection. `core` or a
    plugin MAY show a state banner for a state it owns; the owner MUST close it
    as soon as the state ends.
+4. For an error the backend reports with `display_handling` (rule 4.1), the
+   backend's choice applies instead of rule 1.1, and for the duration instead
+   of rules 1.2 and 1.3.
 
 Not checked mechanically.
 
@@ -69,8 +72,12 @@ Not checked mechanically.
 ### 4. Errors of requests
 
 1. What the backend reports as an error (an answer with a user message, also with a status from 500) is
-   only shown, as a dialog with the backend's message; it is not logged,
-   because the backend has logged it.
+   only shown with the backend's message; it is not logged, because the
+   backend has logged it. Without `display_handling` the message is a dialog
+   (or, by rule 4.3, a banner). With `display_handling` the backend decides:
+   `transient` is a banner that closes itself, `dismissable` a banner with an
+   X and no timeout, `permanent` a dialog; the severity comes from the
+   backend, and the caller's choice of dialog or banner does not count.
 2. Failures on the way (no answer, 401/407, status from 500 without a user message, other unusable
    answers) and errors in the frontend are handled by the UI and reported
    through `reportError` (one log entry and one dialog). `unauthorized` gets

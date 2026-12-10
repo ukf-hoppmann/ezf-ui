@@ -126,6 +126,97 @@ describe("createRequestErrorReporter", () => {
 		});
 	});
 
+	describe("display_handling of the backend", () => {
+		const answer = (severity: string, behavior: string) => ({
+			status: 400,
+			data: { user_message: "Text des Backends", detailed_message: "technisch", display_handling: { severity, behavior } },
+		});
+
+		it("shows transient as a banner that hides itself, resolves at once, no log", async () => {
+			const { alert, reportError, show, logger, report } = setup();
+
+			await report(answer("warning", "transient"), input);
+
+			expect(show).toHaveBeenCalledTimes(1);
+			expect(show).toHaveBeenCalledWith({ severity: "warning", message: "Text des Backends", autoHideMs: 6000 });
+			expect(alert).not.toHaveBeenCalled();
+			expect(reportError).not.toHaveBeenCalled();
+			expect(logger.error).not.toHaveBeenCalled();
+		});
+
+		it("shows dismissable as a banner without autoHideMs, resolves at once, no log", async () => {
+			const { alert, reportError, show, logger, report } = setup();
+
+			await report(answer("info", "dismissable"), input);
+
+			expect(show).toHaveBeenCalledTimes(1);
+			expect(show).toHaveBeenCalledWith({ severity: "info", message: "Text des Backends" });
+			expect(alert).not.toHaveBeenCalled();
+			expect(reportError).not.toHaveBeenCalled();
+			expect(logger.error).not.toHaveBeenCalled();
+		});
+
+		it("shows permanent as a dialog with the severity and details, resolves when it is closed, no log", async () => {
+			const { alert, reportError, show, logger, report } = setup();
+			let close: () => void = () => undefined;
+			alert.mockReturnValue(new Promise<void>((resolve) => (close = resolve)));
+			let done = false;
+
+			const pending = report(answer("warning", "permanent"), input).then(() => (done = true));
+			await Promise.resolve();
+
+			expect(alert).toHaveBeenCalledWith({
+				severity: "warning",
+				title: { key: "test:rejected" },
+				message: "Text des Backends",
+				details: [{ label: { key: "requestErrors.details" }, value: "technisch" }],
+			});
+			expect(done).toBe(false);
+			close();
+			await pending;
+			expect(done).toBe(true);
+			expect(show).not.toHaveBeenCalled();
+			expect(reportError).not.toHaveBeenCalled();
+			expect(logger.error).not.toHaveBeenCalled();
+		});
+
+		it("leaves out the details row of a permanent dialog without a detailed message", async () => {
+			const { alert, report } = setup();
+
+			await report({ status: 400, data: { user_message: "Text", display_handling: { severity: "error", behavior: "permanent" } } }, input);
+
+			expect(alert).toHaveBeenCalledWith({ severity: "error", title: { key: "test:rejected" }, message: "Text", details: undefined });
+		});
+
+		it('wins over display "banner" of the caller', async () => {
+			const { alert, show, report } = setup();
+
+			await report(answer("error", "permanent"), { ...input, display: "banner" });
+
+			expect(alert).toHaveBeenCalledTimes(1);
+			expect(show).not.toHaveBeenCalled();
+		});
+
+		it("wins over the default dialog of the caller", async () => {
+			const { alert, show, report } = setup();
+
+			await report(answer("error", "dismissable"), input);
+
+			expect(show).toHaveBeenCalledTimes(1);
+			expect(alert).not.toHaveBeenCalled();
+		});
+
+		it("changes nothing without display_handling", async () => {
+			const { alert, show, report } = setup();
+
+			await report({ status: 400, data: { user_message: "Text" } }, input);
+			await report({ status: 400, data: { user_message: "Text" } }, { ...input, display: "banner" });
+
+			expect(alert).toHaveBeenCalledTimes(1);
+			expect(show).toHaveBeenCalledWith({ severity: "error", message: "Text", autoHideMs: 6000 });
+		});
+	});
+
 	it('keeps the dialog for display "modal"', async () => {
 		const { alert, show, report } = setup();
 

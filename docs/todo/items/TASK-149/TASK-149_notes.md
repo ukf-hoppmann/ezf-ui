@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In Umsetzung; §1 und §2 fertig, §3 bis §5 offen (2026-12-10)
-- Next step: §3 umsetzen: Anzeige nach `display_handling` in `createRequestErrorReporter` und Zusatz zu Regel 1 / Abbildung in 4.1 von `core.md` (2026-12-10)
+- Goal/Status: In Umsetzung; §1 bis §3 fertig, §4 und §5 offen (2026-12-10)
+- Next step: §4 umsetzen: `persistPatient` ohne Ablehnung als 200 mit Body (2026-12-10)
 - Open:
   - Keine (2026-12-10)
 - Decided:
@@ -18,7 +18,7 @@
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
 - References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
-State confirmed after entry 2026-12-10 — §2 umgesetzt: HTTP 500 mit Nutzertext ist nicht `unreachable` (8be7712f578b)
+State confirmed after entry 2026-12-10 — §3 umgesetzt: Anzeige nach `display_handling` (7ee56415463c)
 
 ## 2026-12-10 — Anlage und Befund im Backend
 
@@ -117,6 +117,23 @@ State confirmed after entry 2026-12-10 — §2 umgesetzt: HTTP 500 mit Nutzertex
 - Test zuerst: drei neue Fälle in `createConnection.test.ts` (500 snake_case, 500 camelCase, 500 mit leerem Nutzertext); die beiden ersten schlugen aus dem erwarteten Grund fehl (`kind: "unreachable"`), danach grün. Der 502 als Gateway-HTML und `FETCH_ERROR` waren schon abgedeckt und bleiben `unreachable`.
 - `npm test`: 2890 Tests grün, 16 übersprungen wie zuvor; `tsc -b` und ESLint ohne Befund. Kein bestehender Test ging anders aus.
 - Regeln in `core.md`: 4.2 „status from 500 without a user message“, Tabelle „Responsibilities“ und 4.1 („also with a status from 500“) angepasst. Doku angepasst: `errors.md`, `connection.md`, Techdocs `interfaces.md` und `architecture.md`.
+
+### Decided
+
+- Keine neuen Entscheidungen.
+
+### Open
+
+- Keine.
+
+## 2026-12-10 — §3 umgesetzt: Anzeige nach `display_handling`
+
+### Discussed
+
+- `createRequestErrorReporter` (`src/core/errors/requestErrors.ts`): Liefert `backendMessageOf` eine Meldung mit `display`, entscheidet allein `display`; `input.display` des Aufrufers wird übergangen, kein Log. `transient` = Banner mit `autoHideMs: 6000`, `dismissable` = Banner ohne `autoHideMs`, beide mit sofort erfülltem Promise; `permanent` = `modals.alert` mit `rejectedTitle` und Details wie im bisherigen Dialog-Zweig (Promise erfüllt beim Schließen). Die Schwere kommt 1:1 aus `display.severity`. Ohne `display` bleibt alles unverändert.
+- Test zuerst: sieben neue Fälle in `requestErrors.test.ts` (drei Verhalten, Details, Vorrang vor `display: "banner"` und vor dem Standarddialog, unverändert ohne `display_handling`); fünf schlugen aus dem erwarteten Grund fehl (kein Banner bzw. Dialog), danach grün.
+- `npm test`: 2897 Tests grün, 16 übersprungen wie zuvor; `tsc -b` und ESLint ohne Befund. Kein bestehender Test ging anders aus.
+- Regeln in `core.md`: 4.1 um die Abbildung ergänzt, neuer Punkt 1.4, Zeile „Errors the backend reports“ angepasst. Doku: `errors.md` (Tabelle für `display_handling`), Techdocs `interfaces.md` und `architecture.md`.
 
 ### Decided
 
