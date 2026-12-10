@@ -5,7 +5,7 @@ import { molecularDataTestIds } from "../testIds";
 import { analysisDate } from "./analysisDisplay";
 import { paperStatusKind, statusStripeColor } from "./paperStatusKind";
 import { paperColumns, paperGridColumns, type PaperColumnContext } from "./paperColumns";
-import type { PatientPaperModel } from "./patientPapers";
+import type { PatientPaperModel } from "./paperModel";
 
 /** The widths at which the papers break into two columns: below this the head row is gone. */
 export const narrowBelow = "md";

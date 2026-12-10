@@ -6,7 +6,7 @@ import { LoadingState } from "../../../shared";
 import { molecularDataTestIds } from "../testIds";
 import { paperColumns, paperGridColumns } from "./paperColumns";
 import { PatientPaper, narrowBelow, type PatientPaperProps } from "./PatientPaper";
-import type { BlockReason, LoadReadiness, PatientPaperModel } from "./patientPapers";
+import type { BlockReason, LoadReadiness, PatientPaperModel } from "./paperModel";
 
 /** What the section shows of the loaded state: how many are loaded and when. */
 export type LoadedSummary = { count: number; loadedAt: string };

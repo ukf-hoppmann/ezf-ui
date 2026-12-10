@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyDraft, type PatientDraft } from "../../../../../src/plugins/molecular-data/selection/draft";
-import { loadReadiness, patientPapers, toSelections, type AnalysesEntry, type PatientPaperModel } from "../../../../../src/plugins/molecular-data/selection/patientPapers";
+import { loadReadiness, patientPapers, toSelections, type AnalysesEntry, type PatientPaperModel } from "../../../../../src/plugins/molecular-data/selection/paperModel";
 import type { PatientAnalysis, SnvPatientRef } from "../../../../../src/plugins/molecular-data/types";
 
 const analysis = (analysis_id: string, has_snv_data = true): PatientAnalysis => ({

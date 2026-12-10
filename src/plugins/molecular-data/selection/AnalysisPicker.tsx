@@ -2,7 +2,7 @@ import { ListItemText, MenuItem, Select } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { molecularDataTestIds } from "../testIds";
 import { analysisDate, analysisPipeline, analysisReferenceGenome, analysisSamples } from "./analysisDisplay";
-import type { PatientPaperModel } from "./patientPapers";
+import type { PatientPaperModel } from "./paperModel";
 
 const shortIdLength = 8;
 

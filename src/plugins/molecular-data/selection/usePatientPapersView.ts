@@ -5,7 +5,7 @@ import type { Patient } from "../../patient";
 import { useLoadPatients } from "../loading/useLoadPatients";
 import { useLoadedState } from "../state/useLoadedState";
 import type { PatientPapersProps } from "./PatientPapers";
-import { loadReadiness, patientPapers, toSelections } from "./patientPapers";
+import { loadReadiness, patientPapers, toSelections } from "./paperModel";
 import { usePatientAnalyses } from "./usePatientAnalyses";
 import { usePatientDraft } from "./usePatientDraft";
 

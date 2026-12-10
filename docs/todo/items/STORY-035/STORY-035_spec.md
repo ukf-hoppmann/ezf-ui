@@ -237,7 +237,7 @@ Ansicht gemeinsam anzufassen. Ordner nach Regel 5.1 von `plugins`: Wurzel nur
   `removePatient`, `chooseAnalysis`, `resetPatient`, `restorePatient`,
   `discard`; der Slice ruft nur sie auf; Hook `usePatientDraft` liest und
   ändert ihn. Nur im Plugin genutzt.
-- **Modell** (`selection/patientPapers.ts`): reine Funktion
+- **Modell** (`selection/paperModel.ts`): reine Funktion
   `patientPapers(loaded, draft, analysesByPatient)` → Liste von
   `PatientPaperModel` (Patient, Zustand, gewählte und geladene Analyse,
   Optionen) und `loadReadiness(papers, loading)` (aktiv oder Gründe);

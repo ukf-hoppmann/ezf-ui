@@ -7,7 +7,7 @@ import { molecularDataTestIds as t } from "../../../../../src/plugins/molecular-
 import de from "../../../../../src/plugins/molecular-data/locales/de.json";
 import en from "../../../../../src/plugins/molecular-data/locales/en.json";
 import { PatientPapers, type PatientPapersProps } from "../../../../../src/plugins/molecular-data/selection/PatientPapers";
-import { loadReadiness, type PatientPaperModel } from "../../../../../src/plugins/molecular-data/selection/patientPapers";
+import { loadReadiness, type PatientPaperModel } from "../../../../../src/plugins/molecular-data/selection/paperModel";
 import { configureStore } from "@reduxjs/toolkit";
 
 vi.mock("../../../../../src/plugins/patient", () => ({

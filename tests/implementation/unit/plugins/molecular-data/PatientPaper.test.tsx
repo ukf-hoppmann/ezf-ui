@@ -5,7 +5,7 @@ import { initI18n } from "../../../../../src/core";
 import { molecularDataTestIds as t } from "../../../../../src/plugins/molecular-data";
 import { PatientPaper } from "../../../../../src/plugins/molecular-data/selection/PatientPaper";
 import { paperColumns } from "../../../../../src/plugins/molecular-data/selection/paperColumns";
-import type { PatientPaperModel } from "../../../../../src/plugins/molecular-data/selection/patientPapers";
+import type { PatientPaperModel } from "../../../../../src/plugins/molecular-data/selection/paperModel";
 import type { PatientAnalysis } from "../../../../../src/plugins/molecular-data/types";
 import de from "../../../../../src/plugins/molecular-data/locales/de.json";
 import en from "../../../../../src/plugins/molecular-data/locales/en.json";
