@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { coreContributions } from "../../../../../src/app/coreContributions";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
+import { backendMessageOf } from "../../../../../src/core/api/backendMessage";
 import { createAppStore, initI18n, type PluginSelection } from "../../../../../src/core";
 import { molecularDataApi } from "../../../../../src/plugins/molecular-data/api";
-import type { SnvLoadResponse, SnvState } from "../../../../../src/plugins/molecular-data/types";
+import type { PatientAnalyses, SnvLoadResponse, SnvState } from "../../../../../src/plugins/molecular-data/types";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
 import { jsonAnswer } from "../../../../helpers/patientHost";
 
@@ -105,5 +106,59 @@ describe("the API of molecular-data", () => {
 
 		expect(result.error).toBeDefined();
 		expect(result.data).toBeUndefined();
+	});
+	describe("getPatientAnalyses", () => {
+		const analyses: PatientAnalyses = {
+			patient_id: "a1b2",
+			analyses: [
+				{
+					analysis_id: "c3d4",
+					created_at: "2026-11-03T10:12:00",
+					start_of_analysis: "2026-11-01T08:00:00",
+					date_of_report: null,
+					pipeline: { name: "pipe", version: "1.0" },
+					reference_genome: { name: "GRCh38" },
+					samples: [{ sample_id: "s1", sample_type: "tumor", tissue_type: "lung", tumor_cell_content: 60 }],
+					has_snv_data: true,
+				},
+			],
+		};
+
+		it("asks with GET getPatientAnalyses and the patient_id as query parameter and returns the answer", async () => {
+			const { store, backend } = await start({ "/getPatientAnalyses": () => jsonAnswer(analyses) });
+
+			const result = await store.dispatch(molecularDataApi.endpoints.getPatientAnalyses.initiate("a1b2"));
+
+			expect(result.data).toEqual(analyses);
+			const request = backend.requests[0]!;
+			expect(request.method).toBe("GET");
+			expect(new URL(request.url).searchParams.get("patient_id")).toBe("a1b2");
+		});
+
+		it("keeps one cache entry per patient", async () => {
+			const { store, backend } = await start({ "/getPatientAnalyses": () => jsonAnswer(analyses) });
+
+			await store.dispatch(molecularDataApi.endpoints.getPatientAnalyses.initiate("a1b2"));
+			await store.dispatch(molecularDataApi.endpoints.getPatientAnalyses.initiate("a1b2"));
+			await store.dispatch(molecularDataApi.endpoints.getPatientAnalyses.initiate("e5f6"));
+
+			expect(backend.requests.map((request) => new URL(request.url).searchParams.get("patient_id"))).toEqual(["a1b2", "e5f6"]);
+		});
+
+		it("reports a 500 with the error contract as an error", async () => {
+			const body = { status: 500, code: "variant_filter_analysis_list_failed", user_message: "Lesen fehlgeschlagen", display_handling: { severity: "error", behavior: "dismissable" } };
+			const answer = new Response(JSON.stringify(body), { status: 500, headers: { "Content-Type": "application/json" } });
+			const { store } = await start({ "/getPatientAnalyses": () => answer.clone() });
+
+			const result = await store.dispatch(molecularDataApi.endpoints.getPatientAnalyses.initiate("a1b2"));
+
+			expect(result.data).toBeUndefined();
+			expect(result.error).toMatchObject({ status: 500 });
+			expect(backendMessageOf(result.error)).toEqual({
+				message: "Lesen fehlgeschlagen",
+				code: "variant_filter_analysis_list_failed",
+				display: { severity: "error", behavior: "dismissable" },
+			});
+		});
 	});
 });

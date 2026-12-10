@@ -66,3 +66,40 @@ export interface SnvStateLoaded {
 
 /** The answer of `GET getSnvState`. */
 export type SnvState = SnvStateNone | SnvStateLoaded;
+
+/** A sample of an analysis; only shown, never chosen. `tumor_cell_content` is a number, also `60.0`. */
+export interface AnalysisSample {
+	sample_id: string;
+	sample_type: string | null;
+	tissue_type: string | null;
+	tumor_cell_content: number | null;
+}
+
+/**
+ * An analysis of a patient as `GET getPatientAnalyses` lists it. All display
+ * fields can be `null`; `pipeline` and `reference_genome` are `null` as a whole
+ * when not found. Dates are text as from the database. An analysis with
+ * `has_snv_data: false` must not be offered for loading.
+ */
+export interface PatientAnalysis {
+	analysis_id: string;
+	created_at: string | null;
+	start_of_analysis: string | null;
+	date_of_report: string | null;
+	pipeline: { name: string | null; version: string | null } | null;
+	reference_genome: { name: string | null } | null;
+	samples: AnalysisSample[];
+	has_snv_data: boolean;
+}
+
+/** The answer of `GET getPatientAnalyses`: newest first, in the order of the backend (the UI does not sort). */
+export interface PatientAnalyses {
+	patient_id: string;
+	analyses: PatientAnalysis[];
+}
+
+/** One pair of the body of the next load: the analysis whose data is loaded for the patient. */
+export interface SnvSelection {
+	patient_id: string;
+	analysis_id: string;
+}

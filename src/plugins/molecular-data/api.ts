@@ -1,5 +1,5 @@
 import { createPluginApi } from "../../core";
-import type { SnvLoadResponse, SnvState } from "./types";
+import type { PatientAnalyses, SnvLoadResponse, SnvState } from "./types";
 
 /**
  * The plugin's own API with its own cache, key `molecular-data.api`: the
@@ -14,6 +14,16 @@ export const molecularDataApi = createPluginApi(
 		getSnvState: build.query<SnvState, void>({
 			query: () => ({ url: "getSnvState" }),
 			providesTags: ["SnvState"],
+		}),
+		/**
+		 * The analyses of one patient that can be offered for loading; one call and
+		 * one cache entry per patient. Changes nothing in the session. Analyses
+		 * change rarely, so there is no `refetchOnFocus` (decided 2026-12-10); they
+		 * are asked again when a patient is added, on "retry", and after the
+		 * analysis errors of a load.
+		 */
+		getPatientAnalyses: build.query<PatientAnalyses, string>({
+			query: (patientId) => ({ url: "getPatientAnalyses", params: { patient_id: patientId } }),
 		}),
 		/**
 		 * Loads the data of the patients (their ids: not empty, without duplicates;
@@ -35,4 +45,4 @@ export const molecularDataApi = createPluginApi(
  */
 export const loadCacheKey = "molecular-data.load";
 
-export const { useGetSnvStateQuery, useLoadSnvDataMutation } = molecularDataApi;
+export const { useGetSnvStateQuery, useGetPatientAnalysesQuery, useLoadSnvDataMutation } = molecularDataApi;
