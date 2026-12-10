@@ -520,11 +520,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
-- `NEW-backend-fehleranzeige` **Fehleranzeige auf `display_handling` des Backends umstellen (planen und umsetzen)**
+- `TASK-149` **Fehleranzeige auf `display_handling` des Backends umstellen (planen und umsetzen)**
+  - Uid: 11264655-c830-4026-b1a7-019f7816cf5d.
   - Type: Task.
   - Parent: `STORY-029`.
   - Required for parent: Yes.
   - Status: Open.
+  - Created: 2026-12-10.
   - Priority: Normal.
   - Dependencies: None.
   - Goal: Die UI zeigt Fehler des Backends nach dem neuen Fehlervertrag

@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Angelegt, nicht begonnen; Owner klärt noch, was besser ist (2026-12-03)
-- Next step: Planung des Tasks `NEW-backend-fehleranzeige` mit dem Owner; Sprache der Texte klären (2026-12-10)
+- Next step: Planung des Tasks `TASK-149` mit dem Owner; Sprache der Texte klären (2026-12-10)
 - Open:
   - Sprache der Backend-Texte: Das Backend liefert eine Sprache, die UI hat de, en, fr (2026-12-03)
   - Ob die VariantFilter-Fehler schon `userMessage` mitschicken, ist ungeprüft (2026-12-03)
@@ -11,7 +11,7 @@
 - Decided:
   - Bis zur Entscheidung zeigt `STORY-026` Fehler mit der vorhandenen Anzeige des Core (2026-12-03)
   - Das Backend liefert die Anzeigeart bereits (`display_handling` im Plugin-SDK, Contract v12); die Umstellung der UI ist als Task angelegt (2026-12-10)
-- References: `STORY-026` (Task `TASK-129`), `STORY-027`, `NEW-backend-fehleranzeige`; Scope `core.md`; `docs/development/interfaces/core/errors.md`
+- References: `STORY-026` (Task `TASK-129`), `STORY-027`, `TASK-149`; Scope `core.md`; `docs/development/interfaces/core/errors.md`
 
 State confirmed after entry 2026-12-10 — Backend liefert die Anzeigeart schon (20cedf978d1f)
 
@@ -38,9 +38,9 @@ State confirmed after entry 2026-12-10 — Backend liefert die Anzeigeart schon 
 
 ### Discussed
 
-- Das Backend hat den Fehlervertrag umgebaut: `PluginEndpointError` (Plugin-SDK, Contract v12) hat das optionale Objekt `display_handling` mit `severity` (`info`/`warning`/`error`) und `behavior` (`transient`/`dismissable`/`permanent`). Details und Fundstellen stehen in den Notizen von `NEW-backend-fehleranzeige`.
+- Das Backend hat den Fehlervertrag umgebaut: `PluginEndpointError` (Plugin-SDK, Contract v12) hat das optionale Objekt `display_handling` mit `severity` (`info`/`warning`/`error`) und `behavior` (`transient`/`dismissable`/`permanent`). Details und Fundstellen stehen in den Notizen von `TASK-149`.
 - Damit ist das Format der Meldungen zum großen Teil vom Backend vorgegeben; offen bleiben die Sprache der Texte und die Abbildung auf Dialog und Banner.
 
 ### Decided
 
-- Die Umstellung der Anzeige wird als Task `NEW-backend-fehleranzeige` unter dieser Story geplant und umgesetzt (2026-12-10).
+- Die Umstellung der Anzeige wird als Task `TASK-149` unter dieser Story geplant und umgesetzt (2026-12-10).

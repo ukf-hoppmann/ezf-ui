@@ -1,4 +1,4 @@
-# NEW-backend-fehleranzeige — Fehleranzeige auf `display_handling` des Backends umstellen
+# TASK-149 — Fehleranzeige auf `display_handling` des Backends umstellen (planen und umsetzen)
 
 ## State
 
@@ -14,7 +14,7 @@
   - Abbildung: `transient` = Banner mit Zeitablauf, `dismissable` = Banner mit X, `permanent` = Dialog (2026-12-10)
   - HTTP 500 mit Fehlervertrag im Body ist ein normaler Backend-Fehler ohne Verbindungstest; 500 ohne diesen Body bleibt `unreachable` (2026-12-10)
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
-- References: Spec NEW-backend-fehleranzeige_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
+- References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
 State confirmed after entry 2026-12-10 — Planung: `permanent` und HTTP 500 (430f7c1f902b)
 
