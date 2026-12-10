@@ -1,11 +1,53 @@
-/** What the backend tells the user about an error: its user message and, if sent, the technical detail. */
+export type BackendDisplaySeverity = "info" | "warning" | "error";
+export type BackendDisplayBehavior = "transient" | "dismissable" | "permanent";
+
+/** What the backend tells the user about an error: its user message, the technical detail, and how to show it, if sent. */
 export interface BackendMessage {
 	message: string;
 	details?: string;
+	code?: string;
+	display?: { severity: BackendDisplaySeverity; behavior: BackendDisplayBehavior };
 }
+
+const severities: readonly string[] = ["info", "warning", "error"];
+const behaviors: readonly string[] = ["transient", "dismissable", "permanent"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null;
+}
+
+function nonEmptyText(...values: unknown[]): string | undefined {
+	return values.find((value): value is string => typeof value === "string" && value !== "");
+}
+
+function readDisplay(value: unknown): BackendMessage["display"] {
+	if (!isRecord(value)) return undefined;
+	const { severity, behavior } = value;
+	if (typeof severity !== "string" || !severities.includes(severity)) return undefined;
+	if (typeof behavior !== "string" || !behaviors.includes(behavior)) return undefined;
+	return { severity: severity as BackendDisplaySeverity, behavior: behavior as BackendDisplayBehavior };
+}
+
+/**
+ * Reads the body of an error answer in either format: `PluginEndpointError`
+ * (snake_case: `user_message`, `detailed_message`, `code`, `display_handling`)
+ * or the API layer's `ApiError` (camelCase: `userMessage`, `detailedMessage`).
+ * snake_case wins. No message without a non-empty user message. This is the
+ * only place that reads these raw fields.
+ */
+export function readBackendMessage(data: unknown): BackendMessage | undefined {
+	if (!isRecord(data)) return undefined;
+	const message = nonEmptyText(data.user_message, data.userMessage);
+	if (message === undefined) return undefined;
+	const details = nonEmptyText(data.detailed_message, data.detailedMessage);
+	const code = nonEmptyText(data.code);
+	const display = readDisplay(data.display_handling);
+	return {
+		message,
+		...(details !== undefined && { details }),
+		...(code !== undefined && { code }),
+		...(display !== undefined && { display }),
+	};
 }
 
 /**
@@ -16,9 +58,5 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  */
 export function backendMessageOf(error: unknown): BackendMessage | undefined {
 	if (!isRecord(error) || !("status" in error) || error.kind !== undefined) return undefined;
-	const { data } = error;
-	if (!isRecord(data) || typeof data.userMessage !== "string" || data.userMessage === "") return undefined;
-	return typeof data.detailedMessage === "string" && data.detailedMessage !== ""
-		? { message: data.userMessage, details: data.detailedMessage }
-		: { message: data.userMessage };
+	return readBackendMessage(error.data);
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backendMessageOf } from "../../../../../src/core/api/backendMessage";
+import { backendMessageOf, readBackendMessage } from "../../../../../src/core/api/backendMessage";
 
 describe("backendMessageOf", () => {
 	it("reads the user message and the detailed message of an error answer", () => {
@@ -29,5 +29,63 @@ describe("backendMessageOf", () => {
 		expect(backendMessageOf(undefined)).toBeUndefined();
 		expect(backendMessageOf("text")).toBeUndefined();
 		expect(backendMessageOf({ data: { userMessage: "no status" } })).toBeUndefined();
+	});
+});
+
+describe("readBackendMessage", () => {
+	it("reads the snake_case format of a plugin endpoint error", () => {
+		const data = { status: 500, code: "patient_persistence_failed", user_message: "Failed", detailed_message: "db failed" };
+
+		expect(readBackendMessage(data)).toEqual({ message: "Failed", details: "db failed", code: "patient_persistence_failed" });
+	});
+
+	it("reads the camelCase format of the API layer", () => {
+		expect(readBackendMessage({ userMessage: "Nein", detailedMessage: "Grund" })).toEqual({ message: "Nein", details: "Grund" });
+	});
+
+	it("prefers snake_case over camelCase", () => {
+		const data = { user_message: "snake", detailed_message: "snake detail", userMessage: "camel", detailedMessage: "camel detail" };
+
+		expect(readBackendMessage(data)).toEqual({ message: "snake", details: "snake detail" });
+	});
+
+	it("takes the display hint when severity and behavior are known", () => {
+		const data = { user_message: "x", display_handling: { severity: "warning", behavior: "dismissable" } };
+
+		expect(readBackendMessage(data)).toEqual({ message: "x", display: { severity: "warning", behavior: "dismissable" } });
+	});
+
+	it("leaves out the display hint when it is missing or has unknown values", () => {
+		expect(readBackendMessage({ user_message: "x" })).toEqual({ message: "x" });
+		expect(readBackendMessage({ user_message: "x", display_handling: { severity: "fatal", behavior: "transient" } })).toEqual({ message: "x" });
+		expect(readBackendMessage({ user_message: "x", display_handling: { severity: "info", behavior: "sticky" } })).toEqual({ message: "x" });
+		expect(readBackendMessage({ user_message: "x", display_handling: { severity: "info" } })).toEqual({ message: "x" });
+		expect(readBackendMessage({ user_message: "x", display_handling: "error" })).toEqual({ message: "x" });
+	});
+
+	it("reads the display hint also next to a camelCase message", () => {
+		expect(readBackendMessage({ userMessage: "x", display_handling: { severity: "info", behavior: "transient" } })).toEqual({
+			message: "x",
+			display: { severity: "info", behavior: "transient" },
+		});
+	});
+
+	it("takes the code only as a non-empty string", () => {
+		expect(readBackendMessage({ user_message: "x", code: "" })).toEqual({ message: "x" });
+		expect(readBackendMessage({ user_message: "x", code: 5 })).toEqual({ message: "x" });
+	});
+
+	it("omits empty details and finds nothing without a message", () => {
+		expect(readBackendMessage({ user_message: "x", detailed_message: "" })).toEqual({ message: "x" });
+		expect(readBackendMessage({ user_message: "", userMessage: "camel" })).toEqual({ message: "camel" });
+		expect(readBackendMessage({ code: "a" })).toBeUndefined();
+		expect(readBackendMessage(null)).toBeUndefined();
+		expect(readBackendMessage("text")).toBeUndefined();
+	});
+
+	it("reads a plugin endpoint error through backendMessageOf", () => {
+		const error = { status: 500, data: { user_message: "Failed", display_handling: { severity: "error", behavior: "permanent" } } };
+
+		expect(backendMessageOf(error)).toEqual({ message: "Failed", display: { severity: "error", behavior: "permanent" } });
 	});
 });

@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In Umsetzung; Plan mit fünf Abschnitten freigegeben, Umsetzung in eigener Session (2026-12-10)
-- Next step: §1 umsetzen: `backendMessageOf` liest beide Formate und `display_handling` (2026-12-10)
+- Goal/Status: In Umsetzung; §1 fertig, §2 bis §5 offen (2026-12-10)
+- Next step: §2 umsetzen: HTTP 500 mit Nutzertext gilt nicht als `unreachable` (`createConnection`) (2026-12-10)
 - Open:
   - Keine (2026-12-10)
 - Decided:
@@ -18,7 +18,7 @@
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
 - References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
-State confirmed after entry 2026-12-10 — Umsetzungsplan freigegeben (15e914c0db00)
+State confirmed after entry 2026-12-10 — §1 umgesetzt: Backend-Meldung aus beiden Formaten lesen (1f3aea73ce26)
 
 ## 2026-12-10 — Anlage und Befund im Backend
 
@@ -90,3 +90,21 @@ State confirmed after entry 2026-12-10 — Umsetzungsplan freigegeben (15e914c0d
 - Plan freigegeben (Owner, 2026-12-10).
 - Regeländerungen freigegeben: 4.1 nennt die Abbildung nach `display_handling`; 4.2 gilt für Status ab 500 ohne Nutzertext; Regel 1 erhält den Zusatz, dass bei Backend-Fehlern mit `display_handling` dessen Wahl statt 1.1 gilt (Owner, 2026-12-10).
 - Umsetzung in einer neuen Session mit Sonnet, beginnend mit §1 (Owner, 2026-12-10).
+
+## 2026-12-10 — §1 umgesetzt: Backend-Meldung aus beiden Formaten lesen
+
+### Discussed
+
+- `readBackendMessage(data)` in `src/core/api/backendMessage.ts` liest `PluginEndpointError` (snake_case) und `ApiError` (camelCase); snake_case hat Vorrang. Es liefert `message`, optional `details`, `code` und `display` (nur wenn `severity` und `behavior` bekannte Werte haben).
+- `backendMessageOf(error)` behält Signatur und `kind`-Prüfung und nutzt `readBackendMessage(error.data)`.
+- Test zuerst: neue Fälle in `tests/implementation/unit/core/api/backendMessage.test.ts` schlugen aus dem erwarteten Grund fehl (`readBackendMessage` fehlte), danach grün.
+- Gesamte Testsuite (`npm test`): 240 Dateien, 2887 Tests grün, 16 übersprungen wie zuvor; `tsc -b` und ESLint ohne Befund. Kein Test ging anders aus als erwartet, auch die mit `processBuilderHost.tsx`.
+- Schnittstellendoku `errors.md` nennt beide Formate; Regeln in `core.md` unverändert (§2/§3).
+
+### Decided
+
+- Keine neuen Entscheidungen.
+
+### Open
+
+- Keine.

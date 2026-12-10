@@ -27,11 +27,15 @@ Everything from `src/core` (`index.ts`).
   | Caught `error` | What happens |
   |---|---|
   | `kind: "unauthorized"` | nothing; resolves at once |
-  | no `kind`, `data.userMessage` a non-empty string | `modals.alert` (`severity: "error"`, `title: rejectedTitle`, the backend's message, `detailedMessage` as detail row "Details"); no log entry |
+  | no `kind`, `data` with a non-empty `user_message` or `userMessage` | `modals.alert` (`severity: "error"`, `title: rejectedTitle`, the backend's message, `detailed_message` or `detailedMessage` as detail row "Details"); no log entry |
   | anything else (`unreachable`, error answer without message, no JSON, a thrown `Error`) | `reportError({ ...input, error })` |
 
   `input` is a `ReportErrorInput` plus `rejectedTitle?: Text` and
-  `display?: "modal" | "banner"` (default `"modal"`, the table above). A 2xx answer
+  `display?: "modal" | "banner"` (default `"modal"`, the table above). The
+  backend's message is read from both body formats by `readBackendMessage`
+  (`src/core/api/backendMessage.ts`): `PluginEndpointError` (`user_message`,
+  `detailed_message`, `code`, `display_handling`) and the API layer's
+  `ApiError` (`userMessage`, `detailedMessage`); snake_case wins. A 2xx answer
   that rejects is no error; the owner's API types it and the caller shows it
   as in A. There is no variant outside React yet.
 
@@ -57,7 +61,7 @@ data that a page shows in place becomes a banner (`severity: "error"`,
 |---|---|
 | `kind: "unauthorized"` | nothing |
 | `kind: "unreachable"` | nothing; the connection monitor shows its own banner |
-| no `kind`, `data.userMessage` a non-empty string | banner with the backend's message; no log entry |
+| no `kind`, `data` with a non-empty `user_message` or `userMessage` | banner with the backend's message; no log entry |
 | anything else (error answer without message, no JSON, a thrown `Error`) | one log entry `error` (`element`, `action`, `message`, `data`, `error`, origin of the logger) and a banner with `input.userMessage`; no dialog |
 
 ```ts
