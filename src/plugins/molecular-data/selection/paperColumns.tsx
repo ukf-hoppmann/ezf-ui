@@ -5,7 +5,7 @@ import { molecularDataTestIds } from "../testIds";
 import { AnalysisPicker } from "./AnalysisPicker";
 import { analysisPipeline, analysisReferenceGenome, analysisSamples } from "./analysisDisplay";
 import { PaperStatus } from "./PaperStatus";
-import type { PatientPaperModel } from "./patientPapers";
+import type { PatientPaperModel } from "./paperModel";
 import type { PatientAnalysis } from "../types";
 
 /** What a column needs besides the paper. */

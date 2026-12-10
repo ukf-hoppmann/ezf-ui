@@ -6,7 +6,7 @@ import { useLoadPatients } from "../loading/useLoadPatients";
 import { useGetSnvStateQuery } from "../api";
 import { useLoadedState } from "../state/useLoadedState";
 import type { PatientPapersProps } from "./PatientPapers";
-import { loadReadiness, patientPapers, toSelections } from "./patientPapers";
+import { loadReadiness, patientPapers, toSelections } from "./paperModel";
 import { usePatientAnalyses } from "./usePatientAnalyses";
 import { usePatientDraft } from "./usePatientDraft";
 

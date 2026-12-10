@@ -2,7 +2,7 @@ import { Chip } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { molecularDataTestIds } from "../testIds";
 import { paperStatusKind, statusColors } from "./paperStatusKind";
-import type { PatientPaperModel } from "./patientPapers";
+import type { PatientPaperModel } from "./paperModel";
 
 /** The label of the status: the text carries the meaning, the colour is only added. */
 export function PaperStatus({ paper, loading }: { paper: PatientPaperModel; loading: boolean }) {

@@ -1,4 +1,4 @@
-import type { PatientPaperModel } from "./patientPapers";
+import type { PatientPaperModel } from "./paperModel";
 
 /** The label a paper shows in the column Status. */
 export type PaperStatusKind = "loading" | "removing" | "notLoadable" | "changed" | "new" | "loaded";

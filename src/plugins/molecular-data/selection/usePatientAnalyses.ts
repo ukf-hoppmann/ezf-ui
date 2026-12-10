@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAppDispatch, useAppSelector, type AppState } from "../../../core";
 import { molecularDataApi } from "../api";
-import type { AnalysesEntry } from "./patientPapers";
+import type { AnalysesEntry } from "./paperModel";
 
 const endpoint = molecularDataApi.endpoints.getPatientAnalyses;
 type Subscription = ReturnType<ReturnType<typeof endpoint.initiate>>;
