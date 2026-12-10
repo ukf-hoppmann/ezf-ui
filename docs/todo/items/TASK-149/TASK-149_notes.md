@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Planung abgeschlossen, Spec aktuell; bereit zur Umsetzung (2026-12-10)
-- Next step: Umsetzungsplan nach der Spec erstellen und dem Owner vorlegen (2026-12-10)
+- Goal/Status: In Umsetzung; Plan mit fünf Abschnitten freigegeben, Umsetzung in eigener Session (2026-12-10)
+- Next step: §1 umsetzen: `backendMessageOf` liest beide Formate und `display_handling` (2026-12-10)
 - Open:
   - Keine (2026-12-10)
 - Decided:
@@ -13,10 +13,12 @@
   - Technische Details bleiben wie bisher (2026-12-10)
   - Abbildung: `transient` = Banner mit Zeitablauf, `dismissable` = Banner mit X, `permanent` = Dialog (2026-12-10)
   - HTTP 500 mit Fehlervertrag im Body ist ein normaler Backend-Fehler ohne Verbindungstest; 500 ohne diesen Body bleibt `unreachable` (2026-12-10)
+  - Änderungen an Regel 1, 4.1 und 4.2 von `core.md` freigegeben (2026-12-10)
+  - Umsetzung in einer neuen Session mit Sonnet (2026-12-10)
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
 - References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
-State confirmed after entry 2026-12-10 — Planung: `permanent` und HTTP 500 (430f7c1f902b)
+State confirmed after entry 2026-12-10 — Umsetzungsplan freigegeben (15e914c0db00)
 
 ## 2026-12-10 — Anlage und Befund im Backend
 
@@ -75,3 +77,16 @@ State confirmed after entry 2026-12-10 — Planung: `permanent` und HTTP 500 (43
 - `permanent` wird als Dialog angezeigt (Owner, 2026-12-10).
 - Die Regel für HTTP 500 gilt wie vorgeschlagen (Owner, 2026-12-10).
 - Planung abgeschlossen; Ergebnis steht in der Spec (2026-12-10).
+
+## 2026-12-10 — Umsetzungsplan freigegeben
+
+### Discussed
+
+- Plan in fünf Abschnitten: §1 `backendMessageOf` liest beide Formate und `display_handling`; §2 HTTP 500 mit Nutzertext gilt nicht als `unreachable` (nur `createConnection`, `failureKindOfStatus` bleibt); §3 Anzeige nach `display_handling` in `createRequestErrorReporter`; §4 `persistPatient` ohne Ablehnung als 200 mit Body; §5 Integration.
+- Konflikt mit `core.md`: Regel 4.1 (Backend-Fehler immer Dialog), 4.2 (Status ab 500 ist Fehler auf dem Weg) und 1.1 (Folge entscheidet über Dialog oder Banner).
+
+### Decided
+
+- Plan freigegeben (Owner, 2026-12-10).
+- Regeländerungen freigegeben: 4.1 nennt die Abbildung nach `display_handling`; 4.2 gilt für Status ab 500 ohne Nutzertext; Regel 1 erhält den Zusatz, dass bei Backend-Fehlern mit `display_handling` dessen Wahl statt 1.1 gilt (Owner, 2026-12-10).
+- Umsetzung in einer neuen Session mit Sonnet, beginnend mit §1 (Owner, 2026-12-10).
