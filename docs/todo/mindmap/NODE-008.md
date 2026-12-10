@@ -7,7 +7,7 @@ Items:
 - ezf-ui:STORY-027
 - ezf-ui:STORY-028
 - ezf-ui:STORY-035
-- ezf-ui:NEW-md-analysis-draft
-- ezf-ui:NEW-md-paper-view
+- ezf-ui:TASK-151
+- ezf-ui:TASK-152
 
 Backend-Seite von molecular-data: Stand je Session, asynchrones Laden und Meldung an die UI.

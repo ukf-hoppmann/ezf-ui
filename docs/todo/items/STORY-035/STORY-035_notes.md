@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Spec fertig, Architekturänderung freigegeben und im Scope eingetragen, zwei Tasks angelegt; Umsetzungsplan liegt dem Besitzer vor (2026-12-10)
-- Next step: Freigabe des Umsetzungsplans, dann `NEW-md-analysis-draft` umsetzen (2026-12-10)
+- Next step: Freigabe des Umsetzungsplans, dann `TASK-151` umsetzen (2026-12-10)
 - Open:
   - Überschneidung mit `TASK-150` bei der Anzeige der Warnungen des Ladens (2026-12-10)
   - Endgültige Namen der Fehlercodes `analysis_not_of_patient` und `analysis_without_snv_data` (Backend TASK-050) (2026-12-10)
@@ -16,7 +16,7 @@
   - Einzelne Analysen geladener Patienten können geändert, Patienten hinzugefügt und entfernt werden; geladen wird immer der ganze Satz (2026-12-10)
   - Noch nicht geladene Änderungen liegen im Store-Slice von `molecular-data` (nur Speicher, nur Abweichungen); Regel 4.1 und Tabelle 4.4 des Scopes ergänzt (2026-12-10)
   - Kein `refetchOnFocus` für `getPatientAnalyses` (2026-12-10)
-  - Zwei Tasks: `NEW-md-analysis-draft` (Bausteine), `NEW-md-paper-view` (Ansicht und Umstellung des Ladens) (2026-12-10)
+  - Zwei Tasks: `TASK-151` (Bausteine), `TASK-152` (Ansicht und Umstellung des Ladens) (2026-12-10)
   - Vorauswahl: immer die neueste Analyse mit SNV-Daten (2026-12-10)
   - Analysen ohne SNV-Daten sichtbar, aber nicht wählbar; Patient ohne ladbare Analyse sperrt das Laden (2026-12-10)
   - Angezeigt wird nur `start_of_analysis`, beschriftet „Analysedatum“; fehlt es, „–“ (2026-12-10)
@@ -24,7 +24,7 @@
   - `getSnvState` bleibt, wie er ist (2026-12-10)
   - Das Element je Patient heißt Paper (MUI `Paper`) (2026-12-10)
   - Schmale Einhängepunkte: Modell `patientPapers` mit `toSelections`, Entwurf als reine Funktionen und Hook, Paper aus kleinen Teilen mit Spaltenliste, Formatierung in `analysisDisplay`, Slot erst bei Bedarf (2026-12-10)
-- References: Spec STORY-035_spec.md; `NEW-md-analysis-draft`, `NEW-md-paper-view`; `EPIC-004`, `STORY-026`, `STORY-027`, Backend `TASK-007`/`TASK-050`; Mockup https://claude.ai/artifact/9f1ruGvBQCK2wUAbebWMAv
+- References: Spec STORY-035_spec.md; `TASK-151`, `TASK-152`; `EPIC-004`, `STORY-026`, `STORY-027`, Backend `TASK-007`/`TASK-050`; Mockup https://claude.ai/artifact/9f1ruGvBQCK2wUAbebWMAv
 
 State confirmed after entry 2026-12-10 — Freigabe und Zerlegung (7b6575737d10)
 
@@ -389,9 +389,9 @@ Vorschlag von Claude für schmale Einhängepunkte (noch nicht entschieden):
 - Zerlegung: Statt vier Tasks (A–D) zwei, weil A allein nicht lauffähig
   wäre (Backend nimmt den alten Body nicht mehr an) und Doku zu dem Task
   gehört, der die Änderung macht:
-  1. `NEW-md-analysis-draft`: rein ergänzende Bausteine (Query, Entwurf,
+  1. `TASK-151`: rein ergänzende Bausteine (Query, Entwurf,
      Modell, Anzeige), die heutige Ansicht bleibt.
-  2. `NEW-md-paper-view`: Umstellung von `loadSnvData` und neue Ansicht in
+  2. `TASK-152`: Umstellung von `loadSnvData` und neue Ansicht in
      einem Schritt, mit Katalog und Techdocs.
 - Scope `plugins/molecular-data` angepasst (Regel 4.1, Tabelle 4.4, offener
   Punkt Backend-`TASK-007` gestrichen); Spec nachgezogen.
@@ -400,7 +400,7 @@ Vorschlag von Claude für schmale Einhängepunkte (noch nicht entschieden):
 
 - Architekturänderung freigegeben (Besitzer).
 - Kein `refetchOnFocus` für `getPatientAnalyses` (Besitzer).
-- Tasks `NEW-md-analysis-draft` und `NEW-md-paper-view` unter `STORY-035`
+- Tasks `TASK-151` und `TASK-152` unter `STORY-035`
   angelegt (Besitzer: „plane die Umsetzung“).
 
 ### Open

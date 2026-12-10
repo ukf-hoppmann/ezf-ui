@@ -308,8 +308,8 @@ SNV-Daten“, „(geladen)“, „Zurücksetzen“, „Rückgängig“, „Ände
 
 | Task | Inhalt | Abhängig von |
 |---|---|---|
-| `NEW-md-analysis-draft` | Typen und Query `getPatientAnalyses`; Entwurf (reine Funktionen, Slice, Hook), Modell `patientPapers` mit `loadReadiness` und `toSelections`, `defaultAnalysis`, `analysisDisplay`; Unit- und API-Tests. Rein ergänzend, die heutige Ansicht bleibt unverändert | – |
-| `NEW-md-paper-view` | `loadSnvData` mit `selections`, Ansicht mit Papern und Spaltenliste, Entfernen von Chips, `LoadOutcome`, `LoadedStatePanel`, `loadResult` und temporärer Warnung; Texte, Test-IDs, Integrationstests, Katalog und Techdocs | `NEW-md-analysis-draft` |
+| `TASK-151` | Typen und Query `getPatientAnalyses`; Entwurf (reine Funktionen, Slice, Hook), Modell `patientPapers` mit `loadReadiness` und `toSelections`, `defaultAnalysis`, `analysisDisplay`; Unit- und API-Tests. Rein ergänzend, die heutige Ansicht bleibt unverändert | – |
+| `TASK-152` | `loadSnvData` mit `selections`, Ansicht mit Papern und Spaltenliste, Entfernen von Chips, `LoadOutcome`, `LoadedStatePanel`, `loadResult` und temporärer Warnung; Texte, Test-IDs, Integrationstests, Katalog und Techdocs | `TASK-151` |
 
 Der zweite Task stellt in einem Schritt um: Das Backend nimmt den alten Body
 nicht mehr an, und die alte Ansicht kann ohne Analyse nicht laden.

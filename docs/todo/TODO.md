@@ -427,7 +427,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Analyse und Probe wählen können, statt dass das Backend die erste
     Analyse nimmt.
 
-- `NEW-md-analysis-draft` **molecular-data: Analysen abfragen, Entwurf und Modell der Paper**
+- `TASK-151` **molecular-data: Analysen abfragen, Entwurf und Modell der Paper**
+  - Uid: 6ca522d7-8f4e-4670-97eb-8ad9142ef63f.
   - Type: Task.
   - Parent: `STORY-035`.
   - Required for parent: Yes.
@@ -454,14 +455,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die unsichtbaren Bausteine für die Analyse-Auswahl: Analysen
     abfragen, Änderungen merken, Zustand je Patient berechnen.
 
-- `NEW-md-paper-view` **molecular-data: Paper je Patient und Laden mit gewählter Analyse**
+- `TASK-152` **molecular-data: Paper je Patient und Laden mit gewählter Analyse**
+  - Uid: 453e89b6-22d0-4e6d-a0de-0be1f1696b20.
   - Type: Task.
   - Parent: `STORY-035`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-10.
   - Priority: Normal.
-  - Dependencies: `NEW-md-analysis-draft`.
+  - Dependencies: `TASK-151`.
   - Goal: Auf der Page „Filter“ zeigt je Patient ein Paper Auswahl,
     Ladestand und Geladenes; `loadSnvData` bekommt `selections`. Chips,
     `LoadOutcome`, `LoadedStatePanel`, der Fall `not_loaded` und die Warnung
