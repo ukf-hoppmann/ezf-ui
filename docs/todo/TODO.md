@@ -566,8 +566,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     2. Der Core der UI zeigt Meldungen nach diesem Format an; die
     Architekturregeln zu Dialog und Banner (Regeln 1 und 4 von `core.md`) sind
     abgestimmt.
-    3. `molecular-data` nutzt es für Warnungen und Fehler des Ladens;
-    vorläufige Texte nach Code entfallen.
+    3. `molecular-data` zeigt Fehler des Ladens über den Core und Warnungen
+    nach `display_handling`, wenn das Backend es mitschickt; ohne bleibt die
+    Behandlung nach Code.
     4. Die übrigen Plugins sind bewusst umgestellt oder bleiben beim
     bisherigen Weg.
     5. Tests und Doku sind aktuell.

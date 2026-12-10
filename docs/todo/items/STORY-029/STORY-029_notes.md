@@ -5,8 +5,9 @@
 - Goal/Status: Core zeigt Backend-Meldungen nach `display_handling` an (`TASK-149` abgeschlossen, v2.1.3); Plugins noch nicht umgestellt (2026-12-10)
 - Next step: `TASK-150` planen und umsetzen (2026-12-10)
 - Open:
-  - Kriterium 3 („vorläufige Texte nach Code entfallen“) passt nicht mehr zur Entscheidung, den Weg nach Code ohne `display_handling` zu behalten; Neufassung beim Owner angefragt (2026-12-10)
+  - Keine (2026-12-10)
 - Decided:
+  - Kriterium 3 neu gefasst: Fehler des Ladens über den Core, Warnungen nach `display_handling` wenn mitgeschickt, sonst nach Code (2026-12-10)
   - Bis zur Entscheidung zeigt `STORY-026` Fehler mit der vorhandenen Anzeige des Core (2026-12-03)
   - Das Backend liefert die Anzeigeart bereits (`display_handling` im Plugin-SDK, Contract v12); die Umstellung der UI ist als Task angelegt (2026-12-10)
   - Sprache: Die UI übersetzt keine Backend-Texte und zeigt sie nur an; Lokalisierung ist Sache des Backends (2026-12-10)
@@ -14,7 +15,7 @@
   - Regeln 1 und 4 von `core.md`: Mit `display_handling` entscheidet das Backend, ohne gilt die Wahl des Aufrufers wie bisher (2026-12-10)
 - References: `STORY-026` (Task `TASK-129`), `STORY-027`, `TASK-149`; Scope `core.md`; `docs/development/interfaces/core/errors.md`, `TASK-150`
 
-State confirmed after entry 2026-12-10 — Umstellung der Plugins als ein Task (e1defeb99a25)
+State confirmed after entry 2026-12-10 — Kriterium 3 neu gefasst (9338aaccba84)
 
 ## 2026-12-03 — Anlage der Story
 
@@ -83,3 +84,13 @@ State confirmed after entry 2026-12-10 — Umstellung der Plugins als ein Task (
 ### Open
 
 - Neufassung von Kriterium 3 (2026-12-10)
+
+## 2026-12-10 — Kriterium 3 neu gefasst
+
+### Discussed
+
+- Kriterium 3 verlangte, dass vorläufige Texte nach Code entfallen. Das widerspricht der Entscheidung, ohne `display_handling` beim Weg nach Code zu bleiben.
+
+### Decided
+
+- Neue Fassung: „`molecular-data` zeigt Fehler des Ladens über den Core und Warnungen nach `display_handling`, wenn das Backend es mitschickt; ohne bleibt die Behandlung nach Code.“ (Owner, 2026-12-10)
