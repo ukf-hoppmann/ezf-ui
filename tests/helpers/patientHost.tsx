@@ -25,6 +25,18 @@ export const anna: Patient = {
 
 export const jsonAnswer = (body: unknown) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
 
+/** The backend's rejection of saving the patient: an error status with the error contract (snake_case) in the body. */
+export const persistRejection = () =>
+	new Response(
+		JSON.stringify({
+			status: 500,
+			code: "patient_persistence_failed",
+			user_message: "Failed to persist patient data",
+			detailed_message: "plugin database operation failed: Violation of UNIQUE KEY constraint",
+		}),
+		{ status: 500, headers: { "Content-Type": "application/json" } },
+	);
+
 export const locationTestId = "test.location";
 
 /**

@@ -17,9 +17,6 @@ const searchColumns = [
 /** The search shows at most this many hits. */
 export const searchLimit = 100;
 
-/** What the backend answered to saving: nothing (saved), or a message why it did not accept the patient. */
-export type PersistResult = { status: "saved" } | { status: "rejected"; message?: string; details?: string };
-
 /** What `persistPatient` saves: the patient, and whether the backend is to create them (otherwise it changes the existing one). */
 export interface PersistRequest {
 	patient: Patient;
@@ -59,17 +56,17 @@ export const patientApi = createPluginApi(
 			providesTags: (result) => (result?.status === "found" ? [{ type: "Patient", id: result.patient.id }] : []),
 		}),
 		/**
-		 * Saves a patient: a new one (`isNew`) or the changes of an existing one. An
-		 * empty answer means saved; an answer with a body is the backend's message
-		 * why it did not accept the patient. After saving, the lists are loaded
-		 * anew, and for an existing patient also the patient (by id).
+		 * Saves a patient: a new one (`isNew`) or the changes of an existing one. A
+		 * 2xx answer means saved. If the backend does not accept the patient, it
+		 * answers with an error status and the error contract, so the request fails
+		 * and nothing is loaded anew. After saving, the lists are loaded anew, and
+		 * for an existing patient also the patient (by id).
 		 */
-		persistPatient: build.mutation<PersistResult, PersistRequest>({
+		persistPatient: build.mutation<void, PersistRequest>({
 			query: ({ patient, isNew }) => ({ url: "persistPatient", method: "POST", body: { is_new: isNew, patient_core: patient } }),
-			transformResponse: (response: { userMessage?: string; detailedMessage?: string } | null): PersistResult =>
-				response ? { status: "rejected", message: response.userMessage, details: response.detailedMessage } : { status: "saved" },
-			invalidatesTags: (result, _error, { patient, isNew }) => {
-				if (result?.status !== "saved") return [];
+			transformResponse: (): void => undefined,
+			invalidatesTags: (_result, error, { patient, isNew }) => {
+				if (error) return [];
 				return isNew ? [{ type: "PatientList" }] : [{ type: "Patient", id: patient.id }, { type: "PatientList" }];
 			},
 		}),

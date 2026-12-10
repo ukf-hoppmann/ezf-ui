@@ -101,15 +101,24 @@ describe("the patient API: saving", () => {
 
 		const result = await save(anna);
 
-		expect(result).toMatchObject({ data: { status: "saved" } });
+		expect(result).toEqual({ data: undefined });
 	});
 
-	it("reports an answer with a message as rejected, with the message and the details", async () => {
-		const { save } = setup({ "/persistPatient": json({ userMessage: "PIZ already used", detailedMessage: "duplicate key" }) });
+	it("counts every 2xx answer as saved, even with a body (a rejection as 200 is not part of the contract)", async () => {
+		const { save } = setup({ "/persistPatient": json({ userMessage: "PIZ already used" }) });
 
 		const result = await save(anna);
 
-		expect(result).toMatchObject({ data: { status: "rejected", message: "PIZ already used", details: "duplicate key" } });
+		expect(result).toEqual({ data: undefined });
+	});
+
+	it("fails with the error contract of the backend when it rejects the patient (an error status, not a 200 with a body)", async () => {
+		const body = { status: 500, code: "patient_persistence_failed", user_message: "Failed to persist patient data", detailed_message: "duplicate key" };
+		const { save } = setup({ "/persistPatient": new Response(JSON.stringify(body), { status: 500, headers: { "Content-Type": "application/json" } }) });
+
+		const result = await save(anna);
+
+		expect(result).toMatchObject({ error: { status: 500, data: body } });
 	});
 
 	it("fails when the backend fails", async () => {
@@ -153,7 +162,7 @@ describe("the patient API: saving", () => {
 	});
 
 	it("loads nothing anew when the backend rejected the patient", async () => {
-		const { store, save, requestsTo } = setup({ "/getPatientList": json([anna]), "/persistPatient": json({ userMessage: "no" }) });
+		const { store, save, requestsTo } = setup({ "/getPatientList": json([anna]), "/persistPatient": new Response(JSON.stringify({ status: 500, code: "patient_persistence_failed", user_message: "no" }), { status: 500, headers: { "Content-Type": "application/json" } }) });
 		await store.dispatch(patientApi.endpoints.getPatientPage.initiate("table=patients"));
 
 		await save(anna);

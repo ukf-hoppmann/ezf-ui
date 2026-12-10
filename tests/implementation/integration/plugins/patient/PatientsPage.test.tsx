@@ -10,7 +10,7 @@ import type { PatientFormField } from "../../../../../src/plugins/patient/patien
 import type { ActivePlugin } from "../../../../../src/core/plugins/types";
 import { activePlugin } from "../../../../helpers/fakePlugins";
 import { filterConditions } from "../../../../helpers/fakeBackend";
-import { anna, jsonAnswer, locationTestId, renderWithPatient } from "../../../../helpers/patientHost";
+import { anna, jsonAnswer, locationTestId, persistRejection, renderWithPatient } from "../../../../helpers/patientHost";
 
 const berta: Patient = { ...anna, id: "id-2", first_name: "Berta", last_name: "Beispiel", sex: "m", primary_hospital_id: "00000002", date_of_birth: "1975-12-31" };
 const page = "/core/overview/patient/patients";
@@ -209,12 +209,12 @@ describe("the page of the entry patients: saving", () => {
 
 	it("tells the user and keeps the typed values when the backend does not accept the patient", async () => {
 		const alert = vi.spyOn(modals, "alert").mockResolvedValue();
-		await openAnna({ persistAnswer: jsonAnswer({ userMessage: "The PIZ is already used", detailedMessage: "duplicate" }) });
+		await openAnna({ persistAnswer: persistRejection() });
 
 		type("first_name", "Anne");
 		save();
 
-		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", message: "The PIZ is already used" })));
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "The patient was not saved", message: "Failed to persist patient data" })));
 		expect(input("first_name").value).toBe("Anne");
 		expect(location()).toBe(`${page}?piz=05687261&edit=1`);
 		await waitFor(() => expect((screen.getByTestId(patientTestIds.formSave) as HTMLButtonElement).disabled).toBe(false));
@@ -465,12 +465,12 @@ describe("the page of the entry patients: creating a patient", () => {
 
 	it("tells the user and keeps the entries when the backend does not accept the new patient", async () => {
 		const alert = vi.spyOn(modals, "alert").mockResolvedValue();
-		await openNew({ persistAnswer: jsonAnswer({ userMessage: "The PIZ is already used", detailedMessage: "duplicate" }) });
+		await openNew({ persistAnswer: persistRejection() });
 
 		fillValid();
 		save();
 
-		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", message: "The PIZ is already used" })));
+		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "The patient was not saved", message: "Failed to persist patient data" })));
 		expect(input("last_name").value).toBe("Neu");
 		expect(location()).toBe(`${page}?piz=05687261&edit=new`);
 	});

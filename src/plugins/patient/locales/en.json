@@ -46,7 +46,6 @@
 		"edit": "Edit master data",
 		"saveFailed": "The patient could not be saved",
 		"saveRejected": "The patient was not saved",
-		"details": "Details",
 		"discard": {
 			"message": "The master data has unsaved changes. If you go on, they are lost."
 		}

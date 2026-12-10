@@ -4,7 +4,7 @@ import { banners, LoggerOriginProvider, logging, MemorySink, modals } from "../.
 import { patientFormValues } from "../../../../../src/plugins/patient/patientFormModel";
 import { usePatientSave, type PatientSave } from "../../../../../src/plugins/patient/usePatientSave";
 import type { FakeAnswer } from "../../../../helpers/fakeBackend";
-import { anna, jsonAnswer, renderWithPatient } from "../../../../helpers/patientHost";
+import { anna, renderWithPatient } from "../../../../helpers/patientHost";
 
 const errorAnswer = (status: number, body?: unknown) =>
 	new Response(body === undefined ? null : JSON.stringify(body), { status, headers: body === undefined ? undefined : { "Content-Type": "application/json" } });
@@ -51,14 +51,28 @@ describe("usePatientSave", () => {
 		expect(alert).not.toHaveBeenCalled();
 	});
 
-	it("shows the rejection of the backend in a dialog without a log entry, and rejects", async () => {
-		const { save } = await renderSave(jsonAnswer({ userMessage: "The PIZ is already used", detailedMessage: "duplicate" }));
+	it("counts a 2xx answer with a body as saved: the success banner, no dialog", async () => {
+		const { save } = await renderSave(new Response(JSON.stringify({ userMessage: "ignored" }), { status: 200, headers: { "Content-Type": "application/json" } }));
 
-		await expect(save()).rejects.toThrow();
+		await expect(save()).resolves.toBeUndefined();
+
+		expect(show).toHaveBeenCalledWith(expect.objectContaining({ severity: "success" }));
+		expect(alert).not.toHaveBeenCalled();
+	});
+
+	it("shows the rejection of the backend (an error status with the error contract) in a dialog without a log entry, and rejects", async () => {
+		const { save } = await renderSave(
+			errorAnswer(500, { status: 500, code: "patient_persistence_failed", user_message: "The PIZ is already used", detailed_message: "duplicate" }),
+		);
+
+		await expect(save()).rejects.toBeDefined();
 
 		expect(alert).toHaveBeenCalledTimes(1);
-		expect(alert).toHaveBeenCalledWith(expect.objectContaining({ title: "The patient was not saved", message: "The PIZ is already used" }));
+		expect(alert).toHaveBeenCalledWith(
+			expect.objectContaining({ title: "The patient was not saved", message: "The PIZ is already used", details: [expect.objectContaining({ value: "duplicate" })] }),
+		);
 		expect(errorEntries()).toEqual([]);
+		expect(show).not.toHaveBeenCalled();
 	});
 
 	it("shows the message of an error answer of the backend like a rejection, without a log entry, and rejects", async () => {

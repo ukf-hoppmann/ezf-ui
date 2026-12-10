@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In Umsetzung; §1 bis §3 fertig, §4 und §5 offen (2026-12-10)
-- Next step: §4 umsetzen: `persistPatient` ohne Ablehnung als 200 mit Body (2026-12-10)
+- Goal/Status: In Umsetzung; §1 bis §4 fertig, §5 offen (2026-12-10)
+- Next step: §5 Integration (2026-12-10)
 - Open:
   - Keine (2026-12-10)
 - Decided:
@@ -18,7 +18,7 @@
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
 - References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
-State confirmed after entry 2026-12-10 — §3 umgesetzt: Anzeige nach `display_handling` (7ee56415463c)
+State confirmed after entry 2026-12-10 — §4 umgesetzt: Patient speichern nach dem neuen Vertrag (837112904294)
 
 ## 2026-12-10 — Anlage und Befund im Backend
 
@@ -134,6 +134,25 @@ State confirmed after entry 2026-12-10 — §3 umgesetzt: Anzeige nach `display_
 - Test zuerst: sieben neue Fälle in `requestErrors.test.ts` (drei Verhalten, Details, Vorrang vor `display: "banner"` und vor dem Standarddialog, unverändert ohne `display_handling`); fünf schlugen aus dem erwarteten Grund fehl (kein Banner bzw. Dialog), danach grün.
 - `npm test`: 2897 Tests grün, 16 übersprungen wie zuvor; `tsc -b` und ESLint ohne Befund. Kein bestehender Test ging anders aus.
 - Regeln in `core.md`: 4.1 um die Abbildung ergänzt, neuer Punkt 1.4, Zeile „Errors the backend reports“ angepasst. Doku: `errors.md` (Tabelle für `display_handling`), Techdocs `interfaces.md` und `architecture.md`.
+
+### Decided
+
+- Keine neuen Entscheidungen.
+
+### Open
+
+- Keine.
+
+## 2026-12-10 — §4 umgesetzt: Patient speichern nach dem neuen Vertrag
+
+### Discussed
+
+- `persistPatient` (`src/plugins/patient/api.ts`) ist `build.mutation<void, PersistRequest>`: eine 2xx-Antwort heißt gespeichert, ein Body spielt keine Rolle; `PersistResult` entfällt. `invalidatesTags` gibt bei einem Fehler `[]` zurück, nach einer Ablehnung wird also nichts neu geladen.
+- `usePatientSave`: der eigene `modals.alert`-Zweig und `NotSavedError` entfallen (die Klasse war nur dort lokal in Gebrauch, kein Aufrufer nutzt sie). Jeder Fehler läuft über `reportRequestError(error, { action: "save-patient", … rejectedTitle: t("coreData.saveRejected") })`; `save` wirft den Fehler weiter, das Formular behält die Eingaben. Erfolgsbanner unverändert. Der nun unbenutzte Übersetzungsschlüssel `coreData.details` ist aus den Sprachdateien entfernt.
+- Stopp-Prüfung: Mitschnitt `07-new_patient.json` liefert 204, der Replay-Server und `patientStory.test.tsx` antworten leer; nichts erwartet oder liefert eine Ablehnung als 200 mit Body. Systemtests (`tests/implementation/system/`) kommen nicht vor.
+- Tests zuerst: Ablehnung in `api.test.ts`, `usePatientSave.test.tsx`, `NewPatientPanel.test.tsx`, `PatientsPage.test.tsx` jetzt als HTTP 500 mit Fehlervertrag (snake_case; Hilfsfunktion `persistRejection` in `patientHost.tsx`); erwartet werden Dialog mit `rejectedTitle` und Backend-Meldung, kein Neuladen, kein Verbindungstest, Formularinhalt bleibt. Die 500-Fälle waren schon vorher grün, weil §2/§3 sie abdecken; rot aus dem erwarteten Grund waren die neuen Fälle „2xx mit Body gilt als gespeichert“ und die Ergebnisform (`data: undefined`), danach grün.
+- `npm test`: 2899 Tests grün, 16 übersprungen wie zuvor; `tsc -b` und ESLint ohne Befund. Kein bestehender Test ging anders aus als erwartet.
+- Doku: `docs/development/interfaces/plugins/patient/pages.md` und Techdocs `interfaces.md` (Speichern/Ablehnen).
 
 ### Decided
 

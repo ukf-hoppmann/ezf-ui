@@ -46,7 +46,6 @@
 		"edit": "Stammdaten bearbeiten",
 		"saveFailed": "Der Patient konnte nicht gespeichert werden",
 		"saveRejected": "Der Patient wurde nicht gespeichert",
-		"details": "Details",
 		"discard": {
 			"message": "Die Stammdaten haben ungespeicherte Änderungen. Wenn Sie fortfahren, gehen sie verloren."
 		}

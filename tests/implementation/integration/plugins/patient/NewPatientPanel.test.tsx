@@ -5,7 +5,7 @@ import { patientTestIds } from "../../../../../src/plugins/patient";
 import { NewPatientPanel } from "../../../../../src/plugins/patient/NewPatientPanel";
 import type { PatientFormField } from "../../../../../src/plugins/patient/patientFormModel";
 import type { FakeAnswer } from "../../../../helpers/fakeBackend";
-import { jsonAnswer, renderWithPatient } from "../../../../helpers/patientHost";
+import { persistRejection, renderWithPatient } from "../../../../helpers/patientHost";
 
 // Each opened panel asks for one id; the test gives them numbers.
 const ids = vi.hoisted(() => ({ next: 0 }));
@@ -82,13 +82,16 @@ describe("NewPatientPanel", () => {
 
 	it("tells the user and keeps the entries when the backend does not accept the patient", async () => {
 		const alert = vi.spyOn(modals, "alert").mockResolvedValue();
-		const { onSaved } = await renderPanel(jsonAnswer({ userMessage: "The PIZ is already used", detailedMessage: "duplicate" }));
+		const { onSaved, requests } = await renderPanel(persistRejection());
 
 		fillValid();
 		save();
 
-		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", message: "The PIZ is already used" })));
+		await waitFor(() =>
+			expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "error", title: "The patient was not saved", message: "Failed to persist patient data" })),
+		);
 		expect(input("last_name").value).toBe("Neu");
+		expect(requests.map((request) => new URL(request.url).pathname)).not.toContain("/isAuthenticated");
 		expect(onSaved).not.toHaveBeenCalled();
 		await waitFor(() => expect((screen.getByTestId(patientTestIds.formSave) as HTMLButtonElement).disabled).toBe(false));
 	});
@@ -108,7 +111,7 @@ describe("NewPatientPanel", () => {
 	it("sends the same id again when saving is tried a second time", async () => {
 		vi.spyOn(modals, "alert").mockResolvedValue();
 		let answers = 0;
-		const { posts, onSaved } = await renderPanel(() => (++answers === 1 ? jsonAnswer({ userMessage: "no" }) : new Response(null)));
+		const { posts, onSaved } = await renderPanel(() => (++answers === 1 ? persistRejection() : new Response(null)));
 
 		fillValid();
 		save();

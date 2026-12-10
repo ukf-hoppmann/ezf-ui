@@ -26,10 +26,11 @@ Internal to `patient`. Owner: `patient`.
   required, PIZ 8 digits, birth date real and not in the future. It uses no
   building blocks of `process-manager` (rule 2.1 of the patient scope).
 - Saving (`usePatientSave()`, shared by edit and create): `POST
-  persistPatient` with `{ is_new, patient_core }`; an empty answer is saved
-  (event banner), an answer with `userMessage`/`detailedMessage` is a
-  rejection (dialog, no log); a failed request goes to
-  `useReportRequestError` (rule 4 of the core scope). Afterwards the
+  persistPatient` with `{ is_new, patient_core }`; a 2xx answer is saved
+  (event banner; a body does not matter). A rejection by the backend is an
+  error status with the error contract (e.g. HTTP 500, `user_message`); every
+  error answer goes to `useReportRequestError` (rule 4 of the core scope),
+  which shows the backend's message, and nothing reloads. Afterwards the
   patient and lists reload and the address follows a changed PIZ. A new
   patient gets its `id` (UUID v4) in the browser when the form opens.
 - Unsaved changes: `useCoreDataEditing()` reports with
