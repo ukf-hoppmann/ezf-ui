@@ -520,7 +520,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI, was wie angezeigt wird, damit Fehler und
     Warnungen überall gleich erscheinen.
 
-- `NEW-selenium-table-columns` **Selenium-Ablauf für die geteilte Tabelle: alle Spalten, Filtern und Sortieren im Browser**
+- `TASK-148` **Selenium-Ablauf für die geteilte Tabelle: alle Spalten, Filtern und Sortieren im Browser**
+  - Uid: f371888b-e1be-44e2-b5f0-a77b850e346f.
   - Type: Task.
   - Parent: `STORY-012`.
   - Required for parent: No.
