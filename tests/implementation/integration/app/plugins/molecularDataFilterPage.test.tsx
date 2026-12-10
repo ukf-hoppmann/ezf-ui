@@ -108,6 +108,11 @@ const pick = async (patient: { primary_hospital_id: string }) => {
 	fireEvent.click(await screen.findByTestId(`${t.patientSearch}-option.${patient.primary_hospital_id}`));
 };
 const loadChanges = () => screen.getByTestId(t.loadChanges) as HTMLButtonElement;
+/** Clicks "load changes" once it is on: while the analyses are still asked for, the button is off. */
+const clickLoad = async () => {
+	await waitFor(() => expect(loadChanges().disabled).toBe(false));
+	await act(async () => loadChanges().click());
+};
 const status = (id: string) => screen.getByTestId(t.paperStatus(id)).textContent;
 const waitStatus = (id: string, text: string) => waitFor(() => expect(status(id)).toBe(text));
 const choose = (id: string, optionName: RegExp) => {
@@ -157,13 +162,34 @@ describe("the papers of the page Filter", () => {
 		await waitStatus("p-anna", "New");
 		backendState.current = loadedState(1, [ref(anna, "a-2")]);
 
-		await act(async () => loadChanges().click());
+		await clickLoad();
 
 		await waitStatus("p-anna", "Loaded");
 		expect(await bodyOf(loadCalls(backend.requests)[0]!)).toEqual({ selections: [{ patient_id: "p-anna", analysis_id: "a-2" }] });
 		expect(screen.getByText(/Loaded: 1 patient ·/)).toBeTruthy();
 		expect(screen.queryByText(/not loaded/)).toBeNull();
 		expect(loadChanges().disabled).toBe(true);
+	});
+
+	it("keeps the paper, locked, between the answer of the load and the new state, so the patient does not vanish", async () => {
+		let release!: (response: Response) => void;
+		let stateCalls = 0;
+		await open(none, {
+			"/getSnvState": () => (++stateCalls === 1 ? jsonAnswer(none) : new Promise<Response>((resolve) => (release = resolve))),
+			"/loadSnvData": () => jsonAnswer(loadResponse({ generation: 1 })),
+		});
+		await pick(anna);
+		await waitStatus("p-anna", "New");
+
+		await clickLoad();
+
+		await waitFor(() => expect(stateCalls).toBe(2));
+		expect(status("p-anna")).toBe("Loading");
+		expect(screen.getByTestId(t.paper("p-anna"))).toBeTruthy();
+		expect(loadChanges().disabled).toBe(true);
+		await act(async () => release(jsonAnswer(loadedState(1, [ref(anna, "a-2")]))));
+		await waitStatus("p-anna", "Loaded");
+		expect(screen.queryByText(/not loaded/)).toBeNull();
 	});
 
 	it("sends the selections in the order of the papers: loaded ones first, then the added ones, without those being removed", async () => {
@@ -180,7 +206,7 @@ describe("the papers of the page Filter", () => {
 		await waitStatus("p-anna", "New");
 		fireEvent.click(screen.getByTestId(t.paperRemove("p-gone")));
 
-		await act(async () => loadChanges().click());
+		await clickLoad();
 
 		await waitFor(() => expect(loadCalls(backend.requests)).toHaveLength(1));
 		expect(await bodyOf(loadCalls(backend.requests)[0]!)).toEqual({
@@ -234,7 +260,7 @@ describe("the papers of the page Filter", () => {
 		expect(loadChanges().disabled).toBe(true);
 
 		fireEvent.click(screen.getByTestId(t.paperRemove("p-bernd")));
-		await act(async () => loadChanges().click());
+		await clickLoad();
 
 		await waitFor(() => expect(loadCalls(backend.requests)).toHaveLength(1));
 		expect(await bodyOf(loadCalls(backend.requests)[0]!)).toEqual({ selections: [{ patient_id: "p-anna", analysis_id: "a-1" }] });
@@ -289,7 +315,7 @@ describe("the papers of the page Filter", () => {
 		await pick(anna);
 		await waitStatus("p-anna", "New");
 
-		await act(async () => loadChanges().click());
+		await clickLoad();
 
 		expect(screen.getByTestId(t.loadProgress)).toBeTruthy();
 		expect(status("p-anna")).toBe("Loading");
@@ -305,7 +331,7 @@ describe("the papers of the page Filter", () => {
 		await waitStatus("p-anna", "New");
 		const asked = analysisCalls(backend.requests).length;
 
-		await act(async () => loadChanges().click());
+		await clickLoad();
 
 		await waitFor(() => expect(bannerTexts()).toEqual(["Message of duplicate_patient_ids"]));
 		await waitStatus("p-anna", "New");
@@ -320,7 +346,7 @@ describe("the papers of the page Filter", () => {
 		const asked = analysisCalls(backend.requests).length;
 		analysesOf.current = { ...analysesOf.current, "p-anna": [analysis("a-9", "2026-11-09T08:00:00")] };
 
-		await act(async () => loadChanges().click());
+		await clickLoad();
 
 		await waitFor(() => expect(analysisCalls(backend.requests)).toHaveLength(asked + 2));
 		await waitFor(() => expect(bannerTexts()).toEqual([`Message of ${code}`]));
@@ -356,7 +382,7 @@ describe("the papers of the page Filter", () => {
 		const { store, backendState } = await open(loadedState(1, [ref(bernd, "b-1")]));
 		await waitStatus("p-bernd", "Loaded");
 		await pick(anna);
-		await waitStatus("p-anna", "New");
+		await screen.findByTestId(t.paperAnalysis("p-anna"));
 		choose("p-anna", /Nov 1, 2026/);
 		fireEvent.click(screen.getByTestId(t.paperRemove("p-bernd")));
 		expect(status("p-bernd")).toBe("Being removed");
@@ -433,7 +459,7 @@ describe("the banners of the page Filter", () => {
 		await waitStatus("p-anna", "New");
 		backendState.current = loadedState(1, [ref(anna, "a-2")]);
 
-		await act(async () => loadChanges().click());
+		await clickLoad();
 
 		await waitStatus("p-anna", "Loaded");
 		expect(bannerTexts()).not.toContain("The loaded data has changed");

@@ -7,8 +7,8 @@ import { isAnalysisErrorCode } from "./analysisErrorCodes";
 
 /** What the loading area needs of a load: start it, and whether it runs. */
 export interface PatientLoad {
-	/** Sends the selections to the backend; resolves to `true` when data was loaded. Does nothing without selections or while a load runs. */
-	load: (selections: SnvSelection[]) => Promise<boolean>;
+	/** Sends the selections to the backend; resolves to the generation of the loaded data, or `undefined` when nothing was loaded. Does nothing without selections or while a load runs. */
+	load: (selections: SnvSelection[]) => Promise<number | undefined>;
 	loading: boolean;
 }
 
@@ -29,14 +29,13 @@ export function useLoadPatients({ onAnalysisError }: { onAnalysisError?: () => v
 
 	const load = useCallback(
 		async (selections: SnvSelection[]) => {
-			if (selections.length === 0 || isLoading) return false;
+			if (selections.length === 0 || isLoading) return undefined;
 			try {
-				await loadSnvData(selections).unwrap();
-				return true;
+				return (await loadSnvData(selections).unwrap()).generation;
 			} catch (error) {
 				if (isAnalysisErrorCode(requestErrorCode(error))) onAnalysisError?.();
 				void reportRequestError(error, { action: "load-snv-data", message: "loading the data of the patients failed", userMessage: t("load.failed") });
-				return false;
+				return undefined;
 			}
 		},
 		[isLoading, loadSnvData, onAnalysisError, reportRequestError, t],

@@ -13,7 +13,7 @@
   - `PatientPapers` ist rein darstellend, `usePatientPapersView` verbindet Stand, Entwurf, Analysen und Laden (2026-12-10)
 - References: Spec STORY-035_spec.md; `STORY-035`, `TASK-151`, `TASK-150`
 
-State confirmed after entry 2026-12-10 — Umsetzung (cee27de2cde1)
+State confirmed after entry 2026-12-10 — Nachprüfung: unregelmäßig rote Integrationstests (08fc005c96aa)
 
 ## 2026-12-10 — Umsetzung
 
@@ -38,3 +38,21 @@ Auslegungen, wo die Spec schweigt:
 
 - Ob die Auslegungen gewünscht sind (Owner).
 - Endgültige Namen der beiden Analyse-Fehlercodes (Backend `TASK-050`).
+
+## 2026-12-10 — Nachprüfung: unregelmäßig rote Integrationstests
+
+### Discussed
+
+Die planende Session meldete, `molecularDataFilterPage.test.tsx` falle in etwa 2 von 5 Läufen (ein Test rot: „expected 'New' to be 'Loaded'“, nach 3,4 s). Reproduziert (1 von 6 Läufen); mit einer Ausgabe im Test belegt:
+
+- **Ursache des Fehlers im Test:** Der Test klickt „Änderungen laden“, solange der Knopf noch gesperrt ist: Das Etikett „Neu“ steht schon, während die Analysen noch abgefragt werden; erst danach ist der Knopf aktiv. Der Klick geht ins Leere, das Laden beginnt nie. Dasselbe galt für eine Wahl in der Analyse-Auswahl, die noch nicht da war (Test „reckons the draft …“). Ein Fehler des Codes war das nicht; die Tests warten jetzt auf den aktiven Knopf (`clickLoad`) bzw. die Auswahl.
+- **Echter Befund im Code (Vermutung der planenden Session bestätigt):** Der Entwurf wurde geleert, sobald `loadSnvData` antwortete, der neue Stand kam aber erst danach; dazwischen verschwand das Paper kurz und der Knopf war wieder bedienbar. Der neue Test „keeps the paper, locked, …“ schlug ohne die Korrektur fehl.
+
+### Decided
+
+- `useLoadPatients.load` liefert die Generation der Antwort. `usePatientPapersView` merkt sie und leert den Entwurf erst, wenn der geladene Stand diese Generation erreicht hat (oder der Stand nach dem Laden neu abgefragt wurde und nichts enthält, z. B. abgelaufen). Bis dahin zeigen die Paper „Wird geladen“ und sind gesperrt.
+- Geprüft: Datei 12-mal hintereinander grün (25 Tests); `npm run build` und `npm test` (246 Dateien, 2997 Tests, 16 übersprungen) grün.
+
+### Open
+
+- Keine neuen.
