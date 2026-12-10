@@ -112,6 +112,41 @@ describe("createConnection: no answer from the backend", () => {
 		expect(onFailure).toHaveBeenCalledExactlyOnceWith("unreachable");
 	});
 
+	describe("an error answer with a user message", () => {
+		const jsonError = (status: number, body: unknown) => () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+		it("is no failure of the connection for the status 500 with the error contract (snake_case)", async () => {
+			const body = { status: 500, code: "duplicate_piz", user_message: "Die PIZ gibt es schon.", detailed_message: "unique violation" };
+			const { connection, onFailure } = fakeConnection({ "/patient": jsonError(500, body) });
+
+			const result = await connection.baseQuery("patient", baseQueryApi(), {});
+
+			expect(result.error).toMatchObject({ status: 500, data: body });
+			expect(result.error).not.toHaveProperty("kind");
+			expect(onFailure).not.toHaveBeenCalled();
+		});
+
+		it("is no failure of the connection for the status 500 with a camelCase userMessage", async () => {
+			const body = { userMessage: "Die PIZ gibt es schon." };
+			const { connection, onFailure } = fakeConnection({ "/patient": jsonError(500, body) });
+
+			const result = await connection.baseQuery("patient", baseQueryApi(), {});
+
+			expect(result.error).toMatchObject({ status: 500, data: body });
+			expect(result.error).not.toHaveProperty("kind");
+			expect(onFailure).not.toHaveBeenCalled();
+		});
+
+		it("is still 'unreachable' for the status 500 without a user message", async () => {
+			const { connection, onFailure } = fakeConnection({ "/patient": jsonError(500, { user_message: "", error: "boom" }) });
+
+			const result = await connection.baseQuery("patient", baseQueryApi(), {});
+
+			expect(result.error).toMatchObject({ status: 500, kind: "unreachable" });
+			expect(onFailure).toHaveBeenCalledExactlyOnceWith("unreachable");
+		});
+	});
+
 	it("treats a network error as 'unreachable'", async () => {
 		const { connection, onFailure } = fakeConnection({ "/version": new TypeError("Failed to fetch") });
 

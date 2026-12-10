@@ -41,8 +41,9 @@ export const { useGetVersionQuery } = exampleApi;
 | Answer | `kind` on the error | Reported to the connection-loss handling |
 |---|---|---|
 | 401, 407 | `unauthorized` | yes: auth becomes `unauthenticated`, login page |
-| from 500, no answer, timeout | `unreachable` | yes: connection test |
-| answer without JSON | as its status above | as above |
+| from 500 without a user message, no answer, timeout | `unreachable` | yes: connection test |
+| from 500 with a user message (`user_message` or `userMessage`) | none: an error of the backend, not of the connection | no, the caller handles it |
+| answer without JSON (also with status from 500) | as its status above | as above |
 | other status (400, 404 …), unreadable 2xx | none | no, the caller handles it |
 | aborted by the caller | none | no |
 

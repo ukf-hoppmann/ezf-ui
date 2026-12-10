@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: In Umsetzung; §1 fertig, §2 bis §5 offen (2026-12-10)
-- Next step: §2 umsetzen: HTTP 500 mit Nutzertext gilt nicht als `unreachable` (`createConnection`) (2026-12-10)
+- Goal/Status: In Umsetzung; §1 und §2 fertig, §3 bis §5 offen (2026-12-10)
+- Next step: §3 umsetzen: Anzeige nach `display_handling` in `createRequestErrorReporter` und Zusatz zu Regel 1 / Abbildung in 4.1 von `core.md` (2026-12-10)
 - Open:
   - Keine (2026-12-10)
 - Decided:
@@ -18,7 +18,7 @@
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
 - References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
-State confirmed after entry 2026-12-10 — §1 umgesetzt: Backend-Meldung aus beiden Formaten lesen (1f3aea73ce26)
+State confirmed after entry 2026-12-10 — §2 umgesetzt: HTTP 500 mit Nutzertext ist nicht `unreachable` (8be7712f578b)
 
 ## 2026-12-10 — Anlage und Befund im Backend
 
@@ -100,6 +100,23 @@ State confirmed after entry 2026-12-10 — §1 umgesetzt: Backend-Meldung aus be
 - Test zuerst: neue Fälle in `tests/implementation/unit/core/api/backendMessage.test.ts` schlugen aus dem erwarteten Grund fehl (`readBackendMessage` fehlte), danach grün.
 - Gesamte Testsuite (`npm test`): 240 Dateien, 2887 Tests grün, 16 übersprungen wie zuvor; `tsc -b` und ESLint ohne Befund. Kein Test ging anders aus als erwartet, auch die mit `processBuilderHost.tsx`.
 - Schnittstellendoku `errors.md` nennt beide Formate; Regeln in `core.md` unverändert (§2/§3).
+
+### Decided
+
+- Keine neuen Entscheidungen.
+
+### Open
+
+- Keine.
+
+## 2026-12-10 — §2 umgesetzt: HTTP 500 mit Nutzertext ist nicht `unreachable`
+
+### Discussed
+
+- `failureKind` in `src/core/api/createConnection.ts` gibt für einen numerischen Status ab 500 kein `kind` zurück, wenn `readBackendMessage(error.data)` eine Meldung liefert (nur bei echtem Status, nicht bei `PARSING_ERROR`). Dann gibt es kein `onFailure`, keinen Verbindungstest und kein `kind` am Fehler. `failureKindOfStatus` ist unverändert.
+- Test zuerst: drei neue Fälle in `createConnection.test.ts` (500 snake_case, 500 camelCase, 500 mit leerem Nutzertext); die beiden ersten schlugen aus dem erwarteten Grund fehl (`kind: "unreachable"`), danach grün. Der 502 als Gateway-HTML und `FETCH_ERROR` waren schon abgedeckt und bleiben `unreachable`.
+- `npm test`: 2890 Tests grün, 16 übersprungen wie zuvor; `tsc -b` und ESLint ohne Befund. Kein bestehender Test ging anders aus.
+- Regeln in `core.md`: 4.2 „status from 500 without a user message“, Tabelle „Responsibilities“ und 4.1 („also with a status from 500“) angepasst. Doku angepasst: `errors.md`, `connection.md`, Techdocs `interfaces.md` und `architecture.md`.
 
 ### Decided
 

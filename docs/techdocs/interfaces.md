@@ -742,12 +742,13 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | Ergebnis | `kind` am Fehler | `onFailure` |
   |---|---|---|
   | Status 401 oder 407 | `unauthorized` | ja |
-  | Status ab 500, keine Antwort (Netzwerkfehler), Zeitüberschreitung | `unreachable` | ja |
+  | Status ab 500 ohne Nutzertext, keine Antwort (Netzwerkfehler), Zeitüberschreitung | `unreachable` | ja |
+  | Status ab 500 mit Nutzertext (`user_message` oder `userMessage`) in `createConnection` | keine | nein, Sache des Aufrufers |
   | Antwort ohne JSON (z. B. Seite eines Gateways): zählt nach ihrem Status wie oben | wie oben | wie oben |
   | anderer Status (400, 404 …), nicht lesbare Antwort bei 2xx | keiner | nein, der Aufrufer behandelt den Fehler selbst |
   | Anfrage vom Aufrufer abgebrochen | keiner | nein |
 
-  Die Einordnung steht an einer Stelle, `failureKindOfStatus` (siehe „Verbindungsverlust“); `createConnection`, die Log-Ausgabe und `Auth.check()` nutzen sie. `startApp` meldet beide Arten an `ConnectionMonitor.report`: `unauthorized` geht an `auth.unauthorized()` (Login-Seite statt App-Rahmen), `unreachable` startet den Verbindungstest.
+  Die Einordnung steht an einer Stelle, `failureKindOfStatus` (siehe „Verbindungsverlust“); `createConnection`, die Log-Ausgabe und `Auth.check()` nutzen sie. Nur `createConnection` nimmt einen Status ab 500 aus, dessen Body einen Nutzertext enthält (Fehler des Backends, nicht der Verbindung). `startApp` meldet beide Arten an `ConnectionMonitor.report`: `unauthorized` geht an `auth.unauthorized()` (Login-Seite statt App-Rahmen), `unreachable` startet den Verbindungstest.
 - Die API eines Plugins: Das Plugin baut sie mit `createPluginApi` und nennt sie im Feld `api` seiner Definition. `checkDefinition` prüft sie (siehe „Aufbau eines Plugins“). Ein abgeschaltetes, blockiertes oder ausgefallenes Plugin hat weder Cache noch Middleware, sein Code wird nicht geladen (Regel plugins 1.5).
 
   ```ts

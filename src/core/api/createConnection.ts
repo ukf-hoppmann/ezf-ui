@@ -1,17 +1,21 @@
 import { fetchBaseQuery, type FetchBaseQueryError } from "@reduxjs/toolkit/query";
 import { failureKindOfStatus, type BackendFailureKind } from "../backend/classifyFailure";
+import { readBackendMessage } from "./backendMessage";
 import { normalizeUuids } from "./normalizeUuids";
 import type { Connection, CreateConnectionOptions } from "./types";
 
 /**
  * Which failure of the backend an error is, if any. A status counts also when
  * the answer was no JSON (a gateway page): RTK Query reports it as
- * `PARSING_ERROR` with the status in `originalStatus`.
+ * `PARSING_ERROR` with the status in `originalStatus`. An answer from status 500
+ * on that carries a user message came from the backend itself: it is an error of
+ * the request, not of the connection.
  */
 function failureKind(error: FetchBaseQueryError): BackendFailureKind | undefined {
 	const status = error.status === "PARSING_ERROR" ? error.originalStatus : error.status;
 	if (status === "FETCH_ERROR" || status === "TIMEOUT_ERROR") return failureKindOfStatus("no-response");
 	if (typeof status !== "number") return undefined;
+	if (status >= 500 && error.status === status && readBackendMessage(error.data)) return undefined;
 	return failureKindOfStatus(status);
 }
 
