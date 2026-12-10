@@ -8,4 +8,5 @@ Items:
 - ezf-ui:STORY-009
 - ezf-ui:STORY-010
 - ezf-ui:STORY-029
+- ezf-ui:NEW-fehlervertrag-plugins
 - ezf-ui:TASK-132
