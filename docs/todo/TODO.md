@@ -43,6 +43,9 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Completion criteria: Der fachliche Umfang ist in den Notizen oder einer
     Spec festgelegt und umgesetzt; das Plugin ist unabhängig vom
     ProcessManager an- und abschaltbar.
+  - Summary: Das Plugin für die Genetik-Daten; die Notizen halten die
+    Datenstruktur der Backend-Antwort `getSnvTable` fest, damit die Anzeige der
+    Varianten darauf aufbauen kann.
 
 - `EPIC-005` **Backend-Änderungen**
   - Uid: 864c055a-45c9-484b-aa57-66e660b7cea4.
@@ -395,6 +398,34 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     und die Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`).
   - Summary: Die Filtermaske im Bereich „Genetics“: Filter einstellen,
     anwenden und zurücksetzen.
+
+- `STORY-035` **molecular-data: Auswahl von Analyse und Probe vor dem Laden**
+  - Uid: 030d6fa6-fcbc-428f-9147-4a411dcfa815.
+  - Type: Story.
+  - Parent: `EPIC-004`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-09.
+  - Priority: Normal.
+  - Dependencies: `STORY-026`.
+  - Goal: Vor dem Laden wählt man neben dem Patienten die Daten aus, die
+    geladen werden: ein Patient kann mehrere Analysen haben, und eine Analyse
+    gehört zu Sequenzen und damit zu Proben (z. B. Keimbahn und Tumor). Es
+    wird geklärt, welche Angaben die UI vor dem Laden braucht (Analyse,
+    Probe, evtl. Rolle), wie die Auswahl angeboten und wie sie an das Backend
+    übergeben wird. Heute lädt das Backend automatisch `analyses[0]`
+    (Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`).
+  - Completion criteria: 1. Festgelegt ist, was man vor dem Laden außer dem
+    Patienten auswählen muss und warum (in der Spec).
+    2. Festgelegt ist, welche Daten das Backend dafür liefert und wie die
+    Auswahl an `loadSnvData` übergeben wird; fehlt dem Backend etwas, steht
+    es in `STORY-027` (Backend `TASK-007`).
+    3. Die Auswahl ist in der Ladeansicht umgesetzt und im Test belegt, und die
+    Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` entfällt, sobald das Backend
+    die Auswahl nutzt.
+  - Summary: Wer Daten lädt, soll die richtige Kombination aus Patient,
+    Analyse und Probe wählen können, statt dass das Backend die erste
+    Analyse nimmt.
 
 - `STORY-027` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
   - Uid: e1c3645e-8e74-4730-b6e8-b5bbaf2f6e13.
