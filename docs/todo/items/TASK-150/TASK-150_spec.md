@@ -35,7 +35,8 @@ Fehlerstatus und `PluginEndpointError`.
 Stand: `SnvWarning = { code, patient_id, analysis_id, message }` in der
 erfolgreichen Antwort (`src/plugins/molecular-data/types.ts`).
 `state/warningBanners.ts` entscheidet nach Code:
-`TEMPORARY_ANALYSIS_AUTO_SELECTION` (eigener Text, Banner),
+`TEMPORARY_ANALYSIS_AUTO_SELECTION` (eigener Text, Banner; **entfallen mit
+TASK-152**, 2026-12-10),
 `GENERAL_ANNOTATION_MISMATCH` (Text des Backends, Banner),
 `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY` (nur Log); unbekannte Codes werden
 ignoriert. `state/useStateBanners.ts` zeigt die Banner (Schwere `warning`,
@@ -50,8 +51,10 @@ mit X, höchstens eins je Art) und schließt sie, wenn die Warnung fehlt.
    `permanent` = Dialog; Schwere aus `severity`. Ungültige Werte gelten wie
    fehlendes `display_handling`.
 3. Eine Warnung ohne (gültiges) `display_handling` behält die heutige
-   Behandlung nach Code, unverändert, auch
-   `TEMPORARY_ANALYSIS_AUTO_SELECTION` (fällt mit dem nächsten Umbau weg).
+   Behandlung nach Code, unverändert
+   (`TEMPORARY_ANALYSIS_AUTO_SELECTION` ist mit TASK-152 entfallen;
+   `warningBanners` kennt nur noch `GENERAL_ANNOTATION_MISMATCH` und
+   `PATIENT_SPECIFIC_ANNOTATIONS_EMPTY`).
 4. Lesen und Abbilden der Anzeigeart kommen aus dem Core, nicht aus dem
    Plugin (Regel 2.1 von `core.md`: Dienst erweitern statt nachbauen). Heute
    steckt das Lesen in `src/core/api/backendMessage.ts` (`readDisplay`, nicht
