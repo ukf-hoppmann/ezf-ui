@@ -125,7 +125,7 @@ sonst die Anfrage. Die Basisabfrage der API holt die Verbindung aus dem
 Zusatzargument des Stores und sendet `GET <api.url>/<Endpunkt>` mit Cookies.
 Bei 401 oder 407 meldet die Verbindung `unauthorized`, die zentrale Stelle ruft
 `auth.unauthorized()`, und der `AuthGuard` zeigt die Login-Seite. Bei keiner
-Antwort oder einem Status ab 500 meldet sie `unreachable`; die zentrale Stelle
+Antwort oder einem Status ab 500 ohne Nutzertext im Body meldet sie `unreachable` (ein 500 mit Fehlervertrag ist ein Fehler des Backends und startet keinen Test); die zentrale Stelle
 prüft dann mit dem Login-Check, ob das Backend wirklich nicht antwortet, warnt
 mit einem Banner, erholt sich von selbst und meldet nach `logoutAfterSeconds`
 lokal ab (die Anfrage selbst wird nicht wiederholt). Alle anderen Fehlerstatus gehen unverändert an die

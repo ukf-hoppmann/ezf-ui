@@ -2,10 +2,11 @@
 
 ## State
 
-- Goal/Status: In Umsetzung; §1 bis §4 fertig, §5 offen (2026-12-10)
-- Next step: §5 Integration (2026-12-10)
+- Goal/Status: Umgesetzt (§1–§5); wartet auf Bestätigung des Owners (2026-12-10)
+- Next step: Owner prüft Abnahme 5 (doppelte PIZ) gegen das echte Backend und bestätigt; danach Release (2026-12-10)
 - Open:
-  - Keine (2026-12-10)
+  - Abnahme 5 gegen das echte Backend prüft der Owner (2026-12-10)
+  - Release nach Bestätigung des Owners; Einordnung Patch oder Minor offen (2026-12-10)
 - Decided:
   - Das Frontend richtet sich nach dem Backend und liest beide Formate: `PluginEndpointError` (snake_case) und das alte `ApiError` der API-Schicht (camelCase) (2026-12-10)
   - Mit `display_handling` entscheidet immer das Backend über die Anzeige; ohne gilt die heutige Anzeige (2026-12-10)
@@ -18,7 +19,7 @@
   - Backend- und UI-Fehler laufen über dieselben Bausteine des Core (Banner, Dialog); das Backend nutzt sie über `display_handling` (2026-12-10)
 - References: Spec TASK-149_spec.md; `STORY-029`; `src/core/api/backendMessage.ts`; `src/core/errors/requestErrors.ts`; `src/core/backend/classifyFailure.ts`; `src/core/banners/types.ts`; `src/core/modals/types.ts`; `src/plugins/patient/api.ts`
 
-State confirmed after entry 2026-12-10 — §4 umgesetzt: Patient speichern nach dem neuen Vertrag (837112904294)
+State confirmed after entry 2026-12-10 — §5 Integration (0cc1e778802c)
 
 ## 2026-12-10 — Anlage und Befund im Backend
 
@@ -161,3 +162,27 @@ State confirmed after entry 2026-12-10 — §4 umgesetzt: Patient speichern nach
 ### Open
 
 - Keine.
+
+## 2026-12-10 — §5 Integration
+
+### Discussed
+
+- Gesamtlauf: `npm test` 240 Dateien, 2900 Tests grün, 16 übersprungen (2899 vorher plus ein neuer Test zu Abnahme 1); `tsc -b`, ESLint und `vite build` ohne Fehler (Warnung zur Chunk-Größe wie zuvor). Systemtests (Selenium) nicht ausgeführt: `test:system:replay` scheitert beim Start von Firefox (kein Browser/Treiber in dieser Umgebung).
+- Abnahme 1: `requestErrors.test.ts` „shows a plugin endpoint error without display_handling as a dialog with the details, or as a banner on request“ (neu), dazu „changes nothing without display_handling“.
+- Abnahme 2: `requestErrors.test.ts`, Gruppe „display_handling of the backend“ (transient, dismissable, permanent, Vorrang vor Banner und Standarddialog).
+- Abnahme 3: `requestErrors.test.ts` „shows the backend's message of an error answer as a dialog …“ und „leaves out the details row …“ (camelCase); `backendMessage.test.ts` „reads the camelCase format of the API layer“.
+- Abnahme 4: `createConnection.test.ts`, Gruppe „an error answer with a user message“ (500 mit Fehlervertrag: kein `kind`, `onFailure` nicht aufgerufen; 500 ohne Nutzertext: `unreachable` mit Verbindungstest) und „also recognises the status when the answer is no JSON“.
+- Abnahme 5: Verhalten über Tests gesichert (`api.test.ts`, `usePatientSave.test.tsx`, `NewPatientPanel.test.tsx`, `PatientsPage.test.tsx`: HTTP 500 mit Fehlervertrag zeigt die Meldung des Backends); gegen das echte Backend nur durch den Owner prüfbar.
+- Abnahme 6: Tests decken 1–4 ab; Regeln und Schnittstellendoku geprüft.
+- Doku-Korrekturen: `errors.md` (Tabelle Art A: „2xx“ entfernt), Techdocs `architecture.md` (`unreachable` bei Status ab 500 nur ohne Nutzertext) und `interfaces.md` (Arten A und B der Fehlerarten). `core.md`, `connection.md` und die Patient-Doku waren stimmig.
+- Nicht Teil dieses Tasks: die Plugins process-manager/process-builder (u. a. `persistForm`, `persistTemplate`) lesen eine Ablehnung noch als 200 mit Body (`userMessage`); `molecular-data` und weitere Plugins laut STORY-029 Kriterien 3/4.
+- Release: Version bleibt 2.1.2. Laut Skill löst ein Direktcommit kein Release aus; es folgt, wenn der Owner den Task bestätigt. Einordnung: Der Plan sah Minor vor, der Skill rät im Zweifel zu Patch (Verbesserung der bestehenden Fehleranzeige) – Owner entscheidet.
+
+### Decided
+
+- TASK-149 auf `Awaiting confirmation` gesetzt; STORY-029 bleibt offen (2026-12-10).
+
+### Open
+
+- Abnahme 5 gegen das echte Backend (Owner).
+- Release und Stufe (Owner).

@@ -13,7 +13,7 @@ Everything from `src/core` (`index.ts`).
 
 | Kind | Examples | Way |
 |---|---|---|
-| A. The backend reports an error (answer with a user message, 2xx or an error status such as 400, 403, also 500) | save rejected, PIZ exists, validation, no permission | `modals.alert` with the backend's message as `message` and its `detailedMessage` as a detail row; no log entry. In a `catch`: `useReportRequestError` |
+| A. The backend reports an error (error status with a user message, such as 400, 403, also 500) | save rejected, PIZ exists, validation, no permission | `modals.alert` with the backend's message as `message` and its `detailedMessage` as a detail row; no log entry. In a `catch`: `useReportRequestError` |
 | B. Failure on the way | no answer, 401/407, 404, timeout, 5xx without a user message, unusable answer | in a `catch`: `useReportRequestError`; otherwise `reportError`; nothing extra for `kind: "unauthorized"` |
 | C. Error in the frontend | invalid config, plugin does not load, crash of a page | `reportError` |
 

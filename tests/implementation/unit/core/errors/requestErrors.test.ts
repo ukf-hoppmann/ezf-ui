@@ -206,6 +206,22 @@ describe("createRequestErrorReporter", () => {
 			expect(alert).not.toHaveBeenCalled();
 		});
 
+		it("shows a plugin endpoint error without display_handling as a dialog with the details, or as a banner on request", async () => {
+			const { alert, show, report } = setup();
+			const data = { status: 500, code: "duplicate_piz", user_message: "Die PIZ gibt es schon.", detailed_message: "unique violation" };
+
+			await report({ status: 500, data }, input);
+			await report({ status: 500, data }, { ...input, display: "banner" });
+
+			expect(alert).toHaveBeenCalledExactlyOnceWith({
+				severity: "error",
+				title: { key: "test:rejected" },
+				message: "Die PIZ gibt es schon.",
+				details: [{ label: { key: "requestErrors.details" }, value: "unique violation" }],
+			});
+			expect(show).toHaveBeenCalledExactlyOnceWith({ severity: "error", message: "Die PIZ gibt es schon.", autoHideMs: 6000 });
+		});
+
 		it("changes nothing without display_handling", async () => {
 			const { alert, show, report } = setup();
 
