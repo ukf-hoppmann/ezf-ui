@@ -2,11 +2,11 @@
 
 ## State
 
-- Goal/Status: Backend-Schnittstelle steht; UI-Entwurf mit einem abgetrennten Element je Patient über die volle Breite liegt als Mockup vor, wird besprochen, noch nicht umgesetzt (2026-12-10)
-- Next step: Klären, ob `getSnvState` so bleibt oder aufgeteilt bzw. parametrisiert wird; dann Spec schreiben (2026-12-10)
+- Goal/Status: Spec geschrieben (Paper je Patient, Entwurf, Laden mit `selections`); wartet auf Freigabe der Architekturänderung, noch nicht umgesetzt (2026-12-10)
+- Next step: Besitzer gibt die Architekturänderung (Entwurf im Store-Slice, Regel 4.1) frei und entscheidet `refetchOnFocus`; dann Tasks A–D anlegen (2026-12-10)
 - Open:
-  - Ob `getSnvState` für die Patientenübersicht so bleibt oder aufgeteilt bzw. parametrisiert wird (Empfehlung: so lassen) (2026-12-10)
-  - Bezeichnung und Form des Elements je Patient (Karte, Paper o. ä.) für Spec und Code (2026-12-10)
+  - Freigabe: Entwurf im Store-Slice von `molecular-data`, Ergänzung von Regel 4.1 und Tabelle 4.4 des Scopes (Spec, Abschnitt Architektur) (2026-12-10)
+  - `refetchOnFocus` für `getPatientAnalyses` (Vorschlag: aus) (2026-12-10)
   - Endgültige Namen der Fehlercodes `analysis_not_of_patient` und `analysis_without_snv_data` (Backend TASK-050) (2026-12-10)
 - Decided:
   - Eigene Story unter `EPIC-004`, getrennt von der Ergebnistabelle (2026-12-09)
@@ -20,10 +20,12 @@
   - Analysen ohne SNV-Daten sichtbar, aber nicht wählbar; Patient ohne ladbare Analyse sperrt das Laden (2026-12-10)
   - Angezeigt wird nur `start_of_analysis`, beschriftet „Analysedatum“; fehlt es, „–“ (2026-12-10)
   - `status`/`not_loaded`, `LoadOutcome` und die Warnungen `TEMPORARY_ANALYSIS_AUTO_SELECTION`/`NO_ANALYSIS_FOUND` entfallen in der UI (2026-12-10)
-  - Schmale Einhängepunkte: Modell `patientCards`, Entwurfs-Hook mit `toSelections`, Element aus kleinen Teilen mit Feldliste, Formatierung in `analysisDisplay`, Slot erst bei Bedarf (2026-12-10)
-- References: `EPIC-004`, `STORY-026`, `STORY-027`, Backend `TASK-007`/`TASK-050`; Mockup https://claude.ai/artifact/9f1ruGvBQCK2wUAbebWMAv
+  - `getSnvState` bleibt, wie er ist (2026-12-10)
+  - Das Element je Patient heißt Paper (MUI `Paper`) (2026-12-10)
+  - Schmale Einhängepunkte: Modell `patientPapers` mit `toSelections`, Entwurf als reine Funktionen und Hook, Paper aus kleinen Teilen mit Spaltenliste, Formatierung in `analysisDisplay`, Slot erst bei Bedarf (2026-12-10)
+- References: Spec STORY-035_spec.md; `EPIC-004`, `STORY-026`, `STORY-027`, Backend `TASK-007`/`TASK-050`; Mockup https://claude.ai/artifact/9f1ruGvBQCK2wUAbebWMAv
 
-State confirmed after entry 2026-12-10 — Element je Patient und Umfang von getSnvState (42c056528ee6)
+State confirmed after entry 2026-12-10 — Spec (232cce406104)
 
 ## 2026-12-09 — Ausgangslage
 
@@ -329,4 +331,44 @@ Vorschlag von Claude für schmale Einhängepunkte (noch nicht entschieden):
   resolved: siehe Decided.
 - Ob `getSnvState` so bleibt, parametrisiert oder aufgeteilt wird.
 - Bezeichnung und Form des Elements (Karte, Paper o. ä.).
+- Endgültige Fehlercodes aus Backend TASK-050.
+
+## 2026-12-10 — Spec
+
+### Discussed
+
+- Besitzer: `getSnvState` so lassen, das Element heißt Paper, Spec
+  schreiben.
+- Beim Abgleich mit der Architektur fielen auf:
+  - Regel 4.1 des Scopes erlaubt für Ansichtszustand nur URL oder „nicht
+    behalten“. Der Entwurf auf Ebene „Genetics“ widerspricht dem. Die
+    Hauptroute `genetics` hat zudem keine eigene Page, in der ein Context
+    liegen könnte (Sidebar-Route, Layout von `core`). Optionen:
+    1. Store-Slice von `molecular-data` (nur Speicher, weg nach Neuladen;
+       bleibt auch beim Verlassen von „Genetics“): keine Änderung an `core`,
+       nur Ergänzung von Regel 4.1 und Tabelle 4.4. (Empfehlung von Claude)
+    2. `core` um einen Wrapper bzw. Provider für Hauptrouten erweitern, damit
+       der Zustand genau auf Ebene „Genetics“ lebt: mehr Aufwand in `core`.
+    3. Nicht behalten (Regel wie heute): Entscheidung vom 2026-12-10 wäre
+       zurückgenommen.
+  - Fehler beim Abfragen der Analysen: nach Regel 4.3 von `core` mit
+    `LoadingState` und Retry im Paper statt eigenem Fehlertext; in der Spec
+    so festgelegt.
+  - `refetchOnFocus` für die neue Query muss laut Store-Scope vorgeschlagen
+    werden; Vorschlag: aus.
+  - Farben der Zustände aus dem MUI-Theme statt fester Werte (Mockup nur
+    Beispiel).
+- Spec geschrieben: `STORY-035_spec.md`.
+
+### Decided
+
+- `getSnvState` bleibt unverändert (Besitzer; Option 1 vom 2026-12-10).
+- Das Element je Patient heißt Paper (Besitzer).
+
+### Open
+
+- Open from 2026-12-10 (`getSnvState`, Bezeichnung) resolved: siehe
+  Decided.
+- Freigabe der Architekturänderung (Optionen oben).
+- `refetchOnFocus` für `getPatientAnalyses`.
 - Endgültige Fehlercodes aus Backend TASK-050.
