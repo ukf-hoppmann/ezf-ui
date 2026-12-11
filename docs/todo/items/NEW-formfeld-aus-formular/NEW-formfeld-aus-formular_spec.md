@@ -15,7 +15,6 @@ was die Formular-Abfrage liefert.
   `field_label`, der Anzahl der Einträge und dem Knopf „Neuer Eintrag“ bzw.
   „Eintrag öffnen“ (Option `single_child_formvalue` mit einem Eintrag).
 - Anzahl = Länge von `child_forms` des Felds; fehlt es oder ist es `null`, 0.
-- „Eintrag öffnen“ wählt die `form_value_id` des Eintrags aus `child_forms`.
 - „Neuer Eintrag“ unter einem ungespeicherten Formular: weiterhin der Hinweis
   „erst speichern“.
 - Nach dem Speichern eines neuen Untereintrags wird das Formular darüber neu
@@ -33,9 +32,10 @@ was die Formular-Abfrage liefert.
 
 - `src/plugins/process-manager/fields/SubformField.tsx`: liest heute
   `node.form_fields` aus dem Baum; künftig nur aus `field`.
-- Aktionen `startEntry` / Auswahl in `form/useProvisionalEntries.ts` brauchen
-  heute den Baum-Knoten und das `SubformNode` (für `canAddEntry`); sie sollen mit
-  den Angaben aus dem Feld auskommen.
+- Die Klicks („Neuer Eintrag“, „Eintrag öffnen“) sind Navigation und bleiben bei
+  `startEntry` in `form/useProvisionalEntries.ts` über den Baum. Der Baum gilt als
+  richtig; bis zum Backend-Umbau (NEW-baum-leere-formfelder) darf „Neuer Eintrag“
+  bei einem leeren Feld eines gespeicherten Formulars ohne Hinweis scheitern.
 - `src/plugins/process-manager/api.ts`, `persistForm.invalidatesTags`: Formular
   des Eltern-Eintrags bzw. Hauptformulars mit neu laden.
 

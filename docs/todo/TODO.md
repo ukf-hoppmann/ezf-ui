@@ -701,8 +701,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     und „Neuer Eintrag“, im Hauptformular wie in einem Untereintrag, bei
     neuen, kopierten und gespeicherten Formularen.
     2. Die Anzahl kommt aus `child_forms` des Felds (fehlt oder `null` = 0,
-    sonst die Länge der Liste); „Eintrag öffnen“ öffnet den Eintrag aus
-    dieser Liste.
+    sonst die Länge der Liste).
     3. Die Anzeige des Form-Felds liest nichts aus dem Baum.
     4. Nach dem Speichern eines neuen Untereintrags zeigt das Formular
     darüber die neue Anzahl (es wird neu geladen).

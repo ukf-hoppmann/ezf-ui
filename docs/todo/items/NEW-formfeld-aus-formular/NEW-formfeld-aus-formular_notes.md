@@ -2,20 +2,21 @@
 
 ## State
 
-- Goal/Status: Ursache geklärt, Grundsatz entschieden, Spec steht; Umsetzungsplan vorgelegt (2026-12-11)
+- Goal/Status: Ursache geklärt, Grundsatz entschieden; überarbeiteter Umsetzungsplan vorgelegt (2026-12-11)
 - Next step: Freigabe des Umsetzungsplans durch den Owner (2026-12-11)
 - Open:
-  - Öffnen eines vorläufigen Eintrags, solange der Baum den Ordner nicht hat (2026-12-11)
+  - keine
 - Decided:
   - Formular und Baum sind unabhängige UI-Teile mit eigenen Abfragen; jeder zeigt nur, was seine Abfrage liefert, und leitet nichts aus dem anderen ab (2026-12-11)
   - Das Form-Feld zeigt Name, Anzahl und Knopf allein aus dem Feld im Formular; Anzahl aus `child_forms` (fehlt/`null` = 0, sonst Länge) (2026-12-11)
   - Fehlt einem Teil etwas, liefert das Backend es nach; für den Baum siehe NEW-baum-leere-formfelder (2026-12-11)
   - Das Formular darüber wird nach dem Speichern eines neuen Untereintrags neu geladen (2026-12-11)
   - Kopieren übernimmt Untereinträge weiterhin bewusst nicht (2026-12-11)
-  - Der Formular-Editor gibt „gespeichert“ an das Form-Feld weiter; „Neuer Eintrag“ nimmt seine Angaben aus Formular und Feld (2026-12-11)
+  - Der Baum gilt als richtig; gebaut wird für den Stand nach dem Backend-Umbau, bis dahin darf „Neuer Eintrag“ bei leeren Feldern ohne Hinweis scheitern (2026-12-11)
+  - Die Anzeige des Form-Felds kommt aus dem Feld; „Neuer Eintrag“/„Eintrag öffnen“ bleiben Navigation über den Baum (`startEntry` unverändert) (2026-12-11)
 - References: Spec NEW-formfeld-aus-formular_spec.md; STORY-014; NEW-baum-leere-formfelder
 
-State confirmed after entry 2026-12-11 — Umbau des Form-Felds (ddfb9950c852)
+State confirmed after entry 2026-12-11 — Neuer Eintrag ohne Ordner im Baum (a5bb880c5059)
 
 ## 2026-12-11 — Form-Feld verschwindet ohne Einträge
 
@@ -56,3 +57,19 @@ State confirmed after entry 2026-12-11 — Umbau des Form-Felds (ddfb9950c852)
 ### Open
 
 - Wie ein vorläufiger Eintrag geöffnet wird, wenn der Baum den Ordner noch nicht hat (Vorschlag im Umsetzungsplan).
+
+## 2026-12-11 — Neuer Eintrag ohne Ordner im Baum
+
+### Discussed
+
+- Vorschlag: Die Seite findet einen vorläufigen Eintrag auch in ihrer eigenen Liste, wenn der Baum den Ordner (noch) nicht hat.
+- Alternative: Seite unverändert lassen; bis zum Backend-Umbau funktioniert „Neuer Eintrag“ bei leeren Feldern gespeicherter Formulare nicht.
+
+### Decided
+
+- Owner: Der Baum gilt als richtig. Alles wird so gebaut, dass es nach dem Backend-Umbau (NEW-baum-leere-formfelder) passt; bis dahin darf der Fehler bestehen, ohne Hinweis. Der Vorschlag ist verworfen, weil er nur eine Übergangslösung wäre und das Backend bald so weit ist.
+- Folge: „Neuer Eintrag“ und „Eintrag öffnen“ bleiben Navigation über den Baum (`startEntry` unverändert, auch der Hinweis „erst speichern“). Die Weitergabe von „gespeichert“ an das Feld entfällt damit.
+
+### Open
+
+- keine
