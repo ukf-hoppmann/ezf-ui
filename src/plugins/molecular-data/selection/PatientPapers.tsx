@@ -47,16 +47,15 @@ export function PatientPapers(props: PatientPapersProps) {
 
 	return (
 		<Box component="section" aria-label={t("papers.title")} data-testid={molecularDataTestIds.patientPapers} sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+			
 			<Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2 }}>
-				<Typography variant="subtitle1" component="h2">
-					{t("papers.title")}
-				</Typography>
 				{summary && <Typography variant="body2" color="text.secondary">{t("papers.summary", { count: summary.count, time })}</Typography>}
 				{changes > 0 && <Typography variant="body2" color="warning.main">{t("papers.changes", { count: changes })}</Typography>}
-				<Box sx={{ ml: "auto", minWidth: 280 }}>
+				<Box sx={{ mr: "auto", minWidth: 280 }}>
 					<PatientSearch onPick={props.onAdd} disabled={loading} testId={molecularDataTestIds.patientSearch} />
 				</Box>
 			</Box>
+
 			{props.stateStatus === "pending" && <LoadingState state="loading" testId={molecularDataTestIds.patientPapers + ".loading"} />}
 			{props.stateStatus === "error" && <LoadingState state="failed" onRetry={props.onRetryState} testId={molecularDataTestIds.patientPapers + ".failed"} retryTestId={molecularDataTestIds.loadedStateRetry} />}
 			{props.stateStatus === "ready" && papers.length === 0 && (
