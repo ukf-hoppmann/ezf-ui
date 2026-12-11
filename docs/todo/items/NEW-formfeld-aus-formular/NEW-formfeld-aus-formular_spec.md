@@ -28,6 +28,12 @@ was die Formular-Abfrage liefert.
   `child_forms?` (Einträge mit `form_value_id`).
 - Vorlage (neuer Prozess, vorläufiger Eintrag): dieselbe Form ohne `child_forms` → 0.
 
+## Umsetzung (Stand 2026-12-11)
+
+- `form/provisionalEntries.ts`: `subformFieldState(field)` (Anzahl, `canAdd`).
+- `fields/SubformField.tsx`: Anzeige nur aus dem Feld; der Baum-Knoten dient nur dem Schlüssel für `startEntry`.
+- `api.ts`: `getForm` bietet zusätzlich das Tag der `form_value_id`; `persistForm` invalidiert für einen vorläufigen Eintrag das Formular darüber. Dieses wird neu angefragt, sobald es wieder angezeigt wird.
+
 ## Betroffene Stellen
 
 - `src/plugins/process-manager/fields/SubformField.tsx`: liest heute

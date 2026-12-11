@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Ursache geklärt, Grundsatz entschieden; überarbeiteter Umsetzungsplan vorgelegt (2026-12-11)
-- Next step: Freigabe des Umsetzungsplans durch den Owner (2026-12-11)
+- Goal/Status: Umgesetzt und geprüft (Abschnitte 1–4 des Plans), wartet auf Bestätigung des Owners (2026-12-11)
+- Next step: Bestätigung durch den Owner; Backend-Umbau NEW-baum-leere-formfelder bleibt Voraussetzung für „Neuer Eintrag“ bei leeren Feldern gespeicherter Formulare (2026-12-11)
 - Open:
   - keine
 - Decided:
@@ -16,7 +16,8 @@
   - Die Anzeige des Form-Felds kommt aus dem Feld; „Neuer Eintrag“/„Eintrag öffnen“ bleiben Navigation über den Baum (`startEntry` unverändert) (2026-12-11)
 - References: Spec NEW-formfeld-aus-formular_spec.md; STORY-014; NEW-baum-leere-formfelder
 
-State confirmed after entry 2026-12-11 — Neuer Eintrag ohne Ordner im Baum (a5bb880c5059)
+State confirmed after entry 2026-12-11 — Umsetzung (90e583a36154)
+
 
 ## 2026-12-11 — Form-Feld verschwindet ohne Einträge
 
@@ -69,6 +70,24 @@ State confirmed after entry 2026-12-11 — Neuer Eintrag ohne Ordner im Baum (a5
 
 - Owner: Der Baum gilt als richtig. Alles wird so gebaut, dass es nach dem Backend-Umbau (NEW-baum-leere-formfelder) passt; bis dahin darf der Fehler bestehen, ohne Hinweis. Der Vorschlag ist verworfen, weil er nur eine Übergangslösung wäre und das Backend bald so weit ist.
 - Folge: „Neuer Eintrag“ und „Eintrag öffnen“ bleiben Navigation über den Baum (`startEntry` unverändert, auch der Hinweis „erst speichern“). Die Weitergabe von „gespeichert“ an das Feld entfällt damit.
+
+### Open
+
+- keine
+
+## 2026-12-11 — Umsetzung
+
+### Discussed
+
+- Umsetzung des freigegebenen Plans in vier Abschnitten, jeweils Test zuerst.
+- Beim Test „Formular wird nach dem Speichern neu angefragt“ zeigte sich: Das Formular „Freeze Organoids“ hat, während der neue Untereintrag offen ist, keinen Abonnenten. Die Invalidierung entfernt dann nur den Cache; die Neuabfrage kommt, sobald der Nutzer zum Formular zurückkehrt. Das genügt (er sieht den neuen Stand) und wurde so getestet.
+
+### Decided
+
+- `getForm` liefert zusätzlich das Tag `Form` mit der `form_value_id` der Antwort; `persistForm` invalidiert bei `node.provisional` das Tag der `parent_form_value_id`.
+- `subformFieldState(field)` in `form/provisionalEntries.ts` liefert Anzahl und `canAdd`; `canAddEntry(SubformNode)` bleibt für `startEntry`/`copyEntry`.
+- `SubformField` liest den Baum nur noch für den Schlüssel des Klicks; Label, Anzahl und Knopf kommen aus dem Feld.
+- Tests: `readOnlyFields.test.tsx` bekam Testdaten, bei denen das Feld selbst Optionen und Einträge trägt (Aussage unverändert); neu `organoidsForm.test.tsx` und der Block „built from the form alone“ in `newEntry.test.tsx`.
 
 ### Open
 
