@@ -1,5 +1,5 @@
 import { entriesOf, findFormNode, formNodeKey, type FormNode, type ProcessTree, type SubformNode } from "../tree/processTree";
-import type { Form } from "../types";
+import type { Form, FormField } from "../types";
 
 /** An entry of a subform field that the user started and that is not saved yet. */
 export interface ProvisionalEntry {
@@ -17,6 +17,17 @@ export interface ProvisionalEntry {
 export function canAddEntry(subform: SubformNode): boolean {
 	const single = (subform.field_options ?? []).some((option) => option.option === "single_child_formvalue" && option.active);
 	return !single || entriesOf(subform).length === 0;
+}
+
+/**
+ * What a subform field of a form shows, from the field alone: the number of its
+ * entries (`child_forms` missing or `null` = 0) and whether it takes another
+ * one (a field with the option `single_child_formvalue` takes at most one).
+ */
+export function subformFieldState(field: FormField): { count: number; canAdd: boolean } {
+	const count = field.child_forms?.length ?? 0;
+	const single = (field.field_options ?? []).some((option) => option.option === "single_child_formvalue" && option.active);
+	return { count, canAdd: !single || count === 0 };
 }
 
 export interface NewProvisionalEntryInput {

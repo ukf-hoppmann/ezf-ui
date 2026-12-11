@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FormNode, ProcessTree, SubformNode } from "../../../../../src/plugins/process-manager/tree/processTree";
-import { canAddEntry, copyOfEntryForm, droppedEntries, findEntryOwner, newProvisionalCopy, newProvisionalEntry, withProvisionalEntries } from "../../../../../src/plugins/process-manager/form/provisionalEntries";
-import type { FieldOption } from "../../../../../src/plugins/process-manager/types";
+import { canAddEntry, copyOfEntryForm, subformFieldState, droppedEntries, findEntryOwner, newProvisionalCopy, newProvisionalEntry, withProvisionalEntries } from "../../../../../src/plugins/process-manager/form/provisionalEntries";
+import type { FieldOption, FormField } from "../../../../../src/plugins/process-manager/types";
 import { field, form } from "../../../../helpers/processManagerForms";
 
 const single: FieldOption = { id: "o-1", option: "single_child_formvalue", active: true };
@@ -23,6 +23,38 @@ describe("canAddEntry", () => {
 
 	it("ignores an inactive single-entry option", () => {
 		expect(canAddEntry(subform([saved], [{ ...single, active: false }]))).toBe(true);
+	});
+});
+
+describe("subformFieldState", () => {
+	const formField = (extra: Partial<FormField> = {}): FormField => field("fld-1", "form", extra);
+	const entries = [{ form_id: "f-child", form_name: null, form_label: "E", form_position: 0, active: true, created_at: "", form_value_id: "v-1" }];
+
+	it("counts 0 when child_forms is missing, null, or empty", () => {
+		expect(subformFieldState(formField()).count).toBe(0);
+		expect(subformFieldState(formField({ child_forms: null })).count).toBe(0);
+		expect(subformFieldState(formField({ child_forms: [] })).count).toBe(0);
+	});
+
+	it("counts the entries of child_forms", () => {
+		expect(subformFieldState(formField({ child_forms: [...entries, ...entries] })).count).toBe(2);
+	});
+
+	it("allows another entry in a field with several entries, with any count", () => {
+		expect(subformFieldState(formField({ child_forms: entries })).canAdd).toBe(true);
+		expect(subformFieldState(formField()).canAdd).toBe(true);
+	});
+
+	it("allows an entry in a single-entry field only when it has none", () => {
+		const options = [single];
+		expect(subformFieldState(formField({ field_options: options })).canAdd).toBe(true);
+		expect(subformFieldState(formField({ field_options: options, child_forms: null })).canAdd).toBe(true);
+		expect(subformFieldState(formField({ field_options: options, child_forms: [] })).canAdd).toBe(true);
+		expect(subformFieldState(formField({ field_options: options, child_forms: entries })).canAdd).toBe(false);
+	});
+
+	it("ignores an inactive single-entry option", () => {
+		expect(subformFieldState(formField({ field_options: [{ ...single, active: false }], child_forms: entries })).canAdd).toBe(true);
 	});
 });
 
