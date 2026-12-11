@@ -62,20 +62,14 @@ describe("analysisSamples", () => {
 		expect(analysisSamples(analysis({ samples: [] }))).toBe("–");
 	});
 
-	it("gives sample type with tissue type and tumor cell content, separated by ' · '", () => {
-		const samples = [sample("tumor", "lung", 60), sample("germline", "blood", null)];
-		expect(analysisSamples(analysis({ samples }))).toBe("tumor (lung, 60 %) · germline (blood)");
-	});
-
-	it("shows the content without decimals, also for 60.0 and fractions", () => {
-		expect(analysisSamples(analysis({ samples: [sample("tumor", null, 60.0)] }))).toBe("tumor (60 %)");
-		expect(analysisSamples(analysis({ samples: [sample("tumor", null, 33.6)] }))).toBe("tumor (34 %)");
-		expect(analysisSamples(analysis({ samples: [sample("tumor", null, 0)] }))).toBe("tumor (0 %)");
+	it("gives sample type with tissue type, separated by ' · ', without the tumor cell content", () => {
+		const samples = [sample("tumor", "lung", 60), sample("germline", "blood", 0)];
+		expect(analysisSamples(analysis({ samples }))).toBe("tumor (lung) · germline (blood)");
 	});
 
 	it("shows only what is set", () => {
 		expect(analysisSamples(analysis({ samples: [sample("tumor", null, null)] }))).toBe("tumor");
-		expect(analysisSamples(analysis({ samples: [sample(null, "lung", 60)] }))).toBe("lung, 60 %");
+		expect(analysisSamples(analysis({ samples: [sample(null, "lung", 60)] }))).toBe("lung");
 		expect(analysisSamples(analysis({ samples: [sample("tumor", "lung", null), sample(null, null, null)] }))).toBe("tumor (lung)");
 	});
 

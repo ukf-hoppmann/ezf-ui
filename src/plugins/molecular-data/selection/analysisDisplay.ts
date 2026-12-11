@@ -28,13 +28,9 @@ export function analysisReferenceGenome(analysis: PatientAnalysis): string {
 	return present(name) ? name : missing;
 }
 
-/** `sample_type (tissue_type, 60 %)`; what is `null` is left out; type and tissue are shown as delivered. */
+/** `sample_type (tissue_type)`; what is `null` is left out; type and tissue are shown as delivered. */
 function describeSample(sample: AnalysisSample): string {
-	const details = [
-		sample.tissue_type,
-		sample.tumor_cell_content === null || sample.tumor_cell_content === undefined ? null : `${Math.round(sample.tumor_cell_content)} %`,
-	].filter(present);
-	const detail = details.join(", ");
+	const detail = present(sample.tissue_type) ? sample.tissue_type : "";
 	if (!present(sample.sample_type)) return detail;
 	return detail ? `${sample.sample_type} (${detail})` : sample.sample_type;
 }

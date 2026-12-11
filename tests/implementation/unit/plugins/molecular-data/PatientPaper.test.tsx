@@ -81,7 +81,7 @@ describe("PatientPaper: columns", () => {
 		expect(within(row).getByText("PIZ 05687261")).toBeTruthy();
 		expect(within(row).getByText("exome 2.1")).toBeTruthy();
 		expect(within(row).getByText("GRCh38")).toBeTruthy();
-		expect(within(row).getByText("germline (blood) · tumor (lung, 60 %)")).toBeTruthy();
+		expect(within(row).getByText("germline (blood) · tumor (lung)")).toBeTruthy();
 	});
 
 	it("shows the short id when the patient has no name, and dashes when the analysis is not in the list", async () => {
@@ -152,7 +152,7 @@ describe("PatientPaper: actions", () => {
 		fireEvent.mouseDown(within(screen.getByTestId(t.paperAnalysis("p1"))).getByRole("combobox"));
 		const options = screen.getAllByRole("option");
 		expect(options).toHaveLength(3);
-		expect(options[0]!.textContent).toBe("Nov 1, 2026 · exome 2.1 · GRCh38 · germline (blood) · tumor (lung, 60 %) (loaded)");
+		expect(options[0]!.textContent).toBe("Nov 1, 2026 · exome 2.1 · GRCh38 · germline (blood) · tumor (lung) (loaded)");
 		expect(options[1]!.textContent).toContain("no SNV data");
 		expect(options[1]!.getAttribute("aria-disabled")).toBe("true");
 		fireEvent.click(options[2]!);

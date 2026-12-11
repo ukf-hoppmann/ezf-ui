@@ -167,7 +167,7 @@ ist auch die Reihenfolge der `selections`.
 | Analysedatum | Auswahl der Analyse, angezeigt mit `start_of_analysis` als Datum in der Sprache der UI; fehlt es, „–“. Kein Ersatzdatum, Beschriftung immer „Analysedatum“ |
 | Pipeline | `name` und `version`; `pipeline` oder Teile `null`: „–“ |
 | Referenzgenom | `reference_genome.name`, sonst „–“ |
-| Proben | je Probe `sample_type` (`tissue_type`, Tumorzellgehalt in % ohne Nachkommastellen, wenn gesetzt), durch „·“ getrennt; keine Proben: „–“ |
+| Proben | je Probe `sample_type` (`tissue_type`, wenn gesetzt); den Tumorzellgehalt zeigt die UI nicht (Entscheidung 2026-12-11), durch „·“ getrennt; keine Proben: „–“ |
 | Entfernen | Knopf mit X; bei einem geladenen Patienten wird das Paper „Wird entfernt“ |
 
 Die Auswahlliste zeigt je Analyse Analysedatum · Pipeline · Referenzgenom ·
