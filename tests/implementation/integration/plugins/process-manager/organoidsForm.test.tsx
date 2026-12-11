@@ -13,7 +13,7 @@ import { field } from "../../../../helpers/processManagerForms";
 /*
  * The case of the report: process „Organoids“, form „Freeze Organoids“ → field „Aliquots“ → entry form
  * „Aliquot“ → field „Passage Form“. The form on the right is built from getFormById / getRecursiveFormById
- * alone; the tree is the one of the backend after NEW-baum-leere-formfelder: a form field without entries
+ * alone; the tree is the one of the backend after STORY-036: a form field without entries
  * comes with `child_forms: null`.
  */
 

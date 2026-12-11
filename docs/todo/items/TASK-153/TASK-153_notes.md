@@ -16,7 +16,7 @@
   - Die Anzeige des Form-Felds kommt aus dem Feld; „Neuer Eintrag“/„Eintrag öffnen“ bleiben Navigation über den Baum (`startEntry` unverändert) (2026-12-11)
 - References: Spec TASK-153_spec.md; STORY-014; STORY-036
 
-State confirmed after entry 2026-12-11 — Umsetzung (90e583a36154)
+State confirmed after entry 2026-12-11 — Umsetzung (2469ac545356)
 
 
 ## 2026-12-11 — Form-Feld verschwindet ohne Einträge

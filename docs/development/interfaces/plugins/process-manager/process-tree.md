@@ -28,7 +28,7 @@ From `src/plugins/process-manager` (`index.ts`).
   the answer). `entriesOf(subform)` gives `child_forms` or an empty list. The
   tree is for navigation only; the form never reads it to show a subform field
   (the backend delivers form fields without entries with `child_forms: null`
-  or `[]`, see NEW-baum-leere-formfelder).
+  or `[]`, see STORY-036).
 - `findFormNode(tree, key)`: main form by `form_id` or entry by
   `form_value_id`.
 - `ProcessTreeView` props: `tree`, `selectedKey`, `unsavedKey?`,
