@@ -66,6 +66,32 @@ describe("getForm and getEntry", () => {
 		expect(data).toEqual(form);
 	});
 
+	it("getForm is reloaded by the form_value_id of its answer, so a save of an entry below it loads the form anew", async () => {
+		const form = { form_id: "f-1", form_value_id: "v-1", form_name: "f", form_label: "F", form_position: 0, active: true, created_at: "", form_fields: [] };
+		const entry: FormNode = { form_id: "f-c", form_value_id: "v-e", parent_form_value_id: "v-1", form_label: "E", active: true, provisional: true };
+		const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
+		const { store, requests } = storeOn({ "/getFormById": () => json(form), "/persistRecursiveProcessForm/": () => new Response(null) });
+		const countForms = () => requests.filter((request) => new URL(request.url).pathname === "/getFormById").length;
+		await store.dispatch(processManagerApi.endpoints.getForm.initiate({ template: false, pid: "p-1", formId: "f-1" }));
+
+		await store.dispatch(processManagerApi.endpoints.persistForm.initiate({ tree, node: entry, form: { ...form, form_id: "f-c", form_value_id: "v-e" }, patientId: "pat", processValueId: "p-1" }));
+
+		await vi.waitFor(() => expect(countForms()).toBe(2));
+	});
+
+	it("saving a saved entry does not load the form above it anew", async () => {
+		const form = { form_id: "f-1", form_value_id: "v-1", form_name: "f", form_label: "F", form_position: 0, active: true, created_at: "", form_fields: [] };
+		const entry: FormNode = { form_id: "f-c", form_value_id: "v-e", parent_form_value_id: "v-1", form_label: "E", active: true };
+		const tree: ProcessTree = { process_id: "t-1", process_value_id: "p-1", process_name: null, current_step: 1, forms: [] };
+		const { store, requests } = storeOn({ "/getFormById": () => json(form), "/persistRecursiveProcessForm/": () => new Response(null) });
+		await store.dispatch(processManagerApi.endpoints.getForm.initiate({ template: false, pid: "p-1", formId: "f-1" }));
+
+		await store.dispatch(processManagerApi.endpoints.persistForm.initiate({ tree, node: entry, form: { ...form, form_id: "f-c", form_value_id: "v-e" }, patientId: "pat", processValueId: "p-1" }));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+
+		expect(requests.filter((request) => new URL(request.url).pathname === "/getFormById")).toHaveLength(1);
+	});
+
 	it("getEntry asks getRecursiveFormById and gives its first form, or null for an empty answer", async () => {
 		const entry = { form_id: "f-c", form_value_id: "v-e", form_fields: [] };
 		let answer: unknown[] = [entry];

@@ -81,7 +81,11 @@ export const processManagerApi = createPluginApi(
 		/** A main form with its fields: with its values from a saved process, or empty from the template. */
 		getForm: build.query<Form, FormArgs>({
 			query: (args) => ({ url: formUrl(args) }),
-			providesTags: (_result, _error, { pid, formId }) => [{ type: "Form", id: `${pid}/${formId}` }],
+			providesTags: (result, _error, { pid, formId }) => [
+				{ type: "Form", id: `${pid}/${formId}` },
+				// An entry below this form (a main form's or an entry's) names it by its form_value_id when it is saved.
+				...(result?.form_value_id ? [{ type: "Form" as const, id: result.form_value_id }] : []),
+			],
 		}),
 		/** An entry of a subform field with its fields; `null` when the backend delivers none. */
 		getEntry: build.query<Form | null, EntryArgs>({
@@ -132,7 +136,9 @@ export const processManagerApi = createPluginApi(
 			invalidatesTags: (result, _error, { node, form, processValueId }) => {
 				if (result?.status !== "saved") return [];
 				const formTag = node.parent_form_value_id !== undefined ? node.form_value_id : `${processValueId}/${form.form_id}`;
-				return [{ type: "ProcessList" }, { type: "ProcessTree", id: processValueId }, ...(formTag ? [{ type: "Form" as const, id: formTag }] : [])];
+				// A new entry changes the count of the field in the form above it, so that form loads anew too.
+				const parentTag = node.provisional && node.parent_form_value_id ? [{ type: "Form" as const, id: node.parent_form_value_id }] : [];
+				return [{ type: "ProcessList" }, { type: "ProcessTree", id: processValueId }, ...(formTag ? [{ type: "Form" as const, id: formTag }] : []), ...parentTag];
 			},
 		}),
 		/**
