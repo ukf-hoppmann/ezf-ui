@@ -1,4 +1,4 @@
-# NEW-formfeld-aus-formular — Formular-Feld „Form“ nur aus dem Formular anzeigen
+# TASK-153 — Formular-Feld „Form“ nur aus dem Formular anzeigen
 
 ## State
 
@@ -9,12 +9,12 @@
 - Decided:
   - Formular und Baum sind unabhängige UI-Teile mit eigenen Abfragen; jeder zeigt nur, was seine Abfrage liefert, und leitet nichts aus dem anderen ab (2026-12-11)
   - Das Form-Feld zeigt Name, Anzahl und Knopf allein aus dem Feld im Formular; Anzahl aus `child_forms` (fehlt/`null` = 0, sonst Länge) (2026-12-11)
-  - Fehlt einem Teil etwas, liefert das Backend es nach; für den Baum siehe NEW-baum-leere-formfelder (2026-12-11)
+  - Fehlt einem Teil etwas, liefert das Backend es nach; für den Baum siehe STORY-036 (2026-12-11)
   - Das Formular darüber wird nach dem Speichern eines neuen Untereintrags neu geladen (2026-12-11)
   - Kopieren übernimmt Untereinträge weiterhin bewusst nicht (2026-12-11)
   - Der Baum gilt als richtig; gebaut wird für den Stand nach dem Backend-Umbau, bis dahin darf „Neuer Eintrag“ bei leeren Feldern ohne Hinweis scheitern (2026-12-11)
   - Die Anzeige des Form-Felds kommt aus dem Feld; „Neuer Eintrag“/„Eintrag öffnen“ bleiben Navigation über den Baum (`startEntry` unverändert) (2026-12-11)
-- References: Spec NEW-formfeld-aus-formular_spec.md; STORY-014; NEW-baum-leere-formfelder
+- References: Spec TASK-153_spec.md; STORY-014; STORY-036
 
 State confirmed after entry 2026-12-11 — Neuer Eintrag ohne Ordner im Baum (a5bb880c5059)
 
@@ -33,7 +33,7 @@ State confirmed after entry 2026-12-11 — Neuer Eintrag ohne Ordner im Baum (a5
 
 - Grundsatz des Owners: Es wird gerendert, was da ist, nichts wird anderswo abgeleitet. Formular und Baum sind unabhängige UI-Elemente mit eigenen APIs; was einem fehlt, liefert das Backend.
 - Das Formular wird komplett aus dem Formular aufgebaut, das Form-Feld eingeschlossen. Der Baum dient nur der Navigation.
-- Weg B für den Baum (Backend); Weg A ist verworfen, weil er den Baum aus der Vorlage ableiten würde. Eigener Eintrag NEW-baum-leere-formfelder unter EPIC-005.
+- Weg B für den Baum (Backend); Weg A ist verworfen, weil er den Baum aus der Vorlage ableiten würde. Eigener Eintrag STORY-036 unter EPIC-005.
 - Bei vorläufigen, ungespeicherten Einträgen zeigt der Baum keinen Unterordner; nach dem Speichern den Ordner mit 0 bzw. mit seinen Einträgen.
 - Untereinträge werden beim Kopieren nicht mitkopiert (unverändert).
 
@@ -67,7 +67,7 @@ State confirmed after entry 2026-12-11 — Neuer Eintrag ohne Ordner im Baum (a5
 
 ### Decided
 
-- Owner: Der Baum gilt als richtig. Alles wird so gebaut, dass es nach dem Backend-Umbau (NEW-baum-leere-formfelder) passt; bis dahin darf der Fehler bestehen, ohne Hinweis. Der Vorschlag ist verworfen, weil er nur eine Übergangslösung wäre und das Backend bald so weit ist.
+- Owner: Der Baum gilt als richtig. Alles wird so gebaut, dass es nach dem Backend-Umbau (STORY-036) passt; bis dahin darf der Fehler bestehen, ohne Hinweis. Der Vorschlag ist verworfen, weil er nur eine Übergangslösung wäre und das Backend bald so weit ist.
 - Folge: „Neuer Eintrag“ und „Eintrag öffnen“ bleiben Navigation über den Baum (`startEntry` unverändert, auch der Hinweis „erst speichern“). Die Weitergabe von „gespeichert“ an das Feld entfällt damit.
 
 ### Open

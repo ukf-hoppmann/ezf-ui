@@ -3,13 +3,13 @@
 ## State
 
 - Goal/Status: Wieder geöffnet: Form-Feld ohne Einträge fehlt in Formular und Baum (2026-12-11)
-- Next step: NEW-formfeld-aus-formular umsetzen (2026-12-11)
+- Next step: TASK-153 umsetzen (2026-12-11)
 - Open:
   - Speichern einer Kopie nicht gegen das echte Backend geprüft (TASK-078) (2026-11-03)
 - Decided:
   - Eintrag nur unter gespeichertem Elternformular; Baum zeigt das fertige Label aus dem Gerippe, vorläufige Einträge Feld-Label + „neu“; Kopieren nur in der Leiste im Formular-Kopf (TASK-080) (2026-11-03)
   - Formular und Baum sind unabhängig, jeder zeigt nur, was seine API liefert; Form-Feld nur aus dem Formular (2026-12-11)
-- References: EPIC-002, TASK-070, TASK-071, TASK-078, TASK-079, TASK-080, NEW-formfeld-aus-formular, NEW-baum-leere-formfelder (2026-12-11)
+- References: EPIC-002, TASK-070, TASK-071, TASK-078, TASK-079, TASK-080, TASK-153, STORY-036 (2026-12-11)
 
 State confirmed after entry 2026-12-11 — Wieder geöffnet: Form-Feld fehlt ohne Einträge (635d7e37f8a7)
 
@@ -55,11 +55,11 @@ State confirmed after entry 2026-12-11 — Wieder geöffnet: Form-Feld fehlt ohn
 
 ### Discussed
 
-- Ein Form-Feld ohne Einträge fehlt im Formular und im Baum, bei neuen, kopierten und gespeicherten Einträgen sowie im Hauptformular. Ursache und Belege in den Notizen von NEW-formfeld-aus-formular.
+- Ein Form-Feld ohne Einträge fehlt im Formular und im Baum, bei neuen, kopierten und gespeicherten Einträgen sowie im Hauptformular. Ursache und Belege in den Notizen von TASK-153.
 
 ### Decided
 
-- Story mit Zustimmung des Owners wieder geöffnet, weil die Anzeige von Unterformularen zu ihrem Inhalt gehört. Neuer Pflicht-Task NEW-formfeld-aus-formular; der Backend-Teil steht als NEW-baum-leere-formfelder unter EPIC-005.
+- Story mit Zustimmung des Owners wieder geöffnet, weil die Anzeige von Unterformularen zu ihrem Inhalt gehört. Neuer Pflicht-Task TASK-153; der Backend-Teil steht als STORY-036 unter EPIC-005.
 - Grundsatz: Formular und Baum sind unabhängig, jeder zeigt nur, was seine API liefert.
 
 ### Open

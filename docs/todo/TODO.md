@@ -685,7 +685,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
     sinnvoll beschriften.
 
-- `NEW-formfeld-aus-formular` **Formular-Feld „Form“ nur aus dem Formular anzeigen**
+- `TASK-153` **Formular-Feld „Form“ nur aus dem Formular anzeigen**
+  - Uid: 633a5c63-7540-47e4-8848-34400dcf223c.
   - Type: Task.
   - Parent: `STORY-014`.
   - Required for parent: Yes.
@@ -710,7 +711,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     verschwindet, sobald es keine Einträge hat. Künftig zeigt das Formular
     es immer, allein aus seinen eigenen Daten.
 
-- `NEW-baum-leere-formfelder` **Backend: Prozess-Baum liefert Form-Felder auch ohne Einträge**
+- `STORY-036` **Backend: Prozess-Baum liefert Form-Felder auch ohne Einträge**
+  - Uid: f4516d7b-c087-489f-bd30-59d1fa7dc0b9.
   - Type: Story.
   - Parent: `EPIC-005`.
   - Required for parent: Yes.
