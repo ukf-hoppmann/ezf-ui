@@ -1,4 +1,4 @@
-# NEW-formfeld-aus-formular — Spec: Formular-Feld „Form“ nur aus dem Formular anzeigen
+# TASK-153 — Spec: Formular-Feld „Form“ nur aus dem Formular anzeigen
 
 ## Was und warum
 
@@ -40,14 +40,14 @@ was die Formular-Abfrage liefert.
   `node.form_fields` aus dem Baum; künftig nur aus `field`.
 - Die Klicks („Neuer Eintrag“, „Eintrag öffnen“) sind Navigation und bleiben bei
   `startEntry` in `form/useProvisionalEntries.ts` über den Baum. Der Baum gilt als
-  richtig; bis zum Backend-Umbau (NEW-baum-leere-formfelder) darf „Neuer Eintrag“
+  richtig; bis zum Backend-Umbau (STORY-036) darf „Neuer Eintrag“
   bei einem leeren Feld eines gespeicherten Formulars ohne Hinweis scheitern.
 - `src/plugins/process-manager/api.ts`, `persistForm.invalidatesTags`: Formular
   des Eltern-Eintrags bzw. Hauptformulars mit neu laden.
 
 ## Nicht Teil davon
 
-- Leere Ordner im Baum nach dem Speichern: Backend, NEW-baum-leere-formfelder.
+- Leere Ordner im Baum nach dem Speichern: Backend, STORY-036.
 - Der Baum wird nicht aus dem Formular oder der Vorlage ergänzt.
 
 ## Abnahme

@@ -1,4 +1,4 @@
-# NEW-baum-leere-formfelder — Backend: Prozess-Baum liefert Form-Felder auch ohne Einträge
+# STORY-036 — Backend: Prozess-Baum liefert Form-Felder auch ohne Einträge
 
 ## State
 
@@ -8,7 +8,7 @@
   - Ob `child_forms` ohne Einträge `null` oder `[]` ist; die UI kann beides (2026-12-11)
 - Decided:
   - Der Baum zeigt nur, was `getTreeByProcessValueId` liefert; die UI ergänzt keine Ordner aus der Vorlage (2026-12-11)
-- References: Spec NEW-baum-leere-formfelder_spec.md; NEW-formfeld-aus-formular (Besprechung und Belege)
+- References: Spec STORY-036_spec.md; TASK-153 (Besprechung und Belege)
 
 State confirmed after entry 2026-12-11 — Leere Form-Felder fehlen im Prozess-Baum (b49eccb6affd)
 
@@ -22,7 +22,7 @@ State confirmed after entry 2026-12-11 — Leere Form-Felder fehlen im Prozess-B
 
 ### Decided
 
-- Weg B. Grundsatz des Owners: Baum und Formular sind unabhängig, jeder zeigt nur, was seine API liefert; was fehlt, liefert das Backend. Weg A verworfen, weil die UI dann ableiten würde. Details in den Notizen von NEW-formfeld-aus-formular.
+- Weg B. Grundsatz des Owners: Baum und Formular sind unabhängig, jeder zeigt nur, was seine API liefert; was fehlt, liefert das Backend. Weg A verworfen, weil die UI dann ableiten würde. Details in den Notizen von TASK-153.
 
 ### Open
 

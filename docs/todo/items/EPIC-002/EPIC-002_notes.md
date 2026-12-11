@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Wieder geöffnet für STORY-014 (Form-Feld ohne Einträge) (2026-12-11)
-- Next step: NEW-formfeld-aus-formular unter STORY-014 umsetzen (2026-12-11)
+- Next step: TASK-153 unter STORY-014 umsetzen (2026-12-11)
 - Open:
   - keine
 - Decided:
@@ -220,7 +220,7 @@ State confirmed after entry 2026-12-11 — Wieder geöffnet für STORY-014 (e11a
 
 ### Discussed
 
-- Form-Felder ohne Einträge fehlen in Formular und Baum (siehe STORY-014, NEW-formfeld-aus-formular).
+- Form-Felder ohne Einträge fehlen in Formular und Baum (siehe STORY-014, TASK-153).
 
 ### Decided
 
