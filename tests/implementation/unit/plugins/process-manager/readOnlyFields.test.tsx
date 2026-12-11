@@ -62,7 +62,13 @@ describe("readOnly in FormView", () => {
 });
 
 describe("readOnly in the subform field", () => {
-	const subformField = field("sub", "form", { field_label: "Medikation" });
+	/** The field as the form has it: its options and entries are what the row shows; the tree node only serves the click. */
+	const subformFieldOf = (subform: SubformNode) =>
+		field("sub", "form", {
+			field_label: "Medikation",
+			field_options: subform.field_options,
+			child_forms: (subform.child_forms ?? []).map((child) => ({ ...form(), form_id: child.form_id, form_value_id: child.form_value_id })),
+		});
 	const actions: EntryActions = { startEntry: vi.fn(), copyEntry: vi.fn(), seedOf: vi.fn(), discard: vi.fn() };
 	const entry: FormNode = { form_id: "c", form_value_id: "e-1", parent_form_value_id: "v-1", form_label: "Eintrag", active: true };
 	const subformNode = (options: SubformNode["field_options"], entries: FormNode[]): SubformNode => ({
@@ -81,7 +87,7 @@ describe("readOnly in the subform field", () => {
 		await renderWithFormTexts(
 			<EntryActionsProvider value={actions}>
 				<FormNodeProvider value={node(subform)}>
-					<Component field={subformField} readOnly={readOnly} {...noop} />
+					<Component field={subformFieldOf(subform)} readOnly={readOnly} {...noop} />
 				</FormNodeProvider>
 			</EntryActionsProvider>,
 		);

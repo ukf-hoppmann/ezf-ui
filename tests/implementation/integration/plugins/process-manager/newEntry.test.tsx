@@ -36,12 +36,14 @@ interface Backend {
 	/** The subform field takes only one entry. */
 	single?: boolean;
 	entries?: SavedEntry[];
+	/** What the tree says about the subform field: by default the saved entries, `null` as the backend gives a field without entries. */
+	treeEntries?: SavedEntry[] | null;
 }
 
 const formHead = (extra: Record<string, unknown> = {}) => ({ form_id: "f-a", form_name: "f-a", form_label: "Aufnahme", form_position: 0, active: true, created_at: "2026-10-12 14:03:00", ...extra });
 
 /** A fake backend with one main form `f-a` that has a subform field `sub` (entries `f-child`), and that keeps what is saved. */
-function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend = {}) {
+function fakeBackend({ mainSaved = true, single = false, entries = [], treeEntries }: Backend = {}) {
 	const saved = [...entries];
 	/** Set to make the backend fail when an entry is asked for. */
 	const control = { failEntries: false };
@@ -77,7 +79,7 @@ function fakeBackend({ mainSaved = true, single = false, entries = [] }: Backend
 				form_position: 0,
 				active: true,
 				...(mainSaved ? { form_value_id: "v-f-a" } : {}),
-				form_fields: [{ field_id: "sub", field_label: "Vorerkrankungen", field_type: "form", active: true, child_form_id: "f-child", field_options: single ? [option("single_child_formvalue")] : [], child_forms: saved.map(entryNode) }],
+				form_fields: [{ field_id: "sub", field_label: "Vorerkrankungen", field_type: "form", active: true, child_form_id: "f-child", field_options: single ? [option("single_child_formvalue")] : [], child_forms: treeEntries === undefined ? saved.map(entryNode) : treeEntries?.map(entryNode) ?? null }],
 			},
 		],
 	});
@@ -319,6 +321,59 @@ describe("starting an entry of a subform field", () => {
 
 		await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.objectContaining({ severity: "warning", title: "Save first" })));
 		expect(where()).toBe(`${withPatient}&processValue=p-1&form=f-a`);
+	});
+});
+
+describe("the subform field is built from the form alone", () => {
+	const alert = vi.spyOn(modals, "alert");
+	const confirm = vi.spyOn(modals, "confirm");
+
+	beforeEach(() => {
+		alert.mockReset().mockResolvedValue(undefined);
+		confirm.mockReset().mockResolvedValue(true);
+	});
+	afterEach(cleanup);
+
+	it("shows a field without entries of a saved form with 0 when the tree has it with child_forms null, and „New entry“ opens a new entry", async () => {
+		await renderProcess({ treeEntries: null });
+
+		expect(screen.getByTestId(ids.subformCount("sub")).textContent).toBe("0 entries");
+		fireEvent.click(addButton());
+
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+		await desc();
+		expect(state()).toBe("unsaved");
+	});
+
+	it("takes the number of entries from the form, not from the tree", async () => {
+		await renderProcess({ entries: [older], treeEntries: [] });
+
+		expect(screen.getByTestId(ids.subformCount("sub")).textContent).toBe("1 entry");
+	});
+
+	it("takes the button from the form: a field with only one entry shows „Open entry“ although the tree has none", async () => {
+		await renderProcess({ single: true, entries: [older], treeEntries: [] });
+
+		expect(addButton().textContent).toBe("Open entry");
+	});
+
+	it("shows the inner subform field of a new, unsaved entry with 0 entries", async () => {
+		await renderProcess({ entries: [older] });
+		fireEvent.click(addButton());
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+
+		expect((await screen.findByTestId(ids.subformCount("deep"))).textContent).toBe("0 entries");
+		expect(screen.getByTestId(ids.subformAddButton("deep")).textContent).toBe("New entry");
+	});
+
+	it("shows the inner subform field of a copy with 0 entries, as its entries are not copied", async () => {
+		await renderProcess({ entries: [older] }, "v-old");
+		expect((await screen.findByTestId(ids.subformCount("deep"))).textContent).toBe("1 entry");
+
+		fireEvent.click(screen.getByTestId(ids.entryActionCopy));
+
+		await waitFor(() => expect(newKey()).toMatch(/^[0-9a-f-]{36}$/));
+		await waitFor(() => expect(screen.getByTestId(ids.subformCount("deep")).textContent).toBe("0 entries"));
 	});
 });
 

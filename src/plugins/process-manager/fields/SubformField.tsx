@@ -3,17 +3,18 @@ import { Box, Button, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useEntryActions, useFormNode } from "../entries/entryActions";
 import type { FieldComponentProps } from "./fieldRegister";
-import { entriesOf, formNodeKey } from "../tree/processTree";
-import { canAddEntry } from "../form/provisionalEntries";
+import { formNodeKey } from "../tree/processTree";
+import { subformFieldState } from "../form/provisionalEntries";
 import { useSubformOpen } from "./subformOpen";
 import { processManagerTestIds } from "../testIds";
 
 /**
  * A subform field in a form: its label, how many entries it has, and the
  * button „Neuer Eintrag“ (or „Eintrag öffnen“ when the field takes only one
- * entry and has it). The entries themselves are chosen in the tree. It needs the
- * node of its form and the actions of the page; without them (a form shown
- * outside of the page) it shows nothing. With `SubformOpenProvider` it needs
+ * entry and has it). Everything it shows comes from the field of the form, not
+ * from the tree; the tree is only the way to the entries: the click goes by the
+ * node of the form. It needs that node and the actions of the page; without
+ * them (a form shown outside of the page) it shows nothing. With `SubformOpenProvider` it needs
  * neither: it shows its label and one button of the provider (no entries).
  */
 export function SubformField({ field, readOnly }: FieldComponentProps) {
@@ -34,11 +35,9 @@ export function SubformField({ field, readOnly }: FieldComponentProps) {
 			</Box>
 		);
 	}
-	const subform = node?.form_fields?.find((candidate) => candidate.field_id === field.field_id);
-	if (!node || !actions || !subform) return null;
+	if (!node || !actions) return null;
 
-	const count = entriesOf(subform).filter((entry) => !entry.provisional).length;
-	const canAdd = canAddEntry(subform);
+	const { count, canAdd } = subformFieldState(field);
 	return (
 		<Box
 			data-testid={processManagerTestIds.subformRow(field.field_id)}

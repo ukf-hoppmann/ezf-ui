@@ -25,7 +25,10 @@ From `src/plugins/process-manager` (`index.ts`).
   `form_fields?`, `provisional?` (an unsaved entry, only on the page).
 - `SubformNode`: `field_id`, `field_label`, `field_type`, `active`,
   `child_form_id?`, `field_options?`, `child_forms?` (entries, in the order of
-  the answer). `entriesOf(subform)` gives `child_forms` or an empty list.
+  the answer). `entriesOf(subform)` gives `child_forms` or an empty list. The
+  tree is for navigation only; the form never reads it to show a subform field
+  (the backend delivers form fields without entries with `child_forms: null`
+  or `[]`, see NEW-baum-leere-formfelder).
 - `findFormNode(tree, key)`: main form by `form_id` or entry by
   `form_value_id`.
 - `ProcessTreeView` props: `tree`, `selectedKey`, `unsavedKey?`,

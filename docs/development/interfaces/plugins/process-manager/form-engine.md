@@ -49,8 +49,15 @@ From `src/plugins/process-manager` (`index.ts`).
 - `enum` and `bool` are native `select`s with "Keine Auswahl" (`TASK-076`
   decides whether they stay native). Date fields with
   `restriction_dateField_min_date` have a maximum date (`today` = local day).
-- `SubformField` without `SubformOpenProvider` needs `FormNodeProvider` and
-  `EntryActionsProvider` of the page; otherwise it shows nothing. With
+- `SubformField` shows label, number of entries, and button from its own
+  `field` alone (`subformFieldState(field)`: count = length of `child_forms`,
+  missing or `null` = 0; `canAdd` false only for `single_child_formvalue`
+  with an entry). Form and tree are independent: it reads nothing from the
+  tree, so it also shows up in a new, copied, or entry form and without
+  entries. Only the click is navigation: it needs `FormNodeProvider` (for the
+  key) and `EntryActionsProvider` of the page and calls
+  `startEntry(formNodeKey(node), field_id)`; without them it shows nothing.
+  With
   `readOnly` it shows label and number of entries, but no "Neuer Eintrag";
   the button "Eintrag öffnen" of a field that takes only one entry and has it
   stays, as it only navigates.

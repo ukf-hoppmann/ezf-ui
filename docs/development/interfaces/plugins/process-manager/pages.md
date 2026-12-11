@@ -89,6 +89,10 @@ entries), the page "Prozessübersicht" (all patients of a template), and the
 - Unique values: `useUniqueValues` loads the taken values of a field with
   `unique_fieldvalue` when it is first entered (`getFieldExtension`) and drops
   them after saving.
+- Form and tree are independent parts with their own queries: the form on
+  the right (also its subform fields) is built only from `getFormById` /
+  `getRecursiveFormById`, the tree only navigates. After saving a new entry
+  the form above it (tag `Form` of its `form_value_id`) is loaded anew.
 - Subform entries: "Neuer Eintrag" at the subform field creates a provisional
   node (UUID in the browser, parent `form_value_id`), only while it is the
   selected node; the parent form must be saved first. Copying a saved entry
