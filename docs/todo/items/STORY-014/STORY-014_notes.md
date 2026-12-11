@@ -2,13 +2,16 @@
 
 ## State
 
-- Goal/Status: Alle Pflicht-Aufgaben abgeschlossen, wartet auf Bestätigung des Owners (2026-11-03)
-- Next step: Bestätigung durch den Owner (2026-11-03)
-- Open: Speichern einer Kopie nicht gegen das echte Backend geprüft (TASK-078) (2026-11-03)
-- Decided: Eintrag nur unter gespeichertem Elternformular; Baum zeigt das fertige Label aus dem Gerippe, vorläufige Einträge Feld-Label + „neu“; Kopieren nur in der Leiste im Formular-Kopf (TASK-080) (2026-11-03)
-- References: EPIC-002 (Aufteilung), TASK-070, TASK-071, TASK-078, TASK-079, TASK-080 (2026-11-03)
+- Goal/Status: Wieder geöffnet: Form-Feld ohne Einträge fehlt in Formular und Baum (2026-12-11)
+- Next step: NEW-formfeld-aus-formular umsetzen (2026-12-11)
+- Open:
+  - Speichern einer Kopie nicht gegen das echte Backend geprüft (TASK-078) (2026-11-03)
+- Decided:
+  - Eintrag nur unter gespeichertem Elternformular; Baum zeigt das fertige Label aus dem Gerippe, vorläufige Einträge Feld-Label + „neu“; Kopieren nur in der Leiste im Formular-Kopf (TASK-080) (2026-11-03)
+  - Formular und Baum sind unabhängig, jeder zeigt nur, was seine API liefert; Form-Feld nur aus dem Formular (2026-12-11)
+- References: EPIC-002, TASK-070, TASK-071, TASK-078, TASK-079, TASK-080, NEW-formfeld-aus-formular, NEW-baum-leere-formfelder (2026-12-11)
 
-State confirmed after entry 2026-11-03 — Alle Pflicht-Aufgaben abgeschlossen, Story wartet auf Bestätigung (ad55a46b359c)
+State confirmed after entry 2026-12-11 — Wieder geöffnet: Form-Feld fehlt ohne Einträge (635d7e37f8a7)
 
 ## 2026-10-22 — Elternformular speichern und Beschriftung von Einträgen
 
@@ -47,3 +50,18 @@ State confirmed after entry 2026-11-03 — Alle Pflicht-Aufgaben abgeschlossen, 
 ### Open
 
 - Speichern einer Kopie nicht gegen das echte Backend geprüft (TASK-078).
+
+## 2026-12-11 — Wieder geöffnet: Form-Feld fehlt ohne Einträge
+
+### Discussed
+
+- Ein Form-Feld ohne Einträge fehlt im Formular und im Baum, bei neuen, kopierten und gespeicherten Einträgen sowie im Hauptformular. Ursache und Belege in den Notizen von NEW-formfeld-aus-formular.
+
+### Decided
+
+- Story mit Zustimmung des Owners wieder geöffnet, weil die Anzeige von Unterformularen zu ihrem Inhalt gehört. Neuer Pflicht-Task NEW-formfeld-aus-formular; der Backend-Teil steht als NEW-baum-leere-formfelder unter EPIC-005.
+- Grundsatz: Formular und Baum sind unabhängig, jeder zeigt nur, was seine API liefert.
+
+### Open
+
+- keine

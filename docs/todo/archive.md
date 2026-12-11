@@ -2259,36 +2259,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     abgeschnittener Namen beim Überfahren (Tooltip-Variante entfernt),
     Breite des Baums ziehbar.
 
-- `STORY-014` **Unterformulare: Einträge anlegen und kopieren**
-  - Uid: 8a9a60f3-0fbd-49fa-ae60-7fddfa375dbd.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: Yes.
-  - Status: Completed.
-  - Created: 2026-10-22.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: `STORY-013`.
-  - Goal: Unterformulare funktionieren wie in `src_old`, aber über die
-    Baum-Navigation aus STORY-013: neue Einträge anlegen (Felder mit einem
-    oder mehreren Einträgen), Einträge kopieren. Die Beschriftung der
-    Einträge im Baum kommt fertig aus dem Gerippe (STORY-013, TASK-066).
-  - Completion criteria: 1. In einem Unterformular-Feld lässt sich ein neuer
-    Eintrag anlegen; bei „nur ein Eintrag“ höchstens einer.
-    2. Ein neuer, noch nicht gespeicherter Eintrag steht als ungespeichert
-    markierter Knoten im Baum und verschwindet beim Abbrechen.
-    3. Nach dem Speichern steht der Eintrag im neu gezogenen Baum, die
-    Ansicht bleibt bei ihm.
-    4. Ein Eintrag lässt sich kopieren.
-    5. Einträge zeigen im Baum das Label aus dem Gerippe, die neuesten oben.
-  - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
-    sinnvoll beschriften.
-  - Resolution: Vom Owner am 2026-11-04 bestätigt: Neue Einträge, vorläufige
-    Einträge im Baum, Speichern mit Position, Kopieren über die Leiste im
-    Formular-Kopf und Labels aus dem Gerippe sind umgesetzt (TASK-070,
-    TASK-071, TASK-078, TASK-079, TASK-080). Das Speichern einer Kopie ist
-    nicht gegen das echte Backend geprüft.
-
 - `TASK-081` **ProcessBuilder: Aufteilung und Reihenfolge der Besprechung klären**
   - Uid: 9c94a634-c792-4149-b9f2-30c58b452fee.
   - Type: Task.
@@ -3977,26 +3947,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Ein nachgespieltes Backend aus Browser-Mitschnitten, damit die
     Browser-Tests auch dort laufen, wo das echte Backend fehlt (Cloud).
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-09 nach grünem Replay-Lauf in der Cloud und lokal (`npm run test:system:replay`).
-
-- `EPIC-002` **ProcessManager als Plugin**
-  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
-  - Type: Epic.
-  - Status: Completed.
-  - Created: 2026-09-28.
-  - Area: ProcessManager.
-  - Priority: Normal.
-  - Dependencies: `EPIC-001`.
-  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
-    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
-    eigenen API-Endpunkten nach den Architekturregeln.
-  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
-    mit Speichern und Validierung sowie rekursive Unterformulare
-    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
-    die App bricht; es nutzt Core und andere Schichten nur über deren
-    öffentliche API.
-  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
-    Patienten-Plugin aufbaut.
-  - Resolution: Vom Projektinhaber bestätigt am 2026-12-09; alle Kinder abgeschlossen (TASK-062 liegt im Papierkorb).
 
 - `TASK-052` **Selenium-Ablauf für die Patiententabelle nachziehen (Auswahl und Neuladen)**
   - Uid: 802b1465-f9c3-4330-bda3-e72d3fac180c.

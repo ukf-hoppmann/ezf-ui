@@ -642,3 +642,96 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Ein Browser-Test stellt sicher, dass die Tabellen nach dem
     ag-grid-Update alle Spalten zeigen und Filter, Sortierung und Klicks
     funktionieren.
+
+- `EPIC-002` **ProcessManager als Plugin**
+  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
+  - Type: Epic.
+  - Status: Open.
+  - Created: 2026-09-28.
+  - Priority: Normal.
+  - Dependencies: `EPIC-001`.
+  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
+    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
+    eigenen API-Endpunkten nach den Architekturregeln.
+  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
+    mit Speichern und Validierung sowie rekursive Unterformulare
+    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
+    die App bricht; es nutzt Core und andere Schichten nur über deren
+    öffentliche API.
+  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
+    Patienten-Plugin aufbaut.
+
+- `STORY-014` **Unterformulare: Einträge anlegen und kopieren**
+  - Uid: 8a9a60f3-0fbd-49fa-ae60-7fddfa375dbd.
+  - Type: Story.
+  - Parent: `EPIC-002`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-10-22.
+  - Priority: Normal.
+  - Dependencies: `STORY-013`.
+  - Goal: Unterformulare funktionieren wie in `src_old`, aber über die
+    Baum-Navigation aus STORY-013: neue Einträge anlegen (Felder mit einem
+    oder mehreren Einträgen), Einträge kopieren. Die Beschriftung der
+    Einträge im Baum kommt fertig aus dem Gerippe (STORY-013, TASK-066).
+  - Completion criteria: 1. In einem Unterformular-Feld lässt sich ein neuer
+    Eintrag anlegen; bei „nur ein Eintrag“ höchstens einer.
+    2. Ein neuer, noch nicht gespeicherter Eintrag steht als ungespeichert
+    markierter Knoten im Baum und verschwindet beim Abbrechen.
+    3. Nach dem Speichern steht der Eintrag im neu gezogenen Baum, die
+    Ansicht bleibt bei ihm.
+    4. Ein Eintrag lässt sich kopieren.
+    5. Einträge zeigen im Baum das Label aus dem Gerippe, die neuesten oben.
+  - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
+    sinnvoll beschriften.
+
+- `NEW-formfeld-aus-formular` **Formular-Feld „Form“ nur aus dem Formular anzeigen**
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-11.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Das Formular rechts wird komplett aus der Antwort seiner eigenen
+    Abfrage (`getFormById` / `getRecursiveFormById`) aufgebaut, auch das
+    Form-Feld mit Name, Anzahl der Einträge und Knopf. Es hängt nicht mehr
+    vom Baum ab; der Baum dient nur der Navigation.
+  - Completion criteria: 1. Ein Form-Feld ohne Einträge zeigt „0 Einträge“
+    und „Neuer Eintrag“, im Hauptformular wie in einem Untereintrag, bei
+    neuen, kopierten und gespeicherten Formularen.
+    2. Die Anzahl kommt aus `child_forms` des Felds (fehlt oder `null` = 0,
+    sonst die Länge der Liste); „Eintrag öffnen“ öffnet den Eintrag aus
+    dieser Liste.
+    3. Die Anzeige des Form-Felds liest nichts aus dem Baum.
+    4. Nach dem Speichern eines neuen Untereintrags zeigt das Formular
+    darüber die neue Anzahl (es wird neu geladen).
+    5. Beim Kopieren werden Untereinträge weiterhin nicht mitkopiert.
+  - Summary: Das Feld für Unterformulare (z. B. „Aliquots“, „Passage Form“)
+    verschwindet, sobald es keine Einträge hat. Künftig zeigt das Formular
+    es immer, allein aus seinen eigenen Daten.
+
+- `NEW-baum-leere-formfelder` **Backend: Prozess-Baum liefert Form-Felder auch ohne Einträge**
+  - Type: Story.
+  - Parent: `EPIC-005`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-11.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: `getTreeByProcessValueId` liefert bei jedem gespeicherten Formular
+    (Hauptformular und Eintrag) alle aktiven Form-Felder, auch die ohne
+    Einträge; dann mit `child_forms: null` oder `[]`. Der Baum der UI zeigt
+    damit leere Unterordner mit 0, ohne etwas aus der Vorlage oder dem
+    Formular abzuleiten.
+  - Completion criteria: 1. Ein gespeichertes Formular mit einem Form-Feld
+    ohne Einträge hat in der Antwort von `getTreeByProcessValueId` dieses
+    Feld (`field_id`, `field_label`, `field_type`, `child_form_id`,
+    `field_options`) mit `child_forms` als `null` oder leerer Liste.
+    2. Felder mit Einträgen bleiben unverändert.
+    3. Die UI ist gegen das geänderte Backend geprüft: der Baum zeigt den
+    leeren Ordner mit 0 (bei vorläufigen, ungespeicherten Einträgen
+    weiterhin keinen).
+  - Summary: Nach dem Speichern fehlen im Baum die Ordner für
+    Unterformulare ohne Einträge, weil das Backend sie weglässt. Das
+    Backend soll sie immer mitliefern.

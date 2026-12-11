@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Abgeschlossen; vom Projektverantwortlichen bestätigt (2026-12-09).
-- Next step: keiner.
+- Goal/Status: Wieder geöffnet für STORY-014 (Form-Feld ohne Einträge) (2026-12-11)
+- Next step: NEW-formfeld-aus-formular unter STORY-014 umsetzen (2026-12-11)
 - Open:
   - keine
 - Decided:
@@ -13,9 +13,10 @@
   - Datenverlust-Schutz mit `scope: "query"` und `useNavigateUnguarded()` (2026-10-22)
   - Epic wieder geöffnet, weil Prozesse inaktivieren neue Arbeit im ProcessManager ist (2026-12-04)
   - Epic am 2026-12-07 wieder geöffnet, weil die Prozessübersicht inaktive Prozesse behandeln soll (2026-12-07)
+  - Epic wieder geöffnet für STORY-014: Form-Feld ohne Einträge (2026-12-11)
 - References: Notizen von STORY-013, STORY-014, STORY-015, STORY-032
 
-State confirmed after entry 2026-12-09 — Abschluss bestätigt (18188c8e41f1)
+State confirmed after entry 2026-12-11 — Wieder geöffnet für STORY-014 (e11a71559bac)
 
 ## 2026-09-28 — Zuordnung der Formular-Engine
 
@@ -210,6 +211,20 @@ State confirmed after entry 2026-12-09 — Abschluss bestätigt (18188c8e41f1)
 ### Decided
 
 - Status Completed, ins Archiv verschoben (Projektverantwortlicher, 2026-12-09).
+
+### Open
+
+- keine
+
+## 2026-12-11 — Wieder geöffnet für STORY-014
+
+### Discussed
+
+- Form-Felder ohne Einträge fehlen in Formular und Baum (siehe STORY-014, NEW-formfeld-aus-formular).
+
+### Decided
+
+- Epic mit Zustimmung des Owners wieder geöffnet, damit STORY-014 wieder geöffnet und der Task darunter angelegt werden kann.
 
 ### Open
 
