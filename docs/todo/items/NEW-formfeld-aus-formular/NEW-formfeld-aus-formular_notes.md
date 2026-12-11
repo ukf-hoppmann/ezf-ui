@@ -2,19 +2,20 @@
 
 ## State
 
-- Goal/Status: Ursache geklärt, Grundsatz entschieden, Spec steht; noch nicht begonnen (2026-12-11)
-- Next step: Umsetzung planen und dem Owner vorlegen (2026-12-11)
+- Goal/Status: Ursache geklärt, Grundsatz entschieden, Spec steht; Umsetzungsplan vorgelegt (2026-12-11)
+- Next step: Freigabe des Umsetzungsplans durch den Owner (2026-12-11)
 - Open:
-  - keine
+  - Öffnen eines vorläufigen Eintrags, solange der Baum den Ordner nicht hat (2026-12-11)
 - Decided:
   - Formular und Baum sind unabhängige UI-Teile mit eigenen Abfragen; jeder zeigt nur, was seine Abfrage liefert, und leitet nichts aus dem anderen ab (2026-12-11)
   - Das Form-Feld zeigt Name, Anzahl und Knopf allein aus dem Feld im Formular; Anzahl aus `child_forms` (fehlt/`null` = 0, sonst Länge) (2026-12-11)
   - Fehlt einem Teil etwas, liefert das Backend es nach; für den Baum siehe NEW-baum-leere-formfelder (2026-12-11)
   - Das Formular darüber wird nach dem Speichern eines neuen Untereintrags neu geladen (2026-12-11)
   - Kopieren übernimmt Untereinträge weiterhin bewusst nicht (2026-12-11)
+  - Der Formular-Editor gibt „gespeichert“ an das Form-Feld weiter; „Neuer Eintrag“ nimmt seine Angaben aus Formular und Feld (2026-12-11)
 - References: Spec NEW-formfeld-aus-formular_spec.md; STORY-014; NEW-baum-leere-formfelder
 
-State confirmed after entry 2026-12-11 — Form-Feld verschwindet ohne Einträge (a32e7a71ab6b)
+State confirmed after entry 2026-12-11 — Umbau des Form-Felds (ddfb9950c852)
 
 ## 2026-12-11 — Form-Feld verschwindet ohne Einträge
 
@@ -38,3 +39,20 @@ State confirmed after entry 2026-12-11 — Form-Feld verschwindet ohne Einträge
 ### Open
 
 - keine
+
+## 2026-12-11 — Umbau des Form-Felds
+
+### Discussed
+
+- Alle anderen Feldtypen (`InputField`, `ChoiceField`) zeigen sich schon nur aus dem Feld von `getFormById`; nur `SubformField` liest den Baum-Knoten.
+- „Gespeichert oder nicht“ steht nur am Baum-Knoten (`provisional`), nicht in den Formulardaten; ein vorläufiger Eintrag hat seine künftige `form_value_id` schon im Formular.
+- Ein vorläufiger Eintrag wird heute nur gefunden, wenn er im Baum hängt; fehlt der Ordner im Baum (heutiges Backend), fände die Seite ihn nicht.
+
+### Decided
+
+- Der Formular-Editor gibt den Zustand „gespeichert“ des geöffneten Formulars an das Form-Feld weiter (Zustand des Formulars, keine Anzeige aus dem Baum).
+- Name, Anzahl, Knopf und Ziel von „Eintrag öffnen“ kommen aus dem Feld; „Neuer Eintrag“ bekommt seine Angaben vom Formular und vom Feld statt aus dem Baum.
+
+### Open
+
+- Wie ein vorläufiger Eintrag geöffnet wird, wenn der Baum den Ordner noch nicht hat (Vorschlag im Umsetzungsplan).
