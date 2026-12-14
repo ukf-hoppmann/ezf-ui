@@ -21,15 +21,37 @@ Wiederaufnahme, falls ja:
 3. Diese Spec und, bei Thema 1, Ziel und Abschlusskriterien der Story
    anpassen; dann `TASK-087` planen.
 
-## 0a. Stand 2026-12-08
+## 0a. Stand 2026-12-14
 
-Zusatzinfos eines Felds (Datumsgrenzen, Regex) werden als Feld-Optionen mit
-Wert (`value: { active, inactive }`) gespeichert, nicht als eigene Attribute.
-Das Backend speichert solche Werte erst mit `field_option_attributes`
-(geplant). Bis dahin ist das Höchstdatum im Builder gesperrt. Erster Schritt
-danach: `TASK-121` (zentrale Funktionen, Datumsgrenzen
-`min_fieldvalue`/`max_fieldvalue`). Die Namen der Regex-Optionen werden in
-`TASK-087` geklärt; die Attribute `field_regex_*` entfallen dann.
+Zusatzinfos eines Felds (Datumsgrenzen, Regex) werden als Feld-Optionen
+gespeichert, nicht als eigene Attribute. Das Backend (Repo `EZF-Backend`,
+Branch `Development`, noch nicht in `main`) speichert Zusatzwerte jetzt in
+`field_option_attributes`:
+
+- Eine Feld-Option (`field_options[]`) hat zusätzlich
+  `attributes: [{ id?, active?, attribute }]`. `attribute` ist ein Text mit
+  höchstens 256 Zeichen; `active` ist standardmäßig `true`; `id` wird bei
+  Fehlen erzeugt. Nur Objekte, keine String-Arrays.
+- Fehlt `attributes` oder ist es `null`, bleiben gespeicherte Attribute
+  unverändert; `[]` löscht sie; ein gefülltes Array ersetzt die Menge.
+- Laden: `GET getTreeByProcessId?pid=…` (Vorlage, vom Builder genutzt),
+  ebenso Formular-Reads und Export. Speichern: `POST persistProcessTemplate`
+  (Body: Liste mit der einen Vorlage). Ohne Attributzeilen fehlt `attributes`.
+- Die Attribute hängen an der gemeinsamen Optionsdefinition
+  (`field_options`, Name global eindeutig), nicht an Feld oder Formularfeld.
+  Ein Wert gälte also für alle Felder mit dieser Option.
+- Das alte `value: { active, inactive }` bleibt nur für
+  `child_formvalue_label` (Listen von Feld-IDs); für andere Optionen wertet das
+  Backend nur das Aktiv-Flag aus.
+
+Offen (Owner klärt mit dem Backend): Wie wird ein Wert je Feld abgebildet,
+wenn Attribute an der globalen Option hängen? Vorschläge: Spalte `field_id`
+in `field_option_attributes`, oder Wert je Feld in `field_field_options`.
+Bis dahin ist das Höchstdatum im Builder gesperrt. Erster Schritt danach:
+`TASK-121` (zentrale Funktionen, Datumsgrenzen `min_fieldvalue`/
+`max_fieldvalue`). Die Namen der Regex-Optionen werden in `TASK-087`
+geklärt; die Attribute `field_regex_*` entfallen dann. Datenmodell:
+`TASK-121_datenmodell.md`.
 
 ## 1. Ziel
 
