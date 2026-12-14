@@ -44,13 +44,17 @@ Branch `Development`, noch nicht in `main`) speichert Zusatzwerte jetzt in
   `child_formvalue_label` (Listen von Feld-IDs); für andere Optionen wertet das
   Backend nur das Aktiv-Flag aus.
 
-Offen (Owner klärt mit dem Backend): Wie wird ein Wert je Feld abgebildet,
-wenn Attribute an der globalen Option hängen? Vorschläge: Spalte `field_id`
-in `field_option_attributes`, oder Wert je Feld in `field_field_options`.
-Bis dahin ist das Höchstdatum im Builder gesperrt. Erster Schritt danach:
-`TASK-121` (zentrale Funktionen, Datumsgrenzen `min_fieldvalue`/
-`max_fieldvalue`). Die Namen der Regex-Optionen werden in `TASK-087`
-geklärt; die Attribute `field_regex_*` entfallen dann. Datenmodell:
+Ein Wert je Feld ist damit nicht speicherbar (anders als bei `enum_options`,
+die eine Spalte `field_id` haben). Entscheidung (Owner, 2026-12-14): Die
+Regex-Muster werden als global gespeicherte Feld-Optionen umgesetzt. Ein
+benanntes Muster ist eine Option, die Regex steht in ihrem Attribut
+(nicht kleingeschrieben, bis 256 Zeichen); ein Feld nutzt das Muster, indem
+es die Option bekommt.
+
+Offen (Notizen, Themen 10–13): Quelle der Musterliste (kein Backend-Endpunkt
+für alle Optionen), Kodierung von Sperre und Prüfung, Schutz der globalen
+Attribute beim Speichern, Zukunft der Datumsgrenzen in `TASK-121`. Das
+Höchstdatum bleibt im Builder gesperrt. Datenmodell:
 `TASK-121_datenmodell.md`.
 
 ## 1. Ziel

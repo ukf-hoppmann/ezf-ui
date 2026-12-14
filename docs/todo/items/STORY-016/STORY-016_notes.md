@@ -2,31 +2,31 @@
 
 ## State
 
-- Goal/Status: Offen, wartet auf das Backend: Werte von Feld-Optionen werden erst mit `field_option_attributes` gespeichert; Höchstdatum bis dahin gesperrt (2026-12-08)
-- Next step: Auf das Backend warten (Owner klärt direkt); dann `TASK-121` umsetzen, danach Regex-Namen in `TASK-087` (2026-12-08)
+- Goal/Status: Offen; Werte je Feld sind im Backend nicht möglich (`field_option_attributes` hängt an der globalen Option); Regex wird über globale Optionen mit Attributen umgesetzt (2026-12-14)
+- Next step: Owner entscheidet Themen 10–13 (Musterquelle, Kodierung Sperre/Prüfung, Schutz beim Speichern, Zukunft von `TASK-121`); danach Spec und Ziele von `TASK-121`/`TASK-087` anpassen (2026-12-14)
 - Open:
-  - 5 Speicherort der Regex: Feld-Optionen mit Wert, wie beim Höchstdatum (Owner-Richtung 2026-12-08), statt Spalten; Optionsnamen offen (2026-12-08)
-  - 9 Wertspeicher im Backend: `field_option_attributes` ist nicht integriert und hängt nur an der (global eindeutigen) Option; Vorschlag: Spalte `field_id` ergänzen, Zeilen = Werte (`active` 1/0 = `value.active`/`value.inactive`); Owner klärt mit dem Backend direkt (2026-12-08)
+  - 10 Quelle der Musterliste: Backend kennt keinen Endpunkt, der alle Optionen liefert; a neuer Lese-Endpunkt im Backend, b Liste in den Plugin-Einstellungen mit Name = Optionsname, Regex aus dem Backend; Empfehlung a (2026-12-14)
+  - 11 Kodierung Sperre/Prüfung: a je Art eine Option (`regex_restriction_<id>`, `regex_validation_<id>`, je ein Attribut = Regex), b eine Option je Muster mit Präfix im Attribut (`restriction:…`); Empfehlung a (2026-12-14)
+  - 12 Schutz der globalen Attribute: Builder lässt `attributes` beim normalen Speichern weg (unverändert), sendet sie nur in der Musterpflege; Empfehlung ja (2026-12-14)
+  - 13 Datumsgrenzen in `TASK-121`: a feste globale Optionen (`max_fieldvalue_today`), b aus `TASK-121` streichen, Höchstdatum bleibt gesperrt oder wird entfernt, c `TASK-121` wird nur der zentrale Mechanismus für Regex; Empfehlung c (2026-12-14)
   - 1 Ein benanntes Muster trägt Sperre und Prüfung als Paar (wie die PIZ im Altcode); Ziel und Abschlusskriterien der Story („sperrt oder prüft“) wären dann anzupassen (2026-11-05)
   - 3 Musterliste in den Plugin-Einstellungen: `patterns` mit `{ id, label: { de, en, fr }, restriction?, validation? }`; ungültige Regex weglassen und loggen oder Plugin aus; Label übersetzt oder ein Text (2026-11-05)
   - 4 Abschnitt `PatternSetting`, eine Aktion `setFieldPattern` für alle Bausteine, Prüffunktion `meetsPattern` aus dem ProcessManager öffentlich (2026-11-05)
 - Decided:
+  - Werte je Feld über `field_option_attributes` gehen nicht; die Regex-Muster werden als global gespeicherte Feld-Optionen mit Attributen umgesetzt (Owner nach Klärung mit dem Backend, 2026-12-14)
+  - Speicherort der Regex: Feld-Optionen (Thema 5, Owner 2026-12-08), konkret globale Option mit Attributen (2026-12-14)
   - Höchstdatum im Builder gesperrt auf „Keines“ mit Hinweis, bis das Backend Werte speichert (2026-12-08)
   - Eine Task `TASK-121` (zuerst als `TASK-140` angelegt) für Mechanismus und Datumsgrenzen (2026-12-08)
-  - Backend bekommt `field_option_attributes` (Owner); Optionen mit Wert ruhen bis dahin (2026-12-08)
   - Namen der Datumsgrenzen: `min_fieldvalue`, `max_fieldvalue`; Grenze im Format des Feldwerts (2026-12-08)
-  - Keine Erinnerung für die Backend-Änderung; Owner klärt direkt (2026-12-08)
   - Zentrale Funktionen: `hasOption` (öffentlich) und `optionValues` im ProcessManager, `setOptionValues` im Builder-Modell; `isOptionOn` entfällt (2026-12-08)
   - Datum bekommt Unter- und Obergrenze (2026-12-08)
-  - Hier nur der allgemeine Mechanismus, umgesetzt am Datumsfeld; Namen der Regex-Optionen separat (Vorschlag `TASK-087`) (2026-12-08)
-  - Die UI liest Zusatzinfos direkt als Feld-Option mit Wert (wie `required_field`, `child_formvalue_label`); keine Umsetzung auf eigene Attribute beim Laden und Speichern; `restriction_dateField_min_date` und die Regex-Attribute entfallen (2026-12-08)
-  - Zusatzinfos eines Felds (Höchstdatum, später Regex) werden über Feld-Optionen und deren Werte gespeichert; als allgemeiner Mechanismus in der Architektur zu beschreiben (2026-12-08)
-  - Start mit dem Höchstdatum, weil die Umsetzung für alle gleich wird (2026-12-08)
-  - Story zurückgestellt, bis das Team über Backend-Unterstützung entschieden hat (2026-11-05)
-  - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein, damit sie an andere Feldtypen gehängt werden kann (2026-11-05)
-- References: `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, `note:NOTE-013`, `src/plugins/process-manager/replaceFieldValue.ts`, `validateForm.ts`, Altcode `PatientCoreToForm.ts`
+  - Die UI liest Zusatzinfos direkt als Feld-Option (wie `required_field`, `child_formvalue_label`); keine Umsetzung auf eigene Attribute beim Laden und Speichern; `restriction_dateField_min_date` und die Regex-Attribute entfallen (2026-12-08)
+  - Zusatzinfos eines Felds werden über Feld-Optionen gespeichert; als allgemeiner Mechanismus in der Architektur zu beschreiben (2026-12-08)
+  - Story zurückgestellt, bis das Team über Backend-Unterstützung entschieden hat (2026-11-05); aufgehoben, Story wird umgesetzt (2026-12-08)
+  - Eingabemuster zunächst nur für Textfelder (`str`); die Komponente bleibt allgemein (2026-11-05)
+- References: `TASK-121` (Notizen und `TASK-121_datenmodell.md`), `TASK-087`, `TASK-081` (Thema 4.3), Spec `STORY-017` Abschnitt 8, `TASK-096`, Backend `EZF-Backend` Branch `Development` (`Plugins/ProcessTracker`), `src/plugins/process-builder/model/wire.ts`
 
-State confirmed after entry 2026-12-08 — `TASK-121` übernimmt `TASK-140` (07326465c036)
+State confirmed after entry 2026-12-14 — Globale Optionen mit Attributen für Regex (ecd5418d9f94)
 
 ## 2026-12-08 — Speicherort über Feld-Optionen
 
@@ -108,3 +108,20 @@ State confirmed after entry 2026-12-08 — `TASK-121` übernimmt `TASK-140` (073
 
 - Die ältere Task `TASK-121` („Höchstdatum entfernen oder ins Backend verlagern“, `EPIC-003`) war dasselbe Thema. Sie ist jetzt die Umsetzungs-Task unter dieser Story; `TASK-140` liegt im Papierkorb. Verweise hier zeigen auf `TASK-121`. Begründung in den Notizen von `TASK-121`.
 
+## 2026-12-14 — Globale Optionen mit Attributen für Regex
+
+### Discussed
+
+- Befund Backend (`Development`): `field_option_attributes` hängt nur an `field_options` (Name global eindeutig, kleingeschrieben); anders als `enum_options` (Spalte `field_id`) gibt es keinen Feldbezug. Ein Wert je Feld (Datumsgrenze) ist damit nicht speicherbar; ein zweites Feld würde den Wert des ersten überschreiben. Details in den Notizen von `TASK-121`.
+- Owner hat mit dem Backend geklärt: Werte je Feld gehen nicht. Die Regex braucht aber genau globale Optionen mit Attributen: ein benanntes Muster ist eine globale Option, die Regex steht im Attribut, ein Feld nutzt das Muster, indem es die Option bekommt.
+- Passt dazu: `attribute` wird nicht kleingeschrieben (Regex bleibt erhalten), bis 256 Zeichen; mehrere Attribute je Option; inaktive Attribute werden mitgeladen.
+- Themenplan (offen, je mit Empfehlung):
+  - 10 Musterquelle. Das Backend liefert Optionen nur an Feldern (`getTreeByProcessId`, `getFormById`); ein Muster, das in der Vorlage noch kein Feld hat, ist der UI unbekannt. a neuer Lese-Endpunkt „alle Feld-Optionen mit Attributen“ (eine Quelle, Pflege im Backend); b Liste in den Plugin-Einstellungen (Name, Label), Regex im Backend (zwei Quellen, können auseinanderlaufen). Empfehlung a.
+  - 11 Sperre und Prüfung. a je Art eine Option `regex_restriction_<id>` / `regex_validation_<id>` mit genau einem Attribut: Wahl je Feld bleibt wie in der Story („sperrt oder prüft“), Auswertung einfach; Nachteil: zwei Optionen je Muster. b eine Option je Muster, Attribute mit Präfix `restriction:` / `validation:`: kompakt, aber Feld kann die Art nicht wählen (berührt Thema 1). Empfehlung a.
+  - 12 Speichern. `persistProcessTemplate` ersetzt die Attributmenge global, sobald `attributes` gefüllt ist; der Builder sendet heute geladene Optionen unverändert zurück (`wire.ts`) und könnte so mit altem Stand die Muster aller Vorlagen überschreiben. Vorschlag: beim normalen Speichern `attributes` weglassen (bleibt unverändert), nur die Musterpflege sendet sie.
+  - 13 `TASK-121`. Datumsgrenzen je Feld sind nicht speicherbar. a feste globale Optionen (`max_fieldvalue_today`, `min_fieldvalue_today`): nur relative Grenzen, kein freies Datum; b Datumsgrenzen streichen, Höchstdatum bleibt gesperrt oder wird entfernt; c `TASK-121` wird zum zentralen Mechanismus „Feld-Option mit globalen Attributen“, erster Anwender die Regex, Datum entfällt oder kommt als a. Empfehlung c (Ziel und Kriterien von `TASK-121` ändern sich, Owner-Freigabe nötig).
+
+### Decided
+
+- Regex-Muster werden als global gespeicherte Feld-Optionen mit `field_option_attributes` umgesetzt (Owner, 2026-12-14).
+- Werte je Feld über Attribute sind verworfen (Backend unterstützt keinen Feldbezug; Owner, 2026-12-14). Offen 9 erledigt.

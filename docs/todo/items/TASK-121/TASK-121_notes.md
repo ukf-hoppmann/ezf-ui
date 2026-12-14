@@ -2,17 +2,18 @@
 
 ## State
 
-- Goal/Status: Offen; Backend-Branch `Development` hat `field_option_attributes` (an der globalen Option), die Zuordnung je Feld ist offen; Ziel und Kriterien aus `TASK-140` übernommen (2026-12-14)
-- Next step: Owner klärt mit dem Backend, wie ein Wert je Feld gespeichert wird; danach Umsetzung planen (zentrale Funktionen, dann Datumsgrenzen, dann Architekturregel) (2026-12-14)
+- Goal/Status: Offen; Datumsgrenzen je Feld sind im Backend nicht speicherbar; Zukunft der Task offen (Thema 13 in `STORY-016`) (2026-12-14)
+- Next step: Owner entscheidet Thema 13 in `STORY-016` (a feste globale Optionen, b Datum streichen, c Task wird Mechanismus für Regex); danach Ziel und Kriterien anpassen (2026-12-14)
 - Open:
-  - Wert je Feld: Attribute hängen nur an `field_options` (global eindeutig), nicht an Feld oder Formularfeld; ein Datum gälte für alle Felder mit der Option. Vorschlag: `field_id` in `field_option_attributes` (2026-12-14)
+  - Zukunft der Task (Thema 13 in `STORY-016`) (2026-12-14)
 - Decided:
+  - Wert je Feld über `field_option_attributes` geht nicht; Regex nutzt globale Optionen mit Attributen (Owner, Notizen `STORY-016`, 2026-12-14)
   - Höchstdatum wird nicht entfernt, sondern kommt als Feld-Option mit Wert aus dem Backend (Entscheidung in `STORY-016`, 2026-12-08)
   - `TASK-121` ist die Umsetzungs-Task unter `STORY-016`; `TASK-140` (Duplikat) liegt im Papierkorb (2026-12-08)
   - Keine Spec unter `EPIC-005`; der Owner klärt das Backend direkt (2026-12-08)
 - References: Notizen und Spec von `STORY-016` (Einträge vom 2026-12-08), `TASK-140`, `src/plugins/process-builder/properties/MaxDateSetting.tsx`
 
-State confirmed after entry 2026-12-14 — Backend-Stand `Development` (ee923a3e5f8d)
+State confirmed after entry 2026-12-14 — Wert je Feld verworfen (5206ce0fcbc0)
 
 
 ## 2026-12-08 — Überführt aus der Entscheidungs-Task
@@ -39,3 +40,9 @@ State confirmed after entry 2026-12-14 — Backend-Stand `Development` (ee923a3e
 ### Decided
 
 - Nichts Neues entschieden; offene Frage „Wert je Feld“ geht an den Owner/das Backend. Datenmodell in `TASK-121_datenmodell.md`.
+
+## 2026-12-14 — Wert je Feld verworfen
+
+### Decided
+
+- Owner nach Klärung mit dem Backend: Werte je Feld gehen nicht; die Regex wird über global gespeicherte Optionen mit Attributen umgesetzt. Folgen für diese Task (Datumsgrenzen) als Thema 13 in den Notizen von `STORY-016`.
