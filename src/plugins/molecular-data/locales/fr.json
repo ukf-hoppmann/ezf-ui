@@ -4,7 +4,8 @@
 		"genetics": "Genetics"
 	},
 	"entry": {
-		"filter": "Filtre"
+		"filter": "Filtre",
+		"variants": "Variants"
 	},
 	"load": {
 		"progress": "Chargement des données …",
@@ -65,5 +66,22 @@
 	},
 	"analyses": {
 		"failed": "Les analyses du patient n'ont pas pu être récupérées."
+	},
+	"variants": {
+		"count_one": "{{count}} variant",
+		"count_other": "{{count}} variants",
+		"none": "Aucun variant",
+		"nothingLoaded": "Rien n’est chargé",
+		"toFilter": "Aller à la page « Filtre »",
+		"yes": "oui",
+		"no": "non",
+		"loading": "Chargement des variants …",
+		"loadError": "Les variants n’ont pas pu être chargés.",
+		"pagination": {
+			"rowsPerPage": "Variants par page",
+			"displayed": "{{from}}–{{to}} sur {{count}}",
+			"next": "Page suivante",
+			"previous": "Page précédente"
+		}
 	}
 }

@@ -5,7 +5,7 @@ import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
 import { backendMessageOf } from "../../../../../src/core/api/backendMessage";
 import { createAppStore, initI18n, type PluginSelection } from "../../../../../src/core";
 import { molecularDataApi } from "../../../../../src/plugins/molecular-data/api";
-import type { PatientAnalyses, SnvLoadResponse, SnvState } from "../../../../../src/plugins/molecular-data/types";
+import type { PatientAnalyses, SnvColumns, SnvLoadResponse, SnvState, SnvTablePage } from "../../../../../src/plugins/molecular-data/types";
 import { fakeConnection } from "../../../../helpers/fakeBackend";
 import { jsonAnswer } from "../../../../helpers/patientHost";
 
@@ -166,6 +166,121 @@ describe("the API of molecular-data", () => {
 				code: "variant_filter_analysis_list_failed",
 				display: { severity: "error", behavior: "dismissable" },
 			});
+		});
+	});
+	describe("getSnvColumns", () => {
+		const columns: SnvColumns = {
+			generation: 3,
+			columns: [
+				{ path: ["variant", "chromosome"], group: "variant", label: "chromosome", type: "text" },
+				{ path: ["specific", "p-1", "zygosity"], group: "specific", label: "zygosity", type: "enum", values: ["het", "hom"] },
+			],
+		};
+
+		it("asks with GET getSnvColumns, sends no generation and returns the answer", async () => {
+			const { store, backend } = await start({ "/getSnvColumns": () => jsonAnswer(columns) });
+
+			const result = await store.dispatch(molecularDataApi.endpoints.getSnvColumns.initiate(3));
+
+			expect(result.data).toEqual(columns);
+			const request = backend.requests[0]!;
+			expect(request.method).toBe("GET");
+			expect(new URL(request.url).search).toBe("");
+		});
+
+		it("keeps one cache entry per generation", async () => {
+			const { store, backend } = await start({ "/getSnvColumns": () => jsonAnswer(columns) });
+
+			await store.dispatch(molecularDataApi.endpoints.getSnvColumns.initiate(3));
+			await store.dispatch(molecularDataApi.endpoints.getSnvColumns.initiate(3));
+			await store.dispatch(molecularDataApi.endpoints.getSnvColumns.initiate(4));
+
+			expect(backend.requests).toHaveLength(2);
+		});
+
+		it("reports 404 snv_cache_not_found as an error with its code", async () => {
+			const body = { status: 404, code: "snv_cache_not_found", user_message: "Nichts geladen" };
+			const { store } = await start({ "/getSnvColumns": () => new Response(JSON.stringify(body), { status: 404, headers: { "Content-Type": "application/json" } }) });
+
+			const result = await store.dispatch(molecularDataApi.endpoints.getSnvColumns.initiate(3));
+
+			expect(result.error).toMatchObject({ status: 404 });
+			expect(backendMessageOf(result.error)?.code).toBe("snv_cache_not_found");
+		});
+	});
+
+	describe("getSnvTable", () => {
+		const page: SnvTablePage = {
+			source: "loaded",
+			total: 2,
+			offset: 25,
+			generation: 3,
+			rows: [{ variant_id: "v-1", variant: { chromosome: "1" }, general: { hugo_symbol: ["TESTGENE1"] }, specific: { "p-1": { zygosity: "hom" } } }],
+		};
+		/** The row range the request carries in its Base64 `filter`. */
+		const rangeOf = (request: Request) => {
+			const url = new URL(request.url);
+			const bytes = Uint8Array.from(atob(url.searchParams.get("filter")!), (char) => char.charCodeAt(0));
+			const { startrow, endrow, filtering, sorting } = JSON.parse(new TextDecoder().decode(bytes)).tablefilterquery.properties;
+			return { startrow, endrow, filtering, sorting };
+		};
+
+		it("asks with GET getSnvTable, table=snv and the row range in filter, and returns the answer", async () => {
+			const { store, backend } = await start({ "/getSnvTable": () => jsonAnswer(page) });
+
+			const result = await store.dispatch(molecularDataApi.endpoints.getSnvTable.initiate({ generation: 3, startRow: 25, endRow: 50 }));
+
+			expect(result.data).toEqual(page);
+			const request = backend.requests[0]!;
+			expect(request.method).toBe("GET");
+			expect(new URL(request.url).pathname).toBe("/getSnvTable");
+			expect(new URL(request.url).searchParams.get("table")).toBe("snv");
+			expect(new URL(request.url).searchParams.has("generation")).toBe(false);
+			const range = rangeOf(request);
+			expect(range.startrow).toMatchObject({ minimum: 26 });
+			expect(range.endrow).toMatchObject({ maximum: 50 });
+			expect(range.sorting).toBeNull();
+			expect(range.filtering.columns).toEqual([]);
+		});
+
+		it("asks for the first page from row 0", async () => {
+			const { store, backend } = await start({ "/getSnvTable": () => jsonAnswer(page) });
+
+			await store.dispatch(molecularDataApi.endpoints.getSnvTable.initiate({ generation: 3, startRow: 0, endRow: 25 }));
+
+			expect(rangeOf(backend.requests[0]!).startrow).toMatchObject({ minimum: 0 });
+		});
+
+		it("keeps one cache entry per generation and range", async () => {
+			const { store, backend } = await start({ "/getSnvTable": () => jsonAnswer(page) });
+			const ask = (generation: number, startRow: number) => store.dispatch(molecularDataApi.endpoints.getSnvTable.initiate({ generation, startRow, endRow: startRow + 25 }));
+
+			await ask(3, 0);
+			await ask(3, 0);
+			await ask(3, 25);
+			await ask(4, 0);
+
+			expect(backend.requests).toHaveLength(3);
+		});
+
+		it("reports 404 snv_cache_not_found as an error with its code", async () => {
+			const body = { status: 404, code: "snv_cache_not_found", user_message: "Nichts geladen" };
+			const { store } = await start({ "/getSnvTable": () => new Response(JSON.stringify(body), { status: 404, headers: { "Content-Type": "application/json" } }) });
+
+			const result = await store.dispatch(molecularDataApi.endpoints.getSnvTable.initiate({ generation: 3, startRow: 0, endRow: 25 }));
+
+			expect(result.error).toMatchObject({ status: 404 });
+			expect(backendMessageOf(result.error)?.code).toBe("snv_cache_not_found");
+		});
+
+		it("reports another error with the error contract", async () => {
+			const body = { status: 503, code: "variant_filter_cache_capacity", user_message: "Voll", display_handling: { severity: "error", behavior: "dismissable" } };
+			const { store } = await start({ "/getSnvTable": () => new Response(JSON.stringify(body), { status: 503, headers: { "Content-Type": "application/json" } }) });
+
+			const result = await store.dispatch(molecularDataApi.endpoints.getSnvTable.initiate({ generation: 3, startRow: 0, endRow: 25 }));
+
+			expect(result.data).toBeUndefined();
+			expect(backendMessageOf(result.error)?.code).toBe("variant_filter_cache_capacity");
 		});
 	});
 });

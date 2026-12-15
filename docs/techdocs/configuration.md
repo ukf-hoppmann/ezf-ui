@@ -62,16 +62,54 @@ Features der Plugins (nicht eingetragen heißt aus):
 | `process-manager` | `processes` | Eintrag „Prozesse“ in der Sidebar der Übersicht mit seiner Seite |
 | `process-manager` | `process-overview` | Eintrag „Prozessübersicht“ in der Sidebar der Übersicht mit seiner Seite |
 | `molecular-data` | `filter` | Eintrag „Filter“ in der Sidebar des Tabs „Genetics“ mit seiner Seite (Abschnitt „Patienten“: je Patient ein Paper mit Analyse-Auswahl, Ladestand und Geladenem; Laden der gewählten Analysen) |
+| `molecular-data` | `variants` | Eintrag „Varianten“ in der Sidebar des Tabs „Genetics“ mit seiner Seite (ein Paper je Variante, seitenweise). Ist das Feature aus, gibt es weder Sidebar-Eintrag noch Route; die Seite „Filter“ und das Laden bleiben unverändert |
 
-`public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein, das Plugin `process-builder` und das Feature `filter` von `molecular-data`. `molecular-data` braucht `patient`; ist es aus, ist auch der Tab „Genetics“ aus.
+`public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein, das Plugin `process-builder` und das Feature `filter` von `molecular-data` (`variants` ist dort nicht eingetragen, also aus; `configs/plugins.example.json` führt es mit `true` auf). `molecular-data` braucht `patient`; ist es aus, ist auch der Tab „Genetics“ aus.
 
 Einstellungen der Plugins (`plugins.<id>.settings`; ein Plugin legt sie in seiner Definition fest, siehe `interfaces.md`, „Aufbau eines Plugins“):
 
 | Plugin | Einstellung | Typ | Standard | Wirkung |
 |---|---|---|---|---|
 | `process-builder` | `nameSeparator` | nicht leerer Text | `\|$\|` | Trenner, mit dem der Builder Namen von Formularen und Feldern aus den Labels bildet (`Prozess<T>Formular<T>…<T>Feld`). Er darf in keinem Namen oder Label vorkommen; ein Wechsel ändert beim nächsten Speichern die Namen aller Elemente einer Vorlage. Unbekannte Einstellungen oder ein leerer Trenner machen das Plugin `failed` (`settings-invalid`) |
+| `molecular-data` | `variantPaper` | Objekt `{ "slots": [...] }` | eingebaute Standardkonfiguration (Slots Variante, Gen · HGVS, Folge, Patient) | Welche Angaben ein Paper der Seite „Varianten“ zeigt, wie sie heißen und wie breit sie sind (siehe unten). Ein ungültiger Eintrag oder eine unbekannte Einstellung macht das Plugin `failed` (`settings-invalid`) |
 
 `process-builder` hat keine Features und braucht `process-manager` (und damit `patient`); ist eines davon aus, ist auch der Builder aus. Wer ihn nutzen darf, steuert allein diese Config: wo er eingeschaltet ist, erscheint sein Eintrag „Builder“ im Tab „Prozesse“. `configs/plugins.example.json` führt ihn abgeschaltet auf.
+
+Einstellung `variantPaper` von `molecular-data`:
+
+- `slots`: Liste der Slots in der Reihenfolge im Paper und in der Kopfzeile (mindestens einer). Ein Slot hat `id` (eindeutig, `a-z0-9-`; Teil der Test-ID, die Eindeutigkeit prüft das Schema nicht), optional `label` (je Sprache `de`, `en`, `fr`; fehlt die Sprache, gilt `de`, fehlt `label` ganz, gilt die Beschriftung der ersten Spalte aus dem Backend), optional `width` (CSS-Spurbreite in `px` oder `fr`, Standard `1fr`) und `fields` (mindestens ein Feld).
+- Ein Feld hat `path` (Pfad der Spalte wie in `GET /getSnvColumns`, z. B. `["general", "hugo_symbol"]`), optional `display` und optional `label` (nur bei `flag` sichtbar). `display`: `text` (Standard), `strong` (hervorgehoben), `secondary` (klein, gedämpft), `chip` (Wert als Chip), `flag` (nur bei Wahrheitswerten: `true` zeigt das Label als Chip, sonst nichts).
+- `"*"` als zweites Glied eines `specific`-Pfads (`["specific", "*", "zygosity"]`) heißt „jeder geladene Patient“: der Slot erscheint dann einmal je Patient (Überschrift `Nachname, Vorname`, sonst PIZ, sonst die ersten 8 Zeichen der ID); ein solcher Slot zeigt nur Felder mit `"*"`.
+- Pfade, die das Backend nicht liefert, und Slots ohne verbleibende Felder fallen weg. Zahlen, auch Positionen, erscheinen mit der Tausendertrennung der Sprache.
+- Ohne Eintrag gilt die eingebaute Standardkonfiguration (`defaultPaperLayout` in `src/plugins/molecular-data/variants/paperLayoutSource.ts`).
+
+```json
+{
+  "plugins": {
+    "molecular-data": {
+      "enabled": true,
+      "features": { "filter": true, "variants": true },
+      "settings": {
+        "variantPaper": {
+          "slots": [
+            { "id": "variant", "label": { "de": "Variante", "en": "Variant", "fr": "Variant" }, "width": "160px",
+              "fields": [
+                { "path": ["variant", "chromosome"] },
+                { "path": ["variant", "start_position"] },
+                { "path": ["variant", "variant_type"], "display": "secondary" } ] },
+            { "id": "gene", "label": { "de": "Gen", "en": "Gene", "fr": "Gène" }, "width": "1fr",
+              "fields": [
+                { "path": ["general", "hugo_symbol"], "display": "strong" },
+                { "path": ["general", "is_gene_positive_list"], "display": "flag",
+                  "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" } } ] },
+            { "id": "patient", "width": "96px", "fields": [ { "path": ["specific", "*", "zygosity"], "display": "chip" } ] }
+          ]
+        }
+      }
+    }
+  }
+}
+```
 
 Beispiel mit Einstellungen:
 

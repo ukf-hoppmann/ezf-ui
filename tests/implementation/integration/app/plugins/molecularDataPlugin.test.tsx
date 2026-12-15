@@ -67,12 +67,12 @@ const tab = () => screen.queryByTestId(coreTestIds.navTab("molecular-data", "gen
 const statusOf = (registry: Awaited<ReturnType<typeof startPlugins>>) => registry!.statuses().find((status) => status.id === "molecular-data");
 
 describe("the molecular-data plugin: catalogue and configuration", () => {
-	it("is in the catalogue, requires patient, declares the feature filter, and is switched on in public/plugins.json", () => {
+	it("is in the catalogue, requires patient, declares the features filter and variants, and is switched on in public/plugins.json", () => {
 		const manifest = JSON.parse(readFileSync("src/plugins/molecular-data/plugin.json", "utf8"));
 		const config = JSON.parse(readFileSync("public/plugins.json", "utf8")) as { plugins: Record<string, unknown> };
 
 		expect(Object.keys(appCatalogue)).toContain("molecular-data");
-		expect(manifest).toEqual({ requires: ["patient"], features: ["filter"] });
+		expect(manifest).toEqual({ requires: ["patient"], features: ["filter", "variants"] });
 		expect(config.plugins["molecular-data"]).toEqual({ enabled: true, features: { filter: true } });
 	});
 

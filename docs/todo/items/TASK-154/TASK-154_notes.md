@@ -1,0 +1,36 @@
+# TASK-154 — Varianten als Paper, konfigurierbar, mit Seiten
+
+## State
+
+- Goal/Status: Umgesetzt nach Spec (Schritte 1–6); Build, Lint und alle Tests grün; Browser-Test gegen das echte Backend steht aus (2026-12-15)
+- Next step: Owner prüft lokal im Browser (Laden auf „Filter“, „Varianten“, Blättern, Seitengröße, Feature aus) und bestätigt (2026-12-15)
+- Open:
+  - `public/plugins.json` schaltet das Feature `variants` nicht ein (Spec nennt nur `plugin.json` und `configs/plugins.example.json`); soll die Entwicklungs-Config es einschalten? (2026-12-15)
+  - Zusätze zur Spec (4. Parameter von `formatValue`, weitere Test-IDs und Texte, Standardwerte nicht in der URL) bestätigen lassen (2026-12-15)
+- Decided:
+  - Die Zustandstabelle im Scope `molecular-data` steht mit Freigabe vom 2026-12-15 (Kopfkommentar der Datei); danach umgesetzt (2026-12-15)
+  - `formatValue` erhält einen vierten Parameter `yesNo` mit den Wörtern „ja“/„nein“, damit der Text aus den i18n-Texten kommt und nicht im Code steht (Regel 6.1 des Scopes `core`) (2026-12-15)
+  - Test-IDs über die Spec hinaus: `variantsPaginationBottom`, `variantsPageSizeBottom`, `variantsPagePrevious`/`Next` (und `…Bottom`), `variantsNone`, `variantsToFilter`, `variantsLoading`, `variantsFailed`, `variantsRetry`; nötig, weil Tests nach Regel 7.3 keine Ersatz-Selektoren nutzen dürfen (2026-12-15)
+  - Zusätzliche Texte: `variants.loading`, `variants.loadError`, `variants.pagination.*` (2026-12-15)
+  - Seite und Größe stehen in der URL nur, wenn sie vom Standard (1, 25) abweichen (2026-12-15)
+  - Der Base64-Wert von `filter` wird URL-kodiert, weil `+` sonst als Leerzeichen gelesen würde; der Adapter bleibt unverändert (2026-12-15)
+  - Eindeutigkeit der Slot-`id` prüft das Schema nicht (JSON-Schema kann das nicht); sie ist dokumentiert (2026-12-15)
+- References: Spec TASK-154_spec.md; Story STORY-025; Scope `plugins/molecular-data`; Katalog `interfaces/plugins/molecular-data.md`
+
+State confirmed after entry 2026-12-15 — Umsetzung und Abweichungen (7d5e4f2e814d)
+
+## 2026-12-15 — Umsetzung und Abweichungen
+
+### Discussed
+
+- Umsetzung in sechs Schritten nach Plan des Owners. Schritt 1 (Typen und Endpunkte) wurde mit der Implementierung vor den Tests geschrieben, nicht umgekehrt; die Tests folgten unmittelbar und decken die Spec ab. Die Schritte 2 bis 5 begannen mit den Tests.
+- In der Notiz von `STORY-025` steht die Freigabe der Zustandstabelle noch als offen; die Scope-Datei nennt sie als am 2026-12-15 freigegeben. Es wurde der Scope-Datei gefolgt.
+- Beim Seitenwechsel bleibt die vorige Seite sichtbar, bis die nächste da ist; ist die Seite größer als die letzte, springt die Seite per `replace` auf die letzte.
+
+### Decided
+
+- Siehe Kopf: Zusätze zur Spec, jeweils klein und ohne Änderung des Verhaltens aus der Spec (Entscheidung durch mich als Umsetzer, Bestätigung des Owners offen).
+
+### Open
+
+- `public/plugins.json` und die Zusätze zur Spec (siehe Kopf).

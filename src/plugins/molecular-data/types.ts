@@ -102,3 +102,53 @@ export interface SnvSelection {
 	patient_id: string;
 	analysis_id: string;
 }
+
+/** The kind of data in a column of the variant table. */
+export type SnvColumnType = "number" | "text" | "boolean" | "enum";
+
+/** A column of the variant table as `GET getSnvColumns` lists it; `values` only for `enum`. */
+export interface SnvColumn {
+	/** Where the value lies in a row: `["variant", name]`, `["general", name]` or `["specific", patientId, name]`. */
+	path: string[];
+	group: "variant" | "general" | "specific";
+	label: string;
+	type: SnvColumnType;
+	values?: string[];
+}
+
+/** The answer of `GET getSnvColumns`: the columns of the data loaded in this `generation`. */
+export interface SnvColumns {
+	generation: number;
+	columns: SnvColumn[];
+}
+
+/** One value of a variant. A missing annotation is a missing key, not `null`. */
+export type SnvValue = string | number | boolean;
+
+/**
+ * A variant as `GET getSnvTable` gives it. `general` holds a list per name
+ * (union over the patients); `specific` has an entry per patient that carries
+ * the variant, a missing patient does not carry it (wild type).
+ */
+export interface SnvRow {
+	variant_id: string;
+	variant: Record<string, SnvValue>;
+	general: Record<string, SnvValue[]>;
+	specific: Record<string, Record<string, SnvValue>>;
+}
+
+/** The answer of `GET getSnvTable`: one page of the variants. `source` follows the session of the backend. */
+export interface SnvTablePage {
+	source: "loaded" | "filtered";
+	total: number;
+	offset: number;
+	generation: number;
+	rows: SnvRow[];
+}
+
+/** What `getSnvTable` is asked for: a range of rows (`endRow` exclusive); `generation` only keys the cache. */
+export interface SnvTableRequest {
+	generation: number;
+	startRow: number;
+	endRow: number;
+}

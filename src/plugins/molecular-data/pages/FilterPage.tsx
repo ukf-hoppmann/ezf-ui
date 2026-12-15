@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { usePageHeader } from "../../../core";
 import { PatientPapers } from "../selection/PatientPapers";
 import { usePatientPapersView } from "../selection/usePatientPapersView";
-import { DebugLoadedDataBox } from "../state/DebugLoadedDataBox"; // TEST ONLY
 import { useStateBanners } from "../state/useStateBanners";
 import { molecularDataTestIds } from "../testIds";
 
@@ -27,7 +26,6 @@ export default function FilterPage() {
 	return (
 		<Box data-testid={molecularDataTestIds.filterPage} sx={{ p: 2, display: "flex", flexDirection: "column", gap: 2 }}>
 			<PatientPapers {...papers} />
-			<DebugLoadedDataBox /> {/* TEST ONLY */}
 		</Box>
 	);
 }

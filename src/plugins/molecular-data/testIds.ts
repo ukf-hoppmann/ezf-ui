@@ -32,4 +32,34 @@ export const molecularDataTestIds = {
 	discardChanges: "molecular-data.discard-changes",
 	/** The reason why loading is blocked. */
 	loadBlockedReason: "molecular-data.load-blocked-reason",
+	/** The page of the entry `variants`. */
+	variantsPage: "molecular-data.variants-page",
+	/** The number of variants ("n variants"). */
+	variantsCount: "molecular-data.variants-count",
+	/** The page selection above the papers; below them it is `variantsPaginationBottom`. */
+	variantsPagination: "molecular-data.variants-pagination",
+	variantsPaginationBottom: "molecular-data.variants-pagination-bottom",
+	/** The choice of the page size (above; below `variantsPageSizeBottom`). */
+	variantsPageSize: "molecular-data.variants-page-size",
+	variantsPageSizeBottom: "molecular-data.variants-page-size-bottom",
+	/** The buttons "previous page" and "next page" (above; below the `…Bottom` ids). */
+	variantsPagePrevious: "molecular-data.variants-page-previous",
+	variantsPageNext: "molecular-data.variants-page-next",
+	variantsPagePreviousBottom: "molecular-data.variants-page-previous-bottom",
+	variantsPageNextBottom: "molecular-data.variants-page-next-bottom",
+	/** The header row with the labels of the slots. */
+	variantsHeader: "molecular-data.variants-header",
+	/** The paper of a variant. */
+	variantPaper: (variantId: string) => `molecular-data.variant-paper.${variantId}`,
+	/** A slot of a paper; `slotKey` is the id of the slot, for a patient slot `<id>.<patientId>`. */
+	variantSlot: (variantId: string, slotKey: string) => `molecular-data.variant-slot.${variantId}.${slotKey}`,
+	/** The text "no variants". */
+	variantsNone: "molecular-data.variants-none",
+	/** The notice "nothing loaded" of the page `variants`, and its link to the page `filter`. */
+	variantsNothingLoaded: "molecular-data.variants-nothing-loaded",
+	variantsToFilter: "molecular-data.variants-to-filter",
+	/** The placeholders of the list while it loads and after a failed load, and the retry button. */
+	variantsLoading: "molecular-data.variants-loading",
+	variantsFailed: "molecular-data.variants-failed",
+	variantsRetry: "molecular-data.variants-retry",
 } as const;
