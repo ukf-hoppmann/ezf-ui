@@ -63,8 +63,12 @@ Quelle bleibt austauschbar, `ConfigSource`).
   inaktiven Plugin-Einträge, die `settingsFiles` haben (auch bei
   `enabled: false`, wie `settings`), setzt jeden Inhalt unter
   `settings.<Name>` ein und entfernt `settingsFiles` aus dem Ergebnis. Danach
-  sieht die Registry dieselbe Form wie bisher; `createPluginRegistry` und
-  `resolveSettings` ändern sich nicht.
+  sieht die Registry dieselbe Form wie bisher; `resolveSettings` ändert sich
+  nicht. Für die Fehler unten trägt der Core am Plugin-Eintrag `settingsProblem`
+  (Code und Meldung) und `settingsFrom` (Einstellung → Datei, für die Meldung
+  von `settings-invalid`) ein; `createPluginRegistry` setzt daraus den Status
+  `failed`. Beide Felder setzt nur der Core, in `plugins.json` sind sie
+  unbekannte Felder (`config-invalid`).
 - Die Quelle der Dateien ist austauschbar wie die von `plugins.json`: eine
   Fabrik `(pfad) => ConfigSource`; Vorgabe `FileConfigSource` mit der Adresse
   `<Ort von plugins.json>/<pfad>` (`cache: "no-store"`).
@@ -108,7 +112,8 @@ ungültiger Pfad in `settingsFiles`) stoppt den Start wie bisher mit
 `src/app/startApp.ts` (Fabrik der Quelle), Fehlercodes in `src/core/plugins`;
 `public/plugins.json`, `configs/plugins.example.json` und die neue Datei
 `public/molecular-data/variantPaper.json` (Inhalt wie die Standardkonfiguration
-von `molecular-data`).
+von `molecular-data`); neue Datei `src/core/config/resolveSettingsFiles.ts`;
+`createPluginRegistry.ts` (Status aus `settingsProblem`).
 
 ## Tests
 

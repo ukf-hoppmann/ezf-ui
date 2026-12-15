@@ -3,6 +3,10 @@
     "patient": { "enabled": true },
     "process-manager": { "enabled": true, "features": { "processes": true, "process-overview": true } },
     "process-builder": { "enabled": true },
-    "molecular-data": { "enabled": true, "features": { "filter": true, "variants": true } }
+    "molecular-data": {
+      "enabled": true,
+      "features": { "filter": true, "variants": true },
+      "settingsFiles": { "variantPaper": "molecular-data/variantPaper.json" }
+    }
   }
 }

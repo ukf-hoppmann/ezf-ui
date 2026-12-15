@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { coreContributions } from "../../../../../src/app/coreContributions";
 import { catalogue } from "../../../../../src/app/plugins/catalogue";
 import { startPlugins } from "../../../../../src/app/plugins/startPlugins";
+import { resolveSettingsFiles } from "../../../../../src/core/config/resolveSettingsFiles";
 import { AppRouter, AuthProvider, coreTestIds, createAppRouter, createAppStore, initI18n, PluginRegistryProvider, StoreProvider, type PluginSelection } from "../../../../../src/core";
 import { molecularDataTestIds } from "../../../../../src/plugins/molecular-data";
 import { molecularDataApi } from "../../../../../src/plugins/molecular-data/api";
@@ -285,5 +286,36 @@ describe("the feature variants", () => {
 		expect(entry("filter")).toBeTruthy();
 		expect(entry("variants")).toBeNull();
 		expect(screen.queryByTestId("molecular-data.debug-loaded-data")).toBeNull();
+	});
+});
+
+describe("the layout from a settings file", () => {
+	afterEach(cleanup);
+
+	it("shows the papers with the slots of the file named in settingsFiles", async () => {
+		const layout = { slots: [{ id: "gene", label: { en: "Gene only" }, fields: [{ path: ["general", "hugo_symbol"], display: "strong" }] }] };
+		const selection = await resolveSettingsFiles(
+			{ plugins: { patient: { enabled: true }, "molecular-data": { enabled: true, features: { filter: true, variants: true }, settingsFiles: { variantPaper: "variantPaper.json" } } } },
+			() => ({ load: async () => layout }),
+		);
+
+		await start(path, {}, selection);
+
+		await waitFor(() => expect(papers()).toHaveLength(25));
+		expect(text(t.variantsHeader)).toBe("Gene only");
+		expect(slot(1, "gene").textContent).toBe("GENE1");
+		expect(screen.queryByTestId(t.variantSlot("v-1", "variant"))).toBeNull();
+	});
+
+	it("fails only molecular-data when its settings file is missing, and the app runs", async () => {
+		const selection = await resolveSettingsFiles(
+			{ plugins: { patient: { enabled: true }, "molecular-data": { enabled: true, features: { filter: true, variants: true }, settingsFiles: { variantPaper: "variantPaper.json" } } } },
+			() => ({ load: async () => Promise.reject(new Error("404")) }),
+		);
+
+		const { registry } = await start("/core/overview", {}, selection);
+
+		expect(registry.statuses().find((status) => status.id === "molecular-data")).toMatchObject({ status: "failed", code: "settings-file-unreachable" });
+		expect(registry.statuses().find((status) => status.id === "patient")).toMatchObject({ status: "active" });
 	});
 });

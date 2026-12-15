@@ -45,6 +45,8 @@ export interface StartAppOptions {
 	appConfigSource?: ConfigSource;
 	/** The file `/plugins.json` by default; later the backend. */
 	pluginSelectionSource?: ConfigSource;
+	/** The settings files named in `plugins.json`, by path; the file next to `/plugins.json` by default. */
+	pluginSettingsSource?: (path: string) => ConfigSource;
 	logging?: Logging;
 	errors?: Errors;
 	/** The banner list that gets the settings of the app config and is cleared on logout; the central `banners` by default. */
@@ -95,6 +97,7 @@ export async function startApp({
 	devRoutes,
 	appConfigSource,
 	pluginSelectionSource,
+	pluginSettingsSource,
 	logging = defaultLogging,
 	errors = defaultErrors,
 	banners = defaultBanners,
@@ -136,7 +139,7 @@ export async function startApp({
 	await monitor.waitForBackend();
 	if (auth.getState() !== "authenticated") return { kind: "login", auth, menu };
 
-	const selection = await loadPluginSelection({ source: pluginSelectionSource, errors });
+	const selection = await loadPluginSelection({ source: pluginSelectionSource, settingsSource: pluginSettingsSource, errors });
 	if (!selection) return { kind: "stopped", auth, menu };
 
 	// Only the plugins that are switched on and whose requirements are met are loaded.

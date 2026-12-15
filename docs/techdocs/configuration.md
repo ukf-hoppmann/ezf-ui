@@ -52,7 +52,8 @@ Mindestens nötig ist `{ "plugins": {} }`.
 | `plugins.<id>` | Objekt | – | nein | Die Plugin-ID in kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`), gleich dem Ordnernamen unter `src/plugins/`. Ein Plugin, das nicht genannt ist, gilt als abgeschaltet. Eine ID ohne Plugin (auch mit `enabled: false`) stoppt den Start (`config-unknown-plugin`). |
 | `plugins.<id>.enabled` | Wahrheitswert | – | ja, wenn das Plugin genannt ist | Schaltet das Plugin an oder aus. Ein eingeschaltetes Plugin ist nur aktiv, wenn alle Plugins in seinen `requires` aktiv sind; sonst bleibt es inaktiv, ohne dass die App ausfällt. Abgeschaltete Plugins werden nicht geladen. |
 | `plugins.<id>.features` | Objekt (Feature-ID → Wahrheitswert) | – | nein | Schaltet einzelne Features des Plugins an oder aus (Architekturregel plugins 1.6); auch bei `enabled: false` erlaubt. Die Schlüssel sind frei, nur ein leerer Schlüssel ist ungültig; ein Wert, der kein Wahrheitswert ist, stoppt den Start (`config-invalid`). Das Schema prüft nicht, ob ein Schlüssel zu einem Feature des Plugins gehört; das wertet der Core aus (Regel plugins 3.3, TASK-058). |
-| `plugins.<id>.settings` | Objekt | Vorgaben des Plugins | nein | Einstellungen des Plugins (Architekturregel plugins 3.2); auch bei `enabled: false` erlaubt. Das Schema der Datei verlangt nur ein Objekt (alles andere stoppt den Start mit `config-invalid`); den Inhalt prüft der Core beim Laden gegen das Einstellungs-Schema (`settingsSchema`) der Plugin-Definition und füllt dessen Vorgaben (`default`) ein. Ungültige Einstellungen machen nur dieses Plugin `failed` (`settings-invalid`) und die davon abhängigen `blocked`; die App läuft weiter. Ein Plugin ohne `settingsSchema` hat keine Einstellungen, ein Eintrag hier wird ignoriert. Welche Einstellungen ein Plugin kennt, steht in der Tabelle „Einstellungen der Plugins“. |
+| `plugins.<id>.settingsFiles` | Objekt (Name der Einstellung → Pfad) | – | nein | Legt Einstellungen in eigene Dateien, damit `plugins.json` nur Plugins und Features nennt. Der Pfad gilt relativ zu `plugins.json` (liegt im selben Ordner, z. B. `public/`), ohne führenden `/` und ohne `..`, erlaubt sind `a-zA-Z0-9._/-`. Die Datei enthält genau den Wert dieser einen Einstellung, ohne Hülle (bei `variantPaper`: `{ "slots": [...] }`). Der Core lädt die Datei beim Start und setzt den Inhalt als Wert unter `settings` ein; danach wird er wie jede Einstellung gegen das Schema des Plugins geprüft. Mehrere Einstellungen oder Dateien sind ein Eintrag je Einstellung; eine Datei darf mehrfach genannt werden. Dieselbe Einstellung darf nicht zugleich in `settings` und `settingsFiles` stehen, verschiedene Einstellungen dürfen nebeneinander stehen. Auch bei `enabled: false` erlaubt. Eine Datei, die fehlt, kein JSON enthält oder im Konflikt mit `settings` steht, macht nur dieses Plugin `failed` (`settings-file-unreachable`, `settings-file-not-json`, `settings-file-conflict`), die davon abhängigen `blocked`; die App läuft weiter. Ein ungültiger Pfad stoppt den Start mit `config-invalid`. |
+| `plugins.<id>.settings` | Objekt | Vorgaben des Plugins | nein | Einstellungen des Plugins (Architekturregel plugins 3.2); auch bei `enabled: false` erlaubt. Das Schema der Datei verlangt nur ein Objekt (alles andere stoppt den Start mit `config-invalid`); den Inhalt prüft der Core beim Laden gegen das Einstellungs-Schema (`settingsSchema`) der Plugin-Definition und füllt dessen Vorgaben (`default`) ein. Ungültige Einstellungen (auch ein Wert aus einer Datei von `settingsFiles`; die Meldung nennt dann die Datei) machen nur dieses Plugin `failed` (`settings-invalid`) und die davon abhängigen `blocked`; die App läuft weiter. Ein Plugin ohne `settingsSchema` hat keine Einstellungen, ein Eintrag hier wird ignoriert. Welche Einstellungen ein Plugin kennt, steht in der Tabelle „Einstellungen der Plugins“. |
 | `navigation` | Objekt | – | nein | Siehe Abschnitt „`navigation`“. |
 
 Features der Plugins (nicht eingetragen heißt aus):
@@ -75,7 +76,7 @@ Einstellungen der Plugins (`plugins.<id>.settings`; ein Plugin legt sie in seine
 
 `process-builder` hat keine Features und braucht `process-manager` (und damit `patient`); ist eines davon aus, ist auch der Builder aus. Wer ihn nutzen darf, steuert allein diese Config: wo er eingeschaltet ist, erscheint sein Eintrag „Builder“ im Tab „Prozesse“. `configs/plugins.example.json` führt ihn abgeschaltet auf.
 
-Einstellung `variantPaper` von `molecular-data`:
+Einstellung `variantPaper` von `molecular-data` (die Entwicklungs-Config legt sie in die Datei `public/molecular-data/variantPaper.json`, genannt in `settingsFiles`; sie ist zugleich die Vorlage für eigene Änderungen und gleicht der eingebauten Standardkonfiguration):
 
 - `slots`: Liste der Slots in der Reihenfolge im Paper und in der Kopfzeile (mindestens einer). Ein Slot hat `id` (eindeutig, `a-z0-9-`; Teil der Test-ID, die Eindeutigkeit prüft das Schema nicht), optional `label` (je Sprache `de`, `en`, `fr`; fehlt die Sprache, gilt `de`, fehlt `label` ganz, gilt die Beschriftung der ersten Spalte aus dem Backend), optional `width` (CSS-Spurbreite in `px` oder `fr`, Standard `1fr`) und `fields` (mindestens ein Feld).
 - Ein Feld hat `path` (Pfad der Spalte wie in `GET /getSnvColumns`, z. B. `["general", "hugo_symbol"]`), optional `display` und optional `label` (nur bei `flag` sichtbar). `display`: `text` (Standard), `strong` (hervorgehoben), `secondary` (klein, gedämpft), `chip` (Wert als Chip), `flag` (nur bei Wahrheitswerten: `true` zeigt das Label als Chip, sonst nichts).
@@ -83,31 +84,37 @@ Einstellung `variantPaper` von `molecular-data`:
 - Pfade, die das Backend nicht liefert, und Slots ohne verbleibende Felder fallen weg. Zahlen, auch Positionen, erscheinen mit der Tausendertrennung der Sprache.
 - Ohne Eintrag gilt die eingebaute Standardkonfiguration (`defaultPaperLayout` in `src/plugins/molecular-data/variants/paperLayoutSource.ts`).
 
+In `plugins.json`:
+
 ```json
 {
   "plugins": {
     "molecular-data": {
       "enabled": true,
       "features": { "filter": true, "variants": true },
-      "settings": {
-        "variantPaper": {
-          "slots": [
-            { "id": "variant", "label": { "de": "Variante", "en": "Variant", "fr": "Variant" }, "width": "160px",
-              "fields": [
-                { "path": ["variant", "chromosome"] },
-                { "path": ["variant", "start_position"] },
-                { "path": ["variant", "variant_type"], "display": "secondary" } ] },
-            { "id": "gene", "label": { "de": "Gen", "en": "Gene", "fr": "Gène" }, "width": "1fr",
-              "fields": [
-                { "path": ["general", "hugo_symbol"], "display": "strong" },
-                { "path": ["general", "is_gene_positive_list"], "display": "flag",
-                  "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" } } ] },
-            { "id": "patient", "width": "96px", "fields": [ { "path": ["specific", "*", "zygosity"], "display": "chip" } ] }
-          ]
-        }
-      }
+      "settingsFiles": { "variantPaper": "molecular-data/variantPaper.json" }
     }
   }
+}
+```
+
+In `molecular-data/variantPaper.json` (neben `plugins.json`; derselbe Inhalt dürfte auch inline unter `settings.variantPaper` stehen):
+
+```json
+{
+  "slots": [
+    { "id": "variant", "label": { "de": "Variante", "en": "Variant", "fr": "Variant" }, "width": "160px",
+      "fields": [
+        { "path": ["variant", "chromosome"] },
+        { "path": ["variant", "start_position"] },
+        { "path": ["variant", "variant_type"], "display": "secondary" } ] },
+    { "id": "gene", "label": { "de": "Gen", "en": "Gene", "fr": "Gène" }, "width": "1fr",
+      "fields": [
+        { "path": ["general", "hugo_symbol"], "display": "strong" },
+        { "path": ["general", "is_gene_positive_list"], "display": "flag",
+          "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" } } ] },
+    { "id": "patient", "width": "96px", "fields": [ { "path": ["specific", "*", "zygosity"], "display": "chip" } ] }
+  ]
 }
 ```
 

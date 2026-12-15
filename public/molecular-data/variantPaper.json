@@ -1,0 +1,45 @@
+{
+  "slots": [
+    {
+      "id": "variant",
+      "label": { "de": "Variante", "en": "Variant", "fr": "Variant" },
+      "width": "160px",
+      "fields": [
+        { "path": ["variant", "chromosome"] },
+        { "path": ["variant", "start_position"] },
+        { "path": ["variant", "reference_allele"] },
+        { "path": ["variant", "alt_allele"] },
+        { "path": ["variant", "variant_type"], "display": "secondary" }
+      ]
+    },
+    {
+      "id": "gene",
+      "label": { "de": "Gen · HGVS", "en": "Gene · HGVS", "fr": "Gène · HGVS" },
+      "width": "1.4fr",
+      "fields": [
+        { "path": ["general", "hugo_symbol"], "display": "strong" },
+        { "path": ["general", "CChange"] },
+        { "path": ["general", "AAChange"] },
+        { "path": ["general", "transcript"], "display": "secondary" }
+      ]
+    },
+    {
+      "id": "consequence",
+      "label": { "de": "Folge", "en": "Consequence", "fr": "Conséquence" },
+      "width": "1fr",
+      "fields": [
+        { "path": ["general", "sequence_ontology"] },
+        {
+          "path": ["general", "is_gene_positive_list"],
+          "display": "flag",
+          "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" }
+        }
+      ]
+    },
+    {
+      "id": "patient",
+      "width": "96px",
+      "fields": [{ "path": ["specific", "*", "zygosity"], "display": "chip" }]
+    }
+  ]
+}

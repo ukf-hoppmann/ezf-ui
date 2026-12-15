@@ -68,3 +68,38 @@ describe("createPluginRegistry: settings", () => {
 		expect(registry.statuses().find((s) => s.id === "a")).toMatchObject({ status: "disabled" });
 	});
 });
+
+describe("createPluginRegistry: settings from files", () => {
+	it("fails only the plugin whose settings file could not be loaded, with the code of the problem", async () => {
+		const config: PluginSelection = {
+			plugins: { a: { enabled: true, settingsProblem: { code: "settings-file-unreachable", message: "settings file 'x.json' could not be loaded" } }, b: { enabled: true } },
+		};
+		const registry = await setup(config, { a: plugin({ settingsSchema }), b: plugin() });
+
+		expect(registry.active().map((p) => p.id)).toEqual(["b"]);
+		expect(registry.statuses().find((s) => s.id === "a")).toMatchObject({ status: "failed", code: "settings-file-unreachable", message: "settings file 'x.json' could not be loaded" });
+	});
+
+	it("blocks the plugins that require a plugin with a settings problem", async () => {
+		const config: PluginSelection = { plugins: { a: { enabled: true, settingsProblem: { code: "settings-file-conflict", message: "m" } }, b: { enabled: true } } };
+		const registry = await setup(config, { a: plugin(), b: plugin({}, ["a"]) });
+
+		expect(registry.statuses().find((s) => s.id === "b")).toMatchObject({ status: "blocked", code: "requires-failed" });
+	});
+
+	it("names the file in the message of invalid settings that came from a file", async () => {
+		const config: PluginSelection = { plugins: { a: { enabled: true, settings: { nameSeparator: "" }, settingsFrom: { nameSeparator: "a/sep.json" } } } };
+		const registry = await setup(config, { a: plugin({ settingsSchema }) });
+
+		const status = registry.statuses().find((s) => s.id === "a")!;
+		expect(status).toMatchObject({ status: "failed", code: "settings-invalid" });
+		expect(status.message).toContain("nameSeparator");
+		expect(status.message).toContain("a/sep.json");
+	});
+
+	it("does not mention a file for invalid inline settings", async () => {
+		const registry = await setup({ plugins: { a: { enabled: true, settings: { nameSeparator: "" } } } }, { a: plugin({ settingsSchema }) });
+
+		expect(registry.statuses().find((s) => s.id === "a")!.message).not.toContain("file");
+	});
+});

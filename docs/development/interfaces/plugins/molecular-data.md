@@ -32,4 +32,4 @@ Built and registered under `molecular-data.api`, used only inside the plugin:
 
 Planned, built with STORY-025 and not yet in the API: `POST filterSnvData`.
 
-Settings: `plugins.molecular-data.settings.variantPaper` (see `paperSettingsSchema`); example in `docs/techdocs/configuration.md`.
+Settings: `variantPaper` (see `paperSettingsSchema`), in the development config kept in a settings file `public/molecular-data/variantPaper.json` named in `plugins.molecular-data.settingsFiles` (the core puts its content under `settings.variantPaper`; the plugin reads it only through `usePaperLayout`); example in `docs/techdocs/configuration.md`.

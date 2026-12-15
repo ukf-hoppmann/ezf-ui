@@ -3,7 +3,9 @@
 <!-- Rules for the services of `core` that every layer uses. Applies to all of
 `src/**`: plugin code must know what `core` already does. Says who owns what
 and what is mandatory, never how; the links lead to the details. Applies in
-addition to ../architecture.md. -->
+addition to ../architecture.md. Row "Configuration and plugin settings"
+extended for settings files (NEW-settings-files), approved by the project
+owner on 2026-12-15 with the spec. -->
 
 ## Responsibilities
 
@@ -25,7 +27,7 @@ their own.
 | Backend connection | core (`createConnection`) | own API through `createPluginApi`, registered under `<id>.api`; compare ids with `===` (rule 7) | `fetch`, own base queries, own handling of 401/407, own lower-casing of ids | [connection](../interfaces/core/connection.md) |
 | Connection loss | core (`createConnectionMonitor`) | nothing; a "retry" button on the page is allowed (rule 5) | retry requests on their own, own notices about the connection | [connection](../interfaces/core/connection.md) |
 | Login and logout | core (`Auth`, `AuthGuard`) | `useAuth` to read the state | own login checks or guards, clearing caches on login or logout (rule 5) | [auth](../interfaces/core/auth.md) |
-| Configuration and plugin settings | core | `usePluginSettings` for `plugins.<id>.settings` | read `config.json` or `plugins.json` themselves | [config](../interfaces/core/config.md) |
+| Configuration and plugin settings (also from settings files named in `plugins.<id>.settingsFiles`) | core | `usePluginSettings` for `plugins.<id>.settings`; keep large settings in a file named in `settingsFiles` | read `config.json`, `plugins.json` or a settings file themselves | [config](../interfaces/core/config.md) |
 | Store | core (`createAppStore`) | own slice and API in the plugin definition; `useAppSelector`, `useAppDispatch`; reload on return of a tab through RTK Query `refetchOnFocus`, switched on per query; the plan of a new query for data the backend owns and users may show in several tabs says whether `refetchOnFocus` fits and proposes it to the owner | own stores, global state outside the store, own focus listeners for reloading | [store](../interfaces/core/store.md) |
 | Action slots (actions that plugins add to the UI of another plugin) | core (`useSlotActions`) | offer a slot with `actionSlots`, contribute with `actions`; read with `useSlotActions` | own ways to register actions (setters, callbacks in `index.ts`, global lists) | [plugins](../interfaces/core/plugins.md) |
 | Features of a plugin | core (`useFeature`) | ask for a feature of the own plugin | evaluate `plugins.<id>.features` themselves | [plugins](../interfaces/core/plugins.md) |

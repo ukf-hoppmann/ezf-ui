@@ -10,6 +10,23 @@ export interface PluginConfig {
 	features?: Record<string, boolean>;
 	/** Settings of the plugin (architecture rule plugins 3.2); checked against the schema of its definition, not here. */
 	settings?: Record<string, unknown>;
+	/**
+	 * In `plugins.json` only: setting name -> path of a file (relative to `plugins.json`) whose
+	 * content is the value of that setting. `loadPluginSelection` loads the files, puts the
+	 * values into `settings` and removes this field, so later code never sees it.
+	 */
+	settingsFiles?: Record<string, string>;
+	/** Set by `loadPluginSelection`, never in the file: setting name -> file its value came from; only to name the file in a message. */
+	settingsFrom?: Record<string, string>;
+	/** Set by `loadPluginSelection`, never in the file: why the settings files of this plugin cannot be used; the plugin becomes `failed` with this code. */
+	settingsProblem?: SettingsProblem;
+}
+
+/** A settings file that cannot be used; the codes are plugin status codes. */
+export interface SettingsProblem {
+	code: "settings-file-unreachable" | "settings-file-not-json" | "settings-file-conflict";
+	/** For log and diagnosis; English. */
+	message: string;
 }
 
 /**

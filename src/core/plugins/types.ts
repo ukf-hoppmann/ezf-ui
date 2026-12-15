@@ -169,6 +169,12 @@ export type PluginStatusCode =
 	| "context-parameter-invalid"
 	/** `plugins.<id>.settings` in the config violates the settings schema of the definition. */
 	| "settings-invalid"
+	/** A file named in `plugins.<id>.settingsFiles` cannot be loaded (network error, status other than 200). */
+	| "settings-file-unreachable"
+	/** A file named in `plugins.<id>.settingsFiles` contains no JSON. */
+	| "settings-file-not-json"
+	/** A setting is in `plugins.<id>.settings` and in `plugins.<id>.settingsFiles`. */
+	| "settings-file-conflict"
 	/** A required plugin failed, directly or indirectly. */
 	| "requires-failed"
 	/** A required plugin is switched off, directly or indirectly. */

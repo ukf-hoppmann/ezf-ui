@@ -40,3 +40,35 @@ describe("validatePluginSelection: settings", () => {
 		expect(error.details[0]).toMatchObject({ path: "/plugins/example/settings", message: "must be object" });
 	});
 });
+
+describe("validatePluginSelection: settingsFiles", () => {
+	it("accepts a map from the name of a setting to a relative path", () => {
+		const selection = { plugins: { example: { enabled: true, settingsFiles: { paper: "molecular-data/variantPaper.json", other: "o.json" } } } };
+
+		expect(validatePluginSelection(selection)).toEqual(selection);
+	});
+
+	it.each([
+		["a leading slash", "/a.json"],
+		["a step up", "../a.json"],
+		["a step up inside", "a/../b.json"],
+		["a space", "a b.json"],
+		["an empty path", ""],
+		["a URL", "https://x.example/a.json"],
+	])("rejects the path with %s", (_name, path) => {
+		const error = failure({ plugins: { example: { enabled: true, settingsFiles: { paper: path } } } });
+
+		expect(error.code).toBe("config-invalid");
+		expect(error.details[0]!.path).toBe("/plugins/example/settingsFiles/paper");
+	});
+
+	it("rejects settingsFiles that is not an object of texts", () => {
+		expect(failure({ plugins: { example: { enabled: true, settingsFiles: ["a.json"] } } }).code).toBe("config-invalid");
+		expect(failure({ plugins: { example: { enabled: true, settingsFiles: { paper: 1 } } } }).code).toBe("config-invalid");
+	});
+
+	it("rejects the internal fields of the loaded selection in the file", () => {
+		expect(failure({ plugins: { example: { enabled: true, settingsFrom: { a: "b.json" } } } }).code).toBe("config-invalid");
+		expect(failure({ plugins: { example: { enabled: true, settingsProblem: { code: "x", message: "m" } } } }).code).toBe("config-invalid");
+	});
+});

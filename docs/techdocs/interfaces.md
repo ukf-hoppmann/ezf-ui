@@ -259,7 +259,7 @@
   | Funktion / Typ | Bedeutung |
   |---|---|
   | `loadAppConfig({ source?, logging?, errors? })` | Lädt und prüft `config.json` (`source`: `FileConfigSource("/config.json")` ohne Angabe), übergibt den Abschnitt `logging` an `logging.configure` (ohne Abschnitt `{}`, damit die Standard-Level gelten und früh gemerkte Einträge freigegeben werden) und gibt die `AppConfig` zurück. Bei einem `ConfigError` meldet sie ihn mit `reportError` (Herkunft `core`, `action: "load-config"`, `data`: Fehlerliste) als Log-Eintrag und Hinweis und gibt `undefined` zurück; auf das Schließen des Hinweises wartet sie nicht |
-  | `loadPluginSelection({ source?, errors? })` | Wie `loadAppConfig` für `plugins.json` (`FileConfigSource("/plugins.json")` ohne Angabe), ohne `logging.configure`; Fehler werden mit `action: "load-plugin-selection"` gemeldet, Ergebnis `PluginSelection` oder `undefined` |
+  | `loadPluginSelection({ source?, settingsSource?, errors? })` | Wie `loadAppConfig` für `plugins.json`; lädt danach die Dateien aus `settingsFiles` (`settingsSource(pfad)`, ohne Angabe `FileConfigSource("/<pfad>")`) und setzt ihren Inhalt unter `settings` ein, Fehler einer Datei machen nur ihr Plugin `failed` (siehe `configuration.md`) (`FileConfigSource("/plugins.json")` ohne Angabe), ohne `logging.configure`; Fehler werden mit `action: "load-plugin-selection"` gemeldet, Ergebnis `PluginSelection` oder `undefined` |
   | `loadConfig(source, validate)` | Nur Laden und Prüfen mit der gegebenen Prüffunktion, ohne Logging und Hinweis; wirft `ConfigError` |
   | `ConfigSource` | Schnittstelle `{ load(): Promise<unknown> }`; liefert die Rohdaten, die Prüfung macht der Core. Eine andere Quelle (z. B. das Backend für die Plugin-Auswahl, NOTE-004) ersetzt die Datei, ohne dass sich der Rest ändert; in Tests eine Fake-Quelle |
   | `FileConfigSource(url)` | Lädt die Datei an der gegebenen Adresse (`/config.json`, `/plugins.json`) per `fetch` mit `cache: "no-store"` |
@@ -839,7 +839,10 @@ Texte in de, en, fr im Namespace `core` (`navigation.*`).
   | `definition-invalid` | `failed` | Export `plugin` fehlt oder ist ungültig, auch ein ungültiges `settingsSchema`, ein ungültiger Beitrag in `contributions`, ein `reducer`, der keine Funktion ist, oder eine `api`, die kein API-Objekt ist oder deren `reducerPath` nicht `<Plugin-ID>.api` lautet | `error` | ja |
   | `contribution-invalid` | `failed` | ein Eintrag hängt in eine Sidebar, oder eine Aktion in einen Aktions-Slot, den es nicht gibt oder dessen Besitzer das Plugin nicht in `requires` hat | `error` | ja |
   | `context-parameter-invalid` | `failed` | ein anderes aktiviertes Plugin erklärt denselben Kontext-Parameter; es fallen alle beteiligten Plugins aus, die Meldung nennt den Namen und alle (siehe „URLs“) | `error` | ja |
-  | `settings-invalid` | `failed` | `plugins.<id>.settings` verletzt das `settingsSchema` der Definition; die Meldung nennt alle Verstöße | `error` | ja |
+  | `settings-invalid` | `failed` | `plugins.<id>.settings` (auch ein Wert aus `settingsFiles`) verletzt das `settingsSchema` der Definition; die Meldung nennt alle Verstöße und die Datei | `error` | ja |
+  | `settings-file-unreachable` | `failed` | eine Datei aus `plugins.<id>.settingsFiles` ist nicht ladbar (Netz, Status ungleich 200) | `error` | ja |
+  | `settings-file-not-json` | `failed` | eine Datei aus `settingsFiles` enthält kein JSON | `error` | ja |
+  | `settings-file-conflict` | `failed` | dieselbe Einstellung steht in `settings` und in `settingsFiles` | `error` | ja |
   | `requires-failed` | `blocked` | ein benötigtes Plugin ist (direkt oder indirekt) ausgefallen; gilt vor `requires-disabled` | `warn` | als „betroffen“ beim ausgefallenen Plugin |
   | `requires-disabled` | `blocked` | ein benötigtes Plugin ist abgeschaltet | `debug` | nein |
 

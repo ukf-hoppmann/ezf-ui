@@ -51,6 +51,11 @@
 				"settings": {
 					"description": "Settings of the plugin; checked against the settings schema of its definition when the plugin is loaded. Any object here.",
 					"type": "object"
+				},
+				"settingsFiles": {
+					"description": "Name of a setting -> path of a file next to plugins.json whose content is the value of that setting. A setting is in `settings` or in `settingsFiles`, not in both.",
+					"type": "object",
+					"additionalProperties": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[a-zA-Z0-9._/-]+$" }
 				}
 			}
 		}

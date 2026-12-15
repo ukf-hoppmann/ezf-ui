@@ -1,4 +1,6 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
+import { resolveSettings } from "../../../../../src/core/plugins/resolveSettings";
+import { defaultPaperLayout, paperSettingsSchema } from "../../../../../src/plugins/molecular-data/variants/paperLayoutSource";
 import { readFileSync } from "node:fs";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, describe, expect, it } from "vitest";
@@ -73,7 +75,14 @@ describe("the molecular-data plugin: catalogue and configuration", () => {
 
 		expect(Object.keys(appCatalogue)).toContain("molecular-data");
 		expect(manifest).toEqual({ requires: ["patient"], features: ["filter", "variants"] });
-		expect(config.plugins["molecular-data"]).toEqual({ enabled: true, features: { filter: true, variants: true } });
+		expect(config.plugins["molecular-data"]).toEqual({ enabled: true, features: { filter: true, variants: true }, settingsFiles: { variantPaper: "molecular-data/variantPaper.json" } });
+	});
+
+	it("has a settings file for variantPaper that is valid and equals the default layout", () => {
+		const file = JSON.parse(readFileSync("public/molecular-data/variantPaper.json", "utf8"));
+
+		expect(resolveSettings(paperSettingsSchema, { variantPaper: file }).ok).toBe(true);
+		expect(file).toEqual(defaultPaperLayout);
 	});
 
 	it("is listed in the example configuration", () => {

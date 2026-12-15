@@ -91,9 +91,18 @@ export async function createPluginRegistry({
 			return;
 		}
 
+		// A settings file that could not be used fails the plugin before its settings are checked.
+		const problem = config.plugins[id]?.settingsProblem;
+		if (problem) {
+			statuses.set(id, { id, status: "failed", code: problem.code, message: problem.message });
+			return;
+		}
+
 		const settings = resolveSettings(checked.definition.settingsSchema, config.plugins[id]?.settings);
 		if (!settings.ok) {
-			statuses.set(id, { id, status: "failed", code: "settings-invalid", message: `the settings are invalid: ${settings.message}` });
+			const from = Object.entries(config.plugins[id]?.settingsFrom ?? {});
+			const files = from.length > 0 ? ` (settings from files: ${from.map(([name, path]) => `${name} <- ${path}`).join(", ")})` : "";
+			statuses.set(id, { id, status: "failed", code: "settings-invalid", message: `the settings are invalid: ${settings.message}${files}` });
 			return;
 		}
 

@@ -1,7 +1,11 @@
 {
   "plugins": {
     "example": { "enabled": false },
-    "molecular-data": { "enabled": false, "features": { "filter": true, "variants": true } },
+    "molecular-data": {
+      "enabled": false,
+      "features": { "filter": true, "variants": true },
+      "settingsFiles": { "variantPaper": "molecular-data/variantPaper.json" }
+    },
     "process-builder": { "enabled": false, "settings": { "nameSeparator": "|$|" } }
   },
   "navigation": {

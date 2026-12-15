@@ -89,7 +89,9 @@ plugin = definePlugin({ i18n, actions: [{ slot: "patient.row-actions", name: "op
   `failed`. Codes for `failed`: `id-invalid`, `manifest-invalid`,
   `definition-missing`, `requires-unknown`, `requires-cycle`,
   `import-failed`, `definition-invalid`, `contribution-invalid`,
-  `context-parameter-invalid`, `settings-invalid`; for `blocked`:
+  `context-parameter-invalid`, `settings-invalid`, `settings-file-unreachable`,
+  `settings-file-not-json`, `settings-file-conflict` (a file of
+  `plugins.<id>.settingsFiles`, see [config](config.md)); for `blocked`:
   `requires-failed`, `requires-disabled`. Failures are logged and shown once
   after the start in one notice; an unknown plugin id in the config stops the
   start.

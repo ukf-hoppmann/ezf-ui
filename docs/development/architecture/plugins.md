@@ -4,7 +4,8 @@
 Applies to the plugins and to the parts of `core` and `src/app` that implement
 the contract. Rules for a single plugin are in plugins/<id>.md. Applies in
 addition to ../architecture.md. Rules 1–3 were rules 3, 4, and 6 of
-../architecture.md. -->
+../architecture.md. Rule 3.2 extended for settings files (NEW-settings-files),
+approved by the project owner on 2026-12-15 with the spec. -->
 
 ## Responsibilities
 
@@ -84,7 +85,13 @@ parameter is not checked mechanically.
    a JSON schema. `core` MUST treat the source as replaceable (file now, API
    or per-user later).
 2. Plugin settings live under `plugins.<id>.settings` and are validated
-   against the plugin's own schema.
+   against the plugin's own schema. A setting MAY instead be kept in a file
+   of its own: `plugins.<id>.settingsFiles` maps the name of a setting to the
+   path of a file next to `plugins.json`, whose content is the value. Only
+   `core` loads these files and puts the values into `settings` before the
+   schema check; a plugin sees no difference and never reads such a file
+   itself. A setting is in `settings` or in `settingsFiles`, not in both. A
+   file that cannot be used fails only its plugin.
 3. The active features of a plugin are decided from the configuration
    (`plugins.<id>.features`, a map of feature id to boolean) and the manifest.
    A feature that is not entered with `true` is off, also when `features` is

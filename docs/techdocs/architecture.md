@@ -81,7 +81,7 @@ Warten auf das Backend keine leere Seite steht) und
    sobald das Backend antwortet (kein Dialog, kein Ende).
 3. Ohne Anmeldung zeigt `StartedView` nur die Login-Seite im `RootLayout`: keine
    Plugin-Auswahl, kein Plugin-Code, kein Router (Regel plugins 1.5).
-4. Mit Anmeldung lädt `loadPluginSelection()` die Datei `plugins.json`; ein
+4. Mit Anmeldung lädt `loadPluginSelection()` die Datei `plugins.json` und die darin genannten Einstellungsdateien (`settingsFiles`); ein
    Fehler stoppt den Start wie bei der App-Config.
 5. `startPlugins()` erzeugt mit der Plugin-Auswahl die Plugin-Registry:
 

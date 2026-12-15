@@ -2,18 +2,19 @@
 
 ## State
 
-- Goal/Status: Spec zur Prüfung durch den Owner geschrieben; nichts umgesetzt (2026-12-15)
-- Next step: Owner prüft die Spec, gibt die Regeländerung (plugins 3.2, core-Scope) frei; dann umsetzen (2026-12-15)
+- Goal/Status: Umgesetzt nach Spec; Build, Lint und alle Tests grün (3111); `public/plugins.json` nutzt `settingsFiles` für `variantPaper` (2026-12-15)
+- Next step: Owner prüft im Browser (Varianten-Seite mit Datei, Datei kaputt) und bestätigt (2026-12-15)
 - Open:
-  - Form bei mehreren Dateien: Vorschlag Objekt `settingsFiles: { Name: Pfad }`; Alternative Liste von Dateien (2026-12-15)
-  - Freigabe der Änderung an Regel plugins 3.2 und am Core-Scope (2026-12-15)
-  - Ort der Dateien: neben `plugins.json` (`public/`), Pfad relativ dazu (2026-12-15)
+  - Keine (2026-12-15)
 - Decided:
+  - Spec geprüft, Objekt-Form `settingsFiles: { Name: Pfad }` freigegeben, Umsetzung beauftragt; die Regeländerungen (plugins 3.2, Core-Scope) gelten damit als freigegeben (Owner, 2026-12-15)
+  - Der Core trägt `settingsProblem` und `settingsFrom` am Plugin-Eintrag ein; `createPluginRegistry` setzt daraus den Status `failed`. Das weicht vom Satz „Registry ändert sich nicht“ der Spec ab, ist aber nötig, damit ein Dateifehler nur sein Plugin trifft; die Spec ist angepasst (2026-12-15)
+  - Der Pfad der Dateien gilt als `/<pfad>`, also neben `/plugins.json`; die Quelle ist über `settingsSource` austauschbar (2026-12-15)
   - Weg 1: Der Core löst die Datei auf und übergibt den Inhalt als `settings` an das Plugin (Owner, 2026-12-15)
   - `plugins.json` soll nur klären, welche Plugins und Features an sind (Owner, 2026-12-15)
 - References: Spec NEW-settings-files_spec.md; Task `TASK-154`; Epic `EPIC-001`
 
-State confirmed after entry 2026-12-15 — Wohin mit den Spalten-Einstellungen (74d56b5013ca)
+State confirmed after entry 2026-12-15 — Umsetzung (95883c6869e4)
 
 ## 2026-12-15 — Wohin mit den Spalten-Einstellungen
 
@@ -31,3 +32,14 @@ State confirmed after entry 2026-12-15 — Wohin mit den Spalten-Einstellungen (
 ### Open
 
 - Form bei mehreren Dateien, Freigabe der Regeländerung, Ort der Dateien (siehe Kopf).
+
+## 2026-12-15 — Umsetzung
+
+### Discussed
+
+- Ein Dateifehler soll nur sein Plugin treffen, die Dateien werden aber vor der Registry geladen. Der Lader meldet deshalb das Problem am Eintrag (`settingsProblem`), die Registry setzt den Status. Alternative wäre ein Fehler der ganzen Auswahl gewesen; das hätte die App gestoppt und der Spec widersprochen.
+- Die Beispiel-Config verweist auf `molecular-data/variantPaper.json`; die Beispieldatei liegt in `public/`.
+
+### Decided
+
+- Siehe Kopf; Beispieldatei `public/molecular-data/variantPaper.json` gleicht `defaultPaperLayout` (ein Test prüft das).
