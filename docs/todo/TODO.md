@@ -350,7 +350,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Status: In progress.
   - Created: 2026-11-24.
   - Priority: Normal.
-  - Dependencies: `STORY-026`, `STORY-030`.
+  - Dependencies: `STORY-026`.
   - Goal: Das Feature `filter` des Plugins `molecular-data` zeigt die
     SNV-Daten der Sitzung seitenweise als Tabelle (`/getSnvTable` des
     Backend-Plugins `VariantFilter`, mit der geteilten Tabelle `DataTable`).
