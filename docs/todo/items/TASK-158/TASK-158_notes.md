@@ -1,4 +1,4 @@
-# NEW-settings-files — Plugin-Einstellungen aus eigenen Dateien
+# TASK-158 — Core: Plugin-Einstellungen aus eigenen Dateien laden
 
 ## State
 
@@ -12,7 +12,7 @@
   - Der Pfad der Dateien gilt als `/<pfad>`, also neben `/plugins.json`; die Quelle ist über `settingsSource` austauschbar (2026-12-15)
   - Weg 1: Der Core löst die Datei auf und übergibt den Inhalt als `settings` an das Plugin (Owner, 2026-12-15)
   - `plugins.json` soll nur klären, welche Plugins und Features an sind (Owner, 2026-12-15)
-- References: Spec NEW-settings-files_spec.md; Task `TASK-154`; Epic `EPIC-001`
+- References: Spec TASK-158_spec.md; Task `TASK-154`; Epic `EPIC-001`
 
 State confirmed after entry 2026-12-15 — Umsetzung (95883c6869e4)
 

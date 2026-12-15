@@ -654,20 +654,23 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Unterformulare ohne Einträge, weil das Backend sie weglässt. Das
     Backend soll sie immer mitliefern.
 
-- `NEW-settings-files` **Core: Plugin-Einstellungen aus eigenen Dateien laden**
+- `TASK-158` **Core: Plugin-Einstellungen aus eigenen Dateien laden**
+  - Uid: 862cceb9-f607-404f-8ce8-f3804df216c2.
   - Type: Task.
   - Parent: `EPIC-001`.
   - Required for parent: No.
   - Status: Awaiting confirmation.
+  - Created: 2026-12-15.
   - Priority: Normal.
   - Dependencies: None.
-  - Goal: `plugins.json` soll nur klären, welche Plugins und Features an sind.
-    Größere Einstellungen eines Plugins (zuerst `variantPaper` von
-    `molecular-data`) stehen in eigenen Dateien. Dazu verweist ein Plugin-Eintrag
-    in `plugins.json` je Einstellung auf eine Datei (`settingsFiles`); der Core
-    lädt die Dateien über seine austauschbare Config-Quelle, setzt den Inhalt
-    als `settings` ein und prüft ihn wie bisher gegen das `settingsSchema` des
-    Plugins. Plugins ändern sich nicht (Spec `NEW-settings-files`).
+  - Goal: `plugins.json` soll nur klären, welche Plugins und Features an
+    sind. Größere Einstellungen eines Plugins (zuerst `variantPaper` von
+    `molecular-data`) stehen in eigenen Dateien. Dazu verweist ein
+    Plugin-Eintrag in `plugins.json` je Einstellung auf eine Datei
+    (`settingsFiles`); der Core lädt die Dateien über seine austauschbare
+    Config-Quelle, setzt den Inhalt als `settings` ein und prüft ihn wie
+    bisher gegen das `settingsSchema` des Plugins. Plugins ändern sich nicht
+    (Spec `TASK-158`).
   - Completion criteria: 1. `plugins.<id>.settingsFiles` (Objekt: Name der
     Einstellung → Dateipfad relativ zu `plugins.json`) wird vom Core geladen
     und als Wert der Einstellung unter `settings` eingesetzt.

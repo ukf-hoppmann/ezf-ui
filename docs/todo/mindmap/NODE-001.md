@@ -7,4 +7,4 @@ Items:
 - ezf-ui:EPIC-001
 - ezf-ui:STORY-011
 - ezf-ui:TASK-139
-- ezf-ui:NEW-settings-files
+- ezf-ui:TASK-158

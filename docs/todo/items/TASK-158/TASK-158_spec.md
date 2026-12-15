@@ -1,4 +1,4 @@
-# NEW-settings-files — Plugin-Einstellungen aus eigenen Dateien
+# TASK-158 — Plugin-Einstellungen aus eigenen Dateien
 
 Entscheidungen und Begründung: Notizen dieses Items. Auslöser: Der Owner will
 die Spalten der Variantenansicht (`variantPaper`, `TASK-154`) nicht in
