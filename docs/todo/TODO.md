@@ -653,3 +653,34 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Nach dem Speichern fehlen im Baum die Ordner für
     Unterformulare ohne Einträge, weil das Backend sie weglässt. Das
     Backend soll sie immer mitliefern.
+
+- `NEW-settings-files` **Core: Plugin-Einstellungen aus eigenen Dateien laden**
+  - Type: Task.
+  - Parent: `EPIC-001`.
+  - Required for parent: No.
+  - Status: Open.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: `plugins.json` soll nur klären, welche Plugins und Features an sind.
+    Größere Einstellungen eines Plugins (zuerst `variantPaper` von
+    `molecular-data`) stehen in eigenen Dateien. Dazu verweist ein Plugin-Eintrag
+    in `plugins.json` je Einstellung auf eine Datei (`settingsFiles`); der Core
+    lädt die Dateien über seine austauschbare Config-Quelle, setzt den Inhalt
+    als `settings` ein und prüft ihn wie bisher gegen das `settingsSchema` des
+    Plugins. Plugins ändern sich nicht (Spec `NEW-settings-files`).
+  - Completion criteria: 1. `plugins.<id>.settingsFiles` (Objekt: Name der
+    Einstellung → Dateipfad relativ zu `plugins.json`) wird vom Core geladen
+    und als Wert der Einstellung unter `settings` eingesetzt.
+    2. Fehlende, nicht lesbare oder kein JSON enthaltende Datei, eine Einstellung
+    in `settings` und `settingsFiles` zugleich und ein ungültiger Inhalt machen
+    nur dieses Plugin `failed` (eigene Codes); die App läuft weiter.
+    3. `usePluginSettings` und `settingsSchema` der Plugins bleiben unverändert;
+    `molecular-data` liest `variantPaper` aus einer Datei, die Beispiel-Config
+    und `public/plugins.json` zeigen es.
+    4. Architekturregeln (plugins 3.2, Zeile „Configuration and plugin
+    settings“ im Scope `core`), Interface-Docs und Techdocs sind aktuell
+    (Freigabe des Owners für die Regeländerung vor der Umsetzung).
+    5. Tests nach der Spec; Build, Lint und alle Tests grün.
+  - Summary: `plugins.json` bleibt eine reine Liste von Plugins und Features;
+    größere Einstellungen wie die Spalten der Variantenansicht liegen in eigenen
+    Dateien, die der Core lädt.
