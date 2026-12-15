@@ -234,3 +234,24 @@ Akzeptanzkriterien:
 - README erklaert Projektzweck, lokale Entwicklung, Env-Dateien, Build, Deploy.
 - Keine Dokumentation zeigt entfernte Dateien als aktuelle Struktur.
 - Ad-hoc-Skripte sind nicht die einzige Quelle fuer wichtige Kommandos.
+
+## Phase 5 - Epic 5: Sammlung weiterer Backlog-Tasks
+
+Sammel-Epic fuer zusaetzliche Tasks, die nach dem Audit dazukommen. Weitere Eintraege werden hier als B5.x ergaenzt.
+
+### B5.1 - Prozessoverview: keine leere Startseite
+
+Typ: Funktional/UX
+
+Evidenz:
+- Die Prozessoverview (`ProcessOverviewMainView`) zeigt initial eine leere Ansicht, solange kein Prozess-Template ausgewaehlt ist.
+
+Aktionen:
+- Ursache klaeren: Warum ist die Ansicht ohne gewaehltes Template leer?
+- Sinnvollen Startzustand definieren (z. B. Standard-Template vorauswaehlen, Daten direkt laden oder einen klaren Hinweis/Auswahl-Prompt anzeigen).
+- Leeren Zustand (kein Template, keine Treffer) bewusst gestalten statt eine leere Tabelle zu rendern.
+
+Akzeptanzkriterien:
+- Beim ersten Oeffnen der Prozessoverview ist die Seite nie leer.
+- Der Nutzer sieht entweder Daten oder einen verstaendlichen Hinweis, was als Naechstes zu tun ist.
+- Bestehende Filter-/Template-Auswahl funktioniert unveraendert.
