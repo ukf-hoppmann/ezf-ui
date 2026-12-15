@@ -1,5 +1,5 @@
 import type { SnvColumn, SnvPatientRef } from "../types";
-import type { FieldDisplay, LocalizedText, PaperLayout, PaperSlot } from "./paperLayoutSource";
+import type { ChipColor, FieldDisplay, LocalizedText, PaperLayout, PaperSlot } from "./paperLayoutSource";
 
 /** A field of a slot with its path resolved to a column of the backend. */
 export interface ResolvedField {
@@ -12,6 +12,9 @@ export interface ResolvedField {
 	inline: boolean;
 	prefix: string;
 	suffix: string;
+	/** Theme colour of a chip by value; empty without `colors`. */
+	colors: Record<string, ChipColor>;
+	emptyDashed: boolean;
 }
 
 /** A slot of a paper as it is drawn: one track of the grid, in the paper and in the header row. */
@@ -56,7 +59,7 @@ export function resolveLayout(layout: PaperLayout, columns: readonly SnvColumn[]
 			const path = patientId === undefined ? field.path : field.path[1] === "*" && field.path[0] === "specific" ? field.path.map((part, index) => (index === 1 ? patientId : part)) : undefined;
 			const column = path ? byPath.get(JSON.stringify(path)) : undefined;
 			if (!path || !column) return [];
-			return [{ path, column, display: field.display ?? "text", label: text(field.label, language) ?? column.label, inline: field.inline ?? false, prefix: field.prefix ?? "", suffix: field.suffix ?? "" }];
+			return [{ path, column, display: field.display ?? "text", label: text(field.label, language) ?? column.label, inline: field.inline ?? false, prefix: field.prefix ?? "", suffix: field.suffix ?? "", colors: field.colors ?? {}, emptyDashed: field.emptyDashed ?? false }];
 		});
 
 	return layout.slots.flatMap((slot): ResolvedSlot[] => {

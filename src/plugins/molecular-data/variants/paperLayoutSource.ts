@@ -7,6 +7,9 @@ export type LocalizedText = { de?: string; en?: string; fr?: string };
 /** How a field is shown in a paper. */
 export type FieldDisplay = "text" | "strong" | "secondary" | "chip" | "flag";
 
+/** A colour of the theme for a chip; `default` is the neutral grey. */
+export type ChipColor = "default" | "primary" | "secondary" | "info" | "success" | "warning" | "error";
+
 /** One field of a slot: the path of a column, as in `GET getSnvColumns`; `"*"` after `specific` means every loaded patient. */
 export interface PaperField {
 	path: string[];
@@ -19,6 +22,10 @@ export interface PaperField {
 	prefix?: string;
 	/** Text after the value; left out with the value when it is empty. */
 	suffix?: string;
+	/** Only for `display: "chip"`: the theme colour of a value (e.g. `{ "het": "primary" }`); a chip with a colour is filled, one without stays outlined. */
+	colors?: Record<string, ChipColor>;
+	/** Only for `display: "chip"`: an empty value is shown as a dashed empty box (e.g. a patient without the variant, wild type). */
+	emptyDashed?: boolean;
 }
 
 /** One place of a paper (and one track of the header row). A slot with a `"*"` path is shown once per loaded patient. */
@@ -70,6 +77,8 @@ export const paperSettingsSchema: SettingsSchema = {
 										inline: { type: "boolean" },
 										prefix: { type: "string" },
 										suffix: { type: "string" },
+										colors: { type: "object", additionalProperties: { enum: ["default", "primary", "secondary", "info", "success", "warning", "error"] } },
+										emptyDashed: { type: "boolean" },
 									},
 									required: ["path"],
 									additionalProperties: false,
@@ -126,7 +135,7 @@ export const defaultPaperLayout: PaperLayout = {
 				{ path: ["general", "is_hotspot"], display: "flag", inline: true, label: { de: "Hotspot", en: "Hotspot", fr: "Hotspot" } },
 			],
 		},
-		{ id: "patient", width: "120px", fields: [{ path: ["specific", "*", "zygosity"], display: "chip" }] },
+		{ id: "patient", width: "120px", fields: [{ path: ["specific", "*", "zygosity"], display: "chip", colors: { hom: "primary", het: "info", loh: "warning" }, emptyDashed: true }] },
 	],
 };
 

@@ -57,7 +57,14 @@
     {
       "id": "patient",
       "width": "120px",
-      "fields": [{ "path": ["specific", "*", "zygosity"], "display": "chip" }]
+      "fields": [
+        {
+          "path": ["specific", "*", "zygosity"],
+          "display": "chip",
+          "colors": { "hom": "primary", "het": "info", "loh": "warning" },
+          "emptyDashed": true
+        }
+      ]
     }
   ]
 }

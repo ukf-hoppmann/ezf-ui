@@ -112,6 +112,10 @@ describe("resolveLayout", () => {
 		};
 		const [variant] = resolveLayout(joined, columns, patients, "de");
 
+		expect(variant!.fields.map((field) => [field.colors, field.emptyDashed])).toEqual([
+			[{}, false],
+			[{}, false],
+		]);
 		expect(variant!.fields.map((field) => [field.inline, field.prefix, field.suffix])).toEqual([
 			[false, "chr", ""],
 			[true, ":", " bp"],

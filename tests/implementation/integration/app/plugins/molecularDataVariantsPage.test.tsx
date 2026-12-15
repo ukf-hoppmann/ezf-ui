@@ -108,7 +108,7 @@ describe("the page Varianten", () => {
 		expect(slot(2, "consequence").textContent).toBe("missense_variant");
 	});
 
-	it("shows a patient slot per loaded patient and leaves it empty for a patient who does not carry the variant", async () => {
+	it("shows a patient slot per loaded patient, coloured by zygosity, and a dashed empty box for a patient who does not carry the variant", async () => {
 		await start(path);
 		await waitFor(() => expect(papers()).toHaveLength(25));
 
@@ -116,6 +116,10 @@ describe("the page Varianten", () => {
 		expect(slot(2, "patient.p-bernd").textContent).toBe("het");
 		expect(slot(1, "patient.p-anna").textContent).toBe("hom");
 		expect(slot(1, "patient.p-bernd").textContent).toBe("");
+		expect(within(slot(1, "patient.p-bernd")).getByRole("img", { name: /wild/i })).toBeTruthy();
+		expect(within(slot(2, "patient.p-bernd")).queryByRole("img")).toBeNull();
+		expect(slot(2, "patient.p-anna").querySelector(".MuiChip-colorPrimary.MuiChip-filled")).not.toBeNull();
+		expect(slot(2, "patient.p-bernd").querySelector(".MuiChip-colorInfo.MuiChip-filled")).not.toBeNull();
 	});
 
 	it("shows the texts and number formats of the language", async () => {

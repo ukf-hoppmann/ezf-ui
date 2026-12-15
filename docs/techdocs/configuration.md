@@ -81,6 +81,7 @@ Einstellung `variantPaper` von `molecular-data` (die Entwicklungs-Config legt si
 - `slots`: Liste der Slots in der Reihenfolge im Paper und in der Kopfzeile (mindestens einer). Ein Slot hat `id` (eindeutig, `a-z0-9-`; Teil der Test-ID, die Eindeutigkeit prüft das Schema nicht), optional `label` (je Sprache `de`, `en`, `fr`; fehlt die Sprache, gilt `de`, fehlt `label` ganz, gilt die Beschriftung der ersten Spalte aus dem Backend), optional `width` (CSS-Spurbreite in `px` oder `fr`, Standard `1fr`) und `fields` (mindestens ein Feld).
 - Ein Feld hat `path` (Pfad der Spalte wie in `GET /getSnvColumns`, z. B. `["general", "hugo_symbol"]`), optional `display` und optional `label` (nur bei `flag` sichtbar). `display`: `text` (Standard), `strong` (hervorgehoben), `secondary` (klein, gedämpft), `chip` (Wert als Chip), `flag` (nur bei Wahrheitswerten: `true` zeigt das Label als Chip, sonst nichts).
 - Jedes Feld steht auf einer eigenen Zeile. Mit `"inline": true` setzt es stattdessen die Zeile des Felds davor fort (so steht die Variante als `chr1:100.001 A>G` in einer Zeile). `prefix` und `suffix` sind Texte, die direkt vor und hinter dem Wert stehen (Leerzeichen zählen); ist der Wert leer, entfallen sie mit ihm. Bei `flag` und `chip` wirken sie nicht.
+- Nur bei `chip`: `colors` färbt einen Chip je Wert mit einer Farbe des Themes (`default`, `primary`, `secondary`, `info`, `success`, `warning`, `error`), z. B. `{ "hom": "primary", "het": "info" }`; ein Chip mit Farbe ist gefüllt, einer ohne bleibt umrandet. `"emptyDashed": true` zeigt einen leeren Wert als leeres, gestricheltes Kästchen (bei der Zygotie: der Patient trägt die Variante nicht, Wildtyp).
 - `"*"` als zweites Glied eines `specific`-Pfads (`["specific", "*", "zygosity"]`) heißt „jeder geladene Patient“: der Slot erscheint dann einmal je Patient (Überschrift `Nachname, Vorname`, sonst PIZ, sonst die ersten 8 Zeichen der ID); ein solcher Slot zeigt nur Felder mit `"*"`.
 - Pfade, die das Backend nicht liefert, und Slots ohne verbleibende Felder fallen weg. Zahlen, auch Positionen, erscheinen mit der Tausendertrennung der Sprache.
 - Ohne Eintrag gilt die eingebaute Standardkonfiguration (`defaultPaperLayout` in `src/plugins/molecular-data/variants/paperLayoutSource.ts`).
@@ -124,7 +125,10 @@ In `molecular-data/variantPaper.json` (neben `plugins.json`; derselbe Inhalt dü
           "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" } },
         { "path": ["general", "is_oncogene"], "display": "flag", "inline": true,
           "label": { "de": "Onkogen", "en": "Oncogene", "fr": "Oncogène" } } ] },
-    { "id": "patient", "width": "120px", "fields": [ { "path": ["specific", "*", "zygosity"], "display": "chip" } ] }
+    { "id": "patient", "width": "120px",
+      "fields": [
+        { "path": ["specific", "*", "zygosity"], "display": "chip",
+          "colors": { "hom": "primary", "het": "info", "loh": "warning" }, "emptyDashed": true } ] }
   ]
 }
 ```

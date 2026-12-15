@@ -82,6 +82,7 @@
 			"displayed": "{{from}}–{{to}} von {{count}}",
 			"next": "Nächste Seite",
 			"previous": "Vorherige Seite"
-		}
+		},
+		"empty": "Kein Wert (Wildtyp)"
 	}
 }

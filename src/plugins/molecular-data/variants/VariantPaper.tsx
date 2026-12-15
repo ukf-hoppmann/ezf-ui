@@ -3,8 +3,13 @@ import { useTranslation } from "react-i18next";
 import { molecularDataTestIds } from "../testIds";
 import type { SnvRow } from "../types";
 import { formatValue } from "./formatValue";
+import type { ChipColor } from "./paperLayoutSource";
 import { paperPadding, slotGap, valueOf } from "./paperGrid";
 import { toLines, type ResolvedField, type ResolvedSlot } from "./resolveLayout";
+
+function chipOf(text: string, color: ChipColor | undefined) {
+	return color ? <Chip size="small" color={color} label={text} /> : <Chip size="small" variant="outlined" label={text} />;
+}
 
 function Field({ field, row }: { field: ResolvedField; row: SnvRow }) {
 	const { t, i18n } = useTranslation("molecular-data");
@@ -14,7 +19,11 @@ function Field({ field, row }: { field: ResolvedField; row: SnvRow }) {
 		return on ? <Chip size="small" label={field.label} /> : null;
 	}
 	const formatted = formatValue(value, field.column, i18n.language, { yes: t("variants.yes"), no: t("variants.no") });
-	if (formatted === "") return null;
+	if (formatted === "") {
+		return field.display === "chip" && field.emptyDashed ? (
+			<Box component="span" role="img" aria-label={t("variants.empty")} sx={{ display: "inline-block", width: 40, height: 24, borderRadius: 4, border: 1, borderStyle: "dashed", borderColor: "text.secondary", boxSizing: "border-box" }} />
+		) : null;
+	}
 	const text = `${field.prefix}${formatted}${field.suffix}`;
 	switch (field.display) {
 		case "strong":
@@ -30,7 +39,7 @@ function Field({ field, row }: { field: ResolvedField; row: SnvRow }) {
 				</Typography>
 			);
 		case "chip":
-			return <Chip size="small" variant="outlined" label={text} />;
+			return chipOf(text, field.colors[formatted]);
 		default:
 			return (
 				<Typography variant="body2" component="span" sx={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>

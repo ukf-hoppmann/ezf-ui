@@ -12,6 +12,7 @@
   - Ob der UTF-8-Base64-Filter im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
 - Decided:
   - Grundansicht in `variantPaper.json`: Variante in einer Zeile (`chr1:100.001 A>G`, darunter Typ), Gen mit c./p. und Transkript, Folge mit Flags (Positivliste, Tumorsuppressor, Onkogen, Hotspot), Zygotie je Patient; neue Feldoptionen `inline`, `prefix`, `suffix` (2026-12-15)
+  - Zygotie farbig wie im Mockup (`hom` primary, `het` info, `loh` warning), fehlender Patient als gestricheltes leeres Kästchen ohne Text; Optionen `colors`, `emptyDashed` (2026-12-15)
   - Patient im Paper: eine Spalte je Patient mit den konfigurierten Feldern; Filtern je Feld (2026-12-15)
   - Positionen und Zahlen mit Tausendertrennung der Sprache (2026-12-15)
   - Seitengröße wählbar wie in AG-Grid (10, 25, 50, 100; Standard 25), Seite und Größe in der URL (2026-12-15)

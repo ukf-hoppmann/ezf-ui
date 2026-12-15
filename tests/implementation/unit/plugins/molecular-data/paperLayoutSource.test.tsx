@@ -34,6 +34,11 @@ describe("the settings schema of the variant papers", () => {
 		expect(check(layout).ok).toBe(true);
 	});
 
+	it("accepts colours and a dashed empty value of a chip", () => {
+		const layout = { slots: [{ id: "patient", fields: [{ path: ["specific", "*", "zygosity"], display: "chip", colors: { hom: "primary", het: "default" }, emptyDashed: true }] }] };
+		expect(check(layout).ok).toBe(true);
+	});
+
 	it.each([
 		["no slots", { slots: [] }],
 		["a slot without fields", { slots: [{ id: "a", fields: [] }] }],
@@ -45,6 +50,8 @@ describe("the settings schema of the variant papers", () => {
 		["a label in an unknown language", { slots: [{ id: "a", label: { es: "x" }, fields: [{ path: ["general", "x"] }] }] }],
 		["inline that is no boolean", { slots: [{ id: "a", fields: [{ path: ["general", "x"], inline: "yes" }] }] }],
 		["a prefix that is no text", { slots: [{ id: "a", fields: [{ path: ["general", "x"], prefix: 1 }] }] }],
+		["a colour that is not in the theme", { slots: [{ id: "a", fields: [{ path: ["general", "x"], colors: { hom: "#ff0000" } }] }] }],
+		["emptyDashed that is no boolean", { slots: [{ id: "a", fields: [{ path: ["general", "x"], emptyDashed: "yes" }] }] }],
 		["an unknown field of a slot", { slots: [{ id: "a", colour: "red", fields: [{ path: ["general", "x"] }] }] }],
 	])("rejects %s", (_name, layout) => {
 		expect(check(layout).ok).toBe(false);
@@ -58,7 +65,7 @@ describe("the settings schema of the variant papers", () => {
 describe("the default layout", () => {
 	it("has the slots variant, gene, consequence and patient", () => {
 		expect(defaultPaperLayout.slots.map((slot) => slot.id)).toEqual(["variant", "gene", "consequence", "patient"]);
-		expect(defaultPaperLayout.slots[3]!.fields[0]).toEqual({ path: ["specific", "*", "zygosity"], display: "chip" });
+		expect(defaultPaperLayout.slots[3]!.fields[0]).toEqual({ path: ["specific", "*", "zygosity"], display: "chip", colors: { hom: "primary", het: "info", loh: "warning" }, emptyDashed: true });
 	});
 
 	it("writes the variant on one line: chromosome, position, ref and alt", () => {
