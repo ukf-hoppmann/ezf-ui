@@ -369,7 +369,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Tabelle im Bereich „Genetics“: Varianten der geladenen oder
     gefilterten Daten seitenweise ansehen.
 
-- `NEW-variant-papers` **molecular-data: Varianten als Paper, konfigurierbar, mit Seiten**
+- `TASK-154` **molecular-data: Varianten als Paper, konfigurierbar, mit Seiten**
+  - Uid: ce1a5c1b-0907-4b08-9eda-8935cee818b4.
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
@@ -379,13 +380,13 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Dependencies: None.
   - Goal: Eine neue Seite „Varianten“ (Sidebar-Eintrag im Bereich
     „Genetics“, Feature `variants`) zeigt die Varianten der Sitzung als
-    Liste von Papern, ein Paper je Variante, seitenweise über
-    `GET /getSnvTable`. Welche Felder ein Paper zeigt und wie sie heißen,
-    steht in einer Konfiguration, die nur ein Adapter liest, damit sie später
-    ein API-Endpunkt liefern kann. Die Spalten kommen aus
-    `GET /getSnvColumns`. Spaltenfilter, Sortierung, „+ Filter“, der Kopf
-    mit den geladenen Patienten und kompakte Paper sind nicht Teil dieses
-    Tasks (Spec `NEW-variant-papers`).
+    Liste von Papern, ein Paper je Variante, seitenweise über `GET
+    /getSnvTable`. Welche Felder ein Paper zeigt und wie sie heißen, steht
+    in einer Konfiguration, die nur ein Adapter liest, damit sie später ein
+    API-Endpunkt liefern kann. Die Spalten kommen aus `GET /getSnvColumns`.
+    Spaltenfilter, Sortierung, „+ Filter“, der Kopf mit den geladenen
+    Patienten und kompakte Paper sind nicht Teil dieses Tasks (Spec
+    `TASK-154`).
   - Completion criteria: 1. Die Seite „Varianten“ ist über die Sidebar und
     per URL erreichbar und hängt am Feature `variants`.
     2. Jedes Paper zeigt die Slots der Konfiguration mit ihren Labels;

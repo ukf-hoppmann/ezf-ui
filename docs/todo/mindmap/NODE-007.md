@@ -6,6 +6,6 @@ Deleted:
 Items:
 - ezf-ui:STORY-025
 - ezf-ui:STORY-030
-- ezf-ui:NEW-variant-papers
+- ezf-ui:TASK-154
 
 Filtermaske und Ergebnistabelle für SNV-Daten im Plugin molecular-data.

@@ -1,4 +1,4 @@
-# NEW-variant-papers — Varianten als Paper, konfigurierbar, mit Seiten
+# TASK-154 — Varianten als Paper, konfigurierbar, mit Seiten
 
 Erster Task von `STORY-025`. Entscheidungen und Mockup: Notizen von
 `STORY-025` (Einträge vom 2026-12-15), Mockup A unter

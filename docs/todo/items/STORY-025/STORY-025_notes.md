@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Layout A gewählt; erster Task `NEW-variant-papers` (Paper-Liste mit Konfiguration und Seiten) angelegt, Spec im Entwurf (2026-12-15)
-- Next step: Owner prüft die Spec von `NEW-variant-papers`; Ziel und Abschlusskriterien der Story an Paper statt `DataTable` anpassen (Vorschlag offen); weitere Tasks schneiden (2026-12-15)
+- Goal/Status: Layout A gewählt; erster Task `TASK-154` (Paper-Liste mit Konfiguration und Seiten) angelegt, Spec im Entwurf (2026-12-15)
+- Next step: Owner prüft die Spec von `TASK-154`; Ziel und Abschlusskriterien der Story an Paper statt `DataTable` anpassen (Vorschlag offen); weitere Tasks schneiden (2026-12-15)
 - Open:
   - Patient im Paper: Vorschlag eine Spalte je Patient mit den konfigurierten Feldern, Filtern je Feld; Bestätigung offen (2026-12-15)
   - Ziel und Abschlusskriterien der Story nennen noch `DataTable`; Anpassung vorgeschlagen (2026-12-15)
@@ -25,7 +25,7 @@
   - Alle Annotationen vorerst so, wie sie kommen; ein fehlender Patient bleibt leer (Wildtyp) (2026-12-15)
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
   - Die Quelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
-- References: Task `NEW-variant-papers`; Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
+- References: Task `TASK-154`; Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
 
 State confirmed after entry 2026-12-15 — Zuschnitt: erster Task (c562c7344bfc)
 
@@ -308,11 +308,11 @@ State confirmed after entry 2026-12-15 — Zuschnitt: erster Task (c562c7344bfc)
 
 ### Decided
 
-- Erster Task `NEW-variant-papers`: Seite „Varianten“, Paper je Variante, Konfiguration über einen Adapter, Seiten (Owner).
+- Erster Task `TASK-154`: Seite „Varianten“, Paper je Variante, Konfiguration über einen Adapter, Seiten (Owner).
 - Spaltenfilter, Sortierung, „+ Filter“ und der Kopf mit den geladenen Patienten gehören nicht in diesen Task (Owner).
 
 ### Open
 
-- Spec von `NEW-variant-papers` vom Owner prüfen lassen.
+- Spec von `TASK-154` vom Owner prüfen lassen.
 - Ziel der Story anpassen (Paper statt `DataTable`).
 
