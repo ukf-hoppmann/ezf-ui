@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Spec fertig, Architekturänderung freigegeben und im Scope eingetragen, zwei Tasks angelegt; Umsetzungsplan liegt dem Besitzer vor (2026-12-10)
-- Next step: Freigabe des Umsetzungsplans, dann `TASK-151` umsetzen (2026-12-10)
+- Goal/Status: Alle Abschlusskriterien geprüft und erfüllt, Awaiting confirmation (2026-12-15)
+- Next step: Bestätigung durch den Owner (2026-12-15)
 - Open:
   - Überschneidung mit `TASK-150` bei der Anzeige der Warnungen des Ladens (2026-12-10)
   - Endgültige Namen der Fehlercodes `analysis_not_of_patient` und `analysis_without_snv_data` (Backend TASK-050) (2026-12-10)
@@ -27,7 +27,7 @@
   - Schmale Einhängepunkte: Modell `patientPapers` mit `toSelections`, Entwurf als reine Funktionen und Hook, Paper aus kleinen Teilen mit Spaltenliste, Formatierung in `analysisDisplay`, Slot erst bei Bedarf (2026-12-10)
 - References: Spec STORY-035_spec.md; `TASK-151`, `TASK-152`; `EPIC-004`, `STORY-026`, `STORY-027`, Backend `TASK-007`/`TASK-050`; Mockup https://claude.ai/artifact/9f1ruGvBQCK2wUAbebWMAv
 
-State confirmed after entry 2026-12-10 — Anzeige der Probenangaben (1b264b8bf51c)
+State confirmed after entry 2026-12-15 — Prüfung auf Abschluss (c88b2c9b4169)
 
 ## 2026-12-09 — Ausgangslage
 
@@ -425,3 +425,19 @@ Vorschlag von Claude für schmale Einhängepunkte (noch nicht entschieden):
 
 - Keine neuen Punkte.
 
+## 2026-12-15 — Prüfung auf Abschluss
+
+### Discussed
+
+- Kriterium 1 (Spec): `STORY-035_spec.md` legt fest, was gewählt wird (Analyse je Patient, Proben ergeben sich daraus) und warum.
+- Kriterium 2 (Daten und Übergabe): `GET /getPatientAnalyses` liefert die Daten, `loadSnvData` bekommt `selections`; Backend-Punkte stehen in `STORY-027`.
+- Kriterium 3 (Ansicht, Test, Warnung): Papers je Patient (`TASK-151`, `TASK-152`, beide Completed) mit Integrationstests; die Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` wird in der UI ignoriert. `npm test` 3011 Tests grün.
+- Nicht geprüft: Lauf gegen das echte Backend; die endgültigen Namen der Fehlercodes `analysis_not_of_patient` und `analysis_without_snv_data` (Backend `TASK-050`) stehen noch aus.
+
+### Decided
+
+- Story auf „Awaiting confirmation“ gesetzt; der Owner bestätigt den Abschluss.
+
+### Open
+
+- Prüfung gegen das echte Backend und endgültige Fehlercodes.

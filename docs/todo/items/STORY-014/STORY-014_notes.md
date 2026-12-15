@@ -2,8 +2,8 @@
 
 ## State
 
-- Goal/Status: Wieder geöffnet: Form-Feld ohne Einträge fehlt in Formular und Baum (2026-12-11)
-- Next step: TASK-153 umsetzen (2026-12-11)
+- Goal/Status: Alle Abschlusskriterien geprüft und erfüllt, Awaiting confirmation (2026-12-15)
+- Next step: Bestätigung durch den Owner (2026-12-15)
 - Open:
   - Speichern einer Kopie nicht gegen das echte Backend geprüft (TASK-078) (2026-11-03)
 - Decided:
@@ -11,7 +11,7 @@
   - Formular und Baum sind unabhängig, jeder zeigt nur, was seine API liefert; Form-Feld nur aus dem Formular (2026-12-11)
 - References: EPIC-002, TASK-070, TASK-071, TASK-078, TASK-079, TASK-080, TASK-153, STORY-036 (2026-12-11)
 
-State confirmed after entry 2026-12-11 — Wieder geöffnet: Form-Feld fehlt ohne Einträge (635d7e37f8a7)
+State confirmed after entry 2026-12-15 — Prüfung auf Abschluss nach der Wiedereröffnung (529be52aab6f)
 
 ## 2026-10-22 — Elternformular speichern und Beschriftung von Einträgen
 
@@ -65,3 +65,18 @@ State confirmed after entry 2026-12-11 — Wieder geöffnet: Form-Feld fehlt ohn
 ### Open
 
 - keine
+
+## 2026-12-15 — Prüfung auf Abschluss nach der Wiedereröffnung
+
+### Discussed
+
+- Alle Pflicht-Tasks sind Completed (`TASK-070`, `TASK-071`, `TASK-078`, `TASK-079`, `TASK-080`, `TASK-153`). Kriterien 1–5 sind durch sie belegt; `TASK-153` zeigt das Form-Feld nun allein aus dem Formular (`npm test` 3011 Tests grün).
+- Der Baum-Teil der Wiedereröffnung (leere Form-Felder im Baum) hängt am Backend, `STORY-036` unter `EPIC-005`; er gehört nicht zu den Abschlusskriterien dieser Story.
+
+### Decided
+
+- Story auf „Awaiting confirmation“ gesetzt; der Owner bestätigt den Abschluss.
+
+### Open
+
+- Speichern einer Kopie nicht gegen das echte Backend geprüft (`TASK-078`).
