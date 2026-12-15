@@ -64,7 +64,7 @@ Features der Plugins (nicht eingetragen heißt aus):
 | `molecular-data` | `filter` | Eintrag „Filter“ in der Sidebar des Tabs „Genetics“ mit seiner Seite (Abschnitt „Patienten“: je Patient ein Paper mit Analyse-Auswahl, Ladestand und Geladenem; Laden der gewählten Analysen) |
 | `molecular-data` | `variants` | Eintrag „Varianten“ in der Sidebar des Tabs „Genetics“ mit seiner Seite (ein Paper je Variante, seitenweise). Ist das Feature aus, gibt es weder Sidebar-Eintrag noch Route; die Seite „Filter“ und das Laden bleiben unverändert |
 
-`public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein, das Plugin `process-builder` und das Feature `filter` von `molecular-data` (`variants` ist dort nicht eingetragen, also aus; `configs/plugins.example.json` führt es mit `true` auf). `molecular-data` braucht `patient`; ist es aus, ist auch der Tab „Genetics“ aus.
+`public/plugins.json` der Entwicklung schaltet beide Features von `process-manager` ein, das Plugin `process-builder` und die Features `filter` und `variants` von `molecular-data`. `molecular-data` braucht `patient`; ist es aus, ist auch der Tab „Genetics“ aus.
 
 Einstellungen der Plugins (`plugins.<id>.settings`; ein Plugin legt sie in seiner Definition fest, siehe `interfaces.md`, „Aufbau eines Plugins“):
 
