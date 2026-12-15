@@ -409,7 +409,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     Variante, deren Inhalt eine Konfiguration bestimmt, und mit Seiten zum
     Blättern. Filtern und Sortieren kommen in eigenen Tasks.
 
-- `NEW-variant-header-filter` **molecular-data: Kopfzeile der Varianten mit Spaltenfiltern und Sortierung**
+- `TASK-155` **molecular-data: Kopfzeile der Varianten mit Spaltenfiltern und Sortierung**
+  - Uid: 714adef0-e908-4fe6-a4b4-6d43df254026.
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
@@ -430,14 +431,15 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: In der Kopfzeile der Varianten filtern und sortieren wie
     in einer Tabelle.
 
-- `NEW-variant-more-filters` **molecular-data: „+ Filter“ für die übrigen Spalten der Varianten**
+- `TASK-156` **molecular-data: „+ Filter“ für die übrigen Spalten der Varianten**
+  - Uid: f3e5d37e-c771-4a1f-8a8d-09a043a1dece.
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
   - Status: Open.
   - Created: 2026-12-15.
   - Priority: Normal.
-  - Dependencies: `NEW-variant-header-filter`.
+  - Dependencies: `TASK-155`.
   - Goal: Über „+ Filter“ lassen sich alle Spalten aus
     `/getSnvColumns`, die nicht in der Kopfzeile stehen, als Filter zu- und
     abschalten (getrennt nach allgemein und je Patient). Filter aus
@@ -450,7 +452,8 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Auch Spalten filtern, die im Paper nicht zu sehen
     sind.
 
-- `NEW-variant-summary` **molecular-data: Kopf der Varianten mit geladenen Patienten und Zahlen**
+- `TASK-157` **molecular-data: Kopf der Varianten mit geladenen Patienten und Zahlen**
+  - Uid: 3eea3dea-1a68-4527-9b9e-b4f3061f21f2.
   - Type: Task.
   - Parent: `STORY-025`.
   - Required for parent: Yes.
