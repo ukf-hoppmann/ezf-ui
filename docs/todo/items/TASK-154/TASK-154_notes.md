@@ -2,11 +2,12 @@
 
 ## State
 
-- Goal/Status: Umgesetzt nach Spec (Schritte 1–6); Build, Lint und alle Tests grün; Browser-Test gegen das echte Backend steht aus (2026-12-15)
-- Next step: Owner prüft lokal im Browser (Laden auf „Filter“, „Varianten“, Blättern, Seitengröße, Feature aus) und bestätigt (2026-12-15)
+- Goal/Status: Abgeschlossen; vom Owner bestätigt (2026-12-15)
+- Next step: keiner; Folgetasks `TASK-155` ff. (2026-12-15)
 - Open:
   - Zusätze zur Spec (4. Parameter von `formatValue`, weitere Test-IDs und Texte, Standardwerte nicht in der URL) bestätigen lassen (2026-12-15)
 - Decided:
+  - Task vom Owner bestätigt, damit auch die Zusätze zur Spec (2026-12-15)
   - `public/plugins.json` schaltet das Feature `variants` ein (Owner, 2026-12-15)
   - Die Zustandstabelle im Scope `molecular-data` steht mit Freigabe vom 2026-12-15 (Kopfkommentar der Datei); danach umgesetzt (2026-12-15)
   - `formatValue` erhält einen vierten Parameter `yesNo` mit den Wörtern „ja“/„nein“, damit der Text aus den i18n-Texten kommt und nicht im Code steht (Regel 6.1 des Scopes `core`) (2026-12-15)
@@ -17,7 +18,7 @@
   - Eindeutigkeit der Slot-`id` prüft das Schema nicht (JSON-Schema kann das nicht); sie ist dokumentiert (2026-12-15)
 - References: Spec TASK-154_spec.md; Story STORY-025; Scope `plugins/molecular-data`; Katalog `interfaces/plugins/molecular-data.md`
 
-State confirmed after entry 2026-12-15 — `variants` in `public/plugins.json` (7fc4ff7b473f)
+State confirmed after entry 2026-12-15 — Bestätigung (fc1e922e87f1)
 
 ## 2026-12-15 — Umsetzung und Abweichungen
 
@@ -44,3 +45,9 @@ State confirmed after entry 2026-12-15 — `variants` in `public/plugins.json` (
 ### Decided
 
 - Das Feature `variants` wird in `public/plugins.json` eingeschaltet (Owner).
+
+## 2026-12-15 — Bestätigung
+
+### Decided
+
+- Der Owner bestätigt TASK-154 als `Completed`; die Zusätze zur Spec bleiben wie umgesetzt.
