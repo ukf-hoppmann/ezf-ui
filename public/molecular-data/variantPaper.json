@@ -3,12 +3,12 @@
     {
       "id": "variant",
       "label": { "de": "Variante", "en": "Variant", "fr": "Variant" },
-      "width": "160px",
+      "width": "180px",
       "fields": [
-        { "path": ["variant", "chromosome"] },
-        { "path": ["variant", "start_position"] },
-        { "path": ["variant", "reference_allele"] },
-        { "path": ["variant", "alt_allele"] },
+        { "path": ["variant", "chromosome"], "prefix": "chr" },
+        { "path": ["variant", "start_position"], "inline": true, "prefix": ":" },
+        { "path": ["variant", "reference_allele"], "inline": true, "prefix": " " },
+        { "path": ["variant", "alt_allele"], "inline": true, "prefix": ">" },
         { "path": ["variant", "variant_type"], "display": "secondary" }
       ]
     },
@@ -19,7 +19,7 @@
       "fields": [
         { "path": ["general", "hugo_symbol"], "display": "strong" },
         { "path": ["general", "CChange"] },
-        { "path": ["general", "AAChange"] },
+        { "path": ["general", "AAChange"], "inline": true, "prefix": " · " },
         { "path": ["general", "transcript"], "display": "secondary" }
       ]
     },
@@ -33,12 +33,30 @@
           "path": ["general", "is_gene_positive_list"],
           "display": "flag",
           "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" }
+        },
+        {
+          "path": ["general", "is_tumorsuppressor"],
+          "display": "flag",
+          "inline": true,
+          "label": { "de": "Tumorsuppressor", "en": "Tumour suppressor", "fr": "Suppresseur de tumeur" }
+        },
+        {
+          "path": ["general", "is_oncogene"],
+          "display": "flag",
+          "inline": true,
+          "label": { "de": "Onkogen", "en": "Oncogene", "fr": "Oncogène" }
+        },
+        {
+          "path": ["general", "is_hotspot"],
+          "display": "flag",
+          "inline": true,
+          "label": { "de": "Hotspot", "en": "Hotspot", "fr": "Hotspot" }
         }
       ]
     },
     {
       "id": "patient",
-      "width": "96px",
+      "width": "120px",
       "fields": [{ "path": ["specific", "*", "zygosity"], "display": "chip" }]
     }
   ]

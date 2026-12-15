@@ -80,6 +80,7 @@ Einstellung `variantPaper` von `molecular-data` (die Entwicklungs-Config legt si
 
 - `slots`: Liste der Slots in der Reihenfolge im Paper und in der Kopfzeile (mindestens einer). Ein Slot hat `id` (eindeutig, `a-z0-9-`; Teil der Test-ID, die Eindeutigkeit prüft das Schema nicht), optional `label` (je Sprache `de`, `en`, `fr`; fehlt die Sprache, gilt `de`, fehlt `label` ganz, gilt die Beschriftung der ersten Spalte aus dem Backend), optional `width` (CSS-Spurbreite in `px` oder `fr`, Standard `1fr`) und `fields` (mindestens ein Feld).
 - Ein Feld hat `path` (Pfad der Spalte wie in `GET /getSnvColumns`, z. B. `["general", "hugo_symbol"]`), optional `display` und optional `label` (nur bei `flag` sichtbar). `display`: `text` (Standard), `strong` (hervorgehoben), `secondary` (klein, gedämpft), `chip` (Wert als Chip), `flag` (nur bei Wahrheitswerten: `true` zeigt das Label als Chip, sonst nichts).
+- Jedes Feld steht auf einer eigenen Zeile. Mit `"inline": true` setzt es stattdessen die Zeile des Felds davor fort (so steht die Variante als `chr1:100.001 A>G` in einer Zeile). `prefix` und `suffix` sind Texte, die direkt vor und hinter dem Wert stehen (Leerzeichen zählen); ist der Wert leer, entfallen sie mit ihm. Bei `flag` und `chip` wirken sie nicht.
 - `"*"` als zweites Glied eines `specific`-Pfads (`["specific", "*", "zygosity"]`) heißt „jeder geladene Patient“: der Slot erscheint dann einmal je Patient (Überschrift `Nachname, Vorname`, sonst PIZ, sonst die ersten 8 Zeichen der ID); ein solcher Slot zeigt nur Felder mit `"*"`.
 - Pfade, die das Backend nicht liefert, und Slots ohne verbleibende Felder fallen weg. Zahlen, auch Positionen, erscheinen mit der Tausendertrennung der Sprache.
 - Ohne Eintrag gilt die eingebaute Standardkonfiguration (`defaultPaperLayout` in `src/plugins/molecular-data/variants/paperLayoutSource.ts`).
@@ -98,22 +99,32 @@ In `plugins.json`:
 }
 ```
 
-In `molecular-data/variantPaper.json` (neben `plugins.json`; derselbe Inhalt dürfte auch inline unter `settings.variantPaper` stehen):
+In `molecular-data/variantPaper.json` (neben `plugins.json`; derselbe Inhalt dürfte auch inline unter `settings.variantPaper` stehen; gekürzt, die vollständige Datei liegt unter `public/molecular-data/variantPaper.json`):
 
 ```json
 {
   "slots": [
-    { "id": "variant", "label": { "de": "Variante", "en": "Variant", "fr": "Variant" }, "width": "160px",
+    { "id": "variant", "label": { "de": "Variante", "en": "Variant", "fr": "Variant" }, "width": "180px",
       "fields": [
-        { "path": ["variant", "chromosome"] },
-        { "path": ["variant", "start_position"] },
+        { "path": ["variant", "chromosome"], "prefix": "chr" },
+        { "path": ["variant", "start_position"], "inline": true, "prefix": ":" },
+        { "path": ["variant", "reference_allele"], "inline": true, "prefix": " " },
+        { "path": ["variant", "alt_allele"], "inline": true, "prefix": ">" },
         { "path": ["variant", "variant_type"], "display": "secondary" } ] },
-    { "id": "gene", "label": { "de": "Gen", "en": "Gene", "fr": "Gène" }, "width": "1fr",
+    { "id": "gene", "label": { "de": "Gen · HGVS", "en": "Gene · HGVS", "fr": "Gène · HGVS" }, "width": "1.4fr",
       "fields": [
         { "path": ["general", "hugo_symbol"], "display": "strong" },
+        { "path": ["general", "CChange"] },
+        { "path": ["general", "AAChange"], "inline": true, "prefix": " · " },
+        { "path": ["general", "transcript"], "display": "secondary" } ] },
+    { "id": "consequence", "label": { "de": "Folge", "en": "Consequence", "fr": "Conséquence" }, "width": "1fr",
+      "fields": [
+        { "path": ["general", "sequence_ontology"] },
         { "path": ["general", "is_gene_positive_list"], "display": "flag",
-          "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" } } ] },
-    { "id": "patient", "width": "96px", "fields": [ { "path": ["specific", "*", "zygosity"], "display": "chip" } ] }
+          "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" } },
+        { "path": ["general", "is_oncogene"], "display": "flag", "inline": true,
+          "label": { "de": "Onkogen", "en": "Oncogene", "fr": "Oncogène" } } ] },
+    { "id": "patient", "width": "120px", "fields": [ { "path": ["specific", "*", "zygosity"], "display": "chip" } ] }
   ]
 }
 ```

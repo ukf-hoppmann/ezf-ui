@@ -29,6 +29,11 @@ describe("the settings schema of the variant papers", () => {
 		expect(check(layout).ok).toBe(true);
 	});
 
+	it("accepts inline, prefix and suffix of a field", () => {
+		const layout = { slots: [{ id: "variant", fields: [{ path: ["variant", "chromosome"], prefix: "chr" }, { path: ["variant", "start_position"], inline: true, prefix: ":", suffix: "" }] }] };
+		expect(check(layout).ok).toBe(true);
+	});
+
 	it.each([
 		["no slots", { slots: [] }],
 		["a slot without fields", { slots: [{ id: "a", fields: [] }] }],
@@ -38,6 +43,8 @@ describe("the settings schema of the variant papers", () => {
 		["a path of one part", { slots: [{ id: "a", fields: [{ path: ["general"] }] }] }],
 		["an unknown display", { slots: [{ id: "a", fields: [{ path: ["general", "x"], display: "big" }] }] }],
 		["a label in an unknown language", { slots: [{ id: "a", label: { es: "x" }, fields: [{ path: ["general", "x"] }] }] }],
+		["inline that is no boolean", { slots: [{ id: "a", fields: [{ path: ["general", "x"], inline: "yes" }] }] }],
+		["a prefix that is no text", { slots: [{ id: "a", fields: [{ path: ["general", "x"], prefix: 1 }] }] }],
 		["an unknown field of a slot", { slots: [{ id: "a", colour: "red", fields: [{ path: ["general", "x"] }] }] }],
 	])("rejects %s", (_name, layout) => {
 		expect(check(layout).ok).toBe(false);
@@ -52,6 +59,12 @@ describe("the default layout", () => {
 	it("has the slots variant, gene, consequence and patient", () => {
 		expect(defaultPaperLayout.slots.map((slot) => slot.id)).toEqual(["variant", "gene", "consequence", "patient"]);
 		expect(defaultPaperLayout.slots[3]!.fields[0]).toEqual({ path: ["specific", "*", "zygosity"], display: "chip" });
+	});
+
+	it("writes the variant on one line: chromosome, position, ref and alt", () => {
+		const [chromosome, ...rest] = defaultPaperLayout.slots[0]!.fields;
+		expect(chromosome!.inline).toBeUndefined();
+		expect(rest.slice(0, 3).every((field) => field.inline)).toBe(true);
 	});
 });
 

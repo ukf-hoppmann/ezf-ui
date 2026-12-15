@@ -4,42 +4,46 @@ import { molecularDataTestIds } from "../testIds";
 import type { SnvRow } from "../types";
 import { formatValue } from "./formatValue";
 import { paperPadding, slotGap, valueOf } from "./paperGrid";
-import type { ResolvedField, ResolvedSlot } from "./resolveLayout";
+import { toLines, type ResolvedField, type ResolvedSlot } from "./resolveLayout";
 
 function Field({ field, row }: { field: ResolvedField; row: SnvRow }) {
 	const { t, i18n } = useTranslation("molecular-data");
 	const value = valueOf(row, field.path);
 	if (field.display === "flag") {
 		const on = (Array.isArray(value) ? value : [value]).some((item) => item === true);
-		return on ? <Chip size="small" label={field.label} sx={{ alignSelf: "flex-start" }} /> : null;
+		return on ? <Chip size="small" label={field.label} /> : null;
 	}
-	const text = formatValue(value, field.column, i18n.language, { yes: t("variants.yes"), no: t("variants.no") });
-	if (text === "") return null;
+	const formatted = formatValue(value, field.column, i18n.language, { yes: t("variants.yes"), no: t("variants.no") });
+	if (formatted === "") return null;
+	const text = `${field.prefix}${formatted}${field.suffix}`;
 	switch (field.display) {
 		case "strong":
 			return (
-				<Typography variant="subtitle1" component="span" sx={{ fontWeight: 700, overflowWrap: "anywhere" }}>
+				<Typography variant="subtitle1" component="span" sx={{ fontWeight: 700, overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
 					{text}
 				</Typography>
 			);
 		case "secondary":
 			return (
-				<Typography variant="caption" component="span" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
+				<Typography variant="caption" component="span" color="text.secondary" sx={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
 					{text}
 				</Typography>
 			);
 		case "chip":
-			return <Chip size="small" variant="outlined" label={text} sx={{ alignSelf: "flex-start" }} />;
+			return <Chip size="small" variant="outlined" label={text} />;
 		default:
 			return (
-				<Typography variant="body2" component="span" sx={{ overflowWrap: "anywhere" }}>
+				<Typography variant="body2" component="span" sx={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
 					{text}
 				</Typography>
 			);
 	}
 }
 
-/** The paper of one variant: a grid whose tracks are the slots; the fields of a slot stand one below the other. */
+/** Chips and flags in one line keep a gap; text parts join without one (their `prefix` and `suffix` set the spacing). */
+const isChip = (field: ResolvedField) => field.display === "chip" || field.display === "flag";
+
+/** The paper of one variant: a grid whose tracks are the slots; the lines of a slot stand one below the other, the fields of a line side by side. */
 export function VariantPaper({ row, slots }: { row: SnvRow; slots: ResolvedSlot[] }) {
 	return (
 		<Paper
@@ -49,8 +53,12 @@ export function VariantPaper({ row, slots }: { row: SnvRow; slots: ResolvedSlot[
 		>
 			{slots.map((slot) => (
 				<Box key={slot.key} data-testid={molecularDataTestIds.variantSlot(row.variant_id, slot.key)} sx={{ display: "flex", flexDirection: "column", gap: 0.25, minWidth: 0 }}>
-					{slot.fields.map((field) => (
-						<Field key={field.path.join("/")} field={field} row={row} />
+					{toLines(slot.fields).map((line) => (
+						<Box key={line[0]!.path.join("/")} sx={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: line.some(isChip) ? 0.5 : 0, rowGap: 0.5, minWidth: 0 }}>
+							{line.map((field) => (
+								<Field key={field.path.join("/")} field={field} row={row} />
+							))}
+						</Box>
 					))}
 				</Box>
 			))}

@@ -8,6 +8,10 @@ export interface ResolvedField {
 	display: FieldDisplay;
 	/** The label of the field (shown for `flag`): the configured one, else the label of the column. */
 	label: string;
+	/** Continues the line of the previous field. */
+	inline: boolean;
+	prefix: string;
+	suffix: string;
 }
 
 /** A slot of a paper as it is drawn: one track of the grid, in the paper and in the header row. */
@@ -52,7 +56,7 @@ export function resolveLayout(layout: PaperLayout, columns: readonly SnvColumn[]
 			const path = patientId === undefined ? field.path : field.path[1] === "*" && field.path[0] === "specific" ? field.path.map((part, index) => (index === 1 ? patientId : part)) : undefined;
 			const column = path ? byPath.get(JSON.stringify(path)) : undefined;
 			if (!path || !column) return [];
-			return [{ path, column, display: field.display ?? "text", label: text(field.label, language) ?? column.label }];
+			return [{ path, column, display: field.display ?? "text", label: text(field.label, language) ?? column.label, inline: field.inline ?? false, prefix: field.prefix ?? "", suffix: field.suffix ?? "" }];
 		});
 
 	return layout.slots.flatMap((slot): ResolvedSlot[] => {
@@ -66,4 +70,15 @@ export function resolveLayout(layout: PaperLayout, columns: readonly SnvColumn[]
 		const fields = resolveFields(slot);
 		return fields.length === 0 ? [] : [{ key: slot.id, id: slot.id, label: text(slot.label, language) ?? fields[0]!.column.label, width, fields }];
 	});
+}
+
+/** The fields of a slot in lines: a field with `inline` continues the line of the field before it (pure). */
+export function toLines(fields: readonly ResolvedField[]): ResolvedField[][] {
+	const lines: ResolvedField[][] = [];
+	for (const field of fields) {
+		const last = lines[lines.length - 1];
+		if (field.inline && last) last.push(field);
+		else lines.push([field]);
+	}
+	return lines;
 }

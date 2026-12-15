@@ -18,7 +18,7 @@ kommen aus Plugins:
 | `patient` | Patientenübersicht, Suche, Stammdaten anlegen und bearbeiten | – |
 | `process-manager` | Prozesse eines Patienten erfassen und bearbeiten, Prozessübersicht je Vorlage | `patient` |
 | `process-builder` | Editor für Prozessvorlagen | `process-manager` |
-| `molecular-data` | Bereich „Genetics“: Patientendaten für den Variantenfilter laden | `patient` |
+| `molecular-data` | Bereich „Genetics“: Patientendaten für den Variantenfilter laden, geladene Varianten als Liste anzeigen (je Variante ein Paper, Inhalt per Config) | `patient` |
 
 Ein Plugin ist nur aktiv, wenn auch alle Plugins aktiv sind, die es braucht.
 

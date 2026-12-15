@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { SnvColumn, SnvPatientRef } from "../../../../../src/plugins/molecular-data/types";
 import type { PaperLayout } from "../../../../../src/plugins/molecular-data/variants/paperLayoutSource";
-import { resolveLayout } from "../../../../../src/plugins/molecular-data/variants/resolveLayout";
+import { resolveLayout, toLines } from "../../../../../src/plugins/molecular-data/variants/resolveLayout";
 
 const col = (path: string[], type: SnvColumn["type"] = "text", label = path[path.length - 1]!): SnvColumn => ({ path, group: path[0] as SnvColumn["group"], label, type });
 const patient = (id: string, extra: Partial<SnvPatientRef> = {}): SnvPatientRef => ({ patient_id: id, analysis_id: `a-${id}`, ...extra });
@@ -104,5 +104,36 @@ describe("resolveLayout", () => {
 
 	it("gives nothing for an empty column list", () => {
 		expect(resolveLayout(layout, [], patients, "de")).toEqual([]);
+	});
+
+	it("keeps inline, prefix and suffix, with false and empty texts as default", () => {
+		const joined: PaperLayout = {
+			slots: [{ id: "variant", fields: [{ path: ["variant", "chromosome"], prefix: "chr" }, { path: ["variant", "start_position"], inline: true, prefix: ":", suffix: " bp" }] }],
+		};
+		const [variant] = resolveLayout(joined, columns, patients, "de");
+
+		expect(variant!.fields.map((field) => [field.inline, field.prefix, field.suffix])).toEqual([
+			[false, "chr", ""],
+			[true, ":", " bp"],
+		]);
+	});
+});
+
+describe("toLines", () => {
+	const field = (id: string, inline = false) => ({ id, inline }) as unknown as Parameters<typeof toLines>[0][number];
+
+	it("starts a new line for each field without inline", () => {
+		expect(toLines([field("a"), field("b")]).map((line) => line.length)).toEqual([1, 1]);
+	});
+
+	it("puts a field with inline on the line before it", () => {
+		const lines = toLines([field("a"), field("b", true), field("c", true), field("d"), field("e", true)]);
+
+		expect(lines.map((line) => line.map((f) => (f as unknown as { id: string }).id))).toEqual([["a", "b", "c"], ["d", "e"]]);
+	});
+
+	it("starts the first line also when the first field has inline", () => {
+		expect(toLines([field("a", true)]).map((line) => line.length)).toEqual([1]);
+		expect(toLines([])).toEqual([]);
 	});
 });

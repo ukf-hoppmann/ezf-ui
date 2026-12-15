@@ -13,6 +13,12 @@ export interface PaperField {
 	display?: FieldDisplay;
 	/** Only shown for `display: "flag"`. */
 	label?: LocalizedText;
+	/** Continues the line of the previous field instead of starting a new one. */
+	inline?: boolean;
+	/** Text before the value (e.g. `chr`, `:`); left out with the value when it is empty. */
+	prefix?: string;
+	/** Text after the value; left out with the value when it is empty. */
+	suffix?: string;
 }
 
 /** One place of a paper (and one track of the header row). A slot with a `"*"` path is shown once per loaded patient. */
@@ -61,6 +67,9 @@ export const paperSettingsSchema: SettingsSchema = {
 										path: { type: "array", minItems: 2, items: { type: "string", minLength: 1 } },
 										display: { enum: ["text", "strong", "secondary", "chip", "flag"] },
 										label: localized,
+										inline: { type: "boolean" },
+										prefix: { type: "string" },
+										suffix: { type: "string" },
 									},
 									required: ["path"],
 									additionalProperties: false,
@@ -85,12 +94,12 @@ export const defaultPaperLayout: PaperLayout = {
 		{
 			id: "variant",
 			label: { de: "Variante", en: "Variant", fr: "Variant" },
-			width: "160px",
+			width: "180px",
 			fields: [
-				{ path: ["variant", "chromosome"] },
-				{ path: ["variant", "start_position"] },
-				{ path: ["variant", "reference_allele"] },
-				{ path: ["variant", "alt_allele"] },
+				{ path: ["variant", "chromosome"], prefix: "chr" },
+				{ path: ["variant", "start_position"], inline: true, prefix: ":" },
+				{ path: ["variant", "reference_allele"], inline: true, prefix: " " },
+				{ path: ["variant", "alt_allele"], inline: true, prefix: ">" },
 				{ path: ["variant", "variant_type"], display: "secondary" },
 			],
 		},
@@ -101,7 +110,7 @@ export const defaultPaperLayout: PaperLayout = {
 			fields: [
 				{ path: ["general", "hugo_symbol"], display: "strong" },
 				{ path: ["general", "CChange"] },
-				{ path: ["general", "AAChange"] },
+				{ path: ["general", "AAChange"], inline: true, prefix: " · " },
 				{ path: ["general", "transcript"], display: "secondary" },
 			],
 		},
@@ -112,9 +121,12 @@ export const defaultPaperLayout: PaperLayout = {
 			fields: [
 				{ path: ["general", "sequence_ontology"] },
 				{ path: ["general", "is_gene_positive_list"], display: "flag", label: { de: "Positivliste", en: "Positive list", fr: "Liste positive" } },
+				{ path: ["general", "is_tumorsuppressor"], display: "flag", inline: true, label: { de: "Tumorsuppressor", en: "Tumour suppressor", fr: "Suppresseur de tumeur" } },
+				{ path: ["general", "is_oncogene"], display: "flag", inline: true, label: { de: "Onkogen", en: "Oncogene", fr: "Oncogène" } },
+				{ path: ["general", "is_hotspot"], display: "flag", inline: true, label: { de: "Hotspot", en: "Hotspot", fr: "Hotspot" } },
 			],
 		},
-		{ id: "patient", width: "96px", fields: [{ path: ["specific", "*", "zygosity"], display: "chip" }] },
+		{ id: "patient", width: "120px", fields: [{ path: ["specific", "*", "zygosity"], display: "chip" }] },
 	],
 };
 

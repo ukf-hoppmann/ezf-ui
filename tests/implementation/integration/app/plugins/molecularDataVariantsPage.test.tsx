@@ -102,7 +102,7 @@ describe("the page Varianten", () => {
 		await waitFor(() => expect(papers()).toHaveLength(25));
 		expect(text(t.variantsCount)).toBe("60 variants");
 		expect(text(t.variantsHeader)).toBe("VariantGene · HGVSConsequenceMuster, AnnaBeispiel, Bernd");
-		expect(slot(1, "variant").textContent).toBe("1100,001AGgermline");
+		expect(slot(1, "variant").textContent).toBe("chr1:100,001 A>Ggermline");
 		expect(slot(1, "gene").textContent).toBe("GENE1c.1A>G");
 		expect(slot(1, "consequence").textContent).toBe("missense_variantPositive list");
 		expect(slot(2, "consequence").textContent).toBe("missense_variant");
@@ -124,7 +124,7 @@ describe("the page Varianten", () => {
 		await waitFor(() => expect(papers()).toHaveLength(25));
 		expect(text(t.variantsCount)).toBe("60 Varianten");
 		expect(text(t.variantsHeader)).toBe("VarianteGen · HGVSFolgeMuster, AnnaBeispiel, Bernd");
-		expect(slot(1, "variant").textContent).toBe("1100.001AGgermline");
+		expect(slot(1, "variant").textContent).toBe("chr1:100.001 A>Ggermline");
 		expect(slot(1, "consequence").textContent).toBe("missense_variantPositivliste");
 	});
 
