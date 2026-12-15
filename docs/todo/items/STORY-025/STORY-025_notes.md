@@ -2,27 +2,30 @@
 
 ## State
 
-- Goal/Status: Darstellung der Varianten besprochen; Mockups liegen vor, Entscheidung über Navigation und Felder offen (2026-12-15)
-- Next step: Owner entscheidet anhand der Mockups (Route oder Tab, Felder des Papers); danach Spec und Tasks (2026-12-15)
+- Goal/Status: Layout A (eigene Route „Varianten“, ein Paper je Variante) gewählt; Mockup überarbeitet (2026-12-15)
+- Next step: Darstellung der Patienten-Spalte entscheiden (eine Spalte je Patient oder je Patient und Feld); danach Spec und Tasks (2026-12-15)
 - Open:
-  - Navigation: eigene Route „Varianten“ neben „Filter“ oder eine Route mit Tabs (2026-12-15)
-  - Felder des Papers und Form der Konfiguration (Slots mit Spalten-Pfaden) (2026-12-15)
-  - Pathogenität: liefert das Backend noch nicht; Quelle offen (2026-12-15)
+  - Patient im Paper: eine Spalte „Index“ mit allen konfigurierten Feldern oder je Feld eine Spalte (Index · Zygotie, Index · Tiefe …) (2026-12-15)
+  - Pathogenität, gnomAD, ClinVar: liefert das Backend noch nicht; Quelle offen (2026-12-15)
   - Ob „Wildtyp“ (fehlender Patient) später angezeigt wird; vorerst leer (2026-12-15)
+  - Große und kompakte Paper umschaltbar; vorerst nur groß (2026-12-15)
   - Ob der UTF-8-Base64-Filter im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
 - Decided:
-  - Keine Abhängigkeit mehr von `STORY-030`; die Varianten zeigen ohne Filter die geladenen Daten (2026-12-15)
-  - Spalten kommen aus `GET /getSnvColumns`, Zeilen aus `GET /getSnvTable` im Zeilenformat (`variant`, `general`, `specific`); Spalten werden als Pfad (JSON-Liste) angesprochen (2026-12-15)
-  - Basis ist das Backend-Plugin `VariantFilter` auf `Development` (läuft lokal) (2026-12-15)
-  - Keine AG-Grid-Tabelle: je Variante ein Paper; Seiten, Filtern und Sortieren über denselben Mechanismus wie die geteilte Tabelle (`TableRequest`, Adapter) (2026-12-15)
-  - Was ein Paper zeigt, ist konfigurierbar (2026-12-15)
-  - Alle Annotationen vorerst so, wie sie kommen; ein fehlender Patient bleibt leer (entspricht Wildtyp) (2026-12-15)
+  - Eigene Route „Varianten“ im Sidebar; der Filter wird keine eigene Route, das klären wir später (2026-12-15)
+  - Je Variante ein Paper (groß) mit den wichtigsten Angaben; Kopf der Seite zeigt, wer geladen ist und wie viele Varianten es gibt (2026-12-15)
+  - Felder und Labels des Papers kommen aus einer Konfiguration; nur der Adapter liest sie, damit sie später ein API-Endpunkt ersetzen kann (2026-12-15)
+  - Kopfzeile erhält die konfigurierten Spalten und filtert und sortiert wie AG-Grid; alle übrigen Spalten sind über „+ Filter“ zu- und abschaltbar. Gilt nur für Spaltenfilter; Filter aus `POST /filterSnvData` sind unabhängig (2026-12-15)
+  - Qualität (Reads) nicht im Paper; c./p., Folge, gnomAD, ClinVar, Pathogenität ja, soweit geliefert (2026-12-15)
+  - Keine Abhängigkeit mehr von `STORY-030` (2026-12-15)
+  - Spalten aus `GET /getSnvColumns`, Zeilen aus `GET /getSnvTable` (`variant`, `general`, `specific`); Spalten als Pfad (JSON-Liste) (2026-12-15)
+  - Basis ist das Backend-Plugin `VariantFilter` auf `Development` (2026-12-15)
+  - Keine AG-Grid-Tabelle; Seiten, Filtern und Sortieren über `TableRequest` und Adapter der geteilten Tabelle (2026-12-15)
+  - Alle Annotationen vorerst so, wie sie kommen; ein fehlender Patient bleibt leer (Wildtyp) (2026-12-15)
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
-  - Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
   - Die Quelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
 - References: Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
 
-State confirmed after entry 2026-12-15 — Darstellung der Varianten (95e0986774ac)
+State confirmed after entry 2026-12-15 — Layout A, Kopfzeile, Konfiguration (b032f8ddd904)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -271,4 +274,27 @@ State confirmed after entry 2026-12-15 — Darstellung der Varianten (95e0986774
 ### Open
 
 - Route oder Tab; Felder des Papers; Quelle der Pathogenität.
+
+## 2026-12-15 — Layout A, Kopfzeile, Konfiguration
+
+### Discussed
+
+- Route oder Tabs: Route gibt jeder Ansicht eine URL und passt zu Features und Unterrouten der Plugins; Tabs halten alles auf einer Seite. Empfehlung: Route.
+- Kopfzeile und „+ Filter“: Die Kopfzeile filtert die sichtbaren Spalten direkt; alle übrigen Spalten aus `/getSnvColumns` werden über „+ Filter“ als Chip zugeschaltet.
+- Konfiguration: Slots mit Spalten-Pfaden und Labels. Damit sie später vom Backend kommen kann, liest nur der Adapter sie (heute Datei, später Endpunkt).
+- Patient im Paper, zwei Möglichkeiten: (a) eine Spalte je Patient mit allen konfigurierten Feldern untereinander – schmal, aber höher; (b) je Patient und Feld eine Spalte – flach, aber sehr breit (3 Patienten × n Felder). Vorschlag: Anzeige wie (a) mit höchstens 2–3 Feldern aus der Konfiguration; Filtern und Sortieren immer je Feld (die Daten sind je Feld eine Spalte), die Kopfzelle „Index“ bietet die Felder zur Auswahl.
+
+### Decided
+
+- Layout A, eigene Route „Varianten“; der Filter wird keine eigene Route (Owner).
+- Felder und Labels konfigurierbar, Zugriff nur über den Adapter (Owner).
+- Kopfzeile filtert wie AG-Grid; übrige Spalten über „+ Filter“; unabhängig von `POST /filterSnvData` (Owner).
+- Vorerst nur große Paper (Owner).
+- Qualität nicht im Paper, die übrigen Werte ja (Owner).
+- Kopf der Seite: wer geladen ist und wie viele Varianten es gibt (Owner).
+
+### Open
+
+- Patient im Paper: (a) oder (b).
+- Quelle für Pathogenität, gnomAD, ClinVar.
 
