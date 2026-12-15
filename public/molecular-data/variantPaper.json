@@ -2,55 +2,129 @@
   "slots": [
     {
       "id": "variant",
-      "label": { "de": "Variante", "en": "Variant", "fr": "Variant" },
+      "label": {"de": "Variante", "en": "Variant", "fr": "Variant"},
       "width": "180px",
       "fields": [
-        { "path": ["variant", "chromosome"], "prefix": "chr" },
-        { "path": ["variant", "start_position"], "inline": true, "prefix": ":" },
-        { "path": ["variant", "reference_allele"], "inline": true, "prefix": " " },
-        { "path": ["variant", "alt_allele"], "inline": true, "prefix": ">" },
-        { "path": ["variant", "variant_type"], "display": "secondary" }
+        {"path": ["variant", "chromosome"], "prefix": "chr"},
+        {"path": ["variant", "start_position"], "inline": true, "prefix": ":"},
+        {"path": ["variant", "reference_allele"], "inline": true, "prefix": " "},
+        {"path": ["variant", "alt_allele"], "inline": true, "prefix": ">"},
+        {"path": ["variant", "variant_type"], "display": "secondary"}
       ]
     },
     {
       "id": "gene",
-      "label": { "de": "Gen · HGVS", "en": "Gene · HGVS", "fr": "Gène · HGVS" },
+      "label": {"de": "Gen · HGVS", "en": "Gene · HGVS", "fr": "Gène · HGVS"},
       "width": "1.4fr",
       "fields": [
-        { "path": ["general", "hugo_symbol"], "display": "strong" },
-        { "path": ["general", "CChange"] },
-        { "path": ["general", "AAChange"], "inline": true, "prefix": " · " },
-        { "path": ["general", "transcript"], "display": "secondary" }
+        {"path": ["general", "hugo_symbol"], "display": "strong"},
+        {"path": ["general", "CChange"]},
+        {"path": ["general", "AAChange"], "inline": true, "prefix": " · "},
+        {"path": ["general", "transcript"], "display": "secondary"}
       ]
     },
     {
       "id": "consequence",
-      "label": { "de": "Folge", "en": "Consequence", "fr": "Conséquence" },
+      "label": {"de": "Folge", "en": "Consequence", "fr": "Conséquence"},
       "width": "1fr",
       "fields": [
-        { "path": ["general", "sequence_ontology"] },
+        {"path": ["general", "sequence_ontology"]},
         {
           "path": ["general", "is_gene_positive_list"],
           "display": "flag",
-          "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" }
+          "label": {"de": "Positivliste", "en": "Positive list", "fr": "Liste positive"}
         },
         {
           "path": ["general", "is_tumorsuppressor"],
           "display": "flag",
           "inline": true,
-          "label": { "de": "Tumorsuppressor", "en": "Tumour suppressor", "fr": "Suppresseur de tumeur" }
+          "label": {"de": "Tumorsuppressor", "en": "Tumour suppressor", "fr": "Suppresseur de tumeur"}
         },
         {
           "path": ["general", "is_oncogene"],
           "display": "flag",
           "inline": true,
-          "label": { "de": "Onkogen", "en": "Oncogene", "fr": "Oncogène" }
+          "label": {"de": "Onkogen", "en": "Oncogene", "fr": "Oncogène"}
         },
         {
           "path": ["general", "is_hotspot"],
           "display": "flag",
           "inline": true,
-          "label": { "de": "Hotspot", "en": "Hotspot", "fr": "Hotspot" }
+          "label": {"de": "Hotspot", "en": "Hotspot", "fr": "Hotspot"}
+        }
+      ]
+    },
+    {
+      "id": "frequency",
+      "label": {"de": "Häufigkeit", "en": "Frequency", "fr": "Fréquence"},
+      "width": "1fr",
+      "fields": [
+        {"path": ["general", "gnomad_af"], "prefix": "gnomAD "},
+        {"path": ["general", "gnomad_af_popmax"], "display": "secondary", "prefix": "popmax "},
+        {
+          "path": ["general", "gnomad_hom_count"],
+          "display": "secondary",
+          "inline": true,
+          "prefix": " · hom "
+        },
+        {
+          "path": ["general", "internal_count"],
+          "display": "secondary",
+          "prefix": {"de": "intern ", "en": "in-house ", "fr": "interne "}
+        }
+      ]
+    },
+    {
+      "id": "clinvar",
+      "label": {"de": "ClinVar", "en": "ClinVar", "fr": "ClinVar"},
+      "width": "1fr",
+      "fields": [
+        {
+          "path": ["general", "clinvar_significance"],
+          "display": "chip",
+          "colors": {
+            "Pathogenic": "error",
+            "Likely_pathogenic": "warning",
+            "Uncertain_significance": "default",
+            "Likely_benign": "success",
+            "Benign": "success"
+          }
+        },
+        {"path": ["general", "clinvar_review_status"], "display": "secondary"}
+      ]
+    },
+    {
+      "id": "omim",
+      "label": {"de": "OMIM", "en": "OMIM", "fr": "OMIM"},
+      "width": "1fr",
+      "fields": [
+        {"path": ["general", "omim_inheritance"], "display": "strong"},
+        {"path": ["general", "omim_phenotype"], "display": "secondary"}
+      ]
+    },
+    {
+      "id": "classification",
+      "label": {"de": "ACMG · Vorhersage", "en": "ACMG · Prediction", "fr": "ACMG · Prédiction"},
+      "width": "1fr",
+      "fields": [
+        {
+          "path": ["general", "acmg_class"],
+          "display": "chip",
+          "prefix": "ACMG ",
+          "colors": {"1": "success", "2": "success", "3": "default", "4": "warning", "5": "error"}
+        },
+        {"path": ["general", "cadd_phred"], "display": "secondary", "prefix": "CADD "},
+        {
+          "path": ["general", "revel"],
+          "display": "secondary",
+          "inline": true,
+          "prefix": " · REVEL "
+        },
+        {
+          "path": ["general", "spliceai_max"],
+          "display": "secondary",
+          "inline": true,
+          "prefix": " · SpliceAI "
         }
       ]
     },
@@ -61,7 +135,7 @@
         {
           "path": ["specific", "*", "zygosity"],
           "display": "chip",
-          "colors": { "hom": "primary", "het": "info", "loh": "warning" },
+          "colors": {"hom": "primary", "het": "info", "loh": "warning"},
           "emptyDashed": true
         }
       ]

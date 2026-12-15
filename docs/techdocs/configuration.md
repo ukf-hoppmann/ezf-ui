@@ -72,7 +72,7 @@ Einstellungen der Plugins (`plugins.<id>.settings`; ein Plugin legt sie in seine
 | Plugin | Einstellung | Typ | Standard | Wirkung |
 |---|---|---|---|---|
 | `process-builder` | `nameSeparator` | nicht leerer Text | `\|$\|` | Trenner, mit dem der Builder Namen von Formularen und Feldern aus den Labels bildet (`Prozess<T>Formular<T>…<T>Feld`). Er darf in keinem Namen oder Label vorkommen; ein Wechsel ändert beim nächsten Speichern die Namen aller Elemente einer Vorlage. Unbekannte Einstellungen oder ein leerer Trenner machen das Plugin `failed` (`settings-invalid`) |
-| `molecular-data` | `variantPaper` | Objekt `{ "slots": [...] }` | eingebaute Standardkonfiguration (Slots Variante, Gen · HGVS, Folge, Patient) | Welche Angaben ein Paper der Seite „Varianten“ zeigt, wie sie heißen und wie breit sie sind (siehe unten). Ein ungültiger Eintrag oder eine unbekannte Einstellung macht das Plugin `failed` (`settings-invalid`) |
+| `molecular-data` | `variantPaper` | Objekt `{ "slots": [...] }` | eingebaute Standardkonfiguration (Slots Variante, Gen · HGVS, Folge, Häufigkeit, ClinVar, OMIM, ACMG · Vorhersage, Patient) | Welche Angaben ein Paper der Seite „Varianten“ zeigt, wie sie heißen und wie breit sie sind (siehe unten). Ein ungültiger Eintrag oder eine unbekannte Einstellung macht das Plugin `failed` (`settings-invalid`) |
 
 `process-builder` hat keine Features und braucht `process-manager` (und damit `patient`); ist eines davon aus, ist auch der Builder aus. Wer ihn nutzen darf, steuert allein diese Config: wo er eingeschaltet ist, erscheint sein Eintrag „Builder“ im Tab „Prozesse“. `configs/plugins.example.json` führt ihn abgeschaltet auf.
 
@@ -80,8 +80,8 @@ Einstellung `variantPaper` von `molecular-data` (die Entwicklungs-Config legt si
 
 - `slots`: Liste der Slots in der Reihenfolge im Paper und in der Kopfzeile (mindestens einer). Ein Slot hat `id` (eindeutig, `a-z0-9-`; Teil der Test-ID, die Eindeutigkeit prüft das Schema nicht), optional `label` (je Sprache `de`, `en`, `fr`; fehlt die Sprache, gilt `de`, fehlt `label` ganz, gilt die Beschriftung der ersten Spalte aus dem Backend), optional `width` (CSS-Spurbreite in `px` oder `fr`, Standard `1fr`) und `fields` (mindestens ein Feld).
 - Ein Feld hat `path` (Pfad der Spalte wie in `GET /getSnvColumns`, z. B. `["general", "hugo_symbol"]`), optional `display` und optional `label` (nur bei `flag` sichtbar). `display`: `text` (Standard), `strong` (hervorgehoben), `secondary` (klein, gedämpft), `chip` (Wert als Chip), `flag` (nur bei Wahrheitswerten: `true` zeigt das Label als Chip, sonst nichts).
-- Jedes Feld steht auf einer eigenen Zeile. Mit `"inline": true` setzt es stattdessen die Zeile des Felds davor fort (so steht die Variante als `chr1:100.001 A>G` in einer Zeile). `prefix` und `suffix` sind Texte, die direkt vor und hinter dem Wert stehen (Leerzeichen zählen); ist der Wert leer, entfallen sie mit ihm. Bei `flag` und `chip` wirken sie nicht.
-- Nur bei `chip`: `colors` färbt einen Chip je Wert mit einer Farbe des Themes (`default`, `primary`, `secondary`, `info`, `success`, `warning`, `error`), z. B. `{ "hom": "primary", "het": "info" }`; ein Chip mit Farbe ist gefüllt, einer ohne bleibt umrandet. `"emptyDashed": true` zeigt einen leeren Wert als leeres, gestricheltes Kästchen (bei der Zygotie: der Patient trägt die Variante nicht, Wildtyp).
+- Jedes Feld steht auf einer eigenen Zeile. Mit `"inline": true` setzt es stattdessen die Zeile des Felds davor fort (so steht die Variante als `chr1:100.001 A>G` in einer Zeile). `prefix` und `suffix` sind Texte, die direkt vor und hinter dem Wert stehen (Leerzeichen zählen), entweder ein Text für alle Sprachen (`"CADD "`) oder einer je Sprache wie ein Label (`{ "de": "intern ", "en": "in-house " }`); ist der Wert leer, entfallen sie mit ihm. Bei `chip` stehen sie im Chip (`ACMG 4`), bei `flag` wirken sie nicht.
+- Nur bei `chip`: `colors` färbt einen Chip je Wert mit einer Farbe des Themes (`default`, `primary`, `secondary`, `info`, `success`, `warning`, `error`), z. B. `{ "hom": "primary", "het": "info" }`; der Schlüssel ist der Wert ohne `prefix` und `suffix` in der Form, in der er erscheint (bei Zahlen `"4"`); ein Chip mit Farbe ist gefüllt, einer ohne bleibt umrandet. `"emptyDashed": true` zeigt einen leeren Wert als leeres, gestricheltes Kästchen (bei der Zygotie: der Patient trägt die Variante nicht, Wildtyp).
 - `"*"` als zweites Glied eines `specific`-Pfads (`["specific", "*", "zygosity"]`) heißt „jeder geladene Patient“: der Slot erscheint dann einmal je Patient (Überschrift `Nachname, Vorname`, sonst PIZ, sonst die ersten 8 Zeichen der ID); ein solcher Slot zeigt nur Felder mit `"*"`.
 - Pfade, die das Backend nicht liefert, und Slots ohne verbleibende Felder fallen weg. Zahlen, auch Positionen, erscheinen mit der Tausendertrennung der Sprache.
 - Ohne Eintrag gilt die eingebaute Standardkonfiguration (`defaultPaperLayout` in `src/plugins/molecular-data/variants/paperLayoutSource.ts`).
@@ -100,7 +100,7 @@ In `plugins.json`:
 }
 ```
 
-In `molecular-data/variantPaper.json` (neben `plugins.json`; derselbe Inhalt dürfte auch inline unter `settings.variantPaper` stehen; gekürzt, die vollständige Datei liegt unter `public/molecular-data/variantPaper.json`):
+In `molecular-data/variantPaper.json` (neben `plugins.json`; derselbe Inhalt dürfte auch inline unter `settings.variantPaper` stehen; gekürzt (ohne die Slots Häufigkeit, ClinVar und OMIM), die vollständige Datei liegt unter `public/molecular-data/variantPaper.json`):
 
 ```json
 {
@@ -125,6 +125,12 @@ In `molecular-data/variantPaper.json` (neben `plugins.json`; derselbe Inhalt dü
           "label": { "de": "Positivliste", "en": "Positive list", "fr": "Liste positive" } },
         { "path": ["general", "is_oncogene"], "display": "flag", "inline": true,
           "label": { "de": "Onkogen", "en": "Oncogene", "fr": "Oncogène" } } ] },
+    { "id": "classification", "label": { "de": "ACMG · Vorhersage", "en": "ACMG · Prediction", "fr": "ACMG · Prédiction" }, "width": "1fr",
+      "fields": [
+        { "path": ["general", "acmg_class"], "display": "chip", "prefix": "ACMG ",
+          "colors": { "1": "success", "2": "success", "3": "default", "4": "warning", "5": "error" } },
+        { "path": ["general", "cadd_phred"], "display": "secondary", "prefix": "CADD " },
+        { "path": ["general", "revel"], "display": "secondary", "inline": true, "prefix": " · REVEL " } ] },
     { "id": "patient", "width": "120px",
       "fields": [
         { "path": ["specific", "*", "zygosity"], "display": "chip",

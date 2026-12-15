@@ -36,6 +36,9 @@ const defaultWidth = "1fr";
 
 const text = (label: LocalizedText | undefined, language: string) => label?.[language as keyof LocalizedText] ?? label?.de;
 
+/** A prefix or suffix: a plain text as it is, one per language like a label; missing gives "". */
+const plain = (value: string | LocalizedText | undefined, language: string) => (typeof value === "string" ? value : (text(value, language) ?? ""));
+
 /** `last_name, first_name`, else the PIZ, else the first characters of the id. */
 function patientHeading(patient: SnvPatientRef): string {
 	const name = [patient.last_name, patient.first_name].filter((part) => part).join(", ");
@@ -59,7 +62,7 @@ export function resolveLayout(layout: PaperLayout, columns: readonly SnvColumn[]
 			const path = patientId === undefined ? field.path : field.path[1] === "*" && field.path[0] === "specific" ? field.path.map((part, index) => (index === 1 ? patientId : part)) : undefined;
 			const column = path ? byPath.get(JSON.stringify(path)) : undefined;
 			if (!path || !column) return [];
-			return [{ path, column, display: field.display ?? "text", label: text(field.label, language) ?? column.label, inline: field.inline ?? false, prefix: field.prefix ?? "", suffix: field.suffix ?? "", colors: field.colors ?? {}, emptyDashed: field.emptyDashed ?? false }];
+			return [{ path, column, display: field.display ?? "text", label: text(field.label, language) ?? column.label, inline: field.inline ?? false, prefix: plain(field.prefix, language), suffix: plain(field.suffix, language), colors: field.colors ?? {}, emptyDashed: field.emptyDashed ?? false }];
 		});
 
 	return layout.slots.flatMap((slot): ResolvedSlot[] => {

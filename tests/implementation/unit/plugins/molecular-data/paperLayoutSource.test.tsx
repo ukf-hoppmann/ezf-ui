@@ -34,6 +34,12 @@ describe("the settings schema of the variant papers", () => {
 		expect(check(layout).ok).toBe(true);
 	});
 
+	it("accepts a prefix and a suffix per language", () => {
+		const layout = { slots: [{ id: "a", fields: [{ path: ["general", "internal_count"], prefix: { de: "intern ", en: "in-house " }, suffix: "x" }] }] };
+		expect(check(layout).ok).toBe(true);
+		expect(check({ slots: [{ id: "a", fields: [{ path: ["general", "x"], prefix: { es: "y" } }] }] }).ok).toBe(false);
+	});
+
 	it("accepts colours and a dashed empty value of a chip", () => {
 		const layout = { slots: [{ id: "patient", fields: [{ path: ["specific", "*", "zygosity"], display: "chip", colors: { hom: "primary", het: "default" }, emptyDashed: true }] }] };
 		expect(check(layout).ok).toBe(true);
@@ -63,9 +69,9 @@ describe("the settings schema of the variant papers", () => {
 });
 
 describe("the default layout", () => {
-	it("has the slots variant, gene, consequence and patient", () => {
-		expect(defaultPaperLayout.slots.map((slot) => slot.id)).toEqual(["variant", "gene", "consequence", "patient"]);
-		expect(defaultPaperLayout.slots[3]!.fields[0]).toEqual({ path: ["specific", "*", "zygosity"], display: "chip", colors: { hom: "primary", het: "info", loh: "warning" }, emptyDashed: true });
+	it("has the slots variant, gene, consequence, frequency, clinvar, omim, classification and patient", () => {
+		expect(defaultPaperLayout.slots.map((slot) => slot.id)).toEqual(["variant", "gene", "consequence", "frequency", "clinvar", "omim", "classification", "patient"]);
+		expect(defaultPaperLayout.slots[7]!.fields[0]).toEqual({ path: ["specific", "*", "zygosity"], display: "chip", colors: { hom: "primary", het: "info", loh: "warning" }, emptyDashed: true });
 	});
 
 	it("writes the variant on one line: chromosome, position, ref and alt", () => {

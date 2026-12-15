@@ -6,12 +6,13 @@
 - Next step: Owner entscheidet über die neuen Zeilen der Zustandstabelle im Scope; dann `TASK-154` umsetzen (2026-12-15)
 - Open:
   - Neue Zeilen der Zustandstabelle im Scope `molecular-data` (Spalten, Seite und Größe, Paper-Konfiguration): Freigabe offen (2026-12-15)
-  - Pathogenität, gnomAD, ClinVar: liefert das Backend noch nicht; Quelle offen (2026-12-15)
+  - Pathogenität, gnomAD, ClinVar: liefert das Backend noch nicht; Quelle offen (2026-12-15) — Testdaten des Backends haben jetzt gnomAD, ClinVar, OMIM, ACMG, CADD, REVEL, SpliceAI und interne Häufigkeit; die echte Quelle bleibt offen (2026-12-15)
   - Ob „Wildtyp“ (fehlender Patient) später angezeigt wird; vorerst leer (2026-12-15)
   - Große und kompakte Paper umschaltbar; vorerst nur groß (2026-12-15)
   - Ob der UTF-8-Base64-Filter im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
 - Decided:
   - Grundansicht in `variantPaper.json`: Variante in einer Zeile (`chr1:100.001 A>G`, darunter Typ), Gen mit c./p. und Transkript, Folge mit Flags (Positivliste, Tumorsuppressor, Onkogen, Hotspot), Zygotie je Patient; neue Feldoptionen `inline`, `prefix`, `suffix` (2026-12-15)
+  - Standardlayout um Slots Häufigkeit (gnomAD AF, popmax, hom, intern), ClinVar (Einstufung farbig, Review-Status), OMIM (Erbgang, Phänotyp) und ACMG · Vorhersage (ACMG-Klasse farbig, CADD, REVEL, SpliceAI) erweitert; `prefix`/`suffix` auch je Sprache (2026-12-15)
   - Zygotie farbig wie im Mockup (`hom` primary, `het` info, `loh` warning), fehlender Patient als gestricheltes leeres Kästchen ohne Text; Optionen `colors`, `emptyDashed` (2026-12-15)
   - Patient im Paper: eine Spalte je Patient mit den konfigurierten Feldern; Filtern je Feld (2026-12-15)
   - Positionen und Zahlen mit Tausendertrennung der Sprache (2026-12-15)

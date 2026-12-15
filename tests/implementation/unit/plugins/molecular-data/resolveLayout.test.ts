@@ -106,6 +106,13 @@ describe("resolveLayout", () => {
 		expect(resolveLayout(layout, [], patients, "de")).toEqual([]);
 	});
 
+	it("takes a prefix and a suffix per language like a label", () => {
+		const own: PaperLayout = { slots: [{ id: "a", fields: [{ path: ["variant", "chromosome"], prefix: { de: "intern ", en: "in-house " }, suffix: { de: " Fälle" } }] }] };
+
+		expect(resolveLayout(own, columns, patients, "en")[0]!.fields[0]).toMatchObject({ prefix: "in-house ", suffix: " Fälle" });
+		expect(resolveLayout(own, columns, patients, "fr")[0]!.fields[0]).toMatchObject({ prefix: "intern ", suffix: " Fälle" });
+	});
+
 	it("keeps inline, prefix and suffix, with false and empty texts as default", () => {
 		const joined: PaperLayout = {
 			slots: [{ id: "variant", fields: [{ path: ["variant", "chromosome"], prefix: "chr" }, { path: ["variant", "start_position"], inline: true, prefix: ":", suffix: " bp" }] }],
