@@ -4236,3 +4236,86 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Das Backend sagt der UI jetzt, wie ein Fehler angezeigt werden
     soll; die UI soll das auswerten. Zuerst wird mit dem Owner geplant.
   - Resolution: Vom Projektinhaber bestätigt am 2026-12-10 nach Prüfung gegen das echte Backend: Doppelte PIZ beim Speichern zeigt die Meldung des Backends mit Details, ohne Verbindungstest. Release v2.1.3 (Patch).
+
+- `TASK-151` **molecular-data: Analysen abfragen, Entwurf und Modell der Paper**
+  - Uid: 6ca522d7-8f4e-4670-97eb-8ad9142ef63f.
+  - Type: Task.
+  - Parent: `STORY-035`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-10.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Die Bausteine für die Analyse-Auswahl stehen, ohne die heutige
+    Ansicht zu ändern: Typen und Query `getPatientAnalyses` (ohne
+    `refetchOnFocus`), der Entwurf des nächsten Ladens als reine Funktionen,
+    Store-Slice und Hook, das Modell `patientPapers` mit `loadReadiness` und
+    `toSelections`, `defaultAnalysis` und `analysisDisplay` (Spec
+    `STORY-035`, Abschnitte „Bausteine“, „Zustände“, „Vorauswahl“, „Laden“).
+  - Completion criteria: 1. `getPatientAnalyses` ist in `molecular-data.api`
+    registriert; ein API-Test prüft Query-Parameter, Antwort und Fehler.
+    2. Unit-Tests decken Entwurfsfunktionen, Vorauswahl, alle Zustände von
+    `patientPapers` (auch nach Wechsel des geladenen Stands),
+    `loadReadiness`, `toSelections` und `analysisDisplay` mit `null`-Feldern
+    ab.
+    3. Der Slice ist im Plugin registriert und hält nur Abweichungen vom
+    geladenen Stand.
+    4. Build, Lint und alle Tests sind grün; die bestehende Ansicht
+    funktioniert unverändert.
+  - Summary: Die unsichtbaren Bausteine für die Analyse-Auswahl: Analysen
+    abfragen, Änderungen merken, Zustand je Patient berechnen.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-15 nach Prüfung von Code, Techdocs und Tagesbericht; `npm test` (247 Dateien, 3011 Tests) und `tsc` sind grün.
+
+- `TASK-152` **molecular-data: Paper je Patient und Laden mit gewählter Analyse**
+  - Uid: 453e89b6-22d0-4e6d-a0de-0be1f1696b20.
+  - Type: Task.
+  - Parent: `STORY-035`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-10.
+  - Priority: Normal.
+  - Dependencies: `TASK-151`.
+  - Goal: Auf der Page „Filter“ zeigt je Patient ein Paper Auswahl,
+    Ladestand und Geladenes; `loadSnvData` bekommt `selections`. Chips,
+    `LoadOutcome`, `LoadedStatePanel`, der Fall `not_loaded` und die Warnung
+    `TEMPORARY_ANALYSIS_AUTO_SELECTION` entfallen (Spec `STORY-035`).
+  - Completion criteria: 1. Paper mit Spalten, Zuständen und Vorauswahl wie
+    in der Spec; die Spalten kommen aus einer Spaltenliste.
+    2. Laden sendet `selections` in der Reihenfolge der Paper; Fehler laufen
+    über den Core, der Entwurf bleibt; bei den Analysefehlern werden die
+    Analysen neu abgefragt.
+    3. Der Entwurf bleibt beim Wechsel der Page; ein Stand aus einem anderen
+    Tab wird mit dem Entwurf verrechnet.
+    4. Texte de, en, fr; Test-IDs, Interface-Katalog und Techdocs aktuell;
+    Integrationstests für die Abläufe der Spec; Build, Lint und alle Tests
+    grün.
+  - Summary: Die neue Ansicht: ein Paper je Patient, Analyse wählen und
+    laden.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-15 nach Prüfung von Code, Techdocs und Tagesbericht; `npm test` (247 Dateien, 3011 Tests) und `tsc` sind grün.
+
+- `TASK-153` **Formular-Feld „Form“ nur aus dem Formular anzeigen**
+  - Uid: 633a5c63-7540-47e4-8848-34400dcf223c.
+  - Type: Task.
+  - Parent: `STORY-014`.
+  - Required for parent: Yes.
+  - Status: Completed.
+  - Created: 2026-12-11.
+  - Priority: Important.
+  - Dependencies: None.
+  - Goal: Das Formular rechts wird komplett aus der Antwort seiner eigenen
+    Abfrage (`getFormById` / `getRecursiveFormById`) aufgebaut, auch das
+    Form-Feld mit Name, Anzahl der Einträge und Knopf. Es hängt nicht mehr
+    vom Baum ab; der Baum dient nur der Navigation.
+  - Completion criteria: 1. Ein Form-Feld ohne Einträge zeigt „0 Einträge“
+    und „Neuer Eintrag“, im Hauptformular wie in einem Untereintrag, bei
+    neuen, kopierten und gespeicherten Formularen.
+    2. Die Anzahl kommt aus `child_forms` des Felds (fehlt oder `null` = 0,
+    sonst die Länge der Liste).
+    3. Die Anzeige des Form-Felds liest nichts aus dem Baum.
+    4. Nach dem Speichern eines neuen Untereintrags zeigt das Formular
+    darüber die neue Anzahl (es wird neu geladen).
+    5. Beim Kopieren werden Untereinträge weiterhin nicht mitkopiert.
+  - Summary: Das Feld für Unterformulare (z. B. „Aliquots“, „Passage Form“)
+    verschwindet, sobald es keine Einträge hat. Künftig zeigt das Formular
+    es immer, allein aus seinen eigenen Daten.
+  - Resolution: Vom Projektinhaber bestätigt am 2026-12-15 nach Prüfung von Code, Techdocs und Tagesbericht; `npm test` (247 Dateien, 3011 Tests) und `tsc` sind grün.
