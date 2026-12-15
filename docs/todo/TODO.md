@@ -399,34 +399,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Filtermaske im Bereich „Genetics“: Filter einstellen,
     anwenden und zurücksetzen.
 
-- `STORY-035` **molecular-data: Auswahl von Analyse und Probe vor dem Laden**
-  - Uid: 030d6fa6-fcbc-428f-9147-4a411dcfa815.
-  - Type: Story.
-  - Parent: `EPIC-004`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-12-09.
-  - Priority: Normal.
-  - Dependencies: `STORY-026`.
-  - Goal: Vor dem Laden wählt man neben dem Patienten die Daten aus, die
-    geladen werden: ein Patient kann mehrere Analysen haben, und eine Analyse
-    gehört zu Sequenzen und damit zu Proben (z. B. Keimbahn und Tumor). Es
-    wird geklärt, welche Angaben die UI vor dem Laden braucht (Analyse,
-    Probe, evtl. Rolle), wie die Auswahl angeboten und wie sie an das Backend
-    übergeben wird. Heute lädt das Backend automatisch `analyses[0]`
-    (Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION`).
-  - Completion criteria: 1. Festgelegt ist, was man vor dem Laden außer dem
-    Patienten auswählen muss und warum (in der Spec).
-    2. Festgelegt ist, welche Daten das Backend dafür liefert und wie die
-    Auswahl an `loadSnvData` übergeben wird; fehlt dem Backend etwas, steht
-    es in `STORY-027` (Backend `TASK-007`).
-    3. Die Auswahl ist in der Ladeansicht umgesetzt und im Test belegt, und die
-    Warnung `TEMPORARY_ANALYSIS_AUTO_SELECTION` entfällt, sobald das Backend
-    die Auswahl nutzt.
-  - Summary: Wer Daten lädt, soll die richtige Kombination aus Patient,
-    Analyse und Probe wählen können, statt dass das Backend die erste
-    Analyse nimmt.
-
 - `STORY-027` **Backend: Anpassungen an `VariantFilter` für `molecular-data`**
   - Uid: e1c3645e-8e74-4730-b6e8-b5bbaf2f6e13.
   - Type: Story.
@@ -606,30 +578,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
     öffentliche API.
   - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
     Patienten-Plugin aufbaut.
-
-- `STORY-014` **Unterformulare: Einträge anlegen und kopieren**
-  - Uid: 8a9a60f3-0fbd-49fa-ae60-7fddfa375dbd.
-  - Type: Story.
-  - Parent: `EPIC-002`.
-  - Required for parent: Yes.
-  - Status: Awaiting confirmation.
-  - Created: 2026-10-22.
-  - Priority: Normal.
-  - Dependencies: `STORY-013`.
-  - Goal: Unterformulare funktionieren wie in `src_old`, aber über die
-    Baum-Navigation aus STORY-013: neue Einträge anlegen (Felder mit einem
-    oder mehreren Einträgen), Einträge kopieren. Die Beschriftung der
-    Einträge im Baum kommt fertig aus dem Gerippe (STORY-013, TASK-066).
-  - Completion criteria: 1. In einem Unterformular-Feld lässt sich ein neuer
-    Eintrag anlegen; bei „nur ein Eintrag“ höchstens einer.
-    2. Ein neuer, noch nicht gespeicherter Eintrag steht als ungespeichert
-    markierter Knoten im Baum und verschwindet beim Abbrechen.
-    3. Nach dem Speichern steht der Eintrag im neu gezogenen Baum, die
-    Ansicht bleibt bei ihm.
-    4. Ein Eintrag lässt sich kopieren.
-    5. Einträge zeigen im Baum das Label aus dem Gerippe, die neuesten oben.
-  - Summary: Formulare in Formularen: neue Einträge anlegen, kopieren und
-    sinnvoll beschriften.
 
 - `STORY-036` **Backend: Prozess-Baum liefert Form-Felder auch ohne Einträge**
   - Uid: f4516d7b-c087-489f-bd30-59d1fa7dc0b9.
