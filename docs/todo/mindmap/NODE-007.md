@@ -7,8 +7,8 @@ Items:
 - ezf-ui:STORY-025
 - ezf-ui:STORY-030
 - ezf-ui:TASK-154
-- ezf-ui:NEW-variant-header-filter
-- ezf-ui:NEW-variant-more-filters
-- ezf-ui:NEW-variant-summary
+- ezf-ui:TASK-155
+- ezf-ui:TASK-156
+- ezf-ui:TASK-157
 
 Filtermaske und Ergebnistabelle für SNV-Daten im Plugin molecular-data.
