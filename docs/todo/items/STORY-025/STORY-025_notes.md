@@ -2,10 +2,12 @@
 
 ## State
 
-- Goal/Status: Layout A (eigene Route „Varianten“, ein Paper je Variante) gewählt; Mockup überarbeitet (2026-12-15)
-- Next step: Darstellung der Patienten-Spalte entscheiden (eine Spalte je Patient oder je Patient und Feld); danach Spec und Tasks (2026-12-15)
+- Goal/Status: Layout A gewählt; erster Task `NEW-variant-papers` (Paper-Liste mit Konfiguration und Seiten) angelegt, Spec im Entwurf (2026-12-15)
+- Next step: Owner prüft die Spec von `NEW-variant-papers`; Ziel und Abschlusskriterien der Story an Paper statt `DataTable` anpassen (Vorschlag offen); weitere Tasks schneiden (2026-12-15)
 - Open:
-  - Patient im Paper: eine Spalte „Index“ mit allen konfigurierten Feldern oder je Feld eine Spalte (Index · Zygotie, Index · Tiefe …) (2026-12-15)
+  - Patient im Paper: Vorschlag eine Spalte je Patient mit den konfigurierten Feldern, Filtern je Feld; Bestätigung offen (2026-12-15)
+  - Ziel und Abschlusskriterien der Story nennen noch `DataTable`; Anpassung vorgeschlagen (2026-12-15)
+  - Weitere Tasks: Kopfzeile mit Filtern und Sortieren, „+ Filter“, Kopf mit geladenen Patienten und Zahlen (2026-12-15)
   - Pathogenität, gnomAD, ClinVar: liefert das Backend noch nicht; Quelle offen (2026-12-15)
   - Ob „Wildtyp“ (fehlender Patient) später angezeigt wird; vorerst leer (2026-12-15)
   - Große und kompakte Paper umschaltbar; vorerst nur groß (2026-12-15)
@@ -23,9 +25,9 @@
   - Alle Annotationen vorerst so, wie sie kommen; ein fehlender Patient bleibt leer (Wildtyp) (2026-12-15)
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
   - Die Quelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
-- References: Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
+- References: Task `NEW-variant-papers`; Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
 
-State confirmed after entry 2026-12-15 — Layout A, Kopfzeile, Konfiguration (b032f8ddd904)
+State confirmed after entry 2026-12-15 — Zuschnitt: erster Task (c562c7344bfc)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -297,4 +299,20 @@ State confirmed after entry 2026-12-15 — Layout A, Kopfzeile, Konfiguration (b
 
 - Patient im Paper: (a) oder (b).
 - Quelle für Pathogenität, gnomAD, ClinVar.
+
+## 2026-12-15 — Zuschnitt: erster Task
+
+### Discussed
+
+- Der Owner will die Story in Tasks schneiden. Erster Task ist nur die „Tabelle“ aus Papern, konfigurierbar; Filter und die übrige Anzeige folgen später.
+
+### Decided
+
+- Erster Task `NEW-variant-papers`: Seite „Varianten“, Paper je Variante, Konfiguration über einen Adapter, Seiten (Owner).
+- Spaltenfilter, Sortierung, „+ Filter“ und der Kopf mit den geladenen Patienten gehören nicht in diesen Task (Owner).
+
+### Open
+
+- Spec von `NEW-variant-papers` vom Owner prüfen lassen.
+- Ziel der Story anpassen (Paper statt `DataTable`).
 

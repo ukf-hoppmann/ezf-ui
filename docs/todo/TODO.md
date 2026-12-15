@@ -369,6 +369,42 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die Tabelle im Bereich „Genetics“: Varianten der geladenen oder
     gefilterten Daten seitenweise ansehen.
 
+- `NEW-variant-papers` **molecular-data: Varianten als Paper, konfigurierbar, mit Seiten**
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-15.
+  - Priority: Normal.
+  - Dependencies: None.
+  - Goal: Eine neue Seite „Varianten“ (Sidebar-Eintrag im Bereich
+    „Genetics“, Feature `variants`) zeigt die Varianten der Sitzung als
+    Liste von Papern, ein Paper je Variante, seitenweise über
+    `GET /getSnvTable`. Welche Felder ein Paper zeigt und wie sie heißen,
+    steht in einer Konfiguration, die nur ein Adapter liest, damit sie später
+    ein API-Endpunkt liefern kann. Die Spalten kommen aus
+    `GET /getSnvColumns`. Spaltenfilter, Sortierung, „+ Filter“, der Kopf
+    mit den geladenen Patienten und kompakte Paper sind nicht Teil dieses
+    Tasks (Spec `NEW-variant-papers`).
+  - Completion criteria: 1. Die Seite „Varianten“ ist über die Sidebar und
+    per URL erreichbar und hängt am Feature `variants`.
+    2. Jedes Paper zeigt die Slots der Konfiguration mit ihren Labels;
+    Patienten-Slots erscheinen je geladenem Patient; fehlende Werte bleiben
+    leer; Pfade, die das Backend nicht liefert, fallen weg.
+    3. Seiten wechseln über die URL; Anzahl der Varianten und Seitenwahl
+    stimmen mit `total` überein; ein neuer Ladestand (`generation`) lädt
+    Spalten und Seite neu.
+    4. Nur der Adapter liest die Konfiguration; ohne Eintrag gilt die
+    eingebaute Standardkonfiguration.
+    5. Die Zustände „nichts geladen“, „lädt“ und „Fehler“ sind wie in der
+    Spec umgesetzt; die Debug-Box ist entfernt.
+    6. Texte de, en, fr; Test-IDs, Interface-Katalog, Techdocs und
+    Zustandstabelle des Scopes aktuell; Tests nach der Spec; Build, Lint
+    und alle Tests grün.
+  - Summary: Die erste Ansicht der Varianten: eine Seite mit einem Paper je
+    Variante, deren Inhalt eine Konfiguration bestimmt, und mit Seiten zum
+    Blättern. Filtern und Sortieren kommen in eigenen Tasks.
+
 - `STORY-030` **molecular-data: Filtermaske für SNV-Daten**
   - Uid: b4784cb5-db44-48d9-9eb4-e54b6fc137f6.
   - Type: Story.
