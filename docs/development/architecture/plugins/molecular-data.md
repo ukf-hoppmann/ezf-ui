@@ -6,7 +6,8 @@ first genetic) data. It talks to the backend plugin `VariantFilter`
 ../../architecture.md and ../plugins.md. What it offers others is listed in
 the responsibilities of ../plugins.md. Approved by the project owner on
 2026-11-25; revised for backend 0.13.1 and approved on 2026-11-30; rule 4.1
-and the state table extended for STORY-035, approved on 2026-12-10. -->
+and the state table extended for STORY-035, approved on 2026-12-10; state
+table extended for TASK-154, approved on 2026-12-15. -->
 
 ## Responsibilities
 
@@ -81,6 +82,9 @@ code follows it.
 | Analyses of a patient (offered for the next load) | domain, read only | backend (`getPatientAnalyses`), API cache per patient, no `refetchOnFocus` |
 | Draft of the next load (new patients, chosen analysis per patient, patients to remove) | view | store slice of `molecular-data`, only differences from the loaded state, gone after a reload |
 | Answer of the last load of this tab (for telling the own load from a change by another tab) | view | memory of the API cache (`molecular-data.load`), gone after a reload |
+| Columns of the variant table (`getSnvColumns`) | domain, read only | backend, API cache per generation |
+| Page and page size of the variant list | view | URL (view parameters `page`, `size`) |
+| Layout of the variant papers | configuration | plugin settings `variantPaper`, read only through the layout adapter |
 
 ## Open
 
