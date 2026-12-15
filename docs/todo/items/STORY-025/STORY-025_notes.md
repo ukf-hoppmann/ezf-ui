@@ -2,23 +2,27 @@
 
 ## State
 
-- Goal/Status: Nur noch die Ergebnistabelle (`/getSnvTable`); die Filtermaske ist in `STORY-030` abgespalten; wartet auf diese Story (2026-12-04)
-- Next step: Nach `STORY-030` (Aufbau der Pages): Spalten, Spaltenschlüssel und UTF-8-Filter der geteilten Tabelle klären (2026-12-04)
+- Goal/Status: Darstellung der Varianten besprochen; Mockups liegen vor, Entscheidung über Navigation und Felder offen (2026-12-15)
+- Next step: Owner entscheidet anhand der Mockups (Route oder Tab, Felder des Papers); danach Spec und Tasks (2026-12-15)
 - Open:
-  - Welche Spalten die Ergebnistabelle zeigt; im Backend offen als TASK-033 (2026-11-24)
-  - Ob der UTF-8-Base64-Filter der geteilten Tabelle im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
-  - Die geteilte Tabelle muss die Spaltenschlüssel `variant:`, `general:`, `specific:<uuid>:` des Backends bilden können (2026-11-30)
-  - Zuschnitt der Tasks und Spec (2026-12-04)
+  - Navigation: eigene Route „Varianten“ neben „Filter“ oder eine Route mit Tabs (2026-12-15)
+  - Felder des Papers und Form der Konfiguration (Slots mit Spalten-Pfaden) (2026-12-15)
+  - Pathogenität: liefert das Backend noch nicht; Quelle offen (2026-12-15)
+  - Ob „Wildtyp“ (fehlender Patient) später angezeigt wird; vorerst leer (2026-12-15)
+  - Ob der UTF-8-Base64-Filter im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
 - Decided:
-  - Feature `filter` und Sidebar-Eintrag „Filter“ bestehen seit `TASK-127` (2026-12-04)
+  - Keine Abhängigkeit mehr von `STORY-030`; die Varianten zeigen ohne Filter die geladenen Daten (2026-12-15)
+  - Spalten kommen aus `GET /getSnvColumns`, Zeilen aus `GET /getSnvTable` im Zeilenformat (`variant`, `general`, `specific`); Spalten werden als Pfad (JSON-Liste) angesprochen (2026-12-15)
+  - Basis ist das Backend-Plugin `VariantFilter` auf `Development` (läuft lokal) (2026-12-15)
+  - Keine AG-Grid-Tabelle: je Variante ein Paper; Seiten, Filtern und Sortieren über denselben Mechanismus wie die geteilte Tabelle (`TableRequest`, Adapter) (2026-12-15)
+  - Was ein Paper zeigt, ist konfigurierbar (2026-12-15)
+  - Alle Annotationen vorerst so, wie sie kommen; ein fehlender Patient bleibt leer (entspricht Wildtyp) (2026-12-15)
   - Visualisierung der genetischen Daten kommt später, nicht in dieser Story (2026-11-24)
-  - Standardlayout mit Kopfbereich und Sidebar (2026-11-24)
   - Tabellensortierung in der URL oder nicht gespeichert (2026-11-25)
-  - Die Quelle der Tabelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
-  - Diese Story bleibt für die Tabelle; Filtermaske, `FilterSettings`, Rollen und Aufbau der Pages liegen in `STORY-030` (2026-12-04)
-- References: Story `STORY-030`, `STORY-026`, `STORY-027`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/`)
+  - Die Quelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
+- References: Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
 
-State confirmed after entry 2026-12-04 — Teilung: Filtermaske in eigene Story (6110c007c6ca)
+State confirmed after entry 2026-12-15 — Darstellung der Varianten (95e0986774ac)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -245,3 +249,26 @@ State confirmed after entry 2026-12-04 — Teilung: Filtermaske in eigene Story 
 
 - Open from 2026-11-24 (Thema 3 Filteransicht, Thema 4 Aufbau der Pages), 2026-11-30 (`NONE`), 2026-11-24 (CNV- und gnomAD-Schalter), 2026-12-03 (Typ `FilterSettings`) moved to `STORY-030`.
 - Spalten, Spaltenschlüssel und UTF-8-Filter der Tabelle bleiben hier offen.
+
+## 2026-12-15 — Darstellung der Varianten
+
+### Discussed
+
+- Vorbild Emedgene (Illumina): Kandidatenliste, volle Variantentabelle mit Spaltengruppen, Detailseite mit Belegen. Übernommen wird die Trennung von Übersicht und Detail sowie Spaltengruppen.
+- Das alte Format von `getSnvTable` (`raw_data`, normalisiert) zwang die UI zum Zusammensetzen und zur eigenen Zuordnung `general`/`specific`. Das Backend liefert jetzt fertige Zeilen und dazu `GET /getSnvColumns` (Pfad, Gruppe, Label, Typ; je Ladegeneration).
+- `general`: gilt für alle Patienten, als Liste (Vereinigung; Abweichung meldet `GENERAL_ANNOTATION_MISMATCH`). `specific`: je Patient. Ein Patient ohne Eintrag trägt die Variante nicht (Wildtyp).
+- AG-Grid nur als Kopfzeile zu nutzen ist nicht sinnvoll; der Mechanismus (`TableRequest`, Adapter, `filterExpression`) ist aber unabhängig von AG-Grid und lässt sich für eine eigene Kopfzeile über Papern wiederverwenden. Der Adapter muss Spalten als Pfad (Liste) schicken können.
+- Mockups: A eigene Route „Varianten“ mit Kopfzeile zum Filtern und Sortieren, B eine Route mit Tabs und kompakten Papern, C Konfiguration der Felder als Slots mit Spalten-Pfaden.
+
+### Decided
+
+- Abhängigkeit von `STORY-030` gestrichen (Owner).
+- Gegen das Backend-Plugin auf `Development` entwickeln (Owner).
+- Je Variante ein Paper statt Tabelle; Inhalt konfigurierbar (Owner).
+- Fehlender Patient vorerst leer; ob „WT“ angezeigt wird, entscheidet der Owner, wenn die Ansicht steht (Owner).
+- Alle Annotationen vorerst unverändert anzeigen (Owner).
+
+### Open
+
+- Route oder Tab; Felder des Papers; Quelle der Pathogenität.
+
