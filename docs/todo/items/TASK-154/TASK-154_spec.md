@@ -192,6 +192,10 @@ Feldnamen wie im Backend:
   `entry.variants`, Feature `variants`, Seite `pages/VariantsPage.tsx`
   (lazy). Feature in `plugin.json` ergänzen, in
   `configs/plugins.example.json` mit `true` eintragen.
+- Die Seite ist über das Feature `variants` an- und abschaltbar (Scope
+  `plugins`, Regel 1.6): ist es aus, gibt es keinen Sidebar-Eintrag und die
+  URL führt nicht auf die Seite; die Seite „Filter“ und das Laden bleiben
+  unverändert. Ein Integrationstest prüft beide Fälle.
 - Aufbau von oben: Zeile mit „n Varianten“ (`total`) und Seitenwahl;
   Kopfzeile mit den Labels der Slots; Paper; unten nochmals die
   Seitenwahl.
