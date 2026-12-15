@@ -25,7 +25,8 @@ Drin:
   und eingebauter Standardkonfiguration.
 - Eine Kopfzeile mit den Labels der Slots über den Papern, ohne Filter und
   Sortierung.
-- Seitenwahl mit Seite in der URL; Anzahl der Varianten (`total`).
+- Seitenwahl mit wählbarer Seitengröße, Seite und Größe in der URL; Anzahl
+  der Varianten (`total`).
 - Zustände „nichts geladen“, „lädt“, „Fehler“.
 - Entfernen von `DebugLoadedDataBox` (Datei und Verwendung in
   `pages/FilterPage.tsx`).
@@ -176,7 +177,8 @@ Feldnamen wie im Backend:
   `columns` nicht gibt (auch nach Einsetzen der Patienten-ID), fallen weg;
   ein Slot ohne verbleibende Felder fällt weg.
 - `formatValue(value, column, language)`: `number` im Format der Sprache
-  (Positionen ohne Tausendertrennung, wie im Genom-Browser), `boolean` als
+  (auch Positionen mit Tausendertrennung der Sprache, z. B. `100.001` in de,
+  `100,001` in en), `boolean` als
   Text „ja“/„nein“ (außer `flag`), Listen mit „, “ verbunden, fehlender
   Wert leer.
 - Mehrere Felder eines Slots stehen untereinander; die Felder `variant`
@@ -196,10 +198,13 @@ Feldnamen wie im Backend:
 - Ein Paper ist ein MUI `Paper` (`variant="outlined"`) mit CSS-Grid; die
   Spuren kommen aus den Breiten der aufgelösten Slots. Die Kopfzeile nutzt
   dieselben Spuren.
-- Seitengröße 25. Die Seite steht im View-Parameter `page` (1-basiert,
-  Standard 1). Seitenwechsel navigiert (Scope `plugins`, Regel 2.5). Ist
-  die Seite größer als die letzte (z. B. nach neuem Laden), wird auf die
-  letzte gewechselt; bei `total = 0` gibt es keine Seitenwahl und den Text
+- Seitengröße wählbar wie in AG-Grid: 10, 25, 50, 100; Standard 25. Seite
+  und Größe stehen in den View-Parametern `page` (1-basiert, Standard 1)
+  und `size`; ein Wert außerhalb der Auswahl gilt als 25. Seitenwechsel und
+  Größenwechsel navigieren (Scope `plugins`, Regel 2.5); ein Größenwechsel
+  setzt die Seite so, dass die erste bisher sichtbare Variante sichtbar
+  bleibt. Ist die Seite größer als die letzte (z. B. nach neuem Laden), wird
+  auf die letzte gewechselt; bei `total = 0` gibt es keine Seitenwahl und den Text
   „Keine Varianten“.
 - Ein neuer Ladestand (`generation` aus `useLoadedState`) setzt die Seite
   nicht zurück, holt aber Spalten und Seite neu.
@@ -221,7 +226,7 @@ bekommt (Änderung braucht die Freigabe des Owners):
 | State | Kind | Lives in |
 |---|---|---|
 | Columns of the table (`getSnvColumns`) | domain, read only | backend, API cache per generation |
-| Page of the variant list | view | URL (view parameter `page`) |
+| Page and page size of the variant list | view | URL (view parameters `page`, `size`) |
 | Layout of the variant papers | configuration | plugin settings `variantPaper`, read only through the layout adapter |
 
 ## Test-IDs (`testIds.ts`)
@@ -229,7 +234,8 @@ bekommt (Änderung braucht die Freigabe des Owners):
 - `variantsPage`: `molecular-data.variants-page`
 - `variantsCount`: `molecular-data.variants-count`
 - `variantsPagination`: `molecular-data.variants-pagination`
-  (oben; unten `…-pagination-bottom`)
+  (oben; unten `…-pagination-bottom`); `variantsPageSize`:
+  `molecular-data.variants-page-size`
 - `variantsHeader`: `molecular-data.variants-header`
 - `variantPaper(variantId)`: `molecular-data.variant-paper.<variantId>`
 - `variantSlot(variantId, slotKey)`:
@@ -252,8 +258,8 @@ Namespace `molecular-data`, de, en, fr: `entry.variants`,
   `"*"` je Patient, fehlende Pfade und leere Slots fallen weg),
   `formatValue` (alle Typen, Listen, fehlend, `flag`).
 - Integration (Seite mit gemocktem Backend): Paper und Slots je Variante,
-  Patienten-Slot je Patient, fehlender Patient leer, Seitenwechsel ändert
-  URL und Anfrage, `page` zu groß → letzte Seite, `generation` neu →
+  Patienten-Slot je Patient, fehlender Patient leer, Seitenwechsel und
+  Größenwechsel ändern URL und Anfrage, ungültige `size` → 25, `page` zu groß → letzte Seite, `generation` neu →
   Spalten und Seite neu geholt, nichts geladen, Fehler.
 - Kein Systemtest in diesem Task.
 

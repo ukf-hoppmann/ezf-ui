@@ -2,17 +2,19 @@
 
 ## State
 
-- Goal/Status: Layout A gewählt; erster Task `TASK-154` (Paper-Liste mit Konfiguration und Seiten) angelegt, Spec im Entwurf (2026-12-15)
-- Next step: Owner prüft die Spec von `TASK-154`; Ziel und Abschlusskriterien der Story an Paper statt `DataTable` anpassen (Vorschlag offen); weitere Tasks schneiden (2026-12-15)
+- Goal/Status: Ziel auf Paper umgestellt; Tasks geschnitten: `TASK-154` (Paper, Konfiguration, Seiten; Spec bestätigt bis auf Zustandstabelle), danach Kopfzeile, „+ Filter“, Kopf (2026-12-15)
+- Next step: Owner entscheidet über die neuen Zeilen der Zustandstabelle im Scope; dann `TASK-154` umsetzen (2026-12-15)
 - Open:
-  - Patient im Paper: Vorschlag eine Spalte je Patient mit den konfigurierten Feldern, Filtern je Feld; Bestätigung offen (2026-12-15)
-  - Ziel und Abschlusskriterien der Story nennen noch `DataTable`; Anpassung vorgeschlagen (2026-12-15)
-  - Weitere Tasks: Kopfzeile mit Filtern und Sortieren, „+ Filter“, Kopf mit geladenen Patienten und Zahlen (2026-12-15)
+  - Neue Zeilen der Zustandstabelle im Scope `molecular-data` (Spalten, Seite und Größe, Paper-Konfiguration): Freigabe offen (2026-12-15)
   - Pathogenität, gnomAD, ClinVar: liefert das Backend noch nicht; Quelle offen (2026-12-15)
   - Ob „Wildtyp“ (fehlender Patient) später angezeigt wird; vorerst leer (2026-12-15)
   - Große und kompakte Paper umschaltbar; vorerst nur groß (2026-12-15)
   - Ob der UTF-8-Base64-Filter im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
 - Decided:
+  - Patient im Paper: eine Spalte je Patient mit den konfigurierten Feldern; Filtern je Feld (2026-12-15)
+  - Positionen und Zahlen mit Tausendertrennung der Sprache (2026-12-15)
+  - Seitengröße wählbar wie in AG-Grid (10, 25, 50, 100; Standard 25), Seite und Größe in der URL (2026-12-15)
+  - Ziel der Story: Paper statt `DataTable`; Tasks `TASK-154`, Kopfzeile mit Filtern, „+ Filter“, Kopf mit geladenen Patienten (2026-12-15)
   - Eigene Route „Varianten“ im Sidebar; der Filter wird keine eigene Route, das klären wir später (2026-12-15)
   - Je Variante ein Paper (groß) mit den wichtigsten Angaben; Kopf der Seite zeigt, wer geladen ist und wie viele Varianten es gibt (2026-12-15)
   - Felder und Labels des Papers kommen aus einer Konfiguration; nur der Adapter liest sie, damit sie später ein API-Endpunkt ersetzen kann (2026-12-15)
@@ -27,7 +29,7 @@
   - Die Quelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
 - References: Task `TASK-154`; Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
 
-State confirmed after entry 2026-12-15 — Zuschnitt: erster Task (c562c7344bfc)
+State confirmed after entry 2026-12-15 — Spec `TASK-154` geprüft, Story neu gefasst (59154ec900b0)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -315,4 +317,22 @@ State confirmed after entry 2026-12-15 — Zuschnitt: erster Task (c562c7344bfc)
 
 - Spec von `TASK-154` vom Owner prüfen lassen.
 - Ziel der Story anpassen (Paper statt `DataTable`).
+
+## 2026-12-15 — Spec `TASK-154` geprüft, Story neu gefasst
+
+### Discussed
+
+- Owner prüft die Punkte der Spec: Form der Konfiguration, Patienten-Spalte, Zahlenformat, Seitengröße, Zustandstabelle.
+
+### Decided
+
+- Form der Konfiguration (Slots, Felder, Labels, Darstellung) passt (Owner).
+- Patienten-Spalte: ein Slot je Patient mit Feldern untereinander passt vorerst (Owner).
+- Positionen mit Tausendertrennung, weil besser lesbar (Owner); Spec angepasst.
+- Seitengröße wählbar wie in AG-Grid (Owner); Spec: 10, 25, 50, 100, Standard 25, `size` in der URL.
+- Ziel und Abschlusskriterien der Story auf Paper umgeschrieben; drei weitere Tasks angelegt (Owner).
+
+### Open
+
+- Zustandstabelle des Scopes: Owner wollte erklärt bekommen, worum es geht; Freigabe offen.
 

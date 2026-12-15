@@ -342,7 +342,7 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Sobald das Backend umgewandelte Formulare richtig speichert,
     wird das Umwandeln im Builder wieder eingeschaltet und geprüft.
 
-- `STORY-025` **molecular-data: Ergebnistabelle für SNV-Daten**
+- `STORY-025` **molecular-data: Varianten als Paper für SNV-Daten**
   - Uid: 7de3e922-2777-46e8-b921-c7b09fe77f3c.
   - Type: Story.
   - Parent: `EPIC-004`.
@@ -351,23 +351,26 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Created: 2026-11-24.
   - Priority: Normal.
   - Dependencies: `STORY-026`.
-  - Goal: Das Feature `filter` des Plugins `molecular-data` zeigt die
-    SNV-Daten der Sitzung seitenweise als Tabelle (`/getSnvTable` des
-    Backend-Plugins `VariantFilter`, mit der geteilten Tabelle `DataTable`).
-    Die Quelle folgt der Sitzung: geladene Daten, nach dem Filtern das
-    gefilterte Ergebnis. Das Einstellen der Filter ist nicht Teil dieser
-    Story (`STORY-030`), die Visualisierung der genetischen Daten ebenfalls
-    nicht.
-  - Completion criteria: 1. Die Ergebnistabelle zeigt die Daten der Sitzung
-    seitenweise über `/getSnvTable`; Sortierung und Tabellenfilter der
-    geteilten Tabelle kommen im Format an, das das Backend erwartet.
-    2. Die Spalten der Tabelle und ihre Schlüssel (`variant:`, `general:`,
-    `specific:<uuid>:`) sind in der Spec festgelegt und umgesetzt.
-    3. Tests decken die API-Anbindung, den seitenweisen Abruf und die
-    Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`,
-    `filtered_result_not_found`).
-  - Summary: Die Tabelle im Bereich „Genetics“: Varianten der geladenen oder
-    gefilterten Daten seitenweise ansehen.
+  - Goal: Das Plugin `molecular-data` zeigt die SNV-Daten der Sitzung auf
+    der Seite „Varianten“ als Paper je Variante, seitenweise über
+    `/getSnvTable` des Backend-Plugins `VariantFilter`, mit Spaltenfiltern und
+    Sortierung über eine Kopfzeile und „+ Filter“. Was ein Paper zeigt und wie
+    es heißt, ist konfigurierbar. Die Quelle folgt der Sitzung: geladene
+    Daten, nach dem Filtern das gefilterte Ergebnis. Die Filtermaske
+    (`STORY-030`) und die Visualisierung der genetischen Daten gehören nicht
+    dazu.
+  - Completion criteria: 1. Die Seite „Varianten“ zeigt die Daten der
+    Sitzung seitenweise als Paper; die Spalten kommen aus `/getSnvColumns`.
+    2. Inhalt und Labels der Paper kommen aus einer Konfiguration, die nur ein
+    Adapter liest.
+    3. Kopfzeile und „+ Filter“ filtern und sortieren im Format, das das
+    Backend erwartet (Spalten als Pfad).
+    4. Der Kopf der Seite zeigt die geladenen Patienten und die Zahl der
+    Varianten.
+    5. Tests decken die API-Anbindung, den seitenweisen Abruf und die
+    Fehlerzustände des Backends ab (u. a. `snv_cache_not_found`).
+  - Summary: Die Varianten im Bereich „Genetics“: ein Paper je Variante,
+    konfigurierbar, mit Seiten, Spaltenfiltern und Sortierung.
 
 - `TASK-154` **molecular-data: Varianten als Paper, konfigurierbar, mit Seiten**
   - Uid: ce1a5c1b-0907-4b08-9eda-8935cee818b4.
@@ -405,6 +408,67 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Die erste Ansicht der Varianten: eine Seite mit einem Paper je
     Variante, deren Inhalt eine Konfiguration bestimmt, und mit Seiten zum
     Blättern. Filtern und Sortieren kommen in eigenen Tasks.
+
+- `NEW-variant-header-filter` **molecular-data: Kopfzeile der Varianten mit Spaltenfiltern und Sortierung**
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-15.
+  - Priority: Normal.
+  - Dependencies: `TASK-154`.
+  - Goal: Die Kopfzeile über den Papern filtert und sortiert die
+    konfigurierten Spalten wie AG-Grid (Bedingungen je Spaltentyp); bei
+    Patienten-Slots wählt man zuerst das Feld. Der Adapter der geteilten
+    Tabelle schickt Spalten als Pfad (JSON-Liste). Filter und Sortierung
+    stehen in der URL oder werden nicht gehalten. Spec folgt.
+  - Completion criteria: 1. Filtern und Sortieren über die Kopfzeile kommen im
+    Format des Backends an (Spalten als Pfad).
+    2. Aktive Spaltenfilter erscheinen als Chips und lassen sich entfernen.
+    3. Tests, Texte de, en, fr und Doku aktuell; Build, Lint und alle Tests
+    grün.
+  - Summary: In der Kopfzeile der Varianten filtern und sortieren wie
+    in einer Tabelle.
+
+- `NEW-variant-more-filters` **molecular-data: „+ Filter“ für die übrigen Spalten der Varianten**
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-15.
+  - Priority: Normal.
+  - Dependencies: `NEW-variant-header-filter`.
+  - Goal: Über „+ Filter“ lassen sich alle Spalten aus
+    `/getSnvColumns`, die nicht in der Kopfzeile stehen, als Filter zu- und
+    abschalten (getrennt nach allgemein und je Patient). Filter aus
+    `POST /filterSnvData` sind davon unabhängig. Spec folgt.
+  - Completion criteria: 1. Jede Spalte aus `/getSnvColumns` außerhalb der
+    Kopfzeile ist über „+ Filter“ filterbar.
+    2. Zugeschaltete Filter erscheinen als Chips und lassen sich entfernen.
+    3. Tests, Texte de, en, fr und Doku aktuell; Build, Lint und alle Tests
+    grün.
+  - Summary: Auch Spalten filtern, die im Paper nicht zu sehen
+    sind.
+
+- `NEW-variant-summary` **molecular-data: Kopf der Varianten mit geladenen Patienten und Zahlen**
+  - Type: Task.
+  - Parent: `STORY-025`.
+  - Required for parent: Yes.
+  - Status: Open.
+  - Created: 2026-12-15.
+  - Priority: Normal.
+  - Dependencies: `TASK-154`.
+  - Goal: Über der Liste der Varianten zeigt ein Kopf, wer geladen ist
+    (Name, PIZ, später Rolle), wie viele Varianten geladen sind, wie viele nach
+    den Spaltenfiltern bleiben und ob ein Filter der Seite „Filter“ aktiv ist
+    (aus `getSnvState` und `getSnvTable`). Spec folgt.
+  - Completion criteria: 1. Der Kopf zeigt die geladenen Patienten, die Zahl der
+    geladenen Varianten, die Zahl nach den Spaltenfiltern und den Stand des
+    Filters.
+    2. Tests, Texte de, en, fr und Doku aktuell; Build, Lint und alle Tests
+    grün.
+  - Summary: Auf einen Blick sehen, wer geladen ist und wie viele
+    Varianten es gibt.
 
 - `STORY-030` **molecular-data: Filtermaske für SNV-Daten**
   - Uid: b4784cb5-db44-48d9-9eb4-e54b6fc137f6.
@@ -597,24 +661,6 @@ Format: Claude_Harness backlog format version 3. The rules are defined in
   - Summary: Ein Browser-Test stellt sicher, dass die Tabellen nach dem
     ag-grid-Update alle Spalten zeigen und Filter, Sortierung und Klicks
     funktionieren.
-
-- `EPIC-002` **ProcessManager als Plugin**
-  - Uid: 03daf93b-d309-4aa9-aefe-60308b930d65.
-  - Type: Epic.
-  - Status: Awaiting confirmation.
-  - Created: 2026-09-28.
-  - Priority: Normal.
-  - Dependencies: `EPIC-001`.
-  - Goal: Das Plugin `process-manager` bietet die Funktionen der bisherigen
-    Prozessverwaltung mit eigener Hauptroute, Unterrouten, eigenem State und
-    eigenen API-Endpunkten nach den Architekturregeln.
-  - Completion criteria: Prozess-Übersicht, Prozessliste, Formular-Stepper
-    mit Speichern und Validierung sowie rekursive Unterformulare
-    funktionieren wie in `src_old`; das Plugin ist abschaltbar, ohne dass
-    die App bricht; es nutzt Core und andere Schichten nur über deren
-    öffentliche API.
-  - Summary: Der ProcessManager wird als Plugin neu gebaut, das auf dem
-    Patienten-Plugin aufbaut.
 
 - `STORY-036` **Backend: Prozess-Baum liefert Form-Felder auch ohne Einträge**
   - Uid: f4516d7b-c087-489f-bd30-59d1fa7dc0b9.
