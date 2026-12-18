@@ -3,7 +3,7 @@
 ## State
 
 - Goal/Status: Ziel auf Paper umgestellt; Tasks geschnitten: `TASK-154` (Paper, Konfiguration, Seiten; Spec bestätigt bis auf Zustandstabelle), danach Kopfzeile, „+ Filter“, Kopf (2026-12-15)
-- Next step: Owner entscheidet über die neuen Zeilen der Zustandstabelle im Scope; dann `TASK-154` umsetzen (2026-12-15)
+- Next step: `TASK-155` (Kopfzeile) klären und umsetzen; Zustandstabelle im Scope für Filter und Sortierung anpassen lassen (2026-12-18)
 - Open:
   - Neue Zeilen der Zustandstabelle im Scope `molecular-data` (Spalten, Seite und Größe, Paper-Konfiguration): Freigabe offen (2026-12-15)
   - Pathogenität, gnomAD, ClinVar: liefert das Backend noch nicht; Quelle offen (2026-12-15) — Testdaten des Backends haben jetzt gnomAD, ClinVar, OMIM, ACMG, CADD, REVEL, SpliceAI und interne Häufigkeit; die echte Quelle bleibt offen (2026-12-15)
@@ -11,6 +11,7 @@
   - Große und kompakte Paper umschaltbar; vorerst nur groß (2026-12-15)
   - Ob der UTF-8-Base64-Filter im Backend richtig ankommt; Backend `TASK-043` offen (2026-11-24)
 - Decided:
+  - Spaltenfilter und Sortierung (`TASK-155`, `TASK-156`) liegen in einem Store-Slice von `molecular-data`, nicht in der URL; eine Sortierung (Owner, 2026-12-18)
   - Grundansicht in `variantPaper.json`: Variante in einer Zeile (`chr1:100.001 A>G`, darunter Typ), Gen mit c./p. und Transkript, Folge mit Flags (Positivliste, Tumorsuppressor, Onkogen, Hotspot), Zygotie je Patient; neue Feldoptionen `inline`, `prefix`, `suffix` (2026-12-15)
   - Standardlayout um Slots Häufigkeit (gnomAD AF, popmax, hom, intern), ClinVar (Einstufung farbig, Review-Status), OMIM (Erbgang, Phänotyp) und ACMG · Vorhersage (ACMG-Klasse farbig, CADD, REVEL, SpliceAI) erweitert; `prefix`/`suffix` auch je Sprache (2026-12-15)
   - Zygotie farbig wie im Mockup (`hom` primary, `het` info, `loh` warning), fehlender Patient als gestricheltes leeres Kästchen ohne Text; Optionen `colors`, `emptyDashed` (2026-12-15)
@@ -32,7 +33,7 @@
   - Die Quelle folgt der Sitzung (`loaded`, nach dem Filtern `filtered`), kein Parameter `source` (2026-11-30)
 - References: Task `TASK-154`; Story `STORY-026`, `STORY-027`, `STORY-030`, `EPIC-004`; Backend-Repo `EZF-VariantFilter` (`docs/techdocs/interfaces.md`, `docs/development/interfaces/table-view.md`); Mockups: https://claude.ai/artifact/3qRvLRCjHeQPtDqs4tVKc4
 
-State confirmed after entry 2026-12-15 — Spec `TASK-154` geprüft, Story neu gefasst (59154ec900b0)
+State confirmed after entry 2026-12-18 — Ablage von Filter und Sortierung der Kopfzeile (3a0ce9706b53)
 
 ## 2026-11-24 — Themenplan und Ausgangslage
 
@@ -339,3 +340,18 @@ State confirmed after entry 2026-12-15 — Spec `TASK-154` geprüft, Story neu g
 
 - Zustandstabelle des Scopes: Owner wollte erklärt bekommen, worum es geht; Freigabe offen.
 
+
+## 2026-12-18 — Ablage von Filter und Sortierung der Kopfzeile
+
+### Discussed
+
+- Die Zustandstabelle des Scopes nennt für Sortierung und Filter der Ergebnistabelle „URL oder nicht gehalten“. Verglichen wurden URL (übersteht Neuladen und Link, geht beim Seitenwechsel verloren) und Store-Slice im Speicher (übersteht den Wechsel nach „Filter“ und zurück, nicht das Neuladen). Details in `TASK-155`.
+
+### Decided
+
+- Store-Slice (Owner): Der Wechsel zu „Filter“ und zurück ist häufiger als ein Neuladen; Links teilen ist nicht nötig. Gilt für `TASK-155` und `TASK-156`.
+- Genau eine Sortierung (Owner).
+
+### Open
+
+- Zeile der Zustandstabelle im Scope anpassen; Freigabe des Owners.
